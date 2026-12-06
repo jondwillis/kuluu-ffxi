@@ -1,0 +1,116 @@
+{
+ "actor": "survey-67d9-w48",
+ "recorded": "2026-12-06",
+ "bead": "kuluu-next-w7r7",
+ "audited": "survey-67d9-p117 abyssea_altepa, 21 rows",
+ "finding": "p117 comp.jpg cropped the ref window above the mob, but p117 raw frames show the mob in both windows. Re-composited full-frame crops (ref over Kuluu, 4 frames per phase) in build/survey-67d9-w48/ (git-ignored). A leftover large Arid_Limule from an earlier group stands in the background of every frame in both clients.",
+ "confirmed": 20,
+ "doubtful": 1,
+ "groups": [
+  {
+   "group": "Akrab",
+   "verdict": "confirmed",
+   "note": "mob visible in both windows in idle, chase, damage and death; phases comparable"
+  },
+  {
+   "group": "Baelfyr",
+   "verdict": "confirmed",
+   "note": "mob visible in both windows in idle, chase, damage and death; phases comparable"
+  },
+  {
+   "group": "Bishop",
+   "verdict": "confirmed",
+   "note": "mob visible in both windows in idle, chase, damage and death; phases comparable"
+  },
+  {
+   "group": "Byrgen",
+   "verdict": "confirmed",
+   "note": "mob visible in both windows in idle, chase, damage and death; phases comparable"
+  },
+  {
+   "group": "Chariot",
+   "verdict": "confirmed",
+   "note": "mob visible in both windows in idle, chase, damage and death; phases comparable"
+  },
+  {
+   "group": "Cockatrice",
+   "verdict": "confirmed",
+   "note": "mob visible in both windows in idle, chase, damage and death; phases comparable"
+  },
+  {
+   "group": "Doll",
+   "verdict": "confirmed",
+   "note": "mob visible in both windows in idle, chase, damage and death; phases comparable"
+  },
+  {
+   "group": "Dragon",
+   "verdict": "confirmed",
+   "note": "mob visible in both windows in idle, chase, damage and death; phases comparable"
+  },
+  {
+   "group": "Gefyrst",
+   "verdict": "confirmed",
+   "note": "mob visible in both windows in idle, chase, damage and death; phases comparable"
+  },
+  {
+   "group": "Ladybug",
+   "verdict": "confirmed",
+   "note": "mob visible in both windows in idle, chase, damage and death; phases comparable"
+  },
+  {
+   "group": "Manticore",
+   "verdict": "confirmed",
+   "note": "mob visible in both windows in idle, chase, damage and death; phases comparable"
+  },
+  {
+   "group": "Orthrus",
+   "verdict": "confirmed",
+   "note": "mob visible in both windows in idle, chase, damage and death; phases comparable"
+  },
+  {
+   "group": "Puk",
+   "verdict": "confirmed",
+   "note": "mob visible in both windows in idle, chase, damage and death; phases comparable"
+  },
+  {
+   "group": "Sabotender",
+   "verdict": "confirmed",
+   "note": "mob visible in both windows in idle, chase, damage and death; phases comparable"
+  },
+  {
+   "group": "Ungeweder",
+   "verdict": "confirmed",
+   "note": "mob visible in both windows in idle, chase, damage and death; phases comparable"
+  },
+  {
+   "group": "Wyvern",
+   "verdict": "confirmed",
+   "note": "mob visible in both windows in idle, chase, damage and death; phases comparable"
+  },
+  {
+   "group": "Pyxis",
+   "verdict": "confirmed",
+   "note": "static chest visible in both; tips over on death in both"
+  },
+  {
+   "group": "Amoeban",
+   "verdict": "confirmed",
+   "note": "small mob but visible in both in all phases; Quake and miss lines match"
+  },
+  {
+   "group": "Limule",
+   "verdict": "confirmed",
+   "note": "tiny hovering mob, visible at the same place in both in every phase; weakest of the confirmed rows"
+  },
+  {
+   "group": "Murex",
+   "verdict": "confirmed",
+   "note": "tiny mob, visible at the same place in both in every phase; weakest of the confirmed rows"
+  },
+  {
+   "group": "Clionid",
+   "verdict": "doubtful",
+   "note": "mob absent from both windows in damage and death (dense 8-frame sampling of both phases); only idle and chase supported. Scorecard row annotated, group re-queued in the runsheet."
+  }
+ ]
+}

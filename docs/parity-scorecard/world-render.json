@@ -4929,9 +4929,9 @@
    "scenario": "Monster family clionid (Abyssea - Altepa Desert_Clionid 17670155, model 2380): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06 | survey-67d9-w48 crop audit: mob absent from both windows in the damage and death phases; only idle and chase supported, re-run needed (kuluu-next-w7r7)",
    "reason_class": null,
-   "reason": "Same small flyer idle and approach in both clients. From the damage phase on, the mob is not visible in either client (it stays behind the player model). The chat shows Blaze Spikes and the fall line in both. Death pose is therefore not compared."
+   "reason": "Same small flyer idle and approach in both clients. From the damage phase on, the mob is not visible in either client (it stays behind the player model). The chat shows Blaze Spikes and the fall line in both. Death pose is therefore not compared. AUDIT w48: in the damage and death captures neither window shows the clionid (it left frame after chase), so melee, hit and death phases are not compared. Group re-queued in the w7r7 runsheet."
   },
   {
    "family": "world-render",
