@@ -257,6 +257,24 @@ fn sub_packet_events_with_kind_cache(
     self_char_id: u32,
     kinds: &mut std::collections::HashMap<u32, CachedEntityKind>,
 ) -> Vec<AgentEvent> {
+    sub_packet_events_with_npc_names(
+        opcode,
+        body,
+        names,
+        self_char_id,
+        kinds,
+        &mut NpcNameResolver::new(None),
+    )
+}
+
+fn sub_packet_events_with_npc_names(
+    opcode: u16,
+    body: &[u8],
+    names: &ffxi_dat::autotranslate_names::InstalledNames,
+    self_char_id: u32,
+    kinds: &mut std::collections::HashMap<u32, CachedEntityKind>,
+    npc_names: &mut NpcNameResolver,
+) -> Vec<AgentEvent> {
     let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
     handle_sub_packet(
         &framing::SubPacket {
@@ -278,7 +296,7 @@ fn sub_packet_events_with_kind_cache(
         &mut 0,
         &mut Position::default(),
         &mut false,
-        &mut NpcNameResolver::new(None),
+        npc_names,
         &mut EmoteTextResolver::new(None),
         names,
         &mut treasure::SysMesResolver::new(None),
@@ -9376,4 +9394,55 @@ fn roe_active_log_keeps_every_slot_in_order() {
         kuluu_snapshot::RoeLogSlot { id: 3106, count: 0 }
     );
     assert_eq!(log.slots[0], kuluu_snapshot::RoeLogSlot::default());
+}
+
+/// Dremi's 0x00E spawn in Escha - Ru'Aun (zone 289), as the trial server sends
+/// it: send_flag 0x57 with the name bit clear, an equipped Hume look, and no
+/// untargetable or visibility-gate bit. The zone's NPC-name list is its only
+/// name source. Without that name Kuluu drew no plate and `/target Dremi`
+/// matched nothing, while the reference names and targets it
+/// (docs/escha-provider-paired-observations-survey-131d-w43-20261205.json).
+#[test]
+fn nameless_npc_spawn_above_zone_255_is_named_from_the_dat_and_targetable() {
+    const DREMI: u32 = 0x0112_12EF;
+    // Zone 289's name list is file 86524 (ROM/337/66.DAT on 30261102_0). The
+    // guard names the file directly, so a wrong file rule in the resolver
+    // fails this test instead of skipping it.
+    const RU_AUN_NAME_LIST_FILE_ID: u32 = 86_524;
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    if root.resolve(RU_AUN_NAME_LIST_FILE_ID).is_err() {
+        eprintln!("skipping: this install has no Escha - Ru'Aun NPC-name list");
+        return;
+    }
+    let body = hex_bytes(
+        "ef121201ef025700000020c1000008c20000e6c30100000032326400001b0000000000200000\
+         00000000000001000a0204102320093009400c5000600070000000000000",
+    );
+    let events = sub_packet_events_with_npc_names(
+        ffxi_proto::map::s2c::CHAR_NPC,
+        &body,
+        &ffxi_dat::autotranslate_names::InstalledNames::default(),
+        0,
+        &mut std::collections::HashMap::new(),
+        &mut NpcNameResolver::new(Some(std::sync::Arc::new(root))),
+    );
+    let mut state = crate::state::SessionState::default();
+    for event in &events {
+        state.apply_event(event);
+    }
+    let entity = state
+        .entities
+        .iter()
+        .find(|entity| entity.id == DREMI)
+        .map(crate::wire_translate::entity_to_wire)
+        .expect("the spawn upserts Dremi");
+
+    assert_eq!(entity.name.as_deref(), Some("Dremi"));
+    assert_eq!(entity.kind, kuluu_snapshot::EntityKind::Npc);
+    assert!(entity.is_targetable());
+    assert!(entity.is_cycle_candidate());
+    assert!(!entity.overhead_name_hidden());
+    assert!(!entity.is_invisible());
 }
