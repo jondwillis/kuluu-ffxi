@@ -1,0 +1,20 @@
+{
+ "actor": "impl-tab-w51",
+ "date": "2026-12-06",
+ "beads": ["kuluu-next-bxoa", "kuluu-next-f6s0.37.1"],
+ "provenance": "synthetic provider (not LSB-produced behaviour); local server slot 3; reference 4cb22de baseline, build/reference-november, --skip-agreement, 1280x720, Surveyfour (charid 15); Kuluu origin/kuluu-main 8bc23ee6 detached worktree, debug build, fps cap 15, Surveyfoun (charid 16). Frames in artifacts/impl-tab-w51/ (not tracked).",
+ "driving_reference_tab": "Control keys command {keys:[tab]} works (default hold). The earlier 'no target' runs were not a key problem: reference Tab is facing-dependent (it selects what the character faces), and Escape clears the Target window name (the id field stays stale, read the name). Turn with numpad6/numpad4 (hold_ms 100 is about 0.29 rad) and read xi.game.target_window through scripts/reference_target.py --read.",
+ "setup": "Southern San d'Oria (230). Static NPC Fulchia (id 17719323, index 27) at (158.522, 164.928, -2). The other player's character is placed at exactly that point with !pos 158.522 -2 164.928 230 (reference entities lists both at distance 10.028, same x/y/z). The observer stands at (158.5, 154.9, -2) facing the pair, 10 yalms away. Swapped roles for the two halves: Kuluu observer with the reference char on Fulchia; reference observer with the Kuluu char on Fulchia. The NPC does not move, so the tie lasts for the whole trial.",
+ "results": {
+  "kuluu_first_tab": "6 of 6 (Escape twice, then Tab) select Fulchia (target.id 17719323), not the player (id 15).",
+  "reference_first_tab": "6 of 6 at heading -1.47 select the player Surveyfoun; a sweep of headings -2.33 to -0.89 gave the player each time (-0.61 and wider angles gave Fulchia or other NPCs).",
+  "kuluu_enter_no_target": "5 of 5 select the player (id 15).",
+  "reference_enter_no_target": "5 of 5 select the player Surveyfoun, no menu opened.",
+  "near_miss": "With the player 0.028 yalm nearer than the NPC (158.5 vs 158.522) Kuluu Tab selected the player, so Kuluu orders by distance and breaks an exact tie to the non-player."
+ },
+ "scoring": {
+  "Enter selects an initial target with an overlapping player and NPC": "Both clients pick the player for an exact overlap, so this trial matches. The older capture (ref-sh103 lj-e.png: reference picked the NPC) disagrees and is unexplained (different zone, not an exact tie, facing not recorded); row left different/needs-fix pending a repeat of that geometry.",
+  "Tab with an exact overlapping player and NPC selects the player first": "New row, different, needs-fix. Reference picks the player, Kuluu picks the NPC; the Kuluu tie-break from 10b13c21 (coincident non-player before player) is opposite to the reference."
+ },
+ "cleanup": "Kuluu client exited via /shutdown. Reference exited after the same /shutdown plus one reference_stop.py call; both processes confirmed gone. Local slot 3 lock release and leases released by the actor; no character UPDATE needed (slot database is discarded)."
+}

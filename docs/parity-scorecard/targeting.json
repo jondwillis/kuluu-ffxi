@@ -152,9 +152,9 @@
    "scenario": "Enter selects an initial target with an overlapping player and NPC",
    "status": "different",
    "bead": "kuluu-next-f6s0.37.1",
-   "evidence": "ref-sh103/nat-sh102 pairs/lj-e.png: Enter with no target picks the NPC in the reference and the player in Kuluu",
+   "evidence": "ref-sh103/nat-sh102 pairs/lj-e.png: Enter with no target picks the NPC in the reference and the player in Kuluu; docs/first-tab-exact-overlap-paired-impl-tab-w51-20261206.json: exact overlap on Fulchia in S. San d'Oria, Enter picks the player in both (5/5 each), so the old reference NPC result is unexplained",
    "reason_class": "needs-fix",
-   "reason": "From no target, Enter selects the NPC in the reference and the player in Kuluu. Tab ordering was not established by this capture.",
+   "reason": "From no target, Enter selects the NPC in the reference and the player in Kuluu. Tab ordering was not established by this capture. Re-trial 2026-12-06 with an exact overlap showed both pick the player; repeat the lj-e geometry before scoring.",
    "identity": "november"
   },
   {
@@ -595,6 +595,16 @@
    "evidence": "docs/mobhere-draw-status-exp-paired-impl-bxoa-w40-20261206.json; synthetic provider (not LSB-produced behaviour); ref 4cb22de baseline, Kuluu origin/kuluu-main 052a5df0",
    "identity": "november",
    "reason": "Forest Funguar 17187262 after !mobhere in West Ronfaure: Kuluu draws model and plate by 1.5 s with the reference layout (plate above model). The w2 report of an undrawn model did not reproduce. First-Tab order is not scored: the reference Tab gave no target through control in three runs."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Tab with an exact overlapping player and NPC selects the player first",
+   "status": "different",
+   "bead": "kuluu-next-bxoa",
+   "evidence": "docs/first-tab-exact-overlap-paired-impl-tab-w51-20261206.json (reference 4cb22de baseline, Kuluu 8bc23ee6, synthetic provider): reference first Tab picks the player 6/6, Kuluu picks the static NPC 6/6",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu breaks an exact distance tie toward the non-player (10b13c21); the reference picks the player.",
+   "identity": "november"
   }
  ]
 }
