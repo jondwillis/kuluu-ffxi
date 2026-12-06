@@ -6351,6 +6351,188 @@
    "needs": [
     "kuluu-next-w7r7.18"
    ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family chapuli (Ceizak Battlegrounds Fernfelling_Chapuli 17846316): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients draw the grey hopper at 10 yalms, hop in beside the player in the same frames and melee lines print."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family chapuli (Ceizak Battlegrounds Fernfelling_Chapuli 17846316): Sensilla Blades (useMobAbility 2946), forced skill (dense 30 fps)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients show the ground fire burst and the flame column on the player at the same stage of the skill."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family chapuli (Ceizak Battlegrounds Fernfelling_Chapuli 17846316): death reaction and despawn (setHP 0, dense 30 fps, 24 s)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients show the hopper fall and lie. At despawn the reference corpse fades out at about 17 to 19 s; Kuluu keeps it opaque to about 19 s and removes it in one frame. Absolute timing is inside the Kuluu offset error; the missing fade is the difference."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family green_mantid (Ceizak Battlegrounds Frenzied_Mantis 17846360): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients draw the green mantis with raised forelegs; it holds its stand in both and casts an area skill with a swirl in both."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family green_mantid (Ceizak Battlegrounds Frenzied_Mantis 17846360): Raptorial Claw (useMobAbility 2752), forced skill (dense 30 fps)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients show the mantis rear, flash orange, then a green crescent slash across the player; Kuluu offsets carry about 1 s of error."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family green_mantid (Ceizak Battlegrounds Frenzied_Mantis 17846360): death reaction and despawn (setHP 0, dense 30 fps, 24 s)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients show the mantis collapse onto its side. The reference corpse turns translucent at 18 s and is gone by 19 s; Kuluu stays opaque to 20 s then pops out. Missing fade."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family blue_velkk (Ceizak Battlegrounds Velkk_Torturer 17846573): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients draw the purple lizard with the spiked crest, it walks in and strikes the player in the same frames."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family blue_velkk (Ceizak Battlegrounds Velkk_Torturer 17846573): Death Spin (useMobAbility 2989), forced skill (dense 30 fps)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.2"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Reference: tan dust ring bursts around the mob, then a gold ring appears on the player. Kuluu: a vertical light column on the player and no dust ring."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family blue_velkk (Ceizak Battlegrounds Velkk_Torturer 17846573): death reaction and despawn (setHP 0, dense 30 fps, 24 s)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients show the lizard drop and lie. Reference corpse is gone by 18 s; Kuluu still draws it at 18 s and removes it by 19 s with no fade."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family leafkin (Ceizak Battlegrounds Mischievous_Leafkin 17846572): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients draw the small green leaf creature, it hops to the player's side and hits; same stand."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family leafkin (Ceizak Battlegrounds Mischievous_Leafkin 17846572): Sacred Caper (useMobAbility 2979), forced skill (dense 30 fps)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.2"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Reference: the mob glows green, then a gold-white starburst on the player. Kuluu: green sparkle then a green vine swirl on the player; effect colour and shape differ."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family twitherym (Ceizak Battlegrounds Careening_Twitherym 17846326): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients draw the purple butterfly swarm, it flutters to the player and hits in the same frames."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family twitherym (Ceizak Battlegrounds Careening_Twitherym 17846326): Slice 'n Dice (useMobAbility 2951), forced skill (dense 30 fps)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients show the swarm sparkle, then a golden oval glow around the player."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family twitherym (Ceizak Battlegrounds Careening_Twitherym 17846326): death reaction and despawn (setHP 0, dense 30 fps, 24 s)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "The butterfly body is a particle swarm: both clients drop it within 3 s with no corpse, and the nameplate fades at 19 to 20 s in both."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family heartwing (Ceizak Battlegrounds Cornered_Heartwing 17846571): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients draw the small flower-stem body; it holds position in both and casts a spell at about 9 s in both (the cast visuals are not scored here)."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family heartwing (Ceizak Battlegrounds Cornered_Heartwing 17846571): Ancestral Banishment (useMobAbility 2983), forced skill (dense 30 fps)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients show a leaf-shard spray from the mob and a glint on the player."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family lapinion (Ceizak Battlegrounds Twigtrip_Lapinion 17846295): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients draw the orange rabbit, it runs in beside the player and strikes; same stand."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family lapinion (Ceizak Battlegrounds Twigtrip_Lapinion 17846295): Foot Kick (useMobAbility 257), forced skill (dense 30 fps)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients show the rabbit leap and a kick; damage lines and number appear in both."
   }
  ]
 }
