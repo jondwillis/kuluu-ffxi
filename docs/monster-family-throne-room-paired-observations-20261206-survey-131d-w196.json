@@ -1,0 +1,33 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.17",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.26"
+ ],
+ "actor": "survey-131d-w196",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (local slot 3; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de1 baseline, game 30261102_0",
+  "kuluu": "target/debug/kuluu saved profile"
+ },
+ "method": "Throne Room (165), which has no usable spawn path here, so synmob seeded one model at a time with a map restart, both clients relogged, hop to zone 230 and back, then both characters player:setPos(-470,-167,-240,0), HP mod raised, and !synmob spawned a level 1 aggressive Synmob 4 yalms east. A first pass at the default zone-in point (114,0,-6) put both characters outside the arena floor and was discarded. Captures about 2 s apart through melee, then GetMobByID(id):setHP(0) and captures to about 30 s after the death line. Contact sheets build/survey-131d-w196/keep/<tag>_ref.jpg and <tag>_kuluu.jpg (git-ignored).",
+ "results": {
+  "galks Zeid 146": "model, idle, melee matched; nameplate lingers (w7r7.18)",
+  "galks Shadow_of_Rage 772": "model, idle, melee matched; nameplate lingers (w7r7.18)",
+  "shadow_lord 789": "Kuluu pink and white glow in idle and after death (w7r7.26)",
+  "moogle Riko 2366": "Kuluu blue swirl in idle and after death, nameplate lingers (w7r7.26, w7r7.18)",
+  "moogle Henchman 2365": "unscored: tiny body hidden behind the player in both clients"
+ },
+ "unscored": {
+  "chase-in": "synmob spawns the mob already attacking",
+  "corpse fade": "not resolvable at 2 s spacing (w7r7.12)",
+  "forced skill": "not run",
+  "moogle 2365": "still unpaired; needs a camera or offset that shows the small body",
+  "galks 146 leg": "a test spawn left a second Synmob galka standing beside the killed one"
+ },
+ "harness_finding": "scripts copied from survey-131d-w192 ran synmob --no-restart against local slot 1, not the worker's slot, in two runs (the first galka 146 pass before correction); this inserted pool and group rows for zone 165 in another worker's slot 1 database. The rows are inert outside zone 165 and a lock release restores the baseline. The script was corrected before the scored runs.",
+ "cleanup": "reported by survey-131d-w196"
+}

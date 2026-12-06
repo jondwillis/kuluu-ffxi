@@ -7150,6 +7150,105 @@
    "needs": [
     "kuluu-next-w7r7.18"
    ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family galks (Zeid model 146): model, idle and melee (Throne Room, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-throne-room-paired-observations-20261206-survey-131d-w196.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w196 2026-12-06",
+   "reason": "Same galka body, stance and melee in both clients; two Synmob galkas were present (a test spawn was not removed), both identical in both clients; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family galks (Zeid model 146): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Throne Room, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-throne-room-paired-observations-20261206-survey-131d-w196.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w196 2026-12-06",
+   "reason": "Same fall and body removal in both clients. The reference drops the grey Synmob nameplate with the body within about 8 to 10 s after the death line; Kuluu keeps it at the corpse spot to the end of the 30 s capture. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family galks (Shadow_of_Rage model 772): model, idle and melee (Throne Room, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-throne-room-paired-observations-20261206-survey-131d-w196.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w196 2026-12-06",
+   "reason": "Same tall dark blue body and sword stance in both clients; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family galks (Shadow_of_Rage model 772): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Throne Room, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-throne-room-paired-observations-20261206-survey-131d-w196.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w196 2026-12-06",
+   "reason": "Same fall and body removal in both clients. The reference drops the grey Synmob nameplate with the body within about 8 to 10 s after the death line; Kuluu keeps it at the corpse spot to the end of the 30 s capture. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family shadow_lord (Shadow_Lord_1 model 789): model, idle and melee (Throne Room, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-throne-room-paired-observations-20261206-survey-131d-w196.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w196 2026-12-06",
+   "reason": "Same dark armoured body and sword in both clients, but Kuluu draws a pulsing pink and white glow blob beside the weapon that the reference does not; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.26"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family shadow_lord (Shadow_Lord_1 model 789): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Throne Room, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-throne-room-paired-observations-20261206-survey-131d-w196.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w196 2026-12-06",
+   "reason": "Same fall and body removal, but Kuluu keeps the pulsing glow at the corpse spot to the end of the 30 s capture; the reference shows nothing after the body.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.26"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family moogle (Riko_Kupenreich model 2366): model, idle and melee (Throne Room, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-throne-room-paired-observations-20261206-survey-131d-w196.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w196 2026-12-06",
+   "reason": "Same cream moogle body in both clients, but Kuluu draws swirling blue and white ribbons around it that the reference does not; the reference draws an orange ball on the head; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.26"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family moogle (Riko_Kupenreich model 2366): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Throne Room, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-throne-room-paired-observations-20261206-survey-131d-w196.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w196 2026-12-06",
+   "reason": "Same fall and body removal, but Kuluu keeps the blue swirl at the corpse spot to the end of the capture and keeps the Synmob nameplate. The reference drops the grey Synmob nameplate with the body within about 8 to 10 s after the death line; Kuluu keeps it at the corpse spot to the end of the 30 s capture. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.26",
+    "kuluu-next-w7r7.18"
+   ]
   }
  ]
 }
