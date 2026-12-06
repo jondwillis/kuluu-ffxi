@@ -315,7 +315,7 @@ pub struct TerrainContactPlacement {
 pub enum SeedResolution {
     /// Wire z of the floor the seed lands on.
     Floor(f32),
-    /// Up-facing surfaces exist, but only beyond the fall reach below the seed.
+    /// Up-facing surfaces exist, but only beyond the seed's reach above and below it.
     Floorless,
     /// No up-facing surface in the column.
     Unresolved,
@@ -550,20 +550,25 @@ const STEP_UP_REACH_EPSILON: f32 = 5e-4;
 /// recorded seed.
 const GROUND_SEED_START_OFFSET: f32 = MAP_QUERY_START_OFFSET;
 /// Farthest a floor may lie below the seed and still catch it when no nearer
-/// surface above competes. Measured, not
-/// decoded: at Gustaberg x -290 z 380 (floor 39.968) the reference snapped at
-/// 13.93 above the floor and held at 14.03 (docs/floorless-hold-threshold-paired-impl-thr-w56-20261206.json).
-/// Zeruhn Mines snapped from 14.8, so 14.0 is a lower bound there, not exact.
+/// surface above competes. Not decoded, and not set by a threshold scan. In
+/// Zeruhn Mines (`!pos -100 Y -25 172`, floor wire z 5.5) the reference reached the
+/// floor from 13.5 and 14.8 below the seed
+/// (docs/gustaberg-kt-river-held-pose-paired-survey-67d9-p88-20261205.json,
+/// `zeruhn_ceiling_hold`). This value still holds the 14.8 seed. The Gustaberg
+/// scan bounds [`GROUND_SEED_UP_REACH`], not this reach: those seeds lie under their floor.
 const GROUND_SEED_FAR_DOWN_REACH: f32 = 14.0;
 /// Fall window used while a surface above the seed competes: a recorded seed
 /// with a floor 3.9 above and one 12.5 below was caught by the one above, and a
 /// seabed 6 below still wins over a dock 4 above. Reuses the map-number reach.
 const GROUND_SEED_DOWN_REACH: f32 = MAP_QUERY_DOWN_REACH;
-/// Farthest a surface above the seed may lie and still catch it. The recorded
-/// catches are 2.2 to 3.9 yalms above; a plateau 62.5 above the North Gustaberg
-/// seed is held over, not climbed to. Not measured; kept at the former 9.49
-/// bound, independent of the fall reach.
-const GROUND_SEED_UP_REACH: f32 = 9.49;
+/// Farthest a surface above the seed may lie and still catch it. At North
+/// Gustaberg x -290 z 380 the collision floor is at wire z 39.5. The reference
+/// snapped up to it from seed z 53.9 (14.4 below it) and held at 54.0 (14.5 below)
+/// (docs/floorless-hold-threshold-paired-impl-thr-w56-20261206.json). A plateau
+/// 62.5 above a seed in the same column is held under, not climbed to. The value
+/// equals the map-number up segment, which fits the scan; the placement cast
+/// itself is not decoded.
+const GROUND_SEED_UP_REACH: f32 = MAP_QUERY_UP_REACH;
 
 /// Map-number query segments, in yalms from the feet
 /// ([`MzbCollisionGeometry::map_number_at`]; FFXiMain VA 0x101827A0).
@@ -913,10 +918,10 @@ impl MzbCollisionGeometry {
         }
     }
 
-    /// [`Self::ground_seed_wire_z`] that tells a seed over only a far floor from one
-    /// with no up-facing surface. The reference keeps the placed height and refuses
-    /// travel there (a 62-yalm drop at Gustaberg), so the far floor does not catch it.
-    /// A nearer surface above the seed still wins, within `GROUND_SEED_UP_REACH`.
+    /// [`Self::ground_seed_wire_z`] that tells a seed with only out-of-reach floors
+    /// from one with no up-facing surface. The reference keeps the placed height and
+    /// refuses travel there (62.5 under the Gustaberg plateau), so that floor does not
+    /// catch it. A nearer surface above the seed still wins, within `GROUND_SEED_UP_REACH`.
     pub fn ground_seed_resolution(&self, x: f32, y: f32, z: f32) -> SeedResolution {
         let seed_y = -z;
         let mut above: Option<f32> = None;
@@ -4231,7 +4236,6 @@ pub(crate) mod ground_tests {
 
     #[test]
     fn a_placed_seed_snaps_to_a_floor_13_9_below_and_holds_over_one_14_1_below() {
-        // Reference, Gustaberg: snap at 13.93 above the floor, hold at 14.03.
         let snap = slabs(&[(-13.9, Vec3::Y)]);
         assert!(matches!(
             snap.ground_seed_resolution(0.0, 0.0, 0.0),
@@ -4241,6 +4245,17 @@ pub(crate) mod ground_tests {
         let both = two_floors(-12.5, 3.9);
         assert!((both.ground_seed_wire_z(0.0, 0.0, 0.0).unwrap() + 3.9).abs() < 1e-3);
         let hold = slabs(&[(-14.1, Vec3::Y)]);
+        assert_eq!(
+            hold.ground_seed_resolution(0.0, 0.0, 0.0),
+            SeedResolution::Floorless
+        );
+    }
+
+    #[test]
+    fn a_placed_seed_snaps_up_to_a_floor_14_4_above_and_holds_under_one_14_5_above() {
+        let snap = slabs(&[(14.4, Vec3::Y)]);
+        assert!((snap.ground_seed_wire_z(0.0, 0.0, 0.0).unwrap() + 14.4).abs() < 1e-3);
+        let hold = slabs(&[(14.5, Vec3::Y)]);
         assert_eq!(
             hold.ground_seed_resolution(0.0, 0.0, 0.0),
             SeedResolution::Floorless

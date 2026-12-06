@@ -50,3 +50,32 @@ fn gustaberg_empty_column_seed_is_unresolved() {
         SeedResolution::Unresolved
     );
 }
+
+/// `!pos -290 Y 380 106` with Y from 53.0 to 54.0. Wire z grows downward, so these
+/// seeds lie under the only floor in the column (collision hit at wire z 39.5).
+/// The reference snapped up to that floor from Y 53.9 and held at Y 54.0
+/// (docs/floorless-hold-threshold-paired-impl-thr-w56-20261206.json). It read
+/// z 39.968 after the walk, at x -300.3.
+#[test]
+fn gustaberg_seed_under_the_floor_snaps_up_to_14_4_and_holds_at_14_5() {
+    let Some(geom) = collision() else {
+        return;
+    };
+    for seed_z in [48.0f32, 53.0, 53.9] {
+        let resolution = geom.ground_seed_resolution(-290.0, 380.0, seed_z);
+        let SeedResolution::Floor(floor_z) = resolution else {
+            panic!("seed z {seed_z} must snap to the floor above it, got {resolution:?}");
+        };
+        assert!(
+            (floor_z - 39.5).abs() < 0.05,
+            "seed z {seed_z} snapped to {floor_z}"
+        );
+    }
+    for seed_z in [54.0f32, 54.5] {
+        assert_eq!(
+            geom.ground_seed_resolution(-290.0, 380.0, seed_z),
+            SeedResolution::Floorless,
+            "seed z {seed_z} must hold"
+        );
+    }
+}
