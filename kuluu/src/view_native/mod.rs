@@ -333,13 +333,15 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     };
     // FFXI_WINDOW_SIZE=WxH overrides the initial window size — lets scripted
     // verification exercise responsive layouts without OS-level window control.
+    // The default matches the reference launcher's forced 1280x720 window, so
+    // paired captures compare like for like.
     let resolution = std::env::var("FFXI_WINDOW_SIZE")
         .ok()
         .and_then(|s| {
             let (w, h) = s.split_once('x')?;
             Some((w.parse::<u32>().ok()?, h.parse::<u32>().ok()?))
         })
-        .unwrap_or((1280, 800));
+        .unwrap_or((1280, 720));
     // Before DefaultPlugins so these pools win get_or_init and TaskPoolPlugin's
     // create_default_pools no-ops (kuluu-3q8t).
     qos::init_task_pools_with_qos();
