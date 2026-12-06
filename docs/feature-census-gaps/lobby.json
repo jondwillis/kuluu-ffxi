@@ -83,8 +83,7 @@
     "provider": "synthetic-provider",
     "reachable_on_xi_trial": "no until a synthetic lobby provider answers 0x21/0x22",
     "staging": "Synthetic lobby provider with a second world accepting creation."
-   },
-   "needs": "kuluu-next-f6s0.32.15"
+   }
   },
   {
    "family": "lobby",
