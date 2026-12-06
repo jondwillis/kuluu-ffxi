@@ -1071,6 +1071,9 @@
     "config: Config > Effects: Monster->party OFF and ON with Damage Display Log show incoming hit and miss lines on a party member and no popups",
     "config: Config > Effects: Monster->party OFF and ON with Damage Display Screen show incoming hit and Miss! popups on a party member and keep the log free of battle lines",
     "config: Config > Effects: Monster->you ON removes the hare's hit burst and keeps the damage popup and lines under Damage Display Both"
+   ],
+   "needs": [
+    "kuluu-next-vxne.53"
    ]
   },
   {
