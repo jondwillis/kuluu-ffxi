@@ -341,5 +341,44 @@ class ActorFlagsTest(unittest.TestCase):
             self.assertEqual(word(addr), expected, f"{addr:#x}")
 
 
+def se_reply(flag, sig=None):
+    return {"sig": sig or [w for _, w in PIN["se_concurrency"]["signature"]], "flag": flag}
+
+
+class SeConcurrencyTest(unittest.TestCase):
+    def test_template_reads_only(self):
+        code = rb.build_se_concurrency_code(PIN)
+        self.assertNotIn("@", code)
+        self.assertIn(str(PIN["se_concurrency"]["flag"]), code)
+        for word in ("write_", "alloc", "ffi."):
+            self.assertNotIn(word, code)
+
+    def test_flag_value_and_raise(self):
+        self.assertEqual(rb.se_concurrency_of(se_reply(0), PIN), {"flag": 0, "raised": False, "raised_limit": 20})
+        self.assertTrue(rb.se_concurrency_of(json.dumps(se_reply(1)), PIN)["raised"])
+
+    def test_signature_mismatch_and_bad_shape_fail_closed(self):
+        with self.assertRaises(rb.ReadbackError):
+            rb.se_concurrency_of(se_reply(1, sig=[1, 2, 3, 4]), PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.se_concurrency_of({"sig": []}, PIN)
+
+    def test_other_pin_refused(self):
+        with self.assertRaises(rb.ReadbackError):
+            rb.build_se_concurrency_code({})
+
+    def test_over_control_port(self):
+        port, seen = serve(lambda code: json.dumps(se_reply(1)))
+        self.assertTrue(rb.read_se_concurrency(rb.Control(port), PIN)["raised"])
+        self.assertEqual(len(seen), 1)
+
+    def test_signature_words_match_the_pinned_image(self):
+        word = image_word_reader()
+        if word is None:
+            self.skipTest("pinned unpacked image not generated")
+        for addr, expected in PIN["se_concurrency"]["signature"]:
+            self.assertEqual(word(addr), expected, f"{addr:#x}")
+
+
 if __name__ == "__main__":
     unittest.main()
