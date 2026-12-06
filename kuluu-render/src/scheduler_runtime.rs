@@ -6229,9 +6229,6 @@ impl Plugin for SchedulerRuntimePlugin {
                 )
                     .chain(),
             );
-            // After the tick that reports an event routine's finish, so `clos` starts the same frame
-            // an `open` routine ends.
-            app.add_systems(Update, close_opened_objects.after(tick_active_schedulers));
             // The actor's own authored motion, stored as it is fired. Animation mode first: it selects the
             // family every later id in that routine resolves against, then come the orientation hold and
             // the queued turn and rotation drive each actor collects — none of these integrates anything
@@ -6281,7 +6278,11 @@ impl Plugin for SchedulerRuntimePlugin {
             );
             app.add_systems(
                 Update,
-                (apply_cutscene_actor_cues, release_cutscene_actors)
+                (
+                    apply_cutscene_actor_cues,
+                    close_opened_objects,
+                    release_cutscene_actors,
+                )
                     .chain()
                     // An event routine whose cue arrived with the end must be in place before
                     // the end decides what to remove.
