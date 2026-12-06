@@ -1,0 +1,36 @@
+{
+ "actor": "survey-131d-w104",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-zm81.14",
+ "gap": "Orchestrion song list pages 2 to 4 contents on Kuluu: track names and locked rows",
+ "identities": {
+  "reference": "build/reference-november (pin 4cb22de1, game 30261102_0), baseline profile, 1280x720, control port 54404, char 7 Shadecheck (account jwref1102)",
+  "kuluu": "target/debug/kuluu built 2026-12-05 15:20, sha256 154c4cce494fcd8a..., repo HEAD dbe661b4 at launch, minimal-ui 30 FPS, key-drive 55904, char 8 Shadenative (account jwnat1102)",
+  "server": "xi-trial shared; only leased chars 7 and 8 changed"
+ },
+ "fixture": {
+  "staging": "Orchestrion (426) inserted by SQL into Mog Safe location 1 slot 1 of chars 7 and 8 with the w59 placed extra 004000000000040009000000000000000000000000000000; chars.moghouse set to own charid, pos_zone 230. !pos 0 0 -4. Key items 2152-2154 first, then 2341, 2342, 2564, 2790-2792, 3136, 3191, 3226-3228, 3268, 3329-3332, 3344, 3350, 3360 by !addkeyitem on both. Both chars keep their pre-existing key items (same blob on 7 and 8).",
+  "restore": "build/survey-131d-w104/restore.sql from before.txt; after.txt equals before.txt for both chars, no item 426; both clients exited, no session rows.",
+  "notes": "The directly inserted placed extra worked; the Curator was offered on both clients. Reference Tab targeting needed a second Tab after the first dialog attempt."
+ },
+ "inputs": "Talk (Kuluu /target Symphonic Curator, reference Tab, Enter), Enter, Down+Enter on Orchestrion, then Down presses with a capture every 3 rows (reference 3-row window shows 3 rows), Enter on Next page to open each page. Two passes: all rows locked except the first key items (3 sheets), then with the full key item set.",
+ "observed": {
+  "locked_pass": {
+   "page1": "Both: 11 named tracks (Mog House to Sarutabaruta) then 5 locked rows and Next page.",
+   "page2": "Both: 16 locked rows, Previous page, Next page.",
+   "page3": "Both: 16 locked rows, Previous page, Next page.",
+   "page4": "Both: 7 locked rows (reference count by Up presses from Previous page to Don't change: 8), Previous page only."
+  },
+  "full_key_items_pass": {
+   "page1": "Both: 16 tracks Mog House ... Tu'Lia, Next page.",
+   "page2": "Both: Awakening, Belief, A Realm of Emptiness, Distant Worlds, Forever Today, ???, Awakening (FFRK Ver.), Full Speed Ahead!, The Celestial Capital - Al'Taieu, The Grand Duchy of Jeuno, Ru'Lude Gardens, Devils' Delight, Griffons Never Die, Thunder of the March, Stargazing, Autumn Footfalls, Previous page, Next page.",
+   "page3": "Both: Echoes of a Zephyr, The Cosmic Wheel, The Destiny Destroyers, Hume Male, Hume Female, Elvaan Male, Elvaan Female, Tarutaru Male, Tarutaru Female, Mithra, Galka, Jeuno - Starlight Celebration -, Dash de Chocobo, Circuit de Chocobo, Run Chocobo Run!, Choc-a-bye Baby, Previous page, Next page.",
+   "page4": "Both: Bustle of the Capital, Jeweled Boughs, Bandits' Market, Illusions in the Mist, Fighters of the Crystal, ???, ???, Previous page (no Next page).",
+   "navigation": "Cursor opens each page on Don't change at all in both; Don't change at all returns to the instrument query."
+  },
+  "differences": "None in names, order or lock state. This disagrees with the stored 2026-12-03 reference half (page 2 row 8 ???, page 4 with 11 locked rows) and with w103's Kuluu half compared against it: with the same key items on both clients today the reference also shows Full Speed Ahead! and 2 locked rows on page 4, so the stored half came from a fixture with fewer key items. Kuluu window: a centred 16-row 'Symphonic Curator' panel, including for the instrument query; its last rows (Next page) sit under the chat log on pages 2 and 3. w59 saw the 3-row bottom-left window on its build, so this binary may predate or lack 2ebbff05; not resolved here.",
+  "not_observed": "Track selection and playback on pages 2 to 4."
+ },
+ "score": "matched for pages 2 to 4 contents under an equal fixture",
+ "frames": "build/survey-131d-w104/pair/pg*_*, pu*_*, montages build/survey-131d-w104/mu1-4.png (not tracked)"
+}

@@ -295,12 +295,12 @@
   {
    "family": "audio",
    "scenario": "Orchestrion song list: Next page and Previous page open pages 2 to 4 (16 tracks per page, page 4 has 5 named tracks and 11 locked rows)",
-   "status": "different",
-   "bead": "kuluu-next-zm81.36",
-   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#observed.reference (survey-19ec-sp2); docs/survey-131d-w103-retrial-observations-20261205.json",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/orchestrion-pages-survey-131d-w104-20261205.json (survey-131d-w104, paired live; frames build/survey-131d-w104/pair, not tracked); docs/survey-131d-w103-retrial-observations-20261205.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-05 (survey-131d-w103, build dbe661b4): Next page and Previous page open pages 2-4 in Kuluu, 16 tracks on pages 2 and 3, cursor on Don't change at all, page 3 matches. Remaining differences: page 2 row 8 reads Track: Full Speed Ahead! (reference ???), and page 4 has 5 named plus 2 locked rows (reference 11). Owner kuluu-next-zm81.36."
+   "reason_class": null,
+   "reason": "Paired live 2026-12-05 (survey-131d-w104): both clients on the same Mog House fixture and key items, pages 1-4 by Next page and Previous page. Page 2 (16 tracks, Full Speed Ahead! at row 8, one locked row), page 3 (16 tracks, Choc-a-bye Baby last) and page 4 (5 named tracks, 2 locked rows, Previous page only) read identically in order, names and lock state. The stored reference rows (row 8 locked, page 4 with 11 locked) came from a fixture with fewer key items, so the earlier compare was unpaired. Kuluu draws all rows in a 16-row panel in that build; window shape is a separate row."
   },
   {
    "family": "audio",
