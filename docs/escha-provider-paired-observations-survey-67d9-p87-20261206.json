@@ -1,0 +1,43 @@
+{
+ "worker": "survey-67d9-p87",
+ "date": "2026-12-06",
+ "host": "JonathaMini8044 (Mac mini)",
+ "label": "local lock-server copy, slot 1 (ports 57441,57440,57011,57012); synthetic provider fixture dremi-talk-9700-9704 (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "4cb22de1 baseline, game 30261102_0, control port 54387",
+  "kuluu": "build/survey-67d9-p87/kuluu, copy of target/idx-pool-1/debug/kuluu built from main 13afda57, --menu-profile baseline --chat-keep-visible, fps cap 15",
+  "pair": "Surveyref (charid 9) and Surveynat (charid 10), zone 289 (-10,-34,-457)"
+ },
+ "members": [
+  {
+   "id": "Dremi vorseal return (vsScen 9)",
+   "setup": "vsScen 9, vsReset 1, Talk, Enter through the intro and two lines, menu row Return vorseals.",
+   "reference": "Menu row after View grisly trinket notes and Receive vorseals; 'Return which vorseal?' with None of these., 'HP+, MP+: 2.', 'Acc.+, Eva.+: 1.'; choosing HP+, MP+ prints 'I'm fine with taking this back, but you'll lose all its protective effects.' then 'Don't come back here crying for backsies just because you changed your mind, okay?'; 'Return the vorseal?' with Here you go. and No. I still need it., cursor on No.; Here you go. prints 'You feel the vorseal's energy fade away.'; the list reopens with the HP+, MP+ row gone and Acc.+, Eva.+: 1 plus Next page.",
+   "kuluu": "Same rows, same two lines, same prompt with the cursor on No., same fade line, same reopened list. Baseline-profile chat-log text and lower-left menu window.",
+   "frames": "build/survey-67d9-p87/cap/a1 to b8 (git-ignored)",
+   "verdict": "matched"
+  },
+  {
+   "id": "Dremi vorseal purchase chain (vsScen 7)",
+   "setup": "vsScen 7, vsReset 1, Talk, intro, Receive vorseals, HP+, MP+, quantity row '2 seals'.",
+   "reference": "'Which do you choose? (200000 silt)' with No vorseals for now., HP+, MP+: 0/11., Acc.+, Eva.+: 0/11.; 'How many would you like? (200000 silt)' with None for now., '1 seal: 1200 silt.', '2 seals: 2400 silt.'; after the pick '...Looks like it's all here. Here's your new vorseal. That little thing will come in handy, believe me!' then 'The vorseal begins to pulse a vibrant blue!'; the list reopens as 'Which do you choose? (197600 silt)' with HP+, MP+: 2/11 and the cursor kept on that row.",
+   "kuluu": "Same rows, prices, balance, receipt line, pulse line, reopened balance 197600, count 2/11 and cursor row.",
+   "frames": "build/survey-67d9-p87/cap/d1 to e5 (git-ignored)",
+   "verdict": "matched"
+  },
+  {
+   "id": "Dremi vsStatus reactivation after the effect wanes",
+   "setup": "After the purchase: vsStatus 1 and Talk (glows), vsStatus 3 and Talk (wanes), vsStatus 1 and Talk again, vsStatus 3 and Talk again. Target Dremi again before each Talk because the event end clears the target.",
+   "reference": "Each vsStatus 1 prints 'The vorseal begins to glow softly.' and shows the status icon; each vsStatus 3 prints 'The power of your vorseal wanes...' then '<name>'s Vorseal effect wears off.' and the icon clears.",
+   "kuluu": "Glow line and status icon after each vsStatus 1, including the reactivation after the first wane: matched. After vsStatus 3 Kuluu prints the wears-off line (the missing-line defect of survey-67d9-p36 is gone) but BEFORE the wanes line, twice in a row; the reference prints wanes first, then wears off.",
+   "frames": "build/survey-67d9-p87/cap/f1 to g2 (git-ignored)",
+   "verdict": "reactivation glow and icon matched; wears-off line order differs (row 'effect wears-off line after the power wanes' stays different, needs-fix kuluu-next-f6s0.27.17.5)"
+  }
+ ],
+ "not_reachable": "Zone re-entry reactivation. The overlay applies status 602 only through vsStatus and the purchase does not apply it, so no server-side hook ties activation to zone entry or to a purchase.",
+ "incidents": [
+  "The event end clears the reference target and Kuluu target; retarget both before each Talk.",
+  "vsStatus Talk needs no intro lines: Enter right after the target starts the status path."
+ ],
+ "restored": "Both clients exited by /shutdown; local slot 1 server released with database reset; leases and reservation released."
+}

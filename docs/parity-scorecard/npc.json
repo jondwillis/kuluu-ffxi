@@ -2,6 +2,33 @@
  "rows": [
   {
    "family": "npc",
+   "scenario": "Dremi vorseal return: row list, no-refund lines, Return the vorseal? prompt defaulting to No., fade line and reopened list (vsScen 9) (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17",
+   "evidence": "docs/escha-provider-paired-observations-survey-67d9-p87-20261206.json; survey-67d9-p87 2026-12-06: ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p87/kuluu (copy of build from main 13afda57) baseline profile fps cap 15, Mac mini local lock server slot 1, synthetic provider (not LSB-produced behaviour); frames build/survey-67d9-p87/cap (git-ignored)",
+   "reason": "Same Return which vorseal? rows with counts, the two warning lines, the two-row prompt with the cursor on No. I still need it., the 'You feel the vorseal's energy fade away.' line and a reopened list without the returned HP+, MP+ row in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi vorseal purchase chain: quantity prices, receipt and pulse lines, reopened list with silt 197600 and count 2/11 (vsScen 7) (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17",
+   "evidence": "docs/escha-provider-paired-observations-survey-67d9-p87-20261206.json; survey-67d9-p87 2026-12-06: ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p87/kuluu (copy of build from main 13afda57) baseline profile fps cap 15, Mac mini local lock server slot 1, synthetic provider (not LSB-produced behaviour); frames build/survey-67d9-p87/cap (git-ignored)",
+   "reason": "Same Which do you choose and How many would you like rows (1 seal 1200 silt, 2 seals 2400 silt), the same receipt and 'The vorseal begins to pulse a vibrant blue!' lines, and the same reopened list with 197600 silt, HP+, MP+: 2/11 and the cursor kept on the row.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Dremi vsStatus reactivation: glow line and status icon return after the effect wanes (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.17",
+   "evidence": "docs/escha-provider-paired-observations-survey-67d9-p87-20261206.json; survey-67d9-p87 2026-12-06: ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-67d9-p87/kuluu (copy of build from main 13afda57) baseline profile fps cap 15, Mac mini local lock server slot 1, synthetic provider (not LSB-produced behaviour); frames build/survey-67d9-p87/cap (git-ignored)",
+   "reason": "Both clients print 'The vorseal begins to glow softly.' and draw the status icon on each application, including the reapplication after a wane. The overlay applies the status only through vsStatus; zone re-entry is not reachable.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
    "scenario": "NPC dialogue line text and continue marker",
    "status": "matched",
    "bead": null,

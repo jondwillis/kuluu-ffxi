@@ -809,7 +809,7 @@
    "owner_bead": "kuluu-next-f6s0.27.17",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-05 survey-67d9-p36: vsScen 12 vsStatus 3 on the visible chat panel: reference prints the wanes row then 'Surveythrr's Vorseal effect wears off.'; Kuluu panel shows only the wanes row although it emits the mode 191 line (w43 events), so the display location differs (needs-fix kuluu-next-f6s0.27.17.5). Residual: rows below unchanged. Earlier: partial 2026-12-05 survey-131d-w43 (docs/escha-provider-paired-observations-survey-131d-w43-20261205.json): effect-wears-off line mode 191 paired and matched. Dremi Talk unpaired (Kuluu cannot target Dremi, n2df.17). Residual: vsScen 10 effect pages, vsScen 2 to 7 and 9 beyond matched rows. | Earlier: partial 2026-12-05 survey-67d9-p4 (docs/survey-67d9-p4-paired-observations-20261205.json): overlay status call fixed (the image takes addStatusEffect(effect, table)); vsScen 12 with vsStatus 1 and 3 paired in zone 289: both clients print 'The vorseal begins to glow softly.' (7835) with a status icon and 'The power of your vorseal wanes...' (7829); reference also prints the effect-wears-off line, not seen in the Kuluu row. Residual: Kuluu effect-wears-off line and the rows listed below. | Earlier: partial 2026-12-04 survey-a0a0-w24 (9mxi leg I, docs/lock-bundle-9mxi-legI-paired-observations-20261204.json): vsStatus glows and wanes lines with the status icon (effect staged by GM; overlay call missing, kuluu-next-wsf8), vsScen 13 nazar refusal and vsScen 14 nazar query and key item grant matched. Residual: vsScen 10 effect pages (Kuluu read only), vsScen 2 to 7 and 9 beyond rows already matched. Earlier: partial 2026-12-04 survey-a0a0-w11 (9mxi leg H): Shiftrix zone 291 introduction and menu rows matched. vsScen 12 with vsStatus 1 produced no status effect and no glows line in either client (overlay status call unverified; unpaired). Residual: vsStatus 3 wanes line, vsScen 13 and 14 nazar rows, vsScen 10 effect pages (Kuluu read only; reference does not log them), vsScen 2 to 7 and 9 beyond rows already matched. Earlier: partial 2026-12-04 survey-a0a0-w2: vsScen 1 (w56) and vsScen 8 list and page 2 matched, vsScen 10 lead line matched. Earlier: partial: static research docs/escha-vorseal-research-20261202.md; paired trial kuluu-next-f6s0.27.17.2 on lock bundle 9mxi (Kuluu legs need n2df.17)",
+   "state": "scored 2026-12-06 survey-67d9-p87 (docs/escha-provider-paired-observations-survey-67d9-p87-20261206.json): vsScen 9 return completion, vsScen 7 purchase to receipt and pulse lines and reopened list, and glow and icon reapplication after a wane paired and matched. The wears-off line now prints in Kuluu but in reverse order (row stays different, needs-fix kuluu-next-f6s0.27.17.5). Zone re-entry reactivation split to residual \"Escha Ru’Aun Vorseal activation on zone entry and free reactivation after expiry\" (needs kuluu-next-f6s0.27.17.6). Earlier: partial history in docs/feature-census-gaps history.",
    "triage": {
     "fixture_group": "escha-provider",
     "reachable_on_xi_trial": "no: Dremi in escha_ruaun npcs.yaml, no script.",
@@ -834,7 +834,10 @@
     "npc: Dremi vsScen 13 and 14: nazar refusal 7755, query 7757 and key item grant",
     "content: Escha Ru'Aun Vorseal: effect wears-off line after the power wanes (synthetic provider)",
     "npc: Dremi vorseal effect pages: five pages of 4, 4, 4, 3 and 3 lines, 18 category lines and the Spoils+ omission (vsScen 10) (synthetic provider)",
-    "npc: Dremi temporary item purchase: item line, Pay silt prompt defaulting to Maybe not., receipt line and reopened list (vsScen 11) (synthetic provider)"
+    "npc: Dremi temporary item purchase: item line, Pay silt prompt defaulting to Maybe not., receipt line and reopened list (vsScen 11) (synthetic provider)",
+    "npc: Dremi vorseal return: row list, no-refund lines, Return the vorseal? prompt defaulting to No., fade line and reopened list (vsScen 9) (synthetic provider)",
+    "npc: Dremi vorseal purchase chain: quantity prices, receipt and pulse lines, reopened list with silt 197600 and count 2/11 (vsScen 7) (synthetic provider)",
+    "npc: Dremi vsStatus reactivation: glow line and status icon return after the effect wanes (synthetic provider)"
    ],
    "bundle": "kuluu-next-9mxi"
   },
@@ -2152,6 +2155,26 @@
    "scorecard_rows": [],
    "needs": "kuluu-next-yxn4.66",
    "blocker_note": "The item-list window rows need the 0xD4 sub-case 3 descriptors and the 9512 gate is unidentified."
+  },
+  {
+   "family": "content",
+   "scenario": "Escha Ru’Aun Vorseal activation on zone entry and free reactivation after expiry",
+   "basis": "Residual of 'content: Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation' after the purchase, return, glow, wane and reapply rows were paired (survey-67d9-p87 2026-12-06). Square Enix August 2015 update https://forum.square-enix.com/ffxi/threads/47901 describes activation on entry and free reactivation after expiry.",
+   "owner_bead": "kuluu-next-f6s0.27.17.6",
+   "priority": 3,
+   "confidence": "exists",
+   "existing_row": null,
+   "residual_of": "content: Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation",
+   "reachability": "The Dremi overlay applies status 602 only through vsStatus on a Talk. No hook applies it on zone entry or after a purchase, so the re-entry branch cannot run on this fixture.",
+   "needs": "kuluu-next-f6s0.27.17.6",
+   "blocker_note": "A provider hook that applies status 602 with the 7835 line on zone entry does not exist yet; the fixture Bead describes it.",
+   "state": "open: residual split 2026-12-06 (survey-67d9-p87). Leave and re-enter Ru'Aun with the Vorseal active and after expiry; waits for the provider hook.",
+   "triage": {
+    "fixture_group": "escha-provider",
+    "provider": "event-overlay (needs a zone-entry hook)",
+    "reachable_on_xi_trial": "no"
+   },
+   "bundle": "kuluu-next-9mxi"
   }
  ]
 }
