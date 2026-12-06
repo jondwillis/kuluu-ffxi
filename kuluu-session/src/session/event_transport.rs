@@ -10,6 +10,8 @@ pub(crate) enum Drive {
     BackCancel,
     Cancel,
     Choice(u32),
+    /// The reply to an open text-input window; empty text cancels it.
+    Text(String),
     Tick(f32),
     ServerAck,
 }

@@ -173,19 +173,11 @@ pub struct EventTrigger {
 /// The low bits of an entity id are its index in the zone's actor table.
 const ACTOR_INDEX_MASK: u32 = 0x0FFF;
 
-/// The menu opcode whose cases 0x10 and 0x12 open a text-input window.
-const TEXT_INPUT_OPCODE: u8 = 0x71;
-
-/// The opcode a stopping outcome reports. The event panel has no text-input
-/// bar yet, so a text-input request stops the event as an unsupported 0x71
-/// did before the VM ran it. Remove that case when the panel answers with
-/// [`DialogRunner::submit_text`].
-fn stopped_opcode(step: &DialogStep) -> u8 {
-    match step {
-        DialogStep::Stopped(op) => *op,
-        _ => TEXT_INPUT_OPCODE,
-    }
-}
+/// The prompt of an event text-input bar. The pinned reference selects a
+/// fixed string by window type 1 to 5 and shows 'Enter number:' for the
+/// casket combination lock and the exchange quantity; no other type's string
+/// is recorded, so every type shows this one.
+const TEXT_INPUT_PROMPT: &str = "Enter number:";
 
 pub struct DialogSession {
     /// Clearing or replacing an event invalidates every prepared batch from its previous generation.
@@ -254,6 +246,9 @@ pub struct DialogSession {
     /// [`take_frame_closed`](Self::take_frame_closed) fires exactly once per
     /// up→down transition instead of on every tick parked after it.
     frame_was_up: bool,
+    /// The runner holds an open text-input window; the next
+    /// [`Drive::Text`](crate::session::event_transport::Drive::Text) answers it.
+    text_input_open: bool,
     /// Seconds left on the current frame's retail auto-advance clock — the
     /// entry's `7F 34/35/36 NN` continue-prompt code
     /// (research/cexi-docs/dialog/format.md). While a frame with an auto
@@ -308,6 +303,7 @@ impl DialogSession {
             weather_forecast: None,
             pending_motion_holds: std::collections::HashMap::new(),
             frame_was_up: false,
+            text_input_open: false,
             auto_advance_remaining: None,
             walk_pacer: Default::default(),
             skew: std::collections::HashMap::new(),
@@ -559,12 +555,19 @@ impl DialogSession {
                 self.finish();
                 Begin::Ended { end_para }
             }
-            DialogStep::Stopped(_) | DialogStep::TextInput(_) => {
+            DialogStep::Stopped(op) => {
                 self.finish();
                 Begin::Undriveable {
-                    stopped_op: Some(stopped_opcode(&step)),
+                    stopped_op: Some(op),
                     reason: UndriveableReason::StoppedOnOpcode,
                 }
+            }
+            DialogStep::TextInput(_) => {
+                let dialog = text_input_dialog(&active, runner.cancel_armed());
+                self.text_input_open = true;
+                self.runner = Some(runner);
+                self.active = Some(active);
+                Begin::Frame(Box::new(dialog))
             }
             DialogStep::Waiting | DialogStep::AwaitServerAck(_) => {
                 self.runner = Some(runner);
@@ -591,6 +594,7 @@ impl DialogSession {
             }
             Drive::BackCancel | Drive::Cancel => self.cancel(),
             Drive::Choice(choice) => self.advance(Some(choice)),
+            Drive::Text(text) => self.submit_text(&text),
             Drive::Tick(seconds) => self.tick(seconds),
             Drive::ServerAck => self.ack_server(),
         }
@@ -603,6 +607,23 @@ impl DialogSession {
     /// [`active_end`]: Self::active_end
     fn advance(&mut self, choice: Option<u32>) -> Advance {
         self.drive(|runner, strings| runner.advance(choice, strings))
+    }
+
+    /// Answer the open text-input window. An empty line is the cancel
+    /// answer, which the script reads as 0, the same as an unparsable line.
+    fn submit_text(&mut self, text: &str) -> Advance {
+        if !self.text_input_open {
+            return Advance::Waiting;
+        }
+        self.text_input_open = false;
+        let reply = (!text.is_empty()).then_some(text);
+        self.drive(|runner, strings| runner.submit_text(reply, strings))
+    }
+
+    /// The active event's `(actor, act_index, event_id)` while its script
+    /// holds a text-input window open.
+    pub fn text_input_target(&self) -> Option<(u32, u16, u16)> {
+        self.text_input_open.then(|| self.active_end()).flatten()
     }
 
     /// Cancel the in-progress event from any frame (the Esc path): the VM
@@ -873,7 +894,8 @@ impl DialogSession {
     /// `Advance::Waiting` cannot signal this because ticks parked while a frame
     /// is up report Waiting too.
     pub fn take_frame_closed(&mut self) -> bool {
-        let up = self.runner.as_ref().is_some_and(|r| r.frame_displayed());
+        let up = self.text_input_open
+            || self.runner.as_ref().is_some_and(|r| r.frame_displayed());
         let closed = self.frame_was_up && !up;
         self.frame_was_up = up;
         closed
@@ -959,8 +981,11 @@ impl DialogSession {
                 final_position,
                 error: None,
             },
-            DialogStep::Stopped(_) | DialogStep::TextInput(_) => {
-                let op = stopped_opcode(&outcome);
+            DialogStep::TextInput(_) => {
+                self.text_input_open = true;
+                Advance::Frame(text_input_dialog(active, runner.cancel_armed()))
+            }
+            DialogStep::Stopped(op) => {
                 tracing::warn!(
                     op = format!("0x{op:02X}"),
                     zone,
@@ -1217,6 +1242,7 @@ impl DialogSession {
         self.runner = None;
         self.active = None;
         self.frame_was_up = false;
+        self.text_input_open = false;
         self.auto_advance_remaining = None;
         self.pending_motion_holds.clear();
         self.liveness = None;
@@ -2274,6 +2300,22 @@ fn resolve_fishing(
         },
         ServerBase::Unknown => unknown(None),
         ServerBase::Candidates(prev) => unknown(Some(prev)),
+    }
+}
+
+/// The frame for an open text-input window: no choice rows, and the viewer
+/// answers with `AgentCommand::TextInput`.
+fn text_input_dialog(active: &ActiveEvent, cancel_armed: bool) -> DialogState {
+    DialogState {
+        event_id: active.agent_event_id,
+        npc_id: active.unique_no,
+        npc_name: active.npc_name.clone(),
+        act_index: active.act_index,
+        event_para: active.event_id,
+        prompt: Some(TEXT_INPUT_PROMPT.to_string()),
+        text_entry: true,
+        cancel_armed,
+        ..DialogState::default()
     }
 }
 
