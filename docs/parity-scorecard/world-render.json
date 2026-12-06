@@ -4366,6 +4366,46 @@
    "reason_class": "needs-fix",
    "reason": "Reference draws a green lightning column and a brighter flash on the target. Kuluu draws neither the column nor the full flash. Both clients are in baseline profile and the cast pose and timing matched, so the difference is the spell effect itself, which is observable information that a player sees on every Burst. It is not a presentation remaster, not a port addition and not a reference defect, so it is needs-fix.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bomb (West Ronfaure Bomb 17187061): chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w153.json; frames build/survey-131d-w153/bomb (git-ignored) ; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w153 2026-12-06",
+   "reason": "Both clients draw the bomb floating in from 10 yalms to melee range with the same body; the Bomb swings and the lines show hits and misses. Capture steps are about 0.6 s apart, not dense."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family buta (West Ronfaure Calf [Herd2] 17187350): chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w153.json; frames build/survey-131d-w153/buta (git-ignored) ; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w153 2026-12-06",
+   "reason": "Both clients draw the calf running in from 10 yalms, then standing at melee range with swings and Miss popups. Frames are about 0.6 s apart."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family buta: Big Horn (mobskill 494) ready line",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w153.json ; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w153 2026-12-06",
+   "reason": "Both clients print 'readies Big Horn' and the damage line."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family buta: Big Horn impact burst on the player",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.2"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w153.json ; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w153 2026-12-06",
+   "reason": "The reference frame at the skill hit shows an orange radial burst around the player and mob; the Kuluu frame at the same step shows only a faint red edge. Single frames, so timing may differ; the dense skill-visual capture is owned by kuluu-next-w7r7.2."
   }
  ]
 }

@@ -1,0 +1,31 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2"
+ ],
+ "actor": "survey-131d-w153",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, build/reference-november, game 30261102_0, control port 54353, 1280x720, pid 18454",
+  "kuluu": "target/debug/kuluu sha256 895d5bdb4025fc5d (built 2026-12-05 23:18), --graphics-profile saved, key-drive 9553, 30 fps cap, pid 18456",
+  "accounts": "xsjwref1102 Shadecheck / xsjwnat1102 Shadenative"
+ },
+ "method": "One pair_drive.py script per family (build/survey-131d-w153/{bomb,buta}.jsonl, generator gen.py): both characters at !pos 147 -49.7 116 100; !spawnmob, NO_MOVE/NO_DESPAWN/unkillable hold, place 10 yalms ahead, idle capture, compare zone.id=zone_id (match), release hold + updateEnmity, 10 paired capture steps (chase-in and arrival melee), reference chat readback, goldens docs/trial-goldens/monster-{bomb,buta}-ref-entity-w153.json (reference anim_set).",
+ "families": {
+  "bomb": {
+   "id": 17187061,
+   "zone": 100,
+   "result": "matched: chase-in approach and arrival; mob swings; both clients draw same bomb body; reference chat shows Bomb hits/misses"
+  },
+  "buta": {
+   "id": 17187350,
+   "zone": 100,
+   "skill": "494 Big Horn",
+   "result": "approach and arrival melee matched; 'readies Big Horn' matches; reference shows an orange impact burst on the player in the first skill frame, Kuluu a faint red edge only (single frames, links kuluu-next-w7r7.2)"
+  }
+ },
+ "not_run": "locomotion beyond chase-in run (slow walk), M2 swing timing (needs dense burst), W1 (Config toggle driver), W4 (needs xi-ref-vpad build, not november root), W5 (Config driver). Kuluu entities/chat_log key-drive queries give no reply, so entity anim compare was reference-only.",
+ "cleanup": "/shutdown sent, both PIDs confirmed gone, local 0 lock release (server removed), reference-port:54353 released"
+}
