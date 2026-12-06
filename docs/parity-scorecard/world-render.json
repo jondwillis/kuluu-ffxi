@@ -4414,8 +4414,8 @@
    "needs": [
     "kuluu-next-w7r7.2"
    ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w153.json ; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w153 2026-12-06",
-   "reason": "The reference frame at the skill hit shows an orange radial burst around the player and mob; the Kuluu frame at the same step shows only a faint red edge. Single frames, so timing may differ; the dense skill-visual capture is owned by kuluu-next-w7r7.2."
+   "evidence": "docs/world-render-mobskill-dense-paired-observations-survey-131d-w166-20261206.json | local slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu (built 2026-12-05 23:18), reference leg 25-30 fps, Kuluu key-drive burst 30 fps, survey-131d-w166 2026-12-06",
+   "reason": "Dense capture at 30 fps (reference and Kuluu): the calf charges in from the side in both clients, and the reference then draws an orange-white radial starburst on the player at 3.6 s, knocks the player back and shows damage 1. Kuluu shows the charge but no burst, no knockback and no damage number in 360 frames; frame difference after the charge stays under 1.6 of 255. Absence confirmed, not timing; owner kuluu-next-w7r7.2."
   },
   {
    "family": "world-render",
@@ -4440,13 +4440,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family crab: Bubble Shower burst on the player",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.2"
-   ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w157.json; frames build/survey-131d-w157 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w157 2026-12-06",
-   "reason": "Reference frame at the skill hit shows a purple burst and bubbles around the player; the Kuluu frame at the same step shows a few bubbles and no burst. Single frames; the dense skill-visual capture is owned by kuluu-next-w7r7.2."
+   "status": "matched",
+   "evidence": "docs/world-render-mobskill-dense-paired-observations-survey-131d-w166-20261206.json | local slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu (built 2026-12-05 23:18), reference leg 25-30 fps, Kuluu key-drive burst 30 fps, survey-131d-w166 2026-12-06",
+   "reason": "Dense capture at 30 fps: both clients draw bubbles at the crab, then a purple sphere with bubbles on the player that fades by about 7 s (reference peak 6.2-6.8 s, Kuluu about 6.1-6.9 s). The single-frame absence was timing. Kuluu core is less bright with fewer bubbles at the peak; within tolerance."
   },
   {
    "family": "world-render",
@@ -4471,10 +4467,9 @@
    "bead": "kuluu-next-w7r7.2",
    "identity": "november",
    "scenario": "Monster family sheep: Lamb Chop hit burst on the player",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w157.json; frames build/survey-131d-w157 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w157 2026-12-06",
-   "reason": "One reference frame shows a red hit burst with a damage number on the player; the paired Kuluu frame shows none. Frames are 2.3 s apart and Kuluu lags 0.37 s, so a timing offset is not excluded; a dense capture decides it. Decision (survey-131d coordinator): needs-fix on kuluu-next-w7r7.2, the mobskill hit-visual mechanism that also misses the Bubble Shower and Goblin Rush bursts; its dense 30 fps recheck settles the timing doubt."
+   "status": "matched",
+   "evidence": "docs/world-render-mobskill-dense-paired-observations-survey-131d-w166-20261206.json | local slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu (built 2026-12-05 23:18), reference leg 25-30 fps, Kuluu key-drive burst 30 fps, survey-131d-w166 2026-12-06",
+   "reason": "Dense capture (reference 7 fps under host load, Kuluu 30 fps): both clients draw the windup glow, then a hit burst on the player (starburst and dust cloud fading in about 1 s) at about 3.7 s reference and 3.2-3.5 s Kuluu. The single-frame absence was timing. The reference peak has a darker grey smoke core and Kuluu a brighter white-yellow flare; within tolerance."
   },
   {
    "family": "world-render",
@@ -4490,13 +4485,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family goblin fisher: Goblin Rush (mobskill 590) ring on the player",
-   "status": "different",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.2"
-   ],
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w157.json; frames build/survey-131d-w157 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w157 2026-12-06",
-   "reason": "Reference frame at the skill shows a large pale ring around the player and the goblin; the Kuluu frame at the same step shows the goblin and player only. The ready line prints in the reference chat. Single frames; the dense capture is owned by kuluu-next-w7r7.2."
+   "status": "matched",
+   "evidence": "docs/world-render-mobskill-dense-paired-observations-survey-131d-w166-20261206.json | local slot 2 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu (built 2026-12-05 23:18), reference leg 25-30 fps, Kuluu key-drive burst 30 fps, survey-131d-w166 2026-12-06",
+   "reason": "Dense capture at 30 fps: both clients draw the pale ring around the player at about 2.4-2.5 s and again at 3.0-3.1 s, then the starburst at 4.0-4.1 s with the player knocked aside. The single-frame absence was timing. Kuluu camera sat closer and its starburst spikes are larger; within tolerance."
   },
   {
    "family": "world-render",

@@ -1,0 +1,42 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.2",
+  "kuluu-next-w7r7"
+ ],
+ "worker": "survey-131d-w166",
+ "date": "2026-12-06",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro",
+  "server": "local slot 2 (lock baseline), West Ronfaure zone 100, both characters at !pos 147 -49.7 116",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, window 1280x720",
+  "kuluu": "target/debug/kuluu built 2026-12-05 23:18, baseline menu profile, minimal-ui, --fps-cap 60",
+  "pair": "Surveysevr / Surveysevn (sv7 accounts)"
+ },
+ "method": "Mob spawned with !spawnmob, held (NO_MOVE, NO_DESPAWN, unkillable) 5 yalms ahead of the Kuluu character, both characters HP 99999. Skill forced with !exec local m=GetMobByID(ID);m:useMobAbility(SKILL,player) (62 bytes). Reference leg: burst_capture.py (capture_windows, 25 fps requested, send stamp t0). Kuluu leg: window raised, key-drive capture_burst at 30 fps (360 of 360 frames, max gap 84-123 ms), GM line sent 1.5 s after the burst request, so Kuluu offsets are +/-0.2 s. Reference leg ran at 30 fps for crab, goblin fisher and buta; the sheep run fell to 7 fps (host load 16) and is the weakest. Each leg cast on its own character, one after the other.",
+ "results_s_after_send": {
+  "sheep Lamb Chop 260 (17186995)": {
+   "reference": "pale windup glow 1.2-3.3; hit burst (starburst and grey-white dust cloud) at 3.71, gone by about 5.3",
+   "kuluu": "windup glow; hit burst (white-yellow flare, starburst, fading dust) from about 3.2 to 4.3",
+   "result": "matched: burst present at dense rate; the reference peak has a darker grey smoke core, Kuluu a brighter flare; onset within about 0.5 s given the 7 fps reference and +/-0.2 s Kuluu offset"
+  },
+  "crab Bubble Shower 442 (17187215)": {
+   "reference": "bubbles at the crab from 4.3; at 5.67 a purple-white sphere with bubbles forms on the player, peaks 6.2-6.8, gone about 7.1",
+   "kuluu": "bubbles at the crab; bubbles then a purple swirl sphere on the player from about 5.9, ring fades by about 7.2",
+   "result": "matched: the single-frame absence was timing. Kuluu core is less bright and has fewer bubbles at the peak (presentation difference)"
+  },
+  "goblin fisher Goblin Rush 590 (17187211)": {
+   "reference": "pale ring around the player at 2.43 and again at 3.03, big flash and starburst 4.03-4.4, player knocked aside, damage number",
+   "kuluu": "ring at 2.50 and 3.11, starburst 4.11-4.5 (larger spikes, closer camera), player knocked aside",
+   "result": "matched: ring, second ring, burst and knockback in the same order within 0.1 s"
+  },
+  "buta Big Horn 494 (17187350)": {
+   "reference": "calf charges in from the side 2.0-3.4; at 3.62 an orange-white radial starburst on the player, knockback, damage number 1 at 4.2-4.6",
+   "kuluu": "calf charges in from 2.4 and reaches the player at about 3.9; no burst, no knockback, no damage number in 360 dense frames (frame difference stays under 1.6 of 255 after the charge)",
+   "result": "different: impact burst and knockback absent in Kuluu at 30 fps; the charge motion is present"
+  }
+ },
+ "artifacts_local": "build/survey-131d-w166/ (sheep, crab, gobf, bigp: ref/ and kd/ frames, *_r.png and *_k.png sheets; untracked)",
+ "not_done": "Kuluu chat and entity readback (kuluu-next-j48h); no golden written",
+ "cleanup": "both clients exited by /shutdown (PIDs confirmed gone), local slot 2 lock released, leases and host reservation released"
+}
