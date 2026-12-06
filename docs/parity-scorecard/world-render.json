@@ -5015,18 +5015,26 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family orc: death reaction and despawn (setHP 0, dense 30 fps, 28 s)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w173.json; frames build/survey-131d-w173 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w173 2026-12-06",
-   "reason": "Both clients play the fall to the ground (chat prints falls to the ground) and leave the body lying; the body disappears at about 19 to 20 s in both. Frames sampled every 1 to 2 s, so a fade shape is not resolved; Kuluu offsets are estimated to about 1 s."
+   "reason": "Reanalysed in survey-131d-w179 with 0.5 s frames around the despawn (build/survey-131d-w179/orc_death.jpg): the reference corpse turns faint at about 17.0 s and is gone by 17.5 s, a fade; the Kuluu corpse is fully opaque to about 18.5 s and absent at 19.0 s, with no fade frame. Kuluu offsets carry about 0.5 s error, so the absolute gap is not scored; the missing fade is. Earlier text: Both clients play the fall to the ground (chat prints falls to the ground) and leave the body lying; the body disappears at about 19 to 20 s in both. Frames sampled every 1 to 2 s, so a fade shape is not resolved; Kuluu offsets are estimated to about 1 s.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ]
   },
   {
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family skeleton: death reaction and despawn (setHP 0, dense 30 fps, 28 s)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w173.json; frames build/survey-131d-w173 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w173 2026-12-06",
-   "reason": "Both clients show the skeleton collapse into a pile of bones that stays until about 19 to 20 s and then vanishes. Kuluu offsets are estimated to about 1 s."
+   "reason": "Reanalysed in survey-131d-w179 with 0.5 s frames (build/survey-131d-w179/skel_death.jpg): the reference bone pile turns faint at about 16.5 s and is gone by 17.0 s; the Kuluu pile stays opaque to about 18.0 s and is absent by 18.5 to 19.0 s with no fade frame. Small body, so the reference fade is faint at this scale. The missing fade matches the bird finding. Earlier text: Both clients show the skeleton collapse into a pile of bones that stays until about 19 to 20 s and then vanishes. Kuluu offsets are estimated to about 1 s.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ]
   },
   {
    "family": "world-render",
@@ -5079,10 +5087,10 @@
    "scenario": "Promyvion - Holla door _0g1, GM !exec openDoor(20) (animation 8 then 9), camera facing the door: open routine start time after the trigger",
    "status": "different",
    "bead": "kuluu-next-dwfc.4.17",
-   "reason": "Reference routine at +0.63 s (r1) and +0.27 s (r2); Kuluu 'runs open' at +0.92 and +0.67 s. Kuluu starts 0.3 to 0.4 s later; close starts within 0.05 s. Per-client packet latency not separated.",
+   "reason": "Reference routine at +0.63 s (r1) and +0.27 s (r2); Kuluu 'runs open' at +0.92 and +0.67 s. Kuluu starts 0.3 to 0.4 s later; close starts within 0.05 s. Per-client packet latency not separated. Decided needs-fix 2026-12-06 (survey-131d): the close routine starts within 0.05 s on both clients under the same transport, so the 0.3-0.4 s open lag is Kuluu-side scheduling, not packet latency; owner kuluu-next-dwfc.4.17.",
    "evidence": "docs/paired-door-dwfc417-impl-door2-w98-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, xi-ref-audio clone; Kuluu main a0994672 exe sha256 2e3ff29091723627d964b76a9982f862ae814c0dc829c6c9149560897bf0c9a9; synthetic provider local slot 1, impl-door2-w98 2026-12-06",
    "identity": "november",
-   "reason_class": "undecided"
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -5323,18 +5331,26 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family bat (Acro Bat): death reaction and despawn (setHP 0, dense 30 fps, 28 s)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w177.json; frames build/survey-131d-w177 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w177 2026-12-06",
-   "reason": "Both clients show the bat fall to the ground at about 1.5 s. The body stays until about 16.5 s in the reference and about 18.8 s in Kuluu, a gap inside the estimated Kuluu offset error. The name label stays to about 17 s in the reference."
+   "reason": "Reanalysed in survey-131d-w179 with cropped 0.5 s frames (build/survey-131d-w179/crop_bat_death.jpg): the reference bat is solid at 16.0 s, faint at 16.5 s and gone at 17.0 s, a fade; the Kuluu bat is opaque to 18.5 s and gone at 19.0 s with no fade frame. Earlier text: Both clients show the bat fall to the ground at about 1.5 s. The body stays until about 16.5 s in the reference and about 18.8 s in Kuluu, a gap inside the estimated Kuluu offset error. The name label stays to about 17 s in the reference.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ]
   },
   {
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family worm (Rock Eater): death reaction and despawn (setHP 0, dense 30 fps, 28 s)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w177.json; frames build/survey-131d-w177 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w177 2026-12-06",
-   "reason": "Both clients show the worm go from upright to lying flat in the first seconds. The body is gone at about 17 s in the reference and about 18.6 s in Kuluu, inside the estimated offset error."
+   "reason": "Reanalysed in survey-131d-w179 with cropped frames (build/survey-131d-w179/crop_worm_death.jpg, fine_worm.jpg): the reference worm turns brown and translucent at 16.5 to 17.0 s and is gone at 17.5 s, a fade; the Kuluu worm is opaque at 18.8 s and absent at 18.9 s (0.1 s steps), a one-frame pop. Earlier text: Both clients show the worm go from upright to lying flat in the first seconds. The body is gone at about 17 s in the reference and about 18.6 s in Kuluu, inside the estimated offset error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ]
   },
   {
    "family": "world-render",
@@ -5450,6 +5466,28 @@
    "evidence": "docs/monster-family-escha-ruaun-paired-observations-20261206-survey-67d9-p122.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main dcbcc40c), survey-67d9-p122 2026-12-06",
    "reason_class": null,
    "reason": "Same small winged porxie, hover, cast effects on the player, damage lines and fall on death in both clients."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bird (Akbaba): slow walk without enmity (pathTo 8 yalms, dense 30 fps)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w178.json; frames build/survey-131d-w178 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w178 2026-12-06",
+   "reason": "Akbaba at 3.9 yalms is readable in both clients. Both show it flap and fly across the view in the same direction during the 9 s walk, ending near the player's right side. Kuluu draws it a little higher and the cameras differ slightly (open-loop pitch), and Kuluu offsets carry about 1 s of error."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bird (Akbaba): death reaction and despawn (setHP 0, dense 30 fps, 28 s)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w178.json; frames build/survey-131d-w178 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w178 2026-12-06",
+   "reason": "Both clients show the bird fall to the ground in about 2 s and lie there. At despawn the reference body dissolves to a brown translucent shape from about 16.4 s and is gone by about 17.4 s. Kuluu keeps it opaque red to about 18.8 s and removes it in one frame with no fade. Absolute timing is inside the Kuluu offset error; the missing fade is the difference."
   },
   {
    "family": "world-render",
