@@ -269,7 +269,9 @@
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "feature_id": "mog-house.event-opens-the-mog-house-menu-event-opc-f47a08"
+   "feature_id": "mog-house.event-opens-the-mog-house-menu-event-opc-f47a08",
+   "needs": "kuluu-next-j48h",
+   "blocker_note": "survey-131d-w148: !cs fixture works (zone 102 ev 210/0/227/19, zone 103 ev 44); scoring needs Kuluu chat_log/state readback"
   }
  ]
 }

@@ -312,7 +312,9 @@
     "provider": "lsb"
    },
    "feature_id": "map.event-map-marker-edits-event-opcodes-0xa-f76c48",
-   "json:scorecard_rows": "[\"map: Event map open (opcode 0xA8): La Theine Plateau event 210 prints the no-map line without the zone map\"]"
+   "json:scorecard_rows": "[\"map: Event map open (opcode 0xA8): La Theine Plateau event 210 prints the no-map line without the zone map\"]",
+   "needs": "kuluu-next-j48h",
+   "blocker_note": "survey-131d-w148: !cs fixture works (zone 102 ev 210/0/227/19, zone 103 ev 44); scoring needs Kuluu chat_log/state readback"
   }
  ]
 }

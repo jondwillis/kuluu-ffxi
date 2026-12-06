@@ -1294,7 +1294,9 @@
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "feature_id": "npc.event-actor-render-flags-blink-speech-fr-97b7e4"
+   "feature_id": "npc.event-actor-render-flags-blink-speech-fr-97b7e4",
+   "needs": "kuluu-next-j48h",
+   "blocker_note": "survey-131d-w148: !cs fixture works (zone 102 ev 210/0/227/19, zone 103 ev 44); scoring needs Kuluu chat_log/state readback"
   },
   {
    "family": "npc",
@@ -1314,7 +1316,9 @@
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "feature_id": "npc.event-actor-motion-and-orientation-sette-369c52"
+   "feature_id": "npc.event-actor-motion-and-orientation-sette-369c52",
+   "needs": "kuluu-next-j48h",
+   "blocker_note": "survey-131d-w148: !cs fixture works (zone 102 ev 210/0/227/19, zone 103 ev 44); scoring needs Kuluu chat_log/state readback"
   },
   {
    "family": "npc",
