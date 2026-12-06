@@ -1444,6 +1444,47 @@ class EventOverlayGapFixtures(unittest.TestCase):
                 gm = '!' + part.split('   #')[0].split(' then')[0].split(',')[0].split(' (')[0].strip()
                 self.assertLessEqual(len(gm.encode()), 120, gm)
 
+    def test_syncampaign_command_is_registered_lock_only_and_within_gm_line_limit(self):
+        registry = provider.load_registry()
+        item = provider.fixture(registry, 'campaign-chat-lines-syncampaign')
+        self.assertEqual(item['kind'], 'command-overlay')
+        self.assertTrue(item['lock_server_only'])
+        self.assertEqual(item['overlay']['mount'], '/server/scripts/commands/syncampaign.lua')
+        self.assertEqual(item['provenance'], 'synthetic provider (not LSB-produced behaviour)')
+        self.assertTrue((ROOT / 'scripts/synthetic-provider' / item['overlay']['file']).is_file())
+        census = census_gaps_store.load(root=ROOT)
+        known = {f"{g['family']}: {g['scenario']}" for g in census['gaps']}
+        for scenario in item['census_gaps']:
+            self.assertIn(scenario, known)
+        for command in item['commands'] + item['trial_commands']:
+            for part in command.split('!')[1:]:
+                gm = '!' + part.split('    #')[0].split(',')[0].split(' (')[0].strip()
+                self.assertLessEqual(len(gm.encode()), 120, gm)
+
+    def run_syncampaign(self, steps, zone=82):
+        lua = require_lua(self)
+        script = ROOT / 'scripts/synthetic-provider/fixtures/campaign-chat-lines-syncampaign/syncampaign.lua'
+        mock_lua = (
+            "local out={} "
+            "local player={getZoneID=function() return " + str(zone) + " end,"
+            "printToPlayer=function(_,m) out[#out+1]=m end,"
+            "messageSpecial=function(_,id,a,b,c) out[#out+1]=table.concat({id,tostring(a),tostring(b),tostring(c)},' ') end} "
+            f"local c=dofile('{script}') "
+            "for _,a in ipairs({" + ','.join('{' + ','.join(json.dumps(x) for x in step) + '}' for step in steps)
+            + "}) do c.onTrigger(player,a[1]) end "
+            "print(table.concat(out,'|'))")
+        done = subprocess.run([*lua, '-e', mock_lua], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.strip().split('|')
+
+    def test_syncampaign_sends_the_zone_82_campaign_lines(self):
+        self.assertEqual(self.run_syncampaign([['all']]), [
+            '7302 nil nil nil', '7304 nil nil nil', '7305 nil nil nil',
+            '7293 0 12 0', '7294 1 7 1', '7303 nil nil nil'])
+        self.assertEqual(self.run_syncampaign([['4']]), ['7293 0 12 0'])
+        self.assertEqual(self.run_syncampaign([['9']]), ['!syncampaign [1-6 or all]'])
+        self.assertEqual(self.run_syncampaign([['all']], zone=100), ['Go to Jugner Forest [S] (zone 82) first.'])
+
     def run_synnpcfight(self, steps, insert_nil=False):
         lua = require_lua(self)
         script = ROOT / 'scripts/synthetic-provider/fixtures/npc-battle-lines-synnpcfight/synnpcfight.lua'

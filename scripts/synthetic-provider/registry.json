@@ -6842,6 +6842,40 @@
         ]
     },
     {
+        "id": "campaign-chat-lines-syncampaign",
+        "kind": "command-overlay",
+        "lock_server_only": true,
+        "census_gaps": [
+            "config: Config > Chat Filters: Campaign-Related Data (row 48) suppresses Campaign lines"
+        ],
+        "owner_bead": "kuluu-next-1yjl.20.3",
+        "zone": {
+            "id": 82,
+            "name": "Jugner Forest [S]"
+        },
+        "overlay": {
+            "file": "fixtures/campaign-chat-lines-syncampaign/syncampaign.lua",
+            "mount": "/server/scripts/commands/syncampaign.lua"
+        },
+        "commands": [
+            "!syncampaign 1    # 7302 'A Campaign battle has begun.'",
+            "!syncampaign all    # lines 1 to 6 in order (7302, 7304, 7305, 7293, 7294, 7303)",
+            "Run each command on every observer: the line goes to the commanding character only."
+        ],
+        "layout_source": "Zone 82 dialog table ROM/24/19.DAT (file id 6502), ids and text as fixture campaign-battle-lines-82 (docs/campaign-research-20261202.md F6). The GM command wraps player:messageSpecial so one short line replaces six long !exec lines. Class: zone message, s2c 0x02A, printed in mode 121 by both clients (fixture aman-tier lines, survey-e1c4-zz21). Whether row 48 gates this class is the question of the paired run: docs/config-chat-filters-row48-campaign-runsheet-survey-67d9-w33-20261206.md. Not run live yet.",
+        "staging": {
+            "zone": 82,
+            "note": "UPDATE chars SET pos_zone=82 for both observers through `local N sql` before launch (not !pos). Any position in zone 82 works; take x/y/z from an existing zone-82 character row or the Jugner Forest [S] fixture position."
+        },
+        "limits": "LOCK SERVER ONLY. Text only. No Campaign battle, troops or fortifications. The class that row 48 gates is not established from the reference code (docs runsheet, section Class). If the six lines are not hidden with row 48 ON, the row gates another class and this fixture does not reach it.",
+        "provenance": "synthetic provider (not LSB-produced behaviour)",
+        "cleanup": "none (no entities). `local N lock release`.",
+        "trial_commands": [
+            "python3 scripts/synthetic_provider.py local any lock acquire (stages every overlay and starts the slot)",
+            "!syncampaign all, once per observer, with row 48 OFF, ON, OFF"
+        ]
+    },
+    {
       "id": "greyson-talk-20082-20085",
       "kind": "event-overlay",
       "census_gaps": [
