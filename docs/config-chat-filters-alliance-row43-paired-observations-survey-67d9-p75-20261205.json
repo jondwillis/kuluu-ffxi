@@ -1,0 +1,119 @@
+{
+ "actor": "survey-67d9-p75",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-brrx",
+ "gap": "Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data suppress their lines",
+ "runsheets": [
+  "docs/chat-filters-npc-rows-battle-source-runsheet-survey-67d9-w32-20261205.md",
+  "docs/chat-filters-alliance-npc-runsheet-survey-67d9-w31-20261205.md"
+ ],
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "xi-on-anything 4cb22de, baseline profile, game 30261102_0, --reference-root reference/xi-on-anything, control port 54330 (leased)",
+  "kuluu": "main HEAD 07a553c4, target/debug/kuluu, run-client.py --chat-keep-visible, minimal-ui",
+  "server": "local slot 0 (lock-server copy), LSB 73e01519, fixture npc-battle-lines-synnpcfight",
+  "accounts": "R reference Surveythrr (charid 13, sv3ref1114), K Kuluu Surveythrn (charid 14, sv3nat1114), headless Kuluu partners H1 Lobbyrone (26) and H2 Lobbykone (28) via scripts/headless_partner.py with reservation survey-67d9-p75h",
+  "staging": "UPDATE chars set pos_zone=100,pos_x=147,pos_y=-49.7,pos_z=116 for charids 13,14,26,28 before launch; no !pos; gmlevel 5 already in baseline",
+  "scratch": "build/survey-67d9-p75/ (cap/*.png screenshots, chat_*.json reference chat_log dumps); not in Git"
+ },
+ "method_notes": [
+  "The reference applies a Chat Filters row to new lines only after the Config menu is closed (Esc out of every level). Every pass below was taken with the menu closed.",
+  "Reference chat is read through the control chat_log (state --path chat, with mode). Kuluu has no chat query (kuluu-next-j48h), so Kuluu is read from screenshots.",
+  "Held mob 17187262/17187261 and the Synth_Soldier/Synth_Funguar are synthetic provider or GM-held entities (not LSB-produced behaviour).",
+  "A mobhere'd mob despawns about two to three minutes after its fight stalls, and mobhere right after despawnmob on the same id failed; the second id 17187261 gave a fresh mob.",
+  "One Kuluu menu slip toggled System Lv. 3 ON and back OFF; Kuluu rows 24-29 and 43 and Lv. 3 were restored to OFF and captured; the slot database was deleted at release."
+ ],
+ "row_43": {
+  "label": "Special action effects on/by NPCs",
+  "fixture": "!synnpcfight off, hold, fight, wait 10 s, skill 309 (Spore on the fresh, unparalysed Soldier); menu closed after the toggle",
+  "line": "The Synth_Funguar uses Spore. | The Synth_Soldier is paralyzed.",
+  "reference_off": "mode 112 shown (build/survey-67d9-p75/chat_off43.json)",
+  "reference_on": "readies (mode 110) shown, mode 112 absent in two fresh cycles; a second Spore then printed mode 69 'No effect on the Synth_Soldier' and mode 122 'is paralyzed' stayed visible, so the status landed and only the mode 112 line was hidden (build/survey-67d9-p75/chat_on43_a.json)",
+  "kuluu_on": "shown: 'The Synth Funguar uses Spore.' and 'The Synth Soldier is paralyzed.' (cap/on309_5_kuluu.png, cap/on309_8_kuluu.png); row 43 ON confirmed in cap/km9_kuluu.png",
+  "screenshots": [
+   "build/survey-67d9-p75/cap/c43on_ref.png",
+   "build/survey-67d9-p75/cap/on309_5_kuluu.png",
+   "build/survey-67d9-p75/cap/on309_8_kuluu.png"
+  ],
+  "verdict": "different",
+  "reason_class": "needs-fix"
+ },
+ "alliance": {
+  "formation": "R and H1 party A (R invites with /pcmd add, H1 party_respond); H2 and K party B (H2 party_invite, K party_respond); R /acmd add Lobbykone, H2 party_respond; party and alliance lists captured on both clients (cap/alli_ref.png, cap/alli_kuluu.png). R sees H2 and K as allies and H1 as party; K sees R and H1 as allies and H2 as party.",
+  "source": "held Forest Funguar (GM !mobhere, setPos, NO_MOVE, setUnkillable, updateEnmity(player) from H2); H2 auto-attack and Dia, GM !mobskill 308/309 on the mob",
+  "actor_split": "lines whose actor or target is Lobbykone (H2, an alliance member for R) were the ally class; Lobbyrone (H1, a party member for R) lines used modes 25, 33, 51, 105, 107, 109 and stayed visible with every ally row ON",
+  "off_classes_for_R": {
+   "163": "Lobbykone hits the Forest Funguar | scores a critical hit | casts Dia. | The Forest Funguar takes N points",
+   "164": "Lobbykone misses the Forest Funguar",
+   "168": "Lobbykone starts casting Dia on the Forest Funguar",
+   "174": "The Forest Funguar uses Spore. | Lobbykone is paralyzed",
+   "177": "The Forest Funguar readies Frogkick/Spore/Queasyshroom",
+   "181": "The Forest Funguar uses Frogkick, but misses Lobbykone",
+   "185": "The Forest Funguar hits Lobbykone | uses Frogkick. | Lobbykone takes N points of damage",
+   "186": "The Forest Funguar misses Lobbykone"
+  },
+  "rows": [
+   {
+    "row": 24,
+    "label": "Special actions started on/by allies",
+    "reference_on_alone": "hides mode 168 and mode 177; casts (163), effect (174), miss (181) and damage (185, 186) lines stay",
+    "pass": "chat_on24.json",
+    "kuluu_on": "all ally lines shown (cap/kon_3_kuluu.png, rows 24-29 ON)",
+    "verdict": "different",
+    "reason_class": "needs-fix"
+   },
+   {
+    "row": 25,
+    "label": "Special action effects on/by allies",
+    "reference_on_alone": "hides mode 174 'uses Spore | is paralyzed'; 163, 168, 177, 181, 185, 186 stay",
+    "pass": "chat_on25d.json",
+    "kuluu_on": "shown",
+    "verdict": "different",
+    "reason_class": "needs-fix"
+   },
+   {
+    "row": 26,
+    "label": "Attacks by allies",
+    "reference_on_alone": "hides mode 163 (hits, critical hits, 'casts Dia | takes N points'); 164, 168, 174, 177, 181, 185, 186 stay",
+    "pass": "chat_on26.json",
+    "kuluu_on": "shown",
+    "verdict": "different",
+    "reason_class": "needs-fix"
+   },
+   {
+    "row": 27,
+    "label": "Missed attacks by allies",
+    "reference_on_alone": "nothing hidden: no mode 164 'Lobbykone misses' line was produced in 17 ally attacks while ON (164 appeared with rows OFF and with row 29 alone); mode 186 stays",
+    "pass": "chat_on27.json, chat_on27c.json, chat_on27d.json",
+    "kuluu_on": "shown",
+    "verdict": "unobserved",
+    "note": "The row's own line class was not produced while ON, so the hide is not proven."
+   },
+   {
+    "row": 28,
+    "label": "Attacks evaded by allies",
+    "reference_on_alone": "hides mode 186 'The Forest Funguar misses Lobbykone' and mode 181 'uses Frogkick, but misses Lobbykone'; 163, 168, 174, 177, 185 stay",
+    "pass": "chat_on28.json",
+    "kuluu_on": "shown",
+    "verdict": "different",
+    "reason_class": "needs-fix"
+   },
+   {
+    "row": 29,
+    "label": "Damage taken by allies",
+    "reference_on_alone": "hides mode 185 (mob hits, 'uses Frogkick | takes N points of damage'); 163, 164, 168, 174, 177, 181, 186 stay",
+    "pass": "chat_on29.json",
+    "kuluu_on": "shown",
+    "verdict": "different",
+    "reason_class": "needs-fix"
+   }
+  ],
+  "all_six_on": {
+   "reference": "every Lobbykone line hidden (163, 164, 168, 174, 177, 181, 185, 186 absent); Lobbyrone party lines (25, 33, 51, 105, 107, 109) shown (chat_on6.json, OFF control chat_off6.json)",
+   "kuluu": "every ally line shown with rows 24-29 ON and the menu closed (cap/kon_1..4_kuluu.png; list state cap/kn2429on_kuluu.png)"
+  }
+ },
+ "kuluu_cause": "kuluu-render/src/chat_filter.rs maps battle modes to own and party rows only and consumes no allies, foes, others or NPC row; the ally class needs the actor and target relation, as for NPC rows 42-45 (kuluu-next-1yjl.20.2).",
+ "row_48_campaign": "not producible on LSB (only the 0x071 influence packet); not run.",
+ "restore": "R and K rows 24-29, 43 and Lv. 3 OFF captured (cap/r-final_ref.png, cap/kz4_kuluu.png); headless partners stopped by pid; local slot released."
+}

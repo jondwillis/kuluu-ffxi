@@ -2598,9 +2598,9 @@
    "scenario": "Chat Filters 'Special action effects on/by NPCs' (row 43) ON hides an NPC-versus-NPC effect line",
    "status": "different",
    "bead": "kuluu-next-1yjl.20.2",
-   "evidence": "docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json (survey-67d9-p74; reference 4cb22de baseline game 30261102_0; Kuluu main 30edde0a; local slot 0 on JonathaMini8044.lan; synthetic provider fixture npc-battle-lines-synnpcfight, both combatants synthetic, not LSB-produced behaviour)",
+   "evidence": "docs/config-chat-filters-alliance-row43-paired-observations-survey-67d9-p75-20261205.json (survey-67d9-p75; reference 4cb22de baseline game 30261102_0; Kuluu main 07a553c4; local slot 0 on JonathaMini8044.lan; two unpartied observers; Synth_Soldier and Synth_Funguar from fixture npc-battle-lines-synnpcfight are synthetic, not LSB-produced behaviour)",
    "reason_class": "needs-fix",
-   "reason": "Not proven in the reference: no mode 112 'is paralyzed' line was produced while only row 43 was ON (Soldier paralysed, 'No effect' mode 69 shown), and mode 122 'is paralyzed' stays visible with rows 42-45 ON. Kuluu consumes no NPC row, so it hides nothing. Undecided: the reference hide of mode 112 is unproven, so no difference is observed yet. Re-trial: Spore on an unparalysed target with only row 43 ON, menu closed. If the reference hides it, this row becomes needs-fix under the same Bead. Decided needs-fix (survey-67d9 coordinator): Kuluu has no NPC-relation classification for any of rows 42-45, and 1yjl.20.2 adds bit B10 with the others. Capture a mode 112 status line with only row 43 ON to confirm the reference hide.",
+   "reason": "Fresh Soldier and Funguar cycle, Spore, menu closed. Reference row 43 OFF prints mode 112 'The Synth_Funguar uses Spore. | The Synth_Soldier is paralyzed.'; with only row 43 ON the readies line (mode 110) shows, mode 112 is absent, a second Spore prints mode 69 'No effect' and mode 122 stays, so the status landed and only the effect line was hidden. Kuluu with row 43 ON shows 'uses Spore.' and 'is paralyzed.'. Kuluu has no NPC-relation classification (chat_filter.rs), added with rows 42-45 under 1yjl.20.2.",
    "identity": "november"
   },
   {
@@ -2621,6 +2621,66 @@
    "evidence": "docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json (survey-67d9-p74; reference 4cb22de baseline game 30261102_0; Kuluu main 30edde0a; local slot 0 on JonathaMini8044.lan; synthetic provider fixture npc-battle-lines-synnpcfight, both combatants synthetic, not LSB-produced behaviour)",
    "reason_class": "needs-fix",
    "reason": "Reference with row 45 ON hides mode 41 miss lines between the unrelated non-PC entities; hits, readies and effects stay. Kuluu with rows 42-45 ON still shows every miss line.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters 'Special actions started on/by allies' (row 24) ON hides the alliance member's matching line",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20.2",
+   "evidence": "docs/config-chat-filters-alliance-row43-paired-observations-survey-67d9-p75-20261205.json (survey-67d9-p75; reference 4cb22de baseline game 30261102_0; Kuluu main 07a553c4; local slot 0 on JonathaMini8044.lan; four accounts, two parties of two joined into an alliance with headless partners; held Forest Funguar is synthetic, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Alliance of two parties of two, observer R with the actor Lobbykone in the other party, menu closed. Reference with only row 24 ON hides mode 168 'Lobbykone starts casting Dia' and mode 177 'The Forest Funguar readies Spore/Frogkick' at the ally; casts, effect, miss and damage lines stay. Rows 18-23 party lines (Lobbyrone) stay visible with every ally row ON. Kuluu with rows 24-29 ON shows every ally line, because chat_filter.rs consumes no allies row and has no actor and target relation class. Fix with the relation classes of 1yjl.20.2 (alliance before claimed foe).",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters 'Special action effects on/by allies' (row 25) ON hides the alliance member's matching line",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20.2",
+   "evidence": "docs/config-chat-filters-alliance-row43-paired-observations-survey-67d9-p75-20261205.json (survey-67d9-p75; reference 4cb22de baseline game 30261102_0; Kuluu main 07a553c4; local slot 0 on JonathaMini8044.lan; four accounts, two parties of two joined into an alliance with headless partners; held Forest Funguar is synthetic, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Alliance of two parties of two, observer R with the actor Lobbykone in the other party, menu closed. Reference with only row 25 ON hides mode 174 'The Forest Funguar uses Spore. | Lobbykone is paralyzed'; casts, readies, miss and damage lines stay. Rows 18-23 party lines (Lobbyrone) stay visible with every ally row ON. Kuluu with rows 24-29 ON shows every ally line, because chat_filter.rs consumes no allies row and has no actor and target relation class. Fix with the relation classes of 1yjl.20.2 (alliance before claimed foe).",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters 'Attacks by allies' (row 26) ON hides the alliance member's matching line",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20.2",
+   "evidence": "docs/config-chat-filters-alliance-row43-paired-observations-survey-67d9-p75-20261205.json (survey-67d9-p75; reference 4cb22de baseline game 30261102_0; Kuluu main 07a553c4; local slot 0 on JonathaMini8044.lan; four accounts, two parties of two joined into an alliance with headless partners; held Forest Funguar is synthetic, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Alliance of two parties of two, observer R with the actor Lobbykone in the other party, menu closed. Reference with only row 26 ON hides mode 163 (the ally's hits, critical hits and 'casts Dia. | The Forest Funguar takes N points'); starts-casting, effect, readies and mob-side lines stay. Rows 18-23 party lines (Lobbyrone) stay visible with every ally row ON. Kuluu with rows 24-29 ON shows every ally line, because chat_filter.rs consumes no allies row and has no actor and target relation class. Fix with the relation classes of 1yjl.20.2 (alliance before claimed foe).",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters 'Missed attacks by allies' (row 27) ON hides the alliance member's matching line",
+   "status": "missing",
+   "bead": "kuluu-next-1yjl.20.2",
+   "evidence": "docs/config-chat-filters-alliance-row43-paired-observations-survey-67d9-p75-20261205.json (survey-67d9-p75; reference 4cb22de baseline game 30261102_0; Kuluu main 07a553c4; local slot 0 on JonathaMini8044.lan; four accounts, two parties of two joined into an alliance with headless partners; held Forest Funguar is synthetic, not LSB-produced behaviour)",
+   "reason": "Row 27 ON alone hid nothing: no mode 164 'Lobbykone misses the Forest Funguar' line was produced in 17 ally attacks while ON (164 appeared with rows OFF and with row 29 alone), and the mob-side miss (mode 186) is hidden by row 28. The hide of this row is unproven. Kuluu consumes no allies row. Re-trial: more ally melee with only row 27 ON until a ally miss line appears; a lower-level or higher-defence target helps. Expected needs-fix like rows 24-26, 28 and 29.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters 'Attacks evaded by allies' (row 28) ON hides the alliance member's matching line",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20.2",
+   "evidence": "docs/config-chat-filters-alliance-row43-paired-observations-survey-67d9-p75-20261205.json (survey-67d9-p75; reference 4cb22de baseline game 30261102_0; Kuluu main 07a553c4; local slot 0 on JonathaMini8044.lan; four accounts, two parties of two joined into an alliance with headless partners; held Forest Funguar is synthetic, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Alliance of two parties of two, observer R with the actor Lobbykone in the other party, menu closed. Reference with only row 28 ON hides mode 186 'The Forest Funguar misses Lobbykone' and mode 181 'uses Frogkick, but misses Lobbykone'; other classes stay. Rows 18-23 party lines (Lobbyrone) stay visible with every ally row ON. Kuluu with rows 24-29 ON shows every ally line, because chat_filter.rs consumes no allies row and has no actor and target relation class. Fix with the relation classes of 1yjl.20.2 (alliance before claimed foe).",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters 'Damage taken by allies' (row 29) ON hides the alliance member's matching line",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20.2",
+   "evidence": "docs/config-chat-filters-alliance-row43-paired-observations-survey-67d9-p75-20261205.json (survey-67d9-p75; reference 4cb22de baseline game 30261102_0; Kuluu main 07a553c4; local slot 0 on JonathaMini8044.lan; four accounts, two parties of two joined into an alliance with headless partners; held Forest Funguar is synthetic, not LSB-produced behaviour)",
+   "reason_class": "needs-fix",
+   "reason": "Alliance of two parties of two, observer R with the actor Lobbykone in the other party, menu closed. Reference with only row 29 ON hides mode 185 (the mob hits the ally; 'uses Frogkick. | Lobbykone takes N points of damage'); other classes stay. Rows 18-23 party lines (Lobbyrone) stay visible with every ally row ON. Kuluu with rows 24-29 ON shows every ally line, because chat_filter.rs consumes no allies row and has no actor and target relation class. Fix with the relation classes of 1yjl.20.2 (alliance before claimed foe).",
    "identity": "november"
   },
   {
