@@ -1,0 +1,73 @@
+{
+ "schema": "paired observation",
+ "worker": "survey-67d9-p116",
+ "date": "2026-12-06",
+ "beads": ["kuluu-next-vxne.15", "kuluu-next-vxne.6"],
+ "builds_on": "docs/config-clipping-distance-paired-survey-67d9-p114-20261206.json",
+ "identity": {
+  "host": "JonathaMini8044.lan (xi-trial shared server)",
+  "host_load": "1-minute load average 10.1 to 15.1 during captures (recorded per capture group in the scratch logs); visual comparison only, no timing claim",
+  "game": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de1, launcher baseline profile, window 1280x720, control port 54710",
+  "kuluu": "target/debug/kuluu built 2026-12-05 22:46 (sha256 prefix e73dae38dabc6b55), graphics profile saved, key-drive 54711",
+  "characters": "reference Shadecheck (charid 7), Kuluu Shadenative (charid 8), staged by UPDATE of chars to East Ronfaure (101) at x=381 before launch",
+  "scratch": "build/survey-67d9-p116/ (git-ignored); frames copied to artifacts/survey-67d9-p116/ (git-ignored)"
+ },
+ "landmark": {
+  "what": "The distant mountain range 'yama' placements east of the spawn (render x 580, y 30 to 50, z -140 to 20), straight ahead of heading 0. Kuluu names and positions come from the key-drive zone_lod query (placement translation and eye_distance); the reference draws the same zone, so the positions carry over.",
+  "pieces": [
+   "yama_4_m (580,40,-60) eye distance 203.6 at x=381",
+   "yama_5_m (580,40,-20) 204.5",
+   "yama_1_m (580,50,-100) 210.5",
+   "yama_4_m (580,30,20) 213.4",
+   "yama_2_m (380,50,-260) 215.3",
+   "yama_4_m (540,20,100) 219.1, yama_3_m (420,50,-260) 219.5 and (340,50,-260) 218.4"
+  ],
+  "measured_by": "Both characters stand at !pos 381-D -38 45 101 (D yalms behind the start, along -x). Eye distance for Kuluu is the zone_lod eye_distance from the chase camera (the eye is 4 yalms behind the character, height and standoff vary with terrain). The reference camera position is not exposed."
+ },
+ "method": {
+  "reference": "Two routes. (a) /localsettings distance N sets 0x3e to int(2.5 x N) with N an integer only, so 0x3e reaches 0, 12, 15, 17, 20, 22, 25; the readback is reference_readback.py --option 0x3e. (b) Config > Misc. 2 > Clipping Plane: Enter grabs the slider and Left or Right steps one position (0x3e read back after every step), which reaches every integer 14 to 19. Any chat line, including !pos, closes the open reference menu, so the menu route is used only at a fixed position.",
+  "kuluu": "Config > Misc. 2 > Clipping Plane with Enter, Left and Right; key-drive model_draws clipping_plane for the position; zone_lod for the drawn flag and eye distance of every placement; screenshots by key-drive.",
+  "camera": "Reference raised by camera_view drag (open loop); Kuluu chase pitch 0.2 or 0.0. The views are close, not identical."
+ },
+ "observations": {
+  "kuluu_cutoff_rule": {
+   "statement": "Kuluu draws a zone placement only while its eye distance is below about 252.5 yalms times the world clipping factor; the factor is 0.50 + 0.02 x position (position 0 to 25).",
+   "evidence": [
+    "Position 25 (factor 1.00): yama_4/yama_5 at 251.4 and 252.2 drawn, 253.2 not (D=44 and 48 frames); largest drawn distance 252.5 over all placements.",
+    "Position 17 (0.84): at D=8 the piece at 211.5 is drawn and the next at 212.5 is not; at D=10 the pieces at 213.5 and 214.5 are not.",
+    "Largest drawn eye distance per position (zone_lod, placements drawn at any LOD level): 25 252.5, 24 247.4, 23 242.2, 22 237.2, 21 232.3, 20 227.2, 19 221.8, 18 217.0, 17 211.9, 16 206.9, 15 201.9, 14 196.8, 13 191.7, 12 186.8, 11 181.8, 10 176.4, 9 171.5, 8 166.4, 7 161.6, 6 156.4, 5 151.5, 4 146.3, 3 141.4, 2 136.3, 1 130.6 (ratio to factor 250 to 252)."
+   ]
+  },
+  "step_order_14_to_19": {
+   "reference_0x3e": "14 and 15: no mountain; 16: one mountain piece appears in the middle; 17: more of it to the left; 18 and 19: the full left range. Frames artifacts/survey-67d9-p116/rs14_ref.png to rs19_ref.png and sheet_ref2.png (night, clock 2:00 to 2:30).",
+   "kuluu_position": "14 and 15: no mountain; 16: one peak piece in the middle; 17: more to the left; 18 and 19: the full range. Frames kn2_14.png to kn2_19.png and sheet_k2.png. zone_lod: 16 draws yama_4 (203.6) and yama_5 (204.5); 17 adds yama_1 (210.6); 18 adds yama_4 (213.4) and yama_2 (215.3); 19 adds the pieces at 218.4 to 219.5 (kuluu_yama.json).",
+   "result": "The first piece appears at position 16 on both clients and each later position adds the same pieces in the same order."
+  },
+  "distance_walk_at_17": {
+   "reference_0x3e": 17,
+   "frames": "g17_d0, d4, d6, d8, d10, d12 (ref and kuluu), dawn light",
+   "kuluu": "D=0 drawn (203.6, 204.5, 210.5); D=4 drawn 207.5 and 208.5, 214.4 gone; D=6 drawn 208.5 and 209.5; D=8 only 211.5 drawn; D=10 and D=12 none (213.5 or farther).",
+   "reference": "D=0: the whole range; D=4: the left piece (yama_1 at 214.4) is gone, a black patch shows where it was; D=6 and D=8: the middle pieces stay; D=10: one piece remains; D=12: none (only a faint low bump that belongs to a different object).",
+   "result": "At position 17 the reference drops the last piece between D=10 and D=12 (Kuluu eye distance 213.5 to 215.5); Kuluu drops it between D=8 and D=10 (211.5 to 213.5). The cutoffs differ by at most about 4 yalms (one slider step is 5 yalms), inside the 0.9 tolerance given that the reference camera standoff is not readable."
+  },
+  "fog": {
+   "method": "Mean RGB of fixed crops of distant forest, near terrain and sky across the slider on both clients (reference N=10, 9, 8, 7, 6, 5 and 0 frames r_n*_ref.png; Kuluu positions 25 to 13 frames kn_*.png), same position and camera, menus closed or open at the left only.",
+   "reference": "Far-tree crop 34.1 to 37.1 per channel with no monotonic trend (0x3e 25 gave 34.1/36.5/35.8; 0x3e 0 gave 35.2/37.1/37.0); near terrain 56.9 to 57.8 red; sky 36.0 to 36.8. Game clock advanced 2:40 to 3:00 during the series.",
+   "kuluu": "Far-tree crop 34.1 to 35.4 red, 35.8 to 37.2 green, 37.3 to 38.4 blue; near terrain 40.5 to 41.2. No trend with the position (25 to 13).",
+   "result": "Neither client changes fog colour or density between 25 and 5 (reference also compared with 0); mountain brightness at 17, 18 and 19 is the same as at 25, so the surviving geometry is not recoloured by the slider. A fog end distance was not isolated."
+  }
+ },
+ "not_covered": [
+  "The far end at position 25 on the reference (Kuluu cuts near 252.5 yalms). At D=44 and 48 the reference camera sits under tree canopy on the slope behind the spawn and the mountain is hidden; D=52 frames show the range gone but that does not separate the cutoff from occlusion. Needs a fixture with an open sightline at 250 yalms.",
+  "Reference fog at Min. The 2026-12-02 zz74 note says the reference shows fog only at 0; this run had no clean frame at 0x3e 0 (night, clipped near scene) and Kuluu was not captured at position 0.",
+  "Whether actors use the same cutoff (no actor beyond 40 yalms here).",
+  "Reference slider positions 16 and 18 were reached through the menu only, at the fixed spawn; the distance walk used 0x3e 17 and 25."
+ ],
+ "incidents": [
+  "First reference launch without --accept-agreement stopped at the lobby; /shutdown did not exit it, so the owned PID 89696 was ended with SIGTERM after wait_for timed out (forced exit; its server session may linger). The relaunch used --accept-agreement and ran normally.",
+  "While opening the reference Config menu by position, the cursor landed on Misc. 3 and Weapon Effect was entered. The ON underline was unchanged in the next capture; no value was confirmed. The reference runtime data directory is per launch."
+ ],
+ "restored": "Reference 0x3e 25 and 0x3c 50 read back before shutdown; Kuluu Clipping Plane 25 and menus closed (no_menu). Both clients ended with /shutdown and process exit confirmed (PIDs 92878 and 89697). Chars 7 and 8 restored by UPDATE to the saved zone, prevzone, position and rotation (build/survey-67d9-p116/orig_rows.txt) and read back equal.",
+ "frames_dir": "artifacts/survey-67d9-p116/"
+}
