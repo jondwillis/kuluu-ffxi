@@ -5587,6 +5587,87 @@
    "evidence": "docs/monster-family-abyssea-attohwa-paired-observations-20261206-survey-67d9-p124.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main f0d2b229), survey-67d9-p124 2026-12-06",
    "reason_class": null,
    "reason": "Same blue-grey grub-like campa model, idle, approach, melee, damage and death (lies on its side) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family golem (Abyssea - Uleguerand Verglas_Golem 17813756, models 432,433,434,435,3600): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-67d9-p126.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c37c8a1e), survey-67d9-p126 2026-12-06",
+   "reason_class": null,
+   "reason": "Large dark blue golem: same model, stalking approach, melee, damage and death (lies down with an Abyssea chest) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family diremite (Abyssea - Uleguerand Hoarmite 17813665, models 1353,1354,2924): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-67d9-p126.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c37c8a1e), survey-67d9-p126 2026-12-06",
+   "reason_class": null,
+   "reason": "Grey spider-like model: same idle, scuttle approach, melee, damage and death (flips and lies down, chest left) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family marid (Abyssea - Uleguerand Olyphant 17813776, models 1738,3596): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-67d9-p126.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c37c8a1e), survey-67d9-p126 2026-12-06",
+   "reason_class": null,
+   "reason": "Large purple tusked mammoth: same model, approach, melee, damage and death (collapses on its side, chest left) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family acrolith (Abyssea - Uleguerand Mechanical_Menace 17813813, models 1778,1779): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-67d9-p126.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c37c8a1e), survey-67d9-p126 2026-12-06",
+   "reason_class": null,
+   "reason": "Gold mechanical walker: same model, approach, melee, damage and death (breaks into gold plates and a head) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family gear (Abyssea - Uleguerand Sub-zero_Gear 17813833, models 1819,3629): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-67d9-p126.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c37c8a1e), survey-67d9-p126 2026-12-06",
+   "reason_class": null,
+   "reason": "Flying blue spiked gear: held above the character in both. Same idle hover, swoop approach, melee and damage. At death it shrinks and fades in both clients. It sits at the top edge of the crop at idle."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family gargouille (Abyssea - Uleguerand Benumbed_Vodoriga 17813569, models 2147,2225,2934): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-67d9-p126.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c37c8a1e), survey-67d9-p126 2026-12-06",
+   "reason_class": null,
+   "reason": "Winged grey gargoyle: same model, approach, melee, damage and death (falls and lies with wings spread) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family omega (Abyssea - Uleguerand Pantokrator 17813910, models 1079,3663): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-67d9-p126.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c37c8a1e), survey-67d9-p126 2026-12-06",
+   "reason_class": null,
+   "reason": "Giant dark walker, larger than the frame: same idle, approach, melee, damage and death (collapses with the body filling the right of the frame) in both clients. Only legs and head show at idle."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family khimaira (Abyssea - Uleguerand Apademak 17813911, models 1805,1807,3597): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-67d9-p126.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c37c8a1e), survey-67d9-p126 2026-12-06",
+   "reason_class": null,
+   "reason": "Giant black winged lion: same model, approach, melee, damage (casts Thunder V in the reference log; effects show in both) and death (collapses) in both clients. Skill effect colours not scored."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family monoceros (Abyssea - Uleguerand Indrik 17813923, models 2227,2434): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-67d9-p126.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c37c8a1e), survey-67d9-p126 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Reference entity list holds Indrik at the right place and its nameplate shows, but no model is drawn in idle, chase, damage or death (about 40 s, repeated alone for 8 s). Kuluu draws the white horned beast, its approach, hits and death fall. The mob is not visible in the reference, so the animation phases cannot be compared. Cause unknown (reference model-load defect or a Kuluu model the original does not draw). Bead kuluu-next-fk50.121 holds the diagnosis."
   }
  ]
 }
