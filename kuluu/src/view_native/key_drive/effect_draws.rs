@@ -51,6 +51,8 @@ fn particle_elements(sim: &ParticleSimulator) -> Vec<serde_json::Value> {
                     "class": "particle",
                     "rect_px": null,
                     "age_frames": e.age_frames,
+                    "distance_alpha": e.distance_alpha,
+                    "drawn": e.drawn,
                 })
             })
         })

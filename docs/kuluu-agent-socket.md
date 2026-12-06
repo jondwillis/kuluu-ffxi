@@ -109,6 +109,9 @@ The window host answers on its next frame with one line:
 - `live_particles` counts live elements over all instances.
 - Positions use the FFXI frame, so they compare with `!pos`. `first_particle_local` is relative to `origin`.
 - Kuluu loads one copy of a zone generator that the DAT holds twice. The reference runs both.
+- With `"elements":true` (key-drive and `effect_draws` queries) each element reports `distance_alpha`, `drawn`, `fade_near`, `fade_far` and `fade_radius`. They come from the fade the mesh rebuild applies with the last drawn camera.
+- `distance_alpha` is the sec3 0x2E alpha multiplier, 1.0 for a generator with no 0x2E. `drawn` is false when it is 0. Both are `null` until the first draw frame.
+- `fade_radius` is the linked resource half extent after the element's scale, in FFXI units. The fade distance is camera distance plus this radius.
 - Without the window host, or with no answer in 3 s, the reply is an `error` event.
 - The reference counterpart is `scripts/reference_particle_census.py`. See the reference-client skill.
 

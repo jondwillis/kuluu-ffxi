@@ -124,3 +124,40 @@ fn census_filter_selects_a_directory_or_one_id() {
     assert_eq!(by_id.len(), 2, "the zone and routine wta4 rows");
     assert!(sim.generator_census(Some(*b"none")).is_empty());
 }
+
+#[test]
+fn census_reports_the_distance_fade_the_draw_applies() {
+    let mut d = def(400.0, 50.0, 1);
+    d.draw_distance_near = Some(60.0);
+    d.draw_distance_far = Some(100.0);
+    let mut g = live(d, 1.0e9);
+    for _ in 0..60 {
+        advance(&mut g, 1.0);
+    }
+    let at = particle_world(&g, &g.particles[0]);
+    let mut sim = ParticleSimulator {
+        generators: vec![g],
+        ..Default::default()
+    };
+    let element = |sim: &ParticleSimulator| sim.generator_census(None)[0].elements[0].clone();
+
+    let before = element(&sim);
+    assert_eq!(before.distance_alpha, None);
+    assert_eq!(before.drawn, None);
+    assert_eq!(before.fade_near_far, Some((60.0, 100.0)));
+
+    for (distance, alpha, drawn) in [(50.0, 1.0, true), (80.0, 0.5, true), (100.0, 0.0, false)] {
+        sim.camera_pos = Some(at + Vec3::new(distance, 0.0, 0.0));
+        let e = element(&sim);
+        let m = e.distance_alpha.expect("a camera is set");
+        assert!((m - alpha).abs() < 1e-4, "{distance}: {m}");
+        assert_eq!(e.drawn, Some(drawn), "{distance}");
+        assert_eq!(e.fade_radius, 0.0);
+    }
+
+    sim.generators[0].def.draw_distance_near = None;
+    sim.generators[0].def.draw_distance_far = None;
+    let plain = element(&sim);
+    assert_eq!(plain.distance_alpha, Some(1.0));
+    assert_eq!(plain.fade_near_far, None);
+}
