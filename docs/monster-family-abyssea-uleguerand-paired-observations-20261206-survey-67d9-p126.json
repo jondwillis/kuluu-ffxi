@@ -1,0 +1,71 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2"
+ ],
+ "actor": "survey-67d9-p126",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 1, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54740",
+  "kuluu": "target/debug/kuluu sha256 e73dae38dabc6b55 (same executable as p123 and p124), main c37c8a1e, --graphics-profile saved, key-drive 54741",
+  "accounts": "xssvref1111 (Surveyref, charid 9) and xssvnat1111 (Surveynat, charid 10) from the p124 credential files on slot 1 (seeded from baseline), leased pair svref1111 and svnat1111",
+  "zone": "Abyssea - Uleguerand (253), both characters at the default point after !pos 0 0 0 253 (x -238, y -520.5, z -40), setUnkillable(true)",
+  "notes": [
+   "Kuluu stalled at the launcher on first start and was relaunched by SIGTERM on its own PID after 95 s. !togglegm was then sent once to the reference and once to Kuluu so both match; both stayed in zone 253 for the whole run.",
+   "Native mobs were cleared over ids 17813505 to 17817599 with DisallowRespawn(true) and setHP(0) and a nil guard. Mob level 1 was not needed because the player was unkillable.",
+   "The mob was placed 5 yalms ahead (x+5, z-2) of the character, in an open snow area near the NPC crowd. Background figures in the frame are Abyssea NPCs, not group mobs.",
+   "Frames from the reference show a grey silhouette at some damage frames in both groups with Kuluu hits; treated as the reference hit flash, not scored.",
+   "The ref entity list keeps entries for despawned mobs and chests from earlier groups. They did not affect the crops.",
+   "Kuluu key-drive entity and chat queries returned no reply in this run, so Kuluu entity lists were not read; scoring is from the crops."
+  ]
+ },
+ "method": "Per group: !spawnmob <actor id>, NO_MOVE and setUnkillable on the mob, setPos at character x+5, z-2, idle capture at 2 fps for 3 s, then chase (NO_MOVE off, updateEnmity) 10 s, damage (engage) 8 s and death (setUnkillable false, setHP 0) 16 s at 10 fps, both windows at once with capture_windows.py. Composites cropped per window (build/survey-67d9-p126/<group>/comp2.jpg, git-ignored). Monoceros was repeated alone with a screenshot (shot_d) and a ref entity list to confirm the reference omits the model.",
+ "dropped_already_paired": [],
+ "groups": {
+  "golem (Verglas_Golem 17813756, models 432,433,434,435,3600)": {
+   "result": "matched",
+   "observation": "Large dark blue golem: same model, stalking approach, melee, damage and death (lies down with an Abyssea chest) in both clients."
+  },
+  "diremite (Hoarmite 17813665, models 1353,1354,2924)": {
+   "result": "matched",
+   "observation": "Grey spider-like model: same idle, scuttle approach, melee, damage and death (flips and lies down, chest left) in both clients."
+  },
+  "marid (Olyphant 17813776, models 1738,3596)": {
+   "result": "matched",
+   "observation": "Large purple tusked mammoth: same model, approach, melee, damage and death (collapses on its side, chest left) in both clients."
+  },
+  "acrolith (Mechanical_Menace 17813813, models 1778,1779)": {
+   "result": "matched",
+   "observation": "Gold mechanical walker: same model, approach, melee, damage and death (breaks into gold plates and a head) in both clients."
+  },
+  "gear (Sub-zero_Gear 17813833, models 1819,3629)": {
+   "result": "matched",
+   "observation": "Flying blue spiked gear: held above the character in both. Same idle hover, swoop approach, melee and damage. At death it shrinks and fades in both clients. It sits at the top edge of the crop at idle."
+  },
+  "gargouille (Benumbed_Vodoriga 17813569, models 2147,2225,2934)": {
+   "result": "matched",
+   "observation": "Winged grey gargoyle: same model, approach, melee, damage and death (falls and lies with wings spread) in both clients."
+  },
+  "omega (Pantokrator 17813910, models 1079,3663)": {
+   "result": "matched",
+   "observation": "Giant dark walker, larger than the frame: same idle, approach, melee, damage and death (collapses with the body filling the right of the frame) in both clients. Only legs and head show at idle."
+  },
+  "khimaira (Apademak 17813911, models 1805,1807,3597)": {
+   "result": "matched",
+   "observation": "Giant black winged lion: same model, approach, melee, damage (casts Thunder V in the reference log; effects show in both) and death (collapses) in both clients. Skill effect colours not scored."
+  },
+  "monoceros (Indrik 17813923, models 2227,2434)": {
+   "result": "different",
+   "observation": "Reference entity list holds Indrik at the right place and its nameplate shows, but no model is drawn in idle, chase, damage or death (about 40 s, repeated alone for 8 s). Kuluu draws the white horned beast, its approach, hits and death fall. The mob is not visible in the reference, so the animation phases cannot be compared. Cause unknown (reference model-load defect or a Kuluu model the original does not draw).",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-fk50.121"
+  },
+  "shiva (Chione 17813932, models 22,797)": {
+   "result": "not paired",
+   "observation": "The mob does not exist on the local server: GetMobByID and SpawnMob both log that mob 17813932 is not found, so !spawnmob and spawn() produce nothing and neither client shows it. Scripted actor id from the inventory has no server mob row. The group stays in the remaining list; it needs a server mob row or another shiva actor."
+  }
+ },
+ "decision": "8 of 10 abyssea_uleguerand groups matched (golem, diremite, marid, acrolith, gear, gargouille, omega, khimaira). Monoceros differs: the reference draws no Indrik model (needs-fix, kuluu-next-fk50.121; cause to be diagnosed, may be a reference defect). Shiva (Chione) has no server mob and was not paired. Skill effect colours not scored."
+}
