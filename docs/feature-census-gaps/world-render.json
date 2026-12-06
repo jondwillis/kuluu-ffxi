@@ -1503,7 +1503,7 @@
     "provider": "synthetic-provider"
    },
    "evidence": "docs/effects-particle-paired-observations-survey-0a90-w2-20261204.json",
-   "needs": "kuluu-next-dwfc.5.13"
+   "needs": "kuluu-next-dwfc.5.25"
   },
   {
    "family": "world-render",
