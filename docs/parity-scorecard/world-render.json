@@ -6068,6 +6068,69 @@
    "needs": [
     "kuluu-next-w7r7.12"
    ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family titan (Abyssea - Tahrongi Bhumi 16961904, skeleton titan): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 022d10c8), survey-67d9-p130 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same cracked stone body with lava seams and blue sashes, idle, walk, melee, damage crouch and death beam. The reference lights the body tan; Kuluu draws it dark purple-brown while the terrain tone matches. Bead kuluu-next-fk50.126 (needs-fix)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family sandworm (Abyssea - Tahrongi Vermes_Carnium 16961803): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 022d10c8), survey-67d9-p130 2026-12-06",
+   "reason_class": null,
+   "reason": "Same red segmented worm: lies flat at idle, turns to face the character on approach, rises at melee, damage and death in both clients. Kuluu tone is a little darker, inside the tolerance."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family black_wyrm (Abyssea - Tahrongi Naul 16961653): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 022d10c8), survey-67d9-p130 2026-12-06",
+   "reason_class": null,
+   "reason": "Same dark winged wyrm: low idle, walk then upright approach, melee with damage numbers, death (collapses with wings spread) in both clients. The wings are a little darker in Kuluu."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family adamantoise (Abyssea - Tahrongi Thalassinon 16961830): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 022d10c8), survey-67d9-p130 2026-12-06",
+   "reason_class": null,
+   "reason": "Same large green-shelled tortoise: idle, slow approach, melee, damage and death in both clients. Neither client removed the body inside the 16 s capture."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family corse (Abyssea - Tahrongi Wiederganger 16961847): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 022d10c8), survey-67d9-p130 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same hooded model and flat-pile death, but Kuluu stands crouched with its head near 60 percent of the reference height in idle, chase and melee, where the reference stands tall. Bead kuluu-next-fk50.125 (needs-fix)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family qutrub (Abyssea - Tahrongi Manananggal 16961938): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 022d10c8), survey-67d9-p130 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same purple-robed mob, approach, melee and death, but Kuluu draws a flat half-disc under it, white at idle and blue-purple in motion, which stays under the corpse; the reference draws none. Same quad class as kuluu-next-w7r7.6 and kuluu-next-fk50.123. Bead kuluu-next-fk50.124 (needs-fix)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family weeper (Abyssea - Tahrongi Lamenter 16961607): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 022d10c8), survey-67d9-p130 2026-12-06",
+   "reason_class": null,
+   "reason": "Same dark armoured insect with a glowing back: same idle, scuttle approach, melee, damage (reference hit flash) and death (lies on its side) in both clients."
   }
  ]
 }

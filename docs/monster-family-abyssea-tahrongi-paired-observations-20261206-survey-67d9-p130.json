@@ -1,0 +1,56 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2"
+ ],
+ "actor": "survey-67d9-p130",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54740",
+  "kuluu": "target/debug/kuluu sha256 e73dae38dabc6b55, main 022d10c8, --graphics-profile saved, key-drive 54741",
+  "accounts": "xssvref1111 (Surveyref) and xssvnat1111 (Surveynat) from local slot 0 creds, leased pair svref1111 and svnat1111",
+  "zone": "Abyssea - Tahrongi (45), both characters reset to the same point (setPos -24 44.46 -678 heading 0) before each group, setUnkillable(true), !togglegm matched on both",
+  "notes": [
+   "The first Kuluu login received no server packets for 60 s. Kuluu was ended by own PID with SIGTERM, relaunched after 90 s and logged in normally.",
+   "The Kuluu client was ejected to Tahrongi Canyon about 5 minutes after zone-in while its GM state differed. After one more !togglegm and a re-zone both stayed in zone 45; zone ids were read back before every group.",
+   "Natives were cleared with DisallowRespawn(true) and setHP(0) over 16961536 to 16965631 with a nil guard. Mobs were set to level 1 and NO_MOVE, then placed ahead of both characters on open ground: 14 yalms for titan, sandworm and black_wyrm, 10 for adamantoise, 6 for corse, qutrub and weeper.",
+   "A first titan run at 5 and 8 yalms framed only its feet; the camera looks down at the slope, so the large mobs were moved to 14 yalms and the titan re-run.",
+   "Camera framing differs slightly between clients (the Kuluu camera shows more ground), so mob screen position differs by a few percent; scoring used shape, pose, tone and behaviour."
+  ]
+ },
+ "method": "Per group: !spawnmob <actor id>, setMobLevel 1, NO_MOVE and setUnkillable, setPos ahead of the character, idle capture 3 s at 2 fps, then chase (NO_MOVE off, updateEnmity) 10 s, damage (engage) 8 s and death (setUnkillable false, setHP 0) 16 s at 10 fps, both windows at once with capture_windows.py. Composites cropped per window (build/survey-67d9-p130/<group>/comp2.jpg, git-ignored); the mob was visible in both crops before scoring.",
+ "dropped_already_paired": [],
+ "groups": {
+  "titan (Bhumi 16961904, skeleton titan)": {
+   "result": "different",
+   "observation": "Same cracked stone body with lava seams and blue sashes, idle, walk, melee, damage crouch and death beam. The reference lights the body tan; Kuluu draws it dark purple-brown while the terrain tone matches. Bead kuluu-next-fk50.126 (needs-fix)."
+  },
+  "sandworm (Vermes_Carnium 16961803)": {
+   "result": "matched",
+   "observation": "Same red segmented worm: lies flat at idle, turns to face the character on approach, rises at melee, damage and death in both clients. Kuluu tone is a little darker, inside the tolerance."
+  },
+  "black_wyrm (Naul 16961653)": {
+   "result": "matched",
+   "observation": "Same dark winged wyrm: low idle, walk then upright approach, melee with damage numbers, death (collapses with wings spread) in both clients. The wings are a little darker in Kuluu."
+  },
+  "adamantoise (Thalassinon 16961830)": {
+   "result": "matched",
+   "observation": "Same large green-shelled tortoise: idle, slow approach, melee, damage and death in both clients. Neither client removed the body inside the 16 s capture."
+  },
+  "corse (Wiederganger 16961847)": {
+   "result": "different",
+   "observation": "Same hooded model and flat-pile death, but Kuluu stands crouched with its head near 60 percent of the reference height in idle, chase and melee, where the reference stands tall. Bead kuluu-next-fk50.125 (needs-fix)."
+  },
+  "qutrub (Manananggal 16961938)": {
+   "result": "different",
+   "observation": "Same purple-robed mob, approach, melee and death, but Kuluu draws a flat half-disc under it, white at idle and blue-purple in motion, which stays under the corpse; the reference draws none. Same quad class as kuluu-next-w7r7.6 and kuluu-next-fk50.123. Bead kuluu-next-fk50.124 (needs-fix)."
+  },
+  "weeper (Lamenter 16961607)": {
+   "result": "matched",
+   "observation": "Same dark armoured insect with a glowing back: same idle, scuttle approach, melee, damage (reference hit flash) and death (lies on its side) in both clients."
+  }
+ },
+ "summary": "7 groups run, 4 matched (sandworm, black_wyrm, adamantoise, weeper), 3 different (titan fk50.126, corse fk50.125, qutrub fk50.124). All 7 were spawnable."
+}

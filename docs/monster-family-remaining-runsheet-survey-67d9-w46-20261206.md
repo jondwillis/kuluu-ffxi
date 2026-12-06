@@ -168,3 +168,9 @@ Next: a client observation pass or a name table is needed to resolve the 270 unk
 - 10 groups run (the nine listed plus twitherym). 9 matched (lapinion, green_mantid, chapuli, leafkin, heartwing, blue_velkk, twitherym, bztavian, blossom). Evidence: `docs/monster-family-ceizak-paired-observations-20261206-survey-67d9-p127.json`.
 - wasp_nest (unclassified, Wasp_Nest 17846604) differs: a gradient quad behind the nest and no removal after death. Needs-fix beads `kuluu-next-fk50.122` and `kuluu-next-fk50.123`.
 - The client names mobs from its own zone table, so nameplates differ from the server template names for four groups, the same in both clients.
+
+## 10. abyssea_tahrongi (survey-67d9-p130, 2026-12-06)
+
+- All 7 groups spawned and ran. 4 matched (sandworm, black_wyrm, adamantoise, weeper). Evidence: `docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json`.
+- 3 differ, all needs-fix: titan body tone (`kuluu-next-fk50.126`), corse stance (`kuluu-next-fk50.125`), qutrub half-disc quad (`kuluu-next-fk50.124`).
+- Large mobs need 14 yalms of room: the camera looks down the slope and frames only their feet closer in.
