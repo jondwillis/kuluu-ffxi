@@ -106,10 +106,12 @@ impl Plugin for VanaboutRemovalPlugin {
             .add_message::<RemoveObjectiveRequested>()
             .add_systems(
                 Update,
-                (apply_actions, tick_hold, validate, publish_detail)
-                    .chain()
-                    .in_set(NativeProviderMenuSet::Effects)
-                    .in_set(MenuNavigationSet::Providers)
+                (
+                    publish_detail.in_set(MenuNavigationSet::Providers),
+                    (apply_actions, tick_hold, validate)
+                        .chain()
+                        .in_set(NativeProviderMenuSet::Effects),
+                )
                     .run_if(in_state(AppPhase::InGame)),
             )
             .add_systems(OnExit(AppPhase::InGame), reset);
