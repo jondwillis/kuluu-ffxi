@@ -1664,9 +1664,9 @@
    "scenario": "Party Icon Display ON with a held other-party alliance member: no lower-left member panel",
    "status": "different",
    "bead": "kuluu-next-vxne.20",
-   "evidence": "docs/alliance-three-client-paired-observations-20261202.json case party-icon-alliance-peer; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 6ccead6b (repo c1537029) minimal-ui, fps 15; chars Surveyfour (reference) and Surveyfoun, Surveysixr, Surveysixn (Kuluu), Southern San d'Oria, xi-trial, 2026-12-02 (survey-al1); frames under artifacts/survey-al1/ cfg5c, pi_on_f2, pi_on_f11, kc5, kon_f2, kon_tab",
+   "evidence": "docs/alliance-party-icon-real-alliance-survey-131d-w176-20261206.json (survey-131d-w176 2026-12-06): real four-character alliance on an ephemeral local server; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu (repo 1cc96f3e) baseline menu profile; frames artifacts/survey-131d-w176/ t1, off2, c6",
    "reason_class": "needs-fix",
-   "reason": "Reference with ON: own-party F2 shows the lower-left name and icon panel, allied F11 shows nothing there. Kuluu draws a lower-left name label for the held allied member and no icons. Fix in kuluu-next-nuba; own-party icons stay with kuluu-next-vxne.31. Re-trial survey-0a90-w13 2026-12-04: kuluu-next-nuba is still open and unlanded, so no alliance fixture was run. Still different.",
+   "reason": "Re-trial 2026-12-06 with a real alliance (no injection), ON on both: the reference draws a Target panel and the alliance list but no lower-left name or panel for the held allied member. Kuluu draws the same Target panel and list plus a plain lower-left name label. Fix in kuluu-next-nuba; own-party icons stay with kuluu-next-vxne.31. Still different.",
    "identity": "november"
   },
   {
@@ -1722,9 +1722,9 @@
    "scenario": "Config > Misc. 3: Party Icon Display OFF with a held other-party alliance member",
    "status": "different",
    "bead": "kuluu-next-nuba",
-   "evidence": "docs/alliance-map-party-icon-trial-20261203.json case party-icon-off-alliance-peer; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 7ccd783d (repo 4e8cdf75) minimal-ui 30 FPS; Trialbr, Trialbk, Trialck, Trialdk, Bastok Mines, xi-trial, 2026-12-03 (survey-19ec-al1)",
+   "evidence": "docs/alliance-party-icon-real-alliance-survey-131d-w176-20261206.json (survey-131d-w176 2026-12-06): real four-character alliance on an ephemeral local server; reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile; Kuluu target/debug/kuluu (repo 1cc96f3e) baseline menu profile; frames artifacts/survey-131d-w176/ t1, off2, c6",
    "reason_class": "needs-fix",
-   "reason": "The reference draws no lower-left panel or name for the held allied peer with OFF or ON. Kuluu draws a name label in both states. Fix in kuluu-next-nuba.",
+   "reason": "Re-trial 2026-12-06 with a real alliance, OFF set on both pages: the reference Target panel and alliance list are unchanged from ON and it draws no lower-left name. Kuluu is also unchanged from ON and still draws the lower-left name label. ON and OFF are identical per client, so the setting has no effect on these surfaces in either. Fix in kuluu-next-nuba.",
    "identity": "november"
   },
   {
