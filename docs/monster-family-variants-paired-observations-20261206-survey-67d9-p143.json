@@ -1,0 +1,112 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.29",
+  "kuluu-next-w7r7.32"
+ ],
+ "actor": "survey-67d9-p143",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54890",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 54891",
+  "accounts": "xsjwref1102 (Shadecheck) and xsjwnat1102 (Shadenative), leased pair jwref1102 and jwnat1102, local slot 0 credentials",
+  "notes": [
+   "One synmob seed in Cirdas Caverns (270) and one map restart before any client launched; the model was changed per group with UPDATE mob_pools SET modelid WHERE poolid=990270, and both clients re-zoned through 230 between groups.",
+   "The first Kuluu session dropped to the launcher with \"no server packets for 60s\" during the first zone hop. Kuluu alone was killed by PID, relaunched after 90 s and passed; the reference was not relaunched.",
+   "Both characters were set to setPos(-180,30,-314,203) before each group; the mob was placed 5 to 6 yalms north and was visible in both before scoring.",
+   "Both clients ended with /shutdown and PIDs confirmed gone. Local slot 0, leases and the host reservation were released."
+  ]
+ },
+ "method": "Per group: zone-in, kill earlier synmob corpses, synmob, NO_MOVE, setUnkillable(true), place 5 to 6 yalms, idle 3 s at 2 fps, chase 10 s, engage 8 s, death 16 s at 10 fps with capture_windows.py, per-window crops in comp2.jpg (build/survey-67d9-p143/<group>/comp2.jpg, git-ignored). Four frames per phase compared by eye.",
+ "groups": {
+  "blue_sahagin variant 3184 (synmob model 3184, zone 270 stand-in)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "A blue winged lizard-like body at 6 yalms. Same body in idle, chase arrival, melee with the purple burst and the same collapse at death in both clients. The Synmob nameplate lingers in Kuluu after the corpse (kuluu-next-w7r7.18).",
+   "bead": "kuluu-next-w7r7"
+  },
+  "blue_sahagin variant 3571 (synmob model 3571, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "Same blue winged body, chase, melee and collapse. Kuluu also draws an opaque flat black gradient quad beside the body while it moves or lies dead; the reference draws none (kuluu-next-w7r7.29).",
+   "bead": "kuluu-next-w7r7.29"
+  },
+  "bomb variant 283 (synmob model 283, zone 270 stand-in)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "A small white spiked ball bomb at 6 yalms. Same body floating beside the player, melee with damage numbers and the same dead remnant in both clients. The Synmob nameplate lingers in Kuluu after the corpse (kuluu-next-w7r7.18).",
+   "bead": "kuluu-next-w7r7"
+  },
+  "warrior variant 3567 (synmob model 3567, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "Same horned red-brown armored body with the long weapon, chase, melee and collapse. Kuluu also draws an opaque flat black gradient quad beside the body while it moves or lies dead; the reference draws none (kuluu-next-w7r7.29).",
+   "bead": "kuluu-next-w7r7.29"
+  },
+  "wamoura variant 1809 (synmob model 1809, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "Same large pink winged insect body, chase, melee and collapse. Kuluu draws the whole mob as a flat white silhouette for one frame at a melee hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32).",
+   "bead": "kuluu-next-w7r7.32"
+  },
+  "general variant 3572 (synmob model 3572, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "Same large brown ogre-like body, chase, melee and fall at death. Kuluu also draws an opaque flat black gradient quad beside the body while it moves or lies dead; the reference draws none (kuluu-next-w7r7.29). One Kuluu frame at the melee hit is also the white silhouette (kuluu-next-w7r7.32).",
+   "bead": "kuluu-next-w7r7.29"
+  },
+  "snapweed variant 2551 (synmob model 2551, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "Same small red plant body, chase, melee and collapse. Kuluu draws the whole mob as a flat white silhouette for one frame at a melee hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32).",
+   "bead": "kuluu-next-w7r7.32"
+  },
+  "snapweed variant 2552 (synmob model 2552, zone 270 stand-in)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "A small golden plant body at 5 yalms. Same body, chase, melee with damage numbers and the same collapse at death in both clients. The Synmob nameplate lingers in Kuluu after the corpse (kuluu-next-w7r7.18).",
+   "bead": "kuluu-next-w7r7"
+  },
+  "snapweed variant 2704 (synmob model 2704, zone 270 stand-in)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "A small green plant body at 6 yalms. Same body, chase, melee and collapse in both clients. The reference removes the corpse sooner within the 16 s window (kuluu-next-w7r7.12, sampling of four frames). The Synmob nameplate lingers in Kuluu after the corpse (kuluu-next-w7r7.18).",
+   "bead": "kuluu-next-w7r7"
+  },
+  "mosquito variant 2922 (synmob model 2922, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "Same large red horned beast, chase, melee and fall at death. At the melee hit one Kuluu frame draws the body as a translucent grey silhouette; the reference draws the normal body (kuluu-next-w7r7.32).",
+   "bead": "kuluu-next-w7r7.32"
+  },
+  "craklaw variant 2556 (synmob model 2556, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "Same dark armored crab body, chase, melee and collapse. Kuluu draws the whole mob as a flat white silhouette for one frame at a melee hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32).",
+   "bead": "kuluu-next-w7r7.32"
+  },
+  "craklaw variant 2557 (synmob model 2557, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "Same green armored crab body, chase, melee and collapse. Kuluu draws the whole mob as a flat white silhouette for one frame at a melee hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32).",
+   "bead": "kuluu-next-w7r7.32"
+  },
+  "shadow variant 64 (synmob model 64, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "Same pale armored humanoid body, chase, melee and fall. Kuluu draws the whole mob as a flat white silhouette for one frame at a melee hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32).",
+   "bead": "kuluu-next-w7r7.32"
+  },
+  "shadow variant 200 (synmob model 200, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "Same light-robed humanoid body, chase, melee and fall. Kuluu draws the whole mob as a flat white silhouette for one frame at a melee hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32).",
+   "bead": "kuluu-next-w7r7.32"
+  }
+ },
+ "not_run": "Shadow variants beyond 64 and 200 and the p140 variant list 2506, 2507, 1384, 1385, 2611, 2103, 2541, 2561 (cap of 14 groups reached). Abyssea 254 was not needed. The white silhouette appears in 1 or 2 of about 80 Kuluu frames per group, so groups scored matched may carry it too (a sampling limit)."
+}
