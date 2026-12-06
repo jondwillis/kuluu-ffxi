@@ -28,7 +28,11 @@ Never write a result as matched from one run. Every different row needs a reason
 
 Gap: "world-render: Event wind override (event opcode 0x97) and event weather change (0xAE sub 0) apply during the event and restore after it".
 Fixture: `event-vm-wind-ev857-z237`. Zone 237 (Metalworks), zone master event 857, the Cid welcome-back scene both clients already play.
-Blocked on the readout Bead `kuluu-next-f6s0.67.6` (reference scene wind pair; Kuluu not modelled). Gap `needs` names it.
+Readout Bead `kuluu-next-f6s0.67.6` is built (reference scene wind pair; Kuluu not modelled). Gap `needs` names it.
+
+Readout: `python3 scripts/reference_readback.py --port PORT --wind` or pair_drive scene path `env.wind.a`, `env.wind.b`, `env.wind.saved.active`.
+Reading (November image, static; the live read is still to do): the `0x97` handler saves the pair once, writes two operands to the environment words at +0x138 and +0x13C, and a restore helper writes the saved pair back at event end.
+`saved.active` is 1 during the event. The values are raw u32 words (`a_f` and `b_f` give the f32 view; the unit is not established). Kuluu reads `not_modelled` in every field.
 
 Reference rule from the handler reading: the first `0x97` saves the zone wind pair for restore, then stores two operand values as the new pair.
 The restore comes at event end. A wind change draws nothing the frames can show, so the readout decides the row.
@@ -47,7 +51,11 @@ Open check: event 857 may use `0x97` with the rest values. Then read the pair in
 
 Gap: "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference".
 Fixture: `event-vm-renderflag-ev60-z143`. Zone 143, zone master event 60 (`0x33`, operand byte decides set or clear).
-Blocked on the readout Bead `kuluu-next-f6s0.67.7` (reference actor flag word; Kuluu not modelled). Gap `needs` names it.
+Readout Bead `kuluu-next-f6s0.67.7` is built (reference actor flag word; Kuluu not modelled). Gap `needs` names it.
+
+Readout: `python3 scripts/reference_readback.py --port PORT --actor-flags --index N` or pair_drive path `actors[index=N].flags` and `actors[index=N].event_bit`.
+It lists loaded actor slots only. Kuluu rows come from its entity list, indexed by the low 12 bits of the entity id, with flags `not_modelled`.
+Reading (November image, static): `0x33` takes the actor index from the event object, maps it through the actor table, and copies operand bit 0 into bit 0x200000 of the record word at +0x120. The effect of that bit is not yet named. Live toggling is still to do.
 
 p105 saw no visible change in 6 s on either side, and Kuluu ended the event at once. So frames cannot decide the row.
 Handler reading: `0x33` sets or clears one bit (0x200000) in the flag word of the event actor. The Bead names what the bit shows.

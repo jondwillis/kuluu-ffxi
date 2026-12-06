@@ -7,6 +7,8 @@ Both sides map into one schema, so one path reads the same on each:
   config    {"option name": value}                                  selected option values
   menu_stack {"depth", "levels": [{"title","row","label","length"}], "top": level|None}  bottom to top
   cursor    {"title", "row", "label"}  the top level, or the all-None row when no menu is open
+  env       {"wind": {"a", "b", "a_f", "b_f", "saved": {"active", "a", "b"}}}  reference; Kuluu has "not_modelled" in a and b
+  actors    [{"index", "flags", "event_bit"}]  reference, loaded slots; Kuluu rows carry flags "not_modelled"
   recasts   {"spells": [{"id","remaining_seconds"}], "abilities": [...]}  running timers, sorted by id
 
 The reference menu_stack comes from reference_menu.py, which owns the window-manager addresses and
@@ -23,7 +25,7 @@ reference_readback.py, which owns the guest addresses and the code-signature che
 A query the client lacks raises SceneUnavailable, which pair_drive reports as a drive error.
 """
 
-SECTIONS = ("entities", "chat", "config", "menu_stack", "cursor", "recasts", "effect_draws", "sun_screen")
+SECTIONS = ("entities", "chat", "config", "menu_stack", "cursor", "recasts", "effect_draws", "sun_screen", "env", "actors")
 CHAT_LINES = 50
 ENTITY_RADIUS = 50
 ENTITY_LIMIT = 200
@@ -336,9 +338,37 @@ def ref_sun_screen(call, pin=None):
         raise SceneUnavailable(f"reference sun readback failed: {err}") from err
 
 
+def ref_env(call, pin=None):
+    """The scene wind pair and the event save slot read through reference_readback.
+
+    Fails closed: an unknown pin, a missing runtime stamp or a code-signature mismatch raises
+    SceneUnavailable.
+    """
+    import reference_readback as rb
+    try:
+        pin = pin or _default_pin()
+        return {"wind": rb.wind_of(call("lua", {"code": rb.build_wind_code(pin)}), pin)}
+    except (rb.ReadbackError, OSError, KeyError, ValueError, TypeError) as err:
+        raise SceneUnavailable(f"reference wind readback failed: {err}") from err
+
+
+def ref_actors(call, pin=None):
+    """Flag words of every loaded actor slot read through reference_readback.
+
+    Select a slot with actors[index=N].flags. Same fail-closed rules as ref_env.
+    """
+    import reference_readback as rb
+    try:
+        pin = pin or _default_pin()
+        return rb.actor_flags_of(call("lua", {"code": rb.build_actor_flags_code(pin)}), pin)
+    except (rb.ReadbackError, OSError, KeyError, ValueError, TypeError) as err:
+        raise SceneUnavailable(f"reference actor flags readback failed: {err}") from err
+
+
 REF_READERS = {"entities": ref_entities, "chat": ref_chat, "config": ref_config,
                "menu_stack": ref_menu_stack, "cursor": ref_cursor, "recasts": ref_recasts,
-               "effect_draws": ref_effect_draws, "sun_screen": ref_sun_screen}
+               "effect_draws": ref_effect_draws, "sun_screen": ref_sun_screen,
+               "env": ref_env, "actors": ref_actors}
 
 
 # --- Kuluu adapter --------------------------------------------------------------------------------
@@ -441,9 +471,33 @@ def kuluu_sun_screen(query):
     return out
 
 
+NOT_MODELLED = "not_modelled"
+TARGET_INDEX_MASK = 0xFFF
+
+
+def kuluu_env(query):
+    """Kuluu holds no scene wind state. Every wind field reads the explicit not_modelled marker."""
+    return {"wind": {"a": NOT_MODELLED, "b": NOT_MODELLED, "a_f": NOT_MODELLED, "b_f": NOT_MODELLED,
+                     "saved": {"active": NOT_MODELLED, "a": NOT_MODELLED, "b": NOT_MODELLED}}}
+
+
+def kuluu_actors(query):
+    """One row per Kuluu entity, indexed by the target index (low 12 bits of the id), with flags not_modelled.
+
+    Kuluu holds no actor flag word, so the event render-flag opcodes leave no state to read.
+    """
+    rows = []
+    for e in kuluu_entities(query):
+        eid = e.get("id")
+        index = eid & TARGET_INDEX_MASK if isinstance(eid, int) and not isinstance(eid, bool) else None
+        rows.append({"index": index, "flags": NOT_MODELLED, "event_bit": NOT_MODELLED})
+    return sorted(rows, key=lambda r: (r["index"] is None, r["index"] or 0))
+
+
 KULUU_READERS = {"entities": kuluu_entities, "chat": kuluu_chat, "config": kuluu_config,
                  "menu_stack": kuluu_menu_stack, "cursor": kuluu_cursor, "recasts": kuluu_recasts,
-                 "effect_draws": kuluu_effect_draws, "sun_screen": kuluu_sun_screen}
+                 "effect_draws": kuluu_effect_draws, "sun_screen": kuluu_sun_screen,
+                 "env": kuluu_env, "actors": kuluu_actors}
 
 
 def read_sections(readers, transport, sections):

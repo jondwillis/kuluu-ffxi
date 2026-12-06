@@ -165,5 +165,52 @@ class SunScreenTest(unittest.TestCase):
             ps.ref_sun_screen(lambda name, args: {"sig": []}, pin={"sun": None})
 
 
+class EventReadbackTest(unittest.TestCase):
+    def test_paths_select_sections(self):
+        self.assertEqual(ps.sections_for(["env.wind.a"]), ["env"])
+        self.assertEqual(ps.sections_for(["actors[index=5].flags"]), ["actors"])
+
+    def test_reference_wind_goes_through_the_readback_adapter(self):
+        from test_reference_readback import wind_reply
+        calls = []
+
+        def call(name, args):
+            calls.append((name, args["code"]))
+            return wind_reply(a=7, b=9, flag=1, saved=(1, 2))
+        out = ps.ref_env(call, pin=PIN)
+        self.assertEqual((out["wind"]["a"], out["wind"]["b"]), (7, 9))
+        self.assertTrue(out["wind"]["saved"]["active"])
+        self.assertEqual(calls[0][0], "lua")
+
+    def test_reference_actor_flags_go_through_the_readback_adapter(self):
+        from test_reference_readback import flags_reply
+        out = ps.ref_actors(lambda name, args: flags_reply([[4, 0x200000]]), pin=PIN)
+        self.assertEqual(out, [{"index": 4, "flags": 0x200000, "event_bit": True}])
+
+    def test_reference_event_readers_fail_closed(self):
+        from test_reference_readback import flags_reply, wind_reply
+        with self.assertRaises(ps.SceneUnavailable):
+            ps.ref_env(lambda name, args: wind_reply(sig=[0] * 7), pin=PIN)
+        with self.assertRaises(ps.SceneUnavailable):
+            ps.ref_actors(lambda name, args: flags_reply([], sig=[0] * 4), pin=PIN)
+
+    def test_kuluu_reads_not_modelled(self):
+        wind = ps.kuluu_env(lambda name, **kw: {})["wind"]
+        self.assertEqual((wind["a"], wind["b"]), ("not_modelled", "not_modelled"))
+        reply = {"status": "ok", "entities": [{"id": 0x1000000 + 0x1A5}, {"id": 0x20}]}
+        rows = ps.kuluu_actors(lambda name, **kw: reply)
+        self.assertEqual([r["index"] for r in rows], [0x20, 0x1A5])
+        self.assertTrue(all(r["flags"] == "not_modelled" for r in rows))
+
+    def test_pair_drive_resolves_the_selector_paths_on_both_sides(self):
+        import pair_drive as pd
+        ref = {"actors": [{"index": 4, "flags": 0x200000, "event_bit": True}]}
+        kul = {"actors": [{"index": 4, "flags": "not_modelled", "event_bit": "not_modelled"}]}
+        path = "actors[index=4].flags"
+        self.assertEqual(pd.lookup(ref, path), 0x200000)
+        self.assertEqual(pd.lookup(kul, path), "not_modelled")
+        self.assertEqual(pd.lookup({"env": ps.kuluu_env(None)}, "env.wind.a"), "not_modelled")
+
+
 if __name__ == "__main__":
     unittest.main()

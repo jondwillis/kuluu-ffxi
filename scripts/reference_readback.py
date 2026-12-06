@@ -9,6 +9,9 @@ from the recorded signature, fails closed.
 The sun reading (--sun) projects the sun disc anchor with the rule of the
 lens-flare draw. See SUN_RULE below and docs/sun-lens-flare-research-20261202.md.
 
+The wind reading (--wind) returns the scene wind pair and the event save slot (WIND_RULE below).
+The actor flag reading (--actor-flags) returns the flag word of loaded actor slots (ACTOR_FLAGS_RULE below).
+
 The sun box reading (--sun-box) adds the occlusion box rectangle of the last
 occlusion query, read from its vertex buffer. See SUN_BOX_RULE below.
 
@@ -16,6 +19,8 @@ Usage:
   python3 scripts/reference_readback.py --port PORT --option 0x3c --option 0x3e --models
   python3 scripts/reference_readback.py --port PORT --sun
   python3 scripts/reference_readback.py --port PORT --sun-box --samples 5 --interval 0.5
+  python3 scripts/reference_readback.py --port PORT --wind
+  python3 scripts/reference_readback.py --port PORT --actor-flags --index 0x1a
 """
 import argparse
 import json
@@ -101,6 +106,39 @@ PINS = {
                     (0x1006C57C, 0x103550A8),  # ... bottom to vertex 3 y
                 ),
             },
+        },
+        "wind": {
+            # Scene wind pair of the root environment and the event-VM save slot, from a static
+            # reading of the pinned unpacked image; unchecked live. Contract: WIND_RULE below.
+            "environment": 0x1065DCBC,  # pointer to the root environment
+            "wind_a": 0x138,  # u32 on the environment
+            "wind_b": 0x13C,  # u32 on the environment
+            "saved_a": 0x10489460,  # u32 global: pair saved at the first event write
+            "saved_b": 0x1048A99C,
+            "saved_flag": 0x10489B28,  # u32 global: 1 while a saved pair awaits restore
+            "signature": (
+                (0x100BA0D3, 0x1065DCBC),  # event wind write: environment global
+                (0x100BA0DB, 0x00000138),  # ... first operand to +0x138
+                (0x100BA0EE, 0x0000013C),  # ... second operand to +0x13C
+                (0x100BA041, 0x10489B28),  # save helper: saved flag global
+                (0x100BA056, 0x10489460),  # ... saves +0x138 here
+                (0x100BA062, 0x1048A99C),  # ... saves +0x13C here
+                (0x100BA094, 0x10489460),  # restore helper: reads the saved first value
+            ),
+        },
+        "actors": {
+            # Actor slot table and the flag word the event render-flag opcode edits, from a static
+            # reading of the pinned unpacked image; unchecked live. Contract: ACTOR_FLAGS_RULE below.
+            "table": 0x10481CA0,  # array of actor record pointers, 4 bytes per slot index
+            "slots": 0x900,
+            "flags": 0x120,  # u32 on the actor record
+            "event_bit": 0x200000,
+            "signature": (
+                (0x100B5A49, 0x10481CA0),  # event render-flag opcode: actor table
+                (0x100B5A67, 0x00000120),  # ... reads the flag word at +0x120
+                (0x100B5A73, 0x00200000),  # ... changes bit 0x200000 only
+                (0x100B5A7C, 0x00000120),  # ... writes the word back at +0x120
+            ),
         },
     },
 }
@@ -406,6 +444,147 @@ def read_sun_box(ctl, pin, samples=1, interval=0.5, centre_tol_px=4.0, sleep=tim
     return out
 
 
+WIND_TEMPLATE = """
+local m = xi.memory
+local out = { sig = {} }
+for _, a in ipairs({ @SIGADDRS@ }) do out.sig[#out.sig + 1] = m.read_uint32(a) end
+local env = m.read_uint32(@ENV@)
+if env ~= 0 then
+  out.a = m.read_uint32(env + @WA@)
+  out.b = m.read_uint32(env + @WB@)
+  out.a_f = m.read_float(env + @WA@)
+  out.b_f = m.read_float(env + @WB@)
+end
+out.saved_flag = m.read_uint32(@SFLAG@)
+out.saved_a = m.read_uint32(@SA@)
+out.saved_b = m.read_uint32(@SB@)
+return out
+"""
+
+# WIND_RULE, in our words, from the event opcode that sets the wind and its save and restore helpers:
+# - The root environment holds two 32-bit values at +0x138 and +0x13C. They are the scene wind pair.
+# - The first event wind write copies the current pair to two globals and sets a flag. Later
+#   writes in the same event overwrite the pair and leave the saved copy alone.
+# - The restore helper writes the saved pair back and clears the flag when the event ends.
+# - So during the event `saved_flag` is 1 and the saved pair equals the rest values; after it,
+#   the flag is 0 and the pair equals the rest values again. The values are read as raw words;
+#   `a_f` and `b_f` give the same bits as f32. Their unit is not established.
+
+ACTOR_FLAGS_TEMPLATE = """
+local m = xi.memory
+local out = { sig = {}, slots = {} }
+for _, a in ipairs({ @SIGADDRS@ }) do out.sig[#out.sig + 1] = m.read_uint32(a) end
+for _, i in ipairs({ @INDEXES@ }) do
+  local p = m.read_uint32(@TABLE@ + 4 * i)
+  if p ~= 0 then out.slots[#out.slots + 1] = { i, m.read_uint32(p + @FLAGS@) } end
+end
+return out
+"""
+
+# ACTOR_FLAGS_RULE, in our words, from the event opcode that sets or clears an actor flag:
+# - The event object names an actor slot index. The actor table maps the index to a record, or to
+#   zero when the slot is empty.
+# - The opcode sets bit 0x200000 of the u32 at record +0x120 when its operand byte is odd and
+#   clears it when even. No other bit changes.
+# - Readers of that bit are not yet named; the visible effect needs a live toggle.
+# - A reading lists only slots that hold a record. An empty slot has no entry.
+MAX_ACTOR_READ = 0x900
+
+
+def _check_words(table, sig, what):
+    expected = [word for _, word in table]
+    got = [int(x) & 0xFFFFFFFF for x in sig or []]
+    if got != expected:
+        bad = next((i for i, (g, e) in enumerate(zip(got, expected)) if g != e), min(len(got), len(expected)))
+        where = table[bad][0] if bad < len(table) else table[-1][0]
+        raise ReadbackError(f"{what} code signature mismatch at {where:#x}; this is not the recorded build")
+
+
+def build_wind_code(pin):
+    wind = pin.get("wind")
+    if not wind:
+        raise ReadbackError("this reference pin has no wind layout")
+    subs = {
+        "@SIGADDRS@": ", ".join(str(a) for a, _ in wind["signature"]),
+        "@ENV@": wind["environment"], "@WA@": wind["wind_a"], "@WB@": wind["wind_b"],
+        "@SFLAG@": wind["saved_flag"], "@SA@": wind["saved_a"], "@SB@": wind["saved_b"],
+    }
+    code = WIND_TEMPLATE
+    for key, value in subs.items():
+        code = code.replace(key, str(value))
+    return guard(code)
+
+
+def wind_of(reply, pin):
+    """The scene wind pair from one WIND_TEMPLATE reply.
+
+    Returns {"a", "b"} raw u32 words, {"a_f", "b_f"} as f32, and {"saved": {"active", "a", "b"}}
+    for the event-VM save slot. Fails closed on a code-signature mismatch.
+    """
+    if isinstance(reply, str):
+        reply = json.loads(reply)
+    if not isinstance(reply, dict) or "sig" not in reply:
+        raise ReadbackError(f"unexpected wind reply: {reply!r}"[:200])
+    _check_words(pin["wind"]["signature"], reply["sig"], "wind")
+    if "a" not in reply or "b" not in reply:
+        raise ReadbackError("scene objects not created")
+    out = {"a": int(reply["a"]) & 0xFFFFFFFF, "b": int(reply["b"]) & 0xFFFFFFFF,
+           "saved": {"active": int(reply.get("saved_flag", 0)) == 1,
+                     "a": int(reply.get("saved_a", 0)) & 0xFFFFFFFF, "b": int(reply.get("saved_b", 0)) & 0xFFFFFFFF}}
+    for key in ("a_f", "b_f"):
+        value = reply.get(key)
+        out[key] = float(value) if isinstance(value, (int, float)) and math.isfinite(value) else None
+    return out
+
+
+def read_wind(ctl, pin):
+    return wind_of(ctl.lua(build_wind_code(pin)), pin)
+
+
+def build_actor_flags_code(pin, indexes=None):
+    actors = pin.get("actors")
+    if not actors:
+        raise ReadbackError("this reference pin has no actor flag layout")
+    indexes = list(range(actors["slots"])) if indexes is None else list(indexes)
+    for i in indexes:
+        if not isinstance(i, int) or isinstance(i, bool) or not 0 <= i < actors["slots"]:
+            raise ReadbackError(f"actor slot index out of range: {i!r}")
+    subs = {
+        "@SIGADDRS@": ", ".join(str(a) for a, _ in actors["signature"]),
+        "@INDEXES@": ", ".join(str(i) for i in indexes),
+        "@TABLE@": actors["table"], "@FLAGS@": actors["flags"],
+    }
+    code = ACTOR_FLAGS_TEMPLATE
+    for key, value in subs.items():
+        code = code.replace(key, str(value))
+    return guard(code)
+
+
+def actor_flags_of(reply, pin):
+    """Flag words of the loaded actor slots from one ACTOR_FLAGS_TEMPLATE reply.
+
+    Returns [{"index", "flags", "event_bit"}] sorted by index; `event_bit` is whether the bit the
+    event render-flag opcode edits is set. Fails closed on a code-signature mismatch.
+    """
+    if isinstance(reply, str):
+        reply = json.loads(reply)
+    if not isinstance(reply, dict) or "sig" not in reply or not isinstance(reply.get("slots"), list):
+        raise ReadbackError(f"unexpected actor flags reply: {reply!r}"[:200])
+    _check_words(pin["actors"]["signature"], reply["sig"], "actor flags")
+    bit = pin["actors"]["event_bit"]
+    rows = []
+    for slot in reply["slots"]:
+        if not isinstance(slot, list) or len(slot) != 2:
+            raise ReadbackError("actor flags reply holds a malformed slot")
+        flags = int(slot[1]) & 0xFFFFFFFF
+        rows.append({"index": int(slot[0]), "flags": flags, "event_bit": bool(flags & bit)})
+    return sorted(rows, key=lambda r: r["index"])
+
+
+def read_actor_flags(ctl, pin, indexes=None):
+    return actor_flags_of(ctl.lua(build_actor_flags_code(pin, indexes)), pin)
+
+
 def read_stamp_commit(reference_root):
     stamp = Path(reference_root) / "build/Final Fantasy XI.app/Contents/Resources/runtime.json"
     return json.loads(stamp.read_text())["commit"]
@@ -430,6 +609,9 @@ def main(argv=None):
     ap.add_argument("--models", action="store_true", help="also print the model-pass counter and limit")
     ap.add_argument("--sun", action="store_true", help="print the sun screen anchor instead of options")
     ap.add_argument("--sun-box", action="store_true", help="print sun anchor and occlusion box readings")
+    ap.add_argument("--wind", action="store_true", help="print the scene wind pair and the event save slot")
+    ap.add_argument("--actor-flags", action="store_true", help="print the flag word of loaded actor slots")
+    ap.add_argument("--index", action="append", default=[], help="actor slot index for --actor-flags, for example 0x1a")
     ap.add_argument("--samples", type=int, default=1, help="--sun-box readings to take")
     ap.add_argument("--interval", type=float, default=0.5, help="seconds between --sun-box readings")
     ap.add_argument("--centre-tol", type=float, default=4.0, help="box centre tolerance to the sun, px")
@@ -439,7 +621,12 @@ def main(argv=None):
     try:
         commit = read_stamp_commit(args.reference_root)
         pin = lookup_pin(commit, args.game_build)
-        if args.sun_box:
+        if args.wind:
+            result = read_wind(Control(args.port), pin)
+        elif args.actor_flags:
+            indexes = [int(x, 0) for x in args.index] or None
+            result = {"actors": read_actor_flags(Control(args.port), pin, indexes)}
+        elif args.sun_box:
             result = {"samples": read_sun_box(Control(args.port), pin, args.samples, args.interval, args.centre_tol)}
         elif args.sun:
             result = read_sun_screen(Control(args.port), pin)
