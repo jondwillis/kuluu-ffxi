@@ -519,8 +519,44 @@ pub fn door_dirs(bytes: &[u8]) -> HashMap<u32, DoorDir> {
     }
     let groups = keyed_group_ids(bytes);
     let mut out = HashMap::new();
-    walk(&walk_tree(bytes), false, groups.as_ref(), &mut out);
+    let root = walk_tree(bytes);
+    walk(&root, false, groups.as_ref(), &mut out);
+    if !out.is_empty() {
+        let (_, zone, _) = crate::scheduler_runtime::parse_action_tree(&root);
+        for dir in out.values_mut() {
+            if let Some(assets) = Arc::get_mut(&mut dir.assets) {
+                inherit_zone_resources(assets, &zone);
+            }
+        }
+    }
     out
+}
+
+/// Give a door directory the meshes and textures its generators name but its own subtree does
+/// not hold. The retail tree is one merged filesystem and a linked-resource lookup widens past
+/// the directory, so a door generator links the zone effect directory's resources. Promyvion-Holla
+/// `_0g1/snwg` holds the generators `mar1` and `mawa` but neither their `maru` D3m nor their
+/// `wpw1` MMB, which sit under `/d_ho/effe`
+/// (docs/paired-door-dwfc417-impl-door2-w98-20261206.json, "mar1" and "mawa").
+/// A resource the door directory holds keeps its own copy.
+fn inherit_zone_resources(door: &mut ActionAssets, zone: &ActionAssets) {
+    fn fill<K: Clone + Eq + std::hash::Hash, V: Clone>(
+        door: &mut HashMap<K, V>,
+        zone: &HashMap<K, V>,
+    ) {
+        for (key, value) in zone {
+            door.entry(key.clone()).or_insert_with(|| value.clone());
+        }
+    }
+    fill(&mut door.d3ms, &zone.d3ms);
+    fill(&mut door.mmbs, &zone.mmbs);
+    fill(&mut door.sprite_sheets, &zone.sprite_sheets);
+    fill(&mut door.images, &zone.images);
+    fill(&mut door.images_by_name, &zone.images_by_name);
+    fill(
+        &mut door.images_by_qualified_name,
+        &zone.images_by_qualified_name,
+    );
 }
 
 /// The FourCC of every keyed placement group in the DAT's MZB chunks, or `None` when the
@@ -2277,6 +2313,33 @@ mod tests {
             STREAM_STOPPED.iter().all(|id| !restarted.contains(id)),
             "no stream generator restarts after 9: {restarted:?}"
         );
+    }
+
+    /// The door stream's `mar1` and `mawa` generators link a D3m `maru` and an MMB `wpw1` that
+    /// the zone effect directory holds, outside `_0g1`. The reference starts both when the door
+    /// opens (docs/paired-door-dwfc417-impl-door2-w98-20261206.json); Kuluu dropped the stage
+    /// because neither mesh resolved from the door directory.
+    #[test]
+    fn real_dat_promyvion_holla_stream_mar1_and_mawa_resolve_zone_effect_meshes() {
+        use crate::particle_sim::routine_mesh_summary;
+        let Some(bytes) = crate::weather_particles::tests::zone_dat(PROMYVION_HOLLA_ZONE_DAT)
+        else {
+            return;
+        };
+        let stream = door_dirs(&bytes)
+            .remove(&u32::from_le_bytes(STREAM))
+            .expect("_0g1 is a door directory");
+        for id in [b"mar1", b"mawa"] {
+            let (dir, def) = stream
+                .assets
+                .particle_def_scoped(STREAM_ROUTINES, id)
+                .unwrap_or_else(|| panic!("{} is read", String::from_utf8_lossy(id)));
+            assert!(
+                routine_mesh_summary(&stream.assets, dir, def).is_some(),
+                "{} draws a mesh from the door directory's assets",
+                String::from_utf8_lossy(id)
+            );
+        }
     }
 
     /// The lit lamp's `lton` resolves both generators to drawable meshes. The glass glow
