@@ -1,0 +1,30 @@
+{
+ "title": "Fishing release delay, Galka M re-trial attempt: invalid at host load 16-19, no row scored",
+ "date": "2026-12-06",
+ "actor": "survey-67d9-p112",
+ "bead": "kuluu-next-dwfc.2.5",
+ "label": "synthetic provider (not LSB-produced behaviour): fishing_mob rarity 60000 on zone-2 row 16785409",
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de baseline, game 30261102_0, arrow plan c150 via scripts/reference_fishing_arrow_clock.py, Enter 1.0 s after stamina 0",
+  "kuluu": "target/debug/kuluu built 2026-12-05 22:46 (HEAD cf70dde9 lineage, includes 8e213eca release table), run-client minimal-ui 30 FPS, Standard keyboard (left/right arrows)",
+  "server": "ephemeral local slot 0, leased pair chars 7 (reference) and 8 (Kuluu) on the local copy only (race set to Galka M by UPDATE char_look, skill 48=200, Willow rod 17391, Little Worm 17396 x60, Carpenters' Landing bank -184.10 -0.837 109.79 rot 16); xi-trial untouched; local database reset by lock release",
+  "host": "JonathaMini8044.lan, load average 16-19 on 8 CPUs for the whole run (OrbStack VM 180% CPU, other workers' clients, backupd)"
+ },
+ "samples": {
+  "kuluu": [
+   {"result": 58, "result_to_idle_s": [11.26, 11.08], "text": "Shadenative caught a crayfish!"}
+  ],
+  "reference": [
+   {"result": 60, "result_to_idle_s": [7.67, 11.12], "text": "Your line breaks. (finish plan, Enter 1.0 s after stamina 0)"},
+   {"result": 62, "result_to_idle_s": [7.8], "text": "You didn't catch anything."}
+  ]
+ },
+ "why_invalid": [
+  "Fights started on both clients within 0.05 s of each other (57 at +14.2 s after cast) and the two idle moments of a cast coincided within 0.14 s while the results differed (Kuluu 58 against reference 60). Result-to-idle read 7.7 to 11.3 s against the established 3.6 to 5.9 s. A shared host stall, not a client delay, fits this; the earlier w33 run excluded the same 7 to 11 s stalls.",
+  "Casts 3 and later: both characters caught monsters in the same fight (rarity 60000), a Fishtrap and a Triangle Crab attacked both, and neither client could cast again. The reference fight call then timed out at 200 s.",
+  "Concurrent fights on one slot also share the server tick, so two characters in one zone should not both run the monster fixture."
+ ],
+ "rows": [],
+ "next": "Re-run when host load is below 5 (python3 scripts/host_capacity.py), one race per hold, monster rarity left at 1000 for the 58/60/62 legs and raised only for a separate 61/59 leg with a kill-spawn step between casts, clients sequential or on separate zones.",
+ "cleanup": "both clients shut down; local slot 0 released (database reset); pair, reference-port, key-drive-port leases released"
+}
