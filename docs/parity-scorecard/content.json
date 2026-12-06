@@ -2825,6 +2825,16 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints 'You scored 0 Petras (0 Ballista points).' and the 7453/7454 lines with 0 Petras for every input; the score slots are fed by state outside the 0x02A packet. Kuluu prints raw {Num:4}, {Num:5}, {Num:7} and {ChocoboName:0} tokens in every case. The name string at offset 30 prints equally ('Zed') in both clients."
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar event 4 ejection warp: black hold 1.15 s in the reference against 0.58 s in Kuluu, total fade 2.9 s against 2.3 s (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.69.7",
+   "evidence": "docs/einherjar-event4-survey-131d-w130-20261206.json (survey-131d-w130; local lock slot 3 MacBookPro.lan, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w117/kuluu-bin) observations.event4_fade_timeline",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Three paired burst runs: both fade out about 0.8 to 0.9 s and fade in about 0.8 to 0.9 s, and end at the gate within ground snap, but the reference holds black for 1.14 to 1.19 s and Kuluu for 0.56 to 0.60 s. Same event text (none). Decided needs-fix: the hold is reference-determinable; kuluu-next-f6s0.27.69.7 finds the wait that holds it."
   }
  ]
 }

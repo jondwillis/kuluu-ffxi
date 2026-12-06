@@ -1,0 +1,47 @@
+{
+ "title": "Einherjar residual branches: timeout warning 8075 (and 8074 minutes) and the event 4 ejection warp stream",
+ "actor": "survey-131d-w130",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "gap_owner": "kuluu-next-f6s0.27.69",
+ "bead": "kuluu-next-f6s0.27.69.7",
+ "bundle": "kuluu-next-4y3c",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "ephemeral local lock slot 3 (client ports 57461,57460,57031,57032); released at hand-back",
+  "game": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de1 baseline profile, --accept-agreement, control port 54730, character Surveyfour (account xssv4ref1114), no audio",
+  "kuluu": "build/survey-131d-w117/kuluu-bin (sha256 prefix fd30afc6573e), --menu-profile baseline, character Surveyfoun (account xssv4nat1114)",
+  "tools": "scripts/pair_drive.py (chat, script with capture), scripts/burst_capture.py with the Kuluu key-drive leg (the Kuluu window surface was stale), scripts/reference_packet_tap.py (s2c 0x032), Kuluu agent socket relay"
+ },
+ "route_notes": [
+  "No chamber is needed. Both characters stand at the Entry Gate (!zone 78, !pos 486 -227.6 -20 78).",
+  "Warning probes: !exec player:messageSpecial(zones[78].text.TIMEOUT_WARNING_SECONDS, 30) and !exec player:messageSpecial(zones[78].text.TIMEOUT_WARNING, 5).",
+  "Event 4: !exec player:startEvent(4)."
+ ],
+ "observations": {
+  "warning_8075_and_8074": "Both clients print chat mode 141 '----== Warning! ==----' then 'Your reservation of this chamber will end in 30 seconds.' (8075) and '... will end in 5 minutes.' (8074 with a minutes count). Text and mode are equal.",
+  "event4_position": "After the event both clients stand at the Entry Gate: reference (499.04, -19.42, -226.0), Kuluu (498.0, -22.0, -226.04). Within ground correction. No zone change on either side.",
+  "event4_fade_timeline": "Mean-luma timelines from scripts/burst_capture.py, offsets from the GM send. Reference: fade out starts 4.1, 3.88, 3.3 s (the s2c 0x032 packet arrived 2.19 s after the send in the tap run, so the start delay is server and packet latency), black for 1.19, 1.14, 1.18 s, back to the scene 2.88, 2.84, 2.94 s after the fade start. Kuluu: fade out starts 0.74, 0.62, 0.81 s, black for 0.60, 0.56, 0.57 s, back to the scene 2.27, 2.30, 2.27 s after the fade start. Fade-out and fade-in slopes are about equal (0.8 to 0.95 s each). Only the black hold differs, by about 0.55 s.",
+  "event4_text": "Neither client draws a dialog line or menu in event 4. Kuluu logs event_start 1048580 and event_ended 3.3 s later."
+ },
+ "verdict": [
+  {
+   "row": "Einherjar chamber 30 second warning 8075 (TIMEOUT_WARNING_SECONDS) in chat mode 141, GM-sent and natural (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.5",
+   "note": "already matched by survey-67d9-p102; this run repeats it with the 8074 minutes form and equal text and mode"
+  },
+  {
+   "row": "Einherjar event 4 ejection warp: black hold 1.15 s in the reference against 0.58 s in Kuluu, total fade 2.9 s against 2.3 s (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.27.69.7"
+  }
+ ],
+ "not_reached": [
+  "The reference event 4 VM stream itself (cue and wait operands): only its visible fade timeline and the arrival packet were captured. The Bead asks the implementer to record it first.",
+  "Warning 8075 inside a real timed chamber (the text is the server-sent zone message; the paired probe uses the same message id and parameter)."
+ ],
+ "cleanup": "Reference stopped with scripts/reference_stop.py stop --pid 42500; Kuluu PID 42666 ended by SIGTERM; both confirmed gone; local slot 3 released; reference-port:54730 and kuluu-keydrive-port:54731 released; host reservation released."
+}

@@ -1946,18 +1946,18 @@
    "owner_bead": "kuluu-next-f6s0.27.69",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-131d-w123 2026-12-05 paired key item line 8059 (event 3 started with p0 39 and initial p7 1 by !exec startEvent); survey-67d9-p102 2026-12-05 paired the update-reply route (both clients send csid 3 option 1, reply p0=39 p7=1 prints no line, entry proceeds) and warning 8075 (matched; the p100 '8074' line is 8075 by the zone table); remaining: the reference event 4 stream",
+   "state": "scored 2026-12-05: survey-131d-w130 paired the event 4 ejection warp (position matched; black hold 1.15 s reference against 0.58 s Kuluu, needs-fix kuluu-next-f6s0.27.69.7) and repeated warning 8075; key item line 8059, re-entry row, expiry lines and 8075 paired earlier. The reference event 4 VM cue stream is recorded as the first step of kuluu-next-f6s0.27.69.7",
    "residual_of": "content: Einherjar: chamber music, key item line 8059, re-entry, battle condition text, cancel value and reservation expiry after Glowing",
    "reachability": "lock-server synthetic provider, Hazhalm (78) einherjar-entry-hazhalm fixture; reserve and enter within 120 s with EINHERJAR_TIME_LIMIT=2 set before the reservation",
-   "reason": "Branch not reached: the reference event 4 stream.",
    "bundle": "kuluu-next-4y3c",
    "scorecard_rows": [
-    "Einherjar event 3 Confirm re-entry conditions: three lines 8109-8111 and the Proceed menu returns (synthetic provider, not LSB-produced behaviour)",
-    "Einherjar chamber 30 second reservation warning 8074 in chat mode 141 (synthetic provider, not LSB-produced behaviour)",
-    "Einherjar chamber expiry: 8071 faded line (mode 141), 8082 ichor line (mode 142) and return to the Entry Gate (synthetic provider, not LSB-produced behaviour)",
+    "content: Einherjar event 3 Confirm re-entry conditions: three lines 8109-8111 and the Proceed menu returns (synthetic provider, not LSB-produced behaviour)",
+    "content: Einherjar chamber 30 second reservation warning 8074 in chat mode 141 (synthetic provider, not LSB-produced behaviour)",
+    "content: Einherjar chamber expiry: 8071 faded line (mode 141), 8082 ichor line (mode 142) and return to the Entry Gate (synthetic provider, not LSB-produced behaviour)",
     "content: Einherjar key item line 8059 after event 3 Yes with p0 39 and p7 1: feathers consumed line (synthetic provider, not LSB-produced behaviour)",
-    "Einherjar event 3 update reply p0=39 p7=1: both clients send the update, no key item line 8059 follows and the chamber entry proceeds (synthetic provider, not LSB-produced behaviour)",
-    "Einherjar chamber 30 second warning 8075 (TIMEOUT_WARNING_SECONDS) in chat mode 141, GM-sent and natural (synthetic provider, not LSB-produced behaviour)"
+    "content: Einherjar event 3 update reply p0=39 p7=1: both clients send the update, no key item line 8059 follows and the chamber entry proceeds (synthetic provider, not LSB-produced behaviour)",
+    "content: Einherjar chamber 30 second warning 8075 (TIMEOUT_WARNING_SECONDS) in chat mode 141, GM-sent and natural (synthetic provider, not LSB-produced behaviour)",
+    "content: Einherjar event 4 ejection warp: black hold 1.15 s in the reference against 0.58 s in Kuluu, total fade 2.9 s against 2.3 s (synthetic provider, not LSB-produced behaviour)"
    ]
   },
   {
