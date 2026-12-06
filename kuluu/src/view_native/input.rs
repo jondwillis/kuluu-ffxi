@@ -2683,6 +2683,7 @@ where
         id: u32,
         tier: u8,
         score: f32,
+        player: bool,
     }
 
     let mut candidates: Vec<Cand> = entities
@@ -2718,15 +2719,24 @@ where
                 id: e.id,
                 tier,
                 score: dist + NDC_PENALTY_YALMS * center_off,
+                player: matches!(e.kind, EntityKind::Pc),
             })
         })
         .collect();
 
+    // At an equal score a non-player comes before a player. Snapshot order must
+    // not decide this tie: the session appends a respawned mob after every player
+    // already present. In the West Ronfaure Holy II pair the
+    // reference Tab chose a Forest Funguar that stood on the other player; Kuluu
+    // chose the player (holy_ii in
+    // docs/effects-particle-paired-observations-survey-0a90-w2-20261204.json).
+    // Only the coincident case is observed; a near tie still orders by score.
     candidates.sort_by(|a, b| {
         a.tier.cmp(&b.tier).then_with(|| {
             a.score
                 .partial_cmp(&b.score)
                 .unwrap_or(std::cmp::Ordering::Equal)
+                .then_with(|| a.player.cmp(&b.player))
         })
     });
     candidates.into_iter().map(|c| c.id).collect()
@@ -6860,6 +6870,28 @@ mod tests {
         let order = build_tab_candidates(&entities, from0(), None, &[2], &[3], fake_proj);
 
         assert_eq!(order, vec![1, 4, 2, 3]);
+    }
+
+    #[test]
+    fn mob_on_a_player_comes_before_the_player() {
+        // A respawned mob is appended after the player it stands on.
+        let entities = vec![
+            ent_k(7, 3.0, EntityKind::Pc),
+            ent_k(8, 3.0, EntityKind::Mob),
+        ];
+        assert_eq!(first_pick(&entities, None, fake_proj), Some(8));
+        assert_eq!(drive(&entities, None, 3, fake_proj), vec![8, 7, 8]);
+    }
+
+    #[test]
+    fn coincident_npc_comes_before_the_player_and_nearer_player_still_wins() {
+        let entities = vec![
+            ent_k(1, 6.0, EntityKind::Pc),
+            ent_k(2, 6.0, EntityKind::Npc),
+            ent_k(3, 4.0, EntityKind::Pc),
+        ];
+        let order = build_tab_candidates(&entities, from0(), None, &[], &[], fake_proj);
+        assert_eq!(order, vec![3, 2, 1]);
     }
 
     #[test]
