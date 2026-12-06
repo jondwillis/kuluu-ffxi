@@ -2162,7 +2162,7 @@
    "family": "content",
    "scenario": "Escha Ru’Aun Vorseal activation on zone entry and free reactivation after expiry",
    "basis": "Residual of 'content: Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation' after the purchase, return, glow, wane and reapply rows were paired (survey-67d9-p87 2026-12-06). Square Enix August 2015 update https://forum.square-enix.com/ffxi/threads/47901 describes activation on entry and free reactivation after expiry.",
-   "owner_bead": "kuluu-next-f6s0.27.17.7",
+   "owner_bead": "kuluu-next-f6s0.27.17",
    "priority": 3,
    "confidence": "exists",
    "existing_row": null,
