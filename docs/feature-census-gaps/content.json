@@ -2169,8 +2169,8 @@
    "residual_of": "content: Escha Ru’Aun Vorseal eligibility, purchase, activation and reactivation",
    "reachability": "Dremi.lua zone-entry wrap never runs (xi.zones.Escha_RuAun.Zone.vorsealWrapped is nil after zone-in) and vsX local variables clear on zoning (survey-67d9-p91, local slot 2).",
    "needs": "kuluu-next-f6s0.27.17.7",
-   "blocker_note": "Fixture Bead kuluu-next-f6s0.27.17.7: apply the wrap lazily and keep vsBought and vsReact in char variables.",
-   "state": "open: survey-67d9-p91 2026-12-06 ran the runsheet on the reference only. No glow line after leave and re-enter; the loader hook is missing and local vars clear on zoning. Waits for kuluu-next-f6s0.27.17.7.",
+   "blocker_note": "Fixture Bead kuluu-next-f6s0.27.17.7: the lazy Zone.onZoneIn wrap is not called by the engine on zone-in; use a hook the engine reads, such as a mounted Zone.lua overlay.",
+   "state": "open: survey-67d9-p93 2026-12-06 (slot 1, reference only; Kuluu not run): wrap sets vorsealWrapped true only after the first Talk (NPC onSpawn does not run it), char vars survive zoning, but vsReact 1 plus !zone 288, !zone 289 gave no 7835 line and no status 602 over 35 s. The engine does not call the replaced Zone.onZoneIn field (a probe override printed nothing); calling it by !exec worked. Waits for kuluu-next-f6s0.27.17.7.",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "event-overlay (needs a zone-entry hook)",
