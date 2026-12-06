@@ -1,0 +1,16 @@
+{
+ "name": "targetnpc-attack-engage-hare",
+ "specs": [
+  "player.status",
+  "menu"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "kuluu-next-f6s0.22.17 West Ronfaure /targetnpc then /attack <t>: reference engaged status 1, command menu playermo. Kuluu equivalent paths not in key-drive state (target.id 17187257, lock_on.locked true, input_mode menu); see docs/evidence f6s0.22.17",
+ "recorded_at": 1796544306,
+ "ref": {
+  "player.status": 1,
+  "menu": "playermo"
+ },
+ "ref_missing": []
+}

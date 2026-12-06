@@ -1,0 +1,38 @@
+{
+ "bead": "kuluu-next-f6s0.22.17",
+ "actor": "impl-tgt-w82",
+ "date": "2026-12-06",
+ "builds": {
+  "kuluu": "detached worktree of HEAD afb84db6, debug build sha256 c592c6cdc005..., FFXI_DAT_PATH build/game-installs/30261102_0",
+  "reference": "build/reference-november app, baseline profile, launch baseline-dhhf5qh1, game 30261102_0, --skip-agreement"
+ },
+ "server": "xi-trial shared; pair Surveyref (char 9, reference) and Surveynat (char 10, Kuluu); West Ronfaure (zone 100), wild mobs, heading 0",
+ "scenarios": [
+  {
+   "name": "A sheep 29 yalms, on screen",
+   "inputs": "/targetnpc",
+   "reference": "Target window Wild Sheep 17187264",
+   "kuluu": "SetTarget(Some(17187264)), world_input target.id 17187264",
+   "agree": true
+  },
+  {
+   "name": "B sheep ~7 yalms to the side (reference target first set to Forest Hare to prove change)",
+   "inputs": "/targetnpc then /attack <t>",
+   "reference": "Target Wild Sheep; status 1; menu Commands with Disengage; Locked; chat 'Unable to see the Wild Sheep.'; no melee lines; heading readback 0 (that field moves only while walking)",
+   "kuluu": "SetTarget(17187264) then AttackOnCurrentTarget; self_server_status 1; 'Unable to see the Wild Sheep.'; no melee; lock_on.locked false and camera chase_yaw unchanged -1.5708 (target not on screen); /attackoff disengaged",
+   "agree": "selection, engage and refusal agree; lock-on differed because the sheep was off screen in Kuluu (see C)"
+  },
+  {
+   "name": "C Forest Hare 2.7 yalms",
+   "inputs": "/targetnpc then /attack <t>",
+   "reference": "Target Forest Hare 17187257; status 1; Commands menu with Disengage; target frame Locked; camera swung to hare; players keep fists-up pose facing away from hare; chat 'Unable to see the Forest Hare.' x2; no melee lines",
+   "kuluu": "SetTarget(17187257); AttackOnCurrentTarget; self_server_status 1; input_mode menu with Commands/Disengage; lock_on.locked true target 17187257; chase_yaw 0.537; 'Unable to see the Forest Hare.'; no melee lines; character not turned",
+   "agree": true
+  }
+ ],
+ "melee_lines": "Not reproduced in either client: both characters faced east and the server refused with 'Unable to see'. Earlier melee evidence stays: w14 and 27cp reference, w39 and w19 Kuluu.",
+ "turn_to_face_on_engage": "Neither client turned the player toward the target (screenshots t5_ref and t6_kuluu; both Kuluu and reference printed Unable to see). Camera lock-on engages in both. Reference heading readback is not usable for this.",
+ "artifacts_not_in_git": "build/impl-tgt-w82/cap/t1..t6 PNG, kul.log, agent-events.log",
+ "golden": "docs/trial-goldens/targetnpc-attack-engage-hare.json (reference side only: player.status 1, menu playermo; Kuluu key-drive state has no player.status or chat query, kuluu-next-j48h)",
+ "cleanup": "Kuluu exited by /shutdown (pid 26916). Reference ignored /shutdown; reference_stop.py SIGTERMed pid 21175 only; accounts_sessions row for accid 1006 (charid 9) remained; char_flags.disconnecting reset to 0; chars 9 and 10 position restored to zone 47 by UPDATE."
+}

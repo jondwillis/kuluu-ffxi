@@ -45,7 +45,7 @@
    "scenario": "/attack <t> with a selected target",
    "status": "matched",
    "bead": "kuluu-next-f6s0.22.17",
-   "evidence": "Kuluu half 2026-12-05 (implement-ec11-w39, main fe2f6abe, debug build sha256 f2b33d32a066, local slot 1, West Ronfaure Bomb 17187061 held at 2.4 yalms): typed /targetnpc gave SetTarget and target.id 17187061; typed /attack <t> gave AttackOnCurrentTarget, goal engaged attack_issued true, server status 1, player hit and bomb swing lines. Reference half stored: survey-a0a0-w14 (docs/lock-bundle-obdg2-paired-observations-20261204-w14.json) and 27cp, where /attack <t> engaged with melee lines.",
+   "evidence": "Kuluu half 2026-12-05 (implement-ec11-w39, main fe2f6abe, debug build sha256 f2b33d32a066, local slot 1, West Ronfaure Bomb 17187061 held at 2.4 yalms): typed /targetnpc gave SetTarget and target.id 17187061; typed /attack <t> gave AttackOnCurrentTarget, goal engaged attack_issued true, server status 1, player hit and bomb swing lines. Reference half stored: survey-a0a0-w14 (docs/lock-bundle-obdg2-paired-observations-20261204-w14.json) and 27cp, where /attack <t> engaged with melee lines. Paired re-run 2026-12-06 (impl-tgt-w82): docs/targetnpc-attack-paired-20261206.json; same target, engage, Commands menu and lock-on in both; melee lines not reproduced (Unable to see, target off facing arc, both clients).",
    "reason": "Both engage on the typed /attack <t> with the selected target and print melee lines. The 2026-12-04 Kuluu failure predates the target-token fix and does not reproduce on main fe2f6abe.",
    "identity": "october"
   },
@@ -1979,6 +1979,24 @@
    "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json block ko_items; xi-trial shared server, pair svref1111/svnat1111 (Surveyref/Surveynat), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 b7f0114a at 224f73fb, survey-67d9-p20 2026-12-05, host JonathaMini8044 (loaded)",
    "identity": "november",
    "reason": "!hp 0 with the Item list open (reference itmsort2/inventor, Kuluu Commands, Items list at Lizard Egg): both close the list, show the K.O. window, ignore the menu key and show the Revival prompt after !raise. One trial per side."
+  },
+  {
+   "family": "combat",
+   "scenario": "/targetnpc then /attack <t> in West Ronfaure: both clients select the same on-screen mob and engage (status 1, Commands menu with Disengage, target Locked)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.17",
+   "evidence": "docs/targetnpc-attack-paired-20261206.json; golden docs/trial-goldens/targetnpc-attack-engage-hare.json (reference side)",
+   "reason": "Paired trial 2026-12-06: both clients agree.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Engaging with /attack <t>: the player does not turn to face the target in either client; the server answers 'Unable to see the <mob>.' and no melee lines print",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.22.17",
+   "evidence": "docs/targetnpc-attack-paired-20261206.json; golden docs/trial-goldens/targetnpc-attack-engage-hare.json (reference side)",
+   "reason": "Paired trial 2026-12-06: both clients agree.",
+   "identity": "november"
   }
  ]
 }
