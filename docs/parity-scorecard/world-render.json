@@ -8512,6 +8512,52 @@
     "kuluu-next-w7r7.18",
     "kuluu-next-w7r7.37"
    ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family tibi (wyvern model 24): model, idle, melee and death (Al Zahbi, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-al-zahbi-paired-observations-20261206-survey-131d-w205.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w205 2026-12-06",
+   "reason": "Same blue wyvern body, flapping idle, bite and tail melee with hit lines, and the body falls to the ground and stays for 8 s in both clients. synmob spawns the mob already attacking, so chase-in is not separately observed. Camera pitch and framing differ, so size is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family trol (troll model 1784): model, idle, melee and death (Al Zahbi, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-al-zahbi-paired-observations-20261206-survey-131d-w205.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w205 2026-12-06",
+   "reason": "Same armoured troll with spiked club, club swings and body collapse in both clients, but Kuluu draws a flat white wedge beside the mob throughout melee that the reference does not draw (hit silhouette, w7r7.32). Kuluu also lights the body darker; not scored.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.32"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family toum (Qiqirn mine model 1790): model, idle and death (Al Zahbi, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-al-zahbi-paired-observations-20261206-survey-131d-w205.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w205 2026-12-06",
+   "reason": "Both draw one small round mine beside the player that vanishes on death. Kuluu tone is lighter grey than the reference black body, inside tolerance. The mine does not melee.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family knuk (Bastion Gate model 1869): model, idle and death (Al Zahbi, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-al-zahbi-paired-observations-20261206-survey-131d-w205.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w205 2026-12-06",
+   "reason": "Reference draws the gate panel and, on death, a brown dust burst. Kuluu draws the gate mostly off frame and, on death, a white-out flash before the dust. Framing differs, so size is not scored.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.26"
+   ]
   }
  ]
 }
