@@ -1,0 +1,35 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.17",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.25"
+ ],
+ "actor": "survey-67d9-p136",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "decision": "Replication of survey-131d-w195 with chase-in and damage phases added. w195 committed the same five groups (commit 26774637) while this run was in progress, so the runsheet hold rala_waterways_u is dropped from the remaining list. This run adds chase-in and damage rows; it does not change the w195 rows.",
+ "prior_evidence": "docs/monster-family-rala-waterways-u-paired-observations-20261206-survey-131d-w195.json",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54864",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 54865",
+  "accounts": "xssv4ref1114 (Surveyfour) and xssv4nat1114 (Surveyfoun), leased pair sv4ref1114 and sv4nat1114, local slot 0 credentials",
+  "zone": "Cirdas Caverns (270) zone-in point, both characters, !togglegm on both, both clients re-zoned through 230 and back before every group, camera looks north (+z) on both."
+ },
+ "method": "Rala Waterways [U] (259) is instance-only: !zone 259 puts both characters in Rala Waterways (258) with the server log 'Failed to place ... in Rala_Waterways_U (259). Placing them in that zone's instance exit area'. The five model indices were therefore paired through synmob in Cirdas Caverns (270): one synmob seed (model 2510) and one map restart, then the pool model was changed per group with UPDATE mob_pools SET modelid WHERE poolid=990270 and no restart; the next !synmob drew the new model in both clients. Per group: !synmob off, zone clear with nil guard, !synmob, setUnkillable on both characters, mob set to NO_MOVE and NO_DESPAWN and placed 6 yalms ahead (8 for yggdreant), idle 3 s at 2 fps, chase (NO_MOVE off, updateEnmity) 10 s, damage (engage) 8 s, death (setHP 0) 16 s, all at 10 fps with capture_windows.py on both windows at once. Per-window crops 700x440; mob visible in both before scoring except yggdreant idle.",
+ "results": {
+  "yggdreant (Yumcax 17838311, model 2510)": "chase, damage and death matched: same tree body and root limbs, same magenta hit burst. Idle: the mob stands out of view at 8 yalms in both clients, so idle is unscored here (w195 matched idle).",
+  "collared_lynx (Darrcuiln 17838298, model 2662)": "idle, chase, damage and death matched: same striped tiger body, leaping idle pose, approach and fall.",
+  "humes Arciela (17838146, model 2670)": "idle, chase, damage and death matched: same light-haired figure in red and brown with a glowing hand.",
+  "humes Morimar (17838300, model 2671)": "different, needs-fix kuluu-next-w7r7.25 (reproduced): Kuluu draws a dark gradient quad behind the pole-weapon figure in idle, chase, damage and on the corpse, and a white translucent quad in a damage frame; the reference draws none.",
+  "humes Ingrid (17838299, model 2732)": "idle, chase and damage matched: same standing figure in dark and blue armour. Death: the figure stays standing in both clients through the 16 s window."
+ },
+ "unscored": {
+  "nameplate lifetime": "The death window is 16 s. Both clients still drew the grey Synmob plate and the body at 16 s for Arciela, Morimar and Ingrid, so the w195 report of a reference drop at 8 to 10 s was not reproduced in this window and kuluu-next-w7r7.18 is neither confirmed nor refuted here.",
+  "stale actor": "In the lynx run Kuluu drew a yggdreant at the last chase frame and the last damage frame while the reference did not. It is an artifact of re-zoning with synmob ids and was not scored.",
+  "models 2511, 2512, 3109, 3074, 3108, 2739": "other variant indices of the same groups were not run."
+ },
+ "cleanup": "!synmob off, both clients ended with /shutdown (PIDs 28244 and 28245 confirmed gone), local slot 0 released, leases and host reservation released. Reference PID 45795 untouched."
+}

@@ -7249,6 +7249,54 @@
     "kuluu-next-w7r7.26",
     "kuluu-next-w7r7.18"
    ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family yggdreant (Yumcax model 2510): chase-in and damage (10 fps, mob released from NO_MOVE then engaged) (Cirdas Caverns 270 stand-in for instance-only Rala Waterways [U], synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-rala-waterways-u-paired-observations-20261206-survey-67d9-p136.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p136 2026-12-06",
+   "reason_class": null,
+   "reason": "Same tree body and root limbs and the same magenta hit burst in chase-in and damage in both clients; the mob arrives and attacks the same way. Idle was out of view at 8 yalms in both."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family collared_lynx (model 2662): chase-in and damage (10 fps, mob released from NO_MOVE then engaged) (Cirdas Caverns 270 stand-in for instance-only Rala Waterways [U], synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-rala-waterways-u-paired-observations-20261206-survey-67d9-p136.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p136 2026-12-06",
+   "reason_class": null,
+   "reason": "Same striped tiger body, leaping idle and approach, and the same hit reactions in chase-in and damage in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family humes Arciela (model 2670): chase-in and damage (10 fps, mob released from NO_MOVE then engaged) (Cirdas Caverns 270 stand-in for instance-only Rala Waterways [U], synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-rala-waterways-u-paired-observations-20261206-survey-67d9-p136.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p136 2026-12-06",
+   "reason_class": null,
+   "reason": "Same light-haired figure with a glowing hand walking in and swinging in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family humes Morimar (model 2671): chase-in and damage (10 fps, mob released from NO_MOVE then engaged) (Cirdas Caverns 270 stand-in for instance-only Rala Waterways [U], synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-rala-waterways-u-paired-observations-20261206-survey-67d9-p136.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p136 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same armoured figure walking in and fighting, but Kuluu draws a dark gradient quad behind it (white in one damage frame) where the reference draws none; reproduces kuluu-next-w7r7.25.",
+   "needs": [
+    "kuluu-next-w7r7.25"
+   ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family humes Ingrid (model 2732): chase-in and damage (10 fps, mob released from NO_MOVE then engaged) (Cirdas Caverns 270 stand-in for instance-only Rala Waterways [U], synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-rala-waterways-u-paired-observations-20261206-survey-67d9-p136.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p136 2026-12-06",
+   "reason_class": null,
+   "reason": "Same standing figure in dark and blue armour walking in and being hit in both clients; Kuluu frames are dimmer overall."
   }
  ]
 }

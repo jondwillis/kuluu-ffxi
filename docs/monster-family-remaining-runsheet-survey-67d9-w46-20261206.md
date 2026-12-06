@@ -247,6 +247,14 @@ Commit 476a9d41 (`kuluu-next-w7r7.17`) adds `synmob` for exactly this case: a zo
 - Known differences stay linked: the lingering Synmob nameplate for four groups (`kuluu-next-w7r7.18`).
 - Residue for a later run: chase-in, the marolith nameplate, umbril 2565, 2567 and 2743, and the corpse fade at finer capture spacing (`kuluu-next-w7r7.12`).
 
+## 18. rala_waterways_u (survey-67d9-p136, 2026-12-06)
+
+- All 5 groups (yggdreant, collared_lynx, humes Arciela, Morimar, Ingrid) were paired by survey-131d-w195 (commit 26774637) while this run was in progress. The hold is dropped from the remaining list. Evidence: `docs/monster-family-rala-waterways-u-paired-observations-20261206-survey-67d9-p136.json`.
+- The zone is instance-only. `!zone 259` places both characters in Rala Waterways (258), so the real actors 17838146 and 17838298 to 17838311 cannot be spawned. Use synmob with the model index in any open zone.
+- Method lesson: after one synmob seed and one restart, `UPDATE mob_pools SET modelid=UNHEX(...) WHERE poolid=990000+Z` changes the model for the next `!synmob` with no restart. Re-zone both clients between groups, or the previous corpse stays in Kuluu.
+- This run adds chase-in and damage rows at 10 fps. Yggdreant, lynx, Arciela and Ingrid matched; Morimar shows the Kuluu quad again (`kuluu-next-w7r7.25`). Idle for yggdreant was out of view at 8 yalms.
+- The w195 reference nameplate drop at 8 to 10 s was not reproduced in a 16 s death window (`kuluu-next-w7r7.18`). A 30 s window is needed.
+
 ## 19. Reconciled remaining list (survey-67d9-w50, 2026-12-06)
 
 Scope: zone rows from bastok_markets_s downward in section 3, except bastok_markets_s and rala_waterways_u. Each species checked against `world-render.json` rows (species, actor id and zone name) and `git log` commits. Unpaired means no matching row or commit. Model indices from the inventory family records were also checked; they added no new pairs. Paired species keep their row status. Unclassified groups have no species name and cannot be matched.
