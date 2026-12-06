@@ -79,7 +79,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Gate Breach with a live-base 0x037 paired survey-5ef9-w60 2026-12-03 (w54 hold; Kuluu leg of C1.3 had no output); remote FlammeFlg glyph split out; 0x053 messages 219/227 carrier and results remain | Earlier: partial: S4-S10 text and token rows paired 2026-12-02 (zz36 35e17b9b); Gate Breach ON/OFF/suppressed paired 2026-12-02 (survey-lock1, docs/ak76-lock1-paired-observations-20261202.json G1: reference follows self 0x037, Kuluu token unimplemented); 0x053 messages 219/227 carrier unidentified; Petra-held Sprint gate needs a character with Sprint (kuluu-next-f6s0.27.2.15); Scout/Sprint/Petra location cases open | survey-f8a8-w103 2026-12-03: Scout lines by Petra and allegiance, Petra icon x 3/x 0 and <petra> at 0 paired; 0x053 messages 219/227 carrier (kuluu-next-f6s0.27.2.20) and command gate (gap \"Ballista: Scout location with and without a Petra\") remain",
+   "state": "partial: scored: S4-S10 text and tokens, Gate Breach ON/OFF/allegiance 5 via 0x037, remote FlammeFlg (w29), messages 219 (0x0C9) and 227 (0x009), Scout and Sprint lines, scoreboard HUD gate, Set text and selectors (survey-67d9-p89 2026-12-05). Residual gaps: scoreboard edges via 0x037 (reachable), allegiance 8/9 element (needs kuluu-next-f6s0.27.2.29), results and ceremony zone texts 7417-7467 and 7494-7508 (reachable)",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: LSB has enum/brenner.lua only; no Ballista/Conflict match engine; scorecard row instances: PvP registration (Ballista, Brenner) is excluded for provider reachability.",
@@ -103,7 +103,6 @@
     "chat: Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
     "chat: Conflict: /echo <gatebreach> with a live-base self 0x037: ON after team 3, still ON after off, OFF under team 5 (synthetic provider, not LSB-produced behaviour)"
    ],
-   "needs": "kuluu-next-f6s0.27.2.20",
    "bundle": "kuluu-next-ak76",
    "blocker_note": "carriers identified (219: s2c 0x0C9 Params, paired; 227: s2c 0x009 string2, fixture ballista-sysmes227-0x009-checks-data); the paired 227 line runs in kuluu-next-f6s0.27.2.20"
   },
