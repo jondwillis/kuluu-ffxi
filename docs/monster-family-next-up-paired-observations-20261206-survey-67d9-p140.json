@@ -1,0 +1,173 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.29",
+  "kuluu-next-w7r7.32",
+  "kuluu-next-w7r7.36",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18"
+ ],
+ "actor": "survey-67d9-p140",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "decision": "Next unpaired species of runsheet section 19 from foret_de_hennetiel upward: rockfin, animated_weapons (450, 452), quadav_statue (1058, 1059), yagudo_s 2076, yagudo_turret, orc_s 2036, orcish_turret, then reisenjima lucani, siren 2610 and skeleton 2100, outer_rakaznar fluturini and sculptures, moh_gates matamata and panopt. Not run: model variants 2506, 2507, 453 to 470, 1384, 1385, 627, 2037 to 2053, 2077 to 2090, 2611, 2103, 2541, 2561, 2562; reisenjima_sanctorium and the unclassified groups.",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54870, PID 61025",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 54871, PID 64839 (relaunched once after the first process got no zone packets)",
+  "accounts": "xsjwref1102 (Shadecheck) and xsjwnat1102 (Shadenative), leased pair jwref1102 and jwnat1102, local slot 0 credentials",
+  "start": "Both characters at the zone-in point of Cirdas Caverns (270, 7 of the species at heading 203, position -180,-314,30) or Abyssea Grauberg (254, tall bodies); !togglegm on both."
+ },
+ "method": "Synmob seeded for zones 270 (model 2505) and 254 (model 1058) with one restart. Per group: UPDATE mob_pools SET modelid WHERE poolid 990270 or 990254, both clients re-zoned through 230 and back, !synmob off, zone clear, !synmob, both characters unkillable, mob NO_MOVE and NO_DESPAWN placed along +z at the given distance, Kuluu camera yaw -6.553 and pitch 0.359 through key-drive, idle 3 s at 2 fps, chase 10 s, damage 8 s, death 16 s at 10 fps with capture_windows.py on both windows. Frame sheet: 700x440 crop per window, 4 frames per phase (comp2.jpg under build/survey-67d9-p140/<group>/). The mob_pools rows were restored by lock release (database reset to baseline).",
+ "results": {
+  "rockfin": {
+   "model": 2505,
+   "zone": 270,
+   "distance_yalms": 6,
+   "status": "matched",
+   "bead": null,
+   "result": "A blue-grey shark with a wooden-spar crest. Same body, same turn to the player in chase, same melee and the same body lying on its side at death in both clients. The Kuluu camera frames the body slightly larger.",
+   "scenario": "rockfin (Foret de Hennetiel Tchakka 17850783, model 2505)"
+  },
+  "animated_weapons_450": {
+   "model": 450,
+   "zone": 270,
+   "distance_yalms": 6,
+   "status": "matched",
+   "bead": null,
+   "result": "Neither client draws a body at 6 yalms in idle, chase, melee or death (the reference draws no nameplate here either, Kuluu draws hit bursts only). Matched for this path.",
+   "scenario": "animated_weapons (Dynamis - Xarcabard Satellite_Shield 17330290, model 450)"
+  },
+  "animated_weapons_452": {
+   "model": 452,
+   "zone": 270,
+   "distance_yalms": 6,
+   "status": "matched",
+   "bead": null,
+   "result": "Neither client draws a body at 6 yalms in idle, chase, melee or death. The reference shows the Synmob plate, Kuluu shows none. Matched for this path: both draw nothing.",
+   "scenario": "animated_weapons (Dynamis - Xarcabard Satellite_Knuckles 17330309, model 452)"
+  },
+  "quadav_statue_1058": {
+   "model": 1058,
+   "zone": 254,
+   "distance_yalms": 9,
+   "status": "different",
+   "bead": "kuluu-next-w7r7.29",
+   "result": "Same hunched stone quadav arriving in chase, same collapse onto its shell at death. Kuluu draws a dark gradient quad beside the legs in chase and melee (the w7r7.29 statue class) and one translucent white silhouette frame at the first melee hit (w7r7.32). The reference draws neither.",
+   "scenario": "quadav_statue (Dynamis - Bastok Adamantking_Effigy 17539118, model 1058)"
+  },
+  "quadav_statue_1059": {
+   "model": 1059,
+   "zone": 254,
+   "distance_yalms": 9,
+   "status": "different",
+   "bead": "kuluu-next-w7r7.29",
+   "result": "Same stone quadav and collapse at death. Kuluu draws a large black gradient quad behind the body in chase and melee (w7r7.29) and a solid white silhouette frame at the melee hit (w7r7.32). The reference draws neither.",
+   "scenario": "quadav_statue (Dynamis - Bastok GuDha_Effigy 17539073, model 1059)"
+  },
+  "yagudo_s_2076": {
+   "model": 2076,
+   "zone": 270,
+   "distance_yalms": 6,
+   "status": "matched",
+   "bead": null,
+   "result": "Same black-feathered Yagudo with a spear. Same chase, melee and the same body lying on the ground at death in both clients.",
+   "scenario": "yagudo_s (Castle Oztroja [S] Yagudo_Sentinel_past 17182722, model 2076)"
+  },
+  "yagudo_turret_2165": {
+   "model": 2165,
+   "zone": 270,
+   "distance_yalms": 8,
+   "status": "matched",
+   "bead": null,
+   "result": "Same wooden turret on legs, same arrival in chase and melee. Both clients remove the turret during the death window.",
+   "scenario": "yagudo_turret (Castle Oztroja [S] Yagudo_Turret 17183308, model 2165)"
+  },
+  "orc_s_2036": {
+   "model": 2036,
+   "zone": 270,
+   "distance_yalms": 6,
+   "status": "matched",
+   "bead": null,
+   "result": "Same armoured orc with a club. Same chase, melee and fall at death, and both remove the body within the window.",
+   "scenario": "orc_s (Batallia Downs [S] Orcish_Chasseur 17121651, model 2036)"
+  },
+  "orcish_turret_2162": {
+   "model": 2162,
+   "zone": 270,
+   "distance_yalms": 8,
+   "status": "matched",
+   "bead": null,
+   "result": "Same barrel turret with cannon pods, same arrival and melee. Both clients remove the turret during the death window.",
+   "scenario": "orcish_turret (Batallia Downs [S] Orcish_Turret 17121912, model 2162)"
+  },
+  "lucani_2943": {
+   "model": 2943,
+   "zone": 270,
+   "distance_yalms": 6,
+   "status": "matched",
+   "bead": null,
+   "result": "Same small purple beetle with spread wings. Same chase, melee and the same body lying at death in both clients. The body is small, so it is judged on silhouette.",
+   "scenario": "lucani (Reisenjima Lucani 17969399, model 2943)"
+  },
+  "siren_2610": {
+   "model": 2610,
+   "zone": 270,
+   "distance_yalms": 8,
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "result": "Same winged green-grey siren, wings folding in chase and melee, same collapse at death. At the melee hit Kuluu draws the whole body as a translucent white silhouette for one frame; the reference draws the normal body.",
+   "scenario": "siren (Reisenjima Teles 17969709, model 2610)"
+  },
+  "skeleton_2100": {
+   "model": 2100,
+   "zone": 270,
+   "distance_yalms": 6,
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "result": "Same hooded scythe skeleton in idle, chase and death. At the first melee hit Kuluu draws a solid white silhouette of the body for one frame; the reference draws the normal body.",
+   "scenario": "skeleton (Reisenjima Macabre_Skeleton 17969328, model 2100)"
+  },
+  "fluturini_2540": {
+   "model": 2540,
+   "zone": 270,
+   "distance_yalms": "8 and 4",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "result": "Pass 1 at 8 yalms: the butterfly hovers at the top of the frame. Pass 2 at 4 yalms: same purple butterfly, same flight in chase and melee and the same body fallen near the player at death. At the first melee hit Kuluu draws a translucent white butterfly for one frame; the reference draws the normal body.",
+   "scenario": "fluturini (Outer Ra'Kaznar Fluturini 17899568, model 2540)"
+  },
+  "sculptures_2824": {
+   "model": 2824,
+   "zone": 254,
+   "distance_yalms": 12,
+   "status": "different",
+   "bead": "kuluu-next-w7r7.36",
+   "result": "Same floating stacked stone sculpture with a red core in chase and melee. At death the reference keeps the tilted grey body for the whole 16 s window. Kuluu removes the body after about 4 s.",
+   "scenario": "sculptures (Outer Ra'Kaznar Suspended_Sculpture 17899639, model 2824)"
+  },
+  "matamata_2560": {
+   "model": 2560,
+   "zone": 270,
+   "distance_yalms": 8,
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "result": "Same brown armoured turtle: idle, chase, melee and a body that stays lying at death in both. At the first melee hit Kuluu draws a large white silhouette for one frame; the reference draws the normal body and a hit burst.",
+   "scenario": "matamata (moh_gates Disturbed_Matamata 17879098, model 2560)"
+  },
+  "panopt_517": {
+   "model": 517,
+   "zone": 270,
+   "distance_yalms": 6,
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "result": "Same small floating dark eye. Same chase and melee. At the first melee hit Kuluu draws a white silhouette for one frame; the reference draws the normal body. The body is removed at death in both.",
+   "scenario": "panopt (moh_gates Cave_Panopt 17879055, model 517)"
+  }
+ },
+ "lessons": [
+  "Kuluu draws no Synmob nameplate for models 450 and 452 and for the first seconds of several groups; the baseline reference hides plates in other groups. Plates were not scored.",
+  "Flying bodies (fluturini) were out of view at 8 yalms in Kuluu idle and chase; a 4 yalm re-run put both in view.",
+  "The white one-frame silhouette at the first melee hit (w7r7.32) now covers siren, skeleton 2100, fluturini, matamata and panopt, and the statue group."
+ ]
+}
