@@ -1,0 +1,32 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.17",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.30"
+ ],
+ "actor": "survey-131d-w200",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (local slot 3; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de1 baseline, game 30261102_0",
+  "kuluu": "target/debug/kuluu saved profile"
+ },
+ "method": "Sealion's Den (32), a battlefield zone, took direct !zone 32 from Southern San d'Oria. synmob seeded one model at a time with a map restart, both clients relogged, hop to zone 230 and back, both characters player:setPos(-640,-231.8,516,0), HP mod raised, then !synmob spawned a level 1 aggressive Synmob next to the pair. Captures about 2 s apart through melee, then GetMobByID(id):setHP(0) and captures to about 30 s after the death line. Contact sheets build/survey-131d-w200/keep/<tag>_ref.jpg and <tag>_kuluu.jpg (git-ignored). Models 1075 ultima, 1077 omega, 1182 humes Tenzen, 775 humes Makki-Chebukki.",
+ "results": {
+  "ultima 1075": "matched (idle, melee, death, body removal)",
+  "omega 1077": "reference draws no body in idle, melee or death; Kuluu draws and animates it (w7r7.30)",
+  "humes Tenzen 1182": "silhouette matches, night lighting; nameplate lingers in Kuluu (w7r7.18)",
+  "humes Makki-Chebukki 775": "silhouette matches, small body behind the player; nameplate lingers in Kuluu (w7r7.18)"
+ },
+ "unscored": {
+  "chase-in": "synmob spawns the mob already attacking",
+  "corpse fade": "not resolvable at 2 s spacing (w7r7.12)",
+  "forced skill": "not run",
+  "omega cause": "whether the reference no-body is specific to zone 32 was not tested (no stand-in zone 79 run)",
+  "humes bodies": "partly hidden behind the player in both clients; a camera offset would be needed for a detailed body comparison"
+ },
+ "harness_notes": "A Kuluu client that is relogged can land in zone 231 or disconnect with 'no server packets for 60s' when the first !zone is sent to it before the zone is ready; relaunching it alone and sending !zone 32 fixed it. The state entity list shows model look as zeros for synmob mobs on the reference side.",
+ "cleanup": "clients ended by PID, local slot 3 released, credentials deleted, raw frames deleted"
+}

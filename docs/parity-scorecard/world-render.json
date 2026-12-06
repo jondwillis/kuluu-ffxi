@@ -7446,6 +7446,98 @@
     "kuluu-next-w7r7.12",
     "kuluu-next-w7r7.29"
    ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family ultima (Ultima model 1075): model, idle and melee (Sealion's Den, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-sealions-den-paired-observations-20261206-survey-131d-w200.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w200 2026-12-06",
+   "reason": "Same huge grey spider body, legs and swaying idle in both clients; only the legs and underside fit the frame because the body is much larger than the view; synmob spawns the mob 2 to 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family ultima (Ultima model 1075): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Sealion's Den, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-sealions-den-paired-observations-20261206-survey-131d-w200.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w200 2026-12-06",
+   "reason": "Same fall and body removal at the same capture in both clients; neither client draws a nameplate in the frame.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family omega (Omega model 1077): model, idle and melee (Sealion's Den, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-sealions-den-paired-observations-20261206-survey-131d-w200.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w200 2026-12-06",
+   "reason": "Kuluu draws the large dark grey Omega body with arms swinging beside the player; the reference draws no body at all in a 30 s capture, only the combat log lines, the same no-body result as kuluu-next-w7r7.30 on the synmob path; synmob spawns the mob 2 to 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.30"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family omega (Omega model 1077): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Sealion's Den, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-sealions-den-paired-observations-20261206-survey-131d-w200.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w200 2026-12-06",
+   "reason": "Kuluu shows the body falling and removed; the reference shows no body before or after the death line.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.30"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family humes (Tenzen model 1182): model, idle and melee (Sealion's Den, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-sealions-den-paired-observations-20261206-survey-131d-w200.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w200 2026-12-06",
+   "reason": "Same slender dark figure with a long sword standing left of and partly behind the player in both clients; the night lighting hides detail, so only silhouette, position and stance are compared; synmob spawns the mob 2 to 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family humes (Tenzen model 1182): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Sealion's Den, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-sealions-den-paired-observations-20261206-survey-131d-w200.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w200 2026-12-06",
+   "reason": "Same fall and body removal in both clients. The reference drops the grey Synmob nameplate with the body within about 8 to 10 s after the death line; Kuluu keeps a faded nameplate at the corpse spot to the end of the capture. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family humes (Makki-Chebukki model 775): model, idle and melee (Sealion's Den, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-sealions-den-paired-observations-20261206-survey-131d-w200.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w200 2026-12-06",
+   "reason": "Same small tarutaru figure with a weapon beside the player in both clients; the body is mostly hidden behind the player in both, so only silhouette and position are compared; synmob spawns the mob 2 to 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family humes (Makki-Chebukki model 775): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Sealion's Den, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-sealions-den-paired-observations-20261206-survey-131d-w200.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w200 2026-12-06",
+   "reason": "Same fall and body removal in both clients. The reference drops the grey Synmob nameplate with the body within about 8 to 10 s after the death line; Kuluu keeps a faded nameplate at the corpse spot to the end of the capture. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
   }
  ]
 }
