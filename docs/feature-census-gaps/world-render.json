@@ -107,7 +107,7 @@
    "owner_bead": "kuluu-next-fk50.15.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Selbina dock lamp on/off and dusk glare scored 2026-12-02 (implement-9367-wg, bundle kuluu-next-3uul); Lower Jeuno door-type streetlamps tried 2026-12-02 (survey-485f-w30) but the !pos position left the character outside walkable geometry, no lamp seen, not observed; time-gated NPC visibility open | survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Mhaura Laughing Bison sign flips face at 08:00, 12:00, 16:00 in the reference; Kuluu draws no sign (kuluu-next-fk50.110). Lower Jeuno lamps stayed unlit in both clients at 00:26-01:41 and 04:26-05:29 (null observation, getAnimation 9); still open. | survey-131d-w165 2026-12-06, synthetic provider: Meriphataud [S] Indescript Markings (model 52) toggled by onGameHour at 07:00 and 17:00; both legs paired, nothing drawn in either client. Every LSB hour-gated NPC found (Valkurm qm2, Markings, RSE qm1, Boyahda qm2) uses invisible qm models 50 or 52, so a drawn time-gated actor is not reachable by status toggle; the Mhaura sign flip and Lower Jeuno lamps stay the drawn candidates.",
+   "state": "partial: Selbina dock lamp on/off and dusk glare scored 2026-12-02 (implement-9367-wg, bundle kuluu-next-3uul); Lower Jeuno door-type streetlamps tried 2026-12-02 (survey-485f-w30) but the !pos position left the character outside walkable geometry, no lamp seen, not observed; time-gated NPC visibility open | survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Mhaura Laughing Bison sign flips face at 08:00, 12:00, 16:00 in the reference; Kuluu draws no sign (kuluu-next-fk50.110). Lower Jeuno lamps stayed unlit in both clients at 00:26-01:41 and 04:26-05:29 (null observation, getAnimation 9); still open. | survey-131d-w165 2026-12-06, synthetic provider: Meriphataud [S] Indescript Markings (model 52) toggled by onGameHour at 07:00 and 17:00; both legs paired, nothing drawn in either client. Every LSB hour-gated NPC found (Valkurm qm2, Markings, RSE qm1, Boyahda qm2) uses invisible qm models 50 or 52, so a drawn time-gated actor is not reachable by status toggle; the Mhaura sign flip and Lower Jeuno lamps stay the drawn candidates. | survey-131d-w170 2026-12-06, synthetic provider: Lower Jeuno lamp _l11 lit by the 01:00 onGameHour Vhana route, both clients dark then lit at the same capture (row matched). The 05:00 turn-off leg was not observed in four attempts (server stayed an=8 at hour 5). Open: 05:00 leg, Mhaura sign (fk50.110).",
    "triage": {
     "fixture_group": "vana-time-gm",
     "reachable_on_xi_trial": "yes: !time and !addtime exist",
@@ -136,11 +136,12 @@
     "world-render: Mhaura Laughing Bison ferry sign board and its name label",
     "world-render: Mhaura Laughing Bison sign face flips at 08:00, 12:00 and 16:00 Vana",
     "world-render: Valkurm Dunes qm2 hour-gated actor (visible 18:00 to 05:00) draws nothing in either client",
-    "world-render: Meriphataud Mountains [S] Indescript Markings hour-gated actor (visible 07:00 to 17:00) draws nothing in either client"
+    "world-render: Meriphataud Mountains [S] Indescript Markings hour-gated actor (visible 07:00 to 17:00) draws nothing in either client",
+    "world-render: Lower Jeuno streetlamp lights when Vhana Ehgaklywha reaches it after the 01:00 Vana hour trigger"
    ],
-   "needs": "kuluu-next-fk50.98",
+   "needs": "kuluu-next-fk50.110",
    "bundle": "kuluu-next-8nbt",
-   "blocker_note": "Kuluu draws no lit door-type streetlamp (fk50.98) and no Mhaura Bison sign (fk50.110); time-gated NPC visibility is not yet identified"
+   "blocker_note": "05:00 lamp turn-off leg not yet observed (server hour-5 trigger did not fire after a SetTimeOffset jump); Mhaura Bison sign flip is fk50.110; every other LSB hour-gated NPC is an invisible qm model"
   },
   {
    "family": "world-render",

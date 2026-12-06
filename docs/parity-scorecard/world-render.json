@@ -4961,6 +4961,16 @@
    "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
    "reason_class": null,
    "reason": "Same crab-like idle, approach, melee, damage and death (curled on the ground) in both clients. Spell effects show at the same events."
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Lower Jeuno streetlamp lights when Vhana Ehgaklywha reaches it after the 01:00 Vana hour trigger",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.1",
+   "reason_class": null,
+   "reason": "survey-131d-w170 2026-12-06, synthetic provider (not LSB-produced behaviour): lamp _l11 dark after anim 9, !addtime to Vana 00:55, 16 paired captures. Both clients keep it dark until Vhana walks in, then draw it lit (glass glow and wall halo) at the same capture. The 05:00 turn-off leg is not observed.",
+   "evidence": "docs/world-render-lower-jeuno-lamp-clock-survey-131d-w170-20261206.json; ref 4cb22de1 baseline game 30261102_0"
   }
  ]
 }
