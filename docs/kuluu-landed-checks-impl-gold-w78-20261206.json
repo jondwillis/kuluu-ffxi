@@ -1,0 +1,38 @@
+{
+ "actor": "impl-gold-w78",
+ "date": "2026-12-05",
+ "identity": {
+  "kuluu": "clean detached worktree of main f5290a20, debug build, exe sha256 543546864f753a8eda8ce20e520d6fa65fdc7dc65cdfb4037bf2f3f94586edc2, scratch target build/impl-gold-w78/target, Standard preset, 15 FPS cap, minimal-ui",
+  "game": "FFXI_DAT_PATH build/game-installs/30261102_0",
+  "server": "shared xi-trial, account sv4nat1114, char Surveyfoun (charid 16), Bastok Markets zone 235",
+  "reference": "not attached (Kuluu-only check against stored goldens)"
+ },
+ "beads": {
+  "kuluu-next-0v2r": {
+   "result": "pass",
+   "commit": "d67500d3",
+   "checks": {
+    "F": "golden log-window-mode-menu --require-match: match true, no diffs, exit 0 (menu logwindo)",
+    "Enter": "golden log-window-fullscreen-menu --require-match: match true, no diffs, exit 0 (menu fulllog)",
+    "Escape x2": "menu fulllog -> logwindo -> null; input_mode world"
+   },
+   "not_covered": "Goldens check the menu name only. Layout, tab filtering (0v2r.1), 0v2r.2-.5 not run. Bead stays open for its children."
+  },
+  "kuluu-next-fljh": {
+   "result": "not-ready",
+   "commit": "fce35a5d",
+   "reason": "Own acceptance (rows 14-17) already met per w64. Wider rows 12,13,32-41 need kuluu-next-0mga (session third-party battle modes with actor relation), which is open. No fight check run."
+  },
+  "kuluu-next-f6s0.21.4.4": {
+   "result": "not-run",
+   "commit": "ade974b9",
+   "reason": "Notes record paired re-trial f972574a matched; close blocked only by f6s0.21.4.3. A Kuluu-only re-check needs a local synthetic server for 0x111 injection. On the shared server pair_drive menu-goto Quests found no row in Commands (24 presses, landed in Status), so the list was not reached. No difference observed or claimed."
+  },
+  "kuluu-next-zm81.6": {
+   "result": "not-ready",
+   "commit": "6929a7fd",
+   "reason": "Notes: own-actor level-up cues matched (impl-lvl-w22); remaining difference is the other-actor gain/pan curve and 10.4 s reference onset, which is fix work (zm81.23). Needs instrumented audio logs and two characters; not run."
+  }
+ },
+ "cleanup": "Client PID 4941 stopped with /shutdown, exit confirmed. Worktree build/impl-gold-w78/wt removed, leases and reservation released."
+}
