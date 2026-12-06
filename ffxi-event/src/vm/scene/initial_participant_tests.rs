@@ -164,7 +164,9 @@ fn installed_ordinal_zero_completion_retires_before_its_first_selected_update() 
     };
     let zone = 158;
     let actor = 17_424_548;
-    let entry = install.resolve(ffxi_dat::event_locate::event_dat_file_id(zone)).unwrap();
+    let entry = install
+        .resolve(ffxi_dat::event_locate::event_dat_file_id(zone))
+        .unwrap();
     let data = std::fs::read(entry.path_under(&install)).unwrap();
     let dat = Arc::new(EventDat::parse(&data).unwrap());
     let owner = dat.block_for_actor(actor).unwrap();
@@ -264,7 +266,11 @@ fn a_secondary_selected_return_resumes_its_own_bootstrap_caller() {
         let mut vm = controller(root, vec![other.clone()], 7);
         vm.spawn_owner(&other, 1);
         assert_eq!(
-            vm.with_child_vm(OTHER, 0, |child| child.actor_state.lock().unwrap().jump_index),
+            vm.with_child_vm(OTHER, 0, |child| child
+                .actor_state
+                .lock()
+                .unwrap()
+                .jump_index),
             1
         );
         assert_eq!(vm.step(), StepResult::Waiting);

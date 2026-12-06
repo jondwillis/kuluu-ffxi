@@ -930,7 +930,9 @@ impl EventVm {
         };
         let selected_entry = std::mem::replace(&mut self.exec_pointer, usize::from(entry));
         let selected_speaker = self.speaker_index;
-        self.speaker_index = ActorLookup(block.actor).target_index().unwrap_or(selected_speaker);
+        self.speaker_index = ActorLookup(block.actor)
+            .target_index()
+            .unwrap_or(selected_speaker);
         self.step_elapsed = Some(self.bootstrap_elapsed_secs);
         self.step_inner();
         self.step_elapsed = None;
@@ -2157,7 +2159,11 @@ impl EventVm {
                 // operand is zero (docs/event-map-query-observations.md).
                 OP_MOD => {
                     let (a, b) = (self.getworkofs(3, 0), self.getworkofs(5, 0));
-                    let value = if a == 0 || b == 0 { 0 } else { a.wrapping_rem(b) };
+                    let value = if a == 0 || b == 0 {
+                        0
+                    } else {
+                        a.wrapping_rem(b)
+                    };
                     self.setworkofs(1, value, 0);
                     self.exec_pointer += 7;
                 }
@@ -3863,7 +3869,9 @@ mod tests {
         }
         assert_eq!(
             e.take_scene_actions(),
-            [scene::SceneAction::PendingTag(PendingTag::SendTag { end_para: 0 })]
+            [scene::SceneAction::PendingTag(PendingTag::SendTag {
+                end_para: 0
+            })]
         );
 
         assert_eq!(
@@ -6885,7 +6893,10 @@ mod tests {
                 map_rows: vec![],
             })
         );
-        assert!(e.take_cues().is_empty(), "the preview is not a map open cue");
+        assert!(
+            e.take_cues().is_empty(),
+            "the preview is not a map open cue"
+        );
         e.select_choice(Some(1));
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.exec_pointer(), 8, "case 0 advances its 8-byte width");
@@ -6914,7 +6925,13 @@ mod tests {
         };
         assert_eq!(
             rows(e.step()),
-            [(2, MapMarkerRef { category: 0, id: 11 })]
+            [(
+                2,
+                MapMarkerRef {
+                    category: 0,
+                    id: 11
+                }
+            )]
         );
         e.select_choice(Some(0));
         assert!(rows(e.step()).is_empty(), "the answer cleared the rows");
@@ -6925,7 +6942,11 @@ mod tests {
     fn bit_clear_and_remainder_write_their_destination() {
         let work_zone = |slot: u16| (WORK_ZONE_BASE as u16 + slot).to_le_bytes();
         let mut data = Vec::new();
-        for (op, bit) in [(OP_BITARRAY_SET, REF1), (OP_BITARRAY_SET, REF2), (OP_BITARRAY_CLEAR, REF1)] {
+        for (op, bit) in [
+            (OP_BITARRAY_SET, REF1),
+            (OP_BITARRAY_SET, REF2),
+            (OP_BITARRAY_CLEAR, REF1),
+        ] {
             data.push(op);
             data.extend_from_slice(&work_zone(5));
             data.extend_from_slice(&bit);
@@ -6939,7 +6960,11 @@ mod tests {
         let mut e = vm(data, vec![0, 3, 5, 1, -7i32 as u32]);
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.work_zone(5), 1 << 5, "bit 3 is clear and bit 5 stays set");
-        assert_eq!(e.work_zone(6), -1, "the remainder keeps the sign of the dividend");
+        assert_eq!(
+            e.work_zone(6),
+            -1,
+            "the remainder keeps the sign of the dividend"
+        );
     }
 
     /// 0x9D case 5 writes through a table of work operands in the event data

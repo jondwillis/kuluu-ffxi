@@ -350,7 +350,11 @@ pub(super) fn receive(
                 dialog.note_actor_table_position(head.unique_no, head.act_index);
                 if head.send_flag & 1 != 0 {
                     let pose = event_position(Position {
-                        pos: Vec3 { x: head.x, y: head.y, z: head.z },
+                        pos: Vec3 {
+                            x: head.x,
+                            y: head.y,
+                            z: head.z,
+                        },
                         heading: head.dir,
                         ..Default::default()
                     });

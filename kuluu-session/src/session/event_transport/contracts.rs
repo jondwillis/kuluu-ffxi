@@ -2129,7 +2129,14 @@ async fn selecting_the_initial_entry_publishes_both_passes_to_the_session() {
 async fn participant_bootstrap_frames_precede_the_roots_selected_frame() {
     let mut root = block(
         vec![
-            OP_MESSAGE, 0, 0x80, OP_MESSAGE_WAIT, OP_MESSAGE, 1, 0x80, OP_MESSAGE_WAIT,
+            OP_MESSAGE,
+            0,
+            0x80,
+            OP_MESSAGE_WAIT,
+            OP_MESSAGE,
+            1,
+            0x80,
+            OP_MESSAGE_WAIT,
         ],
         vec![0, 1],
     );
@@ -2158,7 +2165,18 @@ async fn participant_bootstrap_frames_precede_the_roots_selected_frame() {
 #[tokio::test]
 async fn initial_event_clock_reaches_the_selected_wait_before_its_first_tick() {
     let mut actor = block(
-        vec![0x1c, 0, 0x80, 0x1c, 1, 0x80, OP_MESSAGE, 2, 0x80, OP_MESSAGE_WAIT],
+        vec![
+            0x1c,
+            0,
+            0x80,
+            0x1c,
+            1,
+            0x80,
+            OP_MESSAGE,
+            2,
+            0x80,
+            OP_MESSAGE_WAIT,
+        ],
         vec![2, 99, 1],
     );
     actor.event_ids = vec![0, EVENT];
@@ -2167,7 +2185,10 @@ async fn initial_event_clock_reaches_the_selected_wait_before_its_first_tick() {
         blocks: vec![actor],
     });
     host.begin(FARE).await;
-    assert!(matches!(host.step(Drive::Tick(1.0 / 60.0)).advance, Advance::Waiting));
+    assert!(matches!(
+        host.step(Drive::Tick(1.0 / 60.0)).advance,
+        Advance::Waiting
+    ));
     let step = host.step(Drive::Tick(0.0));
     let Advance::Frame(frame) = step.advance else {
         panic!("expected the line after the selected wait");

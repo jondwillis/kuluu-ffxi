@@ -590,7 +590,8 @@ fn answered_frames_close_while_their_root_or_child_task_is_preempted() {
                 controller(owner, vec![])
             } else {
                 let mut vm = waiting_root(vec![owner]);
-                vm.enqueue_request(FIRST, OWNER_REQUEST_PRIORITY, 0, Some(0)).unwrap();
+                vm.enqueue_request(FIRST, OWNER_REQUEST_PRIORITY, 0, Some(0))
+                    .unwrap();
                 vm
             };
             let result = vm.step();

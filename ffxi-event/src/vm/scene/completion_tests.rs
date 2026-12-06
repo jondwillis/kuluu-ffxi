@@ -25,7 +25,8 @@ fn controller(first: Vec<u8>, second: Vec<u8>) -> EventVm {
         FIRST,
         EventPosition::default(),
     );
-    vm.enqueue_request(SECOND, OWNER_REQUEST_PRIORITY, 0, Some(0)).unwrap();
+    vm.enqueue_request(SECOND, OWNER_REQUEST_PRIORITY, 0, Some(0))
+        .unwrap();
     vm
 }
 
