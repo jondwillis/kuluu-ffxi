@@ -1,0 +1,24 @@
+{
+ "beads": ["kuluu-next-w7r7", "kuluu-next-obdg.2"],
+ "actor": "survey-67d9-p108",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "pin 4cb22de1 baseline (--reference-root reference/xi-on-anything), game 30261102_0, control port 54380, window 1280x720",
+  "kuluu": "target/debug/kuluu sha256 e73dae38dabc6b559ca53dd166d56e00d2ec0019819ec3b0a6a9b2c82403d43d, built from main 788e80b0 tree, --graphics-profile saved, key-drive 54381, window 1280x720",
+  "accounts": "xssv5ref1114 (Surveyfivr) and xssv5nat1114 (Surveyfivn) from synthetic_provider.py local 0 creds",
+  "memory_guard": "local any lock acquire passed at 6.6 GiB available on the first try (the earlier refusal at 4.5 GiB did not recur)"
+ },
+ "method": "Both characters at !pos 133 -0.5 718 33 (Al'Taieu), setUnkillable(true). Per family, Kuluu agent sends: kill loop over zone ids, !spawnmob, NO_MOVE and setUnkillable, NO_DESPAWN, setPos 9 yalms ahead. Phases captured on both clients at once with capture_windows.py: idle (2 fps, 3 s), chase (NO_MOVE 0 and updateEnmity(player), 10 fps, 10 s), damage (player:engage(mob targid) so the Kuluu character auto-attacks, 10 fps, 8 s), death (setUnkillable(false), setHP(0), 10 fps, 16 s; the corpse falls several seconds after the line). Bomb: La Theine Plateau Grenade 17195387 (zone 102, dusk, dark), players placed 9 yalms from the mob with setPos. Contact sheets in build/survey-67d9-p108/<family>/<phase>/both.jpg (git-ignored).",
+ "families": {
+  "Jailer_of_Justice (16912839, xzomit variant, model 529)": "matched: pink squid body and tentacle pose idle, approach, melee, player hits (hit text, miss), death falls and lies with tentacles spread, in both clients.",
+  "Jailer_of_Prudence (16912846, hpemde variant, model 1152)": "matched: orange ribbon body idle, approach, melee, player hits, death falls and settles, in both clients.",
+  "Absolute_Virtue (16912876, model 1378)": "idle, attack (melee swings and Aero II, Slowga, Firaga casts) and death (falls and lies with the spear beside it) matched. It hovers and casts at range, so approach and player melee damage were not reached. One difference: during the Slowga cast the reference draws a red polearm swept to the left for about 3 s (8 sampled frames, red-pixel detector 25-89 per 100000 px), and Kuluu draws no spear in the same cast (all 31 sampled frames at baseline). Kuluu does draw the spear in other casts and in the melee dive, so the cause (cast-specific prop or timing) is open: undecided, repeat needed.",
+  "Omaern_bst (16912473), Omaern_drg (16912474), Omaern_drk (16912490)": "not scored: native Aern's Xzomit, Aern's Wynav and Aw'euvhi mobs joined the fight in the damage and death captures, and the target identity cannot be separated from them in the frames. Idle and approach looked alike in both clients. Needs a fixture with natives killed and a 20 s gap before the capture.",
+  "Omaern_blm (16912500)": "not paired: spawnmob answered Spawned but the mob sat out of range ('The Om'aern is too far away') and never entered the frame. Not retried.",
+  "bomb (La Theine Grenade 17195387, model 280)": "damage and death matched: player hits recorded in both clients, red mob alive beside the player, then lies as a flat red clump after setHP(0), in both. Scene was dusk and dark; judged on brightened crops of 4 frames per side."
+ },
+ "unpaired_families": "Omaern_bst, Omaern_drg, Omaern_drk, Omaern_blm (models 1368-1371) stay in the parent state.",
+ "cleanup": "Both clients ended with /shutdown (PIDs 54156 and 54196 exited). Characters 17 and 18 restored with UPDATE to zone 230 (11,1.7,-30.5) and zone 231 (0,0,0). Local slot 0 lock release reported removed (it was acquired under actor survey-67d9 because BEADS_ACTOR was not exported for that one command). Pair, reference-port and key-drive leases released."
+}
