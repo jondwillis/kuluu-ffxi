@@ -1,0 +1,60 @@
+{
+ "retrial": "survey-131d-w213",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-f6s0.32.7.2",
+ "fix_commit": "ce613b75",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "kuluu": "target/debug/kuluu built from main 4b088fc6 (includes ce613b75), minimal-ui baseline, 15 FPS cap, KULUU_TRACE_OUT_IDS=0x05B with map_packet TRACE for c2s bytes",
+  "server": "local ephemeral lock-server copy slot 1 (synthetic overlay ancestry-moogle-talk-479-480; selectors synS 3 and synU 99 with look words 0,8,8,8,8,0,0,10). Chars Shadenative (Kuluu) and Shadecheck (reference chocobo run). Released afterwards.",
+  "reference_half": "Ancestry rows reuse docs/ancestry-moogle-survey-131d-w140-20261205.json (pin 4cb22de, game 30261102_0, baseline). Chocobo debug menu captured live on the same local slot, control port 54213, baseline.",
+  "scratch": "build/survey-131d-w213 (shots, events.jsonl, kuluu.log; not committed)"
+ },
+ "results": [
+  {
+   "scenario": "Ancestry Moogle event 832 entry",
+   "result": "different",
+   "detail": "The four entry lines print identically and the VM no longer stalls (no Cutscene error). Kuluu stays in Port Bastok with its camera on a wall; the reference fades to the daylight meadow scene. Remaining gap is the scene, preview model and camera, owned by kuluu-next-f6s0.32.7.3."
+  },
+  {
+   "scenario": "main menu 12233",
+   "result": "matched",
+   "detail": "Kuluu menu 'Character Race Change Service Menu' rows: Select race, face type, hair color, size, Enable camera movement, View current appearance, Change to specified appearance, Exit. Cursor starts on Select race. 'Changing' marker appears on the edited row after Galka is picked; returning from Back keeps the cursor on Select race; after a declined confirm the cursor stays on Change to specified appearance."
+  },
+  {
+   "scenario": "race submenu",
+   "result": "observed",
+   "detail": "Rows Hume (male) '(race before change)' to Galka and Back; Galka gets 'Selected' and the submenu stays open, as in the reference. The model swap is not drawn (kuluu-next-f6s0.32.7.3)."
+  },
+  {
+   "scenario": "confirm 12250/12251",
+   "result": "matched",
+   "detail": "Four info lines, summary block and 'Change your character to this appearance?' with default No; Yes then 'Are you absolutely sure?' with default No; No returns to the menu and no c2s 0x05B is sent. Yes at 12251 was not answered (as in the reference)."
+  },
+  {
+   "scenario": "exit after edits 12235/12236",
+   "result": "matched",
+   "detail": "'You will lose your character's current appearance. Are you sure you want to exit the process?' then 'Are you finished making changes?' (default No, No returns to the menu). Yes ends the event."
+  },
+  {
+   "scenario": "exit no edits",
+   "result": "matched",
+   "detail": "Exit with no edits asks nothing and ends the event at once."
+  },
+  {
+   "scenario": "cancel keys",
+   "result": "matched",
+   "detail": "Escape, Backspace and Left in the main menu, and Escape, Backspace and Left in the race submenu, leave the menu drawn with no new dialog and no packet."
+  },
+  {
+   "scenario": "Exit c2s",
+   "result": "matched",
+   "detail": "Kuluu with edits: 5b0a16086fc10e01000000406f010000ec00df01; without: 5b0a0d056fc10e01000000406f010000ec00df01. Reference: 5b0a70076fc10e01000000406f010000ec00df01 and 5b0a66086fc10e01000000406f010000ec00df01. Bytes 2-3 are the packet sequence; every other byte is equal (option 0x40000000)."
+  },
+  {
+   "scenario": "Chocobo raising VCS_Debug 0x9D 07 route",
+   "result": "matched",
+   "detail": "Talking to Chocobo 17719346 index 50 in zone 230 opens 'Debug menu for :' (14 rows from Move time forward to Cancel) in both clients. Control growth stages opens 'Pick a growth stage.' (Not raising chocobo, Egg, Chick, ...) with the cursor on the first row in both; picking Chick returns to the debug menu in both. Kuluu does not stall. The 'Other events' 10915 sub-menu was not opened in either client."
+  }
+ ]
+}

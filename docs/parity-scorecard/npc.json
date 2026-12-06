@@ -1937,12 +1937,10 @@
   {
    "family": "npc",
    "scenario": "Chocobo raising: VCS debug chocobo growth-stage control (event 0x9D 07)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.2",
-   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-gm-debug-route-0x9D-07 (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded)",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference debug NPC menu works; Kuluu has no 0x9D 07 route."
+   "evidence": "docs/ancestry-moogle-chocobo-debug-retrial-survey-131d-w213-20261206.json (survey-131d-w213 re-trial 2026-12-06, Kuluu main 4b088fc6 incl. ce613b75; reference half live, same local slot)",
+   "identity": "november"
   },
   {
    "family": "npc",
