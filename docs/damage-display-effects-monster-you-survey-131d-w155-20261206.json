@@ -1,0 +1,43 @@
+{
+ "beads": [
+  "kuluu-next-vxne.26",
+  "kuluu-next-vxne.9.1",
+  "kuluu-next-vxne.38",
+  "kuluu-next-upt2"
+ ],
+ "worker": "survey-131d-w155",
+ "date": "2026-12-06",
+ "host": "MacBookPro.lan",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, baseline, control port 54955",
+  "kuluu": "target/debug/kuluu (Dec 5 23:18 build, sha256 895d5bdb4025...), minimal-ui 30 FPS, key-drive 55955",
+  "server": "shared xi-trial, West Ronfaure; pair Surveyfivr 17 (reference) and Surveyfivn 18 (Kuluu), separate spots; Forest Hare 17186878 (reference) and 17187090 (Kuluu), setPos next to the player, setUnkillable, NO_MOVE, updateEnmity(player)"
+ },
+ "method": "Reference 5 fps control captures plus chat_log; Kuluu key-drive 5 fps captures plus agent chat_line events (15 s per cell). Option readback on the reference. Popup presence scored by an Miss!-green pixel scan and a visual contact sheet.",
+ "cells": [
+  {
+   "id": "screen-mon2you-off",
+   "settings": "Damage Display Screen (ref readback 2, Kuluu Misc page), Effects Monster->you OFF",
+   "reference": "Miss! popup in 7 of 72 frames; no battle line in chat_log",
+   "kuluu": "5 'dodges the attack' battle lines; no Miss! popup detected in 75 frames",
+   "verdict": "different, needs-fix: lines under Screen (vxne.9.1/vxne.38); missing popups in this run (upt2 area, popup rate low, not conclusive)"
+  },
+  {
+   "id": "screen-mon2you-on",
+   "settings": "Screen, Monster->you ON (Kuluu screenshot and ref readback effects_5=1)",
+   "reference": "Miss! popups in 10 of 78 frames; no battle line",
+   "kuluu": "4 battle lines; no popup detected in 75 frames",
+   "verdict": "different; same as the existing p52 Screen/ON row, not re-scored"
+  },
+  {
+   "id": "log-mon2you-on",
+   "settings": "Log (ref readback 0), Monster->you ON",
+   "reference": "5 'misses' lines, no popup in 85 frames",
+   "kuluu": "5 battle lines, no popup detected in 75 frames",
+   "verdict": "not scored: p52 recorded Kuluu Miss! popups under Log (5 of 280 frames); a 0 of 75 here is inside the sampling noise and conflicts with that, so the existing different row stands"
+  }
+ ],
+ "not_run": "Log with Monster->you OFF (stopped: Kuluu Config navigation landed in the enhanced Config page and the client began lagging, net 0-34%); Both control; Monster->party popup; Party and non-party PC relations (need a third PC, runsheet docs/damage-display-third-pc-runsheet-survey-131d-t27-20261206.md)",
+ "setup_notes": "Reference profile still held You->monster ON from an earlier launch; set OFF before the cells. A Kuluu Effects toggle moved Party->monster ON after the Log ON cell (screenshot cap_e4); no cell used it. Kuluu menu-goto Config can open the enhanced Config page when the root cursor is stale.",
+ "cleanup": "Hares set killable and NO_MOVE cleared, characters zoned to 234, /shutdown on both, PIDs 72053 and 72097 confirmed gone; leases and host reservation released. Frames under build/survey-131d-w155 (not committed)."
+}

@@ -2894,6 +2894,16 @@
    "reason_class": "needs-fix",
    "evidence": "docs/damage-display-modes-paired-survey-67d9-p113-20261206.json (survey-67d9-p113, pin 4cb22de, game 30261102_0, baseline; local LSB slot, !synpin mob)",
    "reason": "Reference Log with the row ON: hit lines, no popup in 194 frames. Kuluu: hit lines and floating numbers 177, 175, 182 and 180. Same missing Log consumer owned by kuluu-next-vxne.38."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Effects: Monster->you OFF with Damage Display Screen keeps the hare's Miss! popups and keeps its lines out of the rendered log",
+   "status": "different",
+   "bead": "kuluu-next-vxne.9.1",
+   "reason_class": "needs-fix",
+   "reason": "Reference with Screen and Monster->you OFF: Miss! popups over the player in 7 of 72 frames and no battle line. Kuluu prints the hare's dodge lines (5 in 15 s) and showed no popup in 75 frames. The line difference is the missing Damage Display consumer (vxne.9.1, vxne.38); the popup gap is not conclusive at this sample size.",
+   "evidence": "docs/damage-display-effects-monster-you-survey-131d-w155-20261206.json (survey-131d-w155, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare, chars 17 and 18)"
   }
  ]
 }

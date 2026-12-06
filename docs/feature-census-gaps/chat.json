@@ -730,9 +730,10 @@
    "owner_bead": "kuluu-next-yxn4.73",
    "priority": 3,
    "confidence": "exists",
-   "state": "Re-trial 2026-12-05 survey-67d9-p103 (A1, B1): reference substitutes the 0x02A String argument (\"I'm Survey,\" / \"Survey has captured the Flamme\"); Kuluu omits it; still different/needs-fix. | scored 2026-12-02 (survey-lock4 A1, A2, B1): 7F 93 argument not substituted in Kuluu; Mog Tablet 22/23 text matched",
+   "state": "Re-trial 2026-12-06 survey-131d-w158: a second zone line (Whitegate 9706) also drops the name in Kuluu; reference prints 'Survey has entered the hostel.' Still different/needs-fix on kuluu-next-yxn4.73. | Re-trial 2026-12-05 survey-67d9-p103 (A1, B1): reference substitutes the 0x02A String argument (\"I'm Survey,\" / \"Survey has captured the Flamme\"); Kuluu omits it; still different/needs-fix. | scored 2026-12-02 (survey-lock4 A1, A2, B1): 7F 93 argument not substituted in Kuluu; Mog Tablet 22/23 text matched",
    "residual_of": "chat: Zone dialog 7F 93 with an empty string keeps the following comma (Smilebringer 11011, East Ronfaure)",
    "scorecard_rows": [
+    "chat: Zone dialog 7F 93 name argument in a second zone: Aht Urhgan Whitegate 9706 'N has entered the hostel.' (0x02A String 'Survey', synthetic provider)",
     "chat: Zone dialog 7F 93 substitutes its string argument (Smilebringer 11011 with 'Survey', synthetic provider)",
     "instances: Brenner: zone text 7472 captured-the-Flamme line shows the capturing player's name (synthetic provider)"
    ]

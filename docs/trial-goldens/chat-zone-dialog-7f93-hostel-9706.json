@@ -1,0 +1,14 @@
+{
+ "name": "chat-zone-dialog-7f93-hostel-9706",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796548672,
+ "ref": {
+  "chat[-1].text": "Survey has entered the hostel.1"
+ },
+ "ref_missing": []
+}

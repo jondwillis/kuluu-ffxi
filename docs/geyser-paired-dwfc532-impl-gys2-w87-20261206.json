@@ -1,0 +1,71 @@
+{
+ "actor": "impl-gys2-w87",
+ "date": "2026-12-06",
+ "kind": "paired trial (reference and Kuluu)",
+ "bead": "kuluu-next-dwfc.5.32",
+ "related": [
+  "kuluu-next-dwfc.5.30",
+  "kuluu-next-dwfc.5.34",
+  "docs/kuluu-check-geyser-impl-gys-w77-20261206.json",
+  "docs/s2c-038-schedulor-spec-20261205.md"
+ ],
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, baseline profile, game 30261102_0, FFXiMain.dll d809ebe3...; the sound half used the clone /Volumes/Kuluu/src/xi-ref-audio (pin plus silent-sound-diagnostics.patch, FFXI_SOUND_LOG=1, real audio device, --sound); all census and frames came from that same launch",
+  "kuluu": "clean detached worktree of HEAD 64271b42 (contains cfbc6d5e), cargo build -p kuluu --features native-window, exe sha256 9fceadb5f7ed5c45..., minimal-ui graphics profile, --sound (unmuted), baseline menu profile",
+  "game": "FFXI_DAT_PATH=/Users/jon/src/kuluu/build/game-installs/30261102_0",
+  "server": "local slot 2, synthetic provider, not LSB-produced behaviour; accounts xssv3ref1114 and xssv3nat1114, characters Surveythrr (reference) and Surveythrn (Kuluu)"
+ },
+ "scenario": {
+  "staging": "!pos -426.21 4.1 -4.3 191 on both (no trailing number). Pose readback zone 191 x -426.21 y -4.30 z 4.09.",
+  "trigger": "One !exec GetNPCByID(17559913):entityAnimationPacket('kan1') sent once from the reference chat_send. Both clients are in the zone, so both receive the 0x038. Three full sampling runs and one end-time run were made; the record is run 3 (trigger 01:08:09 local).",
+  "camera": "Both aimed so the pool beside the big rock is ahead of the player (Kuluu chase yaw 0 pitch 0.3; reference turned by Arrow keys and one pitch drag, checked on a frame). Cameras are close, not measured equal (no motion log). Later frames show the chase camera lower than the first aim.",
+  "confound": "A Goblin Conjurer attacked both characters during the run (godmode on). It shows in frames, hit effects (hit2, damv, knk6, gn1x rows) appear in later census samples. It does not affect the kan1 rows named below."
+ },
+ "artifacts": {
+  "dir": "build/impl-gys2-w87/ (untracked)",
+  "frames": "g3/f00,f02,f05,f15,f30,f47,f55 _ref.png and _kuluu.png; actual request times after the trigger: ref 0.22, 2.23, 5.23, 15.33, 30.18, 47.21, 55.23 s; Kuluu 0.0, 2.01, 5.01, 15.04, 30.01, 47.01, 55.01 s. sheet1.png, sheet2.png, crops.png are contact sheets.",
+  "census": "r3_census_2s/30s/55s.json (reference, --routines) and k3_census_2s/30s/55s.json (Kuluu key-drive particle_census); census sent at 2.0, 30.0, 55.0 s; k3_census_late.json at about 86 s",
+  "endtime": "endtime.json: Kuluu census every 1.5 s for 95 s after a fourth trigger",
+  "sound": "ref2.out ([sound] lines), kuluu2.out (audio::sfx lines)",
+  "drivers": "run3.py, endtime.py (scratch)"
+ },
+ "reference": {
+  "frames": "No steam, splash or wave at the pool in any of the 7 frames. Only the goblin, the characters and hit effects.",
+  "census": {
+   "2s": "routine rows: ati1 (mot_), atk0 (base), smen (sk_d). No kan1, kmn1, skan or kyd rows. The ekn1 ambient generators awaw (10 live) and ham2 (3 live) are present, unchanged at 2, 30 and 55 s, and also in the pre-trigger census.",
+   "30s": "routine rows: damv, hit2, ati1, atk0, smen (combat effects). ekn1 awaw 10 and ham2 3 unchanged. No kan1 or kmn1.",
+   "55s": "routine rows: ner1 (neri), smen. ekn1 awaw 10 and ham2 3 unchanged."
+  },
+  "skan_sound_2038": "Does not play. The [sound] log shows no open of se002038.spw in the 60 s after the trigger. The only se opens after it were se012111 (+57 s), se501012 (+66 s) and se005048 (+70 s), all combat. se002038 never opens in the whole log. Checked with the audio-log build, device audio on.",
+  "routine_end": "No routine starts, so there is no end.",
+  "kmn1_row": false,
+  "packet": "The 0x038 reaches the reference with all gate bits passing (earlier tap, survey-131d-w147, rows kuluu-next-dwfc.5.34); this run did not re-tap it."
+ },
+ "kuluu": {
+  "frames": "Faint pale haze over the pool at 5 s and 15 s (crops.png rows 4 and 6). Not seen at 0 s or 2 s. No wave sheet.",
+  "census": {
+   "2s": "routine rows kyd5 and kyd4 (1 live each) at world (-426.66, 8.92, 17.80) and (-425.36, 8.92, 19.60), which is at the geyser (expected near (-425.4, 5.29, 18.32)). 144 rows. This differs from the earlier w77 run, which saw no routine row at 2 s.",
+   "30s": "routine rows knkm, knk3, kyd3, kyd6, kyd5, kyd4 (near the geyser, heights 5.4 to 8.9), kmn1 at (-422.3, -3.6, 17.8), knk6 (40 live), bok1, awak. 152 rows.",
+   "55s": "routine rows kyd6, kmn1 at (-412.3, -14.1, 19.7), gn10 to gn13 (goblin spell effect). 148 rows.",
+   "late_86s": "no routine rows"
+  },
+  "skan_sound_2038": "Requested. audio::sfx 'sfx requested se_id=2038 volume=0.055 index=13 pan=63' is logged about 0.7 s after the trigger (09:08:10.30Z, trigger 09:08:09.55Z), with muted absent (client unmuted, --sound). The volume is low, and I did not hear it or capture its output. The request log is the evidence; the request proves the cue is sent to the mixer, not that it was audible.",
+  "routine_end": "End-time run (census every 1.5 s after a fourth trigger): routine rows from 3 s to about 58 s. kyd5 and kyd4 are live 3 to 15 s and again 24.5 to 36.7 s; kyd3 21.5 to 52 s; kyd6 24.5 to 55 s; kmn1 24.5 to 58.2 s. The last row, kmn1, is present at 58.2 s and gone at 61.2 s. The routine chain therefore ends near 60 s, not the 47 s of the schedulor spec.",
+  "kmn1_row": true,
+  "kmn1_note": "Present at 24 to 58 s; its single live particle drifts from (-422,-3.6,17.8) to (-412,-14,19.7), so it is not stationary at the geyser."
+ },
+ "differences": [
+  "The reference starts no routine from the bare 0x038 and plays no skan. Kuluu starts a routine chain (kyd1 to kyd6, knk1 to knk6, kmn1), requests skan, and shows haze at the pool.",
+  "Kuluu routine rows run about 60 s; the spec's kan1 end at frame 2800 is about 47 s.",
+  "Bead description check: Kuluu lists routine rows at 2 s now (kyd4, kyd5), and the kmn1 row is live at 30 to 58 s and ends near 60 s. Skan is requested. The end is near 60 s, not 47 s. The reference shows none of this."
+ ],
+ "interpretation": "The reference does not run the kan1 routine for a bare 0x038 to a blank NPC in this scenario (consistent with survey-131d-w147). The packet handler gates the reference does not satisfy are not identified here: earlier tap showed the gate bits passing, so the reason the reference starts nothing is open (possible routine search miss, or a translation defect to investigate). The s2c-038 spec's expectation of skan plus steam from frame 0 is not met by the reference. Kuluu implements the spec, so Kuluu differs from the reference.",
+ "scorecard_row": {
+  "file": "docs/parity-scorecard/world-render.json",
+  "scenario": "Dangruf Wadi blank NPC 17559913 s2c 0x038 kan1 (!exec entityAnimationPacket): routine census over 30 s",
+  "status": "different",
+  "reason_class": "needs-fix",
+  "note": "Row stays different. This trial adds the 55 s census, frames, the sound check and the end time."
+ },
+ "cleanup": "Both clients ended by /shutdown and the PIDs exited (an earlier Kuluu run needed SIGTERM on its own PID after a port clash; a first reference was stopped with reference_stop.py on its PID). Local slot 2 released, reference-port:54877, key-drive port, build:idx-pool-3, build:xi-ref-audio leases and the host reservation released; worktree removed."
+}

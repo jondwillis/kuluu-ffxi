@@ -1,4 +1,5 @@
-//! Server-started actor routines: s2c 0x038 SCHEDULOR names a routine for an actor and a
+//! Server-started routines: s2c 0x039 MAPSCHEDULOR with no actor starts on the local
+//! player (docs/s2c-039-mapschedulor-spec-20261206.md). s2c 0x038 SCHEDULOR names a routine for an actor and a
 //! target (docs/s2c-038-schedulor-spec-20261205.md). The reference starts it through the
 //! caster model's routine search: the actor's own routines first, then wider resources that
 //! include the zone model DAT. The Dangruf Wadi geysers (`kan1`..`kan3`) live only there.
@@ -57,6 +58,7 @@ fn server_routine_source(
 /// The actor state-bit and global-flag gates are not implemented.
 pub fn dispatch_server_actor_routines(
     events: Res<crate::snapshot::EventLog>,
+    table: Res<crate::entity_table::EntityTable>,
     tracked: Res<crate::scene::TrackedEntities>,
     q_children: Query<&Children>,
     q_render: Query<&crate::ffxi_actor_render::FfxiRenderActor>,
@@ -74,14 +76,21 @@ pub fn dispatch_server_actor_routines(
         return;
     }
     for ev in events.recent.iter().rev().take(new_count).rev() {
-        let kuluu_snapshot::ViewerEvent::ActorRoutineStarted {
-            actor_id,
-            target_id,
-            key,
-            zone_id,
-        } = *ev
-        else {
-            continue;
+        let (actor_id, target_id, key, zone_id) = match *ev {
+            kuluu_snapshot::ViewerEvent::ActorRoutineStarted {
+                actor_id,
+                target_id,
+                key,
+                zone_id,
+            } => (actor_id, target_id, key, zone_id),
+            // A zone routine names no actor; the local player hosts it.
+            kuluu_snapshot::ViewerEvent::ZoneRoutineStarted { key, zone_id } => {
+                let Some(self_id) = table.self_id() else {
+                    continue;
+                };
+                (self_id, self_id, key, zone_id)
+            }
+            _ => continue,
         };
         let (Some(&actor_entity), Some(&target_entity)) =
             (tracked.by_id.get(&actor_id), tracked.by_id.get(&target_id))
@@ -207,6 +216,7 @@ mod server_routine_tests {
             .init_resource::<crate::snapshot::EventLog>()
             .init_resource::<crate::snapshot::SceneState>()
             .init_resource::<crate::scene::TrackedEntities>()
+            .init_resource::<crate::entity_table::EntityTable>()
             .init_resource::<ActionDatCache>()
             .init_resource::<CutsceneCameraTasks>()
             .init_resource::<crate::camera::CameraMode>()
