@@ -1740,10 +1740,19 @@
    "owner_bead": "kuluu-next-dwfc.5.13",
    "priority": 4,
    "confidence": "exists",
-   "state": "2026-12-06 survey-131d-w126 (docs/hit-phase-readback-survey-131d-w126-20261206.json): s2c 0x039 nam4 reaches the reference in zone 262 but no nam4 or 4bl1 routine or generator starts (census clones and --routines, 110 samples). The same route for e1cl in zone 267 does start routine iced with km2x generators in the reference; Kuluu has no ZoneRoutineStart consumer (fk50.111). | Earlier: open: route note 2026-12-03 (survey-5ef9-w21)",
+   "state": "scored 2026-12-06 (survey-131d-w228, docs/hennetiel-nam4-0x039-paired-observations-survey-131d-w228-20261206.json, local slot 1): nam4/nam3 tracks match within 0.09 yalm, kil4/kil3 match, ambient loop matches. The w126 'no nam4 starts' reading was a census misread: the triggered routine shares the ambient id. One difference remains, the reference repeats the triggered routine and Kuluu does not (kuluu-next-dwfc.5.13.1, needs-fix, own scorecard row).",
    "residual_of": "Position-track effects with a nonzero base or spread offset the spawn position (ROM9/0/9.DAT 4bl1, 3os1)",
-   "needs": "kuluu-next-fk50.111",
-   "triage": {}
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "synthetic-provider"
+   },
+   "scorecard_rows": [
+    "world-render: s2c 0x039 zone 262 !entityvisual nam4: new 4bl1/4os1 element x track over age (reference -479.97 at 10, -470.5 at 168, -450.85 at 356)",
+    "world-render: s2c 0x039 zone 262 !entityvisual nam3: new 3bl1/3os1 element y track over age (reference 3bl1 -473.9 at 60, -466.0 at 164, -444.2 at 430)",
+    "world-render: s2c 0x039 zone 262 !entityvisual nam4/nam3: the started routine repeats every 702 frames and each trigger adds a stream (reference), Kuluu spawns one element per trigger",
+    "world-render: s2c 0x039 zone 262 !entityvisual kil4 and kil3 stop new nam4/nam3 spawns and keep live elements",
+    "world-render: Zone 262 ambient nam1-nam4 loop from zone-in: 4os1/4bl1/3os1/3bl1 live before any trigger"
+   ]
   },
   {
    "family": "world-render",
@@ -2340,7 +2349,6 @@
     "world-render: Breakga (spell 365) cast by a monster: sparkles, translucent sphere, stone-slab ring and petrified lines (synthetic provider, not LSB-produced behaviour)",
     "world-render: Breakga (spell 365) cast by a monster: stage timing and sphere phase at 25-30 fps (synthetic provider, not LSB-produced behaviour)"
    ],
-   "needs": "kuluu-next-dwfc.4.7",
    "blocker_note": "Paired 2026-12-06 (survey-131d-w208): Kuluu never starts generators ge33, ge34 and vib0; re-pair after dwfc.4.7 lands."
   },
   {

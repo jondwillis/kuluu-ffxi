@@ -1,0 +1,143 @@
+{
+ "actor": "survey-131d-w228",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-dwfc.5.13",
+ "new_bead": "kuluu-next-dwfc.5.13.1",
+ "runsheet": "docs/hennetiel-nam4-0x039-repair-runsheet-survey-131d-w227-20261206.md",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "xi-on-anything pin 4cb22de1, baseline profile, build/reference-november, game 30261102_0, --skip-agreement, FFXI_MOTIONLOG set; control port 54928; account xssv4ref1114 (Surveyfour, charid 15)",
+  "kuluu": "main aafb6fc4 (contains 7de6e343 route and 90746da4 zone ambient loop); target/debug/kuluu sha256 70d5ffd8b5ee203e93890b4351dc45ed1cdd27c90a114f67972a235981d50439; run-client.py --menu-profile baseline, minimal-ui, 30 fps cap; key-drive 57928; account xssv4nat1114 (Surveyfoun, charid 16)",
+  "server": "local slot 1 synthetic provider, ports 57441,57440,57011(+57012); chars 15 and 16 set gmlevel=5, pos_zone=262, pos -487.0 2.04 -367.88 by 'local 1 sql' before login",
+  "census": "reference scripts/reference_particle_census.py --id X --elements (0.2 s per call); Kuluu key-drive particle_census id,elements:true (about 0.03 s). Scratch build/survey-131d-w228 (untracked). Spawn time of an element = sample time - age_frames/60."
+ },
+ "pre_trigger_census": {
+  "note": "About 90 s after zone-in, no command. Pose -487.0 2.04 -367.88.",
+  "reference_routines": "nam1 (bba2), nam2 (bba1), nam3 (3zp1), nam4 (4zp1), one each, dir sea0",
+  "reference_generators": "4os1, 4bl1, 3os1, 3bl1 each instances 1, live 1: 4os1 age 544 x -454.67; 4bl1 age 558 x -449.42; 3os1 age 572 y -439.99; 3bl1 age 588 y -444.65",
+  "kuluu_generators": "4os1/4bl1/3os1/3bl1 each instances 1, live 1: 4bl1 age 597.7 x -449.63 (the 3os1/3bl1 elements are drawn:false at distance, alpha 0)",
+  "verdict": "matched. Kuluu now runs the ambient nam1-4 loop from zone-in (90746da4, fk50.119). The w90 note 'Kuluu draws no ambient instance' is superseded. Ambient period: reference 702 frames between co-live elements of one stream (220 pairs), Kuluu 699 to 701. Reference showed 1 instance per id here, not the 2 that w90 counted."
+ },
+ "packet_tap": {
+  "reference": "reference_packet_tap.py install --ids 0x039 --payload: 3 records, 20 bytes each. nam4 (twice) 390a7b00 00000000 00000000 6e616d34 00000000 and 390aca01 ... 6e616d34 ...; nam3 390a1800 ... 6e616d33 .... Four actor fields 0, fourcc nam4/nam3.",
+  "kuluu": "build/survey-131d-w228/kul.out, target kuluu_session::map_client: 'recv bytes=60 ... sub_opcodes=\"0x039\"' lines at 21:58:55 (first nam4) and after each trigger. Payload hex not traced (KULUU_TRACE_IN_IDS=0x039 was not set at launch).",
+  "kil4_kil3_packets": "kil4/kil3 packets reached both clients (same route); the tap was read before kil4/kil3 so their records are not in the tap file."
+ },
+ "nam4_track": {
+  "method": "'!entityvisual nam4' sent once to each client in turn (two triggers per client), 4bl1 census every 0.2 s (reference) / 0.03 s (Kuluu) for 20 and 40 s. Elements pooled by age_frames; ambient elements follow the same track.",
+  "x_by_age_ref_kuluu": {
+   "12": [
+    -479.95,
+    -479.95
+   ],
+   "60": [
+    -478.78,
+    -478.79
+   ],
+   "168": [
+    -470.46,
+    -470.43
+   ],
+   "282": [
+    -456.28,
+    -456.28
+   ],
+   "354": [
+    -450.95,
+    -450.95
+   ],
+   "500": [
+    -449.21,
+    -449.21
+   ],
+   "700": [
+    -450.43,
+    -450.42
+   ]
+  },
+  "y_z": "reference y -0.1, z -380 at every sample; Kuluu the same (world anchored)",
+  "max_abs_diff_yalm": {
+   "run1_4bl1": 0.081,
+   "run2_4bl1": 0.076
+  },
+  "verdict": "matched (limit 0.3)"
+ },
+ "nam3_track": {
+  "method": "'!pos 73.52 2.07 -466.49 262' on both, then '!entityvisual nam3', 25 s census of 3bl1 and 3os1 (z axis index 2 is the track axis; x 60).",
+  "3bl1_by_age_ref_kuluu": {
+   "58": [
+    -473.93,
+    -473.95
+   ],
+   "164": [
+    -465.99,
+    -465.95
+   ],
+   "268": [
+    -452.81,
+    -452.77
+   ],
+   "428": [
+    -444.2,
+    -444.2
+   ],
+   "700": [
+    -445.51,
+    -445.51
+   ]
+  },
+  "3os1_by_age_ref_kuluu": {
+   "58": [
+    -468.7,
+    -468.71
+   ],
+   "164": [
+    -458.89,
+    -458.83
+   ],
+   "268": [
+    -444.93,
+    -444.92
+   ],
+   "428": [
+    -439.27,
+    -439.28
+   ],
+   "700": [
+    -441.25,
+    -441.24
+   ]
+  },
+  "max_abs_diff_yalm": {
+   "3bl1": 0.071,
+   "3os1": 0.082
+  },
+  "verdict": "matched (limit 0.3)"
+ },
+ "trigger_loop": {
+  "reference_nam4": "Spawn times (s from trigger, run with two triggers): ambient stream -8.4, 3.4, 15.4, 27.4, 39.4; earlier trigger stream -5.3, 6.6, 18.6, 30.6; new trigger stream 0.1, 12.1, 24.2, 36.2. After the first trigger the reference --routines list held two nam4 routines (sea0) plus nam1-3. Three streams after two triggers.",
+  "kuluu_nam4": "Spawn times: ambient -16.1, -4.5, 7.2, 18.9, 30.5; trigger -0.1 only. The first trigger of the session left no repeating stream either (first run: ambient -8.4, 3.2, 14.9; trigger 0 only).",
+  "reference_nam3": "3bl1 spawns: ambient -10.7, 1.0, 13.0; trigger 0.1, 12.1, 24.1 (3os1 -0.1, 11.9, 23.9)",
+  "kuluu_nam3": "3bl1 spawns: ambient -14.7, -3.0, 8.6, 20.3; trigger -0.0 only (3os1 the same)",
+  "verdict": "different, needs-fix: the reference repeats a 0x039-started nam3/nam4 routine every 702 frames and each trigger adds a stream; Kuluu runs it once. Bead kuluu-next-dwfc.5.13.1."
+ },
+ "kil": {
+  "kil4": "Sent after the nam3 case, 30 s census of 4bl1 and 3bl1. Reference: no 4bl1 spawn after the command, the live element ran to age ~1000 and went (first live age 600, none at the end). Kuluu the same (first live 544, none at the end). 3bl1 spawns continued in both (kil4 does not stop nam3).",
+  "kil3": "Then kil3, 30 s census of 3bl1/3os1: no new spawn in either client; live elements ran out. Reference --routines then listed only nam1 and nam2, so kil removes ambient and triggered routines alike.",
+  "verdict": "matched: both stop new spawns and keep live elements."
+ },
+ "w126_conflict": {
+  "result": "The reference starts nam4 here: a new 4bl1 element with age 2 appeared at the trigger, the routine list gained a second nam4, and the packet tap read the 0x039 record. w90 and w95 are right; w126 was a bad reading, not a bad reference.",
+  "cause": "w126 looked for a routine or generator that appears only after the trigger. Zone 262 already runs ambient routines named nam1..nam4 in directory sea0 and ambient 4os1/4bl1/3os1/3bl1 generators. A triggered nam4 has the same id and directory as the ambient one, and its elements follow the same track, so a census by id or a list of routine names shows 'only sea0 ambient routines' both before and after. Only the routine count (1 to 2) and the element spawn phase show the trigger. The 'no 4bl1' wording in w126 is not supported by this run: 4bl1 is live before any trigger.",
+  "decision_rule_branch": "Reference starts nam4 here: keep the matched rows."
+ },
+ "frames": "Not captured. The runsheet marks frames as context only and w90 found no visible wave; census values decide.",
+ "cleanup": {
+  "clients": "Reference /shutdown closed the control socket (ConnectionError socket closed) and its process left; Kuluu /shutdown sent through the agent chat and the process left (no process with ports 5744x or control port 54928 remained). Other sessions' clients were untouched.",
+  "server": "local 1 lock release: 'released local-server:1' and 'local server removed' (checksum line not captured).",
+  "leases": "lease.py release --all released kuluu-keydrive-port:57928 and reference-port:54928.",
+  "host_reservation": "host_capacity.py release --actor survey-131d-w228: released.",
+  "credentials": "build/survey-131d-w228/creds/*.json deleted."
+ }
+}

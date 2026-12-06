@@ -902,7 +902,7 @@
    "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
    "evidence": "docs/fishing-release-delay-paired-survey-67d9-p115-20261206.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-67d9-p115/kuluu-bin sha256 e73dae38 (with 8e213eca), local slot 0, Galka M, Carpenters' Landing bank, survey-67d9-p115 2026-12-06 results_by_status 60",
-   "reason": "Re-trial after 8e213eca: reference 5.00 s (4.91-5.11, n=8), Kuluu 4.94 s (4.78-5.16, n=11); 0.06 s apart at 1-min load below 5.4. Was reference 5.03 s against Kuluu 3.80 s on 2026-12-04.",
+   "reason": "Re-trial after 8e213eca: reference 5.00 s (4.91-5.11, n=8), Kuluu 4.94 s (4.78-5.16, n=11); 0.06 s apart at 1-min load below 5.4. Was reference 5.03 s against Kuluu 3.80 s on 2026-12-04. Second re-trial 2026-12-06 (survey-131d-w225, docs/fishing-release-delay-paired-survey-131d-w225-20261206.json): reference 4.87 s (4.74-5.03, n=6), Kuluu 4.88 s (4.71-5.18, n=8), load 6.8-8.5.",
    "identity": "november"
   },
   {
@@ -1044,7 +1044,7 @@
    "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
    "evidence": "docs/fishing-paired-observations-implement-ec11-w33-20261205.json case HumeM-linebreak-natural; ref pin 4cb22de baseline, game 30261102_0; Kuluu main 50c479e0 (with 8e213eca) sha256 4f3ee18d; xi-trial Selbina bank, Hume M pair sv4, MacBookPro, implement-ec11-w33 2026-12-05",
-   "reason": "Reference 4.82 and 4.78 s (n=2), Kuluu 5.22, 5.10, 5.22, 5.21 s (n=4); about 0.4 s apart, inside 0.5 s. Re-trial 2026-12-05 (survey-131d-w36): reference 4.98 s (n=26), Kuluu 4.96 s (n=10).",
+   "reason": "Reference 4.82 and 4.78 s (n=2), Kuluu 5.22, 5.10, 5.22, 5.21 s (n=4); about 0.4 s apart, inside 0.5 s. Re-trial 2026-12-05 (survey-131d-w36): reference 4.98 s (n=26), Kuluu 4.96 s (n=10). Re-trial 2026-12-06 (survey-131d-w225, docs/fishing-release-delay-paired-survey-131d-w225-20261206.json): reference 4.87 s (4.75-4.92, n=5), Kuluu 4.91 s (4.77-5.13, n=6), load 6.8-8.5.",
    "identity": "november"
   },
   {

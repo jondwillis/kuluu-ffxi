@@ -1,0 +1,74 @@
+{
+ "beads": ["kuluu-next-vxne.54", "kuluu-next-vxne.9.1", "kuluu-next-vxne.38", "kuluu-next-ts5s"],
+ "worker": "survey-131d-w224",
+ "date": "2026-12-06",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, run-reference.py --reference-profile baseline --skip-agreement --window 1280x720, control port 54821",
+  "kuluu": "target/debug/kuluu (existing build, not rebuilt), run-client.py minimal-ui 30 FPS, key-drive 54822, agent socket /tmp/w224k.sock",
+  "third_pc": "H = Surveysixr (char 20) through headless_partner.py, socket /tmp/w224h.sock; it sends the !synpvp lines. R = Surveyfour (15, reference), K = Surveyfoun (16, Kuluu), all gmlevel 5 at West Ronfaure 147 -49.7 116 (zone 100)",
+  "server": "local LSB slot 0 (synthetic_provider.py local any lock acquire), host MacBookPro; !synpvp 0x028 actions are synthetic provider (not LSB-produced behaviour)",
+  "settings": "Damage Display set in Config > Misc. on both clients and read back from the Help line; Config > Effects left at its default on both clients (no relation toggle was changed)",
+  "capture": "reference capture_windows.py 14.8 fps scale 0.5; Kuluu capture_keydrive.py 8 fps; send times from time.monotonic() on the same clock; lines from reference chat_log and Kuluu agent chat_line; frames in build/survey-131d-w224/cells (local, not committed)"
+ },
+ "acceptance_kuluu_next_vxne_54": {
+  "claim": "A synthetic 0x028 PC->PC action reaches both clients with actor = attacker",
+  "reference": "scripts/reference_packet_tap.py install --ids 0x028 --payload read one record: id 0x028, size 36, actor id bytes 14 00 00 00 (= 20, H), and the log line 'Surveysixr hits Surveyfoun for 5 points of damage.' (mode 40 for a non-party observer)",
+  "kuluu": "agent events: action_started actor_id 20 action_kind 1 target_id 16, chat_line 'Surveysixr hits Surveyfoun for 5 points of damage.' (log_mode 28), combat_popups Damage 5 target 16",
+  "other_target_and_miss": "hit and miss both worked in every cell; 'miss' draws Miss! and a 'misses' line on both clients. The damage argument is the fourth word: '!synpvp A V hit 7'. A third word that is a number is ignored (5)."
+ },
+ "states": {
+  "A": "H leader, R and K both in H's party (H invited, R /join, K party_respond)",
+  "D": "H and R in a party, K solo (H party_kick R and K, H invite R, R /join)",
+  "E": "H and K in a party, R solo"
+ },
+ "stimulus": "four actions 4.5 s apart from H's socket: hit R (7), hit K (8), miss R, miss K. All three characters stand on one spot; geometry cells G1/G2 put the observed victim 5 yalms ahead of the observer.",
+ "line_modes": {
+  "note": "Reference victim lines carry mode 28 (hit) and 29 (miss) for you as victim; 25 and 26 for a party member (other) as victim; 40 and 41 for a non-party victim seen by an observer. Kuluu printed the same modes for the same relations; non-party observer lines arrive on its 'battle' channel.",
+  "Party->you": {"reference": "28/29 (A, D)", "kuluu": "28/29 (A, E)", "verdict": "matched"},
+  "Party->party": {"reference": "25/26 (A)", "kuluu": "25/26 (A)", "verdict": "matched"},
+  "Party->non-party PC": {"reference": "25/26 (D: R in H's party sees H hit K)", "kuluu": "25/26 (E: K in H's party sees H hit R)", "verdict": "matched"},
+  "Non-party PC->you": {"reference": "28/29 (E)", "kuluu": "28/29 (D)", "verdict": "matched"},
+  "Non-party PC->other non-party PC": {"reference": "40/41 (E, R solo sees H hit K)", "kuluu": "battle channel lines (D, K solo sees H hit R)", "verdict": "matched"}
+ },
+ "cells": [
+  {
+   "id": "both-lines-all-relations",
+   "settings": "Damage Display Both, states A, D, E",
+   "reference": "A line per action in the modes above for every relation.",
+   "kuluu": "The same lines in the same modes.",
+   "verdict": "matched"
+  },
+  {
+   "id": "both-popups-own-victim",
+   "settings": "Damage Display Both, states A, D, E: Party->you and Non-party PC->you",
+   "reference": "Red number (7) over the victim for a hit, Miss! over the victim for a miss.",
+   "kuluu": "Red number over the victim (small and partly hidden by the stacked models, seen in 1 frame at 8 fps) and Miss!; combat_popups event carries the damage.",
+   "verdict": "matched"
+  },
+  {
+   "id": "both-popups-other-victim",
+   "settings": "Damage Display Both, states A, D, E; geometry G1 (Kuluu, R 5 yalms ahead) and G2 (reference, K 5 yalms ahead)",
+   "reference": "White damage number over the other PC (8) in 2 frames and Miss! over the other PC.",
+   "kuluu": "Hit sparks and the log line over the other PC but no damage number in 12 consecutive frames over R; Miss! is drawn over R. combat_popups Damage is emitted for that target (agent event), so the renderer drops it.",
+   "verdict": "different, needs-fix kuluu-next-ts5s"
+  },
+  {
+   "id": "log-all-relations",
+   "settings": "Damage Display Log, state A (all four relation classes seen: Party->you, Party->party) and state D (Kuluu: Non-party PC->you and other)",
+   "reference": "Lines (modes 28, 25, 29, 26), no popup for any hit or miss.",
+   "kuluu": "Lines, plus popups: red number and Miss! over the victim in every cell.",
+   "verdict": "different, needs-fix kuluu-next-vxne.38"
+  },
+  {
+   "id": "screen-all-relations",
+   "settings": "Damage Display Screen, states A and D",
+   "reference": "Popups (red 7, white 8, Miss!) and no hit or miss line (chat_log unchanged across the cell, checked twice).",
+   "kuluu": "Popups and four hit and miss lines printed per cell.",
+   "verdict": "different, needs-fix kuluu-next-vxne.9.1"
+  }
+ ],
+ "not_run": [
+  "Config > Effects relation toggles for PC-vs-PC (Party->party, Party->you, Non-party PC->you) were left at default; the gap keeps that part.",
+  "State E under Log and Screen: the Non-party PC->you and Party->non-party halves of those two modes are seen on one client each; the mode-level defects (popups under Log, lines under Screen) are the same in every observed cell."
+ ]
+}

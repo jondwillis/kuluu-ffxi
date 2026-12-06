@@ -1,0 +1,181 @@
+{
+ "title": "Fishing line-break (status 60) release delay re-trial after 8e213eca: Galka M and Hume M paired",
+ "date": "2026-12-06",
+ "actor": "survey-131d-w225",
+ "bead": "kuluu-next-dwfc.2.5",
+ "identity": {
+  "reference": "build/reference-november (pin 4cb22de baseline, game 30261102_0); reference_fishing_arrow_clock.py c150, Enter 3.0 s after the hook; status from s2c 0x037 via reference_packet_tap.py",
+  "kuluu": "build/survey-131d-w225/kuluu-bin, copy of the w223 binary (descendant of 8e213eca), sha256 895d5bdb4025fc5d69db0e5ba1be34afa65a029ad9f9621dda87c189aa9ed18e, minimal-ui 30 FPS, Standard keyboard, scripts/kuluu_fish_bot.py, times from agent self_server_status receipt clock",
+  "server": "ephemeral local slot 1, pair chars 13 (reference) and 14 (Kuluu), race by UPDATE char_look (8 Galka M, then 1 Hume M); skill 48=200, lugworm x60, rod equipped on both; zone 2 Carpenters' Landing bank (-184.10 -0.837 109.79 rot 16). Race and fixture edits discarded by lock release (database reset). Model race not checked by screenshot.",
+  "host": "MacBookPro.lan; 1-min load 6.8-8.5 during samples. Both clients concurrent."
+ },
+ "results_by_race": {
+  "Galka M": {
+   "reference": {
+    "60": {
+     "n": 6,
+     "mean_s": 4.87,
+     "min_s": 4.74,
+     "max_s": 5.03,
+     "samples": [
+      {
+       "delay_s": 5.03,
+       "load1": 7.9
+      },
+      {
+       "delay_s": 4.92,
+       "load1": 8.3
+      },
+      {
+       "delay_s": 4.82,
+       "load1": 8.2
+      },
+      {
+       "delay_s": 4.74,
+       "load1": 7.5
+      },
+      {
+       "delay_s": 4.78,
+       "load1": 7.1
+      },
+      {
+       "delay_s": 4.91,
+       "load1": 6.8
+      }
+     ]
+    }
+   },
+   "kuluu": {
+    "60": {
+     "n": 8,
+     "mean_s": 4.88,
+     "min_s": 4.71,
+     "max_s": 5.18,
+     "samples": [
+      {
+       "delay_s": 4.8,
+       "load1": 8.0
+      },
+      {
+       "delay_s": 4.79,
+       "load1": 8.1
+      },
+      {
+       "delay_s": 4.81,
+       "load1": 7.9
+      },
+      {
+       "delay_s": 4.75,
+       "load1": 8.5
+      },
+      {
+       "delay_s": 5.17,
+       "load1": 7.8
+      },
+      {
+       "delay_s": 4.71,
+       "load1": 7.6
+      },
+      {
+       "delay_s": 4.79,
+       "load1": 7.2
+      },
+      {
+       "delay_s": 5.18,
+       "load1": 7.0
+      }
+     ]
+    }
+   },
+   "reference_other_results": [
+    {
+     "status": 62,
+     "delay_s": 3.625
+    },
+    {
+     "status": 58,
+     "delay_s": 5.711
+    },
+    {
+     "status": 58,
+     "delay_s": 5.604
+    }
+   ]
+  },
+  "Hume M": {
+   "reference": {
+    "60": {
+     "n": 5,
+     "mean_s": 4.87,
+     "min_s": 4.75,
+     "max_s": 4.92,
+     "samples": [
+      {
+       "delay_s": 4.92,
+       "load1": 7.6
+      },
+      {
+       "delay_s": 4.91,
+       "load1": 7.4
+      },
+      {
+       "delay_s": 4.75,
+       "load1": 7.4
+      },
+      {
+       "delay_s": 4.92,
+       "load1": 7.8
+      },
+      {
+       "delay_s": 4.86,
+       "load1": 7.6
+      }
+     ]
+    }
+   },
+   "kuluu": {
+    "60": {
+     "n": 6,
+     "mean_s": 4.91,
+     "min_s": 4.77,
+     "max_s": 5.13,
+     "samples": [
+      {
+       "delay_s": 4.8,
+       "load1": 7.6
+      },
+      {
+       "delay_s": 5.04,
+       "load1": 7.2
+      },
+      {
+       "delay_s": 4.79,
+       "load1": 7.7
+      },
+      {
+       "delay_s": 4.77,
+       "load1": 7.3
+      },
+      {
+       "delay_s": 5.13,
+       "load1": 7.4
+      },
+      {
+       "delay_s": 4.95,
+       "load1": 7.5
+      }
+     ]
+    }
+   },
+   "reference_other_results": [
+    {
+     "status": 58,
+     "delay_s": 5.668
+    }
+   ]
+  }
+ },
+ "not_scored": [
+  "natural 59 and 61 did not occur (no natural 59/61 in 14 casts per client); fsh7-9 nudge motions unrun; status 59 release table entry still implementation work"
+ ]
+}
