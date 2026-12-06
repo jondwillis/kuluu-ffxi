@@ -5,6 +5,16 @@ use bevy::prelude::*;
 pub const FRAME_SECONDS: f64 = 1.0 / 30.0;
 /// Requested movement at or below this length leaves a grounded actor unqueried.
 const IDLE_DISTANCE: f32 = 1.0e-7;
+/// Fall-speed growth per 1/60 s of update time, as recorded in kuluu-next-0cy.19.
+const FALL_GROWTH_PER_SIXTIETH: f32 = 0.040_833_335;
+/// Update time of a steady 30 Hz terrain frame, in 1/60 s units.
+const STEADY_DT: f32 = 2.0;
+/// An update interval longer than this runs as one hitch update, not several fixed ticks.
+const HITCH_SECONDS: f64 = FRAME_SECONDS * 1.5;
+/// Milliseconds of update interval that add one 1/60 s unit to the hitch frame delta.
+const HITCH_MS_PER_UNIT: f64 = 72.0;
+/// Actor updates, the hitch update included, that keep the elevated frame delta.
+const HITCH_HOLD_UPDATES: u8 = 4;
 
 /// Owns terrain cadence and falling; dispatch owns input and final position.
 #[derive(Debug)]
@@ -18,6 +28,8 @@ pub struct ReferenceMotion {
     refresh: bool,
     pub(crate) active: bool,
     pub(crate) advanced: bool,
+    hold_updates: u8,
+    hold_dt: f32,
 }
 impl Default for ReferenceMotion {
     fn default() -> Self {
@@ -30,11 +42,27 @@ impl Default for ReferenceMotion {
             refresh: true,
             active: false,
             advanced: false,
+            hold_updates: 0,
+            hold_dt: STEADY_DT,
         }
     }
 }
 
 impl ReferenceMotion {
+    /// Frame delta in 1/60 s for this actor update: 2.0 at a steady 30 Hz, elevated after a hitch.
+    fn update_dt(&mut self, hitch_interval: Option<f64>) -> f32 {
+        if let Some(interval) = hitch_interval {
+            self.hold_dt = ((1.0 + interval * 1000.0 / HITCH_MS_PER_UNIT).round() as f32).max(1.0);
+            self.hold_updates = HITCH_HOLD_UPDATES;
+        }
+        if self.hold_updates > 0 {
+            self.hold_updates -= 1;
+            self.hold_dt
+        } else {
+            STEADY_DT
+        }
+    }
+
     pub fn reset(&mut self) {
         *self = Self::default();
     }
@@ -69,14 +97,27 @@ impl ReferenceMotion {
         let mut remaining = seconds.max(0.0) as f64;
         let mut wall = false;
         while remaining > 1e-10 {
-            let slice = remaining.min(FRAME_SECONDS - self.elapsed);
+            // The reference runs one update with a large frame delta after a stall, so a long
+            // interval is one update here, not a run of fixed ticks.
+            let hitch_interval = (self.elapsed + remaining > HITCH_SECONDS && seconds > 0.0)
+                .then_some(self.elapsed + remaining);
+            let slice = if hitch_interval.is_some() {
+                remaining
+            } else {
+                remaining.min(FRAME_SECONDS - self.elapsed)
+            };
             self.pending += displacement * (slice / seconds as f64) as f32;
             self.elapsed += slice;
             remaining -= slice;
-            if self.elapsed + 1e-9 < FRAME_SECONDS {
+            if hitch_interval.is_none() && self.elapsed + 1e-9 < FRAME_SECONDS {
                 break;
             }
-            self.elapsed = (self.elapsed - FRAME_SECONDS).max(0.0);
+            self.elapsed = if hitch_interval.is_some() {
+                0.0
+            } else {
+                (self.elapsed - FRAME_SECONDS).max(0.0)
+            };
+            let dt = self.update_dt(hitch_interval);
             self.advanced = true;
             let mut requested = std::mem::take(&mut self.pending);
             if actor_blocks(feet, requested) {
@@ -103,7 +144,7 @@ impl ReferenceMotion {
             }
             let distance =
                 Vec2::new(horizontal.feet.x - feet.x, horizontal.feet.z - feet.z).length();
-            let mut growth: f32 = 0.040_833_335 * 2.0;
+            let mut growth: f32 = FALL_GROWTH_PER_SIXTIETH * dt;
             if distance > 0.01 {
                 growth = growth.min(distance);
             }
@@ -157,6 +198,46 @@ mod tests {
             }
             expected = Some(position);
         }
+    }
+    /// Fall step after each of `updates` calls, one call per entry of `seconds`.
+    fn fall_steps(seconds: &[f32], per_second: f32) -> (Vec<f32>, Vec<f32>) {
+        let mut motion = ReferenceMotion::default();
+        let (mut y, mut x) = (0.0_f32, 0.0_f32);
+        let (mut drops, mut moves) = (vec![], vec![]);
+        for &s in seconds {
+            let before = Vec3::new(x, y, 0.0);
+            let feet = motion
+                .advance(&Empty, before, Vec3::X * per_second * s, s)
+                .0;
+            drops.push(before.y - feet.y);
+            moves.push(feet.x - before.x);
+            (x, y) = (feet.x, feet.y);
+        }
+        (drops, moves)
+    }
+    #[test]
+    fn steady_cadence_grows_the_fall_step_at_dt_two() {
+        let (drops, _) = fall_steps(&[1.0 / 30.0; 3], 0.0);
+        for (got, want) in drops.iter().zip([0.0827, 0.1643, 0.2460]) {
+            assert!((got - want).abs() < 0.0002, "{drops:?}");
+        }
+    }
+    #[test]
+    fn a_stall_runs_one_update_and_holds_the_elevated_delta() {
+        let mut seconds = vec![1.0 / 30.0];
+        seconds.push(0.2);
+        seconds.extend([1.0 / 30.0; 5]);
+        let (drops, moves) = fall_steps(&seconds, 5.2);
+        // The hitch update moves about six frames of walking in one call.
+        assert!((moves[1] - 1.04).abs() < 0.01, "{moves:?}");
+        assert!((moves[2] - 5.2 / 30.0).abs() < 0.001, "{moves:?}");
+        // Growth is 0.0408 x 4 per update for four updates, then returns to 0.0817 per update.
+        // The first four steps include the hitch update itself.
+        let steps = drops;
+        for pair in steps[..5].windows(2) {
+            assert!((pair[1] - pair[0] - 0.1633).abs() < 0.0002, "{steps:?}");
+        }
+        assert!((steps[6] - steps[5] - 0.0817).abs() < 0.0002, "{steps:?}");
     }
     struct CountedFloor(std::cell::Cell<usize>);
     impl ContactSource for CountedFloor {

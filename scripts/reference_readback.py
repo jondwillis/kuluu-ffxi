@@ -21,6 +21,7 @@ Usage:
   python3 scripts/reference_readback.py --port PORT --sun-box --samples 5 --interval 0.5
   python3 scripts/reference_readback.py --port PORT --wind
   python3 scripts/reference_readback.py --port PORT --actor-flags --index 0x1a
+  python3 scripts/reference_readback.py --port PORT --se-concurrency
 """
 import argparse
 import json
@@ -138,6 +139,19 @@ PINS = {
                 (0x100B5A67, 0x00000120),  # ... reads the flag word at +0x120
                 (0x100B5A73, 0x00200000),  # ... changes bit 0x200000 only
                 (0x100B5A7C, 0x00000120),  # ... writes the word back at +0x120
+            ),
+        },
+        "se_concurrency": {
+            # One global byte the event sound-concurrency opcode (0xD9) sets and the sound mixer
+            # reads to raise its voice limit, from a static reading of the pinned unpacked image;
+            # unchecked live. Contract: SE_CONCURRENCY_RULE below.
+            "flag": 0x10464AD4,
+            "raised_limit": 20,
+            "signature": (
+                (0x100B7BF7, 0x10464AD4),  # event opcode 0xD9 handler: stores the flag byte
+                (0x10038365, 0x10464AD4),  # mixer: reads the flag byte
+                (0x1003836E, 0x00000014),  # ... and loads the raised limit of 20 when it is set
+                (0x100356DA, 0x10464AD4),  # init: writes the flag byte
             ),
         },
     },
@@ -585,6 +599,48 @@ def read_actor_flags(ctl, pin, indexes=None):
     return actor_flags_of(ctl.lua(build_actor_flags_code(pin, indexes)), pin)
 
 
+SE_CONCURRENCY_TEMPLATE = """
+local m = xi.memory
+local out = { sig = {} }
+for _, a in ipairs({ @SIGADDRS@ }) do out.sig[#out.sig + 1] = m.read_uint32(a) end
+out.flag = m.read_uint8(@FLAG@)
+return out
+"""
+
+# SE_CONCURRENCY_RULE, in our words, from the event opcode 0xD9 handler:
+# - The handler reads one operand byte and stores 1 in a global byte when the operand is zero,
+#   else 0. The mixer treats a nonzero byte as the raise of the sound-effect voice limit to 20.
+# - The reading returns that byte as `raised`. It does not read the default cap.
+
+
+def build_se_concurrency_code(pin):
+    se = pin.get("se_concurrency")
+    if not se:
+        raise ReadbackError("this reference pin has no sound concurrency layout")
+    code = SE_CONCURRENCY_TEMPLATE
+    for key, value in {"@SIGADDRS@": ", ".join(str(a) for a, _ in se["signature"]), "@FLAG@": se["flag"]}.items():
+        code = code.replace(key, str(value))
+    return guard(code)
+
+
+def se_concurrency_of(reply, pin):
+    """The sound-effect concurrency flag from one SE_CONCURRENCY_TEMPLATE reply.
+
+    Returns {"flag", "raised", "raised_limit"}. Fails closed on a code-signature mismatch.
+    """
+    if isinstance(reply, str):
+        reply = json.loads(reply)
+    if not isinstance(reply, dict) or "sig" not in reply or "flag" not in reply:
+        raise ReadbackError(f"unexpected sound concurrency reply: {reply!r}"[:200])
+    _check_words(pin["se_concurrency"]["signature"], reply["sig"], "sound concurrency")
+    flag = int(reply["flag"]) & 0xFF
+    return {"flag": flag, "raised": flag != 0, "raised_limit": pin["se_concurrency"]["raised_limit"]}
+
+
+def read_se_concurrency(ctl, pin):
+    return se_concurrency_of(ctl.lua(build_se_concurrency_code(pin)), pin)
+
+
 def read_stamp_commit(reference_root):
     stamp = Path(reference_root) / "build/Final Fantasy XI.app/Contents/Resources/runtime.json"
     return json.loads(stamp.read_text())["commit"]
@@ -611,6 +667,7 @@ def main(argv=None):
     ap.add_argument("--sun-box", action="store_true", help="print sun anchor and occlusion box readings")
     ap.add_argument("--wind", action="store_true", help="print the scene wind pair and the event save slot")
     ap.add_argument("--actor-flags", action="store_true", help="print the flag word of loaded actor slots")
+    ap.add_argument("--se-concurrency", action="store_true", help="print the event sound-effect concurrency flag")
     ap.add_argument("--index", action="append", default=[], help="actor slot index for --actor-flags, for example 0x1a")
     ap.add_argument("--samples", type=int, default=1, help="--sun-box readings to take")
     ap.add_argument("--interval", type=float, default=0.5, help="seconds between --sun-box readings")
@@ -623,6 +680,8 @@ def main(argv=None):
         pin = lookup_pin(commit, args.game_build)
         if args.wind:
             result = read_wind(Control(args.port), pin)
+        elif args.se_concurrency:
+            result = read_se_concurrency(Control(args.port), pin)
         elif args.actor_flags:
             indexes = [int(x, 0) for x in args.index] or None
             result = {"actors": read_actor_flags(Control(args.port), pin, indexes)}
