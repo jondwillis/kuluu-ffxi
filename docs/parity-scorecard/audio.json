@@ -286,22 +286,21 @@
   {
    "family": "audio",
    "scenario": "Orchestrion song list page 1: the 16th track (Tu'Lia) and the Next page row",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zm81.32",
-   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#observed (survey-19ec-sp2)",
+   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#observed (survey-19ec-sp2); docs/survey-131d-w103-retrial-observations-20261205.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference page 1 lists 16 tracks ending in Tu'Lia and then Next page; Kuluu lists 15 tracks and stops, with no page row."
+   "reason": "Re-trial 2026-12-05 (survey-131d-w103, build dbe661b4): Kuluu page 1 lists Don't change at all, 16 tracks ending Tu'Lia, then Next page, as the reference does (reference half stored, same pin). The Kuluu 16-row panel against the 3-row reference window is a separate layout row."
   },
   {
    "family": "audio",
    "scenario": "Orchestrion song list: Next page and Previous page open pages 2 to 4 (16 tracks per page, page 4 has 5 named tracks and 11 locked rows)",
    "status": "different",
-   "bead": "kuluu-next-zm81.32",
-   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#observed.reference (survey-19ec-sp2)",
+   "bead": "kuluu-next-zm81.36",
+   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#observed.reference (survey-19ec-sp2); docs/survey-131d-w103-retrial-observations-20261205.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu cannot reach pages 2-4 because the page rows are missing; the reference opens them with the cursor on Don't change at all."
+   "reason": "Re-trial 2026-12-05 (survey-131d-w103, build dbe661b4): Next page and Previous page open pages 2-4 in Kuluu, 16 tracks on pages 2 and 3, cursor on Don't change at all, page 3 matches. Remaining differences: page 2 row 8 reads Track: Full Speed Ahead! (reference ???), and page 4 has 5 named plus 2 locked rows (reference 11). Owner kuluu-next-zm81.36."
   },
   {
    "family": "audio",
