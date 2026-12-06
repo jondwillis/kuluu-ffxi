@@ -4072,8 +4072,8 @@
    "identity": "november",
    "bead": "kuluu-next-dwfc.5.7.1",
    "evidence": "docs/yahse-cloud-survey-131d-w115-20261205.json",
-   "reason": "The reference player ends on the floor (y -1.2). Kuluu stays at y -45 on the canopy top. The cause is unknown: gravity, floor snap, or a server packet difference.",
-   "reason_class": "undecided"
+   "reason": "The reference player ends on the floor (y -1.2). Kuluu stays at y -45 on the canopy top. The cause is unknown: gravity, floor snap, or a server packet difference. Decided needs-fix: the reference lands the player on the floor, so Kuluu must match; dwfc.5.7.1 finds the cause and fixes it.",
+   "reason_class": "needs-fix"
   }
  ]
 }
