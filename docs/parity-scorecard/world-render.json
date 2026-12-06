@@ -5875,6 +5875,199 @@
    "evidence": "docs/monster-family-ceizak-paired-observations-20261206-survey-67d9-p127.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c936c36a), survey-67d9-p127 2026-12-06",
    "reason_class": "needs-fix",
    "reason": "Kuluu draws a bright white-to-black gradient rectangle behind the nest at idle, approach and melee (reference: nest alone), and keeps the nest standing and opaque for the whole 16 s death capture while the reference shows a puff and removes it by about 5 s. Same quad class as kuluu-next-w7r7.6. Beads kuluu-next-fk50.122 (death) and kuluu-next-fk50.123 (quad)."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family olyphant (Olyphant Marid 17813776): model, idle, chase-in and melee (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
+   "reason": "Same dark tusked body, idle pose, approach, rear and melee swing with the damage number in both clients; reference 30 fps burst (a first 10 fps burst was discarded and rerun).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family olyphant (Olyphant Marid 17813776): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
+   "reason": "reference corpse is gone by 18 s after the death line (marid at 17.4 s after a fade over about 1 s); the Kuluu corpse stays opaque 1.5 to 3 s longer and then pops out with no fade frame (marid gone at 19.2 s). Fall pose matches.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family diremite (Diremite 17813665): model, idle, chase-in and melee (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
+   "reason": "Same black spider body and held idle pose in both clients; Kuluu hovers a little lower in frame. The mob stays at its staged spot (NO_MOVE cleared, no approach seen) in both.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family diremite (Diremite 17813665): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
+   "reason": "reference corpse is gone by 18 s after the death line (marid at 17.4 s after a fade over about 1 s); the Kuluu corpse stays opaque 1.5 to 3 s longer and then pops out with no fade frame (marid gone at 19.2 s). Fall pose matches (Kuluu corpse still present at 18 s, gone by 24 s).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family acrolith (Acrolith 17813813): model, idle, chase-in and melee (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
+   "reason": "Same rusted mechanical body, approach, arm raise and melee in both clients.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family acrolith (Acrolith 17813813): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
+   "reason": "reference corpse is gone by 18 s after the death line (marid at 17.4 s after a fade over about 1 s); the Kuluu corpse stays opaque 1.5 to 3 s longer and then pops out with no fade frame (marid gone at 19.2 s). Fall pose matches (acrolith limbs collapse into the same pile).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gear (Sub-zero Gear 17813833): model, idle, chase-in and melee (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
+   "reason": "Same floating blue-black gear body with the slow tumble in idle, approach and melee in both clients.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gear (Sub-zero Gear 17813833): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
+   "reason": "reference corpse is gone by 18 s after the death line (marid at 17.4 s after a fade over about 1 s); the Kuluu corpse stays opaque 1.5 to 3 s longer and then pops out with no fade frame (marid gone at 19.2 s). Fall pose matches.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family golem (Golem 17813756): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
+   "reason": "reference corpse is gone by 18 s after the death line (marid at 17.4 s after a fade over about 1 s); the Kuluu corpse stays opaque 1.5 to 3 s longer and then pops out with no fade frame (marid gone at 19.2 s). Fall pose matches (chase-in for the golem is unscored: the Kuluu body sat at the right edge of frame, the reference at the left, so the approach was not comparable).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gargouille (Gargouille 17813569): model, idle, chase-in and melee: wing pose (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
+   "reason": "Body, leg stance, approach and melee match, but the reference holds the wings spread to the sides in idle and melee while Kuluu draws them folded against the back.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.16"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gargouille (Gargouille 17813569): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
+   "reason": "reference corpse is gone by 18 s after the death line (marid at 17.4 s after a fade over about 1 s); the Kuluu corpse stays opaque 1.5 to 3 s longer and then pops out with no fade frame (marid gone at 19.2 s). Fall pose matches (the wings fold on the corpse in both).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family indrik (Monoceros 17813923): model, idle, chase-in and melee: body colour (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
+   "reason": "Shape, rear-up and melee motion match, but the reference body is cream and white and the Kuluu body is pale lavender and blue-grey under the same lighting.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.15"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family indrik (Monoceros 17813923): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
+   "reason": "reference corpse is gone by 18 s after the death line (marid at 17.4 s after a fade over about 1 s); the Kuluu corpse stays opaque 1.5 to 3 s longer and then pops out with no fade frame (marid gone at 19.2 s). Fall pose matches (the colour difference of kuluu-next-w7r7.15 also shows).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family khimaira (Khimaira 17813911): model, idle, chase-in and melee (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
+   "reason": "Same very large dark lion body, close framing, approach, head lunge and melee in both clients. A skill effect at about 10 s differs (lightning in the reference, star burst in Kuluu) but the skill was not forced, so that effect is unscored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family khimaira (Khimaira 17813911): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
+   "reason": "reference corpse is gone by 18 s after the death line (marid at 17.4 s after a fade over about 1 s); the Kuluu corpse stays opaque 1.5 to 3 s longer and then pops out with no fade frame (marid gone at 19.2 s). Fall pose matches.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family omega (Omega 17813910): death reaction and corpse fade (setHP 0, dense 30 fps, 28 s) (Abyssea Uleguerand, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-131d-w183.json | local slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w183 2026-12-06",
+   "reason": "reference corpse is gone by 18 s after the death line (marid at 17.4 s after a fade over about 1 s); the Kuluu corpse stays opaque 1.5 to 3 s longer and then pops out with no fade frame (marid gone at 19.2 s). Fall pose matches (only the legs and part of the body fit the frame at 4.5 yalms; the omega chase-in is unscored because the body stayed out of frame in both clients).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ]
   }
  ]
 }

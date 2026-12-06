@@ -1,0 +1,36 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.15",
+  "kuluu-next-w7r7.16"
+ ],
+ "actor": "survey-131d-w183",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded baseline; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, control port 54380",
+  "kuluu": "target/debug/kuluu saved profile, fps cap 60, key-drive 9580",
+  "accounts": "xssv3ref1114 Surveythrr / xssv3nat1114 Surveythrn (private local-slot copies)"
+ },
+ "method": "Abyssea Uleguerand (253). Both characters player:setPos(354.5,0.7,-375.9,rot 64,253) through one GM line (a first spot was crowded with Olyphants; Indrik 17813923 despawned except for the monoceros legs). Each mob: !spawnmob, NO_MOVE=1, setUnkillable, setStatus(0), NO_DESPAWN=1, clearPath, setAnimationSub(0), setPos 4.5 yalms ahead. Chase leg: NO_MOVE cleared then updateEnmity(player), 14 s. Death leg: setUnkillable(false) in a separate line, then NO_DESPAWN 0 and setHP 0 in one line, 28 s. Reference burst_capture 25 fps requested at scale 0.6 (30 fps achieved; one marid chase burst at 10 fps was discarded and rerun), Kuluu capture_keydrive burst 30 fps with the window raised. Scripts: build/survey-131d-w183/ (git-ignored; raw frames deleted, contact sheets kept).",
+ "results": {
+  "marid": "see scorecard rows",
+  "diremite": "see scorecard rows",
+  "acrolith": "see scorecard rows",
+  "gear": "see scorecard rows",
+  "golem": "see scorecard rows",
+  "gargouille": "see scorecard rows",
+  "monoceros": "see scorecard rows",
+  "khimaira": "see scorecard rows",
+  "omega": "see scorecard rows",
+  "shiva": "see scorecard rows"
+ },
+ "unscored": {
+  "golem chase-in": "Kuluu body at right edge, reference at left; not comparable",
+  "omega chase-in": "body out of frame in both",
+  "shiva chase-in and death": "no body visible in either client (reference and Kuluu frames both show only the player)",
+  "skills": "no forced useMobAbility run"
+ },
+ "cleanup": "clients ended by PID, local slot 0 released, account, port and reservation leases released"
+}
