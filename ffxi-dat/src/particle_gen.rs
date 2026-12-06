@@ -216,6 +216,18 @@ pub enum ParticleMeshKind {
     SpriteSheet,
     /// LinkedDataKind::WeightedMesh — resolved through the same type-0x1F path as StaticMesh.
     WeightedMesh,
+    /// LinkedDataKind::RingMesh (0x24): a procedural ring that needs no resource lookup. Breakga's
+    /// `ge34` links it with the distortion-model render state, so it never takes the plain mesh draw.
+    RingMesh,
+    /// LinkedDataKind::Null (0x57): an element that draws nothing and needs no resource lookup.
+    /// Breakga's `vib0` links it and carries the rumble blocks.
+    Null,
+}
+impl ParticleMeshKind {
+    /// True for the ring and null kinds, which link no resource.
+    pub const fn is_resource_less(self) -> bool {
+        matches!(self, Self::RingMesh | Self::Null)
+    }
 }
 // research/xim ParticleGeneratorSettings.kt `enum class AttachType(val flag: Int)` — which
 // actor (and whose facing) a generator's emission origin is bound to.
@@ -1566,8 +1578,12 @@ pub(crate) struct GeneratorSections {
 }
 
 impl ParticleGeneratorDef {
+    /// Parses a generator that links a mesh. Zone, weather and celestial consumers use this
+    /// form: it declines the resource-less ring (0x24) and null (0x57) kinds, which only a
+    /// routine stage starts ([`Self::parse_detailed`] claims them).
     pub fn parse(body: &[u8]) -> Result<Option<Self>> {
-        Self::parse_reporting(body, &mut |_, _, _| {})
+        Ok(Self::parse_reporting(body, &mut |_, _, _| {})?
+            .filter(|def| !def.mesh_kind.is_resource_less()))
     }
 
     pub fn parse_reporting(body: &[u8], sink: GeneratorOpcodeSink<'_>) -> Result<Option<Self>> {
@@ -1585,7 +1601,9 @@ impl ParticleGeneratorDef {
             Some(
                 LinkedDataKind::StaticMesh
                 | LinkedDataKind::WeightedMesh
-                | LinkedDataKind::SpriteSheet,
+                | LinkedDataKind::SpriteSheet
+                | LinkedDataKind::RingMesh
+                | LinkedDataKind::Null,
             ) => {
                 flush_blocks(sink, &blocks);
                 Ok(Some(Self::from_sections(&sections)))
@@ -1976,6 +1994,8 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 mesh_kind = match LinkedDataKind::from_byte(kind_byte) {
                     Some(LinkedDataKind::WeightedMesh) => ParticleMeshKind::WeightedMesh,
                     Some(LinkedDataKind::SpriteSheet) => ParticleMeshKind::SpriteSheet,
+                    Some(LinkedDataKind::RingMesh) => ParticleMeshKind::RingMesh,
+                    Some(LinkedDataKind::Null) => ParticleMeshKind::Null,
                     _ => ParticleMeshKind::StaticMesh,
                 };
                 max_life_frames = u16_le(body, payload + 30) as f32;
@@ -6356,6 +6376,23 @@ mod tests {
         let body = build(&setup, 1, 1);
         let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
         assert_eq!(def.mesh_kind, ParticleMeshKind::StaticMesh);
+    }
+
+    // Breakga's ge34 links a ring (0x24) and vib0 a null element (0x57). Neither names a resource,
+    // so the routine-start parse claims them while the zone-facing parse still declines them.
+    #[test]
+    fn resource_less_links_parse_for_routine_starts_only() {
+        for (kind, expected) in [
+            (LinkedDataKind::RING_MESH, ParticleMeshKind::RingMesh),
+            (LinkedDataKind::NULL_PARTICLE, ParticleMeshKind::Null),
+        ] {
+            let body = build(&setup_with_link(kind), 1, 1);
+            let def = ParticleGeneratorDef::parse_detailed(&body, &mut |_, _, _, _, _| {})
+                .unwrap()
+                .unwrap();
+            assert_eq!(def.mesh_kind, expected);
+            assert!(ParticleGeneratorDef::parse(&body).unwrap().is_none());
+        }
     }
 
     #[test]

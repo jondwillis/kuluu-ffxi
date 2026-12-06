@@ -529,6 +529,8 @@ pub fn link_zone_mesh(
         // The reference maps this link kind to resource type 0x25, which Kuluu does not
         // decode; its name-keyed lookup draws a D3m instead.
         ParticleMeshKind::WeightedMesh => return ZoneMeshLookup::NotCovered,
+        // Ring and null links name no resource.
+        ParticleMeshKind::RingMesh | ParticleMeshKind::Null => return ZoneMeshLookup::NotCovered,
     };
     link.map_or(ZoneMeshLookup::Unresolved, |link| {
         ZoneMeshLookup::Linked(Box::new(link))

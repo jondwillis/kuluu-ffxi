@@ -575,6 +575,7 @@ impl AnchorState {
 // name the same def behave identically.
 #[derive(Clone)]
 struct ChildDraw {
+    label: ChunkLabel,
     def: ParticleGeneratorDef,
     template: SpriteTemplate,
     sprite_frames: Vec<SpriteTemplate>,
@@ -843,6 +844,8 @@ struct LiveGenerator {
     start_stage: Option<usize>,
     /// The zone DAT chunk this generator was spawned from. Only `census` reads it.
     chunk_label: Option<ChunkLabel>,
+    /// The def chunk of a child or expiry generator. Only `census` reads it.
+    child_label: Option<ChunkLabel>,
     /// The authored haze offset of a zone 0x22 generator. Its elements draw as distortion
     /// fields (`haze`), never as a mesh.
     haze_offset: Option<f32>,
@@ -1078,6 +1081,7 @@ impl LiveGenerator {
             hand_off_emissions: 0,
             start_stage: None,
             chunk_label: None,
+            child_label: None,
             haze_offset: None,
         }
     }
@@ -3429,6 +3433,7 @@ fn instantiate_child_generators(
                     emit_window_frames: r.window,
                     parent: r.owner,
                     anchor: r.anchor,
+                    child_label: Some(d.label),
                     child_factories: children,
                     orientation: particle_orientation(&d.def),
                     ..LiveGenerator::new(
@@ -3610,6 +3615,10 @@ fn resolve_child_bindings(
             ),
             on_expiry,
             payload: ChildPayload::Draw(Box::new(ChildDraw {
+                label: ChunkLabel {
+                    directory: child_dir,
+                    name: id,
+                },
                 def: *child_def,
                 template,
                 sprite_frames,
@@ -5615,6 +5624,19 @@ fn resolve_mesh(
         }
     }
     match def.mesh_kind {
+        // A ring (distortion-model class) and a null element draw no plain mesh. They start,
+        // emit on their own clock and expire like any generator, so they carry an empty template.
+        ParticleMeshKind::RingMesh | ParticleMeshKind::Null => Some((
+            SpriteTemplate {
+                positions: Vec::new(),
+                uvs: Vec::new(),
+                indices: Vec::new(),
+                colors: Vec::new(),
+                normals: Vec::new(),
+            },
+            Vec::new(),
+            None,
+        )),
         ParticleMeshKind::StaticMesh | ParticleMeshKind::WeightedMesh => {
             let d3m = tiers
                 .into_iter()
@@ -5989,6 +6011,7 @@ mod tests {
             hand_off_emissions: 0,
             start_stage: None,
             chunk_label: None,
+            child_label: None,
             haze_offset: None,
         }
     }
@@ -13748,6 +13771,10 @@ mod tests {
             name: *b"tst1",
             on_expiry,
             payload: ChildPayload::Draw(Box::new(ChildDraw {
+                label: ChunkLabel {
+                    directory: *b"tdir",
+                    name: *b"tst1",
+                },
                 // fpe=30: only the primed first burst fires within the test's few ticks.
                 def: def(30.0, 30.0, 1),
                 template: SpriteTemplate {
@@ -14070,6 +14097,13 @@ mod tests {
             "an expiry child is independent of the dead particle"
         );
         assert_eq!(child.emit_window_frames, 0.0);
+        // One dying element emits exactly one element, and the census names the child by its def.
+        assert_eq!(child.particles.len(), 1);
+        let rows = sim.generator_census(Some(*b"tst1"));
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].id, *b"tst1");
+        assert_eq!(rows[0].directory, *b"tdir");
+        assert_eq!(rows[0].live_particles, 1);
     }
 
     // A distortion child (the ai90 shape: i900 binds it via sec2 0x44) arms the same screen-space
