@@ -1,0 +1,214 @@
+{
+ "schema": "event-npc-motion-reference-positions/1",
+ "actor": "survey-67d9-r4",
+ "date": "2026-12-06 (host 2026-12-05 PST)",
+ "beads": [
+  "kuluu-next-f6s0.18.11.8.2.1",
+  "kuluu-next-f6s0.18.11.8.5"
+ ],
+ "verdict": "not scored: Kuluu half not captured (build slot never granted); reference half collected",
+ "identity": {
+  "label": "local LSB server slot 1 (ephemeral, baseline database); not xi-trial",
+  "reference": "reference/xi-on-anything run by scripts/run-reference.py --reference-profile baseline, window 1280x720 default; game 30261102_0",
+  "character": "Surveyfour (charid 15, account sv4ref1114), staged by !zone 234, event started by !exec player:startEvent(1)",
+  "kuluu": "none run; target/idx-pool-2 build with native-window,relay queued behind build-slot-0 for over 35 min (holder: another worktree's cargo test -p kuluu-render)"
+ },
+ "findings": [
+  "The control `entities` command and xi.game.entity Movement.LocalPosition do not move during event walks: the 34-entity table of event 1 stayed at server positions for 190 s at about 13 Hz. They cannot score NPC event motion.",
+  "The current actor transform of a loaded actor can be read each frame through ActorPointer: three float words at fixed offsets give x, north and height, and an adjacent word group holds the previous frame. Positions change once per game frame (about 28 fps). The reader is a Lua frame hook like scripts/motion_trace.py; local copy build/survey-67d9-r4/ref_pos_hook.py (untracked scratch; it holds the guest offsets, which belong in a reference adapter).",
+  "A hook that stores any change in the first 0x400 bytes of an actor fills its cap in about 3400 frames because animation words change every frame. Record only the three position words.",
+  "Run order matters: the event actors keep their end positions after the event. A second !exec player:startEvent(1) in the same zone visit showed no NPC motion; run !zone 234 first and wait for the entity table before the hook and the event."
+ ],
+ "reference_event1_walks": {
+  "clock": "hook seconds from install; actors are placed together at 51.23 s; heights in event units as read",
+  "walks": [
+   {
+    "index": 11,
+    "name": "Mydon",
+    "t": [
+     51.23,
+     84.0
+    ],
+    "planar_path_yalms": 39.09,
+    "height_change": -1.7,
+    "start": [
+     -7.73,
+     -96.56,
+     2.54
+    ],
+    "end": [
+     -28.71,
+     -120.0,
+     0.84
+    ]
+   },
+   {
+    "index": 18,
+    "name": "Amar",
+    "t": [
+     51.23,
+     86.72
+    ],
+    "planar_path_yalms": 42.47,
+    "height_change": 0.0,
+    "start": [
+     -0.78,
+     -106.09,
+     -2.54
+    ],
+    "end": [
+     -35.76,
+     -82.0,
+     -2.54
+    ]
+   },
+   {
+    "index": 19,
+    "name": "Wahid",
+    "t": [
+     62.05,
+     85.08
+    ],
+    "planar_path_yalms": 27.34,
+    "height_change": -0.12,
+    "start": [
+     -16.87,
+     -76.21,
+     -1.41
+    ],
+    "end": [
+     -8.35,
+     -51.23,
+     -1.53
+    ]
+   },
+   {
+    "index": 6,
+    "name": "Rashid",
+    "t": [
+     76.04,
+     100.25
+    ],
+    "planar_path_yalms": 29.48,
+    "height_change": 0.0,
+    "start": [
+     -26.0,
+     -99.79,
+     0.6
+    ],
+    "end": [
+     -1.65,
+     -116.42,
+     0.6
+    ]
+   },
+   {
+    "index": 9,
+    "name": "Wyvern Tail",
+    "t": [
+     90.47,
+     120.12
+    ],
+    "planar_path_yalms": 35.74,
+    "height_change": 0.0,
+    "start": [
+     -78.74,
+     -0.13,
+     0.12
+    ],
+    "end": [
+     -43.25,
+     -4.38,
+     0.12
+    ]
+   },
+   {
+    "index": 22,
+    "name": "Detzo",
+    "t": [
+     90.47,
+     95.82
+    ],
+    "planar_path_yalms": 24.12,
+    "height_change": 0.0,
+    "start": [
+     -86.64,
+     -5.03,
+     -0.69
+    ],
+    "end": [
+     -68.09,
+     10.38,
+     -0.69
+    ]
+   },
+   {
+    "index": 8,
+    "name": "Deadly Spider",
+    "t": [
+     91.08,
+     119.48
+    ],
+    "planar_path_yalms": 34.34,
+    "height_change": 0.0,
+    "start": [
+     -105.87,
+     13.79,
+     1.57
+    ],
+    "end": [
+     -105.94,
+     -20.54,
+     1.57
+    ]
+   },
+   {
+    "index": 12,
+    "name": "Drangord",
+    "t": [
+     94.43,
+     122.31
+    ],
+    "planar_path_yalms": 33.65,
+    "height_change": 4.55,
+    "start": [
+     -169.91,
+     -23.11,
+     -1.68
+    ],
+    "end": [
+     -194.81,
+     -22.67,
+     2.87
+    ]
+   },
+   {
+    "index": 13,
+    "name": "Gerbaum",
+    "t": [
+     92.19,
+     153.98
+    ],
+    "planar_path_yalms": 73.8,
+    "height_change": 1.47,
+    "start": [
+     -152.65,
+     -8.86,
+     1.61
+    ],
+    "end": [
+     -186.32,
+     -16.9,
+     3.08
+    ]
+   }
+  ],
+  "reading": "Nine event actors walk in overlapping spans, planar speeds 0.9 to 1.2 yalm/s except Detzo (4.5 yalm/s over 5 s) and Gerbaum (0.56 yalm/s). Height changes over a walk for Mydon (-1.7), Drangord (+4.55) and Gerbaum (+1.47): the reference moves height during these walks. Which walks are opcode 0x5A or terrain-corrected 0x1F is not known until Kuluu's cue log gives the opcode per actor (ActorMove spatial flag).",
+  "raw": "build/survey-67d9-r4/ref_pos_mines1c.json (untracked, 9200 position changes, frame and hook clock per row)"
+ },
+ "next": [
+  "Run a Kuluu build with native-window,relay and tap Frame::Event with build/survey-67d9-r4/relay_tap.py (a loopback WebSocket reader for ?format=json); it logs each ActorMove (with spatial) and ActorTransform with a monotonic time.",
+  "Pair per actor: walk start and end times after the placement, planar path length, height change, order of completion. Tolerances: positions within 0.5 yalm of the straight start-to-end line fit; timing within 0.5 s.",
+  "A second move request before the first arrives shows in the Kuluu ActorMove log as two requests for one actor with no ActorTransform arrival between."
+ ]
+}
