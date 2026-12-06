@@ -1,0 +1,46 @@
+{
+ "bead": "kuluu-next-f6s0.67 and kuluu-next-vxne.20.1 (bundle kuluu-next-ak76)",
+ "actor": "survey-67d9-p109",
+ "date": "2026-12-06",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de1, baseline profile, game 30261102_0, 1280x720",
+  "kuluu": "target/debug/kuluu built 2026-12-05 22:46 (copy build/survey-67d9-p109/kuluu-bin), main 5b7a761f, baseline menu profile, Minimum 30 FPS",
+  "server": "local lock server slot 1 (LSB lock baseline), host JonathaMini8044, one hold; the slot database was discarded at release, so no shared row changed",
+  "characters": "Shadecheck (charid 7, reference) and Shadenative (charid 8, Kuluu), accounts jwref1102 and jwnat1102; staged by UPDATE on the local copy only (zone 230, then chars.moghouse = own charid for the Mog House leg)"
+ },
+ "scenarios": [
+  {
+   "id": "motion-ev10098",
+   "gap": "npc: Event actor motion and orientation setters (event opcodes 0x91, 0xD3, 0xD8 and 0xAE subs 1 to 10) take effect on the actor",
+   "setup": "Fresh login of both clients (no !cs 104 in the session), !zone 243, 20 s idle with no event, menu or cutscene (state --path menu empty), then !cs 10098",
+   "reference": "Nothing starts. The chat gains no line, the camera stays on the player, and no menu opens over 25 s. After Enter nothing changes. Nuria, the Artisan Moogle and the book are ordinary zone NPCs that stand in the idle frame too.",
+   "kuluu": "A black cutscene starts at once: the text 'The airship Endymion is all fueled up and going through a final flight check.' then 'Are you ready for deployment, <name>?' with a prompt.",
+   "result": "different, needs-fix: Kuluu plays a scene the reference does not start for a bare !cs 10098. The opcode 0xD3 itself is not isolated.",
+   "bead": "kuluu-next-f6s0.67.9",
+   "correction": "The p105 record said Nuria appears when event 104 runs. In this clean session she stands beside the stairs before any event, in both clients, so she is a normal NPC. The second player model that overlaps the own model is the other client's character, which stands at the same zone-in point. Bead kuluu-next-f6s0.67.5 premise corrected by comment.",
+   "frames": {"idle ref/kuluu": "m_idle d994c35d180813ca / ef2f9b5ecdbfeb95", "+3 s ref/kuluu": "m3 ac4e14b9488d84f5 / e130dc26824534c2", "+12 s ref/kuluu": "m12 0a7e3a08c9897c62 / 65fc1808f2bea006", "+40 s ref/kuluu": "mend a9262c71fb1542b9 / d453db4ef5d5a903"}
+  },
+  {
+   "id": "moghouse-menu-0x85",
+   "gap": "mog-house: Event opens the Mog House menu (event opcode 0x85), or the layout menu in one state",
+   "setup": "chars.moghouse set to the own charid, position zone 230 0 0 0; login into the own Mog House; Tab then Enter on the Moogle (reference needs about 2 s between the keys)",
+   "reference": "Menu Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, Remodel; help 'Check all items in your Mog Safe and other storage systems.'. After 4 Down and Enter on Layout: overhead camera, Layout, Remove All, Back, help 'Place a piece of furniture in your Mog House.', Moogle line 'You can place new furnishings by selecting \"Layout,\" kupo!'.",
+   "kuluu": "The same seven rows in the same order with the same help text. After the same keys: overhead camera, the same three rows, the same help and Moogle line.",
+   "result": "matched for the event-opened menu and the layout-menu state (camera zoom differs slightly, inside tolerance). Open Mog and visitor-Moogle states not run; they stay in the gap state.",
+   "caveat": "Shadecheck had not seen the first-talk event, so the reference first played event 30023 (about 40 Enter presses) and then the menu. Shadenative's copy opened the menu at once. That is character state, not paired here; the first-talk row (f6s0.18.48) is matched from earlier trials.",
+   "frames": {"menu ref/kuluu": "h6 d55a66e4379d5793 / bbc7d37ade95e945", "layout ref/kuluu": "h8 441ef464fc3b33ce / d2902f036bf766e5"}
+  },
+  {
+   "id": "alliance-retrial-A",
+   "gap": "Party Icon Display: alliance peer status-effect icons with injected alliance list",
+   "setup": "Zone 230. First: crowd fixture (two fake PCs, ids 0x0100F001 and 0x0100F002, indexes 1537 and 1538) with the table and list entries patched to those indexes. Second: peer A is the other client's real character (id 8 index 1024 in the reference; id 7 index 1025 in Kuluu), peer B fake. Injected 0x0C8 kind 5, 0x0DD self, A, B, then 0x076 Protect and Shell for A. Third (reference only): same list in the order 0x0DD self, A, B, then 0x0C8, then 0x076.",
+   "reference": "Crowd route: the fake PCs never entered the reference entity list (control entities shows no 0x0100F001). Real-peer route: 0x0C8 drops the party list to Solo, 0x0DD self returns only the own Party box; no peer row, no alliance box, no icons. Reversed order: Solo with 0 HP and no peer row.",
+   "kuluu": "Party B and Party C boxes with the peer names and HP and MP bars; peer A row carries a small 'New' tag; no status icons on peer rows.",
+   "result": "different, needs-fix (unchanged cause class from p106; the missing-actor hypothesis is excluded for the real-peer route). Party Icon Display OFF and ON were not captured because the reference draws no peer row to toggle.",
+   "bead": "kuluu-next-vxne.20.1",
+   "frames": {"crowd ref/kuluu": "a4 18e422a45b72e0b0 / 91e9866d49750746", "real peer ref/kuluu": "b4 e443bd46eef2973a / 69d72f50369c35d6", "reversed ref": "c2 885656022ec3673b"}
+  }
+ ],
+ "frames_dir": "build/survey-67d9-p109/f (git-ignored)"
+}

@@ -257,7 +257,7 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.67 (docs/census/event-vm-opcodes.md); no paired trial yet.",
+   "state": "open: event-opened menu and Layout menu paired 2026-12-06 (survey-67d9-p109) and scored matched. Unpaired and kept here: Open Mog and visitor-Moogle states, and whether the layout menu in one state (rmlo1) is the same path as the Layout row.",
    "basis": "The reference opens the Mog House menu from an event script ('menu    myroom', or 'menu    rmlo1' in one state). Kuluu steps over the opcode. Opcodes: 0x85.",
    "reachability": "Reachable now. Fixture event-vm-moghouse-menu-z230-1 (staged chars.moghouse, Moogle talk); docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 5. menu_stack readouts exist on both sides.",
    "scorecard_rows": [],
@@ -269,7 +269,8 @@
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "feature_id": "mog-house.event-opens-the-mog-house-menu-event-opc-f47a08"
+   "feature_id": "mog-house.event-opens-the-mog-house-menu-event-opc-f47a08",
+   "json:scorecard_rows": "[\"mog-house: Event-opened Mog House menu (event opcode 0x85) in the own Mog House, and the Layout menu entered from it\"]"
   }
  ]
 }

@@ -3136,6 +3136,16 @@
    "reason_class": "needs-fix",
    "reason": "Reference: Detzo walks 24.12 yalm in 5.35 s and Wyvern Tail 35.74 yalm, both from 39 s after placement. Kuluu: Detzo ActorMove has the goal but speed 0 and no ActorTransform follows, Wyvern Tail gets no ActorMove and its entity is removed at 36.17 s. Follow-up bead kuluu-next-f6s0.18.11.8.2.1.5.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor motion setters (event opcode 0xD3): Ru'Lude Gardens event 10098 after a clean login",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.9",
+   "evidence": "docs/event-vm-opcodes-and-alliance-retrial-survey-67d9-p109-20261206.json scenario motion-ev10098; ref pin 4cb22de1 baseline game 30261102_0; Kuluu target/debug/kuluu built 2026-12-05 22:46, baseline menus, Minimum 30 FPS; local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour); survey-67d9-p109 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Reference: bare !cs 10098 after 20 s idle in zone 243 starts nothing (no chat line, no camera change, no menu in 25 s). Kuluu: a black airship cutscene starts at once with 'The airship Endymion is all fueled up and going through a final flight check.' and a deployment prompt. Opcode 0xD3 itself is not isolated.",
+   "identity": "november"
   }
  ]
 }
