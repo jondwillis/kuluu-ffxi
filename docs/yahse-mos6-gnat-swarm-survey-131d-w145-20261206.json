@@ -1,0 +1,28 @@
+{
+ "survey": "survey-131d-w145",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-we3d",
+ "server": "local slot 1 synthetic provider (not LSB-produced behaviour)",
+ "ref_pin": "4cb22de",
+ "game": "30261102_0",
+ "pose": "!pos 306.55 0.6 300.05 260, Kuluu camera look-rot 15 pitch 0 distance 4; reference camera --start-rot 0 look-rot 15 pitch 0 (distance not settable)",
+ "runs": {
+  "main": "Vana 10:29-10:32, weather 1, 12 pairs over about 10 s",
+  "control_weather0": "same pose and time, !setweather 0, 12 pairs",
+  "control_time": "Vana 07:11, weather 1, 12 pairs"
+ },
+ "result": {
+  "kuluu_main": "about 10 dark specks over slope and sky",
+  "kuluu_weather0": "near none",
+  "kuluu_0711": "none",
+  "reference_main": "no specks visible",
+  "reference_controls": "none"
+ },
+ "caveats": [
+  "camera framing differs (reference pitched lower)",
+  "low contrast on dark ground in reference",
+  "frame-difference counts were noisy and not discriminating"
+ ],
+ "golden": "docs/trial-goldens/yahse-mos6-gnat-swarm.json",
+ "filed": "kuluu-next-eaxi"
+}

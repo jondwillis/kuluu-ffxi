@@ -4187,6 +4187,25 @@
    "evidence": "docs/river-far-tile-fade-kuluu-census-survey-67d9-r6-20261206.json; reference half docs/river-far-tile-fade-drawlog-survey-67d9-p94-20261206.json (ref 4cb22de, game 30261102_0); Kuluu main 646c3eb6 debug build, --menu-profile baseline; local LSB slot 0 (synthetic provider, not LSB-produced behaviour); survey-67d9-r6, 2026-12-06",
    "note": "Same near 80 and far 100. Kuluu radius 25.87 against about 24.5 in the reference box, so the multiplier is 0.04 to 0.07 lower (0.706 against 0.75 at 60, 0.206 against 0.275 at 70) and the cull falls at eye 74.1 against 75.5. At most 3 of 255 in alpha: inside the 0.9 tolerance.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Yahse Hunting Grounds mos6 gnat swarm (!pos 306.55 0.6 300.05 260, Vana 10:30, weather 1): ambient 0x56 cloud with sec3 0x2C factor",
+   "status": "different",
+   "identity": "november",
+   "bead": "kuluu-next-eaxi",
+   "evidence": "docs/yahse-mos6-gnat-swarm-survey-131d-w145-20261206.json",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws about 10 dark specks within 10 yalms. The reference shows none at the same time and weather. Kuluu controls (weather 0, Vana 07:11) show none, as the DAT gates predict. Medium confidence: reference camera pitch differs and contrast is low."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Yahse mos6 gnat swarm controls: weather 0 and Vana 07:11 show no swarm",
+   "status": "matched",
+   "identity": "november",
+   "bead": "kuluu-next-we3d",
+   "evidence": "docs/yahse-mos6-gnat-swarm-survey-131d-w145-20261206.json",
+   "reason": "Neither client shows specks at weather 0 or at Vana 07:11. Same ground scene."
   }
  ]
 }
