@@ -34,6 +34,51 @@ class SamplerTests(unittest.TestCase):
         args = S["parser"]().parse_args(["kuluu", "--socket", "/x", "sample"])
         self.assertGreaterEqual(args.hz, 10)
 
+    def pin(self):
+        return next(iter(S["PINS"].values()))
+
+    def test_hook_install_code_is_complete_and_read_only(self):
+        import sys
+        sys.path.insert(0, str(Path(__file__).parent))
+        from reference_readback import guard
+
+        code = guard(S["hook_install_code"](self.pin(), [17797182, 17793088]))
+        self.assertNotIn("@", code)
+        self.assertIn("17797182, 17793088", code)
+        self.assertIn("actor + 212", code)  # 0xD4
+        self.assertIn("actor + 228", code)  # 0xE4
+        guard(S["hook_signature_code"](self.pin()))
+
+    def test_hook_install_needs_ids(self):
+        with self.assertRaises(SystemExit):
+            S["hook_install_code"](self.pin(), [])
+
+    def test_hook_signatures_fail_closed(self):
+        pin = self.pin()
+        good = [[w0, w1] for _, w0, w1 in pin["signatures"]]
+        S["check_hook_signatures"](pin, {str(i + 1): w for i, w in enumerate(good)})
+        bad = [list(w) for w in good]
+        bad[0][1] ^= 1
+        with self.assertRaises(SystemExit):
+            S["check_hook_signatures"](pin, bad)
+
+    def test_hook_rows_use_monotonic_clock(self):
+        raw = {"samples": {"1": {"t": "105.5", "frame": 7, "rows": {"1": {"id": 1, "set_position": [1, 2, 3]}}}}}
+        rows = S["hook_rows"](raw, 100.0)
+        self.assertEqual(rows[0]["t_mono"], 5.5)
+        self.assertEqual(rows[0]["frame"], 7)
+        self.assertEqual(rows[0]["rows"][0]["set_position"], [1, 2, 3])
+
+    def test_hook_parser(self):
+        args = S["parser"]().parse_args(["reference", "--port", "1", "hook", "install", "--ids", "17797182"])
+        self.assertEqual((args.op, args.hook_op, args.ids), ("hook", "install", "17797182"))
+        self.assertEqual(S["main"](["reference", "--port", "1", "hook"]), 2)
+
+    def test_discover_all_template(self):
+        code = S["fill"](S["DISCOVER"], ALL="true")
+        self.assertNotIn("@", code)
+        self.assertIn("(true or", code)
+
 
 if __name__ == "__main__":
     unittest.main()
