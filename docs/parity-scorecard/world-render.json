@@ -4300,11 +4300,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family Absolute Virtue Slowga cast: polearm drawn during the cast (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-aern-jailer-av-bomb-paired-observations-20261206-survey-67d9-p108.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 788e80b0 tree), survey-67d9-p108 2026-12-06",
-   "reason_class": "undecided",
-   "reason": "Reference draws a red polearm swept to the left for about 3 s during the Slowga cast; Kuluu draws none in 31 sampled frames of the same cast, yet draws the spear in other casts and in the melee dive. Question: is the spear a cast-specific prop that Kuluu omits, or a timing difference? A repeat capture with a different cast (Slowga forced with !mobskill/spell) decides it. No needs-fix Bead until decided.",
+   "evidence": "docs/monster-family-omaern-av-slowga-paired-observations-20261206-survey-67d9-p110.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 788e80b0 tree), survey-67d9-p110 2026-12-06",
+   "reason_class": null,
+   "reason": "Three forced Slowga casts captured densely in both clients: the same polearm blade is drawn with the same sweep and swing sequence in each cast, timing offset under 0.5 s. The p108 miss did not repeat.",
    "identity": "november"
   },
   {
@@ -4315,6 +4315,46 @@
    "evidence": "docs/monster-family-aern-jailer-av-bomb-paired-observations-20261206-survey-67d9-p108.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 788e80b0 tree), survey-67d9-p108 2026-12-06",
    "reason_class": null,
    "reason": "Player hits are recorded in both clients; the bomb then lies as a flat red clump after setHP(0), alike in both. Dusk scene judged on brightened crops.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family aern variant Omaern_bst (Al'Taieu 16912473, model 1368): idle, approach, melee, player-hit damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-omaern-av-slowga-paired-observations-20261206-survey-67d9-p110.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 788e80b0 tree), survey-67d9-p110 2026-12-06",
+   "reason_class": null,
+   "reason": "Same model, hover pose, approach, melee, hit lines and death fall in both clients at 10 fps; Aern's Xzomit pet present in both.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family aern variant Omaern_drg (Al'Taieu 16912474, model 1369): idle, approach, melee, player-hit damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-omaern-av-slowga-paired-observations-20261206-survey-67d9-p110.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 788e80b0 tree), survey-67d9-p110 2026-12-06",
+   "reason_class": null,
+   "reason": "Same model, hover pose, approach, melee, hit lines and death fall in both clients at 10 fps; Aern's Wynav pet present in both.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family aern variant Omaern_drk (Al'Taieu 16912490, model 1370): idle, approach, melee, player-hit damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-omaern-av-slowga-paired-observations-20261206-survey-67d9-p110.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 788e80b0 tree), survey-67d9-p110 2026-12-06",
+   "reason_class": null,
+   "reason": "Same model, hover pose, approach, melee, hit lines and death fall in both clients at 10 fps; Aern's Wynav pet present in both.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family aern variant Omaern_blm (Al'Taieu 16912500, model 1371): idle, approach, melee, player-hit damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-omaern-av-slowga-paired-observations-20261206-survey-67d9-p110.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 788e80b0 tree), survey-67d9-p110 2026-12-06",
+   "reason_class": null,
+   "reason": "Same model, hover pose, approach, melee, hit lines and death fall in both clients at 10 fps; Burst spell effect colour differs and is not scored here.",
    "identity": "november"
   }
  ]
