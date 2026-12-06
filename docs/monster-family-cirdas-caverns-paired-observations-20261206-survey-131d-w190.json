@@ -1,0 +1,31 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.17",
+  "kuluu-next-w7r7.18"
+ ],
+ "actor": "survey-131d-w190",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (local slot 1; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de1 baseline, game 30261102_0",
+  "kuluu": "target/debug/kuluu saved profile"
+ },
+ "method": "Cirdas Caverns (270). Both characters at the zone-in point. Each model spawned with the synmob fixture command (kuluu-next-w7r7.17) as a dynamic mob named Synmob, level 1, 4 yalms away and already attacking, then killed with GetMobByID(id):setHP(0). Captures about 2 s apart through melee, fall and removal, about 30 s after the death line. Contact sheets build/survey-131d-w190/keep/<tag>_ref.jpg and <tag>_kuluu.jpg (git-ignored).",
+ "results": {
+  "marolith 1939": "see scorecard rows",
+  "funguar 2775": "see scorecard rows",
+  "umbril 2566 (Livid_Umbril)": "see scorecard rows",
+  "acuex 2570": "see scorecard rows",
+  "dullahan 2605": "see scorecard rows"
+ },
+ "unscored": {
+  "chase-in": "synmob spawns the mob 4 yalms away, already attacking; not separately observed",
+  "corpse fade": "not resolvable at the 2 s capture spacing (kuluu-next-w7r7.12)",
+  "marolith nameplate": "not in frame",
+  "umbril 2565, 2567 and 2743": "listed in the same group; unpaired",
+  "Arrapago Reef doomed, draugar, leech and medusa": "no usable frames; unrun, need camera or position framing"
+ },
+ "cleanup": "reported by survey-131d-w190"
+}
