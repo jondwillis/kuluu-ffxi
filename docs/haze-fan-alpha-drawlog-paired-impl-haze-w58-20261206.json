@@ -1,0 +1,30 @@
+{
+ "actor": "impl-haze-w58",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-fk50.99"],
+ "provenance": "synthetic provider local slot 3 (not LSB-produced behaviour); char Surveyref, account xssvref1111",
+ "identity": {
+  "reference": "4cb22de1 baseline profile, game 30261102_0, --skip-agreement, 1280x720, FFXI_DRAWLOG and FFXI_MOTIONLOG. The binary is a copy of build/reference-november in build/impl-haze-w58/ref with one local diagnostic change to cap_draw (runtime/portable/d3d8.c): it prints render state 60 (TFACTOR) and the alpha/colour stage lines for every draw, and the first four vertex colours at +0xC for FVF 0x142 stride 24. The diff is build/impl-haze-w58/drawlog-tfactor-vs142.diff (22 lines, not committed). Game code, state and rendering are unchanged.",
+  "kuluu": "Not re-run. The Kuluu half is the stored 6-sample dump of docs/tab-tie-and-haze-repair-paired-impl-ec11-w54-20261206.json (Kuluu 09a35f9f, field alpha_byte 254, haze_offset 0.02) read against kuluu-render/src/distortion_pass.rs (centre vertex alpha = alpha_byte / 255, rim 0)."
+ },
+ "setup": "West Ronfaure (zone 100) via hop through 230, !pos -287 -39.3 136.5 100. Clock: !addtime 4248 and !exec SetTimeOffset(4248) (units are real seconds; Vana 22:36), then a second zone hop so the client clock took the offset (HUD 23:20 before capture; without the hop the HUD stayed at day 6:xx and a day capture drew a different, unrelated 0x22 pair). Camera: camera_view.py reference --pitch 0.02 --look-rot 128 (look west, eye (-284.0,-40.14,136.46), standoff 3.0). Clock restored with !addtime 0 and SetTimeOffset(0), !time read 18:16 afterwards.",
+ "reference_draw_log": {
+  "frames": "8 captures, build/impl-haze-w58/evidence/hz_1..8.txt (not committed; private scratch). One FVF 0x142 triangle-fan draw (prim 6, count 4, n 6, 256x256 texture, blend SRCALPHA/INVSRCALPHA, z test on, no z write) per capture, 8 of 8, matching the single fan of the geometry rows. Return-address stack head 10042cac (same draw routine as the w50 fans).",
+  "vertex_colours": "centre vertex 0x7f808080 (alpha 127) in 8 of 8 frames; the three rim vertices 0x00808080 (alpha 0).",
+  "render_state_60_tfactor": "0x80808080 (alpha 128) in 8 of 8 frames.",
+  "stage_0": "colour op 5 (MODULATE2X) of TEXTURE and CURRENT, alpha op 6 (MODULATE4X) of DIFFUSE and TFACTOR.",
+  "effective_centre_alpha": "4 x 127/255 x 128/255 = 0.99998, clamped to 1.0 (byte 255). Rim 0.",
+  "fan_world_translation": "(0.40..0.94, -0.57..0.04, -9.38..-9.91) per frame, the 0.02-class jitter plus the element's own drift; one fan every frame."
+ },
+ "kuluu_alpha": {
+  "centre_vertex_alpha": "254/255 = 0.9961 (alpha_byte 254, w54 dump); rim 0.",
+  "mapping_note": "The Kuluu centre alpha is the saturated half-scale mapping the w52 record predicted (254/255). The reference vertex byte is 0x7f, not 0x80, so its saturated product is 0.99998 rather than 1.008."
+ },
+ "comparison": {
+  "centre_alpha_difference": "0.0039 (1 of 255 levels): reference 1.0 against Kuluu 0.9961. Rim 0 against 0.",
+  "tolerance": "within 1 alpha level of 255 (0.4 percent), well inside the 0.9 tolerance; the blend factors are the same (SRCALPHA/INVSRCALPHA) and the patch footprint, count and centre shift matched in the w54 record.",
+  "result": "matched"
+ },
+ "also_observed": "At day (HUD 6:xx, client clock not updated) the draw log held two 0x22 fans with centre colour 0xbe8c8c8c and the same stage; that is a different element state and is not scored. The day row stays covered by the existing census rows.",
+ "cleanup": "Clock restored. Reference PID 7606 exited after /shutdown (wait_for pid-exit). Local server slot 3 released (containers, volume, staging removed). Host pair reservation of impl-haze-w58 released."
+}
