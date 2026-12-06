@@ -2884,6 +2884,52 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints 12 Petras (340 Ballista points) and 25 Petras after a silent 0x05C. Kuluu does not read 0x05C and prints raw {Num:4}, {Num:5} and {Num:7} tokens."
+  },
+  {
+   "family": "content",
+   "scenario": "Dynamis-Divergence entrance menu title city from event parameter 6: 0 D. San d'Oria, 1 D. Bastok, 2 D. Windurst, 3 D. Jeuno (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "docs/dynamis-divergence-survey-131d-w139-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0, local slot 2, Kuluu target/debug/kuluu; survey-131d-w139 2026-12-05",
+   "reason": "Both clients print the same city in the title for parameter values 0 to 3 in zone 230, event 3636.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Dynamis-Divergence entrance menu rows follow event parameters: No thanks. hidden (parameter 0), Enter. (CL: n) from parameter 1, Enter. row absent and Check area status./About sharing. only (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "docs/dynamis-divergence-survey-131d-w139-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0, local slot 2, Kuluu target/debug/kuluu; survey-131d-w139 2026-12-05",
+   "reason": "Both clients show the same row set, order and CL value for single-parameter and all-parameter probes (values 0 to 4); server eligibility is expressed only through these parameters.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Dynamis-Divergence entrance Enter flow with all parameters 1: 'Shared D. Bastok ... 7:30 (JST)', 'Treasure chest bonuses are now active!' line, Proceed? (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "docs/dynamis-divergence-survey-131d-w139-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0, local slot 2, Kuluu target/debug/kuluu; survey-131d-w139 2026-12-05",
+   "reason": "Both clients print the same eight lines plus the bonus line and the Entering D. Bastok (Shared) prompt.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Dynamis-Divergence entrance menu title with city parameter 4 or more (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.91",
+   "evidence": "docs/dynamis-divergence-survey-131d-w139-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0, local slot 2, Kuluu target/debug/kuluu; survey-131d-w139 2026-12-05",
+   "reason": "Reference prints 'Enter  (Shared)?' with a blank city; Kuluu falls back to D. San d'Oria. LSB never sends it; a retail server could.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Dynamis-Divergence entrance Definitely!: arrival position in zones 294-297 as the overlay places it (zone 294 at x 0, y 0, z 2; synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27",
+   "evidence": "docs/dynamis-divergence-survey-131d-w139-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0, local slot 2, Kuluu target/debug/kuluu; survey-131d-w139 2026-12-05",
+   "reason": "Both clients arrive in zone 294 at the same position after the overlay moves the player to the origin; pair_drive compare of zone and position matched. Retail arrival position is retail-only.",
+   "identity": "november"
   }
  ]
 }

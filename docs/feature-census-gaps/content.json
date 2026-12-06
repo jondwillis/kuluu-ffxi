@@ -1114,9 +1114,9 @@
    "owner_bead": "kuluu-next-f6s0.27",
    "priority": 3,
    "confidence": "exists",
-   "state": "surveyed 2026-12-05 (survey-131d-w80): paired on local slot 0 in all four cities; menu rows, explanation pages, query and zone change to 294-297 match; menu placement difference is the existing needs-fix row. City name in title, eligibility and retail arrival position not observed.",
-   "reason": "The official update adds a shared area for solo Dynamis-Divergence entry. Observe the entry route, eligibility, instance state, exit and return behavior on the pinned client.",
-   "evidence": "docs/dynamis-divergence-entrance-survey-131d-w80-20261205.json",
+   "state": "retail-only",
+   "reason": "Unknown retail input: which event parameters a retail server sends for an ineligible player (level cap, once-per-day lock, closed window), the Check area status content, and the retail arrival position in zones 294-297. A retail capture of the entrance event packets and the position packet after Definitely would supply it. Synthetic provider paired the client side 2026-12-05 (survey-131d-w139): title city from parameter 6, row sets, CL, Enter flow variants and arrival at the overlay position all match; city index 4 or more differs (kuluu-next-f6s0.27.91).",
+   "evidence": "docs/dynamis-divergence-survey-131d-w139-20261205.json",
    "triage": {
     "fixture_group": "trial-instance-content",
     "reachable_on_xi_trial": "unknown: Dynamis-Divergence zones and solo entrance not verified in scripts.",
@@ -1131,7 +1131,12 @@
     "zone: Zone change: Area line in the log on arrival",
     "content: Dynamis-Divergence entrance Talk (Enigmatic Footprints, zones 230/234/239/243): menu 'Enter D. <city> (Shared)?' with rows No thanks., Enter. (CL: 0), Check area status., About sharing. (synthetic provider)",
     "content: Dynamis-Divergence entrance Enter row: eight explanation lines, 'Entering ... Proceed?' and the Apply to proceed? Definitely!/Not yet. query (synthetic provider)",
-    "content: Dynamis-Divergence entrance Definitely!: event finishes with option 2 and the client zones to Dynamis [D] 294-297 (synthetic provider)"
+    "content: Dynamis-Divergence entrance Definitely!: event finishes with option 2 and the client zones to Dynamis [D] 294-297 (synthetic provider)",
+    "content: Dynamis-Divergence entrance menu title city from event parameter 6: 0 D. San d'Oria, 1 D. Bastok, 2 D. Windurst, 3 D. Jeuno (synthetic provider)",
+    "content: Dynamis-Divergence entrance menu rows follow event parameters: No thanks. hidden (parameter 0), Enter. (CL: n) from parameter 1, Enter. row absent and Check area status./About sharing. only (synthetic provider)",
+    "content: Dynamis-Divergence entrance Enter flow with all parameters 1: 'Shared D. Bastok ... 7:30 (JST)', 'Treasure chest bonuses are now active!' line, Proceed? (synthetic provider)",
+    "content: Dynamis-Divergence entrance menu title with city parameter 4 or more (synthetic provider)",
+    "content: Dynamis-Divergence entrance Definitely!: arrival position in zones 294-297 as the overlay places it (zone 294 at x 0, y 0, z 2; synthetic provider)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wl (70b415f8, pin 4cb22de, game 30261102_0): the client has no dedicated path; entry is a generic event plus zone change (zones 230/234/239/243 entrance actors).",
    "triage.provider": "event-overlay fixture dynamis-divergence-entrance-footprints (kuluu-next-f6s0.27.82)"

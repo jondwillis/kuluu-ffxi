@@ -1,0 +1,23 @@
+{
+ "worker": "survey-131d-w139",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour); event overlay dynamis-divergence-entrance-footprints (241a2f38)",
+ "host": "MacBookPro, local lock-server slot 2 (ports 57451,57450,57021,57022)",
+ "identity": "reference 4cb22de1 baseline, build/reference-november, control port 54390, Surveythrr; Kuluu target/debug/kuluu, baseline menu profile, fps cap 15, Surveythrn; game 30261102_0",
+ "method": "Zone 230 actor 17720015 index 719 event 3636. Event parameters set per player with GM !exec player:setLocalVar('synP0'..'synP7', n) on both clients, then Talk. Each probe re-entered the zone with !pos 85.45 1 -64 230 to clear event state. Frames compared as crops of the menu region (git-ignored build/survey-131d-w139/cap).",
+ "parameter_decoding": {
+  "synP6": "title city: 0 D. San d'Oria, 1 D. Bastok, 2 D. Windurst, 3 D. Jeuno; 4 and 9 give a blank city on the reference ('Enter  (Shared)?') and D. San d'Oria on Kuluu (DIFFERENCE, needs-fix kuluu-next-f6s0.27.91)",
+  "synP1": "the CL number in 'Enter. (CL: n)' (1 and 4 probed)",
+  "synP0": "1 hides the No thanks. row (both clients)",
+  "synP2_P3_P4_P5_P7": "value 1 alone changed nothing visible in the menu on either client",
+  "all_params_2": "title D. Windurst; rows No thanks., Check area status., About sharing. (Enter row absent); both clients match",
+  "all_params_3": "title D. Jeuno; rows Check area status., About sharing.; both clients match",
+  "all_params_4": "title city blank on the reference, D. San d'Oria on Kuluu; rows No thanks., Enter. (CL: 4), About sharing.",
+  "all_params_1": "title D. Bastok; rows Enter. (CL: 1), Check area status., About sharing.; Enter flow adds 'Treasure chest bonuses are now active!' and opens at 7:30 (JST); both clients print the same lines"
+ },
+ "arrival": "With synGo 1 and Definitely the overlay calls setPos(0,0,0) into zone 294. Both clients reach zone 294 at x 0, y 0, z 2 (reference position fields x 0, z 2, y 0). pair_drive script compare zone.id, player.position.x/y/z against session.zone_id, session.self_pose.pos.x/y/z matched. This is the overlay's position, not a retail arrival position.",
+ "fixture_artifact": "The overlay zones on any nonzero finish option, so the No thanks cancel option 1073741824 also zoned the reference to 294 when synGo was 1. Run cancel probes with synGo 0.",
+ "retail_only": "Which parameter values a retail server sends for an ineligible player (level cap, once-per-day lock, closed window), the retail Check area status content, and the retail arrival position inside zones 294-297. Capture needed: a retail trace of the 0x032/0x034 event packets for the entrance and the 0x00A position after Definitely.",
+ "unverified_branches_closed_as_retail_only": "eligibility semantics and retail arrival position",
+ "cleanup": "Both clients ended by /shutdown; local slot 2 released; reference-port 54390 and key-drive-port 54391 leases released; host reservation released at hand-back."
+}
