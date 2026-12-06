@@ -1,0 +1,24 @@
+{
+ "worker": "survey-131d-w106",
+ "date": "2026-12-05",
+ "host": "MacBook, local server slot 0 (released)",
+ "identity": {
+  "reference": "4cb22de1 baseline, game 30261102_0, build/reference-november, port 54106",
+  "kuluu": "build/survey-131d-w106/kuluu (copy of target/debug/kuluu 2026-12-05 15:20, sha256 154c4cce494f), baseline menu profile, fps cap 15",
+  "pair": "Surveyref/Surveynat, fixture dremi-talk-9700-9704 zone 289 (synthetic provider, not LSB-produced behaviour)"
+ },
+ "scenarios": [
+  {
+   "scenario": "Escha Ru'Aun: Dremi is targetable and named (synthetic provider)",
+   "bead": "kuluu-next-n2df.17",
+   "verdict": "matched",
+   "frames": "build/survey-131d-w106/cap/a0,t1,t2,e1 (_ref/_kuluu)",
+   "note": "Nameplate drawn on both; /target Dremi selects Dremi (Kuluu selected_entity id 17961711; reference via reference_target.py name); Enter starts event 9700, line 'Dremi : Unreal, isn't it?' on both (reference Window 2 tab, Kuluu Say tab label). /targetnpc picks Register of Deeds first and holds on both."
+  }
+ ],
+ "landed_check": {
+  "bead": "kuluu-next-0v2r",
+  "commit": "d67500d3",
+  "result": "no new trial: commit reworks full-log row ownership, cursor and tab labels; those rows already matched and re-confirmed in 8ca3ea73. Remaining 3 rows have no Kuluu code. Link menu row reassigned to new Bead kuluu-next-0v2r.5; Tell pin row owned by 0v2r.2; Window 2 default by 0v2r.3."
+ }
+}
