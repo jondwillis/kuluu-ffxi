@@ -1,0 +1,25 @@
+{
+  "actor": "survey-131d-w113",
+  "date": "2026-12-05",
+  "bead": "kuluu-next-we3d",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "local slot 2 on MacBookPro.lan, characters Surveyfour (ref) and Surveyfoun (kuluu)",
+  "clients": "reference baseline 4cb22de1, Kuluu build/survey-131d-w109/kuluu-bin (main 6fc6e34e; later commits touch tests only)",
+  "clock": "!addtime 1938 gave about 12:48 Vana; weather !setweather 1",
+  "poses": [
+    {"pos": "-449 -2 363 260", "result": "dense canopy overhead in both clients, no sky (matches w90)"},
+    {"pos": "-300.5 -1.86 400", "result": "dark, canopy (mean luma ref 60, kuluu 56)"},
+    {"pos": "-20 -1.85 440", "result": "dark, canopy (ref 25, kuluu 44)"},
+    {"pos": "340.7 -1.85 359", "camera": "pitch 0.5, look-rot 0", "result": "sky visible between tree crowns in both clients (ref luma 85, kuluu 76); paired frames build/survey-131d-w113/cap/r3_ref.png and r3_kuluu.png", "caveat": "790 yalms from the mos1 base (-449,-2.17,362.85), so the effect is not in view"},
+    {"pos": "-117 4.2 415", "result": "dark canopy (ref 21, kuluu 27)"},
+    {"pos": "-540 4.5 -117", "result": "dark canopy / ground"},
+    {"pos": "-430 -2 363", "result": "canopy, monsters killed the character"},
+    {"pos": "-449 -2 395", "result": "canopy (kuluu luma 36)"},
+    {"pos": "-470 -2 340", "result": "canopy (kuluu luma 43)"},
+    {"pos": "-420 -2 330", "result": "canopy (kuluu luma 41)"}
+  ],
+  "camera_notes": "Reference camera_view pitch loop diverged at -449 -2 363 (same as w13); reference stayed near horizon. Kuluu readback -0.369 for requested 0.5.",
+  "verdict": "unpaired: no open-sky pose within view of the mos1 base found. Only far pose 340.7 -1.85 359 shows sky in both clients. Gap and rows unchanged.",
+  "incident": "First reference launch used control port 54360, already held by survey-131d-w112 reference. pair_drive chat/capture for about 4 commands (!time, !pos, !pos -449 -2 363 260, !pos) hit that client. Relaunched on 54871 (leased).",
+  "cleanup": "setweather 0, addtime 0, clients ended, local slot 2 released, leases and host reservation released"
+}
