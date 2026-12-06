@@ -5208,7 +5208,7 @@
    "bead": "kuluu-next-w7r7",
    "evidence": "docs/monster-family-abyssea-konschtat-paired-observations-20261206-survey-67d9-p123.json | local slot 2 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 030adbd7), survey-67d9-p123 2026-12-06",
    "reason_class": "needs-fix",
-   "reason": "Same garuda model, hover idle, approach, melee and damage in both clients. On death the reference tilts the body, shows a light column and removes it in about 4 s. Kuluu keeps the dead Pavan standing in its idle pose for 8 s or more (gone by 15 s) with no death motion. Seen in two runs."
+   "reason": "Same garuda model, hover idle, approach, melee and damage in both clients. On death the reference tilts the body, shows a light column and fades the body out by about 2.8 s (entity and nameplate stay until about 17 s; see docs/garuda-dead-routine-spell-effect-research-20261206.md). Kuluu keeps the dead Pavan standing in its idle pose for 8 s or more (gone by 15 s) with no death motion. Seen in two runs."
   },
   {
    "family": "world-render",
