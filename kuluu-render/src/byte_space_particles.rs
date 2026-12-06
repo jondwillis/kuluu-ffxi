@@ -1,14 +1,16 @@
-//! Byte-space compositing for source-alpha particle elements.
+//! Byte-space compositing for source-alpha and textured additive particle elements.
 //!
 //! The reference draws into an 8-bit, non-sRGB target, so its fixed-function blend mixes
-//! stored bytes: `dst' = src * a + dst * (1 - a)` per byte. Kuluu's operator camera renders
-//! into an HDR linear target, where the same blend mixes linear light. A light veil over a
-//! dark object then lifts it much more than the reference does: the Beaucedine Blizzards sheet
-//! fitted 1.4-1.8x the reference alpha for the same authored alpha (kuluu-next-fk50.72).
+//! stored bytes: `dst' = src * a + dst * (1 - a)` per byte, or `dst' = src * a + dst` for
+//! SRCALPHA / ONE. Kuluu's operator camera renders into an HDR linear target, where the same
+//! blend mixes linear light. A light veil over a dark object then lifts it much more than the
+//! reference does: the Beaucedine Blizzards sheet fitted 1.4-1.8x the reference alpha for the
+//! same authored alpha (kuluu-next-fk50.72). An additive halo over a dark wall also reads
+//! brighter and wider (kuluu-next-fk50.98).
 //!
 //! Owner and contract:
-//! - [`FfxiParticleMaterial`] elements with a source-alpha / inverse-source-alpha blend get a
-//!   byte-space pipeline: an [`SCRATCH_FORMAT`] colour target, stored-byte fragment output, and
+//! - [`FfxiParticleMaterial`] elements that `byte_space_eligible` accepts get a byte-space
+//!   pipeline: an [`SCRATCH_FORMAT`] colour target, stored-byte fragment output, and
 //!   an alpha channel that accumulates coverage ([`retarget_to_byte_space`]). Only HDR,
 //!   single-sample, non-OIT views get it; other views keep linear blending.
 //! - This plugin owns the `Transparent3d` phase of every non-OIT view during the render
@@ -74,9 +76,21 @@ const COVERAGE_ALPHA: BlendComponent = BlendComponent {
     operation: BlendOperation::Add,
 };
 
+/// The colour blend of an additive element on the scratch: SRCALPHA / ONE, as the reference
+/// stores it. The fragment premultiplies, so the factors are ONE / ONE.
+const ADDITIVE_COLOR: BlendComponent = BlendComponent {
+    src_factor: BlendFactor::One,
+    dst_factor: BlendFactor::One,
+    operation: BlendOperation::Add,
+};
+
 /// Converts a particle material pipeline to the byte-space target. Returns false, and leaves
 /// the descriptor unchanged, unless the view is HDR, single-sample and without OIT, and the
 /// element blends. The runner draws a converted pipeline only into the scratch texture.
+///
+/// Bevy draws `AlphaMode::Add` with its premultiplied blend key: ONE / ONE_MINUS_SRC_ALPHA,
+/// with the fragment alpha written as zero. On the scratch, the alpha channel carries
+/// coverage instead, so an additive pipeline gets [`ADDITIVE_COLOR`] and the coverage alpha.
 pub fn retarget_to_byte_space(
     descriptor: &mut RenderPipelineDescriptor,
     mesh_key: MeshPipelineKey,
@@ -97,6 +111,11 @@ pub fn retarget_to_byte_space(
         return false;
     };
     blend.alpha = COVERAGE_ALPHA;
+    if mesh_key.intersection(MeshPipelineKey::BLEND_RESERVED_BITS)
+        == MeshPipelineKey::BLEND_PREMULTIPLIED_ALPHA
+    {
+        blend.color = ADDITIVE_COLOR;
+    }
     target.format = SCRATCH_FORMAT;
     fragment.shader_defs.push(BYTE_SPACE_SHADER_DEF.into());
     descriptor.label = Some(BYTE_SPACE_PIPELINE_LABEL.into());
@@ -591,7 +610,21 @@ mod tests {
     }
 
     #[test]
-    fn only_source_alpha_elements_take_the_byte_space_target() {
+    fn an_additive_pipeline_adds_one_to_one_on_the_scratch() {
+        let mut descriptor = hdr_descriptor(Some(BlendState::PREMULTIPLIED_ALPHA_BLENDING));
+        let additive = single_sample() | MeshPipelineKey::BLEND_PREMULTIPLIED_ALPHA;
+        assert!(retarget_to_byte_space(&mut descriptor, additive));
+        let target = descriptor.fragment.as_ref().unwrap().targets[0]
+            .as_ref()
+            .unwrap();
+        assert_eq!(target.format, SCRATCH_FORMAT);
+        let blend = target.blend.unwrap();
+        assert_eq!(blend.color, ADDITIVE_COLOR);
+        assert_eq!(blend.alpha, COVERAGE_ALPHA);
+    }
+
+    #[test]
+    fn source_alpha_and_textured_additive_elements_take_the_byte_space_target() {
         use crate::dat_d3m::D3mBlendMode;
         use crate::ffxi_particle_material::ParticleFog;
         use crate::particle_sim::D3mDrawPath;
@@ -609,6 +642,29 @@ mod tests {
                 false,
             )
         };
+        let textured = |blend, path| {
+            FfxiParticleMaterial::new(
+                blend,
+                Some(Handle::default()),
+                ParticleFog::Off,
+                0.0,
+                false,
+                path,
+                false,
+            )
+        };
+        let mut sky = textured(D3mBlendMode::Additive, D3mDrawPath::D3m);
+        sky.set_sky_layer(&default());
+        let projected = FfxiParticleMaterial::for_def(
+            &ffxi_dat::particle_gen::ParticleGeneratorDef {
+                blend: ffxi_dat::particle_gen::ParticleBlend::Additive,
+                zone_projected: true,
+                ..Default::default()
+            },
+            Some(Handle::default()),
+            0,
+            D3mDrawPath::D3m,
+        );
         let dest_color = FfxiParticleMaterial::for_def(
             &ffxi_dat::particle_gen::ParticleGeneratorDef {
                 blend: ffxi_dat::particle_gen::ParticleBlend::Blend,
@@ -628,6 +684,11 @@ mod tests {
                 materials.add(material(D3mBlendMode::Additive)),
                 materials.add(material(D3mBlendMode::Subtractive)),
                 materials.add(dest_color),
+                materials.add(textured(D3mBlendMode::Additive, D3mDrawPath::D3m)),
+                materials.add(textured(D3mBlendMode::Additive, D3mDrawPath::Mmb)),
+                materials.add(textured(D3mBlendMode::Subtractive, D3mDrawPath::D3m)),
+                materials.add(sky),
+                materials.add(projected),
             ]
         };
         app.update();
@@ -636,7 +697,12 @@ mod tests {
             .iter()
             .map(|h| materials.get(h).unwrap().byte_space_target())
             .collect();
-        assert_eq!(flags, [true, false, false, false]);
+        assert_eq!(
+            flags,
+            [true, false, false, false, true, true, false, false, false],
+            "blended, untextured additive, subtractive, DESTCOLOR, additive D3m sheet, \
+             additive MMB, textured subtractive, sky layer, projected"
+        );
     }
 
     #[test]
@@ -679,10 +745,26 @@ mod tests {
     /// The same sheet mixed in linear light and encoded: `encode(0.3 * 0.791 + 0.7 * 0.0212)`.
     const LINEAR_SHEET: f32 = 137.0;
     const BACKDROP: u8 = 40;
+    /// The stored texel of the additive test sheet.
+    const ADDITIVE_TEXEL: u8 = 200;
+    /// Byte value of the additive sheet over the backdrop when the blend adds stored bytes:
+    /// the NonZeroTwoTSS table gives rgb 200/255 at alpha 0.3, so `40 + 200 * 0.3`.
+    const BYTE_SPACE_ADDITIVE_SHEET: f32 = 100.0;
+    /// The same sheet staged on the linear texel and added in linear light, then encoded:
+    /// `encode(0.3 * decode(200/255) + decode(40/255))`.
+    const LINEAR_ADDITIVE_SHEET: f32 = 122.0;
 
-    /// Renders one blended sheet over a flat backdrop through the production particle material
-    /// and returns the sRGB bytes at the sheet centre and at a corner outside it.
-    fn capture_sheet(byte_space: bool) -> ([f32; 3], [f32; 3]) {
+    #[derive(Clone, Copy)]
+    enum Sheet {
+        /// DoD3mDraw's untextured table with a source-alpha blend.
+        Blended,
+        /// A textured D3m sheet with SRCALPHA / ONE, as a lamp halo draws.
+        AdditiveTextured,
+    }
+
+    /// Renders one sheet over a flat backdrop through the production particle material and
+    /// returns the sRGB bytes at the sheet centre and at a corner outside it.
+    fn capture_sheet(byte_space: bool, sheet: Sheet) -> ([f32; 3], [f32; 3]) {
         use bevy::app::ScheduleRunnerPlugin;
         use bevy::asset::RenderAssetUsages;
         use bevy::camera::{Hdr, RenderTarget};
@@ -703,8 +785,11 @@ mod tests {
         struct Captured(Arc<Mutex<Option<([f32; 3], [f32; 3])>>>);
         #[derive(Resource)]
         struct Target(Handle<Image>);
+        #[derive(Resource, Clone, Copy)]
+        struct Kind(Sheet);
 
         fn setup(
+            kind: Res<Kind>,
             mut commands: Commands,
             mut images: ResMut<Assets<Image>>,
             mut meshes: ResMut<Assets<Mesh>>,
@@ -740,7 +825,6 @@ mod tests {
                 RenderTarget::Image(target.clone().into()),
                 Transform::from_xyz(0.0, 0.0, 5.0).looking_at(Vec3::ZERO, Vec3::Y),
             ));
-            // DoD3mDraw's untextured table: rgb 2 * D * F = 230/255, alpha 4 * Da * Fa = 0.3.
             let mut mesh = Mesh::new(
                 PrimitiveTopology::TriangleList,
                 RenderAssetUsages::default(),
@@ -754,21 +838,48 @@ mod tests {
             mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, corners.to_vec());
             mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, vec![[0.0f32, 0.0]; 4]);
             mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, vec![[0.5f32; 4]; 4]);
-            let grey = 230.0 / 255.0;
-            mesh.insert_attribute(
-                Mesh::ATTRIBUTE_TANGENT,
-                vec![[grey, grey, grey, 0.15f32]; 4],
-            );
+            let (factor, material) = match kind.0 {
+                // DoD3mDraw's untextured table: rgb 2 * D * F = 230/255, alpha 4 * Da * Fa = 0.3.
+                Sheet::Blended => {
+                    let grey = 230.0 / 255.0;
+                    let material = FfxiParticleMaterial::new(
+                        D3mBlendMode::Blended,
+                        None,
+                        ParticleFog::Off,
+                        0.0,
+                        false,
+                        D3mDrawPath::MmbUntextured,
+                        false,
+                    );
+                    ([grey, grey, grey, 0.15f32], material)
+                }
+                // NonZeroTwoTSS: rgb 2 * (2 * D * T) * F = T, alpha 4 * (2 * Da * Ta) * Fa = 0.3.
+                Sheet::AdditiveTextured => {
+                    let texel = images.add(Image::new_fill(
+                        Extent3d {
+                            width: 1,
+                            height: 1,
+                            depth_or_array_layers: 1,
+                        },
+                        TextureDimension::D2,
+                        &[ADDITIVE_TEXEL, ADDITIVE_TEXEL, ADDITIVE_TEXEL, 255],
+                        TextureFormat::Rgba8UnormSrgb,
+                        RenderAssetUsages::default(),
+                    ));
+                    let material = FfxiParticleMaterial::new(
+                        D3mBlendMode::Additive,
+                        Some(texel),
+                        ParticleFog::Off,
+                        0.0,
+                        false,
+                        D3mDrawPath::D3m,
+                        false,
+                    );
+                    ([0.5, 0.5, 0.5, 0.075f32], material)
+                }
+            };
+            mesh.insert_attribute(Mesh::ATTRIBUTE_TANGENT, vec![factor; 4]);
             mesh.insert_indices(Indices::U32(vec![0, 1, 2, 0, 2, 3]));
-            let material = FfxiParticleMaterial::new(
-                D3mBlendMode::Blended,
-                None,
-                ParticleFog::Off,
-                0.0,
-                false,
-                D3mDrawPath::MmbUntextured,
-                false,
-            );
             commands.spawn((
                 Mesh3d(meshes.add(mesh)),
                 MeshMaterial3d(materials.add(material)),
@@ -821,6 +932,7 @@ mod tests {
         ))
         .add_plugins(crate::ffxi_particle_material::FfxiParticleMaterialPlugin)
         .insert_resource(captured.clone())
+        .insert_resource(Kind(sheet))
         .add_systems(Startup, setup)
         .add_systems(Update, capture);
         if byte_space {
@@ -843,7 +955,7 @@ mod tests {
     #[test]
     #[ignore = "requires a graphics adapter"]
     fn a_blended_sheet_mixes_stored_bytes_with_the_plugin() {
-        let (centre, corner) = capture_sheet(true);
+        let (centre, corner) = capture_sheet(true, Sheet::Blended);
         assert_grey(centre, BYTE_SPACE_SHEET, "sheet centre");
         assert_grey(corner, f32::from(BACKDROP), "untouched corner");
     }
@@ -851,8 +963,24 @@ mod tests {
     #[test]
     #[ignore = "requires a graphics adapter"]
     fn a_blended_sheet_mixes_linear_light_without_the_plugin() {
-        let (centre, corner) = capture_sheet(false);
+        let (centre, corner) = capture_sheet(false, Sheet::Blended);
         assert_grey(centre, LINEAR_SHEET, "sheet centre");
+        assert_grey(corner, f32::from(BACKDROP), "untouched corner");
+    }
+
+    #[test]
+    #[ignore = "requires a graphics adapter"]
+    fn a_textured_additive_sheet_adds_stored_bytes_with_the_plugin() {
+        let (centre, corner) = capture_sheet(true, Sheet::AdditiveTextured);
+        assert_grey(centre, BYTE_SPACE_ADDITIVE_SHEET, "sheet centre");
+        assert_grey(corner, f32::from(BACKDROP), "untouched corner");
+    }
+
+    #[test]
+    #[ignore = "requires a graphics adapter"]
+    fn a_textured_additive_sheet_adds_linear_light_without_the_plugin() {
+        let (centre, corner) = capture_sheet(false, Sheet::AdditiveTextured);
+        assert_grey(centre, LINEAR_ADDITIVE_SHEET, "sheet centre");
         assert_grey(corner, f32::from(BACKDROP), "untouched corner");
     }
 

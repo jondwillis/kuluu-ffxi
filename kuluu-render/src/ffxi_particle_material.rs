@@ -259,11 +259,32 @@ impl FfxiParticleMaterial {
         self.sky = sky.clone();
     }
 
-    /// True for a source-alpha / inverse-source-alpha element, which the byte-space pass can
-    /// composite on stored bytes. The DESTCOLOR element at blend byte 0x49 shares the Blend
-    /// alpha mode but replaces the blend state, so it keeps its analytic linear multiplier.
+    /// True for an element the byte-space pass can composite on stored bytes:
+    /// - A source-alpha / inverse-source-alpha element. The DESTCOLOR element at blend byte
+    ///   0x49 shares the Blend alpha mode but replaces the blend state, so it keeps its
+    ///   analytic linear multiplier.
+    /// - A textured SRCALPHA / ONE element. In linear light, a linear texel times the
+    ///   stored-byte factors adds too much over a dark scene, and the faint edge reads
+    ///   wider. The Lower Jeuno street-lamp halo `sw09` measured about 1.7x the reference.
+    ///   It was 66.8/51.3/21.1 over the scene against the reference 39.2/29.7/13.6.
+    ///   docs/impl-lamp-w79-trial-observations-20261206.json has the crops.
+    ///
+    /// These keep their own analytic additive form: sky layers, the projected class, the
+    /// enhanced soft lamp glow, and untextured tables. `PATH_MMB_UNTEXTURED_ADD` is exact
+    /// over black, as matched on the dn00 hearth glow.
     pub(crate) fn byte_space_eligible(&self) -> bool {
-        self.alpha_mode == AlphaMode::Blend && !self.dest_color
+        match self.alpha_mode {
+            AlphaMode::Blend => !self.dest_color,
+            AlphaMode::Add => {
+                self.textured_path() && !self.sky_layer && !self.zone_projected && !self.soft_glow
+            }
+            _ => false,
+        }
+    }
+
+    fn textured_path(&self) -> bool {
+        let path = self.data.params.w;
+        self.texture.is_some() && (path == PATH_D3M_TEXTURED || path == PATH_MMB_TEXTURED)
     }
 
     pub(crate) fn byte_space_target(&self) -> bool {
@@ -369,7 +390,9 @@ impl Material for FfxiParticleMaterial {
             },
             bias: particle_depth_bias(),
         });
-        if key.bind_group_data.byte_space_target {
+        // The soft glow replaces the colour blend. It can turn on one frame before the
+        // byte-space flag clears, so it wins.
+        if key.bind_group_data.byte_space_target && !key.bind_group_data.soft_glow {
             crate::byte_space_particles::retarget_to_byte_space(descriptor, key.mesh_key);
         }
         Ok(())
@@ -516,6 +539,27 @@ mod tests {
             }
             assert!(!materials.get(&effect).unwrap().soft_glow);
         }
+    }
+
+    // The enhanced soft glow replaces the colour blend, so it stays off the byte-space
+    // target. The reference lamp glow keeps SRCALPHA / ONE and composites on stored bytes.
+    #[test]
+    fn the_soft_lamp_glow_stays_off_the_byte_space_target() {
+        let mut lamp = FfxiParticleMaterial::new(
+            D3mBlendMode::Additive,
+            Some(Handle::default()),
+            ParticleFog::Off,
+            0.0,
+            false,
+            D3mDrawPath::D3m,
+            false,
+        );
+        lamp.lamp_glow = true;
+        assert!(lamp.byte_space_eligible());
+        lamp.soft_glow = true;
+        assert!(!lamp.byte_space_eligible());
+        lamp.set_byte_space_target(true);
+        assert!(!lamp.byte_space_target());
     }
 
     // Bevy resolves Add and Premultiplied to one BlendState and distinguishes them only by
