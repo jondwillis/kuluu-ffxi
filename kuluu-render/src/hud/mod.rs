@@ -125,6 +125,7 @@ pub mod treasure_window;
 pub mod typography;
 pub mod vana_clock;
 pub mod unity_info;
+pub mod vanabout_detail;
 pub mod vanabout_list;
 pub mod view_house;
 pub mod weather_icon;

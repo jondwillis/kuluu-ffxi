@@ -11,16 +11,19 @@
 //! root cursor on Current in both row states. That overrides the static
 //! prediction of a cursor on Vana'Bout or Objective List.
 //!
+//! Enter on a removable list row opens the detail and removal prompt, which
+//! `vanabout_removal` owns.
+//!
 //! Not modelled yet: the Records of Eminence heading and value block, the
-//! Current objective count, the quest log, the quest-log open gate, the
-//! Objective List, and the removal prompt and hold dialog of the list.
+//! Current objective count, the quest log, the quest-log open gate, and the
+//! Objective List.
 
 use std::ops::RangeInclusive;
 
 use bevy::prelude::*;
 use ffxi_dat::roe_objective::RoeObjectiveTable;
 use kuluu_render::hud::menu_navigation::{
-    MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
+    MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
     MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
     MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
@@ -32,7 +35,7 @@ use kuluu_snapshot::{RoeActiveLog, Stage};
 
 use crate::view_native::{AppPhase, DatRootRes};
 
-const OWNER: MenuProviderId = MenuProviderId("native-quests");
+pub(super) const OWNER: MenuProviderId = MenuProviderId("native-quests");
 
 /// The Vana'Bout objective list.
 pub const VANABOUT_PAGE: MenuPageId = kuluu_render::hud::vanabout_list::VANABOUT_PAGE;
@@ -204,7 +207,11 @@ fn vanabout_page(rows: &[VanaboutListRow], owned: bool) -> MenuPageContent {
                 label,
                 help: String::new(),
                 enabled: true,
-                action: MenuRowAction::ReadOnly,
+                action: if view.removable {
+                    MenuRowAction::Domain(MenuActionId(u64::from(view.slot)))
+                } else {
+                    MenuRowAction::ReadOnly
+                },
             }
         })
         .collect();
