@@ -1,0 +1,73 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2"
+ ],
+ "actor": "survey-67d9-p124",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54740",
+  "kuluu": "target/debug/kuluu sha256 e73dae38dabc6b55 (same executable as survey-67d9-p123), main f0d2b229, --graphics-profile saved, key-drive 54741",
+  "accounts": "xssvref1111 (Surveyref, charid 9) and xssvnat1111 (Surveynat, charid 10) from synthetic_provider.py local 0 creds, leased pair svref1111 and svnat1111",
+  "zone": "Abyssea - Attohwa (215), both characters at the zone default point (!pos x 20.3 -172: x -134, client y -172) and setUnkillable(true)",
+  "notes": [
+   "!pos takes x y z zone, where the second value is the client vertical axis in this server's order; !pos 0 0 0 215 gives the zone default point. A fifth argument is read as a player name.",
+   "Local slot 0 had no mob_spawn_points rows for zone 215. !spawnmob worked by actor id for all 10 groups.",
+   "Kuluu was ejected to Buburimu Peninsula about 5 minutes after zone-in while its GM state differed from the reference (visitant effect). After one more !togglegm on Kuluu both stayed in zone 215 for the whole group run (zone read back before every group).",
+   "At the default point the Kuluu chase camera ends up looking at dark terrain from a pose with no character visible a few seconds after zone-in; after !pos to a point 10 yalms away it frames the character normally. Not scored, no Bead filed: a single unreproduced camera observation at one spawn point.",
+   "The 9 yalm ahead placement put the mob inside the cave wall for both windows. The mob was instead placed at the character x+5, z-2 so both windows show it beside the character.",
+   "An aborted first run left a Chasm Coeurl alive; it was despawned and the groups were rerun clean. Natives were cleared with DisallowRespawn(true) and setHP(0) over 17657857 to 17661951 with a nil guard."
+  ]
+ },
+ "method": "Per group: !spawnmob <actor id>, NO_MOVE and setUnkillable on the mob, setPos at character x+5, z-2, idle capture at 2 fps for 3 s, then chase (NO_MOVE off, updateEnmity) 10 s, damage (engage) 8 s and death (setUnkillable false, setHP 0) 16 s at 10 fps, both windows at once with capture_windows.py. Composites cropped per window (build/survey-67d9-p124/<group>/comp2.jpg, git-ignored); the mob was visible in both crops before scoring.",
+ "dropped_already_paired": [],
+ "not_in_scope": [
+  "Decayed_Flesh (doomed, 17657883), Spuk (ghost, 17657893) and Funnel_Antlion (antlion, 17657980) have the same zone in the inventory but are not among the 10 runsheet groups; they were not run."
+ ],
+ "groups": {
+  "chigoe (Murrain_Chigoe 17658178, models 1747,1748,2231,2232)": {
+   "result": "matched",
+   "observation": "Small red flea: same model, hop approach, melee, damage and death (curls and fades) in both clients. The model is small at the capture crop."
+  },
+  "coeurl (Chasm_Coeurl 17658077, models 367,2108,2207,2246)": {
+   "result": "matched",
+   "observation": "Same orange cat model, idle, pounce approach, melee, damage and death (lies down and fades) in both clients."
+  },
+  "eft (Terminus_Eft 17658149, model 1349)": {
+   "result": "matched",
+   "observation": "Small purple eft: same model, crawl approach, melee, damage and death (lies down and fades) in both clients. The model is small at the capture crop."
+  },
+  "eruca (Ignis_Eruca 17658062, models 396,397,406,2208,2209,3636)": {
+   "result": "matched",
+   "observation": "Same horned dark red caterpillar model, idle, approach, melee, damage and death (collapses and fades, Abyssea chest left) in both clients."
+  },
+  "gnat (Chasm_Gnat 17657997, models 2012,2013)": {
+   "result": "matched",
+   "observation": "Small flyer: same hover idle, dive approach, melee with Miss lines and death (drops, chest appears) in both clients."
+  },
+  "hecteye (Myriadeyes 17657908, models 384-387)": {
+   "result": "matched",
+   "observation": "Same black eyeball-on-stalk model with yellow eyes, idle, approach, melee, damage and death (topples) in both clients."
+  },
+  "iron_giant (Ironclad_Cleaver 17658293, models 2136,2137,2393,2394)": {
+   "result": "matched",
+   "observation": "Same large black armoured giant model with sword, idle, approach, melee, damage and death (collapses forward) in both clients. The giant is larger than the capture crop."
+  },
+  "scorpion (Defile_Scorpion 17657958, models 286,2107,2243,3591)": {
+   "result": "matched",
+   "observation": "Same black scorpion model, idle, melee, damage and death (lies down and fades) in both clients. The mob stayed beside its spawn point in both clients, so there is no approach."
+  },
+  "slug (Treacle_Slug 17657927, models 2021,2022)": {
+   "result": "matched",
+   "observation": "Same orange tentacled slug model, idle, melee, damage and death (collapses, Abyssea chest left) in both clients."
+  },
+  "wamouracampa (Gullycampa 17658202, models 1802-1804)": {
+   "result": "matched",
+   "observation": "Same blue-grey grub-like campa model, idle, approach, melee, damage and death (lies on its side) in both clients."
+  }
+ },
+ "decision": "All 10 abyssea_attohwa groups matched. Skill and spell effect colours were not scored; very small mobs (chigoe, eft, gnat) are small at the crop.",
+ "cleanup": "Both clients ended with /shutdown and both PIDs (43742, 43743) confirmed gone. Local slot 0 was released with lock release. Port leases, the pair and the reservation were released. An orphaned reference process from an earlier session (PID 45795) is not mine and was left alone."
+}

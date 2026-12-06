@@ -5497,6 +5497,96 @@
    "evidence": "docs/monster-family-escha-ruaun-rerun-paired-observations-20261206-survey-67d9-p125.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main e68fdacd), survey-67d9-p125 2026-12-06",
    "reason_class": "needs-fix",
    "reason": "Idle, range-keeping hover and damage reactions match. At death the reference holds the body lying flat for about 5 s then dissolves it; Kuluu shows the upright hover pose (brief fall in one run, none in the other) until it vanishes. Two runs."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family chigoe (Abyssea - Attohwa Murrain_Chigoe 17658178, models 1747,1748,2231,2232): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-attohwa-paired-observations-20261206-survey-67d9-p124.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main f0d2b229), survey-67d9-p124 2026-12-06",
+   "reason_class": null,
+   "reason": "Small red flea: same model, hop approach, melee, damage and death (curls and fades) in both clients. The model is small at the capture crop."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family coeurl (Abyssea - Attohwa Chasm_Coeurl 17658077, models 367,2108,2207,2246): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-attohwa-paired-observations-20261206-survey-67d9-p124.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main f0d2b229), survey-67d9-p124 2026-12-06",
+   "reason_class": null,
+   "reason": "Same orange cat model, idle, pounce approach, melee, damage and death (lies down and fades) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family eft (Abyssea - Attohwa Terminus_Eft 17658149, model 1349): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-attohwa-paired-observations-20261206-survey-67d9-p124.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main f0d2b229), survey-67d9-p124 2026-12-06",
+   "reason_class": null,
+   "reason": "Small purple eft: same model, crawl approach, melee, damage and death (lies down and fades) in both clients. The model is small at the capture crop."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family eruca (Abyssea - Attohwa Ignis_Eruca 17658062, models 396,397,406,2208,2209,3636): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-attohwa-paired-observations-20261206-survey-67d9-p124.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main f0d2b229), survey-67d9-p124 2026-12-06",
+   "reason_class": null,
+   "reason": "Same horned dark red caterpillar model, idle, approach, melee, damage and death (collapses and fades, Abyssea chest left) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family gnat (Abyssea - Attohwa Chasm_Gnat 17657997, models 2012,2013): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-attohwa-paired-observations-20261206-survey-67d9-p124.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main f0d2b229), survey-67d9-p124 2026-12-06",
+   "reason_class": null,
+   "reason": "Small flyer: same hover idle, dive approach, melee with Miss lines and death (drops, chest appears) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family hecteye (Abyssea - Attohwa Myriadeyes 17657908, models 384-387): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-attohwa-paired-observations-20261206-survey-67d9-p124.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main f0d2b229), survey-67d9-p124 2026-12-06",
+   "reason_class": null,
+   "reason": "Same black eyeball-on-stalk model with yellow eyes, idle, approach, melee, damage and death (topples) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family iron_giant (Abyssea - Attohwa Ironclad_Cleaver 17658293, models 2136,2137,2393,2394): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-attohwa-paired-observations-20261206-survey-67d9-p124.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main f0d2b229), survey-67d9-p124 2026-12-06",
+   "reason_class": null,
+   "reason": "Same large black armoured giant model with sword, idle, approach, melee, damage and death (collapses forward) in both clients. The giant is larger than the capture crop."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family scorpion (Abyssea - Attohwa Defile_Scorpion 17657958, models 286,2107,2243,3591): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-attohwa-paired-observations-20261206-survey-67d9-p124.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main f0d2b229), survey-67d9-p124 2026-12-06",
+   "reason_class": null,
+   "reason": "Same black scorpion model, idle, melee, damage and death (lies down and fades) in both clients. The mob stayed beside its spawn point in both clients, so there is no approach."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family slug (Abyssea - Attohwa Treacle_Slug 17657927, models 2021,2022): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-attohwa-paired-observations-20261206-survey-67d9-p124.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main f0d2b229), survey-67d9-p124 2026-12-06",
+   "reason_class": null,
+   "reason": "Same orange tentacled slug model, idle, melee, damage and death (collapses, Abyssea chest left) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family wamouracampa (Abyssea - Attohwa Gullycampa 17658202, models 1802-1804): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-attohwa-paired-observations-20261206-survey-67d9-p124.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main f0d2b229), survey-67d9-p124 2026-12-06",
+   "reason_class": null,
+   "reason": "Same blue-grey grub-like campa model, idle, approach, melee, damage and death (lies on its side) in both clients."
   }
  ]
 }
