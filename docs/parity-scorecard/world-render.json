@@ -4078,11 +4078,10 @@
   {
    "family": "world-render",
    "scenario": "North Gustaberg floorless placement threshold (!pos -290 Y 380 106, floor 39.968): snap to the floor or hold the placed height, Y 53.0 to 54.5",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-9wsn.1",
-   "evidence": "docs/floorless-hold-threshold-kuluu-impl-thr-w61-20261206.json (Kuluu, main 1c707d31 with fc938f02); reference half docs/floorless-hold-threshold-paired-impl-thr-w56-20261206.json",
-   "reason_class": "needs-fix",
-   "reason": "The reference snaps to the floor at 13.03 and 13.93 yalm above it and holds at 14.03. Kuluu snaps up to 8.03 above (y 48) and holds from 9.03 (y 49), so it holds at 53.0 and 53.9 where the reference snaps. It holds at 54.0 and 54.5 as the reference does. GROUND_SEED_FAR_DOWN_REACH 14.0 did not move the threshold; it stays near MAP_QUERY_DOWN_REACH 9.49.",
+   "evidence": "docs/floorless-hold-threshold-kuluu-impl-thr-w65-20261206.json (Kuluu, main c9efd458 with f0b0f842, 2026-12-06); reference half docs/floorless-hold-threshold-paired-impl-thr-w56-20261206.json",
+   "reason": "Kuluu snaps to the floor at 8.03, 13.03 and 13.93 yalm above it and holds at 14.03 and 14.53, as the reference does. GROUND_SEED_UP_REACH 14.49 moved the threshold into the reference band (13.93 to 14.03).",
    "identity": "november"
   }
  ]

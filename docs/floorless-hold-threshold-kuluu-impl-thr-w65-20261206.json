@@ -1,0 +1,52 @@
+{
+  "bead": "kuluu-next-9wsn.1",
+  "actor": "impl-thr-w65",
+  "date": "2026-12-06",
+  "scenario": "Same method as docs/floorless-hold-threshold-kuluu-impl-thr-w61-20261206.json: Gustaberg (zone 106) x -290 z 380, floor about 39.968. GM '!pos -290 Y 380 106', 12 s wait, 2 s numpad8 hold, 2 s wait, then published_self_pose read. Kuluu only; the reference half is docs/floorless-hold-threshold-paired-impl-thr-w56-20261206.json (same pin and geometry). In the pose read, z is height. Snap = height falls to the floor and the character walks; hold = x and height unchanged.",
+  "identity": {
+    "kuluu": "build/impl-thr-w65/target/debug/kuluu, detached worktree of main at c9efd458 (includes f0b0f842, GROUND_SEED_UP_REACH 14.49), native-window features, game 30261102_0",
+    "server": "local slot 1 (ports 57441,57440,57011,57012), leased account jwnat1102 (private login xsjwnat1102), char Shadenative"
+  },
+  "rows": [
+    {
+      "set_height": 48.0,
+      "above_floor": 8.03,
+      "reference": "snap (w56 pattern; w61 Kuluu snap)",
+      "kuluu": "snap (x -279.664, height 40.012)",
+      "same": true
+    },
+    {
+      "set_height": 53.0,
+      "above_floor": 13.03,
+      "reference": "snap (w56)",
+      "kuluu": "snap (x -279.831, height 40.006)",
+      "same": true
+    },
+    {
+      "set_height": 53.9,
+      "above_floor": 13.93,
+      "reference": "snap (w56)",
+      "kuluu": "snap (x -279.581, height 40.015)",
+      "same": true
+    },
+    {
+      "set_height": 54.0,
+      "above_floor": 14.03,
+      "reference": "hold (w56)",
+      "kuluu": "hold (x -290, height 54.0)",
+      "same": true
+    },
+    {
+      "set_height": 54.5,
+      "above_floor": 14.53,
+      "reference": "hold (w56 pattern)",
+      "kuluu": "hold (x -290, height 54.5)",
+      "same": true
+    }
+  ],
+  "result": {
+    "kuluu_threshold_above_floor": "between 13.93 (snap) and 14.03 (hold) yalms, as the reference",
+    "status": "matched",
+    "note": "Walk direction after the snap differs: the reference ended at x -300.3 and Kuluu at x -279.6 to -279.8, both about 10.3 yalm from x -290 (heading after zone-in, not the threshold; not scored here, w61 saw the same). The threshold fix is GROUND_SEED_UP_REACH 14.49 (f0b0f842). Kuluu process exited after /shutdown (PID exit confirmed); account lease, local slot 1 and host reservation released."
+  }
+}
