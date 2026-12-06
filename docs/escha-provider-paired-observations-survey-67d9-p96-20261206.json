@@ -1,0 +1,25 @@
+{
+ "worker": "survey-67d9-p96",
+ "date": "2026-12-06",
+ "host": "JonathaMini8044 (Mac mini)",
+ "label": "local lock-server copy, slot 1 (ports 57441,57440,57011,57012); synthetic provider fixture dremi-talk-9700-9704 incl. mounted Zone.lua overlay (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pinned xi-on-anything baseline, --accept-agreement, control port 54960",
+  "kuluu": "build/survey-67d9-p96/kuluu, copy of build/survey-67d9-p95/kuluu (newer than the last Kuluu source change 1d486d08), --menu-profile baseline --chat-keep-visible",
+  "pair": "Surveyfour (charid 15, reference) and Surveyfoun (charid 16, Kuluu), zone 289 (-10,-34,-457)"
+ },
+ "fixture_check": "After login with no Talk, !exec print(tostring(xi.zones.Escha_RuAun.Zone.vorsealWrapped)) printed true in docker logs xi-local-1-map-1 (one line per client). No Zone.lua Lua error. Fixture bead kuluu-next-f6s0.27.17.7 works.",
+ "members": [
+  {
+   "id": "Escha Ru'Aun Vorseal activation on zone entry and free reactivation after expiry",
+   "setup": "vsReact char var 1 on both characters. Status 602 removed with player:delStatusEffect(602) (wears-off line prints). !zone 288, then !zone 289. Each client hopped alone.",
+   "reference": "After the zone-in finished loading, the chat log showed 'The vorseal begins to glow softly.' and a second status icon appeared beside the existing one. Server hasStatusEffect(602) true. The same line and icon also appeared once on a fresh login into 289 (vsReact 1). The control-port chat buffer (state --path chat) did not list the line; the rendered chat window did. The client showed 'Downloading data...' and a stale window for about 60 s after the hop, so the line appeared late.",
+   "kuluu": "After the zone-in finished loading, the chat log showed 'The vorseal begins to glow softly.' and the second status icon appeared beside the existing one (frames kq5.png, test.png). Server hasStatusEffect(602) true. The line appeared about 25 s after the server's zone-in; the server timer is 5 s and the client shows it once it has loaded.",
+   "control": "vsReact 2: after !zone 288 and !zone 289 the server printed hasStatusEffect(602) false on both clients (CTRL lines at 04:21:01 ref and 04:22:14 Kuluu). A second hop with status 602 already present gives no second line on Kuluu (overlay skips).",
+   "not_run": "No-purchase character with vsReact 0 control, and silt unchanged on reactivation (no purchase was made in this run).",
+   "frames": "build/survey-67d9-p96/cap/ (git-ignored): rq7_ref.png, rtest_ref.png, kq5.png, test.png",
+   "verdict": "matched"
+  }
+ ],
+ "restored": "Characters 15 and 16 reset to zone 289 -10,-34,-457; vsReact and vsBought char vars deleted; clients ended; local slot 1 released."
+}

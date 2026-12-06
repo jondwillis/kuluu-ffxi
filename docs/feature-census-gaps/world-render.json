@@ -398,7 +398,7 @@
     "reachable_on_xi_trial": "yes once 9wsn lands",
     "staging": "!pos -290 102 380 106; matched yaw/pitch along the river; count tiles and fade."
    },
-   "needs": "kuluu-next-fk50.15.3.1"
+   "needs": "kuluu-next-fk50.15.3.2"
   },
   {
    "family": "world-render",
@@ -430,7 +430,7 @@
    },
    "residual_of": "Waterfalls, rivers and lava surfaces",
    "scorecard_rows": [],
-   "needs": "kuluu-next-fk50.15.3.1"
+   "needs": "kuluu-next-fk50.15.3.2"
   },
   {
    "family": "world-render",

@@ -1,0 +1,35 @@
+diff --git a/runtime/portable/d3d8.c b/runtime/portable/d3d8.c
+index a875d93..70237a9 100644
+--- a/runtime/portable/d3d8.c
++++ b/runtime/portable/d3d8.c
+@@ -3249,6 +3249,30 @@ static void cap_draw(GfxDraw* d, uint32_t prim, uint32_t count, uint32_t first,
+                 u2f(rd32(base + at + 8)));
+     }
+     fprintf(f, "  box %.2f..%.2f  %.2f..%.2f  %.4f..%.4f\n", lo[0], hi[0], lo[1], hi[1], lo[2], hi[2]);
++    if (g_dev.cur.vs == 0x152 && stride == 36)
++    { /* local survey probe: diffuse alpha range of XYZ|NORMAL|DIFFUSE|TEX1 draws */
++        uint32_t amin = 255, amax = 0, c0 = 0;
++        for (uint32_t i = 0; i < n; ++i)
++        {
++            uint32_t at = (first + i) * stride + 24;
++            if (at > size - 4)
++                break;
++            uint32_t c = rd32(base + at);
++            if (!i)
++                c0 = c;
++            uint32_t a = c >> 24;
++            amin = a < amin ? a : amin;
++            amax = a > amax ? a : amax;
++        }
++        fprintf(f, "  diffuse0 %08x alpha %u..%u tfactor %08x tss0 %u %u %u %u %u %u\n", c0, amin, amax, g_dev.cur.rs[60], ct[1], ct[2], ct[3], ct[4], ct[5], ct[6]);
++        {
++            const float* W = g_dev.cur.xf[24];
++            fprintf(f, "  worldm");
++            for (int k = 0; k < 16; ++k)
++                fprintf(f, " %.3f", W[k]);
++            fprintf(f, "\n");
++        }
++    }
+ }
+ 
+ /* --- the scene's end, for the back end's scene effects (gfx_scene_done) ------------------------------
