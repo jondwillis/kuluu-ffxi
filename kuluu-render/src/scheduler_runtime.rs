@@ -49,6 +49,10 @@ mod server_routine;
 #[cfg(not(target_arch = "wasm32"))]
 pub use server_routine::dispatch_server_actor_routines;
 pub use server_routine::ServerActorRoutinePlugin;
+mod zone_ambient;
+#[cfg(not(target_arch = "wasm32"))]
+pub use zone_ambient::ZoneAmbientRoutineHost;
+pub use zone_ambient::ZoneAmbientRoutinePlugin;
 use control_flow::{Branches, Guard};
 pub use routine_tree::RoutineTree;
 
@@ -1994,6 +1998,10 @@ pub struct ParsedActionDat {
     /// The kind 0x06 camera routes of the file, keyed by four-char name; a scheduler's
     /// CameraRoute stage names one of these (research/XIClient Game/Scheduler/Tags/0x04.cpp).
     pub cameras: ActionDatCameras,
+
+    /// The routines a zone or Mog House model DAT starts at load. Empty for any other file.
+    /// See [`zone_ambient`].
+    pub auto_starts: Vec<ActiveScheduler>,
 }
 
 // Populated Jeuno fires several casts/WS per second and each re-visits a handful of files, so a
@@ -2125,8 +2133,16 @@ impl ActionDatCache {
 // pre-existing "no effect" behaviour instead of re-spawning a load per cast.
 #[cfg(not(target_arch = "wasm32"))]
 fn load_action_dat(root: Option<Arc<ffxi_dat::DatRoot>>, file_id: u32) -> ParsedActionDat {
-    let (schedulers, mut assets, report, cameras) =
-        parse_action_bytes_reporting(&read_dat_bytes(root, file_id));
+    let bytes = read_dat_bytes(root, file_id);
+    let tree = ffxi_dat::chunk::walk_tree(&bytes);
+    let (schedulers, mut assets, report, cameras) = parse_action_tree_reporting(&tree);
+    let auto_starts = if ffxi_dat::zone_dat::is_zone_model_file(file_id)
+        || ffxi_dat::zone_dat::is_moghouse_model_file(file_id)
+    {
+        zone_ambient::zone_auto_start_routines(&tree, &assets)
+    } else {
+        Vec::new()
+    };
     if ffxi_dat::zone_dat::is_zone_model_file(file_id) {
         // A zone routine (s2c 0x038, the MAPSCHEDULOR cue) reads the zone's model DAT, which
         // the zone load already read. Its unattached generators sit at their zone position,
@@ -2142,6 +2158,7 @@ fn load_action_dat(root: Option<Arc<ffxi_dat::DatRoot>>, file_id: u32) -> Parsed
         schedulers,
         assets: Arc::new(assets),
         cameras,
+        auto_starts,
     }
 }
 
@@ -6820,6 +6837,7 @@ mod tests {
                 )],
                 assets: Arc::new(ActionAssets::default()),
                 cameras: Default::default(),
+                auto_starts: Vec::new(),
             }),
         );
         cache.pending.push((
@@ -11315,6 +11333,7 @@ mod tests {
             schedulers: Vec::new(),
             assets: Arc::default(),
             cameras: ActionDatCameras::new(),
+            auto_starts: Vec::new(),
         })
     }
 

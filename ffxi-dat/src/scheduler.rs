@@ -254,22 +254,90 @@ impl ScreenColor {
 }
 
 fn effect_section_start(body: &[u8]) -> usize {
-    let Some(raw) = body
-        .get(SECTION2_SLOT..SECTION2_SLOT + 4)
+    section_start(body, SECTION2_SLOT).unwrap_or(SCHEDULER_HEADER_LEN)
+}
+
+/// The body offset of the section whose chunk-relative offset sits at `slot`, or `None` when
+/// the slot reads implausibly.
+fn section_start(body: &[u8], slot: usize) -> Option<usize> {
+    let raw = body
+        .get(slot..slot + 4)
         .and_then(|b| b.try_into().ok())
-        .map(u32::from_le_bytes)
-    else {
-        return SCHEDULER_HEADER_LEN;
-    };
-    let raw = raw as usize;
+        .map(u32::from_le_bytes)? as usize;
     let start = raw.saturating_sub(CHUNK_HEADER_LEN);
-    // The effect list can never begin inside the header that describes it, and a truncated
+    // A section can never begin inside the header that describes it, and a truncated
     // chunk must not send the cursor past the end of the body.
     let first_body_offset = SECTION_TABLE_OFFSET + SECTION_TABLE_LEN;
-    if raw >= CHUNK_HEADER_LEN + first_body_offset && start < body.len() {
-        start
-    } else {
-        SCHEDULER_HEADER_LEN
+    (raw >= CHUNK_HEADER_LEN + first_body_offset && start < body.len()).then_some(start)
+}
+
+/// The opcodes of the section that starts at body offset `start`, up to its end stage. A
+/// stage whose length is zero or runs past the body ends the walk.
+fn section_opcodes(body: &[u8], start: usize) -> impl Iterator<Item = u8> + '_ {
+    let mut cursor = Some(start);
+    std::iter::from_fn(move || {
+        let at = cursor?;
+        let header = body.get(at..at + 4)?;
+        let length_words =
+            (u16::from_le_bytes([header[1], header[2]]) & STAGE_LENGTH_MASK) as usize;
+        let next = at + length_words * 4;
+        if length_words == 0 || next > body.len() || header[0] == END_ROUTINE_OPCODE {
+            cursor = None;
+            return None;
+        }
+        cursor = Some(next);
+        Some(header[0])
+    })
+}
+
+// Section 3 is the routine's end list (docs/zone-ambient-routine-autostart-research-20261206.md).
+const SECTION3_SLOT: usize = SECTION_TABLE_OFFSET + 8;
+// FFXiMain.dll 30261102_0 loop predicate VA 0x10056E50 and auto-start predicate VA 0x10056E80.
+const LOOP_STAGE_OPCODE: u8 = 0x52;
+const NO_AUTO_START_OPCODE: u8 = 0xA2;
+
+/// How a routine repeats and whether loading its DAT starts it, read from its section 2
+/// effect list and its section 3 end list
+/// (docs/zone-ambient-routine-autostart-research-20261206.md rules 2 to 6).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct RoutineActivation {
+    loops: bool,
+    auto_starts: bool,
+}
+
+impl RoutineActivation {
+    /// Reads the flags from a routine chunk body, the same bytes [`Scheduler::parse`] takes.
+    /// A body with an implausible section table neither loops nor auto-starts.
+    pub fn parse(body: &[u8]) -> Self {
+        let Some(effects) = section_start(body, SECTION2_SLOT) else {
+            return Self::default();
+        };
+        let (mut loop_stage, mut blocks_auto_start) = (false, false);
+        for opcode in section_opcodes(body, effects) {
+            loop_stage |= opcode == LOOP_STAGE_OPCODE;
+            blocks_auto_start |= opcode == NO_AUTO_START_OPCODE;
+        }
+        let restarts = section_start(body, SECTION3_SLOT).is_some_and(|end_list| {
+            section_opcodes(body, end_list).any(|op| op == START_ROUTINE_MARKER_OPCODE)
+        });
+        let loops = restarts || loop_stage;
+        Self {
+            loops,
+            auto_starts: loops && !blocks_auto_start,
+        }
+    }
+
+    /// True when a 0x01 stage in section 3 or a 0x52 stage in section 2 makes each pass end
+    /// by restarting the same instance from its first stage. Only a StopRoutine (0x5F) or
+    /// the release of the resource ends it.
+    pub fn loops(self) -> bool {
+        self.loops
+    }
+
+    /// True when loading the routine's DAT starts one instance of it with no caster and no
+    /// target: the routine [loops](Self::loops) and section 2 holds no 0xA2 stage.
+    pub fn auto_starts(self) -> bool {
+        self.auto_starts
     }
 }
 
@@ -725,6 +793,8 @@ pub enum StageKind {
     /// 0x01 - StartRoutineMarker: argument-less; retail's handler is a no-op
     /// (research/xim EffectRoutineInstance.kt handleEffect: StartRoutineMarker ->
     /// EffectResult.noop()), so the stage only marks the routine's start on the timeline.
+    /// The same byte in section 3, which this parser does not read as stages, makes the
+    /// routine loop ([`RoutineActivation::loops`]).
     StartRoutineMarker,
 
     /// 0x31 - the start of a per-target block, argument-less. The pinned reference's stage
@@ -1336,7 +1406,8 @@ impl Scheduler {
             }
             cursor += stage_bytes;
             // EffectRoutineParser.kt parseSection — opcode 0x00 ends the section; section 3 follows it in
-            // the same chunk and would otherwise be misread as more effect stages.
+            // the same chunk and would otherwise be misread as more effect stages. Section 3 is read
+            // by `RoutineActivation` instead.
             if raw_type == END_ROUTINE_OPCODE {
                 break;
             }
@@ -3118,6 +3189,101 @@ mod tests {
 
     fn global_effect_schedulers() -> Option<Vec<Scheduler>> {
         schedulers_in_file(0)
+    }
+
+    /// A routine body with `effects` as section 2 and `end_list` as section 3, each closed by
+    /// an end stage, laid out after the 0x40-byte header the way the shipped chunks are.
+    fn sectioned_body(effects: &[(u8, u8)], end_list: &[u8]) -> Vec<u8> {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        let sec2 = body.len();
+        for &(opcode, words) in effects {
+            body.extend(timed_stage_bytes(opcode, words, 30, 0));
+            body.resize(body.len() + (usize::from(words) - 2) * 4, 0);
+        }
+        body.extend(timed_stage_bytes(END_ROUTINE_OPCODE, 2, 0, 0));
+        let sec3 = body.len();
+        for &opcode in end_list.iter().chain([&END_ROUTINE_OPCODE]) {
+            body.extend([opcode, 1, 0, 0]);
+        }
+        let chunk_offset = |at: usize| ((at + CHUNK_HEADER_LEN) as u32).to_le_bytes();
+        body[SECTION2_SLOT..SECTION2_SLOT + 4].copy_from_slice(&chunk_offset(sec2));
+        body[SECTION3_SLOT..SECTION3_SLOT + 4].copy_from_slice(&chunk_offset(sec3));
+        body
+    }
+
+    #[test]
+    fn a_section_3_restart_stage_makes_a_routine_loop_and_auto_start() {
+        let flags = RoutineActivation::parse(&sectioned_body(&[(0x02, 3)], &[0x01]));
+        assert!(flags.loops() && flags.auto_starts());
+        let once = RoutineActivation::parse(&sectioned_body(&[(0x02, 3)], &[]));
+        assert!(!once.loops() && !once.auto_starts());
+        // The effect list stops before section 3, so the restart byte adds no stage.
+        let parsed =
+            Scheduler::parse(*b"nam1", &sectioned_body(&[(0x02, 3)], &[0x01])).expect("parses");
+        assert_eq!(parsed.stages.len(), 2);
+    }
+
+    #[test]
+    fn a_0x52_stage_loops_and_a_0xa2_stage_blocks_the_auto_start() {
+        let flags = RoutineActivation::parse(&sectioned_body(&[(LOOP_STAGE_OPCODE, 2)], &[]));
+        assert!(flags.loops() && flags.auto_starts());
+        let blocked = RoutineActivation::parse(&sectioned_body(
+            &[(0x02, 3), (NO_AUTO_START_OPCODE, 2)],
+            &[0x01],
+        ));
+        assert!(blocked.loops() && !blocked.auto_starts());
+    }
+
+    #[test]
+    fn an_implausible_section_table_neither_loops_nor_auto_starts() {
+        let mut body = sectioned_body(&[(0x02, 3)], &[0x01]);
+        body[SECTION3_SLOT..SECTION3_SLOT + 4].copy_from_slice(&0u32.to_le_bytes());
+        assert!(!RoutineActivation::parse(&body).loops());
+        body[SECTION2_SLOT..SECTION2_SLOT + 4].copy_from_slice(&u32::MAX.to_le_bytes());
+        assert_eq!(
+            RoutineActivation::parse(&body),
+            RoutineActivation::default()
+        );
+    }
+
+    /// The Foret de Hennetiel sea routines: `nam1`..`nam4` restart from section 3 and so start at
+    /// zone load, while the `kil1`..`kil4` routines that stop them run once.
+    /// Self-skips without a real install.
+    #[test]
+    fn zone_262_sea_routines_auto_start_and_their_stoppers_do_not() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let Some(file) = crate::zone_dat::zone_id_to_mzb_file_id(262) else {
+            return;
+        };
+        let Ok(loc) = root.resolve(file) else {
+            return;
+        };
+        let Ok(bytes) = std::fs::read(loc.path_under(&root)) else {
+            return;
+        };
+        let mut flags = std::collections::HashMap::new();
+        crate::resource_dir::collect_in_dir(
+            &crate::chunk::walk_tree(&bytes),
+            NO_LOCAL_DIR,
+            crate::kind::ChunkKind::Scheduler as u8,
+            &mut |_, node| {
+                flags.insert(node.chunk.name, RoutineActivation::parse(node.chunk.data));
+            },
+        );
+        for n in b'1'..=b'4' {
+            let nam = flags[&[b'n', b'a', b'm', n]];
+            assert!(nam.loops() && nam.auto_starts(), "nam{}", n as char);
+            let kil = flags[&[b'k', b'i', b'l', n]];
+            assert!(!kil.loops() && !kil.auto_starts(), "kil{}", n as char);
+        }
+        let auto: Vec<_> = flags.iter().filter(|(_, f)| f.auto_starts()).collect();
+        assert_eq!(
+            auto.len(),
+            4,
+            "only the nam routines auto-start in this file"
+        );
     }
 }
 
