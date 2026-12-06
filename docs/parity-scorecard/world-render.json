@@ -5059,16 +5059,17 @@
    "scenario": "Promyvion - Holla door _0g1, GM !exec openDoor(20) (animation 8 then 9), camera facing the door: clos routine stops kra1 and krb1 emission while live particles play out, lpa loop generators nsen/nuzu/sen1/sen2 drain",
    "status": "matched",
    "bead": "kuluu-next-dwfc.4.17",
-   "reason": "Two paired runs: kra1/krb1 emitting 1 to 0 at close and rows gone within about 1 s in both clients; nsen/nuzu/sen1/sen2 counts within 1 particle and drain within 1 s of the reference. Kuluu starts the lpa rows about 0.5 s later (see the open-start row).",
+   "reason": "Two paired runs: kra1/krb1 emitting 1 to 0 at close and rows gone within about 1 s in both clients; nsen/nuzu/sen1/sen2 counts within 1 particle and drain within 1 s of the reference. Kuluu starts the lpa rows about 0.5 s later (see the open-start row). Decided needs-fix 2026-12-06 (survey-131d): the close routine starts within 0.05 s on both clients under the same transport, so the 0.3-0.4 s open lag is Kuluu-side scheduling, not packet latency; owner kuluu-next-dwfc.4.17.",
    "evidence": "docs/paired-door-dwfc417-impl-door2-w98-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, xi-ref-audio clone; Kuluu main a0994672 exe sha256 2e3ff29091723627d964b76a9982f862ae814c0dc829c6c9149560897bf0c9a9; synthetic provider local slot 1, impl-door2-w98 2026-12-06",
-   "identity": "november"
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
    "scenario": "Promyvion - Holla door _0g1, GM !exec openDoor(20) (animation 8 then 9), camera facing the door: mar1 and mawa routine instances from the open routine and their 0x2D stop on clos",
    "status": "different",
    "bead": "kuluu-next-dwfc.4.17",
-   "reason": "Reference adds a mar1 instance (live 3) and a mawa pair (live 1 to 3) at open and stops them at clos (running 4 to 2 and 2 to 1, live drained by +22.2 and +25.0 s). Kuluu never creates them in two runs; the zone rows stay constant. Frames: no vertical streams or wisps in Kuluu.",
+   "reason": "Reference adds a mar1 instance (live 3) and a mawa pair (live 1 to 3) at open and stops them at clos (running 4 to 2 and 2 to 1, live drained by +22.2 and +25.0 s). Kuluu never creates them in two runs; the zone rows stay constant. Frames: no vertical streams or wisps in Kuluu. Decided needs-fix 2026-12-06 (survey-131d): the close routine starts within 0.05 s on both clients under the same transport, so the 0.3-0.4 s open lag is Kuluu-side scheduling, not packet latency; owner kuluu-next-dwfc.4.17.",
    "evidence": "docs/paired-door-dwfc417-impl-door2-w98-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, xi-ref-audio clone; Kuluu main a0994672 exe sha256 2e3ff29091723627d964b76a9982f862ae814c0dc829c6c9149560897bf0c9a9; synthetic provider local slot 1, impl-door2-w98 2026-12-06",
    "identity": "november",
    "reason_class": "needs-fix"
@@ -5078,19 +5079,20 @@
    "scenario": "Promyvion - Holla door _0g1, GM !exec openDoor(20) (animation 8 then 9), camera facing the door: se01 and se02 door sounds (se009139 at open, se009140 at close)",
    "status": "matched",
    "bead": "kuluu-next-dwfc.4.17",
-   "reason": "Reference sound log r1: se009139 at +0.72 s, se009140 at +21.22 s. Kuluu sfx requests: 9139 at +0.96 and +0.70, 9140 at +21.23 and +20.96. Kuluu logs the request, not audible output.",
+   "reason": "Reference sound log r1: se009139 at +0.72 s, se009140 at +21.22 s. Kuluu sfx requests: 9139 at +0.96 and +0.70, 9140 at +21.23 and +20.96. Kuluu logs the request, not audible output. Decided needs-fix 2026-12-06 (survey-131d): the close routine starts within 0.05 s on both clients under the same transport, so the 0.3-0.4 s open lag is Kuluu-side scheduling, not packet latency; owner kuluu-next-dwfc.4.17.",
    "evidence": "docs/paired-door-dwfc417-impl-door2-w98-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, xi-ref-audio clone; Kuluu main a0994672 exe sha256 2e3ff29091723627d964b76a9982f862ae814c0dc829c6c9149560897bf0c9a9; synthetic provider local slot 1, impl-door2-w98 2026-12-06",
-   "identity": "november"
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
    "scenario": "Promyvion - Holla door _0g1, GM !exec openDoor(20) (animation 8 then 9), camera facing the door: open routine start time after the trigger",
    "status": "different",
    "bead": "kuluu-next-dwfc.4.17",
-   "reason": "Reference routine at +0.63 s (r1) and +0.27 s (r2); Kuluu 'runs open' at +0.92 and +0.67 s. Kuluu starts 0.3 to 0.4 s later; close starts within 0.05 s. Per-client packet latency not separated.",
+   "reason": "Reference routine at +0.63 s (r1) and +0.27 s (r2); Kuluu 'runs open' at +0.92 and +0.67 s. Kuluu starts 0.3 to 0.4 s later; close starts within 0.05 s. Per-client packet latency not separated. Decided needs-fix 2026-12-06 (survey-131d): the close routine starts within 0.05 s on both clients under the same transport, so the 0.3-0.4 s open lag is Kuluu-side scheduling, not packet latency; owner kuluu-next-dwfc.4.17.",
    "evidence": "docs/paired-door-dwfc417-impl-door2-w98-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, xi-ref-audio clone; Kuluu main a0994672 exe sha256 2e3ff29091723627d964b76a9982f862ae814c0dc829c6c9149560897bf0c9a9; synthetic provider local slot 1, impl-door2-w98 2026-12-06",
    "identity": "november",
-   "reason_class": "undecided"
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
