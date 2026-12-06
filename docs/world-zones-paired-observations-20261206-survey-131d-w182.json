@@ -1,0 +1,61 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.2",
+  "kuluu-next-w7r7.12"
+ ],
+ "actor": "survey-131d-w182",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 2, seeded baseline; not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, control port 54382",
+  "kuluu": "target/debug/kuluu menu-profile baseline, key-drive 9582",
+  "accounts": "xsjwref1102 Shadecheck / xsjwnat1102 Shadenative (private local-slot copies)"
+ },
+ "method": "Ceizak Battlegrounds (261). Both characters player:setPos(-140,0.6,430,rot 64,261); mob !spawnmob, NO_MOVE, setUnkillable, setStatus(0), setAnimationSub(0), then setPos at a fixed point along the heading (10 yalms chase, 5 skill, 4 death); a Lua loop despawns every other zone mob id 17846273-17846720 first; getPos readback on the reference chat log. Chase leg: release NO_MOVE and updateEnmity, 12 s. Skill leg: forced useMobAbility on the sender, 9 s. Death leg: setUnkillable(false), NO_DESPAWN 0, setHP 0, 24 s. Cameras pitch -0.1 look-rot 64 (reference drag -60). Reference burst_capture 30 fps, Kuluu capture_keydrive burst 30 fps with the window raised; Kuluu offsets carry about 1 s of error so timing is judged by presence and order. Scripts: build/survey-131d-w182/ (stage.py, leg.sh, all.sh, sheet.py, post.sh).",
+ "results": {
+  "chapuli (hopp, Fernfelling_Chapuli 17846316)": {
+   "chase_melee": "matched",
+   "sensilla_blades_2946": "matched",
+   "death": "different: reference corpse fades out at about 17 to 19 s, Kuluu corpse stays opaque to about 19 s then pops (kuluu-next-w7r7.12)"
+  },
+  "green_mantid (mant, Frenzied_Mantis 17846360)": {
+   "chase_melee": "matched",
+   "raptorial_claw_2752": "matched",
+   "death": "different: reference corpse turns translucent at 18 s and is gone by 19 s, Kuluu stays opaque to 20 s (kuluu-next-w7r7.12)"
+  },
+  "blue_velkk (wani, Velkk_Torturer 17846573)": {
+   "chase_melee": "matched",
+   "death_spin_2989": "different: reference tan dust ring around the mob then a gold ring on the player, Kuluu a vertical light column on the player (kuluu-next-w7r7.2)",
+   "death": "different: reference corpse gone by 18 s, Kuluu present at 18 s (kuluu-next-w7r7.12)"
+  },
+  "leafkin (seka, Mischievous_Leafkin 17846572)": {
+   "chase_melee": "matched",
+   "sacred_caper_2979": "different: reference gold-white starburst on the player, Kuluu green vine swirl (kuluu-next-w7r7.2)",
+   "death": "unscored: small dark body, fade not resolvable in either clip"
+  },
+  "twitherym (butt, Careening_Twitherym 17846326)": {
+   "chase_melee": "matched",
+   "slice_n_dice_2951": "matched",
+   "death": "matched: purple particle swarm gone within 3 s in both, nameplate fades 19 to 20 s in both"
+  },
+  "heartwing (miji, Cornered_Heartwing 17846571)": {
+   "chase_melee": "matched",
+   "ancestral_banishment_2983": "matched",
+   "death": "unscored: small dark body, fade not resolvable in either clip"
+  },
+  "lapinion (usa, Twigtrip_Lapinion 17846295)": {
+   "chase_melee": "matched",
+   "foot_kick_257": "matched",
+   "death": "unrun: both clients exited at 07:15 when the host reservation TTL passed"
+  },
+  "bztavian (quee 17846658), shib 17846495 (Numbing_Blossom), hach 17846604 (Wasp_Nest)": "unrun (all spawn with !spawnmob; not reached)"
+ },
+ "observations": [
+  "Characters have 302 max HP at level 99, so lv100 mobs killed them mid-leg. player:setMod(xi.mod.HP,30000) with updateHealth, sent after player:setPos (the same-zone setPos with a zone argument re-zones and resets mods), gave 9999 HP. A dead reference character cannot send GM lines; raise from the other character then press Enter on the reference accept prompt.",
+  "Nameplates show stale names after spawns in both clients (Velkk_Torturer drawn as Mischievous Leafkin, Heartwing as Numbing Blossom); both clients agree so it is not scored.",
+  "Filling the disk crashed the local server stack and the Kuluu client during the run; stack restarted by docker start and both clients relaunched. Frames deleted after sheets were made; only contact sheets are kept.",
+  "In several Kuluu frames the raised other character still lay prone beside the player; not verified, not scored."
+ ],
+ "cleanup": "clients exited; local server slot 2, ports and host reservation released at hand-back"
+}

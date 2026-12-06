@@ -6242,6 +6242,393 @@
   },
   {
    "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family marolith (Marolith model 1939): model, idle and melee (Cirdas Caverns, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-cirdas-caverns-paired-observations-20261206-survey-131d-w190.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w190 2026-12-06",
+   "reason": "Same body, idle pose and melee swings in both clients; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family marolith (Marolith model 1939): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Cirdas Caverns, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-cirdas-caverns-paired-observations-20261206-survey-131d-w190.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w190 2026-12-06",
+   "reason": "Same fall pose and body removal in both clients. Caveats: the Marolith nameplate was not in frame, so the nameplate lifetime (kuluu-next-w7r7.18) is unobserved for this model; the corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family funguar (Funguar model 2775): model, idle and melee (Cirdas Caverns, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-cirdas-caverns-paired-observations-20261206-survey-131d-w190.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w190 2026-12-06",
+   "reason": "Same body, idle pose and melee swings in both clients; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family funguar (Funguar model 2775): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Cirdas Caverns, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-cirdas-caverns-paired-observations-20261206-survey-131d-w190.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w190 2026-12-06",
+   "reason": "Same fall pose and body removal in both clients. The reference drops the grey Synmob nameplate with the body at about 8 to 10 s after the death line; Kuluu keeps it at the corpse spot to about 30 s. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family umbril (Livid_Umbril model 2566): model, idle and melee (Cirdas Caverns, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-cirdas-caverns-paired-observations-20261206-survey-131d-w190.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w190 2026-12-06",
+   "reason": "Same body, idle pose and melee swings in both clients; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed. The group also lists models 2565, 2567 and 2743, which are unpaired.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family umbril (Livid_Umbril model 2566): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Cirdas Caverns, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-cirdas-caverns-paired-observations-20261206-survey-131d-w190.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w190 2026-12-06",
+   "reason": "Same fall pose and body removal in both clients. The reference drops the grey Synmob nameplate with the body at about 8 to 10 s after the death line; Kuluu keeps it at the corpse spot to about 30 s. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family acuex (Acuex model 2570): model, idle and melee (Cirdas Caverns, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-cirdas-caverns-paired-observations-20261206-survey-131d-w190.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w190 2026-12-06",
+   "reason": "Same body, idle pose and melee swings in both clients; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family acuex (Acuex model 2570): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Cirdas Caverns, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-cirdas-caverns-paired-observations-20261206-survey-131d-w190.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w190 2026-12-06",
+   "reason": "Same fall pose and body removal in both clients. The reference drops the grey Synmob nameplate with the body at about 8 to 10 s after the death line; Kuluu keeps it at the corpse spot to about 30 s. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family dullahan (Dullahan model 2605): model, idle and melee (Cirdas Caverns, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-cirdas-caverns-paired-observations-20261206-survey-131d-w190.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w190 2026-12-06",
+   "reason": "Same body, idle pose and melee swings in both clients; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family dullahan (Dullahan model 2605): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Cirdas Caverns, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-cirdas-caverns-paired-observations-20261206-survey-131d-w190.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w190 2026-12-06",
+   "reason": "Same fall pose and body removal in both clients. The reference drops the grey Synmob nameplate with the body at about 8 to 10 s after the death line; Kuluu keeps it at the corpse spot to about 30 s. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family chapuli (Ceizak Battlegrounds Fernfelling_Chapuli 17846316): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients draw the grey hopper at 10 yalms, hop in beside the player in the same frames and melee lines print."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family chapuli (Ceizak Battlegrounds Fernfelling_Chapuli 17846316): Sensilla Blades (useMobAbility 2946), forced skill (dense 30 fps)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients show the ground fire burst and the flame column on the player at the same stage of the skill."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family chapuli (Ceizak Battlegrounds Fernfelling_Chapuli 17846316): death reaction and despawn (setHP 0, dense 30 fps, 24 s)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients show the hopper fall and lie. At despawn the reference corpse fades out at about 17 to 19 s; Kuluu keeps it opaque to about 19 s and removes it in one frame. Absolute timing is inside the Kuluu offset error; the missing fade is the difference."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family green_mantid (Ceizak Battlegrounds Frenzied_Mantis 17846360): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients draw the green mantis with raised forelegs; it holds its stand in both and casts an area skill with a swirl in both."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family green_mantid (Ceizak Battlegrounds Frenzied_Mantis 17846360): Raptorial Claw (useMobAbility 2752), forced skill (dense 30 fps)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients show the mantis rear, flash orange, then a green crescent slash across the player; Kuluu offsets carry about 1 s of error."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family green_mantid (Ceizak Battlegrounds Frenzied_Mantis 17846360): death reaction and despawn (setHP 0, dense 30 fps, 24 s)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients show the mantis collapse onto its side. The reference corpse turns translucent at 18 s and is gone by 19 s; Kuluu stays opaque to 20 s then pops out. Missing fade."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family blue_velkk (Ceizak Battlegrounds Velkk_Torturer 17846573): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients draw the purple lizard with the spiked crest, it walks in and strikes the player in the same frames."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family blue_velkk (Ceizak Battlegrounds Velkk_Torturer 17846573): Death Spin (useMobAbility 2989), forced skill (dense 30 fps)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.2"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Reference: tan dust ring bursts around the mob, then a gold ring appears on the player. Kuluu: a vertical light column on the player and no dust ring."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family blue_velkk (Ceizak Battlegrounds Velkk_Torturer 17846573): death reaction and despawn (setHP 0, dense 30 fps, 24 s)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients show the lizard drop and lie. Reference corpse is gone by 18 s; Kuluu still draws it at 18 s and removes it by 19 s with no fade."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family leafkin (Ceizak Battlegrounds Mischievous_Leafkin 17846572): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients draw the small green leaf creature, it hops to the player's side and hits; same stand."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family leafkin (Ceizak Battlegrounds Mischievous_Leafkin 17846572): Sacred Caper (useMobAbility 2979), forced skill (dense 30 fps)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.2"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Reference: the mob glows green, then a gold-white starburst on the player. Kuluu: green sparkle then a green vine swirl on the player; effect colour and shape differ."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family twitherym (Ceizak Battlegrounds Careening_Twitherym 17846326): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients draw the purple butterfly swarm, it flutters to the player and hits in the same frames."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family twitherym (Ceizak Battlegrounds Careening_Twitherym 17846326): Slice 'n Dice (useMobAbility 2951), forced skill (dense 30 fps)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients show the swarm sparkle, then a golden oval glow around the player."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family twitherym (Ceizak Battlegrounds Careening_Twitherym 17846326): death reaction and despawn (setHP 0, dense 30 fps, 24 s)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "The butterfly body is a particle swarm: both clients drop it within 3 s with no corpse, and the nameplate fades at 19 to 20 s in both."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family heartwing (Ceizak Battlegrounds Cornered_Heartwing 17846571): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients draw the small flower-stem body; it holds position in both and casts a spell at about 9 s in both (the cast visuals are not scored here)."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family heartwing (Ceizak Battlegrounds Cornered_Heartwing 17846571): Ancestral Banishment (useMobAbility 2983), forced skill (dense 30 fps)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients show a leaf-shard spray from the mob and a glint on the player."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family lapinion (Ceizak Battlegrounds Twigtrip_Lapinion 17846295): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients draw the orange rabbit, it runs in beside the player and strikes; same stand."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family lapinion (Ceizak Battlegrounds Twigtrip_Lapinion 17846295): Foot Kick (useMobAbility 257), forced skill (dense 30 fps)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w182.json; frames build/survey-131d-w182 (git-ignored; contact sheets kept); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu menu-profile baseline, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w182 2026-12-06",
+   "reason": "Both clients show the rabbit leap and a kick; damage lines and number appear in both."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gorger (Gorger model 1129): model, idle and melee (Promyvion-Dem, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-promyvion-dem-paired-observations-20261206-survey-131d-w193.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w193 2026-12-06",
+   "reason": "Same egg-shaped body, idle and swing timing in both clients; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gorger (Gorger model 1129): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Promyvion-Dem, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-promyvion-dem-paired-observations-20261206-survey-131d-w193.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w193 2026-12-06",
+   "reason": "Body removed in both clients at the same capture; no nameplate in frame. Corpse fade (kuluu-next-w7r7.12) not resolvable at 2 s spacing.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family receptacle (Memory Receptacle model 1102): model and idle (Promyvion-Dem, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-promyvion-dem-paired-observations-20261206-survey-131d-w193.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w193 2026-12-06",
+   "reason": "Same cyan glowing orb flooding the frame before death in both clients.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family receptacle (Memory Receptacle model 1102): death reaction and glow removal (setHP 0, captures about 2 s apart, 30 s) (Promyvion-Dem, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-promyvion-dem-paired-observations-20261206-survey-131d-w193.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w193 2026-12-06",
+   "reason": "The reference ends the glow with the death. Kuluu fades the glow in and out and floods the frame cyan again to about 30 s after the death line, and keeps the grey Synmob nameplate.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.20",
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family wanderer (Wanderer model 1106): model, idle and melee (Promyvion-Dem, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-promyvion-dem-paired-observations-20261206-survey-131d-w193.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w193 2026-12-06",
+   "reason": "Same round body with legs, but Kuluu draws blue ice-spike shards around it in every frame; the reference draws none.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.19"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family wanderer (Wanderer model 1106): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Promyvion-Dem, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-promyvion-dem-paired-observations-20261206-survey-131d-w193.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w193 2026-12-06",
+   "reason": "Body falls and is removed in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to about 30 s; the reference drops it with the body.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family seether (Seether model 1117): model, idle and melee (Promyvion-Dem, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-promyvion-dem-paired-observations-20261206-survey-131d-w193.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w193 2026-12-06",
+   "reason": "Same body, stance and melee in both, but Kuluu draws blue ice-spike shards around it; the reference draws none.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.19"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family seether (Seether model 1117): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Promyvion-Dem, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-promyvion-dem-paired-observations-20261206-survey-131d-w193.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w193 2026-12-06",
+   "reason": "Same collapse to the floor and removal at the same capture; no lingering nameplate in either. Corpse fade (kuluu-next-w7r7.12) not resolvable at 2 s spacing.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
    "scenario": "Monster family shiva (synmob zone 253 Abyssea - Uleguerand, model 22; inventory Chione 17813932): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-w7r7",
