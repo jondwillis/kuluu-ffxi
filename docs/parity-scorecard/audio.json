@@ -371,6 +371,26 @@
    "identity": "november-instrumented-audio",
    "reason": "Synthetic provider (not LSB-produced behaviour). Reference reads +4 as a fade time in 1/60 s and +6 as the volume: 120/32 ramps 2.2 s to -1819, 60/0 ramps 1.1 s to silence, 0/0 steps at once. Kuluu decodes +4 as a slot, ignores slots 60 and 120 and makes no ramp; 0/0 sets slot 0 gain to 0.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "audio",
+   "scenario": "Einherjar chamber music: track id after Glowing Lamp entry (Hazhalm Testing Grounds, s2c 0x05F)",
+   "status": "matched",
+   "bead": "kuluu-next-vw5n",
+   "evidence": "docs/einherjar-music-survey-131d-w111-20261205.json | local lock server slot 0 MacBookPro.lan (synthetic provider, not LSB-produced behaviour), ref xi-ref-audio pin 4cb22de1 baseline game 30261102_0 --silent-audio FFXI_SOUND_LOG=1, Kuluu build/survey-131d-w109/kuluu-bin (main 6fc6e34e) --sound master 0.0, survey-131d-w111 2026-12-05",
+   "reason_class": null,
+   "reason": "Reference opens music143.bgw 7 s after the Yes; Kuluu receives 0x05F track 143 in slots 0-3. The gate area has no music on either side.",
+   "identity": "november-instrumented-audio"
+  },
+  {
+   "family": "audio",
+   "scenario": "Einherjar chamber music 143 (ATRAC3, sound4) plays after chamber entry",
+   "status": "different",
+   "bead": "kuluu-next-zm81.37",
+   "evidence": "docs/einherjar-music-survey-131d-w111-20261205.json | local lock server slot 0 MacBookPro.lan (synthetic provider, not LSB-produced behaviour), ref xi-ref-audio pin 4cb22de1 baseline game 30261102_0 --silent-audio FFXI_SOUND_LOG=1, Kuluu build/survey-131d-w109/kuluu-bin (main 6fc6e34e) --sound master 0.0, survey-131d-w111 2026-12-05",
+   "reason_class": "needs-fix",
+   "reason": "Reference plays music143 (file opens every 280 ms). Kuluu logs 'bgm 143 decode failed: invalid block size 0' and is silent. ATRAC3 bgw files (format word 3, 81 files in the local install) fail the header check.",
+   "identity": "november-instrumented-audio"
   }
  ]
 }

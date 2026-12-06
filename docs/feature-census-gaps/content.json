@@ -1918,13 +1918,15 @@
    "owner_bead": "kuluu-next-f6s0.27.69",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual of the 4y3c chunk 3 E1 trial (2026-12-03); needs an audio-enabled reference launch for the chamber music",
+   "state": "open: music branch paired 2026-12-05 (survey-131d-w111, docs/einherjar-music-survey-131d-w111-20261205.json): track 143 matches, Kuluu cannot decode it (kuluu-next-zm81.37); key item line 8059, re-entry and battle condition text, cancel value and reservation expiry not reached | Earlier: open: residual of the 4y3c chunk 3 E1 trial (2026-12-03); needs an audio-enabled reference launch for the chamber music",
    "residual_of": "content: Einherjar: chamber music, re-entry and battle condition text, teleport line channel and reservation expiry after Glowing",
    "reachability": "lock-server synthetic provider, Hazhalm (78) einherjar-entry-hazhalm fixture",
-   "needs": "kuluu-next-vw5n",
-   "reason": "Remaining branches of the Einherjar residual after E1 paired the entry and teleport line channel.",
+   "reason": "Music branch scored. Remaining branches of the Einherjar residual: key item line 8059, re-entry and battle condition rows, cancel value, reservation expiry.",
    "bundle": "kuluu-next-4y3c",
-   "blocker_note": "chamber music needs an audio-enabled reference launch; no Bead tracks it"
+   "scorecard_rows": [
+    "audio: Einherjar chamber music: track id after Glowing Lamp entry (Hazhalm Testing Grounds, s2c 0x05F)",
+    "audio: Einherjar chamber music 143 (ATRAC3, sound4) plays after chamber entry"
+   ]
   },
   {
    "family": "content",

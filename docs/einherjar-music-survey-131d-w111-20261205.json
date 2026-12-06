@@ -1,0 +1,52 @@
+{
+ "title": "Einherjar chamber music paired observation",
+ "actor": "survey-131d-w111",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "owner_bead": "kuluu-next-vw5n",
+ "gap_owner": "kuluu-next-f6s0.27.69",
+ "defect_bead": "kuluu-next-zm81.37",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "ephemeral local lock slot 0 (ports 57431,57430,57001,57002), EINHERJAR_ENABLED=true by !exec; reset by lock release",
+  "game": "30261102_0",
+  "reference": "/Volumes/Kuluu/src/xi-ref-audio, git HEAD 4cb22de1a999 (= pin 4cb22de1) with the two reference-patches (silent-sound-diagnostics, silent-sound-volume-log) applied as a dirty tree; app sha256 prefix 30aaa625 matches .agents/skills/reference-client/references/recomp-notes.md. Launch: FFXI_SOUND_LOG=1 run-reference.py --silent-audio --reference-profile baseline --accept-agreement (without --accept-agreement the fresh runtime stopped at the lobby); control port 54360. Verified silent audio sink startup.",
+  "kuluu": "build/survey-131d-w109/kuluu-bin (main 6fc6e34e; no Rust change in 6fc6e34e..HEAD), --sound --menu-profile baseline --graphics-profile saved, private HOME audio.json {bgm:false,sfx:false,master:0.0}, RUST_LOG=info,audio=info",
+  "characters": "Surveyfour (reference), Surveyfoun (Kuluu); accounts xssv4ref1114/xssv4nat1114",
+  "recipe_note": "In audio.json the bgm and sfx keys are MUTE flags: true silences the stream and no 'bgm N started' line appears. The recipe line 'bgm/sfx unmuted' means false. The first Kuluu launch used true and was relaunched."
+ },
+ "steps": [
+  "!exec EINHERJAR_ENABLED=true; !additem 5413 1; !zone 78; !pos 486 -227.6 -20 78 (Entry Gate index 639) on both",
+  "Reference: scripts/reference_trade.py --index 639 --slot 41 (Smoldering Lamp), Enter, Confirm destination, chamber row 1 (Rossweisse's); trade Glowing Lamp (slot 41), Enter, Yes",
+  "Kuluu: agent npc_trade offer [[54,1]] then the same menu keys; the first try hit 'Currently, another expedition is occupying Rossweisse's Chamber.' so row 2 (Grimgerde's) was chosen; Glowing Lamp slot 55; Yes"
+ ],
+ "reference": {
+  "hazhalm_gate_music": "After the zone-in to 78 the reference opens music107.bgw until about 1796522587 ms (the previous zone track), then no music file opens: the gate area is silent.",
+  "chamber": "Confirm Yes at 1796522959000 ms. First open of music143.bgw at 1796522966004 ms (7 s after Yes), repeated every ~280 ms until the shutdown (1519 opens in the window since 1796522955000, with file ids 143 and the SE ids 16001 and 16002).",
+  "track_id": 143,
+  "track_file": "sound4/win/music/data/music143.bgw (0x8F)"
+ },
+ "kuluu": {
+  "gate": "s2c 0x05F slots 0-3 track=0, slot 4 (Mount) 212: no zone bgm; silent like the reference.",
+  "chamber": "On the chamber entry (and again on the relaunch, because the server keeps the character in the chamber) 0x05F carries track_id=143 in slots 0-3: 'audio::bgm transition: None -> Some((0, 143))'. The player then logs 'audio: bgm 143 decode failed: invalid block size 0'. No 'bgm 143 started' line; nothing plays.",
+  "cause": "music143.bgw has format word 3 (ATRAC3) at +0x0C and byte 0 at +0x2F. parse_bgw takes the block size from +0x2F and validate() rejects it before the Atrac3Unsupported path. A header scan of the install found 81 bgw files with format 3 and block byte 0 (sound 24, sound4 23, sound5 18, sound6 4, sound9 12). Static inspection of the data files; not a reference observation."
+ },
+ "not_reached": [
+  "Battle music: no mob was engaged; the Kuluu 0x05F carries 143 in the combat slots 2 and 3 as well, but the reference combat slots were not read",
+  "Re-entry and battle condition text, key item line 8059, cancel value and reservation expiry stay in the parent gap"
+ ],
+ "verdict": [
+  {
+   "row": "audio: Einherjar chamber track id after Glowing Lamp entry",
+   "status": "matched",
+   "note": "Both clients select track 143."
+  },
+  {
+   "row": "audio: Einherjar chamber track 143 plays",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-zm81.37"
+  }
+ ],
+ "cleanup": "reference /shutdown, Kuluu stopped by its own PID 55265 (first client PID 5799 earlier), both confirmed gone; local slot 0 released (database restored); reference-port:54360 and kuluu-keydrive-port:54361 released"
+}
