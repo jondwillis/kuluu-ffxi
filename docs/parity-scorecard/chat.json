@@ -1300,6 +1300,26 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Same defect as the Smilebringer row: Kuluu never substitutes the 0x02A String argument into 7F 93, here in a zone line with no preceding text."
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog 7F B4 gil amount 1 (Mog Garden 7592 after basic 565 with parameter 1)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.78",
+   "evidence": "survey-131d-w159 2026-12-06 (local lock server slot 1, MacBookPro, synthetic provider, GM !messagebasic 565 1 0 then !messagespecial 7592 77 in Mog Garden 280 on both clients, pin 4cb22de1, game 30261102_0, baseline profile): reference line 'GIL:1 gil' in the chat log (build/survey-131d-w159/v1_ref.png, git-ignored); Kuluu frame shows '(F)NextIdx: 77' (build/survey-131d-w159/v1_kuluu.png). The basic 565 line 'obtains 1 gil.' matches. Kuluu chat_log query gives no reply (kuluu-next-j48h), so Kuluu text is from frames.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Same defect as the 1,500 row: Kuluu prints entry 7593 '(F)NextIdx: 77' (index shift kuluu-next-yxn4.83) and has no 7F B4 formatter (yxn4.78); the value does not change the outcome."
+  },
+  {
+   "family": "chat",
+   "scenario": "Zone dialog 7F B4 gil amount 1,234,567 (Mog Garden 7592 after basic 565 with parameter 1234567)",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.78",
+   "evidence": "survey-131d-w159 2026-12-06 (local lock server slot 1, MacBookPro, synthetic provider, GM !messagebasic 565 1234567 0 then !messagespecial 7592 77 in Mog Garden 280 on both clients, pin 4cb22de1, game 30261102_0, baseline profile): reference line 'GIL:1,234,567 gil' in the chat log (build/survey-131d-w159/v1234567_ref.png, git-ignored); Kuluu frame shows '(F)NextIdx: 77' (build/survey-131d-w159/v1234567_kuluu.png). The basic 565 line 'obtains 1,234,567 gil.' matches. Kuluu chat_log query gives no reply (kuluu-next-j48h), so Kuluu text is from frames.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Same defect as the 1,500 row: Kuluu prints entry 7593 '(F)NextIdx: 77' (index shift kuluu-next-yxn4.83) and has no 7F B4 formatter (yxn4.78); the value does not change the outcome."
   }
  ]
 }

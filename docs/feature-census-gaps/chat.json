@@ -600,9 +600,11 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "Re-trial 2026-12-05 survey-67d9-p103 (E1): reference \"GIL:1,500 gil\", Kuluu \"(F)NextIdx: 77\"; still different/needs-fix (index shift kuluu-next-yxn4.83, formatter kuluu-next-yxn4.78). | scored 2026-12-02 (survey-485f-w49): different/needs-fix; Kuluu prints the neighbouring entry for Mog Garden 7592. | Earlier: open",
+   "state": "Paired 2026-12-06 survey-131d-w159: values 1 and 1,234,567 differ like 1,500 (reference 'GIL:N gil', Kuluu '(F)NextIdx: 77'); only zone 280 entry 7592 is reachable (zone 580 has no stock LSB script). | Re-trial 2026-12-05 survey-67d9-p103 (E1): reference \"GIL:1,500 gil\", Kuluu \"(F)NextIdx: 77\"; still different/needs-fix (index shift kuluu-next-yxn4.83, formatter kuluu-next-yxn4.78). | scored 2026-12-02 (survey-485f-w49): different/needs-fix; Kuluu prints the neighbouring entry for Mog Garden 7592. | Earlier: open",
    "scorecard_rows": [
-    "chat: Zone dialog 7F B4 gil amount from the basic-message parameter (Mog Garden 7592 after basic 565)"
+    "chat: Zone dialog 7F B4 gil amount from the basic-message parameter (Mog Garden 7592 after basic 565)",
+    "chat: Zone dialog 7F B4 gil amount 1 (Mog Garden 7592 after basic 565 with parameter 1)",
+    "chat: Zone dialog 7F B4 gil amount 1,234,567 (Mog Garden 7592 after basic 565 with parameter 1234567)"
    ],
    "family": "chat",
    "scenario": "Zone dialog gil amounts (code 7F B4)",
