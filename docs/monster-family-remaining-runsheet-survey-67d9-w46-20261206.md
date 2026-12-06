@@ -174,3 +174,10 @@ Next: a client observation pass or a name table is needed to resolve the 270 unk
 - All 7 groups spawned and ran. 4 matched (sandworm, black_wyrm, adamantoise, weeper). Evidence: `docs/monster-family-abyssea-tahrongi-paired-observations-20261206-survey-67d9-p130.json`.
 - 3 differ, all needs-fix: titan body tone (`kuluu-next-fk50.126`), corse stance (`kuluu-next-fk50.125`), qutrub half-disc quad (`kuluu-next-fk50.124`).
 - Large mobs need 14 yalms of room: the camera looks down the slope and frames only their feet closer in.
+
+## 11. abyssea_vunkerl (survey-67d9-p131, 2026-12-06)
+
+- 5 of 6 groups spawned and ran. 4 matched (pugil, taurus, soulflayer, vampyr). Evidence: `docs/monster-family-abyssea-vunkerl-paired-observations-20261206-survey-67d9-p131.json`.
+- Monoceros (Karkadann 17666502) differs: Kuluu draws a black rectangle behind the mob (needs-fix, `kuluu-next-fk50.127`). The reference draws the monoceros model here, so the Uleguerand Indrik no-model result (`kuluu-next-fk50.121`) is specific to that actor.
+- Ramuh (Fulmotondro 17666474) has no mob on the local server, so it stays in the remaining list.
+- Stand on flat ground. The first position sat below a ridge and the mob stood on the ridge in the reference; that run was discarded.
