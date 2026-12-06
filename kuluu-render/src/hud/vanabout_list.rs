@@ -180,6 +180,7 @@ struct DrawKey {
     projection: MenuProjectionKey,
     rows: Vec<VanaboutListRow>,
     cursor: usize,
+    first: usize,
 }
 
 #[derive(Component)]
@@ -207,10 +208,14 @@ impl Plugin for VanaboutListPresentationPlugin {
     }
 }
 
-/// The first row index shown, so that the cursor row stays visible.
-pub fn first_visible_row(cursor: usize, rows: usize) -> usize {
+/// The first row index shown after the cursor moves. The window keeps its
+/// place while the cursor stays inside it and moves only far enough to show
+/// the cursor, as the reference does after Up wraps to the last row.
+pub fn first_visible_row(previous: usize, cursor: usize, rows: usize) -> usize {
     let last_top = rows.saturating_sub(VISIBLE_ROWS);
-    cursor.saturating_sub(VISIBLE_ROWS - 1).min(last_top)
+    previous
+        .clamp(cursor.saturating_sub(VISIBLE_ROWS - 1), cursor)
+        .min(last_top)
 }
 
 /// The open Vana'Bout page and its cursor.
@@ -238,8 +243,10 @@ fn update_surface(
     dynamic: Option<Res<DynamicMenu>>,
     view: Res<VanaboutListView>,
     surfaces: Query<(Entity, &Surface)>,
+    mut first: Local<usize>,
 ) {
     let Some((cursor, projection)) = open_page(mode.as_deref(), dynamic.as_deref()) else {
+        *first = 0;
         for (entity, _) in &surfaces {
             commands.entity(entity).despawn();
         }
@@ -249,7 +256,9 @@ fn update_surface(
         projection: projection.key,
         rows: view.rows.clone(),
         cursor,
+        first: first_visible_row(*first, cursor, projection.rows.len()),
     };
+    *first = key.first;
     if surfaces.iter().any(|(_, surface)| surface.0 == key) {
         return;
     }
@@ -273,7 +282,7 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey, projection: &MenuProject
     node.padding = UiRect::vertical(TOP_PADDING.val());
     let cursor = key.cursor;
     let total = projection.rows.len();
-    let first = first_visible_row(cursor, total);
+    let first = key.first;
     let shown: Vec<(usize, MenuRowSelection, VanaboutListRow)> = projection
         .rows
         .iter()
@@ -679,13 +688,26 @@ mod tests {
     }
 
     #[test]
+    fn after_wrapping_to_the_last_row_up_walks_the_cursor_inside_a_fixed_window() {
+        // Up on row 0 wraps to row 13 of 14: the window shows rows 6-13.
+        let first = first_visible_row(0, 13, 14);
+        assert_eq!(first, 6);
+        // Further Up keeps the window until the cursor passes its top row.
+        assert_eq!(first_visible_row(first, 12, 14), 6);
+        assert_eq!(first_visible_row(first, 6, 14), 6);
+        assert_eq!(first_visible_row(6, 5, 14), 5);
+        // Down wrapping to row 0 jumps the window back to the top.
+        assert_eq!(first_visible_row(6, 0, 14), 0);
+    }
+
+    #[test]
     fn eight_rows_show_and_the_list_scrolls_on_the_ninth() {
         assert_eq!(VISIBLE_ROWS, 8);
-        assert_eq!(first_visible_row(0, 14), 0);
-        assert_eq!(first_visible_row(7, 14), 0, "the cursor reaches row 8 first");
-        assert_eq!(first_visible_row(8, 14), 1);
-        assert_eq!(first_visible_row(13, 14), 6);
-        assert_eq!(first_visible_row(3, 5), 0);
+        assert_eq!(first_visible_row(0, 0, 14), 0);
+        assert_eq!(first_visible_row(0, 7, 14), 0, "the cursor reaches row 8 first");
+        assert_eq!(first_visible_row(0, 8, 14), 1);
+        assert_eq!(first_visible_row(0, 13, 14), 6);
+        assert_eq!(first_visible_row(0, 3, 5), 0);
         let rows = (43..57)
             .map(|slot| view_row(slot, Some("Row"), 0, Some(1)))
             .collect();
