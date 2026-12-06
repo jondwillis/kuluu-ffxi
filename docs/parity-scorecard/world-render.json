@@ -917,9 +917,29 @@
    "scenario": "West Ronfaure night bonfire haze (0x22 distortion, mode/ligh/taki dis*) at (-293.5, 137.4) between Vana 21:18 and 04:22",
    "status": "different",
    "bead": "kuluu-next-fk50.99",
-   "evidence": "docs/distortion-river-paired-observations-20261202.json case D2; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (effective FX getters verified), Kuluu target/debug/kuluu sha256 e8620cbe (repo 5794d1eb; another worker reports an unmerged water-branch build, not rebuilt) saved profile with Reference Minimum knobs 30 FPS; chars Shadecheck/Shadenative, West Ronfaure, xi-trial, 2026-12-02; frames and draw logs under artifacts/survey-485f/w34/",
-   "reason_class": "needs-fix",
-   "reason": "The reference draws 1 to 3 haze fans (copy of the scene target to 256x256, then a textured fan) at 21:33 to 22:04. Kuluu draws no haze, because zone-static 0x22 generators are never dispatched. The visual size of the reference patch is unmeasured; fk50.99 decides tolerance with a paired comparison.",
+   "evidence": "docs/effects-status-haze-dremi-paired-impl-ec11-w44-20261206.json case B; docs/distortion-river-paired-observations-20261202.json case D2; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile (effective FX getters verified), Kuluu target/debug/kuluu sha256 e8620cbe (repo 5794d1eb; another worker reports an unmerged water-branch build, not rebuilt) saved profile with Reference Minimum knobs 30 FPS; chars Shadecheck/Shadenative, West Ronfaure, xi-trial, 2026-12-02; frames and draw logs under artifacts/survey-485f/w34/",
+   "reason_class": "undecided",
+   "reason": "Kuluu 9db80b52 now dispatches the zone 0x22 haze (0cb131cf). Census at midnight Vana (West Ronfaure, both clients): taki dis1 1 instance 1 live particle at about (-294,-41,137.4) in both, dis2-dis8 0 live, s_li dis1-dis5 instance 1 and 0 live. Kuluu draws one dis1 screen-copy fan each frame (draw seq advances); the reference draw log shows 3 fan draws in one frame (one near full 255 px copy, two tiny). Camera poses were not aligned, so fan size and brightness are not frame-paired; fan count 1 vs 1-3 and patch magnitude stay unmeasured. Not matched.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "West Ronfaure night bonfire: zone 0x22 haze generator census (taki dis1 live, dis2-dis8 and s_li dis1-dis5 not live) at Vana 01:00-02:30",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.99",
+   "evidence": "docs/effects-status-haze-dremi-paired-impl-ec11-w44-20261206.json case B; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november, --skip-agreement, 1280x720; Kuluu origin/kuluu-main 9db80b52 (contains 0cf0276f), detached worktree build/impl-ec11-w44/src, debug build --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveythrr/Surveythrn; 2026-12-05",
+   "reason_class": null,
+   "reason": "Reference scripts/reference_particle_census.py and Kuluu agent particle_census agree: dis1 one instance, one live particle at the bonfire (-293.5,137.4); other taki dis rows 0 live; s_li dis rows instance 1, 0 live. Positions agree within 0.7 yalm.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "West Ronfaure by day (Vana 12:27): bonfire haze generator not live and no 0x22 haze fan drawn",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.99",
+   "evidence": "docs/effects-status-haze-dremi-paired-impl-ec11-w44-20261206.json case C; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november, --skip-agreement, 1280x720; Kuluu origin/kuluu-main 9db80b52 (contains 0cf0276f), detached worktree build/impl-ec11-w44/src, debug build --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveythrr/Surveythrn; 2026-12-05",
+   "reason_class": null,
+   "reason": "Standing at the gate braziers (-434,-23.5,-219) after a zone hop at Vana 12:27: reference census dis1-dis8 0 live and its draw log (577 draws) holds no 0x22 fan stack; Kuluu census dis1 0 live and the screen-copy draw seq stayed 10576 over 4.5 s (no fan draws). No brazier or bonfire haze by day in either client.",
    "identity": "november"
   },
   {

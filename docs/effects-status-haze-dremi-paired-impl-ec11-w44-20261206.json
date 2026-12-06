@@ -1,0 +1,92 @@
+{
+ "actor": "impl-ec11-w44",
+ "date": "2026-12-05",
+ "beads": [
+  "kuluu-next-f6s0.79",
+  "kuluu-next-fk50.99",
+  "kuluu-next-n2df.17"
+ ],
+ "provenance": "synthetic provider (not LSB-produced behaviour); local server slot 0; chars Surveythrr (13) / Surveythrn (14) on private accounts xssv3ref1114 / xssv3nat1114",
+ "identity": {
+  "reference": "4cb22de1 baseline profile, game 30261102_0, build/reference-november, --skip-agreement, 1280x720",
+  "kuluu": "origin/kuluu-main 9db80b52 (>= 0cf0276f), detached worktree build/impl-ec11-w44/src, debug build, --menu-profile baseline, 2560x1440 hidden window"
+ },
+ "frames": "build/impl-ec11-w44/cap/ (not tracked): status_*, night0-3_*, day1_*, dremi0-2_*",
+ "cases": {
+  "A_status_exp_next": {
+   "state": "WAR 99 / WHM 49 via !changejob/!changesjob",
+   "kuluu_rgb": {
+    "exp_label": [
+     111,
+     111,
+     115
+    ],
+    "next_label": [
+     111,
+     111,
+     115
+    ],
+    "exp_value": [
+     111,
+     111,
+     115
+    ],
+    "level_line": [
+     61,
+     153,
+     203
+    ]
+   },
+   "ref_rgb_brightest": {
+    "exp_label": [
+     110,
+     109,
+     115
+    ],
+    "exp_value": [
+     112,
+     112,
+     118
+    ],
+    "next": [
+     112,
+     111,
+     119
+    ],
+    "level_line": [
+     61,
+     157,
+     213
+    ]
+   },
+   "result": "matched"
+  },
+  "B_night_bonfire": {
+   "vana_time": "set with !addtime 3138 (23:45 at send); captures at about 01:00-02:30",
+   "census": "reference_particle_census and Kuluu particle_census agree: taki dis1 1 live (ref -293.54,-41.0,137.31; Kuluu -293.96,-41.04,137.52), dis2-dis8 0 live, s_li dis1-dis5 instances 1, 0 live",
+   "kuluu_draw": "one dis1 screen-copy element per frame, draw seq advancing (5307 to 5511 over about 10 s)",
+   "reference_draw": "FFXI_DRAWLOG one frame: 3 fan draws (stack 10042afc/10042cac): copies 11x1.5 px, 10.8x1.4 px (tiny) and 255 px",
+   "limits": "camera poses not aligned (turn rates differ between clients), so fan size and brightness are not frame-paired; the window 21:33-22:04 was not used because 01:00-04:22 lies inside the same 21:18-04:22 gate",
+   "result": "census matched; patch magnitude undecided"
+  },
+  "C_day": {
+   "vana_time": "12:27 after zone hop (!pos zone 230 then 100)",
+   "reference": "census dis1-dis8 0 live; draw log 577 draws, 0 with 0x22 stacks",
+   "kuluu": "census dis1 0 live; screen-copy draw seq static at 10576 over 4.5 s",
+   "result": "matched"
+  },
+  "D_dremi": {
+   "fixture": "dremi-talk-9700-9704 placed at -10,-34,-457 zone 289",
+   "observed": "both draw Dremi nameplate and Target window Dremi; Kuluu /target Dremi gives id 17961711 index 751; Enter starts event 9700 with 'Unreal, isn't it?' in both",
+   "result": "matched"
+  }
+ },
+ "rows": {
+  "Status sidebar: EXP and NEXT Level lines draw grey": "matched",
+  "West Ronfaure night bonfire haze (0x22 distortion, mode/ligh/taki dis*) at (-293.5, 137.4) between Vana 21:18 and 04:22": "different, undecided (was needs-fix)",
+  "night bonfire census row (new)": "matched",
+  "by-day bonfire haze row (new)": "matched",
+  "Escha Ru'Aun: Dremi is targetable and named": "matched (already matched by survey-67d9-p82; re-confirmed)"
+ },
+ "cleanup": "Clock restored with !addtime 0 and SetTimeOffset(0) before shutdown. Kuluu clients exited via /shutdown. The reference ignored /shutdown in the last run and reference_stop.py terminated its PID 73348 after the wait; an earlier call also reported 'exited' for PID 59565 selected by a loose pgrep filter that I did not verify was mine. Local slot 0 database is discarded on lock release."
+}
