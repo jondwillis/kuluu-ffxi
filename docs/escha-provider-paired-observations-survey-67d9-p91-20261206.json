@@ -1,0 +1,34 @@
+{
+ "worker": "survey-67d9-p91",
+ "date": "2026-12-06",
+ "host": "JonathaMini8044 (Mac mini)",
+ "label": "local lock-server copy, slot 2 (ports 57451,57450,57021,57022); synthetic provider fixture dremi-talk-9700-9704 at 40520eb2 (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "reference/xi-on-anything (--reference-root, --accept-agreement), control port 54393",
+  "kuluu": "build/survey-67d9-p91/kuluu, copy of target/idx-pool-3/debug/kuluu built from main 57df5951, --menu-profile baseline --chat-keep-visible",
+  "pair": "Surveyref (charid 9) and Surveynat (charid 10), zone 289"
+ },
+ "members": [
+  {
+   "id": "Escha Ru'Aun Vorseal activation on zone entry and free reactivation after expiry",
+   "setup": "Reference only. Surveyref logged in at 289 with no vars (control), then !exec player:setLocalVar('vsReact',1), !zone 288, !zone 289, wait 40 s.",
+   "reference": "No 7835 glow line and no status 602 after re-entry. Server probes through !exec print(...) read in docker logs xi-local-2-map-1: xi.zones.Escha_RuAun.Zone.vorsealWrapped is nil (the Dremi.lua wrap of Zone.onZoneIn never ran), and player:getLocalVar('vsReact') reads 0 after the zone change (it read 1 right after the set). setLocalVar works within a zone.",
+   "kuluu": "Not run: the defect is in the server fixture, so a second client adds nothing.",
+   "verdict": "not paired. Two fixture defects: the zone-entry wrap is not applied (loader hook missing), and local variables clear on zoning, so vsBought, vsReact and vsScen cannot carry across a zone change. Fixture Bead kuluu-next-f6s0.27.17.7."
+  },
+  {
+   "id": "Escha Ru'Aun Vorseal: effect wears-off line after the power wanes",
+   "setup": "Both clients in 289 beside Dremi. vsScen 7, vsReset 1, vsStatus 1, target Dremi, Talk (glow); vsStatus 3, retarget Dremi, Talk (wane).",
+   "reference": "Glow line 'The vorseal begins to glow softly.' (mode 142). After vsStatus 3: 'The power of your vorseal wanes...' (mode 142) then 'Surveyref's Vorseal effect wears off.' (mode 191).",
+   "kuluu": "Glow line matched. After vsStatus 3 the log shows 'Surveynat's Vorseal effect wears off.' then 'The power of your vorseal wanes...' (wears-off first), although the overlay now sends the wanes message first. The Talk reply bundle arrives as sub-packets 0x02A, 0x029, 0x052 (stamp 853), so wanes precedes wears-off on the wire and Kuluu reorders them on display.",
+   "frames": "build/survey-67d9-p91/cap/glow_kuluu.png, ref_glow_ref.png, wane_kuluu.png (git-ignored); reference chat read through pair_drive state --path chat",
+   "verdict": "differs, still needs-fix kuluu-next-f6s0.27.17.5 (cause moved from packet order to Kuluu chat routing)"
+  }
+ ],
+ "incidents": [
+  "Reference !pos takes server x y z; the first call with y and z swapped sent the avatar into the sky. Same-zone !pos only.",
+  "Reference Enter without a target opens the Commands menu; escape it first. Kuluu chat_log query is not served, so Kuluu chat is read from frames.",
+  "Cold build took about 17 min under load 25."
+ ],
+ "restored": "Clients exited by /shutdown; local slot 2 released with database reset; leases and reservation released."
+}
