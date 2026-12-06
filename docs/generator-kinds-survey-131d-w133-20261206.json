@@ -1,0 +1,34 @@
+{
+ "worker": "survey-131d-w133",
+ "date": "2026-12-06",
+ "beads": ["kuluu-next-dwfc.5.6", "kuluu-next-dwfc.5.6.1", "kuluu-next-dwfc.5.6.2", "kuluu-next-dwfc.5.6.3"],
+ "identity": {
+  "reference": "pin 4cb22de1 baseline profile, game 30261102_0, build/reference-november, control port 55420, --accept-agreement via Enter on the agreement menu",
+  "kuluu": "exe copy of main 594dffed (build/survey-131d-w125), sha256 prefix b5ded63ae474cd20, --menu-profile baseline --graphics-profile saved, key-drive 55421",
+  "server": "synthetic provider local slot 1 (not xi-trial, not LSB-produced behaviour); accounts xssvref1111/xssvnat1111, characters Surveyref (reference) and Surveynat (Kuluu)",
+  "method": "reference_particle_census.py --routines (0.2 s per call) and Kuluu key-drive particle_census elements:true sampled together by a scratch sampler (build/survey-131d-w133/sample.py, not committed); GM lines sent to both with pair_drive chat"
+ },
+ "dangruf_kan1": {
+  "setup": "!zone 191, !pos -426.21 4.1 -4.3 191 (the fifth argument is a player name in this server, so the recipe's heading 171 is an error; use the first four arguments). Goblin camp mobs attack at that pose; !godmode 1 helps. NPC 17559913 (index 361, blank, entity_flags 2051) is live in the guest entity table (xi.game.entity(361): Type 2, Status 0) but the control entities command omits it.",
+  "trigger": "!exec GetNPCByID(17559913):entityAnimationPacket('kan1') at t0",
+  "reference": "reference_packet_tap install --ids 0x038 --payload recorded the packet: 380a5700 69f10b01 69f10b01 6b616e31 69016901 (twice). Census at 0.2 s for 60 s: no routine kan1, no generator skan or wave, ekn1 ham2/awaw unchanged. Controls: kkj2 for NPC 17559900 (entity 348 live) at the kkj2 pose started no routine; player:entityAnimationPacket('kan1') started none.",
+  "kuluu": "No s2c 0x038 handler (kuluu-next-dwfc.5.30); census shows ekn1 ham2/awaw only, no skan or wave.",
+  "result": "Both clients draw nothing from the staged 0x038; the trigger does not start the routine in the reference, so the wave and steam comparison is not reached. Not matched. Blocker bead kuluu-next-dwfc.5.6.2."
+ },
+ "kind_0x5c": {
+  "damage": "Reference census while goblins hit Surveyref: routine damv, generators damv/dam0 and damv/dam1 each one live element in 44 of 44 samples. Kuluu census holds none (CombatPopupPlugin owns text).",
+  "cure": "Self Cure recovering 54 HP (two casts, !godmode 0 and !exec player:setHP(300)): reference routine curv with damv/cur0 and damv/cur1 one live element each in 4 to 6 samples; with 0 HP recovered the elements also appear. Kuluu census holds none. Frames after the cast show no number in either client (capture latency 0.2 to 0.4 s per pair against a 48 frame life), so the visible difference is not shown.",
+  "result": "Census differs; visible result undecided. Bead kuluu-next-dwfc.5.6.3."
+ },
+ "kind_0x23": {
+  "trigger": "!zone 242, !cs 10001 (Heavens Tower, Star Sibyl dialogue)",
+  "result": "Both clients open the Star Sibyl dialogue. Reference census over 40 s: routines evte fdi1, fdo1, s081, s095 and no generator uran/g012 (file 5024). Kuluu lists no uran/g012 either. The block that loads file 5024 was not reached (the dialogue waits for a choice). Stays in the gap state; no row."
+ },
+ "kind_0x5a": {
+  "trigger": "!zone 165, !cs 32004 1 (Throne Room), 45 s at 1 Hz",
+  "reference": "yam_ generators: ds00 135 of 198 samples (max 28), un00 135 (max 24), un01 135 (max 140), jk01 51 (max 1), sh00-sh04, dn00, gp00, kpk0, kpk1, fr00 once. Routines yam_ ken1, kp00, mag1, main. mt00 (kind 0x5A) never appears.",
+  "kuluu": "dn00, gp00, jk01, sh00-sh04, kpk0, kpk1 listed with the same max live counts; ds00, un01 and fr00 never listed; un00 in 5 samples (max 12). mt00 never appears.",
+  "result": "0x5A creates no element in either client, as the static research states. The shared event effect shows a different set of generators: needs-fix, bead kuluu-next-dwfc.5.6.1."
+ },
+ "cleanup": "Both clients ended by own PID (reference_stop.py stop --pid 75649; SIGTERM to the Kuluu PID 73838). Local slot 1, accounts, ports and host reservation released."
+}

@@ -4149,6 +4149,36 @@
    "reason_class": "needs-fix",
    "reason": "Reference reference_particle_census.py --id dis1 --elements: one running instance; 6 of 54 samples (3 of 24 by day, 3 of 30 at Vana 01:00) held one element with remaining_frames -32748 and age 0, so the negative s16 life ends it on its first update. Kuluu particle_census: instance 1, emitting 1, live_particles 0 in 54 of 54 samples and effect_draws shows no screen-copy class, so no element is born (is_zone_haze starts only generators with an alpha time-of-day track). Frames match (bonfire, quadavs, sapling; no visible haze either side), so the visible row stays matched. The u16 life read in particle_gen.rs (payload+30) is latent and would keep an element about 32788 frames once a negative-life 0x22 generator starts. Fix stays dwfc.5.3 (read s16, expire on first aging step); element census differs until then.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Throne Room event 32004 (!cs 32004 1): yam_ generator census over 45 s (0x5A mt00 absent in both)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.6.1",
+   "evidence": "docs/generator-kinds-survey-131d-w133-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe copy of main 594dffed (sha256 prefix b5ded63ae474cd20), --menu-profile baseline --graphics-profile saved; private local server slot 1 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Reference yam_ ds00 135 of 198 samples (max 28), un01 135 (max 140), un00 135 (max 24), fr00 once. Kuluu never lists ds00, un01 or fr00 and lists un00 in 5 samples (max 12). dn00, gp00, jk01, sh00-sh04, kpk0, kpk1 agree in max live count. Neither client instantiates mt00 (kind 0x5A), matching static research.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Dangruf Wadi kan1 geyser wave: s2c 0x038 kan1 from blank NPC 17559913 starts no routine in the reference or in Kuluu",
+   "status": "unverified",
+   "bead": "kuluu-next-dwfc.5.6.2",
+   "evidence": "docs/generator-kinds-survey-131d-w133-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe copy of main 594dffed (sha256 prefix b5ded63ae474cd20), --menu-profile baseline --graphics-profile saved; private local server slot 1 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06",
+   "reason_class": null,
+   "reason": "The reference received the 0x038 (packet tap) but --routines showed no kan1 and no skan or wave generator for 60 s; control kkj2 and a player caster also started nothing. Kuluu has no 0x038 handler (dwfc.5.30). The comparison of the wave and steam is not reached, so the row stays undecided until a trigger that starts kan1 in the reference exists.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cure heal-number generators (0x5C cur0/cur1): census after a self-cast Cure recovering 54 HP",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.6.3",
+   "evidence": "docs/generator-kinds-survey-131d-w133-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe copy of main 594dffed (sha256 prefix b5ded63ae474cd20), --menu-profile baseline --graphics-profile saved; private local server slot 1 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06",
+   "reason_class": "undecided",
+   "reason": "Reference curv routine with damv/cur0 and cur1 one live element each in 4 to 6 samples; Kuluu census holds none (text owned by CombatPopupPlugin, which has no heal text per static research). Frames taken after the cast show no number in either client, so the visible difference is not shown; reason stays undecided until a burst capture.",
+   "identity": "november"
   }
  ]
 }
