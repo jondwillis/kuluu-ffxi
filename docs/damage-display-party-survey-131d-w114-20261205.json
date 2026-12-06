@@ -1,0 +1,27 @@
+{
+ "beads": ["kuluu-next-vxne.26", "kuluu-next-vxne.9.1", "kuluu-next-vxne.38"],
+ "worker": "survey-131d-w114",
+ "date": "2026-12-05",
+ "status": "partial; stopped on infrastructure failure; no scorecard row changed",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, run-reference.py --reference-profile baseline --reference-root build/reference-november, control port 54881",
+  "kuluu": "target/debug/kuluu built 2026-12-05 17:44 local (existing build), run-client.py minimal-ui 30 FPS, key-drive 55881, agent socket /tmp/w114.sock",
+  "host": "MacBook, shared xi-trial server, West Ronfaure (100)",
+  "characters": "Shadecheck char 7 (jwref1102, reference) and Shadenative char 8 (jwnat1102, Kuluu), each with Trust Shantotto from !exec player:spawnTrust(896)"
+ },
+ "fixture": {
+  "worked": "A party member target needs no second client: a Trust is a party member (party list shows it in both clients). Hare 17187108 (reference) and 17187093 (Kuluu) were placed 2 yalms from the player with setPos, setUnkillable and NO_MOVE. This 115-byte line gave the hare enmity on the Trust only: !exec for _,p in pairs(player:getPartyWithTrusts())do if p~=player then GetMobByID(N):updateEnmity(p)end end . The hare then attacked Shantotto in both clients (mostly misses, some 1 to 4 point hits, one critical). GM lines over 115 bytes are refused.",
+  "effects_state": "Both clients: All effects during battle OFF and every relation row OFF (the reference default had Party->monster ON; it was switched OFF). Monster->party OFF in both.",
+  "menu_route": "numpad- opens Commands page 1; minus goes to page 2; 6 downs reach Config; Misc. is 5 downs in the Config list and Effects is 9; Effects rows toggle with enter (a dropped down key toggled Party->you ON once; it was set back). The menu remembers its page, so check each step with a capture: two attempts landed in Missions or Status. menu-goto cannot read reference row labels."
+ },
+ "cases_run": {
+  "Log, Monster->party OFF": "Kuluu agent events: popup events for each hit and miss on the Trust (pre-filter); chat lines for each. 40 s recorded, frames build/survey-131d-w114/cap/LOG_mp_off/{ref,kul}. No floating number or Miss! seen in either client in the frames inspected.",
+  "Both, Monster->party OFF": "Recorded 40 s (cap/BOTH_mp_off). Not judged.",
+  "Screen, Monster->party OFF": "Recorded 40 s (cap/SCREEN_mp_off). Kuluu emitted 6 Miss popup events for the Trust; no Miss! was visible in the Kuluu frames around the first event. Reference frames show hit bursts and no Miss!. Not judged."
+ },
+ "why_inconclusive": "The camera sat behind the player, so the Trust stood at the bottom edge of the view over the chat box in both clients. A popup anchored on her head would fall in that strip. The captured frames cannot show or exclude a popup there. The reference rate was about 5 fps. The next run must turn the camera so the Trust is in open view (reference Left or Right key, Kuluu key-drive camera yaw) before it records.",
+ "kuluu_side_observation": "In Log mode Kuluu draws the blood burst on each hit on the Trust while Monster->party is OFF. The reference showed the same burst. No difference recorded.",
+ "stop_cause": "About 17 min in, xi-trial-map-1 restarted (docker ps: Up 5 minutes while the other xi-trial containers were up 30 hours). Both clients showed a connection timeout (reference FFXI-4001, Kuluu Login failed) and lost the Trust and the hare fixture. Setup failure, so the run stopped. The earlier w101 run on the same server did not meet this.",
+ "pair_drive": "Scene paths on Kuluu (config, entities, chat) are still unavailable (kuluu-next-j48h); compare and golden steps were not run, since only the reference side could answer. Reference config.* readback returned null on this build.",
+ "cleanup": "Reference stopped with reference_stop.py (forced exit after the server had already dropped the client); Kuluu ended by SIGTERM on its PID 20925 after Login failed. Both PIDs confirmed gone. accounts_sessions had no row for accounts 1004 and 1005; char_flags.disconnecting set to 0 for chars 7 and 8. The settings changes stay in each client profile (Damage Display Screen, Effects all OFF)."
+}
