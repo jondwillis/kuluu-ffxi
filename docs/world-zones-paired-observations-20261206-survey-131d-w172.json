@@ -1,0 +1,43 @@
+{
+ "beads": [
+  "kuluu-next-w7r7"
+ ],
+ "actor": "survey-131d-w172",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, control port 54372, 1280x720",
+  "kuluu": "target/debug/kuluu saved profile, key-drive 9572",
+  "accounts": "xsjwref1102 Shadecheck / xsjwnat1102 Shadenative (private local-slot copies)"
+ },
+ "method": "Method of survey-131d-w168 with generators in build/survey-131d-w172 (gen.py, stage.py, legs.sh, kleg.py, pd.sh): both characters !pos to La Theine Plateau (102), setPos beside the spawned mob at heading 64, mob held 10 yalms ahead, idle capture, release with updateEnmity, 10 capture steps (about 2.9 s apart). Skill legs: mob held 5 yalms, forced useMobAbility; reference scripts/burst_capture.py 25 fps requested (achieved 30.0 fps, max gap 38 ms), Kuluu capture_keydrive --burst 30 fps (achieved 29.9 to 30.0 fps, max gap 79 to 82 ms on the final runs); window raised first. Kuluu offsets estimated from request stamps (about 1 s), so timing is judged by presence and order. Spawn ids come from the zone mobs.yaml in the map container (data/zones/la_theine_plateau). Kuluu entity readback not used (kuluu-next-j48h).",
+ "families": {
+  "bat": {
+   "id": 17195063,
+   "skill": "392 Ultrasonics",
+   "result": "model, chase-in, hover and flap matched; ready sparkles and wave rings matched (first reference burst ran at 13 fps and was redone at 30 fps)"
+  },
+  "worm": {
+   "id": 17195049,
+   "skill": "426 Sandspin",
+   "result": "model, bobbing body, Goblin Weaver melee matched; whirl, hit flash and dust matched; sparse chase frames showed the Kuluu worm down in 8 of 10 samples, the dense leg shows it rising in both"
+  },
+  "orc": {
+   "id": 17195093,
+   "skill": "607 Slam Dunk",
+   "result": "model and melee matched; leap and landing dust matched; reference camera pitched up in the skill leg"
+  },
+  "bird": {
+   "id": 17195021,
+   "skill": "623 Wing Cutter",
+   "result": "model, dive and circling matched; slash rings and hit flash matched on the second run (first reference run did not fire the skill, discarded)"
+  }
+ },
+ "observations": [
+  "Kuluu chat box showed repeated 'Map markers: save failed (rename ... markers.json.tmp ...): No such file or directory (os error 2)' lines in the isolated profile; not scored here.",
+  "Kuluu frame gaps reached 190 to 210 ms in the first batch while other hosts ran paired trials; the repeat runs had 79 to 82 ms."
+ ],
+ "not_run": "skeleton (Skeleton_Warrior 17195047, skill 485), slow walk, damage and death reactions, Kuluu entity readback (kuluu-next-j48h).",
+ "cleanup": "Clients ended with /shutdown (PIDs 16171 and 20354 confirmed exited), local slot 0, ports and host reservation released."
+}
