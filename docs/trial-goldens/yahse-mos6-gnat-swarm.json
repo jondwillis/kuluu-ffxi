@@ -1,0 +1,14 @@
+{
+ "name": "yahse-mos6-gnat-swarm",
+ "specs": [
+  "player.position.x=session.self_pose.pos.x"
+ ],
+ "loose": false,
+ "tol": 0.3,
+ "note": "",
+ "recorded_at": 1796541391,
+ "ref": {
+  "player.position.x": 306.55
+ },
+ "ref_missing": []
+}

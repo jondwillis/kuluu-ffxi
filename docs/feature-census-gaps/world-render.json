@@ -1534,7 +1534,7 @@
    "owner_bead": "kuluu-next-dwfc.5.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "\"partial: survey-f8a8-w45 2026-12-02: Qufim hub pose paired from a downward camera, cloud drift not tested; Yahse mos1 skipped (weather gate, lock bundle 8nbt) | Earlier: open: not reached 2026-12-02 survey-fx2; needs clouds or sunshine in Yahse 260 | survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Yahse !pos -449 -2 363 260 shows forest canopy and no sky in either client; unpaired, needs an open-sky Yahse pose. | survey-131d-w115 2026-12-05, synthetic provider (not LSB-produced behaviour): ground poses -455.09 -3.0 366.35 and -456.01 -2.5 363.46 under clouds and sunshine show no cloud in either client; above-canopy probe unpaired, the reference lands on the floor (kuluu-next-dwfc.5.7.1). Cloud row still unpaired.\"",
+   "state": "scored survey-131d-w145 2026-12-06 (synthetic provider, not LSB-produced): mos1..mos8 are a ground gnat swarm. Pose mos6 !pos 306.55 0.6 300.05 260, Vana 10:30, weather 1: Kuluu draws about 10 specks, reference none (different, needs-fix kuluu-next-eaxi, medium confidence). Controls weather 0 and Vana 07:11 show none in both (matched).",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -1542,10 +1542,12 @@
    },
    "scorecard_rows": [
     "world-render: Qufim Island hub pose (-116,-2,428) ground view: dark terrain under the character alike",
-    "world-render: Yahse Hunting Grounds ground poses near the mos1 base (-455,-3,366) and (-456,-2.5,363), clouds and sunshine: ambient cloud under canopy"
+    "world-render: Yahse Hunting Grounds ground poses near the mos1 base (-455,-3,366) and (-456,-2.5,363), clouds and sunshine: ambient cloud under canopy",
+    "world-render: Yahse Hunting Grounds mos6 gnat swarm (!pos 306.55 0.6 300.05 260, Vana 10:30, weather 1): ambient 0x56 cloud with sec3 0x2C factor",
+    "world-render: Yahse mos6 gnat swarm controls: weather 0 and Vana 07:11 show no swarm"
    ],
    "needs": "kuluu-next-we3d",
-   "evidence": "docs/yahse-cloud-survey-131d-w115-20261205.json",
+   "evidence": "docs/yahse-mos6-gnat-swarm-survey-131d-w145-20261206.json",
    "bundle": "kuluu-next-8nbt",
    "blocker_note": "No cloud sprite visible in either client at close Yahse ground poses; a draw-log or effect_draws read of the 0x56 batch is the next route (kuluu-next-we3d)"
   },
