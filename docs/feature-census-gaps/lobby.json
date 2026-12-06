@@ -76,14 +76,19 @@
    "basis": "Residual of 'Character creation on another race, other worlds and Gold World Pass' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
    "existing_row": null,
    "residual_of": "lobby: Character creation on another race, other worlds and Gold World Pass",
-   "reachability": "xi-trial has one world; request 0x21 forwards to it. Needs a provider that answers 0x21 and 0x22 for a fake world (kuluu-next-q8gx).",
-   "state": "open: survey-67d9-p89 2026-12-05 stopped before any launch: the only multi-world route is the lobby provider two-worlds.json on a local server, already run by survey-2xn8-w41 (reference reaches the Gold World Pass stage, Enter shows FFXI-3322 with no 0x22 sent, also with no provider). Same fixture, same local server; the cause is the open trace kuluu-next-f6s0.32.15. No new evidence, no rebuild, no leases taken.",
+   "reachability": "Local lock server slot plus scripts/lobby_provider.py two-worlds.json; reference needs --game with PlayOnlineViewer/data/dic beside it (kuluu-next-f6s0.32.15).",
+   "state": "scored 2026-12-05 (survey-67d9-p90): paired on a local slot with lobby_provider two-worlds.json and the Viewer-dictionary namespace. Both rows differ and need a fix (kuluu-next-7m8.27.1.1). The reference sends 0x1F 0.41 s after the provider 0x21 reply; Kuluu sends none.",
    "triage": {
     "fixture_group": "lobby-roster",
     "provider": "synthetic-provider",
     "reachable_on_xi_trial": "no until a synthetic lobby provider answers 0x21/0x22",
     "staging": "Synthetic lobby provider with a second world accepting creation."
-   }
+   },
+   "evidence": "docs/lobby-create-second-world-paired-observations-survey-67d9-p90-20261205.json",
+   "scorecard_rows": [
+    "lobby: Create Character on a second world: the chosen world name travels in 0x22 and the new roster row shows that world, Level 1 and Area unknown",
+    "lobby: Create Character: the 0x22 name check is sent when the pass stage ends, before the nation stage; 0x21 follows Yes at the Register confirm"
+   ]
   },
   {
    "family": "lobby",

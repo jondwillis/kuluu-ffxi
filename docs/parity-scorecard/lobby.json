@@ -1024,6 +1024,26 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference fades in the title backdrop over 0.7 s, shows 'Resolving PlayOnline handle associations.' with a progress bar over it, then fades it out before the world. Kuluu cuts to a plain dark 'Selecting' panel and black, with no backdrop or progress text."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character on a second world: the chosen world name travels in 0x22 and the new roster row shows that world, Level 1 and Area unknown",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1.1",
+   "evidence": "docs/lobby-create-second-world-paired-observations-survey-67d9-p90-20261205.json; artifacts/survey-67d9-p90/ (ref-c7..c20_ref.png, k-c1..c11_kuluu.png, lp-ref.jsonl, lp-kuluu.jsonl); 2026-12-05 survey-67d9-p90, pin 4cb22de, game 30261102_0 with Viewer dictionaries, baseline, local slot 1 with scripts/lobby_provider.py two-worlds fixture",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: the world stage picks Kuluutwo, c2s 0x22 carries world_name Kuluutwo, the provider creates the character on world 2 and the roster shows Zqwvab with World Kuluutwo, Hume Male, Warrior, Level 1, Area unknown. Kuluu: no world stage, 0x22 world_name is empty, the character lands on world 2 only because the fixture sets create.world_id, and its roster row reads '[3] Zqwvab (id 14)' with no world. Kuluu cannot choose a world."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Create Character: the 0x22 name check is sent when the pass stage ends, before the nation stage; 0x21 follows Yes at the Register confirm",
+   "status": "different",
+   "bead": "kuluu-next-7m8.27.1.1",
+   "evidence": "docs/lobby-create-second-world-paired-observations-survey-67d9-p90-20261205.json; artifacts/survey-67d9-p90/ (ref-c7..c20_ref.png, k-c1..c11_kuluu.png, lp-ref.jsonl, lp-kuluu.jsonl); 2026-12-05 survey-67d9-p90, pin 4cb22de, game 30261102_0 with Viewer dictionaries, baseline, local slot 1 with scripts/lobby_provider.py two-worlds fixture",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: 0x22 is sent at Enter on the pass stage, then the nation stage opens, and 0x21 is sent only after Yes at 'Register \"<name>\" and begin play?'. A name or pass refusal therefore appears before the nation stage. Kuluu: Create opens the Register confirm with nothing sent; Yes sends 0x22 and 0x21 4 ms apart, so a refusal could only appear after Yes. Refusal replies were not exercised."
   }
  ]
 }

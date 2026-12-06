@@ -1,0 +1,31 @@
+{
+ "member_bead": "kuluu-next-f6s0.32",
+ "date": "2026-12-05",
+ "actor": "survey-67d9-p90",
+ "label": "synthetic provider (lobby_provider.py two-worlds.json answers 0x22 and 0x21 locally; not LSB-produced behaviour)",
+ "identities": {
+  "host": "JonathaMini8044.lan",
+  "server": "local lock server slot 1 (client ports 57441,57440,57011,57012), released; provider on 54310..54313",
+  "reference": "pin 4cb22de, baseline profile, in-tree reference/xi-on-anything with --accept-agreement, control port 54300, --game artifacts/survey-67d9-w35/pg/30261102_0 (PlayOnlineViewer/data/dic/entryz.dic beside it)",
+  "kuluu": "target/idx-pool-1/debug/kuluu (sha256 b7ae970b22116b3d) built from main 603dd5b9, --menu-profile baseline --graphics-profile saved, key-drive 54320",
+  "accounts": "reference xssv3ref1114 (account slot 1010, Surveythrr), Kuluu xssv3nat1114 (slot 1011, Surveythrn); provider roster only, no database write",
+  "restoration": "reference ended by reference_stop.py stop on its PID (its /shutdown was ignored at the title, then SIGTERM after the wait); it had logged out to the roster first, so no character stayed in zone and no accounts_sessions reset was needed for a lobby exit; Kuluu ended by SIGTERM after logout to the roster; provider stopped by PID; local slot released"
+ },
+ "scenarios": [
+  {
+   "id": "L2",
+   "scenario": "Create Character on the second world (Kuluutwo), empty Gold World Pass, name Zqwvab, Hume male, Warrior, Medium size, San d'Oria",
+   "reference": "No FFXI-3322 box with the Viewer dictionaries. Stages race, face, hair, size, job, name, world (Kuluuone, Kuluutwo), pass, nation, Register. Enter at the pass stage sends c2s 0x22 (provider line: local cmd=0x22 reply=ok name=Zqwvab world_name=Kuluutwo) and the nation stage opens. Enter on the nation shows Register \"Zqwvab\" and begin play? with the cursor on No (orange). No returns to the nation stage and sends nothing. Left then Enter (Yes) sends c2s 0x21 (local reply ok, content_id 900901, world_id 2, info_bytes 96) and shows 'Player data registered.' OK. 0.4 s after the 0x21 reply the reference sends view 0x1F, reconnects, and reads a new 0x20 that lists Zqwvab. The roster shows Zqwvab with World Kuluutwo, Race Hume Male, Job Warrior, Level 1, Area unknown, and 'No. of characters registered: 3 (13 more characters can be made.)'. One Enter after OK sends 0x07 for the synthetic row.",
+   "kuluu": "Create character is one form (name, race, job, nation, build, face, hair) with no world stage and no Gold World Pass field. Create opens Register \"Zqwvab\" and begin play? with the cursor on No and sends nothing; No returns to the form. Yes sends c2s 0x22 (world_name null) and, 4 ms later, c2s 0x21 (world_id 2 from the fixture create.world_id, info_bytes 16), then 'Player data registered.' OK. Kuluu reconnects (auth, view, data, 0x26) with no 0x1F and reads a new 0x20 that lists Zqwvab. After OK it sends 0x07 by itself 13 s later and enters the world as the aliased first character, with no roster step. The roster after /logout shows '[3] Zqwvab (id 14)' with no world, race, job, level or area.",
+   "result": "different. The wire contract (world name in 0x22, 0x22 at the end of the pass stage) and the roster row world are rows needing a fix; see scorecard rows 'Create Character on a second world: ...' in docs/parity-scorecard/lobby.json",
+   "frames": "artifacts/survey-67d9-p90/ref-c1..c20_ref.png, k-c1..c11_kuluu.png",
+   "logs": "artifacts/survey-67d9-p90/lp-ref.jsonl, lp-kuluu.jsonl"
+  }
+ ],
+ "answers": {
+  "0x1F after the provider 0x21 reply": "Yes. The reference sent c2s 0x1F 0.41 s after the provider's local 0x21 OK, then a new 0x26/0x05 session and a data 0x03 that returned the 0x20 with Zqwvab. Kuluu sends no 0x1F; it opens new auth, view and data connections and sends 0xA1 over data (the same path as its first login).",
+  "key_pad": "The reference log has two key_pad lines (drift 2, then 0) right after the 0x1F. No key_drift and no key_pad_timeout line appears in either log, so the zone-in is valid.",
+  "name_check": "With the Viewer dictionaries the reference name check passes and 0x22 is sent. This confirms the kuluu-next-f6s0.32.15 cause."
+ },
+ "not_run": "Negative control without --game (3322 with no 0x22) was not repeated; the f6s0.32.15 trace stands. Error replies from the provider (0x6E/0x6F/0x76/0x77) were not exercised. After OK the reference screen before the Enter was a loading scene in the capture (ref-c15); whether it was the roster or a confirm was not seen. The existing matched row for direct world entry after Yes stays on the November LSB trial."
+}
