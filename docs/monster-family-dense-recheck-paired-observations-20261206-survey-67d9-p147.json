@@ -1,0 +1,123 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.32"
+ ],
+ "actor": "survey-67d9-p147",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "baseline profile, game 30261102_0, control port 54940",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 54941",
+  "accounts": "xsjwref1102 and xsjwnat1102 (leased pair jwref1102, jwnat1102)",
+  "notes": [
+   "One synmob seed in Cirdas Caverns (270) with --no-restart and one map restart before any client launched; model changed per group by UPDATE mob_pools SET modelid WHERE poolid=990270; both clients re-zoned through 230 between groups. No client error, no relaunch.",
+   "Dense method: chase 8 s, damage 8 s and death 16 s captured at 15 fps (about 150, 150 and 290 frames per side); whitescan over every frame (fraction of pixels with min(R,G,B) above 225 in a 700x440 crop, frame counts above 0.02) plus eye checks of every third frame in the hit phase.",
+   "Whitescan misses small bodies (bomb) and cannot separate naturally white bodies (wamoura); those rows were scored by eye and say so.",
+   "Both clients ended with /shutdown, PIDs confirmed gone; server released by lock release (database restore), leases and reservation released."
+  ]
+ },
+ "method": "Per group: zone-in, kill earlier corpses, synmob, NO_MOVE, setUnkillable(true), place at the listed distance, idle, chase, engage, death; capture_windows.py at 15 fps; whitescan of every frame.",
+ "groups": {
+  "orc_s2036": {
+   "model": "orc_s Orcish_Chasseur, synmob model 2036, zone 270 stand-in at 6 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Dense whitescan (15 fps, every frame of damage, chase and death): 17 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match."
+  },
+  "yagudo_s2076": {
+   "model": "yagudo_s Yagudo_Sentinel_past, synmob model 2076, zone 270 stand-in at 6 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Dense whitescan (15 fps, every frame of damage, chase and death): 13 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match."
+  },
+  "rockfin2505": {
+   "model": "rockfin Tchakka, synmob model 2505, zone 270 stand-in at 6 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Dense whitescan (15 fps, every frame of damage, chase and death): 20 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match."
+  },
+  "lucani2943": {
+   "model": "lucani, synmob model 2943, zone 270 stand-in at 6 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Dense whitescan (15 fps, every frame of damage, chase and death): 11 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match."
+  },
+  "ruszor2206": {
+   "model": "ruszor Ruszor_Large, synmob model 2206, zone 270 stand-in at 9 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Only 3 frames pass the 0.02 white threshold because the large body is mostly outside the crop. By eye, a solid white body fills the top of the frame in the hit frames (damage frames 84 to 93); the reference shows the dark body without white. Chase, melee and the body left at death otherwise match."
+  },
+  "blue_sahagin1299": {
+   "model": "blue_sahagin, synmob model 1299, zone 270 stand-in at 6 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Dense whitescan (15 fps, every frame of damage, chase and death): 15 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match."
+  },
+  "bomb282": {
+   "model": "bomb, synmob model 282, zone 270 stand-in at 6 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "The body is small, so the whitescan finds 0 frames (below 0.02 of the crop). By eye, Kuluu draws a solid white silhouette of the bomb in damage frames about 40 to 70 and the reference never does (checked on every third frame). Chase, melee and the body left at death otherwise match."
+  },
+  "snapweed2552": {
+   "model": "snapweed, synmob model 2552, zone 270 stand-in at 5 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Dense whitescan (15 fps, every frame of damage, chase and death): 11 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match."
+  },
+  "general1867": {
+   "model": "general, synmob model 1867, zone 270 stand-in at 9 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "The body stands mostly above the crop, so the whitescan finds 0 frames. By eye, a white silhouette fragment shows at the top-left of the Kuluu frame in damage frames about 66 to 90; the same area in the reference stays dark. Partial view, so the score rests on the visible part. Chase, melee and the body left at death otherwise match."
+  },
+  "wamoura1808": {
+   "model": "wamoura, synmob model 1808, zone 270 stand-in at 6 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "The wamoura body is naturally cream, so the whitescan counts both sides (216 reference, 224 Kuluu) and cannot decide. By eye, Kuluu shows the whole body and wings as a solid white silhouette in damage frames about 60 to 90; the reference keeps its red and cream texture. Chase, melee and the body left at death otherwise match."
+  },
+  "shadow42": {
+   "model": "shadow, synmob model 42, zone 270 stand-in at 6 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Dense whitescan (15 fps, every frame of damage, chase and death): 15 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match."
+  },
+  "alexander1834": {
+   "model": "alexander, synmob model 1834, zone 270 stand-in at 12 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Dense whitescan (15 fps, every frame of damage, chase and death): 19 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match."
+  },
+  "dvergr1839": {
+   "model": "dvergr, synmob model 1839, zone 270 stand-in at 8 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Dense whitescan (15 fps, every frame of damage, chase and death): 17 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match."
+  },
+  "naraka2065": {
+   "model": "naraka, synmob model 2065, zone 270 stand-in at 8 yalms",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.32",
+   "observation": "Dense whitescan (15 fps, every frame of damage, chase and death): 18 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match."
+  }
+ },
+ "not_run": "Not re-paired: blue_sahagin 3184, bomb 283, snapweed 2704, qiqirn 1581, triple_cog 1820, siren 2611, skeleton 2103, fluturini 2541, orc_s 627 (cap of 14 groups)"
+}
