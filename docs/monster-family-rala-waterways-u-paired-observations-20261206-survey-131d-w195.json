@@ -1,0 +1,34 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.17",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.21",
+  "kuluu-next-w7r7.25"
+ ],
+ "actor": "survey-131d-w195",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (local slot 2; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de1 baseline, game 30261102_0",
+  "kuluu": "target/debug/kuluu saved profile"
+ },
+ "method": "Rala Waterways [U] (259) is an instanced zone: !zone 259 and !pos x y z 259 both landed both characters in Rala Waterways (258), so the five skeleton groups were paired in Caedarva Mire (79), which has no mob_spawn_points rows. Each model was seeded with synmob and a map restart, both clients were relogged, hopped to zone 80 and back, then !synmob spawned a level 1 aggressive Synmob 4 yalms east. Captures about 2 s apart through melee, then GetMobByID(id):setHP(0) and captures through fall and removal, about 30 s after the death line. Contact sheets build/survey-131d-w195/keep/<tag>_ref.jpg and <tag>_kuluu.jpg (git-ignored).",
+ "results": {
+  "yggdreant 2510": "model, idle, melee, fall and removal matched",
+  "collared_lynx 2662": "model, idle, melee matched, nameplate lingers (w7r7.18)",
+  "humes Arciela 2670": "model, idle, melee matched, nameplate lingers (w7r7.18)",
+  "humes Morimar 2671": "Kuluu draws a flat opaque quad at the weapon (w7r7.25), nameplate lingers (w7r7.18)",
+  "humes Ingrid 2732": "model matched but Kuluu scene is dim, nameplate lingers (w7r7.18)"
+ },
+ "incidental": "The Kuluu chat log fills with 'Map markers: save failed (rename markers.json.tmp ... No such file or directory)' lines on every frame set; the Application Support/kuluu directory is missing on this host. Not scored.",
+ "unscored": {
+  "chase-in": "synmob spawns the mob already attacking",
+  "corpse fade": "not resolvable at 2 s spacing (w7r7.12)",
+  "forced skill": "not run",
+  "skeleton groups": "one model index per group paired; yggdreant 2511 and 2512, lynx 3109, Arciela 3074, Morimar 3108, Ingrid 2739 unpaired",
+  "zone": "real Rala Waterways [U] spawn positions and scripted actors not observed"
+ },
+ "cleanup": "clients ended by PID, local slot 2 released, leases released, reservation released, credentials deleted"
+}
