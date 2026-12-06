@@ -2194,7 +2194,7 @@
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-05: wire words matched (survey-67d9-p19). NPC rows 42-45 scored (survey-67d9-p74, p75) and allies rows 24-29 scored: 24-26, 28, 29 by survey-67d9-p75 and 27 by survey-67d9-p81 (docs/config-chat-filters-alliance-row27-paired-observations-survey-67d9-p81-20261205.json; alliance of two parties of two with headless partners, held Funguar with raised evasion synthetic). The reference hides the alliance member's lines under the rows once the Config menu closes, Kuluu hides none; all different needs-fix under kuluu-next-1yjl.20.2. Left: Campaign row 48 (not producible on LSB)",
+   "state": "scored 2026-12-05: wire words matched (survey-67d9-p19). NPC rows 42-45 scored (survey-67d9-p74, p75) and allies rows 24-29 scored: 24-26, 28, 29 by survey-67d9-p75 and 27 by survey-67d9-p81 (docs/config-chat-filters-alliance-row27-paired-observations-survey-67d9-p81-20261205.json; alliance of two parties of two with headless partners, held Funguar with raised evasion synthetic). The reference hides the alliance member's lines under the rows once the Config menu closes, Kuluu hides none; all different needs-fix under kuluu-next-1yjl.20.2; Campaign row 48 split to a residual",
    "basis": "Lot results and others' synthesis/fishing results stay in the open gap 'config: Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters'; these rows have no gap.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
@@ -2218,6 +2218,22 @@
     "provider": "client-local"
    },
    "feature_id": "config.config-chat-filters-allies-rows-24-29-np-33a06b"
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-1yjl.20",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Chat Filters: Campaign-Related Data (row 48) suppresses Campaign lines",
+   "basis": "Residual of 'Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data suppress their lines' after allies and NPC rows were scored (survey-67d9 2026-12-05).",
+   "existing_row": null,
+   "residual_of": "config: Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data suppress their lines",
+   "state": "open: shared LSB does not run Campaign, so no Campaign line reaches either client; needs a synthetic Campaign message fixture or a retail-only decision",
+   "triage": {
+    "fixture_group": "settings-bindings",
+    "provider": "client-local"
+   },
+   "needs": "kuluu-next-1yjl.20.3"
   },
   {
    "family": "config",
