@@ -191,7 +191,8 @@ pub use self_chat::*;
 // v106: ChatChannel::AssistJ and AssistE carry the Assist channel lines.
 // v107: SceneSnapshot.roe_active_log - the Records of Eminence log (s2c 0x111).
 // v108: CharStats carries the master level block of s2c 0x061.
-pub const PROTOCOL_VERSION: u32 = 108;
+// v109: ViewerEvent::ActorRoutineStarted - a server-started actor routine (s2c 0x038).
+pub const PROTOCOL_VERSION: u32 = 109;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3026,6 +3027,17 @@ pub enum ViewerEvent {
         mode: u8,
     },
 
+    /// Server-started actor routine (s2c 0x038 SCHEDULOR): run Scheduler routine
+    /// `key` on `actor_id`, aimed at `target_id`. It is not scoped to a cutscene.
+    /// `zone_id` is the zone the packet arrived in, for a routine that lives in
+    /// the zone DAT rather than in the actor's model.
+    ActorRoutineStarted {
+        actor_id: u32,
+        target_id: u32,
+        key: FourCc,
+        zone_id: u16,
+    },
+
     VanaTimeSynced {
         game_time: u32,
     },
@@ -3783,7 +3795,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 108;
+        const VERSION: u32 = 109;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

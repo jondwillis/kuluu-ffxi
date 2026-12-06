@@ -49,6 +49,8 @@ mod messages;
 pub use messages::*;
 mod map_schedulor;
 pub use map_schedulor::*;
+mod schedulor;
+pub use schedulor::*;
 mod weather;
 pub use weather::*;
 mod key_items;

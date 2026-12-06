@@ -623,6 +623,9 @@ pub mod s2c {
 
     pub const CHAR_STATUS: u16 = 0x037;
 
+    // GP_SERV_COMMAND_SCHEDULOR, vendor/server/src/map/packets/s2c/0x038_schedulor.h.
+    pub const SCHEDULOR: u16 = 0x038;
+
     // GP_SERV_COMMAND_MAPSCHEDULOR, vendor/server/src/map/packets/s2c/0x039_mapschedulor.h.
     pub const MAP_SCHEDULOR: u16 = 0x039;
 

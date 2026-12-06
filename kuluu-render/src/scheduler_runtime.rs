@@ -45,6 +45,10 @@ pub use object_close::close_opened_objects;
 mod model_condition_tests;
 mod routine_tasks;
 pub mod routine_tree;
+mod server_routine;
+#[cfg(not(target_arch = "wasm32"))]
+pub use server_routine::dispatch_server_actor_routines;
+pub use server_routine::ServerActorRoutinePlugin;
 use control_flow::{Branches, Guard};
 pub use routine_tree::RoutineTree;
 
@@ -2123,8 +2127,16 @@ impl ActionDatCache {
 fn load_action_dat(root: Option<Arc<ffxi_dat::DatRoot>>, file_id: u32) -> ParsedActionDat {
     let (schedulers, mut assets, report, cameras) =
         parse_action_bytes_reporting(&read_dat_bytes(root, file_id));
-    // An action requests its effect DAT on demand, after the zone load has finished.
-    assets.apply_d3m_load_context(EffectFileLoad::OutsideZoneLoad);
+    if ffxi_dat::zone_dat::is_zone_model_file(file_id) {
+        // A zone routine (s2c 0x038, the MAPSCHEDULOR cue) reads the zone's model DAT, which
+        // the zone load already read. Its unattached generators sit at their zone position,
+        // as the zone-DAT door directories' do.
+        assets.zone_space_unattached = true;
+        assets.apply_d3m_load_context(EffectFileLoad::ZoneLoad);
+    } else {
+        // An action requests its effect DAT on demand, after the zone load has finished.
+        assets.apply_d3m_load_context(EffectFileLoad::OutsideZoneLoad);
+    }
     report_effect_coverage(file_id, &report);
     ParsedActionDat {
         schedulers,
