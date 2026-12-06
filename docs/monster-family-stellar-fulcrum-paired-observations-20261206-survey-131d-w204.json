@@ -1,0 +1,35 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.26",
+  "kuluu-next-w7r7.29"
+ ],
+ "actor": "survey-131d-w204",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (local slot 0; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, control port 54620",
+  "kuluu": "target/debug/kuluu saved profile, key-drive 54621",
+  "accounts": "Surveyref and Surveynat from local slot 0 creds",
+  "zone": "Stellar Fulcrum (179), both characters player:setPos(-519,-33,1.08,0), HP mod 30000"
+ },
+ "method": "One synmob model at a time (map restart, both clients relogged, !zone 179, setPos, !synmob). Three idle captures, then setHP(0) on the dynamic mob id (17512448 to 17512453 were tried in turn because the id shifted between restarts) and 10 to 12 paired pair_drive captures about 2 s apart. Contact sheets are build/survey-131d-w204/keep/ (git-ignored); raw frames were deleted after each leg.",
+ "results": {
+  "galks 3010 Zeid": "matched model, idle, melee, death body; nameplate lingers (w7r7.18)",
+  "elvaan 3017 Prishe": "matched; nameplate lingers",
+  "humes 3011 Lion": "matched; nameplate lingers",
+  "humes 3034 Aldo": "matched; nameplate lingers",
+  "humes 32 Volker": "matched; nameplate lingers",
+  "belfrys 2351 Seed_Crystal": "differs: Kuluu black wedge and light shafts (w7r7.29, w7r7.26); nameplate lingers"
+ },
+ "unscored": {
+  "chase-in": "synmob spawns the mob already attacking",
+  "forced skill": "not run",
+  "corpse fade": "2 s spacing cannot resolve it (w7r7.12)",
+  "variants": "other model ids of each skeleton group not run",
+  "dense capture": "no 25-30 fps burst run",
+  "framing": "mob position and camera differed between clients, so sizes are not compared"
+ }
+}

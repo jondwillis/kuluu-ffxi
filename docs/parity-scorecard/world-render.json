@@ -8131,6 +8131,149 @@
    "evidence": "docs/monster-family-middle-paired-observations-20261206-survey-67d9-p141.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p141 2026-12-06",
    "reason_class": "needs-fix",
    "reason": "A small dark purple eft at 5 yalms. Same body, chase, melee and death remnant. In the damage phase one Kuluu frame draws the whole mob as a flat white or grey silhouette at the hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32)."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family galks (Zeid model 3010): model, idle and melee (Stellar Fulcrum, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-stellar-fulcrum-paired-observations-20261206-survey-131d-w204.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w204 2026-12-06",
+   "reason": "Same armoured galka body with a long curved blade, idle crouch, melee swings and a purple hit flash in both clients. synmob spawns the mob already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family galks (Zeid model 3010): death reaction and body removal (setHP 0, captures about 2 s apart, 20 s) (Stellar Fulcrum, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-stellar-fulcrum-paired-observations-20261206-survey-131d-w204.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w204 2026-12-06",
+   "reason": "Same fall and body removal in both clients. The reference removes the grey Synmob nameplate with the body; Kuluu keeps a faded nameplate at the corpse spot to the end of the capture. The corpse fade is not resolvable at 2 s spacing (kuluu-next-w7r7.12).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family elvaan (Prishe model 3017): model, idle and melee (Stellar Fulcrum, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-stellar-fulcrum-paired-observations-20261206-survey-131d-w204.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w204 2026-12-06",
+   "reason": "Same small white and purple robed figure that kneels, attacks and falls prone in both clients. synmob spawns the mob already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family elvaan (Prishe model 3017): death reaction and body removal (setHP 0, captures about 2 s apart, 20 s) (Stellar Fulcrum, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-stellar-fulcrum-paired-observations-20261206-survey-131d-w204.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w204 2026-12-06",
+   "reason": "Same fall and body removal in both clients. The reference removes the grey Synmob nameplate with the body; Kuluu keeps a faded nameplate at the corpse spot to the end of the capture. The corpse fade is not resolvable at 2 s spacing (kuluu-next-w7r7.12).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family humes_lion (Lion model 3011): model, idle and melee (Stellar Fulcrum, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-stellar-fulcrum-paired-observations-20261206-survey-131d-w204.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w204 2026-12-06",
+   "reason": "Same red-haired fighter in yellow with a kick and dagger melee in both clients. synmob spawns the mob already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family humes_lion (Lion model 3011): death reaction and body removal (setHP 0, captures about 2 s apart, 20 s) (Stellar Fulcrum, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-stellar-fulcrum-paired-observations-20261206-survey-131d-w204.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w204 2026-12-06",
+   "reason": "Same fall and body removal in both clients. The reference removes the grey Synmob nameplate with the body; Kuluu keeps a faded nameplate at the corpse spot to the end of the capture. The corpse fade is not resolvable at 2 s spacing (kuluu-next-w7r7.12).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family humes_aldo (Aldo model 3034): model, idle and melee (Stellar Fulcrum, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-stellar-fulcrum-paired-observations-20261206-survey-131d-w204.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w204 2026-12-06",
+   "reason": "Same grey-robed fighter with a red sash and a curved blade: idle, melee swing and fall in both clients. synmob spawns the mob already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family humes_aldo (Aldo model 3034): death reaction and body removal (setHP 0, captures about 2 s apart, 20 s) (Stellar Fulcrum, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-stellar-fulcrum-paired-observations-20261206-survey-131d-w204.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w204 2026-12-06",
+   "reason": "Same fall and body removal in both clients. The reference removes the grey Synmob nameplate with the body; Kuluu keeps a faded nameplate at the corpse spot to the end of the capture. The corpse fade is not resolvable at 2 s spacing (kuluu-next-w7r7.12).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family humes_volker (Volker model 32): model, idle and melee (Stellar Fulcrum, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-stellar-fulcrum-paired-observations-20261206-survey-131d-w204.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w204 2026-12-06",
+   "reason": "Same dark brown hunched figure at idle and during melee in both clients; two overlapping Synmob nameplates show in both. synmob spawns the mob already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family humes_volker (Volker model 32): death reaction and body removal (setHP 0, captures about 2 s apart, 20 s) (Stellar Fulcrum, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-stellar-fulcrum-paired-observations-20261206-survey-131d-w204.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w204 2026-12-06",
+   "reason": "Same fall and body removal in both clients. The reference removes the grey Synmob nameplate with the body; Kuluu keeps a faded nameplate at the corpse spot to the end of the capture. The corpse fade is not resolvable at 2 s spacing (kuluu-next-w7r7.12).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family belfrys (Seed_Crystal model 2351): model and idle (Stellar Fulcrum, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-stellar-fulcrum-paired-observations-20261206-survey-131d-w204.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w204 2026-12-06",
+   "reason": "Both draw a large pink translucent crystal, but Kuluu adds a flat black wedge beside it and green and violet light shafts that the reference does not draw (reference shows a pulsing cyan and pink glow on the crystal only). Camera framing of the mob also differs, so size is not scored.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.29",
+    "kuluu-next-w7r7.26"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family belfrys (Seed_Crystal model 2351): death reaction and body removal (setHP 0, captures about 2 s apart, 20 s) (Stellar Fulcrum, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-stellar-fulcrum-paired-observations-20261206-survey-131d-w204.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w204 2026-12-06",
+   "reason": "The crystal vanishes in both clients. The reference drops the Synmob nameplate with it; Kuluu keeps a faded nameplate stub at the screen edge to the end. The black wedge also remains until the crystal is removed in Kuluu.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18",
+    "kuluu-next-w7r7.29"
+   ]
   }
  ]
 }
