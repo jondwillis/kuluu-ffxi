@@ -377,3 +377,13 @@ Summary: 74 zones, 146 species. 28 species paired (7 zones fully paired). 107 sp
 - Lesson: killed synmob corpses with `setUnkillable(true)` stay in the zone. Clear them with `setUnkillable(false)` and `setHP(0)` before each group, or a stale body shows in both views.
 - Lesson: after a chase and engage phase the Kuluu camera yaw differs from the reference. `setPos(x,y,z,203)` on both characters gives equal views.
 - Not run: Alexander body 1834, the unclassified Provenance group, and the model variants listed in the evidence file.
+
+## 24. mamook, halvung, feiyin, escha_zitah, dho_gates (survey-67d9-p141, 2026-12-06)
+
+- Evidence: `docs/monster-family-middle-paired-observations-20261206-survey-67d9-p141.json`. Label `synthetic provider (not LSB-produced behaviour)`.
+- 12 species paired through synmob in Cirdas Caverns (270), one seed and one restart: blue_sahagin 1299, yellow_sahagin 1301, warrior 1863, bomb 282, general 1867, wamoura 1808, shadow 42, mosquito 2919, snapweed 2550, yztarg 2195, craklaw 2555, eft 1350. Drop them from the remaining list.
+- Matched: blue_sahagin, bomb, general, wamoura, shadow.
+- Different, needs-fix `kuluu-next-w7r7.32`: yellow_sahagin, warrior, mosquito, snapweed, yztarg, craklaw, eft. Kuluu draws a flat white or grey silhouette in one or two melee-hit frames; the reference draws the body.
+- The silhouette shows in 1 or 2 of about 80 Kuluu frames per group. A matched group may also carry it; this is a sampling limit.
+- Not run: model variants listed in the evidence file and the unclassified dho_gates group.
+- A group took about 2.5 min once the fixture ran. The zone-hop loop can time out on the first hop after a cold map: rerun it.

@@ -1,0 +1,86 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.32"
+ ],
+ "actor": "survey-67d9-p141",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 1, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54864",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 54865",
+  "accounts": "xssv4ref1114 (Surveyfour) and xssv4nat1114 (Surveyfoun), leased pair sv4ref1114 and sv4nat1114, local slot 1 credentials",
+  "notes": [
+   "One synmob seed in Cirdas Caverns (270) and one map restart before any client launched; the model was changed per group with UPDATE mob_pools SET modelid WHERE poolid=990270, and both clients re-zoned through 230 between groups.",
+   "!togglegm state unchanged from the saved pair. Before each group both characters were set to setPos(-180,30,-314,203); the mob was placed north of the pair and was visible in both before scoring.",
+   "The first group failed its zone hop on a cold map (reference still in 230 when the zonein loop timed out); the rerun passed with no relaunch. Neither client needed a relaunch.",
+   "Both clients ended with /shutdown and PIDs confirmed gone. Local slot 1, leases and the host reservation were released."
+  ]
+ },
+ "method": "Per group: zone-in, kill earlier synmob corpses, synmob, NO_MOVE, setUnkillable(true), place 5 to 9 yalms, idle 3 s at 2 fps, chase 10 s, engage 8 s, death 16 s at 10 fps with capture_windows.py, per-window crops in comp2.jpg (build/survey-67d9-p141/<group>/comp2.jpg, git-ignored). Six frames per phase were compared by eye.",
+ "groups": {
+  "blue_sahagin (Mamook Mamool_Ja_Diver 17043598, synmob model 1299, zone 270 stand-in)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "A blue winged lizard-like body at 6 yalms. Same body in idle, chase arrival, melee with the purple burst and the same collapse at death in both clients. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18). Variants 3184 and 3571 were not run."
+  },
+  "yellow_sahagin (Mamook Mamool_Ja_Frogman 17043594, synmob model 1301, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "Same small dark spear-carrying body, chase, melee and collapse. In the damage phase one Kuluu frame draws the whole mob as a flat white or grey silhouette at the hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32). Bead kuluu-next-w7r7.32."
+  },
+  "warrior (Mamook Gulool_Ja_Ja 17043875, synmob model 1863, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "Same large red armored body with the axe at 9 yalms, same chase, melee and collapse. In the damage phase one Kuluu frame draws the whole mob as a flat white or grey silhouette at the hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32). Variant 3567 was not run. Bead kuluu-next-w7r7.32."
+  },
+  "bomb (Halvung Friars_Lantern_Grow 17031369, synmob model 282, zone 270 stand-in)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "A small red lantern bomb at 6 yalms. Same body, chase, melee with damage numbers and the same dead remnant in both clients. Variant 283 was not run."
+  },
+  "general (Halvung Gurfurlur_the_Menacing 17031592, synmob model 1867, zone 270 stand-in)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "A large brown ogre-like body at 9 yalms. Same body entering from the top in chase, same melee and the same body lying on the ground at death in both clients. Variant 3572 was not run."
+  },
+  "wamoura (Halvung Wamoura 17031335, synmob model 1808, zone 270 stand-in)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "A giant red and cream winged insect that fills the frame from the top at 6 yalms. Same wings, chase, melee and the same collapsed wing pile at death in both clients. Variant 1809 was not run."
+  },
+  "shadow (Feiyin Shadow_war 17612870, synmob model 42, zone 270 stand-in)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "A dark hooded human-sized figure at 6 yalms. Same body, chase, melee with the hit burst, and the same fade at death in both clients. Models 64 and 200 (rng and blm groups) were not run."
+  },
+  "mosquito (Escha - Zi'Tah Eschan_Mosquito 17957272, synmob model 2919, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "A small dark winged insect at 5 yalms; same body, chase, melee and death remnant. In the damage phase one Kuluu frame draws the whole mob as a flat white or grey silhouette at the hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32). Bead kuluu-next-w7r7.32."
+  },
+  "snapweed (Escha - Zi'Tah Eschan_Snapweed 17957045, synmob model 2550, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "A green plant with leaves at 5 yalms; same body, chase and death remnant. In the damage phase one Kuluu frame draws the whole mob as a flat white or grey silhouette at the hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32). Variants 2551, 2552 and 2704 were not run. Bead kuluu-next-w7r7.32."
+  },
+  "yztarg (Escha - Zi'Tah Eschan_Yztarg 17957224, synmob model 2195, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "A huge white furred beast with purple claws at 6 yalms. Same body, chase, melee and the same collapsed body at death. In the damage phase one Kuluu frame draws the whole mob as a flat white or grey silhouette at the hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32). Variant 2922 was not run. Bead kuluu-next-w7r7.32."
+  },
+  "craklaw (Dho Gates Surly_Craklaw 17891460, synmob model 2555, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "A blue armored crab at 6 yalms. Same body, chase, melee with the purple burst and the same body at death. In the damage phase one Kuluu frame draws the whole mob as a flat white or grey silhouette at the hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32). Variants 2556 and 2557 were not run. Bead kuluu-next-w7r7.32."
+  },
+  "eft (Dho Gates Unyielding_Tarichuk 17891365, synmob model 1350, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "A small dark purple eft at 5 yalms. Same body, chase, melee and death remnant. In the damage phase one Kuluu frame draws the whole mob as a flat white or grey silhouette at the hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32). Bead kuluu-next-w7r7.32."
+  }
+ },
+ "not_run": "Variants 3184, 3571 (blue_sahagin), 283 (bomb), 3567, 1809, 3572, 2551, 2552, 2704, 2922, 2556, 2557, shadow models 64 and 200, and the unclassified dho_gates group. The white silhouette appears in one or two of about 80 Kuluu frames per group, so groups scored matched may carry it too (a sampling limit)."
+}
