@@ -1,0 +1,41 @@
+{
+  "survey": "survey-131d-w221",
+  "date": "2026-12-06",
+  "bead": "kuluu-next-f6s0.32.7.4",
+  "identity": {
+    "host": "MacBookPro.lan",
+    "reference": "build/reference-november, pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, control port 54621, --accept-agreement",
+    "server": "local ephemeral lock-server copy slot 0, synthetic overlay ancestry-moogle-talk-479-480 (synS 3, synU 99, look words 0,8,8,8,8,0,0,10). Character Surveyref (char 9) placed at (52, 8.5, -223.5) in Port Bastok (zone 236). Position unchanged afterwards. Server released afterwards.",
+    "method": "Reference logs no successful file opens. FFXI_RECOMP_TRACE=1 prints every API call with pointer arguments and wrote 3.8 GB in one minute (deleted), so it is not usable. Instead every ROM*/ DAT in the install had its access time reset to 2020-01-01, then the event ran, then files with a newer access time were listed (find -newerat). Set membership is reliable; the access-time seconds are not (APFS coalesces them). File ids come from the install FTABLE/VTABLE tables (root FTABLE for ROM, FTABLEn for ROMn). Fade timing comes from the mean luminance of 64x36 screenshots taken about every 0.1 to 0.25 s. Camera rows come from FFXI_MOTIONLOG. Scratch: build/survey-131d-w221 (not committed)."
+  },
+  "scene_map_744": {
+    "answer": "Scene geometry is the zone-300 model DAT: file id 83935 (zone id 300 + 83635), ROM/1/5.DAT, 6315264 bytes, sha256 6726bdcaa3a94b335f982416a8000fce20a64d1c8dfb089fe7787b4cee16f997, chunk types include 0x1c (zone mesh) and 0x2e (140 named mesh blocks) like Port Bastok ROM/1/36.DAT (file id 336 = 236 + 100).",
+    "operand_meaning": "The 0x34 operand 744 is not the zone id and not a file id: 744 + 83635 = 84379 has no entry in VTABLE/FTABLE. The scene zone id 300 is a constant of the 0x34 handler (static reading, evidence only: the handler stores 0x12c as the pending zone). The operand is passed to a separate per-area parameter routine (static reading: values from 0x21c up take its high-id branch). So 744 selects area parameters (lighting, fog and clipping presets); the geometry does not depend on it. The observed meadow lighting is bright daylight while the zone clock is held at 11:00.",
+    "evidence_entry_pass": "In two entry passes ROM/1/5.DAT (id 83935) and the Port Bastok event DAT ROM/21/45.DAT (id 6056 = 5820 + 236) were first read together at event start; ROM/1/36.DAT (Port Bastok) was not re-read at entry. Other DATs read at the same time were Moogle/event support and race or gear model files (ids 7052 to 7888, 23176, 24516, 30904, 31004, 1382, 71168 and in one pass 2645, 1916), not a second zone-sized file. First pass also read ids 74 (ROM/118/107.DAT, 20971520 bytes) and two ROM3 files (ROM3/0/1.DAT and ROM3/0/48.DAT, ids 102 and 641): first-use loads, not read in the second pass, role not identified.",
+    "evidence_exit_pass": "On exit ROM/1/36.DAT (Port Bastok zone model, id 336) is read again together with about 100 zone support DATs (ROM/122..ROM/186, ROM/32, ROM/33, ROM/56, ROM/57, ROM/61, ROM/71, ROM/72). The 0x35 reload therefore re-reads the zone model and its resources from disk or cache; entity state is kept (the entity list, chat log and Moogle target are unchanged)."
+  },
+  "scene_camera_and_player": {
+    "player": "Alone in the scene, standing at the scene origin, heading 0 (state reports heading 0 during the scene), facing the camera. The control state and entity list keep the stale Port Bastok position (52, 8.5, -223.5) while the scene runs, so use the motion log for scene geometry.",
+    "camera_rows": "FFXI_MOTIONLOG row: time, 0, player x y z, eye x y z, target x y z, flag. Before the event: eye (52, 5.8601, -219.5), target (52, 7.36, -223.5) (4 yalms behind the player). At scene start: eye (0, -1.7, 0), target (0, -1.7, 1.0), held for about 3.3 s (black/load). Then the eye eases in 15 frames (about 0.5 s at 30 FPS) to (3.1685, -1.2858, -0.0607) with target (0.0002, -1.2812, -0.0706): 3.17 yalms in front of the player along +x, at 1.29 yalms height (FFXI y is negative up), horizon pitch, looking back at the player's chest and face. It stays there while the menu runs. Row timestamps: scene start 244347.815, ease begins 244351.09, settled 244351.57.",
+    "camera_toggle_row": "Not re-observed here; w140 records the pulled-back full-body shot. The research gives offset (4.0, -1.2, 0).",
+    "after_exit": "A reset row eye (-4, -2, 0) target (0, -0.5, 0) then (0,-1.7,0)->(0,-1.7,1) rows, then the chase camera returns: eye (52, 6.4361, -219.5), target (52, 7.36, -223.5). The pre-event eye height was 5.8601, so the restored chase pitch differs by a small default reset; the position and target match.",
+    "scene_look": "Frames in build/survey-131d-w221/shots (not committed) and docs/ancestry-moogle-survey-131d-w140-20261205.json: open green meadow, a fenced tree to the right, rocky mesas left and right on the horizon, cirrus cloud sky, bright noon light. No Port Bastok geometry, no Moogle and no other entities draw; HUD windows, chat log and the menu window draw normally."
+  },
+  "fades": {
+    "entry": "Enter on the fifth dialogue line: screen luminance 48.6 to 7.5 in about 0.7 s (fade out), black for about 6 s while the scene loads, then 18 to 124 in about 1.0 s (fade in). The Race Change menu opens as the fade-in ends. Dialogue state is a talk menu (rem4li2) until the fade starts.",
+    "exit_no_edits": "Choose Exit: luminance 93 to 9 in about 0.9 s (fade to black), black for about 8.7 s while the zone model reloads (0x35), then 9 to 64 over about 2.1 s (fade in) onto the Port Bastok view with the Moogle and the player in the original place. The fade-in rises from black, not from white.",
+    "uncertainty": "Luminance of a downscaled screenshot is a proxy for the fade curve; the ramp shape (linear versus eased) is not measured finely. Black durations depend on host load and disk cache. The fade-out was seen with the first load slower than the second (id 74 and ROM3 files, first pass only)."
+  },
+  "what_0x35_restores": [
+    "Zone 236 map model (ROM/1/36.DAT) and its resources are loaded again; the scene zone 300 stops drawing.",
+    "Entity state is kept: entity list, positions, target, chat log and HUD are unchanged; the Moogle draws again.",
+    "Player returns to the pre-event position and the chase camera (eye 4 yalms behind, small pitch reset).",
+    "The zone clock hold is lifted by 0x78 (clock covered by w140 and w220)."
+  ],
+  "unobserved": [
+    "What area parameters 744 sets (fog colour and distance, clip, ambient, light) beyond the bright meadow look; no paired readback of the scene light record was taken.",
+    "Zone change or cancel during the scene.",
+    "Ids 74, 102 and 641 first-use loads: role not identified."
+  ],
+  "cleanup": "Reference exited through /shutdown (reference_stop.py, no SIGTERM needed on the second launch; the first launch was killed by PID after a runaway trace log and the second login waited out the stale session). Local server slot 0 released. Character char_look and position unchanged. Access times of game-install DATs are reset to 2020 or newer reads; contents untouched."
+}
