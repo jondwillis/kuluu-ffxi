@@ -8068,11 +8068,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family blue_sahagin (Mamook Mamool_Ja_Diver 17043598, synmob model 1299, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-middle-paired-observations-20261206-survey-67d9-p141.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p141 2026-12-06",
-   "reason_class": null,
-   "reason": "A blue winged lizard-like body at 6 yalms. Same body in idle, chase arrival, melee with the purple burst and the same collapse at death in both clients. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18). Variants 3184 and 3571 were not run."
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-middle-paired-observations-20261206-survey-67d9-p141.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p141 2026-12-06 | docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json survey-67d9-p147 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A blue winged lizard-like body at 6 yalms. Same body in idle, chase arrival, melee with the purple burst and the same collapse at death in both clients. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18). Variants 3184 and 3571 were not run. 2026-12-06 dense re-check (survey-67d9-p147, 15 fps, synmob zone 270 at 6 yalms): Dense whitescan (15 fps, every frame of damage, chase and death): 15 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different."
   },
   {
    "family": "world-render",
@@ -8095,38 +8095,38 @@
   {
    "family": "world-render",
    "scenario": "Monster family bomb (Halvung Friars_Lantern_Grow 17031369, synmob model 282, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-middle-paired-observations-20261206-survey-67d9-p141.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p141 2026-12-06",
-   "reason_class": null,
-   "reason": "A small red lantern bomb at 6 yalms. Same body, chase, melee with damage numbers and the same dead remnant in both clients. Variant 283 was not run."
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-middle-paired-observations-20261206-survey-67d9-p141.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p141 2026-12-06 | docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json survey-67d9-p147 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A small red lantern bomb at 6 yalms. Same body, chase, melee with damage numbers and the same dead remnant in both clients. Variant 283 was not run. 2026-12-06 dense re-check (survey-67d9-p147, 15 fps, synmob zone 270 at 6 yalms): The body is small, so the whitescan finds 0 frames (below 0.02 of the crop). By eye, Kuluu draws a solid white silhouette of the bomb in damage frames about 40 to 70 and the reference never does (checked on every third frame). Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different."
   },
   {
    "family": "world-render",
    "scenario": "Monster family general (Halvung Gurfurlur_the_Menacing 17031592, synmob model 1867, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-middle-paired-observations-20261206-survey-67d9-p141.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p141 2026-12-06",
-   "reason_class": null,
-   "reason": "A large brown ogre-like body at 9 yalms. Same body entering from the top in chase, same melee and the same body lying on the ground at death in both clients. Variant 3572 was not run."
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-middle-paired-observations-20261206-survey-67d9-p141.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p141 2026-12-06 | docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json survey-67d9-p147 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A large brown ogre-like body at 9 yalms. Same body entering from the top in chase, same melee and the same body lying on the ground at death in both clients. Variant 3572 was not run. 2026-12-06 dense re-check (survey-67d9-p147, 15 fps, synmob zone 270 at 9 yalms): The body stands mostly above the crop, so the whitescan finds 0 frames. By eye, a white silhouette fragment shows at the top-left of the Kuluu frame in damage frames about 66 to 90; the same area in the reference stays dark. Partial view, so the score rests on the visible part. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different."
   },
   {
    "family": "world-render",
    "scenario": "Monster family wamoura (Halvung Wamoura 17031335, synmob model 1808, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-middle-paired-observations-20261206-survey-67d9-p141.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p141 2026-12-06",
-   "reason_class": null,
-   "reason": "A giant red and cream winged insect that fills the frame from the top at 6 yalms. Same wings, chase, melee and the same collapsed wing pile at death in both clients. Variant 1809 was not run."
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-middle-paired-observations-20261206-survey-67d9-p141.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p141 2026-12-06 | docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json survey-67d9-p147 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A giant red and cream winged insect that fills the frame from the top at 6 yalms. Same wings, chase, melee and the same collapsed wing pile at death in both clients. Variant 1809 was not run. 2026-12-06 dense re-check (survey-67d9-p147, 15 fps, synmob zone 270 at 6 yalms): The wamoura body is naturally cream, so the whitescan counts both sides (216 reference, 224 Kuluu) and cannot decide. By eye, Kuluu shows the whole body and wings as a solid white silhouette in damage frames about 60 to 90; the reference keeps its red and cream texture. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different."
   },
   {
    "family": "world-render",
    "scenario": "Monster family shadow (Feiyin Shadow_war 17612870, synmob model 42, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-middle-paired-observations-20261206-survey-67d9-p141.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p141 2026-12-06",
-   "reason_class": null,
-   "reason": "A dark hooded human-sized figure at 6 yalms. Same body, chase, melee with the hit burst, and the same fade at death in both clients. Models 64 and 200 (rng and blm groups) were not run."
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-middle-paired-observations-20261206-survey-67d9-p141.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p141 2026-12-06 | docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json survey-67d9-p147 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A dark hooded human-sized figure at 6 yalms. Same body, chase, melee with the hit burst, and the same fade at death in both clients. Models 64 and 200 (rng and blm groups) were not run. 2026-12-06 dense re-check (survey-67d9-p147, 15 fps, synmob zone 270 at 6 yalms): Dense whitescan (15 fps, every frame of damage, chase and death): 15 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different."
   },
   {
    "family": "world-render",
@@ -8319,11 +8319,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family rockfin (Foret de Hennetiel Tchakka 17850783, model 2505): model, idle, approach, melee, damage and death (synmob zone 270 stand-in; synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
-   "reason_class": null,
-   "reason": "A blue-grey shark with a wooden-spar crest. Same body, same turn to the player in chase, same melee and the same body lying on its side at death in both clients. The Kuluu camera frames the body slightly larger."
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06 | docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json survey-67d9-p147 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A blue-grey shark with a wooden-spar crest. Same body, same turn to the player in chase, same melee and the same body lying on its side at death in both clients. The Kuluu camera frames the body slightly larger. 2026-12-06 dense re-check (survey-67d9-p147, 15 fps, synmob zone 270 at 6 yalms): Dense whitescan (15 fps, every frame of damage, chase and death): 20 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different."
   },
   {
    "family": "world-render",
@@ -8364,11 +8364,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family yagudo_s (Castle Oztroja [S] Yagudo_Sentinel_past 17182722, model 2076): model, idle, approach, melee, damage and death (synmob zone 270 stand-in; synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
-   "reason_class": null,
-   "reason": "Same black-feathered Yagudo with a spear. Same chase, melee and the same body lying on the ground at death in both clients."
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06 | docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json survey-67d9-p147 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same black-feathered Yagudo with a spear. Same chase, melee and the same body lying on the ground at death in both clients. 2026-12-06 dense re-check (survey-67d9-p147, 15 fps, synmob zone 270 at 6 yalms): Dense whitescan (15 fps, every frame of damage, chase and death): 13 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different."
   },
   {
    "family": "world-render",
@@ -8382,11 +8382,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family orc_s (Batallia Downs [S] Orcish_Chasseur 17121651, model 2036): model, idle, approach, melee, damage and death (synmob zone 270 stand-in; synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
-   "reason_class": null,
-   "reason": "Same armoured orc with a club. Same chase, melee and fall at death, and both remove the body within the window."
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06 | docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json survey-67d9-p147 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same armoured orc with a club. Same chase, melee and fall at death, and both remove the body within the window. 2026-12-06 dense re-check (survey-67d9-p147, 15 fps, synmob zone 270 at 6 yalms): Dense whitescan (15 fps, every frame of damage, chase and death): 17 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different."
   },
   {
    "family": "world-render",
@@ -8400,11 +8400,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family lucani (Reisenjima Lucani 17969399, model 2943): model, idle, approach, melee, damage and death (synmob zone 270 stand-in; synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
-   "reason_class": null,
-   "reason": "Same small purple beetle with spread wings. Same chase, melee and the same body lying at death in both clients. The body is small, so it is judged on silhouette."
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06 | docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json survey-67d9-p147 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same small purple beetle with spread wings. Same chase, melee and the same body lying at death in both clients. The body is small, so it is judged on silhouette. 2026-12-06 dense re-check (survey-67d9-p147, 15 fps, synmob zone 270 at 6 yalms): Dense whitescan (15 fps, every frame of damage, chase and death): 11 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different."
   },
   {
    "family": "world-render",
@@ -8648,11 +8648,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family ruszor (Beaucedine Glacier [S] Ruszor_Large 17334288, synmob model 2206, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-bottom-paired-observations-20261206-survey-67d9-p142.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p142 2026-12-06",
-   "reason_class": null,
-   "reason": "A huge dark tusked walrus-like beast at 9 yalms that fills the frame at melee. Same body, tusks, chase, melee with damage lines and the same body at death in both clients. Model 2223 was not run."
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-bottom-paired-observations-20261206-survey-67d9-p142.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p142 2026-12-06 | docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json survey-67d9-p147 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A huge dark tusked walrus-like beast at 9 yalms that fills the frame at melee. Same body, tusks, chase, melee with damage lines and the same body at death in both clients. Model 2223 was not run. 2026-12-06 dense re-check (survey-67d9-p147, 15 fps, synmob zone 270 at 9 yalms): Only 3 frames pass the 0.02 white threshold because the large body is mostly outside the crop. By eye, a solid white body fills the top of the frame in the hit frames (damage frames 84 to 93); the reference shows the dark body without white. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different."
   },
   {
    "family": "world-render",
@@ -8720,11 +8720,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family snapweed variant (synmob model 2552, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-variants-paired-observations-20261206-survey-67d9-p143.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p143 2026-12-06",
-   "reason_class": null,
-   "reason": "A small golden plant body at 5 yalms. Same body, chase, melee with damage numbers and the same collapse at death in both clients. The Synmob nameplate lingers in Kuluu after the corpse (kuluu-next-w7r7.18)."
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-variants-paired-observations-20261206-survey-67d9-p143.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p143 2026-12-06 | docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json survey-67d9-p147 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A small golden plant body at 5 yalms. Same body, chase, melee with damage numbers and the same collapse at death in both clients. The Synmob nameplate lingers in Kuluu after the corpse (kuluu-next-w7r7.18). 2026-12-06 dense re-check (survey-67d9-p147, 15 fps, synmob zone 270 at 5 yalms): Dense whitescan (15 fps, every frame of damage, chase and death): 11 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different."
   },
   {
    "family": "world-render",
@@ -8802,11 +8802,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family alexander (Alzadaal Undersea Ruins Alexander_Strange_Happenings 17072277, synmob model 1834, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06",
-   "reason_class": null,
-   "reason": "A large dark Alexander body with a round amber core at 12 yalms. Same body, chase arrival, melee with the red burst and a pale fade frame at death in both clients; both keep the body through the 16 s window. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18)."
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06 | docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json survey-67d9-p147 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A large dark Alexander body with a round amber core at 12 yalms. Same body, chase arrival, melee with the red burst and a pale fade frame at death in both clients; both keep the body through the 16 s window. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18). 2026-12-06 dense re-check (survey-67d9-p147, 15 fps, synmob zone 270 at 12 yalms): Dense whitescan (15 fps, every frame of damage, chase and death): 19 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different."
   },
   {
    "family": "world-render",
@@ -8829,20 +8829,20 @@
   {
    "family": "world-render",
    "scenario": "Monster family dvergr (Rakaznar Inner Court Powercrazed_Dvergr 17907838, synmob model 1839, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06",
-   "reason_class": null,
-   "reason": "A horned ogre-like body on a gold striped throne with orbiting skulls at 8 yalms. Same body, chase, melee and the same toppled pose at death in both clients. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18)."
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06 | docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json survey-67d9-p147 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A horned ogre-like body on a gold striped throne with orbiting skulls at 8 yalms. Same body, chase, melee and the same toppled pose at death in both clients. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18). 2026-12-06 dense re-check (survey-67d9-p147, 15 fps, synmob zone 270 at 8 yalms): Dense whitescan (15 fps, every frame of damage, chase and death): 17 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different."
   },
   {
    "family": "world-render",
    "scenario": "Monster family naraka (Rakaznar Inner Court Disheveled_Naraka 17908008, synmob model 2065, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "matched",
-   "bead": "kuluu-next-w7r7",
-   "evidence": "docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06",
-   "reason_class": null,
-   "reason": "A dark green four-armed swordsman at 8 yalms. Same body, chase with the purple aura, melee burst and the same crouched collapse at death in both clients. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18)."
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06 | docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json survey-67d9-p147 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A dark green four-armed swordsman at 8 yalms. Same body, chase with the purple aura, melee burst and the same crouched collapse at death in both clients. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18). 2026-12-06 dense re-check (survey-67d9-p147, 15 fps, synmob zone 270 at 8 yalms): Dense whitescan (15 fps, every frame of damage, chase and death): 18 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different."
   },
   {
    "family": "world-render",

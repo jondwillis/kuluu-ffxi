@@ -449,3 +449,12 @@ Summary: 74 zones, 146 species. 28 species paired (7 zones fully paired). 107 sp
 - Tether 2823 ran clean on a fresh reference session. No FFXI-4001 appeared.
 - Mimic 960 and 961 re-checked: `pair_drive.py state --path entities` on the reference lists a Synmob entity beside the player while the reference draws no body. Both rows stay different on `kuluu-next-w7r7.34`. The `--scene` verb fails (no reference effect_draws reader); use `--path entities`. The Kuluu entity query gets no reply.
 - Not run: qiqirn 1736 and 1737. Scoring method note: the 4-frame contact sheets miss the 1 to 2 s white flash; scan every frame.
+
+## 30. Dense re-check of matched rows with a body (survey-67d9-p147, 2026-12-06)
+
+- Evidence: `docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json`. Label `synthetic provider (not LSB-produced behaviour)`.
+- Method: synmob in Cirdas Caverns 270 on local slot 0. Chase, damage and death captured at 15 fps. A whitescan covers every frame, with eye checks of the hit phase. One group took about 2.5 min. No client error.
+- Result: 14 of 14 earlier matched rows are different, needs-fix `kuluu-next-w7r7.32`: orc_s 2036, yagudo_s 2076, rockfin 2505, lucani 2943, ruszor 2206, blue_sahagin 1299, bomb 282, snapweed 2552, general 1867, wamoura 1808, shadow 42, alexander 1834, dvergr 1839, naraka 2065. The reference shows 0 white frames in every group.
+- Whitescan limits: it misses small bodies (bomb 0 frames, scored by eye), mostly off-crop bodies (general, ruszor) and cannot separate naturally white bodies (wamoura). Use an eye check of every third hit frame for those.
+- Not run: blue_sahagin 3184, bomb 283, snapweed 2704, qiqirn 1581, triple_cog 1820, siren 2611, skeleton 2103, fluturini 2541, orc_s 627. Expect the same class; sparse rows with a body stay unreliable until re-paired.
+- Side note, not scored: in the last death frames, the general (1867) body is not visible in Kuluu at the crop while the reference shows a corpse, and the shadow (42) stands beside the player in Kuluu. Camera framing differs, so re-check before filing.
