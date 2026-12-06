@@ -1,6 +1,9 @@
 use bevy::prelude::*;
+use ffxi_dat::zone_interaction::ZoneInteraction;
 use kuluu_render::components::CameraOccluder;
 use kuluu_render::dat_mzb::{DrawDistance, MzbCollisionGeometry};
+use kuluu_render::snapshot::SceneState;
+use kuluu_render::zone_doors::ZoneDoors;
 
 const LEAF_THRESHOLD: usize = 16;
 
@@ -9,33 +12,102 @@ const LEAF_THRESHOLD: usize = 16;
 #[derive(Resource, Default)]
 pub struct ZoneCollisionBvh(pub Option<CollisionBvh>);
 
-/// Ordering points for consumers of [`ZoneCollisionBvh`].
+/// The closed RID door boxes of the loaded zone, which the camera tests beside
+/// [`ZoneCollisionBvh`].
+///
+/// The reference builds a box mesh for each RID entry whose source starts with `_` and files it
+/// with the zone's collision triangles. An open door marks its box skipped. So every camera
+/// segment test and floor or ceiling probe sees a closed door box as two-sided terrain
+/// (docs/camera-door-box-collision-reference-research-20261205.json). Kuluu keeps the boxes in
+/// their own small BVH, so a door that opens or closes rebuilds only this set.
+#[derive(Resource, Default)]
+pub struct CameraDoorBoxes {
+    bvh: Option<CollisionBvh>,
+    /// The rects in `bvh`, so an unchanged closed set skips the rebuild.
+    closed: Vec<ZoneInteraction>,
+}
+
+impl CameraDoorBoxes {
+    /// A set that holds `closed` door rects as boxes.
+    pub(crate) fn from_closed(closed: Vec<ZoneInteraction>) -> Self {
+        let triangles: Vec<[Vec3; 3]> = closed
+            .iter()
+            .flat_map(|rect| super::walker::obstacles::rid_obstacle(rect).tris)
+            .map(|(triangle, _)| triangle)
+            .collect();
+        Self {
+            bvh: (!triangles.is_empty()).then(|| build_bvh_with_leaf_offsets(triangles)),
+            closed,
+        }
+    }
+
+    /// The closed boxes, or `None` while no door box is closed.
+    pub fn bvh(&self) -> Option<&CollisionBvh> {
+        self.bvh.as_ref()
+    }
+}
+
+/// Ordering points for consumers of [`ZoneCollisionBvh`] and [`CameraDoorBoxes`].
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
 pub enum ZoneCollisionBvhSystems {
-    /// Rebuilds the BVH from settled zone collision geometry.
+    /// Rebuilds the BVH from settled zone collision geometry, and the door boxes from door state.
     Rebuild,
 }
 
-/// Sole producer of [`ZoneCollisionBvh`] from `MzbCollisionGeometry`.
-/// Without a geometry provider the resource stays `None`.
+/// Sole producer of [`ZoneCollisionBvh`] from `MzbCollisionGeometry`, and of [`CameraDoorBoxes`]
+/// from `ZoneDoors`. Without a geometry provider the BVH stays `None`.
 pub struct ZoneCollisionBvhPlugin;
 
 impl Plugin for ZoneCollisionBvhPlugin {
     fn build(&self, app: &mut App) {
         use super::AppPhase;
         app.init_resource::<ZoneCollisionBvh>()
+            .init_resource::<CameraDoorBoxes>()
             .add_systems(
                 Update,
                 build_zone_collision_bvh_system
                     .in_set(ZoneCollisionBvhSystems::Rebuild)
                     .run_if(in_state(AppPhase::InGame).or_else(in_state(AppPhase::Launcher))),
             )
+            .add_systems(
+                Update,
+                build_camera_door_boxes_system
+                    .in_set(ZoneCollisionBvhSystems::Rebuild)
+                    .run_if(in_state(AppPhase::InGame)),
+            )
             .add_systems(OnExit(AppPhase::InGame), retire_zone_collision_bvh);
     }
 }
 
-fn retire_zone_collision_bvh(mut zone_bvh: ResMut<ZoneCollisionBvh>) {
+fn retire_zone_collision_bvh(
+    mut zone_bvh: ResMut<ZoneCollisionBvh>,
+    mut door_boxes: ResMut<CameraDoorBoxes>,
+) {
     zone_bvh.0 = None;
+    *door_boxes = CameraDoorBoxes::default();
+}
+
+/// Keeps [`CameraDoorBoxes`] on the zone's closed RID door boxes. A door counts as closed by the
+/// same rule the walker's obstacle set uses.
+pub fn build_camera_door_boxes_system(
+    doors: Option<Res<ZoneDoors>>,
+    scene: Option<Res<SceneState>>,
+    mut door_boxes: ResMut<CameraDoorBoxes>,
+) {
+    let closed: Vec<ZoneInteraction> = match (doors, scene) {
+        (Some(doors), Some(scene)) => doors
+            .collision_rects()
+            .iter()
+            .filter(|rect| {
+                super::walker::obstacles::rid_door_closed(rect, &scene.snapshot.entities)
+            })
+            .copied()
+            .collect(),
+        _ => Vec::new(),
+    };
+    if closed != door_boxes.closed {
+        *door_boxes = CameraDoorBoxes::from_closed(closed);
+    }
 }
 
 #[derive(Component)]
@@ -686,6 +758,56 @@ mod plugin_tests {
         *app.world_mut().resource_mut::<MzbCollisionGeometry>() = floor_geometry();
         settle(&mut app);
         assert!(built(&app));
+    }
+
+    /// A closed RID door box is camera geometry from both sides; opening the door drops it, closing
+    /// it restores it, and leaving the game retires the set.
+    #[test]
+    fn closed_door_boxes_follow_the_door_state() {
+        use super::super::walker::obstacles::tests::{
+            dock_dat, gate_entity, DOCK_POSITION, DOCK_SIZE,
+        };
+        use ffxi_proto::decode::animation;
+        let mut app = app_in(AppPhase::InGame);
+        app.insert_resource(ZoneDoors::from_dat(&dock_dat(0.0, 0, 1.0)))
+            .init_resource::<SceneState>();
+        let centre = kuluu_render::scene::mzb_to_bevy(kuluu_snapshot::Vec3 {
+            x: DOCK_POSITION[0],
+            y: DOCK_POSITION[1],
+            z: DOCK_POSITION[2],
+        });
+        let hits_from_both_sides = |app: &App| {
+            app.world()
+                .resource::<CameraDoorBoxes>()
+                .bvh()
+                .is_some_and(|bvh| {
+                    [Vec3::Z, Vec3::NEG_Z].into_iter().all(|dir| {
+                        bvh.ray_cast(centre - dir * 2.0, dir, 4.0)
+                            .is_some_and(|t| (t - (2.0 - DOCK_SIZE[2] * 0.5)).abs() < 1e-3)
+                    })
+                })
+        };
+        for state in [
+            None,
+            Some(animation::OPEN_DOOR),
+            Some(animation::CLOSE_DOOR),
+        ] {
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .entities = state.map(gate_entity).into_iter().collect();
+            app.update();
+            assert_eq!(
+                hits_from_both_sides(&app),
+                state != Some(animation::OPEN_DOOR),
+                "door state {state:?}"
+            );
+        }
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::Connecting);
+        app.update();
+        assert!(app.world().resource::<CameraDoorBoxes>().bvh().is_none());
     }
 
     #[test]
