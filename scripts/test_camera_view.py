@@ -252,6 +252,33 @@ class DistanceTests(unittest.TestCase):
         self.assertEqual(out["readback"]["distance"], cv.DIST_MAX)
         self.assertTrue(out["clamped"])
 
+    def test_kuluu_distance_only_sends_no_angles(self):
+        srv = socket.socket()
+        srv.bind(("127.0.0.1", 0))
+        srv.listen(1)
+        got = []
+
+        def run():
+            c, _ = srv.accept()
+            f = c.makefile("rwb")
+            for line in f:
+                req = json.loads(line)
+                got.append(req)
+                if req.get("query") == "world_input":
+                    f.write((json.dumps({"camera": {"chase_pitch": -0.693, "chase_yaw": 1.0,
+                                                    "chase_distance": 4.0}}) + "\n").encode())
+                    f.flush()
+                    return
+
+        threading.Thread(target=run, daemon=True).start()
+        out = cv.set_kuluu(srv.getsockname()[1], None, None, distance=4.0)
+        self.assertEqual(got[0], {"camera": {"distance": 4.0}})
+        self.assertEqual(out["readback"]["distance"], 4.0)
+        with self.assertRaises(cv.CameraError):
+            cv.set_kuluu(1, None, None)
+        with self.assertRaises(cv.CameraError):
+            cv.set_kuluu(1, 0.0, None, distance=4.0)
+
 
 def wrapped(a):
     return cv.wrap(a)

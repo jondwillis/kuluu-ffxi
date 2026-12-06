@@ -22,6 +22,7 @@ three times; it also learns the sign of the arrow key from the first yaw move.
   camera_view.py reference --port 54300 --pitch 0 --look-rot 64 [--start-rot 64] [--motionlog F]
   camera_view.py reference --port 54300 --pitch 0 --look-rot 64 --distance 5 --motionlog F
   camera_view.py kuluu --port 9538 --pitch 0 --look-rot 64 [--distance 5]
+  camera_view.py kuluu --port 9538 --distance 4.0   (distance only; pitch and yaw untouched)
   camera_view.py drag --port 54300 --dy -60            # raw right-drag, for calibration
 """
 import argparse, json, math, socket, sys, time
@@ -329,7 +330,16 @@ def kuluu_angles(pitch, look_rot):
 
 
 def set_kuluu(port, pitch, look_rot, host="127.0.0.1", timeout=5.0, distance=None):
-    kp, ky = kuluu_angles(pitch, look_rot)
+    """Send the Kuluu camera line. With pitch and look_rot both None only the distance is sent and checked.
+
+    Distance-only avoids the free-eye collision step that rewrites an absolute pitch (kuluu-next-wceb).
+    """
+    distance_only = pitch is None and look_rot is None
+    if distance_only and distance is None:
+        raise CameraError("kuluu needs --pitch and --look-rot, or --distance alone")
+    if (pitch is None) != (look_rot is None):
+        raise CameraError("--pitch and --look-rot go together")
+    kp, ky = (None, None) if distance_only else kuluu_angles(pitch, look_rot)
     sock = socket.create_connection((host, port), timeout=timeout)
     buf = b""
 
@@ -346,7 +356,7 @@ def set_kuluu(port, pitch, look_rot, host="127.0.0.1", timeout=5.0, distance=Non
                 raise ConnectionError("key-drive closed")
             buf += data
 
-    request = {"pitch": kp, "yaw": ky}
+    request = {} if distance_only else {"pitch": kp, "yaw": ky}
     want_distance = None
     if distance is not None:
         want_distance = max(DIST_MIN, min(DIST_MAX, distance))
@@ -355,9 +365,12 @@ def set_kuluu(port, pitch, look_rot, host="127.0.0.1", timeout=5.0, distance=Non
     time.sleep(0.5)
     cam = (send({"query": "world_input"}, reply=True) or {}).get("camera") or {}
     got = (cam.get("chase_pitch"), cam.get("chase_yaw"))
-    if got[0] is None or abs(got[0] - kp) > 0.02 or abs(wrap(got[1] - ky)) > 0.02:
-        raise CameraError(f"Kuluu camera readback {got} differs from requested {(kp, ky)}")
-    out = {"requested": {"pitch": kp, "yaw": ky}, "readback": {"pitch": got[0], "yaw": got[1]}}
+    if distance_only:
+        out = {"requested": {}, "readback": {"pitch": got[0], "yaw": got[1]}}
+    else:
+        if got[0] is None or abs(got[0] - kp) > 0.02 or abs(wrap(got[1] - ky)) > 0.02:
+            raise CameraError(f"Kuluu camera readback {got} differs from requested {(kp, ky)}")
+        out = {"requested": {"pitch": kp, "yaw": ky}, "readback": {"pitch": got[0], "yaw": got[1]}}
     if want_distance is not None:
         seen = cam.get("chase_distance")
         if seen is None or abs(seen - want_distance) > 0.02:
@@ -374,8 +387,10 @@ def main(argv=None):
     for name in ("reference", "kuluu"):
         p = sub.add_parser(name)
         p.add_argument("--port", type=int, required=True)
-        p.add_argument("--pitch", type=float, required=True, help="radians, 0 = horizon, negative looks down")
-        p.add_argument("--look-rot", type=float, required=True, help="view direction as a !pos rotation byte")
+        need = name == "reference"
+        p.add_argument("--pitch", type=float, required=need, help="radians, 0 = horizon, negative looks down"
+                       + ("" if need else " (omit with --look-rot for distance-only)"))
+        p.add_argument("--look-rot", type=float, required=need, help="view direction as a !pos rotation byte")
         p.add_argument("--distance", type=float, help="horizontal eye standoff in yalms (Kuluu clamps to 3..6)")
     r = sub.choices["reference"]
     r.add_argument("--start-rot", type=float, help="view rotation byte now, right after !pos (default: motionlog)")
