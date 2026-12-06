@@ -98,9 +98,12 @@ pub struct LiveField {
     pub center: Vec3,
     /// Footprint half-size in world units: [`FOOTPRINT_LOCAL`]'s unit axes at the authored init scale.
     pub half_extent: Vec2,
-    /// sec2 0x32 HazeOffsetInitializer's authored offset (g142: 0.02). It shifts the drawn fan along
-    /// both draw axes; it is not a pixel or viewport-UV amount, so projection and attachment set how
-    /// far the displaced image actually lands.
+    /// sec2 0x32 HazeOffsetInitializer's authored offset (g142: 0.02). It shifts the drawn fan by
+    /// this many world units along the camera's right and up axes. The footprint scale does not
+    /// multiply it, and it is not a pixel or viewport-UV amount: depth and projection set how far
+    /// the displaced image lands. West Ronfaure's bonfire haze (scale 1.7 x 2.0, offset 0.02) moves
+    /// +0.02 on both view axes in reference draw logs
+    /// (`docs/effects-haze-strength-reanalysis-impl-haze-w52-20261206.json`).
     pub haze_offset: f32,
     pub started_at: Instant,
     pub duration_secs: f32,
@@ -381,19 +384,19 @@ fn fan_vertex_bytes(v: &FanVertex, out: &mut Vec<u8>) {
 /// Project one footprint point (its local unit axes scaled by the field's authored extent) through the
 /// view. `Some` only when the point survives the near plane; a billboard basis comes from
 /// `world_from_view`, so the footprint faces the camera like every other hi14 element.
+/// `offset` is a world-unit shift along the camera's right and up axes, added after the scale.
 fn project_footprint_point(
     world_from_view: Mat4,
     clip: Mat4,
     center: Vec3,
     half: Vec2,
     local: [f32; 2],
-    offset_local: Vec2,
+    offset: Vec2,
 ) -> Option<Vec2> {
     let right = world_from_view.col(0).truncate();
     let up = world_from_view.col(1).truncate();
-    let point = center
-        + right * ((local[0] + offset_local.x) * half.x)
-        + up * ((local[1] + offset_local.y) * half.y);
+    let point =
+        center + right * (local[0] * half.x + offset.x) + up * (local[1] * half.y + offset.y);
     let c = clip * world_from_view.inverse() * point.extend(1.0);
     if c.w <= 1e-6 {
         return None;
@@ -437,9 +440,10 @@ pub fn build_fan(
     if center_alpha <= 0.0 {
         return None;
     }
-    // The haze offset is authored in the element's own units, so it travels with the footprint: it is
-    // a fraction of the extent, not of the screen. Both draw axes take it; sampling must not.
-    let haze_local = Vec2::new(field.haze_offset, field.haze_offset);
+    // The reference adds the haze offset to the element matrix translation after the scale, so the
+    // fan moves the same world distance whatever the footprint size. Both draw axes take it;
+    // sampling must not.
+    let haze = Vec2::splat(field.haze_offset);
 
     let mut shifted = [Vec2::ZERO; 5];
     let mut unshifted = [Vec2::ZERO; 5];
@@ -451,7 +455,7 @@ pub fn build_fan(
                 field.center,
                 field.half_extent,
                 FOOTPRINT_LOCAL[i],
-                haze_local,
+                haze,
             ),
             project_footprint_point(
                 world_from_view,
@@ -1020,12 +1024,30 @@ mod tests {
                 "sampling stays put at {i}"
             );
         }
+    }
 
-        // And it scales with the authored extent (it is a fraction of the footprint, not of the
-        // screen): doubling the footprint doubles how far the fan travels.
-        let big = field(Vec2::splat(2.0), 0.02);
-        let c = build_fan(world, clip, &big, big.started_at, Vec2::splat(1280.0)).unwrap();
-        assert!((c[4].pos_shifted.x - a[4].pos_shifted.x).abs() > 0.0);
+    /// The shift is the authored offset in world units along camera right and up. A footprint of
+    /// any size moves its center the same distance, which projects to `offset / depth` scaled by
+    /// the projection on each axis.
+    #[test]
+    fn haze_shift_is_the_authored_world_distance_whatever_the_footprint() {
+        let clip = bevy::math::proj::perspective(std::f32::consts::FRAC_PI_3, 1.6, 0.1, 500.0);
+        let world = eye_ahead_of_origin();
+        let viewport = Vec2::new(1280.0, 800.0);
+        let center_shift = |half: Vec2| {
+            let f = field(half, 0.02);
+            let fan = build_fan(world, clip, &f, f.started_at, viewport).unwrap();
+            fan[0].pos_shifted - fan[0].sample_ndc
+        };
+        let depth = 3.0;
+        let expected = Vec2::new(clip.col(0).x * 0.02 / depth, clip.col(1).y * 0.02 / depth);
+        for half in [Vec2::ONE, Vec2::new(1.7, 2.0), Vec2::splat(0.3)] {
+            let shift = center_shift(half);
+            assert!(
+                (shift - expected).abs().max_element() < 1e-6,
+                "{half:?}: {shift:?} vs {expected:?}"
+            );
+        }
     }
 
     /// The envelope fades coverage only. Two fields with the same authored haze must be displaced by
