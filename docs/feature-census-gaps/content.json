@@ -79,7 +79,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: scored: S4-S10 text and tokens, Gate Breach ON/OFF/allegiance 5 via 0x037, remote FlammeFlg (w29), messages 219 (0x0C9) and 227 (0x009), Scout and Sprint lines, scoreboard HUD gate and edges, results and ceremony zone texts with zero and valid parameters (survey-131d-w118, survey-131d-w122 2026-12-05). Residual gap: allegiance 8/9 element (needs kuluu-next-f6s0.27.2.29)",
+   "state": "partial: scored: S4-S10 text and tokens, Gate Breach ON/OFF/allegiance 5 via 0x037, remote FlammeFlg (w29), messages 219 (0x0C9) and 227 (0x009), Scout and Sprint lines, scoreboard HUD gate and edges, results and ceremony zone texts with zero and valid parameters (survey-131d-w118, survey-131d-w122 2026-12-05), texts 7453-7456 score slots with nonzero packet values and after 0x0E6 (survey-131d-w129 2026-12-06: reference prints 0, Kuluu raw tokens, f6s0.27.2.31). Residual gap: allegiance 8/9 element (needs kuluu-next-f6s0.27.2.29); source of the reference Num:4..7 values is unobserved client state",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: LSB has enum/brenner.lua only; no Ballista/Conflict match engine; scorecard row instances: PvP registration (Ballista, Brenner) is excluded for provider reachability.",

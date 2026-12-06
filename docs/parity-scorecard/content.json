@@ -2815,6 +2815,16 @@
    "bead": "kuluu-next-f6s0.27.69.5",
    "evidence": "docs/einherjar-event3-8059-survey-67d9-p102-20261205.json (survey-67d9-p102; local lock slot 0, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0) observations.warning_8075",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Ballista: zone texts 7453-7456 with nonzero values in every packet offset 28 to 60 and after 0x0E6 mode 1 and 2 under allegiance 1 and 3: reference prints 0 in the score slots, Kuluu prints raw tokens (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.31",
+   "evidence": "docs/ballista-zone-text-score-slots-survey-131d-w129-20261206.json (tests A, B, C) (survey-131d-w129, local slot 1, pin 4cb22de1, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'You scored 0 Petras (0 Ballista points).' and the 7453/7454 lines with 0 Petras for every input; the score slots are fed by state outside the 0x02A packet. Kuluu prints raw {Num:4}, {Num:5}, {Num:7} and {ChocoboName:0} tokens in every case. The name string at offset 30 prints equally ('Zed') in both clients."
   }
  ]
 }

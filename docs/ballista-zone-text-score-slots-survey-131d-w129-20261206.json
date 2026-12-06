@@ -1,0 +1,28 @@
+{
+ "bundle": "kuluu-next-ak76",
+ "member_bead": "kuluu-next-f6s0.27.2.2",
+ "date": "2026-12-06",
+ "actor": "survey-131d-w129",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "MacBookPro.lan",
+  "server": "local lock server slot 1 (ports 57441,57440,57011,57012), released with local 1 lock release",
+  "reference": "pin 4cb22de1 baseline, accept-agreement, control port 55290, game 30261102_0, character Surveythrr",
+  "kuluu": "build/survey-131d-w129/kuluu-bin = copy of build/survey-131d-w122/kuluu-bin, --menu-profile baseline --chat-keep-visible, key-drive 55292, agent socket /tmp/w129.sock, character Surveythrn",
+  "staging": "!pos -594 -7.76 -442 104 (Jugner Forest) on both clients; !setallegiance 3 for one pass",
+  "restoration": "!setallegiance 1 on both, /shutdown on the reference, SIGTERM to own Kuluu PID 41613 (agent /shutdown did not exit it)"
+ },
+ "method": "Fixture zone-msg-ballista-104-7389 rendered with --set 26:u16=0x8000+id and one nonzero field per run. Reference text from pair_drive state chat[-1].text after each !inject (ref.out files, build/survey-131d-w129, git-ignored). Kuluu text from agent-socket chat_line events of the same !inject (kscan.json). Golden steps not possible: Kuluu serves no chat_log query (kuluu-next-j48h).",
+ "question": "w122 left texts 7453-7456 unreached: the reference printed 0 for every num slot. Which input feeds Num:4, Num:5, Num:7 and ChocoboName:0?",
+ "tests": {
+  "A_every_offset": "ids 7453-7456, i32=5 at each of offsets 28,32,36,40,44,48,52,56,60 (36 fixtures). Reference printed 0 Petras and 0 Ballista points in every case. Kuluu printed the raw tokens {Num:4}, {Num:5}, {Num:7}, {ChocoboName:0} in every case.",
+  "B_after_0x0E6": "ballista-0x0e6-mode2-scoreboard and mode1 injected first, then 7456, 7455, 7453, 7454: reference still 0 (also under !setallegiance 3). Kuluu raw tokens.",
+  "C_name_string": "7453 with a cstr 'Zed' at offset 30: both clients print 'today's high scorer is Zed!'. A cstr at offset 28, 32 or 36 prints no name in the reference (28: reference printed no line). Kuluu prints Zed for offset 30 and 'd' for a cstr written at 28.",
+  "result": "The reference score slots are not fed by packet offsets 28..60 or by 0x0E6 mode 1 or 2; their source is unobserved. Kuluu prints raw tokens for all of them, the f6s0.27.2.31 defect, now also with nonzero inputs. The name slot at offset 30 is equal."
+ },
+ "not_run": [
+  "Source of Num:4..7 in the reference (client state outside the packet); needs static research",
+  "Allegiance 8 and 9 element in zone 286 (kuluu-next-f6s0.27.2.29)",
+  "Golden steps: Kuluu serves no chat_log query (kuluu-next-j48h)"
+ ]
+}
