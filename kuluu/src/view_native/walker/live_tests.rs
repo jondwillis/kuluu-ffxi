@@ -2075,3 +2075,111 @@ fn north_san_doria_plaza_curb() {
         }
     }
 }
+
+/// Loads the placed collision geometry of a zone from the test install.
+fn zone_collision(root: &ffxi_dat::archive::DatRoot, zone: u16) -> MzbCollisionGeometry {
+    use kuluu_render::dat_mzb::{build_collision_geometry, load_mzb_placed};
+    bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
+    let file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(zone), None).unwrap();
+    let (meshes, instances) = load_mzb_placed(root, file, None).unwrap();
+    MzbCollisionGeometry::from_block(build_collision_geometry(&meshes, &instances, Some(file)))
+}
+
+/// Runs the reference policy at 60 Hz for `ticks` ticks of one wire direction at `speed`.
+fn reference_ticks(
+    geom: &MzbCollisionGeometry,
+    state: &mut Walker,
+    at: &mut (f32, f32, f32),
+    dir: (f32, f32),
+    speed: f32,
+    ticks: usize,
+) -> Vec<((f32, f32, f32), VerticalDecision)> {
+    use super::terrain_policy::{step as policy_step, TerrainPolicy};
+    let dt = 1.0 / 60.0;
+    (0..ticks)
+        .map(|_| {
+            let res = policy_step(
+                TerrainPolicy::Reference,
+                geom,
+                &ObstacleSet::default(),
+                state,
+                at.0,
+                at.1,
+                at.2,
+                dir.0 * speed * dt,
+                dir.1 * speed * dt,
+                RUN,
+                dt,
+                false,
+                true,
+            );
+            *at = (at.0 + res.dx, at.1 + res.dy, res.feet_z);
+            (*at, res.decision)
+        })
+        .collect()
+}
+
+/// Bastok Mines wall slide from reference observation stair-obs-0cy17 (pin 4cb22de, 30 Hz frames).
+///
+/// Wall object 1091 is one-sided and faces +y. The reference actor stood behind its lower face at
+/// height 3.0 and walked toward +y through it. One frame later it stood in front at
+/// (-9.9457, -30.6236). It then slid along +x at y -30.5 to -30.65 and height 3.0 on every frame.
+/// The bob reported in kuluu-next-0cy.17 started on the 4.015 sill above that face. The reference
+/// trace never reached that state, so this test pins the observed path instead.
+#[test]
+fn bastok_mines_wall_slide_holds_reference_height() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let geom = zone_collision(&root, 234);
+    let mut state = Walker::default();
+    let mut at = (-9.7956, -31.2023, -3.0);
+    // One 30 Hz terrain frame toward the face's back, as reference frames 22 to 23.
+    reference_ticks(&geom, &mut state, &mut at, (-0.883, 0.469), RUN, 2);
+    assert!(
+        (at.0 + 9.9457).abs() < 0.01 && (at.1 + 30.6236).abs() < 0.01 && (at.2 + 3.0).abs() < 0.001,
+        "push-out through the wall's back missed the reference point: {at:?}"
+    );
+    let start_x = at.0;
+    let trace = reference_ticks(&geom, &mut state, &mut at, (0.89, -0.46), RUN, 180);
+    for (tick, ((x, y, z), decision)) in trace.iter().enumerate() {
+        assert!(
+            (z + 3.0).abs() <= 0.02 && !matches!(decision, VerticalDecision::Airborne { .. }),
+            "tick {tick} left the 3.0 floor at ({x}, {y}): height {}, {decision:?}",
+            -z
+        );
+        assert!(
+            (-30.7..=-30.4).contains(y),
+            "tick {tick} left the wall face: y {y}"
+        );
+    }
+    assert!(at.0 - start_x > 10.0, "slide stalled along +x: {at:?}");
+}
+
+/// North San d'Oria platform edge from the same observation record.
+///
+/// Platform object 464 is a 2.0 floor under the requested start, next to a lip and a pillar. On its
+/// first moving frame the reference actor rose to 2.1992 at (32.4349, 6.3597), past the platform
+/// edge, and then fell to the 0.30 floor. Kuluu's first query gives the same point. So that fall
+/// does not show that the reference lacks the 2.0 floor.
+#[test]
+fn north_san_doria_platform_first_query_matches_reference_push() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let geom = zone_collision(&root, 231);
+    let ground = geom.ground_nearest(Vec2::new(31.8, -6.4), 2.0).unwrap();
+    assert!(
+        (ground - 2.0).abs() < 0.001,
+        "platform floor missing: {ground}"
+    );
+    let mut state = Walker::default();
+    let mut at = (31.8, 6.4, -2.0);
+    reference_ticks(&geom, &mut state, &mut at, (0.0, 0.0), 0.0, 2);
+    assert!(
+        (at.0 - 32.4349).abs() < 0.002
+            && (at.1 - 6.3597).abs() < 0.002
+            && (at.2 + 2.1992).abs() < 0.002,
+        "first query push differs from the reference: {at:?}"
+    );
+}
