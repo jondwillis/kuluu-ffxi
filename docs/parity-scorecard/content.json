@@ -2797,8 +2797,8 @@
    "bead": "kuluu-next-nomr",
    "evidence": "docs/einherjar-survey-131d-w123-20261206.json (survey-131d-w123; local lock slot 1 MacBookPro.lan, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w117/kuluu-bin) observations.position_request",
    "identity": "november",
-   "reason_class": "undecided",
-   "reason": "Kuluu sends the table position exactly, (446.0, -217.354, -10.0) for chamber 1. The reference sends (448.434, -217.354, -7.187) and (448.266, -217.354, -7.093); Odin's Chamber (-230.2, 33.646, 8.424) against Kuluu (-234.0, 33.646, 6.0). Shift of 2.3 to 3.8 on one axis and 2.4 to 2.9 in height."
+   "reason_class": "needs-fix",
+   "reason": "Kuluu sends the table position exactly, (446.0, -217.354, -10.0) for chamber 1. The reference sends (448.434, -217.354, -7.187) and (448.266, -217.354, -7.093); Odin's Chamber (-230.2, 33.646, 8.424) against Kuluu (-234.0, 33.646, 6.0). Shift of 2.3 to 3.8 on one axis and 2.4 to 2.9 in height. Decided needs-fix (survey-131d): the reference sends a shifted position, so Kuluu must derive the same; kuluu-next-nomr finds the offset source."
   }
  ]
 }
