@@ -4926,7 +4926,7 @@
   },
   {
    "family": "world-render",
-   "scenario": "Monster family clionid (Abyssea - Altepa Desert_Clionid 17670155, model 2380): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "scenario": "Monster family clionid (Abyssea - Altepa Desert_Clionid 17670155, model 2380): idle and approach (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-w7r7",
    "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06 | survey-67d9-w48 crop audit: mob absent from both windows in the damage and death phases; only idle and chase supported, re-run needed (kuluu-next-w7r7)",
