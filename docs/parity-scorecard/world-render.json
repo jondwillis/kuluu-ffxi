@@ -8418,6 +8418,100 @@
    "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
    "reason_class": "needs-fix",
    "reason": "Same small floating dark eye. Same chase and melee. At the first melee hit Kuluu draws a white silhouette for one frame; the reference draws the normal body. The body is removed at death in both."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family blue_velkk (Gramk-Droog model 2590): model, idle and melee (Marjami Ravine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-marjami-ravine-paired-observations-20261206-survey-131d-w202.json | local slot 1 on MacBookPro.lan (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w202 2026-12-06",
+   "reason": "Same armoured beast with horned mask, shoulder plates and club arm in both clients, same swing in the melee burst. The mob stands behind the other character and is cropped at the top of the frame in both, so the head and shoulders are compared. synmob spawns the mob 5 yalms away; chase-in is not separately observed and no forced skill was run.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family blue_velkk (Gramk-Droog model 2590): death reaction and body removal (setHP 0, reference 30 fps window capture and Kuluu 25 to 30 fps key-drive burst for 16 s, then two stills) (Marjami Ravine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-marjami-ravine-paired-observations-20261206-survey-131d-w202.json | local slot 1 on MacBookPro.lan (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w202 2026-12-06",
+   "reason": "Same collapse to a lying body in both clients and the body is still drawn at 11.5 s in both. The corpse fade (kuluu-next-w7r7.12) was not resolved: no still was taken after the burst for this model.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family inguza (Canyon_Apkallu model 2071): model, idle and melee (Marjami Ravine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-marjami-ravine-paired-observations-20261206-survey-131d-w202.json | local slot 1 on MacBookPro.lan (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w202 2026-12-06",
+   "reason": "Same small dark-blue robed bird with red crest, standing still in the grass in both clients and framed at the left of the view. The mob did not walk to the characters in either client. synmob spawns the mob 5 yalms away; chase-in is not separately observed and no forced skill was run.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family inguza (Canyon_Apkallu model 2071): death reaction and body removal (setHP 0, reference 30 fps window capture and Kuluu 25 to 30 fps key-drive burst for 16 s, then two stills) (Marjami Ravine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-marjami-ravine-paired-observations-20261206-survey-131d-w202.json | local slot 1 on MacBookPro.lan (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w202 2026-12-06",
+   "reason": "Body removed in both clients by the late stills, but Kuluu keeps the grey Synmob nameplate on the empty spot and the reference drops it. The Kuluu burst went blank about 5 s in (window covered), so the fall itself is seen only in the reference.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family tulfaire (Tulfaire model 2595): model, idle and melee (Marjami Ravine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-marjami-ravine-paired-observations-20261206-survey-131d-w202.json | local slot 1 on MacBookPro.lan (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w202 2026-12-06",
+   "reason": "Same winged purple bird flying and landing in both clients, but the reference body is dark violet with blue wings and Kuluu draws it pink-magenta with lighter wings. Kuluu melee burst frames were blank (window covered), so melee is not compared; idle and flight come from the death burst. synmob spawns the mob 5 yalms away; chase-in is not separately observed and no forced skill was run.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.28"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family tulfaire (Tulfaire model 2595): death reaction and body removal (setHP 0, reference 30 fps window capture and Kuluu 25 to 30 fps key-drive burst for 16 s, then two stills) (Marjami Ravine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-marjami-ravine-paired-observations-20261206-survey-131d-w202.json | local slot 1 on MacBookPro.lan (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w202 2026-12-06",
+   "reason": "Same fall to a lying body in both clients and the body is still drawn at 15.5 s in both. Kuluu keeps the Synmob nameplate to the end of the burst, as the reference does while the body remains. Removal and the corpse fade (kuluu-next-w7r7.12) were not observed: no late still was taken for this model.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family unclassified (Avian_Roost model 2805): model, idle and melee (Marjami Ravine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-marjami-ravine-paired-observations-20261206-survey-131d-w202.json | local slot 1 on MacBookPro.lan (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w202 2026-12-06",
+   "reason": "The reference draws a low grey rock-like mound and Kuluu draws a brown woven twig nest at the same spot, with the same Synmob nameplate above it. synmob spawns the mob 5 yalms away; chase-in is not separately observed and no forced skill was run.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.37"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family unclassified (Avian_Roost model 2805): death reaction and body removal (setHP 0, reference 30 fps window capture and Kuluu 25 to 30 fps key-drive burst for 16 s, then two stills) (Marjami Ravine, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-marjami-ravine-paired-observations-20261206-survey-131d-w202.json | local slot 1 on MacBookPro.lan (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w202 2026-12-06",
+   "reason": "The reference dissolves the mound into a brown puff within about 4 s and removes it, while Kuluu keeps the nest to at least 11 s, removes it by the late stills and keeps the Synmob nameplate on the empty spot to the end.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12",
+    "kuluu-next-w7r7.18",
+    "kuluu-next-w7r7.37"
+   ]
   }
  ]
 }

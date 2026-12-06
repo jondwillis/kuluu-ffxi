@@ -1,0 +1,32 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.28",
+  "kuluu-next-w7r7.37"
+ ],
+ "actor": "survey-131d-w202",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (local slot 1; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de1 baseline, game 30261102_0",
+  "kuluu": "target/debug/kuluu saved profile",
+  "host": "MacBookPro.lan"
+ },
+ "method": "Marjami Ravine (266). synmob seeded one model at a time with a map restart, both clients relogged, both characters zoned in, !synmob spawned a level 1 mob, then each client zoned out to 230 and back one at a time so the live mob draws. Both characters player:setPos at the Home Point plaza (2590, 2071 first try) or the open field (194,-20.2,-246,0) (2071 rerun, 2595, 2805), HP mod 30000, mob setPos 5 to 6 yalms east with setStatus(0). Four still pairs, an 8 s melee window and a 16 s death window (reference capture_windows at 30 fps, Kuluu key-drive capture_burst at 25 to 30 fps, setHP(0) sent 2 s in), then two stills about 6 s apart. Raw frames deleted after scoring. Contact sheets build/survey-131d-w202/keep/ (git-ignored).",
+ "results": {
+  "blue_velkk 2590": "model, idle and melee matched; death matched, corpse still drawn at 11.5 s in both",
+  "inguza 2071": "model and idle matched; body removal matched, Kuluu nameplate lingers (w7r7.18); Kuluu burst blank after about 5 s",
+  "tulfaire 2595": "shape matches, Kuluu pink against reference violet (w7r7.28); death matched to 15.5 s; Kuluu melee burst blank",
+  "unclassified Avian_Roost 2805": "reference grey rock mound, Kuluu twig nest (w7r7.37); reference dissolves the mound within about 4 s, Kuluu keeps it to at least 11 s (w7r7.12); nameplate lingers (w7r7.18)"
+ },
+ "unscored": {
+  "chase-in": "synmob spawns the mob next to the characters",
+  "forced skill": "not run",
+  "corpse fade": "fade shape not resolved except for 2805 where the reference puff is visible",
+  "first Home Point plaza site": "the plaza hid the mob behind scenery for 2071, so the open field was used"
+ },
+ "environment_notes": "Leases of the first account pair and the reference port lapsed at 30 min; the pair was reacquired (sv4) at about 11:20 PST and the clients relaunched. Clients failed to log in or bind ports while earlier processes were still exiting; relaunch waits for the old PIDs to end.",
+ "cleanup": "reported by survey-131d-w202"
+}
