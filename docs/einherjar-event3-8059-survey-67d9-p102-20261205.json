@@ -1,0 +1,34 @@
+{
+ "title": "Einherjar event 3 update reply p0=39 p7=1 (key item line 8059 probe) and warning 8075: paired observation",
+ "actor": "survey-67d9-p102",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "gap_owner": "kuluu-next-f6s0.27.69",
+ "bead": "kuluu-next-f6s0.27.69.5",
+ "bundle": "kuluu-next-4y3c",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "server": "ephemeral local slot 0 (client ports 57431,57430,57001,57002); fixture einherjar-entry-hazhalm; EINHERJAR_ENABLED=true and EINHERJAR_TIME_LIMIT=2 by !exec on the reference GM line; the staged copy of _260.lua also carried one print line in onEventUpdate to log each update (not committed)",
+  "game": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de1, baseline profile, --accept-agreement, 1280x720, control port 54382",
+  "kuluu": "build/survey-67d9-p102/kuluu copied from target/debug/kuluu (built 20:40 on 2026-12-05; later commits cf7cdae8 and 77232867 touch only kuluu-render dat_mzb.rs ground placement; a rebuild waited over 7 min for a free build slot and was cancelled), sha256 prefix b5347f585431; menu-profile baseline, --chat-keep-visible. NPC trade sent as the agent npc_trade command (same 0x036 packet as the trade pane).",
+  "characters": "Shadecheck (7, reference) and Shadenative (8, Kuluu), level 99, ToAU Immortal Sentries completed by GM, Entry Gate in zone 78",
+  "frames": "build/survey-67d9-p102/f (scratch, not committed)"
+ },
+ "steps": [
+  "Both clients: Smoldering Lamp trade to the Entry Gate (index 639), Confirm destination, Rossweisse's Chamber, receive the Glowing Lamp.",
+  "!exec player:setLocalVar('synEin3', 1) after zoning, then Glowing Lamp trade, Enter on the 'Preparing teleport' line, Up to Yes, Enter, within 45 s of the reservation.",
+  "Inside the chamber: !exec player:messageSpecial(zones[78].text.TIMEOUT_WARNING_SECONDS, 30)."
+ ],
+ "observations": {
+  "event3_update_reply": "Server log on both clients: '[syn] onEventUpdate csid=3 option=1 synEin3=1' about 9 s (reference, 06:01:52) and 4 s (Kuluu, 06:04:29) before 'Player entered'. So both clients send the event 3 update on Yes, the overlay replies updateEvent(39,0,0,0,0,0,0,1), and the stock entry follows. csid=2 updates (option 1) arrive the same way on both.",
+  "line_8059": "No new chat line, dialog or key item event appears on either client after the Yes answer with reply p0=39 p7=1. The reference chat after Yes ends with 'Preparing teleport ...'; the Kuluu agent stream shows event_dialog, dialog_dismissed, forced_move to (446, -10, -217.354) and event_ended, with no chat_line or key item event. The chamber entry runs as without the overlay. Key item line 8059 is not produced by this reply on the reference.",
+  "warning_8075": "Server table zones[78].text: TIMEOUT_WARNING 8074 (minutes) and TIMEOUT_WARNING_SECONDS 8075 (seconds). The GM messageSpecial on the reference (run 1) and Kuluu shows chat mode 141 '----== Warning! ==----' then 'Your reservation of this chamber will end in 30 seconds.' The natural 30 s warning at +90 s shows the same text on both. So the 30 second line observed in survey-67d9-p100 as 'warning_8074' is the 8075 seconds line by this table.",
+  "expiry": "Both clients again show mode 141 faded line and mode 142 ichor line at +120 s; the glowing lamp stays in the bag.",
+  "harness_notes": "reference_trade.py failed with 'no Commands row reached menu handover' on the second reference run when the remembered Commands cursor sat on another row; opening numpad-, pressing Enter on Trade, then Enter on the target worked by hand. A map restart loses the runtime EINHERJAR settings and the old Glowing Lamp stays in the bag (deleted by SQL before the rerun)."
+ },
+ "not_reached": [
+  "Key item line 8059: the p0=39 p7=1 reply does not print it. The event 3 parameters that produce it are not known from the observations."
+ ],
+ "cleanup": "Both clients shut down (Kuluu by typed /shutdown), local slot 0, leases and the host reservation released."
+}

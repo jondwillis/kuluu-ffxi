@@ -2799,6 +2799,22 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu sends the table position exactly, (446.0, -217.354, -10.0) for chamber 1. The reference sends (448.434, -217.354, -7.187) and (448.266, -217.354, -7.093); Odin's Chamber (-230.2, 33.646, 8.424) against Kuluu (-234.0, 33.646, 6.0). Shift of 2.3 to 3.8 on one axis and 2.4 to 2.9 in height. Decided needs-fix (survey-131d): the reference sends a shifted position, so Kuluu must derive the same; kuluu-next-nomr finds the offset source."
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar event 3 update reply p0=39 p7=1: both clients send the update, no key item line 8059 follows and the chamber entry proceeds (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.5",
+   "evidence": "docs/einherjar-event3-8059-survey-67d9-p102-20261205.json (survey-67d9-p102; local lock slot 0, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0) observations.event3_update_reply and line_8059",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar chamber 30 second warning 8075 (TIMEOUT_WARNING_SECONDS) in chat mode 141, GM-sent and natural (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.5",
+   "evidence": "docs/einherjar-event3-8059-survey-67d9-p102-20261205.json (survey-67d9-p102; local lock slot 0, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0) observations.warning_8075",
+   "identity": "november"
   }
  ]
 }
