@@ -1,0 +1,30 @@
+{
+ "schema": "paired observation",
+ "worker": "survey-131d-w98",
+ "date": "2026-12-05",
+ "question": "Besides the local player, are other bodies exempt from Config > Misc. Character Models Displayed: current target, party member, Trust?",
+ "identity": {
+  "reference": "xi-ref-modeldraw 4b0789e (pin 4cb22de plus model-draws.patch), baseline profile, --skip-agreement, game 30261102_0; read with scripts/reference_model_draws.py and /localsettings charanum",
+  "kuluu": "build/impl-crowd-w27/target/debug/kuluu (main e44bd642, contains kuluu-next-agai), run-client.py --menu-profile baseline, model_draws key-drive query",
+  "server": "local lock-server slot 0 (synthetic provider), released at end",
+  "characters": "observers Surveyref (charid 9, reference) and Surveynat (charid 10, Kuluu); party partner Surveythrr (charid 13, a second reference client, account xssv3ref1114)",
+  "fixture": "zone 115, 40-body synthetic 0x00D crowd Crowd001..040 per viewer (layout of docs/crowd-draw-budget-impl-crowd-w27-20261205.json), viewers 115 yalms apart, crowd depth 6.0 to 26.5 yalms; partner placed 30 yalms ahead of the viewer, beyond every crowd body, so it ranks last"
+ },
+ "limit": 25,
+ "baseline_both": "Hidden crowd set at limit 25 is Crowd024..040 (17 bodies) on both clients before any exemption probe; reference counter classes: Surveyref exempt, 23 crowd admitted.",
+ "target": {
+  "reference": "game_target on index 1575 (Crowd040) and 1559 (Crowd024); the target bar showed each name (build/survey-131d-w98/rtc_1575.png, rtc_1559.png). After each, hidden set stayed Crowd024..040; no model call for the targeted body (rd.py reads). Control Crowd001 target reads fine.",
+  "kuluu": "/target Crowd040 then /target Crowd024 through key-drive; world_input target.id 900039 then 900023; both stayed not submitted, hidden set Crowd024..040.",
+  "verdict": "matched: a target outside the first 25 stays hidden on both clients. Lock-on was not tried."
+ },
+ "party_member": {
+  "reference": "Surveythrr joined Surveyref's party (party list shows two rows). At limit 50 it is drawn (class admitted, 4 of 4 frames, 40 crowd bodies called). At limit 25 it has no model call; crowd calls 23 plus self.",
+  "kuluu": "Surveythrr in Surveynat's party (party list shows it, build/survey-131d-w98/kp25c.png). At limit 25 actor 13: submitted false, visible_meshes 0, meshes 50 (k_party25.json); submitted 24 total.",
+  "verdict": "matched: a party member ranked last is hidden at limit 25 on both clients; the party flag does not exempt. The Kuluu limit 50 positive control for the partner was not run; its mesh count and the 41-of-41 submitted result at 50 without the partner support it."
+ },
+ "trust": "Not tested. A Trust spawns beside its owner and so ranks among the nearest bodies; the near-to-far order cannot hide it. The reference exempt call also reads a per-actor virtual test and a local flag whose class is unidentified; only the local player (class exempt) has been seen.",
+ "reference_exempt_branch_note": "Static reading of generated code: the exempt call is taken when a virtual actor method at vtable slot 0x304 returns true or a local byte equals 1. Neither condition was resolved by name. Observed exempt actors: Surveyref only.",
+ "kuluu_state": "kuluu-render actor_draw_budget exempts the local player (IsSelf) only; behavior matches the observations above.",
+ "process_notes": "Kuluu Config slider reached by numpad-, minus (page), menu-goto Config, enter, menu-goto Misc., enter, four downs, enter, lefts, enter; key taps need --hold 0.08 or they drop. pair_drive state --path target is unreliable on the reference (stale index); read the target bar.",
+ "cleanup": "Kuluu exited after /shutdown (key-drive port closed). Both reference PIDs 29727 and 59774 stopped with reference_stop.py (exited). Local server slot 0 released. Possible stale session: none reported by the stop tool."
+}
