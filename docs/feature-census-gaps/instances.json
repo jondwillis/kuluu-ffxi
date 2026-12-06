@@ -278,9 +278,8 @@
    "residual_of": "content: Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
    "existing_row": null,
    "basis": "Residual of the scoreboard gate: allegiance 8 or 9 also needs the client zone value 0x11e and draws an extra element.",
-   "reachability": "Zone 286 is hosted by the local map server, but a real zone-in fails in the reference (FFXI-2003). Needs the 0x00A shim of kuluu-next-f6s0.27.2.34.",
+   "reachability": "Zone 286 is hosted by the local map server, but a real zone-in fails in the reference (FFXI-2003). The 0x00A zone-map shim (fixture ballista-zone286-0x00a-map104, shim image) keeps ZoneNo 286 and sends installed MapNumber 104; recipe in kuluu-next-f6s0.27.2.34 notes.",
    "state": "open: Recipe A tried survey-131d-w146 2026-12-05 (docs/ballista-zone286-zonein-survey-131d-w146-20261205.json): a real zone-in to 286 stops the reference on 'Error code: FFXI-2003 Failed to read data.' (area DATs 83921 and 85621 missing); no HUD observation or control possible. Recipe B (shim keeps ZoneNo 286, installed MapNumber) filed as kuluu-next-f6s0.27.2.34",
-   "needs": "kuluu-next-f6s0.27.2.34",
    "blocker_note": "Recipe A observed to fail in the reference; the zone value 0x11e has one writer, the 0x00A handler, so the shim route is the only one left.",
    "scorecard_rows": []
   },

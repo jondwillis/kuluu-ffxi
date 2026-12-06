@@ -805,10 +805,11 @@ def cmd_status(args):
 # so enabling and disabling need no restart. They exist only in the derived image that
 # `build-image` makes. Stage with XI_SURVEY_SHIM_IMAGE=<tag> to run it. Without that image
 # `shim enable` refuses, and the stock LSB answers every request.
-SHIM_CONFIGS = {'region-info': 'region-info.cfg', 'lobby-error': 'lobby-error.cfg', 'fish-fight': 'fish-fight.cfg'}
+SHIM_CONFIGS = {'region-info': 'region-info.cfg', 'lobby-error': 'lobby-error.cfg', 'fish-fight': 'fish-fight.cfg',
+                'zone-map': 'zone-map.cfg'}
 LSB_REVISION = '73e015192696e3208d0e3af46215db8fc79fb49c'
 LSB_PATCHES = ['lsb/data_session_lobby_error.patch']
-LSB_MODULES = ['lsb/synthetic_region_info.cpp', 'lsb/synthetic_fish_fight.cpp']
+LSB_MODULES = ['lsb/synthetic_region_info.cpp', 'lsb/synthetic_fish_fight.cpp', 'lsb/synthetic_zone_map.cpp']
 
 
 def shim_config_path(kind):
@@ -823,6 +824,24 @@ def shim_lines(kind):
 def shim_role(item):
     """The packet a region-info fixture replaces, as '0x05E' or '0x071-mode3'."""
     return item['serve']['replaces']
+
+
+def zone_map_pair(item):
+    """The (zone, map) pair that synthetic_zone_map.cpp reads from zone-map.cfg for a zone-map fixture."""
+    zone, map_number = item['rewrite']['zone'], item['rewrite']['map_number']
+    if not (0 < zone <= 0xFFFF and 0 < map_number <= 0xFFFF) or zone == map_number:
+        raise SystemExit(f"{item['id']}: zone and map_number must be different ids in 1..65535")
+    return zone, map_number
+
+
+def zone_map_enable(item):
+    """Add the fixture's pair to zone-map.cfg. A new pair for the same zone replaces the old one."""
+    zone, map_number = zone_map_pair(item)
+    path = shim_config_path('zone-map')
+    lines = path.read_text().splitlines() if path.exists() else []
+    keep = [line for line in lines if line.split()[:1] != [str(zone)]]
+    path.write_text('\n'.join([*keep, f'{zone} {map_number}']) + '\n')
+    return f's2c 0x00A with ZoneNo {zone} now carries MapNumber {map_number}; ZoneNo stays {zone}'
 
 
 def shim_enable(args):
@@ -848,6 +867,9 @@ def shim_enable(args):
         # One fight fixture at a time: the module reads the first name only.
         shim_config_path(kind).write_text(f"{item['id']}.bin\n")
         print(f"every server 0x115 now carries the fields of {item['id']}")
+        return
+    if kind == 'zone-map':
+        print(zone_map_enable(item))
         return
     keep = [name for name in shim_lines(kind)
             if shim_role(fixture(registry, name.removesuffix('.bin'))) != shim_role(item)]
