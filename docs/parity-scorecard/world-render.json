@@ -8274,6 +8274,150 @@
     "kuluu-next-w7r7.18",
     "kuluu-next-w7r7.29"
    ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family rockfin (Foret de Hennetiel Tchakka 17850783, model 2505): model, idle, approach, melee, damage and death (synmob zone 270 stand-in; synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
+   "reason_class": null,
+   "reason": "A blue-grey shark with a wooden-spar crest. Same body, same turn to the player in chase, same melee and the same body lying on its side at death in both clients. The Kuluu camera frames the body slightly larger."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family animated_weapons (Dynamis - Xarcabard Satellite_Shield 17330290, model 450): model, idle, approach, melee, damage and death (synmob zone 270 stand-in; synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
+   "reason_class": null,
+   "reason": "Neither client draws a body at 6 yalms in idle, chase, melee or death (the reference draws no nameplate here either, Kuluu draws hit bursts only). Matched for this path."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family animated_weapons (Dynamis - Xarcabard Satellite_Knuckles 17330309, model 452): model, idle, approach, melee, damage and death (synmob zone 270 stand-in; synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
+   "reason_class": null,
+   "reason": "Neither client draws a body at 6 yalms in idle, chase, melee or death. The reference shows the Synmob plate, Kuluu shows none. Matched for this path: both draw nothing."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family quadav_statue (Dynamis - Bastok Adamantking_Effigy 17539118, model 1058): model, idle, approach, melee, damage and death (synmob zone 254 stand-in; synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.29",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same hunched stone quadav arriving in chase, same collapse onto its shell at death. Kuluu draws a dark gradient quad beside the legs in chase and melee (the w7r7.29 statue class) and one translucent white silhouette frame at the first melee hit (w7r7.32). The reference draws neither."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family quadav_statue (Dynamis - Bastok GuDha_Effigy 17539073, model 1059): model, idle, approach, melee, damage and death (synmob zone 254 stand-in; synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.29",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same stone quadav and collapse at death. Kuluu draws a large black gradient quad behind the body in chase and melee (w7r7.29) and a solid white silhouette frame at the melee hit (w7r7.32). The reference draws neither."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family yagudo_s (Castle Oztroja [S] Yagudo_Sentinel_past 17182722, model 2076): model, idle, approach, melee, damage and death (synmob zone 270 stand-in; synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
+   "reason_class": null,
+   "reason": "Same black-feathered Yagudo with a spear. Same chase, melee and the same body lying on the ground at death in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family yagudo_turret (Castle Oztroja [S] Yagudo_Turret 17183308, model 2165): model, idle, approach, melee, damage and death (synmob zone 270 stand-in; synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
+   "reason_class": null,
+   "reason": "Same wooden turret on legs, same arrival in chase and melee. Both clients remove the turret during the death window."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family orc_s (Batallia Downs [S] Orcish_Chasseur 17121651, model 2036): model, idle, approach, melee, damage and death (synmob zone 270 stand-in; synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
+   "reason_class": null,
+   "reason": "Same armoured orc with a club. Same chase, melee and fall at death, and both remove the body within the window."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family orcish_turret (Batallia Downs [S] Orcish_Turret 17121912, model 2162): model, idle, approach, melee, damage and death (synmob zone 270 stand-in; synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
+   "reason_class": null,
+   "reason": "Same barrel turret with cannon pods, same arrival and melee. Both clients remove the turret during the death window."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family lucani (Reisenjima Lucani 17969399, model 2943): model, idle, approach, melee, damage and death (synmob zone 270 stand-in; synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
+   "reason_class": null,
+   "reason": "Same small purple beetle with spread wings. Same chase, melee and the same body lying at death in both clients. The body is small, so it is judged on silhouette."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family siren (Reisenjima Teles 17969709, model 2610): model, idle, approach, melee, damage and death (synmob zone 270 stand-in; synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same winged green-grey siren, wings folding in chase and melee, same collapse at death. At the melee hit Kuluu draws the whole body as a translucent white silhouette for one frame; the reference draws the normal body."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family skeleton (Reisenjima Macabre_Skeleton 17969328, model 2100): model, idle, approach, melee, damage and death (synmob zone 270 stand-in; synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same hooded scythe skeleton in idle, chase and death. At the first melee hit Kuluu draws a solid white silhouette of the body for one frame; the reference draws the normal body."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family fluturini (Outer Ra'Kaznar Fluturini 17899568, model 2540): model, idle, approach, melee, damage and death (synmob zone 270 stand-in; synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Pass 1 at 8 yalms: the butterfly hovers at the top of the frame. Pass 2 at 4 yalms: same purple butterfly, same flight in chase and melee and the same body fallen near the player at death. At the first melee hit Kuluu draws a translucent white butterfly for one frame; the reference draws the normal body."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family sculptures (Outer Ra'Kaznar Suspended_Sculpture 17899639, model 2824): model, idle, approach, melee, damage and death (synmob zone 254 stand-in; synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.36",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same floating stacked stone sculpture with a red core in chase and melee. At death the reference keeps the tilted grey body for the whole 16 s window. Kuluu removes the body after about 4 s."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family matamata (moh_gates Disturbed_Matamata 17879098, model 2560): model, idle, approach, melee, damage and death (synmob zone 270 stand-in; synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same brown armoured turtle: idle, chase, melee and a body that stays lying at death in both. At the first melee hit Kuluu draws a large white silhouette for one frame; the reference draws the normal body and a hit burst."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family panopt (moh_gates Cave_Panopt 17879055, model 517): model, idle, approach, melee, damage and death (synmob zone 270 stand-in; synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p140 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same small floating dark eye. Same chase and melee. At the first melee hit Kuluu draws a white silhouette for one frame; the reference draws the normal body. The body is removed at death in both."
   }
  ]
 }

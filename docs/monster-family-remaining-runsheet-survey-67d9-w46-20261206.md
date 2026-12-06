@@ -387,3 +387,13 @@ Summary: 74 zones, 146 species. 28 species paired (7 zones fully paired). 107 sp
 - The silhouette shows in 1 or 2 of about 80 Kuluu frames per group. A matched group may also carry it; this is a sampling limit.
 - Not run: model variants listed in the evidence file and the unclassified dho_gates group.
 - A group took about 2.5 min once the fixture ran. The zone-hop loop can time out on the first hop after a cold map: rerun it.
+
+## 23. Next-up species from foret_de_hennetiel upward (survey-67d9-p140, 2026-12-06)
+
+- Evidence: `docs/monster-family-next-up-paired-observations-20261206-survey-67d9-p140.json`. Label `synthetic provider (not LSB-produced behaviour)`.
+- 15 species paired through synmob in Cirdas Caverns 270 and Abyssea Grauberg 254: rockfin 2505, animated_weapons 450 and 452, quadav_statue 1058 and 1059, yagudo_s 2076, yagudo_turret 2165, orc_s 2036, orcish_turret 2162, lucani 2943, siren 2610, skeleton 2100, fluturini 2540, sculptures 2824, matamata 2560, panopt 517. Drop them from the remaining list.
+- Matched: rockfin, animated_weapons (neither client draws a body), yagudo_s, yagudo_turret, orc_s, orcish_turret, lucani.
+- Different: quadav_statue (black quad `kuluu-next-w7r7.29`, white frame `kuluu-next-w7r7.32`); siren, skeleton 2100, fluturini, matamata, panopt (white silhouette frame at the first melee hit, `kuluu-next-w7r7.32`); sculptures (Kuluu removes the body after about 4 s, reference keeps it 16 s, new `kuluu-next-w7r7.36`).
+- Lesson: flying bodies (fluturini) leave Kuluu's frame at 8 yalms. Use 4 yalms.
+- Not run: model variants (2506, 2507, 453 to 470, 1384, 1385, 627, 2037 to 2053, 2077 to 2090, 2611, 2103, 2541, 2561, 2562), reisenjima_sanctorium and unclassified groups.
+- p141 took mamook, halvung, feiyin, escha_zitah and dho_gates.
