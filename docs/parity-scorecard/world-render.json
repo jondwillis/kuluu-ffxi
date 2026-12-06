@@ -5051,18 +5051,49 @@
    "scenario": "s2c 0x039 zone 262 !entityvisual nam4: new 4bl1/4os1 element x track over age (reference -479.97 at 10, -470.5 at 168, -450.85 at 356)",
    "status": "matched",
    "bead": "kuluu-next-fk50.118",
-   "evidence": "docs/paired-0x039-waves-geyser-impl-nam5-w95-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu main 162bceac exe sha256 4bad9ccf05a3c6f408a0aef2d148612eeedbf037864f629c86783cf5f0ec2429; synthetic provider local slot 2, impl-nam5-w95 2026-12-06",
+   "evidence": "docs/paired-0x039-waves-geyser-impl-nam5-w95-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu main 162bceac exe sha256 4bad9ccf05a3c6f408a0aef2d148612eeedbf037864f629c86783cf5f0ec2429; synthetic provider local slot 2, impl-nam5-w95 2026-12-06; docs/hennetiel-nam4-0x039-paired-observations-survey-131d-w228-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu main aafb6fc4 exe sha256 70d5ffd8b5ee203e93890b4351dc45ed1cdd27c90a114f67972a235981d50439; synthetic provider (not LSB-produced behaviour) local slot 1, survey-131d-w228 2026-12-06",
    "identity": "november",
-   "reason": "2026-12-06 paired census: Kuluu element positions equal the reference within 0.3 yalm at every sampled age. Ambient nam1-4 zone loop (reference has 2 instances before the trigger) is a separate row."
+   "reason": "2026-12-06 paired census: Kuluu element positions equal the reference within 0.3 yalm at every sampled age. Ambient nam1-4 zone loop (reference has 2 instances before the trigger) is a separate row. Re-paired 2026-12-06 survey-131d-w228 on main aafb6fc4: max difference 0.08 yalm over ages 2 to 990 (4bl1 x, 3bl1/3os1 y); the reference starts nam4 in zone 262 (w126 read the census wrongly, see the evidence file). The repeat after the trigger differs (kuluu-next-dwfc.5.13.1)."
   },
   {
    "family": "world-render",
    "scenario": "s2c 0x039 zone 262 !entityvisual nam3: new 3bl1/3os1 element y track over age (reference 3bl1 -473.9 at 60, -466.0 at 164, -444.2 at 430)",
    "status": "matched",
    "bead": "kuluu-next-fk50.118",
-   "evidence": "docs/paired-0x039-waves-geyser-impl-nam5-w95-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu main 162bceac exe sha256 4bad9ccf05a3c6f408a0aef2d148612eeedbf037864f629c86783cf5f0ec2429; synthetic provider local slot 2, impl-nam5-w95 2026-12-06",
+   "evidence": "docs/paired-0x039-waves-geyser-impl-nam5-w95-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu main 162bceac exe sha256 4bad9ccf05a3c6f408a0aef2d148612eeedbf037864f629c86783cf5f0ec2429; synthetic provider local slot 2, impl-nam5-w95 2026-12-06; docs/hennetiel-nam4-0x039-paired-observations-survey-131d-w228-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu main aafb6fc4 exe sha256 70d5ffd8b5ee203e93890b4351dc45ed1cdd27c90a114f67972a235981d50439; synthetic provider (not LSB-produced behaviour) local slot 1, survey-131d-w228 2026-12-06",
    "identity": "november",
-   "reason": "2026-12-06 paired census: Kuluu element positions equal the reference within 0.3 yalm at every sampled age. Ambient nam1-4 zone loop (reference has 2 instances before the trigger) is a separate row."
+   "reason": "2026-12-06 paired census: Kuluu element positions equal the reference within 0.3 yalm at every sampled age. Ambient nam1-4 zone loop (reference has 2 instances before the trigger) is a separate row. Re-paired 2026-12-06 survey-131d-w228 on main aafb6fc4: max difference 0.08 yalm over ages 2 to 990 (4bl1 x, 3bl1/3os1 y); the reference starts nam4 in zone 262 (w126 read the census wrongly, see the evidence file). The repeat after the trigger differs (kuluu-next-dwfc.5.13.1)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "s2c 0x039 zone 262 !entityvisual nam4/nam3: the started routine repeats every 702 frames and each trigger adds a stream (reference), Kuluu spawns one element per trigger",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.13.1",
+   "evidence": "docs/hennetiel-nam4-0x039-paired-observations-survey-131d-w228-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu main aafb6fc4 exe sha256 70d5ffd8b5ee203e93890b4351dc45ed1cdd27c90a114f67972a235981d50439; synthetic provider (not LSB-produced behaviour) local slot 1, survey-131d-w228 2026-12-06",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference spawn times after a trigger: 0.1, 12.1, 24.2, 36.2 s (4bl1) and 0.1, 12.1, 24.1 (3bl1); a second trigger gives a third stream and --routines shows two nam4 routines. Kuluu spawns once at the trigger (-0.1 s) and never repeats; only the ambient stream (700 frames) runs. Tracks match, so only the loop is missing.",
+   "needs": [
+    "kuluu-next-dwfc.5.13.1"
+   ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "s2c 0x039 zone 262 !entityvisual kil4 and kil3 stop new nam4/nam3 spawns and keep live elements",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.111",
+   "evidence": "docs/hennetiel-nam4-0x039-paired-observations-survey-131d-w228-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu main aafb6fc4 exe sha256 70d5ffd8b5ee203e93890b4351dc45ed1cdd27c90a114f67972a235981d50439; synthetic provider (not LSB-produced behaviour) local slot 1, survey-131d-w228 2026-12-06",
+   "identity": "november",
+   "reason": "Both clients: no new 4bl1 (kil4) or 3bl1/3os1 (kil3) element after the command, live elements ran out their 1000 frames, kil4 left the nam3 stream running. The reference routine list afterwards held only nam1 and nam2."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Zone 262 ambient nam1-nam4 loop from zone-in: 4os1/4bl1/3os1/3bl1 live before any trigger",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.119",
+   "evidence": "docs/hennetiel-nam4-0x039-paired-observations-survey-131d-w228-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu main aafb6fc4 exe sha256 70d5ffd8b5ee203e93890b4351dc45ed1cdd27c90a114f67972a235981d50439; synthetic provider (not LSB-produced behaviour) local slot 1, survey-131d-w228 2026-12-06",
+   "identity": "november",
+   "reason": "About 90 s after zone-in, no command: reference routines nam1-4 and one live element in each of 4os1/4bl1/3os1/3bl1; Kuluu one live element each, on the same track (4bl1 x -449.42 at age 558 against -449.63 at 598). Period between co-live elements 702 frames in the reference, 699 to 701 in Kuluu. One census sample per client."
   },
   {
    "family": "world-render",
