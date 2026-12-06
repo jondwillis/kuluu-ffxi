@@ -7718,6 +7718,141 @@
    "evidence": "docs/monster-family-arrapago-reef-paired-observations-20261206-survey-131d-w197.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w197 2026-12-06",
    "reason": "Both clients keep the same body and the grey Synmob nameplate for about 10 s after the death line, then remove both together. The fall pose is not resolvable at the 2 s spacing, and a second Synmob left from a framing test walked in after the removal in both clients. The corpse fade (kuluu-next-w7r7.12) is not resolvable at this spacing.",
    "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family anansi (Son_of_Anansi 17621199, qubia_arena, model 311): idle, approach, melee, damage and death (synmob in Cirdas Caverns 270, mob 6 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06",
+   "reason_class": null,
+   "reason": "Same pale-bodied spider: idle at the cave mouth, scuttles to the player, curls on its back at death. Tiny body, so it is judged on silhouette and legs."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family orc (Stubborn_Dredvodd 16781327, phanauet_channel, model 641): idle, approach, melee, damage and death (synmob in Cirdas Caverns 270, mob 5 and 7 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.30",
+   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws no body in idle, chase, melee or at death, only the plate, in two 40 s passes. Kuluu draws no body in idle, then a translucent grey orc fades in during chase and a solid orc stands in melee and lies as the corpse."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family magic_pot (Magic_Millstone 16814115, psoxja, models 413 and 415; 412 and 414 matched in abyssea_grauberg): idle, approach, melee, damage and death (synmob in Cirdas Caverns 270, mob 6 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same carved stone pot with floating lid and eye in idle, chase and death. In the melee phase one Kuluu frame draws the whole pot solid white where the reference shows the pot and a magenta burst."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family craver (Craver_PM 16859153, promyvion_mea, model 1134): idle, approach, melee, damage and death (synmob in Cirdas Caverns 270, mob 8 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06",
+   "reason_class": null,
+   "reason": "Same tall thin-legged spindly body, visible by its legs at the top of the crop in idle and chase; both collapse to a dark spiked corpse beside the player. The body above the legs is out of frame in both, so only legs and corpse are scored."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family thinker (Thinker_PH 16842779, promyvion_holla, model 1123): idle, approach, melee, damage and death (synmob in Cirdas Caverns 270, mob 8 and 12 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06",
+   "reason_class": null,
+   "reason": "Same dark spider with purple eyes and raised back spikes in chase and melee and the same flat collapse at death. At 12 yalms the body is in view in both."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family hydra (Hydra 16986355, wajaom_woodlands, model 1796): idle, approach, melee, damage and death (synmob in Abyssea Grauberg 254, mob 14 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06",
+   "reason_class": null,
+   "reason": "Giant purple scaled body: same hide texture, pink-white claws and scale. The mob stands out of view at 14 yalms in idle in both clients; once it arrives it fills the frame the same way in melee and at death."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family cloud_of_darkness (Cloud_of_Darkness 17977400, reisenjima_sanctorium, model 2942): idle, approach, melee, damage and death (synmob in Abyssea Grauberg 254, mob 14 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06",
+   "reason_class": null,
+   "reason": "Neither client draws a body or a plate through idle, chase, melee and death at 14 yalms, so the path is matched as drawing nothing. Model 2941 (Darkness, 2 joints) was not run."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family bugbear (Bugbear_Trashman 16826372, newton_movalpolos, model 1355): idle, approach, melee, damage and death (synmob in Cirdas Caverns 270, mob 8 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06",
+   "reason_class": null,
+   "reason": "Same hunched orange brute with strap and cage on its back: walks in, swings, falls on its side at death."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family orcish_warmachine (Cogtooth_Skagnogg 17125662, la_vaule_s, model 429): idle, approach, melee, damage and death (synmob in Cirdas Caverns 270, mob 8 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06",
+   "reason_class": null,
+   "reason": "Same banded barrel body with spikes and a raised crest; the lid rings drop apart at death in both."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family grimoire (Rw_Nw_Prt_M_Hrw 17252816, east_sarutabaruta, model 2068): idle, approach, melee, damage and death (synmob in Cirdas Caverns 270, mob 6 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.29",
+   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws only the thin dark book body. Kuluu adds a black to white gradient quad beside it in idle, chase, melee and on the corpse (same defect as the Dynamis statues)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family kingberry (Sozu_Bliberry 17432609, den_of_rancor, model 1239): idle, approach, melee, damage and death (synmob in Cirdas Caverns 270, mob 6 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06",
+   "reason_class": null,
+   "reason": "Same green tonberry with a knife and lantern: approaches, stabs, falls at death."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family skeleton (Ah_Puch 17571903, outer_horutoto_ruins, model 576): idle, approach, melee, damage and death (synmob in Cirdas Caverns 270, mob 7 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06",
+   "reason_class": null,
+   "reason": "Same pale skeleton with a staff in idle, chase, melee, and the same bone pile at death."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family sage (Glyphweaver_Sikool_Ja 17051802, jade_sepulcher, model 1625): idle, approach, melee, damage and death (synmob in Cirdas Caverns 270, mob 7 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same horned armoured figure with a blue-grey cloak in idle, chase and death. One Kuluu melee frame draws the whole figure solid white; the reference shows the figure and a magenta burst."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family hippogryph (Nightmare_Hippogryph 16936962, dynamis_valkurm, model 1365): idle, approach, melee, damage and death (synmob in Abyssea Grauberg 254, mob 14 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06",
+   "reason_class": null,
+   "reason": "Same feathered body with crest, red talons and long tail; it runs in and collapses at death in both. Kuluu shows it from a different side because the camera orientation differed in Abyssea, so only the model is scored."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family bahamut (Bahamut 18001941, gwora_throne_room, model 1307): idle, approach, melee, damage and death (synmob in Abyssea Grauberg 254, mob 14 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06",
+   "reason_class": null,
+   "reason": "Same dark violet dragon: claws and wing membranes fill the top of the frame in chase and melee in both; only claws and wings are in view at 14 yalms."
   }
  ]
 }

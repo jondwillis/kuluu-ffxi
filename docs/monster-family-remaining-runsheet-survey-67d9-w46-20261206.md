@@ -357,3 +357,13 @@ Summary: 74 zones, 146 species. 28 species paired (7 zones fully paired). 107 sp
 - Different, needs-fix `kuluu-next-w7r7.12`: medusa 1865, reference removes the body in about 3 s at death, Kuluu keeps it.
 - Second observation of galks 146 at zone 253: death body removal differs (w7r7.12). Shadow_lord 789 at zone 217: the reference drew no body, so the model may need Throne Room zone data (noted on `kuluu-next-w7r7.26`).
 - Lessons: the reference draws no body for the first seconds of a freshly loaded model (doomed idle). A capture can miss the reference window on its first run: re-run the group. Read the reference heading and keep the mob at dz sign minus for heading near 0.
+
+## 21. Singles from the bottom of section 19 (survey-67d9-p138, 2026-12-06)
+
+- Evidence: `docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json`. Label `synthetic provider (not LSB-produced behaviour)`.
+- 15 species paired through synmob in Cirdas Caverns 270 and Abyssea Grauberg 254: hydra, cloud_of_darkness, anansi, magic_pot (model 413), craver, thinker, orc, bugbear, orcish_warmachine, grimoire, kingberry, skeleton (576), sage, hippogryph, bahamut. Drop them from the remaining list.
+- Matched: anansi, craver, thinker, hydra, cloud_of_darkness (neither client draws a body), bugbear, orcish_warmachine, kingberry, skeleton, hippogryph, bahamut.
+- Different: orc 641 (reference draws no body, `kuluu-next-w7r7.30`), grimoire (gradient quad, `kuluu-next-w7r7.29`), magic_pot 413 and sage (white silhouette in one melee frame, `kuluu-next-w7r7.32`).
+- Method lesson: set the Kuluu camera through key-drive `{"camera":{"yaw":-6.553,"pitch":0.359}}` (heading 203) before each group. Without it, craver and orc showed a rotated Kuluu view.
+- Large mobs (hydra, bahamut) are out of view at 14 yalms in idle and fill the frame on arrival. A 3 s idle at 14 yalms is not scoreable for them.
+- Not run: species above arrapago_reef in section 19 (survey-131d), variants 1797, 3601, 2941, 415, and base orc models 612 to 639 (needed for `kuluu-next-w7r7.30`).

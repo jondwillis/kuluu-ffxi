@@ -1,0 +1,166 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.29",
+  "kuluu-next-w7r7.30",
+  "kuluu-next-w7r7.32",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18"
+ ],
+ "actor": "survey-67d9-p138",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "decision": "Single-species groups from the bottom of runsheet section 19 (wajaom_woodlands hydra up to phanauet_channel orc, then further up: newton_movalpolos, davoi, la_vaule_s, east_sarutabaruta, den_of_rancor, outer_horutoto_ruins, jade_sepulcher, dynamis_valkurm, gwora_throne_room). magic_pot used model 413 from psoxja, which differs from the 412/414 pair already matched in abyssea_grauberg.",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54870, PID 38318",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 54871, PID 38319",
+  "accounts": "xsjwref1102 (Shadecheck) and xsjwnat1102 (Shadenative), leased pair jwref1102 and jwnat1102, local slot 0 credentials",
+  "start": "Both characters at the zone-in point in Cirdas Caverns (270) and Abyssea Grauberg (254) after !zone; !togglegm on both. In Cirdas both stood at (-180,-314,30) heading 203."
+ },
+ "method": "One synmob seed for zone 270 (model 311) with --no-restart, one for zone 254 (model 1796) with restart, clients launched after the restart. Per group: UPDATE mob_pools SET modelid WHERE poolid=990270 or 990254, both clients re-zoned through 230 and back, !synmob off, zone clear, !synmob, setUnkillable on both characters, mob NO_MOVE and NO_DESPAWN placed ahead along +z, Kuluu camera yaw set to -6.553 (heading 203) through key-drive, idle 3 s at 2 fps, chase 10 s, damage 8 s, death 16 s at 10 fps with capture_windows.py on both windows at once. Frame sheet: 700x440 crop per window, 4 frames per phase (comp2.jpg). Orc, craver and thinker ran twice: the first pass had no Kuluu camera reset and the Kuluu view was rotated for craver, so pass 2 replaces it for those three.",
+ "results": {
+  "anansi": {
+   "model": 311,
+   "zone": 270,
+   "distance_yalms": 6,
+   "status": "matched",
+   "bead": null,
+   "result": "Same pale-bodied spider: idle at the cave mouth, scuttles to the player, curls on its back at death. Tiny body, so it is judged on silhouette and legs.",
+   "scenario": "anansi (Son_of_Anansi 17621199, qubia_arena, model 311)"
+  },
+  "orc": {
+   "model": 641,
+   "zone": 270,
+   "distance_yalms": "5 and 7",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.30",
+   "result": "Reference draws no body in idle, chase, melee or at death, only the plate, in two 40 s passes. Kuluu draws no body in idle, then a translucent grey orc fades in during chase and a solid orc stands in melee and lies as the corpse.",
+   "scenario": "orc (Stubborn_Dredvodd 16781327, phanauet_channel, model 641)"
+  },
+  "magic_pot": {
+   "model": 413,
+   "zone": 270,
+   "distance_yalms": 6,
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "result": "Same carved stone pot with floating lid and eye in idle, chase and death. In the melee phase one Kuluu frame draws the whole pot solid white where the reference shows the pot and a magenta burst.",
+   "scenario": "magic_pot (Magic_Millstone 16814115, psoxja, models 413 and 415; 412 and 414 matched in abyssea_grauberg)"
+  },
+  "craver": {
+   "model": 1134,
+   "zone": 270,
+   "distance_yalms": 8,
+   "status": "matched",
+   "bead": null,
+   "result": "Same tall thin-legged spindly body, visible by its legs at the top of the crop in idle and chase; both collapse to a dark spiked corpse beside the player. The body above the legs is out of frame in both, so only legs and corpse are scored.",
+   "scenario": "craver (Craver_PM 16859153, promyvion_mea, model 1134)"
+  },
+  "thinker": {
+   "model": 1123,
+   "zone": 270,
+   "distance_yalms": "8 and 12",
+   "status": "matched",
+   "bead": null,
+   "result": "Same dark spider with purple eyes and raised back spikes in chase and melee and the same flat collapse at death. At 12 yalms the body is in view in both.",
+   "scenario": "thinker (Thinker_PH 16842779, promyvion_holla, model 1123)"
+  },
+  "hydra": {
+   "model": 1796,
+   "zone": 254,
+   "distance_yalms": 14,
+   "status": "matched",
+   "bead": null,
+   "result": "Giant purple scaled body: same hide texture, pink-white claws and scale. The mob stands out of view at 14 yalms in idle in both clients; once it arrives it fills the frame the same way in melee and at death.",
+   "scenario": "hydra (Hydra 16986355, wajaom_woodlands, model 1796)"
+  },
+  "cloud_of_darkness": {
+   "model": 2942,
+   "zone": 254,
+   "distance_yalms": 14,
+   "status": "matched",
+   "bead": null,
+   "result": "Neither client draws a body or a plate through idle, chase, melee and death at 14 yalms, so the path is matched as drawing nothing. Model 2941 (Darkness, 2 joints) was not run.",
+   "scenario": "cloud_of_darkness (Cloud_of_Darkness 17977400, reisenjima_sanctorium, model 2942)"
+  },
+  "bugbear": {
+   "model": 1355,
+   "zone": 270,
+   "distance_yalms": 8,
+   "status": "matched",
+   "bead": null,
+   "result": "Same hunched orange brute with strap and cage on its back: walks in, swings, falls on its side at death.",
+   "scenario": "bugbear (Bugbear_Trashman 16826372, newton_movalpolos, model 1355)"
+  },
+  "orcish_warmachine": {
+   "model": 429,
+   "zone": 270,
+   "distance_yalms": 8,
+   "status": "matched",
+   "bead": null,
+   "result": "Same banded barrel body with spikes and a raised crest; the lid rings drop apart at death in both.",
+   "scenario": "orcish_warmachine (Cogtooth_Skagnogg 17125662, la_vaule_s, model 429)"
+  },
+  "grimoire": {
+   "model": 2068,
+   "zone": 270,
+   "distance_yalms": 6,
+   "status": "different",
+   "bead": "kuluu-next-w7r7.29",
+   "result": "Reference draws only the thin dark book body. Kuluu adds a black to white gradient quad beside it in idle, chase, melee and on the corpse (same defect as the Dynamis statues).",
+   "scenario": "grimoire (Rw_Nw_Prt_M_Hrw 17252816, east_sarutabaruta, model 2068)"
+  },
+  "kingberry": {
+   "model": 1239,
+   "zone": 270,
+   "distance_yalms": 6,
+   "status": "matched",
+   "bead": null,
+   "result": "Same green tonberry with a knife and lantern: approaches, stabs, falls at death.",
+   "scenario": "kingberry (Sozu_Bliberry 17432609, den_of_rancor, model 1239)"
+  },
+  "skeleton": {
+   "model": 576,
+   "zone": 270,
+   "distance_yalms": 7,
+   "status": "matched",
+   "bead": null,
+   "result": "Same pale skeleton with a staff in idle, chase, melee, and the same bone pile at death.",
+   "scenario": "skeleton (Ah_Puch 17571903, outer_horutoto_ruins, model 576)"
+  },
+  "sage": {
+   "model": 1625,
+   "zone": 270,
+   "distance_yalms": 7,
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "result": "Same horned armoured figure with a blue-grey cloak in idle, chase and death. One Kuluu melee frame draws the whole figure solid white; the reference shows the figure and a magenta burst.",
+   "scenario": "sage (Glyphweaver_Sikool_Ja 17051802, jade_sepulcher, model 1625)"
+  },
+  "hippogryph": {
+   "model": 1365,
+   "zone": 254,
+   "distance_yalms": 14,
+   "status": "matched",
+   "bead": null,
+   "result": "Same feathered body with crest, red talons and long tail; it runs in and collapses at death in both. Kuluu shows it from a different side because the camera orientation differed in Abyssea, so only the model is scored.",
+   "scenario": "hippogryph (Nightmare_Hippogryph 16936962, dynamis_valkurm, model 1365)"
+  },
+  "bahamut": {
+   "model": 1307,
+   "zone": 254,
+   "distance_yalms": 14,
+   "status": "matched",
+   "bead": null,
+   "result": "Same dark violet dragon: claws and wing membranes fill the top of the frame in chase and melee in both; only claws and wings are in view at 14 yalms.",
+   "scenario": "bahamut (Bahamut 18001941, gwora_throne_room, model 1307)"
+  }
+ },
+ "unscored": {
+  "ground ring": "Kuluu draws a white ground ring under the mob in the damage phase; the reference does not (already recorded as undecided in survey-67d9-p134). Not scored here.",
+  "nameplate and corpse": "Kuluu keeps the grey nameplate and body to the end of the 16 s death window; see kuluu-next-w7r7.18 and .12. Not re-scored.",
+  "other variants": "Models 1797 and 3601 (hydra), 2941 (Darkness), 415 (pot) and the base orc models 612 to 639 were not run.",
+  "hippogryph and Abyssea groups": "The Kuluu camera yaw was set to the value for heading 203 in both zones, but in Abyssea Grauberg the Kuluu view looked at the mob from a different side than the reference view. Hippogryph, hydra and bahamut are scored on body identity only."
+ },
+ "cleanup": "!synmob off, mob_pools 990270 and 990254 set back to their seed models by UPDATE, both clients ended with /shutdown (PIDs 38318 and 38319 confirmed gone), local slot 0 released, leases and host reservation released. Reference PID 45795 untouched."
+}
