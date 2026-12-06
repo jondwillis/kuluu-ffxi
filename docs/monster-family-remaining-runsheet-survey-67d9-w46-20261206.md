@@ -246,3 +246,86 @@ Commit 476a9d41 (`kuluu-next-w7r7.17`) adds `synmob` for exactly this case: a zo
 - All 5 groups (acuex, dullahan, funguar, marolith, umbril) were already paired by survey-131d-w190 through the synmob route. No live run; the hold is dropped from the remaining list. Evidence: `docs/monster-family-cirdas-caverns-paired-observations-20261206-survey-67d9-p135.json`.
 - Known differences stay linked: the lingering Synmob nameplate for four groups (`kuluu-next-w7r7.18`).
 - Residue for a later run: chase-in, the marolith nameplate, umbril 2565, 2567 and 2743, and the corpse fade at finer capture spacing (`kuluu-next-w7r7.12`).
+
+## 19. Reconciled remaining list (survey-67d9-w50, 2026-12-06)
+
+Scope: zone rows from bastok_markets_s downward in section 3, except bastok_markets_s and rala_waterways_u. Each species checked against `world-render.json` rows (species, actor id and zone name) and `git log` commits. Unpaired means no matching row or commit. Model indices from the inventory family records were also checked; they added no new pairs. Paired species keep their row status. Unclassified groups have no species name and cannot be matched.
+
+| Zone | Unpaired species | Already-paired species (row refs) |
+| --- | --- | --- |
+| abyssea_vunkerl | none | monoceros [different, kuluu-next-w7r7]: "Monster family monoceros (Abyssea - Vunkerl Karkadann 17666502): idle, approa..."; monoceros [commit ee3da121]<br>pugil [matched, kuluu-next-w7r7]: "Monster family pugil (Abyssea - Vunkerl Hrosshvalur 17666514): idle, approach..."<br>ramuh [different, kuluu-next-w7r7]: "Monster family ramuh (synmob zone 217 Abyssea - Vunkerl, model 23; inventory ..."; ramuh [commit ee3da121]<br>soulflayer [matched, kuluu-next-w7r7]: "Monster family soulflayer (Abyssea - Vunkerl Pneumaflayer 17666416): idle, ap..."<br>taurus [matched, kuluu-next-w7r7]: "Monster family taurus (Abyssea - Vunkerl Aestutaur 17666234): idle, approach,..."<br>vampyr [matched, kuluu-next-w7r7]: "Monster family vampyr (Abyssea - Vunkerl Lord_Varney 17666513): idle, approac..." |
+| batallia_downs | none | batons [matched, kuluu-next-w7r7]: "Monster family batons (Batallia Downs Macro_Test 17207786, model 430): model,..."; batons [matched, kuluu-next-w7r7]: "Monster family batons (Batallia Downs Macro_Test 17207786, models 430, 431, 8..."; batons [commit c35975b2]<br>earth_elemental [different, kuluu-next-w7r7]: "Monster family earth_elemental (Batallia Downs Earth_Elemental 17207390): mod..."; earth_elemental [different, kuluu-next-w7r7.12]: "Monster family earth_elemental (Batallia Downs Eorthe 17207717, models 11 and..."<br>fire_elemental [matched, kuluu-next-w7r7]: "Monster family fire_elemental (Batallia Downs Puretos 17207718, model 436): m..."; fire_elemental [matched, kuluu-next-w7r7]: "Monster family fire_elemental (Batallia Downs Puretos 17207718, models 8 and ..."<br>ice_elemental [different, kuluu-next-w7r7]: "Monster family ice_elemental (Batallia Downs Ice_Elemental 17207475): model a..."; ice_elemental [different, kuluu-next-w7r7.9]: "Monster family ice_elemental (Batallia Downs Pruina 17207719, models 9 and 43..."<br>water_elemental [different, kuluu-next-fk50.129]: "Monster family water_elemental (Batallia Downs Lacus 17207722, models 12 and ..." |
+| cirdas_caverns | none | acuex [matched, kuluu-next-w7r7]: "Monster family acuex (Acuex model 2570): model, idle and melee (Cirdas Cavern..."; acuex [different, kuluu-next-w7r7]: "Monster family acuex (Acuex model 2570): death reaction and body removal (set..."<br>dullahan [matched, kuluu-next-w7r7]: "Monster family dullahan (Dullahan model 2605): model, idle and melee (Cirdas ..."; dullahan [different, kuluu-next-w7r7]: "Monster family dullahan (Dullahan model 2605): death reaction and body remova..."<br>funguar [matched, kuluu-next-w7r7]: "Monster family funguar (Funguar model 2775): model, idle and melee (Cirdas Ca..."; funguar [different, kuluu-next-w7r7]: "Monster family funguar (Funguar model 2775): death reaction and body removal ..."<br>marolith [matched, kuluu-next-w7r7]: "Monster family marolith (Marolith model 1939): model, idle and melee (Cirdas ..."; marolith [matched, kuluu-next-w7r7]: "Monster family marolith (Marolith model 1939): death reaction and body remova..."<br>umbril [matched, kuluu-next-w7r7]: "Monster family umbril (Livid_Umbril model 2566): model, idle and melee (Cirda..."; umbril [different, kuluu-next-w7r7]: "Monster family umbril (Livid_Umbril model 2566): death reaction and body remo..." |
+| throne_room | galks, moogle, shadow_lord | none |
+| arrapago_reef | doomed, draugar, leech, medusa | none |
+| caedarva_mire | none | automaton [different, kuluu-next-w7r7]: "Monster family automaton (Mnejing model 998): model, idle and melee (Caedarva..."; automaton [different, kuluu-next-w7r7]: "Monster family automaton (Mnejing model 998): death reaction and body removal..."; automaton [commit b80bc185]<br>experimental [different, kuluu-next-w7r7]: "Monster family lamia (Experimental_Lamia model 1640): model, idle and melee (..."; experimental [different, kuluu-next-w7r7]: "Monster family lamia (Experimental_Lamia model 1640): death reaction and body..."<br>khimaira [matched, kuluu-next-w7r7]: "Monster family khimaira (Tyger model 1806): model, idle and melee (Caedarva M..."; khimaira [matched, kuluu-next-w7r7]: "Monster family khimaira (Tyger model 1806): death reaction and body removal (..."; khimaira [commit b80bc185]<br>meeble [matched, kuluu-next-w7r7]: "Monster family meeble (Dazbog model 1972): model, idle and melee (Caedarva Mi..."; meeble [different, kuluu-next-w7r7]: "Monster family meeble (Dazbog model 1972): death reaction and body removal (s..."; meeble [commit b80bc185] |
+| dynamis_beaucedine | carbuncle, goblin_statue, orc_statue, yagudo_statue | none |
+| empyreal_paradox | humes, promathia | none |
+| kamihr_drifts | cehuetzi, raaz, unclassified (no species name, cannot match) | none |
+| marjami_ravine | blue_velkk, inguza, tulfaire, unclassified (no species name, cannot match) | none |
+| promyvion_dem | none | gorger [matched, kuluu-next-w7r7]: "Monster family gorger (Gorger model 1129): model, idle and melee (Promyvion-D..."; gorger [matched, kuluu-next-w7r7]: "Monster family gorger (Gorger model 1129): death reaction and body removal (s..."; gorger [commit 20806938]<br>receptacle [matched, kuluu-next-w7r7]: "Monster family receptacle (Memory Receptacle model 1102): model and idle (Pro..."; receptacle [different, kuluu-next-w7r7]: "Monster family receptacle (Memory Receptacle model 1102): death reaction and ..."; receptacle [commit 20806938]<br>seether [different, kuluu-next-w7r7]: "Monster family seether (Seether model 1117): model, idle and melee (Promyvion..."; seether [matched, kuluu-next-w7r7]: "Monster family seether (Seether model 1117): death reaction and body removal ..."; seether [commit 20806938]<br>wanderer [different, kuluu-next-w7r7]: "Monster family wanderer (Wanderer model 1106): model, idle and melee (Promyvi..."; wanderer [different, kuluu-next-w7r7]: "Monster family wanderer (Wanderer model 1106): death reaction and body remova..."; wanderer [commit 20806938] |
+| rakaznar_inner_court | dvergr, iron_giant, naraka, unclassified (no species name, cannot match) | none |
+| sealions_den | humes, omega, ultima | none |
+| stellar_fulcrum | belfrys, elvaan, galks, humes | none |
+| al_zahbi | destroyer, unclassified (no species name, cannot match) | none |
+| alzadaal_undersea_ruins | alexander, qiqirn, triple_cog | none |
+| balgas_dais | humes, mimic | none |
+| beaucedine_glacier_s | gigas, manifest, ruszor | none |
+| dho_gates | craklaw, eft, unclassified (no species name, cannot match) | none |
+| escha_zitah | mosquito, snapweed, yztarg | none |
+| feiyin | shadow | none |
+| halvung | bomb, general, wamoura | none |
+| mamook | blue_sahagin, warrior, yellow_sahagin | none |
+| moh_gates | matamata, panopt, unclassified (no species name, cannot match) | none |
+| outer_rakaznar | fluturini, sculptures, unclassified (no species name, cannot match) | none |
+| reisenjima | lucani, siren, skeleton | none |
+| west_ronfaure | none | crab [matched, kuluu-next-w7r7]: "Monster family crab (West Ronfaure River Crab 17187215): model and chase-in l..."; crab [commit 42a65e76]<br>sheep [matched, kuluu-next-w7r7]: "Monster family sheep (West Ronfaure Wild Sheep 17186995): model and chase-in ..."; sheep [commit 42a65e76] |
+| batallia_downs_s | orc_s, orcish_turret | none |
+| castle_oztroja_s | yagudo_s, yagudo_turret | none |
+| dynamis_bastok | quadav_statue | none |
+| dynamis_xarcabard | animated_weapons | none |
+| eastern_altepa_desert | none | antica [matched, kuluu-next-w7r7]: "Monster family antica (Eastern Altepa Desert Antican_Decurio 17244285): model..."<br>beetle [matched, kuluu-next-w7r7]: "Monster family beetle (Eastern Altepa Desert Sand_Beetle 17244172): model and..." |
+| foret_de_hennetiel | rockfin, unclassified (no species name, cannot match) | none |
+| morimar_basalt_fields | gabbrath, rocks | none |
+| mount_zhayolm | cerberus, plated_troll | none |
+| nyzul_isle | alexander, skeleton | none |
+| provenance | provenance_watcher, unclassified (no species name, cannot match) | none |
+| rakaznar_turris | humes | none |
+| ruhotz_silvermines | atomos, cait_sith | none |
+| the_celestial_nexus | belfrys, humes | none |
+| walk_of_echoes | humes | none |
+| abyssea_empyreal_paradox | shinryu | none |
+| arrapago_remnants | rampart | none |
+| aydeewa_subterrane | marolith | none |
+| beadeaux_s | quadav_s | none |
+| bhaflau_thickets | odin | none |
+| bibiki_bay | pteraketo | none |
+| castle_zvahl_baileys | kindred | none |
+| castle_zvahl_baileys_s | kindred | none |
+| chamber_of_oracles | mithra | none |
+| crawlers_nest_s | quadav_s | none |
+| dangruf_wadi | harpeia | none |
+| davoi | orcish_warmachine | none |
+| den_of_rancor | kingberry | none |
+| dynamis_buburimu | carbuncle | none |
+| dynamis_jeuno | goblin_statue | none |
+| dynamis_san_doria | orc_statue | none |
+| dynamis_valkurm | hippogryph | none |
+| dynamis_windurst | yagudo_statue | none |
+| east_sarutabaruta | grimoire | none |
+| gwora_throne_room | bahamut | none |
+| jade_sepulcher | sage | none |
+| la_vaule_s | orcish_warmachine | none |
+| maquette_abdhaljs_legion_b | unclassified (no species name, cannot match) | none |
+| newton_movalpolos | bugbear | none |
+| outer_horutoto_ruins | skeleton | none |
+| phanauet_channel | orc | none |
+| promyvion_holla | thinker | none |
+| promyvion_mea | craver | none |
+| psoxja | magic_pot | none |
+| qubia_arena | anansi | none |
+| reisenjima_sanctorium | cloud_of_darkness | none |
+| wajaom_woodlands | hydra | none |
+| yorcia_weald | unclassified (no species name, cannot match) | none |
+
+Summary: 74 zones, 146 species. 28 species paired (7 zones fully paired). 107 species unpaired in 67 zones. 11 unclassified groups cannot be matched.
