@@ -1,0 +1,24 @@
+{
+ "actor": "survey-131d-w107",
+ "date": "2026-12-05",
+ "identity": "survey-131d-w107 2026-12-05, local server slot 1 (synthetic provider, not LSB-produced behaviour), ref 4cb22de1 game 30261102_0 baseline, Kuluu HEAD 12c64450 build sha256 28b09ac1929a, pair sv3 Surveythrr (ref) / Surveythrn (Kuluu), Valkurm Dunes",
+ "beads": [
+  "kuluu-next-zdd.32.16",
+  "kuluu-next-zm81.6",
+  "kuluu-next-f6s0.21.4.4"
+ ],
+ "bypass": {
+  "steps": "Commands > Chat selector opened on both (target the other character, Enter, Right). !inject chat-bypass-0x0b4-on, then allegiance 3/2/4/1 (reference: !setallegiance N on self; Kuluu: client-local 0x037 from ballista-0x037-self-gatebreach-on-team3 rendered with id 14 and the allegiance bits, because !setallegiance applies to the target), empty 0x0E0 slot receipts, then bypass off.",
+  "result": "Bastok, San d'Oria, Windurst, hyphens equal on both; bypass off with no slot item both No Linkshell. Equipped pearl overridden on both (reference first showed ls pearl, Kuluu Surveyls pearl, before injection).",
+  "new_fixtures": "scripts/synthetic-provider/registry.json: chat-bypass-0x0b4-on/off, chat-linkshell-slot-0x0e0-1/2-empty",
+  "frames": "build/survey-131d-w107/cap (not tracked)"
+ },
+ "vanabout": {
+  "list": "Row 'Vana'Bout objective list with progress bars' already matched on ade974b9 by impl-vb-w34; list opened here with 8 rows on both; not re-scored.",
+  "detail": "Reference Enter on slot 44 opens detail and Remove objective? prompt; Kuluu Enter does nothing. Slot 44 detail row now different/needs-fix; VBD and hold rows stay missing (not driven, Kuluu has no dialog to hold).",
+  "frames": "build/survey-131d-w107/cap/q1, q2"
+ },
+ "level_up_zm81.6": "Not re-driven: impl-lvl-w22 already re-checked on main 3784d4b8 including 6929a7fd; row stays different/needs-fix (other-character se012094 gain and pan; reference 10.4 s onset tracked in kuluu-next-zm81.35, zm81.23).",
+ "chat_colours": "Row 'Tell, shout, party, emote colours' already matched on the 5e01d47e build by impl-colour-w1; not repeated.",
+ "cleanup": "/shutdown on both, no client process left; ref allegiance restored with !setallegiance 1; local server slot 1 removed; leases released."
+}

@@ -805,10 +805,9 @@
   {
    "family": "communication",
    "scenario": "Commands > Chat selector: Linkshell rows while the chat bypass is on (nation text or hyphens instead of pearl and name)",
-   "status": "missing",
-   "evidence": "docs/chat-positive-paired-observations-20261130.json#bypass_variants_reference (reference-only client-local injection of copied 0x0B4/0x037; artifacts/survey-c8a2/wa/w2)",
-   "reason": "Reference: with the 0x0B4 bypass word nonzero, both Linkshell rows read San d'Oria, Bastok or Windurst for self variant 2, 3 or 4 (0x037 u32@0x34 >> 21) and twelve hyphens otherwise, with no pearl or name even with pearls equipped; bypass 0 restores them. Kuluu has no label-variant source and always draws the plain shell names. Re-trial 2026-12-05 did not pair this: reference needs packet injection and Kuluu has no injection route; unit test only.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "docs/survey-131d-w107-landed-checks-20261205.json#bypass",
+   "reason": "Paired 2026-12-05 (survey-131d-w107 2026-12-05, local server slot 1 (synthetic provider, not LSB-produced behaviour), ref 4cb22de1 game 30261102_0 baseline, Kuluu HEAD 12c64450 build sha256 28b09ac1929a, pair sv3 Surveythrr (ref) / Surveythrn (Kuluu), Valkurm Dunes): fixtures chat-bypass-0x0b4-on plus allegiance 2, 3, 4, 1 and empty 0x0E0 slot receipts, injected on both clients through !inject. Both Linkshell rows read San d'Oria, Bastok, Windurst and twelve hyphens, no pearl, even with a pearl equipped before the injection. With the bypass word 0 and no slot item both read No Linkshell. Art within tolerance.",
    "identity": "november",
    "bead": "kuluu-next-zdd.32.16"
   },

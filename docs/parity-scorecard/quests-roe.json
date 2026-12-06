@@ -281,7 +281,7 @@
    "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json vanabout-detail-removal (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference opens no Remove prompt for VBD rows, while slot 43 offers it. Kuluu has no Quests window."
+   "reason": "Reference opens no Remove prompt for VBD rows, while slot 43 offers it. Kuluu now has the objective list but no detail or removal prompt (Enter on a row opens nothing, checked 2026-12-05 survey-131d-w107)."
   },
   {
    "family": "quests-roe",
@@ -333,9 +333,9 @@
   {
    "family": "quests-roe",
    "scenario": "Vana'Bout slot 44 detail: completable row 2/1, Special Reward 30 plaudits, Remove objective Yes/No with cursor on Yes (synthetic provider (not LSB-produced behaviour))",
-   "status": "missing",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed)",
-   "reason": "Reference detail 'Here We Go Again (VB)': Number Required 2/1, 1000 Spa. 5000 EXP, (Not Repeatable), prompt cursor on Yes; the hold prompt then shows a 0 percent gauge. Kuluu has no Quests window.",
+   "status": "different",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed); docs/survey-131d-w107-landed-checks-20261205.json#vanabout",
+   "reason": "Re-trial 2026-12-05 (survey-131d-w107 2026-12-05, local server slot 1 (synthetic provider, not LSB-produced behaviour), ref 4cb22de1 game 30261102_0 baseline, Kuluu HEAD 12c64450 build sha256 28b09ac1929a, pair sv3 Surveythrr (ref) / Surveythrn (Kuluu), Valkurm Dunes, fixture roe-activelog-0x111-slots-43-62): reference Enter on slot 44 opens the detail (Here We Go Again (VB), 2/1, Special Reward 30 plaudits, 1000 Spa. 5000 EXP, Not Repeatable) with Remove objective? Yes/No, cursor Yes. Kuluu now has the objective list window but Enter on the row opens nothing: no detail pane and no prompt. Detail and prompt are the missing parts.",
    "identity": "november",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.21.4.4"
@@ -345,7 +345,7 @@
    "scenario": "Vana'Bout hold prompt: a 400 ms hold on Yes sends no c2s 0x10D and the gauge stays at 0 percent (synthetic provider (not LSB-produced behaviour))",
    "status": "missing",
    "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed)",
-   "reason": "Reference: tap read 0 records for 0x10D after a 400 ms hold; capture showed 0 percent (frame may predate the gauge). Kuluu has no Quests window and sends none.",
+   "reason": "Reference: tap read 0 records for 0x10D after a 400 ms hold; capture showed 0 percent (frame may predate the gauge). Kuluu has the list but no detail, prompt or hold dialog, so it sends none (checked 2026-12-05 survey-131d-w107).",
    "identity": "november",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.21.4.4"

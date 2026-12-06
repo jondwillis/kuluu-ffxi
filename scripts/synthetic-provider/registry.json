@@ -29299,6 +29299,118 @@
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-f6s0.66",
       "trials": []
+    },
+    {
+      "id": "chat-bypass-0x0b4-on",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-zdd.32.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x0B4",
+        "name": "GP_SERV_COMMAND_CONFIG (chat bypass word)",
+        "size": 24,
+        "fields": [
+          {
+            "offset": 16,
+            "type": "u16",
+            "name": "linkshell bypass word nonzero",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "docs/chat-positive-paired-observations-20261130.json bypass_variants_reference: u16 at packet offset 16 is the shared linkshell bypass word; the other config words stay 0.",
+      "values_note": "Every other config word is zero, so the client's other 0x0B4 settings revert until the next real 0x0B4. Use only for the Chat selector bypass trial.",
+      "staging": {
+        "note": "Inject on each client, set allegiance 2, 3, 4 or 1 with !setallegiance N (its 0x037 carries the label variant), then open Commands > Chat selector.",
+        "restore": "Inject the bypass-off fixture, then !setallegiance 1."
+      },
+      "expected_reference": "Linkshell rows read San d'Oria, Bastok or Windurst for allegiance 2, 3 or 4 and twelve hyphens otherwise, with no pearl or name.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "trials": []
+    },
+    {
+      "id": "chat-bypass-0x0b4-off",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-zdd.32.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x0B4",
+        "name": "GP_SERV_COMMAND_CONFIG (chat bypass word)",
+        "size": 24,
+        "fields": [
+          {
+            "offset": 16,
+            "type": "u16",
+            "name": "linkshell bypass word zero",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "docs/chat-positive-paired-observations-20261130.json bypass_variants_reference: u16 at packet offset 16 is the shared linkshell bypass word; the other config words stay 0.",
+      "values_note": "Every other config word is zero, so the client's other 0x0B4 settings revert until the next real 0x0B4. Use only for the Chat selector bypass trial.",
+      "staging": {
+        "note": "Inject on each client, set allegiance 2, 3, 4 or 1 with !setallegiance N (its 0x037 carries the label variant), then open Commands > Chat selector.",
+        "restore": "Inject the bypass-off fixture, then !setallegiance 1."
+      },
+      "expected_reference": "Linkshell rows read San d'Oria, Bastok or Windurst for allegiance 2, 3 or 4 and twelve hyphens otherwise, with no pearl or name.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "trials": []
+    },
+    {
+      "id": "chat-linkshell-slot-0x0e0-1-empty",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-zdd.32.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x0E0",
+        "name": "GP_SERV_COMMAND_LINKSHELL_EQUIP (slot receipt)",
+        "size": 8,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "slot",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "ffxi-proto/src/self_chat.rs LinkshellSlot: body bytes slot, index, container; index 0 and container 0 name no item.",
+      "values_note": "Slot receipt that points the linkshell slot at index 0, container 0. A receipt makes the Chat selector redraw its Linkshell rows.",
+      "staging": {
+        "note": "Inject after the bypass fixture on each client, then reopen Commands > Chat.",
+        "restore": "Zone or relog restores the real receipts."
+      },
+      "expected_reference": "Linkshell rows redraw from current state.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "trials": []
+    },
+    {
+      "id": "chat-linkshell-slot-0x0e0-2-empty",
+      "kind": "packet-injection",
+      "owner_bead": "kuluu-next-zdd.32.16",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x0E0",
+        "name": "GP_SERV_COMMAND_LINKSHELL_EQUIP (slot receipt)",
+        "size": 8,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "slot",
+            "value": 2
+          }
+        ]
+      },
+      "layout_source": "ffxi-proto/src/self_chat.rs LinkshellSlot: body bytes slot, index, container; index 0 and container 0 name no item.",
+      "values_note": "Slot receipt that points the linkshell slot at index 0, container 0. A receipt makes the Chat selector redraw its Linkshell rows.",
+      "staging": {
+        "note": "Inject after the bypass fixture on each client, then reopen Commands > Chat.",
+        "restore": "Zone or relog restores the real receipts."
+      },
+      "expected_reference": "Linkshell rows redraw from current state.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "trials": []
     }
   ],
   "gaps": [
