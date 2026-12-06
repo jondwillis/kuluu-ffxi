@@ -4092,6 +4092,15 @@
    "evidence": "docs/effects-particle-survey-67d9-p99-20261206.json (reference 4cb22de scheduler name probe ref-sched.jsonl; Kuluu zone_doors info log; local server slot 0)",
    "identity": "november",
    "reason": "Both clients run open then clos. Close delay 8.27 s on the reference and 7.05 s on Kuluu from one sample each, server-driven. The arrival routine into, which holds the negative-delay stage, is not covered."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cargo Ship Door _1b0 (zone 47) arrives with animation 8: scheduler routine into (negative-delay ModelRotation stage)",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.27",
+   "identity": "november",
+   "evidence": "docs/door-1b0-into-arrival-survey-67d9-p101-20261206.json (reference 4cb22de scheduler name probe, Kuluu zone_doors debug log; local server slot 0)",
+   "reason": "Both clients pick into for the animation 8 arrival and intc for the five animation 9 doors. The reference walks into in 0.107 s (about 3 frames); Kuluu snaps it to the final pose. The leaf poses look alike by eye (headings differ, angle not measured). The u16 delay parse in ffxi-dat stays a needs-fix for walked routines under dwfc.5.8."
   }
  ]
 }

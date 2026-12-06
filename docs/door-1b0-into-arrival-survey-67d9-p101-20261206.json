@@ -1,0 +1,33 @@
+{
+ "worker": "survey-67d9-p101",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-dwfc.5.27",
+ "gap_owner": "kuluu-next-dwfc.5.8",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "pin 4cb22de, game 30261102_0, control port 54420, run-reference.py --reference-root reference/xi-on-anything, scheduler name probe reference_scheduler_names.py --interval 0.05",
+  "kuluu": "build/survey-67d9-p101/kuluu copied from target/debug/kuluu (built 20:40 Dec 5, after last Rust source commit 262007ef), run-client.py --menu-profile baseline, RUST_LOG=info,kuluu_render=debug",
+  "server": "local slot 0 (synthetic_provider local), characters Surveythrr (ref, id 13) and Surveythrn (Kuluu, id 14), UPDATE chars to zone 47 pos 0.345 -8.0 -0.5; Kuluu moved with !pos 0.345 -8 -0.5 after its own logout save overwrote the row"
+ },
+ "route": "Kuluu logged in first and sent !exec GetNPCByID(16969768):setAnimation(8). The reference then logged in (probe polling) and saw the door arrive. Then the reference stayed in zone, Kuluu logged out (SIGTERM, /shutdown did not exit it), waited for the session row to clear, logged back in and moved next to the door with !pos so the NPC list (0x00E burst) arrived.",
+ "reference_arrival": {
+  "into_instances": "1 into (start t=7275799.510, end 7275799.617, 0.107 s) and 5 intc (0.195 s each, same start) in the first poll after zone-in; poll error 0.018 s",
+  "reading": "one into for door _1b0 (animation 8) and five intc for the other doors (animation 9). The probe lists routine names only; the into belongs to _1b0 because it is the only door that arrives with animation 8.",
+  "file": "build/survey-67d9-p101/ref-sched.jsonl (not committed)"
+ },
+ "kuluu_arrival": {
+  "log": "05:22:49.842503 DEBUG zone_doors: server door state door=_1b0 animation=8, then '_1b0 arrives at into - snapped 4 slot(s)'; _1b1 to _1b5 animation=9 'arrives at intc - snapped 2 slot(s)'. No 'runs into' line: the arrival routine is snapped to its final pose and the scheduler does not walk it.",
+  "log_file": "build/survey-67d9-p101/kul.log (not committed)"
+ },
+ "frames": {
+  "files": "build/survey-67d9-p101/f/a_ref.png, a_kuluu.png, c_kuluu.png (not committed)",
+  "reading": "Both clients show the door open with both leaves swung inward. The headings differ (reference -1.42 rad, Kuluu turned by key), so leaf angles are compared by eye only. The 0.107 s reference arrival cannot be framed at 1280x720 30 fps capture rates, and Kuluu has no arrival motion to frame."
+ },
+ "result": {
+  "routine": "both clients choose into for the animation 8 arrival and the other five doors choose intc",
+  "timing": "reference walks into in 0.107 s (about 3 frames at 30 fps); Kuluu snaps to the final pose in 0 s. The delta is inside the 0.9:1 tolerance for presentation.",
+  "negative_delay": "the -5400 s16 ModelRotation delay is clamped in the reference, so the routine ends in 0.107 s. Kuluu reads it as u16 (60136 frames) in ffxi-dat scheduler.rs, so a walked into would stall; the arrival snap hides that on this door. The dwfc.5.8 parse fix stays needs-fix for walked routines (e1cl, pkid, llll, s004 are unpaired).",
+  "open_checks": "exact leaf angle at the arrival end pose was not measured with equal headings"
+ },
+ "cleanup": "Kuluu SIGTERM to exact PID (twice, /shutdown did not exit it), reference reference_stop.py stop; leases, local slot 0 and reservation released"
+}
