@@ -84,6 +84,13 @@ class ReasonClassTests(unittest.TestCase):
         log = ('\x01abc1234 Research (kuluu-next-doc)\n\ndocs/research.md\ndocs/obs.json\n'
                '\x01def5678 Fix (kuluu-next-src)\n\nkuluu/src/a.rs\ndocs/obs.json\n')
         self.assertEqual(SCORECARD['implementation_subjects'](log), ['def5678 Fix (kuluu-next-src)'])
+    def test_only_client_source_paths_land_beads(self):
+        log = ('\x01a1 Tooling (kuluu-next-t)\n\nscripts/x.py\n.agents/skills/a.py\n.github/w.yml\n'
+               '\x01b2 Shader (kuluu-next-s)\n\nkuluu-render/assets/a.wesl\n'
+               '\x01c3 Vendor (kuluu-next-v)\n\nvendor/bevy_ui/x.rs\n'
+               '\x01d4 Crate test (kuluu-next-x)\n\nkuluu/tests/a.rs\n')
+        self.assertEqual(SCORECARD['implementation_subjects'](log),
+                         ['b2 Shader (kuluu-next-s)', 'c3 Vendor (kuluu-next-v)'])
 
 class CensusTests(unittest.TestCase):
     def errors(self, **fields):

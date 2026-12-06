@@ -1147,11 +1147,11 @@
    "family": "status",
    "scenario": "Status sidebar: EXP and NEXT Level lines draw grey",
    "status": "different",
-   "bead": "kuluu-next-f6s0.77",
-   "evidence": "docs/status-lv-line-colour-impl-lv-w36-20261205.json; artifacts/impl-lv-w36/ (not tracked)",
+   "bead": "kuluu-next-f6s0.79",
+   "evidence": "docs/status-lv-line-colour-impl-lv-w36-20261205.json; artifacts/impl-lv-w36/ (not tracked); docs/survey-131d-w103-retrial-observations-20261205.json; docs/mobhere-draw-status-exp-paired-impl-bxoa-w40-20261206.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference draws the EXP and NEXT Level labels and values grey (about 114,113,118); Kuluu draws them white (232,235,242) at WAR 99 and WAR 50."
+   "reason": "Reference draws the EXP and NEXT Level labels and values grey (about 114,113,118); Kuluu draws them white (232,235,242) at WAR 99 and WAR 50. Re-trial 2026-12-05 (survey-131d-w103, build dbe661b4 incl. 052a5df0, WAR 30/WHM 15): Kuluu now draws EXP and NEXT labels and values (148,161,189), a light bluish grey; the reference is (114,113,118), darker and neutral. Still different. Re-trial 2026-12-06 (impl-bxoa-w40, origin/kuluu-main 052a5df0, WAR 99/WHM 49): Kuluu (148,161,189) on EXP/NEXT labels and values; reference (110-112,110-113,110-119). Still different."
   }
  ]
 }

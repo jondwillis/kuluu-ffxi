@@ -286,22 +286,21 @@
   {
    "family": "audio",
    "scenario": "Orchestrion song list page 1: the 16th track (Tu'Lia) and the Next page row",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-zm81.32",
-   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#observed (survey-19ec-sp2)",
+   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#observed (survey-19ec-sp2); docs/survey-131d-w103-retrial-observations-20261205.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference page 1 lists 16 tracks ending in Tu'Lia and then Next page; Kuluu lists 15 tracks and stops, with no page row."
+   "reason": "Re-trial 2026-12-05 (survey-131d-w103, build dbe661b4): Kuluu page 1 lists Don't change at all, 16 tracks ending Tu'Lia, then Next page, as the reference does (reference half stored, same pin). The Kuluu 16-row panel against the 3-row reference window is a separate layout row."
   },
   {
    "family": "audio",
    "scenario": "Orchestrion song list: Next page and Previous page open pages 2 to 4 (16 tracks per page, page 4 has 5 named tracks and 11 locked rows)",
-   "status": "different",
-   "bead": "kuluu-next-zm81.32",
-   "evidence": "docs/orchestrion-song-paging-paired-observations-20261203.json#observed.reference (survey-19ec-sp2)",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.14",
+   "evidence": "docs/orchestrion-pages-survey-131d-w104-20261205.json (survey-131d-w104, paired live; frames build/survey-131d-w104/pair, not tracked); docs/survey-131d-w103-retrial-observations-20261205.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu cannot reach pages 2-4 because the page rows are missing; the reference opens them with the cursor on Don't change at all."
+   "reason_class": null,
+   "reason": "Paired live 2026-12-05 (survey-131d-w104): both clients on the same Mog House fixture and key items, pages 1-4 by Next page and Previous page. Page 2 (16 tracks, Full Speed Ahead! at row 8, one locked row), page 3 (16 tracks, Choc-a-bye Baby last) and page 4 (5 named tracks, 2 locked rows, Previous page only) read identically in order, names and lock state. The stored reference rows (row 8 locked, page 4 with 11 locked) came from a fixture with fewer key items, so the earlier compare was unpaired. Kuluu draws all rows in a 16-row panel in that build; window shape is a separate row."
   },
   {
    "family": "audio",

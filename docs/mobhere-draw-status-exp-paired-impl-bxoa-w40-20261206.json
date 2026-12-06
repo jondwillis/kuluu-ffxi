@@ -1,0 +1,78 @@
+{
+ "actor": "impl-bxoa-w40",
+ "date": "2026-12-06",
+ "beads": [
+  "kuluu-next-bxoa",
+  "kuluu-next-f6s0.79"
+ ],
+ "provenance": "synthetic provider (not LSB-produced behaviour); local server slot 0; reference 4cb22de baseline, build/reference-november, --skip-agreement, 1280x720, Surveythrr (charid 13); Kuluu origin/kuluu-main 052a5df0 detached worktree build/impl-bxoa-w40/wt, debug build, 2560x1440, fps cap 15, Surveythrn (charid 14)",
+ "frames": "artifacts/impl-bxoa-w40/ (not tracked); Kuluu agent events kept as artifacts/impl-bxoa-w40/kuluu-events.jsonl (not tracked)",
+ "bxoa": {
+  "setup": "West Ronfaure (100) via !pos 147 -49.7 116 100 on both. !despawnmob 17187262 (setHP(0) left isSpawned true), then Kuluu agent chat '!mobhere 17187262'; ref side sent '!mobhere 17187262' once per run in later runs.",
+  "kuluu_events": "After the Kuluu send: entity_upserted for id 17187262 index 446 kind mob at (147,116,-49.65) after 0.04 to 0.18 s, then 'Mob state changed to: Spawned.' chat line; the mob then walks away at about 3 yalms/s (NO_MOVE/setUnkillable lines sent from the Kuluu char did not stop it) and entity_removed about 21 s after spawn. One name_extraction_miss (opcode 14, index 446) at +0.3 to +0.5 s.",
+  "draw": "Kuluu draws the Forest Funguar model and its nameplate in screenshots taken about 1.2 to 1.5 s after the send (01-kuluu-sent, 04-kuluu-sent-others-away, 06-kuluu-tab-fast): model low right of the player, plate above and right of the model. The reference (07/09/10/11 ref frames) draws model low right with plate above it at the same relative layout (plate about 20 percent of frame height above the model in both). The earlier survey-0a90-w2 'Kuluu never draws it' did not reproduce on 052a5df0.",
+  "kuluu_tab": "With the other player 24 yalms away, Kuluu Tab at +0.7 s selects 17187262 (world_input target.id 17187262, Target box shows Forest Funguar). With the mob out of view or 10+ yalms away and the other player at 0 yalms (runs 1-3) Tab selected the other player or nothing; the nearest-first order is expected there.",
+  "reference_tab": "Not observed: Tab (tap and 0.15 s hold) through the reference control produced no target in three runs (no Target box, reference_target --read stale at Surveythrn). Reference first-Tab order for the mob stays unverified.",
+  "coincident_tie": "Not reachable: the mob moves 1 yalm in 0.3 s so the exact tie with the other player lasts under 0.3 s; Tab cannot be tapped inside it by key-drive.",
+  "reference_camera": "After !pos to z 140 the reference camera looked at the sky for one run (not a Kuluu issue); !pos back restored the view."
+ },
+ "f6s0_79": {
+  "state": "WAR 99 / WHM 49 on the reference; Kuluu char showed Summoner 99 / WHM 49 (the !changejob line did not reach it) with Level 99 / EXP 55,999 / NEXT Level 56,000 in both.",
+  "ref_rgb": {
+   "exp_label": [
+    110,
+    113,
+    110
+   ],
+   "exp_value": [
+    112,
+    113,
+    116
+   ],
+   "next_label": [
+    111,
+    110,
+    116
+   ],
+   "next_value": [
+    112,
+    112,
+    119
+   ],
+   "level_99": [
+    62,
+    163,
+    212
+   ]
+  },
+  "kuluu_rgb": {
+   "exp_label": [
+    148,
+    161,
+    189
+   ],
+   "exp_value": [
+    148,
+    161,
+    189
+   ],
+   "next_label": [
+    148,
+    161,
+    189
+   ],
+   "next_value": [
+    148,
+    161,
+    189
+   ],
+   "level_99": [
+    61,
+    153,
+    203
+   ]
+  },
+  "result": "Kuluu EXP and NEXT Level lines are no longer white but a light bluish grey (148,161,189); the reference is a darker neutral grey (about 112,112,116). Still different, needs-fix; colour must be neutral and about 36 to 70 channel units darker."
+ },
+ "cleanup": "Kuluu client PID 93782 exited via /shutdown. Reference PID 83004 ignored /shutdown and was stopped by reference_stop.py (forced exit); local slot 0 database removed on lock release, so no reset UPDATE is needed. Host pair reservation released."
+}

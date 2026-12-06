@@ -586,6 +586,15 @@
    "evidence": "docs/interaction-pairs-switch-target-paired-observations-survey-131d-w39-20261205.json; ref baseline game 30261102_0, Kuluu repo 176da536 exe sha256 4f3ee18d, local lock server slot 1 MacBookPro (synthetic provider), survey-131d-w39 2026-12-05; loaded host, state polls indicative",
    "identity": "november",
    "reason": "Engaged Forest Funguar, engaged command menu open with Switch Target highlighted and Enter pressed, then setHP(0) on the mob. Both close the menu, clear the target box and end engagement within 1 s of the GM line. One run per side."
+  },
+  {
+   "family": "targeting",
+   "scenario": "!mobhere mob: model and nameplate draw within 1.5 s of the spawn",
+   "status": "matched",
+   "bead": "kuluu-next-bxoa",
+   "evidence": "docs/mobhere-draw-status-exp-paired-impl-bxoa-w40-20261206.json; synthetic provider (not LSB-produced behaviour); ref 4cb22de baseline, Kuluu origin/kuluu-main 052a5df0",
+   "identity": "november",
+   "reason": "Forest Funguar 17187262 after !mobhere in West Ronfaure: Kuluu draws model and plate by 1.5 s with the reference layout (plate above model). The w2 report of an undrawn model did not reproduce. First-Tab order is not scored: the reference Tab gave no target through control in three runs."
   }
  ]
 }

@@ -1,0 +1,30 @@
+{
+ "actor": "survey-131d-w103",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-zm81.32", "kuluu-next-f6s0.77", "kuluu-next-f6s0.79", "kuluu-next-zm81.36"],
+ "scope": "Kuluu half only; the reference half is stored (same pin 4cb22de1, game 30261102_0) in docs/orchestrion-song-paging-paired-observations-20261203.json and docs/status-lv-line-colour-impl-lv-w36-20261205.json",
+ "identity": {
+  "kuluu": "detached worktree of main dbe661b4 (includes f620b455 and 052a5df0), target/debug/kuluu built 2026-12-05 16:53, minimal-ui, fps cap 15, shared xi-trial, char 14 Surveythrn (account sv3nat1114)"
+ },
+ "fixture": "Status: WAR 30 / WHM 15, S. San d'Oria. Orchestrion: item 426 inserted into Mog Safe slot 30 with the w59 placed extra, chars.moghouse=14, key items 2152-2154, 2341, 2342, 2564, 2790-2792, 3136, 3191, 3226-3228, 3268, 3329-3332, 3344, 3350, 3360 by !addkeyitem, !pos 0 0 -4, /target Symphonic Curator. Restored: chars row equals the saved dump except play time; item 426 removed.",
+ "status_exp_next": {
+  "frame": "artifacts/survey-131d-w103/st_k30_kuluu.png (not tracked)",
+  "kuluu_rgb_brightest": {"exp_next_labels_and_values": [148, 161, 189], "main_line": [61, 153, 203], "sub_line": [232, 235, 242]},
+  "reference_rgb": {"exp_next": [114, 113, 118], "main_line": [58, 160, 214], "sub_line": [213, 210, 216]},
+  "result": "different, needs-fix (kuluu-next-f6s0.79): grey is lighter and bluish"
+ },
+ "orchestrion_paging": {
+  "frames": "artifacts/survey-131d-w103/t5, p1end, p2, p3, p4, prev (_kuluu.png, not tracked)",
+  "page1": "Don't change at all, 16 tracks ending Tu'Lia, Next page (row partly under the chat log): matches reference",
+  "page2": "Next page opens it with cursor on Don't change at all; 16 tracks, row 8 is Full Speed Ahead! where the reference shows ???",
+  "page3": "matches the reference list; Previous page and Next page rows present",
+  "page4": "5 named tracks, 2 locked rows, Previous page only (reference 11 locked rows)",
+  "previous_page": "from page 4 opens page 3 at Don't change at all, as the reference",
+  "window": "16-row panel, not the 3-row scrolling window of the reference (separate layout row)"
+ },
+ "rows": {
+  "Orchestrion song list page 1: the 16th track (Tu'Lia) and the Next page row": "matched",
+  "Orchestrion song list: Next page and Previous page open pages 2 to 4": "different, needs-fix (kuluu-next-zm81.36)",
+  "Status sidebar: EXP and NEXT Level lines draw grey": "different, needs-fix (kuluu-next-f6s0.79)"
+ }
+}

@@ -350,7 +350,7 @@
    "basis": "Residual of 'Orchestrion song list pages 2 to 4 on Kuluu: track names, locked rows and page navigation' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
    "existing_row": null,
    "residual_of": "audio: Orchestrion song list pages 2 to 4 on Kuluu: track names, locked rows and page navigation",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w21); Kuluu cannot reach pages 2 to 4 until the page rows exist (kuluu-next-zm81.32)",
+   "state": "scored 2026-12-05 (survey-131d-w104): paired live, pages 2 to 4 names, order and lock state match with equal key items on both clients (docs/orchestrion-pages-survey-131d-w104-20261205.json); stored 12-03 reference half came from a fixture with fewer key items; track selection on pages 2-4 not observed",
    "reachability": "LSB scripts/globals/symphonic_curator.lua plus charutils.cpp:7749 isOrchestrionPlaced; moghouse.lua offers songs only for Spinet and Nanaa statues when no Orchestrion is placed; visitor playback is unverified",
    "triage": {
     "fixture_group": "mog-house-furnished",
