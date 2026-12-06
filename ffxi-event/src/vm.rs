@@ -661,7 +661,8 @@ impl Default for ActorExecutionState {
 }
 
 /// Actor movement persists while task-local goals are preempted or retired.
-#[derive(Debug, Default)]
+/// `scene` supplies its `Default`, which carries the initial speed.
+#[derive(Debug)]
 struct ActorMovement {
     position: Option<scene::EventPosition>,
     /// Authored MainSpeed units; movement converts these with EVENT_SPEED_SCALE.

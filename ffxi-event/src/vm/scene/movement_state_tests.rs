@@ -141,7 +141,7 @@ fn actor_movement_state_is_released_with_the_event_scope() {
         block(ACTOR, vec![OP_YIELD_FOREVER], vec![0], vec![]),
         vec![],
     );
-    assert_eq!(next.movement_speed(), 0);
+    assert_eq!(next.movement_speed(), INITIAL_ACTOR_SPEED);
     assert_eq!(
         next.shared_player_position(),
         Some(EventPosition::default())
