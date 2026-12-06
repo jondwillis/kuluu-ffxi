@@ -646,6 +646,16 @@ const TEXT_INPUT_LIMIT_OFS: usize = 4;
 const TEXT_INPUT_FIXED_LIMIT: i32 = 8;
 /// The reply buffer the window callback fills: 16 bytes.
 const TEXT_INPUT_LEN: usize = 16;
+/// 0x9D case 2 `<code offset u16> <t>` registers string table t; case 4
+/// `<t> <ws> <i>` copies its 16-byte entry i into work string ws.
+const STRING_TABLE_REGISTER: u8 = 0x02;
+const STRING_TABLE_READ: u8 = 0x04;
+const STRING_TABLE_COUNT: usize = 64;
+const STRING_TABLE_ENTRY_LEN: usize = 16;
+/// [`OP_WINDOW`] case 4 `<ws> <n>` writes work string ws to event string
+/// slot n; an n outside the slots writes slot 0.
+const EVENT_STRING_WRITE: u8 = 0x04;
+const EVENT_STRING_SLOTS: usize = 4;
 
 /// C `atoi` over a NUL-padded reply: leading white space, an optional sign,
 /// then decimal digits up to the first other byte. No digits give 0. An
@@ -780,11 +790,6 @@ pub struct EventVm {
     /// String work retains its existing task scope. Its aliasing with integer
     /// work and other contexts remains unqualified.
     work_local_str: [[u8; 16]; WORK_LOCAL_LEN],
-    /// The s2c PENDINGSTR table (PTR_EventStrings): four 16-byte strings the
-    /// server pushes before the event, read by [`OP_WINDOW`] case 1
-    /// (research/XiPackets/world/server/0x005D, research/XiEvents/OpCodes/
-    /// 0x00B4.md).
-    pending_strings: [[u8; 16]; 4],
     work_zone: SharedWorkZone,
     /// Alias the local player's canonical actor state, including from non-player tasks.
     shared_player: Option<SharedActorState>,
@@ -922,6 +927,16 @@ struct EventSignals {
     text_input: Option<EventTextInput>,
     /// The last reply, NUL-padded; a cancelled window leaves it zeroed.
     text_reply: [u8; TEXT_INPUT_LEN],
+    /// The four event string slots. s2c 0x033 and 0x05D fill all four,
+    /// [`OP_WINDOW`] case 4 writes one, case 1 reads one, and a `<1c><n>`
+    /// text code prints slot n. The reference keeps two tables here, but every
+    /// traced writer writes both, so one table models them
+    /// (docs/chocobo-raising-research-20261202.md, section 8.2).
+    event_strings: [[u8; 16]; EVENT_STRING_SLOTS],
+    /// The 0x9D case 2 string tables: each holds the registering block's
+    /// event data from the registered offset on. The master and its request
+    /// tasks share them; event start clears them.
+    string_tables: [Option<Arc<[u8]>>; STRING_TABLE_COUNT],
 }
 
 impl Default for EventSignals {
@@ -934,6 +949,8 @@ impl Default for EventSignals {
             cancel_armed: true,
             text_input: None,
             text_reply: [0; TEXT_INPUT_LEN],
+            event_strings: [[0; 16]; EVENT_STRING_SLOTS],
+            string_tables: std::array::from_fn(|_| None),
         }
     }
 }
@@ -1144,7 +1161,6 @@ impl EventVm {
             references: block.references.clone(),
             actor_state: Arc::new(Mutex::new(ActorExecutionState::default())),
             work_local_str: [[0u8; 16]; WORK_LOCAL_LEN],
-            pending_strings: [[0u8; 16]; 4],
             work_zone,
             shared_player: None,
             exec_pointer,
@@ -2032,12 +2048,39 @@ impl EventVm {
     /// operand each instruction carries (research/XiPackets/world/server/
     /// 0x005D, research/XiEvents/OpCodes/0x00B4.md). Lands before the next
     /// step even while a tag is held, like [`Self::apply_pending_num`];
-    /// PTR_EventStrings is one global per event, so the table lands in every
-    /// VM's copy at once.
+    /// PTR_EventStrings is one global per event, so every task of the event
+    /// reads the new table. The start strings of an s2c 0x033 trigger land
+    /// the same way.
     pub fn apply_pending_str(&mut self, strings: &[[u8; 16]; 4]) {
-        self.pending_strings = *strings;
-        let mut land = |child: &mut EventVm| child.apply_pending_str(strings);
-        self.for_each_child_vm(&mut land);
+        self.event_strings_mut(|slots| *slots = *strings);
+    }
+
+    /// The four event string slots as they stand now; a `<1c><n>` text code
+    /// prints slot n up to its first NUL.
+    pub fn event_strings(&self) -> [[u8; 16]; EVENT_STRING_SLOTS] {
+        self.event_signals.lock().unwrap().event_strings
+    }
+
+    fn event_strings_mut(&self, f: impl FnOnce(&mut [[u8; 16]; EVENT_STRING_SLOTS])) {
+        f(&mut self.event_signals.lock().unwrap().event_strings);
+    }
+
+    /// Entry `entry` of 0x9D string table `table`, or `None` when the table
+    /// is not registered or either index is negative. An entry past the end
+    /// of the block reads as NUL bytes; the reference reads on into memory
+    /// there, which is not observed.
+    fn string_table_entry(&self, table: i32, entry: i32) -> Option<[u8; 16]> {
+        let signals = self.event_signals.lock().unwrap();
+        let data = signals
+            .string_tables
+            .get(usize::try_from(table).ok()?)?
+            .as_ref()?;
+        let start = usize::try_from(entry).ok()? * STRING_TABLE_ENTRY_LEN;
+        let mut text = [0u8; 16];
+        let bytes = data.get(start..).unwrap_or(&[]);
+        let len = bytes.len().min(STRING_TABLE_ENTRY_LEN);
+        text[..len].copy_from_slice(&bytes[..len]);
+        Some(text)
     }
 
     pub fn set_registration_result(&mut self, result: u16) {
@@ -3438,7 +3481,36 @@ impl EventVm {
                             } else {
                                 0
                             };
-                            self.setworkstr(2, self.pending_strings[idx]);
+                            self.setworkstr(2, self.event_strings()[idx]);
+                        }
+                        (OP_WINDOW, EVENT_STRING_WRITE) => {
+                            let slot = usize::try_from(self.getworkofs(4, 0))
+                                .ok()
+                                .filter(|&n| n < EVENT_STRING_SLOTS)
+                                .unwrap_or(0);
+                            let mut text = self.getworkstr(2);
+                            text[15] = 0;
+                            self.event_strings_mut(|slots| slots[slot] = text);
+                        }
+                        // A table index outside the 64 registers nothing;
+                        // the reference's result there is not observed.
+                        (OP_STRINGOPS, STRING_TABLE_REGISTER) => {
+                            let offset = usize::from(self.eventgetcode(2));
+                            let table = usize::try_from(self.getworkofs(4, 0)).ok();
+                            if let Some(table) = table.filter(|&t| t < STRING_TABLE_COUNT) {
+                                let data: Arc<[u8]> =
+                                    self.event_data.get(offset..).unwrap_or(&[]).into();
+                                self.event_signals.lock().unwrap().string_tables[table] =
+                                    Some(data);
+                            }
+                        }
+                        (OP_STRINGOPS, STRING_TABLE_READ) => {
+                            let table = self.getworkofs(2, 0);
+                            let entry = self.getworkofs(6, 0);
+                            if let Some(mut text) = self.string_table_entry(table, entry) {
+                                text[15] = 0;
+                                self.setworkstr(4, text);
+                            }
                         }
                         // 0xB5 case 0: the event entity's display name becomes
                         // the work string the +2 operand selects
@@ -7328,6 +7400,72 @@ mod tests {
         assert_eq!(leading_int(b"abc"), 0);
         assert_eq!(leading_int(b"1\x002"), 1);
         assert_eq!(leading_int(b"99999999999"), i32::MAX);
+    }
+
+    /// 16-byte string table entries, as block 226 of the zone 230 event DAT
+    /// holds them: "G", then "Ace" with a 16th byte that must not survive.
+    fn word_table() -> Vec<u8> {
+        let mut table = vec![0u8; 32];
+        table[0] = b'G';
+        table[16..19].copy_from_slice(b"Ace");
+        table[31] = b'!';
+        table
+    }
+
+    /// 0x9D case 2 registers table 0 at the block's event data + 27; case 4
+    /// copies entry 1 into work string 0x37 with byte 15 cleared; 0xB4 case 4
+    /// writes it to slot 1, and slot 9 lands in slot 0.
+    #[test]
+    fn string_tables_feed_work_strings_and_slot_writes() {
+        let mut data = vec![OP_STRINGOPS, STRING_TABLE_REGISTER, 27, 0, 0x00, 0x80];
+        data.extend_from_slice(&[OP_STRINGOPS, STRING_TABLE_READ, 0x00, 0x80, 0x37, 0x00]);
+        data.extend_from_slice(&[0x01, 0x80]);
+        data.extend_from_slice(&[OP_WINDOW, EVENT_STRING_WRITE, 0x37, 0x00, 0x01, 0x80]);
+        data.extend_from_slice(&[OP_WINDOW, EVENT_STRING_WRITE, 0x37, 0x00, 0x02, 0x80]);
+        data.push(OP_END);
+        assert_eq!(data.len(), 27);
+        data.extend_from_slice(&word_table());
+        let mut e = vm(data, vec![0, 1, 9]);
+        assert_eq!(e.step(), StepResult::Done);
+        let mut ace = [0u8; 16];
+        ace[..3].copy_from_slice(b"Ace");
+        assert_eq!(e.work_local_str[0x37], ace);
+        let slots = e.event_strings();
+        assert_eq!(slots[1], ace);
+        assert_eq!(slots[0], ace);
+    }
+
+    /// Case 4 on a table nobody registered leaves the work string as it was.
+    #[test]
+    fn an_unregistered_string_table_writes_nothing() {
+        let mut data = vec![OP_STRINGOPS, STRING_TABLE_READ, 0x00, 0x80, 0x37, 0x00];
+        data.extend_from_slice(&[0x00, 0x80, OP_END]);
+        let mut e = vm(data, vec![5]);
+        e.work_local_str[0x37] = *b"keep\0\0\0\0\0\0\0\0\0\0\0\0";
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(&e.work_local_str[0x37][..4], b"keep");
+    }
+
+    /// A request task registers the table in its own block, and the master
+    /// that waited on it (0x29) reads the entry: the event 823 word fetch.
+    #[test]
+    fn a_request_task_registers_the_table_the_master_reads() {
+        let mut master = vec![OP_REQSET_PRIORITY];
+        master.extend_from_slice(&reqset_operands(0, NPC_SERVER_ID, 1));
+        master.extend_from_slice(&[OP_STRINGOPS, STRING_TABLE_READ, 0x00, 0x10, 0x37, 0x00]);
+        master.extend_from_slice(&[0x01, 0x10]);
+        master.extend_from_slice(&[OP_WINDOW, EVENT_STRING_WRITE, 0x37, 0x00, 0x00, 0x10]);
+        master.push(OP_END);
+        let mut npc = vec![OP_STRINGOPS, STRING_TABLE_REGISTER, 7, 0, 0x00, 0x80, OP_END];
+        npc.extend_from_slice(&word_table());
+        let mut e = scene_vm_refs(master, npc, vec![0]);
+        e.work_zone.lock().unwrap()[1] = 1;
+        for _ in 0..8 {
+            if e.step() == StepResult::Idle {
+                break;
+            }
+        }
+        assert_eq!(&e.event_strings()[0][..4], b"Ace\0");
     }
 
     /// 0x9D case 7 shares 0x1A's jump stack: a full stack yields in place
