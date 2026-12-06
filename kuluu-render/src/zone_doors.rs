@@ -2278,4 +2278,85 @@ mod tests {
             "no stream generator restarts after 9: {restarted:?}"
         );
     }
+
+    /// The lit lamp's `lton` resolves both generators to drawable meshes. The glass glow
+    /// `RR09` names no D3m: it links the zone MMB `rnp2`, textured with `trrp`, and draws
+    /// through the MMB table. The halo `sw09` is the camera-facing sheet `light2`. Both add
+    /// with SRCALPHA / ONE, so both composite on stored bytes
+    /// (docs/door-type-lamp-light-routines-static-research-20261205.md).
+    #[test]
+    fn real_dat_lower_jeuno_lit_lamp_draws_its_glass_and_halo() {
+        use crate::ffxi_particle_material::FfxiParticleMaterial;
+        use crate::particle_sim::{routine_mesh_summary, D3mDrawPath};
+        use ffxi_dat::particle_gen::{ParticleBlend, ParticleMeshKind};
+
+        let Some(bytes) = crate::weather_particles::tests::zone_dat(LOWER_JEUNO_ZONE_DAT) else {
+            return;
+        };
+        let dirs = door_dirs(&bytes);
+        let lamp = dirs
+            .get(&u32::from_le_bytes(LAMP))
+            .expect("_l00 is a door directory");
+        let open = lamp
+            .routine_for(animation::OPEN_DOOR, false)
+            .expect("animation 8 has a routine");
+        let evst = lamp.active(&open).expect("evst flattens");
+        let start = evst
+            .stages
+            .iter()
+            .find(|t| t.stage.kind == StageKind::StartLoopingRoutine)
+            .expect("evst starts a loop");
+        let tree = &lamp.assets.routine_tree;
+        let from = tree
+            .dir_of(&open, start.stage.local_dir)
+            .expect("evst is in the tree");
+        let lton = tree.active(from, &start.stage.id).expect("lton resolves");
+        let mut drawn: Vec<_> = lton
+            .stages
+            .iter()
+            .filter(|t| t.stage.kind == StageKind::Particle)
+            .map(|t| {
+                let id = t.stage.id;
+                let (dir, def) = lamp
+                    .assets
+                    .particle_def_scoped(t.stage.local_dir, &id)
+                    .expect("the generator is read");
+                (id, *def, routine_mesh_summary(&lamp.assets, dir, def))
+            })
+            .collect();
+        drawn.sort_by_key(|(id, ..)| *id);
+        let [(glass_id, glass, glass_mesh), (halo_id, halo, halo_mesh)] = drawn.as_slice() else {
+            panic!("lton starts two generators, not {}", drawn.len());
+        };
+
+        assert_eq!(*glass_id, LAMP_GLOW);
+        assert_eq!(glass.mesh_kind, ParticleMeshKind::StaticMesh);
+        assert_eq!(glass.mesh_id, *b"rnp2");
+        let rnp2 = &lamp.assets.mmbs[b"rnp2"];
+        assert_eq!(rnp2.texture_name, "trrp");
+        assert!(lamp.assets.images_by_name.contains_key("trrp"));
+        let (path, textured, vertices) = glass_mesh.expect("the glass glow has a mesh");
+        assert_eq!(path, D3mDrawPath::Mmb, "the glass draws through the MMB table");
+        assert!(textured, "the glass binds trrp");
+        assert_eq!(vertices, rnp2.positions.len());
+
+        assert_eq!(*halo_id, *b"sw09");
+        assert_eq!(halo.mesh_kind, ParticleMeshKind::SpriteSheet);
+        assert!(halo.camera_billboard);
+        let sheet = lamp
+            .assets
+            .sprite_sheet(*b"lt08", &halo.mesh_id)
+            .expect("the halo sheet is read");
+        assert_eq!(sheet.id, "light2");
+        let (path, textured, _) = halo_mesh.expect("the halo has a mesh");
+        assert_eq!(path, D3mDrawPath::D3m);
+        assert!(textured, "the halo binds light2");
+
+        for (def, mesh) in [(glass, glass_mesh), (halo, halo_mesh)] {
+            let (path, ..) = mesh.unwrap();
+            assert_eq!(def.blend, ParticleBlend::Additive);
+            let material = FfxiParticleMaterial::for_def(def, Some(Handle::default()), 0, path);
+            assert!(material.byte_space_eligible(), "{path:?} adds on stored bytes");
+        }
+    }
 }

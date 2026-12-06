@@ -2265,13 +2265,12 @@ pub fn spawn_particle_generators(
             }
             continue;
         }
-        let Some((template, sprite_frames, tex)) = resolve_mesh(
+        let Some((template, sprite_frames, tex, draw_path)) = resolve_routine_mesh(
             assets,
             global.as_deref().map(|g| &g.assets),
             def_dir,
             &def,
             &mut images,
-            false,
         ) else {
             if tracing {
                 info!(
@@ -2294,7 +2293,6 @@ pub fn spawn_particle_generators(
             actor_xf.translation,
         );
         let origin = frame.translation;
-        let draw_path = d3m_draw_path(&tex);
         let mat = mats.add(FfxiParticleMaterial::for_def(
             &def,
             tex,
@@ -2412,13 +2410,12 @@ pub fn spawn_particle_generators(
             chain.push((dir, id));
             linked_dir = dir;
             let linked_def = *linked_def;
-            let Some((template, sprite_frames, texture)) = resolve_mesh(
+            let Some((template, sprite_frames, texture, linked_path)) = resolve_routine_mesh(
                 assets,
                 global.as_deref().map(|g| &g.assets),
                 dir,
                 &linked_def,
                 &mut images,
-                false,
             ) else {
                 break;
             };
@@ -2446,7 +2443,7 @@ pub fn spawn_particle_generators(
             linked.sprite_frames = sprite_frames;
             linked.stopped = true;
             linked.mesh = meshes.add(empty_mesh());
-            linked.draw_path = d3m_draw_path(&texture);
+            linked.draw_path = linked_path;
             let material = mats.add(FfxiParticleMaterial::for_def(
                 &linked_def,
                 texture,
@@ -2662,9 +2659,8 @@ pub fn spawn_actor_local_generator(
         owner,
         attach_frame,
     } = gen;
-    let (template, sprite_frames, tex) =
-        resolve_mesh(assets, global, def_dir, &def, images, false)?;
-    let draw_path = d3m_draw_path(&tex);
+    let (template, sprite_frames, tex, draw_path) =
+        resolve_routine_mesh(assets, global, def_dir, &def, images)?;
     let mat = mats.add(FfxiParticleMaterial::for_def(
         &def,
         tex,
@@ -5420,6 +5416,18 @@ fn resolve_zone_mesh(
         let path = d3m_draw_path(&tex);
         return Some((template, frames, tex, path));
     }
+    let (template, tex, path) = mmb_mesh(assets, def, images, undither)?;
+    Some((template, Vec::new(), tex, path))
+}
+
+/// The MMB named by `def.mesh_id` in `assets`, with the texture of the same tier that the
+/// MMB names, drawn through the MMB stage tables.
+fn mmb_mesh(
+    assets: &ActionAssets,
+    def: &ParticleGeneratorDef,
+    images: &mut Assets<Image>,
+    undither: bool,
+) -> Option<(SpriteTemplate, Option<Handle<Image>>, D3mDrawPath)> {
     let mmb = assets.mmbs.get(&def.mesh_id)?;
     let template = mmb_sprite_template(mmb)?;
     let tex = assets
@@ -5431,7 +5439,53 @@ fn resolve_zone_mesh(
     } else {
         D3mDrawPath::MmbUntextured
     };
+    Some((template, tex, path))
+}
+
+/// The drawable mesh of a generator a routine stage starts, and the stage table it draws
+/// with. A D3m or sprite sheet resolves first, through [`resolve_mesh`]. A static-mesh link
+/// that names no D3m then falls back to an MMB of the same name, the routine tier before the
+/// global one. A street lamp's glass glow `RR09` links the MMB `rnp2` this way
+/// (docs/door-type-lamp-light-routines-static-research-20261205.md, zone DAT layout).
+fn resolve_routine_mesh(
+    assets: &ActionAssets,
+    global: Option<&ActionAssets>,
+    local_dir: [u8; 4],
+    def: &ParticleGeneratorDef,
+    images: &mut Assets<Image>,
+) -> Option<(
+    SpriteTemplate,
+    Vec<SpriteTemplate>,
+    Option<Handle<Image>>,
+    D3mDrawPath,
+)> {
+    if let Some((template, frames, tex)) =
+        resolve_mesh(assets, global, local_dir, def, images, false)
+    {
+        let path = d3m_draw_path(&tex);
+        return Some((template, frames, tex, path));
+    }
+    if def.mesh_kind != ParticleMeshKind::StaticMesh {
+        return None;
+    }
+    let (template, tex, path) = [Some(assets), global]
+        .into_iter()
+        .flatten()
+        .find_map(|tier| mmb_mesh(tier, def, images, false))?;
     Some((template, Vec::new(), tex, path))
+}
+
+/// What [`resolve_routine_mesh`] gives a routine generator, for tests outside this module:
+/// the draw path, whether a texture was bound, and the template's vertex count.
+#[cfg(test)]
+pub(crate) fn routine_mesh_summary(
+    assets: &ActionAssets,
+    local_dir: [u8; 4],
+    def: &ParticleGeneratorDef,
+) -> Option<(D3mDrawPath, bool, usize)> {
+    let mut images = Assets::<Image>::default();
+    let (template, _, tex, path) = resolve_routine_mesh(assets, None, local_dir, def, &mut images)?;
+    Some((path, tex.is_some(), template.positions.len()))
 }
 
 // The drawable form of a mesh the DAT-tree lookup bound. A D3m and a sprite sheet take the D3m

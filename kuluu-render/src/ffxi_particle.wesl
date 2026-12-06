@@ -261,12 +261,17 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     // The reference runs the stage math on stored bytes. Alpha-blended textured sheets
     // therefore take the stored texel and linearise the result before fog, as
     // PATH_MMB_UNTEXTURED does; a linear texel times the stored-byte factors reads too dark.
-    // Additive and subtractive sheets keep the sampled linear texel.
-    let blended_textured = textured && data.params.x == PREMULTIPLY_NONE;
+    // On the byte-space target, additive textured sheets do the same. Elsewhere, additive
+    // and subtractive sheets keep the sampled linear texel.
+    var stored_stage = textured && data.params.x == PREMULTIPLY_NONE;
+    @if(BYTE_SPACE_TARGET)
+    {
+        stored_stage = textured;
+    }
     var texel = vec4<f32>(1.0);
     if (textured) {
         texel = textureSample(particle_texture, particle_sampler, in.uv);
-        if (blended_textured) {
+        if (stored_stage) {
             texel = vec4<f32>(encode_srgb(texel.rgb), texel.a);
         }
         // The sky-layer sum needs the stage output as retail stores it, so the sampled sRGB
@@ -279,18 +284,23 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let staged = stage1(stage0(d, texel, in.factor), d, in.factor);
 
     var core = clamp(staged, vec4<f32>(0.0), vec4<f32>(1.0));
-    if (data.params.w == PATH_MMB_UNTEXTURED || blended_textured) {
+    if (data.params.w == PATH_MMB_UNTEXTURED || stored_stage) {
         core = vec4<f32>(srgb_to_linear(core.rgb), core.a);
     }
 
     let color = apply_element_fog(core, in.world_position.xyz, data.params.y);
 
-    // byte_space_particles.rs draws source-alpha elements into an 8-bit UNORM copy of the
-    // scene, where the fixed-function blend mixes stored bytes as the reference does. The
-    // colour above is the same linear value the HDR path would emit, so it is encoded once.
+    // byte_space_particles.rs draws source-alpha and textured additive elements into an
+    // 8-bit UNORM copy of the scene, where the fixed-function blend mixes stored bytes as the
+    // reference does. The colour above is linear, so it is encoded once. Alpha carries
+    // coverage. An additive element premultiplies for its ONE / ONE colour blend.
     @if(BYTE_SPACE_TARGET)
     {
-        return vec4<f32>(encode_srgb(clamp(color.rgb, vec3<f32>(0.0), vec3<f32>(1.0))), color.a);
+        let stored = encode_srgb(clamp(color.rgb, vec3<f32>(0.0), vec3<f32>(1.0)));
+        if data.params.x == PREMULTIPLY_ADD {
+            return vec4<f32>(stored * color.a, color.a);
+        }
+        return vec4<f32>(stored, color.a);
     }
 
     if data.params.x == PREMULTIPLY_ADD {
