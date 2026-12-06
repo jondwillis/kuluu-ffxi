@@ -197,6 +197,7 @@ pub fn system_chat_line(text: String) -> ChatLine {
         server_ts: 0,
         local_seq: 0,
         stamp: String::new(),
+        relation: None,
     }
 }
 
@@ -249,6 +250,7 @@ pub fn debug_chat_line(text: String) -> ChatLine {
         server_ts: 0,
         local_seq: 0,
         stamp: String::new(),
+        relation: None,
     }
 }
 
@@ -1006,6 +1008,7 @@ mod tests {
             server_ts: 0,
             local_seq: 0,
             stamp: String::new(),
+            relation: None,
         }
     }
 
@@ -1083,6 +1086,7 @@ mod tests {
                 server_ts: 0,
                 local_seq: 0,
                 stamp: String::new(),
+                relation: None,
             });
         }
         assert_eq!(state.local_toasts.len(), LOCAL_TOAST_CAP);
@@ -1102,6 +1106,7 @@ mod tests {
             server_ts: 0,
             local_seq: 0,
             stamp: String::new(),
+            relation: None,
         };
         let delta = SceneDelta {
             chat_appended: vec![line; CHAT_HISTORY_CAP + 5],
@@ -1145,6 +1150,7 @@ mod tests {
                 server_ts: 0,
                 local_seq: 0,
                 stamp: String::new(),
+                relation: None,
             });
 
         let mut s = SceneSnapshot::default();
@@ -1157,6 +1163,7 @@ mod tests {
                 server_ts: 0,
                 local_seq: 0,
                 stamp: String::new(),
+                relation: None,
             });
         }
         app.world_mut().resource_mut::<TestSource>().next_snapshot = Some(Box::new(s));

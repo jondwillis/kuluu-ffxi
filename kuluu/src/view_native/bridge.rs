@@ -488,6 +488,7 @@ mod tests {
                 sender: format!("Speaker{i}"),
                 text: format!("line {i}"),
                 server_ts: 1000 + i,
+                relation: None,
             })
             .collect();
 
@@ -802,6 +803,7 @@ mod tests {
                     sender: "T".into(),
                     text: "hi".into(),
                     server_ts: 1,
+                    relation: None,
                 },
             });
             let (upserts, removals) = s.take_pending_entities();

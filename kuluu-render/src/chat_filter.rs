@@ -24,12 +24,19 @@
 //! | 26 | party member miss | Missed attacks by party (B15) |
 //! | 33 | miss on a party member | Attacks evaded by party (B16) |
 //! | 32 | hit on a party member | Damage taken by party (B17) |
+//! | 40, other PC | hit by a character outside the party | Attacks by others (B28) |
+//! | 40, monster | monster hit on a character outside the party | Damage taken by others (C1) |
+//! | 41, other PC | miss by a character outside the party | Missed attacks by others (B29) |
+//! | 41, monster | monster miss on a character outside the party | Attacks evaded by others (C0) |
 //!
-//! Not consumed: started and effect rows, allies, foes, others, NPCs, lots and
-//! synthesis. Those rows have source-derived but unobserved selectors only.
+//! The mode 40 and 41 rows are the bits in implement-ec11-w6's notes on
+//! kuluu-next-fljh (docs/chat-filters-paired-observations-20261202.json
+//! case reference_OFF/ON for others). Not consumed: started and effect rows
+//! (modes 52 and 65 need message-id observation), allies, foes, NPCs, lots
+//! and synthesis. Those rows have source-derived but unobserved selectors only.
 
 use bevy::prelude::*;
-use kuluu_snapshot::{ChatChannel, ChatLine};
+use kuluu_snapshot::{ActorRelation, ChatChannel, ChatLine};
 
 /// The filter words as the server holds them: `[chatfilters_1, chatfilters_2]`.
 /// Absent while no character is in the world.
@@ -42,7 +49,7 @@ impl ChatFilterPolicy {
     /// True when `line` is a battle line whose row is ON.
     pub fn hides(&self, line: &ChatLine) -> bool {
         let (
-            Some([low, _]),
+            Some([low, high]),
             ChatChannel::GameMessage {
                 log_mode: Some(mode),
             },
@@ -50,21 +57,36 @@ impl ChatFilterPolicy {
         else {
             return false;
         };
-        battle_row_bit(mode).is_some_and(|bit| low & (1 << bit) != 0)
+        match battle_row_bit(mode, line.relation) {
+            Some(RowBit::Low(bit)) => low & (1 << bit) != 0,
+            Some(RowBit::High(bit)) => high & (1 << bit) != 0,
+            None => false,
+        }
     }
 }
 
-/// The `chatfilters_1` bit of the row that governs a battle log mode.
-const fn battle_row_bit(log_mode: u8) -> Option<u32> {
-    Some(match log_mode {
-        20 => 6,
-        21 => 7,
-        29 => 8,
-        28 => 9,
-        25 => 14,
-        26 => 15,
-        33 => 16,
-        32 => 17,
+/// A row's bit in the first word (B) or the second word (C).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum RowBit {
+    Low(u32),
+    High(u32),
+}
+
+/// The bit of the row that governs a battle log mode and actor relation.
+const fn battle_row_bit(log_mode: u8, relation: Option<ActorRelation>) -> Option<RowBit> {
+    Some(match (log_mode, relation) {
+        (20, _) => RowBit::Low(6),
+        (21, _) => RowBit::Low(7),
+        (29, _) => RowBit::Low(8),
+        (28, _) => RowBit::Low(9),
+        (25, _) => RowBit::Low(14),
+        (26, _) => RowBit::Low(15),
+        (33, _) => RowBit::Low(16),
+        (32, _) => RowBit::Low(17),
+        (40, Some(ActorRelation::OtherPc)) => RowBit::Low(28),
+        (40, Some(ActorRelation::MonsterOnOther)) => RowBit::High(1),
+        (41, Some(ActorRelation::OtherPc)) => RowBit::Low(29),
+        (41, Some(ActorRelation::MonsterOnOther)) => RowBit::High(0),
         _ => return None,
     })
 }
@@ -77,6 +99,19 @@ mod tests {
         ChatLine {
             channel: ChatChannel::GameMessage { log_mode },
             ..Default::default()
+        }
+    }
+
+    fn related(log_mode: u8, relation: ActorRelation) -> ChatLine {
+        ChatLine {
+            relation: Some(relation),
+            ..line(Some(log_mode))
+        }
+    }
+
+    fn words(low: u32, high: u32) -> ChatFilterPolicy {
+        ChatFilterPolicy {
+            words: Some([low, high]),
         }
     }
 
@@ -117,5 +152,37 @@ mod tests {
             words: Some([0, u32::MAX]),
         };
         assert!(!high_only.hides(&line(Some(20))));
+    }
+
+    #[test]
+    fn each_others_row_hides_only_its_mode_and_relation() {
+        use ActorRelation::{MonsterOnOther as Mob, OtherPc as Pc};
+        // (mode, relation, first word, second word) of rows 38, 41, 39 and 40.
+        let rows = [
+            (40, Pc, 1 << 28, 0),
+            (40, Mob, 0, 1 << 1),
+            (41, Pc, 1 << 29, 0),
+            (41, Mob, 0, 1 << 0),
+        ];
+        for (mode, relation, low, high) in rows {
+            let hit = related(mode, relation);
+            assert!(words(low, high).hides(&hit), "mode {mode} {relation:?}");
+            assert!(
+                !words(!low, !high).hides(&hit),
+                "mode {mode} {relation:?} OFF"
+            );
+            for (other_mode, other_relation, ..) in rows {
+                if (other_mode, other_relation) != (mode, relation) {
+                    let other = related(other_mode, other_relation);
+                    assert!(!words(low, high).hides(&other), "{mode} hides {other_mode}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn modes_40_and_41_without_a_relation_are_admitted() {
+        assert!(!words(u32::MAX, u32::MAX).hides(&line(Some(40))));
+        assert!(!words(u32::MAX, u32::MAX).hides(&line(Some(41))));
     }
 }

@@ -417,6 +417,7 @@ mod tests {
                 sender: "Foo".into(),
                 text: "hello world".into(),
                 server_ts: 0,
+                relation: None,
             },
         });
         let scene = SceneSummary::from_state(&s);
@@ -439,6 +440,7 @@ mod tests {
                 sender: "F".into(),
                 text: long,
                 server_ts: 0,
+                relation: None,
             },
         });
         let scene = SceneSummary::from_state(&s);
