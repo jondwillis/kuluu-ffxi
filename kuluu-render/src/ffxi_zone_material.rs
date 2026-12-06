@@ -683,6 +683,8 @@ fn update_zone_material_lighting(
     mut global: ResMut<ZoneGlobalLighting>,
     weather: Option<Res<crate::weather::ZoneWeather>>,
     clock: Option<Res<crate::vana_time::VanaClock>>,
+    settings: Option<Res<crate::graphics_settings::GraphicsSettings>>,
+    clipping: Option<Res<crate::dat_mzb::ClippingPlane>>,
 ) {
     const AMBIENT_REF_LUX: f32 = 1000.0;
     const DIR_REF_LUX: f32 = 12000.0;
@@ -766,6 +768,17 @@ fn update_zone_material_lighting(
     global.0.dir1_dir = dir1_dir;
     global.0.dir1_color = dir1_color;
     global.1.clear();
+    // Each terrain block fogs through its own area's landscape range, and a block without an
+    // area through the zone's.
+    let fog_scale = settings.map_or(1.0, |s| s.draw_distance_scale)
+        * clipping.map_or(1.0, |c| c.world);
+    global.0.fog_range = weather
+        .as_deref()
+        .and_then(|w| w.current)
+        .map_or(Vec4::ZERO, |rec| {
+            crate::weather::fog_range(&rec, crate::weather::FogClass::Landscape, fog_scale)
+                .uniform()
+        });
     if let (Some(weather), Some(clock), Some(zone)) = (weather, clock, zone_lighting) {
         let sky = crate::sun_moon::vana_sky_from_clock(&clock);
         const MINUTES_PER_HOUR: f32 = 60.0;
@@ -786,6 +799,9 @@ fn update_zone_material_lighting(
             uniform.dir0_color = land.sun_color.extend(land.sun_k);
             uniform.dir1_dir = (-land.moon_dir).normalize_or_zero().extend(0.0);
             uniform.dir1_color = land.moon_color.extend(land.moon_k);
+            uniform.fog_range =
+                crate::weather::fog_range(&record, crate::weather::FogClass::Landscape, fog_scale)
+                    .uniform();
             global.1.insert(area, uniform);
         }
     }
@@ -1109,11 +1125,11 @@ mod tests {
             ("ffxi_particle.wesl", include_str!("ffxi_particle.wesl")),
         ] {
             assert!(
-                src.contains("import kuluu_render::stored_fog::{linear_rgba, stored_fog_params, stored_rgba};"),
+                src.contains("linear_rgba, stored_fog_params, stored_rgba};"),
                 "{name} does not import the stored-byte fog helpers"
             );
             assert!(
-                src.contains("fog_params = stored_fog_params(view_bindings::fog);"),
+                src.contains("stored_fog_params(view_bindings::fog)"),
                 "{name} reads the linear view fog colour"
             );
             let calls: Vec<&str> = src

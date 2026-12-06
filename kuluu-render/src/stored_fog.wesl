@@ -36,3 +36,13 @@ fn stored_rgba(color: vec4<f32>) -> vec4<f32> {
 fn linear_rgba(stored: vec4<f32>) -> vec4<f32> {
     return vec4<f32>(stored_to_linear(stored.rgb), stored.a);
 }
+
+// The view's linear fog range replaced by a draw's own class and area range
+// (`FfxiLighting.fog_range`: x = start, y = end). An end of zero or less keeps the view range.
+fn fog_with_range(fog: Fog, range: vec4<f32>) -> Fog {
+    var ranged = fog;
+    if (range.y > 0.0) {
+        ranged.be = vec3<f32>(range.x, range.y, fog.be.z);
+    }
+    return ranged;
+}

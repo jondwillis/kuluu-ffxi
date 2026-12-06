@@ -9,7 +9,7 @@ import kuluu_render::directional_shadow::directional_shadow_factor;
 import kuluu_render::point_shadow::point_shadow_factor;
 @if(DISTANCE_FOG)
 import bevy_pbr::render::fog as fog_fns;
-import kuluu_render::stored_fog::{linear_rgba, stored_fog_params, stored_rgba};
+import kuluu_render::stored_fog::{fog_with_range, linear_rgba, stored_fog_params, stored_rgba};
 
 // FFXI faithful skinned-character shader — a WGSL port of FFXI's
 // skinned-character shader (cross-referenced against research/xim's
@@ -66,6 +66,8 @@ struct FfxiLighting {
     point_atten: array<vec4<f32>, 16>,
     // x = elapsed seconds, y = wind strength, z/w reserved.
     time_params: vec4<f32>,
+    // x = fog start, y = fog end for this draw's class and area; y <= 0 keeps the view fog.
+    fog_range: vec4<f32>,
 };
 
 // Mirror of `FfxiSkin` in skinned_ffxi_material.rs. 128 = MAX_JOINTS. One
@@ -244,9 +246,9 @@ fn scene_light(si: u32, n: vec3<f32>, p: vec3<f32>, wrap: f32, shadow_scale: vec
 
 // Fade a lit fragment toward the fog colour by view distance, on stored bytes (see
 // zone_ffxi.wesl and stored_fog.wesl). No-op when the view carries no DistanceFog.
-fn apply_distance_fog(color: vec4<f32>, world_pos: vec3<f32>) -> vec4<f32> {
+fn apply_distance_fog(color: vec4<f32>, world_pos: vec3<f32>, fog_range: vec4<f32>) -> vec4<f32> {
     @if(DISTANCE_FOG)
-    let fog_params = stored_fog_params(view_bindings::fog);
+    let fog_params = fog_with_range(stored_fog_params(view_bindings::fog), fog_range);
     @if(DISTANCE_FOG)
     let stored = stored_rgba(color);
     @if(DISTANCE_FOG)
@@ -338,7 +340,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         let irr = skins[si].lighting.ambient.rgb
             + scene_light(si, n, in.world_position, 0.3, shadow_scale, receive_shadows, in.clip_position.xy);
         let rgb = albedo * (irr * EXPOSURE + vec3<f32>(AMBIENT_FLOOR));
-        return apply_distance_fog(vec4<f32>(rgb + highlight + arrival_light, presented_alpha(rec)), in.world_position);
+        return apply_distance_fog(vec4<f32>(rgb + highlight + arrival_light, presented_alpha(rec)), in.world_position, skins[si].lighting.fog_range);
     }
 
     // FFXI-faithful: the fixed-function lit colour (`faithful_lit`) through the single
@@ -356,7 +358,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     }
     // The stage runs on the gamma-encoded texel, as zone_ffxi.wesl's chain does.
     let rgb = decode_srgb(saturate(D3D_MODULATE_2X * lit * encode_srgb(texel.rgb) * rec.tint.rgb));
-    return apply_distance_fog(vec4<f32>(rgb + highlight + arrival_light, presented_alpha(rec)), in.world_position);
+    return apply_distance_fog(vec4<f32>(rgb + highlight + arrival_light, presented_alpha(rec)), in.world_position, skins[si].lighting.fog_range);
 }
 
 fn encode_srgb(l: vec3<f32>) -> vec3<f32> {

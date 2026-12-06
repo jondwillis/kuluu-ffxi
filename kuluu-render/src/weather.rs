@@ -166,17 +166,52 @@ const FOG_END_PAST_START: f32 = 1.0;
 pub fn zone_distance_fog(rec: &WeatherRecord, draw_scale: f32) -> DistanceFog {
     let [r, g, b, _] = rec.fog_landscape;
     let color = Color::srgb(r, g, b);
-    let start = rec.min_fog_dist_landscape * draw_scale;
-    let mut end = rec.max_fog_dist_landscape * draw_scale;
-    if end <= start {
-        end = start + FOG_END_PAST_START;
-    }
+    let FogRange { start, end } = fog_range(rec, FogClass::Landscape, draw_scale);
     DistanceFog {
         color,
         directional_light_color: color,
         directional_light_exponent: 0.0,
         falloff: FogFalloff::Linear { start, end },
     }
+}
+
+/// The draw class a fog range is read for. The 0x2F record carries one range per class, and the
+/// reference reads the class of each draw: terrain blocks and elements take the landscape
+/// range, actors the entity range.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FogClass {
+    Landscape,
+    Entity,
+}
+
+/// Linear fog distances in world units.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FogRange {
+    pub start: f32,
+    pub end: f32,
+}
+
+impl FogRange {
+    /// The `FfxiLightingUniform::fog_range` lane: start, end, two unused.
+    pub fn uniform(self) -> Vec4 {
+        Vec4::new(self.start, self.end, 0.0, 0.0)
+    }
+}
+
+/// The fog distances of one draw class in one area record, scaled by `scale` (the draw
+/// distance multiplier times the Clipping Plane factor). An end at or below the start moves
+/// one unit past it, as in [`zone_distance_fog`].
+pub fn fog_range(rec: &WeatherRecord, class: FogClass, scale: f32) -> FogRange {
+    let (min, max) = match class {
+        FogClass::Landscape => (rec.min_fog_dist_landscape, rec.max_fog_dist_landscape),
+        FogClass::Entity => (rec.min_fog_dist_entity, rec.max_fog_dist_entity),
+    };
+    let start = min * scale;
+    let mut end = max * scale;
+    if end <= start {
+        end = start + FOG_END_PAST_START;
+    }
+    FogRange { start, end }
 }
 
 // wire::Weather shares the LSB weather.h discriminant ordering, so the variant
