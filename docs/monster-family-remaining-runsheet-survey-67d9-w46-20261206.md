@@ -458,3 +458,12 @@ Summary: 74 zones, 146 species. 28 species paired (7 zones fully paired). 107 sp
 - Whitescan limits: it misses small bodies (bomb 0 frames, scored by eye), mostly off-crop bodies (general, ruszor) and cannot separate naturally white bodies (wamoura). Use an eye check of every third hit frame for those.
 - Not run: blue_sahagin 3184, bomb 283, snapweed 2704, qiqirn 1581, triple_cog 1820, siren 2611, skeleton 2103, fluturini 2541, orc_s 627. Expect the same class; sparse rows with a body stay unreliable until re-paired.
 - Side note, not scored: in the last death frames, the general (1867) body is not visible in Kuluu at the crop while the reference shows a corpse, and the shadow (42) stands beside the player in Kuluu. Camera framing differs, so re-check before filing.
+
+## 31. Dense re-pair of the remaining sparse matched rows (survey-67d9-p151, 2026-12-06)
+
+- Evidence: `docs/monster-family-dense-recheck2-paired-observations-20261206-survey-67d9-p151.json`. Label `synthetic provider (not LSB-produced behaviour)`.
+- Method: the section 30 method, unchanged. Synmob in Cirdas Caverns 270 on local slot 0, 15 fps chase, damage and death, whitescan of every frame, eye checks of hit frames. About 2 min per group. No client error.
+- Result: 10 of 10 rows are different, needs-fix `kuluu-next-w7r7.32`: blue_sahagin 3184, bomb 283, snapweed 2704, qiqirn 1581, triple_cog 1820, siren 2611, skeleton 2103, fluturini 2541, orc_s 627, qiqirn 1735. The reference shows 0 white frames, except siren.
+- Siren 2611 is naturally pale, so the whitescan counts both sides (241 reference, 257 Kuluu). By eye, Kuluu turns body and wings solid white in the hit phase and the reference keeps its cream and green texture.
+- Small bodies (bomb, qiqirn, skeleton) pass the scan with 3 to 8 frames just over the threshold. Eye checks show the full silhouette in each.
+- No synmob matched row with a body remains from the w7r7.32 list. Confirmed matched: none.
