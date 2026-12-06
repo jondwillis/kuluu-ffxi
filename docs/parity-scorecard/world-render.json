@@ -4356,6 +4356,16 @@
    "reason_class": null,
    "reason": "Same model, hover pose, approach, melee, hit lines and death fall in both clients at 10 fps; Burst spell effect colour differs and is not scored here.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Omaern_blm (Al'Taieu 16912500, model 1371) casts Burst (spell 212): spell effect on the target (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.116",
+   "evidence": "docs/monster-family-omaern-av-slowga-paired-observations-20261206-survey-67d9-p110.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38, survey-67d9-p110 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws a green lightning column and a brighter flash on the target. Kuluu draws neither the column nor the full flash. Both clients are in baseline profile and the cast pose and timing matched, so the difference is the spell effect itself, which is observable information that a player sees on every Burst. It is not a presentation remaster, not a port addition and not a reference defect, so it is needs-fix.",
+   "identity": "november"
   }
  ]
 }

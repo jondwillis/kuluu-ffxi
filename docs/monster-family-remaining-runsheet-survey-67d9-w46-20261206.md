@@ -1,0 +1,139 @@
+# Monster families: runsheet for the remaining skeleton groups (kuluu-next-w7r7)
+
+Author: survey-67d9-w46, 2026-12-06. File-only preparation. No client, server or lease was used.
+Every result carries the label `synthetic provider (not LSB-produced behaviour)`.
+Evidence base: [inventory](monster-animation-resource-inventory-20261127.json), [p110](monster-family-omaern-av-slowga-paired-observations-20261206-survey-67d9-p110.json) and [p108](monster-family-aern-jailer-av-bomb-paired-observations-20261206-survey-67d9-p108.json).
+Gaps: "world-render: Monster-family animation coverage beyond the sampled actors" and its bomb variant, owner `kuluu-next-w7r7`; the bomb variant also carries `kuluu-next-obdg.2`.
+
+## 0. Count and method
+
+The inventory lists 770 exact skeleton groups. Its `paired_status` field is `not-yet-qualified` for all 770, so it cannot be the paired list.
+Paired groups were found by matching, in 531 paired-observation and family-trial files, each group's representative actor id, model indices and fixture template name.
+This match found 65 paired groups (57 skeleton symbols) and 705 remaining groups (381 symbols, 346 with no paired group at all).
+The match is a lower bound on paired groups: prose evidence that names only a species is not counted. A worker who finds a remaining group already paired drops it from the lists and records the pair.
+
+- Remaining with a fixture actor: 282 groups in 86 zones (section 3). One hold per zone pairs all of its groups.
+- Remaining without a fixture actor: 423 groups (section 4). Most are likely NPC, player, pet or object models, not monsters.
+
+## 1. Alias decision
+
+The census completion audit lets an `alias` gap close only when its `alias_sample` row comes from a paired trial of this feature's own content.
+A static claim that two groups share a skeleton does not close the gap. The groups here are exact skeleton resource groups, with motion variants kept apart.
+So alias sampling cannot close any remaining group today. It can close a group only after a paired trial of a sibling group in the same skeleton symbol exists and a trial shows the sibling's motion set is shared.
+Plan: pair one representative per skeleton symbol first. That is the 346 symbols with no paired group. Then pair one group per extra motion variant in a symbol, and alias the rest to that sample.
+Both gaps stay `partial`. Neither takes `alias`.
+
+## 2. Method per hold
+
+| Item | Value |
+| --- | --- |
+| Gate | `python3 scripts/host_capacity.py reserve --actor <actor> --pair`, then `python3 scripts/hub_push.py --sync` |
+| Lease | `python3 scripts/synthetic_provider.py local any lock acquire --note kuluu-next-w7r7`. Acquire alone and stop on `held by` |
+| Method | The p110 method: both characters in the zone, `setUnkillable(true)`, `!spawnmob`, NO_MOVE, `setPos` 9 yalms ahead, both windows at 8 to 10 fps |
+| Per group | model and idle, approach, melee, one signature action, damage, death. A group with no spawn gets a `!spawnmob` try, then the zone DAT spawn list |
+| Record | `docs/monster-family-remaining-<zone>-paired-<date>.json` with the identity block of p110. One scorecard row per group, `matched` only from a paired comparison |
+| Release | Stop clients by own PID, release the slot lock and the capacity reservation |
+
+## 3. Remaining groups with a fixture actor, by zone
+
+Order is by group count, so the first holds pair the most groups. Counts are skeleton groups. Species are the inventory fixture species.
+
+| Zone | Groups | Fixture species (actor id of the first group) |
+| --- | --- | --- |
+| abyssea_altepa | 21 | amoeban, baelfyr, bishop, byrgen, chariot, clionid, cockatrice, doll, dragon, gefyrst, ladybug, limule, manticore, mimic, murex, orthrus, puk, sabotender, scorpion, ungeweder, wyvern (17670547) |
+| abyssea_misareaux | 13 | apkallu, bird, cluster, colibri, crab, flock_bat, flytrap, leviathan, orobon, peiste, rabbit, raptor, spider (17662451) |
+| escha_ruaun | 13 | black_waktza, defiant, elvaan, galks, gallu, gnat, humes, mithra, phuabo, porxie, tarutaru, yovra, zdei (17961592) |
+| abyssea_konschtat | 12 | amphiptere, ash_lizard, bugard, clot, flan, garuda, goobbue, imp, morbol, psychopomp, rafflesia, tonberry (16838674) |
+| abyssea_attohwa | 10 | chigoe, coeurl, eft, eruca, gnat, hecteye, iron_giant, scorpion, slug, wamouracampa (17657958) |
+| abyssea_uleguerand | 10 | acrolith, diremite, gargouille, gear, golem, khimaira, marid, monoceros, omega, shiva (17813932) |
+| ceizak_battlegrounds | 9 | blue_velkk, bztavian, chapuli, green_mantid, heartwing, lapinion, leafkin, unclassified (17846295) |
+| abyssea_grauberg | 7 | ajattara, armored_goblin, bugard, diabolos, goblin, magic_pot, uragnite (17818070) |
+| abyssea_la_theine | 7 | elasmoth, gigas, gnole, green_poroggo, opo_opo, ram, toad (17318354) |
+| abyssea_tahrongi | 7 | adamantoise, black_wyrm, corse, qutrub, sandworm, titan, weeper (16961904) |
+| bastok_markets_s | 7 | belfrys, fortifications, humes, quadav_turret (17133838) |
+| abyssea_vunkerl | 6 | monoceros, pugil, ramuh, soulflayer, taurus, vampyr (17666474) |
+| batallia_downs | 5 | batons, earth_elemental, fire_elemental, ice_elemental, water_elemental (17207718) |
+| cirdas_caverns | 5 | acuex, dullahan, funguar, marolith, umbril (17883220) |
+| rala_waterways_u | 5 | collared_lynx, humes, yggdreant (17838311) |
+| throne_room | 5 | galks, moogle, shadow_lord (17453063) |
+| arrapago_reef | 4 | doomed, draugar, leech, medusa (16998484) |
+| caedarva_mire | 4 | automaton, experimental, khimaira, meeble (17101244) |
+| dynamis_beaucedine | 4 | carbuncle, goblin_statue, orc_statue, yagudo_statue (17326092) |
+| empyreal_paradox | 4 | humes, promathia (16924680) |
+| kamihr_drifts | 4 | cehuetzi, raaz, unclassified (17871084) |
+| marjami_ravine | 4 | blue_velkk, inguza, tulfaire, unclassified (17866790) |
+| promyvion_dem | 4 | gorger, receptacle, seether, wanderer (16850972) |
+| rakaznar_inner_court | 4 | dvergr, iron_giant, naraka, unclassified (17907838) |
+| sealions_den | 4 | humes, omega, ultima (16908311) |
+| stellar_fulcrum | 4 | belfrys, elvaan, galks, humes (17510406) |
+| al_zahbi | 3 | destroyer, unclassified (16974022) |
+| alzadaal_undersea_ruins | 3 | alexander, qiqirn, triple_cog (17072277) |
+| balgas_dais | 3 | humes, mimic (17375257) |
+| beaucedine_glacier_s | 3 | gigas, manifest, ruszor (17334338) |
+| dho_gates | 3 | craklaw, eft, unclassified (17891365) |
+| escha_zitah | 3 | mosquito, snapweed, yztarg (17957224) |
+| feiyin | 3 | shadow (17612870) |
+| halvung | 3 | bomb, general, wamoura (17031369) |
+| mamook | 3 | blue_sahagin, warrior, yellow_sahagin (17043598) |
+| moh_gates | 3 | matamata, panopt, unclassified (17879055) |
+| outer_rakaznar | 3 | fluturini, sculptures, unclassified (17899568) |
+| reisenjima | 3 | lucani, siren, skeleton (17969709) |
+| west_ronfaure | 3 | crab, sheep (17187215) |
+| batallia_downs_s | 2 | orc_s, orcish_turret (17121651) |
+| castle_oztroja_s | 2 | yagudo_s, yagudo_turret (17182722) |
+| dynamis_bastok | 2 | quadav_statue (17539118) |
+| dynamis_xarcabard | 2 | animated_weapons (17330290) |
+| eastern_altepa_desert | 2 | antica, beetle (17244172) |
+| foret_de_hennetiel | 2 | rockfin, unclassified (17850783) |
+| morimar_basalt_fields | 2 | gabbrath, rocks (17863277) |
+| mount_zhayolm | 2 | cerberus, plated_troll (17027474) |
+| nyzul_isle | 2 | alexander, skeleton (17093053) |
+| provenance | 2 | provenance_watcher, unclassified (17686529) |
+| rakaznar_turris | 2 | humes (17911891) |
+| ruhotz_silvermines | 2 | atomos, cait_sith (17158294) |
+| the_celestial_nexus | 2 | belfrys, humes (17518596) |
+| walk_of_echoes | 2 | humes (17523185) |
+| abyssea_empyreal_paradox | 1 | shinryu (17821697) |
+| arrapago_remnants | 1 | rampart (17080321) |
+| aydeewa_subterrane | 1 | marolith (17056364) |
+| beadeaux_s | 1 | quadav_s (17154049) |
+| bhaflau_thickets | 1 | odin (16990423) |
+| bibiki_bay | 1 | pteraketo (16793932) |
+| castle_zvahl_baileys | 1 | kindred (17436845) |
+| castle_zvahl_baileys_s | 1 | kindred (17342632) |
+| chamber_of_oracles | 1 | mithra (17465415) |
+| crawlers_nest_s | 1 | quadav_s (17477679) |
+| dangruf_wadi | 1 | harpeia (17559871) |
+| davoi | 1 | orcish_warmachine (17387582) |
+| den_of_rancor | 1 | kingberry (17432609) |
+| dynamis_buburimu | 1 | carbuncle (16941096) |
+| dynamis_jeuno | 1 | goblin_statue (17547265) |
+| dynamis_san_doria | 1 | orc_statue (17534977) |
+| dynamis_valkurm | 1 | hippogryph (16936962) |
+| dynamis_windurst | 1 | yagudo_statue (17543169) |
+| east_sarutabaruta | 1 | grimoire (17252816) |
+| gwora_throne_room | 1 | bahamut (18001941) |
+| jade_sepulcher | 1 | sage (17051802) |
+| la_vaule_s | 1 | orcish_warmachine (17125662) |
+| maquette_abdhaljs_legion_b | 1 | unclassified (17952776) |
+| newton_movalpolos | 1 | bugbear (16826372) |
+| outer_horutoto_ruins | 1 | skeleton (17571903) |
+| phanauet_channel | 1 | orc (16781327) |
+| promyvion_holla | 1 | thinker (16842779) |
+| promyvion_mea | 1 | craver (16859153) |
+| psoxja | 1 | magic_pot (16814115) |
+| qubia_arena | 1 | anansi (17621199) |
+| reisenjima_sanctorium | 1 | cloud_of_darkness (17977400) |
+| wajaom_woodlands | 1 | hydra (16986355) |
+| yorcia_weald | 1 | unclassified (17854798) |
+
+## 4. Remaining groups without a fixture actor
+
+423 groups have no representative fixture. Plan: static pass over zone DAT actor lists and the model table to classify each as monster, NPC, player, pet or object.
+Monster groups get a spawn route (`!spawnmob` or a synthetic provider overlay) and join section 3. Non-monster groups move to `excluded` with the reason.
+This pass needs no client. Record the result as `docs/monster-family-nofixture-classification-<date>.json`.
+
+## 5. Close-out
+
+Rewrite the gap `state` after each hold with the groups paired and the groups left. Never drop a group from the list. Never write matched from one run.
+Known different rows stay linked to their Beads: Sandblast ready line `kuluu-next-w7r7.1`, Evil Weapon and Ooze skill visuals `kuluu-next-w7r7.2`, mandragora model 2352 `kuluu-next-w7r7.6`, Pashhow light column and dusk ground slab `kuluu-next-w7r7.7`, Burst effect `kuluu-next-fk50.116`.
