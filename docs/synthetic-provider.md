@@ -451,6 +451,23 @@ Each gap has a `static_triage_2026_12_01` triage key. The classes are the same a
 - On this slow emulated server, Kuluu's single 0x00A can arrive before the map server creates the pending session. Relaunch Kuluu if login fails.
 - The npcs.yaml height for Smithy Moogle (0.2) is below the floor the client uses (2.0). Stage characters at the client floor height.
 
+## Dynamic mob with a chosen model (`synmob-dynamic-mob`, kuluu-next-w7r7.17)
+
+Use it in a zone that has no `mob_spawn_points` rows, where `!spawnmob` fails.
+It is lock-server-only and runs on a local slot after `local N lock acquire`.
+
+```
+python3 scripts/synthetic_provider.py local N synmob --zone Z --model M [--pool P] [--pos x,y,z] [--dry-run]
+```
+
+- The tool copies stock pool `P` (default 2385, Leech) to pool `990000+Z` with model `M`. It then adds mob group `990000+Z` in zone `Z`.
+- It restarts the map. `--no-restart` skips the restart; `--dry-run` prints the SQL only.
+- The Lua command `!synmob` is installed when the slot is staged. It needs no hand edit of the staged files.
+- `--pos` only adds a `!pos` line to the printed GM lines. The mob appears 4 yalms east of the GM.
+- `!synmob` inserts one aggressive level 1 mob. `!synmob off` despawns it.
+- The model `M` is the 16-bit model id. Re-run the command with another `M` to change the model.
+- A lock release restores the database baseline. Not run live yet: the next paired worker checks that the mob chases and dies in both clients.
+
 ## Aggressive mob in a city zone (`synaggro-mob-231`, kuluu-next-1xu0)
 
 `mob_spawn_points` has no rows in zones 230 and 231, so `!spawnmob` has nothing to spawn there.

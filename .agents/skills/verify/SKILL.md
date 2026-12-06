@@ -215,6 +215,7 @@ Stop on an already-logged-in error. Preserve other clients and shared containers
 Trials that change server time (`!addtime`), need zone interaction, or need no other players run on an isolated server. Never run them on `xi-trial`.
 Start an ephemeral local server with `python3 scripts/synthetic_provider.py local any lock acquire`, and free it with `local N lock release`.
 Use the shared lock server (`xi-survey`, ports 59xxx, `lock acquire`) only when no host can start a local server.
+To spawn a killable mob with a chosen model in a zone without spawn rows, run `python3 scripts/synthetic_provider.py local N synmob --zone Z --model M`. Then run `!zone Z` and `!synmob` in the client. See [the synmob section](../../../docs/synthetic-provider.md#dynamic-mob-with-a-chosen-model-synmob-dynamic-mob-kuluu-next-w7r7.17).
 The bead-cycle skill, section Shared resources, gives the classification. See [the synthetic provider](../../../docs/synthetic-provider.md).
 Wait for logs, ports, and processes with `scripts/wait_for.py --timeout SECONDS --pid PID`. Do not write until-loops or sleep loops.
 

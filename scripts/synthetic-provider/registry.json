@@ -6809,6 +6809,30 @@
         ]
     },
     {
+        "id": "synmob-dynamic-mob",
+        "kind": "command-overlay",
+        "lock_server_only": true,
+        "census_gaps": [],
+        "owner_bead": "kuluu-next-w7r7.17",
+        "overlay": {
+            "file": "fixtures/synmob-dynamic-mob/synmob.lua",
+            "mount": "/server/scripts/commands/synmob.lua"
+        },
+        "commands": [
+            "python3 scripts/synthetic_provider.py local N synmob --zone 270 --model 276 [--pool 2385] [--pos x,y,z]    # seeds the rows and restarts the map",
+            "!zone 270 then !synmob    # inserts one aggressive level 1 mob 4 yalms east of the GM",
+            "!synmob off    # DespawnMob on every mob this command inserted"
+        ],
+        "layout_source": "Dynamic mob parameters follow scripts/commands/fafnir.lua of LSB 73e01519 and the synaggro-mob-231 fixture. The tool seeds mob_groups group 990000+zone and a mob_pools copy with the chosen model: bytes 2 and 3 of modelid hold the model id, little endian. Not run live yet.",
+        "limits": "LOCK SERVER ONLY. Never run it on xi-trial. The mob is a level 1 copy of the base pool (default pool 2385, Leech) with no drops. The pool and group rows lie in the 990000 id range. A lock release restores the baseline.",
+        "provenance": "synthetic provider (not LSB-produced behaviour)",
+        "cleanup": "!synmob off, then `local N lock release`.",
+        "trial_commands": [
+            "python3 scripts/synthetic_provider.py local N synmob --zone Z --model M (after local N lock acquire)",
+            "!zone Z, then !synmob; chase and kill the mob; !synmob off before the lock release"
+        ]
+    },
+    {
         "id": "npc-battle-lines-synnpcfight",
         "kind": "command-overlay",
         "lock_server_only": true,

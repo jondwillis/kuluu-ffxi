@@ -4011,6 +4011,114 @@ class FishingStageHelper(unittest.TestCase):
             self.assertFalse((stage / 'private' / 'fishing-mob-17186819.json').exists())
 
 
+class SynmobDynamicMob(unittest.TestCase):
+    """synmob fixture command: SQL builder, dry run and staged overlay (kuluu-next-w7r7.17)."""
+
+    SCRIPT = ROOT / 'scripts/synthetic-provider/fixtures/synmob-dynamic-mob/synmob.lua'
+
+    def test_statements_copy_the_pool_with_the_model_and_seed_the_group(self):
+        sql = provider.synmob_statements(270, 0x0114)
+        text = '\n'.join(sql)
+        self.assertIn("modelid=UNHEX('0000140100000000000000000000000000000000')", text)
+        self.assertIn('SELECT * FROM mob_pools WHERE poolid=2385', text)
+        self.assertIn("VALUES (990270,990270,270,'Synmob'", text)
+        self.assertEqual(len(bytes.fromhex('0000140100000000000000000000000000000000')), 20)
+        self.assertNotIn('UPDATE mob_pools', text)
+        self.assertIn('poolid=17', '\n'.join(provider.synmob_statements(54, 1, 17)))
+
+    def test_rejects_bad_input(self):
+        for args in ((0, 1), (5000, 1), (270, 70000), (270, -1), (270, 1, 0), (270, 1, 990000)):
+            with self.assertRaises(ValueError):
+                provider.synmob_statements(*args)
+        self.assertEqual(provider.parse_synmob_pos('1,-2.5,3'), (1.0, -2.5, 3.0))
+        with self.assertRaises(ValueError):
+            provider.parse_synmob_pos('1,2')
+
+    def test_dry_run_prints_sql_restart_and_gm_lines_without_running(self):
+        args = argparse.Namespace(zone=270, model=276, pool=2385, pos='1,2,3', dry_run=True, no_restart=False)
+        out = io.StringIO()
+        with mock.patch.object(provider, 'private_sql') as sql, mock.patch.object(provider, 'compose') as compose, \
+                redirect_stdout(out):
+            provider.cmd_synmob(args)
+        sql.assert_not_called()
+        compose.assert_not_called()
+        self.assertIn('restart map', out.getvalue())
+        self.assertIn('!zone 270\n!pos 1 2 3 270\n!synmob', out.getvalue())
+
+    def test_local_run_seeds_in_one_session_and_restarts_the_map(self):
+        args = argparse.Namespace(zone=270, model=276, pool=2385, pos=None, dry_run=False, no_restart=False)
+        with mock.patch.object(provider, 'LOCAL', True), mock.patch.object(provider, 'private_sql') as sql, \
+                mock.patch.object(provider, 'compose') as compose, mock.patch.object(provider, 'wait_map',
+                                                                                     return_value=True), \
+                redirect_stdout(io.StringIO()):
+            provider.cmd_synmob(args)
+        self.assertIn('CREATE TEMPORARY TABLE synmob_pool', sql.call_args[0][0])
+        compose.assert_called_once_with('restart', 'map')
+
+    def test_shared_server_run_is_refused(self):
+        args = argparse.Namespace(zone=270, model=276, pool=2385, pos=None, dry_run=False, no_restart=False)
+        with mock.patch.object(provider, 'LOCAL', False), self.assertRaises(SystemExit):
+            provider.cmd_synmob(args)
+
+    def test_overlay_is_registered_and_staged_with_the_slot(self):
+        registry = provider.load_registry()
+        item = provider.fixture(registry, 'synmob-dynamic-mob')
+        self.assertEqual(item['kind'], 'command-overlay')
+        self.assertTrue(item['lock_server_only'])
+        self.assertEqual(item['overlay']['mount'], '/server/scripts/commands/synmob.lua')
+        self.assertEqual(provider.PROVIDER / item['overlay']['file'], self.SCRIPT)
+        self.assertNotIn('sql', item)
+        for command in item['commands'] + item['trial_commands']:
+            for part in command.split('!')[1:]:
+                gm = '!' + part.split('   #')[0].split(' then')[0].split(',')[0].split(' (')[0].strip()
+                self.assertLessEqual(len(gm.encode()), 130, gm)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(provider, 'STAGE', Path(tmp)), \
+                mock.patch.object(provider, 'shim_image_lines', return_value=([], [])):
+            provider.stage(registry)
+            self.assertTrue((Path(tmp) / 'overlays/synmob-dynamic-mob/synmob.lua').is_file())
+            self.assertIn('/server/scripts/commands/synmob.lua:ro',
+                          (Path(tmp) / 'overlays.compose.yaml').read_text())
+
+    def run_synmob(self, modes, zone=270, insert_nil=False):
+        lua = require_lua(self)
+        mock_lua = (
+            "local out={} xi={objType={MOB=0}} "
+            "local function mk() local m={} "
+            "for _,n in ipairs({'setSpawn','setDropID','spawn'}) do m[n]=function() out[#out+1]=n end end "
+            "m.addEnmity=function(_,p,a,b) out[#out+1]='enmity '..a..' '..b end "
+            "m.getID=function() return 900002 end return m end "
+            "function DespawnMob(id) out[#out+1]='despawn '..id end "
+            "local zone={insertDynamicEntity=function(_,t) "
+            "out[#out+1]='insert '..t.groupId..' '..t.groupZoneId..' '..t.name return "
+            + ("nil" if insert_nil else "mk()") + " end} "
+            "local player={getZoneID=function() return " + str(zone) + " end,getZone=function() return zone end,"
+            "getRotPos=function() return 0 end,getXPos=function() return 1 end,getYPos=function() return 2 end,"
+            "getZPos=function() return 3 end,printToPlayer=function(_,m) out[#out+1]=m end} "
+            f"local c=dofile('{self.SCRIPT}') "
+            "for _,m in ipairs({" + ','.join(json.dumps(m) for m in modes) + "}) do "
+            "if m=='' then m=nil end c.onTrigger(player,m) end "
+            "print(table.concat(out,'|'))")
+        done = subprocess.run([*lua, '-e', mock_lua], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout.strip().split('|')
+
+    def test_command_spawns_chasing_mob_despawns_and_checks_nil(self):
+        out = self.run_synmob(['', 'off'])
+        self.assertIn('insert 990270 270 Synmob', out)
+        self.assertIn('enmity 1 1', out)
+        self.assertIn('despawn 900002', out)
+        self.assertEqual(out[-1], 'Despawned 1 mobs.')
+        self.assertTrue(any('returned nil' in line for line in self.run_synmob([''], insert_nil=True)))
+        self.assertEqual('|'.join(self.run_synmob(['bogus'])), '!synmob [off]')
+
+    def test_lua_syntax(self):
+        luac = shutil.which('luac')
+        if not luac:
+            self.skipTest('luac is not installed')
+        done = subprocess.run([luac, '-p', str(self.SCRIPT)], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+
+
 class NpcAwayAndShabiPurchaseState(unittest.TestCase):
     """kuluu-next-hyg2 (0x00E away sub-values) and kuluu-next-hr5j (Shabi purchase state)."""
 

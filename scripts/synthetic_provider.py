@@ -1644,6 +1644,69 @@ def cmd_fishing_stage(args):
         saved.unlink()
 
 
+SYNMOB_DEFAULT_POOL = 2385  # Leech: a plain, passive, level-agnostic base pool
+SYNMOB_ID_BASE = 990000  # group and pool id are this plus the zone id; synmob.lua uses the same base
+
+
+def synmob_statements(zone, model, pool=SYNMOB_DEFAULT_POOL):
+    """Return the SQL that gives `zone` one mob group whose pool copies `pool` with model id `model`.
+
+    Existing rows from an earlier run are replaced. The pool copy keeps the stock pool unchanged.
+    """
+    if not (isinstance(zone, int) and 0 < zone < 1024):
+        raise ValueError(f'zone {zone!r} is not a zone id')
+    if not (isinstance(model, int) and 0 <= model <= 0xFFFF):
+        raise ValueError(f'model {model!r} is not a 16-bit model id')
+    if not (isinstance(pool, int) and 0 < pool < SYNMOB_ID_BASE):
+        raise ValueError(f'pool {pool!r} is not a stock mob_pools id')
+    row_id = SYNMOB_ID_BASE + zone
+    # modelid is binary(20): two zero bytes, the model id little endian, then sixteen zero bytes.
+    blob = (b'\0\0' + model.to_bytes(2, 'little') + bytes(16)).hex().upper()
+    return [
+        f'DELETE FROM mob_groups WHERE groupid={row_id};',
+        f'DELETE FROM mob_pools WHERE poolid={row_id};',
+        f'CREATE TEMPORARY TABLE synmob_pool SELECT * FROM mob_pools WHERE poolid={pool};',
+        f"UPDATE synmob_pool SET poolid={row_id}, name='Synmob', packet_name='Synmob', modelid=UNHEX('{blob}'), "
+        'aggro=1;',
+        'INSERT INTO mob_pools SELECT * FROM synmob_pool;',
+        'DROP TEMPORARY TABLE synmob_pool;',
+        'INSERT INTO mob_groups (groupid,poolid,zoneid,name,respawntime,spawntype,dropid,HP,MP,allegiance) '
+        f"VALUES ({row_id},{row_id},{zone},'Synmob',0,0,0,0,0,0);",
+    ]
+
+
+def parse_synmob_pos(text):
+    """Parse `x,y,z` into three floats."""
+    parts = text.split(',')
+    if len(parts) != 3:
+        raise ValueError(f'position {text!r} is not x,y,z')
+    return tuple(float(part) for part in parts)
+
+
+def cmd_synmob(args):
+    """Seed a mob group with a chosen model on a local slot, restart the map, and print the GM lines."""
+    if not LOCAL and not args.dry_run:
+        sys.exit('synmob runs only on a local slot: use `local N synmob ...`')
+    statements = synmob_statements(args.zone, args.model, args.pool)
+    lines = ['!synmob']
+    if args.pos:
+        x, y, z = parse_synmob_pos(args.pos)
+        lines.insert(0, f'!pos {x:g} {y:g} {z:g} {args.zone}')
+    lines.insert(0, f'!zone {args.zone}')
+    restart = f'docker compose -p {PROJECT} restart map'
+    if args.dry_run:
+        print('\n'.join(statements + [restart]))
+    else:
+        private_sql('\n'.join(statements))
+        print(f'seeded group {SYNMOB_ID_BASE + args.zone} with model {args.model} from pool {args.pool}')
+        if not args.no_restart:
+            compose('restart', 'map')
+            if not wait_map(since=utc_now()):
+                sys.exit('map server did not become ready after the restart')
+    print('Then relog both clients and run these GM lines, then chase and kill the mob; `!synmob off` removes it:')
+    print('\n'.join(lines))
+
+
 def local_status(args):
     lease_cli('list')
     if docker_up():
@@ -1789,6 +1852,14 @@ def main():
     encode = sub.add_parser('encode', help='print the encoded packet as hex')
     encode.add_argument('fixture')
     encode.set_defaults(func=cmd_encode)
+    synmob = sub.add_parser('synmob', help='seed a killable dynamic mob with a chosen model on a local slot')
+    synmob.add_argument('--zone', type=int, required=True)
+    synmob.add_argument('--model', type=int, required=True)
+    synmob.add_argument('--pool', type=int, default=SYNMOB_DEFAULT_POOL, help='stock mob_pools id to copy')
+    synmob.add_argument('--pos', help='x,y,z for the !pos line the tool prints')
+    synmob.add_argument('--dry-run', action='store_true', help='print the SQL and restart command only')
+    synmob.add_argument('--no-restart', action='store_true')
+    synmob.set_defaults(func=cmd_synmob)
     sql = sub.add_parser('sql', help='run SQL on the private database only')
     sql.add_argument('statement')
     sql.set_defaults(func=lambda a: private_sql(a.statement))
