@@ -100,10 +100,19 @@
    "identity": "november",
    "bead": "kuluu-next-dwfc.5.18",
    "scenario": "Cargo Ship _1b0 placement: camera views the hold (rendered view with the eye 0.1 from the player)",
+   "status": "matched",
+   "evidence": "docs/near-camera-actor-fade-paired-retrial-impl-fade-w64-20261205.json cases zone47_rest_centre and zone47_rest_offcentre (impl-fade-w64, 2026-12-05; reference pin 4cb22de baseline; Kuluu main cc2ac04d; local server slot 1)",
+   "reason": "Both clients draw no player body at !pos 0.345 -8.0 -0.5 and 0.8 -8.0 -0.45 and show the hold (lantern, hatch, crates) at 1280x720. Retired the w55 needs-fix."
+  },
+  {
+   "family": "camera",
+   "identity": "november",
+   "bead": "kuluu-next-dwfc.5.24",
+   "scenario": "Near-camera actor fade: partial opacity with the eye 0.35 to 0.4 from the player (zone 47 !pos -1.7 -8.0 -1.3 and -1.2 -8.0 -1.3)",
    "status": "different",
-   "reason_class": "needs-fix",
-   "evidence": "docs/cargo-ship-door-box-camera-paired-observations-impl-ship-w55-20261205.json verdicts.rendered_view (impl-ship-w55, 2026-12-05; ref_c1_s.png vs k_c1_s.png, ref_o1_s.png vs k_o1_s.png)",
-   "reason": "Eye matches, but Kuluu draws the player model across the view (all of the hold hidden at the off-centre pose); the reference draws no body at that distance. Near-camera player visibility unobserved in the reference."
+   "reason_class": "undecided",
+   "evidence": "docs/near-camera-actor-fade-paired-retrial-impl-fade-w64-20261205.json cases partial_wall and full_wall (impl-fade-w64, 2026-12-05)",
+   "reason": "Reference factor read live 0.600 at eye distance 0.380 (formula 0.600). Kuluu eye distance 0.388 gives 0.627 by the formula, within 0.05, but Kuluu exposes no opacity readout and the Kuluu camera yaw differs from the reference at the pose (Kuluu looks at the wall, reference through the hold), so the frames are not like for like. The opaque case matches. NPC case (Sheadon) not reached."
   }
  ]
 }
