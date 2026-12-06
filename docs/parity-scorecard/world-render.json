@@ -8622,6 +8622,16 @@
    "evidence": "docs/monster-family-bottom-paired-observations-20261206-survey-67d9-p142.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p142 2026-12-06",
    "reason_class": null,
    "reason": "A huge dark tusked walrus-like beast at 9 yalms that fills the frame at melee. Same body, tusks, chase, melee with damage lines and the same body at death in both clients. Model 2223 was not run."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Walk of Echoes (182): stand -200 12 227 after !pos, self height and terrain view",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.4",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w216.json",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws the zone terrain. After the same !pos the reference holds height 12 on the visible platform; Kuluu drops the avatar to height 56 (MZB floor and navmesh read 56), 44 yalms below the platform, so the matched camera shows the platform underside.",
+   "identity": "november"
   }
  ]
 }

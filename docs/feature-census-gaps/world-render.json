@@ -2773,6 +2773,27 @@
     "world-render: Omaern_blm (Al'Taieu 16912500, model 1371) casts Burst (spell 212): spell effect on the target (synthetic provider, not LSB-produced behaviour)"
    ],
    "evidence": "docs/monster-family-omaern-av-slowga-paired-observations-20261206-survey-67d9-p110.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Walk of Echoes (182) stand -200 12 227 after !pos: self height and platform terrain view",
+   "basis": "Zone 182 terrain is client data; paired observation only.",
+   "existing_row": null,
+   "reachability": "Reachable on a local lock server with !zone 182 and !pos -200 12 227 182.",
+   "owner_bead": "kuluu-next-w7r7.4",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "different: survey-131d-w216 2026-12-06, local slot 0. Kuluu draws the terrain but drops self to height 56 where the reference holds 12 on the platform. needs-fix.",
+   "reason": "A stand on a floating platform must keep the server height as in the reference.",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w216.json",
+   "triage": {
+    "fixture_group": "world-zones",
+    "reachable_on_xi_trial": "no: local lock server !pos",
+    "provider": "reachable"
+   },
+   "scorecard_rows": [
+    "world-render: Walk of Echoes (182): stand -200 12 227 after !pos, self height and terrain view"
+   ]
   }
  ]
 }
