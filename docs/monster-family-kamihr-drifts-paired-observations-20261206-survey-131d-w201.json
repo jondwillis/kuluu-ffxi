@@ -1,0 +1,30 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.35"
+ ],
+ "actor": "survey-131d-w201",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (local slot 0; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de1 baseline, game 30261102_0",
+  "kuluu": "target/debug/kuluu saved profile"
+ },
+ "method": "Kamihr Drifts (267) took direct !zone 267 from Bastok Mines. synmob seeded one model at a time with a map restart (2585 was seeded and entered without hop), both clients relogged, hop to zone 230 and back, both characters player:setPos(500,-479,72.9,0), HP mod raised to 30000, then !synmob spawned a level 1 aggressive Synmob next to the pair. Six idle captures about 2 s apart, GetMobByID(id):setHP(0), then 15 death captures to about 30 s. Contact sheets build/survey-131d-w201/keep/m<model>_ref.jpg and _kuluu.jpg (git-ignored).",
+ "results": {
+  "cehuetzi 2585": "matched (model, idle, melee, death)",
+  "raaz 2600": "matched silhouette; Kuluu frames body lower behind chat log; nameplate lingers (w7r7.18)",
+  "wind 2814": "Kuluu draws crystals in frame 0 only (w7r7.35)",
+  "snow 2815": "Kuluu mound much smaller (w7r7.35)"
+ },
+ "unscored": {
+  "chase-in": "synmob spawns the mob already attacking",
+  "corpse fade": "not resolvable at 2 s spacing (w7r7.12)",
+  "forced skill": "not run",
+  "variants": "models 2586, 2587, 2601, 2602 not run",
+  "dense capture": "no 25-30 fps burst was run"
+ },
+ "cleanup": "clients ended by PID, local slot 0 released, leases released, credentials and raw frames deleted"
+}

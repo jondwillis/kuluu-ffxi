@@ -7934,6 +7934,95 @@
    "evidence": "docs/monster-family-lower-middle-paired-observations-20261206-survey-67d9-p139.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p139 2026-12-06",
    "reason_class": "needs-fix",
    "reason": "Same stacked boulder pile, chase and melee. At death the reference raises a dust cloud and removes the pile; Kuluu draws no dust and keeps a dim pile at the corpse spot."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family cehuetzi (model 2585): model, idle and melee (Kamihr Drifts, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-kamihr-drifts-paired-observations-20261206-survey-131d-w201.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w201 2026-12-06",
+   "reason": "Same giant white and ice-blue beast with the maw and ice plates filling the frame around the player in both clients; only part of the body fits the view; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family cehuetzi (model 2585): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Kamihr Drifts, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-kamihr-drifts-paired-observations-20261206-survey-131d-w201.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w201 2026-12-06",
+   "reason": "Same fall and body removal at the same capture in both clients; the camera sits inside the body so a nameplate is not comparable.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family raaz (model 2600): model, idle and melee (Kamihr Drifts, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-kamihr-drifts-paired-observations-20261206-survey-131d-w201.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w201 2026-12-06",
+   "reason": "Same dark horned bovine body with a pale mane at the player feet in both clients; Kuluu frames it lower, partly behind its larger chat log, so horn, mane and body outline are compared; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family raaz (model 2600): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Kamihr Drifts, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-kamihr-drifts-paired-observations-20261206-survey-131d-w201.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w201 2026-12-06",
+   "reason": "Same fall and body removal in both clients. The reference drops the grey Synmob nameplate with the body; Kuluu keeps a faded nameplate at the corpse spot to the end of the capture. The corpse fade (kuluu-next-w7r7.12) is not resolvable at the 2 s capture spacing.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family wind (Graupel Formation model 2814): model, idle and melee (Kamihr Drifts, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-kamihr-drifts-paired-observations-20261206-survey-131d-w201.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w201 2026-12-06",
+   "reason": "The reference draws pale blue ice crystals behind the player shoulders in every idle and melee frame; Kuluu draws them in the first frame only.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.35"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family wind (Graupel Formation model 2814): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Kamihr Drifts, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-kamihr-drifts-paired-observations-20261206-survey-131d-w201.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w201 2026-12-06",
+   "reason": "Both clients show the crystals vanish with a small puff at the death line and nothing after; Kuluu keeps a faded Synmob nameplate below the player (kuluu-next-w7r7.18).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family snow (Wintry Cave model 2815): model, idle and melee (Kamihr Drifts, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-kamihr-drifts-paired-observations-20261206-survey-131d-w201.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w201 2026-12-06",
+   "reason": "The reference draws a large white snow mound reaching the player hips; Kuluu shows only a faint grey sliver at the bottom of the frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.35"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family snow (Wintry Cave model 2815): death reaction and body removal (setHP 0, captures about 2 s apart, 30 s) (Kamihr Drifts, synthetic provider via synmob, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-kamihr-drifts-paired-observations-20261206-survey-131d-w201.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w201 2026-12-06",
+   "reason": "Both clients show a puff at the death line and the mound gone after it.",
+   "reason_class": null
   }
  ]
 }
