@@ -18,6 +18,8 @@ Build these with non-client workers. A gap leaves the list when its `needs` Bead
 It then lists the reachable open census gaps, grouped by triage fixture group, so one session can trial a group on one fixture.
 A gap is reachable when no open Bead in its `needs` blocks it and no other actor holds its owning Bead.
 A gap that names a lock bundle in `needs` has no concrete blocker. It is counted apart and is not dispatched from the bundle.
+Implement mode also lists Beads whose only open blockers are free `survey-request` Beads.
+The implement session collects that evidence itself, closes the request, and continues; it does not wait for survey.
 Implement mode also ranks the open implementation Beads that block the most census gaps.
 Waiting and held gaps are counted, not listed; dispatch paired workers only from the reachable groups.
 
@@ -137,6 +139,32 @@ def lock_bundles(ready, actor, scope='', finished=()):
         members.sort(key=lambda b: (b.get('priority', 4), b['id']))
     bundles.sort(key=lambda b: (b.get('priority', 4), -len(children[b['id']]), b['id']))
     return [(b, children[b['id']]) for b in bundles]
+
+
+def blocked_beads():
+    result = subprocess.run(['bd', 'blocked', '--json'], capture_output=True, text=True)
+    return [] if result.returncode else (json.loads(result.stdout or '[]') or [])
+
+
+def open_survey_requests():
+    result = subprocess.run(['bd', 'list', '--label', SURVEY_LABEL, '--status', 'open', '--json', '--limit', '0'],
+                            capture_output=True, text=True)
+    return {} if result.returncode else {b['id']: b for b in json.loads(result.stdout or '[]') or []}
+
+
+def self_observable(blocked, requests, actor, scope=''):
+    """Pair each blocked implementation Bead with its blockers when every blocker is a free open survey request."""
+    free = lambda b: b.get('assignee') in (None, '', actor)
+    kept = []
+    for bead in blocked:
+        blockers = bead.get('blocked_by') or []
+        if (bead.get('issue_type') == 'epic' or bead['id'] in requests or not free(bead)
+                or not within(bead, scope) or not blockers):
+            continue
+        if all(name in requests and free(requests[name]) for name in blockers):
+            kept.append((bead, blockers))
+    kept.sort(key=lambda item: (item[0].get('priority', 4), item[0]['id']))
+    return kept
 
 
 def candidates(ready, mode, actor, scope=''):
@@ -316,6 +344,15 @@ def main(argv=None):
                   f"{record.get('status', '?'):11}{note}  {record.get('title', '')[:56]}")
         if len(ranking) > args.limit:
             print(f'  ... {len(ranking) - args.limit} more: next_batch.py --mode implement --limit {len(ranking)}')
+
+    if args.mode == 'implement':
+        pending = self_observable(blocked_beads(), open_survey_requests(), actor, args.parent)
+        print(f'Waiting only on survey requests: {len(pending)} Beads. Claim the request, collect the evidence '
+              'yourself (reference-researcher worker), close it, then implement. Do not wait for survey.')
+        for bead, blockers in pending[:args.limit]:
+            print(f"  P{bead.get('priority', '?')} {bead['id']:24} needs {', '.join(blockers)[:40]:40}  {bead['title'][:50]}")
+        if len(pending) > args.limit:
+            print(f'  ... {len(pending) - args.limit} more: next_batch.py --mode implement --limit {len(pending)}')
 
     ready = ready_beads()
     kept = candidates(ready, args.mode, actor, args.parent)
