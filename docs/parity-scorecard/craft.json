@@ -904,12 +904,20 @@
   {
    "family": "craft",
    "scenario": "Fishing: release delay after a line break (status 60), Galka",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/fishing-paired-observations-survey-fish-w19-20261204.json case Galka-linebreak; identity in file, survey-fish-w19 2026-12-04",
-   "reason": "Reference 5.03 s (n=3), Kuluu 3.80 s (n=3). Same as Tarutaru M: Kuluu uses the status 62 release time. needs-fix, owner kuluu-next-dwfc.2.5.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-release-delay-paired-survey-67d9-p115-20261206.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-67d9-p115/kuluu-bin sha256 e73dae38 (with 8e213eca), local slot 0, Galka M, Carpenters' Landing bank, survey-67d9-p115 2026-12-06 results_by_status 60",
+   "reason": "Re-trial after 8e213eca: reference 5.00 s (4.91-5.11, n=8), Kuluu 4.94 s (4.78-5.16, n=11); 0.06 s apart at 1-min load below 5.4. Was reference 5.03 s against Kuluu 3.80 s on 2026-12-04.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release delay after a natural caught fish (status 58), Galka M",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/fishing-release-delay-paired-survey-67d9-p115-20261206.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-67d9-p115/kuluu-bin sha256 e73dae38 (with 8e213eca), local slot 0, Galka M, Carpenters' Landing bank, survey-67d9-p115 2026-12-06 results_by_status 58",
+   "reason": "Reference 5.82 s (5.59-6.71, n=15), Kuluu 6.00 s (5.88-6.20, n=14); 0.18 s apart, inside 0.5 s.",
+   "identity": "november"
   },
   {
    "family": "craft",

@@ -1,0 +1,786 @@
+{
+ "title": "Fishing release delay on Galka M, paired re-trial after the 8e213eca release table",
+ "date": "2026-12-06",
+ "actor": "survey-67d9-p115",
+ "bead": "kuluu-next-dwfc.2.5",
+ "label": "Local LSB slot 0 (ephemeral copy). Natural fishing results; fishing_mob rarity 1000 for the first legs, 60000 on zone-2 row 16785409 for the monster leg.",
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de baseline, game 30261102_0, launched with --reference-root reference/xi-on-anything (build/reference-november no longer exists), arrow plan c150 via scripts/reference_fishing_arrow_clock.py, Enter 1.0 s after stamina 0 ('finish') or 3.0 s after the hook ('early')",
+  "kuluu": "build/survey-67d9-p115/kuluu-bin, copy of the p112 binary (sha256 e73dae38dabc6b559ca53dd166d56e00d2ec0019819ec3b0a6a9b2c82403d43d, includes 8e213eca), run-client minimal-ui 30 FPS, menu-profile baseline, Standard keyboard, one agent socket client",
+  "server": "synthetic_provider.py local any lock acquire, slot 0; pair sv3ref1114/sv3nat1114 chars 13 (Surveythrr, reference) and 14 (Surveythrn, Kuluu) on the local copy only; database reset by lock release",
+  "fixture": "UPDATE char_look race=8 (Galka M); INSERT char_skills skillid 48 value 200; char_inventory Little Worm 17396 quantity 60; INSERT char_equip rod slot for char 14; chars pos_zone 2 -184.10 -0.837 109.79 rot 16 (Carpenters' Landing bank). Monster leg: UPDATE fishing_mob SET rarity=60000 WHERE mobid=16785409 (areaid 0) plus docker compose -p xi-local restart map.",
+  "host": "JonathaMini8044.lan; load average 1 min 3.2-5.4 during all scored casts (OrbStack VM 140-200% CPU, other workers' clients, backupd)",
+  "load_gate": "Before every cast the driver waited while os.getloadavg()[0] > 5.0 and recorded load at cast start and end (build/survey-67d9-p115/samples.json). Load read 26 for the first 25 minutes after the clients started and fell below 5 at 1:38; no cast ran before that."
+ },
+ "samples": {
+  "kuluu": [
+   {
+    "tag": "fin",
+    "mode": "finish",
+    "cast": 0,
+    "result": 60,
+    "delay": 4.84,
+    "load0": 4.9,
+    "load1": 4.9,
+    "loadwait": 10
+   },
+   {
+    "tag": "fin",
+    "mode": "finish",
+    "cast": 1,
+    "result": 58,
+    "delay": 5.88,
+    "load0": 4.5,
+    "load1": 4.3,
+    "loadwait": 0
+   },
+   {
+    "tag": "fin",
+    "mode": "finish",
+    "cast": 2,
+    "result": 58,
+    "delay": 6.07,
+    "load0": 4.3,
+    "load1": 4.4,
+    "loadwait": 0
+   },
+   {
+    "tag": "fin",
+    "mode": "finish",
+    "cast": 3,
+    "result": 58,
+    "delay": 6.07,
+    "load0": 4.6,
+    "load1": 4.9,
+    "loadwait": 0
+   },
+   {
+    "tag": "fin",
+    "mode": "finish",
+    "cast": 4,
+    "result": 58,
+    "delay": 5.93,
+    "load0": 4.9,
+    "load1": 4.6,
+    "loadwait": 0
+   },
+   {
+    "tag": "fin",
+    "mode": "finish",
+    "cast": 5,
+    "result": 60,
+    "delay": 5.12,
+    "load0": 4.4,
+    "load1": 4.7,
+    "loadwait": 0
+   },
+   {
+    "tag": "fin",
+    "mode": "finish",
+    "cast": 6,
+    "result": 58,
+    "delay": 6.06,
+    "load0": 4.7,
+    "load1": 4.3,
+    "loadwait": 0
+   },
+   {
+    "tag": "fin",
+    "mode": "finish",
+    "cast": 7,
+    "result": 62,
+    "delay": 3.54,
+    "load0": 4.4,
+    "load1": 4.1,
+    "loadwait": 0
+   },
+   {
+    "tag": "early",
+    "mode": "early",
+    "cast": 0,
+    "result": 58,
+    "delay": 5.99,
+    "load0": 4.3,
+    "load1": 3.8,
+    "loadwait": 0
+   },
+   {
+    "tag": "early",
+    "mode": "early",
+    "cast": 1,
+    "result": 58,
+    "delay": 5.9,
+    "load0": 3.7,
+    "load1": 4.3,
+    "loadwait": 0
+   },
+   {
+    "tag": "early",
+    "mode": "early",
+    "cast": 2,
+    "result": 62,
+    "delay": 3.58,
+    "load0": 4.2,
+    "load1": 3.6,
+    "loadwait": 0
+   },
+   {
+    "tag": "early",
+    "mode": "early",
+    "cast": 3,
+    "result": 58,
+    "delay": 5.93,
+    "load0": 3.5,
+    "load1": 3.7,
+    "loadwait": 0
+   },
+   {
+    "tag": "early",
+    "mode": "early",
+    "cast": 4,
+    "result": 60,
+    "delay": 4.81,
+    "load0": 3.7,
+    "load1": 4.0,
+    "loadwait": 0
+   },
+   {
+    "tag": "early",
+    "mode": "early",
+    "cast": 5,
+    "result": 62,
+    "delay": 3.61,
+    "load0": 4.0,
+    "load1": 4.3,
+    "loadwait": 0
+   },
+   {
+    "tag": "early08",
+    "mode": "early",
+    "cast": 0,
+    "result": 60,
+    "delay": 4.78,
+    "load0": 4.4,
+    "load1": 3.6,
+    "loadwait": 0
+   },
+   {
+    "tag": "early08",
+    "mode": "early",
+    "cast": 1,
+    "result": 60,
+    "delay": 4.98,
+    "load0": 3.6,
+    "load1": 4.2,
+    "loadwait": 0
+   },
+   {
+    "tag": "early08",
+    "mode": "early",
+    "cast": 2,
+    "result": 60,
+    "delay": 4.85,
+    "load0": 4.2,
+    "load1": 4.0,
+    "loadwait": 0
+   },
+   {
+    "tag": "early08",
+    "mode": "early",
+    "cast": 3,
+    "result": 60,
+    "delay": 4.92,
+    "load0": 3.9,
+    "load1": 3.4,
+    "loadwait": 0
+   },
+   {
+    "tag": "early08",
+    "mode": "early",
+    "cast": 4,
+    "result": 60,
+    "delay": 5.01,
+    "load0": 3.2,
+    "load1": 3.7,
+    "loadwait": 0
+   },
+   {
+    "tag": "early08",
+    "mode": "early",
+    "cast": 5,
+    "result": 62,
+    "delay": 3.72,
+    "load0": 3.7,
+    "load1": 3.7,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 58,
+    "delay": 5.96,
+    "load0": 3.9,
+    "load1": 4.6,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 58,
+    "delay": 5.98,
+    "load0": 3.7,
+    "load1": 3.5,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 61,
+    "delay": 2.98,
+    "load0": 4.6,
+    "load1": 5.4,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "cast": 0,
+    "result": null,
+    "load": 5.1
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 58,
+    "delay": 6.2,
+    "load0": 4.7,
+    "load1": 5.2,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 60,
+    "delay": 5.16,
+    "load0": 4.2,
+    "load1": 3.8,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 58,
+    "delay": 5.95,
+    "load0": 3.5,
+    "load1": 4.1,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 58,
+    "delay": 5.96,
+    "load0": 3.8,
+    "load1": 4.1,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 58,
+    "delay": 6.11,
+    "load0": 3.6,
+    "load1": 3.6,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 60,
+    "delay": 4.9,
+    "load0": 3.2,
+    "load1": 3.3,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 62,
+    "delay": 3.64,
+    "load0": 3.8,
+    "load1": 3.3,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 60,
+    "delay": 4.92,
+    "load0": 4.0,
+    "load1": 3.5,
+    "loadwait": 0
+   }
+  ],
+  "ref": [
+   {
+    "tag": "fin",
+    "mode": "finish",
+    "cast": 0,
+    "result": 58,
+    "delay": 5.59,
+    "load0": 4.9,
+    "load1": 5.2,
+    "loadwait": 140
+   },
+   {
+    "tag": "fin",
+    "mode": "finish",
+    "cast": 1,
+    "result": 58,
+    "delay": 6.14,
+    "load0": 5.0,
+    "load1": 4.6,
+    "loadwait": 0
+   },
+   {
+    "tag": "fin",
+    "mode": "finish",
+    "cast": 2,
+    "result": 58,
+    "delay": 5.8,
+    "load0": 4.7,
+    "load1": 4.9,
+    "loadwait": 0
+   },
+   {
+    "tag": "fin",
+    "mode": "finish",
+    "cast": 3,
+    "result": 62,
+    "delay": 3.75,
+    "load0": 4.9,
+    "load1": 4.6,
+    "loadwait": 0
+   },
+   {
+    "tag": "fin",
+    "mode": "finish",
+    "cast": 4,
+    "result": 58,
+    "delay": 5.7,
+    "load0": 4.6,
+    "load1": 5.0,
+    "loadwait": 0
+   },
+   {
+    "tag": "fin",
+    "mode": "finish",
+    "cast": 5,
+    "result": 60,
+    "delay": 5.11,
+    "load0": 5.0,
+    "load1": 4.3,
+    "loadwait": 0
+   },
+   {
+    "tag": "fin",
+    "mode": "finish",
+    "cast": 6,
+    "result": 58,
+    "delay": 5.59,
+    "load0": 4.3,
+    "load1": 4.8,
+    "loadwait": 0
+   },
+   {
+    "tag": "fin",
+    "mode": "finish",
+    "cast": 7,
+    "result": 58,
+    "delay": 5.61,
+    "load0": 4.8,
+    "load1": 4.6,
+    "loadwait": 0
+   },
+   {
+    "tag": "early",
+    "mode": "early",
+    "cast": 0,
+    "result": 60,
+    "delay": 5.04,
+    "load0": 4.9,
+    "load1": 4.6,
+    "loadwait": 10
+   },
+   {
+    "tag": "early",
+    "mode": "early",
+    "cast": 1,
+    "result": 60,
+    "delay": 4.95,
+    "load0": 4.3,
+    "load1": 4.4,
+    "loadwait": 0
+   },
+   {
+    "tag": "early",
+    "mode": "early",
+    "cast": 2,
+    "result": 60,
+    "delay": 4.91,
+    "load0": 4.4,
+    "load1": 4.5,
+    "loadwait": 0
+   },
+   {
+    "tag": "early",
+    "mode": "early",
+    "cast": 3,
+    "result": 60,
+    "delay": 4.91,
+    "load0": 4.9,
+    "load1": 4.6,
+    "loadwait": 0
+   },
+   {
+    "tag": "early",
+    "mode": "early",
+    "cast": 4,
+    "result": 60,
+    "delay": 5.01,
+    "load0": 4.6,
+    "load1": 4.6,
+    "loadwait": 0
+   },
+   {
+    "tag": "early",
+    "mode": "early",
+    "cast": 5,
+    "result": 60,
+    "delay": 5.01,
+    "load0": 4.3,
+    "load1": 4.0,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 58,
+    "delay": 5.7,
+    "load0": 3.9,
+    "load1": 3.8,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 58,
+    "delay": 5.81,
+    "load0": 4.8,
+    "load1": 3.9,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 58,
+    "delay": 5.92,
+    "load0": 3.5,
+    "load1": 4.1,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 59,
+    "delay": 5.19,
+    "load0": 4.7,
+    "load1": 4.5,
+    "loadwait": 10
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 60,
+    "delay": 5.06,
+    "load0": 4.6,
+    "load1": 4.6,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 62,
+    "delay": 3.7,
+    "load0": 4.5,
+    "load1": 4.0,
+    "loadwait": 60
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 58,
+    "delay": 5.92,
+    "load0": 3.9,
+    "load1": 3.7,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 58,
+    "delay": 5.65,
+    "load0": 4.1,
+    "load1": 4.0,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 58,
+    "delay": 5.7,
+    "load0": 3.9,
+    "load1": 3.5,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 58,
+    "delay": 6.71,
+    "load0": 3.6,
+    "load1": 3.2,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 58,
+    "delay": 5.73,
+    "load0": 3.7,
+    "load1": 3.7,
+    "loadwait": 0
+   },
+   {
+    "tag": "mon",
+    "mode": "finish",
+    "cast": 0,
+    "result": 58,
+    "delay": 5.79,
+    "load0": 3.7,
+    "load1": 4.0,
+    "loadwait": 0
+   }
+  ]
+ },
+ "results_by_status": {
+  "58": {
+   "reference": {
+    "n": 15,
+    "samples_s": [
+     5.59,
+     6.14,
+     5.8,
+     5.7,
+     5.59,
+     5.61,
+     5.7,
+     5.81,
+     5.92,
+     5.92,
+     5.65,
+     5.7,
+     6.71,
+     5.73,
+     5.79
+    ],
+    "mean_s": 5.82,
+    "min_s": 5.59,
+    "max_s": 6.71
+   },
+   "kuluu": {
+    "n": 14,
+    "samples_s": [
+     5.88,
+     6.07,
+     6.07,
+     5.93,
+     6.06,
+     5.99,
+     5.9,
+     5.93,
+     5.96,
+     5.98,
+     6.2,
+     5.95,
+     5.96,
+     6.11
+    ],
+    "mean_s": 6.0,
+    "min_s": 5.88,
+    "max_s": 6.2
+   }
+  },
+  "59": {
+   "reference": {
+    "n": 1,
+    "samples_s": [
+     5.19
+    ],
+    "mean_s": 5.19,
+    "min_s": 5.19,
+    "max_s": 5.19
+   },
+   "kuluu": {
+    "n": 0,
+    "samples_s": [],
+    "mean_s": null,
+    "min_s": null,
+    "max_s": null
+   }
+  },
+  "60": {
+   "reference": {
+    "n": 8,
+    "samples_s": [
+     5.11,
+     5.04,
+     4.95,
+     4.91,
+     4.91,
+     5.01,
+     5.01,
+     5.06
+    ],
+    "mean_s": 5.0,
+    "min_s": 4.91,
+    "max_s": 5.11
+   },
+   "kuluu": {
+    "n": 11,
+    "samples_s": [
+     4.84,
+     5.12,
+     4.81,
+     4.78,
+     4.98,
+     4.85,
+     4.92,
+     5.01,
+     5.16,
+     4.9,
+     4.92
+    ],
+    "mean_s": 4.94,
+    "min_s": 4.78,
+    "max_s": 5.16
+   }
+  },
+  "61": {
+   "reference": {
+    "n": 0,
+    "samples_s": [],
+    "mean_s": null,
+    "min_s": null,
+    "max_s": null
+   },
+   "kuluu": {
+    "n": 1,
+    "samples_s": [
+     2.98
+    ],
+    "mean_s": 2.98,
+    "min_s": 2.98,
+    "max_s": 2.98
+   }
+  },
+  "62": {
+   "reference": {
+    "n": 2,
+    "samples_s": [
+     3.75,
+     3.7
+    ],
+    "mean_s": 3.73,
+    "min_s": 3.7,
+    "max_s": 3.75
+   },
+   "kuluu": {
+    "n": 5,
+    "samples_s": [
+     3.54,
+     3.58,
+     3.61,
+     3.72,
+     3.64
+    ],
+    "mean_s": 3.62,
+    "min_s": 3.54,
+    "max_s": 3.72
+   }
+  }
+ },
+ "rejected_or_lost": [
+  "Kuluu was disconnected at 09:10:43Z by 'no server packets for 60s' while host load was 26 (during client start); it sat at the launcher with no casts. Shut down by SIGTERM to its own PID (no session to /shutdown), relaunched at load 5. No sample from that period exists.",
+  "First reference series (8 casts) ran at load 4.3-5.2 while Kuluu was offline. Its 58/60/62 delays are kept: their range (5.59-6.14, 5.11, 3.75) matches the later concurrent casts.",
+  "Monster leg start: a monster hook (Clipper) attacked Kuluu; one Kuluu cast produced no result (status 0 only) and the loop was stopped. Kill line widened to mob ids 16785409-16785418 after that.",
+  "Reference natural rod break 59 removed the rod from the range slot ('You can't fish without a rod in your hands'); the reference fight tool timed out once at 200 s. Rod restored with !additem 17391 and /equip range, and the driver now repeats that after any 59. No cast was scored from that stall.",
+  "A few casts read end-of-cast load 5.2-5.4 (reference fin cast 0, Kuluu 58 6.2 s, Kuluu 61 2.98 s). They are kept and marked in samples.json; none shows the 7-11 s stall pattern of the p112 run."
+ ],
+ "rows": [
+  {
+   "scenario": "Fishing: release delay after a line break (status 60), Galka",
+   "status": "matched",
+   "reason": "Reference 5.00 s (4.91-5.11, n=8), Kuluu 4.94 s (4.78-5.16, n=11); 0.06 s apart at host load below 5.4. The pre-fix difference (Kuluu 3.80 s) is gone after 8e213eca.",
+   "reason_class": null
+  },
+  {
+   "scenario": "Fishing: release delay after a natural caught fish (status 58), Galka M",
+   "status": "matched",
+   "reason": "Reference 5.82 s (5.59-6.71, n=15), Kuluu 6.00 s (5.88-6.20, n=14); 0.18 s apart.",
+   "reason_class": null
+  },
+  {
+   "scenario": "Fishing: release delay after a no-bite result (status 62), Galka M natural",
+   "status": "matched",
+   "reason": "Reference 3.73 s (n=2), Kuluu 3.62 s (n=5). The existing Galka status 62 row stays matched; these add natural samples only.",
+   "reason_class": null
+  },
+  {
+   "scenario": "Fishing: release delay after a natural rod break (status 59), Galka M",
+   "status": "unpaired",
+   "reason": "Reference natural 59 produced once: 5.19 s (monster leg, local slot 0), the first natural reference 59 after about 60 casts in w36 and 21 in p21. It agrees with 4.9-5.3 s forced and Hume M 5.07 s. Kuluu natural 59 not reached in 32 Kuluu casts on this fixture. The Hume M row (Kuluu 3.57 s against reference 5.07 s) stays different, needs-fix kuluu-next-dwfc.2.5; 8e213eca covers 58 and 60 only.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "Fishing: release delay after a natural monster (status 61), Galka M",
+   "status": "unpaired",
+   "reason": "Kuluu natural 61: 2.98 s (n=1, end-of-cast load 5.4). Reference natural 61 not reached in 26 reference casts here. Hume M pair (survey-131d-w44, scorecard row matched): reference 2.84 s (n=6), Kuluu 2.78 s (n=10); the Galka M Kuluu value sits 0.14 s from that reference mean. Not scored for Galka M: no paired reference sample. The Hume M 61 row stays matched.",
+   "reason_class": null
+  }
+ ],
+ "fsh7_9": "Not observed here. Rescoping proposal to arrow-phase nudge motions stands (survey-131d-n45); no result status or release exists to time.",
+ "next": "Implementation: add status 59 to the release table (reference natural 59 5.19 s here and 5.07 s on Hume M; Kuluu uses the 3.25 s default plus turnaround, 3.57 s) under kuluu-next-dwfc.2.5. Pairing: Kuluu natural 59 needs a fish above the rod rank and reference 61 on Galka M needs one more run (rarity 60000 plus mob kills 16785409-16785418 each cast) if Galka M 61 is wanted.",
+ "cleanup": "clients shut down by /shutdown (reference) and /shutdown chat line (Kuluu); PIDs confirmed gone; local slot 0 released; leases and reservation released (see Bead notes)."
+}
