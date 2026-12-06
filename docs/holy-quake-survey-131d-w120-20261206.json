@@ -1,0 +1,32 @@
+{
+ "worker": "survey-131d-w120",
+ "date": "2026-12-06",
+ "beads": ["kuluu-next-dwfc.5.13", "kuluu-next-dwfc.5.25"],
+ "identity": {
+  "reference": "pin 4cb22de1 baseline profile, game 30261102_0, control port 54610, FFXI_DRAWLOG set (stock d3d8.c draw log); characters Surveyfivr (reference, WHM then BLM 99) and Surveyfivn (Kuluu)",
+  "kuluu": "build/survey-131d-w117/kuluu-bin (main aa9aaf27 build), run-client.py --menu-profile baseline --graphics-profile saved, key-drive 54620",
+  "server": "synthetic provider local slot 2 (not xi-trial, not LSB-produced behaviour); fixture synpin-target-mob staged before the map start; accounts xssv5ref1114 / xssv5nat1114"
+ },
+ "fixture": {
+  "result": "!synpin works. '!synpin 17187262 5' printed 'Pinned Forest_Funguar 17187262 at 5.0 yalms.' on the reference; '!synpin 17187261 5' printed the same for id 17187261 on Kuluu. The reference mob stayed drawn and at a fixed position for over 25 minutes (entity readback 155,118,-49.875 after a !pos move; it does not follow the GM). Kuluu draws it and Tab targets 17187261. dwfc.5.25 stays closed.",
+  "notes": [
+   "The mob appears along the GM server heading; the chase camera does not follow that heading, so on the reference the mob can sit behind the camera or behind the player model. Tab then picks the other mob (40 yalms away). Fix: hold the left key to swing the camera until the mob is on screen, then Tab (reference target panel names Forest Funguar).",
+   "Kuluu: Escape clears the target; the pd chat route for a slash line types the line and can leave it unsent. Re-Tab before each cast. The agent action {cmd:action, kind:cast_magic, spell_id} sends the cast without typing (Holy II 22, Quake 210).",
+   "Reference casts need !exec player:resetRecasts() between casts; otherwise 'Unable to cast spells at this time.'"
+  ]
+ },
+ "holy_ii": {
+  "kuluu_readback": "particle_census id nr01 elements after the agent action (spell 22) on 17187261: one nr01 element at the target, origin (103.13,-50.79,112.83) (target at 103.135,-50.28,112.83). First sample 1.65 s after the action: local (2.02,-0.52,1.66) at age 5 frames, then x and z fall linearly to (-1.99,-0.52,-1.63) at age 63 of 66 frames. Also gn20 and gn21 (caster-side cast generators) for 1.5 s before it. Repeated three times (files build/survey-131d-w120/cen/holy*.json, scratch).",
+  "reference_readback": "reference_particle_census.py over 90 samples (about 0.17 s apart) after /ma Holy II <t> (damage 428 landed): changed generators clon/gn20, gn21, gn23 (cast phase, 3.0 s) and clon/dam0, dam1 at 7.3 s. nr01 (holl) stayed instances 0, live 0 for the whole cast, and --id nr01 gave zeros. Draw log (28 frames of dl_holy): no world-space additive element near the target after the cast phase; the only effect quads are the cast-phase 32x32 elements at camera-space (-0.64,0.82,-4.90) in the first two frames.",
+  "frames": "build/survey-131d-w120/cap/holy_a_ref.png and holy_b_ref.png (cast bar, then 'takes 428 points of damage', no hit effect visible at the target); holy_a_kuluu.png and holy_b_kuluu.png for Kuluu.",
+  "verdict": "unverified: the reference census and draw log show no Holy II hit element, so the nr01 x 2.5 position-track offset has no reference half. Whether the reference plays no hit element for this spell or the census cannot see it is not decided."
+ },
+ "quake": {
+  "kuluu_readback": "agent action spell 210 (BLM 99): gn10..gn13 cast generators 0.6 to 2.5 s, then g003 (5 live), g004 (5 live) and g005 (up to 18 live) from 3.7 s to 5.1 s at the target. g004 first-element local (0.01,-0.21,0.13) then (0.01,-1.15,0.13) then drifting to -0.9 in y.",
+  "reference_readback": "census over 90 samples: gn10..gn13 (cast phase, 7 s), dam0 and dam1 at 9.7 s. g000..g008 (directory pkue) show instances 0, live 0 throughout; generator_nodes rose 1000 to 1019 at the hit, so the DAT loaded but no instance or live element was counted. 80 samples of --id g004 and --id g003 with --elements: live 0 every time. Draw log (40 frames of dl_quake): draw count rose 572 to 651 near the hit; no particle-class draw box within 9 yalms of the target differed between frames.",
+  "verdict": "unverified: same readback gap as Holy II; the g004 y 1.5 offset has no reference half."
+ },
+ "result": "No row scored. The pinned target works on both clients and both casts land, but the reference census reads no hit-phase generator for either spell, so no paired position comparison exists.",
+ "next": "kuluu-next-jkjs: add a reference readback for hit-phase elements (census of clone or routine-started generators, or draw-log elements mapped to camera space using the pinned mob as origin), then repeat both casts with the same fixture.",
+ "cleanup": "!synpin free sent for both mobs; reference stopped with reference_stop.py (exited); Kuluu /shutdown (exited, PID confirmed gone); local slot 2 released; leases and host reservation released."
+}

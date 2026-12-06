@@ -1496,14 +1496,14 @@
    "owner_bead": "kuluu-next-dwfc.5.13",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: 2026-12-05 survey-131d-w117 (docs/effects-particle-survey-131d-w117-20261205.json): local slot, Kuluu draws the mob, reference mob leaves view within 2 s and Tab, /targetnpc and /ma <t> never targeted it; no cast observed. Next: one-line pin fixture right after !mobhere. Needs dwfc.5.13 for the fix; fixture is the open task.",
+   "state": "open: 2026-12-06 survey-131d-w120 (docs/holy-quake-survey-131d-w120-20261206.json): synpin-target-mob works, both clients target and cast Holy II and Quake on the pinned mob; Kuluu census shows nr01/g003-g005 at the target, reference census shows no hit-phase generator (only cast-phase gn* and dam0/dam1), so no paired offset yet. Needs kuluu-next-jkjs (reference hit-phase readback).",
    "residual_of": "Position-track offset: Holy II, Quake, Crackler, Popper and Phantom Roll routes",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/effects-particle-paired-observations-survey-0a90-w2-20261204.json",
-   "needs": "kuluu-next-dwfc.5.25"
+   "evidence": "docs/holy-quake-survey-131d-w120-20261206.json",
+   "needs": "kuluu-next-jkjs"
   },
   {
    "family": "world-render",
