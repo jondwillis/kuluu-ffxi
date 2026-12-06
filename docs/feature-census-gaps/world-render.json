@@ -1496,14 +1496,18 @@
    "owner_bead": "kuluu-next-dwfc.5.13",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: 2026-12-06 survey-131d-w120 (docs/holy-quake-survey-131d-w120-20261206.json): synpin-target-mob works, both clients target and cast Holy II and Quake on the pinned mob; Kuluu census shows nr01/g003-g005 at the target, reference census shows no hit-phase generator (only cast-phase gn* and dam0/dam1), so no paired offset yet. Needs kuluu-next-jkjs (reference hit-phase readback).",
+   "state": "paired 2026-12-06 survey-131d-w126 (docs/hit-phase-readback-survey-131d-w126-20261206.json): reference census with clone folding finds the hit-phase elements (clones found; 0x92 = 0, no +0xB2 gate). Holy II nr01: reference x 2.43 to 0.27, Kuluu x -2.6 to +2.65 (z 0, y matches within 0.02): different. Quake g003/g004: reference y +0.23..+0.52 rising, Kuluu +1.0/+1.5 then -1.2 rising: different (needs-fix). Quake g005 count, height and scatter: matched. Owner dwfc.5.13 aligns the Holy II track and Quake g003/g004 height.",
    "residual_of": "Position-track offset: Holy II, Quake, Crackler, Popper and Phantom Roll routes",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/holy-quake-survey-131d-w120-20261206.json",
-   "needs": "kuluu-next-jkjs"
+   "evidence": "docs/hit-phase-readback-survey-131d-w126-20261206.json",
+   "scorecard_rows": [
+    "Holy II (spell 22, WHM 99) hit element nr01 at the pinned target: position track over its 66-frame life",
+    "Quake (spell 210, BLM 99) hit elements g003 and g004 at the pinned target: height over the element life",
+    "Quake (spell 210) hit element g005: ground scatter count, height and radius at the pinned target"
+   ]
   },
   {
    "family": "world-render",
@@ -1511,7 +1515,7 @@
    "owner_bead": "kuluu-next-dwfc.5.13",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: route note 2026-12-03 (survey-5ef9-w21): reference leg reachable via !entityvisual nil-actor 0x039; needs kept for the Kuluu decoder. | Earlier: open: residual of survey-5ef9-w2; Kuluu has no 0x039 decoder (route docs/effects-gap-routes-survey-5ef9-20261203.md)",
+   "state": "2026-12-06 survey-131d-w126 (docs/hit-phase-readback-survey-131d-w126-20261206.json): s2c 0x039 nam4 reaches the reference in zone 262 but no nam4 or 4bl1 routine or generator starts (census clones and --routines, 110 samples). The same route for e1cl in zone 267 does start routine iced with km2x generators in the reference; Kuluu has no ZoneRoutineStart consumer (fk50.111). | Earlier: open: route note 2026-12-03 (survey-5ef9-w21)",
    "residual_of": "Position-track effects with a nonzero base or spread offset the spawn position (ROM9/0/9.DAT 4bl1, 3os1)",
    "needs": "kuluu-next-fk50.111",
    "triage": {}
