@@ -5731,6 +5731,60 @@
    "evidence": "docs/monster-family-batallia-bastok-markets-s-paired-observations-20261206-survey-131d-w184.json | local slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0, Kuluu target/debug/kuluu sha256 895d5bdb4025fc5d saved profile, survey-131d-w184 2026-12-06",
    "reason_class": null,
    "reason": "Dynamic NPC with look 2328 draws the same dark spiked structure with an orange glyph and red base glow in both clients. Static object."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family magic_pot (Abyssea - Grauberg Sinister_Seidel 17818008, models 412,414): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-grauberg-paired-observations-20261206-survey-67d9-p128.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 181b734a), survey-67d9-p128 2026-12-06",
+   "reason_class": null,
+   "reason": "Floating bronze urn with one eye: same model, hover idle, drift approach, melee, damage and death (tips over, lid opens) in both clients. It sits at the top edge of the crop and stays at range."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family armored_goblin (Abyssea - Grauberg Goblin_Meatgrinder 17817765, models 497..3566 group): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-grauberg-paired-observations-20261206-survey-67d9-p128.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 181b734a), survey-67d9-p128 2026-12-06",
+   "reason_class": null,
+   "reason": "Small dark armoured goblin: same model, approach, melee, damage and death (lies down, chest left) in both clients. The model is small at the crop."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family goblin (Abyssea - Grauberg Goblin_Plunderer 17817738, models 505..3653 group): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-grauberg-paired-observations-20261206-survey-67d9-p128.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 181b734a), survey-67d9-p128 2026-12-06",
+   "reason_class": null,
+   "reason": "Red-brown goblin with backpack: same model, approach, melee, damage and death (collapses and leaves a chest) in both clients. The reference showed the mob about 1 s later than Kuluu in the first idle frames (spawn lag only)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family bugard (Abyssea - Grauberg Deimobugard 17817839, models 1352,2927): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-grauberg-paired-observations-20261206-survey-67d9-p128.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 181b734a), survey-67d9-p128 2026-12-06",
+   "reason_class": null,
+   "reason": "Large grey horned bugard: same model, stalking approach, melee, damage and death (collapses, chest left) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family uragnite (Abyssea - Grauberg Melo_Melo 17818067, models 1361,1362): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-grauberg-paired-observations-20261206-survey-67d9-p128.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 181b734a), survey-67d9-p128 2026-12-06",
+   "reason_class": null,
+   "reason": "Shelled uragnite with a green moss shell: same model, crawl approach, melee, damage and death (shell tips and the body lies down) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family ajattara (Abyssea - Grauberg Faunus_Wyvern 17817789, models 1935,2245,2387): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-grauberg-paired-observations-20261206-survey-67d9-p128.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 181b734a), survey-67d9-p128 2026-12-06",
+   "reason_class": null,
+   "reason": "Pink winged wyvern: same model, hover idle, approach, melee, damage and death (falls and lies with wings spread) in both clients."
   }
  ]
 }

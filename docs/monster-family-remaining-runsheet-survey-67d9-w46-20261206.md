@@ -157,3 +157,8 @@ Next: a client observation pass or a name table is needed to resolve the 270 unk
 - phuabo: zone cleared first, 10 s settle. Both clients draw the same cyan body at idle, so the p122 difference was load timing. Row matched on the phases both reach (the mob refuses melee and vanishes in both).
 - hpemde (17961120): five phases paired. Idle, hover and damage match. Death differs: the reference holds the body lying flat then dissolves it, Kuluu stands it back in the hover pose. Row different, needs-fix, owner kuluu-next-fk50.120.
 - zdei and black_waktza: no attackable state found. The zone has no mob_groups rows or scripts for them. With setUntargetable(false) and setStatus(UPDATE) the zdei body appeared late at the platform edge and neither client let the attack proceed. Both rows stay partial. Evidence: docs/monster-family-escha-ruaun-rerun-paired-observations-20261206-survey-67d9-p125.json.
+
+## 8. abyssea_grauberg (survey-67d9-p128, 2026-12-06)
+
+- 6 of 7 groups matched (ajattara, armored_goblin, bugard, goblin, magic_pot, uragnite). Evidence: `docs/monster-family-abyssea-grauberg-paired-observations-20261206-survey-67d9-p128.json`.
+- diabolos (Maere 17818070): the mob does not spawn on the local server, so it stays in the remaining list. It needs a server mob row or another diabolos actor.

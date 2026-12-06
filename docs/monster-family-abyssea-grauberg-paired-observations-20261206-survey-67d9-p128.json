@@ -1,0 +1,57 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2"
+ ],
+ "actor": "survey-67d9-p128",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 1, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54780",
+  "kuluu": "target/debug/kuluu sha256 e73dae38dabc6b55, main 181b734a, --graphics-profile saved, key-drive 54781",
+  "accounts": "xssv5ref1114 (Surveyfivr) and xssv5nat1114 (Surveyfivn) from synthetic_provider.py local 1 creds, leased pair sv5ref1114 and sv5nat1114",
+  "zone": "Abyssea - Grauberg (254), both characters at the zone default point (!pos 0 0 0 254), setUnkillable(true), !togglegm on both",
+  "notes": [
+   "The local server start was refused for about 40 min by the 4.5 GiB memory floor while two other workers' stacks and four clients ran. It started when the host freed memory.",
+   "The first Kuluu login received no server packets (zone-in flood ended without a self position). Kuluu was ended by own PID with SIGTERM, relaunched after 90 s and logged in normally.",
+   "Natives were cleared with DisallowRespawn(i,true) over 17817600 to 17821695, then setHP(0) with a nil guard, in two lines under 120 bytes each.",
+   "Each mob was placed at the Kuluu character x+5, z-2 (open ground, no walls). Crops were widened to 720x540 so the mob at the top of the view stays in frame.",
+   "Mob level was not changed; the characters were unkillable."
+  ]
+ },
+ "method": "Per group: !spawnmob <actor id>, NO_MOVE and setUnkillable on the mob, setPos at character x+5, z-2, idle capture 3 s at 2 fps, then chase (NO_MOVE off, updateEnmity) 10 s, damage (engage) 8 s and death (setUnkillable false, setHP 0) 16 s at 10 fps, both windows at once with capture_windows.py. Composites cropped per window (build/survey-67d9-p128/<group>/comp2.jpg, git-ignored); the mob was visible in both crops before scoring.",
+ "dropped_already_paired": [],
+ "groups": {
+  "magic_pot (Sinister_Seidel 17818008, models 412,414)": {
+   "result": "matched",
+   "observation": "Floating bronze urn with one eye: same model, hover idle, drift approach, melee, damage and death (tips over, lid opens) in both clients. It sits at the top edge of the crop and stays at range."
+  },
+  "armored_goblin (Goblin_Meatgrinder 17817765, models 497..3566 group)": {
+   "result": "matched",
+   "observation": "Small dark armoured goblin: same model, approach, melee, damage and death (lies down, chest left) in both clients. The model is small at the crop."
+  },
+  "goblin (Goblin_Plunderer 17817738, models 505..3653 group)": {
+   "result": "matched",
+   "observation": "Red-brown goblin with backpack: same model, approach, melee, damage and death (collapses and leaves a chest) in both clients. The reference showed the mob about 1 s later than Kuluu in the first idle frames (spawn lag only)."
+  },
+  "bugard (Deimobugard 17817839, models 1352,2927)": {
+   "result": "matched",
+   "observation": "Large grey horned bugard: same model, stalking approach, melee, damage and death (collapses, chest left) in both clients."
+  },
+  "uragnite (Melo_Melo 17818067, models 1361,1362)": {
+   "result": "matched",
+   "observation": "Shelled uragnite with a green moss shell: same model, crawl approach, melee, damage and death (shell tips and the body lies down) in both clients."
+  },
+  "ajattara (Faunus_Wyvern 17817789, models 1935,2245,2387)": {
+   "result": "matched",
+   "observation": "Pink winged wyvern: same model, hover idle, approach, melee, damage and death (falls and lies with wings spread) in both clients."
+  },
+  "diabolos (Maere 17818070, models 25,1145)": {
+   "result": "not paired",
+   "observation": "The mob did not appear in either client after !spawnmob 17818070, and after setSpawn plus spawn() at the character position. The scripted actor id from the inventory seems to have no spawnable server mob on the local slot (the same state as Shiva in p126). Server log not captured before the slot was released. The group stays in the remaining list; it needs a server mob row or another diabolos actor."
+  }
+ },
+ "decision": "6 of 7 abyssea_grauberg groups matched (ajattara, armored_goblin, bugard, goblin, magic_pot, uragnite). Diabolos was not paired because its mob could not be spawned. Skill effect colours not scored; armored goblin is small at the crop.",
+ "cleanup": "Both clients ended with /shutdown and both PIDs (74248 reference, 75558 Kuluu; the first Kuluu PID 74249 was ended by SIGTERM) confirmed gone. Local slot 1 was released with lock release. Port leases, the pair and the reservation were released. Reference PID 45795 is not mine and was left alone."
+}
