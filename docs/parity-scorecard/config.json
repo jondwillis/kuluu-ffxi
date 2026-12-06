@@ -2788,6 +2788,46 @@
    "reason": "Trust Shantotto next to the player: both clients draw it at 25 and 50, and at 25 both hide Crowd023..040 (18) against Crowd024..040 (17) without a Trust. The Trust is not exempt; reference class admitted. Strict rank-last form not reached (Trust spawns on the player).",
    "evidence": "docs/crowd-trust-exemption-survey-131d-w102-20261205.json (survey-131d-w102; reference xi-ref-modeldraw 4b0789e baseline, Kuluu e44bd642 build, local slot 0, synthetic crowd, game 30261102_0) | replicated on a second layout 2026-12-05: docs/crowd-trust-survey-67d9-p80-20261205.json (survey-67d9-p80; Kuluu 5c274689 build, spawnTrust(1019)); reference counter 41 to 42, Trust admitted, Crowd022 displaced; Kuluu hides the same 18 act indexes",
    "identity": "november-instrumented-modeldraw"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "evidence": "docs/damage-display-party-survey-131d-w116-20261205.json (survey-131d-w116, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare on Trust Shantotto, chars Shadecheck 7 and Shadenative 8, both cameras turned so the Trust is in open view)",
+   "scenario": "Config > Effects: Monster->party OFF and ON both keep a Trust party member's incoming hit and Miss! popups and lines under Damage Display Both",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.26",
+   "reason_class": null,
+   "reason": "Reference and Kuluu both show Miss! and number popups over the Trust plus hit and miss lines with the row OFF and ON. The row gates neither popups nor lines."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "evidence": "docs/damage-display-party-survey-131d-w116-20261205.json (survey-131d-w116, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare on Trust Shantotto, chars Shadecheck 7 and Shadenative 8, both cameras turned so the Trust is in open view)",
+   "scenario": "Config > Effects: Monster->party OFF and ON with Damage Display Log show incoming hit and miss lines on a party member and no popups",
+   "status": "different",
+   "bead": "kuluu-next-vxne.38",
+   "reason_class": "needs-fix",
+   "reason": "Reference Log: lines and no number or Miss! over the Trust in 141 frames, row OFF and ON. Kuluu Log: lines and number and Miss! popups over the Trust in both states. Same Damage Display Log defect as the existing Log rows."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "evidence": "docs/damage-display-party-survey-131d-w116-20261205.json (survey-131d-w116, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare on Trust Shantotto, chars Shadecheck 7 and Shadenative 8, both cameras turned so the Trust is in open view)",
+   "scenario": "Config > Effects: Monster->party OFF and ON with Damage Display Screen show incoming hit and Miss! popups on a party member and keep the log free of battle lines",
+   "status": "different",
+   "bead": "kuluu-next-vxne.9.1",
+   "reason_class": "needs-fix",
+   "reason": "Reference Screen: Miss! popups and hit effects, no battle line in the log, row OFF and ON. Kuluu Screen: same popups and hit effects, and hit and miss lines printed in the log in both states. Same missing Damage Display consumer as the existing Screen rows."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "evidence": "docs/damage-display-party-survey-131d-w116-20261205.json (survey-131d-w116, reference pin 4cb22de, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare on Trust Shantotto, chars Shadecheck 7 and Shadenative 8, both cameras turned so the Trust is in open view)",
+   "scenario": "Config > Effects: Monster->you ON removes the hare's hit burst and keeps the damage popup and lines under Damage Display Both",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.26",
+   "reason_class": null,
+   "reason": "Reference with Monster->you OFF: red damage numbers over the player plus blood bursts; ON: numbers stay, bursts gone. Kuluu with OFF: popup events and blood bursts (a Dust Cloud skill cloud also drawn); ON: popup events stay (7 in 30 s) and bursts gone. Lines present in both."
   }
  ]
 }
