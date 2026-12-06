@@ -43,6 +43,8 @@ Scene paths (read on both sides through scripts/pair_state.py, only when a path 
   effect_draws.elements[class=screen-copy].rect_px.x   Kuluu only (harness query); the reference side raises a drive error
   sun_screen.x|y|u|v|on_screen   both sides; Kuluu physical px (harness query), reference viewport px (reference_readback.py, unchecked live)
   sun_screen.sun_altitude|box_px   Kuluu only (the sun glare box: scripts/sun_glare_box.py reads both sides)
+  env.wind.a|b|saved.active   reference: scene wind pair, raw u32 (reference_readback.py, unchecked live); Kuluu: not_modelled
+  actors[index=N].flags|event_bit   reference: u32 flag word of loaded actor slot N; Kuluu: not_modelled (same readback, unchecked live)
   Reference menu rows come from reference_menu.py and are unchecked live; an unknown build gives the name only.
   [i] is an index, -1 (the last item), or FIELD=VALUE, for example entities[name=Funguar].anim
   or chat[mode=20].text. compare and golden take --tol N for numbers such as positions.

@@ -244,5 +244,102 @@ class SunBox(unittest.TestCase):
         self.assertTrue(all(r["box"]["matches_sun"] for r in out))
 
 
+def wind_reply(a=0x3F800000, b=0x40000000, flag=0, saved=(0, 0), sig=None):
+    return {"sig": sig or [w for _, w in PIN["wind"]["signature"]], "a": a, "b": b,
+            "a_f": 1.0, "b_f": 2.0, "saved_flag": flag, "saved_a": saved[0], "saved_b": saved[1]}
+
+
+class WindTest(unittest.TestCase):
+    def test_template_reads_only_and_names_every_signature_address(self):
+        code = rb.build_wind_code(PIN)
+        self.assertNotIn("@", code)
+        for addr, _ in PIN["wind"]["signature"]:
+            self.assertIn(str(addr), code)
+        for word in ("write_", "alloc", "ffi."):
+            self.assertNotIn(word, code)
+
+    def test_pair_and_save_slot(self):
+        out = rb.wind_of(wind_reply(flag=1, saved=(5, 6)), PIN)
+        self.assertEqual((out["a"], out["b"]), (0x3F800000, 0x40000000))
+        self.assertEqual((out["a_f"], out["b_f"]), (1.0, 2.0))
+        self.assertEqual(out["saved"], {"active": True, "a": 5, "b": 6})
+        self.assertFalse(rb.wind_of(wind_reply(), PIN)["saved"]["active"])
+
+    def test_signature_mismatch_fails_closed(self):
+        bad = wind_reply()
+        bad["sig"][2] = 0
+        with self.assertRaises(rb.ReadbackError):
+            rb.wind_of(bad, PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.build_wind_code({k: v for k, v in PIN.items() if k != "wind"})
+
+    def test_missing_environment_refused(self):
+        reply = wind_reply()
+        del reply["a"]
+        with self.assertRaises(rb.ReadbackError):
+            rb.wind_of(reply, PIN)
+
+    def test_over_control_port(self):
+        port, seen = serve(lambda code: json.dumps(wind_reply()))
+        self.assertEqual(rb.read_wind(rb.Control(port), PIN)["b"], 0x40000000)
+        self.assertEqual(len(seen), 1)
+
+    def test_signature_words_match_the_pinned_image(self):
+        word = image_word_reader()
+        if word is None:
+            self.skipTest("pinned unpacked image not generated")
+        for addr, expected in PIN["wind"]["signature"]:
+            self.assertEqual(word(addr), expected, f"{addr:#x}")
+
+
+def flags_reply(slots, sig=None):
+    return {"sig": sig or [w for _, w in PIN["actors"]["signature"]], "slots": slots}
+
+
+class ActorFlagsTest(unittest.TestCase):
+    def test_template_reads_only_and_lists_requested_slots(self):
+        code = rb.build_actor_flags_code(PIN, [3, 0x1A])
+        self.assertNotIn("@", code)
+        self.assertIn("3, 26", code)
+        self.assertIn(str(PIN["actors"]["table"]), code)
+        for word in ("write_", "alloc", "ffi."):
+            self.assertNotIn(word, code)
+
+    def test_all_slots_by_default(self):
+        code = rb.build_actor_flags_code(PIN)
+        self.assertIn(str(PIN["actors"]["slots"] - 1), code)
+
+    def test_slot_range_refused(self):
+        for bad in ([-1], [PIN["actors"]["slots"]], ["1; os.exit()"], [True]):
+            with self.assertRaises(rb.ReadbackError):
+                rb.build_actor_flags_code(PIN, bad)
+
+    def test_rows_sorted_with_event_bit(self):
+        out = rb.actor_flags_of(flags_reply([[9, 0x200010], [2, 0x10]]), PIN)
+        self.assertEqual(out, [{"index": 2, "flags": 0x10, "event_bit": False},
+                               {"index": 9, "flags": 0x200010, "event_bit": True}])
+
+    def test_signature_mismatch_and_bad_shape_fail_closed(self):
+        with self.assertRaises(rb.ReadbackError):
+            rb.actor_flags_of(flags_reply([], sig=[1, 2, 3, 4]), PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.actor_flags_of(flags_reply([[1]]), PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.actor_flags_of({"sig": []}, PIN)
+
+    def test_over_control_port(self):
+        port, seen = serve(lambda code: json.dumps(flags_reply([[7, 0x200000]])))
+        out = rb.read_actor_flags(rb.Control(port), PIN, [7])
+        self.assertTrue(out[0]["event_bit"])
+        self.assertEqual(len(seen), 1)
+
+    def test_signature_words_match_the_pinned_image(self):
+        word = image_word_reader()
+        if word is None:
+            self.skipTest("pinned unpacked image not generated")
+        for addr, expected in PIN["actors"]["signature"]:
+            self.assertEqual(word(addr), expected, f"{addr:#x}")
+
+
 if __name__ == "__main__":
     unittest.main()
