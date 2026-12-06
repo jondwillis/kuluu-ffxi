@@ -1,0 +1,444 @@
+{
+ "schema": "event-npc-walk-paired/1",
+ "survey": "survey-67d9-r6",
+ "date": "2026-12-06",
+ "beads": [
+  "kuluu-next-f6s0.18.11.8.2.1",
+  "kuluu-next-f6s0.18.11.8.5"
+ ],
+ "reference": "docs/event-npc-motion-reference-positions-survey-67d9-r4-20261206.json (ref 4cb22de, game 30261102_0, baseline; per-frame actor transform; times from placement at 51.23 s)",
+ "kuluu": "main 646c3eb6 debug build native-window,relay, --menu-profile baseline, --relay-listen; local LSB slot 0 (synthetic provider, not LSB-produced behaviour); Surveythrn; !zone 234, entity table loaded, !exec player:startEvent(1); relay Frame::Event tap with monotonic time; times from the ActorPlace burst; 180 s of cues",
+ "units": "Kuluu cue fields are thousandths of a yalm; x and z (north) as in the reference; y is the authored height word",
+ "per_actor": [
+  {
+   "index": 11,
+   "name": "Mydon",
+   "ref": {
+    "start_after_place_s": 0.0,
+    "end_after_place_s": 32.77,
+    "planar": 39.09,
+    "height_change": -1.7,
+    "start_xy": [
+     -7.73,
+     -96.56
+    ],
+    "end_xy": [
+     -28.71,
+     -120.0
+    ]
+   },
+   "kuluu": {
+    "start_after_place_s": 0.0,
+    "end_after_place_s": 30.62,
+    "planar": 39.13,
+    "start_xy": [
+     -7.7,
+     -96.54
+    ],
+    "end_xy": [
+     -28.71,
+     -120.0
+    ],
+    "authored_height_change": 0.0,
+    "move_requests_t_x_z_speed_spatial": [
+     [
+      0.0,
+      -33.76,
+      -114.405,
+      13,
+      false
+     ],
+     [
+      24.79,
+      -28.715,
+      -120.003,
+      13,
+      false
+     ]
+    ]
+   }
+  },
+  {
+   "index": 18,
+   "name": "Amar",
+   "ref": {
+    "start_after_place_s": 0.0,
+    "end_after_place_s": 35.49,
+    "planar": 42.47,
+    "height_change": 0.0,
+    "start_xy": [
+     -0.78,
+     -106.09
+    ],
+    "end_xy": [
+     -35.76,
+     -82.0
+    ]
+   },
+   "kuluu": {
+    "start_after_place_s": 0.0,
+    "end_after_place_s": 33.32,
+    "planar": 42.52,
+    "start_xy": [
+     -0.75,
+     -106.12
+    ],
+    "end_xy": [
+     -35.76,
+     -82.0
+    ],
+    "authored_height_change": 0.0,
+    "move_requests_t_x_z_speed_spatial": [
+     [
+      0.0,
+      -35.764,
+      -81.999,
+      13,
+      false
+     ]
+    ]
+   }
+  },
+  {
+   "index": 19,
+   "name": "Wahid",
+   "ref": {
+    "start_after_place_s": 10.82,
+    "end_after_place_s": 33.85,
+    "planar": 27.34,
+    "height_change": -0.12,
+    "start_xy": [
+     -16.87,
+     -76.21
+    ],
+    "end_xy": [
+     -8.35,
+     -51.23
+    ]
+   },
+   "kuluu": {
+    "start_after_place_s": 10.02,
+    "end_after_place_s": 31.42,
+    "planar": 27.35,
+    "start_xy": [
+     -16.87,
+     -76.21
+    ],
+    "end_xy": [
+     -8.35,
+     -51.23
+    ],
+    "authored_height_change": 0.0,
+    "move_requests_t_x_z_speed_spatial": [
+     [
+      9.99,
+      -13.876,
+      -57.535,
+      13,
+      false
+     ],
+     [
+      24.86,
+      -8.655,
+      -51.32,
+      13,
+      false
+     ],
+     [
+      31.16,
+      -8.352,
+      -51.229,
+      13,
+      false
+     ]
+    ]
+   }
+  },
+  {
+   "index": 6,
+   "name": "Rashid",
+   "ref": {
+    "start_after_place_s": 24.81,
+    "end_after_place_s": 49.02,
+    "planar": 29.48,
+    "height_change": 0.0,
+    "start_xy": [
+     -26.0,
+     -99.79
+    ],
+    "end_xy": [
+     -1.65,
+     -116.42
+    ]
+   },
+   "kuluu": {
+    "start_after_place_s": 22.85,
+    "end_after_place_s": 45.95,
+    "planar": 29.48,
+    "start_xy": [
+     -26.0,
+     -99.79
+    ],
+    "end_xy": [
+     -1.65,
+     -116.42
+    ],
+    "authored_height_change": 0.0,
+    "move_requests_t_x_z_speed_spatial": [
+     [
+      22.82,
+      -1.653,
+      -116.418,
+      13,
+      false
+     ]
+    ]
+   }
+  },
+  {
+   "index": 9,
+   "name": "Wyvern Tail",
+   "ref": {
+    "start_after_place_s": 39.24,
+    "end_after_place_s": 68.89,
+    "planar": 35.74,
+    "height_change": 0.0,
+    "start_xy": [
+     -78.74,
+     -0.13
+    ],
+    "end_xy": [
+     -43.25,
+     -4.38
+    ]
+   },
+   "kuluu": {
+    "transforms": 0,
+    "move_requests_t_x_z_speed_spatial": []
+   }
+  },
+  {
+   "index": 22,
+   "name": "Detzo",
+   "ref": {
+    "start_after_place_s": 39.24,
+    "end_after_place_s": 44.59,
+    "planar": 24.12,
+    "height_change": 0.0,
+    "start_xy": [
+     -86.64,
+     -5.03
+    ],
+    "end_xy": [
+     -68.09,
+     10.38
+    ]
+   },
+   "kuluu": {
+    "transforms": 0,
+    "move_requests_t_x_z_speed_spatial": [
+     [
+      36.32,
+      -68.09,
+      10.384,
+      0,
+      false
+     ]
+    ]
+   }
+  },
+  {
+   "index": 8,
+   "name": "Deadly Spider",
+   "ref": {
+    "start_after_place_s": 39.85,
+    "end_after_place_s": 68.25,
+    "planar": 34.34,
+    "height_change": 0.0,
+    "start_xy": [
+     -105.87,
+     13.79
+    ],
+    "end_xy": [
+     -105.94,
+     -20.54
+    ]
+   },
+   "kuluu": {
+    "start_after_place_s": 36.89,
+    "end_after_place_s": 63.55,
+    "planar": 34.36,
+    "start_xy": [
+     -105.87,
+     13.82
+    ],
+    "end_xy": [
+     -105.94,
+     -20.54
+    ],
+    "authored_height_change": 0.0,
+    "move_requests_t_x_z_speed_spatial": [
+     [
+      36.86,
+      -105.938,
+      -20.544,
+      13,
+      false
+     ]
+    ]
+   }
+  },
+  {
+   "index": 12,
+   "name": "Drangord",
+   "ref": {
+    "start_after_place_s": 43.2,
+    "end_after_place_s": 71.08,
+    "planar": 33.65,
+    "height_change": 4.55,
+    "start_xy": [
+     -169.91,
+     -23.11
+    ],
+    "end_xy": [
+     -194.81,
+     -22.67
+    ]
+   },
+   "kuluu": {
+    "start_after_place_s": 39.92,
+    "end_after_place_s": 66.19,
+    "planar": 33.65,
+    "start_xy": [
+     -169.91,
+     -23.11
+    ],
+    "end_xy": [
+     -194.81,
+     -22.67
+    ],
+    "authored_height_change": -1.8,
+    "move_requests_t_x_z_speed_spatial": [
+     [
+      39.89,
+      -170.369,
+      -18.906,
+      13,
+      false
+     ],
+     [
+      43.19,
+      -171.257,
+      -15.929,
+      13,
+      false
+     ],
+     [
+      45.62,
+      -186.318,
+      -16.898,
+      13,
+      false
+     ],
+     [
+      57.32,
+      -188.235,
+      -20.866,
+      13,
+      false
+     ],
+     [
+      60.82,
+      -194.806,
+      -22.667,
+      13,
+      false
+     ]
+    ]
+   }
+  },
+  {
+   "index": 13,
+   "name": "Gerbaum",
+   "ref": {
+    "start_after_place_s": 40.96,
+    "end_after_place_s": 102.75,
+    "planar": 73.8,
+    "height_change": 1.47,
+    "start_xy": [
+     -152.65,
+     -8.86
+    ],
+    "end_xy": [
+     -186.32,
+     -16.9
+    ]
+   },
+   "kuluu": {
+    "start_after_place_s": 37.92,
+    "end_after_place_s": 95.15,
+    "planar": 73.8,
+    "start_xy": [
+     -152.65,
+     -8.86
+    ],
+    "end_xy": [
+     -186.32,
+     -16.9
+    ],
+    "authored_height_change": -8.68,
+    "move_requests_t_x_z_speed_spatial": [
+     [
+      37.89,
+      -153.735,
+      -37.296,
+      13,
+      false
+     ],
+     [
+      59.99,
+      -157.495,
+      -38.276,
+      13,
+      false
+     ],
+     [
+      63.05,
+      -170.369,
+      -18.906,
+      13,
+      false
+     ],
+     [
+      81.02,
+      -171.257,
+      -15.929,
+      13,
+      false
+     ],
+     [
+      83.46,
+      -186.318,
+      -16.898,
+      13,
+      false
+     ]
+    ]
+   }
+  }
+ ],
+ "actor_29_loop": {
+  "reference": "shuttle between (-15.15,-74.42) and (-5.13,-77.07), half period 6.1 s, running at 217 s",
+  "kuluu": "same two points, half period 5.66 s, ActorMove speed 40, running at 170 s and later"
+ },
+ "findings": [
+  "Waypoint sequences and start and end positions agree within 0.1 yalm for seven walkers (Mydon, Amar, Wahid, Rashid, Deadly Spider, Drangord, Gerbaum); planar paths equal within 0.05 yalm (Drangord 33.65 and Gerbaum 73.8 in both).",
+  "Completion order of the seven agrees (Mydon, Wahid, Amar, Rashid, Deadly Spider, Drangord, Gerbaum). Kuluu walks are 6 to 9 percent shorter on the wall clock (Mydon 30.6 s against 32.8 s, Amar 33.3 against 35.5, Rashid 23.1 against 24.2) and start up to 2.8 s earlier (Drangord 39.9 against 43.2, Rashid 22.85 against 24.81). Kuluu steps at 30 Hz; the reference hook ran at about 26 frames per second, so the wall clock is not a like-for-like game clock.",
+  "Height differs. The reference height follows the ground along each walk (Mydon -1.7, Drangord +4.55, Gerbaum +1.47, 0 for Amar, Rashid and Deadly Spider) and is equal at one point for two actors (3.08 at -186.3,-16.9). Kuluu holds the authored height word per request: 0 change for Mydon, Amar, Wahid, Rashid and Deadly Spider; Drangord -6.7 to -8.5 and Gerbaum 0 to -8.68 are authored steps at request boundaries. Absolute words are not comparable.",
+  "Detzo (index 22): the reference walks 24.12 yalm in 5.35 s; Kuluu ActorMove carries speed 0 with goal (-68.09, 10.38), emits no ActorTransform and the actor stays at its placement (-86.9, -5.24).",
+  "Wyvern Tail (index 9): the reference walks 35.74 yalm from 39 s after placement; Kuluu sends no ActorMove for it and an EntityRemoved for server id 17735689 at 36.17 s after placement.",
+  "All 23 Kuluu ActorMove cues in this event have spatial false: no 0x5A MOVE2 goal is reached, so the three-axis case of kuluu-next-f6s0.18.11.8.5 stays unpaired. No second request preempts an unfinished walk: Gerbaum's second request (59.99 s) arrives at the end of its first walk, Drangord's follow arrivals.",
+  "No CutsceneEnded in 180 s of Kuluu cues; the loop actor keeps shuttling, as the reference actor does at 217 s."
+ ],
+ "artifacts": "build/survey-67d9-r6 (git-ignored): tap.jsonl, analyze.py, kuluu_walks.json"
+}

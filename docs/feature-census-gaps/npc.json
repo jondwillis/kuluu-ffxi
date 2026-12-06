@@ -1309,6 +1309,23 @@
     "provider": "lsb"
    },
    "feature_id": "npc.event-actor-motion-and-orientation-sette-369c52"
+  },
+  {
+   "family": "npc",
+   "scenario": "Bastok Mines event 1: NPC autonomous walks (position, height, speed, completion order)",
+   "basis": "survey-67d9-r4 reference table and survey-67d9-r6 Kuluu relay tap",
+   "existing_row": null,
+   "reachability": "local server: !zone 234 then !exec player:startEvent(1)",
+   "owner_bead": "kuluu-next-f6s0.18.11.8.2.1",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-06 (survey-67d9-r6, docs/event-npc-walk-paired-survey-67d9-r6-20261206.json, local slot 0): path, order and loop actor matched; height following and the Detzo and Wyvern Tail walks differ (needs-fix, kuluu-next-f6s0.18.11.8.2.1.4 and .5). 0x5A MOVE2 and a second request before arrival are not reached by this event and stay unpaired under kuluu-next-f6s0.18.11.8.5",
+   "scorecard_rows": [
+    "npc: Bastok Mines event 1 NPC walks (0x1F): start, end, waypoint order, planar path and completion order of Mydon, Amar, Wahid, Rashid, Deadly Spider, Drangord, Gerbaum",
+    "npc: Bastok Mines event 1 loop actor 29 shuttles between the same two points",
+    "npc: Bastok Mines event 1 NPC walk height follows the ground (Mydon, Drangord, Gerbaum)",
+    "npc: Bastok Mines event 1 NPC walks Detzo and Wyvern Tail"
+   ]
   }
  ]
 }
