@@ -1,0 +1,61 @@
+{
+ "id": "stair-obs-0cy17",
+ "beads": ["kuluu-next-0cy.17", "kuluu-next-0cy.18"],
+ "date": "2026-12-06",
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de, runtime build under build/reference-november, game 30261102_0, macOS host MacBookPro.lan, xi-trial shared server, account sv3ref1114 char Surveythrr (ref side of pair, Compact keyboard layout)",
+  "profile": "baseline (run-reference.py --reference-profile baseline --accept-agreement), profile manifest build/reference-november/build/milestone-evidence/launches/baseline-gzvz9d18/runtime/reference-profile.json, live_verified false; 1280x720 windowed, 30 FPS pacing (frame period about 34 ms), dummy audio, no overrides",
+  "client": "run-reference.py with XI_CONTROL_PORT=54700 and FFXI_MOTIONLOG=<file>; control addon only"
+ },
+ "method": {
+  "placement": "chat_send '!pos X Y Z zone' where Y is the vertical (control z) and Z the horizontal (control y); control state then reads x,y,z = wire x, wire y, wire z",
+  "view": "scripts/camera_view.py reference --pitch 0 --look-rot ROT --motionlog F after the zone-in finished (login_status 2 plus 3 s). ROT 19 gives wire direction (0.89,-0.46); ROT 108 gives (-0.88,-0.47); ROT 64 gives (0,-1); ROT 192 gives (0,+1)",
+  "walk": "control keys numpad8 held 3000 ms (the baseline Compact layout does not bind W). First person is Numpad 5; camera_view cannot turn a first-person view, so aim in third person, walk 0.5 s to turn the actor, then toggle",
+  "sampling": "per-frame (about 34 ms) Lua frame observer on Movement.LocalPosition X,Y,Z and Heading (0.17 per frame walk step resolved); eye height from the FFXI_MOTIONLOG camera row, which also repeats the actor position, so actor and eye rows are in the same frame",
+  "grounded_state": "no grounded or fall flag is exposed by the pinned control fields. Fall shows as actor height changing without input; held height is a constant Z to 4 decimals"
+ },
+ "bead_0cy17": {
+  "A_bastok_mines_234": {
+   "start": "wire (-9.8,-31.2) height 3.0 (control z -3.0)",
+   "runs": 3,
+   "z_values_all_frames": [-3.0],
+   "z_min_max": [-3.0, -3.0],
+   "frames_per_run": [112, 133, 134],
+   "end_after_3s": [[4.655, -31.2], [3.2135, -30.6289], [3.2734, -30.6305]],
+   "path": "run 2 and 3 identical: 4 frames of motion toward (0.89,-0.46) reaching y -31.60, then x reverses for 5 frames back to the start (wall hit pushback, 0.15 yalm per frame), then slide along +x at y -30.6 to -30.65 at 0.17 yalm per frame for the remaining frames; total x travel 12.9 yalm. Height never changes"
+  },
+  "B_nsandoria_231": {
+   "start_requested": "wire (31.8,6.4) height 2.0 (control z -2.0)",
+   "observed_spawn": "actor appears at z -2.0, rises to -2.2 in one frame, then falls -1.87, -1.38, -0.73, -0.23 over 4 frames and settles at z -0.30. There is no walkable floor at height 2.0 at that point in the reference; the reference ground there is height 0.30",
+   "settled_start": [32.656, 6.581, -0.3008],
+   "runs_aimed": 2,
+   "z_values_while_sliding": [-0.3008, -0.2181, -0.2182, 0.0],
+   "path": "from (32.66,6.58) the aimed walk (-0.88,-0.47) becomes a wall slide toward (-0.7,+0.7): about 0.2 yalm per frame (about 6 yalm per s), ending after 3 s at (24.56,13.02) and (24.45,13.15), then stopped at a corner. Height steps only with the terrain (-0.30, an occasional -0.218 frame, 0.0 near the end); no fall or oscillation cycle",
+   "unaimed_runs": "three runs with an unset camera moved +x from the same start and ended near (38.85,9.9) at z -0.1992; same constant heights"
+  },
+  "verdict": "needs-fix. The reference actor holds a constant height while it slides along walls in both repros and does not bob or fall. Kuluu's 3.80-3.96 airborne cycle in repro A and the 2.00/2.02/2.10 pinned cycle in repro B differ. Repro B also differs in floor selection: the reference has no standing surface at height 2.0 at (31.8,6.4) and settles at height 0.30; Kuluu's 2.0 floor there is suspect (probably a layer the reference never selects). Tolerance to apply: height within 0.02 of the reference value on every sliding frame, no Airborne frames while the reference stays grounded; end position within about 1 yalm after 3 s only if the aim reproduces (reference end of repro A varies by 1.4 yalm in x between runs)"
+ },
+ "bead_0cy18": {
+  "start": "N San d'Oria 231, plaza curb at wire x=0 from y=27 to y=21, rise 0.5 (control z 0.5 at y>=25.2 and z 0.0 at y<=24.4 seen from the curb; wire height -0.5 and 0.0)",
+  "first_person": "Numpad 5 toggles it; eye height offset above the feet is 1.6471 yalm in first person and the eye row sits at the actor position horizontally (third person standoff is about 3 yalm and look-at head height 1.14 above the feet)",
+  "walk_toward_-y_up_the_curb": {
+   "frames_at_steady": "offset 1.6464",
+   "riser": "actor z 0.5 to 0.0817 to 0.0 in 2 frames (0.42 then 0.08 yalm), eye follows slowly",
+   "eye_minus_actor_offset_by_frame_after_riser": [1.2307, 1.1735, 1.2139, 1.2614, 1.3104, 1.3576, 1.4012, 1.4403, 1.4745, 1.5041, 1.5293, 1.5505, 1.5683, 1.5830, 1.5952, 1.6051, 1.6133, 1.6199, 1.6253, 1.6297],
+   "shape": "eye lags 0.47 yalm behind the actor at the frame after the riser, then converges with decay ratio about 0.91 per frame at first and 0.81 per frame later; 5 percent of the step remains after about 12 frames (0.4 s), 1 percent after about 19 frames (0.65 s)"
+  },
+  "walk_toward_+y_down_the_curb": {
+   "riser": "actor z 0.0 to 0.0827, 0.247, 0.493, 0.5 over 4 frames (descent ramp)",
+   "eye_minus_actor_offset": [1.7294, 1.8881, 2.1164, 2.0872, 2.0418, 1.9935, 1.9462, 1.9020, 1.8621, 1.8269, 1.7964, 1.7703, 1.7482, 1.7298, 1.7144, 1.7017, 1.6912, 1.6827, 1.6757, 1.6701, 1.6655, 1.6618],
+   "shape": "eye lags 0.47 yalm above the actor peak, converging over about 25 frames (0.85 s), no instant follow"
+  },
+  "stair_flight": "not observed; no stair flight with known wire coordinates was available and the budget went to the curb in both directions. Next route: Bastok or Windurst stair, same method with numpad5 first person",
+  "verdict": "needs-fix. The reference first-person eye eases on a riser (about 0.47 yalm lag, about 0.5 to 0.85 s settle, same in both directions) while Kuluu follows each riser instantly. Kuluu should add vertical smoothing in firstperson_camera_system with a critically-damped style easing of eye height relative to the actor; target tolerance: peak lag 0.47 +/- 0.1 yalm, 5 percent settle within 0.3 to 0.6 s. Only the vertical channel was measured (horizontal eye did not lag)"
+ },
+ "uncertain": [
+  "reference 3 s end position depends on the aim accuracy of the camera (arrow-key quantized); repro A runs differ 1.4 yalm in x",
+  "grounded and fall flags are unobservable; only height continuity was observed",
+  "Kuluu was not run in this observation; its numbers come from the Beads"
+ ],
+ "reason_class": {"kuluu-next-0cy.17": "needs-fix", "kuluu-next-0cy.18": "needs-fix"}
+}
