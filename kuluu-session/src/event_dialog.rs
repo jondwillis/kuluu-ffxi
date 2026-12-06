@@ -11,7 +11,7 @@ use std::sync::Arc;
 use crate::event_bus::EventSender;
 use ffxi_dat::dmsg::{
     plain_marker, StringDat, MARKER_CHOCOBO_NAME, MARKER_ITEM, MARKER_KEY_ITEM,
-    MARKER_KEY_ITEM_ARTICLED, MARKER_NUM, MARKER_PLAYER_NAME, MARKER_SPEAKER_NAME,
+    MARKER_KEY_ITEM_ARTICLED, MARKER_LINE_STRING, MARKER_NUM, MARKER_PLAYER_NAME, MARKER_SPEAKER_NAME,
 };
 use ffxi_dat::event_dat::{EventBlockSource, EventDat};
 use ffxi_dat::journal_metadata::MissionMetadataTable;
@@ -2367,11 +2367,19 @@ impl DialogPlayer {
 /// gender bracket while the race is unknown.
 pub fn substitute_names(text: String, player: &DialogPlayer, speaker_name: Option<&str>) -> String {
     let text = text.replace(&plain_marker(MARKER_PLAYER_NAME), &player.name);
+    // A line string that no packet filled prints nothing, as in the reference.
+    let text = substitute_line_string(text, None);
     let text = ffxi_event::resolve_gender_brackets(&text, player.is_female());
     match speaker_name {
         Some(name) => text.replace(&plain_marker(MARKER_SPEAKER_NAME), name),
         None => text,
     }
+}
+
+/// Resolve `{LineString}` (`7F 93`) with the string argument the zone-text
+/// packet carried. `None` or an empty string prints nothing.
+pub fn substitute_line_string(text: String, string: Option<&str>) -> String {
+    text.replace(&plain_marker(MARKER_LINE_STRING), string.unwrap_or(""))
 }
 
 /// Resolve the parameterized text slots the dmsg decoder leaves as
