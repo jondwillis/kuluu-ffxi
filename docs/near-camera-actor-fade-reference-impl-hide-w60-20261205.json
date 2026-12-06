@@ -1,0 +1,97 @@
+{
+  "bead": "kuluu-next-dwfc.5.24",
+  "actor": "impl-hide-w60",
+  "date": "2026-12-05",
+  "title": "Reference near-camera actor fade: rule, thresholds, and live evidence",
+  "identity": {
+    "reference_pin": "reference/xi-on-anything 4cb22de",
+    "reference_build": "build/reference-november (Final Fantasy XI.app)",
+    "game_install": "build/game-installs/30261102_0",
+    "profile": "launcher baseline, --skip-agreement",
+    "server": "ephemeral local lock-server copy, slot 0 (ports 57431, 57430, 57001)",
+    "character": "Surveythrr (Hume), private login xssv3ref1114",
+    "host": "MacBookPro.lan",
+    "control_port": 54960
+  },
+  "provenance": {
+    "static": "Recomp research of the actor draw path and its per-actor proximity helper in build/reference-november/generated/all. The rule below is a behavioral description; no generated code is copied.",
+    "live": "Per-frame reads of the actor proximity factor, actor opacity, actor position, and the camera eye through the reference control port Lua bridge."
+  },
+  "rule": {
+    "summary": "Each frame, every drawn actor gets a proximity factor from the horizontal distance between the camera eye and the actor's vertical axis. The factor multiplies the actor's opacity. Below 1 the actor draws translucent; at 0 it is invisible.",
+    "distance": "Horizontal (x/z plane) distance h from the camera eye to a skeleton point on the actor's vertical axis. Live data matched h measured to the actor origin within 1e-4.",
+    "thresholds_default": {"near": 0.2, "far": 0.5},
+    "factor": "0 when h <= near; (h - near) / (far - near) for near < h <= far; 1 when h > far. Linear, no easing.",
+    "large_model_variant": "When the actor's large-model flag is set and its model radius R exceeds 0.5, far = R and near = R - 0.4. R is 0.96 times the horizontal length of a fixed skeleton point. Unobserved live.",
+    "vertical_gate": "The vertical gap counts only when the axis point is below the eye. If that gap exceeds far, the factor is 1 (no fade). The axis point is about 1.25 above the feet for the trial Hume (inferred from the camera focus height, 1.14 = 0.91 x point height).",
+    "timing": "Evaluated every drawn frame from the current eye. No smoothing: the factor jumps on the first visible frame. It is not updated while the actor is hidden.",
+    "composition": "Separate from the zone-in and first-person opacity ramp (0.0625 per frame, about 16 frames). The two multiply.",
+    "scope": "All actors: the local player and NPCs share the rule.",
+    "zoom": "The zoom keys change focal length, not eye distance, so zoom cannot trigger the fade.",
+    "other_branches_unobserved": [
+      "Other actors close to the local player fade between 1.0 and 2.5 yalms (0 at <= 1.0), only under an entity flag condition.",
+      "An entity flag sets the factor to 0.5.",
+      "A per-actor virtual check and a global flag force the factor to 0.",
+      "An entity flag forces the factor to 1 in the draw caller."
+    ]
+  },
+  "observations": [
+    {
+      "case": "w55 pose, zone 47 (Open sea route to Mhaura)",
+      "input": "!pos 0.345 -8.0 -0.5 47",
+      "eye": [0.305, -8.3035, -0.4025],
+      "h": 0.105,
+      "proximity": 0.0,
+      "opacity": 1.0,
+      "frame": "build/impl-hide-w60/z47_c1.png: no player body drawn"
+    },
+    {
+      "case": "Wall sweep, zone 47 hold, depth -1.3, wall near x -1.92",
+      "inputs_and_results": [
+        {"pos": "-1.2 -8.0 -1.3", "h": 1.1695, "proximity": 1.0},
+        {"pos": "-1.4 -8.0 -1.3", "h": 0.5378, "proximity": 1.0},
+        {"pos": "-1.45 -8.0 -1.3", "h": 0.4955, "proximity": 0.9849},
+        {"pos": "-1.5 -8.0 -1.3", "h": 0.4562, "proximity": 0.854},
+        {"pos": "-1.55 -8.0 -1.3", "h": 0.4212, "proximity": 0.7373},
+        {"pos": "-1.7 -8.0 -1.3", "h": 0.3527, "proximity": 0.509},
+        {"pos": "-1.75 -8.0 -1.3", "h": 0.3898, "proximity": 0.6326},
+        {"pos": "-1.8 -8.0 -1.3", "h": 0.3666, "proximity": 0.5552}
+      ],
+      "check": "Every partial value equals (h - 0.2) / 0.3 within 1e-4. Eye 1.14 above the feet, so the vertical gate is open.",
+      "frames": "build/impl-hide-w60/partial_1.7.png (prox 0.509: body translucent, room visible through it); build/impl-hide-w60/full_1.2.png (prox 1.0: body opaque)"
+    },
+    {
+      "case": "Zone-in trace, zone 47",
+      "locator": "build/impl-hide-w60/zonein_full.txt",
+      "result": "While hidden, proximity holds its last value. On the first visible frame it changes 1.0 to 0.0 in one frame. Opacity ramps separately by 0.0625 per frame."
+    },
+    {
+      "case": "NPC Sheadon (index 38), zone 47 upper deck",
+      "results": [
+        {"eye_height": -13.8954, "h": 0.3615, "proximity": 0.538},
+        {"eye_height": -13.5872, "h": 0.3615, "proximity": 0.537},
+        {"eye_height": -14.922, "npc_feet_height": -12.233, "proximity": 1.0}
+      ],
+      "check": "Partial values match the default formula. The high eye case confirms the vertical gate; it bounds the axis point between 1.16 and 2.19 above the feet."
+    },
+    {
+      "case": "Open field, Valkurm Dunes (zone 103)",
+      "input": "!pos 60.989 -2.8 -151 103",
+      "result": "Rest eye 4.0 out, 2.64 above the feet, proximity 1. Holding the zoom key for 4 s left the eye position unchanged. Pitch limit about -1.0 with about 3.0 standoff, so an unobstructed camera never fades the local player."
+    }
+  ],
+  "kuluu_difference": {
+    "observed": "Kuluu draws the player body at the w55 poses (docs/cargo-ship-door-box-camera-paired-observations-impl-ship-w55-20261205.json). Kuluu has no per-actor eye-proximity fade; SelfBodyFade in kuluu-render/src/camera.rs only follows camera mode.",
+    "reason_class": "needs-fix"
+  },
+  "paired_retrial": [
+    "Zone 47 !pos 0.345 -8.0 -0.5 47 and !pos 0.8 -8.0 -0.45 47 at rest camera: expect no player body.",
+    "Zone 47 !pos -1.7 -8.0 -1.3: expect a translucent body near half opacity. !pos -1.2 -8.0 -1.3: expect an opaque body.",
+    "Zone 47 upper deck with the eye about 0.36 from Sheadon: expect Sheadon translucent near half opacity."
+  ],
+  "uncertain": [
+    "Large-model variant thresholds are static only.",
+    "The 1.0 to 2.5 near-player fade for other actors and the 0.5 flag were not triggered live.",
+    "The exact axis point height per race and model is inferred, not read directly."
+  ]
+}
