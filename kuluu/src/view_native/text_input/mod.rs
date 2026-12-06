@@ -1398,6 +1398,7 @@ fn echo_sent_chat(
         server_ts: 0,
         local_seq: 0,
         stamp: String::new(),
+        relation: None,
     });
 }
 
@@ -1413,6 +1414,7 @@ fn push_local_tell_echo(scene_state: &mut SceneState, to: String, text: String) 
         server_ts: 0,
         local_seq: 0,
         stamp: String::new(),
+        relation: None,
     });
 }
 

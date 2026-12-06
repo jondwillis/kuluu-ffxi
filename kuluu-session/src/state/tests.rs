@@ -2455,6 +2455,7 @@ fn apply_event_caps_chat_history() {
                 sender: "x".into(),
                 text: format!("msg {i}"),
                 server_ts: 0,
+                relation: None,
             },
         });
     }

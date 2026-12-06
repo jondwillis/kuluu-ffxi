@@ -194,7 +194,8 @@ pub use self_chat::*;
 // v109: ViewerEvent::ActorRoutineStarted - a server-started actor routine (s2c 0x038).
 // v110: ViewerEvent::ZoneRoutineStarted - a server-started zone routine (s2c 0x039, no actor).
 // v111: ActorRoutineStarted.zone_dat - s2c 0x039 with actors searches the zone DAT, not the model.
-pub const PROTOCOL_VERSION: u32 = 111;
+// v112: ChatLine.relation - the actor relation of a third-party hit or miss line (modes 40 and 41).
+pub const PROTOCOL_VERSION: u32 = 112;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -882,13 +883,14 @@ impl ChatChannel {
     /// Whether a line on this channel reports a battle action: a line of the
     /// battle channel, or one the session moved onto the log mode of a hit,
     /// a miss or a recovery (reference modes 20, 21, 28, 29 and 31), or a
-    /// party member's combat line (modes 25, 32 and 37).
+    /// party member's combat line (modes 25, 32 and 37), or a third party's hit or
+    /// miss (modes 40 and 41).
     pub fn is_battle_action(self) -> bool {
         matches!(
             self,
             Self::Battle
                 | Self::GameMessage {
-                    log_mode: Some(20 | 21 | 25 | 28 | 29 | 31 | 32 | 37)
+                    log_mode: Some(20 | 21 | 25 | 28 | 29 | 31 | 32 | 37 | 40 | 41)
                 }
         )
     }
@@ -971,6 +973,22 @@ pub struct ChatLine {
     /// it, so it stays off the wire.
     #[serde(skip)]
     pub stamp: String,
+
+    /// Who acted on whom, for a third-party hit or miss line (log modes 40
+    /// and 41). The Chat Filters rows of those modes split on it.
+    #[serde(default)]
+    pub relation: Option<ActorRelation>,
+}
+
+/// The actor of a third-party hit or miss line, as the player sees it. The
+/// player's own and a party member's lines have modes of their own and carry
+/// none.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ActorRelation {
+    /// A player character outside the player's party acts.
+    OtherPc,
+    /// A monster acts on a character that is neither the player nor a party member.
+    MonsterOnOther,
 }
 
 /// The Party > Member List answer as the window needs it.
@@ -3442,6 +3460,7 @@ mod tests {
                 local_seq: 0,
                 spans: Vec::new(),
                 stamp: String::new(),
+                relation: None,
             }],
             chat_base_seq: 0,
             treasure_pool: vec![],
@@ -3807,7 +3826,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 111;
+        const VERSION: u32 = 112;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

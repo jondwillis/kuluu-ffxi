@@ -1019,6 +1019,7 @@ pub fn handle_input_system(
                 server_ts: 0,
                 local_seq: 0,
                 stamp: String::new(),
+                relation: None,
             });
         }
     }

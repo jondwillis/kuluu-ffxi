@@ -2628,6 +2628,7 @@ fn handle_sub_packet(
                         sender: "<server>".into(),
                         text: format!("{inviter} invites you to join a party."),
                         server_ts: 0,
+                        relation: None,
                     },
                 });
                 let _ = event_tx.send(AgentEvent::PartyInvitation {
@@ -2646,6 +2647,7 @@ fn handle_sub_packet(
                         sender: "<server>".into(),
                         text: text.into(),
                         server_ts: 0,
+                        relation: None,
                     },
                 });
             } else if let Some(lines) = std_message_number(sub.data).and_then(|message_id| {
@@ -2945,6 +2947,7 @@ fn handle_sub_packet(
                         sender: "client".into(),
                         text: format!("Bag capacities: {}", summary.join(", ")),
                         server_ts: 0,
+                        relation: None,
                     },
                 });
                 let _ = event_tx.send(AgentEvent::StorageAccessUpdated {
@@ -2988,6 +2991,7 @@ fn handle_sub_packet(
                             if n.lock_flg != 0 { " [locked]" } else { "" },
                         ),
                         server_ts: 0,
+                        relation: None,
                     },
                 });
                 if n.quantity == 0 {
@@ -3017,6 +3021,7 @@ fn handle_sub_packet(
                             l.category, l.index, l.item_no, l.quantity,
                         ),
                         server_ts: 0,
+                        relation: None,
                     },
                 });
                 mog.hold(l.category, l.index, l.item_no);
@@ -3059,6 +3064,7 @@ fn handle_sub_packet(
                             a.category, a.index, a.item_no, a.quantity, price_tag,
                         ),
                         server_ts: 0,
+                        relation: None,
                     },
                 });
                 mog.hold(a.category, a.index, a.item_no);
@@ -3346,6 +3352,7 @@ async fn begin_server_event(
                 sender: String::new(),
                 text: EVENT_OVERLAP_WARNING.into(),
                 server_ts: 0,
+                relation: None,
             },
         });
         return;
@@ -3459,6 +3466,7 @@ async fn begin_server_event(
                         ),
                     },
                     server_ts: 0,
+                    relation: None,
                 },
             });
             // The error line the player sees: the auto-skip system line above
@@ -4004,6 +4012,7 @@ async fn keepalive_loop(
                                             sender: String::new(),
                                             text: crate::local_menu::LAYOUT_MOOGLE_LINE.into(),
                                             server_ts: 0,
+                                            relation: None,
                                         },
                                     });
                                     let _ = event_tx
@@ -4245,6 +4254,7 @@ async fn keepalive_loop(
                                     sender: "<client>".into(),
                                     text: LOGOUT_REFUSED_IN_EVENT.into(),
                                     server_ts: 0,
+                                    relation: None,
                                 },
                             });
                             continue;
@@ -4349,6 +4359,7 @@ async fn keepalive_loop(
                                             sender: "<client>".into(),
                                             text: text.into(),
                                             server_ts: 0,
+                                            relation: None,
                                         },
                                     });
                                     continue;
@@ -4362,6 +4373,7 @@ async fn keepalive_loop(
                                 let _ = event_tx.send(AgentEvent::ChatLine { line: ChatLine {
                                     spans: Vec::new(), channel: ChatChannel::System, sender: "<client>".into(),
                                     text: "Unable to cast spells at this time.".into(), server_ts: 0,
+                                    relation: None,
                                 }});
                                 continue;
                             }
@@ -5849,6 +5861,7 @@ async fn keepalive_loop(
                                                this zone allows the Mog Menu."
                                             .into(),
                                         server_ts: 0,
+                                        relation: None,
                                     },
                                 });
                             }
@@ -5930,6 +5943,7 @@ async fn keepalive_loop(
                             sender: "<client>".into(),
                             text: format!("[delivery] No reply while checking {name}."),
                             server_ts: 0,
+                            relation: None,
                         },
                     });
                 }
@@ -6248,6 +6262,7 @@ async fn keepalive_loop(
                                 text: "Released the pinned event (you walked away from it)."
                                     .into(),
                                 server_ts: 0,
+                                relation: None,
                             },
                         });
                     } else if watchdog_fires {
@@ -6281,6 +6296,7 @@ async fn keepalive_loop(
                             text: "You moved while a server event is pending; hold position for the cutscene."
                                 .into(),
                             server_ts: 0,
+                            relation: None,
                         },
                     });
                 }
@@ -6608,6 +6624,7 @@ async fn keepalive_loop(
                                                     // The reference prints these lines bare.
                                                     text,
                                                     server_ts: 0,
+                                                    relation: None,
                                                 },
                                             });
                                         }
@@ -7361,6 +7378,7 @@ fn zone_message_chat_line(
                 msg.message_index, msg.nums,
             ),
             server_ts: 0,
+            relation: None,
         };
     };
 
@@ -7411,6 +7429,7 @@ fn build_system_message_line(m: decode::SystemMessage) -> ChatLine {
         sender: "<server>".into(),
         text,
         server_ts: 0,
+        relation: None,
     }
 }
 
@@ -7542,7 +7561,15 @@ fn decode_battle_message(
         if lines.is_empty() && message_num != MSG_TRUST_PARTY {
             record_unrendered_battle_message(message_num);
         }
-        battle_log_mode::classify(&mut lines, message_num, cas_id, tar_id, self_id, party);
+        battle_log_mode::classify(
+            &mut lines,
+            message_num,
+            cas_id,
+            tar_id,
+            self_id,
+            party,
+            entity_kind(cas_id, kind_cache),
+        );
     }
     lines
 }
@@ -7625,6 +7652,7 @@ fn decode_battle_message_lines(
             sender: cas_name,
             text,
             server_ts: 0,
+            relation: None,
         }];
     }
 
@@ -7671,6 +7699,7 @@ fn decode_battle_message_lines(
         sender,
         text,
         server_ts: 0,
+        relation: None,
     }]
 }
 
@@ -7950,6 +7979,7 @@ fn decode_battle2_action(
                     target_id as u32,
                     self_id,
                     party,
+                    entity_kind(actor_id, kind_cache),
                 );
                 out.extend(lines);
             }
@@ -8108,6 +8138,7 @@ fn build_battle2_line(
         sender: sender.to_string(),
         text,
         server_ts: 0,
+        relation: None,
     }]
 }
 
@@ -8153,6 +8184,7 @@ fn trust_party_lines(
         sender: speaker.to_string(),
         text: format!("({speaker}) {line}"),
         server_ts: 0,
+        relation: None,
     }]
 }
 
@@ -8217,6 +8249,7 @@ fn compose_mes_basic(
                 sender: sender.to_string(),
                 text: spans.iter().map(|s| s.text.as_str()).collect(),
                 server_ts: 0,
+                relation: None,
             })
             .collect(),
     )
@@ -8530,6 +8563,7 @@ fn decode_std_message_examine(
         sender: name.clone(),
         text: format!("{name} examines you."),
         server_ts: 0,
+        relation: None,
     })
 }
 
@@ -8561,6 +8595,7 @@ fn decode_bazaar_shopping_line(data: &[u8]) -> Option<ChatLine> {
         sender: name.clone(),
         text: format!("{name} begins to browse the merchandise in your bazaar."),
         server_ts: 0,
+        relation: None,
     })
 }
 
@@ -8796,6 +8831,13 @@ impl From<crate::state::EntityKind> for CachedEntityKind {
     }
 }
 
+fn entity_kind(
+    id: u32,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
+) -> Option<crate::state::EntityKind> {
+    kind_cache.get(&id).map(|cached| cached.kind)
+}
+
 fn is_pc(id: u32, kind_cache: &std::collections::HashMap<u32, CachedEntityKind>) -> bool {
     kind_cache
         .get(&id)
@@ -8855,6 +8897,7 @@ fn emote_chat_line(
         sender: String::new(),
         text,
         server_ts: 0,
+        relation: None,
     }
 }
 
@@ -9539,6 +9582,7 @@ fn emit_event_speech_to_chat(
             sender: dialog.npc_name.clone().unwrap_or_default(),
             text: text.clone(),
             server_ts: 0,
+            relation: None,
         },
     });
 }
@@ -9682,6 +9726,7 @@ fn decode_chat_std(
         sender,
         text,
         server_ts: 0,
+        relation: None,
     })
 }
 
@@ -10105,6 +10150,7 @@ fn note_mog_transition(now_in_mog: bool, was: &mut bool, event_tx: &EventSender)
             sender: "<client>".into(),
             text: text.into(),
             server_ts: 0,
+            relation: None,
         },
     });
     *was = now_in_mog;

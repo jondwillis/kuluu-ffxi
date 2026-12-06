@@ -576,6 +576,9 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         Some(20 | 29) => Color::WHITE,
         Some(28) => Color::srgb_u8(255, 163, 196),
         Some(21 | 31) => ACTION_TEXT_COLOR,
+        // A third party's hits and misses (40, 41) were Battle lines and keep
+        // the battle colour; their colour was not observed.
+        Some(40 | 41) => ACTION_TEXT_COLOR,
         // The player's own defeat line: bright glyph samples (255,255,94) to
         // (255,255,105) in the solo melee loop, paler than the battle yellow.
         Some(36) => Color::srgb_u8(255, 255, 96),
@@ -2216,6 +2219,7 @@ mod tests {
             local_seq: 0,
             spans: vec![],
             stamp: String::new(),
+            relation: None,
         };
         app.world_mut().resource_mut::<SceneState>().snapshot.chat = std::iter::once(line(
             "A fixed older message wraps across several text lines in this narrow chat panel and must remain measured while clipped."))
@@ -2993,6 +2997,7 @@ mod tests {
                 },
             ],
             stamp: String::new(),
+            relation: None,
         }
     }
 
@@ -3049,6 +3054,7 @@ mod tests {
             local_seq: 0,
             spans: Vec::new(),
             stamp: String::new(),
+            relation: None,
         };
         let segs = segment_line(&l);
         assert_eq!(segs.len(), 1);
