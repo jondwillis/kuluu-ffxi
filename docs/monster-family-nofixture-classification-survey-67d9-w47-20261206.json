@@ -1,0 +1,5077 @@
+{
+ "schema": "monster-family-nofixture-classification/1",
+ "actor": "survey-67d9-w47",
+ "recorded": "2026-12-06",
+ "label": "static evidence only; synthetic classification, not LSB-produced or client-observed behaviour",
+ "source_inventory": "docs/monster-animation-resource-inventory-20261127.json",
+ "scope": "428 families with representative_fixture null; runsheet section 4 cites 423 after removing 5 groups the pairing pass found already paired (not reproducible from static files, see counts note)",
+ "counts": {
+  "player-race": 71,
+  "monster": 23,
+  "unknown": 270,
+  "pet": 6,
+  "object": 34,
+  "npc": 24
+ },
+ "groups": [
+  {
+   "group_id": "family-1/sk-ac262feeb6d8",
+   "family_index": 1,
+   "skeleton_name": "gal",
+   "model_indices": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    7
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'gal' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-18/sk-4024ef3af811",
+   "family_index": 18,
+   "skeleton_name": "odin",
+   "model_indices": [
+    26,
+    1830
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'odin' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-20/sk-ee9f30cd9350",
+   "family_index": 20,
+   "skeleton_name": "cats",
+   "model_indices": [
+    28,
+    2159
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'cats' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-21/sk-949e9db286fd",
+   "family_index": 21,
+   "skeleton_name": "atmo",
+   "model_indices": [
+    29,
+    2156
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'atmo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-25/sk-f6bea03e1c31",
+   "family_index": 25,
+   "skeleton_name": "huf_",
+   "model_indices": [
+    37,
+    1550,
+    2258,
+    3004,
+    3025,
+    3033,
+    3045,
+    3050,
+    3053,
+    3063,
+    3071,
+    3077,
+    3096,
+    3648
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'huf_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-27/sk-9ba7f53a7c88",
+   "family_index": 27,
+   "skeleton_name": "elv_",
+   "model_indices": [
+    47,
+    1546,
+    2262,
+    2296,
+    2297,
+    2302,
+    2303,
+    3006,
+    3046,
+    3059,
+    3138
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'elv_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-29/sk-26908d3b8537",
+   "family_index": 29,
+   "skeleton_name": "toum",
+   "model_indices": [
+    52
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-30/sk-425131e3cdbb",
+   "family_index": 30,
+   "skeleton_name": "toum",
+   "model_indices": [
+    53
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-31/sk-34513768f1af",
+   "family_index": 31,
+   "skeleton_name": "yuka",
+   "model_indices": [
+    56
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'yuka' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-32/sk-bd75f28851d4",
+   "family_index": 32,
+   "skeleton_name": "lion",
+   "model_indices": [
+    60
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'lion' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-33/sk-7aeb80204a26",
+   "family_index": 33,
+   "skeleton_name": "eld",
+   "model_indices": [
+    61
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'eld' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-34/sk-333de9a17ae8",
+   "family_index": 34,
+   "skeleton_name": "cum",
+   "model_indices": [
+    62
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'cum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-35/sk-28dfbebe8a88",
+   "family_index": 35,
+   "skeleton_name": "sid",
+   "model_indices": [
+    63
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'sid' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-37/sk-bba0d0acd507",
+   "family_index": 37,
+   "skeleton_name": "elv_",
+   "model_indices": [
+    65
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'elv_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-38/sk-f8725c8747e5",
+   "family_index": 38,
+   "skeleton_name": "elv_",
+   "model_indices": [
+    66
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'elv_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-39/sk-c64bbba75f36",
+   "family_index": 39,
+   "skeleton_name": "e_de",
+   "model_indices": [
+    67,
+    833
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'e_de' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-40/sk-164305f68d55",
+   "family_index": 40,
+   "skeleton_name": "elv_",
+   "model_indices": [
+    68
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'elv_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-41/sk-29bddd021698",
+   "family_index": 41,
+   "skeleton_name": "elv_",
+   "model_indices": [
+    69,
+    204,
+    205,
+    206,
+    808
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'elv_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-42/sk-7b40563999f5",
+   "family_index": 42,
+   "skeleton_name": "corn",
+   "model_indices": [
+    70,
+    3119
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'corn' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-43/sk-f4a7f9954ef2",
+   "family_index": 43,
+   "skeleton_name": "pre",
+   "model_indices": [
+    71
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'pre' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-44/sk-bce188906db4",
+   "family_index": 44,
+   "skeleton_name": "gumb",
+   "model_indices": [
+    72
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'gumb' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-45/sk-ba859b1f76fb",
+   "family_index": 45,
+   "skeleton_name": "blac",
+   "model_indices": [
+    73
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'blac' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-46/sk-e45a610bcf16",
+   "family_index": 46,
+   "skeleton_name": "tar",
+   "model_indices": [
+    74,
+    109,
+    149,
+    162,
+    163,
+    164,
+    165,
+    190,
+    194,
+    208,
+    209,
+    210,
+    211,
+    212,
+    213,
+    232,
+    244,
+    246,
+    820,
+    930
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'tar' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-47/sk-188ad265f42a",
+   "family_index": 47,
+   "skeleton_name": "miko",
+   "model_indices": [
+    75,
+    3039,
+    3141
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'miko' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-48/sk-4a94c025d307",
+   "family_index": 48,
+   "skeleton_name": "mit mit",
+   "model_indices": [
+    76
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'mit mit' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-49/sk-50bc5bd3034b",
+   "family_index": 49,
+   "skeleton_name": "kaka",
+   "model_indices": [
+    77
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'kaka' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-50/sk-1c5a2daca004",
+   "family_index": 50,
+   "skeleton_name": "aldo",
+   "model_indices": [
+    78
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'aldo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-51/sk-36f72d9a858d",
+   "family_index": 51,
+   "skeleton_name": "vere",
+   "model_indices": [
+    79
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'vere' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-52/sk-36673e5aa36a",
+   "family_index": 52,
+   "skeleton_name": "mogu",
+   "model_indices": [
+    82,
+    981,
+    1418,
+    2308,
+    2309
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'mogu' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-54/sk-738b9629a760",
+   "family_index": 54,
+   "skeleton_name": "gob_",
+   "model_indices": [
+    85
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'gob_' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-55/sk-4dfb4832d7dc",
+   "family_index": 55,
+   "skeleton_name": "choc",
+   "model_indices": [
+    86,
+    87,
+    88,
+    89,
+    129,
+    1975
+   ],
+   "class": "pet",
+   "basis": "skeleton name 'choc' matches chocobo skeleton-name prefix"
+  },
+  {
+   "group_id": "family-56/sk-86bbf0111c27",
+   "family_index": 56,
+   "skeleton_name": "rouj",
+   "model_indices": [
+    90,
+    91,
+    92,
+    93,
+    94,
+    96,
+    126,
+    153,
+    231,
+    848,
+    854,
+    2712
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'rouj' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-57/sk-0a41751eb4f3",
+   "family_index": 57,
+   "skeleton_name": "rouj",
+   "model_indices": [
+    95,
+    97,
+    849,
+    855
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'rouj' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-58/sk-9c5bda30c85f",
+   "family_index": 58,
+   "skeleton_name": "tyun",
+   "model_indices": [
+    98,
+    99,
+    100,
+    101,
+    254,
+    255,
+    801,
+    860,
+    861,
+    862,
+    863,
+    864,
+    865,
+    866,
+    867,
+    868,
+    869,
+    2719
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'tyun' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-59/sk-4eb01c5d0278",
+   "family_index": 59,
+   "skeleton_name": "oba",
+   "model_indices": [
+    102,
+    105,
+    873,
+    874,
+    877,
+    878
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'oba' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-60/sk-f612b8d5a08a",
+   "family_index": 60,
+   "skeleton_name": "oba",
+   "model_indices": [
+    103,
+    104,
+    875,
+    876,
+    1460,
+    1461
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'oba' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-61/sk-fead83f4306e",
+   "family_index": 61,
+   "skeleton_name": "fuji",
+   "model_indices": [
+    106,
+    107,
+    108,
+    879,
+    880,
+    881
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'fuji' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-62/sk-cecca379fa8c",
+   "family_index": 62,
+   "skeleton_name": "kids",
+   "model_indices": [
+    114,
+    118,
+    119,
+    154,
+    1537,
+    2474,
+    2479,
+    3079
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'kids' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-63/sk-84aed7421972",
+   "family_index": 63,
+   "skeleton_name": "elv_",
+   "model_indices": [
+    122
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'elv_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-64/sk-41f45a26e3ab",
+   "family_index": 64,
+   "skeleton_name": "huf_",
+   "model_indices": [
+    127,
+    227,
+    1403,
+    1404,
+    1405,
+    1441,
+    1481,
+    1482,
+    1483,
+    1542,
+    1544,
+    1592,
+    2407,
+    3080
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'huf_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-66/sk-6553781b5ddb",
+   "family_index": 66,
+   "skeleton_name": "elv_",
+   "model_indices": [
+    130
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'elv_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-67/sk-085fd1647de8",
+   "family_index": 67,
+   "skeleton_name": "elv_",
+   "model_indices": [
+    131,
+    132,
+    841
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'elv_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-68/sk-52519b54a9cf",
+   "family_index": 68,
+   "skeleton_name": "elv_",
+   "model_indices": [
+    134,
+    135
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'elv_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-69/sk-93dc603b89bc",
+   "family_index": 69,
+   "skeleton_name": "elv_",
+   "model_indices": [
+    138,
+    139,
+    140,
+    141
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'elv_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-70/sk-726146100df7",
+   "family_index": 70,
+   "skeleton_name": "elv_",
+   "model_indices": [
+    142,
+    143,
+    144,
+    811,
+    1450
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'elv_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-72/sk-4ebe41e1376f",
+   "family_index": 72,
+   "skeleton_name": "work",
+   "model_indices": [
+    148,
+    174
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'work' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-73/sk-255c08c03adb",
+   "family_index": 73,
+   "skeleton_name": "huf_",
+   "model_indices": [
+    151
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'huf_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-74/sk-cecca379fa8c",
+   "family_index": 74,
+   "skeleton_name": "kidskids",
+   "model_indices": [
+    155
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'kidskids' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-75/sk-027bc1fbaada",
+   "family_index": 75,
+   "skeleton_name": "kidskids",
+   "model_indices": [
+    158
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'kidskids' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-76/sk-ec9bf84fbfd0",
+   "family_index": 76,
+   "skeleton_name": "kids",
+   "model_indices": [
+    166,
+    168,
+    172,
+    173
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'kids' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-77/sk-9f86180d3bec",
+   "family_index": 77,
+   "skeleton_name": "kids",
+   "model_indices": [
+    167,
+    169,
+    170,
+    2251,
+    3161,
+    3162,
+    3163,
+    3164
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'kids' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-78/sk-3182cb071518",
+   "family_index": 78,
+   "skeleton_name": "kids",
+   "model_indices": [
+    171
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'kids' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-79/sk-dc80b4750a92",
+   "family_index": 79,
+   "skeleton_name": "kids",
+   "model_indices": [
+    178,
+    179,
+    180,
+    954
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'kids' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-80/sk-98c847b71bbc",
+   "family_index": 80,
+   "skeleton_name": "kids",
+   "model_indices": [
+    181,
+    955,
+    956,
+    957
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'kids' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-81/sk-a45c529f549a",
+   "family_index": 81,
+   "skeleton_name": "kidskids",
+   "model_indices": [
+    182
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'kidskids' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-82/sk-cecca379fa8c",
+   "family_index": 82,
+   "skeleton_name": "kidskids",
+   "model_indices": [
+    183
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'kidskids' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-83/sk-804ef1333e74",
+   "family_index": 83,
+   "skeleton_name": "tar",
+   "model_indices": [
+    189,
+    809,
+    839,
+    922,
+    3000,
+    3002,
+    3038,
+    3040,
+    3057,
+    3061,
+    3078,
+    3091,
+    3092,
+    3095,
+    3121,
+    3139,
+    3646,
+    3647
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'tar' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-84/sk-84a69e2cac89",
+   "family_index": 84,
+   "skeleton_name": "mit mit",
+   "model_indices": [
+    199,
+    220,
+    221
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'mit mit' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-86/sk-a67ab24e3dc5",
+   "family_index": 86,
+   "skeleton_name": "elv_",
+   "model_indices": [
+    207
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'elv_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-88/sk-3a583d619d86",
+   "family_index": 88,
+   "skeleton_name": "mit mit",
+   "model_indices": [
+    217,
+    218,
+    219
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'mit mit' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-89/sk-b26f152a79ce",
+   "family_index": 89,
+   "skeleton_name": "huf_",
+   "model_indices": [
+    228
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'huf_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-90/sk-dea75a68d054",
+   "family_index": 90,
+   "skeleton_name": "huf_",
+   "model_indices": [
+    229
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'huf_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-91/sk-84a69e2cac89",
+   "family_index": 91,
+   "skeleton_name": "mit",
+   "model_indices": [
+    233,
+    234,
+    810,
+    2264,
+    2265,
+    2268,
+    2288,
+    2304,
+    2721,
+    3005,
+    3013,
+    3016,
+    3019,
+    3044,
+    3047,
+    3051,
+    3054,
+    3062,
+    3066,
+    3073,
+    3142
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'mit' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-92/sk-ba160ef82f00",
+   "family_index": 92,
+   "skeleton_name": "tar",
+   "model_indices": [
+    243,
+    245
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'tar' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-93/sk-4959ec185d92",
+   "family_index": 93,
+   "skeleton_name": "tar",
+   "model_indices": [
+    247
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'tar' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-94/sk-4a94c025d307",
+   "family_index": 94,
+   "skeleton_name": "mit",
+   "model_indices": [
+    248
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'mit' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-96/sk-191b9a3e3fd3",
+   "family_index": 96,
+   "skeleton_name": "kaka",
+   "model_indices": [
+    252
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'kaka' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-97/sk-2613cdcbfb78",
+   "family_index": 97,
+   "skeleton_name": "kaka",
+   "model_indices": [
+    253
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'kaka' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-114/sk-138de5542d0b",
+   "family_index": 114,
+   "skeleton_name": "muka",
+   "model_indices": [
+    285,
+    287
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'muka' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-121/sk-a94e22f7ff57",
+   "family_index": 121,
+   "skeleton_name": "gg",
+   "model_indices": [
+    297
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'gg' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-122/sk-09be3521b09a",
+   "family_index": 122,
+   "skeleton_name": "clea",
+   "model_indices": [
+    298
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'clea' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-123/sk-41507810c996",
+   "family_index": 123,
+   "skeleton_name": "clea",
+   "model_indices": [
+    299,
+    303,
+    326,
+    327,
+    527,
+    721,
+    722,
+    723,
+    1044,
+    1150,
+    1153,
+    1156,
+    1159,
+    1170,
+    1171,
+    1172,
+    1173,
+    1174,
+    1175,
+    1340,
+    1341,
+    1342,
+    1343,
+    1344,
+    1379,
+    1380,
+    1381,
+    1510,
+    1511,
+    1512,
+    1513,
+    1514,
+    1515,
+    1516,
+    1517,
+    1526,
+    1527,
+    1528,
+    1529,
+    1530,
+    1531,
+    1532,
+    1595,
+    1621,
+    1622,
+    1623,
+    1636,
+    1637,
+    1638,
+    1663,
+    1674,
+    1675,
+    1676,
+    1693,
+    1694,
+    1695,
+    1696,
+    1697,
+    1698,
+    1699,
+    1700,
+    1701,
+    1702,
+    1703,
+    1713,
+    1714,
+    1715,
+    1716,
+    1717,
+    1718,
+    1722,
+    1739,
+    1740,
+    1741,
+    1742,
+    1743,
+    1749,
+    1770,
+    1771,
+    1772,
+    1773,
+    1777,
+    1780,
+    1782,
+    1783,
+    1785,
+    1786,
+    1789,
+    1795,
+    1798,
+    1810,
+    1814,
+    1815,
+    1816,
+    1817,
+    1826,
+    1827,
+    1828,
+    1832,
+    1833,
+    1836,
+    1837,
+    1838,
+    1842,
+    1843,
+    1844,
+    1864,
+    1866,
+    1868,
+    1905,
+    1906,
+    1907,
+    1908,
+    1909,
+    1910,
+    1911,
+    1912,
+    1913,
+    1914,
+    1915,
+    1971,
+    2014,
+    2020,
+    2023,
+    2131,
+    2132,
+    2133,
+    2134,
+    2135,
+    2157,
+    2158,
+    2160,
+    2161,
+    2163,
+    2164,
+    2166,
+    2167,
+    2169,
+    2170,
+    2173,
+    2176,
+    2192,
+    2193,
+    2194,
+    2503,
+    2504,
+    2508,
+    2509,
+    2513,
+    2514,
+    2518,
+    2519,
+    2522,
+    2523,
+    2524,
+    2527,
+    2528,
+    2529,
+    2532,
+    2533,
+    2534,
+    2539,
+    2542,
+    2543,
+    2544,
+    2548,
+    2549,
+    2553,
+    2554,
+    2558,
+    2559,
+    2563,
+    2564,
+    2568,
+    2569,
+    2573,
+    2574,
+    2576,
+    2577,
+    2578,
+    2579,
+    2583,
+    2584,
+    2588,
+    2589,
+    2591,
+    2592,
+    2593,
+    2594,
+    2598,
+    2599,
+    2603,
+    2604,
+    2608,
+    2609,
+    2612,
+    2613,
+    2614,
+    2617,
+    2618,
+    2619,
+    2623,
+    2624,
+    2629,
+    2634,
+    2637,
+    2638,
+    2639,
+    2640,
+    2641,
+    2642,
+    2643,
+    2644,
+    2645,
+    2646,
+    2647,
+    2648,
+    2649,
+    2650,
+    2651,
+    2652,
+    2653,
+    2654,
+    2655,
+    2656,
+    2657,
+    2658,
+    2659,
+    2660,
+    2661,
+    2665,
+    2667,
+    2668,
+    2669,
+    2695,
+    2696,
+    2697,
+    2698,
+    2699,
+    2753,
+    2754,
+    2755,
+    2756,
+    2757,
+    2758,
+    2759,
+    2760,
+    2761,
+    2762,
+    2763,
+    2764,
+    2765,
+    2766,
+    2767,
+    2768,
+    2769,
+    2770,
+    2771,
+    2772,
+    2773,
+    2774,
+    2797,
+    2840,
+    2841,
+    2842,
+    2843,
+    2844,
+    2845,
+    2846,
+    2847,
+    2848,
+    2849
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'clea' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-133/sk-6a670c022c16",
+   "family_index": 133,
+   "skeleton_name": "rook",
+   "model_indices": [
+    322,
+    323,
+    324,
+    325
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'rook' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-136/sk-a0da73709064",
+   "family_index": 136,
+   "skeleton_name": "came",
+   "model_indices": [
+    333
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'came' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-137/sk-893288ebb80e",
+   "family_index": 137,
+   "skeleton_name": "came",
+   "model_indices": [
+    334
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'came' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-147/sk-eacab6edd396",
+   "family_index": 147,
+   "skeleton_name": "hell",
+   "model_indices": [
+    365
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'hell' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-152/sk-7f0dcbfc53c6",
+   "family_index": 152,
+   "skeleton_name": "mico",
+   "model_indices": [
+    377
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'mico' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-166/sk-79aeba162f7b",
+   "family_index": 166,
+   "skeleton_name": "mand",
+   "model_indices": [
+    417
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'mand' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-184/sk-54e812f770f9",
+   "family_index": 184,
+   "skeleton_name": "dumm",
+   "model_indices": [
+    523
+   ],
+   "class": "object",
+   "basis": "skeleton name 'dumm' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-191/sk-cb5c9b2c5977",
+   "family_index": 191,
+   "skeleton_name": "skel",
+   "model_indices": [
+    573
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'skel' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-192/sk-335ee9bc32f9",
+   "family_index": 192,
+   "skeleton_name": "skel",
+   "model_indices": [
+    574
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'skel' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-193/sk-abdbd0bd4ec5",
+   "family_index": 193,
+   "skeleton_name": "skel",
+   "model_indices": [
+    575
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'skel' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-202/sk-5b6e568cba47",
+   "family_index": 202,
+   "skeleton_name": "saku",
+   "model_indices": [
+    724
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'saku' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-203/sk-f1c16dcc2647",
+   "family_index": 203,
+   "skeleton_name": "saku",
+   "model_indices": [
+    725
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'saku' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-204/sk-4574d80986a4",
+   "family_index": 204,
+   "skeleton_name": "saku",
+   "model_indices": [
+    726
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'saku' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-205/sk-a23532650413",
+   "family_index": 205,
+   "skeleton_name": "saku",
+   "model_indices": [
+    727,
+    729
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'saku' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-206/sk-13f7baa827d7",
+   "family_index": 206,
+   "skeleton_name": "saku",
+   "model_indices": [
+    728,
+    730
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'saku' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-207/sk-9f9188962446",
+   "family_index": 207,
+   "skeleton_name": "saku",
+   "model_indices": [
+    731
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'saku' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-208/sk-7d35f3cd19dd",
+   "family_index": 208,
+   "skeleton_name": "saku",
+   "model_indices": [
+    732
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'saku' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-209/sk-b2434a1c8733",
+   "family_index": 209,
+   "skeleton_name": "saku",
+   "model_indices": [
+    733
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'saku' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-210/sk-7df9633e3978",
+   "family_index": 210,
+   "skeleton_name": "saku",
+   "model_indices": [
+    734
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'saku' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-211/sk-d38e26165f7e",
+   "family_index": 211,
+   "skeleton_name": "kado",
+   "model_indices": [
+    735,
+    736,
+    737
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'kado' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-213/sk-53720a495001",
+   "family_index": 213,
+   "skeleton_name": "kada",
+   "model_indices": [
+    757
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'kada' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-214/sk-b07038919712",
+   "family_index": 214,
+   "skeleton_name": "kasa",
+   "model_indices": [
+    758
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'kasa' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-215/sk-a1fc07ff565f",
+   "family_index": 215,
+   "skeleton_name": "hina",
+   "model_indices": [
+    759
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'hina' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-217/sk-f482d94528f8",
+   "family_index": 217,
+   "skeleton_name": "san_",
+   "model_indices": [
+    763
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'san_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-218/sk-873f96f1b423",
+   "family_index": 218,
+   "skeleton_name": "bas_",
+   "model_indices": [
+    764
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'bas_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-219/sk-8b5766a389f4",
+   "family_index": 219,
+   "skeleton_name": "bas_",
+   "model_indices": [
+    765
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'bas_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-220/sk-c7dbb0c24641",
+   "family_index": 220,
+   "skeleton_name": "bas_",
+   "model_indices": [
+    766
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'bas_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-221/sk-6a1717dc0c5b",
+   "family_index": 221,
+   "skeleton_name": "san_",
+   "model_indices": [
+    767
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'san_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-222/sk-cf60bd4e165b",
+   "family_index": 222,
+   "skeleton_name": "san_",
+   "model_indices": [
+    768
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'san_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-223/sk-449180dc140c",
+   "family_index": 223,
+   "skeleton_name": "win_",
+   "model_indices": [
+    769
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'win_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-224/sk-6c3d43a6e001",
+   "family_index": 224,
+   "skeleton_name": "win_",
+   "model_indices": [
+    770
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'win_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-237/sk-1d3cd4aeef74",
+   "family_index": 237,
+   "skeleton_name": "flag",
+   "model_indices": [
+    814
+   ],
+   "class": "object",
+   "basis": "skeleton name 'flag' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-238/sk-58f6f90b9f73",
+   "family_index": 238,
+   "skeleton_name": "flag",
+   "model_indices": [
+    815
+   ],
+   "class": "object",
+   "basis": "skeleton name 'flag' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-239/sk-449018348edb",
+   "family_index": 239,
+   "skeleton_name": "flag",
+   "model_indices": [
+    816
+   ],
+   "class": "object",
+   "basis": "skeleton name 'flag' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-240/sk-fec017d8362a",
+   "family_index": 240,
+   "skeleton_name": "flag",
+   "model_indices": [
+    817
+   ],
+   "class": "object",
+   "basis": "skeleton name 'flag' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-241/sk-1c59aea34caf",
+   "family_index": 241,
+   "skeleton_name": "kaka",
+   "model_indices": [
+    819
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'kaka' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-242/sk-12c206fae906",
+   "family_index": 242,
+   "skeleton_name": "kaka",
+   "model_indices": [
+    821
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'kaka' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-243/sk-f01e49f18e96",
+   "family_index": 243,
+   "skeleton_name": "kids",
+   "model_indices": [
+    822
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'kids' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-244/sk-e4e4ff8ee5a3",
+   "family_index": 244,
+   "skeleton_name": "kids",
+   "model_indices": [
+    823
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'kids' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-245/sk-6f3317860c50",
+   "family_index": 245,
+   "skeleton_name": "mit",
+   "model_indices": [
+    824,
+    1545,
+    2257,
+    2267
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'mit' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-246/sk-667122ecb865",
+   "family_index": 246,
+   "skeleton_name": "mit",
+   "model_indices": [
+    825
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'mit' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-247/sk-1df5e6a421f5",
+   "family_index": 247,
+   "skeleton_name": "mit",
+   "model_indices": [
+    826
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'mit' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-248/sk-6dd909f9b855",
+   "family_index": 248,
+   "skeleton_name": "hari",
+   "model_indices": [
+    828,
+    829
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'hari' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-249/sk-7c91b6e2f74d",
+   "family_index": 249,
+   "skeleton_name": "gal",
+   "model_indices": [
+    830,
+    2253,
+    2284,
+    2299,
+    2307
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'gal' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-250/sk-e09f24c94666",
+   "family_index": 250,
+   "skeleton_name": "hum_",
+   "model_indices": [
+    836
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'hum_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-253/sk-d5e6f18bad2a",
+   "family_index": 253,
+   "skeleton_name": "doll",
+   "model_indices": [
+    970,
+    3165
+   ],
+   "class": "object",
+   "basis": "skeleton name 'doll' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-254/sk-9fc6264adc8a",
+   "family_index": 254,
+   "skeleton_name": "elv_elv_",
+   "model_indices": [
+    971
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'elv_elv_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-255/sk-9153ac2038c0",
+   "family_index": 255,
+   "skeleton_name": "mit mit",
+   "model_indices": [
+    972
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'mit mit' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-256/sk-b93a2afdecc6",
+   "family_index": 256,
+   "skeleton_name": "elv_",
+   "model_indices": [
+    973
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'elv_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-257/sk-8a6bdc5f8742",
+   "family_index": 257,
+   "skeleton_name": "eldp",
+   "model_indices": [
+    975
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'eldp' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-258/sk-7aeb80204a26",
+   "family_index": 258,
+   "skeleton_name": "eld eld",
+   "model_indices": [
+    976
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'eld eld' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-259/sk-770aa2aa7964",
+   "family_index": 259,
+   "skeleton_name": "ork",
+   "model_indices": [
+    977,
+    3171
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'ork' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-260/sk-469515030b20",
+   "family_index": 260,
+   "skeleton_name": "book",
+   "model_indices": [
+    980
+   ],
+   "class": "object",
+   "basis": "skeleton name 'book' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-261/sk-b4dbc24dadd7",
+   "family_index": 261,
+   "skeleton_name": "nagm",
+   "model_indices": [
+    985,
+    1452
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'nagm' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-262/sk-e24c50675eb7",
+   "family_index": 262,
+   "skeleton_name": "amul",
+   "model_indices": [
+    986
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'amul' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-263/sk-5432775d057f",
+   "family_index": 263,
+   "skeleton_name": "amu",
+   "model_indices": [
+    987
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'amu' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-264/sk-5604bcfb278a",
+   "family_index": 264,
+   "skeleton_name": "kire",
+   "model_indices": [
+    988
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'kire' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-265/sk-b05eb2a7ec42",
+   "family_index": 265,
+   "skeleton_name": "aka",
+   "model_indices": [
+    989
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'aka' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-266/sk-07e807b22145",
+   "family_index": 266,
+   "skeleton_name": "naga",
+   "model_indices": [
+    990
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'naga' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-267/sk-335f38474f17",
+   "family_index": 267,
+   "skeleton_name": "chai",
+   "model_indices": [
+    991
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'chai' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-268/sk-65995bba736f",
+   "family_index": 268,
+   "skeleton_name": "mido",
+   "model_indices": [
+    992
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'mido' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-269/sk-f56c1e0b7acc",
+   "family_index": 269,
+   "skeleton_name": "hoso",
+   "model_indices": [
+    993
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'hoso' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-270/sk-ecd3e00275df",
+   "family_index": 270,
+   "skeleton_name": "selh",
+   "model_indices": [
+    995,
+    1266
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'selh' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-271/sk-7b59a6bf45b5",
+   "family_index": 271,
+   "skeleton_name": "clea",
+   "model_indices": [
+    996,
+    1045
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'clea' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-273/sk-36aa609551df",
+   "family_index": 273,
+   "skeleton_name": "hum_",
+   "model_indices": [
+    1004,
+    1453
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'hum_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-282/sk-d754cab657bc",
+   "family_index": 282,
+   "skeleton_name": "ppos",
+   "model_indices": [
+    1070
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'ppos' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-283/sk-6429fcb03bf8",
+   "family_index": 283,
+   "skeleton_name": "prom",
+   "model_indices": [
+    1071
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'prom' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-286/sk-750e1f2fdbe7",
+   "family_index": 286,
+   "skeleton_name": "baha",
+   "model_indices": [
+    1074,
+    1473,
+    3156
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'baha' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-290/sk-47b6ff241473",
+   "family_index": 290,
+   "skeleton_name": "u_ge",
+   "model_indices": [
+    1097,
+    1098,
+    1099,
+    1100
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'u_ge' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-305/sk-6ddd04367f55",
+   "family_index": 305,
+   "skeleton_name": "socc",
+   "model_indices": [
+    1160
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'socc' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-308/sk-b64746ac4f3c",
+   "family_index": 308,
+   "skeleton_name": "selh",
+   "model_indices": [
+    1206,
+    2469
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'selh' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-311/sk-3a1bbeff7d2b",
+   "family_index": 311,
+   "skeleton_name": "bas_",
+   "model_indices": [
+    1240
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'bas_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-312/sk-9042319b607c",
+   "family_index": 312,
+   "skeleton_name": "bas_",
+   "model_indices": [
+    1241
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'bas_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-313/sk-74cd655c78fb",
+   "family_index": 313,
+   "skeleton_name": "bas_",
+   "model_indices": [
+    1242
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'bas_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-314/sk-7a07eb2f79d2",
+   "family_index": 314,
+   "skeleton_name": "san_",
+   "model_indices": [
+    1243
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'san_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-315/sk-6e37d9e0054c",
+   "family_index": 315,
+   "skeleton_name": "san_",
+   "model_indices": [
+    1244
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'san_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-316/sk-d59fb06447f0",
+   "family_index": 316,
+   "skeleton_name": "san_",
+   "model_indices": [
+    1245
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'san_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-317/sk-320d85a3e3a4",
+   "family_index": 317,
+   "skeleton_name": "win_",
+   "model_indices": [
+    1247
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'win_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-318/sk-3126ab2106f7",
+   "family_index": 318,
+   "skeleton_name": "win_",
+   "model_indices": [
+    1248
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'win_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-319/sk-2be49e57d2c9",
+   "family_index": 319,
+   "skeleton_name": "gob_",
+   "model_indices": [
+    1249
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'gob_' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-321/sk-f132bf13d25f",
+   "family_index": 321,
+   "skeleton_name": "bas_",
+   "model_indices": [
+    1268
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'bas_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-322/sk-6654644ef460",
+   "family_index": 322,
+   "skeleton_name": "bas_",
+   "model_indices": [
+    1271
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'bas_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-323/sk-63227d488504",
+   "family_index": 323,
+   "skeleton_name": "bas_",
+   "model_indices": [
+    1273
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'bas_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-324/sk-c975e75bc0b0",
+   "family_index": 324,
+   "skeleton_name": "san_",
+   "model_indices": [
+    1274
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'san_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-325/sk-6260b66688d6",
+   "family_index": 325,
+   "skeleton_name": "san_",
+   "model_indices": [
+    1275
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'san_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-326/sk-7a7d730b4984",
+   "family_index": 326,
+   "skeleton_name": "san_",
+   "model_indices": [
+    1283
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'san_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-327/sk-c7222a95da35",
+   "family_index": 327,
+   "skeleton_name": "win_",
+   "model_indices": [
+    1285,
+    2358
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'win_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-328/sk-d9712429e7c8",
+   "family_index": 328,
+   "skeleton_name": "win_",
+   "model_indices": [
+    1286
+   ],
+   "class": "npc",
+   "basis": "skeleton name 'win_' matches nation citizen skeleton-name prefix"
+  },
+  {
+   "group_id": "family-329/sk-a16d18d54325",
+   "family_index": 329,
+   "skeleton_name": "bas",
+   "model_indices": [
+    1287,
+    1293,
+    1294
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'bas' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-330/sk-8b5236b27673",
+   "family_index": 330,
+   "skeleton_name": "tent",
+   "model_indices": [
+    1295,
+    1300,
+    1302
+   ],
+   "class": "object",
+   "basis": "skeleton name 'tent' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-334/sk-1cadae50d894",
+   "family_index": 334,
+   "skeleton_name": "eld2",
+   "model_indices": [
+    1308
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'eld2' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-335/sk-6f0b175cc5b6",
+   "family_index": 335,
+   "skeleton_name": "rook",
+   "model_indices": [
+    1314
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'rook' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-336/sk-83e61ba63b78",
+   "family_index": 336,
+   "skeleton_name": "kan-",
+   "model_indices": [
+    1315
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'kan-' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-337/sk-df16f9151dd6",
+   "family_index": 337,
+   "skeleton_name": "toum",
+   "model_indices": [
+    1316
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-338/sk-073815506d88",
+   "family_index": 338,
+   "skeleton_name": "toum",
+   "model_indices": [
+    1336,
+    1382,
+    2447
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-353/sk-d0f771a12590",
+   "family_index": 353,
+   "skeleton_name": "eass",
+   "model_indices": [
+    1387,
+    1389
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'eass' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-354/sk-929d14f1d689",
+   "family_index": 354,
+   "skeleton_name": "earb",
+   "model_indices": [
+    1388
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'earb' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-355/sk-e0ffa4425d42",
+   "family_index": 355,
+   "skeleton_name": "sasa",
+   "model_indices": [
+    1390,
+    1391,
+    1392
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'sasa' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-356/sk-c1470a2accf0",
+   "family_index": 356,
+   "skeleton_name": "eve",
+   "model_indices": [
+    1407,
+    1408,
+    1409,
+    1410,
+    1411,
+    1412,
+    1413,
+    1414,
+    1424,
+    1425,
+    1464,
+    1465
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'eve' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-357/sk-a28384574d77",
+   "family_index": 357,
+   "skeleton_name": "jir",
+   "model_indices": [
+    1415,
+    1416,
+    1417,
+    1422
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'jir' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-358/sk-c5f61e3754f4",
+   "family_index": 358,
+   "skeleton_name": "cum2",
+   "model_indices": [
+    1420
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'cum2' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-359/sk-d91e3d8db476",
+   "family_index": 359,
+   "skeleton_name": "mit",
+   "model_indices": [
+    1421
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'mit' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-360/sk-eb5ba3438790",
+   "family_index": 360,
+   "skeleton_name": "gilg",
+   "model_indices": [
+    1423,
+    2198
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'gilg' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-361/sk-4d0ea461098d",
+   "family_index": 361,
+   "skeleton_name": "gra",
+   "model_indices": [
+    1426,
+    1466
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'gra' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-362/sk-e4ef274c60a8",
+   "family_index": 362,
+   "skeleton_name": "maou",
+   "model_indices": [
+    1427
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'maou' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-363/sk-9153ac2038c0",
+   "family_index": 363,
+   "skeleton_name": "mit",
+   "model_indices": [
+    1428,
+    1435,
+    1436,
+    1437
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'mit' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-364/sk-5549d33e68b9",
+   "family_index": 364,
+   "skeleton_name": "gal gal",
+   "model_indices": [
+    1430,
+    1467
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'gal gal' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-365/sk-22f1c153ecda",
+   "family_index": 365,
+   "skeleton_name": "tar",
+   "model_indices": [
+    1433,
+    1470
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'tar' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-366/sk-681b0d6e5dde",
+   "family_index": 366,
+   "skeleton_name": "hum_",
+   "model_indices": [
+    1442
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'hum_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-367/sk-a41f208ea89d",
+   "family_index": 367,
+   "skeleton_name": "tar tar",
+   "model_indices": [
+    1443,
+    1444,
+    1445
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'tar tar' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-368/sk-c0f382c843ab",
+   "family_index": 368,
+   "skeleton_name": "pri",
+   "model_indices": [
+    1446,
+    1457,
+    1462,
+    1463,
+    1474
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'pri' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-369/sk-71583ab680c7",
+   "family_index": 369,
+   "skeleton_name": "selh",
+   "model_indices": [
+    1447
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'selh' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-370/sk-70b8ac8d4064",
+   "family_index": 370,
+   "skeleton_name": "elv_",
+   "model_indices": [
+    1448,
+    1449
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'elv_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-371/sk-f851ab1d00dc",
+   "family_index": 371,
+   "skeleton_name": "juno",
+   "model_indices": [
+    1451
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'juno' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-372/sk-86bbf0111c27",
+   "family_index": 372,
+   "skeleton_name": "roujrouj",
+   "model_indices": [
+    1454,
+    1459
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'roujrouj' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-373/sk-05e959345070",
+   "family_index": 373,
+   "skeleton_name": "mash",
+   "model_indices": [
+    1455
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'mash' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-374/sk-83207e7ec478",
+   "family_index": 374,
+   "skeleton_name": "cube",
+   "model_indices": [
+    1456
+   ],
+   "class": "object",
+   "basis": "skeleton name 'cube' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-375/sk-46f71e6b1483",
+   "family_index": 375,
+   "skeleton_name": "elv_",
+   "model_indices": [
+    1472,
+    2200,
+    3018,
+    3147
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'elv_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-376/sk-c32988c3af91",
+   "family_index": 376,
+   "skeleton_name": "chai",
+   "model_indices": [
+    1477
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'chai' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-377/sk-ab24dfb22260",
+   "family_index": 377,
+   "skeleton_name": "atl",
+   "model_indices": [
+    1500
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'atl' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-378/sk-6fa2c8f9c416",
+   "family_index": 378,
+   "skeleton_name": "choj",
+   "model_indices": [
+    1501
+   ],
+   "class": "pet",
+   "basis": "skeleton name 'choj' matches chocobo skeleton-name prefix"
+  },
+  {
+   "group_id": "family-379/sk-f46b0b73d861",
+   "family_index": 379,
+   "skeleton_name": "chos",
+   "model_indices": [
+    1502
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'chos' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-380/sk-29c9294cc61e",
+   "family_index": 380,
+   "skeleton_name": "chob",
+   "model_indices": [
+    1503
+   ],
+   "class": "pet",
+   "basis": "skeleton name 'chob' matches chocobo skeleton-name prefix"
+  },
+  {
+   "group_id": "family-381/sk-95c167a39fd2",
+   "family_index": 381,
+   "skeleton_name": "chow",
+   "model_indices": [
+    1504
+   ],
+   "class": "pet",
+   "basis": "skeleton name 'chow' matches chocobo skeleton-name prefix"
+  },
+  {
+   "group_id": "family-382/sk-f13019fea28c",
+   "family_index": 382,
+   "skeleton_name": "chog",
+   "model_indices": [
+    1505
+   ],
+   "class": "pet",
+   "basis": "skeleton name 'chog' matches chocobo skeleton-name prefix"
+  },
+  {
+   "group_id": "family-383/sk-a18eb676b7bb",
+   "family_index": 383,
+   "skeleton_name": "porl",
+   "model_indices": [
+    1506
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'porl' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-384/sk-a9b1ae596f8f",
+   "family_index": 384,
+   "skeleton_name": "maho",
+   "model_indices": [
+    1507,
+    1509
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'maho' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-385/sk-9a2b3cf9d40b",
+   "family_index": 385,
+   "skeleton_name": "toum",
+   "model_indices": [
+    1508,
+    2319
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-386/sk-8e06199e3ce0",
+   "family_index": 386,
+   "skeleton_name": "pict",
+   "model_indices": [
+    1518
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'pict' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-387/sk-e6056a77cc48",
+   "family_index": 387,
+   "skeleton_name": "head",
+   "model_indices": [
+    1519
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'head' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-388/sk-d576c3fc3766",
+   "family_index": 388,
+   "skeleton_name": "map2",
+   "model_indices": [
+    1520
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'map2' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-389/sk-8f0a62731c97",
+   "family_index": 389,
+   "skeleton_name": "map2",
+   "model_indices": [
+    1521
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'map2' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-390/sk-cecbcf7c377c",
+   "family_index": 390,
+   "skeleton_name": "moke",
+   "model_indices": [
+    1522
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'moke' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-391/sk-5b77b00a0b6f",
+   "family_index": 391,
+   "skeleton_name": "bed0",
+   "model_indices": [
+    1523
+   ],
+   "class": "object",
+   "basis": "skeleton name 'bed0' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-392/sk-8e976a1842b7",
+   "family_index": 392,
+   "skeleton_name": "alex",
+   "model_indices": [
+    1524
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'alex' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-393/sk-3dd40d2994a9",
+   "family_index": 393,
+   "skeleton_name": "toum",
+   "model_indices": [
+    1525,
+    2326,
+    2478
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-394/sk-ab5819ab0a1a",
+   "family_index": 394,
+   "skeleton_name": "mit",
+   "model_indices": [
+    1534,
+    1552,
+    1586
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'mit' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-395/sk-6580167fcdd0",
+   "family_index": 395,
+   "skeleton_name": "yagu",
+   "model_indices": [
+    1536
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'yagu' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-396/sk-c8b8da7dcd8f",
+   "family_index": 396,
+   "skeleton_name": "gal",
+   "model_indices": [
+    1540,
+    2256,
+    2285,
+    2286,
+    2713,
+    2720,
+    3021,
+    3028,
+    3048,
+    3060,
+    3135
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'gal' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-397/sk-0a4588f6b282",
+   "family_index": 397,
+   "skeleton_name": "hige",
+   "model_indices": [
+    1547
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'hige' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-398/sk-de1ee9972d71",
+   "family_index": 398,
+   "skeleton_name": "e_lu",
+   "model_indices": [
+    1548,
+    2199
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'e_lu' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-399/sk-b8c375693c67",
+   "family_index": 399,
+   "skeleton_name": "hen-",
+   "model_indices": [
+    1553
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'hen-' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-400/sk-e2147a2e7b3a",
+   "family_index": 400,
+   "skeleton_name": "hen-",
+   "model_indices": [
+    1554
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'hen-' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-401/sk-8b32c1380492",
+   "family_index": 401,
+   "skeleton_name": "hen-",
+   "model_indices": [
+    1555
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'hen-' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-404/sk-586fa78bef28",
+   "family_index": 404,
+   "skeleton_name": "2hs8",
+   "model_indices": [
+    1582
+   ],
+   "class": "unknown",
+   "basis": "skeleton name '2hs8' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-405/sk-55da72abcf4b",
+   "family_index": 405,
+   "skeleton_name": "rib",
+   "model_indices": [
+    1583,
+    2345
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'rib' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-406/sk-6819d22023fa",
+   "family_index": 406,
+   "skeleton_name": "b_bo",
+   "model_indices": [
+    1587
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'b_bo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-407/sk-e83edbe706ce",
+   "family_index": 407,
+   "skeleton_name": "auto",
+   "model_indices": [
+    1588
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'auto' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-408/sk-0a6e5dfeacf2",
+   "family_index": 408,
+   "skeleton_name": "ouka",
+   "model_indices": [
+    1590
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'ouka' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-409/sk-ecb115c6bcc3",
+   "family_index": 409,
+   "skeleton_name": "auto",
+   "model_indices": [
+    1591
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'auto' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-410/sk-108507fa0294",
+   "family_index": 410,
+   "skeleton_name": "kabu",
+   "model_indices": [
+    1593,
+    2263
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'kabu' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-411/sk-7838d18002c2",
+   "family_index": 411,
+   "skeleton_name": "riz",
+   "model_indices": [
+    1600,
+    1601,
+    1602,
+    1624
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'riz' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-412/sk-3b0a3887aaec",
+   "family_index": 412,
+   "skeleton_name": "riz",
+   "model_indices": [
+    1620
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'riz' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-415/sk-eac8cd608cf4",
+   "family_index": 415,
+   "skeleton_name": "nymp",
+   "model_indices": [
+    1665,
+    1666,
+    1667,
+    1677,
+    1678,
+    1679,
+    3178,
+    3179
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'nymp' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-417/sk-8ec69481151a",
+   "family_index": 417,
+   "skeleton_name": "trol",
+   "model_indices": [
+    1705,
+    1706,
+    1719,
+    3574
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'trol' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-420/sk-6793028af7b5",
+   "family_index": 420,
+   "skeleton_name": "peng",
+   "model_indices": [
+    1724
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'peng' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-421/sk-5d7412d26466",
+   "family_index": 421,
+   "skeleton_name": "peng",
+   "model_indices": [
+    1725,
+    3183
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'peng' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-448/sk-c24382c5b4b9",
+   "family_index": 448,
+   "skeleton_name": "odin",
+   "model_indices": [
+    1831
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'odin' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-457/sk-f0edd5959244",
+   "family_index": 457,
+   "skeleton_name": "knuk",
+   "model_indices": [
+    1870
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'knuk' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-458/sk-3bbb3d48558f",
+   "family_index": 458,
+   "skeleton_name": "toum",
+   "model_indices": [
+    1916,
+    1917,
+    1918,
+    1919,
+    1920,
+    1921,
+    1922,
+    1923,
+    1924,
+    1925,
+    1926,
+    1927,
+    1928,
+    1929,
+    1930,
+    1931,
+    2850,
+    2851,
+    2852,
+    2853,
+    2854,
+    2855,
+    2856,
+    2857,
+    2858,
+    2859,
+    2860,
+    2861,
+    2862,
+    2863,
+    2864,
+    2865
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-463/sk-279e46772664",
+   "family_index": 463,
+   "skeleton_name": "egg",
+   "model_indices": [
+    1996,
+    2416,
+    3154,
+    3155
+   ],
+   "class": "object",
+   "basis": "skeleton name 'egg' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-464/sk-e02329de1652",
+   "family_index": 464,
+   "skeleton_name": "hina",
+   "model_indices": [
+    1997,
+    3031
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'hina' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-465/sk-c9fe0d68b74f",
+   "family_index": 465,
+   "skeleton_name": "waka",
+   "model_indices": [
+    1998,
+    1999,
+    2000,
+    2001,
+    2002
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'waka' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-496/sk-660639017b43",
+   "family_index": 496,
+   "skeleton_name": "kame",
+   "model_indices": [
+    2152
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'kame' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-500/sk-91dc96fc37e8",
+   "family_index": 500,
+   "skeleton_name": "maou",
+   "model_indices": [
+    2171,
+    2172
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'maou' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-506/sk-610bcaae3357",
+   "family_index": 506,
+   "skeleton_name": "hum_",
+   "model_indices": [
+    2184,
+    3097
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'hum_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-507/sk-6e4f2daebc35",
+   "family_index": 507,
+   "skeleton_name": "m_le",
+   "model_indices": [
+    2187,
+    3026,
+    3650
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'm_le' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-511/sk-e2d72a1189dd",
+   "family_index": 511,
+   "skeleton_name": "h_mu",
+   "model_indices": [
+    2196,
+    2201,
+    3104
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'h_mu' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-513/sk-1c83e79f0ff2",
+   "family_index": 513,
+   "skeleton_name": "h_na",
+   "model_indices": [
+    2202,
+    3027,
+    3083,
+    3130,
+    3150
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'h_na' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-520/sk-8b3b33c97cac",
+   "family_index": 520,
+   "skeleton_name": "mit",
+   "model_indices": [
+    2250
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'mit' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-521/sk-8d8bd39cdd04",
+   "family_index": 521,
+   "skeleton_name": "e_bo",
+   "model_indices": [
+    2254,
+    2259,
+    2260,
+    2287
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'e_bo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-522/sk-f21e76cc7359",
+   "family_index": 522,
+   "skeleton_name": "huf_",
+   "model_indices": [
+    2261
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'huf_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-523/sk-5096064d71de",
+   "family_index": 523,
+   "skeleton_name": "sao",
+   "model_indices": [
+    2266
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'sao' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-524/sk-31cf6d337cdb",
+   "family_index": 524,
+   "skeleton_name": "grim",
+   "model_indices": [
+    2269,
+    2809
+   ],
+   "class": "object",
+   "basis": "skeleton name 'grim' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-525/sk-183d5ec73d9a",
+   "family_index": 525,
+   "skeleton_name": "grim",
+   "model_indices": [
+    2270
+   ],
+   "class": "object",
+   "basis": "skeleton name 'grim' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-526/sk-c23f3a6ecd6a",
+   "family_index": 526,
+   "skeleton_name": "orb",
+   "model_indices": [
+    2271
+   ],
+   "class": "object",
+   "basis": "skeleton name 'orb' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-527/sk-6c76e1127399",
+   "family_index": 527,
+   "skeleton_name": "ramp",
+   "model_indices": [
+    2272
+   ],
+   "class": "object",
+   "basis": "skeleton name 'ramp' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-528/sk-f4bdef3d8d68",
+   "family_index": 528,
+   "skeleton_name": "g_ha",
+   "model_indices": [
+    2273
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'g_ha' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-529/sk-253946e9e5e8",
+   "family_index": 529,
+   "skeleton_name": "ches",
+   "model_indices": [
+    2274
+   ],
+   "class": "object",
+   "basis": "skeleton name 'ches' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-530/sk-1121c182512a",
+   "family_index": 530,
+   "skeleton_name": "lett",
+   "model_indices": [
+    2275
+   ],
+   "class": "object",
+   "basis": "skeleton name 'lett' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-531/sk-d911ea398f0a",
+   "family_index": 531,
+   "skeleton_name": "m_le",
+   "model_indices": [
+    2276
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'm_le' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-532/sk-49c6c5709f2f",
+   "family_index": 532,
+   "skeleton_name": "h_to",
+   "model_indices": [
+    2279,
+    2444
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'h_to' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-533/sk-56dc7168c326",
+   "family_index": 533,
+   "skeleton_name": "knif",
+   "model_indices": [
+    2282
+   ],
+   "class": "object",
+   "basis": "skeleton name 'knif' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-534/sk-7afefeab9b66",
+   "family_index": 534,
+   "skeleton_name": "tick",
+   "model_indices": [
+    2283
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'tick' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-535/sk-22a6c8d65473",
+   "family_index": 535,
+   "skeleton_name": "l_li",
+   "model_indices": [
+    2289,
+    2400
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'l_li' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-536/sk-f63211010307",
+   "family_index": 536,
+   "skeleton_name": "grim",
+   "model_indices": [
+    2290,
+    2344
+   ],
+   "class": "object",
+   "basis": "skeleton name 'grim' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-537/sk-95f5221852bc",
+   "family_index": 537,
+   "skeleton_name": "toum",
+   "model_indices": [
+    2291
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-538/sk-98b3ff63b04e",
+   "family_index": 538,
+   "skeleton_name": "toum",
+   "model_indices": [
+    2292
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-539/sk-6ab341be66e8",
+   "family_index": 539,
+   "skeleton_name": "toum",
+   "model_indices": [
+    2293
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-540/sk-003eac7cb9e1",
+   "family_index": 540,
+   "skeleton_name": "gren",
+   "model_indices": [
+    2294
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'gren' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-541/sk-d758013ffd0b",
+   "family_index": 541,
+   "skeleton_name": "toum",
+   "model_indices": [
+    2300
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-542/sk-ed42237e1aa3",
+   "family_index": 542,
+   "skeleton_name": "meta",
+   "model_indices": [
+    2305
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'meta' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-543/sk-af2186cc2e03",
+   "family_index": 543,
+   "skeleton_name": "flag",
+   "model_indices": [
+    2310,
+    2312
+   ],
+   "class": "object",
+   "basis": "skeleton name 'flag' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-544/sk-568a1471f99e",
+   "family_index": 544,
+   "skeleton_name": "flag",
+   "model_indices": [
+    2311
+   ],
+   "class": "object",
+   "basis": "skeleton name 'flag' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-545/sk-3e4411d84472",
+   "family_index": 545,
+   "skeleton_name": "flag",
+   "model_indices": [
+    2313
+   ],
+   "class": "object",
+   "basis": "skeleton name 'flag' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-546/sk-22407a54121a",
+   "family_index": 546,
+   "skeleton_name": "unio",
+   "model_indices": [
+    2314
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'unio' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-547/sk-bde4386133f0",
+   "family_index": 547,
+   "skeleton_name": "toum",
+   "model_indices": [
+    2315,
+    2317
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-548/sk-7eaab38e558c",
+   "family_index": 548,
+   "skeleton_name": "brut",
+   "model_indices": [
+    2316
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'brut' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-549/sk-57f53bf0f804",
+   "family_index": 549,
+   "skeleton_name": "toum",
+   "model_indices": [
+    2318
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-551/sk-429ad9a8d958",
+   "family_index": 551,
+   "skeleton_name": "atmo",
+   "model_indices": [
+    2321,
+    2402
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'atmo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-552/sk-536552a81b59",
+   "family_index": 552,
+   "skeleton_name": "atmo",
+   "model_indices": [
+    2322
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'atmo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-553/sk-dc2269f83f83",
+   "family_index": 553,
+   "skeleton_name": "atom",
+   "model_indices": [
+    2323,
+    2324
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'atom' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-558/sk-cd22a6c92403",
+   "family_index": 558,
+   "skeleton_name": "boxb",
+   "model_indices": [
+    2330
+   ],
+   "class": "object",
+   "basis": "skeleton name 'boxb' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-559/sk-6033a9695b90",
+   "family_index": 559,
+   "skeleton_name": "boxs",
+   "model_indices": [
+    2331
+   ],
+   "class": "object",
+   "basis": "skeleton name 'boxs' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-560/sk-f88e9d0deeae",
+   "family_index": 560,
+   "skeleton_name": "hash",
+   "model_indices": [
+    2332
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'hash' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-561/sk-1daca7a27ed1",
+   "family_index": 561,
+   "skeleton_name": "hash",
+   "model_indices": [
+    2333
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'hash' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-562/sk-ef77d2641d35",
+   "family_index": 562,
+   "skeleton_name": "ido",
+   "model_indices": [
+    2334
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'ido' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-563/sk-a20ef83be20d",
+   "family_index": 563,
+   "skeleton_name": "swit",
+   "model_indices": [
+    2335
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'swit' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-564/sk-0ccae92f2244",
+   "family_index": 564,
+   "skeleton_name": "douz",
+   "model_indices": [
+    2336,
+    2339
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'douz' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-565/sk-bb14f0c8daee",
+   "family_index": 565,
+   "skeleton_name": "irig",
+   "model_indices": [
+    2337
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'irig' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-566/sk-1fb21b94ef1b",
+   "family_index": 566,
+   "skeleton_name": "tuch",
+   "model_indices": [
+    2338
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'tuch' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-567/sk-1c09b8e0cb08",
+   "family_index": 567,
+   "skeleton_name": "degu",
+   "model_indices": [
+    2340
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'degu' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-568/sk-e72a4bb88c51",
+   "family_index": 568,
+   "skeleton_name": "toum",
+   "model_indices": [
+    2342
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-569/sk-dc9fa19417da",
+   "family_index": 569,
+   "skeleton_name": "komo",
+   "model_indices": [
+    2343
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'komo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-570/sk-d1ef3c7fdc1c",
+   "family_index": 570,
+   "skeleton_name": "hika",
+   "model_indices": [
+    2346
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'hika' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-571/sk-986099fe8834",
+   "family_index": 571,
+   "skeleton_name": "tuno",
+   "model_indices": [
+    2347
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'tuno' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-572/sk-bb2f66f38403",
+   "family_index": 572,
+   "skeleton_name": "tsub",
+   "model_indices": [
+    2348
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'tsub' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-573/sk-a906908366f5",
+   "family_index": 573,
+   "skeleton_name": "e_bo",
+   "model_indices": [
+    2350
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'e_bo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-575/sk-4cde3d610490",
+   "family_index": 575,
+   "skeleton_name": "toum",
+   "model_indices": [
+    2357
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-576/sk-95a34dce7774",
+   "family_index": 576,
+   "skeleton_name": "moog",
+   "model_indices": [
+    2359,
+    2361,
+    2363,
+    2364,
+    2401,
+    2405,
+    2406,
+    2419,
+    2452,
+    2475,
+    3035,
+    3093
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'moog' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-577/sk-7da72f3b05a0",
+   "family_index": 577,
+   "skeleton_name": "bigm",
+   "model_indices": [
+    2360
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'bigm' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-578/sk-c480e7fb86ea",
+   "family_index": 578,
+   "skeleton_name": "moog",
+   "model_indices": [
+    2362
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'moog' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-586/sk-fd0c5ed1802e",
+   "family_index": 586,
+   "skeleton_name": "toum",
+   "model_indices": [
+    2404
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-587/sk-ce070b8e568f",
+   "family_index": 587,
+   "skeleton_name": "hato",
+   "model_indices": [
+    2408
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'hato' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-588/sk-0110e6936a45",
+   "family_index": 588,
+   "skeleton_name": "bouq",
+   "model_indices": [
+    2409
+   ],
+   "class": "object",
+   "basis": "skeleton name 'bouq' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-589/sk-6fc7a4c8a006",
+   "family_index": 589,
+   "skeleton_name": "toum",
+   "model_indices": [
+    2410,
+    2417
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-590/sk-029f85f55c63",
+   "family_index": 590,
+   "skeleton_name": "toum",
+   "model_indices": [
+    2411
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-591/sk-0d1e438a542a",
+   "family_index": 591,
+   "skeleton_name": "toum",
+   "model_indices": [
+    2412
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-592/sk-fdd9ab658289",
+   "family_index": 592,
+   "skeleton_name": "toum",
+   "model_indices": [
+    2413
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-593/sk-9423bd2adbc8",
+   "family_index": 593,
+   "skeleton_name": "port",
+   "model_indices": [
+    2420,
+    2783,
+    2789
+   ],
+   "class": "object",
+   "basis": "skeleton name 'port' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-594/sk-4b444dedd813",
+   "family_index": 594,
+   "skeleton_name": "toum",
+   "model_indices": [
+    2422,
+    2423,
+    2424
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-595/sk-2a2fd211fdec",
+   "family_index": 595,
+   "skeleton_name": "horo",
+   "model_indices": [
+    2430
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'horo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-596/sk-0efa2bce56a9",
+   "family_index": 596,
+   "skeleton_name": "slim",
+   "model_indices": [
+    2431
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'slim' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-597/sk-abfe16561db9",
+   "family_index": 597,
+   "skeleton_name": "spri",
+   "model_indices": [
+    2432,
+    2440,
+    2441,
+    2882,
+    2909,
+    2910
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'spri' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-599/sk-5b7b16ce6858",
+   "family_index": 599,
+   "skeleton_name": "slim",
+   "model_indices": [
+    2438,
+    2439,
+    2881,
+    2907,
+    2908
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'slim' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-600/sk-a2eda848c34f",
+   "family_index": 600,
+   "skeleton_name": "atmo",
+   "model_indices": [
+    2445
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'atmo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-601/sk-5bf1a36ef615",
+   "family_index": 601,
+   "skeleton_name": "toum",
+   "model_indices": [
+    2448,
+    2473
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-602/sk-b72ade2668a3",
+   "family_index": 602,
+   "skeleton_name": "h_ho",
+   "model_indices": [
+    2449,
+    2457
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'h_ho' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-603/sk-6abbf41d54a9",
+   "family_index": 603,
+   "skeleton_name": "maga",
+   "model_indices": [
+    2450
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'maga' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-604/sk-8c8789228b1f",
+   "family_index": 604,
+   "skeleton_name": "seir",
+   "model_indices": [
+    2451,
+    2454
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'seir' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-605/sk-3e091125b91b",
+   "family_index": 605,
+   "skeleton_name": "dpie",
+   "model_indices": [
+    2453,
+    2742
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'dpie' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-606/sk-98c716bb0058",
+   "family_index": 606,
+   "skeleton_name": "houo",
+   "model_indices": [
+    2455
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'houo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-607/sk-e4b968e73fe6",
+   "family_index": 607,
+   "skeleton_name": "h_ho",
+   "model_indices": [
+    2458
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'h_ho' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-608/sk-cc8668a1122d",
+   "family_index": 608,
+   "skeleton_name": "iroh",
+   "model_indices": [
+    2459
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'iroh' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-609/sk-6dfa8529cdf1",
+   "family_index": 609,
+   "skeleton_name": "iroh",
+   "model_indices": [
+    2460
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'iroh' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-610/sk-b74bfab0f0e8",
+   "family_index": 610,
+   "skeleton_name": "empt",
+   "model_indices": [
+    2461
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'empt' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-611/sk-329f61a5093c",
+   "family_index": 611,
+   "skeleton_name": "empt",
+   "model_indices": [
+    2462
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'empt' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-612/sk-80caac22b57f",
+   "family_index": 612,
+   "skeleton_name": "empt",
+   "model_indices": [
+    2463
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'empt' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-613/sk-b2b9836150ac",
+   "family_index": 613,
+   "skeleton_name": "empt",
+   "model_indices": [
+    2464
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'empt' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-614/sk-2715cb6e7b8b",
+   "family_index": 614,
+   "skeleton_name": "empt",
+   "model_indices": [
+    2465
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'empt' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-615/sk-e04e494ef075",
+   "family_index": 615,
+   "skeleton_name": "feni",
+   "model_indices": [
+    2467
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'feni' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-616/sk-8c9578700c40",
+   "family_index": 616,
+   "skeleton_name": "alta",
+   "model_indices": [
+    2468
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'alta' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-617/sk-2ad2fb0f350c",
+   "family_index": 617,
+   "skeleton_name": "komo",
+   "model_indices": [
+    2470
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'komo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-618/sk-4da997d871e4",
+   "family_index": 618,
+   "skeleton_name": "eld2",
+   "model_indices": [
+    2477
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'eld2' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-619/sk-ba1fe6ead119",
+   "family_index": 619,
+   "skeleton_name": "toum",
+   "model_indices": [
+    2490,
+    2493
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-620/sk-a58172fb7c9c",
+   "family_index": 620,
+   "skeleton_name": "toum",
+   "model_indices": [
+    2491,
+    2492
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-642/sk-5a88973ebbd0",
+   "family_index": 642,
+   "skeleton_name": "seka",
+   "model_indices": [
+    2615,
+    2616,
+    3101
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'seka' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-643/sk-d67bf93c9aa1",
+   "family_index": 643,
+   "skeleton_name": "typh",
+   "model_indices": [
+    2620,
+    2621,
+    2622
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'typh' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-644/sk-69721358ae29",
+   "family_index": 644,
+   "skeleton_name": "oosa",
+   "model_indices": [
+    2625,
+    2627,
+    2628,
+    2746
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'oosa' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-646/sk-104a6989a798",
+   "family_index": 646,
+   "skeleton_name": "hd",
+   "model_indices": [
+    2635,
+    2636
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'hd' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-651/sk-47d11367d2cd",
+   "family_index": 651,
+   "skeleton_name": "hade",
+   "model_indices": [
+    2673,
+    2680,
+    2693,
+    2747
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'hade' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-652/sk-86ce008e9fb8",
+   "family_index": 652,
+   "skeleton_name": "e_me",
+   "model_indices": [
+    2674,
+    2679,
+    2694
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'e_me' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-654/sk-a3b0ff1826ec",
+   "family_index": 654,
+   "skeleton_name": "gras",
+   "model_indices": [
+    2677
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'gras' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-655/sk-3f7ac10a6c64",
+   "family_index": 655,
+   "skeleton_name": "h_ar",
+   "model_indices": [
+    2678,
+    3085,
+    3132,
+    3152
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'h_ar' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-656/sk-732fff61fc87",
+   "family_index": 656,
+   "skeleton_name": "h_ar",
+   "model_indices": [
+    2700
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'h_ar' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-657/sk-71d9082a4aec",
+   "family_index": 657,
+   "skeleton_name": "h_te",
+   "model_indices": [
+    2701
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'h_te' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-658/sk-db99b08b5dcd",
+   "family_index": 658,
+   "skeleton_name": "e_me",
+   "model_indices": [
+    2703
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'e_me' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-659/sk-802ce9e56330",
+   "family_index": 659,
+   "skeleton_name": "h_vo",
+   "model_indices": [
+    2705
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'h_vo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-660/sk-3cf39d8a9d5c",
+   "family_index": 660,
+   "skeleton_name": "h_sv",
+   "model_indices": [
+    2708,
+    2709
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'h_sv' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-661/sk-12025d1e6a02",
+   "family_index": 661,
+   "skeleton_name": "teo-",
+   "model_indices": [
+    2710
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'teo-' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-662/sk-905c3a84a384",
+   "family_index": 662,
+   "skeleton_name": "m_lh",
+   "model_indices": [
+    2714,
+    2715
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'm_lh' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-663/sk-611b4cdf7480",
+   "family_index": 663,
+   "skeleton_name": "h_ma",
+   "model_indices": [
+    2716,
+    2717,
+    2718
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'h_ma' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-664/sk-c57263e18137",
+   "family_index": 664,
+   "skeleton_name": "kobo",
+   "model_indices": [
+    2722,
+    2723
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'kobo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-665/sk-805bc4836924",
+   "family_index": 665,
+   "skeleton_name": "gras",
+   "model_indices": [
+    2724
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'gras' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-666/sk-0f5701df0d88",
+   "family_index": 666,
+   "skeleton_name": "m_cl",
+   "model_indices": [
+    2725,
+    2726,
+    2727
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'm_cl' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-667/sk-226b94c907c7",
+   "family_index": 667,
+   "skeleton_name": "elv_",
+   "model_indices": [
+    2728
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'elv_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-668/sk-d9404d4679c1",
+   "family_index": 668,
+   "skeleton_name": "seka",
+   "model_indices": [
+    2729
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'seka' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-669/sk-dc26acb6b55c",
+   "family_index": 669,
+   "skeleton_name": "m_ik",
+   "model_indices": [
+    2730,
+    2731
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'm_ik' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-671/sk-ea2fdd7c41a8",
+   "family_index": 671,
+   "skeleton_name": "h_au",
+   "model_indices": [
+    2733
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'h_au' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-672/sk-87e809b7d315",
+   "family_index": 672,
+   "skeleton_name": "seka",
+   "model_indices": [
+    2734
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'seka' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-673/sk-5d8486fe74d5",
+   "family_index": 673,
+   "skeleton_name": "blil",
+   "model_indices": [
+    2735
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'blil' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-674/sk-b75990a91451",
+   "family_index": 674,
+   "skeleton_name": "gold",
+   "model_indices": [
+    2736
+   ],
+   "class": "object",
+   "basis": "skeleton name 'gold' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-675/sk-fa81146764ec",
+   "family_index": 675,
+   "skeleton_name": "hd",
+   "model_indices": [
+    2740
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'hd' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-676/sk-d87696959c27",
+   "family_index": 676,
+   "skeleton_name": "h_mo",
+   "model_indices": [
+    2741
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'h_mo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-677/sk-28b275885e5f",
+   "family_index": 677,
+   "skeleton_name": "gold",
+   "model_indices": [
+    2744,
+    2752
+   ],
+   "class": "object",
+   "basis": "skeleton name 'gold' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-678/sk-c23ee1130543",
+   "family_index": 678,
+   "skeleton_name": "e_me",
+   "model_indices": [
+    2745
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'e_me' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-679/sk-10726064612e",
+   "family_index": 679,
+   "skeleton_name": "typh",
+   "model_indices": [
+    2748
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'typh' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-680/sk-392cb1adc157",
+   "family_index": 680,
+   "skeleton_name": "gold",
+   "model_indices": [
+    2750
+   ],
+   "class": "object",
+   "basis": "skeleton name 'gold' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-684/sk-f245f562961d",
+   "family_index": 684,
+   "skeleton_name": "outp",
+   "model_indices": [
+    2778
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'outp' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-685/sk-82721f997ea0",
+   "family_index": 685,
+   "skeleton_name": "saku",
+   "model_indices": [
+    2779
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'saku' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-689/sk-2b4cd8d22d18",
+   "family_index": 689,
+   "skeleton_name": "ship",
+   "model_indices": [
+    2784
+   ],
+   "class": "object",
+   "basis": "skeleton name 'ship' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-690/sk-b1122e322f66",
+   "family_index": 690,
+   "skeleton_name": "part",
+   "model_indices": [
+    2785
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'part' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-691/sk-81df5c0d6179",
+   "family_index": 691,
+   "skeleton_name": "isu",
+   "model_indices": [
+    2786
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'isu' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-692/sk-5360727f6d8c",
+   "family_index": 692,
+   "skeleton_name": "skil",
+   "model_indices": [
+    2787
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'skil' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-693/sk-7ed6f45d7b00",
+   "family_index": 693,
+   "skeleton_name": "mons",
+   "model_indices": [
+    2788
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'mons' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-694/sk-170a264c641d",
+   "family_index": 694,
+   "skeleton_name": "komo",
+   "model_indices": [
+    2790,
+    2791
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'komo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-695/sk-2f52c5e44640",
+   "family_index": 695,
+   "skeleton_name": "komo",
+   "model_indices": [
+    2792,
+    2793
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'komo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-696/sk-f3504834936a",
+   "family_index": 696,
+   "skeleton_name": "toum",
+   "model_indices": [
+    2796
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-697/sk-3304afb5069e",
+   "family_index": 697,
+   "skeleton_name": "eeze",
+   "model_indices": [
+    2798
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'eeze' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-698/sk-3c69f96b1c95",
+   "family_index": 698,
+   "skeleton_name": "kizu",
+   "model_indices": [
+    2799
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'kizu' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-699/sk-b2557e0faf95",
+   "family_index": 699,
+   "skeleton_name": "tick",
+   "model_indices": [
+    2800
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'tick' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-700/sk-d61e2e5156d6",
+   "family_index": 700,
+   "skeleton_name": "komo",
+   "model_indices": [
+    2801
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'komo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-701/sk-8b8bbe8b0bbf",
+   "family_index": 701,
+   "skeleton_name": "kasa",
+   "model_indices": [
+    2802
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'kasa' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-702/sk-2b89965f809e",
+   "family_index": 702,
+   "skeleton_name": "fuu_",
+   "model_indices": [
+    2803
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'fuu_' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-706/sk-9dc091a9b74d",
+   "family_index": 706,
+   "skeleton_name": "tar_",
+   "model_indices": [
+    2807
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'tar_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-707/sk-8c47878a19d2",
+   "family_index": 707,
+   "skeleton_name": "komo",
+   "model_indices": [
+    2808
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'komo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-708/sk-45afc783ea4e",
+   "family_index": 708,
+   "skeleton_name": "komo",
+   "model_indices": [
+    2810
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'komo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-709/sk-14bdae4f4b2a",
+   "family_index": 709,
+   "skeleton_name": "orth",
+   "model_indices": [
+    2811
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'orth' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-710/sk-7e0fd84ff510",
+   "family_index": 710,
+   "skeleton_name": "soul",
+   "model_indices": [
+    2812
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'soul' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-711/sk-66faa12c4820",
+   "family_index": 711,
+   "skeleton_name": "hdkc",
+   "model_indices": [
+    2813
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'hdkc' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-714/sk-d91ead77cb77",
+   "family_index": 714,
+   "skeleton_name": "bed_",
+   "model_indices": [
+    2816
+   ],
+   "class": "object",
+   "basis": "skeleton name 'bed_' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-715/sk-7d1dba3690ab",
+   "family_index": 715,
+   "skeleton_name": "bonn",
+   "model_indices": [
+    2817
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'bonn' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-716/sk-74aabea8c38e",
+   "family_index": 716,
+   "skeleton_name": "gglo",
+   "model_indices": [
+    2818
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'gglo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-717/sk-0be69780dd66",
+   "family_index": 717,
+   "skeleton_name": "gglo",
+   "model_indices": [
+    2819
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'gglo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-718/sk-1333bf848d2c",
+   "family_index": 718,
+   "skeleton_name": "gglo",
+   "model_indices": [
+    2820
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'gglo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-719/sk-8639aa3dba88",
+   "family_index": 719,
+   "skeleton_name": "gglo",
+   "model_indices": [
+    2821
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'gglo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-720/sk-b1f37c039b38",
+   "family_index": 720,
+   "skeleton_name": "gglo",
+   "model_indices": [
+    2822
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'gglo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-724/sk-f18b3772bc21",
+   "family_index": 724,
+   "skeleton_name": "warp",
+   "model_indices": [
+    2826,
+    2830
+   ],
+   "class": "object",
+   "basis": "skeleton name 'warp' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-725/sk-e7eea67614c2",
+   "family_index": 725,
+   "skeleton_name": "warp",
+   "model_indices": [
+    2827
+   ],
+   "class": "object",
+   "basis": "skeleton name 'warp' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-726/sk-2b4097245b6f",
+   "family_index": 726,
+   "skeleton_name": "book",
+   "model_indices": [
+    2828,
+    3188
+   ],
+   "class": "object",
+   "basis": "skeleton name 'book' matches object/item skeleton-name prefix"
+  },
+  {
+   "group_id": "family-727/sk-a50c53db340a",
+   "family_index": 727,
+   "skeleton_name": "komo",
+   "model_indices": [
+    2829
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'komo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-728/sk-e39d63146a9d",
+   "family_index": 728,
+   "skeleton_name": "fusu",
+   "model_indices": [
+    2831
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'fusu' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-729/sk-8085ebfb603a",
+   "family_index": 729,
+   "skeleton_name": "nyum",
+   "model_indices": [
+    2832
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'nyum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-730/sk-54f9c95c5608",
+   "family_index": 730,
+   "skeleton_name": "hahe",
+   "model_indices": [
+    2834
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'hahe' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-731/sk-7bdf32bd6014",
+   "family_index": 731,
+   "skeleton_name": "meik",
+   "model_indices": [
+    2835
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'meik' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-732/sk-932028b0ed92",
+   "family_index": 732,
+   "skeleton_name": "meik",
+   "model_indices": [
+    2836
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'meik' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-733/sk-5b5a66d617e6",
+   "family_index": 733,
+   "skeleton_name": "komo",
+   "model_indices": [
+    2837
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'komo' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-734/sk-41b6452cac9b",
+   "family_index": 734,
+   "skeleton_name": "outp",
+   "model_indices": [
+    2838,
+    2839
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'outp' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-735/sk-7c723f3a19d8",
+   "family_index": 735,
+   "skeleton_name": "choc",
+   "model_indices": [
+    2875
+   ],
+   "class": "pet",
+   "basis": "skeleton name 'choc' matches chocobo skeleton-name prefix"
+  },
+  {
+   "group_id": "family-736/sk-ef23dd1a5d07",
+   "family_index": 736,
+   "skeleton_name": "zuu",
+   "model_indices": [
+    2884,
+    2885
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'zuu' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-737/sk-5c58e52ff21a",
+   "family_index": 737,
+   "skeleton_name": "mame",
+   "model_indices": [
+    2888
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'mame' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-738/sk-f90776eb7d7b",
+   "family_index": 738,
+   "skeleton_name": "kiki",
+   "model_indices": [
+    2911,
+    2949,
+    3072
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'kiki' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-739/sk-2fdc0ed51847",
+   "family_index": 739,
+   "skeleton_name": "mimi",
+   "model_indices": [
+    2912,
+    2956
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'mimi' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-740/sk-c125c52ec712",
+   "family_index": 740,
+   "skeleton_name": "shee",
+   "model_indices": [
+    2914,
+    2918,
+    2948
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'shee' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-741/sk-59097cbac970",
+   "family_index": 741,
+   "skeleton_name": "coka",
+   "model_indices": [
+    2916
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'coka' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-742/sk-857a06d0ace1",
+   "family_index": 742,
+   "skeleton_name": "moru",
+   "model_indices": [
+    2917,
+    2957
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'moru' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-745/sk-f2c8736d46a2",
+   "family_index": 745,
+   "skeleton_name": "car",
+   "model_indices": [
+    2921,
+    2968
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'car' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-746/sk-071cb2414a6a",
+   "family_index": 746,
+   "skeleton_name": "adam",
+   "model_indices": [
+    2925
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'adam' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-747/sk-b4c70941ea49",
+   "family_index": 747,
+   "skeleton_name": "adam",
+   "model_indices": [
+    2926
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'adam' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-749/sk-1801c6f0d9f4",
+   "family_index": 749,
+   "skeleton_name": "h_ho",
+   "model_indices": [
+    2932,
+    2938
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'h_ho' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-750/sk-3ed7764a295a",
+   "family_index": 750,
+   "skeleton_name": "h_mu",
+   "model_indices": [
+    2933
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'h_mu' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-751/sk-dacae5997977",
+   "family_index": 751,
+   "skeleton_name": "behe",
+   "model_indices": [
+    2937
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'behe' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-755/sk-d8a1e9d04b7c",
+   "family_index": 755,
+   "skeleton_name": "ryu_",
+   "model_indices": [
+    2944
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'ryu_' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-756/sk-b2bc29888287",
+   "family_index": 756,
+   "skeleton_name": "hum_",
+   "model_indices": [
+    3007,
+    3172,
+    3173,
+    3643
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'hum_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-757/sk-be3f1bee073d",
+   "family_index": 757,
+   "skeleton_name": "tar",
+   "model_indices": [
+    3008,
+    3153
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'tar' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-758/sk-cafe4bebd542",
+   "family_index": 758,
+   "skeleton_name": "elv_",
+   "model_indices": [
+    3009,
+    3169,
+    3170,
+    3578
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'elv_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-760/sk-33a89e3be554",
+   "family_index": 760,
+   "skeleton_name": "hum_",
+   "model_indices": [
+    3041
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'hum_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-761/sk-2664840a0d5f",
+   "family_index": 761,
+   "skeleton_name": "hum_",
+   "model_indices": [
+    3042,
+    3143
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'hum_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-762/sk-ee579f5cc735",
+   "family_index": 762,
+   "skeleton_name": "elv_",
+   "model_indices": [
+    3043
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'elv_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-763/sk-ed1036288547",
+   "family_index": 763,
+   "skeleton_name": "m_cl",
+   "model_indices": [
+    3055
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'm_cl' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-764/sk-9444cdfa94a0",
+   "family_index": 764,
+   "skeleton_name": "selh",
+   "model_indices": [
+    3094
+   ],
+   "class": "monster",
+   "basis": "skeleton name 'selh' matches monster-species skeleton-name prefix"
+  },
+  {
+   "group_id": "family-765/sk-e8a79af09f85",
+   "family_index": 765,
+   "skeleton_name": "huf_",
+   "model_indices": [
+    3102
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'huf_' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-766/sk-c2eccbccca4e",
+   "family_index": 766,
+   "skeleton_name": "shan",
+   "model_indices": [
+    3110
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'shan' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-767/sk-ed2e8de32b70",
+   "family_index": 767,
+   "skeleton_name": "h_ho",
+   "model_indices": [
+    3111,
+    3112
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'h_ho' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  },
+  {
+   "group_id": "family-768/sk-85eedc494b4d",
+   "family_index": 768,
+   "skeleton_name": "tar",
+   "model_indices": [
+    3140
+   ],
+   "class": "player-race",
+   "basis": "skeleton name 'tar' matches race skeleton-name prefix"
+  },
+  {
+   "group_id": "family-769/sk-c1481d3ce60c",
+   "family_index": 769,
+   "skeleton_name": "toum",
+   "model_indices": [
+    3500,
+    3501,
+    3502,
+    3503,
+    3504,
+    3505,
+    3506,
+    3507,
+    3508,
+    3509,
+    3510,
+    3511,
+    3512,
+    3513,
+    3514,
+    3515,
+    3516,
+    3517,
+    3518,
+    3519,
+    3520,
+    3521,
+    3522,
+    3523,
+    3524,
+    3525,
+    3526,
+    3527,
+    3528,
+    3529,
+    3530,
+    3531,
+    3532,
+    3533,
+    3534,
+    3535,
+    3536,
+    3537,
+    3538,
+    3539,
+    3540,
+    3541,
+    3542,
+    3543,
+    3544,
+    3545,
+    3546,
+    3547,
+    3548,
+    3549,
+    3550,
+    3551,
+    3552,
+    3553,
+    3554,
+    3555,
+    3556,
+    3557,
+    3558,
+    3559,
+    3560,
+    3561,
+    3562,
+    3563
+   ],
+   "class": "unknown",
+   "basis": "skeleton name 'toum' has no static class rule; no fixture actor; model indices alone have no class table in repo"
+  }
+ ]
+}

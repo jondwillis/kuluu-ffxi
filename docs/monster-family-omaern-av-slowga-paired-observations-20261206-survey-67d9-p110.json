@@ -1,0 +1,27 @@
+{
+ "beads": ["kuluu-next-w7r7", "kuluu-next-obdg.2"],
+ "actor": "survey-67d9-p110",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "pin 4cb22de1 baseline (--reference-root reference/xi-on-anything), game 30261102_0, control port 54400, window 1280x720",
+  "kuluu": "target/debug/kuluu sha256 e73dae38dabc6b559ca53dd166d56e00d2ec0019819ec3b0a6a9b2c82403d43d (same executable as survey-67d9-p108), --graphics-profile saved, key-drive 54401",
+  "accounts": "xssv3ref1114 (Surveythrr) and xssv3nat1114 (Surveythrn) from synthetic_provider.py local 0 creds",
+  "note": "The first two Kuluu launches lost the session to the 60 s pending window on first zone-in (login failed, Disconnected from server); the third launch after 80 s zoned in."
+ },
+ "method": "Both characters at !pos 133 -0.5 718 33 (Al'Taieu), setUnkillable(true). Kill loop over zone ids with DisallowRespawn, 12 s wait, !spawnmob, NO_MOVE and setUnkillable, setPos 9 yalms ahead. Capture of both windows at once with capture_windows.py at 8 to 10 fps. Contact sheets in build/survey-67d9-p110/ (git-ignored).",
+ "absolute_virtue_slowga": {
+  "mob": "Absolute_Virtue 16912876 (model 1378)",
+  "trigger": "!exec GetMobByID(16912876):castSpell(357, player) three times, 7.5 s apart, one 26 s capture at about 10 fps on both clients",
+  "result": "matched. In all three casts both clients draw the same thin polearm blade, swept to the left at the start of each cast, raised and swung during the cast, then back beside the body. Pose sequence per cast is the same in 16 frames sampled at 0.5 s; cast chat lines, spell effect ring and resist lines appear in both. Kuluu draws the spear in each cast (the p108 miss did not repeat). Brightness-threshold counts of the top-left region peak at the same cast starts in both (about 5.0 s, 13.0 s, 21.0 s), offset under 0.5 s. The p108 'red' polearm colour is a lighting effect and is not a separate prop.",
+  "decision": "Slowga row matched; no needs-fix Bead."
+ },
+ "families": {
+  "Omaern_bst (16912473, model 1368)": "matched: idle, approach, melee, player hits and death (corpse with spread blades on the ground, Om'aern falls line) in both clients. The server summons Aern's Xzomit as a pet in both, so frames show the pet beside the target in damage and death.",
+  "Omaern_drg (16912474, model 1369)": "matched: spear pose idle, approach, melee, damage and death in both clients, with Aern's Wynav pet in both.",
+  "Omaern_drk (16912490, model 1370)": "matched: idle, approach, melee, Absorb-CHR cast, damage and death in both clients, with Aern's Wynav pet in both.",
+  "Omaern_blm (16912500, model 1371)": "matched on model and pose: idle, approach, Burst and Blizzaga-line casts, damage and death in both clients. Burst spell effect draws differently (reference shows a green lightning column and brighter flash); spell visuals are outside this family row and were not scored."
+ },
+ "cleanup": "Clients ended by SIGTERM of own PIDs. Characters restored with UPDATE. Local slot 0 lock released. Pair, reference-port and key-drive leases and the reservation released."
+}
