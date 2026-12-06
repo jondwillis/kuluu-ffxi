@@ -408,3 +408,13 @@ Summary: 74 zones, 146 species. 28 species paired (7 zones fully paired). 107 sp
 - Fixture stop: the reference client lost its server connection (FFXI-4001) in the alexander 27 chase phase. Alexander is not scored.
 - Not run: alexander 27 (Alzadaal), qiqirn 1581, triple_cog 1820, al_zahbi destroyer 1784. Re-run them with a fresh reference client, then continue upward.
 - A group took about 2.5 min once the fixture ran.
+
+## 26. Model variants from p140 and p141 lists (survey-67d9-p143, 2026-12-06)
+
+- Evidence: `docs/monster-family-variants-paired-observations-20261206-survey-67d9-p143.json`. Label `synthetic provider (not LSB-produced behaviour)`.
+- 14 variants paired through synmob in Cirdas Caverns 270 on local slot 0, one seed and one restart: blue_sahagin 3184 and 3571, bomb 283, warrior 3567, wamoura 1809, general 3572, snapweed 2551, 2552 and 2704, mosquito 2922, craklaw 2556 and 2557, shadow 64 and 200. Drop them from the remaining list.
+- Matched: blue_sahagin 3184, bomb 283, snapweed 2552, snapweed 2704.
+- Different, `kuluu-next-w7r7.29` (black quad beside the body): blue_sahagin 3571, warrior 3567, general 3572.
+- Different, `kuluu-next-w7r7.32` (white hit silhouette): wamoura 1809, snapweed 2551, mosquito 2922, craklaw 2556 and 2557, shadow 64 and 200.
+- Not run: p140 variants 2506, 2507, 1384, 1385, 2611, 2103, 2541, 2561 and other variants listed in section 23.
+- The first Kuluu session dropped to the launcher ("no server packets for 60s") on the first zone hop. Kuluu alone was relaunched after 90 s.
