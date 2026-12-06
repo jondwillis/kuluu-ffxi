@@ -5450,6 +5450,28 @@
    "evidence": "docs/monster-family-escha-ruaun-paired-observations-20261206-survey-67d9-p122.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main dcbcc40c), survey-67d9-p122 2026-12-06",
    "reason_class": null,
    "reason": "Same small winged porxie, hover, cast effects on the player, damage lines and fall on death in both clients."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bird (Akbaba): slow walk without enmity (pathTo 8 yalms, dense 30 fps)",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w178.json; frames build/survey-131d-w178 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w178 2026-12-06",
+   "reason": "Akbaba at 3.9 yalms is readable in both clients. Both show it flap and fly across the view in the same direction during the 9 s walk, ending near the player's right side. Kuluu draws it a little higher and the cameras differ slightly (open-loop pitch), and Kuluu offsets carry about 1 s of error."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bird (Akbaba): death reaction and despawn (setHP 0, dense 30 fps, 28 s)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w178.json; frames build/survey-131d-w178 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w178 2026-12-06",
+   "reason": "Both clients show the bird fall to the ground in about 2 s and lie there. At despawn the reference body dissolves to a brown translucent shape from about 16.4 s and is gone by about 17.4 s. Kuluu keeps it opaque red to about 18.8 s and removes it in one frame with no fade. Absolute timing is inside the Kuluu offset error; the missing fade is the difference."
   }
  ]
 }
