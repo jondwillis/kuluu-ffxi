@@ -2984,6 +2984,74 @@
    ],
    "evidence": "docs/config-damage-display-effects-paired-observations-20261206-survey-131d-w194.json (survey-131d-w194, pin 4cb22de1, game 30261102_0, baseline; local LSB slot, !synpin mob)",
    "reason": "Reference: hit lines, no popup in 167 frames. Kuluu: hit lines and floating number 19. The Log popup gate is missing (vxne.38)."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Misc.: Damage Display Both shows a monster's hit and miss popups and lines on a non-party PC to the observer",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.26",
+   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider)",
+   "reason": "Mob on a third PC, reference and Kuluu both observing: popups plus hit and miss lines in both clients."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Misc.: Damage Display Screen shows a monster's popups on a non-party PC and keeps its hit and miss lines out of the log",
+   "status": "different",
+   "bead": "kuluu-next-vxne.9.1",
+   "reason_class": "needs-fix",
+   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider)",
+   "reason": "Reference: popups, no line. Kuluu: popups and the hit and miss lines printed. Missing Screen consumer."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Misc.: Damage Display Log shows a monster's hit and miss lines on a non-party PC and no popups",
+   "status": "different",
+   "bead": "kuluu-next-vxne.38",
+   "reason_class": "needs-fix",
+   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider)",
+   "reason": "Reference: lines, no popup in 209 frames. Kuluu observing a victim draws Miss! popups in 5 events. Missing Log consumer."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Misc.: Damage Display Both shows party hit and monster swings on a party member as popups and lines",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.26",
+   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider)",
+   "reason": "Party of third PC, R and K: Party->monster and Monster->party. Both clients draw popups and lines of modes 25, 32 and 33."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Misc.: Damage Display Screen shows party hit and monster swings on a party member as popups and keeps their lines out of the log",
+   "status": "different",
+   "bead": "kuluu-next-vxne.9.1",
+   "reason_class": "needs-fix",
+   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider)",
+   "reason": "Reference: popups, no party lines. Kuluu: popups and lines of modes 25 and 33. Missing Screen consumer."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Misc.: Damage Display Log shows party hit and monster swings on a party member as lines and no popups",
+   "status": "different",
+   "bead": "kuluu-next-vxne.38",
+   "reason_class": "needs-fix",
+   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider)",
+   "reason": "Reference: lines, no popup. Kuluu draws popups in 5 events. Missing Log consumer."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Misc.: Damage Display with a player-vs-player damage event (Party->you, Party->party, Party->non-party PC, Non-party PC->you) shows popup and line by relation",
+   "status": "missing",
+   "bead": "kuluu-next-vxne.53",
+   "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider)",
+   "reason": "Unobserved. GM takeDamage from a third PC changes HP but sends no battle action, so neither client shows a popup or line. An LSB duel route is unknown; needs a Ballista or Conflict fixture. Reason class undecided until a PC-vs-PC route reaches the consumer.",
+   "reason_class": "undecided"
   }
  ]
 }

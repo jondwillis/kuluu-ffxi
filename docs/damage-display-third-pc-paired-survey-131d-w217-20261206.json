@@ -1,0 +1,85 @@
+{
+ "beads": ["kuluu-next-vxne.9.1", "kuluu-next-vxne.26", "kuluu-next-vxne.38", "kuluu-next-vxne.53"],
+ "worker": "survey-131d-w217",
+ "date": "2026-12-06",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, game 30261102_0, run-reference.py --reference-profile baseline --reference-root build/reference-november (reference/xi-on-anything has no runtime.json on this host) --window 1280x720, control port 54811",
+  "kuluu": "target/debug/kuluu (existing build, not rebuilt), run-client.py minimal-ui 30 FPS, key-drive 54812, agent socket /tmp/w217k.sock",
+  "third_pc": "headless_partner.py launch, Surveysixr (char 20, account sv6ref1114 private slot copy), agent socket /tmp/w217h.sock; it launched after host_capacity check admitted (about 5 min wait)",
+  "server": "local LSB slot 3 (synthetic_provider.py local any lock acquire), host MacBookPro; mobs pinned with !synpin are synthetic provider (not LSB-produced behaviour)",
+  "characters": "Surveyfour 15 (reference, R) and Surveyfoun 16 (Kuluu, K) of leased pair sv4ref1114/sv4nat1114, plus H = Surveysixr 20, all gmlevel 5 at West Ronfaure 147 -49.7 116 (zone 100)",
+  "capture": "reference: capture_windows.py pid 12 fps scale 0.5 (about 14.8 fps); Kuluu: capture_keydrive.py 8 fps; reference lines from control chat_log, Kuluu lines from agent chat_line events; popups scored by a colour detector plus contact sheets. Frames in build/survey-131d-w217/cells (local, not committed)."
+ },
+ "method": "Mobs: 17187262 (A, K victim), 17187261 (B), 17187260 (C, a Carrion Worm). Each was pinned 3 yalms in front of its own commander with !synpin, then setAutoAttackEnabled(true) and updateEnmity(player) from the victim's own socket. For H as victim both clients were observers at once (non-party). Damage Display was set on each client through Config > Misc. with the underline checked by screenshot before each cell. Party: H sent party_invite to R and K, R used /join, K party_respond. H melee: engage on mob C. 14 to 16 s per cell.",
+ "cells": [
+  {
+   "id": "log-monster-to-nonparty-pc-reference-observer",
+   "settings": "Damage Display Log, Effects all OFF, K victim of mob A, R observes (non-party)",
+   "reference": "Hit and miss lines in the log (modes 40 and 41), no popup in 209 frames.",
+   "kuluu": "Victim K own view: Miss! popups in 3 events plus lines (Monster->you under Log).",
+   "verdict": "different, needs-fix kuluu-next-vxne.38"
+  },
+  {
+   "id": "log-monster-to-nonparty-pc-kuluu-observer",
+   "settings": "Damage Display Log, mob B on R, K observes",
+   "reference": "Victim R own view: lines (modes 28 and 29), no popup in 209 frames.",
+   "kuluu": "Observer K: 'The Forest Funguar misses Surveyfour.' lines and Miss! popups in 5 events.",
+   "verdict": "different, needs-fix kuluu-next-vxne.38 (Log drawn popups for another PC's victim)"
+  },
+  {
+   "id": "screen-monster-to-nonparty-pc",
+   "settings": "Damage Display Screen, mob C on H, R and K both observe, H not in a party with either",
+   "reference": "Popups (3 events, 209 frames) and no hit or miss line after the pin (chat_log ends at the despawn echo).",
+   "kuluu": "Popups in 3 events and 5 lines printed: 'The Carrion Worm hits Surveysixr for 1 point of damage.' and 4 'misses Surveysixr.'",
+   "verdict": "different, needs-fix kuluu-next-vxne.9.1"
+  },
+  {
+   "id": "both-monster-to-nonparty-pc",
+   "settings": "Damage Display Both, same fixture",
+   "reference": "Popups in 3 events, lines modes 40 and 41.",
+   "kuluu": "Popups in 3 events, lines 'hits' (1 or 3 damage) and 'misses'.",
+   "verdict": "matched"
+  },
+  {
+   "id": "both-party-both-directions",
+   "settings": "Damage Display Both; H leader of a party with R and K; H melee on mob C (Party->monster) and mob C swings at H (Monster->party)",
+   "reference": "Popups in 2 events plus lines of modes 25, 32 and 33.",
+   "kuluu": "Popups in 2 events plus lines of the same modes 25, 32 and 33.",
+   "verdict": "matched"
+  },
+  {
+   "id": "screen-party-both-directions",
+   "settings": "Damage Display Screen, same party fixture",
+   "reference": "Popups in 4 events, no party hit, miss or damage line in chat_log.",
+   "kuluu": "Popups in 4 events and lines printed (mode 25 hits and a miss, mode 33 misses).",
+   "verdict": "different, needs-fix kuluu-next-vxne.9.1"
+  },
+  {
+   "id": "log-party-both-directions",
+   "settings": "Damage Display Log, same party fixture",
+   "reference": "Lines (modes 25, 32, 33), no popup (one white burst in frames 160 to 162 was a Dia-class spell ring, not a number).",
+   "kuluu": "Lines and popups in 5 events.",
+   "verdict": "different, needs-fix kuluu-next-vxne.38"
+  },
+  {
+   "id": "both-npparty-monster-on-third-pc",
+   "settings": "Damage Display Both, Effects Non-party PC -> monster ON on both (screenshots), all three non-party; H melee on mob C",
+   "reference": "Popups in 4 events and lines (mode 40 and 41).",
+   "kuluu": "Popups in 6 events and lines.",
+   "verdict": "matched (row gates neither popup nor line; a second observation beside survey-131d-w194)"
+  },
+  {
+   "id": "pc-to-pc-cells",
+   "settings": "Party->you, Party->party, Party->non-party PC, Non-party PC->you: H sends !exec GetPlayerByName('Surveyfoun'):takeDamage(5,player,xi.attackType.MAGICAL,xi.damageType.FIRE) three times in Both, both clients observing",
+   "reference": "No popup in 209 frames and no battle line.",
+   "kuluu": "No popup in 112 frames and no battle line; the party member HP percent dropped (hp_pct 21).",
+   "verdict": "unobserved: takeDamage changes HP but sends no battle action, so it never reaches the Damage Display consumer. No LSB duel route exists on the local slot; Ballista or Conflict needs a new fixture."
+  }
+ ],
+ "stray_changes_restored": "Config navigation misfired once on the reference: a stray Enter and two Right presses landed on Misc. 2 (Clipping Plane, Footstep Effects page) and once on Misc. Effects row Non-party PC -> you was toggled and toggled back. Damage Display ended on Both and every Effects row OFF on both clients, verified by screenshot. The reference clipping plane slider may have moved; the reference user directory is private to this launch.",
+ "tool_notes": "Reference config readback config.damage_display returned null on this host; Kuluu pair_drive state returns no reply for entities and chat (kuluu-next-j48h). Reference config menu keeps its cursor per page, so a deterministic sequence is: subtract (opens Party), right (page 2 same row = Config), Enter, Enter (Misc. when the list cursor was last on Misc.), then Left or Right and Enter, then Escape four times with 1.2 s spacing. A Kuluu k.sh through slash_line failed silently after menus; use the agent chat command.",
+ "not_run": [
+  "Cells above that use Monster->you (K victim) for Screen and Both were not repeated beyond the existing p52 and w116 rows",
+  "Non-party PC->you and every PC->PC cell: no route that reaches the consumer"
+ ]
+}
