@@ -2935,6 +2935,11 @@ mod tests {
         assert_eq!(app.world().resource::<ChaseCamera>().seat_rise, 0.0);
     }
 
+    /// A floor farther below the seed than `GROUND_SEED_FAR_DOWN_REACH` (64.85) does not
+    /// catch it. The reference bound is the Zeruhn scan; the Gustaberg plateau case is
+    /// the same floorless outcome with the floor above.
+    const FLOORLESS_SLAB_BELOW_SEED: f32 = 66.0;
+
     #[test]
     fn floorless_placement_holds_height_and_ignores_travel() {
         let (mut app, mut commands) = movement_app();
@@ -2944,7 +2949,7 @@ mod tests {
             scene.snapshot.self_pos.pos.z = 0.0;
             kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot)
         };
-        app.insert_resource(zone_slab_collision(-62.0, file_id));
+        app.insert_resource(zone_slab_collision(-FLOORLESS_SLAB_BELOW_SEED, file_id));
         app.world_mut()
             .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
             .file_id = file_id;
