@@ -1,0 +1,37 @@
+{
+ "beads": ["kuluu-next-9wsn.1"],
+ "actor": "impl-zer-w69",
+ "date": "2026-12-05",
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de, build/reference-november, baseline profile, --skip-agreement, char Surveythrr (account sv3ref1114), control port 54990",
+  "game": "build/game-installs/30261102_0",
+  "server": "ephemeral local server slot 0 (ports 57431/57430/57001), credentials converted with synthetic_provider.py local 0 creds",
+  "host": "MacBookPro.lan",
+  "kuluu": "not launched (reference-only scan)",
+  "read": "actor position floats at actor+0x678/0x67c/0x680 (x, height, z) through the control Lua bridge, same as impl-mix-w68"
+ },
+ "method": "Zeruhn Mines zone 172, floor height 5.5 at x -100 z -25. For each gap: !pos -100 (5.5-gap) -25 172, 12 s wait, read, numpad8 hold 2000 ms, 4 s wait, read. Wire y grows downward, so a floor below is a smaller asked y. Snapped = height reads 5.5 at 12 s and walking follows the floor (about 4.6 to 5.0); held = height stays at the asked y and the walk moves nothing.",
+ "rows": [
+  {"gap_below": 14.0, "asked_y": -8.5, "before": 5.5, "after": [-89.82, 4.576, -24.98], "result": "snapped"},
+  {"gap_below": 25.0, "asked_y": -19.5, "before": 5.5, "after": [-89.84, 4.583, -24.98], "result": "snapped"},
+  {"gap_below": 30.0, "asked_y": -24.5, "before": 5.5, "after": [-110.26, 4.995, -25.01], "result": "snapped"},
+  {"gap_below": 40.0, "asked_y": -34.5, "before": 5.5, "after": [-110.26, 4.995, -25.01], "result": "snapped"},
+  {"gap_below": 60.0, "asked_y": -54.5, "before": 5.5, "after": [-110.24, 4.998, -25.01], "result": "snapped"},
+  {"gap_below": 62.5, "asked_y": -57.0, "before": 5.5, "after": [-110.23, 4.998, -25.01], "result": "snapped"},
+  {"gap_below": 63.75, "asked_y": -58.25, "before": 5.5, "after": [-110.24, 4.997, -25.01], "result": "snapped"},
+  {"gap_below": 64.4, "asked_y": -58.9, "before": 5.5, "after": [-110.23, 4.999, -25.01], "result": "snapped"},
+  {"gap_below": 64.7, "asked_y": -59.2, "before": 5.5, "after": [-110.25, 4.997, -25.01], "result": "snapped"},
+  {"gap_below": 65.0, "asked_y": -59.5, "before": -59.5, "after": [-100, -59.5, -25], "result": "held"},
+  {"gap_below": 70.0, "asked_y": -64.5, "before": -64.5, "after": [-100, -64.5, -25], "result": "held"},
+  {"gap_below": 80.0, "asked_y": -74.5, "before": -74.5, "after": [-100, -74.5, -25], "result": "held"},
+  {"gap_below": 100.0, "asked_y": -94.5, "before": -94.5, "after": [-100, -94.5, -25], "result": "held"}
+ ],
+ "result": {
+  "reference_far_below_limit": "between 64.7 (last snap) and 65.0 (first hold) yalm below the floor; consistent with a limit of about 65 yalm. Bisection interval 0.3 yalm.",
+  "unbounded": false,
+  "single_samples": "each gap was sampled once; 65.0 held once, 64.7 snapped once. The 0.3 yalm interval is below the 0.5 yalm target.",
+  "not_checked": "other columns and floors; a different column was not needed because the limit is bounded here. The limit may be a different distance at columns with other floor heights."
+ },
+ "reading": "Kuluu GROUND_SEED_FAR_DOWN_REACH 14.0 is far too short: the reference far-below snap reach is about 65 yalm at Zeruhn column (-100,-25), not 14. Combined with impl-mix-w68 (snap at every gap 14.0 to 20.0), Kuluu needs a far-below reach of about 65.",
+ "cleanup": "Reference exited after /shutdown (control port 54990 not listening, no process). Local server slot 0 released; account, reference-port, and host reservation leases released."
+}
