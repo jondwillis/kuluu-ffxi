@@ -2764,6 +2764,22 @@
    "bead": "kuluu-next-f6s0.27.69.2",
    "evidence": "docs/einherjar-expiry-survey-67d9-p100-20261205.json (survey-67d9-p100; local lock slot 1, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0) observations.expiry_8071_8082 and event_4_and_return",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar event 3 update reply p0=39 p7=1: both clients send the update, no key item line 8059 follows and the chamber entry proceeds (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.5",
+   "evidence": "docs/einherjar-event3-8059-survey-67d9-p102-20261205.json (survey-67d9-p102; local lock slot 0, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0) observations.event3_update_reply and line_8059",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar chamber 30 second warning 8075 (TIMEOUT_WARNING_SECONDS) in chat mode 141, GM-sent and natural (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.5",
+   "evidence": "docs/einherjar-event3-8059-survey-67d9-p102-20261205.json (survey-67d9-p102; local lock slot 0, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0) observations.warning_8075",
+   "identity": "november"
   }
  ]
 }
