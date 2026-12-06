@@ -1,0 +1,80 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18"
+ ],
+ "actor": "survey-67d9-p144",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54900",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 54901",
+  "accounts": "xsjwref1102 (Shadecheck) and xsjwnat1102 (Shadenative), leased pair jwref1102 and jwnat1102, local slot 0 credentials",
+  "notes": [
+   "One synmob seed in Cirdas Caverns (270) and one map restart before any client launched; model changed per group with UPDATE mob_pools SET modelid WHERE poolid=990270, both clients re-zoned through 230 between groups.",
+   "The reference client showed FFXI-4001 (connection timed out) during the tether 2823 chase phase on the first launch. Both own PIDs were shut down, 90 s passed, both clients were relaunched once and tether 2823 re-run; the reference showed FFXI-4001 again from its first capture. Stopped per the repeat rule; tether 2823 is not scored.",
+   "Alexander 27 and iron_giant 2138 death windows: the reference removes the body within 16 s, Kuluu keeps it. Alexander 1834 kept the body in both clients. Timing varies between groups, so w7r7.12 is cited, not a new Bead.",
+   "destroyer 1784 (Al Zahbi) was not run: the model is already paired as the Al Zahbi troll 1784 row (different, kuluu-next-w7r7.32).",
+   "Both clients ended with /shutdown and PIDs confirmed gone. Local slot 0, leases and host reservation were released."
+  ]
+ },
+ "method": "Per group: zone-in, kill earlier corpses, synmob, NO_MOVE, setUnkillable(true), place at the listed distance, idle 3 s at 2 fps, chase 10 s, engage 8 s, death 16 s at 10 fps with capture_windows.py, crops in comp2.jpg (build/survey-67d9-p144/<group>/comp2.jpg, git-ignored). Four frames per phase compared by eye.",
+ "groups": {
+  "alexander27": {
+   "model": "alexander (Alzadaal Undersea Ruins Alexander_Strange_Happenings 17072277, synmob model 27, zone 270 stand-in)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.12",
+   "observation": "A large black armoured Alexander body with purple canisters at 12 yalms. Same body, chase arrival and melee burst in both clients. At death the reference fades the body with a blue light shaft and has removed it within 16 s; Kuluu keeps the opaque body for the whole 16 s (kuluu-next-w7r7.12, corpse lifecycle)."
+  },
+  "alexander1834": {
+   "model": "alexander (Alzadaal Undersea Ruins Alexander_Strange_Happenings 17072277, synmob model 1834, zone 270 stand-in)",
+   "status": "matched",
+   "reason_class": null,
+   "bead": "kuluu-next-w7r7",
+   "observation": "A large dark Alexander body with a round amber core at 12 yalms. Same body, chase arrival, melee with the red burst and a pale fade frame at death in both clients; both keep the body through the 16 s window. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18)."
+  },
+  "qiqirn1581": {
+   "model": "qiqirn (Alzadaal Undersea Ruins Qiqirn_Poulterer 17072130, synmob model 1581, zone 270 stand-in)",
+   "status": "matched",
+   "reason_class": null,
+   "bead": "kuluu-next-w7r7",
+   "observation": "A small brown qiqirn at 6 yalms. Same body, chase, melee with damage numbers, and the same body left at death in both clients. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18)."
+  },
+  "triple_cog1820": {
+   "model": "triple_cog (Alzadaal Undersea Ruins Apex_Archaic_Cogs 17072191, synmob model 1820, zone 270 stand-in)",
+   "status": "matched",
+   "reason_class": null,
+   "bead": "kuluu-next-w7r7",
+   "observation": "Three dark cogs with cyan caps at 9 yalms. Same cogs, chase, melee with the blue hit burst and the same collapsed cogs at death in both clients. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18)."
+  },
+  "dvergr1839": {
+   "model": "dvergr (Rakaznar Inner Court Powercrazed_Dvergr 17907838, synmob model 1839, zone 270 stand-in)",
+   "status": "matched",
+   "reason_class": null,
+   "bead": "kuluu-next-w7r7",
+   "observation": "A horned ogre-like body on a gold striped throne with orbiting skulls at 8 yalms. Same body, chase, melee and the same toppled pose at death in both clients. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18)."
+  },
+  "naraka2065": {
+   "model": "naraka (Rakaznar Inner Court Disheveled_Naraka 17908008, synmob model 2065, zone 270 stand-in)",
+   "status": "matched",
+   "reason_class": null,
+   "bead": "kuluu-next-w7r7",
+   "observation": "A dark green four-armed swordsman at 8 yalms. Same body, chase with the purple aura, melee burst and the same crouched collapse at death in both clients. The Synmob nameplate lingers in Kuluu (kuluu-next-w7r7.18)."
+  },
+  "iron_giant2138": {
+   "model": "iron_giant (Rakaznar Inner Court Ironclad_Animus 17908120, synmob model 2138, zone 270 stand-in)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.12",
+   "observation": "A small blue winged armoured body at 10 yalms. Same body, chase, melee burst and collapse pose in both clients. By the end of the 16 s death window the reference has removed the body and Kuluu still shows it lying on the ground (kuluu-next-w7r7.12, corpse lifecycle)."
+  },
+  "tether2823": {
+   "model": "unclassified (Rakaznar Inner Court Dimensional_Tether 17908122, synmob model 2823, zone 270 stand-in)",
+   "status": "not scored",
+   "observation": "Reference client hit FFXI-4001 twice (first launch and one relaunch). Kuluu alone draws a dark crystal pillar with a red wash at 6 yalms."
+  }
+ }
+}
