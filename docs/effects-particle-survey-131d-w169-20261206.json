@@ -1,0 +1,18 @@
+{
+ "survey": "survey-131d-w169",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-dwfc.5.3",
+ "setup": "ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november, --skip-agreement, Shadecheck; Kuluu debug build of main 1e4b86c3 (target/debug/kuluu), --fps-cap 60, Shadenative; shared xi-trial server (leased pair jwref1102/jwnat1102); both !pos 123.5 16 -288 9 (Pso'Xja); both characters KO'd by the Thousand Eyes during the trial, view of the empty room; trigger '!entityvisual brmn' (s2c 0x039 nil actors; Kuluu log shows 0x039 received)",
+ "reference_census_poll1": "reference_particle_census.py --id b164 --elements about every 0.22 s for 20 s (build/survey-131d-w169/poll1.json, scratch): brmp b164 (blmp, life 800) instance running, 1 live element, age cycling 0-800 before and after the trigger; brmn b164 instance 0 before the send, instance 1 running 1 and live 0 in every sample after it.",
+ "reference_census_poll2": {
+  "samples": 280,
+  "brmn_live_hits": 0
+ },
+ "kuluu_census": {
+  "samples_poll2_20ms": 1507,
+  "b164_generators_listed": 0,
+  "note": "Kuluu particle_census --id b164 returned no generator (no brmp or brmn instance, no elements) in 1507 samples at 20 ms plus 70 samples of poll1; the unfiltered census lists zone generators and routine instances (obi*, his0, gru*) but no b164."
+ },
+ "frames": "trig1 and trig2 bursts: reference burst_capture 25 fps (391 frames over 13 s), Kuluu key-drive capture_burst 30 fps (450 of 450 frames, 29.9 fps, max gap 169 ms) with window raised; 12 s after the brmn send both show only the empty room and the Thousand Eyes; no crhn or blmp mesh drawn in either (scratch frames not kept).",
+ "limits": "The reference element that the negative life ends on its first update was not caught in 350 reference samples (one birth per 198 frames, shorter than a sample); the reference proof is the running brmn instance with 0 live. Chat positional !pos does not take a rotation byte."
+}

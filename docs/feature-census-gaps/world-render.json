@@ -1437,13 +1437,16 @@
    "confidence": "exists",
    "scenario": "Negative-life generator b164 (scheduler brmn, zone 9) ends on its first update",
    "residual_of": "world-render: Negative-life particle generators end on their first update",
-   "state": "open: brmn is started only by event ROM3/0/75.DAT block 13 actor 16814528 event 0 (no known retail server trigger); trial route is LSB !entityvisual brmn (s2c 0x039), which Kuluu cannot decode yet",
-   "reachability": "xi-trial solo: !pos 123.5 16 -288 9, face (123.5,13,-295), !entityvisual brmn in each client; count crhn elements",
+   "state": "scored 2026-12-06 survey-131d-w169: !entityvisual brmn at Pso'Xja (xi-trial, 0x039 received by Kuluu): frames matched (no crhn drawn either side, 12 s); census differs (reference brmn instance running with 0 live and brmp b164 live 1, Kuluu holds no b164 instance; needs-fix dwfc.5.3). Evidence docs/effects-particle-survey-131d-w169-20261206.json.",
+   "reachability": "xi-trial solo: !pos 123.5 16 -288 9, !entityvisual brmn in each client; census --id b164 --elements",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "client-local"
    },
-   "needs": "kuluu-next-fk50.111"
+   "scorecard_rows": [
+    "world-render: Pso'Xja scheduler brmn (!entityvisual brmn, b164 negative-life crhn generator): 12 s dense frames after the trigger draw no crhn or blmp effect in either client",
+    "world-render: Pso'Xja b164 generator census after !entityvisual brmn: reference runs the brmn instance (and brmp b164 blmp live 1 ambient), Kuluu holds no b164 instance"
+   ]
   },
   {
    "family": "world-render",

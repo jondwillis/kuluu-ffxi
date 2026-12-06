@@ -4628,6 +4628,26 @@
    "reason_class": null,
    "reason": "survey-131d-w165 2026-12-06, synthetic provider (not LSB-produced behaviour): entity 17175343 (model 52) read st=2 at Vana 17:xx, st=0 at 07:36 to 08:xx after a paired !addtime crossing 07:00, and st=2 at 17:xx after a second crossing of 17:00. The reference entity list holds it while shown. Both clients drew no mesh or label in either state at 3.5 and 2 yalms. Both legs paired; the actor has an invisible qm model, so no drawn time-gated actor is captured yet.",
    "evidence": "docs/world-render-meriphataud-markings-clock-survey-131d-w165-20261206.json; ref 4cb22de1 baseline game 30261102_0"
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Pso'Xja scheduler brmn (!entityvisual brmn, b164 negative-life crhn generator): 12 s dense frames after the trigger draw no crhn or blmp effect in either client",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.5.3",
+   "evidence": "docs/effects-particle-survey-131d-w169-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu debug build of main 1e4b86c3; shared xi-trial server, chars Shadecheck/Shadenative; 2026-12-06",
+   "reason_class": null,
+   "reason": "Reference burst 25 fps and Kuluu key-drive burst 30 fps from the same !pos 123.5 16 -288 9 view: both show only the empty room and the Thousand Eyes for 12 s after the send, past one 198-frame period. Frame difference in the floor region is noise in both (reference mob label shimmer, Kuluu 3.8 mean diff bursts from the mob). No crhn element is drawn either side."
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Pso'Xja b164 generator census after !entityvisual brmn: reference runs the brmn instance (and brmp b164 blmp live 1 ambient), Kuluu holds no b164 instance",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.3",
+   "evidence": "docs/effects-particle-survey-131d-w169-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu debug build of main 1e4b86c3; shared xi-trial server, chars Shadecheck/Shadenative; 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Reference reference_particle_census.py --id b164: brmp instance 1 running with one live element all along (blmp, life 800); brmn instance 0 before the trigger, instance 1 running with 0 live in every one of about 350 samples after it, so the negative s16 life (-32268) ends each element on its first update (birth not caught between samples). Kuluu particle_census --id b164: no generator at all in 1577 samples, before or after 0x039 brmn (received per log), so neither the ambient brmp b164 nor the brmn instance exists. Frames match, so the visible row stays matched. dwfc.5.3 (read life as s16) plus the zone-routine start path; Kuluu would keep a crhn element about 32788 frames once brmn starts. Reason class needs-fix; the missing brmp b164 instance is carried on the same Bead until a split is needed."
   }
  ]
 }
