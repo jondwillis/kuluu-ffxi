@@ -1,0 +1,30 @@
+{
+  "beads": ["kuluu-next-dwfc.5.22", "kuluu-next-dwfc.5.18", "kuluu-next-dwfc.5.23"],
+  "actor": "research-cam-w49",
+  "date": "2026-12-05",
+  "provenance": "Static research of the FFXiMain recomp at reference pin 4cb22de. Guest addresses are from this listing; docs/furniture-camera-collision-research-20261202.md uses addresses 0x15d0 higher. Checked against the centre trial motion log in docs/cargo-ship-door-placement-paired-observations-impl-ship-w46-20261205.json (zone 47, RID rect _1b0).",
+  "door_boxes": "The zone loader (near 0x10174600, builder 0x10171930) turns each RID entry whose source starts with '_' into an 8-vertex, 12-triangle box: a unit cube scaled by size, turned by yaw and moved to position. It is inserted into each 4-yalm collision grid cell the footprint covers. An open door sets a skip bit on those grid records (0x10176dd0). Closed boxes are ordinary geometry for every segment test and floor/ceiling probe.",
+  "segment_test": "0x101815b0 -> 0x10169140 -> 0x1016b1d0. Pieces of at most 4 yalms, tested in order; the first piece with a hit wins. Within a piece the hit nearest the start wins. Two-sided triangles; only a segment parallel to the plane is skipped. 0 <= t < 1. No offset on the hit point.",
+  "free_camera_order": [
+    "Per tick (60/s): D = |look - eye|. D > 100: eye toward look by (D - 100) * 0.5. Else D > 6: toward look by (D - 6) * 0.012.",
+    "D < 3: eye away from look by (eye - look) * (3 - D) * 0.125.",
+    "Dh < 3 (horizontal, recomputed): eye x,z away along the unit horizontal vector by (3 - Dh) * 0.125; y kept.",
+    "After the ticks: segment look -> eye; hit H gives eye = H + 0.5 toward look.",
+    "Only if the eye moved > 0.01 since frame start: floor probe (eye 0.17 above floor), ceiling probe (0.17 below), then lateral test. Points at camera-local x +0.17 and -0.17. Test 1 from +0.17 to -0.17: eye local x = hit + 0.17. Test 2 from -0.17 to +0.17: eye local x = hit - 0.17, overriding. Both skipped when the hits coincide. Local +x = normalize(cross(world +y, look - eye)) in FFXI axes (y down) fits the log.",
+    "Segment look -> eye again; hit H gives eye = H + 0.2 toward look, with no clamp at the look point.",
+    "If the eye moved < 1e-4 since frame start, it snaps back to the frame-start eye."
+  ],
+  "replication": "A replay of these rules with only the _1b0 box reproduces the reference eye for centre-trial frames 1-6 to 4 decimals. Frame 1 ran 0 ticks; later frames ran 2 ticks each at 30 fps. Frame 1 is west face hit + 0.5, then test 2 places the eye 0.17 beyond the north face, then the final hit + 0.2 leaves it 0.15 from look. The steady state 0.01 outside the north face, 0.105 from look, is emergent; no 0.01 margin constant exists.",
+  "kuluu_differences": [
+    {"difference": "Camera BVH has no closed RID door boxes", "reason_class": "needs-fix"},
+    {"difference": "Lateral +/-0.17 test absent (keep_clearance is vertical only)", "reason_class": "needs-fix"},
+    {"difference": "hold_in_front clamps the final 0.2 step at the look point", "reason_class": "needs-fix"},
+    {"difference": "WALL_PAD 0.25 and CAMERA_MIN_DISTANCE 0.5 have no counterpart in the free-camera path", "reason_class": "undecided"}
+  ],
+  "unknowns": [
+    "Basis handedness is fixed by one trial only.",
+    "Offset trial (look outside the box, jamb triangles involved) not replayed.",
+    "Trail mode and the alternate/lock camera branch not specified.",
+    "Player placement push-out of 0.6 (dwfc.5.23) not traced."
+  ]
+}
