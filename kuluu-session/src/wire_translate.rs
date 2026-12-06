@@ -614,6 +614,9 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             param,
             mode,
         }),
+        AgentEvent::ZoneRoutineStart { key, zone_id } => {
+            Some(wire::ViewerEvent::ZoneRoutineStarted { key, zone_id })
+        }
         AgentEvent::ActorRoutineStart {
             caster_id,
             target_id,

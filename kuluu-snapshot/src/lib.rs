@@ -192,7 +192,8 @@ pub use self_chat::*;
 // v107: SceneSnapshot.roe_active_log - the Records of Eminence log (s2c 0x111).
 // v108: CharStats carries the master level block of s2c 0x061.
 // v109: ViewerEvent::ActorRoutineStarted - a server-started actor routine (s2c 0x038).
-pub const PROTOCOL_VERSION: u32 = 109;
+// v110: ViewerEvent::ZoneRoutineStarted - a server-started zone routine (s2c 0x039, no actor).
+pub const PROTOCOL_VERSION: u32 = 110;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3038,6 +3039,14 @@ pub enum ViewerEvent {
         zone_id: u16,
     },
 
+    /// Server-started zone routine (s2c 0x039 MAPSCHEDULOR with no actor named): run
+    /// Scheduler routine `key` from the DAT of `zone_id`. The renderer hosts it on the
+    /// local player (docs/s2c-039-mapschedulor-spec-20261206.md).
+    ZoneRoutineStarted {
+        key: FourCc,
+        zone_id: u16,
+    },
+
     VanaTimeSynced {
         game_time: u32,
     },
@@ -3795,7 +3804,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 109;
+        const VERSION: u32 = 110;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
