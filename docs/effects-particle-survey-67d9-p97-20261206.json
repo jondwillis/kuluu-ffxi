@@ -1,0 +1,27 @@
+{
+ "worker": "survey-67d9-p97",
+ "date": "2026-12-06",
+ "beads": ["kuluu-next-dwfc.5.3", "kuluu-next-dwfc.5.8", "kuluu-next-dwfc.5.13"],
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "pin 4cb22de baseline profile, game 30261102_0, control port 54971, FFXI_MOTIONLOG on",
+  "kuluu": "target/debug/kuluu built 2026-12-05 20:40 from main d46905d2 (contains f0b0f842 placement and fdf79657 camera fixes); copy in build/survey-67d9-p97/kuluu; run-client.py --menu-profile baseline --graphics-profile saved",
+  "server": "synthetic provider local slot 1 (not xi-trial), characters Surveythrr (reference, 13) and Surveythrn (Kuluu, 14), gmlevel 5"
+ },
+ "dwfc_5_13": {
+  "result": "skipped",
+  "reason": "survey-131d-w120 held the account pair for kuluu-next-dwfc.5.13 (lease note) on MacBookPro.lan at start; the synpin fixture (dwfc.5.25) is theirs to run."
+ },
+ "dwfc_5_3": {
+  "result": "skipped",
+  "reason": "No new route. survey-131d-w117 showed Kuluu holds no dis1 element (live 0), so the u16 life defect is not exercised there; the b164 branch needs kuluu-next-fk50.111 (s2c 0x039 decode). Static fix stays dwfc.5.3."
+ },
+ "dwfc_5_8_door_1b0": {
+  "setup": "'!zone 47' then '!pos 0.345 -8.0 -0.5 47' on both clients: both read the same pose (x 0.345, depth -0.5, height -7.163) and both show the same door-frame view inside the hold with the central leaf strip (build/survey-67d9-p97/d0_ref.png, d0_kuluu.png). Then '!pos 0.345 -8.0 1.5 47' (north, open deck, door on the right).",
+  "reference": "scripts/reference_target.py --index 40 targets the Cargo Ship Door (three entities carry the name; idx 40 is id 16969768, _1b0); one Enter opens the leaf (d2_ref.png). Plain Tab and /targetnpc did not target any door on the reference.",
+  "kuluu": "agent action talk target_id 16969768 target_index 40: entity_upserted with pos 0,0,0 and no pos; the leaf swings open within 3 s (k2_kuluu.png, compare k1_kuluu.png before). Tab at the first pose selected door idx 41 (id 16969769).",
+  "result": "unverified for the gap: both clients open a door leaf on target+Enter, but the walked routine is not identified (open versus into). The negative-delay stage is in 'into' (ModelRotation delay -5400). No routine trace exists on either client, so the signed-delay behaviour is not isolated.",
+  "next": "Read which scheduler routine name starts on the reference when the leaf opens (draw or routine log), and a Kuluu routine log of the same press. Without it the door leaf cannot attribute the fix. Gap stays open under dwfc.5.8."
+ },
+ "cleanup": "Local slot 1 released; leases released; clients shut down by PID."
+}
