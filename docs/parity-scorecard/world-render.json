@@ -8558,6 +8558,60 @@
    "needs": [
     "kuluu-next-w7r7.26"
    ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family humes (Balgas Dais Maat_mnk 17375257, synmob model 762, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-bottom-paired-observations-20261206-survey-67d9-p142.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p142 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A blue-clad human-sized figure at 6 yalms. Same body, chase, melee with the hit burst and the same kneel at death. In the damage phase one Kuluu frame draws the whole mob as a flat white or grey silhouette at the hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family mimic (Balgas Dais Coffer_OPlenty 17375770, synmob model 960, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.34",
+   "evidence": "docs/monster-family-bottom-paired-observations-20261206-survey-67d9-p142.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p142 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws a small dark treasure coffer at 5 yalms, which follows to melee range and lies at death. The reference draws no body and no Synmob nameplate in idle, chase, damage or death while Kuluu draws the body; same class as kuluu-next-w7r7.34 (reference draws nothing for a foreign-zone model). Entity presence in the reference was not queried. Variants 965, 966, 2425 and 2426 were not run."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family mimic (Balgas Dais Chest_OPlenty 17375737, synmob model 961, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.34",
+   "evidence": "docs/monster-family-bottom-paired-observations-20261206-survey-67d9-p142.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p142 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws a small dark treasure chest at 5 yalms, which follows to melee range and lies at death. The reference draws no body and no Synmob nameplate in idle, chase, damage or death while Kuluu draws the body; same class as kuluu-next-w7r7.34 (reference draws nothing for a foreign-zone model). Entity presence in the reference was not queried. Variants 962, 967, 968 and 969 were not run."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family gigas (Beaucedine Glacier [S] Gigas_Flesher 17334338, synmob model 274, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-bottom-paired-observations-20261206-survey-67d9-p142.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p142 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A large green horned giant with a club at 9 yalms. Same body, chase from the top of frame, melee and the same body lying at death. In the damage phase one Kuluu frame draws the whole mob as a flat white or grey silhouette at the hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32). Models 275, 739, 3640 and 3641 were not run."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family manifest (Beaucedine Glacier [S] Vee_Qiqa_the_Decreer 17334727, synmob model 781, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.32",
+   "evidence": "docs/monster-family-bottom-paired-observations-20261206-survey-67d9-p142.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p142 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "A dark armored scythe-carrying figure at 6 yalms. Same body, chase, melee and the same collapsed body at death. In the damage phase one Kuluu frame draws the whole mob as a flat white or grey silhouette at the hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32). Models 3022, 3191, 3612, 3613 and 3656 were not run."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family ruszor (Beaucedine Glacier [S] Ruszor_Large 17334288, synmob model 2206, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-bottom-paired-observations-20261206-survey-67d9-p142.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p142 2026-12-06",
+   "reason_class": null,
+   "reason": "A huge dark tusked walrus-like beast at 9 yalms that fills the frame at melee. Same body, tusks, chase, melee with damage lines and the same body at death in both clients. Model 2223 was not run."
   }
  ]
 }

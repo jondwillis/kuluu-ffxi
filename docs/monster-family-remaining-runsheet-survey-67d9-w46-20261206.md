@@ -397,3 +397,14 @@ Summary: 74 zones, 146 species. 28 species paired (7 zones fully paired). 107 sp
 - Lesson: flying bodies (fluturini) leave Kuluu's frame at 8 yalms. Use 4 yalms.
 - Not run: model variants (2506, 2507, 453 to 470, 1384, 1385, 627, 2037 to 2053, 2077 to 2090, 2611, 2103, 2541, 2561, 2562), reisenjima_sanctorium and unclassified groups.
 - p141 took mamook, halvung, feiyin, escha_zitah and dho_gates.
+
+## 25. balgas_dais and beaucedine_glacier_s (survey-67d9-p142, 2026-12-06)
+
+- Evidence: `docs/monster-family-bottom-paired-observations-20261206-survey-67d9-p142.json`. Label `synthetic provider (not LSB-produced behaviour)`.
+- 6 groups paired through synmob in Cirdas Caverns (270): humes 762, mimic 960, mimic 961, gigas 274, manifest 781, ruszor 2206. Drop them from the remaining list.
+- Matched: ruszor.
+- Different, needs-fix `kuluu-next-w7r7.32` (Kuluu white hit silhouette): humes, gigas, manifest.
+- Different, needs-fix `kuluu-next-w7r7.34` (reference draws no body and no nameplate): mimic 960 and 961.
+- Fixture stop: the reference client lost its server connection (FFXI-4001) in the alexander 27 chase phase. Alexander is not scored.
+- Not run: alexander 27 (Alzadaal), qiqirn 1581, triple_cog 1820, al_zahbi destroyer 1784. Re-run them with a fresh reference client, then continue upward.
+- A group took about 2.5 min once the fixture ran.

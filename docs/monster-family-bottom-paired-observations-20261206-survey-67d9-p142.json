@@ -1,0 +1,66 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.32",
+  "kuluu-next-w7r7.34"
+ ],
+ "actor": "survey-67d9-p142",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 1, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54880",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 54881",
+  "accounts": "xssvref1111 (Surveyref) and xssvnat1111 (Surveynat), leased pair svref1111 and svnat1111, local slot 1 credentials",
+  "notes": [
+   "One synmob seed in Cirdas Caverns (270) with --no-restart and one map restart before any client launched; the model was changed per group with UPDATE mob_pools SET modelid WHERE poolid=990270, both clients re-zoned through 230 between groups.",
+   "Fixture stop: during the alexander group (model 27) the reference client showed 'FFXI-4001 No response from the FINAL FANTASY XI server. Connection timed out' in the chase phase. The run was stopped there. Alexander 27 is not scored; qiqirn 1581, triple_cog 1820 and destroyer 1784 were not run.",
+   "Both clients ended: Kuluu with /shutdown, the reference (stuck on the error dialog) with kill on its own PID. Local slot 1, leases and the host reservation were released."
+  ]
+ },
+ "method": "Per group: zone-in, kill earlier synmob corpses, synmob, NO_MOVE, setUnkillable(true), place 5 to 12 yalms, idle 3 s at 2 fps, chase 10 s, engage 8 s, death 16 s at 10 fps with capture_windows.py, per-window crops in build/survey-67d9-p142/<group>/comp2.jpg (git-ignored). Same driver as survey-67d9-p141.",
+ "groups": {
+  "humes (Balgas Dais Maat_mnk 17375257, synmob model 762, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "A blue-clad human-sized figure at 6 yalms. Same body, chase, melee with the hit burst and the same kneel at death. In the damage phase one Kuluu frame draws the whole mob as a flat white or grey silhouette at the hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32).",
+   "bead": "kuluu-next-w7r7.32"
+  },
+  "mimic (Balgas Dais Coffer_OPlenty 17375770, synmob model 960, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "Kuluu draws a small dark treasure coffer at 5 yalms, which follows to melee range and lies at death. The reference draws no body and no Synmob nameplate in idle, chase, damage or death while Kuluu draws the body; same class as kuluu-next-w7r7.34 (reference draws nothing for a foreign-zone model). Entity presence in the reference was not queried. Variants 965, 966, 2425 and 2426 were not run.",
+   "bead": "kuluu-next-w7r7.34"
+  },
+  "mimic (Balgas Dais Chest_OPlenty 17375737, synmob model 961, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "Kuluu draws a small dark treasure chest at 5 yalms, which follows to melee range and lies at death. The reference draws no body and no Synmob nameplate in idle, chase, damage or death while Kuluu draws the body; same class as kuluu-next-w7r7.34 (reference draws nothing for a foreign-zone model). Entity presence in the reference was not queried. Variants 962, 967, 968 and 969 were not run.",
+   "bead": "kuluu-next-w7r7.34"
+  },
+  "gigas (Beaucedine Glacier [S] Gigas_Flesher 17334338, synmob model 274, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "A large green horned giant with a club at 9 yalms. Same body, chase from the top of frame, melee and the same body lying at death. In the damage phase one Kuluu frame draws the whole mob as a flat white or grey silhouette at the hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32). Models 275, 739, 3640 and 3641 were not run.",
+   "bead": "kuluu-next-w7r7.32"
+  },
+  "manifest (Beaucedine Glacier [S] Vee_Qiqa_the_Decreer 17334727, synmob model 781, zone 270 stand-in)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "A dark armored scythe-carrying figure at 6 yalms. Same body, chase, melee and the same collapsed body at death. In the damage phase one Kuluu frame draws the whole mob as a flat white or grey silhouette at the hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32). Models 3022, 3191, 3612, 3613 and 3656 were not run.",
+   "bead": "kuluu-next-w7r7.32"
+  },
+  "ruszor (Beaucedine Glacier [S] Ruszor_Large 17334288, synmob model 2206, zone 270 stand-in)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "A huge dark tusked walrus-like beast at 9 yalms that fills the frame at melee. Same body, tusks, chase, melee with damage lines and the same body at death in both clients. Model 2223 was not run.",
+   "bead": "kuluu-next-w7r7"
+  }
+ },
+ "not_run": {
+  "alexander 27 (Alzadaal)": "fixture stop, reference disconnected",
+  "qiqirn 1581 (Alzadaal)": "not run",
+  "triple_cog 1820 (Alzadaal)": "not run",
+  "destroyer 1784 (Al Zahbi)": "not run"
+ }
+}
