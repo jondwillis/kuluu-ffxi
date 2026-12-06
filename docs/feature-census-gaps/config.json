@@ -1073,7 +1073,8 @@
     "config: Config > Effects: Monster->you ON removes the hare's hit burst and keeps the damage popup and lines under Damage Display Both",
     "config: Config > Effects: Monster->you OFF with Damage Display Screen keeps the hare's Miss! popups and keeps its lines out of the rendered log"
    ],
-   "needs": "kuluu-next-vxne.53"
+   "needs": "kuluu-next-vxne.54",
+   "blocker_note": "PC-vs-PC cells (Party->you, Party->party, Party->non-party PC, Non-party PC->you) need a fixture where one PC's battle action hits another PC; GM takeDamage sends no 0x028 (kuluu-next-vxne.54, docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json)"
   },
   {
    "family": "config",

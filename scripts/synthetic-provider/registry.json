@@ -29572,6 +29572,36 @@
       ]
     },
     {
+      "id": "synpvp-battle-action",
+      "kind": "command-overlay",
+      "census_gaps": [
+        "Config > Misc. Damage Display and Effects matrix jointly control floating damage by relation"
+      ],
+      "owner_bead": "kuluu-next-vxne.54",
+      "overlay": {
+        "file": "fixtures/synpvp-battle-action/synpvp.lua",
+        "mount": "/server/scripts/commands/synpvp.lua"
+      },
+      "commands": [
+        "!synpvp Surveysixr Surveyfoun    # one melee hit, 5 damage, from the third PC on the victim, seen by every player in range of the attacker",
+        "!synpvp Surveysixr Surveyfoun miss",
+        "!synpvp Surveyfour Surveyfoun hit 12"
+      ],
+      "staging": {
+        "note": "Attacker and victim online in the same zone, observers within range of the attacker. The command loads at map start, so a map restart follows `stage`. Any GM at permission 4 may type it; the attacker name need not be the typist."
+      },
+      "limits": "Only the 0x028 action reaches clients. No HP change, no enmity, no PvP flag. Melee category 1 only: hit or miss with a chosen damage number. Observer range is the attacker's: both paired clients must be near the attacker.",
+      "layout_source": "LSB 73e01519 CLuaBaseEntity::injectActionPacket pushes GP_SERV_COMMAND_BATTLE2 to CHAR_INRANGE_SELF with the caller as actor (build/lsb-server src/map/lua/lua_base_entity.cpp); message ids 1 and 15 from LSB enum msg.lua basic.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "lock_server_only": true,
+      "lock_bundle": "kuluu-next-9mxi",
+      "trial_commands": [
+        "python3 scripts/synthetic_provider.py stage, then restart the map container (the command file loads at map start)",
+        "!synpvp <attacker> <victim>",
+        "!synpvp <attacker> <victim> miss"
+      ]
+    },
+    {
       "id": "alliance-group-tbl-0x0c8-two-peers",
       "kind": "packet-injection",
       "census_gaps": [

@@ -487,3 +487,23 @@ Check `SELECT COUNT(*) FROM mob_groups WHERE groupid=9231` returns 1. If it retu
 
 Recipe: `!zone 231`, `!pos -188 1.7 198 231` twice, `!synaggro` (held, passive), open the shop on Arlenne (17723446), then `!synaggro release`.
 Cleanup: `!synaggro off`, then `local N lock release`. The release restores the database baseline and removes both seeded rows.
+
+## PC-vs-PC battle action (`synpvp-battle-action`, kuluu-next-vxne.54)
+
+LSB has no player-versus-player melee outside Ballista and Conflict, and GM `takeDamage` changes HP without a battle action.
+`!synpvp <attacker> <victim> [hit|miss] [damage]` fills that gap. It is lock-server-only and runs on a local slot.
+It calls `injectActionPacket` on the attacker. LSB pushes one s2c 0x028 (category 1, melee) with the attacker as actor to every player in range of the attacker, the attacker included.
+So both paired clients see one action when both are near the attacker. No HP, enmity or PvP flag changes.
+
+Recipe for the Damage Display relation cells (third PC H as attacker, R and K as the paired pair, see `docs/damage-display-third-pc-runsheet-survey-131d-t27-20261206.md`):
+
+1. `local any lock acquire`, then bring H, R and K to one zone and place. The command loads at map start, so it is present after the acquire.
+2. Set the party state for the cell (party or non-party) as in the runsheet.
+3. Type `!synpvp H K` (H attacks K), `!synpvp H K miss`, `!synpvp R K 12`, or `!synpvp K R` from any GM at permission 4.
+   Party->you: attacker is a party member, victim is the observer. Non-party PC->you: attacker is not in the observer's party.
+4. Read the popup and the line on both clients under each Damage Display and Effects setting.
+
+Status: registered and syntax-checked (`luac -p`), staged on a local slot and confirmed mounted at `/server/scripts/commands/synpvp.lua`.
+The action reaching two clients is not yet seen live: the survey-131d-w222 session did not start clients.
+The next paired worker should check that (a) the line and popup appear on both clients, and (b) the 0x028 actor id is the attacker.
+If the client drops the packet, check the reaction byte and the message ids 1 and 15 against a captured reference melee action.

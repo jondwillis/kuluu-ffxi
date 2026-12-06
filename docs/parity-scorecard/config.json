@@ -3048,9 +3048,9 @@
    "identity": "november",
    "scenario": "Config > Misc.: Damage Display with a player-vs-player damage event (Party->you, Party->party, Party->non-party PC, Non-party PC->you) shows popup and line by relation",
    "status": "missing",
-   "bead": "kuluu-next-vxne.53",
+   "bead": "kuluu-next-vxne.54",
    "evidence": "docs/damage-display-third-pc-paired-survey-131d-w217-20261206.json (survey-131d-w217, pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; local LSB slot 3, headless third PC, !synpin mob is synthetic provider)",
-   "reason": "Unobserved. GM takeDamage from a third PC changes HP but sends no battle action, so neither client shows a popup or line. An LSB duel route is unknown; needs a Ballista or Conflict fixture. Reason class undecided until a PC-vs-PC route reaches the consumer.",
+   "reason": "Unobserved. GM takeDamage from a third PC changes HP but sends no battle action, so neither client shows a popup or line. An LSB duel route is unknown; needs a PC-vs-PC action fixture (kuluu-next-vxne.54: no local LSB route; Ballista or Conflict, or a synthetic 0x028 from the third PC). Reason class undecided until a PC-vs-PC route reaches the consumer.",
    "reason_class": "undecided"
   }
  ]

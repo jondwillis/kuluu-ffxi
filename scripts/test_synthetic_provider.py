@@ -4208,6 +4208,20 @@ class PinnedMobFixtures(unittest.TestCase):
         self.assertLess(text.index('setMobMod(xi.mobMod.NO_MOVE, 1)'), text.index('SpawnMob(mobId)'))
         self.assertLess(text.index('SpawnMob(mobId)'), text.index('mob:setPos('))
 
+    def test_synpvp_sends_a_pc_to_pc_melee_action(self):
+        item = provider.fixture(provider.load_registry(), 'synpvp-battle-action')
+        self.assertEqual(item['kind'], 'command-overlay')
+        self.assertEqual(item['overlay']['mount'], '/server/scripts/commands/synpvp.lua')
+        self.assertEqual(item['owner_bead'], 'kuluu-next-vxne.54')
+        self.assertEqual(provider.PROVIDER / item['overlay']['file'],
+                         provider.PROVIDER / 'fixtures/synpvp-battle-action/synpvp.lua')
+        text = (provider.PROVIDER / item['overlay']['file']).read_text()
+        for needle in ('injectActionPacket', 'GetPlayerByName', 'victim:getID()', 'CATEGORY_BASIC_ATTACK = 1'):
+            self.assertIn(needle, text)
+        for command in item['commands']:
+            gm = '!' + command.split('!')[1].split('   #')[0].strip()
+            self.assertLess(len(gm.encode()), 115, gm)
+
     def test_third_pc_runsheet_names_existing_tools(self):
         text = (ROOT / 'docs/damage-display-third-pc-runsheet-survey-131d-t27-20261206.md').read_text()
         for needle in ('headless_partner.py', 'provision_trial_pair.py', '!synpin', 'kuluu-next-vxne.53'):
