@@ -477,7 +477,7 @@
    "status": "matched",
    "bead": "kuluu-next-fk50.14",
    "evidence": "artifacts/parity-survey-e366/g22 (r1-/n1- cwl, csp, swl, ssp, wwl, wsp sheets; pair-sheepcharge.png; n1-wsp5-check.png; r1/effective-settings.json); artifacts/fk50.23-c7a1/n1-wsp-sheet.png, ref-r1-wsp-sheet.png",
-   "reason": "Re-trial 2026-11-22 after kuluu-next-fk50.14 and its chain (830a1ad4, 5c515928, 33eb7d4b, b0018ade): the one defect, Huge Wasp's Wasp Sting, now plays the reference sequence — white vertical streaks, cyan ring with a pink burst on the target, purple poison bubble rings, recovery (artifacts/fk50.23-c7a1/n1-wsp-sheet.png vs g22 r1-wsp-sheet.png). Crab and sheep families matched before (Sheep Charge dust judged inside tolerance).",
+   "reason": "Re-trial 2026-11-22 after kuluu-next-fk50.14 and its chain (830a1ad4, 5c515928, 33eb7d4b, b0018ade): the one defect, Huge Wasp's Wasp Sting, now plays the reference sequence \u2014 white vertical streaks, cyan ring with a pink burst on the target, purple poison bubble rings, recovery (artifacts/fk50.23-c7a1/n1-wsp-sheet.png vs g22 r1-wsp-sheet.png). Crab and sheep families matched before (Sheep Charge dust judged inside tolerance).",
    "identity": "november-instrumented-audio"
   },
   {
@@ -4225,6 +4225,46 @@
    "evidence": "docs/lock-ak76-skipped-members-survey-67d9-p106-20261205.json | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 7981cfd6 tree, binary includes the Vana'Bout list commits), survey-67d9-p106 2026-12-05",
    "reason_class": null,
    "reason": "Held Forest Funguar beside the player, breakga-0x028-mob-cast rendered with the mob and own ids. Both clients print 'The Forest Funguar casts Breakga.' then '<name> is petrified.' and draw the ring of stone slabs around the player; Kuluu adds cast sparkles on the mob, the reference frame shows the translucent sphere. Same stages as the real-mob route (obdg2 w17). Frame timing not measured.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "world-render: Dangruf Wadi geyser cuboid trigger 1 (startEvent 10): e_ev kkj2 steam routine census over 20 s",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.33",
+   "evidence": "docs/trial-scripts/dangruf-geyser-triggers.jsonl; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe built from main af0786f0 (sha256 prefix a78152cb0433e235), --menu-profile baseline --graphics-profile saved; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06; docs/trial-scripts/dangruf-geyser-triggers.jsonl; scratch build/survey-131d-w147 (survey-131d-w147)",
+   "reason_class": "needs-fix",
+   "reason": "Reference receives s2c 0x032 event 10 and no 0x038; routine e_ev/kkj2 runs about 8 s with generators kkj2+kks2+kkb2 live. Kuluu census lists no e_ev generator after the same walk (trigger 1 re-sampled on the current build). Kuluu must start the geyser routine from the event path; kuluu-next-dwfc.5.33.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "world-render: Dangruf Wadi geyser cuboid trigger 2 (startEvent 11): e_ev kkj1 steam routine census over 20 s",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.33",
+   "evidence": "docs/trial-scripts/dangruf-geyser-triggers.jsonl; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe built from main af0786f0 (sha256 prefix a78152cb0433e235), --menu-profile baseline --graphics-profile saved; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06; docs/trial-scripts/dangruf-geyser-triggers.jsonl; scratch build/survey-131d-w147 (survey-131d-w147)",
+   "reason_class": "needs-fix",
+   "reason": "Reference receives s2c 0x032 event 11 and no 0x038; routine e_ev/kkj1 runs about 8 s with generators kkj1+kks1+kbu1+kkb1 live. Kuluu census lists no e_ev generator after the same walk (trigger 1 re-sampled on the current build). Kuluu must start the geyser routine from the event path; kuluu-next-dwfc.5.33.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "world-render: Dangruf Wadi geyser cuboid trigger 3 (startEvent 12): e_ev kkj3 steam routine census over 20 s",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.33",
+   "evidence": "docs/trial-scripts/dangruf-geyser-triggers.jsonl; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe built from main af0786f0 (sha256 prefix a78152cb0433e235), --menu-profile baseline --graphics-profile saved; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06; docs/trial-scripts/dangruf-geyser-triggers.jsonl; scratch build/survey-131d-w147 (survey-131d-w147)",
+   "reason_class": "needs-fix",
+   "reason": "Reference receives s2c 0x032 event 12 and no 0x038; routine e_ev/kkj3 runs about 8 s with generators kkj3+kks3+kbu3+kkb3 live. Kuluu census lists no e_ev generator after the same walk (trigger 1 re-sampled on the current build). Kuluu must start the geyser routine from the event path; kuluu-next-dwfc.5.33.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "world-render: Dangruf Wadi blank NPC 17559913 s2c 0x038 kan1 (!exec entityAnimationPacket): routine census over 30 s",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.34",
+   "evidence": "docs/trial-scripts/dangruf-geyser-triggers.jsonl; packet tap 380a....69f10b01 69f10b01 6b616e31 received twice; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe built from main af0786f0 (sha256 prefix a78152cb0433e235), --menu-profile baseline --graphics-profile saved; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06; docs/trial-scripts/dangruf-geyser-triggers.jsonl; scratch build/survey-131d-w147 (survey-131d-w147)",
+   "reason_class": "needs-fix",
+   "reason": "Reference receives the 0x038 with all handler gate bits passing (entity 361 Flags0 0x40400200, Flags1 0x800, ActorPointer set, globals 0) and starts no kan1 routine or skan/wave generator; Kuluu starts a routine from the same packet (kmn1 routine row appears, census). Kuluu starts routines the reference does not from a bare 0x038 on a blank NPC.",
    "identity": "november"
   }
  ]

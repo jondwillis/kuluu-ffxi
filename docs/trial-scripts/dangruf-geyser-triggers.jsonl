@@ -1,0 +1,32 @@
+# Dangruf Wadi geyser triggers (kuluu-next-dwfc.5.6.2). Needs both clients in zone 191, GM level, a local lock-server slot.
+# The compare step checks the x coordinate only: the event nudges the reference player, and the Kuluu pose north axis is not comparable here.
+# Move without a zone argument: "!pos X Y Z 191" re-zones and hides the trigger. Census sampling (reference routines, Kuluu generators) runs beside this script.
+{"do":"chat","line":"!godmode 1"}
+{"do":"sleep","s":3}
+# Trigger 1 (kkj2, startEvent 10): step out of the cuboid, then in.
+{"do":"chat","line":"!pos -133.1 3 150"}
+{"do":"sleep","s":6}
+{"do":"golden","name":"dangruf-geyser-trigger1-out","paths":["player.position.x=published_self_pose.pos.x"],"tol":5.0,"optional":true}
+{"do":"chat","line":"!pos -133.1 3 133.2"}
+{"do":"sleep","s":3}
+{"do":"compare","paths":["player.position.x=published_self_pose.pos.x"],"tol":5.0,"require_match":false}
+{"do":"sleep","s":10}
+# Trigger 2 (kkj1, startEvent 11).
+{"do":"chat","line":"!pos -213.1 3 110"}
+{"do":"sleep","s":7}
+{"do":"chat","line":"!pos -213.1 3 93.3"}
+{"do":"sleep","s":3}
+{"do":"compare","paths":["player.position.x=published_self_pose.pos.x"],"tol":5.0,"require_match":false}
+{"do":"sleep","s":10}
+# Trigger 3 (kkj3, startEvent 12).
+{"do":"chat","line":"!pos -66.8 3 520"}
+{"do":"sleep","s":7}
+{"do":"chat","line":"!pos -66.8 3 533.4"}
+{"do":"sleep","s":3}
+{"do":"compare","paths":["player.position.x=published_self_pose.pos.x"],"tol":5.0,"require_match":false}
+{"do":"golden","name":"dangruf-geyser-trigger3-in","paths":["player.position.x=published_self_pose.pos.x"],"tol":5.0,"optional":true}
+# Bare 0x038 control: the reference starts no routine from this (kan1, entity 361). Needs the pose at (-426.21 4.1 -4.3).
+{"do":"chat","line":"!pos -426.21 4.1 -4.3"}
+{"do":"sleep","s":6}
+{"do":"chat","line":"!exec GetNPCByID(17559913):entityAnimationPacket('kan1')"}
+{"do":"sleep","s":10}

@@ -1,0 +1,14 @@
+{
+ "name": "dangruf-geyser-trigger3-in",
+ "specs": [
+  "player.position.x=published_self_pose.pos.x"
+ ],
+ "loose": false,
+ "tol": 5.0,
+ "note": "",
+ "recorded_at": 1796544120,
+ "ref": {
+  "player.position.x": -64.193
+ },
+ "ref_missing": []
+}
