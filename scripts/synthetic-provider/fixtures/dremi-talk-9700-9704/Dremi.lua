@@ -30,7 +30,8 @@
 -- vsE picks another start event: 9702 (KI pick, hide bits in vsHide), 9703 or 9704 (hide mask vsHide in p1). 0 = 9700 then 9701.
 -- vsStatus (acts on the next Talk, no event): 1 apply status 602 for 3600 s plus the "glows" line, 2 apply it with no expiry,
 -- 3 remove it plus the "wanes" line. The image takes addStatusEffect(effect, table); verified live 2026-12-05 (survey-67d9-p4).
--- Zone-entry activation (kuluu-next-f6s0.27.17.6): this script wraps xi.zones.Escha_RuAun.Zone.onZoneIn once, at load, NPC spawn or the first Talk. After
+-- Zone-entry activation (kuluu-next-f6s0.27.17.6): the real route is the mounted Zone.lua next to this file (f6s0.27.17.7), because the engine
+-- ignores a runtime replacement of Zone.onZoneIn. This script still wraps xi.zones.Escha_RuAun.Zone.onZoneIn once as a fallback, unless Zone.lua set vorsealWrapped. After
 -- ZONE_IN_DELAY ms a player who bought a vorseal (vsBought 1, set by a purchase with the first seal of a category) or who has
 -- vsReact 1 gets status 602 (3600 s) and the 7835 line, free of silt, only when 602 is not already active. vsReact 2 disables it.
 -- That covers the first activation on entry and the free reactivation after the status expires or vsStatus 3 removes it.

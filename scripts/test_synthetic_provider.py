@@ -1298,6 +1298,36 @@ class VendorAndMinigameFixtures(FellowAndGardenFixtures):
             self.assertIn('post true', trace)
             self.assertEqual(trace.count('timer 5000'), 1, trace)
 
+    def test_dremi_zone_overlay_is_mounted_and_runs_the_hook_from_the_loaded_zone_file(self):
+        # The engine binds zone callbacks at load, so the hook ships as a Zone.lua mount (kuluu-next-f6s0.27.17.7).
+        lua = require_lua(self)
+        item = next(f for f in provider.load_registry()['fixtures'] if f['id'] == 'dremi-talk-9700-9704')
+        mounts = {o['mount']: o['file'] for o in item['overlays']}
+        self.assertEqual(mounts['/server/scripts/zones/Escha_RuAun/Zone.lua'], 'fixtures/dremi-talk-9700-9704/Zone.lua')
+        self.assertIn('/server/scripts/zones/Escha_RuAun/npcs/Dremi.lua', mounts)
+        script = provider.PROVIDER / mounts['/server/scripts/zones/Escha_RuAun/Zone.lua']
+
+        def run(vars_, steps):
+            mock_lua = (
+                f"local V={vars_} local S={{}} local out={{}} "
+                "local player={getCharVar=function(_,k) return V[k] or 0 end,hasStatusEffect=function(_,id) return S[id] end,"
+                "getXPos=function() return 1 end,getYPos=function() return 1 end,getZPos=function() return 1 end,"
+                "addStatusEffect=function(_,id,t) S[id]=true out[#out+1]='add '..id..' '..t.duration end,"
+                "messageSpecial=function(_,m) out[#out+1]='msg '..m end,"
+                "timer=function(self,ms,f) out[#out+1]='timer '..ms f(self) end} "
+                f"local z=dofile('{script}') out[#out+1]='wrapped '..tostring(z.vorsealWrapped) {steps} "
+                "print(table.concat(out,'|'))")
+            done = subprocess.run([*lua, '-e', mock_lua], capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            return done.stdout.strip().split('|')
+
+        enter = 'local r=z.onZoneIn(player,288) out[#out+1]="cs "..r'
+        self.assertEqual(run('{vsReact=1}', enter), ['wrapped true', 'timer 5000', 'add 602 3600', 'msg 7835', 'cs -1'])
+        self.assertEqual(run('{vsBought=1}', enter)[1:4], ['timer 5000', 'add 602 3600', 'msg 7835'])
+        self.assertEqual(run('{vsReact=2,vsBought=1}', enter), ['wrapped true', 'timer 5000', 'cs -1'])
+        self.assertEqual(run('{}', enter), ['wrapped true', 'timer 5000', 'cs -1'])
+        self.assertEqual(run('{vsReact=1}', 'S[602]=true ' + enter), ['wrapped true', 'timer 5000', 'cs -1'])
+
     def test_dremi_zone_entry_skips_active_status_non_buyers_and_disabled_react(self):
         enter = 'z.onZoneIn(player,0)'
         self.assertEqual(self.run_dremi_zone_in('{}', enter), ['timer 5000'])

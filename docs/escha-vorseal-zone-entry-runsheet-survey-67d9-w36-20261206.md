@@ -2,13 +2,13 @@
 
 Bead: kuluu-next-f6s0.27.17.6 (fixture), paired run under kuluu-next-f6s0.27.17.2.
 Residual gap: "content: Escha Ru’Aun Vorseal activation on zone entry and free reactivation after expiry".
-Fixture: `dremi-talk-9700-9704`, hook documented in the header of `Dremi.lua`. Synthetic provider, not LSB behaviour.
+Fixture: `dremi-talk-9700-9704`. The hook is the mounted zone script `fixtures/dremi-talk-9700-9704/Zone.lua` (mount `/server/scripts/zones/Escha_RuAun/Zone.lua`), documented in its header and in `Dremi.lua`. The engine binds zone callbacks at zone load, so a runtime wrap of `Zone.onZoneIn` is never called (survey-67d9-p93). Synthetic provider, not LSB behaviour.
 Expected text follows the Square Enix August 2015 update (activation on entry, free reactivation after expiry) and the p87 lines.
 
 ## Before you start
 
 1. Acquire the leases and the local slot as in the bead-cycle environment reference. Stop on "held by".
-2. Run `python3 scripts/hub_push.py --sync`. Before step 3, read `print(tostring(xi.zones.Escha_RuAun.Zone.vorsealWrapped))` through `!exec` in the map log: it must print true. Check that the overlay mounts: `python3 scripts/synthetic_provider.py place <char> dremi-talk-9700-9704` (character offline).
+2. Run `python3 scripts/hub_push.py --sync`. Before step 3, read `print(tostring(xi.zones.Escha_RuAun.Zone.vorsealWrapped))` through `!exec` in the map log: it must print true right after login, with no Talk needed (the zone overlay sets it). Check that both overlays mount (Dremi.lua and Zone.lua): `python3 scripts/synthetic_provider.py place <char> dremi-talk-9700-9704` (character offline).
 3. Pick two local characters, one for the reference and one for Kuluu. Log in with `python3 scripts/synthetic_provider.py local <slot> creds`.
 4. Stage by `UPDATE chars` through `synthetic_provider.py sql` (zone 289 at -10,-34,-457; a second stage in another zone, such as 288 Escha - Zi'Tah). Never use `!pos`.
 5. Start the reference with the XI_CONTROL_PORT step: set `XI_CONTROL_PORT` to a free port, launch the pinned baseline, read the port from the launch record. Launch Kuluu with `--menu-profile baseline --chat-keep-visible`.
@@ -29,5 +29,5 @@ Expected text follows the Square Enix August 2015 update (activation on entry, f
 
 - Compare per client: glow line text and position in the chat log, icon, delay after zone-in, wears-off order after step 4.
 - Write the pair under `docs/escha-provider-paired-observations-<worker>-<date>.json` as the p87 file does.
-- If no glow line arrives, the wrap did not run: the zone loaded before this script, or `xi.zones.Escha_RuAun.Zone` is not the table the server calls. Record that as a missing loader hook on the Bead.
+- If no glow line arrives, check that `vorsealWrapped` prints true (the Zone.lua overlay is mounted) and that the map log has no Lua error from Zone.lua. If the overlay is mounted and no line arrives, record a missing zone-in hook on the Bead.
 - Restore: reset the fixture characters, release the server, leases and reservation.

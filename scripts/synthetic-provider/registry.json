@@ -556,6 +556,16 @@
         "file": "fixtures/dremi-talk-9700-9704/Dremi.lua",
         "mount": "/server/scripts/zones/Escha_RuAun/npcs/Dremi.lua"
       },
+      "overlays": [
+        {
+          "file": "fixtures/dremi-talk-9700-9704/Dremi.lua",
+          "mount": "/server/scripts/zones/Escha_RuAun/npcs/Dremi.lua"
+        },
+        {
+          "file": "fixtures/dremi-talk-9700-9704/Zone.lua",
+          "mount": "/server/scripts/zones/Escha_RuAun/Zone.lua"
+        }
+      ],
       "events": {
         "trigger": "vsScen 0 (default): 9700-9704 on successive Talks by the same player. vsScen 1-14: stateful provider, 9700 then 9701 (vsE picks 9702-9704).",
         "params": "Scenario mode: p1 silt, p2 = owned-KI bits | zone index << 16 | flags << 24, p4-p7 vorseal counts. Option replies per docs/escha-vorseal-research-20261202.md. Legacy mode: none."
@@ -589,7 +599,7 @@
         "vsDi, vsSeal": "Domain Invasion probes: vsDi 1 makes option 9 report an active DI, 2 an announced DI; vsSeal 1 sets the holds-elvorseal bit",
         "vsTpP7": "option 11 (teleport) reply p7, default 0 (moves); 1 repeats the survey-67d9-p48 no-move abort",
         "vsTrace": "1 prints each update option and, at onEventFinish, the server position",
-        "vsReact, vsBought": "zone-entry activation (kuluu-next-f6s0.27.17.6): five seconds after a zone-in to 289 a player with vsBought 1 (set by a seal purchase) or vsReact 1 gets status 602 (3600 s) and the 7835 line when 602 is not active; vsReact 2 disables it. Both are char variables (setCharVar), so they survive zoning; vsReset 1 clears them. The zone wrap is applied at load, NPC spawn or first Talk (f6s0.27.17.7)"
+        "vsReact, vsBought": "zone-entry activation (kuluu-next-f6s0.27.17.6): five seconds after a zone-in to 289 a player with vsBought 1 (set by a seal purchase) or vsReact 1 gets status 602 (3600 s) and the 7835 line when 602 is not active; vsReact 2 disables it. Both are char variables (setCharVar), so they survive zoning; vsReset 1 clears them. The hook is the mounted Zone.lua overlay (fixtures/dremi-talk-9700-9704/Zone.lua, a copy of the LSB zone script plus the hook), because the engine binds zone callbacks at zone load and ignores a runtime replacement of Zone.onZoneIn (survey-67d9-p93, f6s0.27.17.7). The Dremi.lua lazy wrap stays as a harmless fallback"
       },
       "provenance": "synthetic provider (not LSB-produced behaviour)",
       "lock_bundle": "kuluu-next-9mxi",
