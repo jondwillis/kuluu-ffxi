@@ -291,13 +291,12 @@
    "owner_bead": "kuluu-next-f6s0.30.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-05 (survey-131d-w94): on-foot walk paired; dock announcement text not read",
-   "evidence": "docs/port-jeuno-berth-walk-observations-20261205-w94.json",
+   "state": "scored 2026-12-05 (survey-131d-w94, replicated survey-67d9-p78): on-foot walk paired twice, both inside area 474, boarding at the 614.5 edge; dock announcement text not read",
+   "evidence": "docs/port-jeuno-berth-walk-observations-20261205-w94.json; docs/port-jeuno-berth-walk-observations-20261205-p78.json",
    "scorecard_rows": [
     "transport: Port Jeuno berth 474: walk on foot from the Avijit landing into the berth before the departure edge",
     "transport: Port Jeuno berth walk with the ship away: collision stop short of area 474"
    ],
-   "needs": "kuluu-next-z2vt",
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "reachable",

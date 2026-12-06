@@ -1,0 +1,43 @@
+{
+ "schema": "kuluu.port-jeuno-berth-walk-observations/1",
+ "date": "2026-12-05",
+ "actor": "survey-67d9-p78",
+ "bead": "kuluu-next-f6s0.30.5",
+ "label": "shared xi-trial server, natural clock; replication of survey-131d-w94 on a second pair",
+ "identities": {
+  "reference": {
+   "root": "reference/xi-on-anything",
+   "profile": "baseline",
+   "pin": "4cb22de",
+   "character": "Surveyref (svref1111)",
+   "control_port": 54300
+  },
+  "kuluu": {
+   "binary": "target/debug/kuluu",
+   "sha256": "430100a3e6d8eeb8cff8733f0a6c9f3e0dd0f203529c4bb0a23bf5bd6b5a5ce8",
+   "character": "Surveynat (svnat1111)"
+  }
+ },
+ "method": "Both characters staged by UPDATE at Port Jeuno landing (-67.7, 75.5, 11) with the Airship Pass (key item 8). scripts/waypoint_walk.py, waypoints (-74,77) (-89,100) (-88,112) (-86,118) (-78,125), both sides at once from unix mod 864 = 555.0 s. Reference with FFXI_MOTIONLOG.",
+ "trials": {
+  "docked_walk_run_b": {
+   "result": "Both stopped on the same collision at the gangway, inside area 474 (x -84.1..-51.9, z 113.1..141.2, y 7.1..12.9): reference (-82.96,118.67,11.447), Kuluu (-83.09,118.94,11.447). Reached about mod 588; no event or zone change until the edge. Reference was at (-87.742,116.953) by mod 617 and in zone 223 by 652; Kuluu already in 223 later in the same cycle."
+  },
+  "docked_walk_run_d": {
+   "result": "Reference stopped at (-83.03,118.83,11.447), Kuluu at (-83.18,118.79,11.447), 0.15 yd apart, both inside area 474. Both polled unchanged until the edge. Kuluu agent events: cutscene_started 665370 at mod 616.9 (2.4 s after the 614.5 edge), ActorPlace of the local player at (-87.742, 11.999, 116.953), boarding cutscene to mod 642.9, zone 223 by 649.1. Reference: player position jumped to the same (-87.742, 11.999, 116.953) by mod 617.8, zone 223 by 652.1. No menu on either side.",
+   "traces": [
+    "build/survey-67d9-p78/d-ref.json",
+    "build/survey-67d9-p78/d-kuluu.json"
+   ]
+  },
+  "run_c": {
+   "result": "Invalid: the Kuluu client was still riding to Port San d'Oria from run b, so only the reference walked (stopped at (-85.39,118.66) before the berth, 1.3 yd short, ship docking phase at mod 586). Not scored."
+  }
+ },
+ "findings": [
+  "w41's Kuluu stop 1.1 yd short of area 474 did not reproduce: with the camera-tracked walk Kuluu stops inside the area.",
+  "Boarding fires at the departure edge, not on entry: about 35 s inside the area while docked gave no event on either client.",
+  "Dock announcements and Avijit dialogue were not framed."
+ ],
+ "limits": "Raw traces and event logs stay in git-ignored build/survey-67d9-p78/."
+}
