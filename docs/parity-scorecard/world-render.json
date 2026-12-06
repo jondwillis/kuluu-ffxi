@@ -5045,6 +5045,123 @@
    "evidence": "docs/paired-0x039-waves-geyser-impl-nam5-w95-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu main 162bceac exe sha256 4bad9ccf05a3c6f408a0aef2d148612eeedbf037864f629c86783cf5f0ec2429; synthetic provider local slot 2, impl-nam5-w95 2026-12-06",
    "identity": "november",
    "reason": "2026-12-06 paired census: Kuluu element positions equal the reference within 0.3 yalm at every sampled age. Ambient nam1-4 zone loop (reference has 2 instances before the trigger) is a separate row."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family apkallu (Abyssea - Misareaux Overking_Apkallu 17662040, skill list 27): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-misareaux-paired-observations-20261206-survey-67d9-p121.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 031ffd4e), survey-67d9-p121 2026-12-06",
+   "reason_class": null,
+   "reason": "Same upright penguin idle, waddle approach, melee, damage reaction and death (falls over) in both clients; an Abyssea chest appears after death in both."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family bird (Abyssea - Misareaux Frigatebird 17662241): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-misareaux-paired-observations-20261206-survey-67d9-p121.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 031ffd4e), survey-67d9-p121 2026-12-06",
+   "reason_class": null,
+   "reason": "Small flyer: same hover idle, dive approach, melee with Miss lines and death (drops to the ground) in both clients. The model is small at the capture crop."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family cluster (Abyssea - Misareaux Dynamo_Cluster 17662311): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-misareaux-paired-observations-20261206-survey-67d9-p121.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 031ffd4e), survey-67d9-p121 2026-12-06",
+   "reason_class": null,
+   "reason": "Same spiky ball idle, rolling approach, melee, damage and death (splits into pieces on the ground) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family colibri (Abyssea - Misareaux Coastal_Colibri 17662217): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-misareaux-paired-observations-20261206-survey-67d9-p121.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 031ffd4e), survey-67d9-p121 2026-12-06",
+   "reason_class": null,
+   "reason": "Same pink hummingbird hover idle with wing beat, approach, melee and death (falls to the ground) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family crab (Abyssea - Misareaux Slasher 17662162): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-misareaux-paired-observations-20261206-survey-67d9-p121.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 031ffd4e), survey-67d9-p121 2026-12-06",
+   "reason_class": null,
+   "reason": "Same crab idle, scuttle approach, melee with claw, damage and death (curls up) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family flock_bat (Abyssea - Misareaux Gore_Bats 17662264): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-misareaux-paired-observations-20261206-survey-67d9-p121.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 031ffd4e), survey-67d9-p121 2026-12-06",
+   "reason_class": null,
+   "reason": "Small flyer: same bat swarm idle, approach, melee and death in both clients. The model is small at the capture crop."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family flytrap (Abyssea - Misareaux Boartrap 17662183): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-misareaux-paired-observations-20261206-survey-67d9-p121.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 031ffd4e), survey-67d9-p121 2026-12-06",
+   "reason_class": null,
+   "reason": "Same plant idle (stalk sways, petals fixed), approach, melee, damage and death (wilts) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family leviathan (Abyssea - Misareaux Jala 17662451, model 795): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-misareaux-paired-observations-20261206-survey-67d9-p121.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 031ffd4e), survey-67d9-p121 2026-12-06",
+   "reason_class": null,
+   "reason": "The Jala actor cannot be spawned: the baseline database has no mob group or spawn row for it (scripted spawn), so !spawnmob and SpawnMob draw nothing in either client. Model 795 was applied with setModelId to an apkallu actor (17662040) instead. Same large blue-white winged leviathan, idle, flight approach, melee, damage and death in both clients. Jala's own skill set and spawn script were not observed."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family orobon (Abyssea - Misareaux Ancient_Orobon 17662201): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-misareaux-paired-observations-20261206-survey-67d9-p121.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 031ffd4e), survey-67d9-p121 2026-12-06",
+   "reason_class": null,
+   "reason": "Same anglerfish idle with lure glow, crawl approach, bite melee, damage and death in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family peiste (Abyssea - Misareaux Maritime_Peiste 17662381): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-misareaux-paired-observations-20261206-survey-67d9-p121.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 031ffd4e), survey-67d9-p121 2026-12-06",
+   "reason_class": null,
+   "reason": "Same long serpent idle, approach, melee bite, damage and death (body lies on the ground) in both clients. The model exceeds the capture crop in the Kuluu window."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family rabbit (Abyssea - Misareaux Limestone_Hare 17662006): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-misareaux-paired-observations-20261206-survey-67d9-p121.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 031ffd4e), survey-67d9-p121 2026-12-06",
+   "reason_class": null,
+   "reason": "Same hare idle, hop approach, melee, damage and death in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family raptor (Abyssea - Misareaux Atrocitraptor 17662331 (Atrociraptor): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-misareaux-paired-observations-20261206-survey-67d9-p121.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 031ffd4e), survey-67d9-p121 2026-12-06",
+   "reason_class": null,
+   "reason": "Same striped raptor idle, run approach, melee kick, damage and death (falls flat on its side) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family spider (Abyssea - Misareaux Shore_Spider 17662024): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-misareaux-paired-observations-20261206-survey-67d9-p121.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 031ffd4e), survey-67d9-p121 2026-12-06",
+   "reason_class": null,
+   "reason": "Same spider idle, approach, melee, damage and death (legs fold, body tips over) in both clients."
   }
  ]
 }
