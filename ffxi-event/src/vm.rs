@@ -59,6 +59,22 @@ pub struct EventChoice {
     pub map_rows: Vec<(u8, MapMarkerRef)>,
 }
 
+/// An open event text-input window (0x71 cases 0x10 and 0x12). The host
+/// shows an input bar and answers with [`EventVm::submit_text_input`]. The
+/// poll that follows (cases 0x11 and 0x13) holds until then, and writes the
+/// reply's leading integer, as C `atoi` reads it, to its work operand
+/// (docs/chocobet-research-20261202.md, numeric text input).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EventTextInput {
+    /// The window type: work operand +2 plus one, with -1 stored as 0. In
+    /// the reference, types 1 to 5 select fixed prompt strings, such as
+    /// "Enter number:"; Kuluu does not resolve them yet.
+    pub kind: i32,
+    /// The most characters the player may type: 8 for case 0x10, work
+    /// operand +4 for case 0x12.
+    pub max_len: i32,
+}
+
 /// A map marker named by an event: its category (0 is Home Point) and its id
 /// inside that category (docs/event-map-query-observations.md).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -618,6 +634,48 @@ const INDEXED_CALL: u8 = 0x07;
 const INDEXED_CALL_TABLE_OFS: usize = 2;
 const INDEXED_CALL_INDEX_OFS: usize = 4;
 const INDEXED_CALL_SIZE: usize = 6;
+/// 0x71 cases that open the text-input window: 0x10 with a fixed limit, 0x12
+/// with a limit operand. Cases 0x11 and 0x13 poll it.
+const TEXT_INPUT_OPEN: u8 = 0x10;
+const TEXT_INPUT_OPEN_LIMITED: u8 = 0x12;
+const TEXT_INPUT_POLL: u8 = 0x11;
+const TEXT_INPUT_POLL_ALT: u8 = 0x13;
+/// The type operand of the open cases, and the destination of the polls.
+const TEXT_INPUT_WORK_OFS: usize = 2;
+const TEXT_INPUT_LIMIT_OFS: usize = 4;
+const TEXT_INPUT_FIXED_LIMIT: i32 = 8;
+/// The reply buffer the window callback fills: 16 bytes.
+const TEXT_INPUT_LEN: usize = 16;
+
+/// C `atoi` over a NUL-padded reply: leading white space, an optional sign,
+/// then decimal digits up to the first other byte. No digits give 0. An
+/// overflow saturates; the reference's overflow result is not observed, and
+/// the case 0x10 limit of 8 characters cannot reach it.
+fn leading_int(text: &[u8]) -> i32 {
+    let mut bytes = text
+        .iter()
+        .copied()
+        .take_while(|&b| b != 0)
+        .skip_while(|b| matches!(b, b' ' | b'\t' | b'\n' | 0x0B | 0x0C | b'\r'))
+        .peekable();
+    let negative = match bytes.peek() {
+        Some(b'-') => {
+            bytes.next();
+            true
+        }
+        Some(b'+') => {
+            bytes.next();
+            false
+        }
+        _ => false,
+    };
+    let limit = i64::from(i32::MAX) + 1;
+    let magnitude = bytes
+        .take_while(u8::is_ascii_digit)
+        .fold(0i64, |n, d| (n * 10 + i64::from(d - b'0')).min(limit));
+    let value = if negative { -magnitude } else { magnitude };
+    value.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32
+}
 /// 0xAA: split the seconds operand at +1 into seven calendar fields, written
 /// to the work operands at +3, +5, ... +15.
 const OP_CALENDAR_SPLIT: u8 = 0xAA;
@@ -859,6 +917,11 @@ struct EventSignals {
     forecast: ForecastResource,
     /// Shared policy for initialized native events; original bootstrap readiness remains unqualified.
     cancel_armed: bool,
+    /// The open text-input window. The reference keeps one window flag and
+    /// one reply buffer for the whole client, so every task reads the same.
+    text_input: Option<EventTextInput>,
+    /// The last reply, NUL-padded; a cancelled window leaves it zeroed.
+    text_reply: [u8; TEXT_INPUT_LEN],
 }
 
 impl Default for EventSignals {
@@ -869,6 +932,8 @@ impl Default for EventSignals {
             send_tag_pending: false,
             forecast: ForecastResource::default(),
             cancel_armed: true,
+            text_input: None,
+            text_reply: [0; TEXT_INPUT_LEN],
         }
     }
 }
@@ -1187,6 +1252,27 @@ impl EventVm {
     /// lands in that child's Work_Zone instead (see
     /// [`Self::dismiss_message`]).
     /// The answer closes presentation even when task preemption delays QUERYWAIT.
+    /// The open text-input window, if a 0x71 case 0x10 or 0x12 opened one
+    /// and the host has not answered it yet.
+    pub fn text_input(&self) -> Option<EventTextInput> {
+        self.event_signals.lock().unwrap().text_input
+    }
+
+    /// Answer the open text-input window. `Some` stores the first 16 bytes
+    /// of the typed text; `None` is the cancel path, which stores nothing,
+    /// so the poll reads 0. Either way the window closes and the next step
+    /// lets the poll advance.
+    pub fn submit_text_input(&mut self, text: Option<&str>) {
+        let mut signals = self.event_signals.lock().unwrap();
+        signals.text_reply = [0; TEXT_INPUT_LEN];
+        if let Some(text) = text {
+            let bytes = text.as_bytes();
+            let len = bytes.len().min(TEXT_INPUT_LEN);
+            signals.text_reply[..len].copy_from_slice(&bytes[..len]);
+        }
+        signals.text_input = None;
+    }
+
     pub fn select_choice(&mut self, index: Option<u32>) {
         if let Some(key) = self.open_frame_holder() {
             self.with_task_vm(key, |vm| vm.select_choice(index));
@@ -1246,7 +1332,7 @@ impl EventVm {
         if self.force_cancelled {
             return Park::None;
         }
-        if self.frame_displayed() {
+        if self.frame_displayed() || self.text_input().is_some() {
             return Park::Frame;
         }
         if self.completion_pending() {
@@ -3288,8 +3374,11 @@ impl EventVm {
                         return StepResult::Unimplemented(op);
                     };
                     // The player-input polls have no width this VM may take —
-                    // see [`crate::opcode_meta::is_input_wait`].
-                    if crate::opcode_meta::is_input_wait(op, sub) {
+                    // see [`crate::opcode_meta::is_input_wait`] — except the
+                    // text-input polls, which the host answers.
+                    let text_poll =
+                        op == OP_MENU && matches!(sub, TEXT_INPUT_POLL | TEXT_INPUT_POLL_ALT);
+                    if crate::opcode_meta::is_input_wait(op, sub) && !text_poll {
                         return StepResult::Unimplemented(op);
                     }
                     let Some(width) = crate::opcode_meta::sub_size(op, sub) else {
@@ -3297,6 +3386,27 @@ impl EventVm {
                     };
                     match (op, sub) {
                         (OP_STATUSSET, 2..=4) => self.update_actor_retention(sub),
+                        (OP_MENU, TEXT_INPUT_OPEN | TEXT_INPUT_OPEN_LIMITED) => {
+                            let kind = self.getworkofs(TEXT_INPUT_WORK_OFS, 0).wrapping_add(1);
+                            let max_len = if sub == TEXT_INPUT_OPEN {
+                                TEXT_INPUT_FIXED_LIMIT
+                            } else {
+                                self.getworkofs(TEXT_INPUT_LIMIT_OFS, 0)
+                            };
+                            self.event_signals.lock().unwrap().text_input =
+                                Some(EventTextInput { kind, max_len });
+                        }
+                        // Without an open window the poll reads the buffer at
+                        // once, as the reference does.
+                        (OP_MENU, TEXT_INPUT_POLL | TEXT_INPUT_POLL_ALT) => {
+                            let signals = self.event_signals.lock().unwrap();
+                            if signals.text_input.is_some() {
+                                return StepResult::Waiting;
+                            }
+                            let value = leading_int(&signals.text_reply);
+                            drop(signals);
+                            self.setworkofs(TEXT_INPUT_WORK_OFS, value, 0);
+                        }
                         // 0xB4 cases 0 and 0x13: the inline 16-byte string at
                         // +4 becomes the work string the +2 operand selects,
                         // with byte 15 forced to NUL. Case 0x13 also turns each
@@ -5910,8 +6020,6 @@ mod tests {
         for (op, sub) in [
             (OP_MENU, 0x01u8),
             (OP_MENU, 0x02),
-            (OP_MENU, 0x11),
-            (OP_MENU, 0x13),
             (OP_MENU, 0x31),
             (OP_MENU, 0x41),
             (OP_ITEMINFO, 0x11),
@@ -7138,6 +7246,88 @@ mod tests {
         assert_eq!(e.step(), StepResult::Done);
         let fields: Vec<i32> = (3..10).map(|slot| e.work_zone(slot)).collect();
         assert_eq!(fields, [888, 4, 5, 6, 5, 30, 8]);
+    }
+
+    /// `71 12 <type> <limit>` then `71 11 <dest>`, the Chocobet casket shape.
+    fn text_input_script() -> Vec<u8> {
+        let mut data = vec![OP_MENU, TEXT_INPUT_OPEN_LIMITED];
+        data.extend_from_slice(&REF0);
+        data.extend_from_slice(&[1, 0x80]);
+        data.extend_from_slice(&[OP_MENU, TEXT_INPUT_POLL]);
+        data.extend_from_slice(&(WORK_ZONE_BASE as u16 + 3).to_le_bytes());
+        data.push(OP_END);
+        data
+    }
+
+    /// Case 0x12 opens the window with type operand + 1 and the limit
+    /// operand; the poll holds in place, and the task parks as a frame.
+    #[test]
+    fn text_input_open_holds_the_poll_until_answered() {
+        let mut e = vm(text_input_script(), vec![0, 4]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(
+            e.text_input(),
+            Some(EventTextInput {
+                kind: 1,
+                max_len: 4
+            })
+        );
+        assert_eq!(e.exec_pointer(), 6);
+        assert_eq!(e.park(), Park::Frame);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 6);
+
+        e.submit_text_input(Some("47"));
+        assert_eq!(e.text_input(), None);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.work_zone(3), 47);
+    }
+
+    /// The cancel path zeroes the reply, so the poll writes 0 even after an
+    /// earlier answer. Case 0x10 has the fixed limit of 8.
+    #[test]
+    fn text_input_cancel_writes_zero_and_case_0x10_limits_to_8() {
+        let mut data = vec![OP_MENU, TEXT_INPUT_OPEN];
+        data.extend_from_slice(&REF0);
+        data.extend_from_slice(&[OP_MENU, TEXT_INPUT_POLL]);
+        data.extend_from_slice(&(WORK_ZONE_BASE as u16 + 3).to_le_bytes());
+        data.push(OP_END);
+        let mut e = vm(data, vec![u32::MAX]);
+        e.submit_text_input(Some("12"));
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(
+            e.text_input(),
+            Some(EventTextInput {
+                kind: 0,
+                max_len: TEXT_INPUT_FIXED_LIMIT
+            })
+        );
+        e.submit_text_input(None);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.work_zone(3), 0);
+    }
+
+    /// A poll with no open window reads the last reply at once and steps 4.
+    #[test]
+    fn text_input_poll_without_a_window_reads_the_buffer() {
+        let mut data = vec![OP_MENU, TEXT_INPUT_POLL_ALT];
+        data.extend_from_slice(&(WORK_ZONE_BASE as u16 + 3).to_le_bytes());
+        data.push(OP_END);
+        let mut e = vm(data, vec![]);
+        e.submit_text_input(Some(" -305x"));
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.work_zone(3), -305);
+    }
+
+    #[test]
+    fn leading_int_reads_like_c_atoi() {
+        assert_eq!(leading_int(b" 12a"), 12);
+        assert_eq!(leading_int(b"-5\0\0"), -5);
+        assert_eq!(leading_int(b"+7"), 7);
+        assert_eq!(leading_int(b""), 0);
+        assert_eq!(leading_int(b"abc"), 0);
+        assert_eq!(leading_int(b"1\x002"), 1);
+        assert_eq!(leading_int(b"99999999999"), i32::MAX);
     }
 
     /// 0x9D case 7 shares 0x1A's jump stack: a full stack yields in place

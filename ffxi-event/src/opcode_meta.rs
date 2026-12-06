@@ -1660,8 +1660,9 @@ pub fn sub_size(op: u8, sub: u8) -> Option<u8> {
 /// Sub-cases of the window/menu families that retail *polls*: they set `RetFlag`
 /// and return with `ExecPointer` untouched until the player has typed a value,
 /// picked an entry, or the server has answered, and only then advance while
-/// storing the answer into a work slot. Nothing in this VM can satisfy them — it
-/// has no text-input, linkshell-menu or search-window surface — so advancing by
+/// storing the answer into a work slot. The VM holds the text-input polls (0x71
+/// cases 0x11 and 0x13) until the host answers them. For the others it has no
+/// password, linkshell-menu or search-window surface, so advancing by
 /// [`sub_size`] would run the script on as if the player had answered, with the
 /// destination work slot holding 0. The VM stops on them instead, which the host
 /// already handles by ending the event rather than rendering a wrong frame
