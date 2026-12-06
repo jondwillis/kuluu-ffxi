@@ -1214,7 +1214,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.5",
    "identity": "november",
-   "scenario": "transport: Port Jeuno berth 474: walk on foot from the Avijit landing into the berth before the departure edge",
+   "scenario": "Port Jeuno berth 474: walk on foot from the Avijit landing into the berth before the departure edge",
    "evidence": "docs/port-jeuno-berth-walk-observations-20261205-w94.json; replicated docs/port-jeuno-berth-walk-observations-20261205-p78.json",
    "reason": "Closed-loop waypoint walk from the landing: both reach the gangway inside area 474 (z 11.447) about 35 s before the 614.5 edge within 0.4 yd of each other, get no event on entry, and both board (zone 223) at the edge. Replicated on a second pair (survey-67d9-p78): stops (-83.03,118.83) and (-83.18,118.79), event 665370 at mod 616.9, same actor place (-87.742,11.999,116.953), zone 223."
   },
@@ -1223,7 +1223,7 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.5",
    "identity": "november",
-   "scenario": "transport: Port Jeuno berth walk with the ship away: collision stop short of area 474",
+   "scenario": "Port Jeuno berth walk with the ship away: collision stop short of area 474",
    "evidence": "docs/port-jeuno-berth-walk-observations-20261205-w94.json",
    "reason": "With the ship away, both stop on the same collision at x about -85.3 (0.1 to 0.7 yd apart in y), about 4 yd short of area 474."
   }
