@@ -41,15 +41,15 @@ Evidence: handler `f_1009dee0` (funcs_010.c). `f_10094190` registers it at 0x100
 
 Vtable +0x298 is the same slot that event op 0x2C SCHEDULOR uses. The packet is therefore the event op without an event context.
 
-The routine search (`f_100cee40`) first looks in the actor's own resources. A widening search (`f_100ce480`) follows, then the global system DAT 0. The Dangruf geyser routines `kan1`..`kan3` exist only in the zone model DAT. Their actors are model-50 `blank` NPCs 17559913..17559915. The zone DAT is reached by the widening search. That step has medium confidence (see `docs/particle-element-kinds-23-2c-5a-5c-static-research-20261205.md`).
+The routine search (`f_100cee40`) first looks in the actor's own resources. A widening search (`f_100ce480`) follows, then the global system DAT. The widening stops at the actor's own DAT root, so the search never reaches the zone model DAT (correction of the earlier medium-confidence claim; see `docs/s2c-038-routine-lookup-research-20261206.md`). The Dangruf geyser routines `kan1`..`kan3` exist only in the zone model DAT. Their actors are model-50 `blank` NPCs 17559913..17559915. A 0x038 naming them starts nothing. Only s2c 0x039 with the actor fields set searches the zone DAT (`docs/s2c-039-mapschedulor-spec-20261206.md`).
 
 `kan1` timeline from the zone DAT: sound `skan` (2038) and steam and splash generators from frame 0. Stage `wave` (0x2C) at frame 920 for 500 frames draws no element. The routine ends at frame 2800, about 47 s.
 
 ## Kuluu implementation
 
 - `ffxi_proto::decode::Schedulor` decodes the body.
-- `kuluu-session` emits `AgentEvent::ActorRoutineStart`. The snapshot carries it as `ViewerEvent::ActorRoutineStarted` (protocol v109).
-- `ServerActorRoutinePlugin` (`kuluu-render/src/scheduler_runtime/server_routine.rs`) starts the routine. It drops the event unless both actors are tracked. It tries the actor's own routines, then the zone scene resolver (`ffxi_dat::scheduler::zone_scene_file_id`).
+- `kuluu-session` emits `AgentEvent::ActorRoutineStart` with `zone_dat` false. The snapshot carries it as `ViewerEvent::ActorRoutineStarted` (protocol v109, `zone_dat` since v111).
+- `ServerActorRoutinePlugin` (`kuluu-render/src/scheduler_runtime/server_routine.rs`) starts the routine. It drops the event unless both actors are tracked. It tries the actor's own routines, then the global DAT. It does not search the zone DAT. A miss starts nothing.
 - Zone model DAT generators place in zone coordinates (`ActionAssets::zone_space_unattached`). This also applies to MAPSCHEDULOR routines.
 
 Not implemented, known gaps:
@@ -57,11 +57,10 @@ Not implemented, known gaps:
 - the actor state bits (+0x120 bits 7 and 9, +0x124 bit 29);
 - the global 0x800 and 0x20 gates;
 - the `hov1` option 0x92 gate;
-- the final global DAT 0 fallback when the zone search misses.
+- the narrower search of look types 2..4 (the model's own root only, no global DAT).
 
 ## Kuluu check
 
 1. `!pos -426.21 4.1 -4.3 191 171`.
-2. `!exec GetNPCByID(17559913):entityAnimationPacket('kan1')`.
-3. Expect the `skan` sound and the steam and splash generators at the ekn1 geyser, near (-425.4, 5.29, 18.32).
-4. Expect nothing visible from `wave`. Expect the routine to end after about 47 s.
+2. `!exec GetNPCByID(17559913):entityAnimationPacket('kan1')` sends 0x038. Expect nothing: no `skan` sound and no generators, as in the reference.
+3. An actor-form 0x039 naming `kan1` on that NPC starts the geyser routine instead. Expect the `skan` sound and the steam and splash generators near (-425.4, 5.29, 18.32), no visible `wave`, and an end after about 47 s.

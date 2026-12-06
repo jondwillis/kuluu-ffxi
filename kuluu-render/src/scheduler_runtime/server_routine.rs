@@ -1,8 +1,11 @@
-//! Server-started routines: s2c 0x039 MAPSCHEDULOR with no actor starts on the local
-//! player (docs/s2c-039-mapschedulor-spec-20261206.md). s2c 0x038 SCHEDULOR names a routine for an actor and a
-//! target (docs/s2c-038-schedulor-spec-20261205.md). The reference starts it through the
-//! caster model's routine search: the actor's own routines first, then wider resources that
-//! include the zone model DAT. The Dangruf Wadi geysers (`kan1`..`kan3`) live only there.
+//! Server-started routines. s2c 0x038 SCHEDULOR names a routine for an actor and a target
+//! (docs/s2c-038-schedulor-spec-20261205.md). The reference searches the caster model's own
+//! routines, then the global system DAT, and never the zone DAT
+//! (docs/s2c-038-routine-lookup-research-20261206.md). s2c 0x039 MAPSCHEDULOR searches the
+//! current zone DAT only. With no actor it starts on the local player
+//! (docs/s2c-039-mapschedulor-spec-20261206.md); with actors it uses the caster as host and
+//! the target as target. The Dangruf Wadi geysers (`kan1`..`kan3`) live only in the zone DAT,
+//! so they start from 0x039 and not from 0x038.
 
 use super::*;
 
@@ -26,36 +29,46 @@ impl Plugin for ServerActorRoutinePlugin {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-/// Where a server-started routine comes from, in the reference search order.
+/// Where a server-started routine comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ServerRoutineSource {
-    /// The actor's own model routines hold the name.
-    Actor,
+    /// The actor's own model routines or the global system DAT hold the name.
+    ActorOrGlobal,
     /// The file that holds the name, from the zone scene resolver.
     ZoneFile(u32),
-    /// No searched resource holds the name. The reference searches the global system
-    /// DAT 0 last; Kuluu does not search it yet.
+    /// No searched resource holds the name.
     Missing,
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-/// Look in the actor's own routines first. `zone_file` runs only on a miss, because the
-/// resolver can read large zone DATs.
+/// Pick the resource a routine starts from. s2c 0x038 searches the actor's routines, then
+/// the global DAT. s2c 0x039 (`zone_dat`) searches the zone DAT alone. `zone_file` runs
+/// only for 0x039, because the resolver can read large zone DATs. The reference narrows
+/// 0x038 further for look types 2..4; Kuluu does not model the look type.
 fn server_routine_source(
+    zone_dat: bool,
     actor_routines: Option<&HashMap<ffxi_dat::datid::DatId, Scheduler>>,
+    global: &[Scheduler],
     key: &[u8; 4],
     zone_file: impl FnOnce() -> Option<u32>,
 ) -> ServerRoutineSource {
-    if actor_routines.is_some_and(|r| r.contains_key(&ffxi_dat::datid::DatId::from_name(key))) {
-        return ServerRoutineSource::Actor;
+    if zone_dat {
+        return zone_file().map_or(ServerRoutineSource::Missing, ServerRoutineSource::ZoneFile);
     }
-    zone_file().map_or(ServerRoutineSource::Missing, ServerRoutineSource::ZoneFile)
+    let in_actor =
+        actor_routines.is_some_and(|r| r.contains_key(&ffxi_dat::datid::DatId::from_name(key)));
+    if in_actor || global.iter().any(|s| &s.name == key) {
+        ServerRoutineSource::ActorOrGlobal
+    } else {
+        ServerRoutineSource::Missing
+    }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 /// Starts each server-named routine on its actor, aimed at its target. The reference drops
 /// the packet unless both actors exist, so an untracked actor or target starts nothing.
-/// The actor state-bit and global-flag gates are not implemented.
+/// The actor state-bit and global-flag gates, including the 0x039 bit 30 gate, are not
+/// implemented.
 pub fn dispatch_server_actor_routines(
     events: Res<crate::snapshot::EventLog>,
     table: Res<crate::entity_table::EntityTable>,
@@ -76,19 +89,20 @@ pub fn dispatch_server_actor_routines(
         return;
     }
     for ev in events.recent.iter().rev().take(new_count).rev() {
-        let (actor_id, target_id, key, zone_id) = match *ev {
+        let (actor_id, target_id, key, zone_id, zone_dat) = match *ev {
             kuluu_snapshot::ViewerEvent::ActorRoutineStarted {
                 actor_id,
                 target_id,
                 key,
                 zone_id,
-            } => (actor_id, target_id, key, zone_id),
+                zone_dat,
+            } => (actor_id, target_id, key, zone_id, zone_dat),
             // A zone routine names no actor; the local player hosts it.
             kuluu_snapshot::ViewerEvent::ZoneRoutineStarted { key, zone_id } => {
                 let Some(self_id) = table.self_id() else {
                     continue;
                 };
-                (self_id, self_id, key, zone_id)
+                (self_id, self_id, key, zone_id, true)
             }
             _ => continue,
         };
@@ -98,14 +112,15 @@ pub fn dispatch_server_actor_routines(
             continue;
         };
         let actor_routines = actor_render_routines(actor_entity, &q_children, &q_render);
-        let source = server_routine_source(actor_routines, &key, || {
+        let global_routines = global.as_ref().map_or(&[][..], |g| &g.schedulers[..]);
+        let source = server_routine_source(zone_dat, actor_routines, global_routines, &key, || {
             cache
                 .root
                 .as_ref()
                 .and_then(|root| ffxi_dat::scheduler::zone_scene_file_id(root, zone_id, key))
         });
         match source {
-            ServerRoutineSource::Actor => {
+            ServerRoutineSource::ActorOrGlobal => {
                 let mut lookup = RoutineLookup::new();
                 if let Some(r) = actor_routines {
                     lookup = lookup.with_actor(r);
@@ -143,7 +158,7 @@ pub fn dispatch_server_actor_routines(
                     key = %fourcc(key),
                     actor_id,
                     zone_id,
-                    "server actor routine is in no resource"
+                    "server actor routine is in no searched resource"
                 );
             }
         }
@@ -170,37 +185,49 @@ mod server_routine_tests {
             .collect()
     }
 
-    #[test]
-    fn the_actor_routine_wins_and_skips_the_zone_resolver() {
-        let own = routines(&[b"kan1"]);
-        let source = server_routine_source(Some(&own), b"kan1", || {
-            panic!("the zone resolver ran for an actor routine")
-        });
-        assert_eq!(source, ServerRoutineSource::Actor);
+    fn global(names: &[&[u8; 4]]) -> Vec<Scheduler> {
+        names
+            .iter()
+            .map(|&&name| Scheduler {
+                name,
+                stages: Vec::new(),
+            })
+            .collect()
     }
 
     #[test]
-    fn a_miss_on_the_actor_falls_back_to_the_zone_file() {
+    fn s2c_038_searches_the_actor_then_the_global_dat_and_never_the_zone() {
         let own = routines(&[b"idl0"]);
+        let g = global(&[b"glob"]);
+        let no_zone = || panic!("the zone resolver ran for s2c 0x038");
+        let source = |actor, key: &[u8; 4]| server_routine_source(false, actor, &g, key, no_zone);
         assert_eq!(
-            server_routine_source(Some(&own), b"kan1", || Some(291)),
+            source(Some(&own), b"idl0"),
+            ServerRoutineSource::ActorOrGlobal
+        );
+        assert_eq!(source(None, b"glob"), ServerRoutineSource::ActorOrGlobal);
+        assert_eq!(source(Some(&own), b"kan1"), ServerRoutineSource::Missing);
+    }
+
+    #[test]
+    fn s2c_039_searches_only_the_zone_file() {
+        let own = routines(&[b"kan1"]);
+        let g = global(&[b"kan1"]);
+        assert_eq!(
+            server_routine_source(true, Some(&own), &g, b"kan1", || Some(291)),
             ServerRoutineSource::ZoneFile(291)
         );
         assert_eq!(
-            server_routine_source(None, b"kan1", || Some(291)),
-            ServerRoutineSource::ZoneFile(291)
-        );
-        assert_eq!(
-            server_routine_source(None, b"kan1", || None),
+            server_routine_source(true, Some(&own), &g, b"kan1", || None),
             ServerRoutineSource::Missing
         );
     }
 
-    /// The Dangruf Wadi geyser trigger (`!exec GetNPCByID(17559913):entityAnimationPacket('kan1')`)
-    /// starts `kan1` on the blank geyser NPC out of the zone model DAT (file 291).
+    /// `kan1` exists only in the Dangruf Wadi zone model DAT (file 291). The reference finds
+    /// it from an actor-form 0x039 and misses it from 0x038 on the blank geyser NPC.
     /// Self-skips without a real install.
     #[test]
-    fn the_kan1_packet_starts_the_geyser_routine_from_the_zone_dat() {
+    fn only_the_actor_form_0x039_starts_the_geyser_routine_from_the_zone_dat() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
@@ -245,19 +272,29 @@ mod server_routine_tests {
                 .chain(),
         );
         app.update();
-        app.world_mut()
-            .resource_mut::<crate::snapshot::EventLog>()
-            .push(kuluu_snapshot::ViewerEvent::ActorRoutineStarted {
-                actor_id: GEYSER_NPC,
-                target_id: GEYSER_NPC,
-                key: *b"kan1",
-                zone_id: DANGRUF_WADI,
-            });
         let started = |app: &App| {
             app.world()
                 .get::<ActiveSchedulers>(npc)
                 .is_some_and(|s| s.routines.iter().any(|r| &r.name == b"kan1"))
         };
+        let send = |app: &mut App, zone_dat: bool| {
+            app.world_mut()
+                .resource_mut::<crate::snapshot::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::ActorRoutineStarted {
+                    actor_id: GEYSER_NPC,
+                    target_id: GEYSER_NPC,
+                    key: *b"kan1",
+                    zone_id: DANGRUF_WADI,
+                    zone_dat,
+                });
+        };
+        // 0x038 never searches the zone DAT, so nothing is deferred to wait for.
+        send(&mut app, false);
+        for _ in 0..5 {
+            app.update();
+        }
+        assert!(!started(&app), "0x038 started kan1 from the zone DAT");
+        send(&mut app, true);
         // The zone DAT parses on the task pool, so update until it lands.
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(60);
         while !started(&app) && std::time::Instant::now() < deadline {

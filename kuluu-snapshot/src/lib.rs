@@ -193,7 +193,8 @@ pub use self_chat::*;
 // v108: CharStats carries the master level block of s2c 0x061.
 // v109: ViewerEvent::ActorRoutineStarted - a server-started actor routine (s2c 0x038).
 // v110: ViewerEvent::ZoneRoutineStarted - a server-started zone routine (s2c 0x039, no actor).
-pub const PROTOCOL_VERSION: u32 = 110;
+// v111: ActorRoutineStarted.zone_dat - s2c 0x039 with actors searches the zone DAT, not the model.
+pub const PROTOCOL_VERSION: u32 = 111;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3028,15 +3029,17 @@ pub enum ViewerEvent {
         mode: u8,
     },
 
-    /// Server-started actor routine (s2c 0x038 SCHEDULOR): run Scheduler routine
-    /// `key` on `actor_id`, aimed at `target_id`. It is not scoped to a cutscene.
-    /// `zone_id` is the zone the packet arrived in, for a routine that lives in
-    /// the zone DAT rather than in the actor's model.
+    /// Server-started actor routine: run Scheduler routine `key` on `actor_id`, aimed
+    /// at `target_id`. It is not scoped to a cutscene. From s2c 0x038 SCHEDULOR
+    /// (`zone_dat` false) the routine comes from the actor's model or the global DAT.
+    /// From s2c 0x039 MAPSCHEDULOR with actors named (`zone_dat` true) it comes from the
+    /// DAT of `zone_id`, the zone the packet arrived in.
     ActorRoutineStarted {
         actor_id: u32,
         target_id: u32,
         key: FourCc,
         zone_id: u16,
+        zone_dat: bool,
     },
 
     /// Server-started zone routine (s2c 0x039 MAPSCHEDULOR with no actor named): run
@@ -3804,7 +3807,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 110;
+        const VERSION: u32 = 111;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
