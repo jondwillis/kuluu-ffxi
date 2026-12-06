@@ -1,0 +1,21 @@
+{
+ "beads": ["kuluu-next-w7r7", "kuluu-next-w7r7.2", "kuluu-next-w7r7.8", "kuluu-next-w7r7.9"],
+ "actor": "survey-131d-w161",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 2, seeded baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, build/reference-november, game 30261102_0, control port 54361, 1280x720",
+  "kuluu": "target/debug/kuluu sha256 895d5bdb4025fc5d (built 2026-12-05 23:18), --graphics-profile saved, key-drive 9561",
+  "accounts": "xsjwref1102 Shadecheck / xsjwnat1102 Shadenative (private local-slot copies)"
+ },
+ "method": "Reused the survey-131d-w157 generator (build/survey-131d-w161/gen.py): both characters warped with !pos, !spawnmob, NO_MOVE/NO_DESPAWN/unkillable hold, mob placed 10 yalms ahead, idle capture, compare zone.id=zone_id (match), hold released with updateEnmity, 10 paired capture steps, one mobskill where the family has one (5 steps), reference chat readback. Capture steps about 2.3 s apart (Kuluu 0.37 s capture latency). Elementals have spells only, so no mobskill; their casts fell inside the chase captures. The golden step failed for every family (Kuluu 'entities' key-drive query has no reply, kuluu-next-j48h), so no golden file was kept.",
+ "families": {
+  "beetle": {"zone": "Eastern Altepa Desert (114) at !pos 321 -9 89", "id": 17244172, "skill": "338 Power Attack", "result": "approach and melee matched; ready line in both chats; dust ring at the beetle absent in the Kuluu frame (w7r7.2)"},
+  "antica": {"zone": "Eastern Altepa Desert (114)", "id": 17244285, "skill": "789 Spikeball", "result": "approach and melee matched; Banish II glow and sparkle matched; Spikeball grey-green cloud around the player larger in the reference frame (w7r7.2)"},
+  "earth": {"zone": "Batallia Downs (105) at !pos -720 -17 113", "id": 17207390, "skill": "none (spell list only)", "result": "approach and melee matched in position and timing; rock pieces spread around a yellow core in the reference, bunched in Kuluu (w7r7.8)"},
+  "ice": {"zone": "Batallia Downs (105)", "id": 17207475, "skill": "none (spell list only; Enblizzard and Blizzaga cast)", "result": "approach and melee matched in position and timing; reference body translucent pale blue, Kuluu opaque white star (w7r7.9); Blizzaga flash differs (w7r7.9)"}
+ },
+ "not_run": "slow walk, dense skill capture, death and damage reactions, Kuluu-side entity and chat readback (kuluu-next-j48h), remaining unpaired families in the w46 runsheet.",
+ "cleanup": "see the Bead comment on kuluu-next-w7r7"
+}

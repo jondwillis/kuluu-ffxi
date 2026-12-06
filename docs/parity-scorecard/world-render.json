@@ -4487,6 +4487,126 @@
    ],
    "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w157.json; frames build/survey-131d-w157 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w157 2026-12-06",
    "reason": "Reference frame at the skill shows a large pale ring around the player and the goblin; the Kuluu frame at the same step shows the goblin and player only. The ready line prints in the reference chat. Single frames; the dense capture is owned by kuluu-next-w7r7.2."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family beetle (Eastern Altepa Desert Sand_Beetle 17244172): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w161.json; frames build/survey-131d-w161 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w161 2026-12-06",
+   "reason": "Both clients draw the black beetle running in from 10 yalms and standing at melee range with the same body and legs. Frames are about 2.3 s apart."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family beetle: Power Attack (mobskill 338) dust at the mob",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.2"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w161.json; frames build/survey-131d-w161 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w161 2026-12-06",
+   "reason": "Reference frame at the skill shows a pale dust ring at the beetle's feet; the Kuluu frame at the same step shows the beetle and a damage number only. The ready line prints in both chats. Single frames about 0.4 s skewed, so state timing may explain it; the dense capture is owned by kuluu-next-w7r7.2."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family antica (Eastern Altepa Desert Antican_Decurio 17244285): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w161.json; frames build/survey-131d-w161 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w161 2026-12-06",
+   "reason": "Both clients draw the antican with shield and spear walking in from 10 yalms and standing at melee range. Frames are about 2.3 s apart."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family antica: Banish II cast glow",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w161.json; frames build/survey-131d-w161 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w161 2026-12-06",
+   "reason": "Both clients draw the purple glow on the player at the cast and the white sparkle at the next cast start; the cast lines print in both chats."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family antica: Spikeball (mobskill 789) cloud around the player",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.2"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w161.json; frames build/survey-131d-w161 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w161 2026-12-06",
+   "reason": "Reference frame at the skill shows a large grey-green cloud around the player; the Kuluu frame at the same step shows a small green glow on the player. Single frames, so state timing may explain it; the dense capture is owned by kuluu-next-w7r7.2."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family earth_elemental (Batallia Downs Earth_Elemental 17207390): model and idle pose",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.8"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w161.json; frames build/survey-131d-w161 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w161 2026-12-06",
+   "reason": "Reference draws about ten rock pieces spread in a loose cloud around a yellow core; Kuluu draws the pieces packed in one clump that hides the core, in idle and every approach and melee frame. Owned by kuluu-next-w7r7.8."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family earth_elemental: chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w161.json; frames build/survey-131d-w161 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w161 2026-12-06",
+   "reason": "Both clients move the elemental in from 10 yalms to melee range with the same timing and the melee lines print in both chats. The body difference is a separate row. Frames are about 2.3 s apart."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family ice_elemental (Batallia Downs Ice_Elemental 17207475): model and idle pose",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.9"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w161.json; frames build/survey-131d-w161 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w161 2026-12-06",
+   "reason": "Reference draws a soft translucent pale-blue crystal; Kuluu draws an opaque saturated white star in idle, approach and melee frames. Owned by kuluu-next-w7r7.9."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family ice_elemental: chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w161.json; frames build/survey-131d-w161 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w161 2026-12-06",
+   "reason": "Both clients move the elemental in from 10 yalms to melee range with the same timing and the melee lines print in both chats. The body difference is a separate row. Frames are about 2.3 s apart."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family ice_elemental: Blizzaga cast flash",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.9"
+   ],
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w161.json; frames build/survey-131d-w161 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w161 2026-12-06",
+   "reason": "At the cast the reference shows a large white flash at the caster; Kuluu shows dark-blue ice spikes around the player and no flash. The cast lines print in both chats. A spell visual in single frames, so state timing may explain it; recorded with kuluu-next-w7r7.9 for a dense-frame comparison."
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Valkurm Dunes qm2 hour-gated actor (visible 18:00 to 05:00) draws nothing in either client",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.1",
+   "reason_class": null,
+   "reason": "survey-131d-w162 2026-12-06, synthetic provider (not LSB-produced behaviour): qm2 status read 2 at 07:xx and 0 at 18:xx after a paired !addtime crossing 18:00. Both clients drew no mesh or label for the all-zero-model actor in either state at three poses. The 05:00 leg and a drawn time-gated prop remain open.",
+   "evidence": "docs/world-render-valkurm-qm2-clock-survey-131d-w162-20261206.json; ref 4cb22de1 baseline game 30261102_0"
   }
  ]
 }
