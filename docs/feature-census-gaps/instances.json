@@ -234,6 +234,64 @@
    "reachability": "retail-only: the lock image has no Conflict handler, so no server decides which Sprint or Scout request is refused; only a retail server or a custom handler does.",
    "reason": "Unknown input: the retail map server's Petra-held decision for c2s 0x01A actions 0x16/0x17 under allegiance 3. Supplying capture: a retail Ballista match packet log of /sprint and /scout with and without a Petra.",
    "state": "retail-only: survey-0a90 2026-12-04: the client text for 7389/7390 is paired with injection (parent); which /sprint and /scout request states a real Ballista server refuses is server logic LSB lacks (no Conflict handler). | Earlier: open: split survey-a0a0-w51 2026-12-04; text display paired with injection, decision logic unobservable here"
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: scoreboard HUD gate, Set text and team selectors",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
+   "priority": 3,
+   "confidence": "exists",
+   "residual_of": "content: Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
+   "existing_row": null,
+   "basis": "Residual of the parent after the scoreboard branches were paired (survey-67d9-p89 2026-12-05).",
+   "reachability": "synthetic-provider (packet-injection): ballista-0x0e6-mode2-scoreboard with --set variants, !setallegiance 0 to 4.",
+   "state": "scored survey-67d9-p89 2026-12-05 (local slot 1, docs/ballista-scoreboard-edges-paired-observations-survey-67d9-p89-20261205.json): HUD gate by allegiance 0-4, MatchSet to Set n, Scoreboard[0..1] selectors and the mode 1 silence paired; Kuluu draws no HUD (missing needs-fix kuluu-next-f6s0.27.2.4); mode 1 matched",
+   "scorecard_rows": [
+    "instances: Ballista: scoreboard HUD gate by allegiance: hidden under 0 and 1, drawn with the nation crest under 2, 3 and 4 (synthetic provider, not LSB-produced behaviour)",
+    "instances: Ballista: scoreboard Set n text from MatchSet (n = (MatchSet+1)/2) and team selection from Scoreboard[0] and Scoreboard[1] with the 5 clamp (synthetic provider, not LSB-produced behaviour)",
+    "instances: Ballista: s2c 0x0E6 mode 1 injected under allegiance 3 draws no line and changes no HUD in either client (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "evidence": "docs/ballista-scoreboard-edges-paired-observations-survey-67d9-p89-20261205.json"
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: scoreboard HUD at allegiance 0x28..0x2B, 0x63 and 0x64 through a rendered self 0x037",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
+   "priority": 3,
+   "confidence": "exists",
+   "residual_of": "content: Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
+   "existing_row": null,
+   "basis": "Residual of the scoreboard gate: the static contract hides 0x28..0x2B and draws 2..0x63; !setallegiance accepts only 0 to 6.",
+   "reachability": "synthetic-provider: render ballista-0x037-self-gatebreach-on-team3 --base <captured 0x037> with --set 0x34:u32 carrying allegiance bits 21-28 (docs/synthetic-provider.md run-time values), then ballista-0x0e6-mode2-scoreboard.",
+   "state": "open: reachable; not run in survey-67d9-p89 2026-12-05, whose clients used the GM command only",
+   "bundle": "kuluu-next-ak76"
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: scoreboard allegiance 8 and 9 element in zone 286",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
+   "priority": 3,
+   "confidence": "exists",
+   "residual_of": "content: Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
+   "existing_row": null,
+   "basis": "Residual of the scoreboard gate: allegiance 8 or 9 also needs the client zone value 0x11e and draws an extra element.",
+   "reachability": "No fixture: zone 286 has no map-table entry in the pinned build and no zone-in reaches it.",
+   "state": "open: blocked on kuluu-next-f6s0.27.2.29 (survey-67d9-p89 2026-12-05)",
+   "needs": "kuluu-next-f6s0.27.2.29",
+   "blocker_note": "Zone 286 is absent from the pinned map table (docs/map-markers-0x072-draw-gate-static-research-survey-67d9-w18-20261205.json); the Bead asks for a route that sets the client zone value."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: match results, ceremony and reward zone texts 7417-7467 and 7494-7508",
+   "owner_bead": "kuluu-next-f6s0.27.2.2",
+   "priority": 3,
+   "confidence": "exists",
+   "residual_of": "content: Ballista/Conflict match: Petra, Gate Breach, chevrons and results",
+   "existing_row": null,
+   "basis": "The parent title names results. Only zone texts 7379-7416 have fixtures (zone-msg-ballista-104-*); the point totals, closing ceremony, rewards, set lines and Petra alerts are unpaired.",
+   "reachability": "synthetic-provider: render zone-msg-ballista-104-7416 --set 26:u16=<0x8000+id> in Jugner Forest (104), with a nonzero num[0].",
+   "state": "open: reachable; not run in survey-67d9-p89 2026-12-05 (host_capacity refused a second paired hold: 0.7 idle cores)",
+   "bundle": "kuluu-next-ak76"
   }
  ]
 }

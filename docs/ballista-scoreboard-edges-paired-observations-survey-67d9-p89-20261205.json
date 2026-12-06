@@ -1,0 +1,54 @@
+{
+ "bundle": "kuluu-next-ak76",
+ "member_bead": "kuluu-next-f6s0.27.2.2",
+ "date": "2026-12-05",
+ "actor": "survey-67d9-p89",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "JonathaMini8044.lan",
+  "server": "local lock server slot 1 (client ports 57441,57440,57011,57012), released",
+  "reference": "pin 4cb22de1, baseline profile, in-tree reference/xi-on-anything with --accept-agreement, game 30261102_0, control port 54890",
+  "kuluu": "target/debug/kuluu built this session from main 40520eb2, sha256 d1e794966c1eb276, --menu-profile baseline --chat-keep-visible, key-drive 54891",
+  "characters": "Surveyfivr (reference, charid 17) and Surveyfivn (Kuluu, charid 18), staged by UPDATE of chars in Jugner Forest (104) at (-594,-7.76,-442) and (-591,-7.76,-442); no !pos",
+  "restoration": "local slot released with lock release (database reset from baseline); !setallegiance 1 sent on both; both clients exited on /shutdown; leases and host reservation released"
+ },
+ "method": "scripts/pair_drive.py chat '!setallegiance N' on both, 9 s wait (the allegiance reaches the client in a later s2c 0x037; a 3 s wait showed the previous state), '!inject synthetic/<fixture>.bin' on both, 4 s wait, capture a matched pair. Variant fixtures rendered with 'synthetic_provider.py local 1 render ballista-0x0e6-mode2-scoreboard --set ...'. Frames in build/survey-67d9-p89/c (git-ignored). !setallegiance accepts only 0 to 6, so allegiance 0x28..0x2B, 0x63 and 0x64 were not reachable by that command.",
+ "scenarios": [
+  {
+   "id": "A1",
+   "scenario": "Scoreboard HUD gate by allegiance 0, 1, 2, 3 and 4 with ballista-0x0e6-mode2-scoreboard",
+   "reference": "Allegiance 0 and 1: no HUD. Allegiance 2, 3, 4: top-left HUD 'Set 1', pips, own-team glyph, '40 -120', second-team glyph, Petra icon 'x 3'. Own-team glyph is the nation crest: red banner for 2 (San d'Oria), blue crest for 3 (Bastok), green glyph for 4 (Windurst). The second glyph is the red banner in all three states.",
+   "kuluu": "No HUD in any state. 0x0E6 packets arrive (46 recv lines in the Kuluu log).",
+   "result": "missing, needs-fix kuluu-next-f6s0.27.2.4",
+   "frames": "b0..b4_sb_ref.png, b0..b4_sb_kuluu.png"
+  },
+  {
+   "id": "A2",
+   "scenario": "MatchSet byte (u8@31) to the 'Set n' text",
+   "reference": "MatchSet 1 -> 'Set 1', 2 -> 'Set 1', 3 -> 'Set 2', 5 -> 'Set 3', 7 -> 'Set 4': n = (MatchSet + 1) / 2, integer division.",
+   "kuluu": "No HUD.",
+   "result": "missing, needs-fix kuluu-next-f6s0.27.2.4",
+   "frames": "c0_orig, d_sb-v-set7, e_set2, e_set3, e_set5 (ref)"
+  },
+  {
+   "id": "A3",
+   "scenario": "Scoreboard[0] and Scoreboard[1] (u16@24, u16@26) as team selectors, Scoreboard[0] 5 clamped",
+   "reference": "Fixture values 2 and 1 draw own glyph (Bastok blue under allegiance 3), second glyph red, '40 -120' (Score values 40 for team 2, 120 for team 0). Values 0 and 0 draw blue and green glyphs and '120 -80'. Scoreboard[0] 5 (u16@24) draws the same HUD as 2: the clamp to 2 holds and nothing breaks.",
+   "kuluu": "No HUD.",
+   "result": "missing, needs-fix kuluu-next-f6s0.27.2.4; the exact column to team mapping beyond these two points is not decoded",
+   "frames": "d_sb-v-s0-5, d_sb-v-pips0 (ref)"
+  },
+  {
+   "id": "A4",
+   "scenario": "s2c 0x0E6 mode 1 (ballista-0x0e6-mode1) injected under allegiance 3 with a scoreboard on screen",
+   "reference": "No chat line, no HUD change.",
+   "kuluu": "No chat line, no HUD.",
+   "result": "matched (both silent; the stored values have no observable use)",
+   "frames": "c2_mode1 (ref and Kuluu)"
+  }
+ ],
+ "not_run": [
+  "Allegiance 0x28..0x2B (hidden) and 0x63 and 0x64 (range edges): !setallegiance takes 0 to 6; needs a rendered self 0x037 with the allegiance bits (docs/synthetic-provider.md run-time values) from a captured base. Split to a residual gap.",
+  "Allegiance 8 and 9 extra element: the gate also needs the client zone value 0x11e (zone 286), which has no map-table entry in the pinned build (docs/map-markers-0x072-draw-gate-static-research-survey-67d9-w18-20261205.json). No reachable fixture."
+ ]
+}

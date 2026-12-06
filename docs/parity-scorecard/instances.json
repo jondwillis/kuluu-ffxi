@@ -292,6 +292,33 @@
    "evidence": "docs/ballista-227-0x009-paired-observations-20261204-w35.json (survey-0a90-w35; synthetic provider, local server, pin 4cb22de, game 30261102_0, baseline profile)",
    "identity": "november",
    "reason": "Fixture ballista-sysmes227-0x009-checks-data injected on both clients, with and without the Check window open: both print 'Synthchecker checks your Ballista data.' in log mode 0xD0 colour; the Check window is unchanged on both. Retail use of 0x009 for 227 is not observed."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: scoreboard HUD gate by allegiance: hidden under 0 and 1, drawn with the nation crest under 2, 3 and 4 (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.4",
+   "evidence": "docs/ballista-scoreboard-edges-paired-observations-survey-67d9-p89-20261205.json A1 | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 d1e794966c1eb276 (main 40520eb2), survey-67d9-p89 2026-12-05",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws Set, pips, own-team crest (red banner for 2, blue for 3, green for 4), second crest, scores and the Petra icon from allegiance 2 up; nothing under 0 or 1. Kuluu draws no HUD in any state."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: scoreboard Set n text from MatchSet (n = (MatchSet+1)/2) and team selection from Scoreboard[0] and Scoreboard[1] with the 5 clamp (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.4",
+   "evidence": "docs/ballista-scoreboard-edges-paired-observations-survey-67d9-p89-20261205.json A2 and A3 | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 d1e794966c1eb276 (main 40520eb2), survey-67d9-p89 2026-12-05",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: MatchSet 1,2,3,5,7 draw Set 1,1,2,3,4; Scoreboard 2,1 draws 40 -120 and 0,0 draws 120 -80 with other crests; Scoreboard[0] 5 equals 2. Kuluu draws no HUD."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: s2c 0x0E6 mode 1 injected under allegiance 3 draws no line and changes no HUD in either client (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/ballista-scoreboard-edges-paired-observations-survey-67d9-p89-20261205.json A4 | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 d1e794966c1eb276 (main 40520eb2), survey-67d9-p89 2026-12-05",
+   "identity": "november"
   }
  ]
 }
