@@ -162,3 +162,9 @@ Next: a client observation pass or a name table is needed to resolve the 270 unk
 
 - 6 of 7 groups matched (ajattara, armored_goblin, bugard, goblin, magic_pot, uragnite). Evidence: `docs/monster-family-abyssea-grauberg-paired-observations-20261206-survey-67d9-p128.json`.
 - diabolos (Maere 17818070): the mob does not spawn on the local server, so it stays in the remaining list. It needs a server mob row or another diabolos actor.
+
+## 9. ceizak_battlegrounds (survey-67d9-p127, 2026-12-06)
+
+- 10 groups run (the nine listed plus twitherym). 9 matched (lapinion, green_mantid, chapuli, leafkin, heartwing, blue_velkk, twitherym, bztavian, blossom). Evidence: `docs/monster-family-ceizak-paired-observations-20261206-survey-67d9-p127.json`.
+- wasp_nest (unclassified, Wasp_Nest 17846604) differs: a gradient quad behind the nest and no removal after death. Needs-fix beads `kuluu-next-fk50.122` and `kuluu-next-fk50.123`.
+- The client names mobs from its own zone table, so nameplates differ from the server template names for four groups, the same in both clients.

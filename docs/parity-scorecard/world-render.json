@@ -5785,6 +5785,96 @@
    "evidence": "docs/monster-family-abyssea-grauberg-paired-observations-20261206-survey-67d9-p128.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 181b734a), survey-67d9-p128 2026-12-06",
    "reason_class": null,
    "reason": "Pink winged wyvern: same model, hover idle, approach, melee, damage and death (falls and lies with wings spread) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family lapinion (Ceizak Battlegrounds Twigtrip_Lapinion 17846295, models 270,335,1937,2955,2967): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-ceizak-paired-observations-20261206-survey-67d9-p127.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c936c36a), survey-67d9-p127 2026-12-06",
+   "reason_class": null,
+   "reason": "Orange rabbit: same model, idle hop, hop approach, melee, damage and death (lies on its side) in both clients. It starts partly in the crop edge at idle."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family green_mantid (Ceizak Battlegrounds Frenzied_Mantis 17846360, models 2066,2095,2104,2945): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-ceizak-paired-observations-20261206-survey-67d9-p127.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c936c36a), survey-67d9-p127 2026-12-06",
+   "reason_class": null,
+   "reason": "Large green mantis: same model, idle rear, scuttle approach, melee, damage and death (collapses and lies flat) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family chapuli (Ceizak Battlegrounds Fernfelling_Chapuli 17846316, models 2545,2546,2547): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-ceizak-paired-observations-20261206-survey-67d9-p127.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c936c36a), survey-67d9-p127 2026-12-06",
+   "reason_class": null,
+   "reason": "Green and purple grasshopper: same model, idle, hop approach, melee, damage and death (lies flat) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family leafkin (Ceizak Battlegrounds Mischievous_Leafkin 17846572, models 2530,2531,2706,2868,3118): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-ceizak-paired-observations-20261206-survey-67d9-p127.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c936c36a), survey-67d9-p127 2026-12-06",
+   "reason_class": null,
+   "reason": "Green leafy ball: same model, approach, melee, damage and death in both clients. The nameplate text on both sides reads Cornered Heartwing, not the server name, because the client takes mob names from its own zone table. Death keeps the ball visible on the ground in both through the 16 s capture."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family heartwing (Ceizak Battlegrounds Cornered_Heartwing 17846571, models 2575,2702): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-ceizak-paired-observations-20261206-survey-67d9-p127.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c936c36a), survey-67d9-p127 2026-12-06",
+   "reason_class": null,
+   "reason": "Small golden winged flower: same model in both clients at idle, approach, melee, damage and death (vanishes with a golden pillar). The nameplate reads Numbing Blossom on both sides (client name table, not the server name)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family blue_velkk (Ceizak Battlegrounds Velkk_Torturer 17846573, models 2520,2521,2525,2526,2737,2738): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-ceizak-paired-observations-20261206-survey-67d9-p127.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c936c36a), survey-67d9-p127 2026-12-06",
+   "reason_class": null,
+   "reason": "Large red-brown velkk with axe: same model, walk approach, melee, damage and death (falls and fades) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family twitherym (Ceizak Battlegrounds Careening_Twitherym 17846326, models 2535,2536,2537,2538,2707): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-ceizak-paired-observations-20261206-survey-67d9-p127.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c936c36a), survey-67d9-p127 2026-12-06",
+   "reason_class": null,
+   "reason": "Swarm of purple butterflies: same model, hovering idle, swarm approach, melee around the character, damage and death (scatter and fade) in both clients. Individual flight paths differ as expected for a swarm."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family bztavian (Ceizak Battlegrounds Colkhab 17846658, models 2500,2501,2502): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-ceizak-paired-observations-20261206-survey-67d9-p127.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c936c36a), survey-67d9-p127 2026-12-06",
+   "reason_class": null,
+   "reason": "Giant striped hornet: same model in both clients, but it is so large that only part of it fits the crop (abdomen at idle, legs and wings in melee, a body lying at the right edge after death). Idle, approach, melee, damage and death agree in what is visible. A re-trial at 12 yalms would show the whole body."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family blossom (Ceizak Battlegrounds Numbing_Blossom 17846495, model 2776, skeleton shib (unclassified)): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-ceizak-paired-observations-20261206-survey-67d9-p127.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c936c36a), survey-67d9-p127 2026-12-06",
+   "reason_class": null,
+   "reason": "Floating blue crystal shard: same model, idle hover, approach, melee with spark hits, damage and death (collapses to a small shard on the ground) in both clients. The nameplate reads Irascible Baelfyr on both sides (client name table)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family wasp_nest (Ceizak Battlegrounds Wasp_Nest 17846604, model 2781, skeleton hach (unclassified)): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-ceizak-paired-observations-20261206-survey-67d9-p127.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c936c36a), survey-67d9-p127 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws a bright white-to-black gradient rectangle behind the nest at idle, approach and melee (reference: nest alone), and keeps the nest standing and opaque for the whole 16 s death capture while the reference shows a puff and removes it by about 5 s. Same quad class as kuluu-next-w7r7.6. Beads kuluu-next-fk50.122 (death) and kuluu-next-fk50.123 (quad)."
   }
  ]
 }
