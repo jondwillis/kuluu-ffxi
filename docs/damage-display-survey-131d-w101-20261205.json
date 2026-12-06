@@ -1,0 +1,32 @@
+{
+ "beads": ["kuluu-next-vxne.9.1", "kuluu-next-vxne.26", "kuluu-next-vxne.38"],
+ "worker": "survey-131d-w101",
+ "date": "2026-12-05",
+ "frames": "build/survey-131d-w101/cap/{SCREEN,LOG}_yom_off/{ref,kul}; sheets sh_ref1.jpg, lsh_ref1.jpg, lsh_ref2.jpg, kul_own_popups.jpg, kul_log_popups.jpg, logs_screen_yom.png (local, gitignored)",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, run-reference.py --reference-profile baseline --reference-root build/reference-november, control port 54771; Damage Display read back through config.damage_display (0 Log, 1 Both, 2 Screen)",
+  "kuluu": "target/debug/kuluu built 2026-12-05 15:20 local (existing build, not rebuilt), run-client.py minimal-ui 30 FPS, key-drive 55871, agent socket collector",
+  "host": "MacBook, shared xi-trial server, West Ronfaure (100)",
+  "characters": "Surveythrr char 13 (account sv3ref1114, reference, WHM/WAR 99) and Surveythrn char 14 (sv3nat1114, Kuluu, WAR30), solo, far apart. The assigned pair svref1111/svnat1111 was leased by survey-67d9-p78, so the pair pool gave sv3. Mobs as in w61: Forest Hare 17187108 (reference, setPos -426 -50.4 368) and 17187093 (Kuluu, setPos -397 -17.03 -214), made unkillable with setUnkillable and NO_MOVE, enmity from updateEnmity(player), engaged with player:engage(mob:getTargID()). Neither hare fled.",
+  "capture": "screen locked. Reference control screenshots about 5 fps, Kuluu key-drive about 8 fps; Kuluu agent chat_line and combat_popups events stamped on receipt (pre-filter)."
+ },
+ "setup": "Effects page set to the same state on both clients: All effects during battle ON, every relation row OFF. The reference baseline default had You->monster ON; it was switched OFF. The Kuluu isolated profile started with All OFF and was switched ON. Mode set through Config > Misc. (reference rows Log Both Screen, Kuluu same), reference readback 2 then 0; Kuluu underline checked for Both at the end.",
+ "cases": {
+  "Screen, Effects You->monster OFF": {
+   "reference": "Popups drawn for own hits (26 and others) and Miss! for monster misses and own misses. Hit effects and blood bursts show. The rendered log gained no hit, miss, critical or damage-taken line in 30 s; only the typed engage commands and older lines remain.",
+   "kuluu": "Popup events and frames for own hits (10, 12, 11, 13) and Miss!. Log lists every own hit, critical hit, takes-damage, monster hit and miss line.",
+   "verdict": "popups matched (the Effects row gates neither client's popups; new matched row). Lines different, needs-fix vxne.9.1 (new row)."
+  },
+  "Log, Effects You->monster OFF": {
+   "reference": "Lines for hits, misses and critical hits printed. No floating number or Miss! in about 150 frames (every frame of 0 to 108 sampled at step 1 to 3); only hit sparks, blood and weapon-skill effects.",
+   "kuluu": "Lines printed. Floating numbers drawn for own hits (10, 11, 16, 18) and Miss! over the player.",
+   "verdict": "different, needs-fix vxne.38 (new row; same defect as the default-Effects Log row)."
+  },
+  "Monster->party popup": {
+   "result": "not run. The previous trial (survey-67d9-p52) could not get the partner into view, and a partner needs two more fixtures. Monster->party popup stays unverified."
+  }
+ },
+ "pair_drive": "build/survey-131d-w101/final.jsonl: note, compare and golden steps. compare and golden failed on the Kuluu side (no key-drive config query, kuluu-next-j48h). Golden file unchanged.",
+ "restore": "Reference Damage Display Both and Effects You->monster ON again (screenshot checked). Hares set killable. Both clients ended with /shutdown, PIDs 70370 (reference) and 70372 (Kuluu) confirmed gone. chars 13 and 14 position and char_stats hp restored from before values; accounts_sessions rows empty for both accounts.",
+ "leases": "pair sv3ref1114/sv3nat1114, reference-port:54771, kuluu-key-drive-port:55871 released; host reservation released at hand-back."
+}
