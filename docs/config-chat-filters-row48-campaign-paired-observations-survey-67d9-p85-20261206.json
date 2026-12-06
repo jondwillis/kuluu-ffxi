@@ -1,0 +1,33 @@
+{
+ "actor": "survey-67d9-p85",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-1yjl.20.3",
+ "gap": "Config > Chat Filters: Campaign-Related Data (row 48) suppresses Campaign lines",
+ "runsheet": "docs/config-chat-filters-row48-campaign-runsheet-survey-67d9-w33-20261206.md",
+ "identity": {
+  "reference": "xi-on-anything 4cb22de, baseline profile, game 30261102_0, --reference-root reference/xi-on-anything, control port 54385 (leased)",
+  "kuluu": "main HEAD 13afda57 rebuilt 17:57, target/debug/kuluu sha256 4a88ba2d61a3, minimal-ui, --chat-keep-visible",
+  "server": "local slot 0 (lock-server copy), LSB 73e01519, fixture campaign-chat-lines-syncampaign; lines are synthetic provider (not LSB-produced behaviour)",
+  "accounts": "R reference Shadecheck (charid 7, jwref1102), K Kuluu Shadenative (charid 8, jwnat1102)",
+  "staging": "UPDATE chars SET pos_zone=82,pos_x=0,pos_y=0,pos_z=0 WHERE charid IN (7,8) before launch; server placed both at the zone default; positions restored by UPDATE afterwards",
+  "scratch": "build/survey-67d9-p85/ (cap/*.png); not in Git"
+ },
+ "method_notes": [
+  "Reference chat is read through control chat_log (state --path chat), which is after the Chat Filters rows. Kuluu has no chat query, so Kuluu is read from screenshots.",
+  "Row 48 is the 48th row of Config > Chat Filters (47 downs from Say). Esc out of Config after every change (four presses).",
+  "Reference menu cursors persist between openings, so a blind key script can land in the wrong page. One earlier reference pass landed in Missions and toggled nothing. Each toggle below was confirmed by a page capture.",
+  "In Kuluu one stray Enter toggled Lot results ON next to Campaign; both were set back OFF and captured (cap/k14_kuluu.png). One stray Enter on the Party Alarm Type row in Kuluu's isolated minimal-ui profile is unreversed there; the profile is scratch."
+ ],
+ "lines": "!syncampaign all sends six lines to the commanding character: A Campaign battle has begun. | The Beastman Confederate forces have retreated! | The Allied Forces of Altana have retreated... | San d'Orian Army Unit 12 leaves. Result: Victory | Bastokan Army freelance 7 leaves. Result: Defeat... | The Campaign battle has ended.",
+ "reference_mode": "142 for all six lines (not 121). The reference chat text ends each line with a stray '1' and joins 'San d'Orian' and 'Army' without a space; Kuluu joins the same way but prints no '1'.",
+ "steps": [
+  {"step": "baseline row 48 OFF", "reference": "six lines, mode 142", "kuluu": "six lines drawn (cap/base_kuluu.png)"},
+  {"step": "row 48 ON (page capture shows ON)", "reference": "six lines, mode 142, all shown (cap/r48on_page_ref.png, menu closed before the command)", "kuluu": "six lines drawn (cap/k48on_page_kuluu.png, cap/k48on_lines_kuluu.png)"},
+  {"step": "row 48 OFF again", "reference": "six lines, mode 142 (cap/r48off_ref.png)", "kuluu": "row set OFF (cap/k14_kuluu.png)"},
+  {"step": "control: row 47 (Lot results) ON, row 48 OFF", "reference": "six lines, mode 142 (cap/r47on_ref.png)", "kuluu": "not run; Kuluu does not consume the row"},
+  {"step": "cleanup", "reference": "rows 47 and 48 OFF (cap/r47off_ref.png)", "kuluu": "rows 47 and 48 OFF (cap/k14_kuluu.png)"}
+ ],
+ "result": "Row 48 ON does not hide the six Campaign dialog lines on the reference. They stay mode 142 and visible with row 48 OFF, ON and OFF, and with row 47 ON. Kuluu shows them with row 48 ON too. Both clients agree, so the paired scenario 'these six lines are not gated by row 48' is matched. The class row 48 gates is not reached.",
+ "gap_state": "open; the class row 48 hides is unknown, so the gap is not scored",
+ "followup": "kuluu-next-1yjl.20.4 (reference research: name the class row 48 hides, or state that no LSB-reachable message is hidden, then the gap becomes retail-only)"
+}
