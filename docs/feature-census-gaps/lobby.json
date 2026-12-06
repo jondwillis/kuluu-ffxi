@@ -275,7 +275,7 @@
    "owner_bead": "kuluu-next-f6s0.32.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-02",
+   "state": "scored 2026-12-02; refreshed survey-131d-w140 2026-12-05 (docs/ancestry-moogle-survey-131d-w140-20261205.json, local synthetic server, Kuluu 482eb05b8696): reference walked race, face, hair, size, camera, display settings, 12250/12251 No, exit with and without edits (0x05B option 0x40000000 bytes recorded) and Escape (ignored); Kuluu stalls at 0xB6 offset 3174 on every run, so every menu row stays different (needs-fix kuluu-next-f6s0.32.7.2, .3, .4). Unpaired: event 833 Yes c2s payload, menu cancel with edits, per-race scale table, overlap and side placements.",
    "evidence": "Official discovery lead only. Client entry, preview, old appearance display and cancellation need executable observation. Reference-only ineligible event 833 displayed a service welcome and directed the player to the official website; no preview or transaction was invoked. See kuluu-next-f6s0.32.7. The paired client flow remains open.",
    "triage": {
     "fixture_group": "lobby-roster / npc event",
@@ -298,7 +298,9 @@
     "lobby: Ancestry Moogle event 833 cooldown Yes (option 3): business line then completion line",
     "lobby: Ancestry Moogle event 832 main menu and race submenu ignore cancel keys (Escape, Backspace, Left)",
     "lobby: Ancestry Moogle event 832 Exit sends the event-end c2s with the exit option",
-    "lobby: Ancestry Moogle event 833 Yes c2s 0x5B option payload matches reference bytes"
+    "lobby: Ancestry Moogle event 833 Yes c2s 0x5B option payload matches reference bytes",
+    "lobby: Ancestry Moogle scene backdrop and noon lighting while the menu runs",
+    "lobby: Ancestry Moogle face submenu closes the camera in on the head"
    ]
   },
   {

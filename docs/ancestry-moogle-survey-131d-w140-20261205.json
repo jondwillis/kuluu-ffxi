@@ -1,0 +1,88 @@
+{
+ "survey": "survey-131d-w140",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-f6s0.32.7.1",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "local ephemeral lock-server copy slot 0 (synthetic provider overlay ancestry-moogle-talk-479-480, selector synS 3 then 6; not LSB-produced behaviour). The overlay supplies the event parameters and an option-2 reply, so [RaceChange] charvars and !racechange were not used.",
+  "reference": "build/reference-november, pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, control port 54540, --accept-agreement",
+  "kuluu": "target/debug/kuluu sha256 482eb05b8696 (built 2026-12-05 22:03, repo HEAD 3de82c5d; dirty ffxi-event and kuluu-session files of another session not built in), minimal-ui baseline, 15 FPS cap, agent socket /tmp/w140.sock, key-drive 47140",
+  "characters": "Shadecheck (char 7, reference) and Shadenative (char 8, Kuluu), Hume males (race 1, face 0, size 1), gmlevel 5, both placed by local place in Port Bastok (52, 8.5, -223.5, zone 236). Both stood at one spot, so each client also drew the other character.",
+  "params": "synS 3: event 479 params race 1, face 0, size 1, hair 0, 86400 s left (displays 'You have 1 more day'). synU 99 with look words head 0, body 8, hands 8, legs 8, feet 8, main 0, sub 0, ranged 10 as the option-2 reply. Later synS 6 and synI 2 for the 480 cooldown inspection.",
+  "fixture_restore": "char_look rows for chars 7 and 8 read back identical after the run (race 1 face 0 size 1); no charvar was written (local vars only); Yes at 12251 was never answered. The local server and its database were released afterwards.",
+  "capture_method": "pair_drive key/state/capture; reference chat from state chat[i]; reference c2s 0x05B payloads from scripts/reference_packet_tap.py --direction c2s --payload; Kuluu events from a persistent agent-socket collector. Frames are private scratch under build/survey-131d-w140/shots (a*, m*, c*, e*, n*, i*, k2)."
+ },
+ "scenarios": [
+  {
+   "id": "entry-832-lines",
+   "result": "reference-run; Kuluu differs after the lines",
+   "detail": "Welcome, 'You have 1 more day to use this service, kupo.', 'Careful though!...' and 'Also, as a general rule...' print identically in both clients. Kuluu printed one extra yellow line 'You have undertaken the timed record 0.' between the third and fourth lines in the first run and not in the second run (unexplained, not scored)."
+  },
+  {
+   "id": "kuluu-stall",
+   "result": "different",
+   "detail": "Both runs: Kuluu emits camera lock, local mode 32, clock hold 11:00, hides the Moogle, places the player at the origin and the Previous Race actor at (0,1500,0), then reports 'Cutscene error: event 479 in zone 236 stalled at 0xB6 (offset 3174, unsupported opcode); cancelled.' and returns to the zone with no scene and no menu. (The 2026-12-02 trial stalled at offset 3168.) Every menu row below is therefore unreachable in Kuluu."
+  },
+  {
+   "id": "reference-scene",
+   "result": "reference observed",
+   "detail": "After the fourth line the screen fades out and a daylight meadow scene appears (grass, fenced tree, rocky hills, cloud sky, bright noon light) with the player alone. The 'Character Race Change Service Menu' opens in the lower-left window, cursor on 'Select race.'"
+  },
+  {
+   "id": "race-submenu",
+   "result": "reference observed",
+   "detail": "'Choose your character's race and gender.' rows Hume (male) (race before change), Hume (female), Elvaan, ... Galka. Picking Galka (row 7) swaps the model to a Galka in default armour with no weapon and marks the row Selected; the submenu stays open. The main menu then shows a 'Changing' marker on 'Select race.'"
+  },
+  {
+   "id": "face-hair-size",
+   "result": "reference observed",
+   "detail": "Face submenu 'Choose your character's face type.' (Face type 5 picked, Selected marker) closes the camera in on the head. Hair submenu: 'Hair A. (hair before change)', 'Hair B.' (picked, hair colour changes from brown to black), Back. Size submenu opens with the cursor on Small; Medium carries '(size before change)'; Small, Medium and Large rescale the model slightly; the main menu marks hair and size 'Changing'."
+  },
+  {
+   "id": "camera-toggle",
+   "result": "reference observed",
+   "detail": "'Enable camera movement.' prints 'You can move the camera to check your character's appearance. If using a keyboard, hold down the shift key and press the camera key in order to move the camera.' and pulls the view back to a full-body shot."
+  },
+  {
+   "id": "display-settings",
+   "result": "reference observed",
+   "detail": "'Character display settings.' rows with (star) markers: Display edits, Display translucently, Don't display old, Display old, ... Selecting translucent edits makes the new Galka a see-through ghost; Display old shows a 'Previous Race' actor (the original Hume male) standing beside it at normal opacity."
+  },
+  {
+   "id": "confirm-declined",
+   "result": "reference observed",
+   "detail": "'Change to specified appearance.' prints, one line per Enter, 'If you change your character to the specified race, it will lose its previous race as well as any gender-specific equipment.', 'Certain items can be exchanged...', 'Applicable items can be checked with Ancestry Moogle after changing races.', 'In addition, the following stats may be adjusted...', then the summary 'Race (after change): Galka / Face type: 5  Hair color: B  Size: L' and the query 'Change your character to this appearance?' with the cursor on No. No returns to the main menu. A second pass answered Yes at 12250 only to reach 12251 'Are you absolutely sure?' (cursor on No) and answered No there; the menu returned and no c2s 0x05B was sent. Yes at 12251 was never answered."
+  },
+  {
+   "id": "exit-with-edits",
+   "result": "reference observed",
+   "detail": "Exit with edits prints 'You will lose your character's current appearance. Are you sure you want to exit the process?' then the query 'Are you finished making changes?' with the cursor on No. Yes fades to black, returns to Port Bastok with the original Hume look, and sends c2s 0x05B 5b0a70076fc10e01000000406f010000ec00df01 (end option bytes 00 00 00 40 = 0x40000000)."
+  },
+  {
+   "id": "exit-no-edits",
+   "result": "reference observed",
+   "detail": "Exit with no edits asks nothing: fade to black and c2s 0x05B 5b0a66086fc10e01000000406f010000ec00df01 (option 0x40000000) at once."
+  },
+  {
+   "id": "menu-cancel",
+   "result": "reference observed",
+   "detail": "Escape on the main menu (no edits) does nothing: no packet, no exit, the menu stays drawn (reference state briefly reads query). Matches the 2026-12-02 finding that every cancel key is ignored. The static note that a cancelled menu exits is wrong for this build."
+  },
+  {
+   "id": "inspection-cooldown",
+   "result": "matched",
+   "detail": "synS 6 (event 480, param 5 = 5), synI 2. Both clients print welcome, thanks, trade offer, 'Let me see if you have any.', 'Items held by NPCs or stored with storage slips are ineligible.', then after Yes 'Let's get down to business, kupo.', 'I can take the following:', Your dancer's tiara, casaque, bangles, tights, 'That should cover it!'. Same lines and order. Yes was the default cursor row. The No branch was not re-run (paired earlier in docs/ancestry-moogle-paired-observations-survey-131d-w47-20261205.json)."
+  }
+ ],
+ "unpaired": [
+  "Kuluu c2s 0x05B for the stall release (not captured; Kuluu has no packet tap here)",
+  "event 833 Yes c2s 0x5B payload (not run; the confirm Yes at 12251 is forbidden)",
+  "menu cancel with edits (12235/12236 after Escape): not run; Escape is ignored in the no-edits case",
+  "per-race and per-size scale table, every face and the Previous Race overlap and side placements, translucent Previous Race: only the rows named above were walked",
+  "option-2 look restore with non-default words: the reply words sent were the same as the default look"
+ ],
+ "beads": {
+  "existing": ["kuluu-next-f6s0.32.7.2", "kuluu-next-f6s0.32.7.3"],
+  "filed": ["kuluu-next-f6s0.32.7.4"]
+ }
+}
