@@ -1,0 +1,18 @@
+{
+ "name": "lamp-17780881-lit-lower-jeuno-night",
+ "specs": [
+  "player.zone.id",
+  "entities[id=17780881].pos.x"
+ ],
+ "loose": false,
+ "tol": 0.5,
+ "note": "fk50.98 impl-lamp-w79 anim 8 at Vana 23:00 night: reference glass lit (crop RGB 96.6/82.7/58.5), Kuluu glass dark (18.8/17.8/20.0); pixels are not golden paths; Kuluu has no entities query",
+ "recorded_at": 1796543625,
+ "ref": {
+  "player.zone.id": null,
+  "entities[id=17780881].pos.x": -118.14
+ },
+ "ref_missing": [
+  "player.zone.id"
+ ]
+}

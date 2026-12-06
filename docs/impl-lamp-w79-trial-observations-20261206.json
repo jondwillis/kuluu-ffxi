@@ -1,0 +1,70 @@
+{
+ "trial": "impl-lamp-w79",
+ "date": "2026-12-06",
+ "beads": [
+  "kuluu-next-fk50.98"
+ ],
+ "builds": {
+  "kuluu": "detached worktree of main f5290a20, debug, native-window, --menu-profile baseline, scratch target build/impl-lamp-w79/target",
+  "reference": "run-reference.py baseline profile, --skip-agreement, pin 4cb22de, game 30261102_0, 1280x720"
+ },
+ "servers": "local slot 2, synthetic provider; accounts xssv3ref1114 (Surveythrr, charid 13) and xssv3nat1114 (Surveythrn, charid 14)",
+ "order": "w125 order: !addtime 1301 (Vana 22:00 at send, clients read it at zone-in), one !exec player:setPos(-112,-1.2,-171.1,128,245) from Valkurm 103 (no second setPos), then NPC 17780881 setAnimation(8), capture, setAnimation(9), capture. NPC read back at x -118.14.",
+ "result": "different",
+ "observation": "With the default zone-in camera (pitch -0.36) the lamp is out of frame and the arched tower window crop changed by about 1 level between 8 and 9 in both clients, which repeats the w71 reading. Raising both cameras to look up at the lamp (reference pitch 0.5, look-rot 128; Kuluu clamps to -0.31, yaw 1.5708) shows the lamp. At Vana 23:01 with anim 8 the reference glass is lit pale yellow with a warm cast; Kuluu shows a larger orange halo on bracket and arch and a dark blue-black glass. With anim 9 both are dark.",
+ "crops_rgb_mean": {
+  "anim8_glass": {
+   "reference": [
+    96.6,
+    82.7,
+    58.5
+   ],
+   "kuluu": [
+    18.8,
+    17.8,
+    20.0
+   ]
+  },
+  "anim9_glass": {
+   "reference": [
+    24.6,
+    24.8,
+    28.7
+   ],
+   "kuluu": [
+    17.7,
+    17.0,
+    19.5
+   ]
+  },
+  "anim8_halo": {
+   "reference": [
+    57.3,
+    46.4,
+    38.7
+   ],
+   "kuluu": [
+    76.7,
+    60.7,
+    43.1
+   ]
+  },
+  "anim9_halo": {
+   "reference": [
+    22.0,
+    22.2,
+    28.6
+   ],
+   "kuluu": [
+    22.8,
+    22.7,
+    29.4
+   ]
+  },
+  "crop_boxes": "reference 1280x720 glass (582,120) r10, halo (610,110) r40; Kuluu 2560x1440 glass (1143,275) r18, halo (1180,250) r70"
+ },
+ "differs_from_w71": "w71 sent a second setPos after zone-in, sent 9 before 8, and used the default camera. This run followed w125 and the reference lit. The earlier non-lit reading was a framing miss: the default camera does not show the lamp.",
+ "golden": "docs/trial-goldens/lamp-17780881-lit-lower-jeuno-night.json (reference NPC x only; Kuluu has no entities key-drive query yet, so the pixel state lives in this file's crops)",
+ "frames": "build/impl-lamp-w79/c8, c9, n8, n9 (scratch, not committed)",
+ "cleanup": "!addtime 0 sent; both clients exited by /shutdown, PIDs confirmed gone; local slot 2, leases and pair released"
+}
