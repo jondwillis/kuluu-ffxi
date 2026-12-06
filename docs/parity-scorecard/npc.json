@@ -3098,6 +3098,44 @@
    "identity": "november",
    "scenario": "Dremi temporary item purchase: item line, Pay silt prompt defaulting to Maybe not., receipt line and reopened list (vsScen 11) (synthetic provider)",
    "evidence": "docs/escha-provider-paired-observations-survey-67d9-p83-20261206.json; vsScen 11 purchase paired. Local synthetic server slot 0, reference 4cb22de1 game 30261102_0, Kuluu stale 08:25 build (text only)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Bastok Mines event 1 NPC walks (0x1F): start, end, waypoint order, planar path and completion order of Mydon, Amar, Wahid, Rashid, Deadly Spider, Drangord, Gerbaum",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.11.8.2.1",
+   "evidence": "docs/event-npc-walk-paired-survey-67d9-r6-20261206.json; reference half docs/event-npc-motion-reference-positions-survey-67d9-r4-20261206.json (ref 4cb22de, game 30261102_0, baseline); Kuluu main 646c3eb6 debug build native-window,relay, --menu-profile baseline; local LSB slot 0 (synthetic provider, not LSB-produced behaviour); Bastok Mines !zone 234, !exec player:startEvent(1); survey-67d9-r6, 2026-12-06",
+   "note": "Start and end positions within 0.1 yalm, planar paths within 0.05 yalm (Drangord 33.65, Gerbaum 73.8, Mydon 39.1), identical waypoint sequences, same completion order. Kuluu walks are 6 to 9 percent shorter on the wall clock and start up to 2.8 s earlier; the reference hook ran at about 26 frames per second, so this is inside the 0.9 tolerance. One movement owner shows as one ActorTransform per 30 Hz step and ActorMove carries only the goal.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Bastok Mines event 1 loop actor 29 shuttles between the same two points",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.18.11.8.2.1",
+   "evidence": "docs/event-npc-walk-paired-survey-67d9-r6-20261206.json; reference half docs/event-npc-motion-reference-positions-survey-67d9-r4-20261206.json (ref 4cb22de, game 30261102_0, baseline); Kuluu main 646c3eb6 debug build native-window,relay, --menu-profile baseline; local LSB slot 0 (synthetic provider, not LSB-produced behaviour); Bastok Mines !zone 234, !exec player:startEvent(1); survey-67d9-r6, 2026-12-06",
+   "note": "Both shuttle between (-15.15,-74.42) and (-5.13,-77.07) and keep going past 170 s; half period 5.66 s Kuluu, 6.1 s reference (7 percent).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Bastok Mines event 1 NPC walk height follows the ground (Mydon, Drangord, Gerbaum)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.11.8.2.1.4",
+   "evidence": "docs/event-npc-walk-paired-survey-67d9-r6-20261206.json; reference half docs/event-npc-motion-reference-positions-survey-67d9-r4-20261206.json (ref 4cb22de, game 30261102_0, baseline); Kuluu main 646c3eb6 debug build native-window,relay, --menu-profile baseline; local LSB slot 0 (synthetic provider, not LSB-produced behaviour); Bastok Mines !zone 234, !exec player:startEvent(1); survey-67d9-r6, 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Reference height follows the ground along the walk: Mydon -1.7, Drangord +4.55, Gerbaum +1.47, and equal at a shared point (3.08 at -186.3,-16.9). Kuluu ActorTransform carries the authored height word of each request, so the walk shows no ground following (0 over Mydon). Terrain correction is the open child kuluu-next-f6s0.18.11.8.2.1.1; follow-up bead kuluu-next-f6s0.18.11.8.2.1.4.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Bastok Mines event 1 NPC walks Detzo and Wyvern Tail",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.11.8.2.1.5",
+   "evidence": "docs/event-npc-walk-paired-survey-67d9-r6-20261206.json; reference half docs/event-npc-motion-reference-positions-survey-67d9-r4-20261206.json (ref 4cb22de, game 30261102_0, baseline); Kuluu main 646c3eb6 debug build native-window,relay, --menu-profile baseline; local LSB slot 0 (synthetic provider, not LSB-produced behaviour); Bastok Mines !zone 234, !exec player:startEvent(1); survey-67d9-r6, 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Detzo walks 24.12 yalm in 5.35 s and Wyvern Tail 35.74 yalm, both from 39 s after placement. Kuluu: Detzo ActorMove has the goal but speed 0 and no ActorTransform follows, Wyvern Tail gets no ActorMove and its entity is removed at 36.17 s. Follow-up bead kuluu-next-f6s0.18.11.8.2.1.5.",
+   "identity": "november"
   }
  ]
 }
