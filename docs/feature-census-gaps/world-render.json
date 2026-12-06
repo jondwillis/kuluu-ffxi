@@ -2340,7 +2340,6 @@
     "world-render: Breakga (spell 365) cast by a monster: sparkles, translucent sphere, stone-slab ring and petrified lines (synthetic provider, not LSB-produced behaviour)",
     "world-render: Breakga (spell 365) cast by a monster: stage timing and sphere phase at 25-30 fps (synthetic provider, not LSB-produced behaviour)"
    ],
-   "needs": "kuluu-next-dwfc.4.7",
    "blocker_note": "Paired 2026-12-06 (survey-131d-w208): Kuluu never starts generators ge33, ge34 and vib0; re-pair after dwfc.4.7 lands."
   },
   {
