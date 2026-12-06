@@ -301,6 +301,23 @@
     "movement: Convex wall contact: hold W 1.1 and 2.3 yalm clear of the zone 232 wall edge (from 56.4 and 55.2, -93.84): no kick",
     "movement: Zone 232 start at (51.8, -93.84) after !pos: hold W to walk out"
    ]
+  },
+  {
+   "family": "movement",
+   "scenario": "Collision push-out of a placed player: first zone-in after login, later arrivals and a wall corner",
+   "basis": "survey-131d-w125 and survey-131d-w127 paired observations in zone 47 (docs/zone47-fade-push-survey-131d-w127-20261206.json)",
+   "existing_row": null,
+   "reachability": "xi-trial: !pos into zone 47 (Cargo Ship) while the ferry is under way; the ferry bounces the player to Mhaura while docked",
+   "owner_bead": "kuluu-next-dwfc.5.28",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-06 (survey-131d-w127): first arrival after login differs, later arrivals match, wall-corner push direction differs; fix is dwfc.5.28",
+   "scorecard_rows": [
+    "movement: Zone arrival collision push-out: first zone-in after login at !pos -1.7 -8.0 -1.3 47 (Cargo Ship _1b0 wall)",
+    "movement: Zone arrival collision push-out: later arrivals and in-zone !pos at -1.7 -8.0 -1.3 47",
+    "movement: Collision push direction from a wall corner: !pos -1.2 -8.0 -1.3 47 (reference x -0.70)"
+   ],
+   "evidence": "docs/zone47-fade-push-survey-131d-w127-20261206.json; goldens docs/trial-goldens/zone47-arrival-push-wall-1.7.json and -1.2.json"
   }
  ]
 }

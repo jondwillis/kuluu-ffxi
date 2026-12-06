@@ -1,0 +1,18 @@
+{
+ "name": "zone47-arrival-push-wall-1.7",
+ "specs": [
+  "player.position.x=published_self_pose.pos.x",
+  "player.position.y=published_self_pose.pos.y",
+  "zone.id=session.zone_id"
+ ],
+ "loose": false,
+ "tol": 0.05,
+ "note": "kuluu-next-dwfc.5.28: !pos -1.7 -8.0 -1.3 47 from 246; reference pushes to (-1.8632,-1.65056); survey-131d-w127",
+ "recorded_at": 1796536841,
+ "ref": {
+  "player.position.x": -1.8632,
+  "player.position.y": -1.65056,
+  "zone.id": 47
+ },
+ "ref_missing": []
+}

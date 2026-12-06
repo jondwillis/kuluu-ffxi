@@ -2503,6 +2503,23 @@
     "world-render: Lower Jeuno actor draw set: NPC look with race 0 has no Kuluu model",
     "world-render: Lower Jeuno actor draw set: doors, streetlamps and Tales' Beginning entities are drawn on neither client"
    ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Near-camera actor fade by actor class: other players, NPCs and large-model actors",
+   "basis": "docs/near-camera-actor-fade-reference-impl-hide-w60-20261205.json rule; player and NPC factor paired in kuluu-next-dwfc.5.24, large-model variant static only",
+   "existing_row": "camera: Near-camera actor fade: partial opacity with the eye 0.35 to 0.4 from the player (zone 47 !pos -1.7 -8.0 -1.3 and -1.2 -8.0 -1.3)",
+   "reachability": "xi-trial for players and NPCs (Sheadon, zone 47); the large-model flag source is unknown and no actor with it was found",
+   "owner_bead": "kuluu-next-dwfc.5.29",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "scored 2026-12-06 (survey-131d-w127): player and Sheadon matched; large-model row missing, needs a flag source from static research",
+   "scorecard_rows": [
+    "camera: Near-camera actor fade: partial opacity with the eye 0.35 to 0.4 from the player (zone 47 !pos -1.7 -8.0 -1.3 and -1.2 -8.0 -1.3)",
+    "camera: Near-camera actor fade: NPC Sheadon translucent with the eye 0.36 from it (zone 47 upper deck)",
+    "camera: Near-camera actor fade: large-model actor uses far = model radius and near = radius - 0.4"
+   ],
+   "evidence": "docs/zone47-fade-push-survey-131d-w127-20261206.json"
   }
  ]
 }
