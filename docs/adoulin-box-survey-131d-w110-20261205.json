@@ -1,0 +1,15 @@
+{
+ "actor": "survey-131d-w110",
+ "bead": "kuluu-next-vjqy",
+ "date": "2026-12-05",
+ "method": "Scored from recorded paired evidence; no new run. The only unpaired leg (open motion) cannot be produced by the fixture, so a rerun would repeat the blank result.",
+ "evidence": "docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w7.json block B (synthetic provider, not LSB-produced behaviour)",
+ "legs": {
+  "zone, box shown, Talk event 5005, event end, no dialogue": "matched in both clients (scorecard row 'Adoulin Treasure Box (Ceizak Battlegrounds 5005) Talk...' already matched)",
+  "open motion": "not producible: both clients draw no box (entity race 0, look all zero); the fixture sets no model. Follow-up kuluu-next-r78k.",
+  "eligibility, key use, zone re-check, expiry, rewards": "retail-only residual, not producible on the synthetic provider",
+  "golden steps": "not recorded; pair_drive state lacks actors and chat (kuluu-next-o90v)"
+ },
+ "scorecard_rows_changed": [],
+ "gap": "Adoulin notorious monsters: reward-box eligibility, opening and expiry (state already carries the w7 partial; unchanged)"
+}
