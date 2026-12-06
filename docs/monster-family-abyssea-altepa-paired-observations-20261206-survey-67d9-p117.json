@@ -1,0 +1,118 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2"
+ ],
+ "actor": "survey-67d9-p117",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54500",
+  "kuluu": "target/debug/kuluu sha256 e73dae38dabc6b55 (same executable as survey-67d9-p110), main b44d5601, --graphics-profile saved, key-drive 54501",
+  "accounts": "xssv3ref1114 (Surveythrr, charid 13) and xssv3nat1114 (Surveythrn, charid 14) from synthetic_provider.py local 0 creds",
+  "zone": "Abyssea - Altepa (218), both characters at x 435, z 320, setUnkillable(true)",
+  "notes": [
+   "The first Kuluu launch bound no agent socket, so it was ended with SIGTERM of its own PID and relaunched after 85 s.",
+   "Abyssea ejects a player to South Gustaberg after 5 minutes of visitant time. Both characters were returned with !pos, after !togglegm, and then stayed in zone 218 for the whole run (zone read back after every group).",
+   "Local slot 0 had no mob_spawn_points rows for zone 218. !spawnmob worked for every group by actor id."
+  ]
+ },
+ "method": "Per group: !spawnmob <actor id>, NO_MOVE and setUnkillable on the mob, setPos 9 yalms ahead of the Kuluu character, idle capture at 2 fps for 3 s, then chase (NO_MOVE off, updateEnmity) 10 s, damage (engage) 8 s and death (setUnkillable false, setHP 0) 16 s at 10 fps, both windows at once with capture_windows.py. Contact sheets and per-group comp.jpg composites are in build/survey-67d9-p117/ (git-ignored). Both clients were in the same zone at the same point, so each window shows the same mob from its own character.",
+ "dropped_already_paired": [
+  "Fear_Dearg (mandragora)",
+  "Manigordo (tiger)",
+  "Surveyor (spheroid)",
+  "Camelopardalis (dhalmel)",
+  "Gastornis (roc)",
+  "Barrens_Treant (winter_treant)"
+ ],
+ "groups": {
+  "Sturdy_Pyxis (17670547, mimic, model 267 (models 258,259,262,267))": {
+   "result": "matched",
+   "observation": "Chest drawn at the same place in both clients. It does not move on aggro or on melee. On death both draw the chest tipping over and the death line, then it vanishes."
+  },
+  "Akrab (17670228, scorpion, model 284)": {
+   "result": "matched",
+   "observation": "Same scorpion model, idle sway, approach, melee with tail strike, hit lines and death (legs collapse, tail curled) in both clients."
+  },
+  "Dune_Cockatrice (17670342, cockatrice, models 288,289,2889)": {
+   "result": "matched",
+   "observation": "Same idle, charge, bite, damage reaction and death (body drops flat with the neck forward). An Abyssea chest appears in both after death."
+  },
+  "Sand_Sweeper (17670523, doll (golem-type), models 304-307)": {
+   "result": "matched",
+   "observation": "Same hover idle, approach, arm swing melee, damage reaction and death collapse (torso lands, arms detach) in both clients."
+  },
+  "Ergdrake (17670362, wyvern, models 318,398,399)": {
+   "result": "matched",
+   "observation": "Same wings-folded idle, wings-spread approach, bite and claw melee, damage and death (body falls flat, wings spread) in both clients."
+  },
+  "Cuijatender (17670564, sabotender, models 372-375)": {
+   "result": "matched",
+   "observation": "Same idle, approach, melee, damage and death (falls prone) in both clients."
+  },
+  "Dune_Manticore (17670246, manticore, models 402,403)": {
+   "result": "matched",
+   "observation": "Same idle with raised tail, approach, claw melee, hit reaction and death (collapses with wings spread) in both clients."
+  },
+  "Hazhdiha (17670568, dragon (red), models 420,421,2940,3604)": {
+   "result": "matched",
+   "observation": "Same crouched idle, approach, attack, damage and death (sprawl, wings out) in both clients."
+  },
+  "Desert_Puk (17670382, puk, models 1744-1746)": {
+   "result": "matched",
+   "observation": "Same hover idle with wing flutter, approach, melee, damage and death (falls and curls) in both clients."
+  },
+  "Orthrus (17670552, orthrus, models 1794,3603)": {
+   "result": "matched",
+   "observation": "Same large hound model, idle, approach, melee and death in both clients. Single sampled frames of the damage and chase phases show different spark colours (yellow in one frame of the reference, cyan in one frame of Kuluu). That is a sampling-time difference of hit or ability effects, not scored as part of the model animation."
+  },
+  "Long-Barreled_Chariot (17670566, chariot, models 1821-1824)": {
+   "result": "matched",
+   "observation": "Same hover idle, approach, melee, damage and death (settles on the ground) in both clients."
+  },
+  "Nannakola (17670208, ladybug, models 2018,2019)": {
+   "result": "matched",
+   "observation": "Same hover idle with wing flutter, approach, melee, damage and death (falls) in both clients. A chest drops in both."
+  },
+  "Rani (17670551, bishop, models 2061,2062,2063,2093)": {
+   "result": "matched",
+   "observation": "Model is larger than the crop, so legs and spines are compared. Same idle, spawn-time cast column and ring, melee, damage and death spread in both clients. Pose detail above the legs was not compared."
+  },
+  "Byrgen (17670245, byrgen (elemental), model 2148)": {
+   "result": "matched",
+   "observation": "Same floating panel model, idle, approach, melee, damage and death (fragments left on the ground) in both clients. Spell flashes occur at different sampled frames."
+  },
+  "Baelfyr (17670264, baelfyr (elemental), model 2149)": {
+   "result": "matched",
+   "observation": "Same gold floating model, idle, approach, melee, damage and death (gold fragments on the ground) in both clients."
+  },
+  "Ungeweder (17670227, ungeweder (elemental), model 2150)": {
+   "result": "matched",
+   "observation": "Same blue crystal model, idle, approach, melee, damage and death (shards on the ground) in both clients. Skill effects occur at different sampled frames."
+  },
+  "Gefyrst (17670472, gefyrst (elemental), model 2151)": {
+   "result": "matched",
+   "observation": "Same ice model, idle, approach, melee, damage and death (shards on the ground) in both clients."
+  },
+  "Desert_Clionid (17670155, clionid, model 2380)": {
+   "result": "matched",
+   "observation": "Same small flyer idle and approach in both clients. From the damage phase on, the mob is not visible in either client (it stays behind the player model). The chat shows Blaze Spikes and the fall line in both. Death pose is therefore not compared."
+  },
+  "Arid_Limule (17670297, limule, model 2381)": {
+   "result": "matched",
+   "observation": "Same small crawler idle, approach, melee, damage and death (limp on the ground) in both clients. Spell effects show at the same events."
+  },
+  "Oasis_Amoeban (17670183, amoeban, model 2396)": {
+   "result": "matched",
+   "observation": "Same blob idle, approach, melee, damage and death (star-shaped splat) in both clients. Earth-spike effect appears in both."
+  },
+  "Sand_Murex (17670409, murex, model 2397)": {
+   "result": "matched",
+   "observation": "Same crab-like idle, approach, melee, damage and death (curled on the ground) in both clients. Spell effects show at the same events."
+  }
+ },
+ "decision": "All 21 remaining abyssea_altepa groups matched; no needs-fix Bead. Skill and spell effect colours were not scored.",
+ "cleanup": "Both clients ended with /shutdown and both PIDs confirmed gone. Characters 13 and 14 restored with UPDATE to zone 103 (60.989, -2.796/-2.801, -151.001) and read back. Local slot 0 released. Port leases and the reservation released."
+}

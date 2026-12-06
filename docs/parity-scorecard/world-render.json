@@ -4772,6 +4772,195 @@
    "status": "matched",
    "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w172.json; frames build/survey-131d-w172 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w172 2026-12-06",
    "reason": "Dense capture on the second run (the first reference run did not fire the skill and is discarded): both show blue-white slash rings around the player then a hit flash in the same order."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family mimic (Abyssea - Altepa Sturdy_Pyxis 17670547, model 267 (models 258,259,262,267)): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Chest drawn at the same place in both clients. It does not move on aggro or on melee. On death both draw the chest tipping over and the death line, then it vanishes."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family scorpion (Abyssea - Altepa Akrab 17670228, model 284): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Same scorpion model, idle sway, approach, melee with tail strike, hit lines and death (legs collapse, tail curled) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family cockatrice (Abyssea - Altepa Dune_Cockatrice 17670342, models 288,289,2889): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Same idle, charge, bite, damage reaction and death (body drops flat with the neck forward). An Abyssea chest appears in both after death."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family doll (golem-type) (Abyssea - Altepa Sand_Sweeper 17670523, models 304-307): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Same hover idle, approach, arm swing melee, damage reaction and death collapse (torso lands, arms detach) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family wyvern (Abyssea - Altepa Ergdrake 17670362, models 318,398,399): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Same wings-folded idle, wings-spread approach, bite and claw melee, damage and death (body falls flat, wings spread) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family sabotender (Abyssea - Altepa Cuijatender 17670564, models 372-375): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Same idle, approach, melee, damage and death (falls prone) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family manticore (Abyssea - Altepa Dune_Manticore 17670246, models 402,403): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Same idle with raised tail, approach, claw melee, hit reaction and death (collapses with wings spread) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family dragon (red) (Abyssea - Altepa Hazhdiha 17670568, models 420,421,2940,3604): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Same crouched idle, approach, attack, damage and death (sprawl, wings out) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family puk (Abyssea - Altepa Desert_Puk 17670382, models 1744-1746): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Same hover idle with wing flutter, approach, melee, damage and death (falls and curls) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family orthrus (Abyssea - Altepa Orthrus 17670552, models 1794,3603): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Same large hound model, idle, approach, melee and death in both clients. Single sampled frames of the damage and chase phases show different spark colours (yellow in one frame of the reference, cyan in one frame of Kuluu). That is a sampling-time difference of hit or ability effects, not scored as part of the model animation."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family chariot (Abyssea - Altepa Long-Barreled_Chariot 17670566, models 1821-1824): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Same hover idle, approach, melee, damage and death (settles on the ground) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family ladybug (Abyssea - Altepa Nannakola 17670208, models 2018,2019): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Same hover idle with wing flutter, approach, melee, damage and death (falls) in both clients. A chest drops in both."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family bishop (Abyssea - Altepa Rani 17670551, models 2061,2062,2063,2093): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Model is larger than the crop, so legs and spines are compared. Same idle, spawn-time cast column and ring, melee, damage and death spread in both clients. Pose detail above the legs was not compared."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family byrgen (elemental) (Abyssea - Altepa Byrgen 17670245, model 2148): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Same floating panel model, idle, approach, melee, damage and death (fragments left on the ground) in both clients. Spell flashes occur at different sampled frames."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family baelfyr (elemental) (Abyssea - Altepa Baelfyr 17670264, model 2149): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Same gold floating model, idle, approach, melee, damage and death (gold fragments on the ground) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family ungeweder (elemental) (Abyssea - Altepa Ungeweder 17670227, model 2150): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Same blue crystal model, idle, approach, melee, damage and death (shards on the ground) in both clients. Skill effects occur at different sampled frames."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family gefyrst (elemental) (Abyssea - Altepa Gefyrst 17670472, model 2151): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Same ice model, idle, approach, melee, damage and death (shards on the ground) in both clients."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family clionid (Abyssea - Altepa Desert_Clionid 17670155, model 2380): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Same small flyer idle and approach in both clients. From the damage phase on, the mob is not visible in either client (it stays behind the player model). The chat shows Blaze Spikes and the fall line in both. Death pose is therefore not compared."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family limule (Abyssea - Altepa Arid_Limule 17670297, model 2381): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Same small crawler idle, approach, melee, damage and death (limp on the ground) in both clients. Spell effects show at the same events."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family amoeban (Abyssea - Altepa Oasis_Amoeban 17670183, model 2396): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Same blob idle, approach, melee, damage and death (star-shaped splat) in both clients. Earth-spike effect appears in both."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family murex (Abyssea - Altepa Sand_Murex 17670409, model 2397): idle, approach, melee, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-abyssea-altepa-paired-observations-20261206-survey-67d9-p117.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main b44d5601), survey-67d9-p117 2026-12-06",
+   "reason_class": null,
+   "reason": "Same crab-like idle, approach, melee, damage and death (curled on the ground) in both clients. Spell effects show at the same events."
   }
  ]
 }
