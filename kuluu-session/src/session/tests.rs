@@ -1726,6 +1726,22 @@ fn tnw(mes_num: u16, num: [i32; 4], name: &str) -> ZoneMessage {
 }
 
 #[test]
+fn zone_line_string_code_prints_the_packet_string_and_keeps_the_comma() {
+    let line = |name: &str| {
+        zone_message_chat_line(
+            &tnw(11011 | decode::MESNUM_HIDE_NAME_FLAG, [0; 4], name),
+            Some("Hi there! I'm {LineString}, your friendly".to_string()),
+            ChatChannel::System,
+            &crate::event_dialog::DialogPlayer::named("Zeid"),
+            &crate::event_dialog::ItemWording::default(),
+        )
+        .text
+    };
+    assert_eq!(line("Survey"), "Hi there! I'm Survey, your friendly");
+    assert_eq!(line(""), "Hi there! I'm , your friendly");
+}
+
+#[test]
 fn talknumwork_resolves_key_item_marker_from_zone_text() {
     // Key item 1 = Zeruhn Report (vendor/server/data/enums/key_item.yaml).
     let line = zone_message_chat_line(
