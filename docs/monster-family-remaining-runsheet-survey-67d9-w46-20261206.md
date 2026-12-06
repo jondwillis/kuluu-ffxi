@@ -190,7 +190,7 @@ Method: read-only `SELECT` through `python3 scripts/synthetic_provider.py local 
 
 | Group | Inventory model indices (skeleton, variants) | Zone (id) | `mob_spawn_points` rows in zone | `mob_groups` rows in zone | Pools with the same model |
 | --- | --- | --- | --- | --- | --- |
-| shiva (Chione 17813932) | 22, 797 (`shebe`... skeleton `73686562`, 2 motion variants) | abyssea_uleguerand (253) | 0 | 0 | 4586 `Pet_Shiva` (model bytes 2-3 = 22) |
+| shiva (Chione 17813932) | 22, 797 (skeleton `73686562`, 2 motion variants) | abyssea_uleguerand (253) | 0 | 0 | 4586 `Pet_Shiva` (model bytes 2-3 = 22) |
 | ramuh (Fulmotondro 17666474) | 23, 798 (skeleton `72616d75`, 2 variants) | abyssea_vunkerl (217) | 0 | 0 | 4587 `Pet_Ramuh` (model 23) |
 | diabolos (Maere 17818070) | 25, 1145 (skeleton `64696162`, 1 variant) | abyssea_grauberg (254) | 0 | 0 | 4590 `Pet_Diabolos` (model 25) |
 
