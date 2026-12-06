@@ -4458,13 +4458,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.2",
    "identity": "november",
    "scenario": "Monster family sheep: Lamb Chop hit burst on the player",
    "status": "different",
-   "reason_class": "undecided",
+   "reason_class": "needs-fix",
    "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w157.json; frames build/survey-131d-w157 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu binary sha256 895d5bdb4025fc5d saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w157 2026-12-06",
-   "reason": "One reference frame shows a red hit burst with a damage number on the player; the paired Kuluu frame shows none. Frames are 2.3 s apart and Kuluu lags 0.37 s, so a timing offset is not excluded; a dense capture decides it."
+   "reason": "One reference frame shows a red hit burst with a damage number on the player; the paired Kuluu frame shows none. Frames are 2.3 s apart and Kuluu lags 0.37 s, so a timing offset is not excluded; a dense capture decides it. Decision (survey-131d coordinator): needs-fix on kuluu-next-w7r7.2, the mobskill hit-visual mechanism that also misses the Bubble Shower and Goblin Rush bursts; its dense 30 fps recheck settles the timing doubt."
   },
   {
    "family": "world-render",
