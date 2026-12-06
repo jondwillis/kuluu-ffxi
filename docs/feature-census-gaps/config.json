@@ -2194,7 +2194,7 @@
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-05: wire words matched (survey-67d9-p19). NPC rows 42-45 scored (survey-67d9-p74; row 43 proven by survey-67d9-p75) and allies rows 24-26, 28, 29 scored by survey-67d9-p75 (docs/config-chat-filters-alliance-row43-paired-observations-survey-67d9-p75-20261205.json; alliance of two parties of two with headless partners, held Funguar synthetic): the reference hides the alliance member's lines under the rows once the Config menu closes, Kuluu hides none; all different needs-fix under kuluu-next-1yjl.20.2. Left: allies row 27 (no ally miss line produced while ON, scorecard row missing; re-trial on the alliance fixture) and Campaign row 48 (not producible on LSB)",
+   "state": "partial 2026-12-05: wire words matched (survey-67d9-p19). NPC rows 42-45 scored (survey-67d9-p74, p75) and allies rows 24-29 scored: 24-26, 28, 29 by survey-67d9-p75 and 27 by survey-67d9-p81 (docs/config-chat-filters-alliance-row27-paired-observations-survey-67d9-p81-20261205.json; alliance of two parties of two with headless partners, held Funguar with raised evasion synthetic). The reference hides the alliance member's lines under the rows once the Config menu closes, Kuluu hides none; all different needs-fix under kuluu-next-1yjl.20.2. Left: Campaign row 48 (not producible on LSB)",
    "basis": "Lot results and others' synthesis/fishing results stay in the open gap 'config: Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters'; these rows have no gap.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [

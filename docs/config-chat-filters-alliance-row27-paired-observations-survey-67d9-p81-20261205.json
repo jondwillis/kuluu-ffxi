@@ -1,0 +1,36 @@
+{
+ "actor": "survey-67d9-p81",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-1yjl.20.2",
+ "gap": "Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data suppress their lines",
+ "scenario": "Chat Filters 'Missed attacks by allies' (row 27) ON hides the alliance member's matching line",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "xi-on-anything 4cb22de, baseline profile, game 30261102_0, --reference-root reference/xi-on-anything, control port 54310 (leased)",
+  "kuluu": "main, target/debug/kuluu, run-client.py --chat-keep-visible, minimal-ui, baseline menu profile",
+  "server": "local slot 1 (lock-server copy), LSB 73e01519",
+  "accounts": "R reference Surveyfour (charid 15, sv4ref1114), K Kuluu Surveyfoun (charid 16, sv4nat1114), headless Kuluu partners H1 Lobbyrone (26) and H2 Lobbykone (28) via scripts/headless_partner.py, reservation survey-67d9-p81h",
+  "staging": "UPDATE chars set pos_zone=100,pos_prevzone=100,pos_x=147,pos_y=-49.7,pos_z=116 for charids 15,16,26,28 before launch; gmlevel 5; no !pos",
+  "scratch": "build/survey-67d9-p81/ (cap/*.png screenshots, chat_*.json reference chat_log dumps); not in Git"
+ },
+ "fixture": {
+  "alliance": "R+H1 party A (/pcmd add Lobbyrone, party_respond); H2+K party B (party_invite, party_respond on the Kuluu agent socket); R /acmd add Lobbykone, H2 party_respond. Both clients showed the alliance (cap/alli_ref.png, cap/alli_kuluu.png).",
+  "mob": "held Forest Funguar 17187262 (GM !mobhere, setPos, NO_MOVE, setUnkillable, setMod EVA 400, updateEnmity(player) from H2; H2 engaged): synthetic, not LSB-produced behaviour. The EVA boost made the ally miss often, which p75 lacked.",
+  "method": "The reference applies a filter only after Esc out of every Config level; every pass was taken with the menu closed. Reference read by control chat_log with mode; Kuluu by screenshots (no chat query, kuluu-next-j48h)."
+ },
+ "reference": {
+  "off_pass": "chat_off27c.json after the final OFF restore, same fixture: in ~35 s, 5 mode 164 'Lobbykone misses the Forest Funguar.' lines among 15 lines (163 x1, 185 x1, 186 x8). The pre-toggle OFF capture (cap/off_k_kuluu.png, chat tail in session) also showed frequent mode 164.",
+  "on_pass": "row 27 ON alone, menu closed: chat_on27a.json (45 s) 14 lines: 163 x2, 185 x3, 186 x9, mode 164 x0; chat_on27b.json (50 s) 14 lines: 163 x1, 185 x3, 186 x10, mode 164 x0. cap/on27r_x_ref.png shows ten lines with mob misses and hits and an ally critical hit but no 'Lobbykone misses' line.",
+  "hidden_class": "mode 164 'Lobbykone misses the Forest Funguar.' (ally miss against the mob); the mob-side miss (186), ally hits (163) and mob hits (185) stay.",
+  "settings_screenshots": "cap/m5_ref.png (row 27 OFF), cap/m6_ref.png (ON), cap/o3_ref.png (ON before restore); restored OFF (chat_off27c.json shows 164 again)."
+ },
+ "kuluu": {
+  "on_pass": "row 27 ON confirmed in cap/km6_kuluu.png, menu closed: cap/on27_k2_kuluu.png, cap/on27k_1_kuluu.png and cap/on27k_3_kuluu.png each show 'Lobbykone misses the Forest Funguar.' lines among the last ten (two to four per screen).",
+  "restore": "row 27 OFF confirmed in cap/ko3_kuluu.png"
+ },
+ "verdict": "different",
+ "reason_class": "needs-fix",
+ "kuluu_cause": "kuluu-render/src/chat_filter.rs consumes no allies row and has no actor and target relation class (kuluu-next-1yjl.20.2); same cause as rows 24-26, 28 and 29.",
+ "row_48_campaign": "not producible on LSB; not run.",
+ "cleanup": "R and K row 27 OFF; headless partners stopped by pid; mob despawn sent; slot released."
+}

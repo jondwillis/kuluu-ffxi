@@ -2656,10 +2656,10 @@
   {
    "family": "config",
    "scenario": "Chat Filters 'Missed attacks by allies' (row 27) ON hides the alliance member's matching line",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-1yjl.20.2",
-   "evidence": "docs/config-chat-filters-alliance-row43-paired-observations-survey-67d9-p75-20261205.json (survey-67d9-p75; reference 4cb22de baseline game 30261102_0; Kuluu main 07a553c4; local slot 0 on JonathaMini8044.lan; four accounts, two parties of two joined into an alliance with headless partners; held Forest Funguar is synthetic, not LSB-produced behaviour)",
-   "reason": "Row 27 ON alone hid nothing: no mode 164 'Lobbykone misses the Forest Funguar' line was produced in 17 ally attacks while ON (164 appeared with rows OFF and with row 29 alone), and the mob-side miss (mode 186) is hidden by row 28. The hide of this row is unproven. Kuluu consumes no allies row. Re-trial: more ally melee with only row 27 ON until a ally miss line appears; a lower-level or higher-defence target helps. Expected needs-fix like rows 24-26, 28 and 29.",
+   "evidence": "docs/config-chat-filters-alliance-row27-paired-observations-survey-67d9-p81-20261205.json (survey-67d9-p81; reference 4cb22de baseline game 30261102_0; Kuluu main target/debug/kuluu; local slot 1 on JonathaMini8044.lan; four accounts, two parties of two joined into an alliance with headless partners; held Forest Funguar with EVA 400 is synthetic, not LSB-produced behaviour)",
+   "reason": "Alliance of two parties of two, observer R with the actor Lobbykone in the other party, menu closed, mob evasion raised so the ally misses. Reference with only row 27 ON hides mode 164 'Lobbykone misses the Forest Funguar' (0 of ~28 lines in two windows; OFF control showed 5 in 15 lines); mob-side miss (186), hits (163) and mob hits (185) stay. Kuluu with row 27 ON shows 'Lobbykone misses the Forest Funguar.' lines, because chat_filter.rs consumes no allies row and has no actor and target relation class. Fix with the relation classes of 1yjl.20.2 (alliance before claimed foe).",
    "identity": "november",
    "reason_class": "needs-fix"
   },
