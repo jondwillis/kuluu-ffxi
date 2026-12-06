@@ -807,7 +807,10 @@
    "needs": "kuluu-next-dwfc.2.10",
    "bundle": "kuluu-next-4y3c",
    "blocker_note": "a Kuluu capture needs the arrow onset and key press on one clock; kuluu-next-dwfc.2.9 builds it",
-   "scorecard_rows": "[\"craft: Fishing fight (synthetic provider shim): a shown arrow accepts a press until it expires; correct press -200 and wrong press +100 stamina, a press after the arrow ended is ignored\",\"craft: Fishing fight (synthetic provider shim): shown time of an unpressed arrow equals window ticks at 60 ticks per second\"]"
+   "scorecard_rows": [
+    "craft: Fishing fight (synthetic provider shim): a shown arrow accepts a press until it expires; correct press -200 and wrong press +100 stamina, a press after the arrow ended is ignored",
+    "craft: Fishing fight (synthetic provider shim): shown time of an unpressed arrow equals window ticks at 60 ticks per second"
+   ]
   },
   {
    "family": "craft",
