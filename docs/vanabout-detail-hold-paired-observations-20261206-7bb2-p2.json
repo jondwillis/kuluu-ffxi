@@ -1,0 +1,45 @@
+{
+  "identities": {
+    "date": "2026-12-06",
+    "worker": "implement-7bb2-p2",
+    "bead": "kuluu-next-f6s0.21.4.7",
+    "label": "synthetic provider (not LSB-produced behaviour)",
+    "server": "local lock server slot 0, fixtures roe-plaudits-0x110 and roe-activelog-0x111-slots-43-62 injected by GM line",
+    "reference": "pin 4cb22de1 baseline profile, game 30261102_0, char Surveyref (charid 9), Bastok Mines (char was sitting from a /sit during the trial)",
+    "kuluu": "NOT RUN: clients built at main HEAD 6ed0004c and at f97f6b02 (b590a4d8 merge) both panic at startup, see kuluu_blocker",
+    "kuluu_builds": {"head_6ed0004c": "sha256 f3ff554089f3b8f8", "f97f6b02": "sha256 db4f9eaed092e36f"}
+  },
+  "kuluu_blocker": {
+    "symptom": "kuluu launches and panics at once: bevy_ecs schedule.rs:577 'Error when initializing schedule Update: schedule has N before/after cycle(s)'. HEAD 1680 cycles, f97f6b02 12080 cycles.",
+    "cycle": "Every listed cycle passes through the Vana'Bout removal systems (publish_detail, validate, tick_hold, apply_actions) that b590a4d8 puts in NativeProviderMenuSet::Effects while the panic names them as also in MenuNavigationSet::Providers. Edge chain: project_provider_menu (Projection) -> menu_mouse_click_system (Pointer) -> mouse_nav_dispatch_system (Dispatch) -> finish_provider_handoff (Handoff) -> publish_detail (Effects) -> project_provider_menu. Other plugins publish pages from a system in Providers and keep only apply_actions in Effects.",
+    "state": "unverified that earlier commits start; headless tests do not build the full Update schedule, so they pass",
+    "log": "build/implement-7bb2-p2/kul.log (local)"
+  },
+  "reference": {
+    "walk": "Commands page 2 (hold numpad minus 250 ms), Quests, Down x4 to Vana'Bout, Enter. List: 7 rows in view, orb icons, bars. Cursor kept on the last row after Escape from a detail.",
+    "slot44_detail": "Enter on 'Here We Go Again (VB)': detail pane in the list's panel, text 'Emerge victorious from <star>Return to Delkfutt's Tower the requisite number of times. Special Reward: 30 plaudits.', Number Required 2/1, Rewards 1000 Spa. 5000 EXP, (Not Repeatable). Prompt 'Remove objective?' Yes/No below it, cursor on Yes.",
+    "slot43_detail": "'Thanks and Come Again! (VB)': 'Trade items to the Curator Moogle in Chateau d'Oraguille (H-9), the Metalworks (J-8), or Heavens Tower the requisite number of times. Special Reward: 25 plaudits.' 1/3, 1000 Spa. 5000 EXP, (Not Repeatable), same prompt, cursor Yes.",
+    "vbd_row": "Enter on 'Domain Invasion (VBD)': detail opens (text 'Participate in Domain Invasion and receive the requisite number of points. Special Reward: 20 plaudits.', 1/80, 500 Spa. 2500 EXP, (Not Repeatable)) with NO prompt. Escape returns to the list.",
+    "list_behind_detail": "The detail pane is drawn in the list's own panel and replaces it: the list rows are not visible while the detail shows. Escape from the detail returns to the list with the cursor on the same row.",
+    "yes": "Enter on Yes replaces the prompt with 'Deselecting the objective will clear your progress. Select and hold Yes to proceed.' with a percent gauge above it (0 %) and a Yes/No pair. The cursor starts on No in the first frame, then a press of Left moves it to Yes. The detail pane stays drawn above.",
+    "no_on_hold_prompt": "Enter on No in the hold prompt returns to the 'Remove objective?' Yes/No prompt with the cursor on Yes. The detail stays. Nothing is sent.",
+    "tap_and_short_hold": "Tap (default key press) on Yes: gauge stays 0 %, prompt stays, no c2s packet. Holds of 0.3 s, 1.0 s and 2.2 s (control call durations; each call adds about 0.35 s of driver latency before and after) release with no packet and the gauge resets (prompt stays).",
+    "gauge_fill": "Held Enter filled the gauge linearly: 33 percent, 47 percent at about 1.4 s and 77 to 78 percent at about 2.1 s after the control call began (captures took 0.3 s each). Slope about 38 to 39 percent per second.",
+    "full_hold_duration_s": "about 2.6 (between 2.2, which sent nothing, and 2.86, the time from call start to the packet in the 3.0 s run; the key-down offset inside the call is unmeasured, about 0.2 s). The packet leaves when the gauge fills, 0.4 s or more before the key is released.",
+    "after_full_hold": "Prompt and detail close and the list shows again with the cursor on the same row. The list is unchanged until a new s2c 0x111 arrives (the synthetic provider sends none).",
+    "c2s_0x10D": {
+      "source": "reference_packet_tap.py install --direction c2s --ids 0x10D --payload, pin 4cb22de1, record read after a 3.0 s hold on slot 43 (Thanks and Come Again!)",
+      "hex": "0d05d205ab0b0000",
+      "size_bytes": 8,
+      "layout": "u16 at +0: id 0x10D in the low 9 bits and the size in 4-byte words (2) in the high 7 bits; u16 at +2: sequence number (varies); u32 at +4: objective id of the removed row (0x0BAB = 2987).",
+      "note": "Interoperability layout from one captured packet. The id word is the objective id, not the slot number."
+    },
+    "slot44_full_hold": "A 4 s hold on slot 44 (2/1, count at or above the required count) closes the prompt like slot 43 but the tap recorded NO c2s packet in three tries (an unfiltered tap showed only 0x015 position packets). So the client sends the removal only for a row whose count is below the required count, although the prompt opens for both. Slot 43 (1/3) sends 0x10D.",
+    "slot44_vs_ak76_w46": "w46's 400 ms hold on slot 44 recorded no packet; that is consistent, but it could not distinguish a short hold from this completed-row rule."
+  },
+  "kuluu": "No Kuluu observation this run (startup panic). The b590a4d8 commit message and the Bead notes say: detail pane, prompt cursor on Yes, VBD no prompt, hold prompt, tap and short hold send nothing, 1500 ms stand-in, no 0x10D encoder.",
+  "scorecard": "Rows stay unmatched: slot 44 detail different, VBD removal missing, hold prompt missing. Reason class stays needs-fix (startup defect plus encoder, real hold time about 2.6 s, completed-row no-send rule).",
+  "artifacts": "build/implement-7bb2-p2 (local, not committed): r0..r8 prompt frames, hf/w sheets, tap_*.json, tap43.json",
+  "goldens": "docs/trial-goldens/vanabout-{detail-noprompt,slot44-removeprompt,holdprompt,holdno}-ref-7bb2-p2.json record menu_stack.depth and menu_stack.top.title (reference only). The hold prompt and the No state both read title 'comyn'; the list-level detail reads 'quest01'. Titles do not separate the prompt states, so these goldens are weak deciding paths; the state split needs text from the screen frames.",
+  "cleanup": "Reference stopped with /shutdown (process exited). Local server slot 0 released and database restored. Leases and host reservation released."
+}

@@ -278,10 +278,10 @@
    "scenario": "Vana'Bout: fixed VBD row (Domain Invasion) opens no removal prompt (synthetic provider, not LSB-produced behaviour)",
    "status": "missing",
    "bead": "kuluu-next-f6s0.21.4.4",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json vanabout-detail-removal (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json vanabout-detail-removal (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a) | docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference opens no Remove prompt for VBD rows, while slot 43 offers it. Kuluu now has the objective list but no detail or removal prompt (Enter on a row opens nothing, checked 2026-12-05 survey-131d-w107)."
+   "reason": "Re-trial 2026-12-06 (implement-7bb2-p2): reference Enter on Domain Invasion (VBD) opens the detail (1/80, 20 plaudits, 500 Spa. 2500 EXP) with no Remove prompt. Kuluu half NOT RUN: startup panic at HEAD (bevy Update schedule cycle through the Vana'Bout removal systems)."
   },
   {
    "family": "quests-roe",
@@ -334,8 +334,8 @@
    "family": "quests-roe",
    "scenario": "Vana'Bout slot 44 detail: completable row 2/1, Special Reward 30 plaudits, Remove objective Yes/No with cursor on Yes (synthetic provider (not LSB-produced behaviour))",
    "status": "different",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed); docs/survey-131d-w107-landed-checks-20261205.json#vanabout",
-   "reason": "Re-trial 2026-12-05 (survey-131d-w107 2026-12-05, local server slot 1 (synthetic provider, not LSB-produced behaviour), ref 4cb22de1 game 30261102_0 baseline, Kuluu HEAD 12c64450 build sha256 28b09ac1929a, pair sv3 Surveythrr (ref) / Surveythrn (Kuluu), Valkurm Dunes, fixture roe-activelog-0x111-slots-43-62): reference Enter on slot 44 opens the detail (Here We Go Again (VB), 2/1, Special Reward 30 plaudits, 1000 Spa. 5000 EXP, Not Repeatable) with Remove objective? Yes/No, cursor Yes. Kuluu now has the objective list window but Enter on the row opens nothing: no detail pane and no prompt. Detail and prompt are the missing parts.",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed); docs/survey-131d-w107-landed-checks-20261205.json#vanabout | docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json",
+   "reason": "Re-trial 2026-12-06 (implement-7bb2-p2, local server slot 0, synthetic provider (not LSB-produced behaviour), ref 4cb22de1 baseline game 30261102_0): reference slot 44 detail repeated (2/1, Special Reward 30 plaudits, 1000 Spa. 5000 EXP, Not Repeatable, Remove objective? cursor Yes) and the detail replaces the list in its panel. Kuluu half NOT RUN: clients at main HEAD 6ed0004c and f97f6b02 (b590a4d8) panic at startup with a bevy Update schedule cycle through the Vana'Bout removal systems (Effects and Providers sets). Row stays different until Kuluu starts and is paired.",
    "identity": "november",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.21.4.4"
@@ -344,8 +344,8 @@
    "family": "quests-roe",
    "scenario": "Vana'Bout hold prompt: a 400 ms hold on Yes sends no c2s 0x10D and the gauge stays at 0 percent (synthetic provider (not LSB-produced behaviour))",
    "status": "missing",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed)",
-   "reason": "Reference: tap read 0 records for 0x10D after a 400 ms hold; capture showed 0 percent (frame may predate the gauge). Kuluu has the list but no detail, prompt or hold dialog, so it sends none (checked 2026-12-05 survey-131d-w107).",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed) | docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json",
+   "reason": "Re-trial 2026-12-06 (implement-7bb2-p2): reference tap, 0.3 s, 1.0 s and 2.2 s holds send no c2s packet and the prompt stays; the gauge fills in about 2.6 s and a full hold on slot 43 sends c2s 0x10D (8 bytes: id/size word, sequence, u32 objective id 0x0BAB); No on the hold prompt returns to Remove objective? (cursor Yes). Kuluu half NOT RUN: startup panic at HEAD. Kuluu still lacks the 0x10D encoder and uses a 1500 ms stand-in.",
    "identity": "november",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.21.4.4"
