@@ -587,9 +587,8 @@ struct GeneratorTracks {
     scale_x: Option<KeyFrameTrack>,
     scale_y: Option<KeyFrameTrack>,
     scale_z: Option<KeyFrameTrack>,
-    // sec2 0x21..0x23 position tracks — each frame the bound track replaces the particle's
-    // channel, key 0 seeded from its spawn-time value (research/xim ParticleUpdaters.kt
-    // ProgressValueUpdater initialValueOverride; CYyGenerator.cpp ElemIdle cases 0x0F..0x11).
+    // sec2 0x21..0x23 position tracks. Each frame the channel becomes the spawn-time value
+    // plus the track sample, with key 0 read as 0 (docs/particle-position-track-spec-20261206.md).
     position_x: Option<KeyFrameTrack>,
     position_y: Option<KeyFrameTrack>,
     position_z: Option<KeyFrameTrack>,
@@ -1137,9 +1136,8 @@ pub struct ActorAutoRunEffects {
 #[derive(Clone)]
 struct Particle {
     pos: Vec3,
-    // The spawn-time offset from the generator origin: the sec2 0x21..0x23 position tracks
-    // seed their opening segment from it (research/xim ParticleUpdaters.kt ProgressValueUpdater
-    // — initialValueOverride is captured once, while null).
+    // The spawn-time offset from the generator origin, captured once at emission: the sec2
+    // 0x21..0x23 position tracks add their sample to it.
     spawn_pos: Vec3,
     // research/xim Particle.kt updateAssociatedPosition — cameraAttachedBasePosition resolves the offset from the
     // camera only while `age == 0`, so the particle is placed in front of the viewer once and
@@ -4857,8 +4855,9 @@ fn track_position(g: &LiveGenerator, p: &Particle, progress: f32) -> Vec3 {
     .enumerate()
     {
         if let Some(t) = track {
-            let basis = g.vel_basis[axis];
-            local[axis] = basis * t.sample_from(progress, Some(p.spawn_pos[axis] * basis));
+            let curve = g.def.position_track_curves[axis];
+            let offset = t.sample_curve(curve, progress, Some(0.0));
+            local[axis] = p.spawn_pos[axis] + g.vel_basis[axis] * offset;
         }
     }
     particle_origin(g, p) + g.frame_rot * (local * g.position_fit)
@@ -5746,6 +5745,8 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     mod ordinary_emission;
     #[cfg(not(target_arch = "wasm32"))]
+    mod position_track;
+    #[cfg(not(target_arch = "wasm32"))]
     mod routine_auto_run;
     mod wall_wash_capture;
     use ffxi_dat::particle_gen::{ParticleGeneratorDef, RandomVelocity};
@@ -5881,6 +5882,7 @@ mod tests {
             position_x_track: None,
             position_y_track: None,
             position_z_track: None,
+            position_track_curves: [ffxi_dat::particle_gen::KeyFrameCurve::Linear; 3],
             weight_flags: [0; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS],
             weight_updaters: [false; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS],
             weighted_mesh_weight_tracks: [None; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS],
@@ -6103,8 +6105,8 @@ mod tests {
     }
 
     // sec2 0x21..0x23 position-track keys are authored in the DAT frame (-Y up). On a
-    // world-space generator the track runs on the DAT-frame seed and lands through vel_basis,
-    // so a negative DAT y draws above the origin.
+    // world-space generator the track offset lands through vel_basis, so a negative DAT y
+    // lifts the element above its spawn point.
     #[test]
     fn world_space_position_track_lands_through_the_basis() {
         const SPAWN_UP: f32 = 1.0;
@@ -6130,9 +6132,9 @@ mod tests {
         g.particles[0].age_frames = g.particles[0].life_frames;
         assert_eq!(
             particle_draw(&g, &g.particles[0], &clock).world.y,
-            TRACK_END_DAT_Y * WORLD_PARTICLE_VEL_BASIS.y
+            SPAWN_UP + TRACK_END_DAT_Y * WORLD_PARTICLE_VEL_BASIS.y
         );
-        assert!(particle_draw(&g, &g.particles[0], &clock).world.y > 0.0);
+        assert!(particle_draw(&g, &g.particles[0], &clock).world.y > SPAWN_UP);
     }
 
     /// The campfire flame `hi12` rises toward negative DAT y; a world-space screen billboard
@@ -8139,16 +8141,17 @@ mod tests {
         assert_eq!(mesh.count_vertices(), HIDDEN_PRIMITIVE_VERTS);
     }
 
-    // sec2 0x21..0x23 + sec3 0x0F..0x11: a bound track replaces the position channel each
-    // frame, key 0 seeded from the spawn-time value (research/xim ParticleUpdaters.kt
-    // ProgressValueUpdater — p.position.x = v).
+    // sec2 0x21..0x23 + sec3 0x0F..0x11: each frame the position channel becomes the spawn
+    // value plus the track sample, with key 0 read as 0.
     #[test]
-    fn position_tracks_replace_the_channel() {
+    fn position_tracks_offset_the_spawn_value() {
+        const SPAWN_X: f32 = -480.0;
         let make = |track: Option<ffxi_dat::particle_gen::KeyFrameTrack>| -> LiveGenerator {
             let mut d = def(120.0, 1.0, 1);
             d.camera_billboard = false;
             d.continuous = true;
             let mut g = live(d, 1000.0);
+            g.setup_position = Vec3::X * SPAWN_X;
             g.tracks.position_x = track;
             advance(&mut g, 1.0);
             assert_eq!(g.particles.len(), 1);
@@ -8160,14 +8163,13 @@ mod tests {
         let x_at = |g: &LiveGenerator| rebuilt(g, cam).0[0].x;
 
         // No track: the channel keeps its spawn value.
-        assert_eq!(x_at(&make(None)), 0.0);
+        assert_eq!(x_at(&make(None)), SPAWN_X);
 
-        // Track (0 -> 5): key 0 is overridden by the spawn value 0, so at half life the
-        // channel is halfway to 5.
+        // Track (99 -> 5): key 0 reads as 0, so at half life the offset is 2.5.
         let g = make(Some(ffxi_dat::particle_gen::KeyFrameTrack {
             points: vec![(0.0, 99.0), (1.0, 5.0)],
         }));
-        assert!((x_at(&g) - 2.5).abs() < 1e-6);
+        assert!((x_at(&g) - (SPAWN_X + 2.5)).abs() < 1e-3);
     }
 
     #[test]
