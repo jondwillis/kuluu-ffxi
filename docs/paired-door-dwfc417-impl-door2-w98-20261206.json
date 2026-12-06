@@ -1,0 +1,39 @@
+{
+ "actor": "impl-door2-w98",
+ "date": "2026-12-06",
+ "kind": "paired trial (reference and Kuluu), two runs",
+ "bead": "kuluu-next-dwfc.4.17",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, baseline profile, game 30261102_0; clone /Volumes/Kuluu/src/xi-ref-audio (pin plus silent-sound-diagnostics.patch, FFXI_SOUND_LOG=1, --sound, real audio device)",
+  "kuluu": "clean detached worktree of HEAD a0994672 (since removed), python3 scripts/cargo.py build -p kuluu --features native-window, target/idx-pool-1/debug/kuluu sha256 2e3ff29091723627d964b76a9982f862ae814c0dc829c6c9149560897bf0c9a9, --sound (launch override; ~/Library/Application Support/kuluu/audio.json not changed: bgm/sfx true, master 1.0), baseline menu profile",
+  "game": "FFXI_DAT_PATH=/Users/jon/src/kuluu/build/game-installs/30261102_0",
+  "server": "local slot 1, synthetic provider, not LSB-produced behaviour; private accounts xssv4ref1114 (Surveyfour, reference) and xssv4nat1114 (Surveyfoun, Kuluu), both placed with fixture promyvion-door-0g1-open-close-exec at zone 16 (-279.97, 0.54, 274.0)"
+ },
+ "scenario": {
+  "trigger": "One '!exec GetNPCByID(16843054):openDoor(20)' sent once per run from the reference chat_send; both clients are in the zone and receive the same door 0x00E (animation 8, then 9 after 20 s). Runs r1 and r2, door closed before each.",
+  "camera": "Both face the door. Kuluu chase yaw 0 pitch 0.15 distance 4 (set before the run). Reference default camera, which already faced the door; it sits closer and lower (not matched by a motion log). Frames are for layout only.",
+  "sampling": "Reference census (reference_particle_census.census, --routines) in-process, about 15 samples/s (656 in 45 s). Kuluu key-drive particle_census every 0.33 s (135 samples). Frames by control screenshot and key-drive screenshot at +1,3,6,10,15,19,21,22,23,24,26,30 s. t=0 is the send return time on the shared host clock.",
+  "scratch": "build/impl-door2-w98/ (untracked): run.py, an.py, ts.py, edges.py, run_r1.json, run_r2.json (raw samples), fr/ frames, sheet_r1.png, ref.out ([sound] lines), kuluu.out"
+ },
+ "results": {
+  "reference_routines": "Rows _0g1/open start at +0.63 s (r1) and +0.27 s (r2, kra1 instance first seen). snwg/ws0s then wg01/ws01 run to about +2 s. snwg/lpa1..lpa5 run from +1.98 to +21.09 (r1). At +21.15 (r1) _0g1/clos, snwg/wk0s (to +21.96) and wg01/wk01 (to +24.50) run. Other dor1/dor2/dor3, kso0/kso1 and ut_c/ut_d rows are zone ambient and present before the trigger.",
+  "mar1": "Reference: baseline 1 node, 1 live (the zone copy). At open a second mar1 instance appears (nodes 2, live 3) from +0.63 (r1) / +0.27 (r2). At close its running count drops 2 to 1 at about +21.1 (r1) / +20.8 (r2) and live returns to baseline 1 at +22.24. That is the 0x2D stop. Kuluu: no mar1 routine row in either run; the zone mar1 row stays at 1 live throughout.",
+  "mawa": "Reference: baseline 2 nodes, 0 live. A second pair appears from +1.98 (r1) / +1.64 (r2): nodes 3 then 4, live 1 to 3. At close running falls 4 to 2 at +21.1 (r1) / +20.8 (r2). Live particles drain to 0 at +24.98 (r1) / +24.97 (r2). Kuluu: no mawa routine row in either run; both zone mawa rows stay at 0 live.",
+  "kra1_krb1": "Reference: instance from +0.63 / +0.27, live 1 to 2, running 1 to 0 at +21.09 / +20.8, live to 0 at +22.24 / +22.17. Kuluu: routine rows from +1.14 / +0.82 (first census, 0.33 s step), emitting 1 to 0 at +21.0 / +20.67, rows gone after +21.68 / +21.34. Stop and play-out match; the start is 0.3 to 0.55 s later in Kuluu.",
+  "nsen_nuzu_sen1_sen2": "Reference: extra instances from +1.98 / +1.64, live peaks nsen 5, nuzu 8, sen1 and sen2 4. After close they run to +22.72 (nsen, nuzu) and +21.96 (sen1, sen2) in r1. Kuluu: rows from +2.48 / +2.18, live peaks nsen 6, nuzu 9, sen1 and sen2 5. They end at nsen +23.01, nuzu +23.69, sen1 and sen2 +22.01 (r1); +22.7, +23.38, +21.68, +21.68 (r2). Counts and drain match within 1 particle; Kuluu starts 0.5 s later.",
+  "maru_eis2": "Not present in either client's census in either run.",
+  "door_timing": "Kuluu log: 'runs open' at +0.92 s (r1) and +0.67 s (r2); 'runs clos' at +21.17 / +20.93. Open to close gap 20.24 / 20.26 s. Reference open to close gap 20.5 s (r1, r2 routine edges). Kuluu opens about 0.3 to 0.4 s later than the reference and closes within 0.05 s of it.",
+  "sound": "Reference sound log (r1): se009139.spw opens at +0.72 s and se009140.spw at +21.22 s; no other se opens in the window. In r2 no se open is logged (the files were cached), so r2 gives no reference time. Kuluu audio::sfx requests, unmuted: se_id 9139 at +0.96 s and 9140 at +21.23 s (r1); +0.70 and +20.96 (r2), volume 0.459. se01 = 9139 (open), se02 = 9140 (close) in both clients. Kuluu logs the request, not audible output.",
+  "frames": "fr/rN_tNN_{ref,kuluu}.png; sheet_r1.png rows t01,t06,t10,t21,t22,t23. Reference shows vertical glowing streams in the doorway, a floor ring and pale bone-like wisps above the character during open. Kuluu shows the bright doorway glow and a floor swirl ring but no vertical streams and no wisps. The wisps and streams are the likely mar1/mawa output. At t23 both are back to the closed glow."
+ },
+ "per_element": {
+  "open routine starts": "different, undecided (Kuluu 0.3 to 0.4 s later; two runs, one trigger path)",
+  "close routine starts and 0x2D stop on kra1/krb1": "matched",
+  "lpa generators nsen/nuzu/sen1/sen2 start, count, drain": "matched (start 0.5 s later, tails within 1 s)",
+  "mar1 and mawa routine instances and their 0x2D stop": "different, needs-fix (absent in Kuluu)",
+  "se01/se02 sounds": "matched (9139 at open, 9140 at close, within 0.25 s)",
+  "frames": "different, tied to the mar1/mawa row (no streams or wisps in Kuluu)"
+ },
+ "answer_to_key_question": "In the reference mar1 and mawa do appear as door routine instances and stop at the clos routine (0x2D): running drops at close and live particles drain by +22.2 (mar1) and +25.0 (mawa). Kuluu never creates them. The Bead is not closeable on parity; a Kuluu fix must start mar1 and mawa from the open routine and stop them on clos.",
+ "cleanup": "Kuluu PID 95821 exited after the key-drive /shutdown line (wait_for --pid-exit confirmed); reference launcher PID 88783 gone after /shutdown (exit code -14 logged); local slot 1 released; leases account:sv4nat1114, account:sv4ref1114, build:idx-pool-1, kuluu-keydrive-port:54911, reference-port:54910 released; host reservation released; scratch worktree removed."
+}
