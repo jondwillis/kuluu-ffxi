@@ -423,6 +423,33 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference prints 'Exchange with which item?' and one item per line; Kuluu prints the 7500 text, a placeholder, or a message chosen by num[0]."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: zone 286 login with ZoneNo 286, MapNumber 104, ZoneSubNo 1000 draws zone 104 terrain (synthetic shim, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.36",
+   "evidence": "docs/ballista-zone286-shim-zonein-survey-131d-w160-20261206.json (survey-131d-w160, local slot 0, shim image xi-survey-shim:73e01519, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference plays with Jugner Forest terrain; Kuluu reports zone 286 and draws an empty grey plane."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: scoreboard widget under rendered self 0x037 allegiance 8 and 9 in zone 286 (synthetic shim, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.2.4",
+   "evidence": "docs/ballista-zone286-shim-zonein-survey-131d-w160-20261206.json (survey-131d-w160, local slot 0, shim image xi-survey-shim:73e01519, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the top-left scoreboard (0-0, x 0, team rows after 0x0E6); Kuluu draws none."
+  },
+  {
+   "family": "instances",
+   "scenario": "Ballista: allegiance 8 and 9 with 0x0E6 in zone 104 control draws no scoreboard (synthetic shim, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/ballista-zone286-shim-zonein-survey-131d-w160-20261206.json (survey-131d-w160, local slot 0, shim image xi-survey-shim:73e01519, pin 4cb22de, game 30261102_0, baseline profile)",
+   "identity": "november"
   }
  ]
 }

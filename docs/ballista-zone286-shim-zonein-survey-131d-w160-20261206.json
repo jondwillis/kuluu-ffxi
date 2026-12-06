@@ -1,0 +1,28 @@
+{
+ "actor": "survey-131d-w160",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-f6s0.27.2.35",
+ "label": "synthetic shim (not LSB-produced behaviour); control rows use the same injected packets in zone 104",
+ "server": "local slot 0, shim image xi-survey-shim:73e01519 (id 6cfa267c2550, ZoneSubNo shim 658b41be), zone-map.cfg '286 104 1000'",
+ "clients": "reference build/reference-november pin 4cb22de baseline, game 30261102_0, Shadecheck (charid 7); Kuluu target/debug/kuluu, Shadenative (charid 8); both SQL pos_zone=286",
+ "map_log": "'[SYNTHETIC ZONE MAP] <name>: 0x00A keeps ZoneNo 286, MapNumber now 104, ZoneSubNo 1000' for both logins",
+ "reference": {
+  "zone_in": "no FFXI-2003; plays; Jugner Forest terrain drawn",
+  "control_lua": "[0x104e0f48]+0x3c400 == 286, +0x3c40a == 1000, +0x40e2c == 104",
+  "allegiance_8_and_9_zone_286": "After rendered self 0x037 (z286-037-a8-ref, a9) the top-left scoreboard widget appears (0-0, x 0 rows); after ballista-0x0e6-mode2-scoreboard it shows team rows and star x 00. Same for 9.",
+  "control_zone_104": "After !zone 104 (+0x3c400 == 104, +0x3c40a == 0) the same 0x037 allegiance 8 and 9 plus 0x0E6 draw no scoreboard.",
+  "caveat": "A lua read of +0x1ff (relative to [0x104e0f48]) returned 0, so the allegiance byte was not confirmed by memory; the zone-gated widget (present at 286, absent at 104 with identical packets) is the evidence that the 0x037 applied. The 0x0E6 scoreboard alone was not tested without the 0x037."
+ },
+ "kuluu": {
+  "zone_in": "in zone 286, empty grey plane, HUD drawn, no terrain (known from w150)",
+  "allegiance_8_and_9_zone_286": "no scoreboard widget after 0x037 or 0x0E6",
+  "control_zone_104": "Jugner Forest terrain drawn after !zone 104; no scoreboard under 8 or 9 (pair state zone path returned null for Kuluu)"
+ },
+ "frames_not_committed": "build/survey-131d-w160/c0..c3",
+ "scored": [
+  "Kuluu terrain: different needs-fix kuluu-next-f6s0.27.2.36",
+  "scoreboard allegiance 8/9 at zone 286: different needs-fix kuluu-next-f6s0.27.2.4",
+  "zone 104 control: matched"
+ ],
+ "stopped": "clients ended by /shutdown, ports closed; local slot 0 released; leases and host reservation released"
+}
