@@ -106,8 +106,10 @@ Lock-server work on a local slot only. Never on xi-trial. Two observers: R (refe
 2. `python3 scripts/synthetic_provider.py local any lock acquire --note kuluu-next-ij6n`. Record slot N, ports and host. The acquire stages every registry overlay, so `synnpcfight` loads at map start.
 3. GM level: `local N sql "select charname,gmlevel from chars where charname in ('<R char>','<K char>')"`. If a level is below 4, set it to 5 before login.
 4. Credentials with `local N creds`. Launch R and K as in the r22 sheet "Fixture" steps 4 and 5. Use Kuluu minimal-ui with `--chat-keep-visible` and `FFXI_AGENT_LISTEN`.
-5. Position. Each observer sends its own line, 3 s apart: `!pos 147 -49.7 116 100` (West Ronfaure, open ground). Both observers stay unpartied.
-6. Chat Filters: every row OFF on R and K. Capture rows 42-45 on both.
+5. Position. Stage both observers by `UPDATE chars SET pos_zone=100,pos_x=147,pos_y=-49.7,pos_z=116 WHERE charid IN (...)` through `local N sql` before launch. Never use `!pos` to change zone. Both observers stay unpartied.
+   Set `XI_CONTROL_PORT` to the leased `reference-port` for the reference launch and for `pair_drive.py --ref-port`.
+6. Esc out of Config before testing. The reference applies a Chat Filters row to new lines only after you leave every Config level (four Esc presses); a pass taken with the menu open shows every line and is void. Do this after each toggle.
+   Chat Filters: every row OFF on R and K. Capture rows 42-45 on both.
 7. From R only, 3 s apart: `!synnpcfight hold`. Capture R and K: both combatants are visible, 8-10 yalms east.
    If the reply says `insertDynamicEntity returned nil`, check `local N sql "select * from mob_groups where groupid=1 and zoneid=210"`.
 8. Baseline pass (rows OFF): `!synnpcfight fight`. Watch 30 s. Then `!synnpcfight skill 308`, wait 10 s, then `!synnpcfight skill 309`, wait 10 s.
@@ -131,3 +133,9 @@ Lock-server work on a local slot only. Never on xi-trial. Two observers: R (refe
 - Untried live: whether the Soldier auto-attacks with `NO_MOVE` at 1.5 yalms. If not, send `!synnpcfight skill 308 ally` for Soldier lines.
 - If the reference files a line under rows 38-41 instead of 42-45, record it. That refutes the relation rule above.
 - If `mob:spawn()` resets the Funguar skill list, the Funguar uses no TP move by itself. The `skill` subcommand does not depend on the list.
+
+## Run notes (survey-67d9-p75, 2026-12-05, kuluu-next-brrx)
+
+- Row 43 proven. Use a fresh cycle (`off`, `hold`, `fight`, wait 10 s, `skill 309`) so the Soldier is not already paralysed. With row 43 ON the mode 112 line is hidden and a second Spore prints mode 69 "No effect", which shows the status landed. Evidence: `docs/config-chat-filters-alliance-row43-paired-observations-survey-67d9-p75-20261205.json`.
+- A Spore sent during `hold` (before `fight`) paralyses the Soldier silently and later Spores print only "No effect".
+- Reference menu route: `numpad-` twice, Enter (Config), Enter (Chat Filters); the cursor is remembered, so check it with a capture first. Kuluu keeps its own page and list cursor: capture after each step.

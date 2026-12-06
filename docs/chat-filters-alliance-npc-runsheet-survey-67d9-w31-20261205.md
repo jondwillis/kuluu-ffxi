@@ -47,9 +47,10 @@ If the launch flags need a change, fix the script and its test, not this sheet.
    Optional: after the update, `local N snapshot save brrx-gm5` (all clients logged out) lets later holds start from it.
 4. Credentials for R and K: `local N creds <leased source> <abs out>` each. Launch R and K as in the r22 sheet "Fixture" steps 4 and 5 (reference `--reference-profile baseline --window 1280x720`; Kuluu minimal-ui with `--chat-keep-visible`, `FFXI_KEY_DRIVE`, `FFXI_AGENT_LISTEN=/tmp/<short>.sock`, `--server-ports` from the acquire).
 5. Launch H1 and H2 with `headless_partner.py launch` (above). Confirm each by `send --json '{"cmd":"snapshot"}' --read 3`.
-6. Stage position, from each of the four (one line per 3 s, each sends its own): `!pos 147 -49.7 116 100` (West Ronfaure, open ground). Capture R and K to confirm all four are in view.
+6. Stage position by SQL before any login, for all four characters: `local N sql "update chars set pos_zone=100,pos_x=147,pos_y=-49.7,pos_z=116 where charid in (...)"` (West Ronfaure, open ground). Never use `!pos` to change zone. Set `XI_CONTROL_PORT` to the leased `reference-port` and pass it to `pair_drive.py --ref-port`. Capture R and K to confirm all four are in view.
 7. Stage jobs on H1 and H2 (casters give "special action" lines; melee gives hit, miss and evade lines): `!addallspells`, `!changejob WHM 75` (17 bytes), `!mp 2000`. Check the job in a headless `snapshot`.
-8. Chat Filters: every row OFF on R and K at the start. Capture rows 24-29 and 42-45 on both. Save the Chat Filters word state (`chatfilters` columns) with `local N sql` for restore evidence; the slot is deleted on release so no SQL restore is needed.
+8. Esc out of Config before testing. The reference applies a Chat Filters row to new lines only after you leave every Config level (four Esc presses); a pass taken with the menu open shows every line and is void. Do this after each toggle on both clients.
+   Chat Filters: every row OFF on R and K at the start. Capture rows 24-29 and 42-45 on both. Save the Chat Filters word state (`chatfilters` columns) with `local N sql` for restore evidence; the slot is deleted on release so no SQL restore is needed.
 
 ## Phase N: NPC rows 42-45 (no party yet)
 
@@ -96,3 +97,12 @@ Run the reference observer's pass and the Kuluu observer's pass in the same figh
 - Whether Lobbyrone and Lobbykone exist in the local baseline with usable levels, and whether `headless_partner.py launch` logs them in as written (untested live).
 - Whether H1 and H2 reach level and MP for Dia after `!changejob WHM 75` with no `!addallspells` delay; confirm with a headless `snapshot` before the fight.
 - The reference may crash in the party state (w2). Phase N runs first for that reason; keep Phase A last and record a crash as a result.
+
+## Run notes (survey-67d9-p75, 2026-12-05, kuluu-next-brrx)
+
+Phase A ran live. Evidence: `docs/config-chat-filters-alliance-row43-paired-observations-survey-67d9-p75-20261205.json`.
+- Alliance formed as written: `/pcmd add Lobbyrone` from R then `party_respond` on H1; H2 `party_invite` K and K `party_respond` on its agent socket (`headless_partner.py send` works on it); R `/acmd add Lobbykone`, H2 `party_respond`. Both clients showed the alliance.
+- Fixture: `!mobhere 17187262`, then setPos, NO_MOVE and setUnkillable lines (3 s apart), `!exec GetMobByID(17187262):updateEnmity(player)` from H2, then agent `engage` (send it twice; it can answer "out of range"). Casting Dia: the `cast_magic` action with spell 23. `!mobskill 308|309 <id>` from H2 gives readies, effect and damage lines at H2.
+- The mob despawns about two to three minutes after the fight stalls, and `!mobhere` right after `!despawnmob` on the same id did not respawn it. Use the second mob 17187261 (index 445) for a fresh one.
+- The reference chat log holds the last 50 lines only. Put a marker line (`/say MARK-x`) before each pass and dump the log within 40 s.
+- Row 27 (missed attacks by allies) needs an ally miss line (mode 164) while ON; 17 ally attacks gave none. Use a higher-defence target or more attacks.

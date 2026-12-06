@@ -2189,7 +2189,7 @@
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: wire words matched (survey-67d9-p19). NPC rows 42-45 paired by survey-67d9-p74 2026-12-05 (docs/config-chat-filters-npc-rows-paired-observations-survey-67d9-p74-20261205.json; synthetic provider fixture npc-battle-lines-synnpcfight, both combatants synthetic): the reference hides unrelated non-PC lines under the rows once the Config menu closes (row 42 readies mode 110, row 44 mode 40, row 45 mode 41; row 43 mode 112 not produced, unproven); Kuluu hides none, so rows 42, 44, 45 are different needs-fix and row 43 undecided under kuluu-next-1yjl.20.2. Still unpaired: allies rows 24-29 need an alliance of two parties of at least two plus a fighter in the third (four accounts, two headless partners on a local server); Campaign row 48 has no LSB source line",
+   "state": "partial 2026-12-05: wire words matched (survey-67d9-p19). NPC rows 42-45 scored (survey-67d9-p74; row 43 proven by survey-67d9-p75) and allies rows 24-26, 28, 29 scored by survey-67d9-p75 (docs/config-chat-filters-alliance-row43-paired-observations-survey-67d9-p75-20261205.json; alliance of two parties of two with headless partners, held Funguar synthetic): the reference hides the alliance member's lines under the rows once the Config menu closes, Kuluu hides none; all different needs-fix under kuluu-next-1yjl.20.2. Left: allies row 27 (no ally miss line produced while ON, scorecard row missing; re-trial on the alliance fixture) and Campaign row 48 (not producible on LSB)",
    "basis": "Lot results and others' synthesis/fishing results stay in the open gap 'config: Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters'; these rows have no gap.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
@@ -2198,7 +2198,13 @@
     "config: Chat Filters 'Special actions started on/by NPCs' (row 42) ON hides an NPC-versus-NPC 'readies' line",
     "config: Chat Filters 'Special action effects on/by NPCs' (row 43) ON hides an NPC-versus-NPC effect line",
     "config: Chat Filters 'Attacks by NPCs' (row 44) ON hides NPC-versus-NPC hit, critical and skill-damage lines",
-    "config: Chat Filters 'Missed attacks by NPCs' (row 45) ON hides NPC-versus-NPC miss lines"
+    "config: Chat Filters 'Missed attacks by NPCs' (row 45) ON hides NPC-versus-NPC miss lines",
+    "config: Chat Filters 'Special actions started on/by allies' (row 24) ON hides the alliance member's matching line",
+    "config: Chat Filters 'Special action effects on/by allies' (row 25) ON hides the alliance member's matching line",
+    "config: Chat Filters 'Attacks by allies' (row 26) ON hides the alliance member's matching line",
+    "config: Chat Filters 'Missed attacks by allies' (row 27) ON hides the alliance member's matching line",
+    "config: Chat Filters 'Attacks evaded by allies' (row 28) ON hides the alliance member's matching line",
+    "config: Chat Filters 'Damage taken by allies' (row 29) ON hides the alliance member's matching line"
    ],
    "related_rows": [],
    "evidence": "docs/census/settings-and-bindings.md",
@@ -2206,8 +2212,7 @@
     "fixture_group": "settings-bindings",
     "provider": "client-local"
    },
-   "feature_id": "config.config-chat-filters-allies-rows-24-29-np-33a06b",
-   "needs": "kuluu-next-brrx"
+   "feature_id": "config.config-chat-filters-allies-rows-24-29-np-33a06b"
   },
   {
    "family": "config",
