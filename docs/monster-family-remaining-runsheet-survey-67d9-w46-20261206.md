@@ -231,3 +231,12 @@ Commit 476a9d41 (`kuluu-next-w7r7.17`) adds `synmob` for exactly this case: a zo
 - Run `!zone Z` right before each group. The 5-minute visitant eject otherwise leaves both clients in South Gustaberg and the captures hold no mob.
 - Shiva (22), ramuh (23) and diabolos (25) draw the same model in both clients for idle, chase, melee and damage. After death Kuluu keeps the body standing, the reference fades it and removes it. Needs-fix `kuluu-next-fk50.128`; the three rows are different.
 - Diabolos hovers above the frame: idle is not in view at 10 or 22 yalms. Variant models 797, 798 and 1145 were not run.
+
+## 16. batallia_downs (survey-67d9-p134, 2026-12-06)
+
+- Evidence: `docs/monster-family-batallia-downs-paired-observations-20261206-survey-67d9-p134.json`. Label `synthetic provider (not LSB-produced behaviour)`.
+- All 5 groups ran through idle, chase, damage and death. Matched: fire_elemental (Puretos 17207718), batons (Macro_Test 17207786).
+- Different: ice_elemental body (`kuluu-next-w7r7.9`, reproduced), earth_elemental body removal at death (`kuluu-next-w7r7.12`), water_elemental core hue (new `kuluu-next-fk50.129`).
+- Voidwalker actors spawn invisible. Send `setStatus(xi.status.UPDATE)` and `setUntargetable(false)` after `!spawnmob`, plus NO_DESPAWN. The w184 "no body" and 3 s despawn results came from this. `kuluu-next-w7r7.14` fixture is solved for Batallia.
+- Run chase then engage as separate stagings: the mob is gone after the chase phase.
+- The baseline reference hides mob nameplates. Kuluu plates are not a model difference. Kuluu draws a ground ring in the damage phase that the reference frames lack; undecided.

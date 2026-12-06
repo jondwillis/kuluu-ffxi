@@ -6748,6 +6748,51 @@
    "needs": [
     "kuluu-next-w7r7.18"
    ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family fire_elemental (Batallia Downs Puretos 17207718, models 8 and 436): idle, chase, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-batallia-downs-paired-observations-20261206-survey-67d9-p134.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 3f7cc817), survey-67d9-p134 2026-12-06",
+   "reason_class": null,
+   "reason": "Same small flame and sparks in idle, chase and damage; both fade and remove it at death. Mob made visible with setStatus UPDATE; the w184 despawn did not recur with NO_DESPAWN."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family ice_elemental (Batallia Downs Pruina 17207719, models 9 and 437): idle, chase, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.9",
+   "evidence": "docs/monster-family-batallia-downs-paired-observations-20261206-survey-67d9-p134.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 3f7cc817), survey-67d9-p134 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Reproduced on this actor: reference draws a translucent pale-blue crystal, Kuluu an opaque white starburst. Death matches (body removed within about 3 s)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family earth_elemental (Batallia Downs Eorthe 17207717, models 11 and 439): death and body removal (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.12",
+   "evidence": "docs/monster-family-batallia-downs-paired-observations-20261206-survey-67d9-p134.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 3f7cc817), survey-67d9-p134 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Idle, chase and damage show the same rock cloud around a yellow core at this crop. At death the reference removes the rocks within about 1 s; Kuluu leaves a dark heap for about 10 s and keeps the grey plate (kuluu-next-w7r7.18)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family water_elemental (Batallia Downs Lacus 17207722, models 12 and 440): idle, chase, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-fk50.129",
+   "evidence": "docs/monster-family-batallia-downs-paired-observations-20261206-survey-67d9-p134.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 3f7cc817), survey-67d9-p134 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same bubble ring and drift. Reference core is a saturated blue sphere with sparkle; Kuluu draws an opaque white-grey pearly sphere. Death matches."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family batons (Batallia Downs Macro_Test 17207786, models 430, 431, 840, 3107, 3587): idle, chase, damage and death (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-batallia-downs-paired-observations-20261206-survey-67d9-p134.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 3f7cc817), survey-67d9-p134 2026-12-06",
+   "reason_class": null,
+   "reason": "With setStatus UPDATE both clients draw the same small tan figure with a staff; both drop it to a heap at death. The w184 no-body result was a hidden status."
   }
  ]
 }

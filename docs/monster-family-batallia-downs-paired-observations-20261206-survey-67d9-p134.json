@@ -1,0 +1,60 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.14",
+  "kuluu-next-fk50.129",
+  "kuluu-next-w7r7.8",
+  "kuluu-next-w7r7.9",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18"
+ ],
+ "actor": "survey-67d9-p134",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54764",
+  "kuluu": "target/debug/kuluu sha256 e73dae38dabc6b55, main 3f7cc817, --graphics-profile saved, key-drive 54765",
+  "accounts": "xssv4ref1114 (Surveyfour) and xssv4nat1114 (Surveyfoun), leased pair sv4ref1114 and sv4nat1114, local slot 0 credentials",
+  "zone": "Batallia Downs (105), both characters at !pos -720 -17 113 105, zone id read back from both clients. !togglegm sent to both. Mob placed 7 yalms east of the characters and 3 to the side (camera looks east on both), same Kuluu camera yaw -1.5708, open ground.",
+  "notes": [
+   "Voidwalker NMs (Puretos, Pruina, Eorthe, Lacus) are scripted actors: !spawnmob spawns them but they stay invisible until the driver sends setStatus(UPDATE) and setUntargetable(false). With NO_DESPAWN they do not despawn after 3 s as in survey-131d-w184 (kuluu-next-w7r7.14 fixture solved).",
+   "Zone clear with DisallowRespawn removed the target too, so respawn was re-enabled for the target before !spawnmob. Actors are the Batallia ids 17207717 to 17207722 and 17207786 from the inventory, not the w161 ids (17207390, 17207475).",
+   "The first run chased then engaged one mob in a row: the mob was gone at the damage start. Each group then ran three separate stagings: idle and chase, damage, death.",
+   "The reference baseline profile hides mob nameplates, so the Kuluu plates for Puretos, Pruina, Eorthe, Lacus and the grey plate that lingers after death are not scored as a model difference. The lingering plate is already kuluu-next-w7r7.18.",
+   "During the damage phase Kuluu draws a white flat ring on the ground beside the mob and the reference draws none in the captured frames. Cause not isolated (spell cast ring or target ring); recorded undecided, no row moved on it.",
+   "Run started from a launch.sh copy that still named p132 paths for about 5 s: the two processes it started were ended by own PID before login. Reference PID 45795 was not touched.",
+   "Both clients ended with /shutdown and PIDs confirmed gone. Local slot 0, leases and the host reservation released."
+  ]
+ },
+ "method": "Per group: clear natives, !spawnmob, level 1, NO_MOVE, NO_DESPAWN, setUnkillable, setStatus UPDATE, setPos 7 yalms ahead and 3 to the side. Idle 3 s at 2 fps, chase (NO_MOVE off, updateEnmity) 10 s, damage (player engage) 8 s, death (setUnkillable false, setHP 0) 16 s, all at 10 fps with capture_windows.py on both windows at once. Per-window crops 700x440 around the player and the mob; the mob was in both crops before scoring.",
+ "groups": {
+  "fire_elemental (Puretos 17207718, models 8 and 436)": {
+   "result": "matched",
+   "observation": "Same small flame with orange sparks in idle, chase and damage in both clients. It holds in place when released (elementals cast, not close). Death: both fade the flame and remove it within about 5 s. Kuluu also draws the mob nameplate and a ground ring in the damage phase (see notes, not scored)."
+  },
+  "ice_elemental (Pruina 17207719, models 9 and 437)": {
+   "result": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.9",
+   "observation": "Reproduced on the Batallia Pruina actor. Reference draws a translucent pale-blue crystal with soft edges; Kuluu draws an opaque saturated white starburst, in idle, chase and damage. Death: both remove the body within about 3 s."
+  },
+  "earth_elemental (Eorthe 17207717, models 11 and 439)": {
+   "result": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.12",
+   "observation": "Idle, chase and damage show the same cloud of brown rock pieces around a yellow core in both clients at this crop; the w7r7.8 clump difference was not separable here and stays open. Death: the reference removes the rock pieces within about 1 s (a yellow core flash, then nothing). Kuluu leaves a dark heap on the ground for about 10 s and then removes it, with the grey nameplate lingering. This is the corpse despawn difference of kuluu-next-w7r7.12 and the plate of kuluu-next-w7r7.18."
+  },
+  "water_elemental (Lacus 17207722, models 12 and 440)": {
+   "result": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-fk50.129",
+   "observation": "Same ring of small bubbles around a core and the same drift. The reference core is a saturated blue sphere with blue sparkle points; Kuluu draws it as an opaque white-grey pearly sphere, in idle, chase and damage. Death: both flash and remove the body within about 3 s."
+  },
+  "batons (Macro_Test 17207786, models 430, 431, 840, 3107 and 3587)": {
+   "result": "matched",
+   "observation": "After setStatus UPDATE both clients draw the same small tan figure with a staff in idle, chase (it stays in place) and damage. Death: both drop it to a small heap on the ground that stays for the 16 s capture. The w184 no-body result was the hidden status, not a model difference. Kuluu also draws a ground ring in the damage phase (see notes, not scored)."
+  }
+ },
+ "summary": "5 groups run through all phases. Fire and batons matched. Ice differs (kuluu-next-w7r7.9, reproduced), earth differs at death (kuluu-next-w7r7.12; plate kuluu-next-w7r7.18), water differs in core hue (new kuluu-next-fk50.129). Ground ring in damage left undecided."
+}
