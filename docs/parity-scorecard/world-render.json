@@ -4700,6 +4700,78 @@
    ],
    "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w168.json; frames build/survey-131d-w168 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 1 (synthetic provider, not LSB-produced behaviour), survey-131d-w168 2026-12-06",
    "reason": "Dense capture: reference shows the hound and a large purple cloud from about 4.8 s; Kuluu loses the hound after about 1.2 s and shows no cloud in the dense leg. Owned by kuluu-next-w7r7.10."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bat (La Theine Plateau Acro_Bat 17195063): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w172.json; frames build/survey-131d-w172 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w172 2026-12-06",
+   "reason": "Both clients draw the same dark bat with its nameplate, hovering and flapping in the same arc over the 10 frames. Frames about 2.9 s apart."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bat: Ultrasonics (mobskill 392) ready sparks and wave rings",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w172.json; frames build/survey-131d-w172 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w172 2026-12-06",
+   "reason": "Dense capture (reference 30.0 fps, Kuluu 30 fps): both show ready sparkles then expanding wave rings on the player in the same order. Reference camera is pitched up in this leg; content matches. Kuluu offsets are estimated to about 1 s."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family worm (La Theine Plateau Rock_Eater 17195049): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w172.json; frames build/survey-131d-w172 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w172 2026-12-06",
+   "reason": "Both clients draw the segmented brown worm rising and sinking at its spot; a Goblin Weaver walks in and melees in both. Sparse frames show the worm up or down at different moments, and the dense leg shows it in both."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family worm: Sandspin (mobskill 426) whirl and hit burst",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w172.json; frames build/survey-131d-w172 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w172 2026-12-06",
+   "reason": "Dense capture: both show the worm bobbing, a grey whirl, then a hit flash and dust cloud on the player in the same order."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family orc (La Theine Plateau Orcish_Grunt 17195093): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w172.json; frames build/survey-131d-w172 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w172 2026-12-06",
+   "reason": "Both clients draw the armored grunt with feathered helm beside the player, and melee lines print in the reference; same stand in both."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family orc: Slam Dunk (mobskill 607) leap and dust",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w172.json; frames build/survey-131d-w172 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w172 2026-12-06",
+   "reason": "Dense capture: both show the grunt leap and a dust cloud on landing at about 3.7 to 4.5 s. Reference camera is pitched up in this leg; Kuluu also shows a white glow on the player."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bird (La Theine Plateau Akbaba 17195021): model and chase-in locomotion and arrival melee",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w172.json; frames build/survey-131d-w172 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w172 2026-12-06",
+   "reason": "Both clients draw the pink bird, its dive to the player and its circling in the same frames; melee damage prints."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bird: Wing Cutter (mobskill 623) wind slash rings and hit flash",
+   "status": "matched",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w172.json; frames build/survey-131d-w172 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu target/debug/kuluu saved profile, local slot 0 (synthetic provider, not LSB-produced behaviour), survey-131d-w172 2026-12-06",
+   "reason": "Dense capture on the second run (the first reference run did not fire the skill and is discarded): both show blue-white slash rings around the player then a hit flash in the same order."
   }
  ]
 }
