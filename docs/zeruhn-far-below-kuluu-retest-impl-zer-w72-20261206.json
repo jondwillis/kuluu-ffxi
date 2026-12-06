@@ -1,0 +1,30 @@
+{
+ "beads": ["kuluu-next-9wsn.1"],
+ "actor": "impl-zer-w72",
+ "date": "2026-12-05",
+ "identity": {
+  "kuluu": "main cf7cdae8 (GROUND_SEED_FAR_DOWN_REACH 64.85), debug build target/debug/kuluu from the main worktree, --menu-profile baseline, 30 fps cap, char Surveythrn (account sv3nat1114, gmlevel set to 5 by UPDATE while offline), key-drive 55972",
+  "game": "build/game-installs/30261102_0",
+  "server": "ephemeral local server slot 0 (ports 57431/57430/57001/57002), credentials from synthetic_provider.py local 0 creds",
+  "host": "MacBookPro.lan",
+  "reference_half": "docs/zeruhn-far-below-limit-reference-impl-zer-w69-20261206.json (reference pin 4cb22de, baseline profile): snapped at 14, 30, 64.7; held from 65.0. Reused; the reference does not change under one pin. Kuluu-only run, no reference client launched.",
+  "read": "key-drive world_input published_self_pose.pos = [x, z, height]; zone_id 172 and session.status in_zone on every read"
+ },
+ "method": "Zeruhn Mines zone 172, floor height 5.5 at x -100 z -25. Staged with !pos -100 5.5 -25 172 (height read 5.5). For each gap: !pos -100 (5.5-gap) -25 172, 12 s wait, read, numpad8 hold 2 s, 4 s wait, read. Snapped = height reads 5.5 at 12 s and the walk follows the floor (about 4.5); held = height stays at the asked y and the walk moves nothing. GM lines were 2 s or more apart.",
+ "rows": [
+  {"gap_below": 14.0, "asked_y": -8.5, "before": [-100.0, -25.0, 5.5], "after": [-89.666, -25.0, 4.511], "kuluu": "snapped", "reference": "snapped", "agree": true},
+  {"gap_below": 30.0, "asked_y": -24.5, "before": [-100.0, -25.0, 5.5], "after": [-89.666, -25.0, 4.511], "kuluu": "snapped", "reference": "snapped", "agree": true},
+  {"gap_below": 50.0, "asked_y": -44.5, "before": [-100.0, -25.0, 5.5], "after": [-89.666, -25.0, 4.510], "kuluu": "snapped", "reference": "snapped (40 and 60 sampled)", "agree": true},
+  {"gap_below": 64.0, "asked_y": -58.5, "before": [-100.0, -25.0, 5.5], "after": [-89.666, -25.0, 4.511], "kuluu": "snapped", "reference": "snapped (63.75 and 64.4 sampled)", "agree": true},
+  {"gap_below": 64.7, "asked_y": -59.2, "before": [-100.0, -25.0, 5.5], "after": [-89.666, -25.0, 4.511], "kuluu": "snapped", "reference": "snapped", "agree": true},
+  {"gap_below": 65.0, "asked_y": -59.5, "before": [-100.0, -25.0, -59.5], "after": [-100.0, -25.0, -59.5], "kuluu": "held", "reference": "held", "agree": true},
+  {"gap_below": 70.0, "asked_y": -64.5, "before": [-100.0, -25.0, -64.5], "after": [-100.0, -25.0, -64.5], "kuluu": "held", "reference": "held", "agree": true},
+  {"gap_below": 80.0, "asked_y": -74.5, "before": [-100.0, -25.0, -74.5], "after": [-100.0, -25.0, -74.5], "kuluu": "held", "reference": "held", "agree": true}
+ ],
+ "result": {
+  "verdict": "matched: Kuluu snaps at every gap from 14.0 to 64.7 and holds from 65.0, the same split as the reference (last snap 64.7, first hold 65.0). Earlier Kuluu run (impl-mix-w68) held from 14.4 at reach 14.0.",
+  "limits": "Each gap sampled once. The Kuluu reach 64.85 lies in the reference interval (64.7, 65.0); the reference limit inside it is not resolved finer. One column (-100, -25), floor 5.5. The 13.5 to 15.3 gap poses of survey-67d9-p88 were not rerun; gaps 14 to 20 are covered by the 14.0 and 30.0 rows. The reference sampled 25, 62.5, 100 that Kuluu did not; Kuluu added 50 and 64.0.",
+  "not_checked": "other columns and floors with different heights; frames (state-only comparison)"
+ },
+ "cleanup": "Kuluu exited after /shutdown (PID 43596 gone, key-drive port closed). Local server slot 0 released (database reset); account:sv3nat1114 lease and the host reservation released. Scratch in build/impl-zer-w72/ (not in Git)."
+}
