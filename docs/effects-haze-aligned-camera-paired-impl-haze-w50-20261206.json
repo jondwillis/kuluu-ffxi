@@ -1,0 +1,32 @@
+{
+ "actor": "impl-haze-w50",
+ "date": "2026-12-05",
+ "bead": "kuluu-next-fk50.99",
+ "provenance": "synthetic provider local slot 1 (not LSB behaviour); chars Surveythrr (13, reference) / Surveythrn (14, Kuluu), pair sv3ref1114/sv3nat1114",
+ "identity": {
+  "reference": "4cb22de1 baseline profile, build/reference-november, game 30261102_0, --skip-agreement, 1280x720, FFXI_DRAWLOG and FFXI_MOTIONLOG",
+  "kuluu": "origin/kuluu-main 8bc23ee6 debug build in detached worktree build/impl-haze-w50/src, --menu-profile baseline, 30 fps cap, hidden window 2560x1440"
+ },
+ "scenario": "!pos -287 -39.3 136.5 100 on both; Vana clock set with !addtime 611 / SetTimeOffset(611) on the private server; zone hop 230 then 100; !time read 22:27 on reference, captures 22:50-23:44 (inside 21:18-04:22).",
+ "camera": {
+  "west_toward_fire": {
+   "reference": "motion-log eye (-284.00,-40.22,136.63) target (-287,-40.22,136.50), pitch ~0.0, standoff 3.0",
+   "kuluu": "chase_yaw 1.5708 chase_pitch -0.025 chase_distance 3.0, view_translation (-284.0, 40.15, -136.5) (Kuluu flips y,z sign)",
+   "note": "eye positions agree to <0.1 yalm; avatar height 65% of frame in reference vs 57% in Kuluu (Kuluu FOV/projection differs; not tuned)"
+  },
+  "east_away": "reference yaw -0.028 rad, Kuluu yaw -1.5708"
+ },
+ "west_toward_fire": {
+  "reference_draw_log": "8 draw-log frames: exactly 1 fan per frame (copy quad to rt 256x256 from return 0x10042afc, fan from 0x10042cac); 2 in 6 earlier frames counted stack lines = 1 copy + 1 fan. Copy quad source rect 237-267 x 265-298 px at 1280x720 (mean ~257 x 288). Vertex alpha of the copy quad: 0x40 (all four, 8 of 8 later frames), earlier frames 0x64/0x3c and 0x50. Fan world translation drifts in view space (0.98,-0.66,-9.56) to (0.82,-2.14,-9.51) as the element rises.",
+  "kuluu_distortion_draws": "10 queries: 1 field (dis1) drawn every frame. Footprint 224-245 x 263-288 px at 1280-equivalent (2560 value / 2). alpha_byte 254 constant. Displacement 2.2-2.5 px x, 2.6-2.9 px y at 1280-equivalent.",
+  "comparison": "fan count 1 vs 1 matched. Footprint within about 7 percent (257x288 vs 235x275). Fan alpha differs: reference copy-quad vertex alpha 0x40-0x64 (0.25-0.39), Kuluu centre alpha 254 (1.0), about 3 to 4 times. Displacement: reference estimate about 1.4 px (0.02 yalm at 9.7 yalm, 1280x720 projection 1.0814/1.8229; from log values rounded to 2 decimals, +-0.4 px), Kuluu 2.4-2.8 px, about 2 times. The alpha mapping (copy-quad vertex alpha to fan opacity through the 256x256 target) is read from the draw-log render state, not verified by a pixel test."
+ },
+ "east_away": {
+  "reference": "6 frames: 1 fan per frame, fan view-space translation z +3.8 to +4.1 (behind the camera), so it is clipped; copy quad 255 px source. The earlier 3-fan frame with two tiny copies was not reproduced at either aligned pose.",
+  "kuluu": "12 queries: dis1 field present, drawn false, footprint 0x0 every frame.",
+  "comparison": "no visible fan in either client facing away; matched by visibility."
+ },
+ "frames": "build/impl-haze-w50/cap/a1,a2,b1 _ref.png/_kuluu.png and dl_*/west_*/away_*.txt (not tracked)",
+ "result": "different, needs-fix: fan count and size match at the aligned pose; Kuluu fan opacity is about 3-4 times and displacement about 2 times the reference estimate.",
+ "cleanup": "Clock restored with !addtime 0 and SetTimeOffset(0). Kuluu exited via /shutdown (PID 59064 checked by key-drive port). Reference PID 58292 (checked by listening port 54350) stopped by reference_stop.py, exited. Local server slot 1 released, leases and reservation released, worktree removed. Char 13 reset SQL printed, DB discarded on release."
+}
