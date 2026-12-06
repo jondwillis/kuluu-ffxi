@@ -1146,12 +1146,12 @@
   {
    "family": "status",
    "scenario": "Status sidebar: EXP and NEXT Level lines draw grey",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.79",
-   "evidence": "docs/status-lv-line-colour-impl-lv-w36-20261205.json; artifacts/impl-lv-w36/ (not tracked); docs/survey-131d-w103-retrial-observations-20261205.json; docs/mobhere-draw-status-exp-paired-impl-bxoa-w40-20261206.json",
+   "evidence": "docs/effects-status-haze-dremi-paired-impl-ec11-w44-20261206.json case A; docs/status-lv-line-colour-impl-lv-w36-20261205.json; artifacts/impl-lv-w36/ (not tracked); docs/survey-131d-w103-retrial-observations-20261205.json; docs/mobhere-draw-status-exp-paired-impl-bxoa-w40-20261206.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the EXP and NEXT Level labels and values grey (about 114,113,118); Kuluu draws them white (232,235,242) at WAR 99 and WAR 50. Re-trial 2026-12-05 (survey-131d-w103, build dbe661b4 incl. 052a5df0, WAR 30/WHM 15): Kuluu now draws EXP and NEXT labels and values (148,161,189), a light bluish grey; the reference is (114,113,118), darker and neutral. Still different. Re-trial 2026-12-06 (impl-bxoa-w40, origin/kuluu-main 052a5df0, WAR 99/WHM 49): Kuluu (148,161,189) on EXP/NEXT labels and values; reference (110-112,110-113,110-119). Still different."
+   "reason_class": null,
+   "reason": "Paired Menu > Status, WAR 99 / WHM 49, 2026-12-05 (impl-ec11-w44, Kuluu 9db80b52 incl. 0cf0276f): Kuluu EXP and NEXT labels and values draw (111,111,115); reference brightest pixels (110-112,109-112,115-119). Grey, neutral, same lightness. Level N line blue on both."
   },
   {
    "family": "status",
@@ -1159,6 +1159,26 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.64",
    "evidence": "docs/master-levels-party-survey-131d-w108-20261205.json; build/survey-131d-w108/cap/ (not tracked); synthetic provider local slot 0; reference 4cb22de baseline game 30261102_0; Kuluu main 2ad68d1e sha256 e45f2ba013b32c822e41b59107ee5b231d6e1a43791736ac42f8ac378f208700",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension > Alter Ego Points colours and no-ops: maxed row blue without cost, unaffordable row dims only the cost column, Enter on either does nothing, balance blue at 1000/1000 (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.70.4",
+   "evidence": "docs/survey-131d-w109-lock-trials-20261205.json (survey-131d-w109, local slot 3)",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Max MP 60/60 blue with no cost; Magic Skills NEXT 75 P dim with a normal name; Enter opens no dialog; 1000/1000 in the highlight colour. Kuluu opens no Trust Ascension window.",
+   "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension > Alter Ego Points: a new s2c 0x08E redraws the list and balance at once, and an open spend dialog stays with its old text (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.70.4",
+   "evidence": "docs/survey-131d-w109-lock-trials-20261205.json (survey-131d-w109, local slot 3)",
+   "reason_class": "needs-fix",
+   "reason": "Reference: after-spend inject changes Max HP to 4/60 NEXT 5 P and 46/1000 while the dialog (cost 4) stays open. Kuluu opens no window and ignores 0x08E.",
    "identity": "november"
   }
  ]

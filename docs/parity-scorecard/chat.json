@@ -1282,6 +1282,16 @@
    "bead": "kuluu-next-j48h",
    "evidence": "docs/chat-idle-hide-paired-observations-survey-67d9-p63-20261205.json#observations.reshow_on_say (survey-67d9-p63; ref xi-on-anything baseline, game 30261102_0, xi-trial)",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Basic message 828 with fp_cat2 open (messageBasic(828, 8, 4)): 'Max HP attribute increased to 4.' (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.70.5",
+   "evidence": "docs/survey-131d-w109-lock-trials-20261205.json (survey-131d-w109, local slot 3)",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'Max HP attribute increased to 4.' (parameter 0 category id, parameter 1 level). Kuluu prints '<category> attribute increased to 8.' (0x7F 0xB7 undecoded, level taken from parameter 0). Decode rule in docs/sysmes-7f-b7-research-20261202.md.",
+   "identity": "november"
   }
  ]
 }

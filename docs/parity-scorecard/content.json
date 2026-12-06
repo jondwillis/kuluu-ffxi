@@ -587,7 +587,7 @@
    "family": "content",
    "scenario": "Escha Ru'Aun: Dremi is targetable and named (synthetic provider)",
    "status": "matched",
-   "evidence": "docs/escha-provider-paired-observations-survey-67d9-p82-20261206.json; frames build/survey-67d9-p82/cap/t1..t7 (git-ignored); local lock-server slot 0, fixture dremi-talk-9700-9704 vsScen 3; reference 4cb22de1 baseline; Kuluu target/debug/kuluu built 2026-12-05 08:25 (includes 6af5dd0e); 2026-12-06 survey-67d9-p82",
+   "evidence": "docs/escha-provider-paired-observations-survey-67d9-p82-20261206.json; frames build/survey-67d9-p82/cap/t1..t7 (git-ignored); local lock-server slot 0, fixture dremi-talk-9700-9704 vsScen 3; reference 4cb22de1 baseline; Kuluu target/debug/kuluu built 2026-12-05 08:25 (includes 6af5dd0e); 2026-12-06 survey-67d9-p82; re-confirmed docs/effects-status-haze-dremi-paired-impl-ec11-w44-20261206.json case D (Kuluu 9db80b52)",
    "reason": "Both clients draw the Dremi nameplate. /target Dremi then Enter starts event 9700 in Kuluu; the reference targets Dremi by control index 751 (chat /target left its target unchanged) and Enter starts the same event. Intro lines 'Unreal, isn't it?', 'You ever seen anything quite like this place?', 'The name's Dremi. Yours?', '<name>, eh? Heh, I'll have to remember that one.', 'I'm here on behalf of the Tenshodo.' appear in the same order in both.",
    "identity": "november",
    "bead": "kuluu-next-n2df.17"
