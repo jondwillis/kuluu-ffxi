@@ -4152,6 +4152,26 @@
   },
   {
    "family": "world-render",
+   "scenario": "Throne Room event 32004 (!cs 32004 1): yam_ generator census over 45 s (0x5A mt00 absent in both)",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.6.1",
+   "evidence": "docs/generator-kinds-survey-131d-w133-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe copy of main 594dffed (sha256 prefix b5ded63ae474cd20), --menu-profile baseline --graphics-profile saved; private local server slot 1 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Reference yam_ ds00 135 of 198 samples (max 28), un01 135 (max 140), un00 135 (max 24), fr00 once. Kuluu never lists ds00, un01 or fr00 and lists un00 in 5 samples (max 12). dn00, gp00, jk01, sh00-sh04, kpk0, kpk1 agree in max live count. Neither client instantiates mt00 (kind 0x5A), matching static research.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Cure heal-number generators (0x5C cur0/cur1): census after a self-cast Cure recovering 54 HP",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.6.3",
+   "evidence": "docs/generator-kinds-survey-131d-w133-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu exe copy of main 594dffed (sha256 prefix b5ded63ae474cd20), --menu-profile baseline --graphics-profile saved; private local server slot 1 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Reference curv routine with damv/cur0 and cur1 one live element each in 4 to 6 samples; Kuluu census holds none (text owned by CombatPopupPlugin, which has no heal text per static research). Frames taken after the cast show no number in either client, so the visible difference is not shown; reason stays undecided until a burst capture. Decided needs-fix: the reference holds cur0/cur1 elements on a self Cure and Kuluu holds none; kuluu-next-dwfc.5.6.3 captures the visible number and adds the heal popup.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
    "scenario": "North Gustaberg kt03 river tile far fade (op 0x2E near 60, far 100 yalms) at held floorless poses 40 to 72 yalm",
    "status": "matched",
    "bead": "kuluu-next-fk50.15.3.2",

@@ -1,0 +1,32 @@
+{
+ "bundle": "kuluu-next-ak76",
+ "member_bead": "kuluu-next-f6s0.27.2.2",
+ "date": "2026-12-05",
+ "actor": "survey-131d-w138",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "MacBookPro.lan",
+  "server": "ephemeral local server slot 0 (ports 57431,57430,57001,57002), released with local 0 lock release",
+  "reference": "pin 4cb22de1 baseline, accept-agreement, control port 55380, game 30261102_0, character Surveythrr, PID 19264 stopped with reference_stop.py stop --pid",
+  "kuluu": "build/survey-131d-w138/kuluu-bin = copy of the survey-131d-w129 binary, --menu-profile baseline --chat-keep-visible, key-drive 55382, agent socket /tmp/w138.sock, character Surveythrn, PID 19265 stopped with SIGTERM",
+  "staging": "!pos -594 -7.76 -442 104 (Jugner Forest) on both clients, allegiance default"
+ },
+ "method": "Base fixture title-announce-0x027-8994 (s2c 0x027, size 112) rendered with --set 4:u32=0, 8:u16=0, 10:u16=0x8000+id, 12:u16=0, 14:u8=0, 16:i32=0 plus the per-case fields. The 0x05C packet w138-b05c is a hand-written 36-byte file (header 5C 12, i32 +0x14=12, +0x18=340, +0x20=25) because render needs a 0x05C base. Reference text from pair_drive.py script (build/survey-131d-w138/ref.jsonl, chat then state chat[-1].text; the trailing character '1' after each reference text is the pair_state suffix seen in every earlier run). Kuluu text from agent-socket chat_line events of the same !inject (build/survey-131d-w138/kscan3.json), because Kuluu serves no chat_log query (kuluu-next-j48h), so pair_drive compare of chat text cannot run on the Kuluu side. Same order on both clients.",
+ "results": [
+  {"fixture": "w138-a7455", "input": "0x027 id 7455, i32@0x60=12, i32@0x64=340", "reference": "You scored 12 Petras (340 Ballista points).", "kuluu": "You scored 0 Petras (0 Ballista points).", "equal": false},
+  {"fixture": "w138-a7456", "input": "0x027 id 7456, i32@0x60=1", "reference": "You scored 1 Petra.", "kuluu": "You scored 0 Petras.", "equal": false},
+  {"fixture": "w138-a7453", "input": "0x027 id 7453, i32@0x6C=25, cstr@0x20=Zed", "reference": "Contributing a total of 25 Petras to the San d'Orian forces, today's high scorer is Zed!", "kuluu": "Contributing a total of 0 Petras to the San d'Orian forces, today's high scorer is Zed!", "equal": false},
+  {"fixture": "w138-a7454", "input": "0x027 id 7454, i32@0x6C=25, cstr@0x20=Zed", "reference": "Contributing a total of 25 Petras for the Wyverns, today's high scorer is Zed!", "kuluu": "Contributing a total of 0 Petras for the Wyverns, today's high scorer is Zed!", "equal": false},
+  {"fixture": "w138-ctl7455", "input": "0x027 id 7455, i32@0x50=99 only (control)", "reference": "You scored 0 Petras (0 Ballista points).", "kuluu": "You scored 99 Petras (0 Ballista points).", "equal": false},
+  {"fixture": "w138-ctl7453", "input": "0x027 id 7453, i32@0x50=99, cstr@0x20=Zed (control)", "reference": "Contributing a total of 0 Petras to the San d'Orian forces, today's high scorer is Zed!", "kuluu": "You scored 99 Petras.", "equal": false, "note": "Kuluu picks the 7456 text for message 7453 when +0x50 is nonzero"},
+  {"fixture": "w138-b05c", "input": "0x05C size 36, i32@0x14=12, @0x18=340, @0x20=25", "reference": "no chat line", "kuluu": "no chat line", "equal": true},
+  {"fixture": "w138-b7455", "input": "0x02A zone-msg-ballista-104-7389 with id 7455, after 0x05C", "reference": "You scored 12 Petras (340 Ballista points).", "kuluu": "You scored {Num:4} [Petra/Petras] ({Num:5} [Ballista point/Ballista points]).", "equal": false},
+  {"fixture": "w138-b7453", "input": "0x02A id 7453 with cstr 'Zed' at 30, after 0x05C", "reference": "Contributing a total of 25 Petras to the San d'Orian forces, today's high scorer is Zed!", "kuluu": "Contributing a total of {Num:7} [Petra/Petras] to the San d'Orian forces, today's high scorer is Zed!", "equal": false}
+ ],
+ "conclusion": "Reference Num:4..7 come from one 8-slot number table. s2c 0x027 sets slots 4-7 from +0x60,+0x64,+0x68,+0x6C for its own line (+0x50..+0x5F unread). s2c 0x05C writes the slots persistently, and a later 0x02A reads them for Num:4, 5 and 7. This confirms the static finding of survey-131d-w137. Kuluu 0x027 reads +0x50 as Num:4, ignores +0x60..+0x6C, and its 0x02A prints raw tokens after 0x05C. Needs-fix kuluu-next-f6s0.27.2.33.",
+ "not_run": [
+  "Clearing of the persistent table at event end and zone change in the reference (static finding only)",
+  "Allegiance 8 and 9 element in zone 286 (kuluu-next-f6s0.27.2.29)",
+  "Golden steps: Kuluu serves no chat_log query (kuluu-next-j48h)"
+ ]
+}
