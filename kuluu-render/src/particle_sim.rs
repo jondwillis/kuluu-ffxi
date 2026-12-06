@@ -337,6 +337,16 @@ impl ParticleSimulator {
         self.stop_where(|o| !alive(o.owner));
         for g in &mut self.generators {
             if g.origin_routine.is_some_and(|o| !alive(o.owner)) {
+                // Children live on their parent particle and die with it, so the dropped
+                // particles hand their child generators to the reaper. Without that an
+                // endless child outlives the owner as a drawn quad.
+                let orphaned: Vec<usize> = g
+                    .particles
+                    .iter()
+                    .filter(|p| !p.life_frames.is_finite())
+                    .flat_map(|p| p.child_gens.iter().copied())
+                    .collect();
+                g.dead_child_gens.extend(orphaned);
                 g.particles.retain(|p| p.life_frames.is_finite());
             }
         }
@@ -9183,6 +9193,32 @@ mod tests {
             vec![true, true, true, false],
             "a despawned caster's aura stops; a zone/auto-run generator is untouched"
         );
+    }
+
+    #[test]
+    fn owner_despawn_hands_endless_particles_children_to_the_reaper() {
+        let mut sim = ParticleSimulator::default();
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let mut parent = live(def(4.0, 1.0, 1), 600.0);
+        parent.origin_routine = Some(RoutineOrigin {
+            owner,
+            gen_id: *b"gn10",
+            routine: *b"open",
+        });
+        prime(&mut parent);
+        advance_generator(&mut parent, 1.0);
+        parent.particles[0].life_frames = f32::INFINITY;
+        parent.particles[0].child_gens.push(1);
+        sim.generators.push(parent);
+        sim.generators.push(live(def(4.0, 1.0, 1), 600.0));
+
+        sim.stop_generators_of_dead_owners(|_| false);
+
+        assert!(sim.generators[0]
+            .particles
+            .iter()
+            .all(|p| p.life_frames.is_finite()));
+        assert_eq!(sim.generators[0].dead_child_gens, vec![1]);
     }
 
     // docs/item-use-pie-generator-window-observations.json: Apple Pie `kir3` has stage duration 24,
