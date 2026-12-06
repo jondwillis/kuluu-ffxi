@@ -2683,7 +2683,7 @@ where
         id: u32,
         tier: u8,
         score: f32,
-        player: bool,
+        tie_rank: u8,
     }
 
     let mut candidates: Vec<Cand> = entities
@@ -2719,24 +2719,29 @@ where
                 id: e.id,
                 tier,
                 score: dist + NDC_PENALTY_YALMS * center_off,
-                player: matches!(e.kind, EntityKind::Pc),
+                tie_rank: match e.kind {
+                    EntityKind::Mob => 0,
+                    EntityKind::Pc => 1,
+                    _ => 2,
+                },
             })
         })
         .collect();
 
-    // At an equal score a non-player comes before a player. Snapshot order must
-    // not decide this tie: the session appends a respawned mob after every player
-    // already present. In the West Ronfaure Holy II pair the
-    // reference Tab chose a Forest Funguar that stood on the other player; Kuluu
-    // chose the player (holy_ii in
-    // docs/effects-particle-paired-observations-survey-0a90-w2-20261204.json).
-    // Only the coincident case is observed; a near tie still orders by score.
+    // At an equal score a mob comes first, then a player, then an NPC. Snapshot
+    // order must not decide this tie: the session appends a respawned mob after
+    // every player already present. The reference chose a Forest Funguar standing
+    // on the other player (holy_ii in
+    // docs/effects-particle-paired-observations-survey-0a90-w2-20261204.json), and
+    // chose the player over the NPC Fulchia at the same point
+    // (docs/first-tab-exact-overlap-paired-impl-tab-w51-20261206.json).
+    // Only coincident cases are observed; a near tie still orders by score.
     candidates.sort_by(|a, b| {
         a.tier.cmp(&b.tier).then_with(|| {
             a.score
                 .partial_cmp(&b.score)
                 .unwrap_or(std::cmp::Ordering::Equal)
-                .then_with(|| a.player.cmp(&b.player))
+                .then_with(|| a.tie_rank.cmp(&b.tie_rank))
         })
     });
     candidates.into_iter().map(|c| c.id).collect()
@@ -6884,14 +6889,14 @@ mod tests {
     }
 
     #[test]
-    fn coincident_npc_comes_before_the_player_and_nearer_player_still_wins() {
+    fn coincident_player_comes_before_the_npc_and_nearer_player_still_wins() {
         let entities = vec![
             ent_k(1, 6.0, EntityKind::Pc),
             ent_k(2, 6.0, EntityKind::Npc),
             ent_k(3, 4.0, EntityKind::Pc),
         ];
         let order = build_tab_candidates(&entities, from0(), None, &[], &[], fake_proj);
-        assert_eq!(order, vec![3, 2, 1]);
+        assert_eq!(order, vec![3, 1, 2]);
     }
 
     #[test]
