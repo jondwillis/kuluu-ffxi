@@ -144,6 +144,8 @@ pub use kuluu_snapshot::speed::{
     WALK_SPEED_SCALE,
 };
 
+pub use kuluu_snapshot::ActorRelation;
+
 fn merge_kind(existing: EntityKind, incoming: EntityKind) -> EntityKind {
     use EntityKind::*;
     match (existing, incoming) {
@@ -271,6 +273,10 @@ pub struct ChatLine {
     /// concatenated span text equals `text`.
     #[serde(default)]
     pub spans: Vec<ChatSpan>,
+
+    /// The actor relation of a third-party hit or miss line.
+    #[serde(default)]
+    pub relation: Option<ActorRelation>,
 }
 
 /// Whether the local player has acted on a pool item
@@ -2936,6 +2942,7 @@ impl SessionState {
                     sender: "<error>".into(),
                     text: message.clone(),
                     server_ts: 0,
+                    relation: None,
                 });
                 true
             }
@@ -3483,6 +3490,7 @@ impl SessionState {
                     sender: "<bazaar>".into(),
                     text,
                     server_ts: 0,
+                    relation: None,
                 });
                 true
             }
@@ -3503,6 +3511,7 @@ impl SessionState {
                     sender: "<bazaar>".into(),
                     text: format!("{buyer} purchased {quantity}x {item}."),
                     server_ts: 0,
+                    relation: None,
                 });
                 true
             }

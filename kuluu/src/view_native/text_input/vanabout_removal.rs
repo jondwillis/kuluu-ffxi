@@ -12,9 +12,8 @@
 //!
 //! A completed hold writes [`RemoveObjectiveRequested`]. Kuluu has no c2s
 //! 0x10D encoder yet, so the message is the end of the chain; no packet
-//! leaves the client. The full hold time is not measured. [`HOLD_TO_REMOVE`]
-//! is a stand-in until the full-hold run in
-//! docs/lock-bundle-ak76-c2s-runsheet-20261204.md records it.
+//! leaves the client. [`HOLD_TO_REMOVE`] follows the reference full hold in
+//! docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json.
 //!
 //! This owner holds the removal state. The list page, the root and the
 //! objective table stay with `quests_menu`.
@@ -37,8 +36,9 @@ use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use super::quests_menu::{RoeObjectives, OWNER};
 use crate::view_native::AppPhase;
 
-/// How long Yes must stay pressed. Not measured on the reference yet.
-pub const HOLD_TO_REMOVE: Duration = Duration::from_millis(1500);
+/// How long Yes must stay pressed: the reference gauge fills in about 2.6 s
+/// (plus or minus 0.2 s of driver latency).
+pub const HOLD_TO_REMOVE: Duration = Duration::from_millis(2600);
 
 const YES: MenuRowId = MenuRowId(301);
 const NO: MenuRowId = MenuRowId(302);
@@ -243,6 +243,7 @@ fn validate(
     list: Res<VanaboutListView>,
     mut mode: ResMut<InputMode>,
     mut removal: ResMut<Removal>,
+    mut view: ResMut<VanaboutDetailView>,
 ) {
     let Some(target) = removal.target else {
         return;
@@ -258,6 +259,7 @@ fn validate(
         stack.levels.retain(|level| level.kind != DETAIL_LEVEL);
     }
     removal.clear();
+    view.set_if_neq(VanaboutDetailView(None));
 }
 
 fn rewards_text(sparks: u32, exp: u32) -> String {

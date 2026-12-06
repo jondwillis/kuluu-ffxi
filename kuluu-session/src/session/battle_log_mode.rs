@@ -18,9 +18,14 @@
 //! trial a monster's area skill takes the hit modes: the skill line with the
 //! player's damage is 28 and a member's secondary damage line is 32. Lines
 //! between other third parties and recovery of others were not observed and
-//! stay unclassified.
+//! stay unclassified, apart from hits and misses. A hit, with its critical
+//! hit form, by or on a character outside the party is mode 40 and a miss is
+//! mode 41 (docs/chat-filters-paired-observations-20261202.json, observer
+//! cases; docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json).
+//! The Chat Filters rows of those modes split on [`ActorRelation`], which
+//! follows the kind of the acting entity.
 
-use crate::state::{ChatChannel, ChatLine};
+use crate::state::{ActorRelation, ChatChannel, ChatLine, EntityKind};
 use std::collections::HashSet;
 
 /// The ids of the party the player sits in, as the server's party table and
@@ -88,14 +93,32 @@ const MSG_OBTAINS_TABS: u16 = 566;
 /// reference log whoever the target is.
 const CHECK_LOG_MODE: u8 = 191;
 
+/// Hit lines between third parties outside the party.
+const THIRD_PARTY_HIT_MODE: u8 = 40;
+/// Miss lines between third parties outside the party.
+const THIRD_PARTY_MISS_MODE: u8 = 41;
+
+/// The relation of a third-party hit or miss line, from the acting entity's
+/// kind. Pets, NPCs and entities of unknown kind have none, so their lines
+/// stay unclassified.
+fn third_party_relation(caster_kind: Option<EntityKind>) -> Option<ActorRelation> {
+    match caster_kind? {
+        EntityKind::Pc => Some(ActorRelation::OtherPc),
+        EntityKind::Mob => Some(ActorRelation::MonsterOnOther),
+        EntityKind::Npc | EntityKind::Pet | EntityKind::Other => None,
+    }
+}
+
 /// The mode of a line for `message_num` between `caster` and `target`, as the
-/// player `self_id` sees it.
+/// player `self_id` sees it. `caster_kind` is what the session knows of the
+/// caster entity.
 pub(super) fn battle_log_mode(
     message_num: u16,
     caster: u32,
     target: u32,
     self_id: u32,
     party: &PartyRoster,
+    caster_kind: Option<EntityKind>,
 ) -> Option<u8> {
     if super::is_check_message(message_num) {
         return Some(CHECK_LOG_MODE);
@@ -144,6 +167,14 @@ pub(super) fn battle_log_mode(
         (MSG_MISS, false, false) if caster_in_party => 26,
         (MSG_MISS, false, false) if target_in_party => 33,
         (MSG_DEFEATS, false, false) if caster_in_party => 37,
+        (MSG_HIT | MSG_CRITICAL_HIT, false, false)
+            if third_party_relation(caster_kind).is_some() =>
+        {
+            THIRD_PARTY_HIT_MODE
+        }
+        (MSG_MISS, false, false) if third_party_relation(caster_kind).is_some() => {
+            THIRD_PARTY_MISS_MODE
+        }
         _ => return None,
     })
 }
@@ -157,12 +188,18 @@ pub(super) fn classify(
     target: u32,
     self_id: u32,
     party: &PartyRoster,
+    caster_kind: Option<EntityKind>,
 ) {
-    let Some(log_mode) = battle_log_mode(message_num, caster, target, self_id, party) else {
+    let Some(log_mode) = battle_log_mode(message_num, caster, target, self_id, party, caster_kind)
+    else {
         return;
     };
+    let relation = matches!(log_mode, THIRD_PARTY_HIT_MODE | THIRD_PARTY_MISS_MODE)
+        .then(|| third_party_relation(caster_kind))
+        .flatten();
     for line in lines {
         if line.channel == ChatChannel::Battle {
+            line.relation = relation;
             line.channel = ChatChannel::GameMessage {
                 log_mode: Some(log_mode),
             };
@@ -181,7 +218,7 @@ mod tests {
     #[test]
     fn the_player_as_target_and_as_actor_take_the_observed_modes() {
         let mode = |message, caster, target| {
-            battle_log_mode(message, caster, target, ME, &PartyRoster::default())
+            battle_log_mode(message, caster, target, ME, &PartyRoster::default(), None)
         };
         assert_eq!(mode(MSG_HIT, MOB, ME), Some(28));
         assert_eq!(mode(MSG_CRITICAL_HIT, MOB, ME), Some(28));
@@ -200,7 +237,7 @@ mod tests {
     #[test]
     fn status_gains_split_by_target_and_endings_share_one_mode() {
         let mode = |message, caster, target| {
-            battle_log_mode(message, caster, target, ME, &PartyRoster::default())
+            battle_log_mode(message, caster, target, ME, &PartyRoster::default(), None)
         };
         assert_eq!(mode(MSG_STATUS_GAIN, ME, ME), Some(101));
         assert_eq!(mode(MSG_STATUS_GAIN, ALLY, ALLY), Some(111));
@@ -216,14 +253,14 @@ mod tests {
     #[test]
     fn unobserved_cases_stay_unclassified() {
         let mode = |message, caster, target| {
-            battle_log_mode(message, caster, target, ME, &PartyRoster::default())
+            battle_log_mode(message, caster, target, ME, &PartyRoster::default(), None)
         };
         assert_eq!(mode(MSG_HIT, ALLY, MOB), None, "third parties");
         assert_eq!(mode(MSG_RECOVER_HP, ME, ALLY), None, "recovery of others");
         assert_eq!(mode(99, ME, MOB), None, "another message");
         assert_eq!(mode(MSG_OBTAINS_GIL, ALLY, ALLY), None, "another's reward");
         assert_eq!(
-            battle_log_mode(MSG_HIT, MOB, 0, 0, &PartyRoster::default()),
+            battle_log_mode(MSG_HIT, MOB, 0, 0, &PartyRoster::default(), None),
             None,
             "no player id yet"
         );
@@ -237,16 +274,33 @@ mod tests {
             text: String::new(),
             server_ts: 0,
             spans: Vec::new(),
+            relation: None,
         };
         let mut lines = [line(ChatChannel::Battle), line(ChatChannel::System)];
-        classify(&mut lines, MSG_HIT, MOB, ME, ME, &PartyRoster::default());
+        classify(
+            &mut lines,
+            MSG_HIT,
+            MOB,
+            ME,
+            ME,
+            &PartyRoster::default(),
+            None,
+        );
         assert_eq!(
             lines[0].channel,
             ChatChannel::GameMessage { log_mode: Some(28) }
         );
         assert_eq!(lines[1].channel, ChatChannel::System);
         let mut other = [line(ChatChannel::Battle)];
-        classify(&mut other, MSG_HIT, ALLY, MOB, ME, &PartyRoster::default());
+        classify(
+            &mut other,
+            MSG_HIT,
+            ALLY,
+            MOB,
+            ME,
+            &PartyRoster::default(),
+            None,
+        );
         assert_eq!(other[0].channel, ChatChannel::Battle);
     }
 
@@ -254,7 +308,8 @@ mod tests {
     fn a_party_members_lines_take_the_observer_modes() {
         let mut party = PartyRoster::default();
         party.replace([ME, ALLY]);
-        let mode = |message, caster, target| battle_log_mode(message, caster, target, ME, &party);
+        let mode =
+            |message, caster, target| battle_log_mode(message, caster, target, ME, &party, None);
         assert_eq!(mode(MSG_HIT, ALLY, MOB), Some(25));
         assert_eq!(mode(MSG_SPELL_DAMAGE, ALLY, MOB), Some(25));
         assert_eq!(mode(MSG_HIT, MOB, ALLY), Some(32));
@@ -271,7 +326,8 @@ mod tests {
     fn a_monster_area_skill_takes_the_hit_mode_of_each_target() {
         let mut party = PartyRoster::default();
         party.replace([ME, ALLY]);
-        let mode = |message, caster, target| battle_log_mode(message, caster, target, ME, &party);
+        let mode =
+            |message, caster, target| battle_log_mode(message, caster, target, ME, &party, None);
         assert_eq!(mode(MSG_SKILL_DAMAGE, MOB, ME), Some(28));
         assert_eq!(mode(MSG_SKILL_DAMAGE_SECONDARY, MOB, ME), Some(28));
         assert_eq!(mode(MSG_SKILL_DAMAGE, MOB, ALLY), Some(32));
@@ -285,8 +341,65 @@ mod tests {
     fn an_outsider_stays_unclassified_and_a_cleared_roster_forgets_members() {
         let mut party = PartyRoster::default();
         party.insert(ALLY);
-        assert_eq!(battle_log_mode(MSG_HIT, 11, MOB, ME, &party), None);
+        assert_eq!(battle_log_mode(MSG_HIT, 11, MOB, ME, &party, None), None);
         party.clear();
-        assert_eq!(battle_log_mode(MSG_HIT, ALLY, MOB, ME, &party), None);
+        assert_eq!(battle_log_mode(MSG_HIT, ALLY, MOB, ME, &party, None), None);
+    }
+
+    #[test]
+    fn a_third_party_hit_or_miss_takes_modes_40_and_41_with_the_actor_relation() {
+        const STRANGER: u32 = 21;
+        const OTHER_MOB: u32 = 0x0100_4002;
+        let party = PartyRoster::default();
+        let mode = |message, caster, target, kind| {
+            battle_log_mode(message, caster, target, ME, &party, Some(kind))
+        };
+        for hit in [MSG_HIT, MSG_CRITICAL_HIT] {
+            assert_eq!(mode(hit, STRANGER, MOB, EntityKind::Pc), Some(40));
+            assert_eq!(mode(hit, MOB, STRANGER, EntityKind::Mob), Some(40));
+        }
+        assert_eq!(mode(MSG_MISS, STRANGER, MOB, EntityKind::Pc), Some(41));
+        assert_eq!(mode(MSG_MISS, MOB, STRANGER, EntityKind::Mob), Some(41));
+        assert_eq!(mode(MSG_HIT, MOB, OTHER_MOB, EntityKind::Mob), Some(40));
+        // Pets, NPCs and unknown entities have no relation to filter on.
+        for kind in [EntityKind::Pet, EntityKind::Npc, EntityKind::Other] {
+            assert_eq!(mode(MSG_HIT, STRANGER, MOB, kind), None, "{kind:?}");
+        }
+        assert_eq!(
+            battle_log_mode(MSG_HIT, STRANGER, MOB, ME, &party, None),
+            None
+        );
+        // The player's own lines keep their modes whatever the kind says.
+        assert_eq!(mode(MSG_HIT, ME, MOB, EntityKind::Pc), Some(20));
+        assert_eq!(mode(MSG_MISS, MOB, ME, EntityKind::Mob), Some(29));
+    }
+
+    #[test]
+    fn classify_stamps_the_relation_on_third_party_lines_only() {
+        let line = |channel| ChatLine {
+            channel,
+            ..Default::default()
+        };
+        let party = PartyRoster::default();
+        let run = |message, caster, target, kind| {
+            let mut lines = [line(ChatChannel::Battle)];
+            classify(&mut lines, message, caster, target, ME, &party, kind);
+            let [line] = lines;
+            line
+        };
+        let pc_hit = run(MSG_HIT, 21, MOB, Some(EntityKind::Pc));
+        assert_eq!(
+            pc_hit.channel,
+            ChatChannel::GameMessage { log_mode: Some(40) }
+        );
+        assert_eq!(pc_hit.relation, Some(ActorRelation::OtherPc));
+        let mob_miss = run(MSG_MISS, MOB, 21, Some(EntityKind::Mob));
+        assert_eq!(
+            mob_miss.channel,
+            ChatChannel::GameMessage { log_mode: Some(41) }
+        );
+        assert_eq!(mob_miss.relation, Some(ActorRelation::MonsterOnOther));
+        let own = run(MSG_HIT, ME, MOB, Some(EntityKind::Pc));
+        assert_eq!(own.relation, None);
     }
 }

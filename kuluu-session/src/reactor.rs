@@ -128,6 +128,7 @@ fn debug_pathto_line(text: String) -> ChatLine {
         sender: "client".into(),
         text,
         server_ts: 0,
+        relation: None,
     }
 }
 

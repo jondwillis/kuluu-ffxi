@@ -63,6 +63,10 @@ fn the_three_letter_word_rows_name_parameters_zero_to_five() {
     let list = list.expect("the word list opened");
     assert!(list.text.contains("{ChocoboName:0}"), "{:?}", list.text);
     assert_eq!(
+        list.string_slots[0], "???",
+        "the naming event stores ??? in slot 0 before the first word"
+    );
+    assert_eq!(
         &list.choices[..6],
         [
             "{NamingWord:0}",
