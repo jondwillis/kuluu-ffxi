@@ -357,7 +357,10 @@
     "provider": "reachable-with-staging",
     "staging": "Mog House with a placed Orchestrion and the sheet-music key items; staging steps in docs/orchestrion-song-paging-paired-observations-20261203.json (fixture). xi-trial, one pair."
    },
-   "needs": "kuluu-next-zm81.32"
+   "needs": "kuluu-next-zm81.32",
+   "scorecard_rows": [
+    "audio: Orchestrion song list: Next page and Previous page open pages 2 to 4 (16 tracks per page, page 4 has 5 named tracks and 11 locked rows)"
+   ]
   },
   {
    "family": "audio",
