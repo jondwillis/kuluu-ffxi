@@ -79,6 +79,22 @@ The LSB `counterOp` table (PADDOCK 0, PICK 1, BUY 2, LEAVE 3, BOARD 4) agrees. T
 - The same window serves sub `0x00` (password, type stored as 0, length 16) and sub `0x30` (type operand + 3, length 16).
 - Event 212 passes operand 0, so the window type is 1 and the limit is 8 characters. Whether type 1 accepts digits only is open question 1.
 
+#### Subs `0x12`, cancel and prompt type (static, implement-ec11-w4, 2026-12-06)
+
+The pinned `FFXiMain.unpacked.dll` places the same handlers at other addresses.
+The 0x71 handler is `0x100b7e10`, the callback `0x100b83d0` and the window opener `0x10206540`.
+
+- Sub `0x12` is 6 bytes: `71 12 <type> <limit>`. The type is work operand +2 plus one. The limit is work operand +4.
+  Sub `0x10` is the same with a fixed limit of 8.
+- Both open subs set the "input open" flag and yield. Subs `0x11` and `0x13` share one handler.
+- When the flag is clear, sub `0x11`/`0x13` converts the 16-byte text buffer with `atoi`, writes work operand +2 and advances 4.
+  While the flag is set, it yields in place.
+- The callback copies 16 bytes of text into the buffer when it gets a text pointer. With a null pointer it zeroes the buffer.
+  Both paths clear the flag. A null result therefore reads as 0 [inf: the Escape path passes null].
+- A type of -1 is stored as 0. Types 1 to 5 select resource `0x0B` strings `0xB9`, `0xBE`, `0xB9`, `0xC8` and `0xC9` for the prompt.
+  Other types take another prompt path. The prompt strings are not resolved here.
+- The brown casket (zone 101, event 1005) uses `71 12 0380 0480`: type = reference 3 + 1, limit = reference 4.
+
 ### Event 221: ticket redemption
 
 - The player trades the ticket to a clerk (c2s `0x036`). The server starts event 221 (LSB hint for the trigger).

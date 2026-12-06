@@ -95,7 +95,7 @@ In a shared working tree, stage only your own files and never run repository-wid
 
 Use Beads as the message channel:
 
-- Implement asks survey to observe something: `bd create ... --labels survey-request`, then link it to the blocked work.
+- Implement asks survey only to audit a new discovery surface: `bd create ... --labels survey-request`. Implement observes single cases itself. Either mode may claim and close a free `survey-request`.
 - Survey hands work to implement: make it meet the handoff contract and leave it unblocked.
 - Questions about a specific Bead: `bd comment <id> "..."`.
 
@@ -149,7 +149,11 @@ An implement session starts from `next_batch.py --mode implement`: it ranks the 
 
 ## Implement mode
 
-1. Confirm the Bead meets the handoff contract. If it does not, fill the gap yourself when evidence allows. Otherwise create a `survey-request`.
+1. Confirm the Bead meets the handoff contract. If it does not, collect the missing observation yourself, usually with a `reference-researcher` worker.
+   Implement never waits for a survey session. Keep other ready Beads moving while the observation runs.
+   This includes lock-server cases: start an ephemeral local server as [Shared resources](#shared-resources) describes.
+   Create a `survey-request` only for a new discovery surface. Never make it block a Bead you can observe yourself.
+   `next_batch.py` lists Beads whose only blockers are free `survey-request` Beads. Claim the request, do the observation, close it, then implement.
 2. Before editing, consult the relevant sections of [client-plugins](../client-plugins/SKILL.md) and [verify](../verify/SKILL.md).
    Implement through Bevy plugins.
 3. Restructure code the change touches when it improves clarity, performance, or fidelity. Preserve other sessions' work.

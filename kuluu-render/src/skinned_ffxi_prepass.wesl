@@ -53,6 +53,8 @@ struct FfxiLighting {
     point_color: array<vec4<f32>, 16>,
     point_atten: array<vec4<f32>, 16>,
     time_params: vec4<f32>,
+    // x = fog start, y = fog end for this draw's class and area; y <= 0 keeps the view fog.
+    fog_range: vec4<f32>,
 };
 
 // Mirror of `FfxiSkin` in skinned_ffxi_material.rs. 128 = MAX_JOINTS.

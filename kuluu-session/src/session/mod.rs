@@ -7370,7 +7370,10 @@ fn zone_message_chat_line(
     let substituted = crate::event_dialog::substitute_nums(
         crate::event_dialog::substitute_text_params(
             crate::event_dialog::substitute_names(
-                ffxi_event::clean_display(&raw, &msg.nums),
+                crate::event_dialog::substitute_line_string(
+                    ffxi_event::clean_display(&raw, &msg.nums),
+                    msg.actor.as_deref(),
+                ),
                 player,
                 speaker.as_deref(),
             ),

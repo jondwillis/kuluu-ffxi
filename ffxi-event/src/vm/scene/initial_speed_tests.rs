@@ -154,6 +154,7 @@ fn zone_80_event_175_plays_to_its_end() {
             }
             DialogStep::AwaitServerAck(_) => runner.ack_server(&strings),
             DialogStep::Ended { .. } => break,
+            DialogStep::TextInput(input) => panic!("unexpected text input {input:?}"),
             DialogStep::Stopped(op) => panic!("stopped on opcode {op:#x} after {frames} frames"),
             DialogStep::Waiting => {
                 ticks += 1;

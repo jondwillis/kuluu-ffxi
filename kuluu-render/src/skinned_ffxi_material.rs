@@ -76,6 +76,10 @@ pub struct FfxiLightingUniform {
     /// - `y` = global wind strength scalar (foliage vertex blend, Phase C)
     /// - `z`, `w` = reserved
     pub time_params: Vec4,
+
+    /// Linear fog distances of this draw's class and area: `x` = start, `y` = end.
+    /// `y <= 0` leaves the view's `DistanceFog` range in force.
+    pub fog_range: Vec4,
 }
 
 impl Default for FfxiLightingUniform {
@@ -90,6 +94,7 @@ impl Default for FfxiLightingUniform {
             point_color: [Vec4::ZERO; MAX_POINT_LIGHTS],
             point_atten: [Vec4::ZERO; MAX_POINT_LIGHTS],
             time_params: Vec4::ZERO,
+            fog_range: Vec4::ZERO,
         }
     }
 }
@@ -1175,15 +1180,15 @@ mod tests {
     // stride; a layout drift here would misindex every actor on the GPU.
     #[test]
     fn shared_buffer_layouts_are_stable() {
-        assert_eq!(FfxiLightingUniform::min_size().get(), 864);
+        assert_eq!(FfxiLightingUniform::min_size().get(), 880);
         assert_eq!(
             FfxiJointMatrices::min_size().get(),
             (MAX_JOINTS * 64) as u64
         );
-        assert_eq!(FfxiSkin::min_size().get(), 9056);
+        assert_eq!(FfxiSkin::min_size().get(), 9072);
         assert_eq!(FfxiInstance::min_size().get(), 64);
 
-        assert_eq!(SKIN_STRIDE, 9056);
+        assert_eq!(SKIN_STRIDE, 9072);
         assert_eq!(SKIN_JOINTS_BYTES, (MAX_JOINTS * 64) as u64);
         assert_eq!(JOINT_MATRIX_STRIDE, 64);
         assert_eq!(INSTANCE_STRIDE, 64);

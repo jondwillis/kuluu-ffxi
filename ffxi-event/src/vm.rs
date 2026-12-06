@@ -59,6 +59,22 @@ pub struct EventChoice {
     pub map_rows: Vec<(u8, MapMarkerRef)>,
 }
 
+/// An open event text-input window (0x71 cases 0x10 and 0x12). The host
+/// shows an input bar and answers with [`EventVm::submit_text_input`]. The
+/// poll that follows (cases 0x11 and 0x13) holds until then, and writes the
+/// reply's leading integer, as C `atoi` reads it, to its work operand
+/// (docs/chocobet-research-20261202.md, numeric text input).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EventTextInput {
+    /// The window type: work operand +2 plus one, with -1 stored as 0. In
+    /// the reference, types 1 to 5 select fixed prompt strings, such as
+    /// "Enter number:"; Kuluu does not resolve them yet.
+    pub kind: i32,
+    /// The most characters the player may type: 8 for case 0x10, work
+    /// operand +4 for case 0x12.
+    pub max_len: i32,
+}
+
 /// A map marker named by an event: its category (0 is Home Point) and its id
 /// inside that category (docs/event-map-query-observations.md).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -612,6 +628,88 @@ const INDEXED_GET: u8 = 0x00;
 const INDEXED_SET: u8 = 0x05;
 const INDEXED_GET_BOUNDED: u8 = 0x0A;
 const INDEXED_SET_BOUNDED: u8 = 0x0F;
+/// 0x9D case 7: call the code offset a table in the event data holds at an
+/// index. The 6-byte instruction is also the return width.
+const INDEXED_CALL: u8 = 0x07;
+const INDEXED_CALL_TABLE_OFS: usize = 2;
+const INDEXED_CALL_INDEX_OFS: usize = 4;
+const INDEXED_CALL_SIZE: usize = 6;
+/// 0x71 cases that open the text-input window: 0x10 with a fixed limit, 0x12
+/// with a limit operand. Cases 0x11 and 0x13 poll it.
+const TEXT_INPUT_OPEN: u8 = 0x10;
+const TEXT_INPUT_OPEN_LIMITED: u8 = 0x12;
+const TEXT_INPUT_POLL: u8 = 0x11;
+const TEXT_INPUT_POLL_ALT: u8 = 0x13;
+/// The type operand of the open cases, and the destination of the polls.
+const TEXT_INPUT_WORK_OFS: usize = 2;
+const TEXT_INPUT_LIMIT_OFS: usize = 4;
+const TEXT_INPUT_FIXED_LIMIT: i32 = 8;
+/// The reply buffer the window callback fills: 16 bytes.
+const TEXT_INPUT_LEN: usize = 16;
+
+/// C `atoi` over a NUL-padded reply: leading white space, an optional sign,
+/// then decimal digits up to the first other byte. No digits give 0. An
+/// overflow saturates; the reference's overflow result is not observed, and
+/// the case 0x10 limit of 8 characters cannot reach it.
+fn leading_int(text: &[u8]) -> i32 {
+    let mut bytes = text
+        .iter()
+        .copied()
+        .take_while(|&b| b != 0)
+        .skip_while(|b| matches!(b, b' ' | b'\t' | b'\n' | 0x0B | 0x0C | b'\r'))
+        .peekable();
+    let negative = match bytes.peek() {
+        Some(b'-') => {
+            bytes.next();
+            true
+        }
+        Some(b'+') => {
+            bytes.next();
+            false
+        }
+        _ => false,
+    };
+    let limit = i64::from(i32::MAX) + 1;
+    let magnitude = bytes
+        .take_while(u8::is_ascii_digit)
+        .fold(0i64, |n, d| (n * 10 + i64::from(d - b'0')).min(limit));
+    let value = if negative { -magnitude } else { magnitude };
+    value.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32
+}
+/// 0xAA: split the seconds operand at +1 into seven calendar fields, written
+/// to the work operands at +3, +5, ... +15.
+const OP_CALENDAR_SPLIT: u8 = 0xAA;
+const CALENDAR_SECONDS_OFS: usize = 1;
+const CALENDAR_FIELDS_OFS: usize = 3;
+const CALENDAR_SPLIT_SIZE: usize = 17;
+/// Earth seconds per Vana'diel hour, day, 8-day week, 30-day month and
+/// 360-day year.
+const VANA_HOUR_SECS: u32 = 144;
+const VANA_DAY_SECS: u32 = 24 * VANA_HOUR_SECS;
+const VANA_WEEK_SECS: u32 = 8 * VANA_DAY_SECS;
+const VANA_MONTH_SECS: u32 = 30 * VANA_DAY_SECS;
+const VANA_YEAR_SECS: u32 = 12 * VANA_MONTH_SECS;
+/// The Vana'diel year at the epoch.
+const VANA_EPOCH_YEAR: u32 = 886;
+/// Days per moon step; the cycle has 12 steps.
+const VANA_MOON_STEP_DAYS: u32 = 7;
+const VANA_MOON_STEPS: u32 = 12;
+
+/// 0xAA's fields for `seconds`, Earth seconds since the Vana'diel epoch, in
+/// operand order: year, month (1-12), day (1-30), weekday (0-7), hour, minute
+/// and moon step (0-11). Every division rounds down
+/// (docs/chocobo-raising-research-20261202.md section 10).
+fn vana_calendar(seconds: u32) -> [u32; 7] {
+    [
+        seconds / VANA_YEAR_SECS + VANA_EPOCH_YEAR,
+        seconds % VANA_YEAR_SECS / VANA_MONTH_SECS + 1,
+        seconds % VANA_MONTH_SECS / VANA_DAY_SECS + 1,
+        seconds % VANA_WEEK_SECS / VANA_DAY_SECS,
+        seconds % VANA_DAY_SECS / VANA_HOUR_SECS,
+        seconds % VANA_HOUR_SECS * 60 / VANA_HOUR_SECS,
+        seconds / VANA_DAY_SECS / VANA_MOON_STEP_DAYS % VANA_MOON_STEPS,
+    ]
+}
 /// The trigger packet's num fields land in Work_Zone at this offset: Selbina's
 /// Lucia event 221 reads num[0] as Work_Zone[2] and Southern San d'Oria event
 /// 599 reads num[1..2] as Work_Zone[3..4], both in the retail event DATs.
@@ -819,6 +917,11 @@ struct EventSignals {
     forecast: ForecastResource,
     /// Shared policy for initialized native events; original bootstrap readiness remains unqualified.
     cancel_armed: bool,
+    /// The open text-input window. The reference keeps one window flag and
+    /// one reply buffer for the whole client, so every task reads the same.
+    text_input: Option<EventTextInput>,
+    /// The last reply, NUL-padded; a cancelled window leaves it zeroed.
+    text_reply: [u8; TEXT_INPUT_LEN],
 }
 
 impl Default for EventSignals {
@@ -829,6 +932,8 @@ impl Default for EventSignals {
             send_tag_pending: false,
             forecast: ForecastResource::default(),
             cancel_armed: true,
+            text_input: None,
+            text_reply: [0; TEXT_INPUT_LEN],
         }
     }
 }
@@ -1147,6 +1252,27 @@ impl EventVm {
     /// lands in that child's Work_Zone instead (see
     /// [`Self::dismiss_message`]).
     /// The answer closes presentation even when task preemption delays QUERYWAIT.
+    /// The open text-input window, if a 0x71 case 0x10 or 0x12 opened one
+    /// and the host has not answered it yet.
+    pub fn text_input(&self) -> Option<EventTextInput> {
+        self.event_signals.lock().unwrap().text_input
+    }
+
+    /// Answer the open text-input window. `Some` stores the first 16 bytes
+    /// of the typed text; `None` is the cancel path, which stores nothing,
+    /// so the poll reads 0. Either way the window closes and the next step
+    /// lets the poll advance.
+    pub fn submit_text_input(&mut self, text: Option<&str>) {
+        let mut signals = self.event_signals.lock().unwrap();
+        signals.text_reply = [0; TEXT_INPUT_LEN];
+        if let Some(text) = text {
+            let bytes = text.as_bytes();
+            let len = bytes.len().min(TEXT_INPUT_LEN);
+            signals.text_reply[..len].copy_from_slice(&bytes[..len]);
+        }
+        signals.text_input = None;
+    }
+
     pub fn select_choice(&mut self, index: Option<u32>) {
         if let Some(key) = self.open_frame_holder() {
             self.with_task_vm(key, |vm| vm.select_choice(index));
@@ -1165,6 +1291,17 @@ impl EventVm {
     /// 0 when the pointer ran past the end of the bytecode.
     pub fn current_opcode(&self) -> u8 {
         self.event_data.get(self.exec_pointer).copied().unwrap_or(0)
+    }
+
+    /// Whether the instruction at the exec pointer pushes a return address:
+    /// 0x1A, or the 0x9D case 7 indexed call. Both share the per-actor jump
+    /// stack, so both yield in place when it is full.
+    fn at_call(&self) -> bool {
+        match self.current_opcode() {
+            OP_JUMP => true,
+            OP_STRINGOPS => self.event_data.get(self.exec_pointer + 1) == Some(&INDEXED_CALL),
+            _ => false,
+        }
     }
 
     /// The timed wait's remaining units (1/60 s, the [`Self::tick`] clock),
@@ -1195,7 +1332,7 @@ impl EventVm {
         if self.force_cancelled {
             return Park::None;
         }
-        if self.frame_displayed() {
+        if self.frame_displayed() || self.text_input().is_some() {
             return Park::Frame;
         }
         if self.completion_pending() {
@@ -1213,7 +1350,7 @@ impl EventVm {
         let full_stack_yield = self.last_waiting
             && !self.finished
             && self.actor_state.lock().unwrap().jump_index == JUMP_STACK_LEN
-            && self.current_opcode() == OP_JUMP;
+            && self.at_call();
         if self.parked_on_request && !self.owns_scheduler() {
             return Park::RequestWait;
         }
@@ -1583,6 +1720,36 @@ impl EventVm {
             }
         }
         self.exec_pointer = at + if bounded { 10 } else { 8 };
+    }
+
+    /// Push `ret` on the per-actor jump stack and jump to `target`, the call
+    /// step 0x1A and 0x9D case 7 share. A full stack leaves the exec pointer
+    /// on the call and returns `false`, so the caller yields and retries.
+    fn push_call(&mut self, target: usize, ret: usize) -> bool {
+        let mut actor = self.actor_state.lock().unwrap();
+        if actor.jump_index == JUMP_STACK_LEN {
+            return false;
+        }
+        let index = actor.jump_index;
+        actor.jump_table[index] = ret as u16;
+        actor.jump_index += 1;
+        drop(actor);
+        self.exec_pointer = target;
+        true
+    }
+
+    /// 0x9D case 7's callee: the u16 code offset at entry `index` of the
+    /// table. The table operand at +2 is a raw byte offset into the event
+    /// data; the index at +4 is a work operand, read signed, and each entry
+    /// is 2 bytes (docs/ancestry-moogle-research-20261202.md section 13).
+    /// `None` when the entry lies outside the event data. The reference reads
+    /// whatever memory is there; this VM stops instead of jumping to a guess.
+    fn indexed_call_target(&mut self) -> Option<usize> {
+        let table = self.eventgetcode(INDEXED_CALL_TABLE_OFS) as isize;
+        let index = self.getworkofs(INDEXED_CALL_INDEX_OFS, 0) as i16;
+        let entry = usize::try_from(table + isize::from(index) * 2).ok()?;
+        let bytes = self.event_data.get(entry..entry + 2)?;
+        Some(u16::from_le_bytes([bytes[0], bytes[1]]) as usize)
     }
 
     /// Arm the 0x24-style choice the 0xD4 cases 0/2 open. The embedded 0x24
@@ -2168,6 +2335,15 @@ impl EventVm {
                     self.setworkofs(1, value, 0);
                     self.exec_pointer += 7;
                 }
+                // The seconds operand is read once, unsigned; each field goes
+                // to its own work operand in order.
+                OP_CALENDAR_SPLIT => {
+                    let seconds = self.getworkofs(CALENDAR_SECONDS_OFS, 0) as u32;
+                    for (n, field) in vana_calendar(seconds).into_iter().enumerate() {
+                        self.setworkofs(CALENDAR_FIELDS_OFS + 2 * n, field as i32, 0);
+                    }
+                    self.exec_pointer += CALENDAR_SPLIT_SIZE;
+                }
                 OP_SETBITWORK => {
                     self.op_bitwork(true);
                     self.exec_pointer += 9;
@@ -2303,15 +2479,10 @@ impl EventVm {
                     return StepResult::Unimplemented(op);
                 }
                 OP_JUMP => {
-                    let mut actor = self.actor_state.lock().unwrap();
-                    if actor.jump_index == JUMP_STACK_LEN {
+                    let target = self.eventgetcode(1) as usize;
+                    if !self.push_call(target, self.exec_pointer + 3) {
                         return StepResult::Waiting;
                     }
-                    let index = actor.jump_index;
-                    actor.jump_table[index] = (self.exec_pointer + 3) as u16;
-                    actor.jump_index += 1;
-                    drop(actor);
-                    self.exec_pointer = self.eventgetcode(1) as usize;
                 }
                 OP_RETURN => {
                     let target = {
@@ -2393,6 +2564,14 @@ impl EventVm {
                         return StepResult::Waiting;
                     }
                 },
+                OP_STRINGOPS if self.byte_at(1) == INDEXED_CALL => {
+                    let Some(target) = self.indexed_call_target() else {
+                        return StepResult::Unimplemented(op);
+                    };
+                    if !self.push_call(target, self.exec_pointer + INDEXED_CALL_SIZE) {
+                        return StepResult::Waiting;
+                    }
+                }
                 // The indexed work reads and writes. The other 0x9D cases are
                 // stepped over by width below.
                 OP_STRINGOPS
@@ -3195,8 +3374,11 @@ impl EventVm {
                         return StepResult::Unimplemented(op);
                     };
                     // The player-input polls have no width this VM may take —
-                    // see [`crate::opcode_meta::is_input_wait`].
-                    if crate::opcode_meta::is_input_wait(op, sub) {
+                    // see [`crate::opcode_meta::is_input_wait`] — except the
+                    // text-input polls, which the host answers.
+                    let text_poll =
+                        op == OP_MENU && matches!(sub, TEXT_INPUT_POLL | TEXT_INPUT_POLL_ALT);
+                    if crate::opcode_meta::is_input_wait(op, sub) && !text_poll {
                         return StepResult::Unimplemented(op);
                     }
                     let Some(width) = crate::opcode_meta::sub_size(op, sub) else {
@@ -3204,6 +3386,27 @@ impl EventVm {
                     };
                     match (op, sub) {
                         (OP_STATUSSET, 2..=4) => self.update_actor_retention(sub),
+                        (OP_MENU, TEXT_INPUT_OPEN | TEXT_INPUT_OPEN_LIMITED) => {
+                            let kind = self.getworkofs(TEXT_INPUT_WORK_OFS, 0).wrapping_add(1);
+                            let max_len = if sub == TEXT_INPUT_OPEN {
+                                TEXT_INPUT_FIXED_LIMIT
+                            } else {
+                                self.getworkofs(TEXT_INPUT_LIMIT_OFS, 0)
+                            };
+                            self.event_signals.lock().unwrap().text_input =
+                                Some(EventTextInput { kind, max_len });
+                        }
+                        // Without an open window the poll reads the buffer at
+                        // once, as the reference does.
+                        (OP_MENU, TEXT_INPUT_POLL | TEXT_INPUT_POLL_ALT) => {
+                            let signals = self.event_signals.lock().unwrap();
+                            if signals.text_input.is_some() {
+                                return StepResult::Waiting;
+                            }
+                            let value = leading_int(&signals.text_reply);
+                            drop(signals);
+                            self.setworkofs(TEXT_INPUT_WORK_OFS, value, 0);
+                        }
                         // 0xB4 cases 0 and 0x13: the inline 16-byte string at
                         // +4 becomes the work string the +2 operand selects,
                         // with byte 15 forced to NUL. Case 0x13 also turns each
@@ -5752,7 +5955,7 @@ mod tests {
     /// instruction and start executing operands as opcodes.
     #[test]
     fn sub_width_opcodes_stop_rather_than_falling_back_to_the_fixed_size() {
-        for (op, sub) in [(OP_LOOKSET, 0x16u8), (OP_STRINGOPS, 0x07)] {
+        for (op, sub) in [(OP_LOOKSET, 0x18u8), (OP_STRINGOPS, 0x0C)] {
             let mut data = vec![op, sub];
             data.extend(std::iter::repeat_n(
                 0u8,
@@ -5773,6 +5976,8 @@ mod tests {
     fn sub_width_opcodes_advance_by_their_case_width() {
         for (op, sub, width) in [
             (OP_LOOKSET, 0x0Bu8, 20usize),
+            (OP_LOOKSET, 0x16, 22),
+            (OP_LOOKSET, 0x17, 4),
             (OP_EVENTPOSSET, 0x01, 2),
             (OP_LOADROOM, 0x00, 4),
             (OP_ITEMINFO, 0x02, 14),
@@ -5815,8 +6020,6 @@ mod tests {
         for (op, sub) in [
             (OP_MENU, 0x01u8),
             (OP_MENU, 0x02),
-            (OP_MENU, 0x11),
-            (OP_MENU, 0x13),
             (OP_MENU, 0x31),
             (OP_MENU, 0x41),
             (OP_ITEMINFO, 0x11),
@@ -6993,6 +7196,164 @@ mod tests {
         assert_eq!(e.work_zone(7), 77, "the read came from entry 1");
     }
 
+    /// 0x9D case 7 calls the code offset at entry `index` of a table in the
+    /// event data and returns past its own 6 bytes. Layout: [0..6] the call
+    /// with index ref[0] (=1); [6] END; [7..11] entry 0's body; [11..15]
+    /// entry 1's body; [15..19] the table.
+    #[test]
+    fn indexed_call_runs_the_table_entry_and_returns_past_the_call() {
+        const TABLE: u16 = 15;
+        let work_zone = |slot: u16| (WORK_ZONE_BASE as u16 + slot).to_le_bytes();
+        let mut data = vec![OP_STRINGOPS, INDEXED_CALL];
+        data.extend_from_slice(&TABLE.to_le_bytes());
+        data.extend_from_slice(&REF0);
+        data.push(OP_END);
+        for slot in [3, 4] {
+            data.push(OP_SET_ONE);
+            data.extend_from_slice(&work_zone(slot));
+            data.push(OP_RETURN);
+        }
+        assert_eq!(data.len(), usize::from(TABLE));
+        data.extend_from_slice(&7u16.to_le_bytes());
+        data.extend_from_slice(&11u16.to_le_bytes());
+        let mut e = vm(data, vec![1]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer(), 6, "the return lands past the call");
+        assert_eq!(e.work_zone(3), 0, "entry 0 does not run");
+        assert_eq!(e.work_zone(4), 1, "entry 1 runs");
+        assert_eq!(e.actor_state.lock().unwrap().jump_index, 0);
+    }
+
+    /// 0xAA at the epoch, and at year 888, month 4, day 5, 05:30 (day 814,
+    /// weekday 814 mod 8 = 6, moon step 814 / 7 mod 12 = 8).
+    #[test]
+    fn calendar_split_writes_the_seven_fields_and_steps_17() {
+        assert_eq!(vana_calendar(0), [886, 1, 1, 0, 0, 0, 0]);
+        let seconds =
+            2 * VANA_YEAR_SECS + 3 * VANA_MONTH_SECS + 4 * VANA_DAY_SECS + 5 * VANA_HOUR_SECS + 72;
+        assert_eq!(vana_calendar(seconds), [888, 4, 5, 6, 5, 30, 8]);
+        assert_eq!(vana_calendar(VANA_DAY_SECS - 1)[4..6], [23, 59]);
+
+        let work_zone = |slot: u16| (WORK_ZONE_BASE as u16 + slot).to_le_bytes();
+        let mut data = vec![OP_CALENDAR_SPLIT];
+        data.extend_from_slice(&REF0);
+        for slot in 3..10 {
+            data.extend_from_slice(&work_zone(slot));
+        }
+        data.push(OP_END);
+        assert_eq!(data.len(), CALENDAR_SPLIT_SIZE + 1);
+        let mut e = vm(data, vec![seconds]);
+        assert_eq!(e.step(), StepResult::Done);
+        let fields: Vec<i32> = (3..10).map(|slot| e.work_zone(slot)).collect();
+        assert_eq!(fields, [888, 4, 5, 6, 5, 30, 8]);
+    }
+
+    /// `71 12 <type> <limit>` then `71 11 <dest>`, the Chocobet casket shape.
+    fn text_input_script() -> Vec<u8> {
+        let mut data = vec![OP_MENU, TEXT_INPUT_OPEN_LIMITED];
+        data.extend_from_slice(&REF0);
+        data.extend_from_slice(&[1, 0x80]);
+        data.extend_from_slice(&[OP_MENU, TEXT_INPUT_POLL]);
+        data.extend_from_slice(&(WORK_ZONE_BASE as u16 + 3).to_le_bytes());
+        data.push(OP_END);
+        data
+    }
+
+    /// Case 0x12 opens the window with type operand + 1 and the limit
+    /// operand; the poll holds in place, and the task parks as a frame.
+    #[test]
+    fn text_input_open_holds_the_poll_until_answered() {
+        let mut e = vm(text_input_script(), vec![0, 4]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(
+            e.text_input(),
+            Some(EventTextInput {
+                kind: 1,
+                max_len: 4
+            })
+        );
+        assert_eq!(e.exec_pointer(), 6);
+        assert_eq!(e.park(), Park::Frame);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 6);
+
+        e.submit_text_input(Some("47"));
+        assert_eq!(e.text_input(), None);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.work_zone(3), 47);
+    }
+
+    /// The cancel path zeroes the reply, so the poll writes 0 even after an
+    /// earlier answer. Case 0x10 has the fixed limit of 8.
+    #[test]
+    fn text_input_cancel_writes_zero_and_case_0x10_limits_to_8() {
+        let mut data = vec![OP_MENU, TEXT_INPUT_OPEN];
+        data.extend_from_slice(&REF0);
+        data.extend_from_slice(&[OP_MENU, TEXT_INPUT_POLL]);
+        data.extend_from_slice(&(WORK_ZONE_BASE as u16 + 3).to_le_bytes());
+        data.push(OP_END);
+        let mut e = vm(data, vec![u32::MAX]);
+        e.submit_text_input(Some("12"));
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(
+            e.text_input(),
+            Some(EventTextInput {
+                kind: 0,
+                max_len: TEXT_INPUT_FIXED_LIMIT
+            })
+        );
+        e.submit_text_input(None);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.work_zone(3), 0);
+    }
+
+    /// A poll with no open window reads the last reply at once and steps 4.
+    #[test]
+    fn text_input_poll_without_a_window_reads_the_buffer() {
+        let mut data = vec![OP_MENU, TEXT_INPUT_POLL_ALT];
+        data.extend_from_slice(&(WORK_ZONE_BASE as u16 + 3).to_le_bytes());
+        data.push(OP_END);
+        let mut e = vm(data, vec![]);
+        e.submit_text_input(Some(" -305x"));
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.work_zone(3), -305);
+    }
+
+    #[test]
+    fn leading_int_reads_like_c_atoi() {
+        assert_eq!(leading_int(b" 12a"), 12);
+        assert_eq!(leading_int(b"-5\0\0"), -5);
+        assert_eq!(leading_int(b"+7"), 7);
+        assert_eq!(leading_int(b""), 0);
+        assert_eq!(leading_int(b"abc"), 0);
+        assert_eq!(leading_int(b"1\x002"), 1);
+        assert_eq!(leading_int(b"99999999999"), i32::MAX);
+    }
+
+    /// 0x9D case 7 shares 0x1A's jump stack: a full stack yields in place
+    /// and parks as CallStackFull, and an entry outside the event data stops
+    /// the VM rather than jumping to a guessed offset.
+    #[test]
+    fn indexed_call_yields_on_a_full_stack_and_stops_outside_the_data() {
+        let call = |table: u16| {
+            let mut data = vec![OP_STRINGOPS, INDEXED_CALL];
+            data.extend_from_slice(&table.to_le_bytes());
+            data.extend_from_slice(&REF0);
+            data.extend_from_slice(&[OP_END, 0, 0]);
+            data
+        };
+        let mut e = vm(call(6), vec![0]);
+        e.actor_state.lock().unwrap().jump_index = JUMP_STACK_LEN;
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 0);
+        assert_eq!(e.park(), Park::CallStackFull);
+
+        let mut e = vm(call(8), vec![0]);
+        assert_eq!(e.step(), StepResult::Unimplemented(OP_STRINGOPS));
+        assert_eq!(e.exec_pointer(), 0);
+        assert_eq!(e.actor_state.lock().unwrap().jump_index, 0);
+    }
+
     /// Work operands 0x1700..0x171F are message parameters 8..39. A query
     /// after a write there carries all forty parameters.
     #[test]
@@ -7287,6 +7648,8 @@ mod tests {
             [EventCue::CameraLock { lock: false }]
         );
         assert!(cues_of(OP_DEFCAMERA, &[2, 0x0A, 0x00], vec![]).is_empty());
+        // Case 3's player-relative offset has no cue yet; it only steps its 8 bytes.
+        assert!(cues_of(OP_DEFCAMERA, &[3, 0, 0x80, 0, 0x80, 0, 0x80], vec![0]).is_empty());
     }
 
     /// 0x38 writes the operand's high byte with 0x20 forced: retail's Ailevia

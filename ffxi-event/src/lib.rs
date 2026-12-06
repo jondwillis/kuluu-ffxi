@@ -36,6 +36,6 @@ pub use runner::{
     EVENT_CANCELLED_END_PARA,
 };
 pub use vm::{
-    EventChoice, EventMessage, EventVm, MapMarkerRef, Park, PendingTag, StepResult,
+    EventChoice, EventMessage, EventTextInput, EventVm, MapMarkerRef, Park, PendingTag, StepResult,
     OPCODE_BUDGET_PER_STEP,
 };

@@ -182,6 +182,10 @@ const TAG_OPERAND_WORD: u8 = 0x82;
 /// `render_markers_match_emitted_output` guards the wrapping.
 pub const MARKER_PLAYER_NAME: &str = "PlayerName";
 pub const MARKER_SPEAKER_NAME: &str = "SpeakerName";
+/// `{LineString}`: the string argument a zone-text packet carries (the 0x02A
+/// name field). The render layer substitutes it; with no string it prints
+/// nothing.
+pub const MARKER_LINE_STRING: &str = "LineString";
 /// `{PlayerGender}` directly before a `[male/female]` alternative: the
 /// alternative follows the local player's gender.
 pub const MARKER_PLAYER_GENDER: &str = "PlayerGender";
@@ -859,9 +863,10 @@ fn decode_dialog_entry(bytes: &[u8]) -> (String, Option<u8>) {
                     out.push_str(&format!("{{{MARKER_PLURAL}:{}}}", bytes[i + 2]));
                     i += 2;
                 }
-                // Kuluu has no source for the string; an empty one prints
-                // nothing, as in the reference.
-                Some(&AUTO_LINE_STRING) => i += 1,
+                Some(&AUTO_LINE_STRING) => {
+                    push_plain(&mut out, MARKER_LINE_STRING);
+                    i += 1;
+                }
                 Some(&kind)
                     if i + 2 < bytes.len() && AUTO_DATE_FIELDS.iter().any(|(k, _)| *k == kind) =>
                 {
@@ -1345,6 +1350,12 @@ mod tests {
         );
         let item = StringDat::parse(&synth(&[&[CC_ITEM, 1]])).expect("parse");
         assert_eq!(item.text(0).unwrap(), format!("{{{MARKER_ITEM}:1}}"));
+
+        let line_string = StringDat::parse(&synth(&[&[CC_AUTO, AUTO_LINE_STRING, b',']])).expect("parse");
+        assert_eq!(
+            line_string.text(0).unwrap(),
+            format!("{},", plain_marker(MARKER_LINE_STRING))
+        );
 
         assert!(AUTO_MARKER_PREFIX.ends_with(MARKER_AUTO));
         assert!(SET_COLOR_MARKER_PREFIX.ends_with(MARKER_SET_COLOR));
@@ -1835,7 +1846,7 @@ mod tests {
             dat.text(entry).expect("entry")
         };
         assert!(
-            text(101, 11011).starts_with("Hi there! I'm , your friendly"),
+            text(101, 11011).starts_with("Hi there! I'm {LineString}, your friendly"),
             "{:?}",
             text(101, 11011)
         );

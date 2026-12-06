@@ -436,3 +436,30 @@ Use one leased character per side with the same staging. Do not spend irreversib
 15. Release all leases.
 
 Compare text, row order, visible rows and the scene clock on each step. Record host, game hash, reference commit and settings with the captures.
+
+## 10. `0xAA` calendar split (static, implement-ec11-w4, 2026-12-06)
+
+Source: the `0xAA` handler `0x100babe0` and its seven field helpers `0x10103a80`-`0x10103b60` in the pinned binary.
+This section is our own description of the arithmetic. It replaces the helper range in the provenance table.
+
+Operand layout: `AA <seconds> <year> <month> <day> <weekday> <hour> <minute> <moon>`.
+Each operand is a 2-byte work operand. The instruction is 17 bytes wide.
+
+The handler reads the seconds operand once, as an unsigned 32-bit value `s`.
+`s` is Earth seconds since the Vana'diel epoch. One Vana'diel day is 3456 Earth seconds.
+It then writes these fields in operand order:
+
+| Operand | Field | Value |
+| --- | --- | --- |
+| +3 | Year | `s / 1244160 + 886` |
+| +5 | Month, 1-12 | `(s mod 1244160) / 103680 + 1` |
+| +7 | Day, 1-30 | `(s mod 103680) / 3456 + 1` |
+| +9 | Weekday, 0-7 | `(s mod 27648) / 3456` |
+| +11 | Hour, 0-23 | `(s mod 3456) / 144` |
+| +13 | Minute, 0-59 | `(s mod 144) × 60 / 144` |
+| +15 | Moon step, 0-11 | `(s / 3456 / 7) mod 12` |
+
+- All divisions are unsigned integer divisions that round down.
+- A year is 360 days, a month is 30 days and a week is 8 days.
+- The handler has no branch and no other side effect. It advances the pointer by 17.
+- The weekday order and the moon step names are not part of this opcode. Callers interpret them.

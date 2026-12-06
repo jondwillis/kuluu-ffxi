@@ -8,7 +8,7 @@ Implement mode lists two things:
   batches  ready Beads grouped by parent, so one session works one group on one build and fixture.
            Epics and `survey-request` Beads are left out.
 Survey mode lists the ready `survey-request` Beads in the same groups.
-It also lists ready `lock-bundle` Beads. A bundle needs an isolated server, for server time,
+Both modes list ready `lock-bundle` Beads. A bundle needs an isolated server, for server time,
 zone interaction, or a world with no other players. One hold serves a bundle and its ready scenario children.
 Run each bundle on its own ephemeral local server (`synthetic_provider.py local any lock acquire`),
 so bundles do not wait for each other. The shared `server:lock` is the fallback.
@@ -18,6 +18,8 @@ Build these with non-client workers. A gap leaves the list when its `needs` Bead
 It then lists the reachable open census gaps, grouped by triage fixture group, so one session can trial a group on one fixture.
 A gap is reachable when no open Bead in its `needs` blocks it and no other actor holds its owning Bead.
 A gap that names a lock bundle in `needs` has no concrete blocker. It is counted apart and is not dispatched from the bundle.
+Implement mode also lists Beads whose only open blockers are free `survey-request` Beads.
+The implement session collects that evidence itself, closes the request, and continues; it does not wait for survey.
 Implement mode also ranks the open implementation Beads that block the most census gaps.
 Waiting and held gaps are counted, not listed; dispatch paired workers only from the reachable groups.
 
@@ -137,6 +139,32 @@ def lock_bundles(ready, actor, scope='', finished=()):
         members.sort(key=lambda b: (b.get('priority', 4), b['id']))
     bundles.sort(key=lambda b: (b.get('priority', 4), -len(children[b['id']]), b['id']))
     return [(b, children[b['id']]) for b in bundles]
+
+
+def blocked_beads():
+    result = subprocess.run(['bd', 'blocked', '--json'], capture_output=True, text=True)
+    return [] if result.returncode else (json.loads(result.stdout or '[]') or [])
+
+
+def open_survey_requests():
+    result = subprocess.run(['bd', 'list', '--label', SURVEY_LABEL, '--status', 'open', '--json', '--limit', '0'],
+                            capture_output=True, text=True)
+    return {} if result.returncode else {b['id']: b for b in json.loads(result.stdout or '[]') or []}
+
+
+def self_observable(blocked, requests, actor, scope=''):
+    """Pair each blocked implementation Bead with its blockers when every blocker is a free open survey request."""
+    free = lambda b: b.get('assignee') in (None, '', actor)
+    kept = []
+    for bead in blocked:
+        blockers = bead.get('blocked_by') or []
+        if (bead.get('issue_type') == 'epic' or bead['id'] in requests or not free(bead)
+                or not within(bead, scope) or not blockers):
+            continue
+        if all(name in requests and free(requests[name]) for name in blockers):
+            kept.append((bead, blockers))
+    kept.sort(key=lambda item: (item[0].get('priority', 4), item[0]['id']))
+    return kept
 
 
 def candidates(ready, mode, actor, scope=''):
@@ -317,6 +345,15 @@ def main(argv=None):
         if len(ranking) > args.limit:
             print(f'  ... {len(ranking) - args.limit} more: next_batch.py --mode implement --limit {len(ranking)}')
 
+    if args.mode == 'implement':
+        pending = self_observable(blocked_beads(), open_survey_requests(), actor, args.parent)
+        print(f'Waiting only on survey requests: {len(pending)} Beads. Claim the request, collect the evidence '
+              'yourself (reference-researcher worker), close it, then implement. Do not wait for survey.')
+        for bead, blockers in pending[:args.limit]:
+            print(f"  P{bead.get('priority', '?')} {bead['id']:24} needs {', '.join(blockers)[:40]:40}  {bead['title'][:50]}")
+        if len(pending) > args.limit:
+            print(f'  ... {len(pending) - args.limit} more: next_batch.py --mode implement --limit {len(pending)}')
+
     ready = ready_beads()
     kept = candidates(ready, args.mode, actor, args.parent)
     grouped = batches(kept, unsettled)
@@ -329,22 +366,24 @@ def main(argv=None):
         if len(members) > args.limit:
             print(f'  ... {len(members) - args.limit} more: bd ready --parent {parent}')
 
+    # Either mode runs lock bundles; each takes its own local server.
+    registry = census_wait.load_bundles(ROOT)
+    finished = {name for name, entry in registry.items() if entry.get('acceptance_met')}
+    bundles = lock_bundles(ready, actor, args.parent, finished)
+    holder = lock_text(lock_state()) if bundles else 'not checked'
+    print(f'Lock bundles: {len(bundles)} ready; run each on its own local server '
+          f'(synthetic_provider.py local any lock acquire); fallback {LOCK_RESOURCE} ({holder})')
+    for bundle, scenarios in bundles[:args.batches]:
+        print(f"Bundle {bundle['id']}: {len(scenarios)} ready scenarios, one hold")
+        print(f"  P{bundle.get('priority', '?')} {bundle['title'][:80]}")
+        for bead in scenarios[:args.limit]:
+            print(f"    P{bead.get('priority', '?')} {bead['id']:24} {bead['title'][:70]}")
+        if len(scenarios) > args.limit:
+            print(f"    ... {len(scenarios) - args.limit} more: bd children {bundle['id']}")
+    if len(bundles) > args.batches:
+        print(f'... {len(bundles) - args.batches} more bundles: next_batch.py --mode {args.mode} --batches {len(bundles)}')
+
     if args.mode == 'survey':
-        registry = census_wait.load_bundles(ROOT)
-        finished = {name for name, entry in registry.items() if entry.get('acceptance_met')}
-        bundles = lock_bundles(ready, actor, args.parent, finished)
-        holder = lock_text(lock_state()) if bundles else 'not checked'
-        print(f'Lock bundles: {len(bundles)} ready; run each on its own local server '
-              f'(synthetic_provider.py local any lock acquire); fallback {LOCK_RESOURCE} ({holder})')
-        for bundle, scenarios in bundles[:args.batches]:
-            print(f"Bundle {bundle['id']}: {len(scenarios)} ready scenarios, one hold")
-            print(f"  P{bundle.get('priority', '?')} {bundle['title'][:80]}")
-            for bead in scenarios[:args.limit]:
-                print(f"    P{bead.get('priority', '?')} {bead['id']:24} {bead['title'][:70]}")
-            if len(scenarios) > args.limit:
-                print(f"    ... {len(scenarios) - args.limit} more: bd children {bundle['id']}")
-        if len(bundles) > args.batches:
-            print(f'... {len(bundles) - args.batches} more bundles: next_batch.py --mode survey --batches {len(bundles)}')
         gaps = census_gaps_store.load_gaps(root=ROOT)
         records = scorecard.bead_records()
         states = {name: record.get('status') for name, record in records.items()}

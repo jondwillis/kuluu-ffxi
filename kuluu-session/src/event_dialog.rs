@@ -11,7 +11,7 @@ use std::sync::Arc;
 use crate::event_bus::EventSender;
 use ffxi_dat::dmsg::{
     plain_marker, StringDat, MARKER_CHOCOBO_NAME, MARKER_ITEM, MARKER_KEY_ITEM,
-    MARKER_KEY_ITEM_ARTICLED, MARKER_NUM, MARKER_PLAYER_NAME, MARKER_SPEAKER_NAME,
+    MARKER_KEY_ITEM_ARTICLED, MARKER_LINE_STRING, MARKER_NUM, MARKER_PLAYER_NAME, MARKER_SPEAKER_NAME,
 };
 use ffxi_dat::event_dat::{EventBlockSource, EventDat};
 use ffxi_dat::journal_metadata::MissionMetadataTable;
@@ -172,6 +172,20 @@ pub struct EventTrigger {
 
 /// The low bits of an entity id are its index in the zone's actor table.
 const ACTOR_INDEX_MASK: u32 = 0x0FFF;
+
+/// The menu opcode whose cases 0x10 and 0x12 open a text-input window.
+const TEXT_INPUT_OPCODE: u8 = 0x71;
+
+/// The opcode a stopping outcome reports. The event panel has no text-input
+/// bar yet, so a text-input request stops the event as an unsupported 0x71
+/// did before the VM ran it. Remove that case when the panel answers with
+/// [`DialogRunner::submit_text`].
+fn stopped_opcode(step: &DialogStep) -> u8 {
+    match step {
+        DialogStep::Stopped(op) => *op,
+        _ => TEXT_INPUT_OPCODE,
+    }
+}
 
 pub struct DialogSession {
     /// Clearing or replacing an event invalidates every prepared batch from its previous generation.
@@ -545,10 +559,10 @@ impl DialogSession {
                 self.finish();
                 Begin::Ended { end_para }
             }
-            DialogStep::Stopped(op) => {
+            DialogStep::Stopped(_) | DialogStep::TextInput(_) => {
                 self.finish();
                 Begin::Undriveable {
-                    stopped_op: Some(op),
+                    stopped_op: Some(stopped_opcode(&step)),
                     reason: UndriveableReason::StoppedOnOpcode,
                 }
             }
@@ -891,7 +905,10 @@ impl DialogSession {
         if !runner.frame_displayed()
             || matches!(
                 outcome,
-                DialogStep::Frame(_) | DialogStep::Ended { .. } | DialogStep::Stopped(_)
+                DialogStep::Frame(_)
+                    | DialogStep::Ended { .. }
+                    | DialogStep::Stopped(_)
+                    | DialogStep::TextInput(_)
             )
         {
             self.cancel_policy_update = None;
@@ -942,7 +959,8 @@ impl DialogSession {
                 final_position,
                 error: None,
             },
-            DialogStep::Stopped(op) => {
+            DialogStep::Stopped(_) | DialogStep::TextInput(_) => {
+                let op = stopped_opcode(&outcome);
                 tracing::warn!(
                     op = format!("0x{op:02X}"),
                     zone,
@@ -2367,11 +2385,19 @@ impl DialogPlayer {
 /// gender bracket while the race is unknown.
 pub fn substitute_names(text: String, player: &DialogPlayer, speaker_name: Option<&str>) -> String {
     let text = text.replace(&plain_marker(MARKER_PLAYER_NAME), &player.name);
+    // A line string that no packet filled prints nothing, as in the reference.
+    let text = substitute_line_string(text, None);
     let text = ffxi_event::resolve_gender_brackets(&text, player.is_female());
     match speaker_name {
         Some(name) => text.replace(&plain_marker(MARKER_SPEAKER_NAME), name),
         None => text,
     }
+}
+
+/// Resolve `{LineString}` (`7F 93`) with the string argument the zone-text
+/// packet carried. `None` or an empty string prints nothing.
+pub fn substitute_line_string(text: String, string: Option<&str>) -> String {
+    text.replace(&plain_marker(MARKER_LINE_STRING), string.unwrap_or(""))
 }
 
 /// Resolve the parameterized text slots the dmsg decoder leaves as

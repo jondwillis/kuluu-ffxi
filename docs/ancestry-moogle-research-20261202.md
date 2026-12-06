@@ -338,3 +338,19 @@ Prerequisites: follow the reference-client and verify skills. Use the launcher b
 9. Inspection: set `[RaceChange]Last` to now to reach the cooldown branch (833, param 5 = 5). Answer No at 12256, then Yes.
 10. Restore the charvars and position. Record the fixture change and its revert on the owning Bead.
 11. Record the host, game hash, reference commit, settings and scenario with each capture.
+
+## 13. Operand layout of the four opcode forms (static, implement-ec11-w4, 2026-12-06)
+
+Method: read the handler control flow in `generated/FFXiMain.unpacked.dll` (pin and hashes as in Provenance).
+Checked against the zone 232 Moogle block bytes. The rules below are our own description.
+
+- `0x9D 07` (handler `0x100ba5f9`, from jump table `0x100ba858` entry 7): `9D 07 <table: u16> <index: work operand>`.
+  - The table operand is a raw byte offset into the block's event data. It is not a work operand.
+  - The index is read as a work value, sign-extended from 16 bits. Each table entry is a u16 code offset.
+  - The callee is the entry at `table + 2 × index`.
+  - The handler pushes `pc + 6` and jumps to the callee. It uses the same helper (`0x100b0510`) as `0x1A`.
+  - So it shares the eight-entry jump stack with `0x1A`. A full stack leaves the pc on the instruction, as for `0x1A`.
+  - Zone 232 sites: `0x0E82` (table `0x101A`) and `0x0F7E` (table `0x106A`). The index is a work value set just before
+    each call as `w × R29 + w'`. Each table has 40 entries, and every entry is a code offset at or above `0x10BA`.
+- `0x46 03` (case 3 of jump table `0x100b6674`): reads three work operands at +2, +4 and +6, then advances 8.
+- `0xB6 16`: `B6 16 <race> <nine look words>`, 22 bytes, ten work operands. `0xB6 17`: `B6 17 <scale percent>`, 4 bytes.

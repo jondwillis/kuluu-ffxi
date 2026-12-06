@@ -4,6 +4,7 @@ Load the bead-cycle skill in implement mode.
 First take the landed Beads it lists. Run the Kuluu check each one records and close it, or record what remains.
 When a row has a golden in docs/trial-goldens/, run its check with only Kuluu attached: `python3 scripts/pair_drive.py golden <name> --require-match`. Exit 6 means a state difference.
 Launch the reference only when no golden covers the row, or when the row's decision rests on appearance.
+Do not wait for survey sessions. When a Bead lacks evidence or waits on a free `survey-request`, collect the observation yourself and close the request.
 After a paired check, record a golden for the deciding state paths, so the next check needs only Kuluu.
 Before each batch and each verification build, run `python3 scripts/hub_push.py --sync` in the main worktree to take the other host's commits.
 Then work one batch of ready Beads back to back, on one build and one fixture, toward the 0.9:1 fidelity target.
