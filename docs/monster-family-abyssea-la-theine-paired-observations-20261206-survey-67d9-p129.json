@@ -1,0 +1,61 @@
+{
+ "beads": [
+  "kuluu-next-w7r7"
+ ],
+ "actor": "survey-67d9-p129",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 1, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54780",
+  "kuluu": "target/debug/kuluu sha256 e73dae38dabc6b55 (same executable as survey-67d9-p124), main 861c2f7a, --graphics-profile saved, key-drive 54781",
+  "accounts": "xsjwref1102 (Shadecheck, charid 7) and xsjwnat1102 (Shadenative, charid 8) from synthetic_provider.py local 1 creds, leased pair jwref1102 and jwnat1102",
+  "zone": "Abyssea - La Theine (132). Both characters stood at x -480.5, z 794 with heading 62 (reset with setPos before each group), setUnkillable(true), visible GM level 7 on both.",
+  "notes": [
+   "Abyssea ejects characters without visitant status after 5 minutes even with the GM level set on both sides: both clients landed in La Theine Plateau (102) between runs. The run script re-entered zone 132 with !pos 0 0 0 132 before every group (40 s wait) and checked both zone ids.",
+   "Natives were cleared with DisallowRespawn(true) and setHP(0) over 17317888 to 17321983 with a nil guard. Per group the script killed every other mob in the range, then !spawnmob by actor id, NO_MOVE, setUnkillable, setMobLevel(1) and setPos about 3 to 7 yalms ahead.",
+   "First pass without setMobLevel(1): level 81 to 85 mobs killed the Kuluu character during the toad group. The Kuluu camera then lay on the ground for the later groups and those captures were discarded. The character was raised with !raise from the reference side and every group was re-run with setMobLevel(1).",
+   "The Kuluu chase camera yaw drifts between groups. A closed loop on camera.chase_yaw with the left and right keys (target -3.09) reset it before each scored run. A first wrong target (1.486) gave a side view and its captures were also discarded.",
+   "The spawn area is next to the Conflux Surveyor NPC crowd. Mob placement 5 to 7 yalms ahead is small at the crop; small mobs were placed at 3 yalms (z 790 to 791).",
+   "A treasure chest from an earlier kill stays on the ground in later groups, in both clients.",
+   "Elasmoth (Hadhayosh) is scripted in the inventory but !spawnmob spawned it and both clients drew it."
+  ]
+ },
+ "method": "Per group: re-enter zone, stage (setPos both characters, kill other mobs, !spawnmob <actor id>, NO_MOVE, setUnkillable and setMobLevel(1) on the mob, setPos ahead, reset Kuluu camera), idle capture at 2 fps for 3 s, then chase (NO_MOVE off, updateEnmity) 10 s, damage (engage) 8 s and death (setUnkillable false, setHP 0) 16 s at 10 fps, both windows at once with capture_windows.py. Composites cropped per window (640x360 at +440+190 of 1280x720, build/survey-67d9-p129/<group>/comp2.jpg, git-ignored); the mob was visible in both crops before scoring.",
+ "dropped_already_paired": [],
+ "not_in_scope": [
+  "Carbuncle (Akash), yellow_bee (Great_Wasp), bird (Geier), fly (Plateau_Glider), yovra (Ovni) and the second gigas actor have the same zone in the inventory but are not among the 7 runsheet groups; they were not run."
+ ],
+ "groups": {
+  "ram (Hammering_Ram 17318354, skill list 208)": {
+   "result": "matched",
+   "observation": "Large grey-purple ram with a white fringe: same model, idle, charge approach, melee, damage and death (collapses on its side) in both clients. The body is large and only part of it fits the crop at 5 yalms (first run, before camera framing was fixed; the Kuluu camera view was correct in that run). Compared on what both show."
+  },
+  "gnole (Luison 17318183, skill list 132)": {
+   "result": "matched",
+   "observation": "Dark wolf-like gnole with a white spiked mane: same model, walk approach, melee, damage and death (lies flat) in both clients. It starts small and far at the crop edge at idle in both."
+  },
+  "green_poroggo (Poroggo_Seducteur 17318268, skill list 196)": {
+   "result": "matched",
+   "observation": "Green frog mage with a hat and staff: same model, approach, spell casting effects, melee, damage and death (lies down, chest appears) in both clients. The mob sits at the crop's left edge at idle in both."
+  },
+  "opo_opo (Brae_Opo-Opo 17318333, skill list 188)": {
+   "result": "matched",
+   "observation": "Grey-brown ape with a long tail: same model, idle, approach, melee, damage and death (lies sprawled) in both clients. Two earlier placements hid the mob behind the character or put it at the crop edge and were discarded; the scored run placed it left of the character at about 3 yalms."
+  },
+  "toad (Crapaudy 17318286)": {
+   "result": "matched",
+   "observation": "Small green toad: same model, hop approach, melee, damage and death (lies down and a treasure chest stays beside it) in both clients."
+  },
+  "gigas (Bathyal_Gigas 17318051, skill list 126)": {
+   "result": "matched",
+   "observation": "Large grey giant with a spiked club: same model, walk approach, melee swings, damage and death (collapses, then is removed) in both clients. The second gigas actor (Hadal_Gigas 17318071, skill list 127) was not run."
+  },
+  "elasmoth (Hadhayosh 17318448, skill list 817)": {
+   "result": "matched",
+   "observation": "Very large dark beast with a pale mane and spined head: same model, approach, melee, damage and death (body lies and stays) in both clients. The body is so large that only part of it fits the crop; a re-trial at 12 yalms would show all of it."
+  }
+ },
+ "decision": "All 7 groups matched. No difference found, so no needs-fix Bead is filed. Ram, gnole, poroggo and elasmoth carry a partial-view caveat (large body or edge placement).",
+ "cleanup": "Both clients ended with /shutdown and were confirmed exited by PID (82686, 82687). Mobs were killed or despawned. Slot 1 lock released, leases and the capacity reservation released at hand-back."
+}
