@@ -1,0 +1,33 @@
+{
+ "schema": "paired observation",
+ "worker": "survey-67d9-p80",
+ "date": "2026-12-05",
+ "question": "Is a Trust exempt from the Config > Misc. Character Models Displayed budget, or does it count like a crowd body?",
+ "identity": {
+  "reference": "xi-ref-modeldraw 4b0789e (pin 4cb22de plus model-draws.patch), baseline profile, --accept-agreement, game 30261102_0, read with scripts/reference_model_draws.py",
+  "kuluu": "main 5c274689 (contains kuluu-next-agai), target/idx-pool-2/debug/kuluu sha256 f7710257a92723b1, run-client.py --menu-profile baseline, key-drive model_draws query",
+  "server": "local lock-server slot 0 (synthetic provider, not LSB behaviour), host Mac mini",
+  "characters": "Surveyref (charid 9, reference) and Surveynat (charid 10, Kuluu), zone 115 West Sarutabaruta"
+ },
+ "fixture": {
+  "crowd": "40 synthetic 0x00D bodies Crowd001..040 per viewer, rows 6.0 to 22.0 yalms ahead of the viewer, four isolated bodies at 25.0 to 26.5 yalms (layout of docs/crowd-draw-budget-impl-crowd-w27-20261205.json), viewers 115 yalms apart; crowd files built with build/survey-67d9-p80/mkcrowd.py (scratch)",
+  "trust": "Shantotto II spawned beside the owner with !exec player:spawnTrust(1019) (spell_list id 1019); the client /ma route printed 'A command error occurred' on the reference and was not used",
+  "limit": "25 on both clients: reference /localsettings charanum 25 (0x3c read back as 25); Kuluu Config > Misc. slider, 25 Left taps (model_draws character_models 25)",
+  "timing": "a spawned crowd needs about 45 s to load all models on the reference (10 of 40 drawn at 8 s, 41 candidates at 30 s) and the injected bodies expire after a few minutes, so each read followed a re-inject by 45 s"
+ },
+ "results": {
+  "limit_25_no_trust": {
+   "reference": "counter 41, calls exempt 1, admitted 23, hidden Crowd024..040 (act indexes 1559..1575, 17 bodies)",
+   "kuluu": "submitted 24, hidden act indexes 1559..1575 (17 bodies), stable over 3 reads",
+   "sets_equal": true
+  },
+  "limit_25_with_trust": {
+   "reference": "counter 42 (one more candidate), calls exempt 1, admitted 23; Shantotto (index 1792) class admitted in all 4 frames, so it counts and is not exempt; Crowd022 (index 1557) lost its model call; hidden 18 bodies: 1557 and 1559..1575",
+   "kuluu": "submitted 24 including the Trust (act index 1792, kind pet); hidden 18 bodies: 1557 and 1559..1575, stable over 3 reads",
+   "sets_equal": true
+  }
+ },
+ "verdict": "matched: a Trust is counted and admitted by the budget like any other body on both clients, and pushes the 23rd crowd body out at limit 25. Only the local player is exempt (earlier rows).",
+ "not_covered": "A Trust that ranks last in call order was not staged (it spawns beside its owner). The reference exempt-test slot stays unidentified for other actor classes such as pets and NPC-class actors; they are untested.",
+ "cleanup": "Kuluu exited after /shutdown; reference pid 48538 stopped with reference_stop.py (port 54380); chars 9 and 10 positions saved in build/survey-67d9-p80/before.txt (zone 234); local slot 0 database reset by lock release"
+}

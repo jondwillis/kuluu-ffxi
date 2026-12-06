@@ -2776,7 +2776,7 @@
    "status": "matched",
    "bead": "kuluu-next-agai",
    "reason": "Trust Shantotto next to the player: both clients draw it at 25 and 50, and at 25 both hide Crowd023..040 (18) against Crowd024..040 (17) without a Trust. The Trust is not exempt; reference class admitted. Strict rank-last form not reached (Trust spawns on the player).",
-   "evidence": "docs/crowd-trust-exemption-survey-131d-w102-20261205.json (survey-131d-w102; reference xi-ref-modeldraw 4b0789e baseline, Kuluu e44bd642 build, local slot 0, synthetic crowd, game 30261102_0)",
+   "evidence": "docs/crowd-trust-exemption-survey-131d-w102-20261205.json (survey-131d-w102; reference xi-ref-modeldraw 4b0789e baseline, Kuluu e44bd642 build, local slot 0, synthetic crowd, game 30261102_0) | replicated on a second layout 2026-12-05: docs/crowd-trust-survey-67d9-p80-20261205.json (survey-67d9-p80; Kuluu 5c274689 build, spawnTrust(1019)); reference counter 41 to 42, Trust admitted, Crowd022 displaced; Kuluu hides the same 18 act indexes",
    "identity": "november-instrumented-modeldraw"
   }
  ]
