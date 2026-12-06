@@ -1,0 +1,42 @@
+{
+ "title": "Einherjar chamber expiry lines and event 3 re-entry row: paired observation",
+ "actor": "survey-67d9-p100",
+ "date": "2026-12-05",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "gap_owner": "kuluu-next-f6s0.27.69",
+ "bead": "kuluu-next-f6s0.27.69.2",
+ "bundle": "kuluu-next-4y3c",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "server": "ephemeral local lock slot 1 (client ports 57441,57440,57011,57012); EINHERJAR_ENABLED=true and EINHERJAR_TIME_LIMIT=2 by !exec on the reference GM line before the reservation; released at hand-back",
+  "game": "30261102_0",
+  "reference": "reference/xi-on-anything pin 4cb22de1, baseline profile, --accept-agreement, 1280x720, control port 54380",
+  "kuluu": "build/survey-67d9-p100/kuluu copied from target/debug/kuluu (built 20:40 on 2026-12-05, after the last Kuluu source commit 262007ef at 20:36), sha256 prefix b5347f58; menu-profile baseline, --chat-keep-visible",
+  "characters": "Shadecheck (7, reference) and Shadenative (8, Kuluu) on leased accounts jwref1102 and jwnat1102 copied into the local slot, level 99, ToAU Immortal Sentries completed by GM, placed at the Entry Gate in zone 78",
+  "frames": "build/survey-67d9-p100/f (scratch, not committed)"
+ },
+ "steps": [
+  "Trade a Smoldering Lamp to the Entry Gate (index 639), Confirm destination, pick Rossweisse's Chamber, trade the new Glowing Lamp, open event 3.",
+  "Kuluu: from the event 3 menu, walk Confirm re-entry conditions to the end, then answer Yes 40 s after the reservation.",
+  "Reference run 1: same walk, Yes 114 s after the reservation (inside the last 8 s of the 2 minute limit). Reference run 2: lockout var cleared with !exec player:setCharVar('[ein]lockout',0), new lamp, Yes 45 s after the reservation, no walk."
+ ],
+ "observations": {
+  "event3_reentry_conditions": "Both clients show three lines after the 8055-style menu row Confirm re-entry conditions: 'After visiting the testing grounds, one must wait 20 hours (Earth time) before he is granted access again.', 'This not only pertains to the chamber previously visited, but all areas within the testing grounds.', 'The amount of waiting time remaining before re-entry is permitted can be viewed by checking Hazhalm's Entry Gate.' (8109-8111), one Enter per line. The Proceed to Rossweisse's Chamber? menu then returns (rows Yes, Not yet, Confirm entry conditions, Confirm re-entry conditions, Confirm battle conditions); Up x3 puts the cursor on Yes in both. Same rows and text as event 2.",
+  "warning_8074": "Reference run 2 (inside at +45 s): chat mode 141 '----== Warning! ==----' then 'Your reservation of this chamber will end in 30 seconds.' Kuluu (inside at +50 s): chat_line log_mode 141 with the same text. Both arrive about 90 s after the reservation. The server ran the warning event while the first reference run was not yet inside, so run 1 showed none.",
+  "expiry_8071_8082": "Reference run 1 and 2 and Kuluu: chat mode 141 'The power of the glowing lamp has faded. You may no longer occupy this chamber.' (8071) then mode 142 'You obtain 0 ampoules of viscous therion ichor.' (8082) about 121 s after the reservation. The server log shows 'Expelling player', 'Chamber cleaned' and 'Releasing chamber'. The glowing lamp stays in the inventory in both clients.",
+  "event_4_and_return": "Kuluu received event 4 (event_start 524292) between 8071 and 8082 and a forced move to (498, -22, -226.5) at the Entry Gate. The reference client's player position after expiry was (498.042, -20.648, -226.011) in zone 78, the same spot (ground-corrected). The reference event 4 itself was not captured; both clients end up at the gate with no zone change.",
+  "warning_8075": "No 8075 line fired in either client with a 2 minute limit; only 8074 at 30 s before the end. 8075 stays unobserved.",
+  "lockout": "The server sets [ein]lockout (20 h) at entry. A second reservation by the same character fails until the variable is cleared; the cleared character reserved normally."
+ },
+ "not_reached": [
+  "Key item line 8059: needs event 3 reply p7 = 1 with p0 = 39, which LSB does not send. No cheap synthetic-provider route exists; filed kuluu-next-f6s0.27.69.5.",
+  "Warning 8075 (no trigger found with a 2 minute limit).",
+  "Reference event 4 (Kuluu event_start seen; reference event stream not captured)."
+ ],
+ "notes": [
+  "Reserving and entering inside 90 s lets the 30 s warning be seen; entering later than +91 s misses it.",
+  "!pos takes x z y order on the lock server: !pos 486 -226 -20 78 puts the character at the Entry Gate (client state x 486, y -20, z -226.1).",
+  "The reference trade list needs the lamp row = inventory slot - 1 when the slot list has gaps; reference_trade.py fails with 'no Commands row reached menu handover' when the player stands at the post-expiry spot (498, -20, -226): re-place first."
+ ],
+ "cleanup": "Both clients shut down; local slot 1, leases and the host reservation released at hand-back."
+}

@@ -2740,6 +2740,30 @@
    "bead": "kuluu-next-f6s0.27.69.2",
    "evidence": "docs/einherjar-conditions-survey-67d9-p95-20261205.json (survey-67d9-p95; local lock slot, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0) observations.cancel_value",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar event 3 Confirm re-entry conditions: three lines 8109-8111 and the Proceed menu returns (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/einherjar-expiry-survey-67d9-p100-20261205.json (survey-67d9-p100; local lock slot 1, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0) observations.event3_reentry_conditions",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar chamber 30 second reservation warning 8074 in chat mode 141 (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/einherjar-expiry-survey-67d9-p100-20261205.json (survey-67d9-p100; local lock slot 1, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0) observations.warning_8074",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Einherjar chamber expiry: 8071 faded line (mode 141), 8082 ichor line (mode 142) and return to the Entry Gate (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.69.2",
+   "evidence": "docs/einherjar-expiry-survey-67d9-p100-20261205.json (survey-67d9-p100; local lock slot 1, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0) observations.expiry_8071_8082 and event_4_and_return",
+   "identity": "november"
   }
  ]
 }

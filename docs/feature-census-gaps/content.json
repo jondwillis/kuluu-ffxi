@@ -1943,12 +1943,18 @@
    "owner_bead": "kuluu-next-f6s0.27.69",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: residual of survey-67d9-p95 2026-12-05; expiry (8074/8075/8071, event 4, 8082) not reached because both entries came after the 3 minute reservation timeout; 8059 needs event 3 reply p7=1 with p0=39, which LSB does not send; event 3 re-entry row not walked",
+   "state": "open: survey-67d9-p100 2026-12-05 paired the event 3 re-entry row, warning 8074 and expiry 8071/8082 with return to the gate (3 scorecard rows matched); remaining: key item line 8059 (needs event 3 reply p7=1 with p0=39, which LSB does not send), warning 8075 (no trigger with a 2 minute limit) and the reference event 4 stream",
    "residual_of": "content: Einherjar: chamber music, key item line 8059, re-entry, battle condition text, cancel value and reservation expiry after Glowing",
    "reachability": "lock-server synthetic provider, Hazhalm (78) einherjar-entry-hazhalm fixture; reserve and enter within 120 s with EINHERJAR_TIME_LIMIT=2 set before the reservation",
    "reason": "Branches not reached: chamber time warnings and expiry, key item line 8059, event 3 Confirm re-entry conditions.",
    "bundle": "kuluu-next-4y3c",
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "Einherjar event 3 Confirm re-entry conditions: three lines 8109-8111 and the Proceed menu returns (synthetic provider, not LSB-produced behaviour)",
+    "Einherjar chamber 30 second reservation warning 8074 in chat mode 141 (synthetic provider, not LSB-produced behaviour)",
+    "Einherjar chamber expiry: 8071 faded line (mode 141), 8082 ichor line (mode 142) and return to the Entry Gate (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "needs": "kuluu-next-f6s0.27.69.5",
+   "blocker_note": "No cheap synthetic route for the event 3 p7=1 reply; fixture Bead filed"
   },
   {
    "family": "content",
