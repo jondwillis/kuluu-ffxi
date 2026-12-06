@@ -1,0 +1,19 @@
+{
+ "actor": "impl-lv-w36",
+ "date": "2026-12-05",
+ "beads": ["kuluu-next-f6s0.77"],
+ "provenance": "synthetic provider (not LSB-produced behaviour); local server slot 1; character state set by UPDATE (zone 230, WAR 99 / WHM 49) then GM !changejob WAR 50",
+ "identity": {
+  "reference": "4cb22de1 baseline profile, game 30261102_0, build/reference-november, --skip-agreement, 1280x720, Surveythrr (charid 13)",
+  "kuluu": "origin/kuluu-main 209547b8 (contains 'Status sidebar: main job and Level lines in highlight blue'), detached worktree build/impl-lv-w36/wt, target/debug/kuluu sha256 99c6032a0a2d3bddaacae5dfc7b68e2358a9803d0e7aa6967e139e4e5a40d744, Surveythrn (charid 14), 2560x1440, fps cap 15"
+ },
+ "frames": "artifacts/impl-lv-w36/ (not tracked): 01-ref-war99_ref.png, 02-ref-war50-nosub_ref.png, 03-kuluu-war99_kuluu.png, 04-kuluu-war50_kuluu.png",
+ "states": ["WAR 99 / WHM 49", "WAR 50 / WHM 25 (a no-sub-job state was not reached: !changesjob rejects NON)"],
+ "observations": [
+  {"state": "WAR 99 / WHM 49", "ref": {"main_line_rgb": [58,160,214], "panel_level_rgb": [59,159,211], "sub_line_rgb": [213,210,216], "exp_next_rgb": [114,113,118]}, "kuluu": {"main_line_rgb": [61,153,203], "panel_level_rgb": [61,153,203], "sub_line_rgb": [232,235,242], "exp_next_rgb": [232,235,242]}},
+  {"state": "WAR 50 / WHM 25", "ref": {"main_line_rgb": [58,160,214], "panel_level_rgb": [59,160,211], "sub_line_rgb": [213,210,216]}, "kuluu": {"main_line_rgb": [61,153,203], "panel_level_rgb": [61,153,203], "sub_line_rgb": [232,235,242], "exp_next_rgb": [232,235,242]}}
+ ],
+ "result": "Main job line and Level N line are blue on both clients in both states (hue within about 10 per channel). Sub job line is white on both. EXP and NEXT Level lines (labels and values) are grey (about 114) in the reference but white in Kuluu: a remaining difference.",
+ "rows": {"blue_lines": "matched", "exp_next_grey": "different, needs-fix"},
+ "cleanup": "Reference PID 11155 stopped by reference_stop.py; Kuluu PID 29870 exited via /shutdown; two stray own reference launches stopped by PID (97893, 190); accounts_sessions row for account 1010 deleted on the private slot; slot 1 server and reference-port:54736 lease released."
+}

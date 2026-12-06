@@ -249,12 +249,11 @@
   {
    "family": "status",
    "scenario": "Status sidebar: main job line and Level number are blue",
-   "status": "different",
-   "bead": "kuluu-next-ucg3.9",
-   "evidence": "artifacts/parity-survey-61fc/w15/pairs/st1-crops.png",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.77",
+   "evidence": "docs/status-lv-line-colour-impl-lv-w36-20261205.json; artifacts/impl-lv-w36/ (not tracked); synthetic provider (not LSB-produced behaviour); reference 4cb22de1 baseline; Kuluu origin/kuluu-main 209547b8 sha256 99c6032a0a2d3bddaacae5dfc7b68e2358a9803d0e7aa6967e139e4e5a40d744",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws 'Lv99 Scholar' and 'Level 99' blue; Kuluu draws them white."
+   "reason": "Re-trial 2026-12-05 at WAR 99/WHM 49 and WAR 50/WHM 25: main job line and Level N line blue on both (Kuluu 61,153,203; reference 58,160,214); sub job line white on both."
   },
   {
    "family": "status",
@@ -1143,6 +1142,16 @@
    "bead": "kuluu-next-f6s0.64",
    "evidence": "docs/master-levels-vanabout-retrial-impl-mlvb-w32-20261205.json; artifacts/impl-mlvb-w32/ (not tracked); synthetic provider (not LSB-produced behaviour); local server slot 1; reference 4cb22de baseline game 30261102_0; Kuluu origin/kuluu-main 50dafe5d sha256 abeacac068a30446bb6fa5dfc78313461dad2f551ee9aca59a8ff8be0ab44217",
    "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status sidebar: EXP and NEXT Level lines draw grey",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.77",
+   "evidence": "docs/status-lv-line-colour-impl-lv-w36-20261205.json; artifacts/impl-lv-w36/ (not tracked)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the EXP and NEXT Level labels and values grey (about 114,113,118); Kuluu draws them white (232,235,242) at WAR 99 and WAR 50."
   }
  ]
 }
