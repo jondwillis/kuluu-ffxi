@@ -4055,6 +4055,25 @@
    "reason_class": "needs-fix",
    "reason": "The reference falls to the floor (y 5.5) at 13.5 and 14.8 yalm above it and settles either way at 15.3. Kuluu holds the asked y at all three, with its eye inside the ceiling rock. Same floorless-hold threshold defect as kuluu-next-9wsn.1.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Yahse Hunting Grounds ground poses near the mos1 base (-455,-3,366) and (-456,-2.5,363), clouds and sunshine: ambient cloud under canopy",
+   "status": "matched",
+   "identity": "november",
+   "bead": "kuluu-next-we3d",
+   "evidence": "docs/yahse-cloud-survey-131d-w115-20261205.json",
+   "reason": "Both clients show the same clearing, actors and canopy at the first pose and tree-interior views at the second. No cloud sprite is visible in either client, so the cloud row stays unpaired. Evidence only covers the ground scene."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Yahse Hunting Grounds airborne !pos -449 -45 363 260: player height after the move",
+   "status": "different",
+   "identity": "november",
+   "bead": "kuluu-next-dwfc.5.7.1",
+   "evidence": "docs/yahse-cloud-survey-131d-w115-20261205.json",
+   "reason": "The reference player ends on the floor (y -1.2). Kuluu stays at y -45 on the canopy top. The cause is unknown: gravity, floor snap, or a server packet difference.",
+   "reason_class": "undecided"
   }
  ]
 }

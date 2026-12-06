@@ -1,0 +1,33 @@
+{
+  "actor": "survey-131d-w115",
+  "date": "2026-12-05",
+  "bead": "kuluu-next-we3d",
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "server": "local slot 2 on MacBookPro.lan, characters Surveyfour (reference) and Surveyfoun (Kuluu)",
+  "clients": "reference baseline (build/reference-november, game 30261102_0); Kuluu build/survey-131d-w109/kuluu-bin; reference control port 54871, Kuluu key-drive 54362 (leased)",
+  "settings": "!addtime 1938 then !setweather 2 in zone 230, then zone 260 by !pos; Vana clock read 6:53 to 7:27 on both clients; weather re-sent in zone 260 (CLOUDS, then SUNSHINE, then CLOUDS)",
+  "gm_note": "!pos takes x y z zone only; a fifth argument is read as a player name ('Player named \"2\" not found'). The rotation byte of the w113 candidate poses cannot be sent, so the client keeps heading 0 (east).",
+  "poses": [
+    {
+      "pos": "!pos -455.09 -3.0 366.35 260",
+      "weather": "2 (clouds)",
+      "result": "Both clients stand in the same jungle clearing with the same actors (Jungle Baelfyr, Monstrosiraptor) and no cloud sprite in view. Reference frame build/survey-131d-w115/cap/c2_ref.png, Kuluu c2_kuluu.png. A second Kuluu frame with camera pitch -0.27 (c3_kuluu.png) shows only canopy. The reference camera pitch was not changed (the pitch loop diverged here in w113).",
+      "paired": "ground scene alike; cloud not seen in either client"
+    },
+    {
+      "pos": "!pos -456.01 -2.5 363.46 260",
+      "weather": "1 then 2",
+      "result": "Both cameras sit inside tree geometry (p2_w1_*.png, p2_w2_*.png), alike in layout; no cloud visible in either client under sunshine or clouds. compare of x read back equal on both clients (tol 0.2).",
+      "paired": "scene alike; cloud not seen in either client"
+    },
+    {
+      "pos": "!pos -449 -45 363 260",
+      "weather": "2",
+      "result": "Reference player was placed on the floor (position x -449.031, z 362.622, y(zone) -1.234); Kuluu player stayed at y -45 on top of the canopy and the camera showed sky and canopy top (a1_kuluu.png). Reference frame a1_ref.png looks down on the floor from the canopy underside. The cloud is not visible in either frame.",
+      "paired": "not paired: the clients disagree on the airborne pose (kuluu-next-dwfc.5.7.1)"
+    }
+  ],
+  "golden": "none recorded: no deciding state path exists for a cloud sprite, and the position path is not evidence for the cloud row. A trial golden written during the run was deleted.",
+  "verdict": "The mos1 cloud was not seen in either client at either close ground pose or the above-canopy probe. The cloud-drift factor stays unpaired. Next step: draw-log or effect_draws read of the 0x56 batch at the base, since pixels cannot show the cloud under canopy shade.",
+  "cleanup": "!setweather 0, !addtime 0 sent; clients ended by /shutdown and both PIDs confirmed gone; local slot 2 released; account, port and key-drive leases and the host reservation released"
+}

@@ -1525,19 +1525,17 @@
    "owner_bead": "kuluu-next-dwfc.5.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w45 2026-12-02: Qufim hub pose paired from a downward camera, cloud drift not tested; Yahse mos1 skipped (weather gate, lock bundle 8nbt) | Earlier: open: not reached 2026-12-02 survey-fx2; needs clouds or sunshine in Yahse 260 | survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Yahse !pos -449 -2 363 260 shows forest canopy and no sky in either client; unpaired, needs an open-sky Yahse pose.",
+   "state": "\"partial: survey-f8a8-w45 2026-12-02: Qufim hub pose paired from a downward camera, cloud drift not tested; Yahse mos1 skipped (weather gate, lock bundle 8nbt) | Earlier: open: not reached 2026-12-02 survey-fx2; needs clouds or sunshine in Yahse 260 | survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Yahse !pos -449 -2 363 260 shows forest canopy and no sky in either client; unpaired, needs an open-sky Yahse pose. | survey-131d-w115 2026-12-05, synthetic provider (not LSB-produced behaviour): ground poses -455.09 -3.0 366.35 and -456.01 -2.5 363.46 under clouds and sunshine show no cloud in either client; above-canopy probe unpaired, the reference lands on the floor (kuluu-next-dwfc.5.7.1). Cloud row still unpaired.\"",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Batched 0x56 cloud' (survey-f8a8-w26)"
    },
-   "scorecard_rows": [
-    "world-render: Qufim Island hub pose (-116,-2,428) ground view: dark terrain under the character alike"
-   ],
+   "scorecard_rows": "[\"world-render: Qufim Island hub pose (-116,-2,428) ground view: dark terrain under the character alike\", \"world-render: Yahse Hunting Grounds ground poses near the mos1 base (-455,-3,366) and (-456,-2.5,363), clouds and sunshine: ambient cloud under canopy\"]",
    "needs": "kuluu-next-we3d",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json",
+   "evidence": "docs/yahse-cloud-survey-131d-w115-20261205.json",
    "bundle": "kuluu-next-8nbt",
-   "blocker_note": "Yahse pose shows forest canopy in both clients; an open-sky pose is tracked by we3d"
+   "blocker_note": "No cloud sprite visible in either client at close Yahse ground poses; a draw-log or effect_draws read of the 0x56 batch is the next route (kuluu-next-we3d)"
   },
   {
    "family": "world-render",
