@@ -1,0 +1,22 @@
+{
+ "actor": "survey-131d-w108",
+ "date": "2026-12-05",
+ "gap": "status: Status > Master Levels: highlight-0x061 variant with a party of two, focused row checked per frame",
+ "bead": "kuluu-next-f6s0.27.2",
+ "provenance": "synthetic provider (not LSB-produced behaviour); local server slot 0; fixture master-level-highlight-0x061 via !inject on both clients (a second inject made while the Status page was open, as the reference only updates its panel then)",
+ "identity": {
+  "reference": "4cb22de1 baseline profile, game 30261102_0, build/reference-november, --skip-agreement, 1280x720",
+  "kuluu": "detached worktree of main 2ad68d1e, target/debug/kuluu sha256 e45f2ba013b32c822e41b59107ee5b231d6e1a43791736ac42f8ac378f208700, menu-profile baseline, fps cap 15",
+  "zone": 230,
+  "characters": "Surveysixr (ref, charid 20), Surveysixn (kuluu, charid 21), both level 99 WAR"
+ },
+ "party": "Kuluu client sent /pcmd add Surveysixr; reference /join; accounts_parties rows for charids 20 and 21 share partyid 21; both clients draw a two-row Party list",
+ "frames": "build/survey-131d-w108/cap/ (not tracked): b-status, c-ml-row, d-ml-enter, e-down",
+ "observations": [
+  {"step": "Status, cursor on Master Levels (c-ml-row)", "result": "matched", "observed": "Both: Master Levels row focused, help 'View all master levels achieved so far.', left panel M.Level 10 in highlight blue, Exemplar Points 4,999 and Next M.Level 5,000 grey, full pink gauge, Party list with two members. Kuluu wraps Exemplar Points to two lines in its narrower panel (typography within tolerance)."},
+  {"step": "Enter on Master Levels (d-ml-enter)", "result": "matched", "observed": "Both open a Master Levels window with title bar and empty body; panel unchanged."},
+  {"step": "Escape then Down (e-down)", "result": "matched", "observed": "Both move the focus to Combat Skl. with help 'View current combat skills.'; panel keeps the master lines."}
+ ],
+ "not_covered": "Party Master Level Sync restriction behaviour (0x0DD/0x0DF readers) and per-job mastery rows (kuluu-next-f6s0.78) are not exercised by this fixture.",
+ "cleanup": "Both clients exited by /shutdown (sockets closed, no owned process left); local slot 0 released; ports and host reservation released at hand-back."
+}
