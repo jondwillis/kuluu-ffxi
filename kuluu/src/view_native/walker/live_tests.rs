@@ -2183,3 +2183,105 @@ fn north_san_doria_platform_first_query_matches_reference_push() {
         "first query push differs from the reference: {at:?}"
     );
 }
+
+/// Bastok Mines seed at true height 4.0153 over the deferred 4.024 floor, idle (kuluu-next-0cy.17).
+/// The reference is pushed to (-9.8, -30.71) at height 3.93 on the first frames and holds there.
+#[test]
+fn bastok_mines_idle_seed_settles_on_the_sill_without_oscillation() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let geom = zone_collision(&root, 234);
+    let mut state = Walker::default();
+    let mut at = (-9.8, -31.2, -4.0153);
+    let trace = reference_ticks(&geom, &mut state, &mut at, (0.0, 0.0), 0.0, 240);
+    assert!(
+        (at.1 + 30.71).abs() < 0.03 && (-at.2 - 3.93).abs() < 0.03,
+        "idle seed did not settle on the 3.93 sill at y -30.71: {at:?}"
+    );
+    for window in trace[trace.len() - 120..].windows(2) {
+        let (a, b) = (window[0].0, window[1].0);
+        assert!(
+            (a.0 - b.0).abs() < 1e-3 && (a.1 - b.1).abs() < 1e-3 && (a.2 - b.2).abs() < 1e-3,
+            "settled idle walker moves: {a:?} -> {b:?}"
+        );
+    }
+}
+
+/// North San d'Oria seed at true height 2.0 on the platform, idle. The first frame matches the
+/// reference push to (32.4349, 6.3597) at 2.1992.
+#[test]
+fn north_san_doria_idle_platform_seed_is_pushed_off_the_platform() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let geom = zone_collision(&root, 231);
+    let mut state = Walker::default();
+    let mut at = (31.8, 6.4, -2.0);
+    let trace = reference_ticks(&geom, &mut state, &mut at, (0.0, 0.0), 0.0, 4);
+    let ((x, y, z), _) = trace[1];
+    assert!(
+        (x - 32.4349).abs() < 0.002 && (y - 6.3597).abs() < 0.002 && (z + 2.1992).abs() < 0.002,
+        "first frame differs from the reference push: {:?}",
+        trace[1]
+    );
+}
+
+/// The reference keeps falling at the pushed point: 2.1992, 1.8716, 1.4206 (the next frame also
+/// moves to (32.6559, 6.5807)), then 0.0 and the 0.3008 lip. Only the 0.0 floor lies in that
+/// column. Kuluu settles back on 2.0 at the pushed point, because a grounded walker that has
+/// not moved keeps its height without a query and the contact solver offers a 2.0 surface there.
+/// Which of the two the reference lacks is not yet observed.
+#[test]
+#[ignore = "kuluu-next-0cy.17: Kuluu holds 2.0 at the pushed point where the reference falls to 0.0"]
+fn north_san_doria_idle_platform_seed_falls_to_the_lower_floor() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let geom = zone_collision(&root, 231);
+    let mut state = Walker::default();
+    let mut at = (31.8, 6.4, -2.0);
+    let trace = reference_ticks(&geom, &mut state, &mut at, (0.0, 0.0), 0.0, 240);
+    let last = -trace.last().unwrap().0 .2;
+    assert!(
+        last.abs() < 0.02 || (last - 0.3008).abs() < 0.02,
+        "did not land on the lower floor: {last}"
+    );
+}
+
+/// Walks +x into the void edges of zone 230 at (7.5, -110.5) (void from x 7.0, floor 1.4 below
+/// zero) and (31.5, -91.5) (void from 31.0, floor 2.2 below zero). The reference advances 0.17 per
+/// 30 Hz frame, then alternates two positions every frame with constant height:
+/// 6.6622/6.8322 and 30.9958/31.1658. Kuluu alternates every second 60 Hz tick, which is the
+/// same terrain frame cadence, within 0.01 of those positions.
+#[test]
+fn south_san_doria_void_edges_hold_a_two_frame_limit_cycle() {
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let geom = zone_collision(&root, 230);
+    for (void_x, y0, floor_h, cycle) in [
+        (7.0f32, -110.5f32, -1.4f32, (6.6622f32, 6.8322f32)),
+        (31.0, -91.5, -2.2, (30.9958, 31.1658)),
+    ] {
+        let mut state = Walker::default();
+        let mut at = (void_x - 2.5, y0, -floor_h);
+        let trace = reference_ticks(&geom, &mut state, &mut at, (1.0, 0.0), RUN, 150);
+        let tail = &trace[trace.len() - 40..];
+        let (mut low, mut high) = (false, false);
+        for ((x, _, z), _) in tail {
+            low |= (x - cycle.0).abs() < 0.01;
+            high |= (x - cycle.1).abs() < 0.01;
+            assert!(
+                (x - cycle.0).abs() < 0.01 || (x - cycle.1).abs() < 0.01,
+                "void {void_x}: x {x} is off the reference cycle {cycle:?}"
+            );
+            assert!(
+                (-z - floor_h).abs() < 0.07,
+                "void {void_x}: height {} left the floor {floor_h}",
+                -z
+            );
+        }
+        assert!(low && high, "void {void_x}: no alternation in {tail:?}");
+    }
+}
