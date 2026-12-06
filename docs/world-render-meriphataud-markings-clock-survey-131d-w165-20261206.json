@@ -1,0 +1,19 @@
+{
+ "actor": "survey-131d-w165",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-fk50.15.1",
+ "label": "synthetic provider (not LSB-produced behaviour): clock GM-staged with !addtime",
+ "fixture": "Meriphataud Mountains [S] (97) Indescript Markings, entity 17175343, position (-358.657, -8.012, 98.512), LSB data/zones/meriphataud_mountains_s/npcs.yaml look standard model 52. Zone.lua onGameHour: DISAPPEAR at Vana 17:00, NORMAL at 07:00 (visible 07:00 to 17:00). Local slot 0, reference 4cb22de1 baseline, game 30261102_0, Kuluu --graphics-profile saved, characters Surveyfivr and Surveyfivn.",
+ "method": "scripts/pair_drive.py script, one file per leg. Leg 1: !pos beside the NPC, !addtime 1907 (Vana 06:50), 14 paired captures across 07:00. Leg 2: !pos at 2 yalms, !addtime 3064 (Vana 16:50), 16 paired captures across 17:00. Status read back with a server !exec line. Reference entity list read with state path entities[name=Indescript Markings].",
+ "readbacks": {
+  "start": "st=2 h=17 (hidden)",
+  "after_07:00": "st=0 h=8",
+  "after_17:00": "st=2 h=17",
+  "reference_entities": "entity listed at 07:36 and 17:xx with all-zero look; the list did not drop it at st=2, so presence is read from the status line, not the list"
+ },
+ "frames": "build/survey-131d-w165/f (not in Git), contact sheets sheetA_*.png, sheetB_*.png",
+ "result": "Neither client draws a mesh or label for the actor in the shown or hidden state. Frame changes across the boundary come only from lighting and weather.",
+ "verdict": "matched (nothing drawn in both clients, both boundary legs)",
+ "finding": "All LSB hour-gated NPCs found (Valkurm qm2 model 50, Markings model 52, RSE qm1 model 52, Boyahda qm2, Beaucedine pond and Beadeaux qm1 are weather-gated) use invisible qm models. A drawn time-gated actor needs the Mhaura sign flip or Lower Jeuno lamp routes.",
+ "cleanup": "!addtime 0 and SetTimeOffset(0) sent, /shutdown both clients (ports closed), local slot 0 released, host reservation released"
+}

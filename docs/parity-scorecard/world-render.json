@@ -4618,6 +4618,16 @@
    "reason_class": null,
    "reason": "survey-131d-w162 2026-12-06, synthetic provider (not LSB-produced behaviour): qm2 status read 2 at 07:xx and 0 at 18:xx after a paired !addtime crossing 18:00. Both clients drew no mesh or label for the all-zero-model actor in either state at three poses. The 05:00 leg and a drawn time-gated prop remain open.",
    "evidence": "docs/world-render-valkurm-qm2-clock-survey-131d-w162-20261206.json; ref 4cb22de1 baseline game 30261102_0"
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Meriphataud Mountains [S] Indescript Markings hour-gated actor (visible 07:00 to 17:00) draws nothing in either client",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.1",
+   "reason_class": null,
+   "reason": "survey-131d-w165 2026-12-06, synthetic provider (not LSB-produced behaviour): entity 17175343 (model 52) read st=2 at Vana 17:xx, st=0 at 07:36 to 08:xx after a paired !addtime crossing 07:00, and st=2 at 17:xx after a second crossing of 17:00. The reference entity list holds it while shown. Both clients drew no mesh or label in either state at 3.5 and 2 yalms. Both legs paired; the actor has an invisible qm model, so no drawn time-gated actor is captured yet.",
+   "evidence": "docs/world-render-meriphataud-markings-clock-survey-131d-w165-20261206.json; ref 4cb22de1 baseline game 30261102_0"
   }
  ]
 }
