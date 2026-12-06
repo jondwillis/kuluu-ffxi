@@ -1,0 +1,14 @@
+{
+ "name": "mog-house-layout-menu-rmlo1",
+ "specs": [
+  "menu_stack.top.title"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796551409,
+ "ref": {
+  "menu_stack.top.title": "rmlo1"
+ },
+ "ref_missing": []
+}

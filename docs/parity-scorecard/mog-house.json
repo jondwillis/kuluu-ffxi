@@ -933,6 +933,33 @@
    "evidence": "docs/event-vm-opcodes-and-alliance-retrial-survey-67d9-p109-20261206.json scenario moghouse-menu-0x85; ref pin 4cb22de1 baseline game 30261102_0; Kuluu target/debug/kuluu built 2026-12-05 22:46, baseline menus, Minimum 30 FPS; local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour); survey-67d9-p109 2026-12-06",
    "reason": "After the Moogle talk both clients show Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, Remodel with the help line 'Check all items in your Mog Safe and other storage systems.'. Layout from the menu gives the overhead view with Layout, Remove All, Back, the help 'Place a piece of furniture in your Mog House.' and the Moogle line about placing furnishings. Camera zoom differs slightly, inside tolerance. Open Mog and visitor states not run.",
    "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Event-opened Mog House menu in the Open Mog state: Close Mog label, help line, dim Layout row, remembered cursor",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67",
+   "evidence": "docs/event-vm-mog-house-menu-states-paired-survey-131d-w164-20261206.json; ref pin 4cb22de1 baseline game 30261102_0; Kuluu target/debug/kuluu sha256 895d5bdb4025 baseline menus 30 FPS; local lock slot 1 chars Shadecheck/Shadenative (synthetic provider, not LSB-produced behaviour); survey-131d-w164 2026-12-06",
+   "reason": "Both clients show Close Mog with help 'Close your Mog House to visitors.' and Layout dim; Enter on dim Layout keeps the menu open. The reference title box clips 'Close Mog House'; Kuluu does not (inside tolerance).",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Moogle talk by a visitor in another player's open Mog House opens no menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67",
+   "evidence": "docs/event-vm-mog-house-menu-states-paired-survey-131d-w164-20261206.json; ref pin 4cb22de1 baseline game 30261102_0; Kuluu target/debug/kuluu sha256 895d5bdb4025 baseline menus 30 FPS; local lock slot 1 chars Shadecheck/Shadenative (synthetic provider, not LSB-produced behaviour); survey-131d-w164 2026-12-06",
+   "reason": "Reference and Kuluu visitors both target the Moogle; Enter clears the target and opens no menu. Run in both host and visitor directions.",
+   "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Layout row of the event-opened Mog House menu opens the rmlo1 layout menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67",
+   "evidence": "docs/event-vm-mog-house-menu-states-paired-survey-131d-w164-20261206.json; ref pin 4cb22de1 baseline game 30261102_0; Kuluu target/debug/kuluu sha256 895d5bdb4025 baseline menus 30 FPS; local lock slot 1 chars Shadecheck/Shadenative (synthetic provider, not LSB-produced behaviour); survey-131d-w164 2026-12-06",
+   "reason": "Reference menu_stack title is rmlo1 after Layout; Kuluu shows the same overhead Layout menu (p109 frames). Kuluu has no menu_stack readout for it.",
+   "identity": "november"
   }
  ]
 }

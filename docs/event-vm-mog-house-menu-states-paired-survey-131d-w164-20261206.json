@@ -1,0 +1,38 @@
+{
+ "date": "2026-12-06",
+ "worker": "survey-131d-w164",
+ "bead": "kuluu-next-f6s0.67",
+ "gap": "mog-house: Event opens the Mog House menu (event opcode 0x85), or the layout menu in one state",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "reference": "pin 4cb22de1, baseline profile, game 30261102_0, control port 54464",
+  "kuluu": "target/debug/kuluu sha256 895d5bdb4025 (built 2026-12-05 23:18), --menu-profile baseline, Minimum 30 FPS, key-drive 55464",
+  "server": "local lock-server slot 1 (copy of xi-trial), chars 7 Shadecheck (reference) and 8 Shadenative (Kuluu), zone 230, chars.moghouse = own charid; slot reset on release"
+ },
+ "cases": [
+  {
+   "id": "open-mog-state",
+   "setup": "Own Mog House, Moogle talk, Down x5 to Open Mog, Enter, Escape, talk again, Up to Layout, Enter.",
+   "reference": "Row flips to Close Mog with help 'Close your Mog House to visitors.'; after reopening the cursor is remembered on Close Mog; Layout row is dim; its help is 'Rearrange the furniture in your Mog House.' and Enter on it keeps the menu open. Reference menu_stack title 'myroom'. Reference title box clips 'Close Mog House' to 'House Clos'.",
+   "kuluu": "Same rows and order, same help line, label Close Mog, Layout dim, cursor remembered, Enter on dim Layout keeps the menu open. Title box shows 'Close Mog House' unclipped. Kuluu menu_stack is empty for this menu (readout gap, not a behaviour difference).",
+   "result": "matched",
+   "frames": "a1..a3, b1, b2, c1, c2 in build/survey-131d-w164/f (git-ignored)"
+  },
+  {
+   "id": "visitor-moogle-state",
+   "setup": "Party formed outside ('/pcmd add' and '/join'), host inside own house with Open Mog (partyflag 516), visitor moved in by GM !exec player:visitMogHouse(host, Fulchia). Role A: reference host, Kuluu visitor. Role B: Kuluu host, reference visitor.",
+   "reference": "Visitor targets the Moogle (control target by name, id 17719437, index 141; Tab first picks the host). Enter clears the target and no menu opens; menu_stack depth 0 (frames rv3, rv4, rv5).",
+   "kuluu": "Visitor Tab selects the Moogle (target id 17719437). Enter clears the target; no menu opens, input_mode stays world (frames vk2..vk4).",
+   "result": "matched (no Moogle menu for a visitor on either side). Roles were run in both directions, one pair per direction.",
+   "caveat": "Kuluu showed no Target box in the first frame after Tab and the box appeared later; not scored."
+  },
+  {
+   "id": "layout-row-is-rmlo1",
+   "setup": "Reference own Mog House, Moogle talk, Up to Layout, Enter.",
+   "reference": "menu_stack top title 'rmlo1' (golden docs/trial-goldens/mog-house-layout-menu-rmlo1.json). The Layout row of the 'myroom' menu opens the rmlo1 layout menu, so the gap's layout-menu state is the Layout row path.",
+   "kuluu": "Layout frames paired in p109 (docs/event-vm-opcodes-and-alliance-retrial-survey-67d9-p109-20261206.json); Kuluu menu_stack has no readout for it.",
+   "result": "matched"
+  }
+ ],
+ "fixture_note": "Reference first-talk event 30023 played once on char 7 (Enter x about 60, my loop also opened Storage and Mog Safe, closed with Escape). Kuluu char 8 walked into its house with numpad4 held after !pos 162.8 -2 163; key 'a' does not strafe in Kuluu. Both clients exited by /shutdown, local slot 1 released and removed; slot database is discarded, so no chars restore is needed."
+}
