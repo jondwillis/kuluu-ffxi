@@ -1,0 +1,27 @@
+{
+ "worker": "survey-131d-w119",
+ "date": "2026-12-06",
+ "host": "MacBookPro (local lock-server copy, slot 1, ports 57441,57440,57011,57012); synthetic provider fixture dremi-talk-9700-9704 at e884fa42 (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pinned baseline via run-reference.py, game 30261102_0, control port 54620",
+  "kuluu": "build/survey-131d-w117/kuluu-bin (main aa9aaf27), --menu-profile baseline --chat-keep-visible, fps cap 15",
+  "pair": "Shadecheck (charid 7, reference) and Shadenative (charid 8, Kuluu), zone 289 (-10,-34,-457)"
+ },
+ "members": [
+  {
+   "id": "Escha Ru'Aun Vorseal activation on zone entry and free reactivation after expiry",
+   "setup": "vsScen 7, vsReset 1, Talk Dremi through the intro on both clients (first Talk applies the lazy wrap). Menu purchase skipped: vsBought set directly with player:setCharVar('vsBought',1) (purchase lines already matched, p87). Then !zone 288, !zone 289, wait 30 s.",
+   "reference": "vorsealWrapped true after the first Talk. vsBought reads 1 after the zone hop. No 'The vorseal begins to glow softly.' line and no status 602 30 s after re-entry.",
+   "kuluu": "Same: no glow line, no icon. Server-side state is identical for both clients, so there is nothing to compare.",
+   "control": "!exec xi.zones.Escha_RuAun.Zone.onZoneIn(player,288) called by hand: glow line printed on the reference chat log and hasStatusEffect(602) true. The wrapper is correct; player:timer works (TIMER_OK printed).",
+   "cause": "The server calls the onZoneIn function it captured at zone load, not the zoneTable field. Replacing the field later (the lazy wrap) never runs on zone-in.",
+   "frames": "build/survey-131d-w119/cap/s3, a1 to a5, direct (git-ignored)",
+   "verdict": "not paired. Fixture Bead kuluu-next-f6s0.27.17.8 (hook before zone load, e.g. a Zone.lua overlay)"
+  }
+ ],
+ "incidents": [
+  "Dremi target index is 751 (id & 0xfff), not the 16-bit value of a guess; the first Kuluu talk with a wrong index produced only a name_extraction_miss line.",
+  "run-reference.py wrapper (PID 5491) outlived the reference's /shutdown; ended by PID with SIGTERM, then zombie only."
+ ],
+ "restored": "Both clients exited by /shutdown (kuluu-bin gone, key-drive and agent socket closed, reference wrapper PID 5491 ended); local slot 1 released with database reset; leases and reservation released at hand-back."
+}
