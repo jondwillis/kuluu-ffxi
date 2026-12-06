@@ -1119,11 +1119,11 @@
    "evidence": "docs/dynamis-divergence-survey-131d-w139-20261205.json",
    "triage": {
     "fixture_group": "trial-instance-content",
-    "reachable_on_xi_trial": "unknown: Dynamis-Divergence zones and solo entrance not verified in scripts.",
-    "staging": "Eligible mission state.",
+    "reachable_on_xi_trial": "synthetic: entrance actors Enigmatic Footprints in zones 230/234/239/243 are staged by the synthetic provider (no LSB script exists for them).",
+    "staging": "python3 scripts/synthetic_provider.py place <char> dynamis-divergence-entrance-footprints; no mission state needed (overlay).",
     "kuluu_state": "absent",
-    "provider": "not-yet-producible (entrance NPC unidentified)",
-    "client_contract": "Not established statically."
+    "provider": "event-overlay fixture dynamis-divergence-entrance-footprints (kuluu-next-f6s0.27.82)",
+    "client_contract": "Static recomp triage survey-e1c4-wl: generic event plus zone change; paired survey-131d-w80 matched menu, pages, query and zone 294-297."
    },
    "scorecard_rows": [
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
@@ -1138,8 +1138,7 @@
     "content: Dynamis-Divergence entrance menu title with city parameter 4 or more (synthetic provider)",
     "content: Dynamis-Divergence entrance Definitely!: arrival position in zones 294-297 as the overlay places it (zone 294 at x 0, y 0, z 2; synthetic provider)"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wl (70b415f8, pin 4cb22de, game 30261102_0): the client has no dedicated path; entry is a generic event plus zone change (zones 230/234/239/243 entrance actors).",
-   "triage.provider": "event-overlay fixture dynamis-divergence-entrance-footprints (kuluu-next-f6s0.27.82)"
+   "resolution_reason": "Static recomp triage survey-e1c4-wl (70b415f8, pin 4cb22de, game 30261102_0): the client has no dedicated path; entry is a generic event plus zone change (zones 230/234/239/243 entrance actors)."
   },
   {
    "family": "content",
