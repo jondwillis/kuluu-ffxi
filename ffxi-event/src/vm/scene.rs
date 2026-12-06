@@ -16,6 +16,22 @@ use scheduler::{RequestRejection, Scheduler, SchedulerLink, TagStatus, TaskBody,
 pub const EVENT_COORD_UNITS: f32 = 1000.0;
 pub const EVENT_HEADING_UNITS: f32 = 4096.0;
 pub const EVENT_SPEED_SCALE: f32 = 0.1;
+/// Movement speed of a new actor context, in authored MainSpeed units.
+///
+/// Reference actor-context setup stores speed 5.0, the value that 0x32 gives
+/// for operand 50. A MOVE with no earlier 0x32 walks at this speed. See
+/// docs/event-actor-initial-speed-observations.json.
+pub const INITIAL_ACTOR_SPEED: i32 = 50;
+
+impl Default for super::ActorMovement {
+    fn default() -> Self {
+        Self {
+            position: None,
+            speed: INITIAL_ACTOR_SPEED,
+        }
+    }
+}
+
 /// Persistent task slots per actor, including unused records.
 const REQUEST_STACK_LIMIT: usize = 16;
 const OP_SPEED: u8 = 0x32;
@@ -2050,3 +2066,6 @@ mod completion_tests;
 
 #[cfg(test)]
 mod forecast_tests;
+
+#[cfg(test)]
+mod initial_speed_tests;

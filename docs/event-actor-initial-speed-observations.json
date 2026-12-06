@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-dwfc.5.1.1",
+  "scope": "Initial movement speed of an event actor context, the player MOVE 0x1F poll, and the zone 80 event 175 stall it caused in Kuluu.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "generated_build": "build/reference-november/generated (build 2026-11-02)",
+    "retail_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "method": "Static reading of the pinned recompiled instruction listing. No client launch, trial or measurement."
+  },
+  "context_setup": {
+    "records": "Setup resets all 16 task records. Each wait timer becomes negative one, which agrees with docs/event-motion-ownership-observations.json wait_sleep.initialization.",
+    "speed": "Setup stores 5.0 in the actor movement speed and in the adjacent second speed value. No event opcode runs first.",
+    "scale": "Opcode 0x32 stores its operand times one-tenth in the same speed field. Speed 5.0 is the value of operand 50.",
+    "scope": "The setup is per actor context. Its callers were not traced, so player-context use is inferred from the stall fix."
+  },
+  "move_poll": {
+    "gate": "MOVE 0x1F case 1 reads a global movement gate. When the gate is clear, the poll copies the goal to actor work and advances.",
+    "interpolation": "When the gate is set, the step is frame delay times speed times a constant. A step that reaches the goal copies the goal and advances. A shorter step moves toward the goal and stays on the poll.",
+    "zero_speed": "With the gate set and speed zero, a positive distance never closes. The poll stays on its instruction."
+  },
+  "kuluu_difference": {
+    "before": "ActorMovement defaulted to speed 0. A MOVE with no earlier 0x32 never arrived.",
+    "zone_80_event_175": "Zone block tag 154 runs 0x59, 0x79 and two MOVE pairs with no 0x32. Its player walk holds the equal-priority highest slot. Tag 27, requested behind it by director 0x10502ac tag 9, never runs. The director stays on 0x29, so the scene stops after the third Mayakov line.",
+    "after": "ActorMovement defaults to INITIAL_ACTOR_SPEED (50 authored units). The offline harness plays 22 frames to Ended.",
+    "reason_class": "needs-fix"
+  },
+  "evidence_locators": {
+    "note": "Guest addresses in the 30261102_0 image. They locate evidence only and are not a Kuluu contract.",
+    "context_setup": "0x100bd1a0; speed store at 0x100bd2bc; generated/all/funcs_012.c",
+    "speed_opcode_0x32": "0x100b5a10; generated/all/funcs_012.c",
+    "move_0x1f": "0x100b2ea0; gate read at 0x100b2eca, snap branch at 0x100b300c; generated/all/funcs_012.c"
+  },
+  "unverified": [
+    "The meaning and live value of the global movement gate. Kuluu always interpolates.",
+    "The second speed value at context setup and its consumers.",
+    "A paired zone 80 event 175 trial against the reference."
+  ]
+}
