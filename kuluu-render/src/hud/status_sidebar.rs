@@ -53,6 +53,8 @@ impl Plugin for StatusSidebarPlugin {
 pub struct StatusSidebarModel {
     pub name: String,
     pub job: String,
+    /// The support job line, empty when no support job is set.
+    pub sub_job: String,
     /// Label and value of each line under the job line.
     pub lines: [(&'static str, String); VALUE_LINES],
     pub level: String,
@@ -91,15 +93,15 @@ pub(crate) fn job_line(jobs: Option<crate::snapshot::SelfJobs>) -> String {
     }
 }
 
-/// The sidebar's job text: one 'Lv99 Blue Mage' line per job, the support
-/// job on a second line, as the reference shows it (kuluu-next-u0c9). The
-/// level is right-aligned in two places, which also gives 'Lv 2 Monk'.
+/// The sidebar's main and support job lines, each 'Lv99 Blue Mage', as the
+/// reference shows them (kuluu-next-u0c9). The level is right-aligned in two
+/// places, which also gives 'Lv 2 Monk'.
 fn sidebar_job_text(
     jobs: Option<crate::snapshot::SelfJobs>,
     text: &super::status_text::StatusText,
-) -> String {
+) -> (String, String) {
     let Some(jobs) = jobs else {
-        return "Lv —".to_string();
+        return ("Lv —".to_string(), String::new());
     };
     let line = |job: u8, level: u8| {
         let abbrev = super::status_panel::job_abbrev(job);
@@ -107,11 +109,12 @@ fn sidebar_job_text(
         format!("Lv{level:>2} {name}")
     };
     let main = line(jobs.main, jobs.main_level);
-    if jobs.sub == 0 {
-        main
+    let sub = if jobs.sub == 0 {
+        String::new()
     } else {
-        format!("{main}\n{}", line(jobs.sub, jobs.sub_level))
-    }
+        line(jobs.sub, jobs.sub_level)
+    };
+    (main, sub)
 }
 
 pub fn status_sidebar_model(
@@ -120,6 +123,7 @@ pub fn status_sidebar_model(
 ) -> StatusSidebarModel {
     let me = crate::snapshot::resolve_self(&snap.party, snap.self_char_id);
     let jobs = crate::snapshot::self_jobs(snap);
+    let (job, sub_job) = sidebar_job_text(jobs, text);
     let stats = snap.stats.as_ref();
     let name = me
         .and_then(|me| me.name.clone())
@@ -197,7 +201,8 @@ pub fn status_sidebar_model(
         master_fill,
         master_highlight,
         name,
-        job: sidebar_job_text(jobs, text),
+        job,
+        sub_job,
         lines,
         level: jobs.map_or_else(
             || "Level —".to_string(),
@@ -234,6 +239,7 @@ pub struct StatusSidebar;
 pub enum StatusSidebarText {
     Name,
     Job,
+    SubJob,
     Label(usize),
     Value(usize),
     Level,
@@ -307,14 +313,21 @@ fn spawn_status_sidebar(mut commands: Commands) {
                     style::spawn_title(row, (), "Status");
                 });
                 text(panel, StatusSidebarText::Name, "");
-                panel.spawn((
-                    StatusSidebarText::Job,
-                    Text::new(""),
-                    style::text_font(JOB_TEXT_SIZE),
-                    TextColor(theme::TEXT),
-                    style::text_outline(),
-                    super::typography::MenuLabelFace,
-                ));
+                // The reference draws the main job line in the highlight blue
+                // at every level and job; the support job line stays white.
+                for (role, color) in [
+                    (StatusSidebarText::Job, theme::PANEL_HIGHLIGHT),
+                    (StatusSidebarText::SubJob, theme::TEXT),
+                ] {
+                    panel.spawn((
+                        role,
+                        Text::new(""),
+                        style::text_font(JOB_TEXT_SIZE),
+                        TextColor(color),
+                        style::text_outline(),
+                        super::typography::MenuLabelFace,
+                    ));
+                }
                 // The reference leaves one empty line above the item level.
                 panel.spawn(Node {
                     height: TEXT_SIZE.val(),
@@ -338,7 +351,14 @@ fn spawn_status_sidebar(mut commands: Commands) {
                         },
                     ))
                     .with_children(|block| {
-                        text(block, StatusSidebarText::Level, "");
+                        // Always the highlight blue in the reference.
+                        block.spawn((
+                            StatusSidebarText::Level,
+                            Text::new(""),
+                            style::text_font(TEXT_SIZE),
+                            TextColor(theme::PANEL_HIGHLIGHT),
+                            style::text_outline(),
+                        ));
                         text(block, StatusSidebarText::ExpLabel, "EXP");
                         block.spawn(line(JustifyContent::FlexEnd)).with_children(|row| {
                             text(row, StatusSidebarText::Exp, "");
@@ -470,6 +490,7 @@ fn update_status_sidebar(
             }
             StatusSidebarText::Name => model.name.as_str(),
             StatusSidebarText::Job => model.job.as_str(),
+            StatusSidebarText::SubJob => model.sub_job.as_str(),
             StatusSidebarText::Label(index) => model.lines[index].0,
             StatusSidebarText::Value(index) => model.lines[index].1.as_str(),
             StatusSidebarText::Level => model.level.as_str(),
@@ -576,7 +597,8 @@ mod tests {
             sub_level: 49,
         });
         let model = status_sidebar_model(&snap, &Default::default());
-        assert_eq!(model.job, "Lv99 Blue Mage\nLv49 White Mage");
+        assert_eq!(model.job, "Lv99 Blue Mage");
+        assert_eq!(model.sub_job, "Lv49 White Mage");
         assert_eq!(model.level, "Level 99");
     }
 
@@ -680,8 +702,8 @@ mod tests {
             .collect();
         assert_eq!(
             narrow,
-            [StatusSidebarText::Job],
-            "only the job line is narrow"
+            [StatusSidebarText::Job, StatusSidebarText::SubJob],
+            "only the job lines are narrow"
         );
 
         stack.push(MenuKind::Currencies { page: 1 });
