@@ -1,0 +1,61 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.26"
+ ],
+ "actor": "survey-67d9-p137",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 1, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "--reference-root reference/xi-on-anything baseline profile, game 30261102_0, control port 54880",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 54881",
+  "accounts": "xsjwref1102 (Shadecheck) and xsjwnat1102 (Shadenative), leased pair jwref1102 and jwnat1102, local slot 1 credentials",
+  "notes": [
+   "Throne Room (165) was paired by survey-131d-w196 (commit d0c51775) before this run reached it; its rows stand. Galks 146 and shadow_lord 789 were still run here at open zones as a second observation, see supplementary.",
+   "Arrapago Reef (54) has no mob_spawn_points or mob_groups rows in the local database, so every group used synmob. One seed holds one model per zone: seven open zones (253, 217, 254, 218, 107, 100, 101) were seeded with --no-restart, then one restart, then both clients launched.",
+   "!togglegm was sent once to both clients. Zone read back from both clients before every group. Mob placed along the reference heading (heading 0 at 253, 254; 0.245 at 217). Kuluu camera yaw was not reset by key; framing differs between cameras and the mob was checked visible in both before scoring.",
+   "Both clients ended with /shutdown and both PIDs were confirmed gone. Local slot 1, leases and the host reservation were released. Reference PID 45795 was not touched. One attempted pkill by name was denied by the sandbox and not repeated; the batch was stopped by task id."
+  ]
+ },
+ "method": "Per group: zone-in, synmob, NO_MOVE, setUnkillable(true), place the mob 4 to 12 yalms along the heading, idle 3 s at 2 fps, chase 10 s, engage 8 s and death 16 s at 10 fps, both windows with capture_windows.py, per-window crops in comp2.jpg composites (build/survey-67d9-p137/<group>/comp2.jpg, git-ignored).",
+ "groups": {
+  "doomed (Jnun_AR 16998442, model 321, zone 218, 9 yalms)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "Same body, tongue strike, damage and collapse; the reference drew no body in the first 3 s idle sample and the same hump from chase on."
+  },
+  "draugar (Reserve_Draugar_AR_thf 16998407, model 569, zone 100, 4 yalms)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "Skeleton with club; same chase, melee and death with the weapon left on the ground. The 9 yalm run in old1/ was too distant."
+  },
+  "leech (Ashakku 16998484, model 277, zone 107, 4 yalms)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "Neither client draws a visible body at 4 or 6 yalms; matched for this path (both draw nothing). Variant 1934 not run."
+  },
+  "medusa (Medusa 16998862, model 1865, zone 101, 12 yalms)": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.12",
+   "observation": "Same body, chase and damage. At death the reference removes the body in about 3 s; Kuluu keeps the collapsed body."
+  },
+  "moogle Henchman_Moogle (17453103, model 2365, zone 254, 7 yalms)": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "Same small body in chase and damage and same removal at death; closes the w196 unscored moogle 2365."
+  }
+ },
+ "supplementary": {
+  "galks Zeid 146 (zone 253, 9 yalms)": "Model, chase and damage matched; at death the reference removes the body and Kuluu keeps it standing in the 16 s sample (same class as kuluu-next-w7r7.12). The existing w196 rows stand.",
+  "shadow_lord 789 (zone 217, 8.7 yalms)": "Kuluu drew a small white moogle-like body; the reference drew only the nameplate, no body, at idle through death. w196 saw the body in Throne Room, so the reference may need Throne Room zone resources for this model. Not scored as a row; noted on kuluu-next-w7r7.26."
+ },
+ "unscored": {
+  "chase-in": "synmob mob starts with enmity; chase was released with updateEnmity",
+  "corpse fade": "not resolvable at 10 fps (kuluu-next-w7r7.12)",
+  "variants": "models 570, 577, 578 (draugar), 1934 (leech), 3576 (medusa), 2913 (moogle) not run",
+  "forced skills": "not run (Leech base)"
+ }
+}

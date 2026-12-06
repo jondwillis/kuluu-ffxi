@@ -347,3 +347,13 @@ Summary: 74 zones, 146 species. 28 species paired (7 zones fully paired). 107 sp
 - 2 differ, needs-fix `kuluu-next-w7r7.23`: Allied_Mantelet 2327 (lamp notch stays lit at death) and Allied_Belfry 2329 (reference topples it and draws a gold streak).
 - Fortification_NV88 (model 1580): neither client draws a body. Row stays missing and undecided. Re-trial with model indices 1594 and 2341.
 - Place the mob along the reference heading (read from reference state). Tall poles need 14 yalms and a taller crop.
+
+## 20. throne_room and arrapago_reef (survey-67d9-p137, 2026-12-06)
+
+- Evidence: `docs/monster-family-throne-room-arrapago-paired-observations-20261206-survey-67d9-p137.json`. Label `synthetic provider (not LSB-produced behaviour)`.
+- Throne room was paired first by survey-131d-w196 (commit d0c51775): galks and shadow_lord rows stand. Moogle Riko 2366 stands. This run closed moogle Henchman 2365 (matched at 7 yalms in Abyssea - Grauberg).
+- Arrapago Reef (54) has no spawn rows, so all four species used `synmob` at open zones (218, 100, 107, 101). Seven zones were seeded with `--no-restart`, then one restart.
+- Matched: doomed 321, draugar 569 (4 yalms; 9 yalms was too far), leech 277 (neither client draws a body; matched for this path).
+- Different, needs-fix `kuluu-next-w7r7.12`: medusa 1865, reference removes the body in about 3 s at death, Kuluu keeps it.
+- Second observation of galks 146 at zone 253: death body removal differs (w7r7.12). Shadow_lord 789 at zone 217: the reference drew no body, so the model may need Throne Room zone data (noted on `kuluu-next-w7r7.26`).
+- Lessons: the reference draws no body for the first seconds of a freshly loaded model (doomed idle). A capture can miss the reference window on its first run: re-run the group. Read the reference heading and keep the mob at dz sign minus for heading near 0.

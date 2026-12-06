@@ -7297,6 +7297,51 @@
    "evidence": "docs/monster-family-rala-waterways-u-paired-observations-20261206-survey-67d9-p136.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p136 2026-12-06",
    "reason_class": null,
    "reason": "Same standing figure in dark and blue armour walking in and being hit in both clients; Kuluu frames are dimmer overall."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family doomed (Arrapago Reef Jnun_AR 16998442, synmob model 321, zone 218 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-throne-room-arrapago-paired-observations-20261206-survey-67d9-p137.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p137 2026-12-06",
+   "reason_class": null,
+   "reason": "A large purple-brown toad-like body with a long tongue. Same crouched hump at idle, same rise, tongue strike, 'Miss!' and collapse at death in both clients; the body stays down in both for the 16 s sample. The reference drew no body in the first 3 s idle sample (model streaming) and shows the same hump from the chase phase on."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family draugar (Arrapago Reef Reserve_Draugar_AR_thf 16998407, synmob model 569, zone 100 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-throne-room-arrapago-paired-observations-20261206-survey-67d9-p137.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p137 2026-12-06",
+   "reason_class": null,
+   "reason": "A skeleton with a club at 4 yalms. Same body, chase to the player, melee with the purple hit burst and a 'Miss!', and the same death with the weapon left on the ground. The first run at 9 yalms was too distant in both crops and was redone at 4 yalms."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family leech (Arrapago Reef Ashakku 16998484, synmob model 277, zone 107 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-throne-room-arrapago-paired-observations-20261206-survey-67d9-p137.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p137 2026-12-06",
+   "reason_class": null,
+   "reason": "Neither client draws a visible body for model 277 at 4 or 6 yalms; both show only the nameplate (Kuluu adds its target marker while engaged). Both draw nothing on this path, so it is matched for the mob path. Variant 1934 and the model at closer range were not run."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family medusa (Arrapago Reef Medusa 16998862, synmob model 1865, zone 101 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-w7r7.12",
+   "evidence": "docs/monster-family-throne-room-arrapago-paired-observations-20261206-survey-67d9-p137.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p137 2026-12-06",
+   "reason_class": "needs-fix",
+   "reason": "Same gold and violet snake-bodied figure with a staff, same chase, tongue-less melee and damage in both clients. At death the reference drops the staff and removes the body within about 3 s while Kuluu keeps the collapsed body to the end of the sample. Same corpse removal class as kuluu-next-w7r7.12."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family moogle (Henchman_Moogle 17453103, synmob model 2365, zone 254 Abyssea - Grauberg stand-in for Throne Room): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-throne-room-arrapago-paired-observations-20261206-survey-67d9-p137.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p137 2026-12-06",
+   "reason_class": null,
+   "reason": "A small white moogle with an orange pom. Same body in chase and damage and same removal at death in both clients. The Kuluu camera frames it above the crop at idle; the reference shows it small at 7 yalms. The w196 note that the body stayed hidden is solved by a 7 yalm offset ahead of the camera."
   }
  ]
 }
