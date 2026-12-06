@@ -2856,6 +2856,16 @@
    "reason_class": "needs-fix",
    "reason": "Injected s2c 0x0C8 (kind 5, two peers) plus 0x0DD self, Surveyalla and Surveyallb and 0x076 Protect and Shell for peer A. Reference: 0x0C8 drops the party list to Solo, 0x0DD self restores the own party box only, no peer row or alliance box, no icons. Kuluu: draws Party B and Party C boxes with both peers and HP and MP bars, no icons. Re-trial with peers staged as actors (survey-67d9-p109): the fake-PC crowd never entered the reference actor list; with peer A the other client's real character and peer B fake, and in either packet order, the reference still shows Solo or the own box only, no peer row and no icons. The missing-actor cause is excluded. Kuluu draws the peer rows from the same packets (peer A row carries a 'New' tag). Party Icon Display OFF and ON could not be captured: the reference has no peer row to toggle. The real-alliance route already paired the peer with no lower-left panel (kuluu-next-nuba).",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "scenario": "Config > Effects: Monster->you OFF with Damage Display Screen keeps the hare's Miss! popups and keeps its lines out of the rendered log",
+   "status": "different",
+   "bead": "kuluu-next-vxne.9.1",
+   "reason_class": "needs-fix",
+   "reason": "Reference with Screen and Monster->you OFF: Miss! popups over the player in 7 of 72 frames and no battle line. Kuluu prints the hare's dodge lines (5 in 15 s) and showed no popup in 75 frames. The line difference is the missing Damage Display consumer (vxne.9.1, vxne.38); the popup gap is not conclusive at this sample size.",
+   "evidence": "docs/damage-display-effects-monster-you-survey-131d-w155-20261206.json (survey-131d-w155, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu target/debug/kuluu minimal-ui 30 FPS; West Ronfaure Forest Hare, chars 17 and 18)"
   }
  ]
 }
