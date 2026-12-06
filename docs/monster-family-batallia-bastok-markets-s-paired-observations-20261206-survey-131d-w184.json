@@ -1,0 +1,55 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.14"
+ ],
+ "actor": "survey-131d-w184",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider (local slot 1, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "run-reference.py baseline profile, game 30261102_0, control port 54484",
+  "kuluu": "target/debug/kuluu sha256 895d5bdb4025fc5d (saved graphics profile), key-drive 9584",
+  "accounts": "xsjwref1102 (Shadecheck, charid 7) and xsjwnat1102 (Shadenative, charid 8) from local slot 1 creds",
+  "zones": "Batallia Downs (105) at !pos -720 -17 113; Bastok Markets [S] (87) at the zone-in point (-177,-8,-31)"
+ },
+ "method": "Both characters warped with one !pos line to each client. GM lines went to the reference chat only (one effect per line, 2.5 s apart). Batallia legs: !spawnmob, NO_MOVE, NO_DESPAWN, setUnkillable, setStatus(0), setPos 8 yalms ahead, 2 idle captures, release and updateEnmity with 8 chase captures, then setHP 0 with 6 captures, all with pair_drive capture (about 0.4 s per pair). Bastok Markets [S] has no mob spawn rows, so !spawnmob failed for every actor; models were framed as dynamic NPCs with insertDynamicEntity({objtype=2,look=<model>}) one at a time 8 yalms ahead. Contact sheets are in build/survey-131d-w184 (git-ignored); raw frames were deleted.",
+ "groups": {
+  "zilant (Yilbegan 17207711, model 2174, Batallia Downs)": {
+   "result": "matched",
+   "observation": "Same dark winged body drawn at the same place in the two idle frames in both clients. The voidwalker NM despawned about 3 s after spawn in both ('The monster fades before your eyes'), so approach, melee and death were not obtainable (kuluu-next-w7r7.14)."
+  },
+  "batons (Macro_Test 17207786, models 430,431,840,3107,3587, Batallia Downs)": {
+   "result": "matched",
+   "observation": "Neither client draws a body or nameplate for this test actor at 8 yalms, in idle or after setHP 0. The death line 'The Macro Test falls to the ground.' prints in both. It did not move when released. Same observation in both clients, but no visible model to compare."
+  },
+  "fire_elemental (Puretos 17207718, models 8,436, Batallia Downs)": {
+   "result": "matched",
+   "observation": "Same small flame at the same place in the idle frames in both clients. Voidwalker despawn after about 3 s stopped the approach and death legs. The same model group was paired earlier (Fire Elemental, model 436, Valkurm Dunes)."
+  },
+  "fortifications (Fortification_NV88 17133838, model 1580, Bastok Markets [S])": {
+   "result": "matched",
+   "observation": "Dynamic NPC with look 1580 at 8 yalms draws the same red-emblem gate with the same yellow base glow in both clients. Static object: no animation or melee."
+  },
+  "quadav_turret (Quadav_Turret 17133785, model 2168, Bastok Markets [S])": {
+   "result": "matched",
+   "observation": "Dynamic NPC with look 2168 draws the same large cannon turret in both clients at the same place. Static object: no animation or melee."
+  },
+  "humes (Degenhard 17133853, model 2177, Bastok Markets [S])": {
+   "result": "matched",
+   "observation": "Dynamic NPC with look 2177 draws the same human in green clothes with the same nameplate in both clients. Idle only."
+  },
+  "fortifications (Confederate_Mantelet 17133766, model 2328, Bastok Markets [S])": {
+   "result": "matched",
+   "observation": "Dynamic NPC with look 2328 draws the same dark spiked structure with an orange glyph and red base glow in both clients. Static object."
+  }
+ },
+ "not_scored": [
+  "water_elemental (Lacus 17207722): voidwalker NM, not run; model 440 paired earlier in Buburimu",
+  "earth_elemental and ice_elemental (Batallia): already paired by survey-131d-w161; the runsheet list was stale for them",
+  "belfrys: Confederate_Belfry 2320, Allied_Belfry 2329 and Allied_Mantelet 2327 were not isolated in frames (kuluu-next-w7r7.14)",
+  "Death corpse fade, chase and melee for all Bastok Markets [S] groups: no mob rows, static NPC only"
+ ],
+ "decision": "7 groups matched on model and idle only; no needs-fix. Fixture follow-up kuluu-next-w7r7.14.",
+ "cleanup": "Both clients ended with /shutdown and confirmed gone. Local slot 1 and leases released at hand-back."
+}

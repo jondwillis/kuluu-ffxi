@@ -5668,6 +5668,69 @@
    "evidence": "docs/monster-family-abyssea-uleguerand-paired-observations-20261206-survey-67d9-p126.json | local slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main c37c8a1e), survey-67d9-p126 2026-12-06",
    "reason_class": "needs-fix",
    "reason": "Reference entity list holds Indrik at the right place and its nameplate shows, but no model is drawn in idle, chase, damage or death (about 40 s, repeated alone for 8 s). Kuluu draws the white horned beast, its approach, hits and death fall. The mob is not visible in the reference, so the animation phases cannot be compared. Cause unknown (reference model-load defect or a Kuluu model the original does not draw). Bead kuluu-next-fk50.121 holds the diagnosis."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family zilant (Batallia Downs Yilbegan 17207711, model 2174): model and idle (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-batallia-bastok-markets-s-paired-observations-20261206-survey-131d-w184.json | local slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0, Kuluu target/debug/kuluu sha256 895d5bdb4025fc5d saved profile, survey-131d-w184 2026-12-06",
+   "reason_class": null,
+   "reason": "Same dark winged body drawn at the same place in the two idle frames in both clients. The voidwalker NM despawned about 3 s after spawn in both ('The monster fades before your eyes'), so approach, melee and death were not obtainable (kuluu-next-w7r7.14)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family batons (Batallia Downs Macro_Test 17207786, model 430): model, idle and death line (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-batallia-bastok-markets-s-paired-observations-20261206-survey-131d-w184.json | local slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0, Kuluu target/debug/kuluu sha256 895d5bdb4025fc5d saved profile, survey-131d-w184 2026-12-06",
+   "reason_class": null,
+   "reason": "Neither client draws a body or nameplate for this test actor at 8 yalms, in idle or after setHP 0. The death line 'The Macro Test falls to the ground.' prints in both. It did not move when released. Same observation in both clients, but no visible model to compare."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family fire_elemental (Batallia Downs Puretos 17207718, model 436): model and idle (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-batallia-bastok-markets-s-paired-observations-20261206-survey-131d-w184.json | local slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0, Kuluu target/debug/kuluu sha256 895d5bdb4025fc5d saved profile, survey-131d-w184 2026-12-06",
+   "reason_class": null,
+   "reason": "Same small flame at the same place in the idle frames in both clients. Voidwalker despawn after about 3 s stopped the approach and death legs. The same model group was paired earlier (Fire Elemental, model 436, Valkurm Dunes)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family fortifications (Bastok Markets [S] Fortification_NV88 17133838, model 1580): model and idle as dynamic NPC (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-batallia-bastok-markets-s-paired-observations-20261206-survey-131d-w184.json | local slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0, Kuluu target/debug/kuluu sha256 895d5bdb4025fc5d saved profile, survey-131d-w184 2026-12-06",
+   "reason_class": null,
+   "reason": "Dynamic NPC with look 1580 at 8 yalms draws the same red-emblem gate with the same yellow base glow in both clients. Static object: no animation or melee."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family quadav_turret (Bastok Markets [S] Quadav_Turret 17133785, model 2168): model and idle as dynamic NPC (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-batallia-bastok-markets-s-paired-observations-20261206-survey-131d-w184.json | local slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0, Kuluu target/debug/kuluu sha256 895d5bdb4025fc5d saved profile, survey-131d-w184 2026-12-06",
+   "reason_class": null,
+   "reason": "Dynamic NPC with look 2168 draws the same large cannon turret in both clients at the same place. Static object: no animation or melee."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family humes (Bastok Markets [S] Degenhard 17133853, model 2177): model and idle as dynamic NPC (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-batallia-bastok-markets-s-paired-observations-20261206-survey-131d-w184.json | local slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0, Kuluu target/debug/kuluu sha256 895d5bdb4025fc5d saved profile, survey-131d-w184 2026-12-06",
+   "reason_class": null,
+   "reason": "Dynamic NPC with look 2177 draws the same human in green clothes with the same nameplate in both clients. Idle only."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Monster family fortifications (Bastok Markets [S] Confederate_Mantelet 17133766, model 2328): model and idle as dynamic NPC (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-family-batallia-bastok-markets-s-paired-observations-20261206-survey-131d-w184.json | local slot 1 MacBookPro (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0, Kuluu target/debug/kuluu sha256 895d5bdb4025fc5d saved profile, survey-131d-w184 2026-12-06",
+   "reason_class": null,
+   "reason": "Dynamic NPC with look 2328 draws the same dark spiked structure with an orange glyph and red base glow in both clients. Static object."
   }
  ]
 }
