@@ -2831,6 +2831,11 @@ fn handle_sub_packet(
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
             }
         }
+        0x012 | 0x014 | 0x016 => {
+            if let Some(line) = crate::raw_text::raw_text_line(sub.opcode, sub.data) {
+                let _ = event_tx.send(AgentEvent::ChatLine { line });
+            }
+        }
         s2c::SYSTEMMES => {
             if let Ok(m) = decode::SystemMessage::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))

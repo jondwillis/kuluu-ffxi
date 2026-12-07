@@ -1,0 +1,56 @@
+{
+ "bead": "kuluu-next-dwfc.4.19",
+ "actor": "implement-cc5-p5",
+ "date": "2026-12-06",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "Mac mini",
+  "server": "local slot 0 (lock baseline), West Ronfaure zone 100, held Forest Funguar 17187262 five yalms ahead (NO_MOVE, NO_DESPAWN, setMobMod(84,1))",
+  "kuluu": "target/debug/kuluu from main 359d0264 plus the vib0 change in kuluu-render/src/particle_sim.rs, baseline menu profile, minimal-ui, --fps-cap 60, Surveynat (local account xssvnat1111)",
+  "reference": "No new reference run. Reference half reused from docs/world-render-breakga-particle-census-paired-observations-survey-131d-w208-20261206.json (same pin 4cb22de1, game 30261102_0, same cast)."
+ },
+ "method": "!exec ...m:setMobMod(84,1);m:castSpell(365,player) sent 1.03 s after the first poll; key-drive particle_census polled about 24 times a second for 16 s.",
+ "run1_main_359d0264": "ge34 and ge33 start; ge32 labelled by id (directory eis3); vib0 absent from the census: the rumble branch of spawn_particle_generators armed the rumble and continued before creating a generator.",
+ "run2_with_fix": {
+  "ge30_first": 7.929,
+  "ge34": {
+   "first": 8.672,
+   "max_live": 2,
+   "last": 9.929
+  },
+  "ge31": {
+   "first": 8.672,
+   "max_live": 3,
+   "last": 9.61
+  },
+  "ge32": {
+   "first": 8.672,
+   "max_live": 27,
+   "dir": "eis3"
+  },
+  "dis0": {
+   "first": 9.167,
+   "max_live": 2
+  },
+  "ge33": {
+   "first": 9.672,
+   "max_live": 3,
+   "last": 10.11,
+   "dir": "eis3"
+  },
+  "vib0": {
+   "first": 10.11,
+   "max_live": 1,
+   "last": 11.027
+  }
+ },
+ "gaps_vs_reference_w208": {
+  "ge34_first_minus_ge31_first": "0.0 s (reference 0.0 s)",
+  "ge31_first_minus_ge30_first": "0.74 s (reference 0.8 s)",
+  "ge34_span": "1.26 s (reference 1.2 s), max_live 2 both",
+  "ge33_first_minus_ge31_first": "1.00 s (reference 0.9 s), max_live 3 both, span 0.44 s (reference 0.4 s)",
+  "vib0_first_minus_dis0_first": "0.94 s (reference 0.8 s), max_live 1 both, span 0.92 s (reference 1.0 s)"
+ },
+ "open": "A generator with id four NUL bytes (max_live 3) is live from the first poll in zone 100, before the cast. It is a zone generator, not ge32. The reference census of the same zone before the cast was not recorded, so it is not scored. Rumble arming (option 0x92 skip) and the ring warp draw are not implemented. Violet sphere and white slab mass rendering rows stay under dwfc.4.7.",
+ "cleanup": "Client shut down with /shutdown; local slot database released with the server."
+}
