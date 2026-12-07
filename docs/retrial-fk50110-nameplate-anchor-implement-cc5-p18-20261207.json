@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-07",
+ "worker": "implement-cc5-p18",
+ "beads": ["kuluu-next-fk50.110"],
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "server": "local lock server slot 0 (not LSB-produced behaviour); Mhaura by !zone 249 then !gotoid 17797183",
+  "reference": "reference/xi-on-anything, baseline profile, game 30261102_0, char Surveythrr",
+  "kuluu": "target/debug/kuluu built on main at f3d87ca0 (includes 116991f8 nameplate at the posed Galka head), --menu-profile baseline --graphics-profile saved, char Surveythrn",
+  "frames": "build/implement-cc5-p18/cap (not tracked): a4 and a6 (reference label in frame), b1 (pitch 0, both clients, matched scale), a5 and c1 (camera not applied or yaw off, discarded)"
+ },
+ "fk50_110_mhaura_sign_nameplate": {
+  "setup": "scripts/camera_view.py look-rot 0, Kuluu chase distance 3 (Galka head width and height match the reference at pitch 0: Galka head top to feet 537 px reference, 542 px Kuluu). The reference pitch is open loop (no motionlog), so only the pitch 0 frame b1 is a matched view. Kuluu clamps pitch to 0.31.",
+  "kuluu": "b1 (pitch 0): 'Laughing Bison' is centred at y 136, 46 px BELOW the Galka head top (y 90), at head depth: the Galka head is drawn in front of the middle of the text ('Laugh_ Bison'). Other pitches show the same: 42 px below the head top (a4, pitch 0.31, Galka 487 px tall).",
+  "reference": "b1: the label is above the frame top (head top y 58). a6 (reference pitched down, Galka 380 px tall): label centre 57 px above the hair top, about 0.15 Galka heights; a4: 48 px above at a smaller scale. At the b1 scale this is about 70 to 80 px above the head top.",
+  "offset_summary": "Reference: label centre about 0.15 Galka heights ABOVE the head top, clear of the head. Kuluu: label centre about 0.085 Galka heights BELOW the head top, on the head, partly hidden by it. 116991f8 moved the label from hip height to the head, but the anchor is the head top while the reference label sits clear above it.",
+  "margin_needed": "Raise the Kuluu label about 0.23 to 0.24 Galka heights, about 115 to 125 px at a 540 px Galka on a 720p frame (about 17 percent of frame height), roughly 0.5 yalm for a 2.2 yalm Galka. The reference pitch is unverified, so treat this as +-15 px.",
+  "scoring": "board+label row stays different, needs-fix. Next: add a nameplate margin above joint 41 for this actor so the text clears the head, then re-trial."
+ }
+}
