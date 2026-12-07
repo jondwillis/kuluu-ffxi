@@ -1,0 +1,30 @@
+{
+ "title": "Fishing: Release and idle after server-set results 58-62 mid-fight, Hume M, low host load; natural 61 still unproduced",
+ "date": "2026-12-07",
+ "actor": "implement-cc5-p23",
+ "bead": "kuluu-next-f6s0.29.20",
+ "identity": {
+  "kuluu": "HEAD 230d1003 tree; build/implement-cc5-p23/kuluu-bin (copy of the p21 debug build) sha256 3fa72b36b2859dcedadb0c7c4067abaf5d86bbd19177231bd2712195be1682b3, RUST_LOG kuluu_session::fishing=debug, Standard keyboard, minimal-ui 30 FPS",
+  "reference": "reference/xi-on-anything pin 4cb22de baseline, control port 54300, c2s tap on 0x110 with payload, status polled every 40 ms",
+  "fixture": "local slot 0 (own hold), Hume M chars 7 (reference) and 8 (Kuluu), West Ronfaure bank -367.755 -9.64 -448.463 rot 55, Willow Rod 17391, Little Worm 17396, skill 48 = 200 (row inserted). GM '!exec player:setAnimation(N)' 1.0-1.1 s after status 57. Kuluu equip via agent equip command (slot 9 to equip slot 2, slot 11 to 3)",
+  "host_load": "1-min load 4.8 to 8.7 on 8 CPUs with 3.5 to 4.6 idle cores (6 other reference clients); load.txt readings per batch 4.76, 7.26, 8.74 (59/61 batch) and 6.14, 5.01, 4.88 (58/60/62 batch). Server status delay was 0.5 to 1.6 s, not the 7-14 s of earlier loaded runs, so result-to-status-0 is usable here"
+ },
+ "samples_s_after_result_status": {
+  "59": {"reference_release": [4.44, 4.38], "reference_idle": [4.95, 5.27], "kuluu_release": [4.82, 4.85], "kuluu_idle": [5.17, 5.46]},
+  "61": {"reference_release": [3.60, 3.73], "reference_idle": [4.22, 4.24], "kuluu_release": [3.73, 3.76], "kuluu_idle": [4.09, 4.13]},
+  "58": {"reference_release": [5.07], "reference_idle": [5.55], "kuluu_release": [5.51], "kuluu_idle": [6.01]},
+  "60": {"reference_release": [4.34], "reference_idle": [4.84], "kuluu_release": [4.63], "kuluu_idle": [5.15]},
+  "62": {"reference_release": [3.17], "reference_idle": [3.71], "kuluu_release": [3.24], "kuluu_idle": [3.60]},
+  "mode3": "none on either client (c2s tap on the reference, Kuluu send log shows CheckHook then Release only)"
+ },
+ "natural_61": {
+  "casts": "Kuluu about 9 and reference about 7 with every group-17 fishing_group row at rarity 0 and fishing_mob 17186819 rarity 60000 areaid 1; results 58, 60, 62 and one reference 59, no 61",
+  "variant_disabled": "fishing_fish disabled=1 and rarity 0 on the seven group-17 fish: both clients stayed in status 56 for over 100 s (the server never answered CheckHook), so no monster hooks without a fish pool either",
+  "verdict": "Rarity 0 on group 17 does not remove fish from the hook roll, and the mob row cannot hook alone. No natural 61 produced; the no-mode-4-after-natural-61 contract stays unit-test only."
+ },
+ "rows": [
+  {"scenario": "Fishing: release after a server-set status 58-62 during the fight, Hume M", "status": "matched", "note": "Release send differs by +0.43 (59, n=2), +0.07 (61, n=2), +0.44 (58, n=1), +0.29 (60, n=1), +0.07 (62, n=1); idle differs by +0.20, -0.12, +0.46, +0.31, -0.11. All inside 0.5 s. 58, 60 and 62 are n=1 per client."}
+ ],
+ "cleanup": "Both clients shut down with /shutdown and exited; fishing-stage revert done (mob 1000/0), fishing_group and fishing_fish rarities restored, chars 7 and 8 position restored by UPDATE.",
+ "next_check": "Natural 61: find a route that removes fish from the pool (the fishing_catch area to group mapping or bait gating) so only the mob can hook; read-only observation of the server DB only."
+}
