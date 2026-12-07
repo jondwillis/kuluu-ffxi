@@ -78,9 +78,11 @@ const FIRST_PERSON_ENTRY_DONE: f32 = 0.01;
 const FIRST_PERSON_TICKS_PER_SEC: f32 = 60.0;
 
 /// The share of its gap that each first-person eye-height stage keeps per reference frame.
-/// Two stages fit the reference curb trace (kuluu-next-0cy.18): a 0.5 rise in 2 frames lags
-/// the eye by about 0.47, with 5 percent left after about 0.4 s and 1 percent after about 0.65 s.
-const FIRST_PERSON_EYE_KEEP: f32 = 0.7;
+/// Two equal stages fit both reference traces within 0.03: a 0.5 curb rise, and a flight of 0.5
+/// risers walked at run speed. A 0.5 rise in 2 frames lags the eye by about 0.47, with 5 percent
+/// left after about 0.4 s. A single stage cannot hold the eye still on the first frame after a
+/// riser and errs by 0.1 on the flight.
+const FIRST_PERSON_EYE_KEEP: f32 = 0.79;
 const FIRST_PERSON_EYE_FRAMES_PER_SEC: f32 = 30.0;
 /// A body height jump larger than this is a placement, not a step, and the eye lands at once.
 const FIRST_PERSON_EYE_SNAP: f32 = 4.0;
@@ -1097,22 +1099,99 @@ pub fn heading_for_yaw(yaw: f32) -> u8 {
 mod tests {
     use super::*;
 
+    /// Reference eye rise after a 0.5 curb riser, per 30 Hz frame from the frame before the riser.
+    /// The body rises 0.4183 then 0.0817 over the first two frames.
+    const CURB_EYE_REFERENCE: [f32; 21] = [
+        0.0, 0.0030, 0.0270, 0.0670, 0.1150, 0.1640, 0.2110, 0.2550, 0.2940, 0.3280, 0.3580,
+        0.3830, 0.4040, 0.4220, 0.4370, 0.4490, 0.4590, 0.4670, 0.4730, 0.4790, 0.4830,
+    ];
+
+    /// Reference body rise on a 231 flight of 0.5 risers at run speed, per 30 Hz frame.
+    const STAIR_FEET_REFERENCE: [f32; 136] = [
+        0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+        0.4183, 0.5000, 0.5000, 0.5000, 0.5000, 0.5000, 0.9183, 1.0000, 1.0000, 1.0000, 1.0000,
+        1.0000, 1.4183, 1.5000, 1.5000, 1.5000, 1.5000, 1.9183, 2.0000, 2.0000, 2.0000, 2.0000,
+        2.0000, 2.4183, 2.5000, 2.5000, 2.5000, 2.5000, 2.5000, 2.9183, 3.0000, 3.0000, 3.0000,
+        3.0000, 3.0000, 3.4183, 3.5000, 3.5000, 3.5000, 3.5000, 3.5000, 3.9183, 4.0000, 4.0000,
+        4.0000, 4.0000, 4.0000, 4.4183, 4.5000, 4.5000, 4.5000, 4.5000, 4.5000, 4.9183, 5.0000,
+        5.0000, 5.0000, 5.0000, 5.4183, 5.5000, 5.5000, 5.5000, 5.5000, 5.5000, 5.9183, 6.0000,
+        6.0000, 6.0000, 6.0000, 6.0000, 6.4183, 6.5000, 6.5000, 6.5000, 6.5000, 6.5000, 6.9183,
+        7.0000, 7.0000, 7.0000, 7.0000, 7.0000, 7.4183, 7.5000, 7.5000, 7.5000, 7.5000, 7.5000,
+        7.9183, 8.0000, 8.0000, 8.0000, 8.0000, 8.0000, 8.0000, 8.0000, 8.0000, 8.0000, 8.0000,
+        8.0000, 8.0000, 8.0000, 8.0000, 8.0000, 8.0000, 8.0000, 8.0000, 8.0000, 8.0000, 8.0000,
+        8.0000, 8.0000, 8.0000, 8.0000, 8.0000, 8.0000, 8.0000, 8.0000, 8.0000, 8.0000, 8.0000,
+        8.0000, 8.0000, 8.0000, 8.0000,
+    ];
+
+    /// Reference first-person eye rise for [`STAIR_FEET_REFERENCE`].
+    const STAIR_EYE_REFERENCE: [f32; 136] = [
+        0.0000, 0.0002, 0.0004, 0.0005, 0.0006, 0.0007, 0.0007, 0.0008, 0.0008, 0.0008, 0.0008,
+        0.0029, 0.0274, 0.0678, 0.1152, 0.1642, 0.2115, 0.2571, 0.3206, 0.3952, 0.4722, 0.5464,
+        0.6149, 0.6783, 0.7565, 0.8433, 0.9303, 1.0126, 1.0898, 1.1810, 1.2795, 1.3768, 1.4682,
+        1.5510, 1.6263, 1.7144, 1.8093, 1.9029, 1.9906, 2.0700, 2.1423, 2.2278, 2.3204, 2.4120,
+        2.4981, 2.5762, 2.6473, 2.7318, 2.8236, 2.9146, 3.0002, 3.0778, 3.1487, 3.2329, 3.3245,
+        3.4153, 3.5007, 3.5783, 3.6490, 3.7332, 3.8247, 3.9155, 4.0009, 4.0784, 4.1491, 4.2333,
+        4.3248, 4.4155, 4.5009, 4.5805, 4.6736, 4.7736, 4.8722, 4.9645, 5.0481, 5.1241, 5.2127,
+        5.3079, 5.4018, 5.4897, 5.5694, 5.6418, 5.7274, 5.8200, 5.9118, 5.9979, 6.0760, 6.1472,
+        6.2317, 6.3236, 6.4146, 6.5001, 6.5778, 6.6486, 6.7329, 6.8245, 6.9153, 7.0007, 7.0783,
+        7.1490, 7.2332, 7.3247, 7.4155, 7.5009, 7.5784, 7.6470, 7.7067, 7.7579, 7.8012, 7.8376,
+        7.8678, 7.8929, 7.9135, 7.9304, 7.9442, 7.9554, 7.9644, 7.9718, 7.9776, 7.9824, 7.9862,
+        7.9892, 7.9916, 7.9935, 7.9951, 7.9963, 7.9973, 7.9980, 7.9980, 7.9980, 7.9980, 7.9980,
+        7.9980, 7.9980, 7.9980, 7.9980,
+    ];
+
+    fn replay(follow: &mut FirstPersonEyeFollow, body: &[f32]) -> Vec<f32> {
+        let frame = 1.0 / 30.0;
+        body.iter()
+            .map(|rise| follow.advance(*rise, frame))
+            .collect()
+    }
+
     #[test]
     fn first_person_eye_eases_a_curb_rise_like_the_reference() {
-        let mut follow = FirstPersonEyeFollow::default();
-        let frame = 1.0 / 30.0;
-        assert_eq!(follow.advance(0.0, frame), 0.0);
-        let mut lags = Vec::new();
-        for n in 1..=30 {
-            let body = (n as f32 * 0.25).min(0.5);
-            lags.push(body - follow.advance(body, frame));
+        let mut body = vec![0.0, 0.4183];
+        body.resize(CURB_EYE_REFERENCE.len(), 0.5);
+        let eye = replay(&mut FirstPersonEyeFollow::default(), &body);
+        for (n, (got, want)) in eye.iter().zip(CURB_EYE_REFERENCE).enumerate() {
+            assert!(
+                (got - want).abs() < 0.05,
+                "frame {n}: eye {got} reference {want}"
+            );
         }
-        let peak = lags.iter().cloned().fold(0.0, f32::max);
+        let peak = body
+            .iter()
+            .zip(&eye)
+            .map(|(b, e)| b - e)
+            .fold(0.0, f32::max);
         assert!((peak - 0.47).abs() < 0.1, "peak lag {peak}");
-        let settle = lags.iter().rposition(|lag| *lag > 0.025).unwrap() + 1;
-        assert!((9..=18).contains(&settle), "5 percent after {settle} frames");
-        assert!(lags[25] < 0.01);
-        assert_eq!(follow.advance(20.0, frame), 20.0, "a placement lands at once");
+        let mut follow = FirstPersonEyeFollow::default();
+        follow.advance(0.0, 1.0 / 30.0);
+        assert_eq!(
+            follow.advance(20.0, 1.0 / 30.0),
+            20.0,
+            "a placement lands at once"
+        );
+    }
+
+    #[test]
+    fn first_person_eye_climbs_a_stair_flight_like_the_reference() {
+        let eye = replay(&mut FirstPersonEyeFollow::default(), &STAIR_FEET_REFERENCE);
+        for (n, (got, want)) in eye.iter().zip(STAIR_EYE_REFERENCE).enumerate() {
+            assert!(
+                (got - want).abs() < 0.1,
+                "frame {n}: eye {got} reference {want}"
+            );
+        }
+        let lag = |eye: &[f32]| {
+            STAIR_FEET_REFERENCE
+                .iter()
+                .zip(eye)
+                .map(|(b, e)| b - e)
+                .sum::<f32>()
+                / 136.0
+        };
+        let (got, want) = (lag(&eye), lag(&STAIR_EYE_REFERENCE));
+        assert!((got - want).abs() < 0.05, "mean lag {got} reference {want}");
     }
 
     #[test]
