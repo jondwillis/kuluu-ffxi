@@ -1,0 +1,60 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.34"
+ ],
+ "actor": "survey-131d-w302",
+ "recorded": "2026-12-07",
+ "label": "synthetic provider via synmob (local slot 0; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, build/reference-november, control port 54400",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 59400",
+  "accounts": "local slot 0 accounts xssv3ref1114 (Surveythrr) and xssv3nat1114 (Surveythrn)"
+ },
+ "method": "Recipe of docs/monster-family-tier4-doubles-first-group-paired-observations-20261207-survey-131d-w300.json applied to the second skeleton group (the no-fixture sibling in the inventory) of each symbol: synmob model per group with --no-restart, both clients hopped 230 then 270, HP mod 30000, !synmob aggressive level 1 mob 2 yalms away, motion_trace.py on the mob id (ring 8192), 5 idle captures, setHP(0), 13 death captures to about 25 s. About 2.8 min per group. Same default camera on both sides.",
+ "second_group_models": {
+  "507 m_le": 2276,
+  "511 h_mu": 2933,
+  "521 e_bo": 2350,
+  "560 hash": 2333,
+  "576 moog": 2362,
+  "608 iroh": 2460,
+  "643 typh": 2748,
+  "646 hd": 2740,
+  "654 gras": 2724,
+  "655 h_ar": 2700,
+  "666 m_cl": 3055,
+  "684 outp": 2838,
+  "731 meik": 2836,
+  "746 adam": 2926
+ },
+ "results": {
+  "m_le 2276": "matched, nameplate (w7r7.18)",
+  "h_mu 2933": "matched, nameplate (w7r7.18)",
+  "e_bo 2350": "matched, nameplate (w7r7.18)",
+  "hash 2333": "matched, neither draws; nameplate (w7r7.18)",
+  "moog 2362": "matched, nameplate (w7r7.18)",
+  "iroh 2460": "matched, speck in both",
+  "typh 2748": "matched incl. death, no lingering nameplate",
+  "hd 2740": "matched incl. death, no lingering nameplate",
+  "gras 2724": "different, Kuluu draws a dark green leaf, reference a speck (w7r7.34); death matched",
+  "h_ar 2700": "matched, nameplate (w7r7.18)",
+  "m_cl 3055": "matched, nameplate (w7r7.18)",
+  "outp 2838": "matched (same dark red spiral body), nameplate (w7r7.18)",
+  "meik 2836": "matched, speck in both",
+  "adam 2926": "different, Kuluu draws a small tortoise object, reference a speck (w7r7.34), nameplate (w7r7.18)"
+ },
+ "unscored": {
+  "chase-in": "synmob attacks at once",
+  "forced skill": "not run",
+  "random attack choice": "at* clip choice varies between clients over few samples and is not scored"
+ },
+ "notes": [
+  "Alias (the sibling shares a motion set) is not claimed: each second group was paired on its own.",
+  "No new mechanism; every difference falls in w7r7.34 or w7r7.18.",
+  "Groups with three skeleton groups (e_bo 505, moog 579, h_ar 648, adam 158) were not paired here; their extra groups have fixture actors or earlier rows."
+ ]
+}

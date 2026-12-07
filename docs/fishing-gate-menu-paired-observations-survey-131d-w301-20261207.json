@@ -1,0 +1,27 @@
+{
+ "actor": "survey-131d-w301",
+ "date": "2026-12-07",
+ "beads": ["kuluu-next-7m8.9.17", "kuluu-next-fk50.68"],
+ "identities": {
+  "reference": "4cb22de1 baseline, game 30261102_0, build/reference-november, run-reference.py --accept-agreement",
+  "kuluu": "target/debug/kuluu at main a428da436 plus later commits, baseline menu profile, Compact2, minimal-ui 30 FPS",
+  "server": "local slot 1 (LSB copy, FISHING_ENABLE=true), released after the run",
+  "characters": "Surveythrr (ref) and Surveythrn (Kuluu), WAR99 via !changejob, fishing skill 200 via !exec player:setSkillLevel(48,2000)"
+ },
+ "fk50.68": {
+  "zone": "Attohwa Chasm (7), clear day (Vana'diel 11:57 at zone-in, !addtime 1902)",
+  "emitters": "mm05 origin (-451.07, -3.4, 133.45) in a pit; mm04 z 49.2 and mm06 z 249.8 are 84 and 116 yalms away",
+  "particle_census": "mm05 six paired samples: Kuluu live 2,3,3,2,3,3 and reference 4,2,3,3,4,4; mm04 and mm06 0 live on both from 80+ yalms. Each sample is one of 2 to 4 elements, so the counts agree within spread.",
+  "visual": "From 9 yalms (east slope, camera pitched down, also west wall and 7 yalms south) neither client shows a ring in the pit. Kuluu frame t5 at the west wall shows one faint yellow soft blob; the reference camera faced the wall. No ring shape or brightening was established. The rings are inside an enclosed pit, so a 9 yalm open-ground view does not exist at mm05.",
+  "side_finding": "The pit floor reads dark brown to near black in the reference and mid brown in Kuluu in the same daylight frame (s/b3_pair.png). Not part of 0x49; needs its own row.",
+  "artifacts": "build/survey-131d-w301/s/ (git-ignored)"
+ },
+ "fishing": {
+  "position": "West Ronfaure shore (-367.755, -9.64, -448.463) heading 55 (set with !exec player:setPos(x,y,z,55); setRotation does not turn the client)",
+  "no_rod": "Rod unequipped, Little Worm in ammo: both print \"You can't fish without a rod in your hands.\" and do not cast. Kuluu chat_log does not retain the line; it is drawn on screen.",
+  "non_fishing_ammo": "Not constructible on LSB: equipItem of a wooden arrow (17318) or pebble (17296) removes the rod, and equipping the rod removes the arrow. Both clients then report no rod. Needs a char_equip SQL row plus relogin; unverified.",
+  "commands_menu": "Rod and Little Worm equipped at the shore. Both: page one Status, Equipment, Magic, Items, Synthesis, Abilities, Party, Trade, Search, Linkshell, Region Info, Map; page two Missions, Quests, Key Items, View House, Bazaar, Macros, Config, Help Desk, Current Time, Communication, Shut Down, Log Out. No Fish row. Kuluu titles pages 1/2 and 2/2.",
+  "cast_and_bite": "Rod and Little Worm: both cast. Run 1: both reached a bite and 'You lost your catch.' Run 2: Kuluu bite after about 15 s, fight text at 36 s, lost catch at 46 s, bait 12 to 7. The earlier w297 stall at 'Waiting for a bite' did not reproduce.",
+  "bite_scope": "The bite and hook path is not in 7m8.9.17 scope (eligibility extraction); it did not reproduce, so no new Bead."
+ }
+}

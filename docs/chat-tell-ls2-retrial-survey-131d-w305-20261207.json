@@ -1,0 +1,15 @@
+{
+ "schema_version": 1,
+ "beads": ["kuluu-next-0v2r.1", "kuluu-next-iaz9"],
+ "actor": "survey-131d-w305",
+ "date": "2026-12-07",
+ "identity": {"reference_pin": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2", "game": "30261102_0", "kuluu": "main a38d282ad, target/debug/kuluu, baseline menu profile, Compact2", "server": "local slot 1, Surveyref (char 9, reference) and Surveynat (char 10, Kuluu), zone 234"},
+ "fixture": "SQL on the private local copy: LS1 (id 5, Surveyls) and LS2 (id 7, ls) pearls equipped at slots 16 and 17 on both characters; no restore needed, the local server is released.",
+ "observations": {
+  "ls1": "Both clients draw '[1]<Name> text' for received and own lines (chat mode 14 received, 6 own).",
+  "ls2": "Both clients draw '[2]<Name> text' in green (modes 213 own, 214 received); Kuluu own /l2 echo is now green with the prefix (earlier grey, no prefix).",
+  "tell": "Received 'Name>> text' (mode 12) and own '>>Name : text' (mode 4) match on both.",
+  "still_different": "The reference prints '[1]< Surveyls: Surveyref >' and the shell message at zone-in; Kuluu prints no such lines (Linkshell 2 row stays different).",
+  "layout_note": "The reference placed Linkshell and Tell lines in Window 2 of its split layout; Kuluu has one window. Not scored here."
+ }
+}
