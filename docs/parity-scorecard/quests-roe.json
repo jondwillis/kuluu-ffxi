@@ -369,11 +369,10 @@
   {
    "family": "quests-roe",
    "scenario": "Vana'Bout hold prompt: a 400 ms hold on Yes sends no c2s 0x10D and the gauge stays at 0 percent (synthetic provider (not LSB-produced behaviour))",
-   "status": "missing",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed) | docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json",
-   "reason": "Re-trial 2026-12-06 (implement-7bb2-p2): reference tap, 0.3 s, 1.0 s and 2.2 s holds send no c2s packet and the prompt stays; the gauge fills in about 2.6 s and a full hold on slot 43 sends c2s 0x10D (8 bytes: id/size word, sequence, u32 objective id 0x0BAB); No on the hold prompt returns to Remove objective? (cursor Yes). Kuluu half NOT RUN: startup panic at HEAD. Kuluu still lacks the 0x10D encoder and uses a 1500 ms stand-in.",
+   "status": "matched",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed) | docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json | docs/retrial-f6s0214-4-implement-cc5-p25-20261207.json",
+   "reason": "implement-cc5-p25 2026-12-07: Kuluu main 32074423 sha256 55c3eec8a4f71b01, local slot 0 (not LSB-produced behaviour), baseline. 0.4 s hold on Yes on slots 43 and 44: prompt stays, gauge empty, no c2s 0x10D in the trace; full holds of 3.6 s and 4.2 s on slot 43 send 0d05..ab0b0000 (reference form, sequence differs). Reference half from 7bb2-p2 (0.3 s and 1.0 s holds send nothing, gauge resets) and w46 (400 ms). Prior note: Re-trial 2026-12-06 (implement-7bb2-p2): reference tap, 0.3 s, 1.0 s and 2.2 s holds send no c2s packet and the prompt stays; the gauge fills in about 2.6 s and a full hold on slot 43 sends c2s 0x10D (8 bytes: id/size word, sequence, u32 objective id 0x0BAB); No on the hold prompt returns to Remove objective? (cursor Yes). Kuluu half NOT RUN: startup panic at HEAD. Kuluu still lacks the 0x10D encoder and uses a 1500 ms stand-in.",
    "identity": "november",
-   "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.21.4.4"
   },
   {

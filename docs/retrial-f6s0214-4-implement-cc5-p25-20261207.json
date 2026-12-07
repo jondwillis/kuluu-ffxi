@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-07",
+ "worker": "implement-cc5-p25",
+ "beads": ["kuluu-next-f6s0.21.4.4", "kuluu-next-f6s0.21.4.7"],
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "server": "local lock server slot 0, fixtures roe-plaudits-0x110 and roe-activelog-0x111-slots-43-62 injected by GM line",
+  "kuluu": "target/debug/kuluu sha256 55c3eec8a4f71b01 built on main 32074423, baseline menu profile, minimal-ui, fps cap 15, char Shadenative, KULUU_TRACE_OUT_IDS=0x10D RUST_LOG=warn,map_packet=trace",
+  "reference": "Not launched. Reference half from docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json (tap, 0.3 s, 1.0 s, 2.2 s holds send nothing and the gauge resets; full hold sends 0d05 seq ab0b0000) and docs/lock-bundle-ak76-paired-observations-20261204-w46.json (400 ms hold, no packet). No vanabout golden covers hold timing.",
+  "frames": "build/implement-cc5-p25/cap (not tracked)"
+ },
+ "hold_400ms": {
+  "slot44": "Enter on Yes held 0.4 s: prompt stays (depth 4, row Yes), gauge track empty (frame h400). No outbound packet.",
+  "slot43": "Enter on Yes held 0.4 s: prompt stays, gauge empty (frame s43h400), no outbound opcode 269 (0x10D) in the map_packet trace.",
+  "full_hold_control": "Holds of 3.6 s and 4.2 s on slot 43 close the prompt and send c2s 0x10D: 0d057e05ab0b0000 and 0d051906ab0b0000 (reference form 0d05d205ab0b0000, only the sequence word differs). The trace therefore sees the packet, so the 400 ms no-send is real."
+ },
+ "result": "400 ms hold row matched. Earlier note that three clean-binary holds sent nothing did not reproduce: two of two full holds sent. Earlier greps for 10D missed because the trace carries opcode=269 in decimal with ANSI colour codes.",
+ "not_covered": "Slot 44 detail columnar layout and star glyph (kuluu-next-f6s0.21.4.9) are unchanged; fix 4f0910b38 is not on main.",
+ "cleanup": "Kuluu exited via /shutdown, local server released, leases released. No character rows edited."
+}
