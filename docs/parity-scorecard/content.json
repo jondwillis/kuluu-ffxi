@@ -2323,9 +2323,9 @@
    "scenario": "Chacharoon (Mog Garden) result scenes presets 6 to 18 (events 2047 to 2074, zero parameters, synthetic provider)",
    "status": "different",
    "bead": "kuluu-next-f6s0.18.61",
-   "evidence": "docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w15.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline run from xi-ref-vpad, game 30261102_0; Kuluu exe sha256 504a7ded8b9ead0ac1ff3f501eaa5f8f310c0dc951e4d83be6232134e533078e; local slot 0; frames build/survey-131d-w15/R/<N>_ref and <N>_kul (local); survey-131d-w15 2026-12-05",
+   "evidence": "docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w15.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline run from xi-ref-vpad, game 30261102_0; Kuluu exe sha256 504a7ded8b9ead0ac1ff3f501eaa5f8f310c0dc951e4d83be6232134e533078e; local slot 0; frames build/survey-131d-w15/R/<N>_ref and <N>_kul (local); survey-131d-w15 2026-12-05; re-trial after the participant load gate: docs/event-gate-and-michaela-trade-paired-impl-pair-w246-20261206.json (impl-pair-w246 2026-12-06, Kuluu exe sha256 b5d77f46...)",
    "reason_class": "needs-fix",
-   "reason": "Paired presets 6-18 with full capture: scene text, camera-lock scenes and the Moogle close-up match, and neither client draws a creature, stage or effect. The reference holds status 4 for 30.7-32.0 s on every preset before any scene text; Kuluu starts in 1-3 s and ends in 8-12 s (presets 15 and 16 run 70-112 s). The reference hold ends 0.6-0.8 s after the s2c 0x00E for participants 17924232-17924238 arrive (+27.7 to +31.3 s, 0.4 s apart), so Kuluu must wait for participant presence (inferred from timing, opcode unread). Owner kuluu-next-f6s0.18.61.",
+   "reason": "Re-trial presets 6, 8, 15 on 96a5f0e70: Kuluu now holds the scene and sends the same c2s 0x016 list in the same order, one at a time, as the reference. The hold is shorter: first text at +15..20 s in Kuluu (steady state after rezone) against +32, +40, +46 s in the reference (0.41 s per request). Earlier scene text and camera content matched. Scene end not re-measured. Cause of faster Kuluu cadence is unverified. Owner kuluu-next-f6s0.18.61.",
    "identity": "november"
   },
   {

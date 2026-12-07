@@ -1,0 +1,71 @@
+{
+ "actor": "impl-pair-w246",
+ "date": "2026-12-06",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "kuluu_commit": "96a5f0e70e8cbffc1111848c70330bd4355d7a4b",
+  "kuluu_exe_sha256": "b5d77f468c9918aaa6b7f6658ef1fbe7ce9c17da6132f40128d1c16234caca06",
+  "reference": "build/reference-november, pin 4cb22de baseline, game 30261102_0",
+  "server": "local slot 2",
+  "pair": "svref1111/svnat1111 (Surveyref/Surveynat), local logins xssvref1111/xssvnat1111",
+  "kuluu_env": "KULUU_TRACE_OUT_IDS=0x016 (group 1), 0x036 (group 2), RUST_LOG=info,map_packet=trace"
+ },
+ "bead_18_61": {
+  "reference": {
+   "preset6": {
+    "status4_start_s": 1.1,
+    "first_text_s": 32.2,
+    "requests_0x016": 76,
+    "last_request_s": 30.7,
+    "cadence_s": 0.41
+   },
+   "preset8": {
+    "status4_end_s": 37.5,
+    "first_text_s": 40.0,
+    "requests_0x016": 85,
+    "last_request_s": 36.4
+   },
+   "preset15": {
+    "status4_end_s": 36.1,
+    "first_text_s": 46.5,
+    "requests_0x016": 83,
+    "last_request_s": 34.7
+   }
+  },
+  "kuluu": {
+   "preset6_after_login": {
+    "requests": 76,
+    "last_request_s": 45.6,
+    "first_text_s": null,
+    "note": "first text time not stamped"
+   },
+   "preset6_rezone": {
+    "requests": 76,
+    "last_request_s": 14.55,
+    "first_text_s": 14.97
+   },
+   "preset8_rezone": {
+    "requests": 76,
+    "last_request_s": 17.5,
+    "first_text_s": 20.2
+   },
+   "preset15_rezone": {
+    "requests": 79,
+    "last_request_s": 10.7,
+    "first_text_s": 18.6
+   }
+  },
+  "request_order": "Kuluu requests the same participant list in the same order as the reference, one at a time (player index, 32-50, 53-58, 63-66, 71-74, 87-89, 106-108, 9-28, 113-114, 128-134, 136-142; trigger 135 and 125 skipped). The reference player index was 1024 and Kuluu 1025 in this run.",
+  "finding": "Order and one-at-a-time gate match. Hold length does not: reference +32..46 s at a steady 0.41 s per request, Kuluu +15..20 s after rezone with 0.1-0.4 s per request; right after login Kuluu's last request came at +45.6 s with 0.4-1.3 s per request. Hypothesis, not verified: Kuluu's faster datagram cadence shortens each server round trip. Scene end not measured (Kuluu scenes wait for Enter).",
+  "ordinary_talk": "Kuluu Talk to Leonie (Bastok Mines, index 54): first text at +0.39 s. No stuck hold seen. Porter Moogle (Mog Garden) gave no event in 15 s, unrelated to the gate.",
+  "method_notes": "After rezone the local variable synS clears; set it again after zone-in. Talk about 15 s after zone-in. Reference lost no Chacharoon after rezone."
+ },
+ "bead_27_19_1": {
+  "offer": "one Crystal Stakes mythril cup (304) at inventory slot 25 in both characters (UPDATE of char_inventory slot 25 on char 10 to match char 9; original dump in build/impl-pair-w246/inv10-before.tsv)",
+  "reference_0x036_hex": "36205303cc6004010100000000000000000000000000000000000000000000000000000000000000000000000000000019000000000000000000cc0001000000",
+  "kuluu_0x036_hex": "36200a00cc6004010100000000000000000000000000000000000000000000000000000000000000000000000000000019000000000000000000cc0001000000",
+  "differences": "bytes 2-3 only (packet sequence 0x0353 vs 0x000a), not payload",
+  "verdict": "0x036 payload byte-equal: target id, index 204, count 1, slot 25. Fault is not in the Kuluu trade request. Both clients got the event 404 greeting on the first Trade. Second Trade (405 check) not run: wrap-up order.",
+  "next": "Fixture or server overlay: log getItemId(0) in onTrade and run the second Trade in both clients."
+ }
+}
