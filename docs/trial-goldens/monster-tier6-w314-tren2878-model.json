@@ -1,0 +1,38 @@
+{
+ "name": "monster-tier6-w314-tren2878-model",
+ "specs": [
+  "entities[id=17885207].name",
+  "entities[id=17885207].model.look",
+  "entities[id=17885207].anim_set"
+ ],
+ "loose": true,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796661469,
+ "ref": {
+  "entities[id=17885207].name": "Synmob",
+  "entities[id=17885207].model.look": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "entities[id=17885207].anim_set": [
+   "idl",
+   "si1",
+   "wlk",
+   "run",
+   "ci1",
+   "idl",
+   "idl",
+   "idl",
+   "wlk",
+   "run"
+  ]
+ },
+ "ref_missing": []
+}
