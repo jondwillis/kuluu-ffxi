@@ -723,6 +723,55 @@
    "evidence": "docs/input-bindings-paired-observations-survey-131d-w290-20261207.json; local slot 2, pair xsjwref1102 Shadecheck / xsjwnat1102 Shadenative, pinned reference game 30261102_0, Kuluu target/debug/kuluu at a8ebc8afa, Compact 2 on both, survey-131d-w290 2026-12-07",
    "identity": "november",
    "reason": "Neither client printed a line or changed state on O; reference /helpme printed nothing either. Party-side effect is not visible in the chat log."
+  },
+  {
+   "scenario": "Fixed keys with no target while solo (Full keyboard): none of F7, F8, F10, F11, F12, Shift+Tab, Ctrl+Y, Ctrl+arrows, Alt+Up, Home, End, PageUp, Insert, Ctrl+D/G/N/K/O or Numpad+ prints a chat line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.68",
+   "reason": "Chat log read before and after each key on both clients; no new line either side.",
+   "family": "input",
+   "identity": "november",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json"
+  },
+  {
+   "scenario": "Full keyboard: Home after a camera swing returns the camera behind the character",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.68",
+   "reason_class": "needs-fix",
+   "reason": "After Left swung the camera on both, reference Home returned it behind the character; Kuluu Home left the chase yaw at -0.147.",
+   "family": "input",
+   "identity": "november",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json"
+  },
+  {
+   "scenario": "Full keyboard: Ctrl+Up, Ctrl+Down, Alt+Up and PageUp tapped with no target change the camera view",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.68",
+   "reason_class": "needs-fix",
+   "reason": "Reference view changed on each (frame difference 21 to 41, Ctrl+Up and Alt+Up raise the horizon, Ctrl+Down lowers it). Kuluu chase yaw, pitch and distance stayed constant and its frames stayed within idle noise.",
+   "family": "input",
+   "identity": "november",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json"
+  },
+  {
+   "scenario": "Full keyboard: Ctrl+D tapped with no target turns and steps the character",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.68",
+   "reason_class": "needs-fix",
+   "reason": "Reference character turned about 0.2 rad and moved about 0.6 yalm per tap (3 taps). Kuluu character did not move or turn.",
+   "family": "input",
+   "identity": "november",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json"
+  },
+  {
+   "scenario": "Gamepad: no pad button writes a screenshot file in the reference; Kuluu right trigger writes screenshot-N.png",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.68.4",
+   "reason_class": "undecided",
+   "reason": "All 13 virtual pad buttons pressed on both. Reference wrote no image file and no chat line (its pad Take Screenshot function opens the soft keyboard and no default button reaches it). Kuluu right_trigger wrote screenshot-N.png on each press. Heal readback still waits on kuluu-next-f6s0.68.9.",
+   "family": "input",
+   "identity": "november",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json"
   }
  ]
 }
