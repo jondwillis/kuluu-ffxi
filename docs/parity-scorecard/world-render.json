@@ -5107,12 +5107,11 @@
   {
    "family": "world-render",
    "scenario": "Promyvion - Holla door _0g1, GM !exec openDoor(20) (animation 8 then 9), camera facing the door: mar1 and mawa routine instances from the open routine and their 0x2D stop on clos",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.17",
-   "reason": "Reference adds a mar1 instance (live 3) and a mawa pair (live 1 to 3) at open and stops them at clos (running 4 to 2 and 2 to 1, live drained by +22.2 and +25.0 s). Kuluu never creates them in two runs; the zone rows stay constant. Frames: no vertical streams or wisps in Kuluu.",
-   "evidence": "docs/paired-door-dwfc417-impl-door2-w98-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, xi-ref-audio clone; Kuluu main a0994672 exe sha256 2e3ff29091723627d964b76a9982f862ae814c0dc829c6c9149560897bf0c9a9; synthetic provider local slot 1, impl-door2-w98 2026-12-06",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial after 7cef3407, two Kuluu runs vs the two recorded reference runs. mar1 routine row from +0.35 s (r1) and +1.04 s (r2); mawa routine from +1.70 and +2.07 s (reference +0.27 to 0.63 and +1.64 to 1.98). At close emitting 1 to 0 at +21.26 (r1) and +20.92 (r2), with mar1 gone at +22.27 (reference live back to baseline +22.24). mawa pair (2 instances, live 3) stops at close and drains by about +23.9 (r1) and +24.6 (r2) against +24.98 in the reference; r1 tail at most about 1 s short, in line with the lpa tails already scored matched. Frames now show doorway streams and floor ring; the wisps were not separately confirmed because the reference frames are not on this host.",
+   "evidence": "docs/retrial-dwfc417-promyvion-door-survey-67d9-p155-20261206.json; Kuluu-only capture, ref half docs/paired-door-dwfc417-impl-door2-w98-20261206.json (pin 4cb22de1, baseline, game 30261102_0); Kuluu main a6ef1253 target/debug/kuluu sha256 19527c96da28bdf8b2491a0b9f39a45e4aabed4cd72779b3b9a73764f4a64e53 (contains 7cef3407), baseline menu profile; synthetic provider local slot 0, survey-67d9-p155 2026-12-06",
+   "identity": "november"
   },
   {
    "family": "world-render",
@@ -5128,8 +5127,8 @@
    "scenario": "Promyvion - Holla door _0g1, GM !exec openDoor(20) (animation 8 then 9), camera facing the door: open routine start time after the trigger",
    "status": "different",
    "bead": "kuluu-next-dwfc.4.17",
-   "reason": "Reference routine at +0.63 s (r1) and +0.27 s (r2); Kuluu 'runs open' at +0.92 and +0.67 s. Kuluu starts 0.3 to 0.4 s later; close starts within 0.05 s. Per-client packet latency not separated. Decided needs-fix 2026-12-06 (survey-131d): the close routine starts within 0.05 s on both clients under the same transport, so the 0.3-0.4 s open lag is Kuluu-side scheduling, not packet latency; owner kuluu-next-dwfc.4.17.",
-   "evidence": "docs/paired-door-dwfc417-impl-door2-w98-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, xi-ref-audio clone; Kuluu main a0994672 exe sha256 2e3ff29091723627d964b76a9982f862ae814c0dc829c6c9149560897bf0c9a9; synthetic provider local slot 1, impl-door2-w98 2026-12-06",
+   "reason": "Reference routine at +0.63 s (r1) and +0.27 s (r2); Kuluu 'runs open' at +0.92 and +0.67 s. Kuluu starts 0.3 to 0.4 s later; close starts within 0.05 s. Per-client packet latency not separated. Decided needs-fix 2026-12-06 (survey-131d): the close routine starts within 0.05 s on both clients under the same transport, so the 0.3-0.4 s open lag is Kuluu-side scheduling, not packet latency; owner kuluu-next-dwfc.4.17. Re-trial survey-67d9-p155 2026-12-06 after 7cef3407: first mar1/kra1/krb1 routine rows at +0.35 s (r1) and +1.04 s (r2) by 0.33 s census against reference +0.63 and +0.27; r2 is 0.77 s late and the spread (0.69 s) exceeds the reference spread (0.36 s), so the 0.5 s tolerance is not met in both runs. Stays different, needs-fix; a lag measured from the send time without census quantisation is the next check.",
+   "evidence": "docs/retrial-dwfc417-promyvion-door-survey-67d9-p155-20261206.json; Kuluu-only capture, ref half docs/paired-door-dwfc417-impl-door2-w98-20261206.json (pin 4cb22de1, baseline, game 30261102_0); Kuluu main a6ef1253 target/debug/kuluu sha256 19527c96da28bdf8b2491a0b9f39a45e4aabed4cd72779b3b9a73764f4a64e53 (contains 7cef3407), baseline menu profile; synthetic provider local slot 0, survey-67d9-p155 2026-12-06",
    "identity": "november",
    "reason_class": "needs-fix"
   },
