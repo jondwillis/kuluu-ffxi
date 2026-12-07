@@ -620,6 +620,59 @@ class ContentFixtures(unittest.TestCase):
         text = (provider.PROVIDER / 'fixtures/michaela-talk-404-405/Michaela.lua').read_text()
         self.assertIn('entity.onTrade', text)
 
+    def michaela_settlement_run(self, held, steps):
+        lua = require_lua(self)
+        script = provider.PROVIDER / 'fixtures/michaela-talk-404-405/Michaela.lua'
+        mock_lua = (
+            "local out={} local V={} local H={} for _,i in ipairs({" + held + "}) do H[i]=true end "
+            "local player={getLocalVar=function(_,k) return V[k] or 0 end,setLocalVar=function(_,k,v) V[k]=v end,"
+            "getCharVar=function(_,k) return V[k] or 0 end,setCharVar=function(_,k,v) V[k]=v end,"
+            "startEvent=function(_,...) out[#out+1]='ev:'..table.concat({...},',') end,"
+            "printToPlayer=function(_,m) out[#out+1]=m end,confirmTrade=function() out[#out+1]='close' end,"
+            "hasItem=function(_,i) return H[i]==true end,"
+            "delItem=function(_,i,n) H[i]=nil out[#out+1]='del:'..i return true end} "
+            "local function trade(...) local ids={...} return {getSlotCount=function() return #ids end,"
+            "getItemId=function(_,i) return ids[i+1] end,getItemQty=function() return 1 end,getItemCount=function() return #ids end} end "
+            f"local e=dofile('{script}') {steps} "
+            "print(table.concat(out,'|')) print(V.syntheticDisplay_gold or 0, V.syntheticTrophy or 0)")
+        done = subprocess.run([*lua, '-e', mock_lua], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        lines = done.stdout.splitlines()
+        return lines[0].split('|') if lines[0] else [], lines[1]
+
+    def test_michaela_settlement_same_type_confirm_removes_pair(self):
+        out, state = self.michaela_settlement_run('303,375', (
+            "e.onTrade(player,{},trade(303,375)) e.onEventFinish(player,405,1,{})"))
+        tag = '[synthetic provider] '
+        self.assertEqual(out, ['close', 'ev:405,303,375,0,0,0,0,0,0', 'del:303', 'del:375',
+                               tag + 'Delta: -303 -375; gold display count 1.'])
+        self.assertEqual(state, '1\t0')
+
+    def test_michaela_settlement_cancel_keeps_items(self):
+        out, state = self.michaela_settlement_run('303,375', (
+            "e.onTrade(player,{},trade(375,303)) e.onEventFinish(player,405,0,{})"))
+        self.assertEqual(out, ['close', 'ev:405,303,375,0,0,0,0,0,0',
+                               '[synthetic provider] Engraving cancelled. Nothing changed.'])
+        self.assertEqual(state, '0\t0')
+
+    def test_michaela_settlement_mixed_type_is_refused_without_event(self):
+        out, state = self.michaela_settlement_run('303,376', (
+            "e.onTrade(player,{},trade(303,376)) e.onEventFinish(player,405,1,{})"))
+        self.assertEqual(out[0], 'close')
+        self.assertIn('Refused: trophy 303 (gold) does not match stand 376 (mythril)', out[1])
+        self.assertEqual(len(out), 2)
+        self.assertEqual(state, '0\t0')
+
+    def test_michaela_settlement_ignores_other_trades_and_lost_items(self):
+        # Two trophies, or a stand alone, are not a trophy-plus-stand Trade: the probe route runs, nothing settles.
+        out, _ = self.michaela_settlement_run('303,304', "e.onTrade(player,{},trade(303,304)) e.onTrade(player,{},trade(375))")
+        self.assertEqual(out, ['ev:404,303,2,1,0,0,0,0,0', 'close', 'ev:405,375,1,0,0,0,0,0,0', 'close'])
+        out, state = self.michaela_settlement_run('303', (
+            "e.onTrade(player,{},trade(303,375)) e.onEventFinish(player,405,1,{})"))
+        self.assertEqual(out[-1], '[synthetic provider] Refused: the offered items are no longer held. Nothing changed.')
+        self.assertNotIn('del:303', out)
+        self.assertEqual(state, '0\t0')
+
     def test_faulpie_escutcheon_order_fixture(self):
         registry = provider.load_registry()
         item = provider.fixture(registry, 'faulpie-escutcheon-order-3581')

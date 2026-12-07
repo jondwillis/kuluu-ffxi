@@ -361,7 +361,7 @@
       "events": {
         "trigger": "404 then 405 on alternate Talks by the same player",
         "params": "all zero",
-        "trade": "404 on Trade with one of eight parameter slots set to 1 (slot advances each Trade)"
+        "trade": "404 on Trade with one of eight parameter slots set to 1 (slot advances each Trade); a Trade of one trophy plus one stand settles instead (same type starts 405 with the two ids, event option 1 removes both and raises character variable syntheticDisplay_<gold|mythril|bronze>, mixed type is refused, any other option cancels)"
       },
       "layout_source": "Event ids 404 and 405 for actor key 17064140 (0x010460cc) in pinned event file ROM4/0/75.DAT, SHA256 8c131c30dedcb8983887c6a80f0b69d6d6b5b0b4a2df3ce48a65f9cf7307b6b4, game 30261102_0 (kuluu-next-f6s0.27.19, survey-u93 2026-11-29). The image ships no Michaela.lua.",
       "staging": {
@@ -374,7 +374,7 @@
         ],
         "note": "2.5 yalms south of the actor (-319.419, 0, -524.51). Target Michaela index 204 and Talk."
       },
-      "limits": "No trophy trade, stand choice settlement or storage. Talk alternates 404 and 405 for each player whatever the player holds. Trade starts 404 with parameter slot n (n advances 1..8 per Trade, per player) set to 1 as a stand-parameter probe (kuluu-next-f6s0.27.19, gap 490).",
+      "limits": "Synthetic settlement only for one trophy plus one stand (kuluu-next-f6s0.27.19.4): the Yes option value (1) is an assumption and the retail display item and storage are unknown. Talk alternates 404 and 405 for each player whatever the player holds. Trade starts 404 with parameter slot n (n advances 1..8 per Trade, per player) set to 1 as a stand-parameter probe (kuluu-next-f6s0.27.19, gap 490).",
       "trials": [
         {
           "date": "2026-11-30",
