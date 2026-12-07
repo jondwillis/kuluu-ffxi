@@ -20120,6 +20120,857 @@
    "needs": [
     "kuluu-next-w7r7.18"
    ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family choj (model 1501) (group 378): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu draws a wooden gantry hung with blue and red banners and a canopy at the mob spot (on screen); the reference draws only a small speck and the target arrow under the Synmob nameplate (Kuluu draws a body where the reference shows a speck or nothing, kuluu-next-w7r7.34). Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: pet, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family choj (model 1501) (group 378): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family chob (model 1503) (group 380): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu draws a wooden frame with white and red banners and a canopy at the mob spot (on screen); the reference draws only a small speck and the target arrow under the Synmob nameplate (Kuluu draws a body where the reference shows a speck or nothing, kuluu-next-w7r7.34). Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: pet, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family chob (model 1503) (group 380): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family chow (model 1504) (group 381): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu draws a wooden frame with gold swags and red banners and a canopy at the mob spot (on screen); the reference draws only a small speck and the target arrow under the Synmob nameplate (Kuluu draws a body where the reference shows a speck or nothing, kuluu-next-w7r7.34). Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: pet, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family chow (model 1504) (group 381): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family chog (model 1505) (group 382): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu draws a frame with blue patterned banners and hanging lanterns at the mob spot (on screen); the reference draws only a small speck and the target arrow under the Synmob nameplate (Kuluu draws a body where the reference shows a speck or nothing, kuluu-next-w7r7.34). Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: pet, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family chog (model 1505) (group 382): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bed0 (model 1523) (group 391): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu draws a flat grey slab at the mob spot (on screen); the reference draws only the target arrow, with no nameplate (Kuluu draws a body where the reference shows a speck or nothing, kuluu-next-w7r7.34). Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family mit (model 1534) (group 394): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a small red-clad Mithra-sized figure under a Synmob nameplate at the mob spot (on screen in both) in the same pose; reference clip idl0, Kuluu clip idl0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family mit (model 1534) (group 394): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gal (model 1540) (group 396): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a Galka-sized armoured figure under a Synmob nameplate at the mob spot (on screen in both). The reference trace shows wlk0 for about 17.6 s and then idl0 and Kuluu idl0, so the clip differs (kuluu-next-w7r7.44). Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gal (model 1540) (group 396): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family egg (model 1996) (group 463): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu draws a small pale egg-shaped object at the mob spot (on screen); the reference draws only the target arrow under the Synmob nameplate (Kuluu draws a body where the reference shows a speck or nothing, kuluu-next-w7r7.34). Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family egg (model 1996) (group 463): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family hum (model 2184) (group 506): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a dark-clad Hume-sized figure under a Synmob nameplate at the mob spot (on screen in both) in the same pose; reference clip btl0 then cor0, Kuluu clip btl0 then cor0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family hum (model 2184) (group 506): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family mit (model 2250) (group 520): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a red-clad Mithra-sized figure under a Synmob nameplate at the mob spot (on screen in both). The reference trace shows wlk0 for about 34 s and Kuluu idl0, so the clip differs (kuluu-next-w7r7.44). Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family mit (model 2250) (group 520): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family huf (model 2261) (group 522): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a dark-clad Hylian-sized figure under a Synmob nameplate at the mob spot (on screen in both). The reference trace shows wlk0 for about 33 s and Kuluu idl0, so the clip differs (kuluu-next-w7r7.44). Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family huf (model 2261) (group 522): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family grim (model 2269) (group 524): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw only a tiny mark at the mob spot (on screen in both): Kuluu a tiny red speck, the reference the target arrow only. Within the tolerance for an object prop at this range; the reference trace records no clip or idl0 only, Kuluu plays idl0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family grim (model 2270) (group 525): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw only a tiny mark at the mob spot (on screen in both): Kuluu a tiny grey speck under a Synmob nameplate, the reference a target arrow under a Synmob nameplate. Within the tolerance for an object prop at this range; the reference trace records no clip or idl0 only, Kuluu plays idl0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family grim (model 2270) (group 525): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family orb (model 2271) (group 526): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "The reference draws a tiny speck beside the target arrow at the mob spot (on screen, idl0); Kuluu draws nothing visible there (Kuluu omits the body, kuluu-next-w7r7.49). Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.49"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family ramp (model 2272) (group 527): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both show nothing at the mob spot but the target arrow: Kuluu draws nothing at the mob spot (on screen); the reference trace records no clip. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family ches (model 2274) (group 529): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw only a tiny mark at the mob spot (on screen in both): Kuluu a tiny brown speck, the reference the target arrow only. Within the tolerance for an object prop at this range; the reference trace records no clip or idl0 only, Kuluu plays idl0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family lett (model 2275) (group 530): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw only a tiny mark at the mob spot (on screen in both): Kuluu a tiny white speck, the reference the target arrow and a speck. Within the tolerance for an object prop at this range; the reference trace records no clip or idl0 only, Kuluu plays idl0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family knif (model 2282) (group 533): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw only a tiny mark at the mob spot (on screen in both): Kuluu a tiny speck, the reference the target arrow and a speck. Within the tolerance for an object prop at this range; the reference trace records no clip or idl0 only, Kuluu plays idl0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family grim (model 2290) (group 536): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw only a tiny mark at the mob spot (on screen in both): Kuluu a tiny speck under a Synmob nameplate, the reference a target arrow under a Synmob nameplate. Within the tolerance for an object prop at this range; the reference trace records no clip or idl0 only, Kuluu plays idl0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family grim (model 2290) (group 536): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family flag (model 2310) (group 543): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu draws a torch pair on poles with a red banner; the reference draws only the two flame lights and the target arrow, with no pole or banner (Kuluu draws a body where the reference shows only lights, kuluu-next-w7r7.34). Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family flag (model 2310) (group 543): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "The reference shows no flame lights at death12; Kuluu keeps both flames at death12 (effect kept after death, kuluu-next-w7r7.12). No nameplate is visible on either client for this model.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family flag (model 2311) (group 544): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu draws a torch pair on poles with a purple banner; the reference draws only the two flame lights and the target arrow, with no pole or banner (Kuluu draws a body where the reference shows only lights, kuluu-next-w7r7.34). Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family flag (model 2311) (group 544): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "The reference shows no flame lights at death12; Kuluu keeps both flames at death12 (effect kept after death, kuluu-next-w7r7.12). No nameplate is visible on either client for this model.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family flag (model 2313) (group 545): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu draws a torch pair on poles with a dark red banner; the reference draws only the two flame lights and the target arrow, with no pole or banner (Kuluu draws a body where the reference shows only lights, kuluu-next-w7r7.34). Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family flag (model 2313) (group 545): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "The reference shows no flame lights at death12; Kuluu keeps both flames at death12 (effect kept after death, kuluu-next-w7r7.12). No nameplate is visible on either client for this model.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family boxb (model 2330) (group 558): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a large wooden crate under a Synmob nameplate at the mob spot (on screen in both) in the same pose; reference clip btl0, Kuluu clip idl0 or btl0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family boxb (model 2330) (group 558): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family boxs (model 2331) (group 559): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a small wooden crate under a Synmob nameplate at the mob spot (on screen in both) in the same pose; reference clip btl0, Kuluu clip idl0 or btl0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family boxs (model 2331) (group 559): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bouq (model 2409) (group 588): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw only a tiny mark at the mob spot (on screen in both): Kuluu a tiny speck, the reference the target arrow only. Within the tolerance for an object prop at this range; the reference trace records no clip or idl0 only, Kuluu plays idl0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family port (model 2420) (group 593): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw only a tiny mark at the mob spot (on screen in both): Kuluu a tiny gold speck, the reference a target arrow and a speck. Within the tolerance for an object prop at this range; the reference trace records no clip or idl0 only, Kuluu plays idl0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family elv (model 2728) (group 667): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a dark armoured Elvaan-sized figure at the mob spot (on screen in both) in the same pose; reference clip idl0, Kuluu clip idl0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gold (model 2736) (group 674): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a small striped tiger-like beast at the mob spot (on screen in both). The reference trace shows wlk0 for about 17 s and then idl0 and Kuluu idl0, so the clip differs (kuluu-next-w7r7.44). Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gold (model 2744) (group 677): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a tiger-like beast under a Synmob nameplate at the mob spot (on screen in both) in the same pose; reference clip none recorded, Kuluu clip idl0 or idl0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gold (model 2744) (group 677): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gold (model 2750) (group 680): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a tiger-like beast at the mob spot (on screen in both) in the same pose; reference clip none recorded, Kuluu clip idl0 or idl0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family warp (model 2826) (group 724): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a crystal at the mob spot (on screen), but Kuluu adds a wide purple wash over the cave wall and floor; the reference shows only a small ground glow (effect model wrong, kuluu-next-w7r7.41). Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.41"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family warp (model 2826) (group 724): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "At death12 the reference shows nothing; Kuluu keeps the crystal and the purple glow (effect kept after death, kuluu-next-w7r7.12; glow kept after death, kuluu-next-w7r7.26). Kuluu also keeps its faint Synmob nameplate (kuluu-next-w7r7.18).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12",
+    "kuluu-next-w7r7.26",
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family warp (model 2827) (group 725): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a crystal at the mob spot (on screen), but Kuluu adds a wide purple wash over the cave wall and floor; the reference shows only a small ground glow (effect model wrong, kuluu-next-w7r7.41). Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.41"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family warp (model 2827) (group 725): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "At death12 the reference shows nothing; Kuluu keeps the crystal and the purple glow (effect kept after death, kuluu-next-w7r7.12; glow kept after death, kuluu-next-w7r7.26).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12",
+    "kuluu-next-w7r7.26"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family book (model 2828) (group 726): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both show nothing at the mob spot but the target arrow: Kuluu draws nothing at the mob spot (on screen); the reference trace records no clip. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: object, not a monster.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family choc (model 2875) (group 735): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a golden chocobo under a Synmob nameplate at the mob spot (on screen in both). The reference trace shows wlk0 for about 17 s and then idl0 and Kuluu idl0, so the clip differs (kuluu-next-w7r7.44). Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36. Class from the runsheet: pet, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family choc (model 2875) (group 735): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family hum (model 3007) (group 756): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a dark-clad Hume-sized figure under a Synmob nameplate at the mob spot (on screen in both) in the same pose; reference clip btl0, ded0, cor0, Kuluu clip btl0, ded0, cor0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family hum (model 3007) (group 756): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family tar (model 3008) (group 757): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a small Tarutaru-sized figure under a Synmob nameplate at the mob spot (on screen in both) in the same pose; reference clip btl0, ded0, cor0, Kuluu clip btl0, ded0, cor0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family tar (model 3008) (group 757): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family elv (model 3009) (group 758): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a pale Elvaan-sized figure under a Synmob nameplate at the mob spot (on screen in both) in the same pose; reference clip btl0, ded0, cor0, Kuluu clip btl0, ded0, cor0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family elv (model 3009) (group 758): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family hum (model 3041) (group 760): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a dark-clad Hume-sized figure under a Synmob nameplate at the mob spot (on screen in both) in the same pose; reference clip btl0, Kuluu clip btl0 then idl0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family hum (model 3041) (group 760): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family hum (model 3042) (group 761): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a hooded Hume-sized figure under a Synmob nameplate at the mob spot (on screen in both) in the same pose; reference clip btl0 then idl0, Kuluu clip btl0 then idl0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family hum (model 3042) (group 761): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family elv (model 3043) (group 762): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a dark Elvaan-sized figure under a Synmob nameplate at the mob spot (on screen in both) in the same pose; reference clip btl0, ded0, cor0, Kuluu clip btl0, ded0, cor0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family elv (model 3043) (group 762): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family huf (model 3102) (group 765): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a dark-clad Hylian-sized figure under a Synmob nameplate at the mob spot (on screen in both) in the same pose; reference clip btl0, ded0, cor0, Kuluu clip btl0, ded0, cor0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family huf (model 3102) (group 765): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family tar (model 3140) (group 768): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Both draw a small Tarutaru-sized figure under a Synmob nameplate at the mob spot (on screen in both) in the same pose; reference clip idl0, Kuluu clip idl0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json; Kuluu chase camera distance 4.0, pitch 0.36.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family tar (model 3140) (group 768): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w320.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w320 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
   }
  ]
 }

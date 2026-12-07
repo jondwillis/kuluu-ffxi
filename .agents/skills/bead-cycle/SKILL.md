@@ -86,6 +86,7 @@ Run it on an isolated server: an ephemeral local server, or the shared lock serv
 
 Kuluu clients, reference clients, and builds share each host's cores and memory. An overloaded host slows every client and spoils timing evidence.
 Launch clients through the gated runners. They wait for room and exit 75 when none appears; treat 75 as a queue, not a failure.
+Publish each `artifacts/<name>` that a Bead or runsheet cites when your run ends: `python3 scripts/artifact_store.py publish NAME`. Other hosts fetch it from the shared index ([storage hygiene](../../../docs/storage-hygiene.md#shared-index-and-publishing)). Never publish `artifacts/network`.
 Shut down each client when its checks finish. Record the host with every measurement, because hosts differ.
 Stage fixture changes only on leased accounts. Save the original state first, and verify restoration before you release the account.
 In a shared working tree, stage only your own files and never run repository-wide formatters. Other sessions' edits live there.

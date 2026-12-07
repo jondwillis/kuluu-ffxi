@@ -11,6 +11,8 @@
   --text: #0b0b0b; --text-2: #52514e; --text-3: #7d7c77;
   --matched: #0ca30c; --intentional: #2a78d6; --different: #fab219; --missing: #d03b3b; --unverified: #8a8984; --excluded: #c9c7c0;
   --series-1: #2a78d6; --series-2: #eb6834; --accent: #2a78d6;
+  --g-open: #eb6834; --g-partial: #fab219; --g-scored: #0ca30c; --g-alias: #7fc77f; --g-excluded: #c9c7c0; --g-retail-only: #8a8984; --g-unrecognized: #c2389a;
+  --w-reachable: #0ca30c; --w-lock-bundle: #2a78d6; --w-survey-resource: #8c5bd6; --w-implementation: #fab219; --w-unknown-blocker: #d03b3b; --w-other: #8a8984;
   --b-closed: var(--series-1); --b-open: var(--series-2); --b-ready: var(--series-2); --b-in_progress: #8c5bd6; --b-blocked: #d03b3b; --b-deferred: var(--unverified);
 }
 @media (prefers-color-scheme: dark) {
@@ -75,6 +77,10 @@ button.plain { cursor: pointer; }
 svg text { fill: var(--text-2); font-size: 11px; }
 details { margin-top: 8px; } summary { cursor: pointer; color: var(--text-2); }
 .reason { color: var(--text-2); margin-top: 2px; }
+.defs td:first-child { white-space: nowrap; } .defs tr.on td { background: var(--track); }
+.statetext { max-width: 360px; overflow-wrap: anywhere; color: var(--text-2); font-size: 12px; }
+.chain { font-size: 12px; color: var(--text-2); }
+.warn { color: var(--g-unrecognized); }
 </style>
 </head>
 <body>
@@ -155,13 +161,40 @@ details { margin-top: 8px; } summary { cursor: pointer; color: var(--text-2); }
 
 <section id="gaps-section">
   <h2>Census gaps</h2>
-  <p class="sub">Behaviours from the feature census. "Needs survey" gaps have no classified scorecard row yet, or only partial coverage.</p>
+  <p class="sub">Each gap is one behaviour from the feature census. The first word of its <span class="mono">state</span> is its disposition. Open and partial gaps are survey work; the rest are resolved or parked.</p>
+  <div class="grid2" style="margin-top:0">
+    <div><h3>What each state means</h3><table class="defs" id="gap-defs"></table></div>
+    <div><h3>Gap states over time</h3>
+      <div class="filters"><label>Show <select id="gap-history-mode"><option value="all">All states</option><option value="open">Open and partial only</option></select></label></div>
+      <div id="gap-history"></div><div class="legend" id="gap-history-legend"></div></div>
+  </div>
+  <h3>What open gaps wait for</h3>
+  <p class="sub">The wait class comes from the Bead that a gap names in <span class="mono">needs</span>, and from its lock bundle. Select a class to filter the gap table.</p>
+  <div id="gap-waits"></div>
+  <h3>Blockers named by open gaps</h3>
+  <p class="sub">Each open Bead that open gaps wait for. Closing it makes those gaps reachable. "Blocked by" shows what that Bead itself waits for.</p>
+  <div class="scroll" style="max-height:360px"><table id="gap-blockers"></table></div>
+  <h3>Gaps</h3>
   <div class="filters">
     <select id="g-state"></select>
+    <select id="g-wait"></select>
     <select id="g-family"></select>
+    <input type="search" id="g-q" placeholder="Search behaviour, state, Bead">
+    <button class="plain" id="g-clear">Clear</button>
     <span class="muted" id="g-count"></span>
   </div>
-  <div class="scroll"><table id="gaps"></table></div>
+  <div class="scroll" style="max-height:720px"><table id="gaps"></table></div>
+</section>
+
+<section id="blocked-section">
+  <h2>Blocked Beads and what they wait for</h2>
+  <p class="sub">A Bead is blocked while a Bead it depends on is open. Blockers can be blocked too, so each chain is followed to the open Beads that are not blocked themselves: those are where work can start.</p>
+  <div class="grid2" style="margin-top:0">
+    <div><h3>Root blockers: start here</h3><p class="sub">Unblocked open Beads, by how many blocked Beads wait on them through any chain.</p>
+      <div class="scroll"><table id="root-blockers"></table></div></div>
+    <div><h3>Blocked Beads</h3><p class="sub" id="blocked-count"></p>
+      <div class="scroll"><table id="blocked"></table></div></div>
+  </div>
 </section>
 </main>
 <div id="tip"></div>
@@ -476,16 +509,114 @@ function renderRows() {
 }
 
 const NEEDS_SURVEY = 'needs survey';
-const gfilter = { state: NEEDS_SURVEY, family: '' };
+const GAP_KINDS = ['open', 'partial', 'unrecognized', 'retail-only', 'excluded', 'alias', 'scored'];
+const OPEN_KINDS = ['open', 'partial', 'unrecognized'];
+const WAITS = Object.keys(DATA.wait_classes);
+const cssKey = (s) => s.replace(/\s+/g, '-');
+const gsw = (k) => `<i class="sw" style="background:var(--g-${k})"></i>`;
+const wsw = (k) => `<i class="sw" style="background:var(--w-${cssKey(k)})"></i>`;
+const gfilter = { state: NEEDS_SURVEY, wait: '', family: '', needs: '', q: '' };
+const gapCounts = count(DATA.gaps, (g) => g.kind);
+const gapBase = baseline && baseline.gap_counts;
+const beadLine = (id) => { const b = beads.get(id); return b ? `${b.state}${b.assignee ? ' · ' + b.assignee : ''}` : 'unknown Bead'; };
+const beadRef = (id) => { const b = beads.get(id); return `<span class="mono" data-tip="${esc(b ? b.title : 'Bead not found')}">${esc(id)}</span>`; };
+
+function renderGapDefs() {
+  $('gap-defs').innerHTML = `<tr><th>State</th><th class="num">Now</th><th class="num">Change</th><th>Meaning</th></tr>` +
+    GAP_KINDS.filter((k) => k !== 'unrecognized' || gapCounts[k]).map((k) => `<tr class="click${gfilter.state === k ? ' on' : ''}" data-kind="${k}">
+      <td><span class="pill">${gsw(k)}${k}</span></td><td class="num">${gapCounts[k] || 0}</td>
+      <td class="num delta">${gapBase ? signed((gapCounts[k] || 0) - (gapBase[k] || 0)) : ''}</td>
+      <td class="${k === 'unrecognized' ? 'warn' : 'muted'}">${esc(DATA.gap_states[k])}${k === 'unrecognized' ? ` First words: ${esc([...new Set(DATA.gaps.filter((g) => g.kind === k).map((g) => g.disposition))].join(', '))}.` : ''}</td></tr>`).join('') +
+    (gapBase ? `<tr><td colspan="4" class="muted">Change compares with ${esc(baseline.label)}.</td></tr>` : '');
+}
+
+function renderGapHistory() {
+  const keys = $('gap-history-mode').value === 'open' ? OPEN_KINDS : [...GAP_KINDS].reverse();
+  const points = DATA.history.filter((h) => h.gap_counts).map((h) => ({ label: h.label === 'Working tree' ? 'now' : h.label, values: h.gap_counts, h }));
+  areaChart($('gap-history'), points, keys, (k) => `var(--g-${k})`, {
+    W: 560, aria: 'Census gaps by state over time',
+    tipText: (p) => `${p.h.label}\n` + [...keys].reverse().map((k) => `${k}: ${p.values[k] || 0}`).join('\n'),
+  });
+  $('gap-history-legend').innerHTML = [...keys].reverse().map((k) => `<span>${gsw(k)}${k}</span>`).join('');
+}
+
+function renderGapWaits() {
+  const c = count(openGaps, (g) => g.wait);
+  const max = Math.max(1, ...Object.values(c));
+  $('gap-waits').innerHTML = WAITS.map((w) => `<div class="work${gfilter.wait === w ? ' on' : ''}" data-wait="${esc(w)}" style="${gfilter.wait === w ? 'background:var(--track)' : ''}">
+    <div><div>${wsw(w)} ${esc(w)}</div><div class="what">${esc(DATA.wait_classes[w])}</div></div>
+    <div class="bar"><i style="background:var(--w-${cssKey(w)});width:${100 * (c[w] || 0) / max}%;flex:none"></i></div>
+    <div class="tot">${c[w] || 0}</div></div>`).join('');
+}
+
+function renderGapBlockers() {
+  const by = {};
+  for (const g of openGaps) if (g.needs && g.wait !== 'reachable') (by[g.needs] ||= []).push(g);
+  const list = Object.entries(by).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  $('gap-blockers').innerHTML = `<tr><th>Blocker</th><th>Class</th><th class="num">Gaps</th><th>Blocked by</th></tr>` + (list.length ? list.map(([id, gs]) => {
+    const b = beads.get(id) || {};
+    return `<tr class="click${gfilter.needs === id ? ' on' : ''}" data-needs="${esc(id)}"><td><div>${esc(b.title || (id.startsWith('unknown-blocker:') ? 'Blocker not identified yet' : '(unknown Bead)'))}</div><span class="mono muted">${esc(id)} · ${esc(beadLine(id))}</span></td>
+      <td><span class="pill">${wsw(gs[0].wait)}${esc(gs[0].wait)}</span></td><td class="num">${gs.length}</td>
+      <td class="chain">${(b.blocked_by || []).map((x) => `${beadRef(x)} <span class="muted">${esc(beadLine(x))}</span>`).join('<br>') || '<span class="muted">nothing</span>'}</td></tr>`;
+  }).join('') : '<tr><td colspan="4" class="muted">No open gap names an open blocker.</td></tr>');
+}
+
+function gapMatches(g) {
+  if (gfilter.state && (gfilter.state === NEEDS_SURVEY ? !g.open : g.kind !== gfilter.state)) return false;
+  if (gfilter.wait && g.wait !== gfilter.wait) return false;
+  if (gfilter.family && g.family !== gfilter.family) return false;
+  if (gfilter.needs && g.needs !== gfilter.needs) return false;
+  if (gfilter.q) {
+    const hay = `${g.scenario} ${g.state} ${g.owner_bead} ${g.needs || ''} ${g.bundle || ''} ${g.family}`.toLowerCase();
+    if (!gfilter.q.toLowerCase().split(/\s+/).every((w) => hay.includes(w))) return false;
+  }
+  return true;
+}
+
 function renderGaps() {
-  options($('g-state'), 'Any state', [NEEDS_SURVEY, ...new Set(DATA.gaps.map((g) => g.disposition).sort())], gfilter.state);
+  options($('g-state'), 'Any state', [NEEDS_SURVEY, ...GAP_KINDS.filter((k) => gapCounts[k])], gfilter.state);
+  options($('g-wait'), 'Any wait', WAITS, gfilter.wait);
   options($('g-family'), 'Any family', [...new Set(DATA.gaps.map((g) => g.family))].sort(), gfilter.family);
-  const stateOk = (g) => !gfilter.state || (gfilter.state === NEEDS_SURVEY ? g.open : g.disposition === gfilter.state);
-  const hit = DATA.gaps.filter((g) => stateOk(g) && (!gfilter.family || g.family === gfilter.family));
-  $('g-count').textContent = `${hit.length} of ${DATA.gaps.length} gaps`;
-  $('gaps').innerHTML = `<tr><th>Family</th><th>Behaviour</th><th>Reachability</th><th>Owner Bead</th><th class="num">P</th><th>State</th></tr>` +
-    hit.map((g) => `<tr><td>${esc(g.family)}</td><td>${esc(g.scenario)}<div class="reason mono">${esc(g.basis)}</div></td><td class="muted">${esc(g.reachability)}</td>
-      <td class="mono">${esc(g.owner_bead)}</td><td class="num">${esc(g.priority)}</td><td>${esc(g.state)}</td></tr>`).join('');
+  const hit = DATA.gaps.filter(gapMatches);
+  $('g-count').textContent = `${hit.length} of ${DATA.gaps.length} gaps${gfilter.needs ? ` waiting for ${gfilter.needs}` : ''}`;
+  $('gaps').innerHTML = `<tr><th>State</th><th>Family</th><th>Behaviour</th><th>Waits for</th><th>Owner Bead</th><th class="num">P</th><th>State text</th></tr>` +
+    hit.slice(0, 400).map((g) => `<tr><td><span class="pill">${gsw(g.kind)}${esc(g.kind)}</span>${g.kind === 'unrecognized' ? `<div class="warn mono">${esc(g.disposition)}</div>` : ''}${g.wait ? `<div class="muted">${wsw(g.wait)} ${esc(g.wait)}</div>` : ''}</td>
+      <td>${esc(g.family)}</td><td>${esc(g.scenario)}${g.residual_of ? `<div class="muted">residual of: ${esc(g.residual_of)}</div>` : ''}<div class="reason muted">${esc(g.reachability || '')}</div></td>
+      <td class="chain">${g.needs ? `${beadRef(g.needs)}<div class="muted">${esc(beadLine(g.needs))}</div>` : ''}${g.bundle ? `<div>bundle ${beadRef(g.bundle)} <span class="muted">${esc(beadLine(g.bundle))}</span></div>` : ''}${g.blocker_note ? `<div class="muted">${esc(g.blocker_note)}</div>` : ''}</td>
+      <td>${beadRef(g.owner_bead)}<div class="muted">${esc(beadLine(g.owner_bead))}</div></td><td class="num">${esc(g.priority)}</td>
+      <td><details class="statetext"><summary>${esc(String(g.state || '').slice(0, 80))}${String(g.state || '').length > 80 ? '…' : ''}</summary>${esc(g.state)}${g.reason ? `<div><b>Reason:</b> ${esc(g.reason)}</div>` : ''}</details></td></tr>`).join('') +
+    (hit.length > 400 ? `<tr><td colspan="7" class="muted">${hit.length - 400} more; narrow the filters.</td></tr>` : '');
+  renderGapDefs(); renderGapWaits(); renderGapBlockers();
+}
+const gapApply = (patch) => { Object.assign(gfilter, patch); renderGaps(); };
+
+function renderBlocked() {
+  const blocked = DATA.beads.filter((b) => b.state === 'blocked');
+  const isOpen = (id) => { const b = beads.get(id); return b && b.status !== 'closed'; };
+  // Follow blocked_by to open Beads that are not blocked themselves.
+  const roots = (id, seen = new Set()) => {
+    const out = new Set();
+    for (const x of (beads.get(id) || {}).blocked_by || []) {
+      if (seen.has(x) || !isOpen(x)) continue; seen.add(x);
+      const b = beads.get(x);
+      if (b.state === 'blocked' && b.blocked_by.length) roots(x, seen).forEach((r) => out.add(r)); else out.add(x);
+    }
+    return out;
+  };
+  const freed = {};
+  const rootsOf = new Map(blocked.map((b) => [b.id, [...roots(b.id)]]));
+  for (const [id, rs] of rootsOf) for (const r of rs) (freed[r] ||= []).push(id);
+  const list = Object.entries(freed).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  $('root-blockers').innerHTML = `<tr><th>Root blocker</th><th class="num">Waiting</th></tr>` + list.map(([id, ws]) => {
+    const b = beads.get(id) || {};
+    return `<tr><td><div>${esc(b.title || id)}</div><span class="mono muted">${esc(id)} · P${b.priority ?? '?'} · ${esc(beadLine(id))}</span>
+      <details class="chain"><summary>waiting Beads</summary>${ws.map((w) => `${beadRef(w)} ${esc((beads.get(w) || {}).title || '')}`).join('<br>')}</details></td><td class="num">${ws.length}</td></tr>`;
+  }).join('');
+  $('blocked-count').textContent = `${blocked.length} blocked Beads.`;
+  $('blocked').innerHTML = `<tr><th>Blocked Bead</th><th>Directly blocked by</th></tr>` + blocked.sort((a, b) => (a.priority ?? 9) - (b.priority ?? 9)).map((b) =>
+    `<tr><td><div>${esc(b.title)}</div><span class="mono muted">${esc(b.id)} · P${b.priority ?? '?'}</span></td>
+     <td class="chain">${b.blocked_by.map((x) => `${beadRef(x)} <span class="muted">${esc(beadLine(x))}</span>`).join('<br>')}${
+       rootsOf.get(b.id).some((r) => !b.blocked_by.includes(r)) ? `<div class="muted">root: ${rootsOf.get(b.id).map(beadRef).join(', ')}</div>` : ''}</td></tr>`).join('');
 }
 
 function apply(patch, scroll) {
@@ -509,12 +640,18 @@ for (const [id, key] of [['f-status', 'status'], ['f-family', 'family'], ['f-rea
 $('f-q').addEventListener('input', (e) => apply({ q: e.target.value }));
 $('f-clear').addEventListener('click', () => { $('f-q').value = ''; apply({ status: '', family: '', reason: '', owner: '', q: '', bead: '', root: '' }); });
 $('more').addEventListener('click', () => { shown += 300; renderRows(); });
-$('g-state').addEventListener('change', (e) => { gfilter.state = e.target.value; renderGaps(); });
-$('g-family').addEventListener('change', (e) => { gfilter.family = e.target.value; renderGaps(); });
+for (const [id, key] of [['g-state', 'state'], ['g-wait', 'wait'], ['g-family', 'family']])
+  $(id).addEventListener('change', (e) => gapApply({ [key]: e.target.value }));
+$('g-q').addEventListener('input', (e) => gapApply({ q: e.target.value }));
+$('g-clear').addEventListener('click', () => { $('g-q').value = ''; gapApply({ state: '', wait: '', family: '', needs: '', q: '' }); });
+$('gap-defs').addEventListener('click', (e) => { const r = e.target.closest('[data-kind]'); if (r) gapApply({ state: gfilter.state === r.dataset.kind ? '' : r.dataset.kind }); });
+$('gap-waits').addEventListener('click', (e) => { const r = e.target.closest('[data-wait]'); if (r) gapApply({ wait: gfilter.wait === r.dataset.wait ? '' : r.dataset.wait, state: NEEDS_SURVEY }); });
+$('gap-blockers').addEventListener('click', (e) => { const r = e.target.closest('[data-needs]'); if (r) gapApply({ needs: gfilter.needs === r.dataset.needs ? '' : r.dataset.needs, state: NEEDS_SURVEY }); });
+$('gap-history-mode').addEventListener('change', renderGapHistory);
 $('history-mode').addEventListener('change', renderHistory);
 
 renderHeader(); renderStanding(); renderHistory(); renderHistoryTable(); renderFamilies(); renderBeads();
-renderEpics(); renderOwners(); renderRows(); renderGaps();
+renderEpics(); renderOwners(); renderRows(); renderGaps(); renderGapHistory(); renderBlocked();
 </script>
 </body>
 </html>

@@ -1,0 +1,49 @@
+{
+ "bead": "kuluu-next-0v2r.2",
+ "followup": "kuluu-next-0v2r.6",
+ "worker": "survey-131d-w323",
+ "date": "2026-12-07",
+ "scope": "Re-trial pass for the closed Beads 0v2r.2, 0v2r.3 and vxne.4.4. Kuluu halves captured live; reference halves reused from stored observations (same pin 4cb22de, game 30261102_0, baseline profile, Say=Hold, Window 1 Resize Time maximum).",
+ "identity": {
+  "kuluu": "target/debug/kuluu sha256 f61debfe9cc1ec5f built 2026-12-07 12:57 from main 3a7a32184 plus working tree; run-client.py (scratch wrapper seeding client-config.json: log1_resize_time 27, chat_filter_say Hold), key-drive port 59323",
+  "reference_sender": "reference baseline, character Shadecheck (charid 7) sending /s lines through the control port; it is not scored here",
+  "server": "xi-trial, South Gustaberg (zone 107), observer Shadenative (charid 8) moved next to the sender with !goto",
+  "frames": "build/survey-131d-w323/s1, s4, s6 (local, not tracked)"
+ },
+ "cases": {
+  "S1_say_pin": {
+   "reference": "docs/speaker-panel-paired-observations-20261202.json scenario 1_flood_promotion: held Say pinned as a bordered row at the top of the log frame when it scrolls out of the full log, same colour and sender format, expires about 36-37 s after arrival",
+   "kuluu": "Say sent by the reference at 13:06:33, 12 typed /echo lines to Kuluu. Frames f04..f11: a bordered row 'Shadecheck : HELD-A say line' in the Say colour at the top of the log frame, log rows below it. Still pinned at f11 (+34 s), gone at f12 (+37 s).",
+   "status": "matched",
+   "note": "With one pinned row Kuluu shows 8 log rows under it (9 rows); the reference total is 10. About 0.6 row shorter, inside the 0.9 tolerance for layout; recorded in kuluu-next-0v2r.6."
+  },
+  "S4_row_cap": {
+   "reference": "scenario 4_more_than_8_held_cap: panel caps at 4 rows, newest at the bottom, oldest dropped; rows expire oldest first about 30-36 s after arrival",
+   "kuluu": "Six held Say lines HELD01..HELD06 1.6 s apart, then 12 /echo lines. Panel shows HELD03..HELD06 in order (frames g0, g2); the oldest (HELD03) is gone by g4 (+36 s) while HELD04..06 remain. Log below shows 5 rows (reference 6).",
+   "status": "matched"
+  },
+  "S6_full_log": {
+   "reference": "scenario 6_full_log_mid_panel: F alone leaves the panel up; F then Enter closes it and after Escape no panel returns",
+   "kuluu": "Frames a0 (pinned HELD-F), a1 after F (Log Window help bar, panel still up), a2 after Enter (full-screen log), a3 after Escape: no panel, 10 plain log rows.",
+   "status": "matched",
+   "note": "The reference also drops the held line from the log. With 12 flood lines it would have scrolled out anyway, so this half is not distinguishable here."
+  },
+  "S3_min_lifetime": {
+   "status": "unscored",
+   "reason": "Resize Time minimum run: key-drive screenshots lag about 2.5 s and the GM flood lands 2-3 s after Enter, so the pin window (3-4 s) fell between frames. Needs frame-sequence capture."
+  },
+  "party_linkshell_window2": {
+   "status": "unscored",
+   "reason": "Party: the party line reached Kuluu after the flood, so it never scrolled out; a relaunch for a max-resize run did not reach the world. Linkshell: no shell fixture. Window 2: needs Multi-window layout and Window 2 routing. Tracked in kuluu-next-0v2r.6."
+  },
+  "w2_default_idle_shrink": {
+   "status": "matched",
+   "evidence": "docs/log-window-2-untouched-resize-retrial-impl-0v2r3-w1-20261207.json (Kuluu +49-52 s then 30 s per row against stored reference d1/d2 +47-53 s then about 30 s)"
+  },
+  "vxne44_effects_battle_scope": {
+   "status": "matched",
+   "evidence": "docs/retrial-vxne44-implement-cc5-p30-20261207.json: All effects during battle ON with You->monster ON, Dia sparkle drawn idle and removed while engaged (engage command and real /attack), popup kept; stored reference halves from the w32, w21 and w40 observations"
+  }
+ },
+ "cleanup": "Kuluu and reference ended by PID; leases and reservation released at hand-back. No server fixtures changed beyond !goto and a party that dissolved at logout."
+}

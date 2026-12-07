@@ -1,0 +1,570 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.26",
+  "kuluu-next-w7r7.34",
+  "kuluu-next-w7r7.41",
+  "kuluu-next-w7r7.44",
+  "kuluu-next-w7r7.49"
+ ],
+ "actor": "survey-131d-w320",
+ "recorded": "2026-12-07",
+ "label": "synthetic provider via synmob (local slot 1; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, build/reference-november, control port 54424",
+  "kuluu": "target/debug/kuluu --graphics-profile saved --keyboard Compact2, key-drive 59424",
+  "accounts": "local slot 1 accounts xsjwref1102 (Shadecheck) and xsjwnat1102 (Shadenative)",
+  "local_slot": 1
+ },
+ "camera_method": "Each leg placed both players with setPos (reference at x=-186, Kuluu at x=-186 on its own offset, heading 0), which resets the camera behind the player. After the spawn the reference camera was read through the control-port lua command by the sun-screen readback path of scripts/reference_readback.py (eye, view and projection matrices, viewport), and the Synmob feet and a point 2.5 yalms above were projected to screen pixels (build/survey-131d-w320/proj.py, scratch). The result was logged before the idle captures, after them and after the death captures in cam_pre.json, cam_idle_end.json and cam_death_end.json per leg: the reference eye stayed at (-190, 27.36, -312.3) and the mob feet projected to about (720 to 780, 258) of 1280x720, clear of the frame edge, with the target arrow drawn at that spot, in all all 42 legs. Kuluu chase camera was logged beside it: distance 4.0 and pitch 0.36 rad in every leg. A row is scored only because the mob is in frame on both sides. An earlier test mob left in the zone was a hazard: the zone hop clears it, so group 1244 was rerun and the first run discarded. w316 framed the players small because that camera was never read; no camera control was needed here beyond the setPos reset.",
+ "method": "Recipe of w318 (DIST 8, NO_MOVE, motion_trace.py installed on both clients before the spawn, zone hop between legs to clear leftover Synmobs, 5 idle and 13 death captures per group). Scored from idle2 and death12 frames plus the per-actor clip trace. A death row is scored only when the Synmob nameplate is visible on at least one client at idle; where neither client showed a nameplate the death row is not scored. Golden step ran per group; the golden records fail on the known adapter schema difference, decide no row and are not committed. Chase-in, forced skill and locomotion are not run.",
+ "counts": {
+  "tier5_groups_paired": 42,
+  "model_rows_matched": 25,
+  "model_rows_different": 17,
+  "death_rows_matched": 0,
+  "death_rows_different": 29,
+  "death_rows_not_scored": 13
+ },
+ "per_bead_row_counts": {
+  "34": 9,
+  "18": 25,
+  "44": 5,
+  "49": 1,
+  "12": 5,
+  "41": 2,
+  "26": 2
+ },
+ "tier5_groups": [
+  {
+   "model": 1501,
+   "skeleton": "choj",
+   "group": 378,
+   "cls": "pet",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.34"
+   ],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 1503,
+   "skeleton": "chob",
+   "group": 380,
+   "cls": "pet",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.34"
+   ],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 1504,
+   "skeleton": "chow",
+   "group": 381,
+   "cls": "pet",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.34"
+   ],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 1505,
+   "skeleton": "chog",
+   "group": 382,
+   "cls": "pet",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.34"
+   ],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 1523,
+   "skeleton": "bed0",
+   "group": 391,
+   "cls": "object",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.34"
+   ],
+   "death_row": "not_scored",
+   "death_beads": []
+  },
+  {
+   "model": 1534,
+   "skeleton": "mit",
+   "group": 394,
+   "cls": "player-race",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 1540,
+   "skeleton": "gal",
+   "group": 396,
+   "cls": "player-race",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.44"
+   ],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 1996,
+   "skeleton": "egg",
+   "group": 463,
+   "cls": "object",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.34"
+   ],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 2184,
+   "skeleton": "hum",
+   "group": 506,
+   "cls": "player-race",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 2250,
+   "skeleton": "mit",
+   "group": 520,
+   "cls": "player-race",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.44"
+   ],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 2261,
+   "skeleton": "huf",
+   "group": 522,
+   "cls": "player-race",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.44"
+   ],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 2269,
+   "skeleton": "grim",
+   "group": 524,
+   "cls": "object",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "not_scored",
+   "death_beads": []
+  },
+  {
+   "model": 2270,
+   "skeleton": "grim",
+   "group": 525,
+   "cls": "object",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 2271,
+   "skeleton": "orb",
+   "group": 526,
+   "cls": "object",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.49"
+   ],
+   "death_row": "not_scored",
+   "death_beads": []
+  },
+  {
+   "model": 2272,
+   "skeleton": "ramp",
+   "group": 527,
+   "cls": "object",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "not_scored",
+   "death_beads": []
+  },
+  {
+   "model": 2274,
+   "skeleton": "ches",
+   "group": 529,
+   "cls": "object",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "not_scored",
+   "death_beads": []
+  },
+  {
+   "model": 2275,
+   "skeleton": "lett",
+   "group": 530,
+   "cls": "object",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "not_scored",
+   "death_beads": []
+  },
+  {
+   "model": 2282,
+   "skeleton": "knif",
+   "group": 533,
+   "cls": "object",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "not_scored",
+   "death_beads": []
+  },
+  {
+   "model": 2290,
+   "skeleton": "grim",
+   "group": 536,
+   "cls": "object",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 2310,
+   "skeleton": "flag",
+   "group": 543,
+   "cls": "object",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.34"
+   ],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "model": 2311,
+   "skeleton": "flag",
+   "group": 544,
+   "cls": "object",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.34"
+   ],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "model": 2313,
+   "skeleton": "flag",
+   "group": 545,
+   "cls": "object",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.34"
+   ],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "model": 2330,
+   "skeleton": "boxb",
+   "group": 558,
+   "cls": "object",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 2331,
+   "skeleton": "boxs",
+   "group": 559,
+   "cls": "object",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 2409,
+   "skeleton": "bouq",
+   "group": 588,
+   "cls": "object",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "not_scored",
+   "death_beads": []
+  },
+  {
+   "model": 2420,
+   "skeleton": "port",
+   "group": 593,
+   "cls": "object",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "not_scored",
+   "death_beads": []
+  },
+  {
+   "model": 2728,
+   "skeleton": "elv",
+   "group": 667,
+   "cls": "player-race",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "not_scored",
+   "death_beads": []
+  },
+  {
+   "model": 2736,
+   "skeleton": "gold",
+   "group": 674,
+   "cls": "object",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.44"
+   ],
+   "death_row": "not_scored",
+   "death_beads": []
+  },
+  {
+   "model": 2744,
+   "skeleton": "gold",
+   "group": 677,
+   "cls": "object",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 2750,
+   "skeleton": "gold",
+   "group": 680,
+   "cls": "object",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "not_scored",
+   "death_beads": []
+  },
+  {
+   "model": 2826,
+   "skeleton": "warp",
+   "group": 724,
+   "cls": "object",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.41"
+   ],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.12",
+    "kuluu-next-w7r7.26",
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 2827,
+   "skeleton": "warp",
+   "group": 725,
+   "cls": "object",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.41"
+   ],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.12",
+    "kuluu-next-w7r7.26"
+   ]
+  },
+  {
+   "model": 2828,
+   "skeleton": "book",
+   "group": 726,
+   "cls": "object",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "not_scored",
+   "death_beads": []
+  },
+  {
+   "model": 2875,
+   "skeleton": "choc",
+   "group": 735,
+   "cls": "pet",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.44"
+   ],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 3007,
+   "skeleton": "hum",
+   "group": 756,
+   "cls": "player-race",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 3008,
+   "skeleton": "tar",
+   "group": 757,
+   "cls": "player-race",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 3009,
+   "skeleton": "elv",
+   "group": 758,
+   "cls": "player-race",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 3041,
+   "skeleton": "hum",
+   "group": 760,
+   "cls": "player-race",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 3042,
+   "skeleton": "hum",
+   "group": 761,
+   "cls": "player-race",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 3043,
+   "skeleton": "elv",
+   "group": 762,
+   "cls": "player-race",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 3102,
+   "skeleton": "huf",
+   "group": 765,
+   "cls": "player-race",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "model": 3140,
+   "skeleton": "tar",
+   "group": 768,
+   "cls": "player-race",
+   "model_row": "matched",
+   "model_beads": [],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.18"
+   ]
+  }
+ ],
+ "not_run": [],
+ "notes": [
+  "Props and pets (1501 to 1505, 1523, 1996, 2310 to 2313): the reference draws a speck or nothing at this range while Kuluu draws the full prop (w7r7.34).",
+  "Flags 2310, 2311 and 2313: both clients draw the flame lights at idle; Kuluu draws the poles and banner too, and keeps the flames after death while the reference drops them (w7r7.12).",
+  "Warp 2826 and 2827: Kuluu draws a wide purple wash and keeps the crystal and glow at death12 (w7r7.41, w7r7.12, w7r7.26).",
+  "Orb 2271: the reference draws a tiny speck; Kuluu draws nothing visible there (w7r7.49).",
+  "Clip rows: mit 2250, huf 2261, gal 1540, gold 2736 and choc 2875 play wlk0 in the reference for 17 to 34 s then idl0; Kuluu plays idl0 only (w7r7.44).",
+  "hum 3041: the reference trace holds btl0 for 33.7 s, Kuluu btl0 for 14.6 s then idl0; the first clip matches and the row is scored matched. hum 3042: the Kuluu frame is closer than in other legs (reported chase distance 4.0).",
+  "Death rows not scored: legs where no nameplate was visible on either client (1523, 2269, 2271, 2272, 2274, 2275, 2282, 2409, 2420, 2728, 2736, 2750, 2828). Bodies were gone by death12 in both clients, but the nameplate cannot be compared.",
+  "hum 2184, 3007, 3041, 3042, 3043, boxb 2330, boxs 2331, tar 3008, 3009 and huf 3102 died through btl0, ded0, cor0 on both clients; Kuluu adds a brief idl0 between them.",
+  "The tier 5 list of w318 is now fully paired; no not_run group remains."
+ ]
+}

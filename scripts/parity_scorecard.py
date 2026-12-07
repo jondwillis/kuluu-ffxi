@@ -205,12 +205,34 @@ RESOLVED_GAP_STATES = ('scored', 'alias', 'excluded')
 # The reference response needs server input that only a retail server can supply, and no synthetic input can stand in.
 # Such a gap is not resolved and is not survey work. It reopens when a retail capture exists.
 RETAIL_ONLY = 'retail-only'
+# The first word of a gap `state` names its disposition. Any other first word is a register defect and counts as open.
+GAP_STATES = {
+    'open': 'No paired trial yet. Needs survey work.',
+    'partial': 'Some behaviour is paired; the rest still needs survey work. Counts as open.',
+    'scored': 'A paired trial produced classified scorecard rows.',
+    'alias': 'Covered by the scorecard rows of an equivalent feature, with one paired sample.',
+    'excluded': 'Out of scope, with a reason.',
+    RETAIL_ONLY: 'Needs server input that only a retail server supplies. Parked; not survey work.',
+}
+UNRECOGNIZED = 'unrecognized'
 
 
 def gap_disposition(gap):
     """Return the first word of the gap state without closing punctuation, such as `open` or `scored`."""
     words = str(gap.get('state') or '').split(maxsplit=1)
     return words[0].rstrip(':;') if words else ''
+
+
+def gap_kind(gap):
+    """Return the disposition of a gap if it is a known state word, else `unrecognized`."""
+    disposition = gap_disposition(gap)
+    return disposition if disposition in GAP_STATES else UNRECOGNIZED
+
+
+def unrecognized_warnings(gaps):
+    return [f"{gap['family']}: {gap['scenario']}: state starts with {gap_disposition(gap)!r}, not one of "
+            f"{', '.join(GAP_STATES)}; it counts as open" for gap in gaps
+            if well_formed(gap) and gap_kind(gap) == UNRECOGNIZED]
 
 
 def well_formed(gap):
@@ -382,6 +404,7 @@ def main(argv):
         errors.extend(census_errors(gaps, doc['rows'], states))
         unresolved = open_gaps(gaps)
         warnings = census_wait.census_warnings(gaps, unresolved, records, census_wait.load_bundles())
+        warnings += unrecognized_warnings(gaps)
     totals = collections.Counter()
     out = (lambda line: None) if summary_only else print
     for family, counts in summarize(doc):

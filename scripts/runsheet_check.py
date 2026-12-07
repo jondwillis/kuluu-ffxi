@@ -15,11 +15,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+import artifact_store
 import census_gaps_store
 
 ROOT = Path(__file__).resolve().parent.parent
 BEAD = re.compile(r'kuluu-next-[0-9a-z]+(?:\.[0-9]+)*')
-PATH = re.compile(r'\b((?:docs|scripts|artifacts)/[A-Za-z0-9_./*<>{}-]+)')
+PATH = re.compile(r'(?<![A-Za-z0-9_./-])((?:docs|scripts|artifacts)/[A-Za-z0-9_./*<>{}-]+)')
+LINK = re.compile(r'\]\(([^)\s#]+)')
 # Registers that were split into shard directories; sheets may still cite the old file.
 SHARDED = {'docs/feature-census-gaps.json': 'docs/feature-census-gaps',
            'docs/parity-scorecard.json': 'docs/parity-scorecard'}
@@ -40,14 +42,30 @@ def names_bundle(gap, bundle):
     return bundle in (gap.get('needs'), gap.get('bundle'))
 
 
-def problems(text, bundle, beads, registry, gaps):
+def artifact_status(path):
+    """Classify a missing artifacts/<name>/... path: 'shared' when the shared index lists it, else None."""
+    parts = path.split('/')
+    return 'shared' if len(parts) > 1 and parts[0] == 'artifacts' and artifact_store.shared_has(parts[1]) else None
+
+
+def problems(text, bundle, beads, registry, gaps, folder=None, notes=None):
+    """List problems in the sheet. `folder` resolves markdown links; `notes` collects paths the shared index holds."""
     found = []
     for path in sorted(set(PATH.findall(text))):
         path = path.rstrip('.,;:)')
         if re.search(r'[<>*{}]', path) or path.endswith('/') or path.startswith(SERVER_TREE):
             continue
         if not (ROOT / SHARDED.get(path, path)).exists():
-            found.append(f'missing path {path}')
+            if artifact_status(path):
+                if notes is not None:
+                    notes.append(f'shared {path} (fetch with artifact_store.py fetch {path.split("/")[1]})')
+            else:
+                found.append(f'missing path {path} (local-only on no host)' if path.startswith('artifacts/') else f'missing path {path}')
+    for link in sorted(set(LINK.findall(text))):
+        if folder is None or re.match(r'[a-z][a-z0-9+.-]*:', link) or link.startswith('/'):
+            continue
+        if not (folder / link).exists():
+            found.append(f'missing link {link}')
     found += [f'unknown Bead {bead}' for bead in sorted(set(BEAD.findall(text)) - beads)]
     fixtures = {item['id']: item for item in registry}
     for token in sorted(set(FIXTURE.findall(text))):
@@ -74,10 +92,11 @@ def main():
     os.chdir(ROOT)
     registry = json.loads((ROOT / 'scripts/synthetic-provider/registry.json').read_text())['fixtures']
     gaps = census_gaps_store.load_gaps(root=ROOT)
-    found = problems(sheet.read_text(), bundle, known_beads(), registry, gaps)
+    notes = []
+    found = problems(sheet.read_text(), bundle, known_beads(), registry, gaps, sheet.resolve().parent, notes)
     open_gaps = sum(names_bundle(g, bundle) and not g['state'].startswith('scored') for g in gaps)
     print(f'{open_gaps} open gaps name {bundle}; {len(found)} problems')
-    print('\n'.join(found))
+    print('\n'.join(notes + found))
     sys.exit(1 if found else 0)
 
 

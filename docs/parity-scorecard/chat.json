@@ -592,41 +592,38 @@
   {
    "family": "chat",
    "scenario": "Speaker panel: a Hold line that scrolls out of a full log is pinned as a bordered row above the log in its channel colour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0v2r.2",
-   "evidence": "docs/speaker-panel-paired-observations-20261202.json (survey-e1c4-yn, eb8759fa); frames artifacts/survey-e1c4-yn/; S1 ref/s1_m, s1_m2, s5-08; Kuluu kuluu/s1_m",
-   "reason_class": "needs-fix",
-   "reason": "Reference pins held Say and Tell lines that leave a full 10-row log; Kuluu has no speaker panel. Behaviour is missing, not a presentation choice.",
+   "evidence": "docs/speaker-panel-retrial-survey-131d-w323-20261207.json case S1_say_pin (reference docs/speaker-panel-paired-observations-20261202.json scenario 1)",
+   "reason": "Re-trial 2026-12-07 (survey-131d-w323, kuluu-next-0v2r.2): Kuluu pins the held Say line as a bordered top row in the Say colour; it expires at +34-37 s as the reference does. Pinned frame is about 0.6 row shorter than the reference (kuluu-next-0v2r.6).",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Speaker panel: lifetime follows Window Resize Time (about 36-37 s at maximum, 3-4 s at minimum)",
    "status": "different",
-   "bead": "kuluu-next-0v2r.2",
+   "bead": "kuluu-next-0v2r.6",
    "evidence": "docs/speaker-panel-paired-observations-20261202.json (survey-e1c4-yn, eb8759fa); frames artifacts/survey-e1c4-yn/; S3 ref/s3_m, s3.json; Kuluu has no panel",
    "reason_class": "needs-fix",
-   "reason": "Kuluu has no panel, so no lifetime. Needs the panel first.",
+   "reason": "Re-trial 2026-12-07 (survey-131d-w323): Kuluu pin at maximum Resize Time lasts +34-37 s like the reference (36-37 s). The minimum (3-4 s) was not measured: screenshot lag hid the window. Follow-up kuluu-next-0v2r.6.",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Speaker panel: at most 4 rows, newest at the bottom, oldest dropped",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0v2r.2",
-   "evidence": "docs/speaker-panel-paired-observations-20261202.json (survey-e1c4-yn, eb8759fa); frames artifacts/survey-e1c4-yn/; S4 ref/s4_m; Kuluu has no panel",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu has no panel. Static doc 8-line cap differs from the observed 4 rows; the Bead records the check.",
+   "evidence": "docs/speaker-panel-retrial-survey-131d-w323-20261207.json case S4_row_cap",
+   "reason": "Re-trial 2026-12-07 (survey-131d-w323, kuluu-next-0v2r.2): six held Say lines give a 4-row panel HELD03..HELD06, newest at the bottom, oldest dropped and expiring first. Log below shows 5 rows against 6 on the reference (kuluu-next-0v2r.6).",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Speaker panel: full Log Window keeps the panel; closing the full log clears it and the held line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0v2r.2",
-   "evidence": "docs/speaker-panel-paired-observations-20261202.json (survey-e1c4-yn, eb8759fa); frames artifacts/survey-e1c4-yn/; S6 ref/s6_m, s6b_m; Kuluu has no panel",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu has no panel; full-log interaction absent.",
+   "evidence": "docs/speaker-panel-retrial-survey-131d-w323-20261207.json case S6_full_log",
+   "reason": "Re-trial 2026-12-07 (survey-131d-w323, kuluu-next-0v2r.2): panel stays in Log Window mode, closes with the full-screen log and does not return after Escape.",
    "identity": "november"
   },
   {
@@ -797,10 +794,10 @@
    "family": "chat",
    "scenario": "Speaker panel: a held Party line is pinned as a bordered top row in cyan (100,255,255) once the log is full",
    "status": "different",
-   "bead": "kuluu-next-0v2r.2",
+   "bead": "kuluu-next-0v2r.6",
    "evidence": "docs/mog-visit-speaker-panel-paired-observations-20261202.json B",
    "reason_class": "needs-fix",
-   "reason": "Reference pins the held Party line in cyan above the log and drops it about 6 s after the flood; Kuluu shows it as an ordinary log row.",
+   "reason": "Party pin not scored 2026-12-07 (survey-131d-w323): Kuluu now has the panel, but the trial did not push the line out of the log. Follow-up kuluu-next-0v2r.6.",
    "identity": "november"
   },
   {
@@ -841,20 +838,20 @@
    "family": "chat",
    "scenario": "Speaker panel: a held Linkshell line is pinned as a bordered top row in the linkshell colour once the log is full (Resize Time maximum)",
    "status": "different",
-   "bead": "kuluu-next-0v2r.2",
+   "bead": "kuluu-next-0v2r.6",
    "evidence": "docs/speaker-panel-linkshell-paired-observations-20261202.json (survey-f8a8-w1); frames artifacts/survey-f8a8-w1/ref/t4.png vs kuluu/jAB.png; pin 4cb22de1, game 30261102_0, xi-trial",
    "reason_class": "needs-fix",
-   "reason": "Reference pins '[1]<Name> text' in the pale linkshell colour above the log after the held line scrolls out; Kuluu shows no pinned row in any frame.",
+   "reason": "Not re-trialed 2026-12-07 (survey-131d-w323): no linkshell fixture. Kuluu has the panel now; follow-up kuluu-next-0v2r.6.",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Speaker panel (splmsg2): on Window 2 a held Say line is pinned as a bordered top row once Window 2 is full; Window 1 shows none",
    "status": "different",
-   "bead": "kuluu-next-0v2r.2",
+   "bead": "kuluu-next-0v2r.6",
    "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked)",
    "reason_class": "needs-fix",
-   "reason": "Reference pins the held Say line at the top of Window 2 for about 30 s at maximum Resize Time; Kuluu shows it as an ordinary row that scrolls out, in 117 frames.",
+   "reason": "Not re-trialed 2026-12-07 (survey-131d-w323): needs Window 2 routing. Follow-up kuluu-next-0v2r.6.",
    "identity": "november"
   },
   {
@@ -869,30 +866,30 @@
    "family": "chat",
    "scenario": "Speaker panel (splmsg2): the pinned Window 2 row returns after the full log closes (candidate reference defect)",
    "status": "different",
-   "bead": "kuluu-next-0v2r.2",
+   "bead": "kuluu-next-0v2r.6",
    "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked)",
    "reason_class": "needs-fix",
-   "reason": "Reference shows the pinned row again after the full log closes; Kuluu has no panel to show or clear. Whether to reproduce the return (static reading calls it a defect) is decided when the panel exists.",
+   "reason": "Not re-trialed 2026-12-07 (survey-131d-w323): needs Window 2 routing. Follow-up kuluu-next-0v2r.6.",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Speaker panel keeps its log from idle-shrinking while a held line is shown",
    "status": "different",
-   "bead": "kuluu-next-0v2r.2",
+   "bead": "kuluu-next-0v2r.6",
    "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked)",
    "reason_class": "needs-fix",
-   "reason": "Reference Window 2 stays at 10 rows while the pinned row is up. Kuluu has no panel, so nothing holds the log.",
+   "reason": "Not re-trialed 2026-12-07 (survey-131d-w323): needs Window 2 routing. Follow-up kuluu-next-0v2r.6.",
    "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Window 2 idle shrink at maximum Resize Time: first row lost about 41-45 s after the last line, then about one row per 30 s",
    "status": "different",
-   "bead": "kuluu-next-0v2r.2",
+   "bead": "kuluu-next-0v2r.6",
    "evidence": "docs/speaker-window2-idle-shrink-paired-observations-20261202.json (survey-ch1); frames artifacts/survey-ch1/ (not tracked)",
    "reason_class": "needs-fix",
-   "reason": "Kuluu lost its first row 30-36 s after the last line against 41-45 s on the reference, then one row per 30 s on both. Cadence was 1-1.5 s, so a finer timing trial sets the tolerance.",
+   "reason": "Not re-trialed 2026-12-07 (survey-131d-w323): needs Window 2 routing and finer timing. Follow-up kuluu-next-0v2r.6.",
    "identity": "november"
   },
   {
@@ -1024,12 +1021,11 @@
   {
    "family": "chat",
    "scenario": "Window 2 idle shrink at the default Resize Time: first row lost about 50 s after the last line, then one row per 30 s on the reference; about 3 s then 4-5 s per row in Kuluu",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0v2r.3",
-   "evidence": "docs/log-window-idle-shrink-default-paired-observations-20261203.json#scenarios.d1_d2_window2_default (survey-19ec-sp2; frames artifacts/survey-19ec-sp2/d1, d2)",
+   "evidence": "docs/log-window-2-untouched-resize-retrial-impl-0v2r3-w1-20261207.json; docs/speaker-panel-retrial-survey-131d-w323-20261207.json case w2_default_idle_shrink",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference Window 2 holds 10 rows for about 50 s and then drops one row per 30 s with sliders at default on both clients; Kuluu applies the Window 1 formula to Window 2. Whether the reference interval follows the Window 2 slider is open (residual gap)."
+   "reason": "Re-trial 2026-12-07 (impl-0v2r3-w1, kuluu-next-0v2r.3): Window 2 holds 10 rows to +49-52 s then drops a row per 30 s, against stored reference +47-53 s then about 30 s."
   },
   {
    "family": "chat",
