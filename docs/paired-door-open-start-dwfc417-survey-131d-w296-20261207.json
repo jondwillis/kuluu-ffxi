@@ -1,0 +1,27 @@
+{
+ "actor": "survey-131d-w296",
+ "date": "2026-12-07",
+ "kind": "paired trial, one reference and one Kuluu client, three runs, same door packet",
+ "bead": "kuluu-next-dwfc.4.17",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, baseline profile, game 30261102_0, build/reference-november, silent device, control port 54296",
+  "kuluu": "main f5d41ab26 (contains 7cef3407), python3 scripts/cargo.py build -p kuluu --features native-window, target/debug/kuluu sha256 f330cda652905e25c29ec0a8fbe01def813ea350246631c64c2b22d89a84120a, baseline menu profile, --keyboard Compact2, KULUU_WINDOW_HIDDEN=1, 30 FPS cap",
+  "server": "local slot 1, synthetic provider, not LSB-produced behaviour; private local copies of svref1111 (Surveyref) and svnat1111 (Surveynat), both placed with fixture promyvion-door-0g1-open-close-exec at zone 16 (-279.97, 0.54, 274.0)",
+  "host": "MacBookPro, load 6 to 8 on 10 CPUs during runs"
+ },
+ "scenario": {
+  "trigger": "One '!exec GetNPCByID(16843054):openDoor(20)' per run through pair_drive --side ref chat. Both clients receive the same door 0x00E (animation 8, then 9 after 20 s). Door closed before each run. t=0 is the return of the send, one host clock for both clients, so packet and server latency are common to both.",
+  "sampling": "Reference census with --routines in-process, about 14 samples/s (reference_particle_census.census). Kuluu key-drive particle_census polled back to back with a 20 ms pause, about 28 samples/s (3 ms per reply). The earlier 0.33 s Kuluu census step is removed.",
+  "scratch": "build/survey-131d-w296/ (untracked): run.py, an.py, run_r1.json to run_r3.json"
+ },
+ "results": {
+  "open_start_s_after_send": {
+   "r1": {"reference_open_row": 0.38, "kuluu_kra1_krb1_mar1_rows": 0.42, "kuluu_minus_reference": 0.04},
+   "r2": {"reference_open_row": 0.24, "kuluu_kra1_krb1_mar1_rows": 0.34, "kuluu_minus_reference": 0.10},
+   "r3": {"reference_open_row": 0.38, "kuluu_kra1_krb1_mar1_rows": 0.48, "kuluu_minus_reference": 0.10}
+  },
+  "summary": "Kuluu first routine rows follow the reference open row by 0.04 to 0.10 s in all three runs, against the 0.5 s tolerance. Reference open row spread 0.14 s, Kuluu spread 0.14 s. The 0.3 to 0.8 s lag recorded earlier came from the 0.33 s census step, separate trigger routes and host load, not from Kuluu scheduling.",
+  "close": "Reference _0g1/clos row at +20.63 (r1), +20.62 (r2), +21.05 (r3). Kuluu kra1/krb1/mar1 rows end at +21.45 in r1, as in the earlier matched row. Close and 0x2D stop rows were already matched (survey-67d9-p155)."
+ },
+ "cleanup": "Both clients shut down by PID; local slot 1 and leases released at hand-back."
+}
