@@ -1,0 +1,48 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.33",
+  "kuluu-next-w7r7.34",
+  "kuluu-next-w7r7.45"
+ ],
+ "actor": "survey-131d-w300",
+ "recorded": "2026-12-07",
+ "label": "synthetic provider via synmob (local slot 0; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, build/reference-november, control port 54400",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 59400 (Rust changes after the binary build touch test files only)",
+  "accounts": "local slot 0 accounts xssv3ref1114 (Surveythrr) and xssv3nat1114 (Surveythrn)"
+ },
+ "method": "Recipe of docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json: one synmob seed in Cirdas Caverns (270) with one map restart; per group the model was changed with synmob --no-restart, both clients hopped 230 then 270, HP mod 30000, !synmob spawned an aggressive level 1 mob 2 yalms away, motion_trace.py on the mob id only (ring 8192), 5 idle captures, setHP(0), 13 death captures to about 25 s. About 2.7 min per group. Same default camera on both sides.",
+ "tier4_single_symbols": {
+  "507 m_le 2187": "matched, nameplate (w7r7.18)",
+  "511 h_mu 2196": "matched, nameplate (w7r7.18)",
+  "521 e_bo 2254": "matched, nameplate (w7r7.18)",
+  "560 hash 2332": "different, Kuluu draws a wooden ladder the reference does not (w7r7.34), nameplate (w7r7.18)",
+  "576 moog 2359": "matched, nameplate (w7r7.18)",
+  "608 iroh 2459": "matched, neither draws",
+  "643 typh 2620": "matched incl. attack and death clips, no lingering nameplate",
+  "646 hd 2635": "matched incl. attack and death clips, no lingering nameplate",
+  "654 gras 2677": "matched incl. attack and death clips, no lingering nameplate",
+  "655 h_ar 2678": "matched, nameplate (w7r7.18)",
+  "666 m_cl 2725": "matched, nameplate (w7r7.18)",
+  "684 outp 2778": "different, Kuluu draws a white tent the reference does not (w7r7.34)",
+  "731 meik 2835": "matched, neither draws",
+  "746 adam 2925": "different, Kuluu draws a tortoise statue the reference does not (w7r7.34)"
+ },
+ "unscored": {
+  "chase-in": "synmob attacks at once",
+  "forced skill": "not run",
+  "random attack choice": "at* clip choice varies between clients over few samples and is not scored",
+  "nameplate": "checked on frames death6 to death12"
+ },
+ "notes": [
+  "Models whose reference trace shows only wlk0 (or no clip start) against Kuluu idl0 are the same pose; the lone clip is a standing loop.",
+  "Mobs that are NPC-like humanoids dominate the single symbols; no new mechanism was found beyond w7r7.18 (nameplate) and w7r7.34 (scenery)."
+ ],
+ "not_run": "second group of each of the 14 symbols, siblings, tiers 5 and 6; single symbols from maho 1507 are w299"
+}
