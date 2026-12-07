@@ -1,0 +1,48 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "actor": "survey-8d0c-w7",
+ "date": "2026-12-07",
+ "bundle": "kuluu-next-j5tt",
+ "member": "kuluu-next-f6s0.27.19",
+ "provider": "scripts/synthetic-provider/fixtures/michaela-talk-404-405/Michaela.lua at 551d040e (kuluu-next-f6s0.27.19.4)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "lock_server": "local slot 1, image 3177d4f6 (LSB 73e01519), released",
+  "kuluu_commit": "66c3d146 (main)",
+  "kuluu_binary": "target/debug/kuluu sha256 2a13d95b19b0cf802511e14484bc4f68eb4a13e251216ae5052b083be9026834 (built 2026-12-07 14:04, not rebuilt)",
+  "reference_pin": "4cb22de1 baseline profile, reference/xi-on-anything",
+  "game": "30261102_0",
+  "accounts": "svref1111 Surveyref charid 9 (reference), svnat1111 Surveynat charid 10 (Kuluu), as private slot copies xssvref1111 and xssvnat1111",
+  "pose": "!zone 70, !pos -319.4 0 -527 70, Michaela index 204"
+ },
+ "fixture": "Slot-copy inventory edited by SQL: cups 303 304 305 and stands 375 376 at slots 12 to 16 for both characters (junk stacks removed, originals dumped to build/survey-8d0c-w7/*-before.tsv); !additem 304 376 303 375 on the reference for repeat runs. Slot database removed by lock release.",
+ "legs": {
+  "same_type_pair": {
+   "inputs": "Trade gold cup 303 plus gold stand 375, both clients",
+   "reference": "Event 405 text: 'You have come for the trophy stand engraving, yes? ... all of your Crystal Stakes gold cup details are inscribed onto your CS gold stand.', then the warning page, then 'Continue with the engraving?' with Yes, please and No, thank you; default cursor on No. c2s 0x036 Trade then 0x05B. Yes row: 'The engraving process is complete ... immortalized in your CS gold stand.'",
+   "kuluu": "Same text pages, same query rows, default row No, same complete text after Yes. npc_trade [[12,1],[15,1]]; event_dialog event_para 405 nums [303,375,...].",
+   "status": "matched"
+  },
+  "mixed_type_pair": {
+   "inputs": "Trade bronze cup 305 plus mythril stand 376",
+   "reference": "No event. Chat line '[synthetic provider] Refused: trophy 305 (bronze) does not match stand 376 (mythril). Nothing changed.' Command menu returns on the Trade row. Inventory unchanged.",
+   "kuluu": "No event, same chat line (mode 200), input mode world, inventory unchanged.",
+   "status": "matched"
+  },
+  "query_answer_and_inventory_delta": {
+   "reference_tap_c2s_0x05B": "Yes row: 5b0a1803 cc600401 00000000 cc000000 46009501 (EndPara 0). No row: 5b0a4701/5b0a7102 cc600401 01000000 ... (EndPara 1). Raw files in build/survey-8d0c-w7/ref-tap-*.json.",
+   "reference_result": "Yes row (gold pair): provider printed 'Engraving cancelled. Nothing changed.', items kept. No row (default; gold pair and mythril pair): provider printed 'Delta: -303 -375; gold display count 1.' and 'Delta: -304 -376; mythril display count 1.', cup and stand removed, char var syntheticDisplay_<type> raised.",
+   "kuluu_result": "Yes row (gold pair): 'Engraving cancelled. Nothing changed.', items kept. No row: 'Delta: -303 -375; gold display count 1.', items 303 and 375 removed, syntheticDisplay_gold 1. Kuluu bytes not tapped (no outbound id trace); behaviour equals the reference EndPara mapping.",
+   "status": "matched (client sends the same Yes and No result); provider rule is inverted, see kuluu-next-f6s0.27.19.6"
+  },
+  "unpaired": [
+   "Esc at the query (value not captured)",
+   "same-type trophies 307 308 (Rare, SQL flag edit not done)",
+   "retail display item, storage and eligibility (no retail provider)"
+  ]
+ },
+ "anomaly": "Reference attempt 1 (Yes row, gold pair) also printed the client text 'The engraving process is complete' while the provider cancelled; consistent with Yes = EndPara 0.",
+ "needs_fix": "kuluu-next-f6s0.27.19.5 (provider Yes/No inversion, opened by survey-131d-w328; my duplicate .19.6 closed)",
+ "release": "local slot 1, account leases svref1111 svnat1111, reference-port 54350, host reservation released; reference pid 62458 and Kuluu pid 64750 exited",
+ "note": "Independent repeat of survey-131d-w328 on another host (JonathaMini8044 slot 1). Same verdicts; adds the reference c2s 0x05B EndPara tap (Yes 0, No 1) and a second Kuluu run. Scorecard rows were not duplicated; use the w328 rows."
+}
