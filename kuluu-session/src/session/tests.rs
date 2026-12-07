@@ -7216,6 +7216,23 @@ fn item_transfer_packs_the_offer() {
     assert!(build_subpacket_item_transfer(0, 1, 1, &[(1, 1); 10]).is_err());
 }
 
+/// kuluu-next-f6s0.27.19.1: one mythril cup (304) offered to Michaela (unique no 17064140,
+/// index 204). The expected bytes are the reference client's c2s 0x036 payload for the same
+/// trade, captured with the packet tap on the local lock server. The inventory index and
+/// sync word differ per character and session, so both are inputs here.
+#[test]
+fn item_transfer_matches_the_reference_single_cup_trade() {
+    let reference = "3620ad00cc600401010000000000000000000000000000000000000000000000\
+                     000000000000000000000000000000002a000000000000000000cc0001000000";
+    let reference: Vec<u8> = (0..reference.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&reference[i..i + 2], 16).unwrap())
+        .collect();
+    assert_eq!(reference.len(), 64);
+    let built = build_subpacket_item_transfer(0x00ad, 17_064_140, 204, &[(0x2a, 1)]).unwrap();
+    assert_eq!(built, reference);
+}
+
 #[test]
 fn login_preserves_local_player_size_without_interpreting_other_flags() {
     for (mask, expected) in [

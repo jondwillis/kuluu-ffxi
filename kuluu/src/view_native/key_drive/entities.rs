@@ -1,7 +1,7 @@
 //! The `entities` read-only query: every entity in the published scene snapshot.
 //!
-//! Each entry carries the entity id, name, model, position and base animation byte. `model` is the
-//! model id for a standard look and `{race, look}` for an equipped look, where `look` lists head,
+//! Each entry carries the entity id, name, model, position, base animation byte and heading byte.
+//! `model` is the model id for a standard look and `{race, look}` for an equipped look, where `look` lists head,
 //! body, hands, legs, feet, main, sub and ranged. A look with no model id (door, transport) reads
 //! null. `anim` is `Entity.animation`.
 
@@ -40,6 +40,7 @@ fn entity_json(entity: &Entity) -> serde_json::Value {
         "model": model_json(entity.look.as_ref()),
         "pos": {"x": entity.pos.x, "y": entity.pos.y, "z": entity.pos.z},
         "anim": entity.animation,
+        "heading": entity.heading,
     })
 }
 
@@ -143,6 +144,7 @@ mod tests {
             serde_json::json!({"x": 1.0, "y": -2.0, "z": 3.5})
         );
         assert_eq!(list[0]["anim"], 33);
+        assert_eq!(list[0]["heading"], 0);
         assert_eq!(
             list[1]["model"],
             serde_json::json!({"race": 3, "look": [10, 11, 12, 13, 14, 15, 16, 17]})

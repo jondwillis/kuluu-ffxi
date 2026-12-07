@@ -1,0 +1,49 @@
+{
+ "actor": "survey-67d9-p157",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-dwfc.5.1.1",
+ "landing_commit": "fc7b292f",
+ "identity": {
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "kuluu": "target/debug/kuluu sha256 639dd2e3387b, built at bd43bb09; HEAD 715ead8a differs only by evidence docs and a look_resolver test (git diff bd43bb09 HEAD touches no runtime code path of event 175). fc7b292f is an ancestor of HEAD. Baseline menu profile, minimal-ui 30 fps. Startup smoke: reached the world in zone 235 then zone 80 with no panic. Account sv4nat1114 Surveyfoun charid 16.",
+  "reference": "reference/xi-on-anything pin 4cb22de1, baseline profile, game 30261102_0, account sv4ref1114 Surveyfour charid 15, control port 54957",
+  "server": "stock LSB xi-trial (shared); GM !zone 80, !cs 175 80 72, !release on leased characters only",
+  "sync_note": "hub_push.py --sync aborted: another session's uncommitted kuluu-session/src/session/tests.rs blocks the merge; not touched. Built nothing."
+ },
+ "method": {
+  "inputs": "!zone 80 on both; !cs 175 80 72 sent to both in the same script; Enter tapped on both every 1.2 s for up to 150 s; Kuluu agent-socket events on one persistent connection; reference control-port state and chat_log polled every 0.1 s; capture_windows.py at 30 fps for both windows (Kuluu achieved 27.3 fps, reference 28.8 fps); !release then /shutdown at the end.",
+  "runs": "run1 (Kuluu events and capture, reference cut off at 69 s by the script end rule so reference not complete), run2 (paired, both complete). A third attempt on the reference alone was not needed. An earlier reference attempt in the same script found the reference still inside the run1 event and ignored its !cs; it is excluded.",
+  "scratch": "build/survey-67d9-p157/ (untracked): run1/, cap/ (frames), kuluu_events.jsonl, ref_log.jsonl, trial.py, sheet.py"
+ },
+ "kuluu_result": {
+  "run1": {
+   "dialogs": 22,
+   "first_dialog_s": 9.347,
+   "cutscene_ended_s": 64.145
+  },
+  "run2": {
+   "dialogs": 22,
+   "first_dialog_s": 9.349,
+   "cutscene_ended_s": 58.581,
+   "event_ended_s": 58.581
+  },
+  "camera_pins_seen": "Scheduler dat 57184 routines in order: e050 e020 e030 e040 e060 e080 e085 e094 e100 e155 e181 e106 e094 e105 e181 e111 e121 e150 e120 e110 e140 e130 e167 e145 e115; fo60/fi60 on dat 57176 at start and end, CameraLock true at 3.4 s and false at the end",
+  "mode6_names_seen": "e094 (twice, at 23.9 s and 32.6 s). e098 and e161 are not cued in either run; e093 and e099 are not cued either.",
+  "stall": "The fc7b292f fix holds: Kuluu runs past the third Mayakov line to cutscene_ended in both runs (previous behaviour: nothing after e040 for 150 s)."
+ },
+ "reference_result": {
+  "run2": {
+   "mayakov_and_player_lines": 22,
+   "first_line_s": 11.77,
+   "last_line_s": 65.62,
+   "scene_end_s": 72.46,
+   "note": "20 Mayakov lines plus 2 player query rows; interior fade then doorway, stair, table shots; heading returns to the start value at the end, menu empty"
+  }
+ },
+ "comparison": {
+  "stall_row": "matched (already matched by docs/event-175-scene-end-paired-observations-impl-pair-w243-20261206.json; this pair agrees: 22 dialog rows and a normal end in both clients). Not scored as proof of e098 or e161, which the stated criterion names but which Kuluu never cues. The reference cue names are not observable, so the missing cues cannot be compared directly.",
+  "framing": "different, needs-fix. Reference frames from the first dark frame onward show the Mayakov inn interior (doorway with barrel and stair, table with lamp, bar, close-ups of Mayakov and the player). Kuluu frames show the exterior plaza at dusk under a blue sky: floor and building geometry mostly black, characters floating or cut off, no interior at all, then the plaza fire basket, then a dark scene with the Mayakov dialog box over a black floor. The Kuluu dialog box is a centred card; the reference writes lines into the chat log with a left-hand speaker panel.",
+  "timing": "first dialog line 9.35 s in Kuluu against 11.77 s in the reference; end 58.6 s against 72.5 s with the same Enter pacing; not scored."
+ },
+ "frames": "Kuluu frames at capture-relative +4.2 s offset: build/survey-67d9-p157/cap/kuluu/ f000172 to f001757; reference build/survey-67d9-p157/cap/ref/ f000204 to f001043. Contact sheets cal_k.jpg, cal_k2.jpg, cal_r.jpg in the same directory. All untracked."
+}

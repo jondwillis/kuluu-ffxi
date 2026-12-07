@@ -744,6 +744,35 @@ mod tests {
         );
     }
 
+    /// Mhaura Laughing Bison ferry sign (modelid 1315): a prop NPC whose DAT
+    /// must pass the dispatch gate and load as an NPC model.
+    #[test]
+    fn mhaura_ferry_sign_look_resolves_to_a_loadable_prop_model() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let (modelid, subject) = resolve_npc_appearance(EntityLook::Standard { modelid: 1315 }, 0)
+            .expect("sign look resolves");
+        assert_eq!(modelid, 1315);
+        let crate::ffxi_actor_render::ActorSubject::Npc { file_id, .. } = subject else {
+            panic!("sign resolves to a standalone NPC subject");
+        };
+        assert_eq!(file_id, 2615);
+        assert!(
+            crate::dat_vos2::dat_has_skinned_mesh(&root, file_id),
+            "sign DAT passes the skinned-mesh dispatch gate"
+        );
+        let loaded = crate::ffxi_actor_render::load_npc(&root, file_id).expect("sign DAT loads");
+        assert!(
+            loaded
+                .skel_meshes
+                .iter()
+                .flat_map(|part| &part.meshes)
+                .any(|buffer| buffer.texture_name.trim_end().ends_with("kanban")),
+            "sign DAT carries the board mesh"
+        );
+    }
+
     #[test]
     fn npc_dat_id_bucket_lower_edges() {
         assert_eq!(npc_dat_id(0), 1300);
