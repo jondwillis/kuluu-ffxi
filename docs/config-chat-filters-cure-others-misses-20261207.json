@@ -1,0 +1,31 @@
+{
+ "bead": "kuluu-next-fljh",
+ "actor": "impl-fljh-w61",
+ "date": "2026-12-07",
+ "host": "MacBookPro.lan",
+ "identity": "Reference pin 4cb22de, game 30261102_0, --reference-profile baseline, port 54351, launched by scripts/run-reference.py. Kuluu: worktree build of branch worktree-agent-a816069aa83ff47e8 (target/debug/kuluu built 2026-12-07 05:08), run-client minimal-ui, 15 FPS cap, --chat-keep-visible for the drawn-line reads. Shared xi-trial, South Gustaberg 107, not in a party. Pair jwref1102 (Shadecheck, charid 7) and jwnat1102 (Shadenative, charid 8).",
+ "method": "Reference filters were set in chars.chatfilters_1/2 with SQL while the account was offline, then the character logged in (login packet carries the words). Reference lines read from the control chat_log, which is after the filters. Kuluu filters were set with the agent set_chat_filters command; arrival read from the key-drive chat_log (pre-filter); drawn lines read from key-drive screenshots of the log window (artifacts only, untracked).",
+ "item_1_filter_latency": {
+  "cause": "The agent set_chat_filters command sent the 0x0DB packet but the client policy only changed when the server later echoed the words (config packet) or when the Config page published them. On the loaded host that echo took longer than the 2 s gap, so the first cast drew its line.",
+  "fix": "kuluu-session sends AgentEvent::ChatFilterWordsReceived with the words it just sent, so the policy follows at once, as the Config page and slash switches already do. The reference filters from the words it just set.",
+  "kuluu_check": "Row 12 ON sent 1 s before a cast: the starts-casting line was not drawn on the first cast after the command (screenshot d12). Row 13 ON sent 1 s before a cast: the same."
+ },
+ "item_2_cure_rows": {
+  "reference_row_12_alone": "WHM, /ma \"Cure\" <me> twice. Arrived and drawn: 'Shadecheck casts Cure. / Shadecheck recovers 32 HP.' (one entry, mode 31) both casts. 'starts casting' (mode 52) never arrived in the log. Row 12 hides only the starts-casting line.",
+  "reference_row_13_alone": "Same casts. Arrived and drawn: 'Shadecheck starts casting Cure on Shadecheck.' (mode 52) both casts. The casts/recovers entry (mode 31) never arrived. Row 13 hides the own healing-spell result lines.",
+  "reference_rows_off": "docs/chat-filters-paired-observations-20261202.json R2b: starts casting (52) and casts/recovers (31) all drawn.",
+  "kuluu_before": "Message 7 (casts <spell>, recovers N HP) from the player on the player was unclassified, so no row governed it.",
+  "kuluu_after": "Message 7 with the player as caster and target is mode 31 and row 13 (B5) hides it. Observed on the Kuluu client: OFF draws starts casting, casts and recovers; row 12 ON alone hides only starts casting (second cast, 1 s after the command); row 13 ON alone hides casts and recovers and draws starts casting.",
+  "uncertain": "Own healing spell on another target, another player's healing spell on the player, and message 24 (plain own recovery, also mode 31) were not observed on the reference. Mode 31 with no relation maps to row 13 for all of them; this is a guess beyond the observed case.",
+  "matched": true
+ },
+ "item_3_rows_39_40": {
+  "staging": "Actor levelled to WAR 1 and unkillable, fought Tunnel Worm and Huge Hornet near 288,-224 so both players miss and monsters miss. !mobhere then /targetnpc then /attack <t> (retry while 'Unable to see').",
+  "reference_observer": "Actor Kuluu client (old build) on the Shadenative account, observer reference Shadecheck. Row 39 alone: the actor's own 'Shadenative misses the Huge Hornet' lines (mode 41, at least 2 at the actor) never reached the observer log; 'The Huge Hornet misses Shadenative.' (mode 41) arrived 4 times and the hits (mode 40) arrived. Row 40 alone: the actor's misses (mode 41) arrived 6 times and the hits arrived; none of the 5 'The Tunnel Worm misses Shadenative.' lines that the actor saw reached the observer log. Row 39 hides the other player's misses, row 40 monster misses on the other player.",
+  "kuluu_observer": "Observer Kuluu Shadenative, actor Kuluu client on the Shadecheck account. Row 39 alone: arrived 'Shadecheck misses the Tunnel Worm.' (mode 41, seq 48), not drawn; 'The Tunnel Worm misses Shadecheck.' (seq 51) drawn; hits drawn. Row 40 alone: arrived 'The Huge Hornet misses Shadecheck.' (seq 62), not drawn; 'Shadecheck misses the Huge Hornet.' (seq 63) drawn; hits drawn. Same as the reference.",
+  "gm_note": "A reference actor was tried first: after !changejob the reference could not target mobs reliably through /targetnpc and /attack <t> ('Unable to see', 'too far away'); no 'command error' appeared because only melee was used. The reference-side actor lines were therefore driven from a Kuluu client on the reference account's character.",
+  "matched": true
+ },
+ "cleanup": "Filters reset to 0/0 in the database for both characters. Jobs restored by SQL: Shadecheck charid 7 mjob WAR (1) mlvl 99, char_jobs war 99, char_exp war 55999, hp 1634, mp 0, death 0 (originals: reference state at start, job 1 level 99 hp 1634). Shadenative charid 8 mjob 1 mlvl 75, char_jobs war 75; char_exp war was not recorded before the fight and is set to 43999 by analogy with its whm 75 value. The clients were ended with /shutdown; the worktree Kuluu process needed no signal, both client PIDs confirmed gone; leases and host reservation released.",
+ "provisioning": "Pair tp18ref1207/tp18nat1207 (Trialrr/Trialrk) was provisioned and not used; docs/trial-characters.json holds the entries."
+}

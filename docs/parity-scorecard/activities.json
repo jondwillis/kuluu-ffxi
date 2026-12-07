@@ -508,7 +508,7 @@
    "bead": "kuluu-next-yxn4.7",
    "evidence": "docs/retrial-yxn4-7-paired-observations-implement-cc5-p22-20261207.json (implement-cc5-p22, ref pin 4cb22de1, game 30261102_0, Kuluu branch commit 2ebabd34 sha 6cbd346e, local server slot 0 on JonathaMini8044.lan, synthetic provider (not LSB-produced behaviour))#scenarios.chocobet_quill_label",
    "identity": "november",
-   "reason": "Re-trial 2026-12-07 (implement-cc5-p22): the limits, zero cancel and 100 gil lines matched earlier (survey-131d-w285). The bar label now reads 'Enter quill amount:' in both clients (window type 1 selects it; golden docs/trial-goldens/chocobet-quill-entry-bar-ref-yxn4-7.json)."
+   "reason": "Re-trial 2026-12-07 (implement-cc5-p22): the limits, zero cancel and 100 gil lines matched earlier (survey-131d-w285). The bar label now reads 'Enter quill amount:' in both clients (window type 1 selects it; golden docs/trial-goldens/chocobet-quill-entry-bar-ref-yxn4-7.json). Fix 0c6f0a75c (label by window type) was live-confirmed with an equivalent build: Chocobet opens type 1 and shows the quill label; Mog Bonanza type 2 shows 'Enter number:'."
   },
   {
    "family": "activities",

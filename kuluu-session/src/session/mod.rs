@@ -4938,6 +4938,12 @@ async fn keepalive_loop(
                             .await
                         {
                             tracing::warn!(error = %e, low, high, "chat filter send failed");
+                        } else {
+                            // The reference filters from the words it just set; the
+                            // server's echo is not awaited.
+                            let _ = event_tx.send(AgentEvent::ChatFilterWordsReceived {
+                                words: [low, high],
+                            });
                         }
                     }
                     Some(AgentCommand::SetSearchCommentLine { line, text }) => {

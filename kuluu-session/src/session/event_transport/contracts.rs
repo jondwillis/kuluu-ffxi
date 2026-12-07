@@ -1367,7 +1367,7 @@ async fn text_input_contract() {
     let program = vec![0x71, 0x12, 0x00, 0x80, 0x01, 0x80, 0x71, 0x11, 0x01, 0x10, OP_EXECEND];
     for (reply, end_para) in [("47", 47), ("", 0), ("12ab", 12)] {
         let dat = EventDat {
-            blocks: vec![block(program.clone(), vec![0, 3])],
+            blocks: vec![block(program.clone(), vec![1, 3])],
         };
         let mut host = Host::new(dat, FARE).await;
         let frame = std::iter::from_fn(|| host.receiver.try_recv().ok())

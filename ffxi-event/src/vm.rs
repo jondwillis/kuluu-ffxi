@@ -67,8 +67,8 @@ pub struct EventChoice {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EventTextInput {
     /// The window type: work operand +2 plus one, with -1 stored as 0. In
-    /// the reference, types 1 to 5 select fixed prompt strings, such as
-    /// "Enter number:"; Kuluu does not resolve them yet.
+    /// the reference, types 1 to 5 select fixed prompt strings; the session
+    /// maps them to labels.
     pub kind: i32,
     /// The most characters the player may type: 8 for case 0x10, work
     /// operand +4 for case 0x12.
