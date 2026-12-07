@@ -324,6 +324,21 @@
     "targeting: Untargeted idle player attacked by a monster: target switches to the attacker (Auto-target ON)"
    ],
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w322.json | frames build/survey-131d-w322/f/tgt_ron and f/tgt_kon (t_before, t0, t2, t5, t8, t12, t20 per client), state log tgt.log in each; local slot 0 synthetic provider, survey-131d-w322 2026-12-07"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Untargeted idle player attacked by a monster: target switches to the attacker (Auto-target OFF)",
+   "basis": "user observation 2026-12-07 in the monster-family synmob trials; kuluu-next-n2df.21",
+   "existing_row": "targeting: Untargeted idle player attacked by a monster: target switches to the attacker (Auto-target OFF)",
+   "reachability": "LSB trial/private",
+   "owner_bead": "kuluu-next-n2df.21",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "scored 2026-12-07 (survey-131d-w324): different, needs-fix kuluu-next-n2df.21; reference switches target to the attacker with Auto-target OFF, Kuluu keeps none",
+   "scorecard_rows": [
+    "targeting: Untargeted idle player attacked by a monster: target switches to the attacker (Auto-target OFF)"
+   ],
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | frames build/survey-131d-w324/f/tgt_koff (t_before, t0, t2, t5, t8, t12, t20, Kuluu) and build/survey-131d-w322/f/tgt_roff (reference), state log tgt.log in each; local slot 0 synthetic provider, survey-131d-w324 2026-12-07"
   }
  ]
 }

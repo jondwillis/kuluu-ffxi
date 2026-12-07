@@ -1,0 +1,36 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-n2df.21"
+ ],
+ "actor": "survey-131d-w324",
+ "recorded": "2026-12-07",
+ "label": "synthetic provider via synmob (local slot 0; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, build/reference-november, control port 54421",
+  "kuluu": "target/debug/kuluu --graphics-profile saved --keyboard Compact2, key-drive 59421",
+  "accounts": "local slot 0 accounts xssv3ref1114 (Surveythrr) and xssv3nat1114 (Surveythrn)"
+ },
+ "method": "Recipe of survey-131d-w322 (docs/monster-family-tier6-paired-observations-20261207-survey-131d-w322.json): synmob changed with --no-restart per model, both clients hop to Southern San d'Oria (230) and back to Cirdas Caverns (270), HP mod 30000, !synmob off then !synmob, both players placed with setPos(-180,30,-314,203), motion_trace.py on the mob id installed on both clients before the idle captures, 5 idle captures, setHP(0), 13 death captures to about 25 s. All legs ran at 0 yalms. Frames were judged in a crop around the player and the mob plate; a death row was scored only where a Synmob plate was readable in frame. Group numbers are the family index in docs/monster-animation-resource-inventory-20261127.json.",
+ "targeting_trial": {
+  "bead": "kuluu-next-n2df.21",
+  "row": "targeting: Untargeted idle player attacked by a monster: target switches to the attacker (Auto-target OFF)",
+  "method": "Kuluu: /autotarget off sent by chat (no Config readback), then Synmob 379 spawned beside the player in Cirdas Caverns while the other player waited in Southern San d'Oria so only the tested client is attacked. Kuluu target (world_input target.id, selected_entity) polled about every 0.5 s for 33 s with frames at the spawn and 2, 5, 8, 12, 20 poll steps later.",
+  "result": "Kuluu: the Synmob attacked the player (chat \"The Synmob misses Surveythrn\"), no Target box in any frame, world_input target.id and selected_entity null for the whole run. Reference OFF (survey-131d-w322 run): the Target box shows Synmob from about 4 s on. Same difference as the Auto-target ON case.",
+  "evidence": "build/survey-131d-w324/f/tgt_koff (Kuluu frames and tgt.log); build/survey-131d-w322/f/tgt_roff (reference frames and tgt.log); not committed"
+ },
+ "goldens": "No golden was kept or scored.",
+ "unscored": {
+  "random attack choice": "at* clip choice varies between clients over few samples and is not scored",
+  "idl0 blip": "Kuluu logs a 0.01 to 0.03 s idl0 start between the last btl0 and ded0 on most legs; the reference does not. Clip lengths agree. Reference wlk0 against Kuluu idl0 stride (kuluu-next-w7r7.44) was not seen on any leg.",
+  "framing": "Legs ran at 0 yalms in Cirdas Caverns without NO_MOVE: the mob moves beside the player and its pose and position differ between clients over time; bodies were compared, poses were not. The first batch run (bat 260 and the start of tige 2248) used the old zone state: a stale Synmob from the targeting trial (morbol 379) was drawn instead of model 260, so that leg was discarded and re-run after !synmob off. Until the harness added !synmob off before !synmob (from eys 386 on), mobs left from earlier legs (bats) stood at the left edge of tige 2248 and 2386; they are not the tested mob. mant 403, shad 421, cgia 433 and cgia 434: no Synmob nameplate in frame in either client at any capture, model rows only. wyve 316, 317 and 319 and wyve 318 already have paired model and death rows in the w317 document; they were not re-run."
+ },
+ "notes": [
+  "Every leg with a Synmob plate in frame shows the w7r7.18 difference: Kuluu keeps the grey plate after the corpse is gone (bat 260, tige 2248, 2386, eys 386, 387, kotr 392, usa 335, 1937, muka 2107, 2243, coka 289, craw 397, beet 410, 411, ika 528).",
+  "New check for kuluu-next-n2df.21: with Auto-target OFF (/autotarget off) the reference still switches its Target box to the attacking Synmob; Kuluu keeps no target (frames and state log build/survey-131d-w324/f/tgt_koff). The switch does not depend on Auto-target in the reference.",
+  "No new mechanism was found for the body rows; no new child Bead was filed under kuluu-next-w7r7. Harness note: !synmob accumulates Synmobs, so run !synmob off before !synmob on each leg."
+ ],
+ "not_run": "Tier 6 groups still without a paired variant after this run include (inventory family index, unpaired models): mame 23, kaka 172, evil 177, gob_ 180 and 181, skel 188, ork 197, demo 201 and 212, tonb 306 and 310, saha 332, baha 286 and 333, kumo 345, kiri 351, e_de 39, m_po 163 and 164, beel 182, shad 167 (2940, 3604), hari 248, dino 344, buta 347, shel 349, trol 416 and 417, imp 422, blac 436, hydr 435, chim 438, skul 451, garg 491, and the player-race and NPC skeleton groups; the other models of the groups run here that are not listed in the w310 to w324 documents."
+}
