@@ -118,6 +118,33 @@ impl RoeObjectiveTable {
     }
 }
 
+/// The shared text reader maps each byte to one character. A Shift-JIS lead
+/// byte and its trail, such as the black star in an objective description,
+/// are rejoined here into the character the pair encodes.
+fn pair_symbols(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut chars = text.chars().peekable();
+    while let Some(ch) = chars.next() {
+        let lead = u8::try_from(u32::from(ch))
+            .ok()
+            .filter(|b| crate::dmsg::is_sjis_lead(*b));
+        let pair = lead.and_then(|lead| {
+            let trail = chars
+                .peek()
+                .and_then(|c| u8::try_from(u32::from(*c)).ok())?;
+            crate::dmsg::sjis_pair(lead, Some(trail))
+        });
+        match pair {
+            Some(symbol) => {
+                chars.next();
+                out.push(symbol);
+            }
+            None => out.push(ch),
+        }
+    }
+    out
+}
+
 fn parse_record(record: &[u8]) -> Option<RoeObjective> {
     let word = |index: usize| read_u32_le(record, index * size_of::<u32>());
     let id = word(KEY_WORD)?.checked_sub(RECORD_KEY_BASE)?;
@@ -127,7 +154,9 @@ fn parse_record(record: &[u8]) -> Option<RoeObjective> {
     Some(RoeObjective {
         id,
         name,
-        description: text(fields, DESCRIPTION_FIELD).unwrap_or_default(),
+        description: text(fields, DESCRIPTION_FIELD)
+            .map(|text| pair_symbols(&text))
+            .unwrap_or_default(),
         required: word(REQUIRED_WORD)?,
         sparks: word(SPARKS_WORD)?,
         exp: word(EXP_WORD)?,
@@ -216,5 +245,7 @@ mod tests {
             table.get(1).map(|o| o.name.as_str()),
             Some("First Step Forward")
         );
+        let star = &table.get(2988).unwrap().description;
+        assert!(star.contains("from \u{2605}Return"), "{star:?}");
     }
 }
