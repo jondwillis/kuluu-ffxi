@@ -128,6 +128,9 @@
     "route_w84": "survey-f8a8-w84 2026-12-03: docs/lock-bundle-8nbt-runsheet-20261202.md sections 14 and 15 (G9 Lower Jeuno streetlamps, G10 Mhaura Laughing Bison). Static route only; nothing observed."
    },
    "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json; docs/lock-bundle-8nbt-paired-observations-w90-20261203.json",
+   "needs": "kuluu-next-fk50.110",
+   "bundle": "kuluu-next-8nbt",
+   "blocker_note": "implement-cc5-p35 2026-12-07: 05:00 Lower Jeuno lamp turn-off leg paired, matched (docs/census-fk5015-1-implement-cc5-p35-20261207.json). Open: Mhaura sign flip leg tracked by fk50.110; no drawn hour-gated actor beyond lamps and the sign found.",
    "scorecard_rows": [
     "world-render: Selbina dock lamps unlit at 17:20 and 05:23, lit at night",
     "world-render: Selbina dock lamp glare halo at 17:50",
@@ -137,11 +140,9 @@
     "world-render: Mhaura Laughing Bison sign face flips at 08:00, 12:00 and 16:00 Vana",
     "world-render: Valkurm Dunes qm2 hour-gated actor (visible 18:00 to 05:00) draws nothing in either client",
     "world-render: Meriphataud Mountains [S] Indescript Markings hour-gated actor (visible 07:00 to 17:00) draws nothing in either client",
-    "world-render: Lower Jeuno streetlamp lights when Vhana Ehgaklywha reaches it after the 01:00 Vana hour trigger"
-   ],
-   "needs": "kuluu-next-fk50.110",
-   "bundle": "kuluu-next-8nbt",
-   "blocker_note": "05:00 lamp turn-off leg not yet observed (server hour-5 trigger did not fire after a SetTimeOffset jump); Mhaura Bison sign flip is fk50.110; every other LSB hour-gated NPC is an invisible qm model | survey-131d-w258: fk50.98 closed (paired 2c0120e6, lit lamp matched); only the Mhaura sign defect (fk50.110) remains for the Kuluu half. Its cause is unknown; observation Bead kuluu-next-fk50.130 supplies the diagnostics."
+    "world-render: Lower Jeuno streetlamp lights when Vhana Ehgaklywha reaches it after the 01:00 Vana hour trigger",
+    "world-render: Lower Jeuno streetlamp turns off at the 05:00 Vana hour trigger"
+   ]
   },
   {
    "family": "world-render",

@@ -18505,6 +18505,16 @@
    "needs": [
     "kuluu-next-w7r7.18"
    ]
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Lower Jeuno streetlamp turns off at the 05:00 Vana hour trigger",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.1",
+   "reason_class": null,
+   "reason": "implement-cc5-p35 2026-12-07, synthetic provider: lamp _l11 lit with anim 8, one forward !addtime to Vana 04:54, 24 paired captures. Both clients draw it lit, then dark with the warm halo gone, between the same two captures (6.6 s apart). Cadence limits timing to that interval.",
+   "evidence": "docs/census-fk5015-1-implement-cc5-p35-20261207.json; ref 4cb22de1 baseline game 30261102_0"
   }
  ]
 }
