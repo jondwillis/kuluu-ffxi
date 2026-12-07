@@ -1,0 +1,41 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.39",
+  "kuluu-next-n2df.21"
+ ],
+ "actor": "survey-131d-w322",
+ "recorded": "2026-12-07",
+ "label": "synthetic provider via synmob (local slot 0; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, build/reference-november, control port 54421",
+  "kuluu": "target/debug/kuluu --graphics-profile saved --keyboard Compact2, key-drive 59421",
+  "accounts": "local slot 0 accounts xssv3ref1114 (Surveythrr) and xssv3nat1114 (Surveythrn)"
+ },
+ "method": "Recipe of survey-131d-w321 (docs/monster-family-tier6-paired-observations-20261207-survey-131d-w321.json): synmob changed with --no-restart per model, both clients hop to a neutral zone and back, HP mod 30000, !synmob, motion_trace.py on the mob id installed on both clients before the idle captures, 5 idle captures, setHP(0), 13 death captures to about 25 s. moru ran in Cirdas Caverns (270) with the mob NO_MOVE and both players 12 yalms west; utur ran in Southern San d'Oria (230, hop through 231) with NO_MOVE and both players 12 yalms west of the mob so the whole body is in frame; bat, wyve and liza ran at 0 yalms in Cirdas Caverns. Frames were judged in a crop around the mob and plate; a death row was scored only where a Synmob plate was readable in frame. Group numbers are the family index in docs/monster-animation-resource-inventory-20261127.json.",
+ "targeting_trial": {
+  "bead": "kuluu-next-n2df.21",
+  "row": "targeting: Untargeted idle player attacked by a monster: target switches to the attacker (Auto-target ON)",
+  "method": "Synmob 379 spawned beside one player in Cirdas Caverns while the other player waited in Southern San d'Oria so the mob attacks only the tested client; reference and Kuluu run once each. Target state polled about every 0.5 s for 25 s with frames at the spawn and 1 to 20 poll steps later.",
+  "result": "Reference: Target box shows Synmob from the third capture (about 4 s) on. Kuluu: no Target box in any frame, world_input target.id null for the whole run while the mob engaged and attacked the player (hits and misses in chat). Reference control-port target index is constant 3887118678 and does not follow the target.",
+  "auto_target_off": "Reference only: /autotarget off sent by chat (no Config readback); the Target box still switched to the Synmob. Kuluu OFF not run.",
+  "evidence": "build/survey-131d-w322/f/tgt_ron, f/tgt_kon, f/tgt_roff (frames and tgt.log; not committed)"
+ },
+ "goldens": "Each leg ran pair_drive.py golden for model and death values only as a probe; they are not kept in the repository (adapter schema differs between the clients) and decide no row. Rows rest on frames and motion_trace clip starts.",
+ "unscored": {
+  "random attack choice": "at* clip choice varies between clients over few samples and is not scored",
+  "idl0 blip": "Kuluu logs a 0.01 to 0.03 s idl0 start between the last btl0 and ded0 on most legs; the reference does not. Clip lengths agree. Reference wlk0 against Kuluu idl0 stride (kuluu-next-w7r7.44) was not seen on any leg.",
+  "framing": "moru 2923 model row: the two cameras sit at different heights, so the body is not comparable (death row scored, plate in frame in both). moru 383, wyve 398, 399, 1935, 2245, 2387: no Synmob plate in frame in either client, model rows only. bat, wyve and liza legs ran at 0 yalms in Cirdas Caverns without NO_MOVE: the mob moves beside the player and its pose and position differ between clients over time; bodies were compared, poses were not. Players placed 12 yalms west of the moru mob stand outside the zone mesh: the reference clear colour is purple and Kuluu black behind the mesh edge; not scored. utur ran in Southern San d'Oria (230, hop through 231) because Cirdas Caverns hides the body: the Synmob was set NO_MOVE and both players were placed 12 yalms west of it (GM spot setPos 157.47,-2.00,161.06 so each run frames alike). A first pass without the fixed GM spot framed the player against a tree for 1138, 1139, 1141, 1143 and 1144; those frames were discarded and re-run. Reference clip names read for utur 1140, 1141 and 1143 end in an underscore where Kuluu shows a space (btl_ against btl ); the clip lengths agree and this is treated as an adapter spelling difference."
+ },
+ "notes": [
+  "Every leg with a Synmob plate in frame shows the w7r7.18 difference: Kuluu keeps the plate after the corpse is gone (moru 379, 2230, 2384, 2923, 3599, utur, bat 2372, 261, 263, 1346, wyve 1938, liza 2782).",
+  "utur 1143 and 1144: at death12 Kuluu still draws a small pale sparkle at the corpse spot, the reference draws nothing (w7r7.12).",
+  "utur 1139 and 1141: Kuluu draws a pale flat wedge at the foot of the body that the reference does not (w7r7.39).",
+  "New check for kuluu-next-n2df.21: with an untargeted player attacked by a Synmob, the reference shows the Synmob in its Target box from about 4 s after the spawn and Kuluu never sets a target (state log and frames in build/survey-131d-w322/f/tgt_ron and f/tgt_kon). The reference control-port target index readback is constant and not usable.",
+  "No new mechanism was found for the body rows; no new child Bead was filed under kuluu-next-w7r7."
+ ],
+ "not_run": "wyve 316, 317, 319 and tier 6 groups not listed in the w310 to w322 documents; bat2 260; the Kuluu Auto-target OFF targeting case"
+}
