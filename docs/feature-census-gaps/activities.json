@@ -625,7 +625,8 @@
    ],
    "resolution_reason": "survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Michaela 17064140 events 404/405 contain no 0xB4 or 0xBF instruction; generic event dialogue; fixture michaela-talk-404-405.",
    "needs": "kuluu-next-f6s0.27.19.1",
-   "blocker_note": "Kuluu Trade to Michaela always starts event 404; the same-type combine needs the Kuluu fix before a pair"
+   "blocker_note": "Kuluu 0x036 is byte-equal; the server drops a second consecutive Trade until a zone-in (fixture); kuluu-next-j5tt L3 finds the cause and scores the 405 text",
+   "bundle": "kuluu-next-j5tt"
   },
   {
    "family": "activities",

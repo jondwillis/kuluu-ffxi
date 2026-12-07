@@ -840,8 +840,9 @@
     "Ancestry Moogle inspection: real gender-locked Dancer's pieces carried by the character are listed for male and female models",
     "Ancestry Moogle inspection: five-piece Dancer's list including toe shoes for male and female models, then 'That should cover it!'"
    ],
-   "blocker_note": "Inspection list paths are paired and matched, including five pieces. Race, face, size and camera rows were walked in the reference; Kuluu needs the preview model swap, ghost modes and camera work (kuluu-next-f6s0.32.7.3). Event VM fix .2 is closed, but the rows need a re-trial on a fresh build.",
-   "needs": "kuluu-next-f6s0.32.7.3"
+   "blocker_note": "Needs f6s0.32.7.4 and .3; operand trace in docs/ancestry-moogle-event832-operand-trace-survey-131d-w259-20261206.md; then kuluu-next-j5tt L5",
+   "needs": "kuluu-next-f6s0.32.7.3",
+   "bundle": "kuluu-next-j5tt"
   },
   {
    "family": "npc",
