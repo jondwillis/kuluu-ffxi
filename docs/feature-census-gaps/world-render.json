@@ -107,7 +107,7 @@
    "owner_bead": "kuluu-next-fk50.15.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: Selbina dock lamp on/off and dusk glare scored 2026-12-02 (implement-9367-wg, bundle kuluu-next-3uul); Lower Jeuno door-type streetlamps tried 2026-12-02 (survey-485f-w30) but the !pos position left the character outside walkable geometry, no lamp seen, not observed; time-gated NPC visibility open | survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Mhaura Laughing Bison sign flips face at 08:00, 12:00, 16:00 in the reference; Kuluu draws no sign (kuluu-next-fk50.110). Lower Jeuno lamps stayed unlit in both clients at 00:26-01:41 and 04:26-05:29 (null observation, getAnimation 9); still open. | survey-131d-w165 2026-12-06, synthetic provider: Meriphataud [S] Indescript Markings (model 52) toggled by onGameHour at 07:00 and 17:00; both legs paired, nothing drawn in either client. Every LSB hour-gated NPC found (Valkurm qm2, Markings, RSE qm1, Boyahda qm2) uses invisible qm models 50 or 52, so a drawn time-gated actor is not reachable by status toggle; the Mhaura sign flip and Lower Jeuno lamps stay the drawn candidates. | survey-131d-w170 2026-12-06, synthetic provider: Lower Jeuno lamp _l11 lit by the 01:00 onGameHour Vhana route, both clients dark then lit at the same capture (row matched). The 05:00 turn-off leg was not observed in four attempts (server stayed an=8 at hour 5). Open: 05:00 leg, Mhaura sign (fk50.110).",
+   "state": "scored 2026-12-07: every leg paired. Selbina lamps on/off matched; Mhaura sign board, label and 08/12/16:00 face flips matched (fk50.110 closed); Lower Jeuno lamp 01:00 light and 05:00 turn-off matched (p35, docs/census-fk5015-1-implement-cc5-p35-20261207.json); hour-gated qm actors draw nothing in both. Residual difference: Selbina dock glare halo at 17:50 (needs-fix, kuluu-next-ycuz).",
    "triage": {
     "fixture_group": "vana-time-gm",
     "reachable_on_xi_trial": "yes: !time and !addtime exist",
@@ -128,7 +128,6 @@
     "route_w84": "survey-f8a8-w84 2026-12-03: docs/lock-bundle-8nbt-runsheet-20261202.md sections 14 and 15 (G9 Lower Jeuno streetlamps, G10 Mhaura Laughing Bison). Static route only; nothing observed."
    },
    "evidence": "docs/vanatime-lamps-moon-sky-paired-observations-20261201.json; docs/lock-bundle-8nbt-paired-observations-w90-20261203.json",
-   "needs": "kuluu-next-fk50.110",
    "bundle": "kuluu-next-8nbt",
    "blocker_note": "implement-cc5-p35 2026-12-07: 05:00 Lower Jeuno lamp turn-off leg paired, matched (docs/census-fk5015-1-implement-cc5-p35-20261207.json). Open: Mhaura sign flip leg tracked by fk50.110; no drawn hour-gated actor beyond lamps and the sign found.",
    "scorecard_rows": [
