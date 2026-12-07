@@ -47,6 +47,9 @@
 //!   {"query":"model_draws"} list actors with meshes, how many are in the main view's visible list, and the
 //!     Character Models Displayed and Clipping Plane settings
 //!   {"query":"menu_stack"} read the open menu levels: title, cursor row, row label and list length
+//!   {"query":"entities"} read the snapshot entity table: id, name, model, pos and animation byte
+//!   {"query":"chat_log","since":N,"limit":N} read chat lines as seq, retail log mode and text
+//!   {"query":"config"} read the current value of every Config option by name
 //!   {"query":"recasts"} read spell and ability recast timers (id, remaining seconds) from the published scene
 //!   {"menu_cursor_reset":true} put the top menu level's cursor on row 0
 //!
@@ -56,15 +59,20 @@
 //! Wait for the capture output before requesting closure. These are native host controls, not game commands.
 
 mod camera_pose;
+mod chat_log;
+mod config;
+mod entities;
 mod camera_set;
 mod distortion_draws;
 mod effect_draws;
 mod input_injection;
+mod key_names;
 mod menu_stack;
 mod model_draws;
 mod particle_census;
 mod recasts;
 mod resize;
+mod scene_reads;
 mod rumble;
 mod sun_screen;
 mod world_input;
@@ -74,6 +82,7 @@ pub use camera_pose::CameraPoseOverride;
 use camera_pose::CameraPoseRequest;
 use camera_set::CameraSet;
 use input_injection::{Injection, Request, SyntheticInput};
+use key_names::{char_keycode, digit_keycode};
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -245,8 +254,11 @@ pub enum KeyMsg {
     ),
     /// Internal reply capability for the open menu levels and their cursors.
     ReadMenuStack(tokio::sync::oneshot::Sender<serde_json::Value>),
-    /// Internal reply capability for the spell and ability recast timers.
-    ReadRecasts(tokio::sync::oneshot::Sender<serde_json::Value>),
+    /// Internal reply capability for the recast timers, entity list, chat lines or Config values.
+    ReadScene(
+        scene_reads::Read,
+        tokio::sync::oneshot::Sender<serde_json::Value>,
+    ),
     /// Internal reply capability for the last screen-space haze draw.
     /// The haze draw log, the flat effect element list, the sun's projected screen position, or
     /// the actors the main view submits meshes for.
@@ -272,6 +284,10 @@ struct StateQueryLine {
     id: Option<String>,
     #[serde(default)]
     elements: Option<bool>,
+    #[serde(default)]
+    since: Option<u64>,
+    #[serde(default)]
+    limit: Option<usize>,
 }
 
 impl KeyMsg {
@@ -293,6 +309,11 @@ impl KeyMsg {
             return match query.query.as_str() {
                 "rumble" => Some(Self::Query(StateQuery::Rumble(query.clear))),
                 _ if v.get("clear").is_some() => None,
+                _ if (query.since.is_some() || query.limit.is_some())
+                    && query.query != "chat_log" =>
+                {
+                    None
+                }
                 _ if query.placement.is_some() && query.query != "zone_lod" => None,
                 _ if (query.id.is_some() || query.elements.is_some())
                     && query.query != "particle_census" =>
@@ -304,6 +325,12 @@ impl KeyMsg {
                 }
                 "menu_stack" => Some(Self::Query(StateQuery::MenuStack)),
                 "recasts" => Some(Self::Query(StateQuery::Recasts)),
+                "entities" => Some(Self::Query(StateQuery::Entities)),
+                "config" => Some(Self::Query(StateQuery::Config)),
+                "chat_log" => Some(Self::Query(StateQuery::ChatLog {
+                    since: query.since.unwrap_or(0),
+                    limit: query.limit.unwrap_or(chat_log::DEFAULT_LIMIT),
+                })),
                 "distortion_draws" => Some(Self::Query(StateQuery::DistortionDraws)),
                 "effect_draws" => Some(Self::Query(StateQuery::EffectDraws)),
                 "sun_screen" => Some(Self::Query(StateQuery::SunScreen)),
@@ -457,54 +484,6 @@ impl KeyMsg {
     }
 }
 
-fn char_keycode(c: char) -> Option<KeyCode> {
-    let kc = match c {
-        'a' => KeyCode::KeyA,
-        'b' => KeyCode::KeyB,
-        'c' => KeyCode::KeyC,
-        'd' => KeyCode::KeyD,
-        'e' => KeyCode::KeyE,
-        'f' => KeyCode::KeyF,
-        'g' => KeyCode::KeyG,
-        'h' => KeyCode::KeyH,
-        'i' => KeyCode::KeyI,
-        'j' => KeyCode::KeyJ,
-        'k' => KeyCode::KeyK,
-        'l' => KeyCode::KeyL,
-        'm' => KeyCode::KeyM,
-        'n' => KeyCode::KeyN,
-        'o' => KeyCode::KeyO,
-        'p' => KeyCode::KeyP,
-        'q' => KeyCode::KeyQ,
-        'r' => KeyCode::KeyR,
-        's' => KeyCode::KeyS,
-        't' => KeyCode::KeyT,
-        'u' => KeyCode::KeyU,
-        'v' => KeyCode::KeyV,
-        'w' => KeyCode::KeyW,
-        'x' => KeyCode::KeyX,
-        'y' => KeyCode::KeyY,
-        'z' => KeyCode::KeyZ,
-        _ => return None,
-    };
-    Some(kc)
-}
-
-fn digit_keycode(c: char) -> Option<KeyCode> {
-    Some(match c {
-        '0' => KeyCode::Digit0,
-        '1' => KeyCode::Digit1,
-        '2' => KeyCode::Digit2,
-        '3' => KeyCode::Digit3,
-        '4' => KeyCode::Digit4,
-        '5' => KeyCode::Digit5,
-        '6' => KeyCode::Digit6,
-        '7' => KeyCode::Digit7,
-        '8' => KeyCode::Digit8,
-        _ => KeyCode::Digit9,
-    })
-}
-
 /// Shared queue written by the listener task, drained by `key_drive_system`.
 #[derive(Resource)]
 pub struct KeyDriveQueue(pub Arc<Mutex<Vec<KeyMsg>>>);
@@ -555,6 +534,9 @@ pub enum StateQuery {
     ModelDraws,
     MenuStack,
     Recasts,
+    Entities,
+    ChatLog { since: u64, limit: usize },
+    Config,
 }
 
 fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::Value {
@@ -571,6 +553,9 @@ fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::V
         StateQuery::ModelDraws => model_draws::unavailable(),
         StateQuery::MenuStack => menu_stack::response(None, None, false, None),
         StateQuery::Recasts => recasts::response(None, 0),
+        StateQuery::Entities => entities::response(None),
+        StateQuery::ChatLog { since, limit } => chat_log::response(None, since, limit),
+        StateQuery::Config => config::response(None),
         StateQuery::WorldInput => {
             let mut response = world_input_response(None, None, None, None, None);
             response["source"] = serde_json::Value::Null;
@@ -628,7 +613,12 @@ async fn queued_state_query_response(
                 KeyMsg::ReadDistortionDraws(effect_draws::Read::ModelDraws, reply)
             }
             StateQuery::MenuStack => KeyMsg::ReadMenuStack(reply),
-            StateQuery::Recasts => KeyMsg::ReadRecasts(reply),
+            StateQuery::Recasts => KeyMsg::ReadScene(scene_reads::Read::Recasts, reply),
+            StateQuery::Entities => KeyMsg::ReadScene(scene_reads::Read::Entities, reply),
+            StateQuery::ChatLog { since, limit } => {
+                KeyMsg::ReadScene(scene_reads::Read::ChatLog { since, limit }, reply)
+            }
+            StateQuery::Config => KeyMsg::ReadScene(scene_reads::Read::Config, reply),
             StateQuery::Rumble(clear) => KeyMsg::ReadRumble(clear, reply),
         });
     }
@@ -769,6 +759,7 @@ pub struct HostControlRequests<'w, 's> {
     distortion: Option<Res<'w, kuluu_render::distortion_pass::DistortionDrawLog>>,
     frame: Option<Res<'w, bevy::diagnostic::FrameCount>>,
     menu: Option<Res<'w, kuluu_render::hud::menu::DynamicMenu>>,
+    config_values: Option<Res<'w, kuluu_render::hud::config_page::ConfigFieldValues>>,
     config_cursors: Option<Res<'w, kuluu_render::hud::config_submenu::ConfigListCursors>>,
     graphics: Option<Res<'w, kuluu_render::graphics_settings::GraphicsSettings>>,
     pose: Option<ResMut<'w, CameraPoseOverride>>,
@@ -858,8 +849,8 @@ pub fn key_drive_system(
             let _ = reply.send(menu_stack::reading(mode.as_deref(), &controls));
             continue;
         }
-        if let KeyMsg::ReadRecasts(reply) = msg {
-            let _ = reply.send(recasts::reading(scene.as_deref()));
+        if let KeyMsg::ReadScene(read, reply) = msg {
+            let _ = reply.send(read.reply(scene.as_deref(), &controls));
             continue;
         }
         if matches!(msg, KeyMsg::MenuCursorReset) {
@@ -946,7 +937,7 @@ pub fn key_drive_system(
             | KeyMsg::ReadParticleCensus(..)
             | KeyMsg::MenuCursorReset
             | KeyMsg::ReadMenuStack(_)
-            | KeyMsg::ReadRecasts(_)
+            | KeyMsg::ReadScene(..)
             | KeyMsg::ReadDistortionDraws(..) => unreachable!(),
             KeyMsg::Resize(size) => {
                 if let Some(window_state) = window_state.as_mut() {
