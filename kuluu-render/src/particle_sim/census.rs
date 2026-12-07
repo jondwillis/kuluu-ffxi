@@ -20,7 +20,7 @@ pub enum GeneratorKind {
     Routine,
     /// A generator that an actor auto-run start began.
     Actor,
-    /// A generator with no recorded chunk id, for example a child generator.
+    /// A child or expiry generator. It carries the id and directory of its def.
     Unlabelled,
 }
 
@@ -118,6 +118,8 @@ fn ffxi_frame(v: Vec3) -> Vec3 {
 fn label(g: &LiveGenerator) -> (GeneratorKind, [u8; 4], [u8; 4]) {
     if let Some(chunk) = g.chunk_label {
         (GeneratorKind::Zone, chunk.directory, chunk.name)
+    } else if let Some(chunk) = g.child_label {
+        (GeneratorKind::Unlabelled, chunk.directory, chunk.name)
     } else if let Some(origin) = g.origin_routine {
         (GeneratorKind::Routine, [0; 4], origin.gen_id)
     } else if let Some((_, id)) = g.auto_owner {
