@@ -2,7 +2,8 @@
 """Classify what each open census gap waits for, and check that its `needs` names a real blocker.
 
 Classes, from the Bead that `needs` names:
-  reachable         no blocker, or the named Bead is closed
+  reachable         no blocker, or the named Bead is closed, and nobody else holds the owning Bead
+  held              reachable, but another actor holds the owning Bead with a live claim
   lock bundle       the gap names a `bundle` that is still open, or (older entries) `needs` is a lock bundle
   survey resource   a harness, provider, fixture or driver Bead that survey workers build
   implementation    a bug, feature or `implement` Bead: Kuluu behaviour that must change first
@@ -13,8 +14,14 @@ A lock bundle is a finite batch. Its members are fixed in docs/feature-census-bu
 and it closes when its acceptance holds. A new leg needs a new Bead, not a new bundle send.
 A gap names its bundle in `bundle`. That field never blocks. `needs` names the real blocker.
 
+A claim is stale when its assignee holds no live lease in scripts/lease.py, and its Beads lease has expired.
+A claim with no Beads lease is stale after STALE_HOURS without an update, as backlog_hygiene.py decides.
+A stale claim does not hold a gap: the gap counts as reachable, and the claim can be reclaimed.
+next_batch.py and parity_scorecard.py both classify through `wait_class`, so their counts agree.
+
   python3 scripts/census_wait.py            print the warnings for the current register
 """
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
@@ -24,13 +31,14 @@ ROOT = Path(__file__).resolve().parent.parent
 BUNDLES_FILE = 'docs/feature-census-bundles.json'
 BUNDLE_LABEL = 'lock-bundle'
 UNKNOWN = 'unknown-blocker:'
-CLASSES = ('reachable', 'lock bundle', 'survey resource', 'implementation', 'unknown blocker', 'other')
+CLASSES = ('reachable', 'held', 'lock bundle', 'survey resource', 'implementation', 'unknown blocker', 'other')
 RESOURCE_LABELS = {'harness', 'synthetic-provider', 'lock-fixture', 'fixture', 'infra', 'trial-server', 'survey-resource'}
 IMPLEMENT_LABELS = {'implement', 'needs-fix'}
 IMPLEMENT_TYPES = {'bug', 'feature'}
 RESOURCE_TITLE = re.compile(
     r'^(kuluu |reference )?(harness|provider|fixture|synthetic|lock-server|add text entry|build the)\b|control port', re.I)
 MAX_RESIDUAL_DEPTH = 2
+STALE_HOURS = 36  # backlog_hygiene.py --stale-hours default
 
 
 def load_bundles(root=None):
@@ -73,8 +81,45 @@ def bundle_open(name, records, bundles):
     return not (bundles.get(name) or {}).get('acceptance_met')
 
 
-def wait_class(gap, records, bundles=None):
-    """Return the wait class of an open gap."""
+def live_lease_owners():
+    """Return the owners of live leases in scripts/lease.py, or None when the store cannot be read."""
+    try:
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        import lease
+        with lease.locked_state(lease.lease_dir(), write=False) as state:
+            return {item.get('owner') for item in state.values()}
+    except Exception:  # an unreadable store must not hide claims as stale
+        return None
+
+
+def claim_state(record, actor='', live=None, now=None):
+    """Return `free`, `mine`, `stale`, or `held` for a Bead record's claim.
+
+    `live` is the set of live lease owners; None means unknown, and then no claim counts as stale.
+    """
+    holder = (record or {}).get('assignee') or ''
+    if (record or {}).get('status') != 'in_progress' or not holder:
+        return 'free'
+    if holder == actor:
+        return 'mine'
+    if live is None or holder in live:
+        return 'held'
+    now = now or datetime.now(timezone.utc)
+    expires = record.get('lease_expires_at')
+    if expires:
+        return 'stale' if parse_time(expires) < now else 'held'
+    updated = record.get('updated_at')
+    if updated and (now - parse_time(updated)).total_seconds() > STALE_HOURS * 3600:
+        return 'stale'
+    return 'held'
+
+
+def parse_time(text):
+    return datetime.fromisoformat(text.replace('Z', '+00:00'))
+
+
+def wait_class(gap, records, bundles=None, actor='', live=None):
+    """Return the wait class of an open gap. `actor` and `live` decide whether its owner claim holds it."""
     bundles = bundles or {}
     needs = blocker_of(gap)
     if needs.startswith(UNKNOWN):
@@ -85,13 +130,16 @@ def wait_class(gap, records, bundles=None):
     bundle = gap.get('bundle')
     if isinstance(bundle, str) and bundle_open(bundle, records, bundles):
         return 'lock bundle'
+    owner = records.get(str(gap.get('owner_bead') or ''))
+    if claim_state(owner, actor, live) == 'held':
+        return 'held'
     return 'reachable'
 
 
-def wait_counts(gaps, records, bundles=None):
+def wait_counts(gaps, records, bundles=None, actor='', live=None):
     counts = dict.fromkeys(CLASSES, 0)
     for gap in gaps:
-        counts[wait_class(gap, records, bundles)] += 1
+        counts[wait_class(gap, records, bundles, actor, live)] += 1
     return counts
 
 
