@@ -1,0 +1,70 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.39"
+ ],
+ "actor": "survey-131d-w319",
+ "recorded": "2026-12-07",
+ "label": "synthetic provider via synmob (local slot 1; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, build/reference-november, control port 54419",
+  "kuluu": "target/debug/kuluu --graphics-profile saved --keyboard Compact2, key-drive 59419",
+  "accounts": "local slot 1 accounts xssv3ref1114 (Surveythrr) and xssv3nat1114 (Surveythrn)"
+ },
+ "method": "Recipe of survey-131d-w317 (docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json): synmob in Cirdas Caverns (270) changed with --no-restart per model, both clients hop 230 then 270, HP mod 30000, !synmob, both players then placed with setPos(-180,30,-314,203) so the Kuluu camera frames the mob like the reference (without it the Kuluu camera looked away from the mob on one leg), motion_trace.py on the mob id installed before the idle captures, 5 idle captures, setHP(0), 13 death captures to about 25 s. Medium bodies at 0 extra yalms; tall bodies at the stated distance with NO_MOVE. Group numbers are the family index in docs/monster-animation-resource-inventory-20261127.json.",
+ "label_fixes": {
+  "bomb (model 278)": "group 117 corrected to group 111 (inventory family 111 holds 278, 280, 281, 2244, 2964); rows in docs/parity-scorecard/world-render.json, the gap scorecard_rows names and the survey-131d-w314 doc keys were renamed",
+  "para (model 276)": "group 110 corrected to group 109 (inventory family 109 holds 276 alone; family 110 holds 277 and 1934)",
+  "liza (model 2782)": "inventory family 688 (rocks species), not the liza family 134; already covered by an existing rocks row, so no liza 2782 leg was run"
+ },
+ "tier6_rows": {
+  "vaz (model 1121) (group 294) | model": "different (w7r7.39)",
+  "vaz (model 1121) (group 294) | death reaction": "different (w7r7.18)",
+  "utur (model 1132) (group 296) | model": "different (w7r7.39)",
+  "utur (model 1132) (group 296) | death reaction": "different (w7r7.18)",
+  "uzak (model 1111) (group 292) | model": "different (w7r7.39)",
+  "uzak (model 1111) (group 292) | death reaction": "different (w7r7.18)",
+  "joke (model 2061) (group 476) | model": "different (w7r7.39)",
+  "joke (model 2061) (group 476) | death reaction": "different (w7r7.18)",
+  "vaz (model 1122) (group 294) | model": "different (w7r7.39)",
+  "vaz (model 1122) (group 294) | death reaction": "different (w7r7.39, w7r7.18)",
+  "moru (model 378) (group 153) | model": "matched",
+  "joke (model 2062) (group 476) | model": "different (w7r7.39)",
+  "joke (model 2062) (group 476) | death reaction": "different (w7r7.18)",
+  "utur (model 1133) (group 296) | model": "different (w7r7.39)",
+  "utur (model 1133) (group 296) | death reaction": "different (w7r7.39, w7r7.18)",
+  "sabo (model 372) (group 150) | model": "matched",
+  "sabo (model 372) (group 150) | death reaction": "different (w7r7.18)",
+  "sabo (model 373) (group 150) | model": "matched",
+  "sabo (model 373) (group 150) | death reaction": "different (w7r7.18)",
+  "sabo (model 375) (group 150) | model": "matched",
+  "sabo (model 375) (group 150) | death reaction": "different (w7r7.18)",
+  "uzak (model 1110) (group 292) | model": "matched",
+  "uzak (model 1110) (group 292) | death reaction": "different (w7r7.18)",
+  "kani (model 355) (group 144) | model": "matched",
+  "kani (model 355) (group 144) | death reaction": "different (w7r7.18)",
+  "gole (model 304) (group 124) | model": "matched",
+  "gole (model 304) (group 124) | death reaction": "different (w7r7.18)",
+  "kani (model 356) (group 145) | model": "matched",
+  "kani (model 356) (group 145) | death reaction": "different (w7r7.18)",
+  "bomb (model 2244) (group 111) | model": "matched",
+  "bomb (model 2244) (group 111) | death reaction": "different (w7r7.18)"
+ },
+ "goldens": "Each leg ran pair_drive.py golden for model and death values; they are not kept in the repository (adapter schema differs between the clients) and decide no row. Rows rest on frames and motion_trace clip starts.",
+ "unscored": {
+  "random attack choice": "at* clip choice varies between clients over few samples and is not scored",
+  "idl0 blip": "Kuluu logs a 0.01 to 0.02 s idl0 start between the last btl0 and ded0 on some legs; the reference does not. Clip lengths agree. Reference wlk0 against Kuluu idl0 stride (kuluu-next-w7r7.44) was not seen on any leg.",
+  "hit effects": "The attack hit burst on the player differs in colour on single frames (red against purple on sabo 375); timing differences, not scored.",
+  "framing": "Tall or very large bodies were rerun at 9 yalms (joke 2061, 2062, gole 304) or 12 yalms (moru 378). Players placed outside the zone mesh at those distances see a purple clear colour in the reference and black in Kuluu behind the mesh edge; not scored. Rows not scored for lack of a usable frame: tren 388 at 9 yalms (the treant face fills the top of the frame and no label is in frame), gole 304 and moru 378 at 0 yalms (body above the frame)."
+ },
+ "notes": [
+  "Every model with a label in frame shows the w7r7.18 difference: Kuluu keeps the label after the corpse is gone.",
+  "moru 378 has a model row only: the label is above the frame in both clients at 12 yalms, so no death verdict is recorded.",
+  "joke 2061 and 2062: the label is clipped at the top edge; the reference label is readable at death3, the Kuluu label is still partly readable at death12, so the death rows are scored as different with that stated.",
+  "vaz 1121 and 1122, uzak 1111 and utur 1132 and 1133: Kuluu draws white translucent glow or flat quad geometry the reference does not; filed under the sub-mesh blend mechanism kuluu-next-w7r7.39. uzak 1110 shows none.",
+  "The liza 2782 name in the task is inventory family 688 (rocks); no liza 2782 leg was run."
+ ],
+ "not_run": "tren 388 and 390 (frame unusable at 9 yalms); moru 379, 383, 2230, 2384, 2923, 3599; uzak 3614 to 3618; vaz 3625 to 3628; utur 1137 to 1141, 1143, 1144; kani 357, 358, 366, 2873, 2965, 2966; joke 2063, 2102, 2210 to 2213, 2398, 2399; gole 305, 307; bomb 2964; para 276 group correction only; other tier 6 groups"
+}
