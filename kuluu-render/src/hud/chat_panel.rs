@@ -838,7 +838,10 @@ pub fn update_chat_panel(
         Option<Res<ChatLogSettings>>,
     ),
     area: Query<&ChatArea>,
-    prompt: Option<Res<ChatPromptLine>>,
+    (prompt, input_bar): (
+        Option<Res<ChatPromptLine>>,
+        Option<Res<crate::hud::event_input_bar::EventInputBarOpen>>,
+    ),
 ) {
     let log = log_settings.as_deref().copied().unwrap_or_default();
     let now = time.elapsed_secs();
@@ -860,6 +863,9 @@ pub fn update_chat_panel(
     let held = prompt.as_ref().and_then(|prompt| prompt.0.as_ref());
     let event_open = state.snapshot.dialog.is_some();
     let region_map_covers_log = crate::hud::region_maps::page_open(&mode);
+    // The event input bar takes the log's place: the log is hidden and gives
+    // up its height.
+    let input_bar_open = input_bar.is_some_and(|bar| bar.0);
 
     let mut all = refill.then(|| rendered_chat(&state));
 
@@ -958,7 +964,9 @@ pub fn update_chat_panel(
         let lines_of = |slot: usize| row_px.get(slot).map_or(1, |h| text_lines(*h));
         decay.tick(cap, now, dt, lines_of);
         let (rows_h, drawn_slots) = drawn_extent(&row_px, decay.drawn_lines);
-        let target_h = if chat_expanded {
+        let target_h = if input_bar_open {
+            0.0
+        } else if chat_expanded {
             PANEL_EXPANDED_HEIGHT_PX.min(height_limit)
         } else {
             (PANEL_CHROME_PX + rows_h).min(compact_height_limit)
@@ -970,7 +978,7 @@ pub fn update_chat_panel(
         // The reference draws no chat log over a Region Info expansion map
         // (kuluu-next-zdd.23.8). Over the Map window the log keeps its usual
         // idle hide: a new line shows it and it idles out again.
-        let want_visibility = if region_map_covers_log {
+        let want_visibility = if region_map_covers_log || input_bar_open {
             Visibility::Hidden
         } else if chat_expanded || decay.drawn_lines > 0.0 {
             Visibility::Inherited
@@ -2718,6 +2726,35 @@ mod tests {
             spans.iter(world).all(|span| span.is_empty()),
             "disposed rows must not retain prior history"
         );
+    }
+
+    #[test]
+    fn the_open_event_input_bar_hides_the_log_and_frees_its_height() {
+        let mut app = chat_layout_app();
+        app.init_resource::<crate::hud::event_input_bar::EventInputBarOpen>();
+        app.world_mut().resource_mut::<SceneState>().snapshot.chat = vec![ChatLine {
+            channel: ChatChannel::System,
+            text: "A line".into(),
+            ..default()
+        }];
+        settle_chat(&mut app);
+        let shown = |app: &mut App| {
+            let world = app.world_mut();
+            let mut panels = world.query_filtered::<(&Visibility, &Node), With<ChatPanel>>();
+            let (visibility, node) = panels.single(world).unwrap();
+            (*visibility, node.height)
+        };
+        assert_ne!(shown(&mut app).0, Visibility::Hidden);
+        app.world_mut()
+            .resource_mut::<crate::hud::event_input_bar::EventInputBarOpen>()
+            .0 = true;
+        app.update();
+        assert_eq!(shown(&mut app), (Visibility::Hidden, Val::ZERO));
+        app.world_mut()
+            .resource_mut::<crate::hud::event_input_bar::EventInputBarOpen>()
+            .0 = false;
+        app.update();
+        assert_ne!(shown(&mut app).0, Visibility::Hidden);
     }
 
     #[test]
