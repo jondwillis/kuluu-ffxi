@@ -2275,7 +2275,11 @@ pub fn spawn_particle_generators(
                     def.max_life_frames / ROUTINE_FPS,
                 );
             }
-            continue;
+            // A null-element generator also runs: the reference counts its elements while the
+            // rumble plays. Any other rumble generator only drives the rumble.
+            if def.mesh_kind != ffxi_dat::particle_gen::ParticleMeshKind::Null {
+                continue;
+            }
         }
         let Some((template, sprite_frames, tex, draw_path)) = resolve_routine_mesh(
             assets,
