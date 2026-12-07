@@ -340,14 +340,21 @@ impl ParticleSimulator {
                 // Children live on their parent particle and die with it, so the dropped
                 // particles hand their child generators to the reaper. Without that an
                 // endless child outlives the owner as a drawn quad.
+                // A relife generator renews every expiring element, so its particles never
+                // run out either and go with the owner too.
+                let endless = |p: &Particle| !p.life_frames.is_finite() || g.def.relife_on_expiry;
                 let orphaned: Vec<usize> = g
                     .particles
                     .iter()
-                    .filter(|p| !p.life_frames.is_finite())
+                    .filter(|p| endless(p))
                     .flat_map(|p| p.child_gens.iter().copied())
                     .collect();
                 g.dead_child_gens.extend(orphaned);
-                g.particles.retain(|p| p.life_frames.is_finite());
+                if g.def.relife_on_expiry {
+                    g.particles.clear();
+                } else {
+                    g.particles.retain(|p| p.life_frames.is_finite());
+                }
             }
         }
     }
@@ -9246,6 +9253,32 @@ mod tests {
             .iter()
             .all(|p| p.life_frames.is_finite()));
         assert_eq!(sim.generators[0].dead_child_gens, vec![1]);
+    }
+
+    // kuluu-next-f6s0.27.27.1: a relife routine generator (hik0 of the Treasure Box open routine)
+    // renews its element forever, so it outlived the despawned box as a drawn quad.
+    #[test]
+    fn owner_despawn_reaps_a_relife_routine_generator_and_its_particle() {
+        let mut sim = ParticleSimulator::default();
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let mut d = def(30.0, 1.0, 1);
+        d.relife_on_expiry = true;
+        let mut g = live(d, 600.0);
+        g.origin_routine = Some(RoutineOrigin {
+            owner,
+            gen_id: *b"hik0",
+            routine: *b"open",
+        });
+        prime(&mut g);
+        advance_generator(&mut g, 1.0);
+        assert!(!g.particles.is_empty());
+        sim.generators.push(g);
+
+        sim.stop_generators_of_dead_owners(|_| false);
+        // Stopped and empty meets the sync_particle_meshes reap test, so the generator and
+        // its quad go on the next frame.
+        assert!(sim.generators[0].stopped);
+        assert!(sim.generators[0].particles.is_empty());
     }
 
     // docs/item-use-pie-generator-window-observations.json: Apple Pie `kir3` has stage duration 24,
