@@ -1,0 +1,36 @@
+{
+ "bead": "kuluu-next-f6s0.66",
+ "actor": "survey-131d-w240",
+ "date": "2026-12-06",
+ "label": "synthetic provider (not LSB-produced behaviour); inputs are s2c packets injected with !inject",
+ "setup": {
+  "host": "MacBookPro.lan",
+  "local_server": "slot 0 (xi-local), released",
+  "reference": "build/reference-november pin 4cb22de1 baseline profile, game 30261102_0, char Surveyfivr (id 17, index 1025)",
+  "kuluu": "target/debug/kuluu built 17:13 2026-12-06 after the last source commit 96a5f0e70, --menu-profile baseline, char Surveyfivn (id 18, index 1024)",
+  "fixtures": "scripts/synthetic-provider/registry.json: raw-text-0x012/0x014/0x016, combine-inf-other-{success,break,interrupt,desynth}-0x070, entity-vis-{empty,list}-0x077, dig-0x02f, sched-0x038-routine, magic-sched-0x03a-cast"
+ },
+ "observations": {
+  "raw_text": {
+   "ref": "0x012 -> chat mode 201 'Raw text 0x012 probe line' (trailing newline); 0x014 and 0x016 -> mode 191 line",
+   "kuluu": "no line for any of the three (no handler)",
+   "golden": "docs/trial-goldens/packet-raw-text-0x012-0x014-0x016-ref.json"
+  },
+  "combine_inf_0x070": {
+   "success": "both print '<name> synthesized a flask of distilled water.' mode 121; the reference line starts with a colour escape (name drawn yellow, item green), Kuluu draws the name white",
+   "desynth_0x0C": "same text and colour difference ('obtained a flask of distilled water.')",
+   "break": "reference prints one line per lost material ('lost a fire crystal.', copper ore, tin ore); Kuluu prints nothing",
+   "interrupt_result_2": "neither client prints a line; census wording of 0x0C as interruption is wrong: 0x0C is the desynthesis success",
+   "goldens": [
+    "docs/trial-goldens/packet-combine-inf-success-0x070.json",
+    "docs/trial-goldens/packet-combine-inf-desynth-0x070.json"
+   ]
+  },
+  "visibility_0x077": "Spawned a 0x00E actor (id 17900001) with the Flags7 bit (+0x24 bit 31) set. Both clients: drawn before the gate flag; hidden with no list; drawn after a list naming the id; hidden after an empty list. Frames in scratch build/survey-131d-w240/cap/vis{1..4}-*.png.",
+  "cast_0x03A": "Cure (type 0, file 1), caster 17 target 18. Reference caster plays mw10/mw11 at +1.6 s then mw20/mw21 1 s later (motion_trace). Kuluu plays no non-idle clip.",
+  "dig_0x02F": "Both chars mounted with !addeffect 252 0 1800. Flags 1 for actor 17 and then 18. Reference plays chh0/chh1 on the named actor, self and observer. Kuluu plays none.",
+  "sched_0x038": "Routine key hits, caster 17 target 18: no motion clip in either client; the effect is not observable by motion trace. The 0x038 half is already paired in rows Gathering sparkle 2423 (3 rows, different) and Dangruf Wadi kan1 (matched).",
+  "concierge_0x048": "Not paired. Linkshell Concierge is NPC 17723853 (index 461, zone 231, pos 112 0 -9, event 6100). Targeting by index then Enter opened the neighbouring A.M.A.N. Liaison dialog in both clients; the concierge window was not reached. Main Menu > Linkshell has no concierge entry."
+ },
+ "cleanup": "both clients ended by /shutdown (exit 0); local slot 0 released; account and reference-port leases released; host reservation released; no forced exit. Characters left in zone 231 (disposable pair)."
+}

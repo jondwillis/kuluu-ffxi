@@ -1,0 +1,16 @@
+{
+ "name": "packet-combine-inf-desynth-0x070",
+ "specs": [
+  "chat[-1].text",
+  "chat[-1].mode"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "synthetic provider (not LSB-produced) s2c 0x070 on local slot 0; ref line starts with colour escape y (yellow name)",
+ "recorded_at": 1796609782,
+ "ref": {
+  "chat[-1].text": "yProbecrafter obtained a flask of distilled water.",
+  "chat[-1].mode": 121
+ },
+ "ref_missing": []
+}

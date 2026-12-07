@@ -1,0 +1,16 @@
+{
+ "name": "packet-raw-text-0x012-0x014-0x016-ref",
+ "specs": [
+  "chat[mode=201].text",
+  "chat[mode=191].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "synthetic provider s2c 0x012/0x014/0x016 injected on a local slot; reference only (Kuluu has no handler and prints no line)",
+ "recorded_at": 1796609676,
+ "ref": {
+  "chat[mode=201].text": "Raw text 0x012 probe line\n",
+  "chat[mode=191].text": "Raw text 0x014 probe line"
+ },
+ "ref_missing": []
+}

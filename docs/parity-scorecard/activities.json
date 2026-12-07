@@ -685,6 +685,16 @@
    "identity": "november",
    "scenario": "Chacharoon (Mog Garden) No more cheering.: 'Stop receiving Chacharoon's boons?' Yes./No. query, stop lines, return to the rank query",
    "reason": "Both show the Yes. I've had enough./No. Continue on. query with the cursor on No.; Yes prints the No problem line then 'The effect of Chacharoon's cheer stops.' and returns to the rank query. (survey-67d9-p34 2026-12-05)"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo dig motion (s2c 0x02F) on the named mounted actor, self and observer (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.66.4",
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
+   "reason": "Reference plays chh0/chh1; Kuluu plays none.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

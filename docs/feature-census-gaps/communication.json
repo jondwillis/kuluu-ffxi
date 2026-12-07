@@ -789,7 +789,7 @@
    "owner_bead": "kuluu-next-f6s0.66",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "state": "open: 2026-12-06 attempt reached the wrong NPC. Concierge is id 17723853 index 461 zone 231 pos 112 0 -9 (event 6100); Enter on the targeted index opened the neighbouring A.M.A.N. Liaison dialog in both clients. Main Menu > Linkshell has no concierge entry. Retry with the concierge as the only NPC in range.",
    "basis": "The reference fills the Linkshell Concierge table (linkshell id, encoded name, colour and flags) read by the concierge window. No row or gap names the concierge. Packets: s2c 0x048.",
    "reachability": "Open the Linkshell Concierge from the Linkshell menu; LSB must send listings.",
    "scorecard_rows": [],

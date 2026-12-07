@@ -9128,6 +9128,25 @@
    "evidence": "docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06",
    "reason_class": "needs-fix",
    "reason": "A large pink flower body. Chase, melee and the closed flower at death match. The whitescan cannot separate the pink body (whitescan 269 Kuluu frames, 281 reference). By eye (every 8th damage frame), Kuluu washes the whole flower to pale pink or white in frames about 24 to 56 and 64 to 72; the reference never does. Camera framing puts the body further left in Kuluu. The white hit silhouette is universal (kuluu-next-w7r7.32)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server visibility list (s2c 0x077) hides gated actors outside the list and releases them when the list changes (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.66",
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
+   "reason": "Both clients: actor drawn, hidden with no list, drawn after a list naming it, hidden after an empty list.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A type 0 Cure) plays on the named caster (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.66.3",
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
+   "reason": "Reference caster plays mw10/mw11 then mw20/mw21; Kuluu plays no clip.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

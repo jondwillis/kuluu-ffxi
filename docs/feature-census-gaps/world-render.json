@@ -2610,19 +2610,22 @@
    "owner_bead": "kuluu-next-f6s0.66",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "state": "partial 2026-12-06: s2c 0x03A type 0 paired (scored, different). 0x038 half already paired in the Gathering sparkle and Dangruf kan1 rows; key hits on a PC shows no motion clip in either client. 0x03A types 1..12 unpaired.",
    "basis": "The reference makes one actor play a named four-character scheduler routine aimed at a second actor (0x038, for example the fishing hits/hitl routines during a fight) and plays a cast or use animation by action type (0x03A). Event-driven scheduler links are scored separately. Packets: s2c 0x038, s2c 0x03A.",
    "reachability": "0x038 during a fishing fight on LSB; 0x03A needs a trigger trace or a synthetic-provider recipe.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "world-render: Server-triggered cast animation (s2c 0x03A type 0 Cure) plays on the named caster (synthetic provider)"
+   ],
    "related_rows": [
     "combat: Scheduler 0x3C blocking link: Cure on a party member plays release motion and burst on the caster and sparkle on the target"
    ],
-   "evidence": "docs/census/packet-handlers.json",
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "lsb"
    },
-   "feature_id": "world-render.server-triggered-scheduler-routines-s2c-d5b874"
+   "feature_id": "world-render.server-triggered-scheduler-routines-s2c-d5b874",
+   "needs": "kuluu-next-f6s0.66.3"
   },
   {
    "family": "world-render",
@@ -2630,12 +2633,14 @@
    "owner_bead": "kuluu-next-f6s0.66",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "state": "scored 2026-12-06",
    "basis": "The reference replaces the set of actors it may draw when 0x077 arrives; actors outside the list stay hidden. Implement Bead kuluu-next-fk50.66 is closed, but no row or gap scores the effect. Packets: s2c 0x077.",
    "reachability": "Find the LSB trigger, or author a synthetic-provider recipe in a zone with several actors in view.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "world-render: Server visibility list (s2c 0x077) hides gated actors outside the list and releases them when the list changes (synthetic provider)"
+   ],
    "related_rows": [],
-   "evidence": "docs/census/packet-handlers.json",
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider"

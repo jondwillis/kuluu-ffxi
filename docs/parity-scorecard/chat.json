@@ -1344,6 +1344,26 @@
    "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.5 trial D. Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu sha256 a503d1e5 baseline profile, survey-131d-w235 2026-12-06; one run per side, timings indicative.",
    "identity": "november",
    "reason": "Both clients start the second Explorer Moogle event after the first ended. The p17 lead (Kuluu ignored a second !cs until a zone change) did not reproduce on this build."
+  },
+  {
+   "family": "chat",
+   "scenario": "Server raw text s2c 0x012 prints one chat line in mode 201 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.66.1",
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
+   "reason": "Reference prints mode 201; Kuluu has no handler and prints nothing.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "chat",
+   "scenario": "Server raw text s2c 0x014 and 0x016 print mode-191 lines (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.66.1",
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
+   "reason": "Reference prints both as mode 191; Kuluu prints nothing.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

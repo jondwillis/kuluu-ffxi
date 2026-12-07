@@ -871,12 +871,15 @@
    "owner_bead": "kuluu-next-f6s0.66",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "state": "scored 2026-12-06",
    "basis": "The reference prints the 0x012 text as one chat line (mode argument 0x0a) and the 0x014 and 0x016 text as mode-191 system lines after text-code processing. Kuluu has no handler for the three ids. Packets: s2c 0x012, s2c 0x014, s2c 0x016.",
    "reachability": "0x012 is the LSB GM text packet; 0x014 and 0x016 have no LSB name, so author a synthetic-provider recipe (!inject) for them.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "chat: Server raw text s2c 0x012 prints one chat line in mode 201 (synthetic provider)",
+    "chat: Server raw text s2c 0x014 and 0x016 print mode-191 lines (synthetic provider)"
+   ],
    "related_rows": [],
-   "evidence": "docs/census/packet-handlers.json",
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider"

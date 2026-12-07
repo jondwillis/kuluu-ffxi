@@ -982,12 +982,17 @@
    "owner_bead": "kuluu-next-f6s0.66",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "state": "scored 2026-12-06",
    "basis": "The reference prints a line that names another player's synthesis result: success with the item, a break that lists up to eight lost materials, or an interruption. The Chat Filters gap covers only the filter. Packets: s2c 0x070.",
    "reachability": "Two characters in one zone; one synthesizes while the other watches the log.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "craft: Another player's synthesis success line (s2c 0x070 result 0): crafter name and item (synthetic provider)",
+    "craft: Another player's desynthesis line (s2c 0x070 result 0x0C): 'obtained' with item (synthetic provider)",
+    "craft: Another player's synthesis break (s2c 0x070 result 1): one lost-material line per item (synthetic provider)",
+    "craft: Another player's synthesis result 2 (interrupted) prints no line (synthetic provider)"
+   ],
    "related_rows": [],
-   "evidence": "docs/census/packet-handlers.json",
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "lsb"

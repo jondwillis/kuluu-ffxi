@@ -900,15 +900,17 @@
    "owner_bead": "kuluu-next-f6s0.66",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.66 (docs/census/packet-handlers.json); no paired trial yet.",
+   "state": "scored 2026-12-06",
    "basis": "The reference starts the dig motion on the digging actor's chocobo (self or a nearby player); a success variant sets one more flag. The existing dig rows score the result lines only. Packets: s2c 0x02F.",
    "reachability": "Any chocobo-digging zone with a rented chocobo and Gysahl Greens; a second character watches.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "activities: Chocobo dig motion (s2c 0x02F) on the named mounted actor, self and observer (synthetic provider)"
+   ],
    "related_rows": [
     "activities: Chocobo digging: item found",
     "activities: Chocobo digging: nothing found line"
    ],
-   "evidence": "docs/census/packet-handlers.json",
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "lsb"

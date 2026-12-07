@@ -1094,6 +1094,45 @@
    "reason": "One natural cast per client. Reference camera eye identical in 147 samples over 70 s through cast, fight (arrow plan c150, Enter) and result; the eye probe moved 2 yalms after a Left arrow, so it reads the live camera. Kuluu chase_yaw moved from -3.996 to -3.828 rad (0.17 rad) and chase_pitch up to 0.137 rad during the fight while the bot tapped Left and Right arrows, and ended 0.02 rad off its start. The Standard preset orbits the camera with the same arrows that steer the fight. n=1 per client. needs-fix, owner kuluu-next-f6s0.29.21.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Another player's synthesis success line (s2c 0x070 result 0): crafter name and item (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.66.2",
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
+   "reason": "Text and mode 121 match. The reference draws the crafter name yellow; Kuluu draws it white.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Another player's desynthesis line (s2c 0x070 result 0x0C): 'obtained' with item (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.66.2",
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
+   "reason": "Text matches; crafter name colour differs (yellow vs white). 0x0C is a desynthesis success, not an interruption.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Another player's synthesis break (s2c 0x070 result 1): one lost-material line per item (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.66.2",
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
+   "reason": "Reference prints one line per lost item; Kuluu prints nothing.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "craft",
+   "scenario": "Another player's synthesis result 2 (interrupted) prints no line (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.66",
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
+   "reason": "Neither client prints a line for result 2.",
+   "identity": "november"
   }
  ]
 }

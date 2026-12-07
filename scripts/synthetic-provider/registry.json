@@ -30327,6 +30327,576 @@
       },
       "limits": "The menu rows were already paired (row mog-house: Mog House menu: rows and help text, matched). This trial adds the event-owned path and looks for the second state that opens the layout menu; that state is not yet identified.",
       "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "raw-text-0x012",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "chat: Server raw text lines (s2c 0x012, 0x014 and 0x016) print in the chat log with the reference mode and colour"
+      ],
+      "owner_bead": "kuluu-next-f6s0.66",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x012",
+        "name": "GP_SERV_COMMAND_GM",
+        "size": 40,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "cstr",
+            "name": "Mes",
+            "value": "Raw text 0x012 probe line"
+          }
+        ]
+      },
+      "layout_source": "Field layout: vendor/server/src/map/packets/s2c/0x012_gm.h (LSB, GPL; Mes at +4). Reference reading: docs/census/packet-handlers.json s2c 0x012 (handler prints the text at +4 in mode argument 0x0a).",
+      "values_note": "The text is arbitrary trial text.",
+      "limits": "Only the printed line; no GM state.",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "raw-text-0x014",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "chat: Server raw text lines (s2c 0x012, 0x014 and 0x016) print in the chat log with the reference mode and colour"
+      ],
+      "owner_bead": "kuluu-next-f6s0.66",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x014",
+        "name": "s2c 0x014 (unnamed)",
+        "size": 48,
+        "fields": [
+          {
+            "offset": 12,
+            "type": "cstr",
+            "name": "Text",
+            "value": "Raw text 0x014 probe line"
+          }
+        ]
+      },
+      "layout_source": "Field layout: reference reading only, docs/census/packet-handlers.json s2c 0x014 (text at +0x0c, mode 191). LSB has no packet file for it.",
+      "values_note": "The text is arbitrary trial text.",
+      "limits": "Only the printed line.",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "raw-text-0x016",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "chat: Server raw text lines (s2c 0x012, 0x014 and 0x016) print in the chat log with the reference mode and colour"
+      ],
+      "owner_bead": "kuluu-next-f6s0.66",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x016",
+        "name": "s2c 0x016 (unnamed)",
+        "size": 48,
+        "fields": [
+          {
+            "offset": 7,
+            "type": "cstr",
+            "name": "Text",
+            "value": "Raw text 0x016 probe line"
+          }
+        ]
+      },
+      "layout_source": "Field layout: reference reading only, docs/census/packet-handlers.json s2c 0x016 (text at +7, bounded to 0x97 bytes, mode 191). LSB has no packet file for it.",
+      "values_note": "The text is arbitrary trial text.",
+      "limits": "Only the printed line.",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "combine-inf-other-success-0x070",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "craft: Another player's synthesis result lines (s2c 0x070): success with the item, break with the lost materials, and interruption"
+      ],
+      "owner_bead": "kuluu-next-f6s0.66",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x070",
+        "name": "GP_SERV_COMMAND_COMBINE_INF",
+        "size": 48,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Result",
+            "value": 0
+          },
+          {
+            "offset": 5,
+            "type": "u8",
+            "name": "Grade",
+            "value": 0
+          },
+          {
+            "offset": 6,
+            "type": "u8",
+            "name": "Count",
+            "value": 1
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ItemNo",
+            "value": 4509
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "UniqueNo",
+            "value": 9029
+          },
+          {
+            "offset": 28,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 768
+          },
+          {
+            "offset": 30,
+            "type": "cstr",
+            "name": "name",
+            "value": "Probecrafter"
+          }
+        ]
+      },
+      "layout_source": "Field layout: vendor/server/src/map/packets/s2c/0x070_combine_inf.h (LSB, GPL). Reference reading: docs/census/packet-handlers.json s2c 0x070 (type 0 msg 0xC8, type 1 msg 0xCC, type 0xC msg 0xCD).",
+      "values_note": "UniqueNo, ActIndex, the crafter name and the item ids are arbitrary trial values naming no live actor.",
+      "limits": "Only the observer line for another crafter.",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "combine-inf-other-break-0x070",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "craft: Another player's synthesis result lines (s2c 0x070): success with the item, break with the lost materials, and interruption"
+      ],
+      "owner_bead": "kuluu-next-f6s0.66",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x070",
+        "name": "GP_SERV_COMMAND_COMBINE_INF",
+        "size": 48,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Result",
+            "value": 1
+          },
+          {
+            "offset": 5,
+            "type": "u8",
+            "name": "Grade",
+            "value": 0
+          },
+          {
+            "offset": 6,
+            "type": "u8",
+            "name": "Count",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ItemNo",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u16",
+            "name": "BreakNo[0]",
+            "value": 4096
+          },
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "BreakNo[1]",
+            "value": 640
+          },
+          {
+            "offset": 14,
+            "type": "u16",
+            "name": "BreakNo[2]",
+            "value": 641
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "UniqueNo",
+            "value": 9029
+          },
+          {
+            "offset": 28,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 768
+          },
+          {
+            "offset": 30,
+            "type": "cstr",
+            "name": "name",
+            "value": "Probecrafter"
+          }
+        ]
+      },
+      "layout_source": "Field layout: vendor/server/src/map/packets/s2c/0x070_combine_inf.h (LSB, GPL). Reference reading: docs/census/packet-handlers.json s2c 0x070 (type 0 msg 0xC8, type 1 msg 0xCC, type 0xC msg 0xCD).",
+      "values_note": "UniqueNo, ActIndex, the crafter name and the item ids are arbitrary trial values naming no live actor.",
+      "limits": "Only the observer line for another crafter.",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "combine-inf-other-interrupt-0x070",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "craft: Another player's synthesis result lines (s2c 0x070): success with the item, break with the lost materials, and interruption"
+      ],
+      "owner_bead": "kuluu-next-f6s0.66",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x070",
+        "name": "GP_SERV_COMMAND_COMBINE_INF",
+        "size": 48,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Result",
+            "value": 2
+          },
+          {
+            "offset": 5,
+            "type": "u8",
+            "name": "Grade",
+            "value": 0
+          },
+          {
+            "offset": 6,
+            "type": "u8",
+            "name": "Count",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ItemNo",
+            "value": 0
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "UniqueNo",
+            "value": 9029
+          },
+          {
+            "offset": 28,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 768
+          },
+          {
+            "offset": 30,
+            "type": "cstr",
+            "name": "name",
+            "value": "Probecrafter"
+          }
+        ]
+      },
+      "layout_source": "Field layout: vendor/server/src/map/packets/s2c/0x070_combine_inf.h (LSB, GPL). Reference reading: docs/census/packet-handlers.json s2c 0x070 (type 0 msg 0xC8, type 1 msg 0xCC, type 0xC msg 0xCD).",
+      "values_note": "UniqueNo, ActIndex, the crafter name and the item ids are arbitrary trial values naming no live actor. Result 2 is the interruption value; Result 0x0C is a desynthesis success.",
+      "limits": "Only the observer line for another crafter.",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "combine-inf-other-desynth-0x070",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "craft: Another player's synthesis result lines (s2c 0x070): success with the item, break with the lost materials, and interruption"
+      ],
+      "owner_bead": "kuluu-next-f6s0.66",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x070",
+        "name": "GP_SERV_COMMAND_COMBINE_INF",
+        "size": 48,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Result",
+            "value": 12
+          },
+          {
+            "offset": 5,
+            "type": "u8",
+            "name": "Grade",
+            "value": 0
+          },
+          {
+            "offset": 6,
+            "type": "u8",
+            "name": "Count",
+            "value": 1
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "ItemNo",
+            "value": 4509
+          },
+          {
+            "offset": 26,
+            "type": "u16",
+            "name": "UniqueNo",
+            "value": 9029
+          },
+          {
+            "offset": 28,
+            "type": "u16",
+            "name": "ActIndex",
+            "value": 768
+          },
+          {
+            "offset": 30,
+            "type": "cstr",
+            "name": "name",
+            "value": "Probecrafter"
+          }
+        ]
+      },
+      "layout_source": "Field layout: vendor/server/src/map/packets/s2c/0x070_combine_inf.h (LSB, GPL). Reference reading: docs/census/packet-handlers.json s2c 0x070 (type 0 msg 0xC8, type 1 msg 0xCC, type 0xC msg 0xCD).",
+      "values_note": "UniqueNo, ActIndex, the crafter name and the item ids are arbitrary trial values naming no live actor.",
+      "limits": "Only the observer line for another crafter.",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "entity-vis-empty-0x077",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "world-render: Server visibility list (s2c 0x077) hides zone actors outside the list and releases them when the list changes"
+      ],
+      "owner_bead": "kuluu-next-f6s0.66",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x077",
+        "name": "GP_SERV_COMMAND_ENTITY_VIS",
+        "size": 136,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Flags",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "Field layout: vendor/server/src/map/packets/s2c/0x077_entity_vis.h (LSB, GPL; Flags at +4, 32 u32 ids at +8). Reference reading: docs/actor-auto-run-generator-observations-20261129.json rule hidden-npc-gate.",
+      "values_note": "An empty list: every id is zero.",
+      "limits": "Hides gated actors only; an actor is gated by the 0x00E flag bit named in the same rule.",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "entity-vis-list-0x077",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "world-render: Server visibility list (s2c 0x077) hides zone actors outside the list and releases them when the list changes"
+      ],
+      "owner_bead": "kuluu-next-f6s0.66",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x077",
+        "name": "GP_SERV_COMMAND_ENTITY_VIS",
+        "size": 136,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "Flags",
+            "value": 1
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "UniqueNo[0]",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "Field layout: vendor/server/src/map/packets/s2c/0x077_entity_vis.h (LSB, GPL). Reference reading: docs/actor-auto-run-generator-observations-20261129.json rule hidden-npc-gate.",
+      "values_note": "Render with --set 8:u32=<server id> to name the actor that the list releases.",
+      "limits": "Hides or releases gated actors only.",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "dig-0x02f",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "activities: Chocobo digging: dig motion on the chocobo for the digger and for a nearby observer (s2c 0x02F)"
+      ],
+      "owner_bead": "kuluu-next-f6s0.66",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x02F",
+        "name": "GP_SERV_COMMAND_DIG",
+        "size": 12,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "TarUniqueNo",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u16",
+            "name": "TarActIndex",
+            "value": 0
+          },
+          {
+            "offset": 10,
+            "type": "u8",
+            "name": "Flags",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "Field layout: vendor/server/src/map/packets/s2c/0x02f_dig.h (LSB, GPL). Reference reading: docs/census/packet-handlers.json s2c 0x02F (Flags low nibble 1 is the success variant).",
+      "values_note": "Render with --id and --index of the digging actor.",
+      "limits": "Only the packet; no dig item, mount or Gysahl Greens.",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "sched-0x038-routine",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "world-render: Server-triggered scheduler routines (s2c 0x038 actor routine on a target, 0x03A cast or use animation by action type) play on the named actor and target"
+      ],
+      "owner_bead": "kuluu-next-f6s0.66",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x038",
+        "name": "GP_SERV_COMMAND_SCHEDULOR",
+        "size": 20,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNoCas",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "UniqueNoTar",
+            "value": 0
+          },
+          {
+            "offset": 12,
+            "type": "bytes",
+            "name": "id",
+            "value": "68697473"
+          },
+          {
+            "offset": 16,
+            "type": "u16",
+            "name": "ActIndexCast",
+            "value": 0
+          },
+          {
+            "offset": 18,
+            "type": "u16",
+            "name": "ActIndexTar",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "Field layout: vendor/server/src/map/packets/s2c/0x038_schedulor.h (LSB, GPL). Reference reading: docs/census/packet-handlers.json s2c 0x038.",
+      "values_note": "Render with --set to name the cast and target actors. The routine key hits is the fishing fight routine.",
+      "limits": "Only the routine start.",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "magic-sched-0x03a-cast",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "world-render: Server-triggered scheduler routines (s2c 0x038 actor routine on a target, 0x03A cast or use animation by action type) play on the named actor and target"
+      ],
+      "owner_bead": "kuluu-next-f6s0.66",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x03A",
+        "name": "GP_SERV_COMMAND_MAGICSCHEDULOR",
+        "size": 20,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "UniqueNoCas",
+            "value": 0
+          },
+          {
+            "offset": 8,
+            "type": "u32",
+            "name": "UniqueNoTar",
+            "value": 0
+          },
+          {
+            "offset": 12,
+            "type": "u16",
+            "name": "ActIndexCast",
+            "value": 0
+          },
+          {
+            "offset": 14,
+            "type": "u16",
+            "name": "ActIndexTar",
+            "value": 0
+          },
+          {
+            "offset": 16,
+            "type": "u16",
+            "name": "fileNum",
+            "value": 1
+          },
+          {
+            "offset": 18,
+            "type": "u8",
+            "name": "type",
+            "value": 0
+          }
+        ]
+      },
+      "layout_source": "Field layout: vendor/server/src/map/packets/s2c/0x03a_magicschedulor.h (LSB, GPL). Reference reading: docs/census/packet-handlers.json s2c 0x03A (type 0 is a spell, fileNum 1 is Cure).",
+      "values_note": "Render with --set to name the caster and target. The spell id is arbitrary.",
+      "limits": "Only the cast animation; no action packet.",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
     }
   ],
   "gaps": [
