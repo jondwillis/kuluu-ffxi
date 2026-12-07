@@ -29,6 +29,8 @@ pub struct MoveEnvParams<'w, 's> {
     /// Lift platforms: a rider's height follows the platform, not the floor
     /// the walker's column probe finds under the shaft.
     pub elevators: Res<'w, kuluu_render::elevators::ZoneElevators>,
+    /// The render frame's clock, which tells the walker when a stalled frame owes several fixed ticks.
+    pub frame_clock: Option<Res<'w, Time<Virtual>>>,
     /// Debug noclip: when on, the wall clamp in dispatch_movement is bypassed
     /// (grounding stays on). Toggled from the Debug menu NoClip row or /noclip.
     pub hud_panels: Res<'w, kuluu_render::hud::HudPanels>,
@@ -1297,6 +1299,15 @@ pub fn dispatch_movement_system(
     }
     locals.walker.reference.active = false;
     locals.walker.reference.advanced = false;
+    let frame_clock =
+        env.frame_clock
+            .as_ref()
+            .map(|clock| super::walker::reference_motion::FrameClock {
+                key: clock.elapsed().as_nanos(),
+                delta: clock.delta_secs_f64(),
+                step: time.delta_secs_f64(),
+            });
+    locals.walker.reference.note_frame(frame_clock);
     let rest_stance = &mut stance.rest_stance;
     let walk_mode = &stance.walk_mode;
     let move_intent = &mut stance.move_intent;
@@ -5833,7 +5844,11 @@ mod tests {
 
     impl MoveDrive {
         fn new() -> Self {
-            let (mut app, commands) = movement_app();
+            Self::new_in(Update)
+        }
+
+        fn new_in(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+            let (mut app, commands) = movement_app_with_schedule(schedule);
             app.insert_resource(slab_collision(0.0));
             app.insert_resource(Time::<Fixed>::from_hz(RETAIL_MOVE_TICKS_PER_SEC as f64));
             let file_id = {
@@ -5949,6 +5964,143 @@ mod tests {
                 }
             }
             moves
+        }
+    }
+
+    impl MoveDrive {
+        /// A drive over the DAT collision of `zone`, placed at `wire` the way a GM `!pos` does:
+        /// the placement restarts the prediction and the walker.
+        fn on_zone(zone: u16, wire: Vec3, heading: u8, fixed: bool) -> Option<Self> {
+            let root = ffxi_dat::archive::open_test_install()?;
+            let mut drive = if fixed {
+                Self::new_in(FixedUpdate)
+            } else {
+                Self::new()
+            };
+            let file_id = {
+                let mut scene = drive.app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.zone_id = Some(zone);
+                scene.snapshot.self_pos.pos = WireVec3 {
+                    x: wire.x,
+                    y: wire.y,
+                    z: wire.z,
+                };
+                scene.snapshot.self_pos.heading = heading;
+                kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot)
+            };
+            let door_bytes = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(zone), None)
+                .and_then(|file| root.resolve(file).ok())
+                .and_then(|loc| std::fs::read(loc.path_under(&root)).ok())
+                .unwrap_or_default();
+            let rects = kuluu_render::zone_doors::ZoneDoors::from_dat(&door_bytes);
+            drive
+                .app
+                .world_mut()
+                .resource_mut::<crate::view_native::walker::obstacles::ObstacleSet>()
+                .doors = rects
+                .collision_rects()
+                .iter()
+                .map(crate::view_native::walker::obstacles::rid_obstacle)
+                .collect();
+            drive
+                .app
+                .insert_resource(crate::view_native::walker::live_tests::zone_collision(
+                    &root, zone,
+                ));
+            drive
+                .app
+                .world_mut()
+                .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+                .file_id = file_id;
+            drive.app.insert_resource(
+                crate::view_native::walker::terrain_policy::TerrainPolicy::Reference,
+            );
+            drive
+                .app
+                .world_mut()
+                .resource_mut::<LocalPlayerPrediction>()
+                .server_reposition = Some((wire, heading));
+            drive.app.world_mut().resource_mut::<ChaseCamera>().yaw =
+                kuluu_render::yaw_for_heading(heading);
+            Some(drive)
+        }
+
+        /// One real frame of `seconds` through the app clock, so the fixed loop runs the ticks it
+        /// owes. Returns the position the walker published.
+        fn frame(&mut self, seconds: f32) -> Vec3 {
+            self.app
+                .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                    Duration::from_secs_f32(seconds),
+                ));
+            self.app.update();
+            let mut echo = None;
+            while let Ok(cmd) = self.commands.try_recv() {
+                if let AgentCommand::Move { x, y, z, heading } = cmd {
+                    echo = Some((x, y, z, heading));
+                }
+            }
+            let mut scene = self.app.world_mut().resource_mut::<SceneState>();
+            if let Some((x, y, z, heading)) = echo {
+                scene.snapshot.self_pos.pos = WireVec3 { x, y, z };
+                scene.snapshot.self_pos.heading = heading;
+            }
+            let pos = scene.snapshot.self_pos.pos;
+            Vec3::new(pos.x, pos.y, pos.z)
+        }
+    }
+
+    /// A stalled frame runs its owed fixed ticks back to back. The reference runs one update with an
+    /// elevated frame delta: on the zone 231 curb it moves about 1.085 yalms and falls 0.1643 of the
+    /// 0.5 drop, then 0.3277 more, rather than resolving the drop at once.
+    #[test]
+    fn live_hitch_frame_is_one_update_with_the_fall_still_growing() {
+        let Some(mut drive) = MoveDrive::on_zone(231, Vec3::new(2.507, 20.447, 0.0), 192, true)
+        else {
+            return;
+        };
+        drive.press(KeyCode::KeyW);
+        let mut last = drive.frame(1.0 / 30.0);
+        for _ in 0..200 {
+            if last.y >= 23.9 {
+                break;
+            }
+            last = drive.frame(1.0 / 30.0);
+        }
+        assert!(last.y >= 23.9, "never reached the curb: {last:?}");
+        let before = last;
+        let hitch = drive.frame(0.2);
+        let after: Vec<Vec3> = (0..3).map(|_| drive.frame(1.0 / 30.0)).collect();
+        let drops: Vec<f32> = std::iter::once(&hitch)
+            .chain(after.iter())
+            .map(|p| p.z - before.z)
+            .collect();
+        assert!(
+            (hitch.y - before.y - 1.04).abs() < 0.1,
+            "hitch move: {before:?} -> {hitch:?}"
+        );
+        assert!((drops[0] - 0.1643).abs() < 0.03, "first fall {drops:?}");
+        assert!((drops[1] - 0.4920).abs() < 0.03, "second fall {drops:?}");
+        assert!((drops[2] - 0.5).abs() < 0.03, "landed {drops:?}");
+    }
+
+    /// Walking +x at zone 230 (7.5, -110.5), void from x 7.0, through the live fixed loop with the
+    /// zone's closed doors. The reference alternates x 6.6622 and 6.8322 at height -1.4.
+    #[test]
+    fn live_void_edge_holds_the_reference_two_frame_cycle() {
+        for frame_seconds in [1.0 / 30.0, 1.0 / 60.0, 0.0157] {
+            let Some(mut drive) = MoveDrive::on_zone(230, Vec3::new(3.0, -110.5, 1.4), 0, true)
+            else {
+                return;
+            };
+            drive.press(KeyCode::KeyW);
+            let trace: Vec<Vec3> = (0..400).map(|_| drive.frame(frame_seconds)).collect();
+            let tail = &trace[trace.len() - 20..];
+            for p in tail {
+                assert!(
+                    (p.x - 6.6622).abs() < 0.02 || (p.x - 6.8322).abs() < 0.02,
+                    "frame {frame_seconds}: off the reference cycle: {tail:?}"
+                );
+            }
         }
     }
 
