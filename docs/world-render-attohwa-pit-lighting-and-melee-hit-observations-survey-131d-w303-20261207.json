@@ -1,0 +1,31 @@
+{
+ "actor": "survey-131d-w303",
+ "date": "2026-12-07",
+ "beads": ["kuluu-next-fk50.68", "kuluu-next-7m8.9.17"],
+ "identities": {
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, build/reference-november, run-reference.py --accept-agreement",
+  "kuluu": "target/debug/kuluu at main 883a08102 (dirty tree), baseline menu profile, Compact2, minimal-ui",
+  "server": "local slot 1 (LSB copy, not the shared trial server), released after the run",
+  "characters": "Surveythrr (ref) and Surveythrn (Kuluu), WAR99",
+  "time": "clock set with !addtime before login (an !addtime sent with both clients logged in ended both map sessions within about a minute, twice); Vana'diel 11:40 daylight on both clients in the Attohwa frames"
+ },
+ "fk50.68_melee_hit": {
+  "fixture": "West Ronfaure, Forest Funguar 17187262 under the character (!mobhere), NO_MOVE, NO_DESPAWN, IDLE_DESPAWN 0, NO_AGGRO, setUnkillable; /attack <t>; Vana'diel 11:00 to 16:00.",
+  "kuluu": "Melee hits, a critical hit and mob misses ran for about 60 s. particle_census query at 25 Hz found routine generators g010-g013, g020-g023, g140-g143 (and g290-g296 on the mob swings) live during the fight. No g090 or g093 row appeared. A per-request frame sequence (capture_keydrive, 12 fps) showed one blue-white hit flash frame. Burst capture (capture_burst) returned solid white frames while the window was behind others, so frame evidence is per-request screenshots.",
+  "reference": "Control census at about 6 Hz over 25 s of hits, a critical hit and misses found only the damage-number generators dam0, dam1, mis0, mis1 (directory damv) as new live rows. No hit9 row appeared.",
+  "result": "Neither client showed g090/g093 for ordinary melee hits. Those generators belong to some other hit variant (not identified). The 0x49 brightening is still not established; no row scored matched.",
+  "next": "Find which hit variant (weapon type, hit kind, element or the sb06/gs62 path) triggers g090/g093 on the reference with a census at 20+ Hz, or use the zone 7 dkrs rings from inside the pit (see pit lighting)."
+ },
+ "attohwa_pit_lighting": {
+  "pose": "Attohwa Chasm (zone 7), character at (-449, 133, -3.4) facing west (look-rot 128), 4 yalms from the mm05 emitter, camera_view.py pitch -1.1 on both (reference achieved -1.1, Kuluu readback 1.066), Vana'diel 11:40 clear day on both HUDs.",
+  "reference": "Pit walls and floor are near black on the left half of the frame and dark red-brown shaded elsewhere; the characters' own models are darkly lit; the sky is a deeper blue.",
+  "kuluu": "The same walls and floor draw mid brown and evenly lit, characters bright, sky paler.",
+  "result": "Reproduced at a matched pose and time. Zone lighting inside the pit differs: the reference shades the pit near black by daylight, Kuluu does not. Kuluu logs 'MZB: no authored light-binding table - chunk point lighting falls back to the nearest-N pick' for this zone.",
+  "artifacts": "build/survey-131d-w303/s/pit4_ref.png, pit4_kuluu.png (git-ignored)"
+ },
+ "fishing_ammo_case": {
+  "fixture": "West Ronfaure shore (-367.755, -9.64, -448.463), local slot 1. Rod (Willow 17391, ranged slot) kept; ammo slot set by SQL to Judge's Arrow (inventory slot 28) with char_equip UPDATE and INSERT while both characters were logged out; original rows saved (equip_orig.txt) and restored (diff empty) afterwards.",
+  "result": "After login the server had dropped the rod row for both characters (char_equip has no equipslotid 2), so the staging did not survive the load-time equip check. Both clients print 'You can't fish without a rod in your hands.' and do not cast; text and gate identical.",
+  "conclusion": "Rod plus non-fishing ammo cannot be constructed on LSB, by item equip (w301) or by char_equip SQL (w303). The reference gate for this state has no observation. The row stays unobserved, not matched."
+ }
+}

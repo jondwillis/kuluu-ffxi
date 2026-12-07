@@ -722,6 +722,15 @@
    "status": "matched",
    "evidence": "docs/fishing-gate-menu-paired-observations-survey-131d-w301-20261207.json; docs/trial-goldens/fish-no-rod-refusal-w301.json",
    "reason": "Both cast, both reach the bite ('Your keen angler's senses tell you that this is the pull of a moat carp!' or 'You have a bad feeling about this one.' by random catch), 'You don't know how much longer...' and 'You lost your catch.' with no input; Kuluu bait count fell 12->7 on the lost catch. The earlier single run in which Kuluu stayed at 'Waiting for a bite' (survey-131d-w297) did not reproduce in two casts (bite after about 15 s). (private local lock copy (xi-local slot 1, MacBookPro), survey-131d-w301)"
+  },
+  {
+   "family": "activities",
+   "bead": "kuluu-next-7m8.9.17",
+   "identity": "november",
+   "scenario": "Fishing /fish with the rod equipped and a non-fishing item (Judge's Arrow) in the ammo slot",
+   "status": "unverified",
+   "evidence": "docs/world-render-attohwa-pit-lighting-and-melee-hit-observations-survey-131d-w303-20261207.json (fishing_ammo_case)",
+   "reason": "Not constructible on LSB: equipItem unequips the rod (survey-131d-w301) and a char_equip row with rod plus arrow written while logged out is dropped at login (rod row gone for both characters), so both clients only report 'You can't fish without a rod in your hands.' The reference gate for rod plus non-bait ammo has no observation. (private local copy, local slot 1, survey-131d-w303)"
   }
  ]
 }
