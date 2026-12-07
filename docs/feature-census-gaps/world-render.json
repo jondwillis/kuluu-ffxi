@@ -2719,7 +2719,7 @@
    },
    "feature_id": "world-render.event-scheduler-waits-and-spawns-event-o-9e524b",
    "json:scorecard_rows": "[\"Ru'Lude Gardens zone event 104 holds at the stairs with Nuria beside the player\"]",
-   "blocker_note": "survey-131d-w148: !cs fixture works (zone 102 ev 210/0/227/19, zone 103 ev 44); scoring needs Kuluu chat_log/state readback"
+   "blocker_note": "0xAD replacement witness (w270): w266 targets failed. Zone 231 event 32741 (index 392) has no LSB npcs.yaml row, so it never spawns. Zone 230 event 32712 target Moogle 17719823 (index 527, at 16.0 2.1 11.9) is a normal yaml NPC; npc_list has no zone 230 rows, so w266 probably read it out of range. Retry: !zone 230, !pos 16 2.1 14 230, actor check 0x20f, then !cs 32712. Second choice: Ephemeral Moogle event 3549 (index 716, at -185.75 -2 -3.86, content soa). Fixture fallback: edit turnclip-0x00e-spawn-2712 to id 0x10e7188, ActIndex 392. See docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md section 0xAD replacement witness (w270)."
   },
   {
    "family": "world-render",

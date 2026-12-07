@@ -174,3 +174,58 @@ Each item lists the GM lines after the common setup. "Ref" and "Kuluu" give the 
 - Zone 243 event 10098 (fixture `event-vm-motion-ev10098-z243`) holds no `0xD3`.
 - Zone 143 event 60 (fixture `event-vm-renderflag-ev60-z143`) holds `0x33` with operand 0, a clear. It shows nothing new on a visible actor.
 - The registry fixtures were not changed. A worker that uses this runsheet should repoint them.
+
+## 0xAD replacement witness (w270)
+
+Author: survey-131d-w270, 2026-12-06. File and database research only. No client was launched.
+
+### Finding
+
+The w266 failure has two different causes.
+
+- Event 32741 (index 392, id `0x10e7188`, zone 231) has no row in any LSB `npcs.yaml`. LSB never spawns it. Drop it.
+- Event 32712 (index 527, id `0x10e620f`, zone 230) is a real LSB NPC. The w266 readback most likely failed on distance. The trial database `npc_list` holds no rows for zone 230. The yaml holds them.
+  The client lists only actors near the player, and the `!zone 230` arrival point is far from the actor.
+
+### Spawn evidence
+
+- Source: `vendor/server/data/zones/southern_san_doria/npcs.yaml`, the LSB zone NPC data. `npc_list` (local SQL and the trial database) covers only 21 zones (55, 56, 60, 63, 66, 69, 73 to 77, 86, 93, 118, 129, 183, 259, 264, 271, 287) and the instance zones 1000 to 1032. Do not use it as the spawn check for open zones.
+- `17719823` (`0x10e620f`): script Moogle, model 82, at (16.005, 2.101, 11.928), heading 31. No `status` line, no `content` tag, so it is a normal NPC.
+- Index 527 is the low 12 bits of the id. It is not the Mog House Moogle (`17719437`, index 141).
+- Scan: all 378 `(zone, event, actor)` triples that hold `0xAD` were checked against the yaml ids of every zone (37870 NPCs). The scan scratch lives in `build/survey-131d-w245/` (not committed).
+
+### Witness A (first choice): zone 230 event 32712, with `!pos`
+
+- Event 32712, block `0x10e620f`, sole route. `0xAD` at ops 22, 31 and 40 of 46.
+- Steps, fresh login on the reference:
+  1. `!zone 230`, wait for `zone.id==230`, then 12 s.
+  2. `!pos 16 2.1 14 230` (same-zone move only, 2 yalms from the actor). Wait 5 s.
+  3. Actor check: `python3 scripts/reference_readback.py --port P --actor-flags --index 0x20f`. The slot must be loaded. An empty slot after this means the distance theory is wrong. Then use Witness B.
+  4. `!cs 32712`. Capture entity row of index 527 (position, anim) at +1, +3 and +6 s, then each dialogue stop.
+- On Kuluu, `state --scene` must list id `17719823` before the `!cs` line.
+
+### Witness B (talk-triggered, second choice): zone 230 Ephemeral Moogle
+
+- Event 3549, Ephemeral Moogle (`0x10e62cc`, `17720012`, index 716), sole route. `0xAD` at ops 164 and 194 of 272.
+- The yaml row: script `Ephemeral_Moogle_Leather`, at (-185.750, -2.000, -3.860), heading 194, `status: normal`, `content: soa`.
+  The `soa` tag is the one open risk: the actor check below decides it.
+- LSB `ephemeral_moogle.lua` `ephemeralMoogleOnTrigger` runs `startEvent(3549, ...)` on talk. Event 3550 is the trade event (`0xAD` at op 36 of 73).
+- Steps: `!zone 230`, wait, `!pos -185 -2 -1 230`, wait 5 s. Actor check on index `0x2cc` (716). Then target the Moogle and talk (reference: control `action` with the id; Kuluu: Tab, Enter). Bare `!cs 3549` is the fallback.
+- The same row of Ephemeral Moogles exists in zones 231, 234, 235, 238, 241 and 280.
+
+### Further alternates (all in the yaml with `status: normal`)
+
+| Zone | Event | Actor | Ops | Note |
+| --- | --- | --- | --- | --- |
+| 243 Ru'Lude Gardens | 10195 | Nomad Moogle `0x10f3075` (index 117), at (10.0, 2.45, 121.9) | `0xAD` at 25, 36, 47, 58 of 68 | Talk event, 2 owners. Not Ru'Lude event 104 |
+| 243 | 10129 | Magian Moogle Orange `0x10f30ea` (index 234) | 41 of 84 | Nearby NPCs at about (-12.8, 2.5, 118) |
+| 285 | 15 | Suibhne `0x111d015` | 11 of 16 | Short event. Zone 285 access is unchecked |
+
+### Fixture plan if the actor check fails on both witnesses
+
+For zone 231 event 32741 (no server actor), place the actor by packet.
+
+- Base fixture: `turnclip-0x00e-spawn-2712` (s2c 0x00E, model 2712, ActIndex 1000, id 17740776, zone 235). Render a copy with `python3 scripts/synthetic_provider.py render turnclip-0x00e-spawn-2712 --name actor-0xad-392 --set ...`.
+- Required field changes: the NPC unique id `0x10e7188` (`17722760`), ActIndex 392 (`0x188`), and a model that real NPCs use (`--set 50:u16=<model>`, for example 82 as the Moogle). Offsets follow `scripts/ak76_00e_packets.py`.
+- Run in zone 231 only: `inject-command actor-0xad-392`, wait 3 s, then `!cs 32741`. The event block is `0x10e7188` in zone 231, so the actor must exist in both clients.
+- Cost: this is a synthetic provider row. Score it as "synthetic provider (not LSB-produced behaviour)".
