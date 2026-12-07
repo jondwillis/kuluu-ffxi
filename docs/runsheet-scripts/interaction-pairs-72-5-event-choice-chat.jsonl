@@ -5,11 +5,13 @@
 {"do":"note","text":"pre: both characters in zone 231, menu empty, input_mode world, chat line closed"}
 {"do":"reset"}
 {"do":"chat","line":"!zone 231"}
-{"do":"wait","side":"ref","expr":"player.zone==231","timeout":60}
-{"do":"wait","side":"kuluu","expr":"player.zone==231","timeout":60}
-{"do":"compare","paths":["player.zone","menu","input_mode"],"require_match":false}
+{"do":"sleep","s":3}
+{"do":"wait","side":"ref","expr":"zone.id==231","timeout":60}
+{"do":"wait","side":"kuluu","expr":"zone_id==231","timeout":60}
+{"do":"compare","paths":["zone.id=zone_id","menu","input_mode"],"require_match":false}
 {"do":"note","text":"TRIAL A: open the line over the choice menu, send a real say line"}
 {"do":"chat","line":"!cs 862"}
+{"do":"sleep","s":3}
 {"do":"wait","side":"ref","expr":"menu==rem4li2","timeout":30}
 {"do":"sleep","s":2}
 {"do":"capture","name":"A1-dialogue-page","out":"OUT","expect_change":false}
@@ -53,6 +55,7 @@
 {"do":"state","path":"input_mode"}
 {"do":"note","text":"TRIAL C: slash command typed into the line over the choice menu (reference answer for an unknown or real command)"}
 {"do":"chat","line":"!cs 862"}
+{"do":"sleep","s":3}
 {"do":"wait","side":"ref","expr":"menu==rem4li2","timeout":30}
 {"do":"sleep","s":2}
 {"do":"key","keys":["enter"]}
@@ -70,6 +73,7 @@
 {"do":"note","text":"TRIAL D (p17 lead): a second !cs after a finished event. Kuluu did nothing until a zone change in p17."}
 {"do":"state","path":"input_mode"}
 {"do":"chat","line":"!cs 862"}
+{"do":"sleep","s":3}
 {"do":"sleep","s":10}
 {"do":"state","path":"menu"}
 {"do":"state","path":"input_mode"}
