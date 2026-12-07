@@ -31,7 +31,18 @@
   "114 muka 285": "matched incl. at00/at10/at20/btl0/ded0/cor0 clips, nameplate (w7r7.18)",
   "121 gg 297": "matched incl. death clips, no lingering nameplate",
   "152 mico 377": "matched incl. attack and death clips, nameplate (w7r7.18)",
-  "211 kado 735": "different, Kuluu draws a green and gold pillar the reference does not (w7r7.34)"
+  "211 kado 735": "different, Kuluu draws a green and gold pillar the reference does not (w7r7.34)",
+  "213 kada 757": "matched",
+  "248 hari 828": "matched, neither draws",
+  "257 eldp 975": "different, Kuluu draws a black and gold frame the reference does not (w7r7.34)",
+  "262 amul 986": "matched, neither draws",
+  "263 amu 987": "matched, neither draws",
+  "264 kire 988": "matched, neither draws",
+  "265 aka 989": "matched, neither draws",
+  "268 mido 992": "matched, neither draws",
+  "269 hoso 993": "matched, neither draws",
+  "282 ppos 1070": "matched, neither draws (Kuluu shows a nameplate at idle only)",
+  "283 prom 1071": "different, Kuluu draws giant armoured legs the reference does not (w7r7.34)"
  },
  "unscored": {
   "chase-in": "synmob attacks at once",
@@ -43,5 +54,5 @@
   "Models whose reference trace shows only wlk0 (or no clip start) against Kuluu idl0 are the same pose; the lone clip is a standing loop.",
   "Mobs that are NPC-like humanoids dominate the single symbols; no new mechanism was found beyond w7r7.18 (nameplate) and w7r7.34 (scenery)."
  ],
- "not_run": "remaining single symbols after kado (runsheet order), toum, doubles, siblings"
+ "not_run": "remaining single symbols after prom 1071 (runsheet order), toum and doubles, siblings; ork 977 recapture pending"
 }
