@@ -47,6 +47,55 @@ Evidence file: `docs/lock-bundle-8nbt-paired-observations-<actor>-<date>.json` w
 Comments go to `kuluu-next-fk50.15.1`, `kuluu-next-fk50.110`, `kuluu-next-7m8.22`, `kuluu-next-fk50.95` and the bundle `kuluu-next-8nbt`.
 Close nothing on a run. Only a paired comparison moves a row.
 
+## Part A2: legs for the two gaps added 2026-12-07 (survey-8d0c-w3)
+
+File-only. Same hold, server slot, label and clock rules as Part A. Both legs run in launch 1 (pinned baseline reference plus Kuluu `--menu-profile baseline`), after A3 and before the restart for launch 2.
+Currency: `kuluu-next-f6s0.30.6.2` (opcode 0x83) is CLOSED, so the `needs` on the chocobo gap names a finished Bead. `kuluu-next-f6s0.27.7.12` (Kuluu clock-hold readout) is still open and decides how the Kuluu half is read.
+
+### Leg C1: Chocobo raising: report scene clock hour (event 823)
+
+Owner `kuluu-next-f6s0.27.7.9`; opcode `kuluu-next-f6s0.27.7.4` (0xAA, landed e09a2611). Method source: section 4 of [the chocobo runsheet](chocobo-raising-retrial-runsheet-survey-131d-w250-20261206.md). Fixture group `chocobo-raising`.
+
+| Item | Value |
+| --- | --- |
+| Fixture | Recipe `chocobo-raising-forget` in [trial-staging-recipes](trial-staging-recipes-20261201.json). Hatched chocobo as in section 1 of the chocobo sheet: egg 2312 traded to Hantileon, then `UPDATE char_chocobos SET created = created - interval 4 day`. One leased character per side, same server row |
+| Zone and place | Zone 230. `!gotoid 17719570` (Hantileon). Wait for the reference `Area:` chat line before the next step |
+| Hours | H1 = 06:00 and H2 = 18:00 Vana'diel. Set each with an absolute `!addtime` per the r18 clock rules, lead 60 s, forward only. Run H1, then H2 |
+
+Ordered inputs, per hour H:
+1. `!addtime` to H minus the lead. Read `!time` on both clients. Zone hop to settle (`!pos` with the zone id, then `!gotoid 17719570`).
+2. Talk to Hantileon. Choose the detailed report (event 823). Do not skip.
+3. At the first scene line read the hold. Reference: `python3 scripts/reference_readback.py --port <ref port> --sun` gives `clock_override_ticks`. Kuluu: `pair_drive.py state` path `clock_hold` (needs `.27.7.12`; without it record `unpaired` with that cause).
+4. Capture frames at +1, +3 and +6 s with `pair_drive.py capture` on both sides.
+5. Skip the report. After the scene ends read the hold again on both sides.
+
+Compare paths: reference `clock_override_ticks`; Kuluu `clock_hold.active` and `clock_hold.hour`; frames by mean luminance of the scene crop.
+Expected output:
+- During the scene both sides hold hour H (reference override ticks equal the tick count of H; Kuluu `clock_hold.hour` equals H). After the scene the reference reads -1 and Kuluu `clock_hold` is none.
+- Scene mean luminance differs between H1 and H2 on both sides with the same sign. The w240 reading (26.2 against 26.1 at one hour) is the only prior value and is not an hour check.
+- Fail: Kuluu holds the authored hour or a stale hour. File `needs-fix` against `.27.7.4` or `.30.6.2`.
+Scored by the coordinator on the gap `Chocobo raising: report scene clock hour (event 823)`. Comments go to `kuluu-next-f6s0.27.7.9`, `kuluu-next-f6s0.27.7.12` and `kuluu-next-8nbt`.
+
+### Leg W3: Weather table 2 selection (fin1..dar1) per zone
+
+Owner `kuluu-next-7m8.22` (id-to-record caller trace); Kuluu fog `kuluu-next-fk50.95` (code landed df7d75d3 and 5a6d2b84, not live-checked). Complements W2 and A4/A5 in Part A. Fixture group `solo-field`, provider xi-trial.
+
+| Item | Value |
+| --- | --- |
+| Zones | 102 La Theine (known: ids 1 396, 2 302, 3 151.4, 6 153.5, 10 12 14 18 all 396), then 100 W. Ronfaure and the two W2 zones |
+| Clock | T=12, weather staged after the zone-in, forward only |
+| Stage | `!setweather N` immediately before each `!pos <x y z zone>` (LSB moves weather at a later tick) |
+
+Ordered inputs, per zone:
+1. Set T=12. For N in 1, 2, 3, 6, 10, 12, 14, 18: `!setweather N`, `!pos` with the zone id on both clients, camera call from the r18 sheet, wait 5 s.
+2. Reference: read the active weather record and fog with `python3 scripts/reference_readback.py --port <ref port> --weather` and the draw-log fog end, start and colour (launch 2 clone). Record the weather list entry per N, to name which record (suny, clod, fin1, dar1 and others) each id selects.
+3. Kuluu: `capture` of the far-cliff crop per N (10 s at 2 fps), plus the fk50.95 per-area fog range if `world_input` exposes it (query once).
+4. Repeat for each zone. Per N record the zone-in pair, not the `!setweather` pair alone.
+
+Compare paths: reference weather list and fog end per N; Kuluu fog range per N when exposed, otherwise haze mean-luminance ratio against N=1.
+Expected output: reference table `id -> record -> fog end` per zone; at least one zone where an id selects a record other than suny and clod (known: 3 and 6 in La Theine); ids 10 to 18 equal to sunshine in La Theine. Kuluu: ids 3 and 6 show more haze than N=1 by about the reference ratio (396 / 151.4) when a second table is selected; if Kuluu shows no change, record `different` with `needs-fix` against `kuluu-next-7m8.22` and score the id-to-record mapping `unpaired`.
+Scored by the coordinator on the gap `Weather table 2 selection (fin1..dar1) per zone`. Comments go to `kuluu-next-7m8.22`, `kuluu-next-fk50.95` and `kuluu-next-8nbt`.
+
 ## Part B: kuluu-next-3dac rerun recipe
 
 History: w237 failed on load 14 to 19 (max gap 123 to 128 ms). w242 failed on sibling windows (all 300 frames zero and stale at load 10.8, then blank frames at load 18 to 19).

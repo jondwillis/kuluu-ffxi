@@ -1,0 +1,25 @@
+{
+ "bead": "kuluu-next-yxn4.83",
+ "worker": "implement-cc5-p37",
+ "date": "2026-12-07",
+ "scope": "Kuluu-only check of fix 4bc4d3bf (on main as d21b139a); reference half reused from case E1 of docs/message-codes-item-help-paired-observations-20261202.json (pin 4cb22de, game 30261102_0, baseline)",
+ "kuluu": {
+  "build": "main d21b139a, cargo build -p kuluu --features native-window, minimal-ui profile",
+  "account": "jwnat1102 (Shadenative, charid 8), shared trial server, GM !zone 280 then settle",
+  "zone": 280,
+  "commands": ["!messagebasic 565 1500 0", "!messagespecial 7592 77", "!messagespecial 7588 77"],
+  "chat_log": [
+   {"mode": 131, "text": "Shadenative obtains 1,500 gil."},
+   {"mode": 142, "text": "GIL:"},
+   {"mode": 142, "text": "Check：77"}
+  ],
+  "frame": "build/implement-cc5-p37/E1-7592_kuluu.png (git-ignored)"
+ },
+ "reference_expected": {"mode_142": "GIL:1,500 gil", "control_7588": "unshifted"},
+ "verdict": {
+  "index_shift_fix": "holds: 7592 prints entry 7592 'GIL:' (no longer 7593 '(F)NextIdx: 77'); control 7588 unshifted",
+  "gil_amount": "absent: Kuluu prints 'GIL:' without '1,500 gil'; tracked by kuluu-next-yxn4.78 (not fixed here)",
+  "scorecard": "E1 rows stay different (reason needs-fix, bead yxn4.78); no row matched"
+ },
+ "cleanup": "client stopped by PID; charid 8 restored to zone 107 (288,-1.3,-231) by UPDATE; account lease and host reservation released"
+}

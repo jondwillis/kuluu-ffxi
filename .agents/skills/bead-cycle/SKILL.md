@@ -232,6 +232,8 @@ Run this check before you end a turn, start a wait, or answer a goal check-in:
 4. Do your own non-client work: integrate reports, decide reason classes, and restructure Beads.
 5. End the turn only when every slot is full or no reachable work remains.
    State the reason in the report, for example "Idle: 0 paired slots; batch has no non-client work."
+   Base any "nothing reachable" or "idle" claim on a `next_batch.py` run from the same turn, and quote its reachable line.
+   Other sessions close Beads and claims while you wait, so an earlier run goes stale.
    Before you idle at 0 slots with paired work queued, keep a `host_capacity.py watch` running. A freed slot then notifies you.
 
 A held lease, family, or server is not a reason to stop. Take another group or Bead.

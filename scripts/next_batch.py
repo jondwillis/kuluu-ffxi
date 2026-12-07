@@ -31,6 +31,7 @@ The list is advisory. Claim each Bead with `bd update <id> --claim`; another ses
 
 import argparse
 import collections
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -141,6 +142,23 @@ def lock_bundles(ready, actor, scope='', finished=()):
     return [(b, children[b['id']]) for b in bundles]
 
 
+def bundle_gap_counts(gaps, records, registry, actor='', live=None):
+    """Count, per bundle, the open gaps that name it and that a hold could score now.
+
+    A gap counts when it names the bundle in `bundle` or `needs`, and census_wait classes it
+    `lock bundle` or `reachable`: no open concrete blocker, and no live claim by another actor.
+    Member Beads alone do not make a bundle ready; their rows may wait on fixes.
+    """
+    counts = collections.Counter()
+    for gap in scorecard.open_gaps(gaps):
+        names = {name for name in (gap.get('bundle'), gap.get('needs'))
+                 if isinstance(name, str) and is_bundle(records.get(name) or {})}
+        if names and census_wait.wait_class(gap, records, registry, actor, live) in ('lock bundle', 'reachable'):
+            for name in names:
+                counts[name] += 1
+    return counts
+
+
 def blocked_beads():
     result = subprocess.run(['bd', 'blocked', '--json'], capture_output=True, text=True)
     return [] if result.returncode else (json.loads(result.stdout or '[]') or [])
@@ -224,11 +242,10 @@ def waiting(gap, states):
     return needs if isinstance(needs, str) and needs and states.get(needs) != 'closed' else ''
 
 
-def held_by_other(gap, records, actor):
-    """Return the actor that holds the gap's owning Bead, or '' when it is free or held by `actor`."""
+def held_by_other(gap, records, actor, live=None):
+    """Return the actor that holds the gap's owning Bead with a live claim, or ''. See census_wait.claim_state."""
     record = records.get(str(gap.get('owner_bead') or '')) or {}
-    holder = record.get('assignee') or ''
-    return holder if record.get('status') == 'in_progress' and holder not in ('', actor) else ''
+    return record.get('assignee') or '' if census_wait.claim_state(record, actor, live) == 'held' else ''
 
 
 def closure_rank(gap):
@@ -249,7 +266,7 @@ def scoped_gaps(gaps, scope=''):
     return [gap for gap in scorecard.open_gaps(gaps) if within({'id': str(gap.get('owner_bead') or '')}, scope)]
 
 
-def split_gaps(gaps, scope='', records=None, actor=''):
+def split_gaps(gaps, scope='', records=None, actor='', live=None):
     """Split open gaps in scope into (reachable, waiting, held).
 
     `waiting` gaps name an open Bead in `needs`. `held` gaps have an owning Bead that another actor holds.
@@ -260,7 +277,7 @@ def split_gaps(gaps, scope='', records=None, actor=''):
     for gap in scoped_gaps(gaps, scope):
         if waiting(gap, states):
             blocked.append(gap)
-        elif held_by_other(gap, records, actor):
+        elif held_by_other(gap, records, actor, live):
             held.append(gap)
         else:
             reachable.append(gap)
@@ -313,8 +330,14 @@ def main(argv=None):
     parser.add_argument('--parent', default='', help='Limit both lists to this Bead and its descendants.')
     parser.add_argument('--batches', type=int, default=3, help='Groups to print (default 3).')
     parser.add_argument('--limit', type=int, default=8, help='Beads to print per group (default 8).')
+    parser.add_argument('--all-bundles', action='store_true',
+                        help='Also list lock bundles that no open, unblocked census gap names.')
     args = parser.parse_args(argv)
     actor = os.environ.get('BEADS_ACTOR', '')
+    revision = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, cwd=ROOT)
+    stamp = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+    print(f"next_batch {args.mode} at {stamp}, HEAD {revision.stdout.strip() or '?'}: "
+          'a snapshot; rerun it before you state that nothing is reachable')
 
     rows = scorecard_store.load_rows(root=ROOT)
     unsettled = unsettled_rows(rows)
@@ -370,22 +393,31 @@ def main(argv=None):
     registry = census_wait.load_bundles(ROOT)
     finished = {name for name, entry in registry.items() if entry.get('acceptance_met')}
     bundles = lock_bundles(ready, actor, args.parent, finished)
+    gaps = census_gaps_store.load_gaps(root=ROOT)
+    records = scorecard.bead_records()
+    live = census_wait.live_lease_owners()
+    open_for = bundle_gap_counts(gaps, records, registry, actor, live)
+    idle = [b for b, _ in bundles if not open_for[b['id']]]
+    if not args.all_bundles:
+        bundles = [(b, members) for b, members in bundles if open_for[b['id']]]
+    bundles.sort(key=lambda pair: (pair[0].get('priority', 4), -open_for[pair[0]['id']], pair[0]['id']))
     holder = lock_text(lock_state()) if bundles else 'not checked'
     print(f'Lock bundles: {len(bundles)} ready; run each on its own local server '
           f'(synthetic_provider.py local any lock acquire); fallback {LOCK_RESOURCE} ({holder})')
     for bundle, scenarios in bundles[:args.batches]:
-        print(f"Bundle {bundle['id']}: {len(scenarios)} ready scenarios, one hold")
+        print(f"Bundle {bundle['id']}: {open_for[bundle['id']]} open gaps, {len(scenarios)} ready member Beads, one hold")
         print(f"  P{bundle.get('priority', '?')} {bundle['title'][:80]}")
         for bead in scenarios[:args.limit]:
             print(f"    P{bead.get('priority', '?')} {bead['id']:24} {bead['title'][:70]}")
         if len(scenarios) > args.limit:
             print(f"    ... {len(scenarios) - args.limit} more: bd children {bundle['id']}")
+    if idle and not args.all_bundles:
+        print(f'  {len(idle)} ready bundles have no open, unblocked gap: check acceptance and close them, '
+              'or list them with --all-bundles')
     if len(bundles) > args.batches:
         print(f'... {len(bundles) - args.batches} more bundles: next_batch.py --mode {args.mode} --batches {len(bundles)}')
 
     if args.mode == 'survey':
-        gaps = census_gaps_store.load_gaps(root=ROOT)
-        records = scorecard.bead_records()
         states = {name: record.get('status') for name, record in records.items()}
         resources = needed_resources(gaps, args.parent, states)
         concrete = [(name, members) for name, members in resources if not is_bundle(records.get(name) or {})]
@@ -400,7 +432,9 @@ def main(argv=None):
             print(f"  {name:24} unblocks {len(members):2}  {tag}{record.get('title', '')[:60]}")
         if len(concrete) > args.limit:
             print(f'  ... {len(concrete) - args.limit} more: next_batch.py --mode survey --limit {len(concrete)}')
-        reachable, blocked, held = split_gaps(gaps, args.parent, records, actor)
+        reachable, blocked, held = split_gaps(gaps, args.parent, records, actor, live)
+        stale = [gap for gap in reachable
+                 if census_wait.claim_state(records.get(str(gap.get('owner_bead') or '')), actor, live) == 'stale']
         grouped = gap_batches(reachable)
         bundled = [gap for gap in blocked if is_bundle(records.get(waiting(gap, states)) or {})]
         unknown = [gap for gap in blocked if waiting(gap, states).startswith(census_wait.UNKNOWN)]
@@ -408,6 +442,9 @@ def main(argv=None):
               f'{len(blocked) - len(bundled) - len(unknown)} wait for a Bead above, '
               f'{len(unknown)} have an unknown blocker, '
               f'{len(held)} have an owning Bead that another session holds')
+        if stale:
+            print(f'  {len(stale)} reachable gaps have a stale owner claim (expired, no live lease). '
+                  'Reclaim it: bd update <id> --status open --assignee "" --force, and comment why.')
         if unknown:
             print(f'  Unknown blockers: {len(unknown)} gaps ran in a bundle leg and the blocker is not identified. '
                   'Diagnose from the gap state and file the blocker Bead; do not send the bundle again.')

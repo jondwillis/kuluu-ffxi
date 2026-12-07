@@ -251,7 +251,8 @@
     "staging": "Raised chocobo; reopen the trainer menu twice per client."
    },
    "bundle": "kuluu-next-8nbt",
-   "needs": "kuluu-next-f6s0.30.6.2"
+   "needs": "kuluu-next-f6s0.27.7.12",
+   "blocker_note": "f6s0.30.6.2 closed; Kuluu half needs the clock-hold readout f6s0.27.7.12 (survey-8d0c, 2026-12-07)"
   },
   {
    "family": "activities",

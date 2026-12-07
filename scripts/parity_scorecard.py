@@ -17,6 +17,7 @@ The SUMMARY block at the end holds the authoritative totals. --summary prints on
 """
 import collections
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -456,7 +457,8 @@ def main(argv):
               + f', {RETAIL_ONLY} {len(retail_only_gaps(gaps))}')
         if unresolved:
             _, _, _, residual = open_breakdown(unresolved, records)
-            counts = census_wait.wait_counts(unresolved, records, census_wait.load_bundles())
+            counts = census_wait.wait_counts(unresolved, records, census_wait.load_bundles(),
+                                             os.environ.get('BEADS_ACTOR', ''), census_wait.live_lease_owners())
             print('  open by wait: ' + ', '.join(f'{name} {counts[name]}' for name in census_wait.CLASSES)
                   + f'; residual branches {residual}')
             print('  open by family: ' + top_counts(collections.Counter(gap['family'] for gap in unresolved)))
