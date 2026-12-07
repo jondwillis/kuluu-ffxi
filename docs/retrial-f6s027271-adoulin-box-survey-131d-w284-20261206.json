@@ -1,0 +1,31 @@
+{
+ "actor": "survey-131d-w284",
+ "date": "2026-12-06",
+ "beads": [
+  "kuluu-next-f6s0.27.27",
+  "kuluu-next-f6s0.27.27.1",
+  "kuluu-next-j5tt"
+ ],
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "local slot 0, ports 57431,57430,57001,57002, released",
+  "reference": "4cb22de baseline, build/reference-november, game 30261102_0, control port 54395, private account xssv3ref1114 Surveythrr",
+  "kuluu": "target/debug/kuluu copied to build/survey-131d-w284/kuluu-bin, main after 53b3e0cb (fix for f6s0.27.27.1), built 2026-12-06 22:18, sha256 425b238e4e9607e9, baseline menu, account xssv3nat1114 Surveythrn"
+ },
+ "fixture": "adoulin-nm-box-ceizak-5005; both characters placed by SQL at zone 261 (431,178); !synadoulinbox on, Talk to actor index 485, !synadoulinbox off 2.4 s (Kuluu) or about 1.5 s (reference) after Talk while the lid is open",
+ "kuluu": {
+  "events_in_order": "event_start, chat 'Box hidden.', entity_removed 17846757, cutscene_ended, event_ended (recorder timestamps are buffered so only order is valid)",
+  "frames": "build/survey-131d-w284/f/k_strip.png: box drawn before; after off nothing at the box spot at about 3 s and 15 s",
+  "particle_census": "a census taken minutes after removal lists no hik0 generator; routine survivors are only kir0, pou0, cil0, dln0 and zone routines near other spots"
+ },
+ "reference": {
+  "frames": "build/survey-131d-w284/f/r2_strip.png: lid open with pink glow about 1 s after Talk; box then gone 3 s after off; r_off15 also empty"
+ },
+ "verdict": "matched: neither client draws anything at the box spot 3 s and 15 s after the box is removed with the lid open. The pale quad of survey-131d-w136 and survey-67d9-p156 is gone after 53b3e0cb.",
+ "unpaired": "eligibility with real key use and consumption, retail expiry timer, rewards: retail-only. Kuluu run used one capture timing per frame (+-0.5 s skew); open-lid frame in Kuluu was captured nearly closed, but entity events show the event was running at removal.",
+ "scorecard_rows": [
+  "content: Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) removed with lid open: box disappears (synthetic provider): matched"
+ ],
+ "cleanup": "both clients /shutdown, reference game PID 17698 ended by PID after its launcher hung (confirmed gone), Kuluu gone; local slot 0 released (database volume removed, key item 1065 gone with it); leases and host reservation released"
+}
