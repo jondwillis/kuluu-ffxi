@@ -1,0 +1,93 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.33",
+  "kuluu-next-w7r7.34",
+  "kuluu-next-w7r7.44"
+ ],
+ "actor": "survey-131d-w268",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (local slot 1; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, build/reference-november, control port 54300",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 9665, HEAD b25eae726 (no Rust source newer than the binary)",
+  "accounts": "local slot 1 accounts xssv3ref1114 (Surveythrr) and xssv3nat1114 (Surveythrn)"
+ },
+ "method": "Same recipe as docs/monster-family-tier1-paired-observations-20261206-survey-131d-w265.json: one synmob seed in Cirdas Caverns (270) with one map restart; per group the model was changed with synmob --no-restart, both clients hopped 230 then 270, HP mod 30000, !synmob spawned an aggressive level 1 mob 2 yalms away, motion_trace.py on the mob id only (ring 8192), 5 idle and melee captures, setHP(0), 13 death captures to about 25 s. Attack clip lengths are start to finish.",
+ "tier2": {
+  "18 odin 26": "matched",
+  "54 gob_ 85": "matched, nameplate (w7r7.18)",
+  "147 hell 365": "matched, nameplate (w7r7.18)",
+  "166 mand 417": "matched, nameplate (w7r7.18)",
+  "191 skel 573": "matched, nameplate (w7r7.18)",
+  "192 skel 574": "matched, nameplate (w7r7.18)",
+  "193 skel 575": "matched with Kuluu camera caveat, nameplate (w7r7.18)",
+  "261 nagm 985": "different, wlk0 against idl0 and pose (w7r7.44), nameplate (w7r7.18)",
+  "266 naga 990": "matched, neither draws a visible body",
+  "270 selh 995": "different (w7r7.44)",
+  "308 selh 1206": "different (w7r7.44), nameplate (w7r7.18)",
+  "319 gob_ 1249": "matched, nameplate (w7r7.18)",
+  "362 maou 1427": "different, reference draws no body (w7r7.34), nameplate (w7r7.18)",
+  "369 selh 1447": "different (w7r7.44)",
+  "417 trol 1705": "different, white polygon on legs (w7r7.33), nameplate (w7r7.18)",
+  "448 odin 1831": "matched, nameplate (w7r7.18)",
+  "500 maou 2171": "matched",
+  "534 tick 2283": "matched",
+  "596 slim 2431": "matched",
+  "599 slim 2438": "matched",
+  "699 tick 2800": "matched",
+  "709 orth 2811": "matched",
+  "764 selh 3094": "different, wing colour and btl0 length (w7r7.44), nameplate (w7r7.18)"
+ },
+ "tier3_static": {
+  "method": "For each of the 27 fixture groups with a species row, compared the model indices of its inventory family and its skeleton-symbol bucket in docs/monster-animation-resource-inventory-20261127.json with the model ids cited in Monster family rows of world-render.json. A row on a model of the same skeleton symbol is a candidate to drop only after a dense re-pair; none was moved to matched by this check.",
+  "same_family_model_cited": [
+   320
+  ],
+  "same_symbol_row_exists": [
+   95,
+   131,
+   170,
+   199,
+   227,
+   275,
+   279,
+   281,
+   300,
+   302,
+   486,
+   598
+  ],
+  "no_row_by_model_or_symbol": [
+   8,
+   10,
+   151,
+   161,
+   185,
+   228,
+   347,
+   443,
+   447,
+   504,
+   505,
+   508,
+   509,
+   744
+  ],
+  "note": "Groups 151, 161, 185, 347 and 744 have species rows on other models (funguar 2775, beetle, euvhi, sheep, buta) but the skeleton symbol differs, so they need their own run."
+ },
+ "unscored": {
+  "chase-in": "synmob attacks at once",
+  "forced skill": "not run",
+  "random attack choice": "at* clip choice varies between clients over few samples and is not scored",
+  "nameplate": "checked at full size on frames death8 (death5 for the last five groups); a nameplate not seen is recorded as not lingering"
+ },
+ "notes": [
+  "Kuluu camera stood at a different heading for naga 990 and low behind the player for skel 575.",
+  "Kuluu traces keep cor0 running after a corpse is hidden; the reference ends the layer at about 13 to 17 s."
+ ],
+ "cleanup": "!synmob off sent, /shutdown on both clients, PIDs 60382 (reference) and 60384 (Kuluu) confirmed exited"
+}
