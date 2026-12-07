@@ -31,7 +31,7 @@ import kuluu_render::stored_fog::{fog_with_range, linear_rgba, stored_fog_params
 //   * Normal: weighted blend `w*(M0*n0) + (1-w)*(M1*n1)` (note: the
 //     normal IS weighted, the position is not — FFXI's asymmetry).
 //   * Shading: `out = 2 * frag_color * texel`, alpha-test discard at
-//     ~0.271 (69/255), no backface cull. `frag_color` = FFXI light model
+//     composed alpha > 69/255 (see ALPHA_TEST_RAW_CUTOFF), no backface cull. `frag_color` = FFXI light model
 //     (ambient + 2 directional + 4 point); see `faithful_lit` for the
 //     material terms.
 
@@ -41,6 +41,13 @@ import kuluu_render::stored_fog::{fog_with_range, linear_rgba, stored_fog_params
 
 // D3DTOP_MODULATE2X's gain, the actor draw's single texture stage.
 const D3D_MODULATE_2X: f32 = 2.0;
+
+// Alpha-test mirror of skinned_ffxi_material.rs SKINNED_ALPHA_DISCARD (guard test
+// `shader_alpha_cutoff_matches_the_mask_cutoff`): stage 0 gain 2*(0x80/255), stage 1 gain
+// 4*(0x80/255); a texel keeps when composed alpha * 255 > 69.
+const ALPHA_STAGE0_GAIN: f32 = 2.0 * (128.0 / 255.0);
+const ALPHA_STAGE1_GAIN: f32 = 4.0 * (128.0 / 255.0);
+const ALPHA_TEST_RAW_CUTOFF: f32 = (69.0 / 255.0) / (ALPHA_STAGE0_GAIN * ALPHA_STAGE1_GAIN);
 
 // Fraction of the sun term a fully shadowed fragment keeps. Real FFXI PCs are flat-lit
 // and receive no world shadow, so any floor above 0 is a deliberate departure; this
@@ -307,7 +314,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         texel = textureSample(base_tex, base_samp, in.uv);
         // Default reflection adds its own coverage before the alpha test.
         // Its base alpha weights reflected colour rather than cutting holes.
-        if (rec.texture_alpha_test > 0.5 && texel.a < 69.0 / 255.0) {
+        if (rec.texture_alpha_test > 0.5 && texel.a <= ALPHA_TEST_RAW_CUTOFF) {
             discard;
         }
     }

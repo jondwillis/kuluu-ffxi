@@ -9,16 +9,15 @@ use ffxi_dat::{walk_tree, ChunkKind, ChunkNode, DatRoot};
 use kuluu_snapshot::EntityLook;
 
 use crate::look_resolver::{npc_dat_id, resolve_equipment_model, resolve_face};
-use crate::skinned_ffxi_material::SKINNED_ALPHA_DISCARD;
+use crate::skinned_ffxi_material::skinned_alpha_survives;
 
 const EQUIP_SLOT_NAMES: [&str; 8] = [
     "head", "body", "hands", "legs", "feet", "main", "sub", "ranged",
 ];
 
-/// The actor path feeds decoded alpha to the shader unremapped
-/// (`decoded_texture_to_image`), so the discard threshold compares against the
-/// raw decoded byte.
-const ALPHA_DISCARD_RAW: u8 = (SKINNED_ALPHA_DISCARD * 255.0) as u8;
+/// Lowest raw decoded alpha byte the actor alpha test keeps. The actor path feeds
+/// decoded alpha to the shader unremapped (`decoded_texture_to_image`).
+const ALPHA_DISCARD_RAW: u8 = 35;
 
 struct FileProbe {
     label: String,
@@ -114,7 +113,7 @@ fn face_lines(root: &DatRoot, face: u8, race: u8, lines: &mut Vec<String>) {
         lines.push("  face: no textures (renders untextured, but visible)".into());
     } else if textures
         .iter()
-        .all(|t| t.max_alpha.is_none_or(|a| a < ALPHA_DISCARD_RAW))
+        .all(|t| t.max_alpha.is_none_or(|a| !skinned_alpha_survives(a)))
     {
         lines.push(format!(
             "  face: every texture is below the alpha test ({ALPHA_DISCARD_RAW}/255) -> INVISIBLE head"
@@ -195,12 +194,13 @@ pub fn report(root: &DatRoot, entity_id: u32, name: &str, look: &EntityLook) -> 
 mod tests {
     use super::*;
 
-    /// The renderer discards at SKINNED_ALPHA_DISCARD without remapping actor
+    /// The renderer discards at the SKINNED_ALPHA_DISCARD cutoff without remapping actor
     /// alpha; the diag verdict sits on the same raw threshold or it would
     /// clear textures the shader actually discards.
     #[test]
     fn alpha_verdict_threshold_matches_the_shader_discard() {
-        assert_eq!(ALPHA_DISCARD_RAW, 69);
+        assert!(skinned_alpha_survives(ALPHA_DISCARD_RAW));
+        assert!(!skinned_alpha_survives(ALPHA_DISCARD_RAW - 1));
     }
 
     #[test]

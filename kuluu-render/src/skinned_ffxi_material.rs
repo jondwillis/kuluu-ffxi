@@ -132,8 +132,22 @@ impl Default for FfxiMaterialFlags {
     }
 }
 
-// Actor coverage is tested at 69/255 after texture-stage composition.
-pub const SKINNED_ALPHA_DISCARD: f32 = 69.0 / 255.0;
+/// Reference alpha test: a texel survives when its composed alpha times 255 exceeds this.
+pub const SKINNED_ALPHA_REF: f32 = 69.0;
+/// Stage 0 alpha gain: modulate-2x with the 0x80 half-colour convention.
+pub const SKINNED_STAGE0_ALPHA_GAIN: f32 = 2.0 * (128.0 / 255.0);
+/// Stage 1 alpha gain: 4x with the 0x80 texture-factor alpha.
+pub const SKINNED_STAGE1_ALPHA_GAIN: f32 = 4.0 * (128.0 / 255.0);
+/// Raw texel alpha at which the composed alpha equals the reference test value.
+/// Outside the reflection branch, raw alpha at or above this survives. Kuluu models no
+/// reflection branch here, so the test reads the raw texel alpha.
+pub const SKINNED_ALPHA_DISCARD: f32 =
+    SKINNED_ALPHA_REF / 255.0 / (SKINNED_STAGE0_ALPHA_GAIN * SKINNED_STAGE1_ALPHA_GAIN);
+
+/// True when an 8-bit decoded alpha survives the actor alpha test.
+pub fn skinned_alpha_survives(raw: u8) -> bool {
+    f32::from(raw) / 255.0 > SKINNED_ALPHA_DISCARD
+}
 
 // FFXI half-color convention: 0x80 is the neutral multiplier (research/xim
 // ByteColor.half; GLDrawer.kt drawXimSkinned meshColor feeds the mesh t_factor as uEffectColor).
@@ -1123,6 +1137,28 @@ mod tests {
             include_str!("skinned_ffxi.wesl").contains(&format!("i < {MAX_POINT_LIGHTS}u")),
             "skinned_ffxi.wesl must loop `i < {MAX_POINT_LIGHTS}u` over the per-actor point slots"
         );
+    }
+
+    #[test]
+    fn alpha_test_keeps_raw_35_and_discards_raw_34() {
+        assert!(skinned_alpha_survives(68));
+        assert!(skinned_alpha_survives(35));
+        assert!(!skinned_alpha_survives(34));
+        assert!(!skinned_alpha_survives(0));
+    }
+
+    #[test]
+    fn shader_alpha_cutoff_matches_the_mask_cutoff() {
+        let src = include_str!("skinned_ffxi.wesl");
+        for want in [
+            "const ALPHA_STAGE0_GAIN: f32 = 2.0 * (128.0 / 255.0);",
+            "const ALPHA_STAGE1_GAIN: f32 = 4.0 * (128.0 / 255.0);",
+            "(69.0 / 255.0) / (ALPHA_STAGE0_GAIN * ALPHA_STAGE1_GAIN)",
+            "texel.a <= ALPHA_TEST_RAW_CUTOFF",
+        ] {
+            assert!(src.contains(want), "skinned_ffxi.wesl lacks `{want}`");
+        }
+        assert_eq!(SKINNED_ALPHA_REF, 69.0);
     }
 
     /// A per-actor slot knows its light only by world position, so the shared
