@@ -207,7 +207,7 @@ fn vanabout_page(rows: &[VanaboutListRow], owned: bool) -> MenuPageContent {
                 label,
                 help: String::new(),
                 enabled: true,
-                action: if view.removable {
+                action: if view.name.is_some() {
                     MenuRowAction::Domain(MenuActionId(u64::from(view.slot)))
                 } else {
                     MenuRowAction::ReadOnly

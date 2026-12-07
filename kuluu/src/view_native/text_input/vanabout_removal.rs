@@ -7,8 +7,9 @@
 //! Yes to stay pressed for the hold; a tap resets the gauge and removes
 //! nothing (results V4 and V6 of
 //! docs/lock-bundle-ak76-paired-observations-20261204-w46.json, and the w103
-//! observation). Rows that cannot be removed (slots 53 to 62, Domain
-//! Invasion among them) open no prompt.
+//! observation). No on the hold prompt returns to `Remove objective?` and
+//! keeps the detail. Rows that cannot be removed (slots 53 to 62, Domain
+//! Invasion among them) open a detail without a prompt.
 //!
 //! A completed hold writes [`RemoveObjectiveRequested`], and
 //! [`send_removal`] turns it into c2s 0x10D. The reference sends the packet
@@ -47,6 +48,7 @@ pub const HOLD_TO_REMOVE: Duration = Duration::from_millis(2600);
 
 const YES: MenuRowId = MenuRowId(301);
 const NO: MenuRowId = MenuRowId(302);
+const CLOSE: MenuRowId = MenuRowId(303);
 const YES_CURSOR: usize = 0;
 const NO_CURSOR: usize = 1;
 
@@ -80,6 +82,8 @@ enum Stage {
     Confirm,
     /// The hold prompt, cursor on No.
     Hold,
+    /// A fixed row: the detail alone, no prompt.
+    Fixed,
 }
 
 #[derive(Resource, Default, Debug)]
@@ -157,11 +161,15 @@ fn apply_actions(
                 let Ok(slot) = u8::try_from(action.action.0) else {
                     continue;
                 };
-                let Some(row) = row_of(&list, slot).filter(|row| row.removable) else {
+                let Some(row) = row_of(&list, slot).filter(|row| row.name.is_some()) else {
                     continue;
                 };
                 removal.target = Some(Target { slot, id: row.id });
-                removal.stage = Stage::Confirm;
+                removal.stage = if row.removable {
+                    Stage::Confirm
+                } else {
+                    Stage::Fixed
+                };
                 removal.held = None;
                 stack.push(DETAIL_LEVEL);
                 if let Some(level) = stack.current_mut() {
@@ -177,7 +185,14 @@ fn apply_actions(
                         }
                     }
                     (YES, Stage::Hold) => removal.held = Some(Duration::ZERO),
-                    (NO, _) => {
+                    (NO, Stage::Hold) => {
+                        removal.stage = Stage::Confirm;
+                        removal.held = None;
+                        if let Some(level) = stack.current_mut() {
+                            level.cursor = YES_CURSOR;
+                        }
+                    }
+                    (NO, Stage::Confirm) | (CLOSE, Stage::Fixed) => {
                         stack.pop();
                         removal.clear();
                     }
@@ -281,7 +296,7 @@ fn validate(
     let open = matches!(&*mode, InputMode::Menu(stack)
         if stack.levels.iter().any(|level| level.kind == DETAIL_LEVEL));
     let present = row_of(&list, target.slot)
-        .is_some_and(|row| row.id == target.id && row.removable);
+        .is_some_and(|row| row.id == target.id && row.name.is_some());
     if open && present && providers.root_ready(MenuRoute::Quests) {
         return;
     }
@@ -314,6 +329,7 @@ fn detail_of(
         rewards: rewards_text(objective.sparks, objective.exp),
         // Every Vana'Bout objective observed so far is not repeatable.
         repeatable: false,
+        prompt: removal.stage != Stage::Fixed,
         question_hold: removal.stage == Stage::Hold,
         hold: removal.hold_fraction(),
     })
@@ -334,9 +350,14 @@ fn detail_page(stage: Stage, owned: bool) -> MenuPageContent {
         title: match stage {
             Stage::Confirm => REMOVE_QUESTION,
             Stage::Hold => HOLD_QUESTION,
+            Stage::Fixed => "",
         }
         .into(),
-        rows: vec![answer_row(YES, "Yes"), answer_row(NO, "No")],
+        rows: if stage == Stage::Fixed {
+            vec![answer_row(CLOSE, "")]
+        } else {
+            vec![answer_row(YES, "Yes"), answer_row(NO, "No")]
+        },
         vertical: MenuVerticalPolicy::SideBySide,
         presentation: MenuPresentation {
             surface: if owned {
@@ -541,16 +562,30 @@ mod tests {
     }
 
     #[test]
-    fn a_fixed_vbd_row_opens_no_prompt() {
+    fn a_fixed_vbd_row_opens_a_detail_without_a_prompt() {
         let mut app = app();
         enter_list_row(&mut app, 53);
+        app.update();
+        assert_eq!(top(&app), (DETAIL_LEVEL, 0));
+        let view = app.world().resource::<VanaboutDetailView>().0.clone().unwrap();
+        assert_eq!(view.title, "Domain Invasion (VBD)");
+        assert!(!view.prompt);
+        answer(&mut app, CLOSE);
         assert_eq!(top(&app).0, LIST_LEVEL);
-        assert!(app.world().resource::<VanaboutDetailView>().0.is_none());
-        assert!(app
-            .world()
-            .resource::<MenuProviders>()
-            .projection(MenuRoute::Quests, VANABOUT_DETAIL_PAGE)
-            .is_none());
+        assert!(requests(&mut app).is_empty());
+    }
+
+    #[test]
+    fn no_on_the_hold_prompt_returns_to_the_remove_prompt() {
+        let mut app = app();
+        enter_list_row(&mut app, 44);
+        answer(&mut app, YES);
+        answer(&mut app, NO);
+        assert_eq!(top(&app), (DETAIL_LEVEL, YES_CURSOR));
+        let view = app.world().resource::<VanaboutDetailView>().0.clone().unwrap();
+        assert_eq!(view.question(), REMOVE_QUESTION);
+        assert!(view.prompt);
+        assert!(requests(&mut app).is_empty());
     }
 
     #[test]
@@ -573,7 +608,7 @@ mod tests {
     }
 
     #[test]
-    fn no_closes_the_detail_without_a_request() {
+    fn no_on_the_remove_prompt_closes_the_detail_without_a_request() {
         let mut app = app();
         enter_list_row(&mut app, 44);
         answer(&mut app, NO);
