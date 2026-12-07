@@ -3742,6 +3742,9 @@ async fn keepalive_loop(
     if let Some(race) = self_race {
         dialog_session.set_player_race(race);
     }
+    if let Some((game_time, at)) = vana_clock.anchor {
+        dialog_session.sync_game_clock(ffxi_event::vm::ClientGameClock::synced(game_time, at));
+    }
 
     for (opcode, body) in &flood_zone_messages {
         emit_zone_message_chat(

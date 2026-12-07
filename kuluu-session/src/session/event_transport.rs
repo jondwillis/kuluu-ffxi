@@ -311,6 +311,12 @@ pub(super) fn receive(
     match sub.opcode {
         map::s2c::LOGIN => {
             if let Ok(login) = decode::ServerLogin::decode(sub.data) {
+                if let Some(game_time) = login.game_time {
+                    dialog.sync_game_clock(ffxi_event::vm::ClientGameClock::synced(
+                        game_time,
+                        std::time::Instant::now(),
+                    ));
+                }
                 if login.unique_no == player {
                     dialog.note_actor_table_position(player, login.act_index);
                 }

@@ -234,6 +234,9 @@ pub struct DialogSession {
     /// (research/XiEvents/OpCodes/0x0072.md). `None` until the first event
     /// that needs it (or the install has no forecast DATs).
     weather_forecast: Option<std::sync::Arc<ffxi_dat::weather::WeatherForecast>>,
+    /// The client game clock 0x83 stores, synced from the zone-in `GameTime`
+    /// and nowhere else. `None` before the first zone-in.
+    game_clock: Option<ffxi_event::vm::ClientGameClock>,
     /// Motion holds awaiting the renderer's finish report, keyed by the wire
     /// actor the cue named plus its key: the value is the VM's own unresolved
     /// lookup (for the release), the count of outstanding issues for the pair
@@ -306,6 +309,7 @@ impl DialogSession {
             entity_types: std::collections::HashMap::new(),
             actor_table_positions: std::collections::HashMap::new(),
             weather_forecast: None,
+            game_clock: None,
             pending_motion_holds: std::collections::HashMap::new(),
             frame_was_up: false,
             text_input_open: false,
@@ -490,6 +494,9 @@ impl DialogSession {
                     runner.set_zone_rects(rects);
                 }
                 runner.set_current_zone(event_zone as i32);
+                if let Some(clock) = self.game_clock {
+                    runner.set_game_clock(clock);
+                }
                 if let Some(strings) = &start_strings {
                     runner.apply_pending_str(strings);
                 }
@@ -1049,6 +1056,11 @@ impl DialogSession {
     /// The logged-in character the dialog markers name.
     pub fn player(&self) -> &DialogPlayer {
         &self.player
+    }
+
+    /// Sync the client game clock from the zone-in `GameTime`.
+    pub fn sync_game_clock(&mut self, clock: ffxi_event::vm::ClientGameClock) {
+        self.game_clock = Some(clock);
     }
 
     /// Remember the player's server id: the wire id a LocalPlayer emote cue
