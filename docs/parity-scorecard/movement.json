@@ -648,12 +648,11 @@
   {
    "family": "movement",
    "scenario": "Curb walk-off with a 200 ms frame stall (231 from 2.507,20.447 walking +y): first-update move and fall steps",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.20",
-   "evidence": "docs/terrain-paired-trials-0cy-20261206.json (pin 4cb22de baseline, game 30261102_0; Kuluu main 96a5f0e70 dev build; jwref1102/jwnat1102 on xi-trial)",
-   "reason": "Reference +1.085, falls 0.1643 then 0.3277; Kuluu +1.0 and the full 0.5 in one update. Kuluu stall is SIGSTOP.",
-   "reason_class": "needs-fix",
-   "identity": "november"
+   "evidence": "docs/terrain-paired-trials-0cy-20261206.json retrial_20261206b (reference 4cb22de baseline, game 30261102_0, build/reference-november; Kuluu main dev build sha256 b6c9f91a..., includes 5be1efc7f and 6085cb29; sv4ref1114/sv4nat1114 on xi-trial)",
+   "identity": "november",
+   "note": "4 valid Kuluu runs with a 200 ms SIGSTOP: first hitch-update move 1.072-1.093 against reference 1.085 (within 0.013), fall 0.1643, 0.4920, 0.5 identical to the reference. One run excluded for a late stall trigger. Stall is SIGSTOP, not an in-process hook."
   },
   {
    "family": "movement",
@@ -669,8 +668,8 @@
    "scenario": "Platform spawn at N San d'Oria 231 (!pos 31.8 -2.0 6.4): floor leave and landing",
    "status": "different",
    "bead": "kuluu-next-0cy.21",
-   "evidence": "docs/terrain-paired-trials-0cy-20261206.json (pin 4cb22de baseline, game 30261102_0; Kuluu main 96a5f0e70 dev build; jwref1102/jwnat1102 on xi-trial)",
-   "reason": "Reference leaves h2.0 after about 10 frames and lands 0.3008 via 1.3183,1.154,0.908,0.5803; Kuluu holds h2.0 for 100 s.",
+   "evidence": "docs/terrain-paired-trials-0cy-20261206.json retrial_20261206b (reference 4cb22de baseline, game 30261102_0, build/reference-november; Kuluu main dev build sha256 b6c9f91a..., includes 5be1efc7f and 6085cb29; sv4ref1114/sv4nat1114 on xi-trial)",
+   "reason": "Reference 3 of 3: after the dt-3 placement hold the first dt-2 update reads h0.0 (probe, x,y unchanged), the next pushes x,y by 0.221 and reads 1.3183, then steps 0.1643, 0.2460, 0.3277 to land 0.3008. Kuluu 3 of 3 holds h2.0 for 10 s at the pushed position.",
    "reason_class": "needs-fix",
    "identity": "november"
   },
@@ -679,8 +678,8 @@
    "scenario": "Void edge 230 at (7.5,-110.5) walking +x: edge behaviour",
    "status": "different",
    "bead": "kuluu-next-0cy.22",
-   "evidence": "docs/terrain-paired-trials-0cy-20261206.json (pin 4cb22de baseline, game 30261102_0; Kuluu main 96a5f0e70 dev build; jwref1102/jwnat1102 on xi-trial)",
-   "reason": "Reference 2-frame cycle x 6.6622/6.8322; Kuluu stops at x7.417.",
+   "evidence": "docs/terrain-paired-trials-0cy-20261206.json retrial_20261206b (reference 4cb22de baseline, game 30261102_0, build/reference-november; Kuluu main dev build sha256 b6c9f91a..., includes 5be1efc7f and 6085cb29; sv4ref1114/sv4nat1114 on xi-trial)",
+   "reason": "Reference 2-frame cycle x 6.6622/6.8322. Kuluu reproduces on current main: stops at x7.4167 in 3 of 3 from x3.0 and x6.0, and at the same x for y -108..-111.5; no actor within 11 yalm.",
    "reason_class": "needs-fix",
    "identity": "november"
   },
@@ -696,12 +695,11 @@
   {
    "family": "movement",
    "scenario": "First-person eye height on a multi-riser stair flight (231 from -148.25,205.75 walking -x)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.23",
-   "evidence": "docs/terrain-paired-trials-0cy-20261206.json (pin 4cb22de baseline, game 30261102_0; Kuluu main 96a5f0e70 dev build; jwref1102/jwnat1102 on xi-trial)",
-   "reason": "No snap in either client; mean eye lag in flight 0.63 reference vs 0.42 Kuluu (max 0.84 vs 0.62), outside 0.1.",
-   "reason_class": "needs-fix",
-   "identity": "november"
+   "evidence": "docs/terrain-paired-trials-0cy-20261206.json retrial_20261206b (reference 4cb22de baseline, game 30261102_0, build/reference-november; Kuluu main dev build sha256 b6c9f91a..., includes 5be1efc7f and 6085cb29; sv4ref1114/sv4nat1114 on xi-trial)",
+   "identity": "november",
+   "note": "3 Kuluu runs against the stored reference stair trace under one window rule: flight eye offset min 0.797 vs 0.808, max 1.35-1.38 vs 1.358, mean 1.006-1.023 vs 1.031, steady 1.647 vs 1.644; all within 0.1. No snap."
   }
  ]
 }
