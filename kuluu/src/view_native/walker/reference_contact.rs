@@ -12,6 +12,8 @@ const DISTANCE_SQUARED_LIMIT: f32 = 0.249;
 const WALL_NORMAL_Y: f32 = 0.708;
 const MARCH_DISTANCE: f32 = 0.15;
 const MAX_CANDIDATES: usize = 1020;
+/// Height a march-phase wall push may take back from a floor snap before the floor stops supporting.
+const SNAP_LOSS: f32 = RADIUS;
 
 #[derive(Clone, Copy, Debug)]
 pub struct ContactFace {
@@ -139,7 +141,13 @@ fn correct(face: ContactFace, point: Vec3, direction: Option<Vec3>, pass: &mut P
         if away.dot(face.normal) < 0.0 {
             return;
         }
-        pass.output = point + away * (RADIUS * RADIUS - distance).sqrt() * Vec3::new(1.0, 0.2, 1.0);
+        let pushed = point + away * (RADIUS * RADIUS - distance).sqrt() * Vec3::new(1.0, 0.2, 1.0);
+        // A wall push is built from the unsnapped march point, so it discards the floor snap made
+        // earlier in the pass. A large discarded snap leaves the feet well below the floor.
+        if direction.is_some() && pass.floor && pass.output.y - pushed.y > SNAP_LOSS {
+            pass.grounded = false;
+        }
+        pass.output = pushed;
         pass.wall = true;
         pass.touched_wall = true;
         pass.wall_distance = distance;
