@@ -553,7 +553,7 @@
    "owner_bead": "kuluu-next-f6s0.27.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-67d9-p37 2026-12-05: Pilgrim Moogle menus (4ce9-w55), Amplifier item help, Use refusal and status 629 icon via !addeffect 629 1 3600 (p37; resolves the w46 addStatusEffectEx setup failure), and Gaol line 7259 (jo28-w35, different) paired; exchange purchase quantity step and a real foray unrun | survey-131d-w244 2026-12-06 record audit: closed bundle kuluu-next-9mxi removed; needs yxn4.7 dropped: opcode 0x71 landed and paired (casket, 45323124) so the Pilgrim Moogle quantity step can run; rerun it on a local server with the 4ce9-w55 overlay. Real foray and Gaol points stay retail-only.",
+   "state": "partial: survey-67d9-p37 2026-12-05: Pilgrim Moogle menus (4ce9-w55), Amplifier item help, Use refusal and status 629 icon via !addeffect 629 1 3600 (p37; resolves the w46 addStatusEffectEx setup failure), and Gaol line 7259 (jo28-w35, different) paired; exchange purchase quantity step and a real foray unrun | survey-131d-w244 2026-12-06 record audit: closed bundle kuluu-next-9mxi removed; needs yxn4.7 dropped: opcode 0x71 landed and paired (casket, 45323124) so the Pilgrim Moogle quantity step can run; rerun it on a local server with the 4ce9-w55 overlay. Real foray and Gaol points stay retail-only. | survey-131d-w267 2026-12-06 j5tt L2 (synthetic provider, local slot, qm5 overlay): quantity step paired. Menu, Which item (segments 1500 and 150000), Enter number prompt, typing 1 or 99, Escape cancel and return to the list match. Reference c2s 0x05B bytes captured (one at the list pick); Kuluu bytes not captured (trace needs RUST_LOG trace). Different: Kuluu does not draw the Pilgrim Moogle model (needs-fix kuluu-next-f6s0.27.10.3). Cap line 12211 and empty-balance rows unrun; Mog Segment balance row still waits for kuluu-next-f6s0.27.10.1.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: no Otherworldly Vortex or Pilgrim Moogle actor or script on the trial server (Swirling_Vortex.lua files are Al'Taieu/CoP vortexes, unrelated).",
@@ -577,7 +577,8 @@
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Moogle Amplifier is status effect 629; Rabao event menus fid 6667 12176-12280; RP lines are Sheol zone text (fid 68536/68537), which LSB cannot serve.",
    "bundle": "kuluu-next-j5tt",
-   "blocker_note": "Quantity step runs in kuluu-next-j5tt L2 on the 4ce9-w55 qm5 overlay; Mog Segment balance row needs kuluu-next-f6s0.27.10.1; foray and counter stay retail-only"
+   "blocker_note": "Pilgrim Moogle model not drawn in Kuluu: kuluu-next-f6s0.27.10.3; Mog Segment balance row needs kuluu-next-f6s0.27.10.1; cap and empty-balance rows and Kuluu 0x05B bytes unrun; foray and counter stay retail-only",
+   "needs": "kuluu-next-f6s0.27.10.3"
   },
   {
    "family": "content",
@@ -1455,7 +1456,7 @@
    "owner_bead": "kuluu-next-f6s0.27.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-03 survey-4ce9-w41 (docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 583): dyn decoration paired matched; published Valentione NPCs not visible in either client from -150,-2,60 (reference entity list had 1 of 6); the off-state counts in the GM reply are server text and differ only through server state | partial: registry route did not spawn a visible actor at the reference; nothing to compare Fixture 2221007e (survey-4ce9-w18 2026-12-03): valentione-spawn-230, GM command !synvalentione [on|dyn|off] (command overlay, needs a map restart after stage); on shows 17719826, 17719827 and 17719656-17719659, dyn adds a nil-checked dynamic model 1293 NPC. Source-derived, unobserved. | survey-131d-w244 2026-12-06 record audit: closed bundle kuluu-next-9mxi removed; needs f6s0.27.1.1 (new lock leg) still open.",
+   "state": "partial 2026-12-03 survey-4ce9-w41 (docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 583): dyn decoration paired matched; published Valentione NPCs not visible in either client from -150,-2,60 (reference entity list had 1 of 6); the off-state counts in the GM reply are server text and differ only through server state | partial: registry route did not spawn a visible actor at the reference; nothing to compare Fixture 2221007e (survey-4ce9-w18 2026-12-03): valentione-spawn-230, GM command !synvalentione [on|dyn|off] (command overlay, needs a map restart after stage); on shows 17719826, 17719827 and 17719656-17719659, dyn adds a nil-checked dynamic model 1293 NPC. Source-derived, unobserved. | survey-131d-w244 2026-12-06 record audit: closed bundle kuluu-next-9mxi removed; needs f6s0.27.1.1 (new lock leg) still open. | survey-131d-w267 2026-12-06 j5tt L1 (local slot, synthetic provider): published NPC readback paired. After !synvalentione both clients load the same two of six: 17719657 (Valentione Single, index 361) and 17719826 (model 1293, index 530); the other four ids are not loaded in either. Kuluu names 17719826 'blank', reference name is empty. After 'off' Kuluu drops both; reference keeps the rows with changed Render.Flags0. Talk is inert on both (no script in LSB). Matched. Evidence docs/lock-bundle-j5tt-paired-observations-survey-131d-w267-20261206.json",
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "provider": "reachable-with-staging",
