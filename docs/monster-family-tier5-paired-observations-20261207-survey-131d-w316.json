@@ -1,0 +1,184 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.34",
+  "kuluu-next-w7r7.39",
+  "kuluu-next-w7r7.41"
+ ],
+ "actor": "survey-131d-w316",
+ "recorded": "2026-12-07",
+ "label": "synthetic provider via synmob (local slot 0; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, build/reference-november, control port 54404",
+  "kuluu": "target/debug/kuluu --graphics-profile saved --keyboard Compact2, key-drive 59404",
+  "accounts": "local slot 0 accounts xssv3ref1114 (Surveythrr) and xssv3nat1114 (Surveythrn)",
+  "local_slot": 0
+ },
+ "method": "Recipe of docs/monster-family-tier5-paired-observations-20261207-survey-131d-w312.json on a fresh local slot 0 (DIST 8, NO_MOVE, motion_trace.py installed on both clients before the spawn, 5 idle and 13 death captures, golden step per group). Groups 1240, 1241, 1242, 1243 and 1268 were scored from idle2, death3 and death12 frames of both clients; the golden records fail on the known adapter schema difference and decide no row. Groups 1244, 1245, 1247, 1248, 1271, 1273, 1274, 1275, 1283, 1285, 1286, 1295, 1421, 1428, 1430, 1433 and 1442 were also run but are NOT scored: from 1244 on, the reference camera framed the players small (or, in a rerun of 1245 at 4 yalms, close on the player back) and the mob was not shown to be in frame, so \"reference draws nothing\" cannot be claimed. Their frames are under build/survey-131d-w316/f (not committed).",
+ "counts": {
+  "tier5_groups_paired": 5,
+  "model_rows_matched": 0,
+  "model_rows_different": 5,
+  "death_rows_matched": 2,
+  "death_rows_different": 3
+ },
+ "tier5_groups": [
+  {
+   "model": 1240,
+   "skeleton": "bas",
+   "group": 311,
+   "cls": "npc",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.39"
+   ],
+   "death_row": "matched",
+   "death_beads": []
+  },
+  {
+   "model": 1241,
+   "skeleton": "bas",
+   "group": 312,
+   "cls": "npc",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.34"
+   ],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "model": 1242,
+   "skeleton": "bas",
+   "group": 313,
+   "cls": "npc",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.34"
+   ],
+   "death_row": "matched",
+   "death_beads": []
+  },
+  {
+   "model": 1243,
+   "skeleton": "san",
+   "group": 314,
+   "cls": "npc",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.34",
+    "kuluu-next-w7r7.39"
+   ],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "model": 1268,
+   "skeleton": "bas",
+   "group": 321,
+   "cls": "npc",
+   "model_row": "different",
+   "model_beads": [
+    "kuluu-next-w7r7.41"
+   ],
+   "death_row": "different",
+   "death_beads": [
+    "kuluu-next-w7r7.12"
+   ]
+  }
+ ],
+ "per_bead_row_counts": {
+  "12": 3,
+  "34": 2,
+  "39": 2,
+  "41": 1
+ },
+ "golden": {
+  "ran": true,
+  "files": "docs/trial-goldens/monster-tier5-<tag>-idle-w316.json for the five scored groups",
+  "result": "match false on the adapter schema difference (reference model.look eight zeros, Kuluu [model]; anim_set null in Kuluu). They decide no row."
+ },
+ "unscored": {
+  "groups run without usable reference framing": "1244 1245 1247 1248 1271 1273 1274 1275 1283 1285 1286 1295 1421 1428 1430 1433 1442 (kept in not_run)",
+  "chase-in": "synmob attacks at once",
+  "forced skill": "not run",
+  "locomotion": "not run"
+ },
+ "not_run": [
+  "315 san_ (model 1244)",
+  "316 san_ (model 1245)",
+  "317 win_ (model 1247)",
+  "318 win_ (model 1248)",
+  "322 bas_ (model 1271)",
+  "323 bas_ (model 1273)",
+  "324 san_ (model 1274)",
+  "325 san_ (model 1275)",
+  "326 san_ (model 1283)",
+  "327 win_ (model 1285)",
+  "328 win_ (model 1286)",
+  "330 tent (model 1295)",
+  "359 mit (model 1421)",
+  "363 mit (model 1428)",
+  "364 gal (model 1430)",
+  "365 tar (model 1433)",
+  "366 hum_ (model 1442)",
+  "367 tar (model 1443)",
+  "370 elv_ (model 1448)",
+  "374 cube (model 1456)",
+  "375 elv_ (model 1472)",
+  "378 choj (model 1501)",
+  "380 chob (model 1503)",
+  "381 chow (model 1504)",
+  "382 chog (model 1505)",
+  "391 bed0 (model 1523)",
+  "394 mit (model 1534)",
+  "396 gal (model 1540)",
+  "463 egg (model 1996)",
+  "506 hum_ (model 2184)",
+  "520 mit (model 2250)",
+  "522 huf_ (model 2261)",
+  "524 grim (model 2269)",
+  "525 grim (model 2270)",
+  "526 orb (model 2271)",
+  "527 ramp (model 2272)",
+  "529 ches (model 2274)",
+  "530 lett (model 2275)",
+  "533 knif (model 2282)",
+  "536 grim (model 2290)",
+  "543 flag (model 2310)",
+  "544 flag (model 2311)",
+  "545 flag (model 2313)",
+  "558 boxb (model 2330)",
+  "559 boxs (model 2331)",
+  "588 bouq (model 2409)",
+  "593 port (model 2420)",
+  "667 elv_ (model 2728)",
+  "674 gold (model 2736)",
+  "677 gold (model 2744)",
+  "680 gold (model 2750)",
+  "724 warp (model 2826)",
+  "725 warp (model 2827)",
+  "726 book (model 2828)",
+  "735 choc (model 2875)",
+  "756 hum_ (model 3007)",
+  "757 tar (model 3008)",
+  "758 elv_ (model 3009)",
+  "760 hum_ (model 3041)",
+  "761 hum_ (model 3042)",
+  "762 elv_ (model 3043)",
+  "765 huf_ (model 3102)",
+  "768 tar (model 3140)"
+ ],
+ "notes": [
+  "Props 1240 to 1243 and 1268 are npc-class models, not monsters.",
+  "1240: reference shows a speck, Kuluu a flat dark-blue tiled quad at the nameplate spot (w7r7.39). 1241 and 1242: Kuluu draws a garland frame or decorated tree where the reference shows sparkles or a speck (w7r7.34); 1241 and 1243 keep sparkle points after death (w7r7.12). 1268: reference draws an orange glow burst, Kuluu draws teal panels (w7r7.41) and keeps a lit tile fragment after death (w7r7.12).",
+  "Before rerunning 1244 onward, reset or log the reference camera, or record the mob screen position, so absence in the reference frame is established.",
+  "Next group: 1244 san_ (model 1244)."
+ ]
+}
