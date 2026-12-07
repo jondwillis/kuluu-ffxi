@@ -630,6 +630,17 @@ pub fn event_to_viewer_event(ev: AgentEvent) -> Option<wire::ViewerEvent> {
             zone_id,
             zone_dat,
         }),
+        AgentEvent::MagicRoutineStart {
+            caster_id,
+            target_id,
+            kind,
+            file_num,
+        } => Some(wire::ViewerEvent::ActorMagicCast {
+            actor_id: caster_id,
+            target_id,
+            kind,
+            file_num,
+        }),
         AgentEvent::VanaTimeSynced { game_time } => {
             Some(wire::ViewerEvent::VanaTimeSynced { game_time })
         }

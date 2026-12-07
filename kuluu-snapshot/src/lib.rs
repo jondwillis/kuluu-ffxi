@@ -195,7 +195,8 @@ pub use self_chat::*;
 // v110: ViewerEvent::ZoneRoutineStarted - a server-started zone routine (s2c 0x039, no actor).
 // v111: ActorRoutineStarted.zone_dat - s2c 0x039 with actors searches the zone DAT, not the model.
 // v112: ChatLine.relation - the actor relation of a third-party hit or miss line (modes 40 and 41).
-pub const PROTOCOL_VERSION: u32 = 112;
+// v113: ViewerEvent::ActorMagicCast - a server-started cast animation (s2c 0x03A).
+pub const PROTOCOL_VERSION: u32 = 113;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -3065,6 +3066,17 @@ pub enum ViewerEvent {
         key: FourCc,
         zone_id: u16,
         zone_dat: bool,
+    },
+
+    /// Server-started cast animation (s2c 0x03A MAGICSCHEDULOR): the renderer maps `kind`
+    /// and `file_num` to an effect DAT and runs its `main` on `actor_id`, aimed at
+    /// `target_id` (docs/s2c-03a-magicschedulor-spec-20261206.md). `kind` is the wire
+    /// byte; the renderer drops values above 12.
+    ActorMagicCast {
+        actor_id: u32,
+        target_id: u32,
+        kind: u8,
+        file_num: u16,
     },
 
     /// Server-started zone routine (s2c 0x039 MAPSCHEDULOR with no actor named): run
