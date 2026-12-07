@@ -3207,6 +3207,43 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu 'If you watch over , it will...' against the reference 'If you watch over Chocobo, it will...'."
+  },
+  {
+   "family": "npc",
+   "scenario": "Valentione NPCs 17719826, 17719827, 17719656-17719659: spawn state readback after !synvalentione (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.1.1",
+   "evidence": "docs/lock-bundle-j5tt-paired-observations-survey-131d-w326-20261207.json (survey-131d-w326 2026-12-07, local slot 1 MacBookPro, synthetic provider (not LSB-produced behaviour), reference 4cb22de1 baseline, game 30261102_0, Kuluu main 6efd86a7e baseline)",
+   "identity": "november",
+   "reason": "Both clients load the same two of six ids (17719657 Valentione Single and model 1293 id 17719826); the other four are loaded in neither. After off Kuluu drops both and the reference hides them. Repeats survey-131d-w267."
+  },
+  {
+   "family": "npc",
+   "scenario": "Pilgrim Moogle exchange: typed quantity sends the same c2s 0x05B as the reference (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.10",
+   "evidence": "docs/lock-bundle-j5tt-paired-observations-survey-131d-w326-20261207.json (survey-131d-w326 2026-12-07, local slot 1 MacBookPro, synthetic provider (not LSB-produced behaviour), reference 4cb22de1 baseline, game 30261102_0, Kuluu main 6efd86a7e baseline)",
+   "identity": "november",
+   "reason": "Reference and Kuluu bodies are byte-equal (5b0a SEQ 97700f01 0b000000 97000100 f700d107) for the list pick and the typed quantity; the typed amount is in neither."
+  },
+  {
+   "family": "npc",
+   "scenario": "Pilgrim Moogle exchange: item list header shows the balance (1500, 150000 and 0 segments) (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.10",
+   "evidence": "docs/lock-bundle-j5tt-paired-observations-survey-131d-w326-20261207.json (survey-131d-w326 2026-12-07, local slot 1 MacBookPro, synthetic provider (not LSB-produced behaviour), reference 4cb22de1 baseline, game 30261102_0, Kuluu main 6efd86a7e baseline)",
+   "identity": "november",
+   "reason": "Both clients show Which item? with the staged balance for synU 2, 4 and 1; typing 1 or 99 returns to the same list. Message 12211 is not shown after the return in either."
+  },
+  {
+   "family": "npc",
+   "scenario": "Pilgrim Moogle exchange: Pilgrim Moogle model drawn beside the player during the event (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.10.3",
+   "evidence": "docs/lock-bundle-j5tt-paired-observations-survey-131d-w326-20261207.json (survey-131d-w326 2026-12-07, local slot 1 MacBookPro, synthetic provider (not LSB-produced behaviour), reference 4cb22de1 baseline, game 30261102_0, Kuluu main 6efd86a7e baseline)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the Moogle at the left of the player through menu, list and prompt; Kuluu draws only the sparkle effect."
   }
  ]
 }

@@ -240,6 +240,17 @@
     "kuluu-next-zm81.6"
    ],
    "acceptance_met": "survey-8d0c-w3 2026-12-07: Y1 to Y5 all ran (w29, w52). Rows are matched or different with needs-fix Beads (f6s0.19.2 other-member colour, dwfc.7.9 knockback, f6s0.19 too-far line). No open gap names the bundle."
+  },
+  "kuluu-next-j5tt": {
+   "acceptance": "One hold runs every ready leg (L1 Valentione, L2 Rabao quantity step, L3 Michaela trophy Trade) and each leg that a landed Kuluu fix unblocks. Each leg ends with a paired observation JSON and a member Bead comment, or a blocked result naming the missing field.",
+   "members": [
+    "kuluu-next-f6s0.27.1.1",
+    "kuluu-next-f6s0.27.10",
+    "kuluu-next-f6s0.27.19.1",
+    "kuluu-next-f6s0.27.27.1",
+    "kuluu-next-f6s0.32.7.3"
+   ],
+   "acceptance_met": "survey-131d-w326 2026-12-07: L1 matched (w267, w326), L2 quantity step, headers and 0x05B bytes matched with the Moogle model different (f6s0.27.10.3), L3 matched, L4 matched (w284, after 53b3e0cb). L5 Ancestry has a named blocker (f6s0.32.7.4 open, .3 code unlanded); its gap keeps needs f6s0.32.7.3 and needs a new hold after those land. No open gap names the bundle."
   }
  }
 }

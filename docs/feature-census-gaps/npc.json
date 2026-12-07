@@ -841,8 +841,7 @@
     "Ancestry Moogle inspection: five-piece Dancer's list including toe shoes for male and female models, then 'That should cover it!'"
    ],
    "blocker_note": "Needs f6s0.32.7.4 and .3; operand trace in docs/ancestry-moogle-event832-operand-trace-survey-131d-w259-20261206.md; then kuluu-next-j5tt L5",
-   "needs": "kuluu-next-f6s0.32.7.3",
-   "bundle": "kuluu-next-j5tt"
+   "needs": "kuluu-next-f6s0.32.7.3"
   },
   {
    "family": "npc",
