@@ -1,0 +1,47 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.33",
+  "kuluu-next-w7r7.34",
+  "kuluu-next-w7r7.45"
+ ],
+ "actor": "survey-131d-w288",
+ "recorded": "2026-12-07",
+ "label": "synthetic provider via synmob (local slot 0; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, build/reference-november, control port 54388",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 59388 (Rust changes after the binary build touch test files only)",
+  "accounts": "local slot 0 accounts xssv3ref1114 (Surveythrr) and xssv3nat1114 (Surveythrn)"
+ },
+ "method": "Recipe of docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json: one synmob seed in Cirdas Caverns (270) with one map restart; per group the model was changed with synmob --no-restart, both clients hopped 230 then 270, HP mod 30000, !synmob spawned an aggressive level 1 mob 2 yalms away, motion_trace.py on the mob id only (ring 8192), 5 idle captures, setHP(0), 13 death captures to about 25 s. About 2.7 min per group. Same default camera on both sides.",
+ "tier4_single_symbols": {
+  "44 gumb 72": "matched, nameplate (w7r7.18)",
+  "45 blac 73": "matched, nameplate (w7r7.18)",
+  "47 miko 75": "matched, nameplate (w7r7.18)",
+  "50 aldo 78": "matched, nameplate (w7r7.18)",
+  "51 vere 79": "matched, nameplate (w7r7.18)",
+  "52 mogu 82": "matched, nameplate (w7r7.18)",
+  "58 tyun 98": "matched, nameplate (w7r7.18)",
+  "61 fuji 106": "matched, nameplate (w7r7.18)",
+  "72 work 148": "matched, nameplate (w7r7.18)",
+  "114 muka 285": "matched incl. at00/at10/at20/btl0/ded0/cor0 clips, nameplate (w7r7.18)",
+  "121 gg 297": "matched incl. death clips, no lingering nameplate",
+  "152 mico 377": "matched incl. attack and death clips, nameplate (w7r7.18)",
+  "211 kado 735": "different, Kuluu draws a green and gold pillar the reference does not (w7r7.34)"
+ },
+ "unscored": {
+  "chase-in": "synmob attacks at once",
+  "forced skill": "not run",
+  "random attack choice": "at* clip choice varies between clients over few samples and is not scored",
+  "nameplate": "checked on frames death6 to death12"
+ },
+ "notes": [
+  "Models whose reference trace shows only wlk0 (or no clip start) against Kuluu idl0 are the same pose; the lone clip is a standing loop.",
+  "Mobs that are NPC-like humanoids dominate the single symbols; no new mechanism was found beyond w7r7.18 (nameplate) and w7r7.34 (scenery)."
+ ],
+ "not_run": "remaining single symbols after kado (runsheet order), toum, doubles, siblings"
+}

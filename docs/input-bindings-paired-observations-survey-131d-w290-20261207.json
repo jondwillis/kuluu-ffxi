@@ -1,0 +1,33 @@
+{
+ "survey": "survey-131d-w290",
+ "date": "2026-12-07",
+ "bead": "kuluu-next-f6s0.68",
+ "identity": "Local synthetic slot 2 (ephemeral server). Pair xsjwref1102 Shadecheck (reference, charid 7, default pinned reference from run-reference.py) and xsjwnat1102 Shadenative (Kuluu, charid 8, target/debug/kuluu at main a8ebc8afa), both RNG 99 by !changejob in West Ronfaure, Compact 2 on both. Reference control port 54390, Kuluu key-drive 59390. Scratch in build/survey-131d-w290 (not committed).",
+ "fixture": "!additem 17152 (Shortbow) and 17318 x99 (Wooden Arrow) on both, equipped with /equip range \"Shortbow\" and /equip ammo \"Wooden Arrow\" (both clients printed 'Equipment changed.'; server getEquipID(2),(3) read 17152,17318 on both characters). Forest Funguar 17187113 spawned with NO_MOVE and setUnkillable, setPos(-128.3,-62,271) so it stands about 3 yalms in front of both players (LSB y is height; client y is LSB z). Party formed with /pcmd add Shadenative on the reference and /join on Kuluu. GM exec lines must be 115 bytes or less. The Funguar despawns within seconds: respawn it before every key press.",
+ "rows": {
+  "ranged_attack_u_with_bow": {
+   "setup": "Ranged Attack bound to U on both (reference: already [U] in Config Misc. 2 Key Assignment Commands from charid 7 cnf.dat; Kuluu: bound in the menu). Shortbow and arrows equipped, Funguar alive, targeted, about 3 yalms in front, not engaged. Press U.",
+   "reference": "U: no chat line, no arrow used, no state change (3 trials, one with a 0.3 s hold, 4 s watch each). Control: /ra <t> on the same setup printed \"Shadecheck's ranged attack hits the Forest Funguar for 33 points of damage.\" and an archery skill line. With the Funguar behind the player /ra prints \"You cannot see the Forest Funguar.\"",
+   "kuluu": "U: no chat line, Wooden Arrow count unchanged (2 trials). Control: /ra <t> fired (\"Shadenative's ranged attack misses.\", arrow count 99 to 98). Source: kuluu-render keybinds/assignment.rs lists ranged_attack and call_for_help as assignable rows; no code reads them.",
+   "result": "matched on the observed outcome (the bound key does nothing on both). Caveat: the reference bind was loaded from cnf.dat and shown as [U], so the reference key not firing may be a reference-defect or a rule that a bind needs a later session; not isolated.",
+   "captures": "build/survey-131d-w290/cap/r1_both.png k2_both.png u10_both.png k1_both.png"
+  },
+  "call_for_help_o_in_party": {
+   "setup": "Call For Help bound to O on both. Party of the two characters. Funguar engaged: reference /attack <t> gave player.status 1 and auto-attack lines; Kuluu /attack <t> engaged (Shadenative hit lines). Press O on each side, then /helpme as a control.",
+   "reference": "O: no chat line and no new window or status change on either client. /helpme: no line either.",
+   "kuluu": "O: no chat line, no state change (key has no consumer). /helpme was not run on Kuluu.",
+   "result": "matched on the observed outcome (no visible output either side). Server-side effect on party members not observable from the chat log; the reference chat showed only repeating 'Unable to see the Forest Funguar.' attack lines on both clients, unrelated to O.",
+   "captures": "build/survey-131d-w290/cap/o2_both.png o3_both.png h1_both.png h2_both.png"
+  },
+  "weapon_skills_pet_commands": {
+   "result": "already paired in survey-67d9-p18: Ctrl+W and Ctrl+B open the Abilities window on both (matched row 'Compact 2: Ctrl+W and Ctrl+B open the Abilities window'). No new row."
+  },
+  "reference_screenshot_key": {
+   "reference": "Take Screenshot [ pressed again: no new image file under build/, ~/Pictures, ~/Documents, ~/Desktop or /tmp, no new file under build/game-installs or reference build dirs, no chat line. No route found; output unobserved (as w286).",
+   "kuluu": "Writes screenshot-N.png in the working directory (w277)."
+  }
+ },
+ "status": "complete: Ranged Attack and Call For Help branches paired",
+ "cleanup": "Reference stopped with reference_stop.py (forced SIGTERM of pid 73818 after /shutdown timeout; ephemeral slot 2 DB discarded on release). Kuluu pid 73851 stopped by kill. Local slot 2, leases and host reservation released.",
+ "harness_notes": "Kuluu /equip range works via slash_line.py (the Equipment menu was not needed); GM equipItem is not required. State path 'chat' on both sides plus the key-drive chat_log query show Qty lines for arrows. Reference /ra needs the target in front (client message 'You cannot see'). Kuluu '/attack <t>' can open a menu when facing is wrong; press Escape. Each GM line goes to both clients when sent without --side."
+}
