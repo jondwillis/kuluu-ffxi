@@ -137,6 +137,22 @@ pub fn step(
             },
         };
     }
+    let (displacement, dt) = match state.reference.catch_up() {
+        super::reference_motion::CatchUp::None => (displacement, dt),
+        super::reference_motion::CatchUp::Lead { ticks, seconds } => {
+            (displacement * ticks, seconds as f32)
+        }
+        super::reference_motion::CatchUp::Follow => {
+            return StepResult {
+                dx: 0.0,
+                dy: 0.0,
+                feet_z: z,
+                mode: state.mode,
+                decision: VerticalDecision::Flat,
+                outcome: HorizontalOutcome::NoInput,
+            };
+        }
+    };
     // The actor contact runs per terrain frame against the move that frame applies, as the
     // reference does: one caller tick's share of a frame understates the move, so a per-tick test
     // let the frame land inside the contact radius. There the idle test kept spending the block

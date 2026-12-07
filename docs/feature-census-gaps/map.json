@@ -301,12 +301,12 @@
    "confidence": "exists",
    "state": "open: 0xA8 paired 2026-12-06 (survey-67d9-p105) and scored different needs-fix (La Theine event 210 no-map lines; kuluu-next-f6s0.67.4). Unpaired and kept here: 0xA8 with a map present (map window opens, marker reset), sub 1 reset without opening, and 0xB9 marker edit or rename. | survey-131d-w244 2026-12-06 record audit: needs kuluu-next-j48h dropped: key-drive entities, chat_log and config queries are on main (f1e286cb); live readback unverified, a trial that finds a query broken files a defect Bead.",
    "basis": "0xA8 sub 0 opens a map and resets a marker to the empty default; sub 1 resets without opening. 0xB9 edits or renames a marker. Kuluu steps over both. Opcodes: 0xA8 0xB9.",
-   "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients.",
+   "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md. 2026-12-06 (survey-131d-w262): Opcode 0xA8 sub 1 (reset without opening) has no reachable game-data witness: no decoded event entry uses it (survey-131d-w245 control-flow walk). Proposed, not applied: record it as excluded unreachable once docs/feature-census.md defines that case.",
    "scorecard_rows": [],
    "related_rows": [
     "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names"
    ],
-   "evidence": "docs/census/event-vm-opcodes.md",
+   "evidence": "docs/census/event-vm-opcodes.md; docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md",
    "triage": {
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"

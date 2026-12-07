@@ -1,0 +1,102 @@
+{
+ "actor": "survey-131d-w257",
+ "date": "2026-12-06",
+ "kind": "static-evidence (no client launched)",
+ "beads": [
+  "kuluu-next-f6s0.29.20",
+  "kuluu-next-dwfc.2.5",
+  "kuluu-next-f6s0.29.21"
+ ],
+ "gap": "Release delay for rod break, monster and fsh7-9 results and other races",
+ "identity": {
+  "reference_pin": "reference/xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "dll": "generated/FFXiMain.unpacked.dll sha256 5c6c462ba3d316c0980687fc4264f58afcd344b3cadf2e4bef3949286c5d5dde",
+  "recomp_function": "f_10089100 in generated/all/funcs_010.c (lines about 10854-14027); older path f_100883e0 has the same release logic",
+  "dat_install": "installs/retail (game 30261102_0 identity of ROM/90/15.DAT); hxi install gives identical routine data",
+  "dat_files": {
+   "race1 Hume M 38604 ROM/90/15.DAT": "94bada31714f5af97890f7c2660caab71af6488c6568b2825d27c0561698bfa4",
+   "race2 Hume F 38700 ROM/90/21.DAT": "027d9a208fa407b9651c81e75aa4e9190c35cb8c3fd5097fe414675fe1edcee1",
+   "race3 Elvaan M 38796 ROM/90/27.DAT": "bff3f6f732e44fcd7f52a6d798d1342504766363931f2b1b8a619161f8b878cd",
+   "race4 Elvaan F 38892 ROM/90/33.DAT": "7630f5327c5bccc1a0a0e57859421c0736e8024aa3bb74a9a1d62ab6fd958693",
+   "race5/6 Tarutaru 38988 ROM/90/39.DAT": "06c81b448b4bccb3269b175dad341ad004b37157bb0404ad3a20cc3f2b50fedc",
+   "race7 Mithra 39084 ROM/90/45.DAT": "b4e5569bbf65e31a4498da7e3f7e5d086664bec3acc63e523f38b664dea7e869",
+   "race8 Galka 39180 ROM/90/51.DAT": "d7d6084d35777bee30263478b5ade1ab17575ae412bb7024c76847a87e046c8f"
+  },
+  "tool": "build/survey-131d-w257/fshdump (ffxi-dat reader, scratch, not committed); output build/survey-131d-w257/fsh_routines_retail.txt"
+ },
+ "release_rule": {
+  "status_byte": "player animation/status byte from s2c 0x037 (and 0x00D)",
+  "top_dispatch": {
+   "1-4": "force release phase at once (no result motion wait); sends c2s 0x110 mode 4",
+   "5-55": "tear down fishing state; no packet",
+   "56-62": "normal phase dispatch (below)",
+   "0 or >62": "tear down fishing state; no packet"
+  },
+  "phases": {
+   "wait (0), cast wait before c2s 0x110 mode 2": "status 57-62 -> release phase. Otherwise a timer runs down, then the client sends c2s 0x110 mode 2 and moves to fight (1)",
+   "fight (1)": "status 58-62 -> release phase at once; client sends no mode 3 for a server-set result",
+   "result_wait (2)": "status 58-62 -> release phase; 57 keeps waiting; other statuses stop fsh7/8/9 then release phase",
+   "release (3)": "each frame: stop fsh0, fsh7, fsh8, fsh9; if status 56-62 and any of fsh2..fsh6 still plays, wait; else send c2s 0x110 mode 4 (para 0, para2 0); on send success -> done, stop fsh0-9, free fight state; on failure retry next frame",
+   "done (4)": "idle"
+  },
+  "motion_tags": "0x3N687366 = 'fshN'",
+  "inferred_calls": "vtable +0x29c inferred stop routine, +0x2a0 inferred is-playing; 0x10089ff0(1) purpose unknown; sender 0x10088380(para, mode, para2)",
+  "status_names": "56 cast/wait, 57 fight, 58 caught, 59 rod break, 60 line break, 61 monster, 62 stop (no bite, give up, timeout)"
+ },
+ "routines_60hz": {
+  "fsh2 status 58 caught": {
+   "frames": 292,
+   "seconds": 4.867,
+   "parts": "fh3 168 + fh4 124"
+  },
+  "fsh3 status 59 rod break": {
+   "frames": 248,
+   "seconds": 4.133,
+   "parts": "fh5 124 + fha 124"
+  },
+  "fsh4 status 60 line break": {
+   "frames": 248,
+   "seconds": 4.133,
+   "parts": "fh6 124 + fh4 124"
+  },
+  "fsh5 status 61 monster": {
+   "frames": 198,
+   "seconds": 3.3,
+   "parts": "fh7 136 + fh4 62"
+  },
+  "fsh7-9 nudges": {
+   "frames": 8000,
+   "note": "AnimationLock loops fhb/fhc/fhd; loop length 76, 96 or 80 per race; no BusyFor; release stops them and never waits on them"
+  },
+  "fsh6 status 62 stop": {
+   "frames": 164,
+   "seconds": 2.733,
+   "parts": "fh9 40 + fh4 124"
+  }
+ },
+ "race_independence": "fsh2-fsh6 end frames, BusyFor and AnimationLock are identical in all 7 fishing DATs (8 races) and both installs. Only clip frame counts inside the fixed routine windows differ (for example fh4 32 vs 34 frames). So the release delay does not depend on race.",
+ "fsh7_9": "No start site for the fsh7/fsh8/fsh9 tags was found in the recomp; the only tag pushes are stops (release phase and result-wait). They cannot gate Release. This backs the survey-67d9 rescope: fsh7-9 carry no release delay row.",
+ "fit_to_paired_data": {
+  "source": "docs/fishing-release-delay-paired-survey-131d-w236-20261206.json and earlier w225/w40 samples",
+  "reference_result_to_idle_s": {
+   "58": "5.80 (n=33)",
+   "59 natural": "4.97-5.19",
+   "59 injected": "4.78-5.09",
+   "60": "4.92-5.12",
+   "61 forced": "4.10-4.21",
+   "62": "3.59-3.73"
+  },
+  "model": "reference idle = routine seconds + about 0.9 s (0.77-1.06), same offset for all five results",
+  "kuluu_turnaround_s": "about 0.3-0.57 (mean about 0.45) from Release send to idle",
+  "derived_kuluu_timer_s": {
+   "58": "about 5.4 (current 5.5, inside tolerance)",
+   "59": "about 4.6-4.65 (current 4.85, inside tolerance)",
+   "60": "about 4.65 (current 4.65)",
+   "61": "about 3.75 (current fallback 3.25, about 0.5 s short for a forced 61)",
+   "62": "about 3.2 (current 3.25)"
+  }
+ },
+ "natural_61": "The server clears status 61 to 0 at about 2.8 s, before fsh5 ends. The reference then tears down with no Release. Kuluu goes idle on None. Matched row (ref 2.84 n=6, Kuluu 2.78 n=10). Check in a re-trial: no c2s 0x110 mode 4 after a natural 61 in either client.",
+ "w236_binary_note": "The w236 Kuluu binary (sha256 895d5bdb...) is a copy of the w225 binary, a descendant of 8e213eca4. It predates 3b653fe20 (ROD_BREAK_FINISH_SECS 4.85), merged as 96a5f0e70. The w236 natural-59 Kuluu sample (3.7 s) therefore measured the old 3.25 s fallback. Re-trial needed on a build at or after 96a5f0e70.",
+ "limits": "Static evidence only. The vtable call meanings are inferred from call shape and tags. The 0.9 s offset is a fit, not a traced cause. No paired trial was run (host full)."
+}

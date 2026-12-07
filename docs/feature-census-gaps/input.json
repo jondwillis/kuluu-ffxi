@@ -262,7 +262,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired 2026-12-07 (survey-131d-w239). West matched; Start, L2, R2, North different (needs-fix f6s0.68.4). Not paired: Autorun, View, Heal lock, Hide Windows, Logout, Screenshot functions (no state readback; need screenshots).",
+   "state": "open: partly paired 2026-12-07 (survey-131d-w239). West matched; Start, L2, R2, North different (needs-fix f6s0.68.4). Not paired: Autorun, View, Heal lock, Hide Windows, Logout, Screenshot functions (no state readback; need screenshots). | survey-131d-w253 per-function probe driver ready (docs/runsheet-scripts/input-bindings-pad-survey-131d-w253.py): autorun by position, view by camera or capture, heal by status, hide by capture, logout by chat tail, screenshot by file stamp, Start and L2/R2 macro windows by capture.",
    "basis": "Stick, D-pad, dead-zone and vibration rows exist; button-to-function assignment has one different mapping row and no gap. Remapping lives in FFXiPadConfig.exe (scope exclusion) and hotplug is platform behaviour (scope exclusion).",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
@@ -283,7 +283,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired by survey-67d9-p20 2026-12-05. Scored: letters, minus and brackets assign; Space, Tab, Backspace, function keys, numpad keys, Home, Delete, PageUp and Enter ignored; modifiers stripped; bindings survive a Keyboard Size change (matched); slash differs (needs-fix f6s0.68.1). Unpaired: other punctuation (Kuluu key-drive has no ; = backslash quote backtick or Insert names), arrow keys, and the storage scope (per character or per install): no reference file changed after a bind, so the save point is not found.",
+   "state": "open: partly paired by survey-67d9-p20 2026-12-05. Scored: letters, minus and brackets assign; Space, Tab, Backspace, function keys, numpad keys, Home, Delete, PageUp and Enter ignored; modifiers stripped; bindings survive a Keyboard Size change (matched); slash differs (needs-fix f6s0.68.1). Unpaired: other punctuation (Kuluu key-drive has no ; = backslash quote backtick or Insert names), arrow keys, and the storage scope (per character or per install): no reference file changed after a bind, so the save point is not found. | survey-131d-w253 runsheet ready: docs/input-bindings-runsheet-survey-131d-w253-20261206.md part A and section A.5. Storage scope by content-hash diff across logouts with a no-bind control. Kuluu keybinds.json is one file per install. Kuluu key-drive lacks names for ; = backslash quote backtick Insert, so those keys run reference-only.",
    "basis": "Observed Key Assignment rows cover letters, digits, period and comma; Space, Tab, Backspace, function keys, numpad, modifiers and storage scope were not observed.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
@@ -304,7 +304,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired 2026-12-07 (survey-131d-w239). Solo no-target sweep of 20 keys matched on menu and input mode; Tab target differs (undecided, fixture overlap). Not paired: F7-F12 with a party, Ctrl+arrows ground target, chat and camera effects of the swept keys.",
+   "state": "open: partly paired 2026-12-07 (survey-131d-w239). Solo no-target sweep of 20 keys matched on menu and input mode; Tab target differs (undecided, fixture overlap). Not paired: F7-F12 with a party, Ctrl+arrows ground target, chat and camera effects of the swept keys. | survey-131d-w253 Tab rerun sheet ready (docs/runsheet-scripts/input-bindings-B-tab-survey-131d-w253.jsonl): other player 10 yalms off, reversed distances, and facing variants.",
    "basis": "Known fixed shortcuts (F1-F12, Ctrl/Alt letters, macro chords, reset chord) have rows; no static or observed enumeration of the full set exists.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [

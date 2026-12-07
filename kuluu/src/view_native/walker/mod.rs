@@ -22,7 +22,7 @@ pub mod sweep;
 pub mod terrain_policy;
 
 #[cfg(test)]
-mod live_tests;
+pub(crate) mod live_tests;
 
 use bevy::prelude::*;
 

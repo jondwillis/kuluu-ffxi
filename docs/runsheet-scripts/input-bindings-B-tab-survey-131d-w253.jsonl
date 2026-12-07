@@ -1,0 +1,89 @@
+# kuluu-next-f6s0.68 Tab target selection with the other player 10 yalms off, plus reversed and facing variants. Survey survey-131d-w253, 2026-12-06.
+# Class: shared-server pair. Coordinates are the w239 fixture: the actor spot -417 -48 346, a second spot 10 yalms west. The Hare position is read live; adjust the !pos lines so the stated distances hold.
+# Run: python3 scripts/pair_drive.py --ref-port P --agent SOCK --key-drive K script docs/runsheet-scripts/input-bindings-B-tab-survey-131d-w253.jsonl
+{"do":"note","text":"pre: West Ronfaure, Forest Hare pinned NO_MOVE as in the w239 fixture (id 17186879), no target, Full keyboard, menu empty. Actor stands at the spot P. The Hare is about 3 yalms from P. Other player is the second leased client."}
+{"do":"reset"}
+{"do":"chat","line":"!zone 100"}
+{"do":"sleep","s":6}
+{"do":"chat","line":"!pos -417 -48 346 100"}
+{"do":"sleep","s":4}
+{"do":"state","side":"ref","path":"entities[name=Forest Hare].pos"}
+{"do":"state","side":"kuluu","path":"entities[name=Forest Hare].pos"}
+{"do":"state","side":"ref","path":"player.position"}
+{"do":"state","side":"kuluu","path":"published_self_pose.pos"}
+{"do":"note","text":"B1 control: both players at P, Hare 3 away (the w239 case). Tab once from no target. w239: ref picked the Hare, Kuluu picked the other player. Record the target id on both (ref: scripts/reference_target.py --port P --read; Kuluu: target.id in the next state)."}
+{"do":"key","keys":["tab"]}
+{"do":"sleep","s":1.0}
+{"do":"state","side":"kuluu","path":"target"}
+{"do":"capture","name":"B1-tab-same-spot","out":"OUT"}
+{"do":"key","keys":["escape"]}
+{"do":"sleep","s":0.5}
+{"do":"key","keys":["escape"]}
+{"do":"sleep","s":0.8}
+{"do":"note","text":"B2 the rerun. Move the REF character 10 yalms west of P; the Kuluu character stays at P. The reference client Tabs from P' = its own spot, so each client needs its own geometry: do B2a with the Kuluu client as the actor and B2b with the reference client as the actor."}
+{"do":"chat","side":"ref","line":"!pos -427 -48 346 100"}
+{"do":"sleep","s":4}
+{"do":"state","side":"ref","path":"player.position"}
+{"do":"state","side":"kuluu","path":"entities[name=Surveyref].pos"}
+{"do":"state","side":"ref","path":"entities[name=Forest Hare].pos"}
+{"do":"note","text":"B2a Kuluu is the actor at P: Hare 3 yalms, other player 10 yalms. Tab on Kuluu only; the reference Tab happens in B2b."}
+{"do":"key","keys":["tab"],"side":"kuluu"}
+{"do":"sleep","s":1.0}
+{"do":"state","side":"kuluu","path":"target"}
+{"do":"capture","name":"B2a-kuluu-tab","out":"OUT","side":"kuluu"}
+{"do":"key","keys":["tab"],"side":"kuluu"}
+{"do":"sleep","s":1.0}
+{"do":"state","side":"kuluu","path":"target"}
+{"do":"key","keys":["tab"],"side":"kuluu"}
+{"do":"sleep","s":1.0}
+{"do":"state","side":"kuluu","path":"target"}
+{"do":"key","keys":["shift+tab"],"side":"kuluu"}
+{"do":"sleep","s":1.0}
+{"do":"state","side":"kuluu","path":"target"}
+{"do":"key","keys":["escape"],"side":"kuluu"}
+{"do":"sleep","s":0.5}
+{"do":"key","keys":["escape"],"side":"kuluu"}
+{"do":"sleep","s":0.8}
+{"do":"note","text":"B2b the reference is the actor. Swap places: put the Kuluu character 10 yalms west of P and the reference character back at P. Then Tab x3 and Shift+Tab on the reference and read the Target window after each."}
+{"do":"chat","side":"kuluu","line":"!pos -427 -48 346 100"}
+{"do":"sleep","s":4}
+{"do":"chat","side":"ref","line":"!pos -417 -48 346 100"}
+{"do":"sleep","s":4}
+{"do":"state","side":"kuluu","path":"published_self_pose.pos"}
+{"do":"state","side":"ref","path":"entities[name=Forest Hare].pos"}
+{"do":"key","keys":["tab"],"side":"ref"}
+{"do":"sleep","s":1.0}
+{"do":"capture","name":"B2b-ref-tab","out":"OUT","side":"ref"}
+{"do":"note","text":"read now: scripts/reference_target.py --port P --read"}
+{"do":"key","keys":["tab"],"side":"ref"}
+{"do":"sleep","s":1.0}
+{"do":"note","text":"read: reference_target.py --read"}
+{"do":"key","keys":["tab"],"side":"ref"}
+{"do":"sleep","s":1.0}
+{"do":"note","text":"read: reference_target.py --read"}
+{"do":"key","keys":["shift+tab"],"side":"ref"}
+{"do":"sleep","s":1.0}
+{"do":"note","text":"read: reference_target.py --read"}
+{"do":"key","keys":["escape"],"side":"ref"}
+{"do":"sleep","s":0.5}
+{"do":"key","keys":["escape"],"side":"ref"}
+{"do":"sleep","s":0.8}
+{"do":"note","text":"B3 reversed distances. Other player 3 yalms from the actor, Hare about 10. Move the actor 7 yalms away from the Hare, other player stays beside the actor. Repeat B2a (Kuluu actor) then B2b (reference actor) with the same four presses. Hare distance is read from entities."}
+{"do":"chat","side":"kuluu","line":"!pos -417 -48 346 100"}
+{"do":"sleep","s":4}
+{"do":"chat","side":"ref","line":"!pos -420 -48 346 100"}
+{"do":"sleep","s":4}
+{"do":"state","side":"kuluu","path":"published_self_pose.pos"}
+{"do":"state","side":"ref","path":"player.position"}
+{"do":"state","side":"ref","path":"entities[name=Forest Hare].pos"}
+{"do":"key","keys":["tab"]}
+{"do":"sleep","s":1.0}
+{"do":"state","side":"kuluu","path":"target"}
+{"do":"capture","name":"B3-tab","out":"OUT"}
+{"do":"note","text":"read the reference Target window with reference_target.py --read. Then Escape x2 on both."}
+{"do":"key","keys":["escape"]}
+{"do":"sleep","s":0.5}
+{"do":"key","keys":["escape"]}
+{"do":"sleep","s":0.8}
+{"do":"note","text":"B4 facing. Tab order may depend on where the camera looks. Turn both cameras 180 degrees (Arrow Left x56 at 0.0558 rad per frame is about pi; use scripts/camera_view.py --look-rot 64 on both) and Tab once with the same B2 geometry. Record target ids; a change with facing means the rule is screen-based."}
+{"do":"reset"}

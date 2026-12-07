@@ -30,6 +30,30 @@ pub struct ReferenceMotion {
     pub(crate) advanced: bool,
     hold_updates: u8,
     hold_dt: f32,
+    clock: Option<FrameClock>,
+    batch_key: Option<u128>,
+}
+
+/// The render frame a fixed tick runs inside, as the caller reads it from the app clock.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FrameClock {
+    /// Identifies the frame: equal for every fixed tick the frame runs.
+    pub key: u128,
+    /// Seconds the frame advanced the app clock.
+    pub delta: f64,
+    /// Seconds of one fixed tick.
+    pub step: f64,
+}
+
+/// What a fixed tick owes a frame that ran several of them back to back.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum CatchUp {
+    /// An ordinary frame: the tick stands on its own.
+    None,
+    /// The first tick of a hitch frame carries the whole frame's time and displacement.
+    Lead { ticks: f32, seconds: f64 },
+    /// A later tick of the same hitch frame: the lead tick already did its share.
+    Follow,
 }
 impl Default for ReferenceMotion {
     fn default() -> Self {
@@ -44,6 +68,8 @@ impl Default for ReferenceMotion {
             advanced: false,
             hold_updates: 0,
             hold_dt: STEADY_DT,
+            clock: None,
+            batch_key: None,
         }
     }
 }
@@ -60,6 +86,34 @@ impl ReferenceMotion {
             self.hold_dt
         } else {
             STEADY_DT
+        }
+    }
+
+    /// Records the render frame the next tick runs inside; `None` when the caller has no frame clock.
+    pub fn note_frame(&mut self, clock: Option<FrameClock>) {
+        self.clock = clock;
+    }
+
+    /// Splits a hitch frame's fixed ticks: the reference runs one actor update with a large
+    /// frame delta after a stall, but a fixed-step loop runs the owed ticks back to back, each
+    /// too short to read as a hitch. The first tick takes the frame's whole time instead.
+    pub fn catch_up(&mut self) -> CatchUp {
+        let Some(clock) = self.clock else {
+            return CatchUp::None;
+        };
+        if clock.delta <= HITCH_SECONDS || clock.step <= 0.0 || clock.delta < clock.step * 1.5 {
+            self.batch_key = None;
+            return CatchUp::None;
+        }
+        if self.batch_key == Some(clock.key) {
+            self.active = true;
+            self.advanced = false;
+            return CatchUp::Follow;
+        }
+        self.batch_key = Some(clock.key);
+        CatchUp::Lead {
+            ticks: (clock.delta / clock.step) as f32,
+            seconds: clock.delta,
         }
     }
 

@@ -575,7 +575,9 @@
     "content: Moogle Amplifier status effect 629: gain line and status icon with countdown",
     "content: Gaol 7259 amplifier line text selected by ZoneSubNo overlay in instance 12900"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Moogle Amplifier is status effect 629; Rabao event menus fid 6667 12176-12280; RP lines are Sheol zone text (fid 68536/68537), which LSB cannot serve."
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Moogle Amplifier is status effect 629; Rabao event menus fid 6667 12176-12280; RP lines are Sheol zone text (fid 68536/68537), which LSB cannot serve.",
+   "bundle": "kuluu-next-j5tt",
+   "blocker_note": "Quantity step runs in kuluu-next-j5tt L2 on the 4ce9-w55 qm5 overlay; Mog Segment balance row needs kuluu-next-f6s0.27.10.1; foray and counter stay retail-only"
   },
   {
    "family": "content",
@@ -1192,7 +1194,8 @@
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Treasure Box actors in zones 260-267 with one Talk event each (5004-5007); only generic text 7072. Event bytecode text not decoded.",
    "needs": "kuluu-next-f6s0.27.27.1",
-   "blocker_note": "Eligibility, key use, expiry and rewards are retail-only server behaviour. Open motion paired 2026-12-06; lid close tracked by kuluu-next-8lvn."
+   "blocker_note": "Waits for a Kuluu fix that reaps routine generator hik0 on owner despawn; then kuluu-next-j5tt L4. Eligibility, key use, expiry and rewards stay retail-only server behaviour; lid close tracked by kuluu-next-8lvn.",
+   "bundle": "kuluu-next-j5tt"
   },
   {
    "family": "content",
@@ -1462,7 +1465,8 @@
     "world-render: Valentione dynamic decoration (!synvalentione dyn): red lantern over the Southern San d'Oria stairs (synthetic provider, not LSB-produced behaviour)"
    ],
    "needs": "kuluu-next-f6s0.27.1.1",
-   "blocker_note": "Published Valentione NPC readback is open: reference lists 1 of 6 and Kuluu Tab cannot select them; rerun needs a new lock leg"
+   "blocker_note": "runs in kuluu-next-j5tt L1",
+   "bundle": "kuluu-next-j5tt"
   },
   {
    "confidence": "exists",
@@ -2186,8 +2190,8 @@
     "provider": "synthetic-provider"
    },
    "scorecard_rows": [],
-   "needs": "kuluu-next-yxn4.66",
-   "blocker_note": "The item-list window rows need the 0xD4 sub-case 3 descriptors and the 9512 gate is unidentified."
+   "needs": "kuluu-next-yxn4.106",
+   "blocker_note": "The item-list window rows need the 0xD4 sub-case 3 descriptors and the 9512 gate is unidentified. | survey-131d-w258: the reference item-row presentation has never been observed; kuluu-next-yxn4.106 observes it first, then kuluu-next-yxn4.66 models it."
   },
   {
    "family": "content",

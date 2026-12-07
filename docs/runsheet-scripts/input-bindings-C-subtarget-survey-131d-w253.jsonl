@@ -1,0 +1,117 @@
+# kuluu-next-f6s0.68 sub-target cursor sessions with several candidates and bound Target Cursor keys. Survey survey-131d-w253, 2026-12-06.
+# Class: shared-server pair, mobs pinned per w239. Candidate set is enemy mobs so no third player is needed. A Cure session needs two other players; run it only if a second pair is leased.
+# Run: python3 scripts/pair_drive.py --ref-port P --agent SOCK --key-drive K script docs/runsheet-scripts/input-bindings-C-subtarget-survey-131d-w253.jsonl
+{"do":"note","text":"pre: West Ronfaure, Compact 2 on both. Set it in an earlier Config visit and leave the Misc. 2 cursor on the Key Assignment row (Down to it, capture to confirm) before this sheet, because C uses the later-pass path of to_ka. Bindings default, a job with a damage spell: !changejob WHM 99 and !addspell 23 (Dia, verify the id) on both. Three Forest Hares (or one hare plus two other NO_MOVE mobs) pinned within 12 yalms of the actor and in the camera view, ids recorded in the note. No other player in range for this part."}
+{"do":"reset"}
+{"do":"chat","line":"!zone 100"}
+{"do":"sleep","s":6}
+{"do":"chat","line":"!pos -417 -48 346 100"}
+{"do":"sleep","s":4}
+{"do":"state","side":"ref","path":"entities[name=Forest Hare].pos"}
+{"do":"state","side":"kuluu","path":"entities[name=Forest Hare].pos"}
+{"do":"note","text":"C1 baseline with arrows. No main target. Type /ma \"Dia\" <st>. Kuluu reads input_mode sub_target; the reference shows the blue arrow. Read the arrow position by capture and the first candidate."}
+{"do":"chat","line":"/ma \"Dia\" <st>"}
+{"do":"sleep","s":1.2}
+{"do":"compare","paths":["input_mode","menu"],"require_match":false}
+{"do":"capture","name":"C1-first-candidate","out":"OUT"}
+{"do":"key","keys":["right"]}
+{"do":"sleep","s":0.6}
+{"do":"capture","name":"C1-right-1","out":"OUT"}
+{"do":"key","keys":["right"]}
+{"do":"sleep","s":0.6}
+{"do":"capture","name":"C1-right-2","out":"OUT"}
+{"do":"key","keys":["right"]}
+{"do":"sleep","s":0.6}
+{"do":"capture","name":"C1-right-3-wrap-check","out":"OUT"}
+{"do":"key","keys":["left"]}
+{"do":"sleep","s":0.6}
+{"do":"capture","name":"C1-left-1","out":"OUT"}
+{"do":"key","keys":["up"]}
+{"do":"sleep","s":0.6}
+{"do":"capture","name":"C1-up-1","out":"OUT"}
+{"do":"key","keys":["down"]}
+{"do":"sleep","s":0.6}
+{"do":"capture","name":"C1-down-1","out":"OUT"}
+{"do":"note","text":"C1 end: Escape cancels the sub-target (record input_mode and the chat line). Do not press Enter in this part."}
+{"do":"key","keys":["escape"]}
+{"do":"sleep","s":0.8}
+{"do":"compare","paths":["input_mode","menu"],"require_match":false}
+{"do":"note","text":"C2 bind the four Target Cursor rows. Config > Misc. 2 > Key Assignment > Movement, rows 14 to 17 (Menu/Target Cursor Up, Down, Left, Right, default empty). Down x14 from row 0. Bind T, G, B, M: none is a default Movement key under Compact 2."}
+{"do":"key","keys":["minus"]}
+{"do":"sleep","s":0.8}
+{"do":"wait","side":"ref","expr":"menu==menuwind","timeout":10}
+{"do":"wait","side":"kuluu","expr":"input_mode==menu","timeout":10}
+{"do":"menu_goto","label":"Config","mirror_ref":true}
+{"do":"compare","paths":["cursor.label","menu_stack.depth"],"require_match":false}
+{"do":"key","keys":["enter"]}
+{"do":"sleep","s":0.8}
+{"do":"compare","paths":["menu_stack.depth","cursor.row","cursor.label"],"require_match":false}
+{"do":"capture","name":"nav-config-list","out":"OUT"}
+{"do":"note","text":"LATER PASS. Category and page cursors are remembered: Enter reopens Misc. 2 on the Key Assignment row."}
+{"do":"key","keys":["enter"]}
+{"do":"sleep","s":0.8}
+{"do":"key","keys":["left","left","left"],"gap":0.2}
+{"do":"capture","name":"nav-keyassign-row-at-movement","out":"OUT"}
+{"do":"key","keys":["enter"]}
+{"do":"sleep","s":1.0}
+{"do":"key","keys":["down","down","down","down","down","down","down","down","down","down","down","down","down","down"],"gap":0.2}
+{"do":"capture","name":"C2-row14-before","out":"OUT"}
+{"do":"key","keys":["t"]}
+{"do":"sleep","s":0.4}
+{"do":"key","keys":["down"]}
+{"do":"sleep","s":0.3}
+{"do":"key","keys":["g"]}
+{"do":"sleep","s":0.4}
+{"do":"key","keys":["down"]}
+{"do":"sleep","s":0.3}
+{"do":"key","keys":["b"]}
+{"do":"sleep","s":0.4}
+{"do":"key","keys":["down"]}
+{"do":"sleep","s":0.3}
+{"do":"key","keys":["m"]}
+{"do":"sleep","s":0.4}
+{"do":"capture","name":"C2-four-bound","out":"OUT"}
+{"do":"key","keys":["escape"]}
+{"do":"sleep","s":0.5}
+{"do":"key","keys":["escape"]}
+{"do":"sleep","s":0.5}
+{"do":"key","keys":["escape"]}
+{"do":"sleep","s":0.8}
+{"do":"reset"}
+{"do":"note","text":"C3 repeat C1 with the bound keys in place of the arrows: T up, G down, B left, M right. Read the arrow after each press. Then press the arrows again and note whether they still move the arrow. A bound key that moves the cursor proves the row; a bound key that does nothing records the difference."}
+{"do":"chat","line":"/ma \"Dia\" <st>"}
+{"do":"sleep","s":1.2}
+{"do":"capture","name":"C3-first-candidate","out":"OUT"}
+{"do":"key","keys":["m"]}
+{"do":"sleep","s":0.6}
+{"do":"capture","name":"C3-M-right-1","out":"OUT"}
+{"do":"key","keys":["m"]}
+{"do":"sleep","s":0.6}
+{"do":"capture","name":"C3-M-right-2","out":"OUT"}
+{"do":"key","keys":["b"]}
+{"do":"sleep","s":0.6}
+{"do":"capture","name":"C3-B-left-1","out":"OUT"}
+{"do":"key","keys":["t"]}
+{"do":"sleep","s":0.6}
+{"do":"capture","name":"C3-T-up-1","out":"OUT"}
+{"do":"key","keys":["g"]}
+{"do":"sleep","s":0.6}
+{"do":"capture","name":"C3-G-down-1","out":"OUT"}
+{"do":"key","keys":["right"]}
+{"do":"sleep","s":0.6}
+{"do":"capture","name":"C3-arrow-right-after-bind","out":"OUT"}
+{"do":"key","keys":["escape"]}
+{"do":"sleep","s":0.8}
+{"do":"compare","paths":["input_mode","menu"],"require_match":false}
+{"do":"note","text":"C4 confirm path for the final readback. With the arrow on the second candidate, press Enter and read which mob takes the spell (chat line 'You cast Dia' target text, ref target window). Needs MP; run !heal or rest first."}
+{"do":"chat","line":"/ma \"Dia\" <st>"}
+{"do":"sleep","s":1.2}
+{"do":"key","keys":["right"]}
+{"do":"sleep","s":0.6}
+{"do":"capture","name":"C4-before-enter","out":"OUT"}
+{"do":"key","keys":["enter"]}
+{"do":"sleep","s":1.0}
+{"do":"capture","name":"C4-after-enter","out":"OUT"}
+{"do":"sleep","s":6}
+{"do":"note","text":"C5 restore: Default and Yes in the Key Assignment buttons (A6 steps), Keyboard Size back to the original, then /shutdown."}
+{"do":"reset"}
