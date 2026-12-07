@@ -162,6 +162,8 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
             sub_map: m.sub_map,
         }),
 
+        event_scene_zone: s.event_scene_zone,
+
         mh_2f_unlocked: s.mh_2f_unlocked,
         mh_guest: s.mh_guest,
 
@@ -769,6 +771,8 @@ fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::CutsceneCue {
         Cue::LocalMode { mode } => wire::CutsceneCue::LocalMode { mode },
         Cue::PlayerControl { locked } => wire::CutsceneCue::PlayerControl { locked },
         Cue::HudHide { hide } => wire::CutsceneCue::HudHide { hide },
+        Cue::SceneMapLoad { map } => wire::CutsceneCue::SceneMapLoad { map },
+        Cue::SceneMapRestore => wire::CutsceneCue::SceneMapRestore,
         Cue::ClockHold {
             stop,
             hour,

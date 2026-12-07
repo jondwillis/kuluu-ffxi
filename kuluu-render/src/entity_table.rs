@@ -24,6 +24,9 @@ pub struct EntityRecord {
     /// It replaces the status rule until the event ends: events show `CUTSCENE_ONLY`
     /// actors and hide normal ones without a status change.
     cutscene_shown: Option<bool>,
+    /// Whether a running event draws its own scene map, which leaves this
+    /// spawn out unless the event shows it; see [`EntityTable::set_event_scene`].
+    event_scene: bool,
 }
 
 impl EntityRecord {
@@ -33,6 +36,7 @@ impl EntityRecord {
             dirty: true,
             revealed: entity.status != status_type::CUTSCENE_ONLY,
             cutscene_shown: None,
+            event_scene: false,
         }
     }
 
@@ -75,7 +79,7 @@ impl EntityRecord {
     /// never shown and never drawn (docs/event-mog-house-first-talk-observations.json).
     pub(crate) fn is_revealed(&self) -> bool {
         self.cutscene_shown
-            .unwrap_or(self.revealed && !self.is_disappeared_npc())
+            .unwrap_or(!self.event_scene && self.revealed && !self.is_disappeared_npc())
     }
 
     /// Mobs are left out: their `DISAPPEAR` follows a death, whose fade has its
@@ -99,6 +103,7 @@ pub struct EntityTable {
     live: Vec<u32>,
     self_id: Option<u32>,
     removed_since_drain: HashSet<u32>,
+    event_scene: bool,
 }
 
 impl EntityTable {
@@ -109,7 +114,9 @@ impl EntityTable {
             Some(rec) => rec.update(entity),
             None => {
                 self.live.push(id);
-                self.records.insert(id, EntityRecord::new(entity));
+                let mut record = EntityRecord::new(entity);
+                record.event_scene = self.event_scene && !self.is_self(id);
+                self.records.insert(id, record);
             }
         }
         self.removed_since_drain.remove(&id);
@@ -151,6 +158,23 @@ impl EntityTable {
     pub fn clear_cutscene_shown(&mut self) {
         for record in self.records.values_mut() {
             if record.cutscene_shown.take().is_some() {
+                record.dirty = true;
+            }
+        }
+    }
+
+    /// Records whether a running event draws its own scene map (opcode 0x34).
+    /// While it does, only the local player and the spawns the event shows are
+    /// drawn. The reference draws no Port Bastok entity, the Moogle included,
+    /// over the Ancestry Moogle meadow
+    /// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
+    pub fn set_event_scene(&mut self, active: bool) {
+        self.event_scene = active;
+        let self_id = self.self_id;
+        for (&id, record) in &mut self.records {
+            let hidden = active && self_id != Some(id);
+            if record.event_scene != hidden {
+                record.event_scene = hidden;
                 record.dirty = true;
             }
         }
@@ -198,6 +222,7 @@ impl EntityTable {
         let mut live = Vec::with_capacity(snap.entities.len());
         for e in &snap.entities {
             let mut record = EntityRecord::new(e);
+            record.event_scene = self.event_scene && !self.is_self(e.id);
             if let Some(previous) = self.records.get(&e.id) {
                 record.revealed |= previous.revealed;
                 record.cutscene_shown = previous.cutscene_shown;
@@ -543,5 +568,38 @@ mod tests {
         );
         t.clear_cutscene_shown();
         assert!(!t.get(2).unwrap().is_invisible());
+    }
+
+    /// The Ancestry Moogle scene map draws no Port Bastok spawn; the local
+    /// player and the spawns the event shows stay drawn.
+    #[test]
+    fn an_event_scene_map_hides_zone_spawns_but_not_self_or_shown_actors() {
+        let mut t = EntityTable::default();
+        t.upsert(&ent(1, 0.0));
+        t.upsert(&ent(2, 0.0));
+        t.set_self_id(Some(1));
+        t.changed_ids();
+
+        t.set_event_scene(true);
+        assert!(!t.get(1).unwrap().is_invisible(), "self stays drawn");
+        assert!(t.get(2).unwrap().is_invisible());
+        assert_eq!(t.changed_ids(), vec![2], "consumers must see the change");
+
+        t.upsert(&ent(3, 0.0));
+        assert!(t.get(3).unwrap().is_invisible(), "a new spawn joins the hide");
+        t.apply_snapshot(&SceneSnapshot {
+            entities: vec![ent(1, 0.0), ent(2, 0.0), ent(3, 0.0)],
+            ..Default::default()
+        });
+        assert!(t.get(2).unwrap().is_invisible(), "a full snapshot keeps the hide");
+        assert!(!t.get(1).unwrap().is_invisible());
+
+        t.set_cutscene_shown(2, true);
+        assert!(!t.get(2).unwrap().is_invisible(), "an event show cue wins");
+
+        t.clear_cutscene_shown();
+        t.set_event_scene(false);
+        assert!(!t.get(2).unwrap().is_invisible());
+        assert!(!t.get(3).unwrap().is_invisible());
     }
 }

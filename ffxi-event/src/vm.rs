@@ -3458,7 +3458,15 @@ impl EventVm {
                 // (research/XiEvents/OpCodes/0x0080.md, 0x0076.md).
                 OP_LOADWAIT | OP_TURNCHECK => self.exec_pointer += LOADWAIT_SIZE,
                 OP_TRANSPAR => self.exec_pointer += TRANSPAR_SIZE,
-                OP_MAPLOAD | OP_MAPLOAD_KEEP => self.exec_pointer += MAPLOAD_SIZE,
+                OP_MAPLOAD => {
+                    let map = self.eventgetcode(1);
+                    self.cues.push(EventCue::SceneMapLoad { map });
+                    self.exec_pointer += MAPLOAD_SIZE;
+                }
+                OP_MAPLOAD_KEEP => {
+                    self.cues.push(EventCue::SceneMapRestore);
+                    self.exec_pointer += MAPLOAD_SIZE;
+                }
                 OP_MUSICREADWAIT | OP_YIELD => self.exec_pointer += YIELD_SIZE,
                 // 0x98 yields while the zone is reading ext data; an event
                 // never starts before the zone is resident, so only the
@@ -5934,6 +5942,26 @@ mod tests {
             );
             assert_eq!(e.exec_pointer(), size, "op 0x{op:02X} advanced wrong size");
         }
+    }
+
+    /// 0x34 names the event's scene map by its script operand and 0x35 gives
+    /// the zone back (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
+    #[test]
+    fn map_load_opcodes_emit_scene_map_cues() {
+        let mut data = vec![OP_MAPLOAD];
+        data.extend_from_slice(&744u16.to_le_bytes());
+        data.push(OP_MAPLOAD_KEEP);
+        data.extend_from_slice(&0u16.to_le_bytes());
+        data.push(OP_END);
+        let mut event = vm(data, vec![]);
+        assert_eq!(event.step(), StepResult::Done);
+        assert_eq!(
+            event.take_cues(),
+            [
+                EventCue::SceneMapLoad { map: 744 },
+                EventCue::SceneMapRestore
+            ]
+        );
     }
 
     #[test]

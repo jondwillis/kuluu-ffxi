@@ -63,6 +63,19 @@ pub fn is_moghouse_model_file(file_id: u32) -> bool {
         .any(|&(_, file)| file == file_id)
 }
 
+/// The model DAT of `zone_id` by the zone-id file formula alone, with no
+/// zone-table membership check. Event scene maps name zones the server never
+/// lists, such as the zone-300 model the Ancestry Moogle scene draws
+/// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
+pub fn zone_model_dat_file_id(zone_id: u16) -> u32 {
+    let id = u32::from(zone_id);
+    if zone_id < ZONE_DAT_THRESHOLD {
+        id + ZONE_DAT_LO_OFFSET
+    } else {
+        id + ZONE_DAT_HI_OFFSET
+    }
+}
+
 /// The single render key: which MZB DAT file the client should draw. The Mog House
 /// interior model (when the player is in one) overrides the surrounding city's zone
 /// DAT — inside the MH the server keeps `zone_id` equal to the city.
@@ -223,6 +236,8 @@ mod tests {
         assert_eq!(effective_zone_dat_file_id(Some(230), None), Some(330));
         assert_eq!(effective_zone_dat_file_id(None, Some(617)), Some(83808));
         assert_eq!(effective_zone_dat_file_id(None, None), None);
+        assert_eq!(zone_model_dat_file_id(300), 83935);
+        assert_eq!(zone_model_dat_file_id(230), 330);
     }
 
     #[test]

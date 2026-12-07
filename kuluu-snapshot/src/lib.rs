@@ -197,7 +197,8 @@ pub use self_chat::*;
 // v112: ChatLine.relation - the actor relation of a third-party hit or miss line (modes 40 and 41).
 // v113: ViewerEvent::ActorMagicCast - a server-started cast animation (s2c 0x03A).
 // v114: DialogState.item_rows - the item of each row of an item-aware event query.
-pub const PROTOCOL_VERSION: u32 = 114;
+// v115: SceneSnapshot.event_scene_zone and CutsceneCue::SceneMapLoad/SceneMapRestore (0x34/0x35).
+pub const PROTOCOL_VERSION: u32 = 115;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1421,6 +1422,11 @@ pub struct SceneSnapshot {
     /// the surrounding city); the renderer must re-key zone resources on it.
     #[serde(default)]
     pub myroom: Option<MyRoom>,
+
+    /// `Some(zone)` while a running event shows its own scene map (opcode 0x34):
+    /// the zone whose model DAT is drawn in place of the current zone's.
+    #[serde(default)]
+    pub event_scene_zone: Option<u16>,
 
     /// Self actor expansion bit0 from CharSync, used for Safe2 selection.
     /// Unknown after context loss until a fresh local actor update.
@@ -2823,6 +2829,12 @@ pub enum CutsceneCue {
         #[serde(default)]
         day_from_epoch: Option<u32>,
     },
+    /// 0x34: the event shows its own scene map in place of the zone. The
+    /// operand is kept; the geometry is the zone-300 model for operand 744
+    /// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
+    SceneMapLoad { map: u16 },
+    /// 0x35: the zone map the event replaced comes back.
+    SceneMapRestore,
     /// Put the target on or off a mount. `status_event` is the `GameStatus`
     /// value the script writes; `mount_id` is carried only by the non-chocobo
     /// mount cases.
@@ -3584,6 +3596,7 @@ mod tests {
                 model: 257,
                 sub_map: 0,
             }),
+            event_scene_zone: None,
             mh_2f_unlocked: None,
             mh_guest: None,
             sub_area: None,
@@ -4288,6 +4301,7 @@ mod tests {
             "self_mount",
             "self_casting",
             "myroom",
+            "event_scene_zone",
             "mh_2f_unlocked",
             "mh_guest",
             "sub_area",
@@ -4481,7 +4495,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

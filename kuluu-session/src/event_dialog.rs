@@ -1673,6 +1673,8 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::LocalMode { mode } => CutsceneCue::LocalMode { mode },
         EventCue::PlayerControl { locked } => CutsceneCue::PlayerControl { locked },
         EventCue::HudHide { hide } => CutsceneCue::HudHide { hide },
+        EventCue::SceneMapLoad { map } => CutsceneCue::SceneMapLoad { map },
+        EventCue::SceneMapRestore => CutsceneCue::SceneMapRestore,
         EventCue::ClockHold {
             stop,
             hour,

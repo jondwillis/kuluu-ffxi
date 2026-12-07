@@ -462,6 +462,11 @@ pub struct CharStatsRaw {
     pub exemplar_next: u32,
 }
 
+/// The zone model an event scene map (opcode 0x34) shows. The reference loads
+/// the zone-300 model for operand 744 and ignores the operand for geometry
+/// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
+const EVENT_SCENE_MAP_ZONE: u16 = 300;
+
 /// s2c 0x00A myroom cluster; present only while inside a Mog House. `model`
 /// is an interior model id, not a zone id
 /// (vendor/server/src/map/packets/s2c/0x00a_login.cpp GetMogHouseModelID).
@@ -805,6 +810,11 @@ pub struct SessionState {
 
     #[serde(default)]
     pub myroom: Option<MyRoomInfo>,
+
+    /// The zone whose model an event scene map (opcode 0x34) shows in place of
+    /// the current zone's. Cleared by 0x35, event end and zone change.
+    #[serde(default)]
+    pub event_scene_zone: Option<u16>,
 
     /// `SubMapNumber` the server reported in 0x00A LOGIN
     /// (`PChar->loc.boundary`): which sub-area interior the character is
@@ -1493,6 +1503,12 @@ pub enum CutsceneCue {
         #[serde(default)]
         day_from_epoch: Option<u32>,
     },
+    /// 0x34: the event shows its own scene map in place of the zone. The
+    /// operand is kept; the geometry is the zone-300 model for operand 744
+    /// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
+    SceneMapLoad { map: u16 },
+    /// 0x35: the zone map the event replaced comes back.
+    SceneMapRestore,
     Mount {
         target: CutsceneActor,
         status_event: u8,
@@ -2351,6 +2367,7 @@ impl SessionState {
                 self.zone_id = if *to == 0 { None } else { Some(*to) };
 
                 self.myroom = *myroom;
+                self.event_scene_zone = None;
                 self.mog_zone_flag = *mog_zone_flag;
                 // Invalidate access conservatively; reference transition behavior remains unverified.
                 // Legacy inventory caches retain their existing lifecycle,
@@ -3525,7 +3542,6 @@ impl SessionState {
             AgentEvent::EventStart { .. }
             | AgentEvent::KeyRotated { .. }
             | AgentEvent::CutsceneStarted { .. }
-            | AgentEvent::CutsceneCue { .. }
             | AgentEvent::MapOpen { .. }
             | AgentEvent::MapMarkerPlaced { .. }
             | AgentEvent::MapClosed => false,
@@ -3554,9 +3570,19 @@ impl SessionState {
                 entity.look = look;
                 true
             }
+            AgentEvent::CutsceneCue { cue } => match cue {
+                CutsceneCue::SceneMapLoad { .. } => {
+                    let changed = self.event_scene_zone != Some(EVENT_SCENE_MAP_ZONE);
+                    self.event_scene_zone = Some(EVENT_SCENE_MAP_ZONE);
+                    changed
+                }
+                CutsceneCue::SceneMapRestore => self.event_scene_zone.take().is_some(),
+                _ => false,
+            },
             AgentEvent::CutsceneEnded => {
-                let changed = self.cs_mount_armed;
+                let changed = self.cs_mount_armed || self.event_scene_zone.is_some();
                 self.cs_mount_armed = false;
+                self.event_scene_zone = None;
                 changed
             }
             AgentEvent::EventDialog { dialog } => {

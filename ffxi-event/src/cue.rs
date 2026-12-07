@@ -404,6 +404,13 @@ pub enum EventCue {
     /// 0x67/0x68 HIDE_HUD/SHOW_HUD: hide or show the entire HUD UI for the
     /// rest of the cutscene (research/XiEvents/OpCodes/0x0067.md, 0x0068.md).
     HudHide { hide: bool },
+    /// 0x34 map load: show the event's own scene map in place of the zone
+    /// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
+    /// `map` is the script operand; the reference loads the zone-300 model for
+    /// operand 744 and uses the operand only as an area parameter set.
+    SceneMapLoad { map: u16 },
+    /// 0x35 map load keeping state: reload the zone map the event replaced.
+    SceneMapRestore,
     /// 0x77/0x78/0xA9/0xC9 game-clock holds: hold the clock at Vana'diel hour
     /// `hour`, minute `minute`, on Vana day `day_from_epoch` from the calendar
     /// epoch when set (else the current day), or release it back to server

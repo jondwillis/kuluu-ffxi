@@ -3448,6 +3448,36 @@ fn legacy_clock_hold_event_uses_hour_only_defaults() {
     ));
 }
 
+/// 0x34 shows the zone-300 scene map and 0x35, event end and a zone change
+/// each give the zone back.
+#[test]
+fn event_scene_map_tracks_load_restore_end_and_zone_change() {
+    let load = AgentEvent::CutsceneCue {
+        cue: CutsceneCue::SceneMapLoad { map: 744 },
+    };
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&load));
+    assert_eq!(s.event_scene_zone, Some(300));
+    assert!(!s.apply_event(&load), "a repeat load changes nothing");
+    assert!(s.apply_event(&AgentEvent::CutsceneCue {
+        cue: CutsceneCue::SceneMapRestore
+    }));
+    assert_eq!(s.event_scene_zone, None);
+
+    s.apply_event(&load);
+    s.apply_event(&AgentEvent::CutsceneEnded);
+    assert_eq!(s.event_scene_zone, None);
+
+    s.apply_event(&load);
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(236),
+        to: 237,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert_eq!(s.event_scene_zone, None);
+}
+
 /// A session holding an NPC frame, vendor stock, and an owned pet index.
 fn session_with_zone_scoped_interactions() -> SessionState {
     let mut s = SessionState::default();
