@@ -767,7 +767,7 @@
    "scenario": "Gamepad: no pad button writes a screenshot file in the reference; Kuluu right trigger writes screenshot-N.png",
    "status": "different",
    "bead": "kuluu-next-f6s0.68.4",
-   "reason_class": "undecided",
+   "reason_class": "needs-fix",
    "reason": "All 13 virtual pad buttons pressed on both. Reference wrote no image file and no chat line (its pad Take Screenshot function opens the soft keyboard and no default button reaches it). Kuluu right_trigger wrote screenshot-N.png on each press. Heal readback still waits on kuluu-next-f6s0.68.9.",
    "family": "input",
    "identity": "november",
