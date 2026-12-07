@@ -1,0 +1,14 @@
+{
+ "name": "vanabout-vbd-detail-noprompt-ref",
+ "specs": [
+  "menu_stack.levels[2].row"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "ref recorded cc5-p12 f6s0.21.4.7: VBD row (Domain Invasion) Enter opens a prompt-less detail; ref stack depth 3 (no prompt level), Kuluu adds a level",
+ "recorded_at": 1796627467,
+ "ref": {
+  "menu_stack.levels[2].row": 7
+ },
+ "ref_missing": []
+}

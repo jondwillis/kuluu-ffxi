@@ -2061,20 +2061,19 @@
    "scenario": "Mhaura Laughing Bison ferry sign board and its name label",
    "status": "different",
    "bead": "kuluu-next-fk50.110",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g10-mhaura-sign; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "evidence": "docs/retrial-fk50110-f6s0214-7-implement-cc5-p12-20261207.json; docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g10-mhaura-sign; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
    "identity": "november",
-   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Reference draws the hanging sign board with the label 'Laughing Bison'; Kuluu draws neither at any of the four boundary captures.",
+   "reason": "implement-cc5-p12 2026-12-07: pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 5b8c09bf7451ea73, synthetic provider local slot 1 (not LSB-produced behaviour). Board, bracket and Galka now drawn as in the reference (fix a8e5c1d6). The name label differs: the reference anchors 'Laughing Bison' at the Galka head (joint 28), Kuluu at the board centre (root anchor), about 50 px higher at the same zoom. Needs the nameplate anchor fix.",
    "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
    "scenario": "Mhaura Laughing Bison sign face flips at 08:00, 12:00 and 16:00 Vana",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-fk50.110",
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g10-mhaura-sign; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "evidence": "docs/retrial-fk50110-f6s0214-7-implement-cc5-p12-20261207.json; docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g10-mhaura-sign; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
    "identity": "november",
-   "reason": "survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour): Reference: blue tile face (sub 0) and beige knot face (sub 1), flip 2.6-4 s after 08:00, 12:00 and 16:00, with one edge-on frame. Kuluu has no sign to flip.",
-   "reason_class": "needs-fix"
+   "reason": "implement-cc5-p12 2026-12-07: pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 5b8c09bf7451ea73, synthetic provider local slot 1 (not LSB-produced behaviour). Both show the blue tile face at 14:17 and flip to the beige knot face by 16:12, board turned 180 degrees toward the camera with the notch on the same side (joint 83). The reference's 2.6-4 s delay and edge-on frame were not re-timed."
   },
   {
    "family": "world-render",

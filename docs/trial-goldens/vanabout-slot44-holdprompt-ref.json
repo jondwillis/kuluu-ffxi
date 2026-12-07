@@ -1,0 +1,18 @@
+{
+ "name": "vanabout-slot44-holdprompt-ref",
+ "specs": [
+  "menu_stack.depth",
+  "menu_stack.top.row",
+  "menu_stack.top.length"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "ref recorded cc5-p12 f6s0.21.4.7: hold prompt first frame",
+ "recorded_at": 1796627332,
+ "ref": {
+  "menu_stack.depth": 4,
+  "menu_stack.top.row": 1,
+  "menu_stack.top.length": 2
+ },
+ "ref_missing": []
+}

@@ -1,0 +1,30 @@
+{
+ "date": "2026-12-07",
+ "worker": "implement-cc5-p12",
+ "beads": ["kuluu-next-fk50.110", "kuluu-next-f6s0.21.4.7"],
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "server": "local lock server slot 1 (JonathaMini8044), fixtures roe-plaudits-0x110 and roe-activelog-0x111-slots-43-62 injected by GM line, !gotoid 17797183 at Mhaura",
+  "reference": "pin 4cb22de1, baseline profile, game 30261102_0, --reference-root reference/xi-on-anything, char Surveyref",
+  "kuluu": "target/debug/kuluu sha256 5b8c09bf7451ea73 (built after 5e78e28a's alpha-test change a8e5c1d6 and d2087929), char Surveynat; sign group --graphics-profile saved, Vana'Bout group minimal-ui (baseline menu profile, Standard keyboard)",
+  "evidence_frames": "build/implement-cc5-p12/cap (not tracked): g10j_ref/kuluu.png (14:17 Vana), t2_ref/kuluu.png (16:12), s44, hp, hn2/hn3/hn4, vbd3, vbdE"
+ },
+ "fk50_110_mhaura_sign": {
+  "setup": "both clients !gotoid 17797183 (heading 128 on both), camera look-rot 0 (camera_view.py, Kuluu distance 6, reference start-rot 128), pitch 0.1",
+  "board_drawn": "Kuluu now draws the hanging board with bracket and the Galka body at the NPC root, as the reference does (the alpha-test fix lets the kanban texture pass).",
+  "face_and_facing": "Both show the blue tile face at 14:17 and the beige knot face at 16:12, face toward the camera on the -x side, notch on the left for blue and on the right for beige (joint 83 flip matches). Board position over the Galka and bracket match.",
+  "nameplate_anchor": "DIFFERENT. Reference puts 'Laughing Bison' at the Galka's head, left of the board (x about 350 px, y about 140 px, 50 px above the Galka head at 190 px). Kuluu puts it at the board centre (x about 650 px, y about 137 px, 100 px above the Galka head), which is the root anchor. Reference anchor is joint 28 (Galka chain), as the research predicted.",
+  "scoring": "board row stays different (needs-fix, label anchor); face flip row matched"
+ },
+ "f6s0_21_4_7_vanabout": {
+  "walk": "Commands, minus for page 2, Quests, Down x4, Vana'Bout, Enter, Down to slot 44 Here We Go Again (VB).",
+  "slot44_detail": "State depth 4, row 0, length 2 on both. Text, 2/1, rewards, Not Repeatable and Yes/No cursor Yes match. Still differing: the star icon prints as two glyph boxes in Kuluu (fix WIP, not on main), Kuluu's header strip says 'Remove objective?' where the reference says 'RoE', and the detail layout is two columns in the reference.",
+  "hold_prompt_first_frame": "Enter on Yes: state depth 4, row 1 (cursor on No), length 2 on both; text matches.",
+  "hold_no": "REFERENCE CORRECTION. Enter on No in the hold prompt closes the prompt and keeps the detail drawn; the menu stack drops to the list level (depth 3, row 1, length 10). Three reads over 5 s and a capture show no Remove objective? prompt. A second Enter reopens Remove objective? with cursor Yes. This contradicts the 7bb2-p2 note ('returns to Remove objective? with cursor Yes') that rows and d2087929 followed. Kuluu returns to Remove objective? (depth 4). The hold-No row is different again.",
+  "escape_on_prompt": "Reference: Escape on Remove objective? closes only the prompt (detail stays, list level focused, a Down press is not reflected); a second Escape closes the detail and the list cursor returns to the detail's row. Kuluu: one Escape closes prompt and detail together.",
+  "vbd_detail": "Domain Invasion (VBD), row 7: reference opens a prompt-less detail (stack depth 3). Kuluu opens the same text with no prompt (depth 4 with an extra empty level). Text matches.",
+  "enter_on_promptless_detail": "Reference: Enter does nothing. The detail stays and the stack does not change (depth 3, row 7). Kuluu: Enter closes the detail to the list.",
+  "goldens": "Replaced docs/trial-goldens/kuluu-vanabout-*.json (hand-written) with goldens recorded by pair_drive from the reference: vanabout-slot44-removeprompt-ref, vanabout-slot44-holdprompt-ref, vanabout-slot44-holdno-closes-prompt-ref, vanabout-vbd-detail-noprompt-ref. The first two pass on Kuluu; hold-No fails on Kuluu (depth 3 vs 4); the VBD golden holds only the list cursor row because the stacks differ in shape. The older -7bb2-p2 goldens hold stale reference reads (depth 1, titles) and are superseded.",
+  "not_done": "400 ms hold on Yes with a packet tap (row left missing); star glyph retrial after the fix lands."
+ }
+}
