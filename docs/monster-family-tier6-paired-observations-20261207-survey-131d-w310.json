@@ -1,0 +1,65 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.19",
+  "kuluu-next-w7r7.39",
+  "kuluu-next-w7r7.12"
+ ],
+ "actor": "survey-131d-w310",
+ "recorded": "2026-12-07",
+ "label": "synthetic provider via synmob (local slot 1; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, build/reference-november, control port 54399",
+  "kuluu": "target/debug/kuluu --graphics-profile saved --keyboard Compact2, key-drive 59399",
+  "accounts": "local slot 1 accounts xssv3ref1114 (Surveythrr) and xssv3nat1114 (Surveythrn)"
+ },
+ "method": "Recipe of survey-131d-w306 (docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json): synmob in Cirdas Caverns (270) changed with --no-restart per model, both clients hop 230 then 270, HP mod 30000, !synmob, motion_trace.py on the mob id, 5 idle captures, setHP(0), 13 death captures to about 25 s. Holds: most legs at 0 extra yalms; tren 389 and 2876 at 9, joke 2094, hora 1124 and moru 380/382 re-run at 10 yalms so the grey Synmob nameplate stays in frame for the death rows. A first batch at 6 to 7 yalms returned a stale Kuluu frame and was discarded and re-run. Distances of 5 and 8 put the two cameras in different places and were not used as evidence.",
+ "tier6_and_sibling_rows": {
+  "tren (model 389) (group 155) | model": "matched",
+  "tren (model 389) (group 155) | death": "different (w7r7.18)",
+  "tren (model 2876, winter treant) (group 155) | model": "matched",
+  "tren (model 2876, winter treant) (group 155) | death": "different (w7r7.18)",
+  "moru (model 380) (group 153) | model": "matched",
+  "moru (model 380) (group 153) | death": "different (w7r7.18)",
+  "moru (model 382, red morbol) (group 153) | model": "matched",
+  "moru (model 382, red morbol) (group 153) | death": "different (w7r7.18)",
+  "uzak (model 1107) (group 292) | model": "different (w7r7.19)",
+  "uzak (model 1107) (group 292) | death": "different (w7r7.18)",
+  "vaz (model 1119, seether) (group 294) | model": "different (w7r7.19)",
+  "vaz (model 1119, seether) (group 294) | death": "different (w7r7.19, w7r7.18)",
+  "vaz (model 3624) (group 294) | model": "different (w7r7.19)",
+  "vaz (model 3624) (group 294) | death": "different (w7r7.19, w7r7.18)",
+  "utur (model 1130, gorger) (group 296) | model": "different (w7r7.19)",
+  "utur (model 1130, gorger) (group 296) | death": "different (w7r7.18)",
+  "kani (model 359, carrier crab) (group 145) | model": "matched",
+  "kani (model 359, carrier crab) (group 145) | death": "different (w7r7.18)",
+  "kani (model 2872) (group 145) | model": "matched",
+  "kani (model 2872) (group 145) | death": "different (w7r7.18)",
+  "kani (model 2874) (group 144) | model": "matched",
+  "kani (model 2874) (group 144) | death": "different (w7r7.18)",
+  "joke (model 2094) (group 476) | model": "different (w7r7.39)",
+  "joke (model 2094) (group 476) | death": "different (w7r7.18)",
+  "hora (model 1124, thinker) (group 295) | model": "different (w7r7.19)",
+  "hora (model 1124, thinker) (group 295) | death": "different (w7r7.18)",
+  "utur (model 1135, craver) (group 297) | model": "different (w7r7.19)",
+  "kotr (model 393, sapling) (group 156) | model": "matched",
+  "kotr (model 393, sapling) (group 156) | death": "different (w7r7.18)",
+  "eys (model 385, hecteye) (group 154) | model": "matched"
+ },
+ "goldens": "Each leg after the golden step was added ran `pair_drive.py golden monster-tier6-w310-<tag>-model --path entities[id=N].name --path entities[id=N].model.look --path entities[id=N].anim_set --loose` with both clients attached: eys385, hora1124r, joke2094r, kani2874, kotr393, moru380r, moru382r in docs/trial-goldens. name agrees on both sides. model.look reads all zeros on the reference side (reference model readback is unchecked, kuluu-next-0bcz) and [model] on Kuluu; anim_set is null on Kuluu for a mob. So the goldens record the reference entity but cannot decide the rows; the rows rest on frames and motion_trace clip starts. Legs before the golden step (tren, uzak, vaz, kani 359 and 2872, utur 1130) have no golden.",
+ "unscored": {
+  "chase-in": "synmob attacks at once",
+  "forced skill": "not run",
+  "random attack choice": "at* clip choice varies between clients over few samples and is not scored",
+  "nameplate": "checked on frames death3 to death12 only where the Synmob label was in frame"
+ },
+ "notes": [
+  "utur 1135 (group 297) has a model row only: the nameplate was out of frame at 0, 5, 8 and 10 yalms (tall body), so no death row is recorded. eys 385 (group 154) likewise has a model row only.",
+  "uzak 1107, vaz 1119 and 3624, utur 1130 and 1135 and hora 1124 show Kuluu drawing a dark blue iridescent curved blade (vaz 3624 a crystal spike burst) the reference does not; this is the existing kuluu-next-w7r7.19 (blue ice-spike crystals around Wanderer and Seether). The existing Bead covers these seven models; no new Bead was filed.",
+  "joke 2094 draws a flat white oval beside the lower body in Kuluu only (kuluu-next-w7r7.39).",
+  "Corpse removal timing was equal in both clients on every leg (both bodies gone by death6 to death12), so no row cites kuluu-next-w7r7.12; the a309 patch for w7r7.12 on the stea, ivyt, wind and snow rows was applied to the committed blob only."
+ ],
+ "not_run": "the other unrun variants of tren 155 (389 done, 391, 394, 2877 to 2879), moru 153 (381), uzak 292, vaz 294, utur 296 and 297, kani 145 and 144, joke 476, and tier 6 groups sabo 150, ghos 149, coel 141, liza 134, gole 124, bomb 117, bat 98, ahri 102, para 110, wyve 129, tige 125 and the rest of the 123"
+}
