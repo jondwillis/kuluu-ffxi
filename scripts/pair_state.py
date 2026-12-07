@@ -13,6 +13,8 @@ Both sides map into one schema, so one path reads the same on each:
             and "not_exposed" in the server fields (it applies 0x057 but no query reports it)
   actors    [{"index", "flags", "event_bit", "words", "floor_snap_hold"}]  reference, loaded slots;
             Kuluu rows carry "not_modelled" in every flag field
+  clock_hold {"active", "override_ticks", "hour", "minute"}  held scene clock; override_ticks is 1/60 Vana-second
+            since midnight, -1 when the clock runs; Kuluu adds "origin" (cutscene, debug_row, ...)
   recasts   {"spells": [{"id","remaining_seconds"}], "abilities": [...]}  running timers, sorted by id
 
 The reference menu_stack comes from reference_menu.py, which owns the window-manager addresses and
@@ -29,7 +31,7 @@ reference_readback.py, which owns the guest addresses and the code-signature che
 A query the client lacks raises SceneUnavailable, which pair_drive reports as a drive error.
 """
 
-SECTIONS = ("entities", "chat", "config", "menu_stack", "cursor", "recasts", "effect_draws", "sun_screen", "env", "actors")
+SECTIONS = ("entities", "chat", "config", "menu_stack", "cursor", "recasts", "effect_draws", "sun_screen", "clock_hold", "env", "actors")
 CHAT_LINES = 50
 ENTITY_RADIUS = 50
 ENTITY_LIMIT = 200
@@ -342,6 +344,20 @@ def ref_sun_screen(call, pin=None):
         raise SceneUnavailable(f"reference sun readback failed: {err}") from err
 
 
+def ref_clock_hold(call, pin=None):
+    """The scene clock hold from the sun readback's clock_override_ticks (-1 = none).
+
+    The reference stores ticks only, so hour and minute derive from them: 1/60 Vana-second since midnight.
+    """
+    ticks = ref_sun_screen(call, pin).get("clock_override_ticks")
+    if not isinstance(ticks, int) or isinstance(ticks, bool):
+        raise SceneUnavailable(f"reference clock_override_ticks unreadable: {ticks!r}")
+    held = ticks >= 0
+    minutes = ticks // 3600
+    return {"active": held, "override_ticks": ticks,
+            "hour": minutes // 60 % 24 if held else None, "minute": minutes % 60 if held else None}
+
+
 def ref_env(call, pin=None):
     """The scene wind pair, its event save slot and the weather, read through reference_readback.
 
@@ -373,7 +389,7 @@ def ref_actors(call, pin=None):
 
 REF_READERS = {"entities": ref_entities, "chat": ref_chat, "config": ref_config,
                "menu_stack": ref_menu_stack, "cursor": ref_cursor, "recasts": ref_recasts,
-               "effect_draws": ref_effect_draws, "sun_screen": ref_sun_screen,
+               "effect_draws": ref_effect_draws, "sun_screen": ref_sun_screen, "clock_hold": ref_clock_hold,
                "env": ref_env, "actors": ref_actors}
 
 
@@ -477,6 +493,14 @@ def kuluu_sun_screen(query):
     return out
 
 
+def kuluu_clock_hold(query):
+    """The harness-only clock_hold reply: active, origin, hour, minute and override_ticks (-1 = none)."""
+    reply = query("clock_hold")
+    if reply.get("status", "ok") != "ok":
+        raise SceneUnavailable(f"Kuluu clock_hold query status {reply.get('status')!r}")
+    return {k: reply.get(k) for k in ("active", "origin", "hour", "minute", "override_ticks")}
+
+
 NOT_MODELLED = "not_modelled"
 # Kuluu holds the state, but no key-drive query reports it, so a pair cannot read it yet.
 NOT_EXPOSED = "not_exposed"
@@ -514,7 +538,7 @@ def kuluu_actors(query):
 
 KULUU_READERS = {"entities": kuluu_entities, "chat": kuluu_chat, "config": kuluu_config,
                  "menu_stack": kuluu_menu_stack, "cursor": kuluu_cursor, "recasts": kuluu_recasts,
-                 "effect_draws": kuluu_effect_draws, "sun_screen": kuluu_sun_screen,
+                 "effect_draws": kuluu_effect_draws, "sun_screen": kuluu_sun_screen, "clock_hold": kuluu_clock_hold,
                  "env": kuluu_env, "actors": kuluu_actors}
 
 

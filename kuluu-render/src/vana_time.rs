@@ -172,6 +172,17 @@ impl VanaClock {
             .or(self.hold_origin)
     }
 
+    /// The held Vana'diel time of day as `(hour, minute, ticks)` while [`Self::is_frozen`].
+    /// `ticks` counts 1/60 Vana-second since midnight, the unit of the title scene clock
+    /// ([`Self::set_title_time`]). `None` while the clock runs.
+    pub fn held_time_of_day(&self) -> Option<(u32, u32, u64)> {
+        let held = self.title_at_earth_unix.or(self.frozen_at_earth_unix)?;
+        let into_day = (held - EARTH_EPOCH_UNIX as f64).rem_euclid(EARTH_SECS_PER_VANA_DAY as f64);
+        let ticks = (into_day * 1500.0).round() as u64;
+        let minutes = (into_day * 25.0 / 60.0) as u32;
+        Some((minutes / 60 % 24, minutes % 60, ticks))
+    }
+
     /// The derived state of the debug menu's forced-time row: on exactly while
     /// a debug-row hold is current, so any event that replaces or releases the
     /// hold turns the row off without a parallel flag.
