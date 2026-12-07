@@ -315,7 +315,7 @@
     "provider": "client-local"
    },
    "feature_id": "input.key-assignment-assignable-keys-beyond-le-ab8100",
-   "needs": "kuluu-next-f6s0.68.11 (key-drive key names for semicolon, backslash, quote, backtick, Insert) for the Kuluu half of that branch"
+   "needs": "kuluu-next-f6s0.68.11"
   },
   {
    "family": "input",
