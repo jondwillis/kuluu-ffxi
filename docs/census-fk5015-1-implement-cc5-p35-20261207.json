@@ -1,0 +1,21 @@
+{
+ "actor": "implement-cc5-p35",
+ "date": "2026-12-07",
+ "bead": "kuluu-next-fk50.15.1",
+ "label": "synthetic provider local slot 0 (not LSB-produced behaviour)",
+ "result": "05:00 Lower Jeuno lamp turn-off leg paired: matched",
+ "identity": "reference/xi-on-anything via --reference-root (pin 4cb22de1), game 30261102_0, baseline profile; Kuluu target/debug/kuluu built 2026-12-07 10:30 (contains 4c3d70aa and 7cef3407), --graphics-profile saved --menu-profile baseline, 1280x720; characters Surveyfour (ref) and Surveyfoun (Kuluu), local-slot accounts xssv4ref1114 and xssv4nat1114",
+ "fixture": "Lower Jeuno (245) lamp _l11 id 17780892 at (-9.631, 13.43, -1.2). Characters on separate points 6 yalms south of the lamp (ref -11.6,7.43; Kuluu -7.6,7.43). Camera pitch 0.25, standoff 4 on both (ref closed loop with FFXI_MOTIONLOG; Kuluu readback pitch -0.304 clamped). The task asked for about 3 yalms; at 3 yalms the pitch clamp cut off the lamp head, so 6 yalms was used.",
+ "source_rule": "LSB Lower_Jeuno/Zone.lua onGameHour: hour 5 calls xi.quest.communityServiceCleanup, which sets CLOSE_DOOR (9) on STREETLAMP_OFFSET+0..11. Lamps are lit (OPEN_DOOR, 8) only by the Community Service quest, so the lamp was lit with !exec setAnimation(8) before the leg.",
+ "steps": [
+  "Forward !addtime 537 (server Vana 17:00 -> 18:07, no backward jump), lamp anim 9 dark in both by day and dusk.",
+  "!exec setAnimation(8) on 17780892, re-zone both with !pos so the client clock reads night (HUD 19:25). Reference glass lit pale yellow; Kuluu glass lit tan with wall halo. Server anim 8 in the Kuluu entity table.",
+  "Anim 9 control: reference glass dark; Kuluu glass dim. Restored 8 and waited 8 s.",
+  "Started a paired capture loop, then one forward !addtime 1758 (Vana 05:00 minus 6 minutes). Server anim read back 9 afterwards."
+ ],
+ "observation": "Paired frames f00 to f23 (build/implement-cc5-p35/seq, contact sheets build/implement-cc5-p35/cap/sheet_ref.png and sheet_kul.png). f00 to f02 are lit in both clients (ref glass yellow with light cone, Kuluu glass tan with warm halo). f03 and every later frame are dark in both, with the warm halo gone. The flip lies between f02 (t_mid 7413245.2) and f03 (7413251.8) in both clients, so it falls in the same 6.6 s capture interval.",
+ "limits": "Capture cadence was 0.15 to 0.5 fps at the flip (host load 50), not 2 fps, and the window opened at about Vana 04:54 so the first 12 s were not at 04:58. The flip time resolves only to the capture interval. Client HUD clocks do not follow !addtime (they read the clock at zone-in); the lamp change is a server animation update and does not depend on it. Glass colour differs (reference pale yellow, Kuluu tan) and is covered by the fk50.98 row. No golden: pair_drive golden reads state paths and lamp lit state has none.",
+ "no_new_defect": "p33 recorded Kuluu glass dark at anim 8. The crops here show lit tan glass at anim 8 and a halo that follows the flip, so no new needs-fix Bead was filed. Earlier dark readings were wide crops with the lamp head near the frame edge.",
+ "rows": ["world-render: Lower Jeuno streetlamp turns off at the 05:00 Vana hour trigger"],
+ "cleanup": "see Bead comment"
+}

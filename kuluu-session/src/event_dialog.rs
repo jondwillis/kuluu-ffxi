@@ -1371,7 +1371,17 @@ impl DialogSession {
     ) -> Option<(String, Option<u8>)> {
         self.ensure_strings(zone);
         let dat = self.strings.as_ref()?;
-        let shape = |index: usize| dat.menu(index).is_none().then(|| dat.param_slots(index))?;
+        let shape = |index: usize| {
+            if dat.menu(index).is_some() {
+                return None;
+            }
+            let slots = dat.param_slots(index)?;
+            Some(if dat.has_unmodelled_code(index) {
+                UNMODELLED_SHAPE
+            } else {
+                slots
+            })
+        };
         let skew = self.skew.entry(zone).or_default();
         let index = match resolve_shaped_index(&shape, skew, mes_num, supplied_param_slots(nums)) {
             Some((index, delta)) => {
@@ -2138,6 +2148,11 @@ fn supplied_param_slots(nums: &[i32]) -> u32 {
     }
     mask
 }
+
+/// The shape of an entry with a code this client does not decode. It may read
+/// any slot, so it holds every packet and fits none: the wire index stands
+/// instead of moving to a neighbour that happens to read the filled slots.
+const UNMODELLED_SHAPE: u32 = u32::MAX;
 
 fn apply_skew(mes_num: u16, delta: i32) -> Option<usize> {
     usize::try_from(i64::from(mes_num) + i64::from(delta)).ok()
@@ -3699,6 +3714,33 @@ mod zone_text_skew_tests {
                 Some((usize::from(leak), 0))
             );
         }
+    }
+
+    /// Mog Garden 7592 is `GIL:` plus an unmodelled `7F B4`; 7593 reads slot 0.
+    /// The message fills slot 0, yet the wire entry stands.
+    const MOG_GARDEN_BLOCK: (usize, &[u32]) = (
+        7591,
+        &[
+            NONE,             // 7591 control: reads nothing
+            UNMODELLED_SHAPE, // 7592 GIL:{Auto:180}
+            ITEM,             // 7593 (F)NextIdx: {Num:0}
+        ],
+    );
+
+    #[test]
+    fn an_entry_with_an_unmodelled_code_keeps_the_wire_index() {
+        let resolve = |mes_num| {
+            resolve_shaped_index(
+                &shape_of(MOG_GARDEN_BLOCK),
+                &ZoneTextSkew::default(),
+                mes_num,
+                supplied_param_slots(&[77, 0, 0, 0]),
+            )
+        };
+        assert_eq!(resolve(7592), Some((7592, 0)));
+        // Control: a line with a modelled shape still resolves as before.
+        assert_eq!(resolve(7593), Some((7593, 0)));
+        assert_eq!(resolve(7591), Some((7593, 2)));
     }
 
     #[test]

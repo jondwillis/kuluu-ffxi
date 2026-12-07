@@ -83,6 +83,15 @@
   },
   {
    "family": "audio",
+   "scenario": "Level-up sound: leveller K.O. during the hold (release and own cues)",
+   "status": "matched",
+   "bead": "kuluu-next-zm81.6.1",
+   "evidence": "docs/retrial-zm81-implement-cc5-p31-20261207.json (reference half); docs/retrial-zm8161-implement-cc5-p32-20261207.json (Kuluu half); docs/retrial-zm8161-implement-cc5-p36-20261207.json (re-trial after 0ad7f7a3)",
+   "identity": "november-instrumented-audio",
+   "reason": "Re-trial p36 (Kuluu fa6ff0d1, sha256 93549bed, local slot 0): K.O. 4.05 s after the exp line; the leveller's own se012094 and se000007 are requested 1.10 s after the K.O. voice (reference p31: 1.02 s, se012094 -381 pan 0 and se000007 -547); chat 'attains level' 1.10 s after K.O.; gain step 1.66 dB matches. Fixed by 0ad7f7a3. One run; engaged leveller and another PC as leveller not observed."
+  },
+  {
+   "family": "audio",
    "scenario": "Battle-end sword sheathe and zone-music ordering",
    "status": "different",
    "bead": "kuluu-next-zm81.11",

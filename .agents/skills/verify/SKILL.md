@@ -51,7 +51,7 @@ For controller output, send `{"query":"rumble"}` on the persistent key-drive con
 Each event contains monotonic `time_ms`, `gamepad`, `kind`, `strong`, `weak`, and `duration_ms`.
 The buffer retains the last 256 Bevy motor requests. Disconnecting or resetting clears it.
 Send `{"query":"rumble","clear":true}` to read and clear the current buffer.
-The `world_input` response includes the current `rumble_count`.
+The `world_input` response includes the current `rumble_count` and `player.status` (the genuine self status byte: 0 idle, 33 resting, null until received).
 
 Read Kuluu lock-on from `{"query":"world_input"}` as `lock_on.locked` (bool) and `lock_on.target_id` (entity id, null when free). Do not count red "Locked" label pixels.
 Lock-on needs a target first (`target.id`). Only the Standard keybind preset binds `h` to `ToggleLockOn`. Compact 1 and Compact 2 (first-run default) bind `h` to Heal, so `h` there toggles resting. With a compact preset, lock with the virtual pad `LeftThumb` button (HealLock).

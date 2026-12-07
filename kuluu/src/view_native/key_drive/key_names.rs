@@ -1,6 +1,6 @@
-//! Letter and digit key names mapped to their physical key codes.
+//! Key names mapped to their physical key codes.
 
-use bevy::input::keyboard::KeyCode;
+use bevy::input::keyboard::{Key, KeyCode};
 
 pub(super) fn char_keycode(c: char) -> Option<KeyCode> {
     let kc = match c {
@@ -48,4 +48,45 @@ pub(super) fn digit_keycode(c: char) -> Option<KeyCode> {
         '8' => KeyCode::Digit8,
         _ => KeyCode::Digit9,
     })
+}
+
+/// Punctuation and Insert keys, by the character or by a spelled-out name. Lower-case input.
+pub(super) fn punctuation_key(name: &str) -> Option<(KeyCode, Key)> {
+    let (code, text) = match name {
+        ";" | "semicolon" => (KeyCode::Semicolon, ";"),
+        "\\" | "backslash" => (KeyCode::Backslash, "\\"),
+        "'" | "quote" | "apostrophe" => (KeyCode::Quote, "'"),
+        "`" | "backquote" | "backtick" | "grave" => (KeyCode::Backquote, "`"),
+        "=" => (KeyCode::Equal, "="),
+        "insert" | "ins" => return Some((KeyCode::Insert, Key::Insert)),
+        _ => return None,
+    };
+    Some((code, Key::Character(text.into())))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::view_native::key_drive::KeyMsg;
+
+    #[test]
+    fn resolve_punctuation_and_insert_names() {
+        let cases = [
+            (&[";", "semicolon"][..], KeyCode::Semicolon, ";"),
+            (&["\\", "backslash"][..], KeyCode::Backslash, "\\"),
+            (&["'", "quote", "apostrophe"][..], KeyCode::Quote, "'"),
+            (&["`", "backquote", "backtick", "grave"][..], KeyCode::Backquote, "`"),
+            (&["=", "equal"][..], KeyCode::Equal, "="),
+        ];
+        for (names, physical, text) in cases {
+            for name in names {
+                let (kc, lk) = KeyMsg::resolve(name).unwrap();
+                assert_eq!(kc, physical, "{name}");
+                assert_eq!(lk, Key::Character(text.into()), "{name}");
+            }
+        }
+        for name in ["Insert", "ins"] {
+            assert_eq!(KeyMsg::resolve(name), Some((KeyCode::Insert, Key::Insert)));
+        }
+    }
 }

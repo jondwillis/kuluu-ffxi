@@ -2681,8 +2681,7 @@ pub fn poll_action_dat_tasks(
                 let Some(&actor_entity) = tracked.by_id.get(&actor_id) else {
                     // Report even when the actor is not tracked: the session's pending hold
                     // releases on this message (kuluu-session/src/state.rs
-                    // AgentCommand::CutsceneMotionDone); a silent miss would sit it out its
-                    // whole DAT-length deadline.
+                    // AgentCommand::CutsceneMotionDone); a miss would wait out the deadline.
                     if let Some(actor) = cutscene_actor {
                         motion_done.write(CutsceneMotionDone {
                             actor,
@@ -2700,9 +2699,8 @@ pub fn poll_action_dat_tasks(
                 let target_entity = tracked.by_id.get(&target_id).copied();
                 // A spell DAT's `main` links the caster's own invoke routine (`shwh`,
                 // research/xim DatResource.kt invokeWhiteMagic) out of the caster's skeleton
-                // DAT, which in turn links global-dir routines — so the flatten spans the
-                // same three tiers apply_action_dispatch uses: the file's schedulers, then
-                // the actor's, then the global effect dir.
+                // DAT, which links global-dir routines: the flatten spans the three tiers
+                // apply_action_dispatch uses (file, actor, global effect dir).
                 let mut lookup = RoutineLookup::new().with_dat(&parsed.schedulers);
                 if let Some(r) = actor_routines_via_mut(actor_entity, &q_children, &q_actors) {
                     lookup = lookup.with_actor(r);
@@ -2749,6 +2747,8 @@ pub fn poll_action_dat_tasks(
                 }
                 scale_shot_dissolves(&parsed.schedulers, routine, duration, &mut active.stages);
                 active.cutscene_motion_actor = cutscene_actor;
+                // Own DAT assets: the entity keeps its first ActionAssets while `dead` runs.
+                active.assets = Some(Arc::clone(&parsed.assets));
                 if !active.stages.is_empty() {
                     if tracing {
                         info!(
@@ -6867,6 +6867,59 @@ mod tests {
             .entity(replacement)
             .contains::<ActiveSchedulers>());
         assert!(app.world().entity(valid).contains::<ActiveSchedulers>());
+    }
+
+    // A K.O. leveller keeps the assets of its running `dead` routine on the entity, which
+    // `try_insert_if_new` never replaces. The deferred lvup routine must carry its own DAT's
+    // assets, or its sound stages resolve against `dead`'s and stay silent.
+    #[test]
+    fn deferred_routine_carries_its_own_assets_on_an_actor_that_already_has_some() {
+        const PLAYER: u32 = 0x010E_704F;
+        let mut app = App::new();
+        app.add_message::<CutsceneMotionDone>()
+            .init_resource::<ActionDatCache>()
+            .init_resource::<crate::scene::TrackedEntities>()
+            .init_resource::<CutsceneCameraTasks>()
+            .init_resource::<crate::camera::CameraMode>()
+            .init_resource::<crate::snapshot::SceneState>()
+            .add_systems(Update, poll_action_dat_tasks);
+        let dead_assets = sep_assets(*b"dead", 1);
+        let actor = app.world_mut().spawn(dead_assets).id();
+        app.world_mut()
+            .resource_mut::<crate::scene::TrackedEntities>()
+            .by_id
+            .insert(PLAYER, actor);
+        let lvup_assets = Arc::new(sep_assets(*b"lvup", 2));
+        let mut cache = app.world_mut().resource_mut::<ActionDatCache>();
+        cache.lru.insert(
+            LEVEL_UP_EFFECT_DAT_ID,
+            Arc::new(ParsedActionDat {
+                schedulers: vec![make_scheduler(
+                    *b"main",
+                    vec![stage(0, StageKind::SoundOnCaster, 0x53, *b"lvup")],
+                )],
+                assets: Arc::clone(&lvup_assets),
+                cameras: Default::default(),
+                auto_starts: Vec::new(),
+            }),
+        );
+        cache.pending.push((
+            LEVEL_UP_EFFECT_DAT_ID,
+            PendingActionDispatch::Routine {
+                actor_id: PLAYER,
+                target_id: PLAYER,
+                routine: *b"main",
+                duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
+                cutscene_actor: None,
+            },
+        ));
+        app.update();
+        let scheds = app
+            .world()
+            .get::<ActiveSchedulers>(actor)
+            .expect("the routine started");
+        let carried = scheds.routines[0].assets.as_ref().expect("own assets");
+        assert!(Arc::ptr_eq(carried, &lvup_assets));
     }
 
     // A 0x0B SoundOnTarget is the victim's impact, a 0x53 SoundOnCaster the attacker's whoosh;

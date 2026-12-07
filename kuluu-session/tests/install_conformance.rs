@@ -777,3 +777,28 @@ fn the_mog_locker_lease_lines_resolve_their_parameters() {
         "{joined:?}"
     );
 }
+
+/// Mog Garden message 7592 is `GIL:` plus a `7F B4` code the decoder does not
+/// expand; the reference prints that entry for `!messagespecial 7592 77`
+/// (docs/message-codes-item-help-paired-observations-20261202.json case E1).
+/// The neighbouring entry reads slot 0, and must not take its place.
+#[test]
+fn mog_garden_gil_line_keeps_its_wire_index() {
+    use kuluu_session::event_dialog::DialogSession;
+    let Some(root) = install() else {
+        return;
+    };
+    let root = Arc::new(root);
+    let dat = parse_string_dat(&root, 280).expect("zone 280 dialog DAT");
+    let gil = dat.text(7592).expect("entry 7592");
+    assert!(gil.starts_with("GIL:"), "{gil:?}");
+    assert!(dat.has_unmodelled_code(7592));
+    let mut dialog = DialogSession::new(Some(Arc::clone(&root)), CONFORMANCE_PLAYER_NAME.into());
+    let (text, _) = dialog
+        .zone_chat_text(280, 7592, &[77, 0, 0, 0])
+        .expect("line");
+    assert_eq!(text, gil);
+    // Control: an ordinary entry in the same zone still resolves.
+    let (control, _) = dialog.zone_chat_text(280, 7588, &[]).expect("control");
+    assert_eq!(Some(control), dat.text(7588));
+}

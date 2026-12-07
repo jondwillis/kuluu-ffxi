@@ -1,0 +1,37 @@
+{
+ "schema_version": 1,
+ "actor": "implement-cc5-p36",
+ "date": "2026-12-07",
+ "beads": [
+  "kuluu-next-zm81.6.1",
+  "kuluu-next-zm81.6"
+ ],
+ "reference_half": "docs/retrial-zm81-implement-cc5-p31-20261207.json (ko_during_hold), reused: same pin 4cb22de, game 30261102_0, baseline. Reference launched: no.",
+ "identity": {
+  "kuluu_main": "fa6ff0d1 (includes 0ad7f7a3, deferred routine dispatch with its own DAT assets)",
+  "kuluu_exe_sha256": "93549bed9a75fc80... (target/debug/kuluu, built 12:21 local, features native-window)",
+  "launch": "run-client.py --sound --graphics-profile saved, private HOME with audio.json (bgm false, sfx false, master 0.01), RUST_LOG=info,audio=info, KULUU_WINDOW_HIDDEN=1; local slot 0, Surveyfivn char 18 (WAR 30), Southern San d'Oria 230",
+  "host": "Mac mini"
+ },
+ "method": "Same as p32: one client, GM !exec addExp via the agent socket, wait for the 'gains N experience points' line, 4.0 s later !hp 0 (K.O. after the 0x02D burst). Cue times from the audio::sfx info log; chat times from key-drive chat_log polled every 50 ms. Raw: build/implement-cc5-p36/ko1.txt, sfx.txt.",
+ "runs": {
+  "ko_run_1": "WAR 30 to 31, 6000 exp, hp0 sent 4.05 s after the exp line. Log times (UTC): K.O. voice se501016 20:23:07.228; se101005 07.918 (also present in p32 K.O. runs); se012094 (volume 0.00645, pan 64) 08.327 and se000007 (volume 0.00533, pan 64) 08.329. Chat: 'falls to the ground' 987.247, 'attains level 31!' 988.342 (1.10 s after K.O.). Both own cues are 1.10 s after the K.O. voice; reference 1.02 s (about 2 frames at 30 FPS). se012094 is 1.66 dB above se000007, as the reference -381 vs -547 centibels (1.66 dB).",
+  "not_run": "second K.O. run: the character stayed dead (!hp 400 refused as unconscious); one run only. Compared with p32 (two K.O. runs, no cues) the cues are now present."
+ },
+ "result": "Release timing matches (1.10 s vs 1.02 s) and both of the leveller's own cues, se012094 and se000007, are now requested at the release with the reference's relative gain and centre pan. Fix 0ad7f7a3 confirmed in client.",
+ "not_done": [
+  "engaged leveller",
+  "another PC as K.O. leveller (0x00D status not decoded)",
+  "second replicate run",
+  "reference re-run"
+ ],
+ "rows": [
+  {
+   "family": "audio",
+   "scenario": "Level-up sound: leveller K.O. during the hold (release and own cues)",
+   "status": "matched",
+   "reason_class": null
+  }
+ ],
+ "cleanup": "Kuluu exited (pid 94185 gone, port closed). Char 18 restored by UPDATE to WAR 30, exp 0, hp 400, death 0."
+}

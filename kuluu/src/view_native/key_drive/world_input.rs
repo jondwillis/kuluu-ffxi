@@ -130,7 +130,18 @@ pub(super) fn world_input_response(
         "zone_generation": snapshot.map(|snapshot| snapshot.zone_generation),
         "published_self_pose": snapshot.map(|snapshot| snapshot.self_pos),
         "session": session_publication(phase, snapshot),
+        "player": player_json(snapshot),
         "camera": camera.map(camera_json),
+    })
+}
+
+/// The local player's status byte. `status` is the last genuine self 0x037 byte (0 idle, 33
+/// resting) and is null until one arrives; `status_presentation` is the legacy value that also
+/// folds in derived target and local mount updates. Read-only harness diagnostic.
+pub(super) fn player_json(snapshot: Option<&kuluu_snapshot::SceneSnapshot>) -> serde_json::Value {
+    serde_json::json!({
+        "status": snapshot.and_then(|snapshot| snapshot.received_self_server_status),
+        "status_presentation": snapshot.map(|snapshot| snapshot.self_server_status),
     })
 }
 
@@ -236,7 +247,21 @@ pub(super) fn full_reading(
 
 #[cfg(test)]
 mod tests {
-    use super::near_camera_fade_json;
+    use super::{near_camera_fade_json, player_json};
+
+    #[test]
+    fn player_json_reports_received_resting_status_and_null_when_unknown() {
+        let mut snapshot = kuluu_snapshot::SceneSnapshot::default();
+        assert!(player_json(Some(&snapshot))["status"].is_null());
+        snapshot.received_self_server_status = Some(33);
+        snapshot.self_server_status = 33;
+        let resting = player_json(Some(&snapshot));
+        assert_eq!(resting["status"], 33);
+        assert_eq!(resting["status_presentation"], 33);
+        snapshot.received_self_server_status = Some(0);
+        assert_eq!(player_json(Some(&snapshot))["status"], 0);
+        assert!(player_json(None)["status"].is_null());
+    }
 
     #[test]
     fn near_camera_fade_json_reports_self_and_faded_actors() {
