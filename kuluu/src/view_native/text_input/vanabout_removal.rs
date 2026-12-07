@@ -7,9 +7,15 @@
 //! Yes to stay pressed for the hold; a tap resets the gauge and removes
 //! nothing (results V4 and V6 of
 //! docs/lock-bundle-ak76-paired-observations-20261204-w46.json, and the w103
-//! observation). No on the hold prompt returns to `Remove objective?` and
-//! keeps the detail. Rows that cannot be removed (slots 53 to 62, Domain
-//! Invasion among them) open a detail without a prompt.
+//! observation).
+//!
+//! The prompt is a menu level; the detail text is not. No on the hold prompt
+//! and Escape on either prompt close only the prompt. The detail stays drawn
+//! and the list level has focus with its cursor frozen. Enter then reopens
+//! the prompt, and a second Escape closes the detail and leaves the list open
+//! (docs/retrial-fk50110-f6s0214-7-implement-cc5-p12-20261207.json). Rows that
+//! cannot be removed (slots 53 to 62, Domain Invasion among them) open the
+//! detail with no prompt and no level; Enter on them does nothing.
 //!
 //! A completed hold writes [`RemoveObjectiveRequested`], and
 //! [`send_removal`] turns it into c2s 0x10D. The reference sends the packet
@@ -34,7 +40,7 @@ use kuluu_render::hud::vanabout_detail::{
 use kuluu_render::hud::vanabout_list::{
     VanaboutListRow, VanaboutListView, VanaboutRowClass, VANABOUT_PAGE,
 };
-use kuluu_render::{InputMode, MenuKind};
+use kuluu_render::{InputMode, MenuKind, MenuStack};
 
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use super::quests_menu::{RoeObjectives, OWNER};
@@ -48,7 +54,6 @@ pub const HOLD_TO_REMOVE: Duration = Duration::from_millis(2600);
 
 const YES: MenuRowId = MenuRowId(301);
 const NO: MenuRowId = MenuRowId(302);
-const CLOSE: MenuRowId = MenuRowId(303);
 const YES_CURSOR: usize = 0;
 const NO_CURSOR: usize = 1;
 
@@ -82,14 +87,18 @@ enum Stage {
     Confirm,
     /// The hold prompt, cursor on No.
     Hold,
-    /// A fixed row: the detail alone, no prompt.
-    Fixed,
+    /// The detail alone with the list level focused: a fixed row, or a
+    /// closed prompt.
+    Detail,
 }
 
 #[derive(Resource, Default, Debug)]
 struct Removal {
     target: Option<Target>,
     stage: Stage,
+    /// Stack depth and cursor of the list level the detail stands over.
+    list_depth: usize,
+    list_cursor: usize,
     /// How long the current hold on Yes has lasted. `None` when Yes is not held.
     held: Option<Duration>,
 }
@@ -136,7 +145,15 @@ fn row_of(view: &VanaboutListView, slot: u8) -> Option<&VanaboutListRow> {
     view.rows.iter().find(|row| row.slot == slot)
 }
 
-/// Enter on a removable list row opens the detail. Yes and No answer it.
+fn open_prompt(stack: &mut MenuStack) {
+    stack.push(DETAIL_LEVEL);
+    if let Some(level) = stack.current_mut() {
+        level.cursor = YES_CURSOR;
+    }
+}
+
+/// Enter on a list row opens the detail, or reopens its prompt. Yes and No
+/// answer the prompt.
 fn apply_actions(
     mut actions: MessageReader<ProviderMenuAction>,
     providers: Res<MenuProviders>,
@@ -164,16 +181,22 @@ fn apply_actions(
                 let Some(row) = row_of(&list, slot).filter(|row| row.name.is_some()) else {
                     continue;
                 };
+                if let Some(target) = removal.target {
+                    if target.slot == slot && row.removable {
+                        removal.stage = Stage::Confirm;
+                        open_prompt(stack);
+                    }
+                    continue;
+                }
                 removal.target = Some(Target { slot, id: row.id });
-                removal.stage = if row.removable {
-                    Stage::Confirm
-                } else {
-                    Stage::Fixed
-                };
+                removal.list_depth = stack.levels.len();
+                removal.list_cursor = stack.current().map_or(0, |level| level.cursor);
                 removal.held = None;
-                stack.push(DETAIL_LEVEL);
-                if let Some(level) = stack.current_mut() {
-                    level.cursor = YES_CURSOR;
+                if row.removable {
+                    removal.stage = Stage::Confirm;
+                    open_prompt(stack);
+                } else {
+                    removal.stage = Stage::Detail;
                 }
             }
             (VANABOUT_DETAIL_PAGE, DETAIL_LEVEL) if removal.target.is_some() => {
@@ -186,13 +209,11 @@ fn apply_actions(
                     }
                     (YES, Stage::Hold) => removal.held = Some(Duration::ZERO),
                     (NO, Stage::Hold) => {
-                        removal.stage = Stage::Confirm;
+                        removal.stage = Stage::Detail;
                         removal.held = None;
-                        if let Some(level) = stack.current_mut() {
-                            level.cursor = YES_CURSOR;
-                        }
+                        stack.pop();
                     }
-                    (NO, Stage::Confirm) | (CLOSE, Stage::Fixed) => {
+                    (NO, Stage::Confirm) => {
                         stack.pop();
                         removal.clear();
                     }
@@ -281,8 +302,11 @@ fn send_removal(
     }
 }
 
-/// Drops the detail when its objective leaves the log, the route clears, or
-/// the player backs out of the page.
+/// Keeps the detail in step with the menu stack. A popped prompt leaves the
+/// detail over the list level with its cursor frozen. A popped list level
+/// (a second Escape) closes the detail and puts the list back. Anything else
+/// closes the detail: the objective left the log, the route cleared, or the
+/// menu closed.
 fn validate(
     providers: Res<MenuProviders>,
     list: Res<VanaboutListView>,
@@ -293,12 +317,36 @@ fn validate(
     let Some(target) = removal.target else {
         return;
     };
-    let open = matches!(&*mode, InputMode::Menu(stack)
-        if stack.levels.iter().any(|level| level.kind == DETAIL_LEVEL));
     let present = row_of(&list, target.slot)
-        .is_some_and(|row| row.id == target.id && row.name.is_some());
-    if open && present && providers.root_ready(MenuRoute::Quests) {
-        return;
+        .is_some_and(|row| row.id == target.id && row.name.is_some())
+        && providers.root_ready(MenuRoute::Quests);
+    if let (true, InputMode::Menu(stack)) = (present, &mut *mode) {
+        let at_list = stack.levels.len() == removal.list_depth
+            && stack.current().is_some_and(|level| level.kind == LIST_LEVEL);
+        let prompt = stack.levels.iter().any(|level| level.kind == DETAIL_LEVEL);
+        if removal.stage == Stage::Detail && at_list {
+            if let Some(level) = stack.current_mut() {
+                level.cursor = removal.list_cursor;
+            }
+            return;
+        }
+        if removal.stage != Stage::Detail && prompt {
+            return;
+        }
+        if removal.stage != Stage::Detail && at_list {
+            removal.stage = Stage::Detail;
+            removal.held = None;
+            if let Some(level) = stack.current_mut() {
+                level.cursor = removal.list_cursor;
+            }
+            return;
+        }
+        if removal.stage == Stage::Detail && stack.levels.len() + 1 == removal.list_depth {
+            stack.push(LIST_LEVEL);
+            if let Some(level) = stack.current_mut() {
+                level.cursor = removal.list_cursor;
+            }
+        }
     }
     if let InputMode::Menu(stack) = &mut *mode {
         stack.levels.retain(|level| level.kind != DETAIL_LEVEL);
@@ -329,7 +377,7 @@ fn detail_of(
         rewards: rewards_text(objective.sparks, objective.exp),
         // Every Vana'Bout objective observed so far is not repeatable.
         repeatable: false,
-        prompt: removal.stage != Stage::Fixed,
+        prompt: removal.stage != Stage::Detail,
         question_hold: removal.stage == Stage::Hold,
         hold: removal.hold_fraction(),
     })
@@ -345,19 +393,11 @@ fn answer_row(id: MenuRowId, label: &str) -> MenuProviderRow {
     }
 }
 
-fn detail_page(stage: Stage, owned: bool) -> MenuPageContent {
+fn detail_page(owned: bool) -> MenuPageContent {
     MenuPageContent {
-        title: match stage {
-            Stage::Confirm => REMOVE_QUESTION,
-            Stage::Hold => HOLD_QUESTION,
-            Stage::Fixed => "",
-        }
-        .into(),
-        rows: if stage == Stage::Fixed {
-            vec![answer_row(CLOSE, "")]
-        } else {
-            vec![answer_row(YES, "Yes"), answer_row(NO, "No")]
-        },
+        // The header strip reads `RoE`; the question is drawn in the pane.
+        title: "RoE".into(),
+        rows: vec![answer_row(YES, "Yes"), answer_row(NO, "No")],
         vertical: MenuVerticalPolicy::SideBySide,
         presentation: MenuPresentation {
             surface: if owned {
@@ -389,7 +429,7 @@ fn publish_detail(
             MenuRoute::Quests,
             OWNER,
             VANABOUT_DETAIL_PAGE,
-            detail_page(removal.stage, presenter.is_some()),
+            detail_page(presenter.is_some()),
         )
         .expect("Quests owns its pages");
 }
@@ -516,6 +556,13 @@ mod tests {
         (level.kind, level.cursor)
     }
 
+    fn depth(app: &App) -> usize {
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("menu");
+        };
+        stack.levels.len()
+    }
+
     fn requests(app: &mut App) -> Vec<RemoveObjectiveRequested> {
         app.world_mut()
             .resource_mut::<Messages<RemoveObjectiveRequested>>()
@@ -556,36 +603,64 @@ mod tests {
             .resource::<MenuProviders>()
             .projection(MenuRoute::Quests, VANABOUT_DETAIL_PAGE)
             .unwrap();
-        assert_eq!(page.title, "Remove objective?");
+        assert_eq!(page.title, "RoE");
         let labels: Vec<_> = page.rows.iter().map(|row| row.label.as_str()).collect();
         assert_eq!(labels, ["Yes", "No"]);
     }
 
     #[test]
-    fn a_fixed_vbd_row_opens_a_detail_without_a_prompt() {
+    fn a_fixed_vbd_row_opens_a_detail_without_a_prompt_or_level() {
         let mut app = app();
+        let depth = depth(&app);
         enter_list_row(&mut app, 53);
         app.update();
-        assert_eq!(top(&app), (DETAIL_LEVEL, 0));
+        assert_eq!(top(&app).0, LIST_LEVEL);
+        assert_eq!(self::depth(&app), depth);
         let view = app.world().resource::<VanaboutDetailView>().0.clone().unwrap();
         assert_eq!(view.title, "Domain Invasion (VBD)");
         assert!(!view.prompt);
-        answer(&mut app, CLOSE);
-        assert_eq!(top(&app).0, LIST_LEVEL);
         assert!(requests(&mut app).is_empty());
     }
 
     #[test]
-    fn no_on_the_hold_prompt_returns_to_the_remove_prompt() {
+    fn enter_on_a_promptless_detail_does_nothing() {
+        let mut app = app();
+        enter_list_row(&mut app, 53);
+        let before = (top(&app), depth(&app));
+        enter_list_row(&mut app, 53);
+        assert_eq!((top(&app), depth(&app)), before);
+        assert!(app.world().resource::<VanaboutDetailView>().0.is_some());
+    }
+
+    #[test]
+    fn no_on_the_hold_prompt_closes_the_prompt_and_keeps_the_detail() {
         let mut app = app();
         enter_list_row(&mut app, 44);
+        let list_depth = depth(&app) - 1;
         answer(&mut app, YES);
         answer(&mut app, NO);
+        assert_eq!(top(&app).0, LIST_LEVEL);
+        assert_eq!(depth(&app), list_depth);
+        let view = app.world().resource::<VanaboutDetailView>().0.clone().unwrap();
+        assert!(!view.prompt);
+        assert!(requests(&mut app).is_empty());
+        enter_list_row(&mut app, 44);
         assert_eq!(top(&app), (DETAIL_LEVEL, YES_CURSOR));
         let view = app.world().resource::<VanaboutDetailView>().0.clone().unwrap();
         assert_eq!(view.question(), REMOVE_QUESTION);
         assert!(view.prompt);
-        assert!(requests(&mut app).is_empty());
+    }
+
+    #[test]
+    fn the_detail_page_header_reads_roe() {
+        let mut app = app();
+        enter_list_row(&mut app, 44);
+        let page = app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Quests, VANABOUT_DETAIL_PAGE)
+            .unwrap();
+        assert_eq!(page.title, "RoE");
     }
 
     #[test]
@@ -666,15 +741,23 @@ mod tests {
     }
 
     #[test]
-    fn backing_out_clears_the_detail() {
+    fn escape_closes_the_prompt_then_the_detail() {
         let mut app = app();
         enter_list_row(&mut app, 44);
+        let list_depth = depth(&app) - 1;
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.pop();
+        }
+        app.update();
+        assert!(app.world().resource::<VanaboutDetailView>().0.is_some());
+        assert_eq!(top(&app).0, LIST_LEVEL);
         if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
             stack.pop();
         }
         app.update();
         assert!(app.world().resource::<VanaboutDetailView>().0.is_none());
         assert_eq!(app.world().resource::<Removal>().target, None);
+        assert_eq!((top(&app).0, depth(&app)), (LIST_LEVEL, list_depth));
     }
 
     #[test]

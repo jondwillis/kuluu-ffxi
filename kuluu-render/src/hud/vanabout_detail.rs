@@ -1,7 +1,8 @@
 //! The Quests > Vana'Bout objective detail pane and its removal prompt.
 //!
 //! The Quests owner describes the open objective in [`VanaboutDetailView`].
-//! This plugin draws it while the owner's detail page is the top menu level:
+//! This plugin draws it while the owner's detail page or the Vana'Bout list is
+//! the top menu level:
 //! the objective title, the description, `Number Required count/required`,
 //! the reward line with the repeatable flag, then the question over a
 //! Yes | No row. The reference shows two questions in turn: `Remove
@@ -16,6 +17,7 @@
 use bevy::prelude::*;
 
 use super::menu_navigation::{MenuPageId, MenuRoute};
+use super::vanabout_list::VANABOUT_PAGE;
 use super::style::{self, space, text_size, theme, Length};
 use super::{chrome, item_screen::CoversCompassClock};
 use crate::{InputMode, MenuKind};
@@ -114,7 +116,15 @@ fn open_cursor(mode: Option<&InputMode>) -> Option<usize> {
     let MenuKind::Provided { route, page } = level.kind else {
         return None;
     };
-    (route == MenuRoute::Quests && page == VANABOUT_DETAIL_PAGE).then_some(level.cursor)
+    if route != MenuRoute::Quests {
+        return None;
+    }
+    match page {
+        VANABOUT_DETAIL_PAGE => Some(level.cursor),
+        // The detail stays drawn over the list after its prompt closes.
+        VANABOUT_PAGE => Some(0),
+        _ => None,
+    }
 }
 
 fn update_surface(
@@ -319,9 +329,19 @@ mod tests {
 
     #[test]
     fn another_page_draws_no_pane() {
-        let mut app = app(MenuPageId(4), 0);
+        let mut app = app(MenuPageId(99), 0);
         app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(sample(false));
         app.update();
         assert_eq!(surfaces(&mut app), 0);
+    }
+
+    #[test]
+    fn the_list_page_draws_the_detail_left_open_after_its_prompt_closes() {
+        let mut app = app(VANABOUT_PAGE, 0);
+        let mut detail = sample(false);
+        detail.prompt = false;
+        app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(detail);
+        app.update();
+        assert_eq!(surfaces(&mut app), 1);
     }
 }
