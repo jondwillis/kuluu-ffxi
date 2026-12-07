@@ -1394,6 +1394,8 @@ fn handle_sub_packet(
             }
             if let Ok(login) = decoded {
                 chat_receipts.party_mut().clear();
+                // Presence for an event's participant load is per zone.
+                kind_cache.clear();
                 *current_zone_id = login.zone_no;
                 mog.house_open = false;
                 let head = login.pos_head;
@@ -1549,7 +1551,13 @@ fn handle_sub_packet(
                     *self_act_index = Some(login.act_index);
                     npc_name_resolver.seed_zone(login.zone_no, target_cache, name_cache);
 
-                    kind_cache.insert(login.unique_no, CachedEntityKind::from(EntityKind::Pc));
+                    kind_cache.insert(
+                        login.unique_no,
+                        CachedEntityKind {
+                            act_index: login.act_index,
+                            ..CachedEntityKind::from(EntityKind::Pc)
+                        },
+                    );
 
                     let raw_pos = Vec3 {
                         x: head.x,
@@ -1682,10 +1690,14 @@ fn handle_sub_packet(
                         } else if let Some(trust) = trust {
                             existing.trust = trust;
                         }
+                        existing.act_index = head.act_index;
+                        existing.spawn_bits |= head.send_flag;
                     })
                     .or_insert(CachedEntityKind {
                         kind,
                         trust: trust.unwrap_or(false),
+                        act_index: head.act_index,
+                        spawn_bits: head.send_flag,
                     });
                 if op == s2c::CHAR_PC && head.unique_no == self_char_id {
                     *self_act_index = Some(head.act_index);
@@ -6075,17 +6087,23 @@ async fn keepalive_loop(
                 let mut payload = Vec::new();
                 let mut resrdy_in_payload = false;
 
-                if event_actor_load
-                    .as_ref()
-                    .is_some_and(|load| std::time::Instant::now() >= load.next_at)
-                {
-                    let mut load = event_actor_load.take().expect("checked above");
-                    if let Some(index) = load.requests.pop_front() {
+                if let Some(mut load) = event_actor_load.take() {
+                    let step = if load.trigger.event_zone != current_zone_id {
+                        EventLoadStep::Dropped
+                    } else if let Some(own) = self_act_index {
+                        load.step(std::time::Instant::now(), own, |index| {
+                            entity_present(&kind_cache, index)
+                        })
+                    } else {
+                        EventLoadStep::Waiting
+                    };
+                    if let EventLoadStep::Request(index) = step {
                         payload.extend(build_subpacket_actor_request(sub_seq, index));
                         sub_seq = sub_seq.wrapping_add(1);
-                        load.schedule_next();
                         event_actor_load = Some(load);
-                    } else if load.trigger.event_zone == current_zone_id {
+                    } else if matches!(step, EventLoadStep::Waiting) {
+                        event_actor_load = Some(load);
+                    } else if matches!(step, EventLoadStep::Ready) {
                         dialog_session
                             .set_player_position(event_transport::event_position(self_pos));
                         begin_server_event(
@@ -6205,6 +6223,7 @@ async fn keepalive_loop(
                             &mut dialog_session,
                             &pending_event_end,
                             self_act_index,
+                            &kind_cache,
                             &mut event_actor_load,
                             &mut cutscene,
                             &event_tx,
@@ -6786,6 +6805,7 @@ async fn keepalive_loop(
                                         &mut dialog_session,
                                         &pending_event_end,
                                         self_act_index,
+                                        &kind_cache,
                                         &mut event_actor_load,
                                         &mut cutscene,
                                         &event_tx,
@@ -8860,11 +8880,20 @@ fn name_for_id(id: u32, name_cache: &std::collections::HashMap<u32, String>) -> 
 struct CachedEntityKind {
     kind: crate::state::EntityKind,
     trust: bool,
+    /// Entity index of the last update that named this entity.
+    act_index: u16,
+    /// Union of the update flags received since the entity appeared.
+    spawn_bits: u8,
 }
 
 impl From<crate::state::EntityKind> for CachedEntityKind {
     fn from(kind: crate::state::EntityKind) -> Self {
-        Self { kind, trust: false }
+        Self {
+            kind,
+            trust: false,
+            act_index: 0,
+            spawn_bits: 0,
+        }
     }
 }
 
@@ -9298,14 +9327,15 @@ fn named_event_trigger(
     Some(trigger)
 }
 
-/// Start the actor load that precedes an event, whether the server started it
-/// on the player or an NPC did. Returns the trigger when it needs no load, so
-/// the caller begins it at once.
+/// Start the participant load that precedes an event, whether the server
+/// started it on the player or an NPC did. Returns the trigger when every
+/// participant is already present, so the caller begins it at once.
 fn queue_event_actor_load(
     trigger: EventTrigger,
     dialog_session: &mut crate::event_dialog::DialogSession,
     pending_event_end: &[(u32, u16, u16)],
     self_act_index: Option<u16>,
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
     event_actor_load: &mut Option<EventActorLoad>,
     cutscene: &mut crate::event_dialog::CutsceneScope,
     event_tx: &EventSender,
@@ -9313,23 +9343,21 @@ fn queue_event_actor_load(
     if event_actor_load.is_some() || in_event(dialog_session, pending_event_end) {
         return Some(trigger);
     }
-    let actors = dialog_session.event_actor_indices(trigger.event_zone, trigger.event_id);
-    let Some(requests) =
-        self_act_index.and_then(|own| event_actor_requests(own, trigger.act_index, &actors))
-    else {
+    let participants = dialog_session.event_participants(trigger.event_zone, trigger.event_id);
+    let Some(own) = self_act_index else {
         return Some(trigger);
     };
+    let mut load = EventActorLoad::new(trigger, participants, std::time::Instant::now());
+    if load.all_present(own, |index| entity_present(kind_cache, index)) {
+        return Some(load.trigger);
+    }
     // The reference enters event mode on the trigger: it hid the compass and
     // clock within a second of `!cs 758`, while this load ran for six.
     cutscene.start(
-        crate::event_dialog::agent_event_id(trigger.unique_no, trigger.event_id),
+        crate::event_dialog::agent_event_id(load.trigger.unique_no, load.trigger.event_id),
         event_tx,
     );
-    *event_actor_load = Some(EventActorLoad {
-        trigger,
-        requests,
-        next_at: std::time::Instant::now(),
-    });
+    *event_actor_load = Some(load);
     None
 }
 
@@ -10329,45 +10357,91 @@ pub(crate) const EVENT_TICK_PERIOD: std::time::Duration =
 
 const MOVE_EMISSION_PERIOD: std::time::Duration = std::time::Duration::from_millis(100);
 
-/// The reference sent one actor request per outgoing datagram, 0.27 s to
-/// 0.41 s apart, and started the event after the last one.
-const EVENT_ACTOR_REQUEST_PERIOD: std::time::Duration = std::time::Duration::from_millis(400);
+/// How long a participant request goes unanswered before it is sent again.
+/// The reference counts 120 frame ticks; the tick unit (1/60 s) is inferred.
+const EVENT_ACTOR_RETRY_PERIOD: std::time::Duration = std::time::Duration::from_secs(2);
 
-/// The actor requests an event sends before it runs: the player, then every
-/// event-file actor of the event except the one that triggered it. `None` when
-/// no actor besides the trigger is listed, so the event starts at once.
-///
-/// The reference requested the player and every listed actor for an event the
-/// server started on the player (docs/event-mines-opening-live-observations.json).
-/// For the Mog House event the Moogle triggers, it skipped the listed trigger
-/// and requested the other four (docs/event-mog-house-first-talk-observations.json).
-/// Whether it also skips other actors that are already loaded is unobserved.
-fn event_actor_requests(
-    own: u16,
-    trigger_act_index: u16,
-    actors: &[u16],
-) -> Option<std::collections::VecDeque<u16>> {
-    let others = actors
-        .iter()
-        .copied()
-        .filter(|&index| index != trigger_act_index);
-    let requests: std::collections::VecDeque<u16> = std::iter::once(own).chain(others).collect();
-    (requests.len() > 1).then_some(requests)
+/// Update flags an entity must have received since it appeared to count as
+/// loaded: position, status and general (HP) data. The reference's exact
+/// complete-spawn mask is unread.
+const SPAWN_COMPLETE_BITS: u8 = 0x07;
+
+/// Whether the actor at `index` is in the entity table with a complete initial
+/// update. Despawned entities are removed from the table.
+fn entity_present(
+    kind_cache: &std::collections::HashMap<u32, CachedEntityKind>,
+    index: u16,
+) -> bool {
+    kind_cache.values().any(|cached| {
+        cached.act_index == index && cached.spawn_bits & SPAWN_COMPLETE_BITS == SPAWN_COMPLETE_BITS
+    })
 }
 
-/// An event held while its actors are requested.
+/// What a participant load does this tick.
+#[derive(Debug, PartialEq, Eq)]
+enum EventLoadStep {
+    /// Send a request for the entity at this index.
+    Request(u16),
+    /// A requested participant has not answered yet.
+    Waiting,
+    /// Every participant is present; the event runs.
+    Ready,
+    /// The load outlived its zone.
+    Dropped,
+}
+
+/// An event held until every participant the event DAT names is present
+/// (docs/event-participant-load-gate-static-research-20261207.json). The
+/// walk follows DAT order and requests only the first absent participant, so
+/// each answer is awaited before the next request. The hold has no timeout.
 struct EventActorLoad {
     trigger: EventTrigger,
-    requests: std::collections::VecDeque<u16>,
-    next_at: std::time::Instant,
+    /// `None` is the local player.
+    participants: Vec<Option<u16>>,
+    requested: std::collections::HashSet<u16>,
+    retry_at: std::time::Instant,
 }
 
 impl EventActorLoad {
-    /// Sets the next request one period after the previous deadline. A deadline
-    /// measured from the serving tick adds up to one tick to each request: a
-    /// 22-actor load took 10.4 s against 8.6 s in the reference.
-    fn schedule_next(&mut self) {
-        self.next_at += EVENT_ACTOR_REQUEST_PERIOD;
+    fn new(trigger: EventTrigger, participants: Vec<Option<u16>>, now: std::time::Instant) -> Self {
+        Self {
+            trigger,
+            participants,
+            requested: Default::default(),
+            retry_at: now + EVENT_ACTOR_RETRY_PERIOD,
+        }
+    }
+
+    fn all_present(&self, own: u16, present: impl Fn(u16) -> bool) -> bool {
+        self.participants
+            .iter()
+            .all(|participant| present(participant.unwrap_or(own)))
+    }
+
+    /// Advances the walk. After a silent retry period the requested set clears,
+    /// so the first absent participant is requested again.
+    fn step(
+        &mut self,
+        now: std::time::Instant,
+        own: u16,
+        present: impl Fn(u16) -> bool,
+    ) -> EventLoadStep {
+        if now >= self.retry_at {
+            self.requested.clear();
+            self.retry_at = now + EVENT_ACTOR_RETRY_PERIOD;
+        }
+        for participant in &self.participants {
+            let index = participant.unwrap_or(own);
+            if present(index) {
+                continue;
+            }
+            if self.requested.insert(index) {
+                self.retry_at = now + EVENT_ACTOR_RETRY_PERIOD;
+                return EventLoadStep::Request(index);
+            }
+            return EventLoadStep::Waiting;
+        }
+        EventLoadStep::Ready
     }
 }
 

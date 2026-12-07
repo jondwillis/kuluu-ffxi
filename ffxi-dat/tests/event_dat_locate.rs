@@ -103,11 +103,9 @@ fn bastok_mines_event_1_names_its_actors_in_file_order() {
         .expect("event DAT resolves");
     let bytes = std::fs::read(loc.path_under(&root)).expect("event DAT readable");
     let dat = ffxi_dat::event_dat::EventDat::parse(&bytes).expect("event DAT parses");
-    let indices: Vec<u32> = dat
-        .actors_with_event(1)
-        .into_iter()
-        .map(|actor| actor & 0xFFF)
-        .collect();
+    let actors = dat.actors_with_event(1);
+    assert_eq!(actors[0], ffxi_dat::event_dat::ZONE_PLAYER_ACTOR);
+    let indices: Vec<u32> = actors[1..].iter().map(|actor| actor & 0xFFF).collect();
     assert_eq!(
         indices,
         [
@@ -129,10 +127,24 @@ fn mog_house_first_talk_event_names_the_reference_actor_requests() {
         .expect("event DAT resolves");
     let bytes = std::fs::read(loc.path_under(&root)).expect("event DAT readable");
     let dat = ffxi_dat::event_dat::EventDat::parse(&bytes).expect("event DAT parses");
-    let indices: Vec<u32> = dat
-        .actors_with_event(30023)
-        .into_iter()
-        .map(|actor| actor & 0xFFF)
-        .collect();
+    let actors = dat.actors_with_event(30023);
+    assert_eq!(actors[0], ffxi_dat::event_dat::ZONE_PLAYER_ACTOR);
+    let indices: Vec<u32> = actors[1..].iter().map(|actor| actor & 0xFFF).collect();
     assert_eq!(indices, [141, 142, 143, 144, 145]);
+}
+
+/// The Mog Garden result scene 2047 (zone 280) has 90 participants and always
+/// ends on index 142 (docs/event-participant-load-gate-static-research-20261207.json).
+#[test]
+fn mog_garden_event_2047_has_ninety_participants_ending_at_142() {
+    let Some(root) = install() else { return };
+    let loc = root
+        .resolve(ffxi_dat::event_locate::event_dat_file_id(280))
+        .expect("event DAT resolves");
+    let bytes = std::fs::read(loc.path_under(&root)).expect("event DAT readable");
+    let dat = ffxi_dat::event_dat::EventDat::parse(&bytes).expect("event DAT parses");
+    let actors = dat.actors_with_event(2047);
+    assert_eq!(actors.len(), 90);
+    assert_eq!(actors[0], ffxi_dat::event_dat::ZONE_PLAYER_ACTOR);
+    assert_eq!(actors.last().map(|a| a & 0x3FF), Some(142));
 }

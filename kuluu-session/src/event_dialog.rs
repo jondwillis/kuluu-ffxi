@@ -11,7 +11,8 @@ use std::sync::Arc;
 use crate::event_bus::EventSender;
 use ffxi_dat::dmsg::{
     plain_marker, StringDat, MARKER_CHOCOBO_NAME, MARKER_ITEM, MARKER_KEY_ITEM,
-    MARKER_KEY_ITEM_ARTICLED, MARKER_LINE_STRING, MARKER_NUM, MARKER_PLAYER_NAME, MARKER_SPEAKER_NAME,
+    MARKER_KEY_ITEM_ARTICLED, MARKER_LINE_STRING, MARKER_NUM, MARKER_PLAYER_NAME,
+    MARKER_SPEAKER_NAME,
 };
 use ffxi_dat::event_dat::{EventBlockSource, EventDat};
 use ffxi_dat::journal_metadata::MissionMetadataTable;
@@ -171,7 +172,7 @@ pub struct EventTrigger {
 }
 
 /// The low bits of an entity id are its index in the zone's actor table.
-const ACTOR_INDEX_MASK: u32 = 0x0FFF;
+const ACTOR_INDEX_MASK: u32 = 0x03FF;
 
 /// The prompt of an event text-input bar. The pinned reference selects a
 /// fixed string by window type 1 to 5 and shows 'Enter number:' for the
@@ -333,17 +334,21 @@ impl DialogSession {
             .map(|a| (a.unique_no, a.act_index, a.event_id))
     }
 
-    /// The actor indices a server-started event needs loaded before it runs:
-    /// every actor of `zone` with its own entry for `event_id`, in event-file
-    /// order (docs/event-mines-opening-live-observations.json).
-    pub fn event_actor_indices(&mut self, zone: u16, event_id: u16) -> Vec<u16> {
+    /// The participants of `event_id` in `zone`, in event-file order. `None`
+    /// is the local player; `Some(index)` is the actor at that entity index.
+    /// The event waits for every participant to be loaded before it runs
+    /// (docs/event-participant-load-gate-static-research-20261207.json).
+    pub fn event_participants(&mut self, zone: u16, event_id: u16) -> Vec<Option<u16>> {
         self.ensure_event_dat(zone);
         self.event_dat
             .as_ref()
             .map(|dat| dat.actors_with_event(event_id))
             .unwrap_or_default()
             .into_iter()
-            .map(|actor| (actor & ACTOR_INDEX_MASK) as u16)
+            .map(|actor| {
+                (actor != ffxi_dat::event_dat::ZONE_PLAYER_ACTOR)
+                    .then_some((actor & ACTOR_INDEX_MASK) as u16)
+            })
             .collect()
     }
 
@@ -902,8 +907,7 @@ impl DialogSession {
     /// `Advance::Waiting` cannot signal this because ticks parked while a frame
     /// is up report Waiting too.
     pub fn take_frame_closed(&mut self) -> bool {
-        let up = self.text_input_open
-            || self.runner.as_ref().is_some_and(|r| r.frame_displayed());
+        let up = self.text_input_open || self.runner.as_ref().is_some_and(|r| r.frame_displayed());
         let closed = self.frame_was_up && !up;
         self.frame_was_up = up;
         closed
@@ -6118,7 +6122,12 @@ pub(crate) mod tests {
             choice_ids: vec![0, 1],
             map_rows: Vec::new(),
             query_serial: 1,
-            string_slots: ["???".to_string(), String::new(), String::new(), String::new()],
+            string_slots: [
+                "???".to_string(),
+                String::new(),
+                String::new(),
+                String::new(),
+            ],
         };
         let dialog = frame_to_dialog(
             &active,
@@ -6579,13 +6588,21 @@ pub(crate) mod tests {
 
     #[test]
     fn event_string_markers_print_their_slot() {
-        let slots = ["Ace".to_string(), "Air".to_string(), String::new(), String::new()];
+        let slots = [
+            "Ace".to_string(),
+            "Air".to_string(),
+            String::new(),
+            String::new(),
+        ];
         assert_eq!(
             substitute_event_strings("{ChocoboName:0} {ChocoboName:1}? Yes!".into(), &slots),
             "Ace Air? Yes!"
         );
         assert_eq!(
-            substitute_event_strings("Debug menu for {ChocoboName:2}{ChocoboName:9}:".into(), &slots),
+            substitute_event_strings(
+                "Debug menu for {ChocoboName:2}{ChocoboName:9}:".into(),
+                &slots
+            ),
             "Debug menu for :"
         );
     }

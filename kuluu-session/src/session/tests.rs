@@ -8553,68 +8553,151 @@ fn battle_bit_reader_accepts_exact_spans_and_matches_independent_bitwise_oracle(
     }
 }
 
-/// A server-started event requests the player, then every listed actor in
-/// event-file order (Bastok Mines event 1).
-#[test]
-fn player_triggered_event_requests_the_player_then_every_listed_actor() {
-    let requests = event_actor_requests(0x400, 0x400, &[0x01, 0x02, 0x49]).expect("requests");
-    assert_eq!(Vec::from(requests), [0x400, 0x01, 0x02, 0x49]);
+fn load_trigger() -> crate::event_dialog::EventTrigger {
+    crate::event_dialog::EventTrigger {
+        mode: 0,
+        event_zone: 234,
+        text_zone: 234,
+        unique_no: 7,
+        act_index: 0x400,
+        event_id: 1,
+        params: Vec::new(),
+        npc_name: None,
+    }
 }
 
-/// The Moogle at index 141 triggers Mog House event 30023, whose event file
-/// lists 141 to 145. The reference requested the player and 142 to 145.
-#[test]
-fn npc_triggered_event_requests_its_actors_except_the_trigger() {
-    let requests = event_actor_requests(0x400, 141, &[141, 142, 143, 144, 145]).expect("requests");
-    assert_eq!(Vec::from(requests), [0x400, 142, 143, 144, 145]);
-}
-
-/// An ordinary NPC talk lists only its own block, so nothing is requested and
-/// the event starts at once.
-#[test]
-fn event_listing_only_its_trigger_requests_nothing() {
-    assert_eq!(event_actor_requests(0x400, 141, &[141]), None);
-    assert_eq!(event_actor_requests(0x400, 141, &[]), None);
-}
-
-/// Late ticks must not add up over an event actor load: 22 requests leave over
-/// 21 periods plus at most one tick.
-#[test]
-fn event_actor_requests_keep_their_period_under_late_ticks() {
-    use std::time::Duration;
-    const REQUESTS: u16 = 22;
+/// Plays a load against a server that answers each request at once, and
+/// returns the requests in order.
+fn run_load_to_ready(
+    participants: Vec<Option<u16>>,
+    own: u16,
+    already_present: &[u16],
+) -> Vec<u16> {
     let start = std::time::Instant::now();
-    let mut load = EventActorLoad {
-        trigger: crate::event_dialog::EventTrigger {
-            mode: 0,
-            event_zone: 234,
-            text_zone: 234,
-            unique_no: 7,
-            act_index: 0x400,
-            event_id: 1,
-            params: Vec::new(),
-            npc_name: None,
-        },
-        requests: (0..REQUESTS).collect(),
-        next_at: start,
-    };
-    let mut last_sent = Duration::ZERO;
-    for tick in 0..400u32 {
-        // Each tick is late by a different part of a millisecond.
-        let late = Duration::from_micros(u64::from(tick % 7) * 130);
-        let now = start + SESSION_TICK_PERIOD * tick + late;
-        if now >= load.next_at && load.requests.pop_front().is_some() {
-            load.schedule_next();
-            last_sent = now - start;
+    let mut load = EventActorLoad::new(load_trigger(), participants, start);
+    let mut present: std::collections::HashSet<u16> = already_present.iter().copied().collect();
+    let mut requests = Vec::new();
+    for tick in 0..1000u32 {
+        let now = start + SESSION_TICK_PERIOD * tick;
+        match load.step(now, own, |index| present.contains(&index)) {
+            EventLoadStep::Request(index) => {
+                requests.push(index);
+                present.insert(index);
+            }
+            EventLoadStep::Ready => return requests,
+            other => panic!("unexpected step {other:?}"),
         }
     }
-    assert!(load.requests.is_empty());
-    let nominal = EVENT_ACTOR_REQUEST_PERIOD * u32::from(REQUESTS - 1);
-    assert!(
-        last_sent <= nominal + SESSION_TICK_PERIOD,
-        "the last request left at {last_sent:?}"
+    panic!("the load never became ready");
+}
+
+/// The walk requests absent participants one at a time in DAT order, the
+/// player included, and skips the present ones (Bastok Mines event 1).
+#[test]
+fn event_load_requests_absent_participants_in_dat_order() {
+    let participants = vec![None, Some(1), Some(2), Some(3), Some(0x49)];
+    let requests = run_load_to_ready(participants, 0x400, &[2]);
+    assert_eq!(requests, [0x400, 1, 3, 0x49]);
+}
+
+/// Mog House event 30023: the Moogle at 141 is present, so the reference
+/// requested the player and 142 to 145.
+#[test]
+fn event_load_does_not_request_present_participants() {
+    let participants = vec![None, Some(141), Some(142), Some(143), Some(144), Some(145)];
+    let requests = run_load_to_ready(participants, 0x400, &[141]);
+    assert_eq!(requests, [0x400, 142, 143, 144, 145]);
+}
+
+/// An event with every participant present needs no request and no hold.
+#[test]
+fn event_load_with_everyone_present_is_ready_at_once() {
+    let load = EventActorLoad::new(
+        load_trigger(),
+        vec![Some(141), Some(142)],
+        std::time::Instant::now(),
+    );
+    assert!(load.all_present(0x400, |index| index == 141 || index == 142));
+    assert!(!load.all_present(0x400, |index| index == 141));
+}
+
+/// An unanswered request is neither skipped nor followed by the next one. It
+/// is sent again after two seconds, and the hold never times out.
+#[test]
+fn event_load_waits_for_the_answer_and_retries_after_two_seconds() {
+    let start = std::time::Instant::now();
+    let mut load = EventActorLoad::new(load_trigger(), vec![Some(5), Some(6)], start);
+    let none = |_: u16| false;
+    assert_eq!(load.step(start, 0x400, none), EventLoadStep::Request(5));
+    assert_eq!(
+        load.step(start + std::time::Duration::from_millis(1900), 0x400, none),
+        EventLoadStep::Waiting
+    );
+    assert_eq!(
+        load.step(start + std::time::Duration::from_millis(2100), 0x400, none),
+        EventLoadStep::Request(5)
+    );
+    assert_eq!(
+        load.step(start + std::time::Duration::from_millis(3000), 0x400, none),
+        EventLoadStep::Waiting
+    );
+    // Long silence never ends the hold on its own.
+    assert_eq!(
+        load.step(start + std::time::Duration::from_secs(600), 0x400, none),
+        EventLoadStep::Request(5)
     );
 }
+
+/// A load that outlives its zone is dropped by the tick; a new event start
+/// builds a fresh load with an empty requested set and a new timer.
+#[test]
+fn event_load_starts_with_nothing_requested() {
+    let start = std::time::Instant::now();
+    let mut first = EventActorLoad::new(load_trigger(), vec![Some(5)], start);
+    assert_eq!(first.step(start, 0x400, |_| false), EventLoadStep::Request(5));
+    let mut second = EventActorLoad::new(load_trigger(), vec![Some(5)], start);
+    assert_eq!(second.step(start, 0x400, |_| false), EventLoadStep::Request(5));
+}
+
+#[test]
+fn entity_presence_needs_the_complete_spawn_flags() {
+    let mut kinds = std::collections::HashMap::new();
+    let mut entry = CachedEntityKind::from(EntityKind::Npc);
+    entry.act_index = 9;
+    entry.spawn_bits = 0x01;
+    kinds.insert(1, entry);
+    assert!(!entity_present(&kinds, 9));
+    kinds.get_mut(&1).unwrap().spawn_bits |= 0x06;
+    assert!(entity_present(&kinds, 9));
+    assert!(!entity_present(&kinds, 10));
+    kinds.remove(&1);
+    assert!(!entity_present(&kinds, 9));
+}
+
+/// Zone 280 event 2047 names 90 participants and the last is index 142. The
+/// load requests every absent one in order and ends on 142.
+#[test]
+fn mog_garden_event_2047_load_ends_on_index_142() {
+    let Some(root) = test_dat_root() else { return };
+    let loc = root
+        .resolve(ffxi_dat::event_locate::event_dat_file_id(280))
+        .expect("event DAT resolves");
+    let bytes = std::fs::read(loc.path_under(&root)).expect("event DAT readable");
+    let dat = ffxi_dat::event_dat::EventDat::parse(&bytes).expect("event DAT parses");
+    let participants: Vec<Option<u16>> = dat
+        .actors_with_event(2047)
+        .into_iter()
+        .map(|actor| {
+            (actor != ffxi_dat::event_dat::ZONE_PLAYER_ACTOR).then_some((actor & 0x3FF) as u16)
+        })
+        .collect();
+    assert_eq!(participants.len(), 90);
+    let requests = run_load_to_ready(participants, 0x400, &[]);
+    assert_eq!(requests.len(), 90);
+    assert_eq!(requests[0], 0x400);
+    assert_eq!(requests.last(), Some(&142));
+}
+
 
 #[test]
 fn server_message_request_starts_at_zero_and_continues_from_an_offset() {
@@ -9268,6 +9351,7 @@ fn battle_article_policy_keeps_trust_and_target_roles_distinct() {
         CachedEntityKind {
             kind: EntityKind::Pet,
             trust: true,
+            ..CachedEntityKind::from(EntityKind::Pet)
         },
     );
     kinds.insert(20, EntityKind::Mob.into());
@@ -9309,6 +9393,7 @@ fn trust_defeat_uses_installed_article_controls() {
         CachedEntityKind {
             kind: EntityKind::Pet,
             trust: true,
+            ..CachedEntityKind::from(EntityKind::Pet)
         },
     );
     kinds.insert(20, EntityKind::Mob.into());

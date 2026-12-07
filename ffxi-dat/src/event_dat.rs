@@ -137,12 +137,18 @@ impl EventDat {
         Ok(Self { blocks })
     }
 
-    /// The actors whose block holds an exact entry for `event_id`, in file
-    /// order. The zone/player block is not an actor and is left out.
+    /// The actors that take part in `event_id`, in file order. A block takes
+    /// part when its event-id list holds `event_id` or [`EVENT_ID_WILDCARD`].
+    /// The zone/player block comes first when it takes part
+    /// ([`ZONE_PLAYER_ACTOR`] stands for the local player).
     pub fn actors_with_event(&self, event_id: u16) -> Vec<u32> {
         self.blocks
             .iter()
-            .filter(|b| b.actor != ZONE_PLAYER_ACTOR && b.event_entry_exact(event_id).is_some())
+            .filter(|b| {
+                b.event_ids
+                    .iter()
+                    .any(|&id| id == event_id || id == EVENT_ID_WILDCARD)
+            })
             .map(|b| b.actor)
             .collect()
     }
@@ -320,6 +326,25 @@ mod tests {
             out.extend_from_slice(blk);
         }
         out
+    }
+
+    #[test]
+    fn participants_are_exact_or_wildcard_blocks_with_the_player_block_first() {
+        let player = block_bytes(ZONE_PLAYER_ACTOR, &[(7, 0)], &[], &[0]);
+        let exact = block_bytes(0x0100_0005, &[(3, 0), (7, 0)], &[], &[0]);
+        let other = block_bytes(0x0100_0006, &[(3, 0)], &[], &[0]);
+        let wild = block_bytes(0x0100_0007, &[(EVENT_ID_WILDCARD, 0)], &[], &[0]);
+        let marker = block_bytes(0x0100_0008, &[(EVENT_ID_PLACEHOLDER, 0)], &[], &[0]);
+        let dat = EventDat::parse(&dat_bytes(&[player, exact, other, wild, marker])).unwrap();
+        assert_eq!(
+            dat.actors_with_event(7),
+            [ZONE_PLAYER_ACTOR, 0x0100_0005, 0x0100_0007]
+        );
+        // The player block is a participant only when it lists the event.
+        assert_eq!(
+            dat.actors_with_event(3),
+            [0x0100_0005, 0x0100_0006, 0x0100_0007]
+        );
     }
 
     #[test]
