@@ -1,0 +1,38 @@
+{
+ "name": "monster-tier5-bas1240-idle-w316",
+ "specs": [
+  "entities[name=Synmob].model.look",
+  "entities[name=Synmob].anim",
+  "entities[name=Synmob].anim_set"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "survey-131d-w316 bas1240 idle state, synthetic provider",
+ "recorded_at": 1796661842,
+ "ref": {
+  "entities[name=Synmob].model.look": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "entities[name=Synmob].anim": "idl",
+  "entities[name=Synmob].anim_set": [
+   "idl",
+   "si1",
+   "wlk",
+   "run",
+   "ci1",
+   "idl",
+   "idl",
+   "idl",
+   "wlk",
+   "run"
+  ]
+ },
+ "ref_missing": []
+}

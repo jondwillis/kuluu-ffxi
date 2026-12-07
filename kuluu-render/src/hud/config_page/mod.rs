@@ -36,7 +36,7 @@ pub use key_assign::{
     DEFAULT_BUTTON, KEYBOARD_TITLE, MOVEMENT_BUTTON, RESET_QUESTION,
 };
 pub use keyboard_preview::KeyboardLayoutPreview;
-pub use list::{ListCursor, ListPage, ListPageCursors, ListRow, ListStates};
+pub use list::{ListCursor, ListPage, ListPageCursors, ListRow, ListStates, STATE_HOLD};
 pub use list_presenter::ListPagePresenterPlugin;
 pub use presenter::{ConfigPagePresenterPlugin, ConfigPagePresenterSet, ConfigPageText};
 
