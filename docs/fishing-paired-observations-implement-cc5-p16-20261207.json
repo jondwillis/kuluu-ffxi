@@ -1,0 +1,61 @@
+{
+ "title": "Fishing: Release after a server-set rod break (59) and monster (61) during the fight, re-trial of fix 4a9e7dd6 (42fd8ea1), Galka M, paired",
+ "date": "2026-12-07",
+ "actor": "implement-cc5-p16",
+ "bead": "kuluu-next-f6s0.29.20",
+ "identity": {
+  "kuluu": "HEAD 18ad3418 (fix 4a9e7dd6 included), target/release/kuluu copied to build/implement-cc5-p16/kuluu-bin sha256 e0a57f9a35a727506a3a40576fb0ff5d2feb59a0923482900600b8e188b7611e, run-client minimal-ui 30 FPS, keyboard Standard, RUST_LOG kuluu_session::fishing=debug (logs each sent 0x110 request with mode)",
+  "reference": "reference/xi-on-anything pin 4cb22de baseline, game 30261102_0, c2s packet tap (reference_packet_tap.py --direction c2s --ids 0x110 --payload), status polled every 40 ms from the control port",
+  "fixture": "local server slot 1 (own hold), Galka M (char_look.race 8), chars 7 (reference) and 8 (Kuluu), level 99, Willow Fishing Rod 17391, Little Worm 17396 x60, skill 48 = 200, Selbina bank (44.5, 1.04142, -44.5) rot 64. GM '!exec player:setAnimation(N)' sent 1.0-1.2 s after status 57. Natural leg: West Ronfaure bank -367.755 -9.64 -448.463 rot 55, fishing_mob 17186819 rarity 60000 areaid 1.",
+  "limits": "Host load 20-27 on 8 CPUs (5 other reference clients running). The server delivered status changes 7-9 s late on both clients (setAnimation to client status 59/61: 7.9-9.3 s; Release to status 0: 3.5-8 s). Result-to-status-0 (idle) is therefore not usable as timing in this trial. Release send time is the usable measure: Kuluu from its own send log, reference from the c2s tap, both against the time each client first saw the result status."
+ },
+ "samples": {
+  "kuluu_59_release_after_result_s": [
+   4.84,
+   4.83
+  ],
+  "kuluu_61_release_after_result_s": [
+   3.73,
+   3.74
+  ],
+  "reference_59_release_after_result_s": [
+   5.09,
+   5.4,
+   4.63
+  ],
+  "reference_61_release_after_result_s": [
+   3.67
+  ],
+  "kuluu_mode3_sent": 0,
+  "kuluu_fishing_requests_logged_total": {
+   "CheckHook": 8,
+   "Release": 8
+  },
+  "reference_mode3_sent": 0,
+  "reference_note": "The reference repeats mode 2 and mode 4 about every 2.3 s until the server answers (retries at +2.2 s); first Release is used. Result-to-status-0 (load-inflated): reference 59: 13.9, 13.3, 13.0 s; 61: 8.7 s; Kuluu 59: 8.4, 8.9 s; 61: 8.6, 8.3 s.",
+  "result_to_idle_load_inflated": true
+ },
+ "natural_61_leg_c": {
+  "casts": 25,
+  "results": "58 x17, 60 x4, 62 x4, 61 x0 (Kuluu bot, Standard left/right, Enter at fish_hp 0)",
+  "verdict": "not observed; the no-Release-after-natural-61 contract is covered only by the unit test (None before the timer). Reference natural 61 sample not run."
+ },
+ "probe_61_then_0": "A forced 61 followed 2.8 s later by a forced 0 reached Kuluu as 57 then 0 (the 61 was never delivered), so it does not exercise the natural-61 path.",
+ "rows": [
+  {
+   "scenario": "Fishing: Release after a server-set rod break status 59 during the fight, Galka M",
+   "status": "matched",
+   "note": "Kuluu Release 4.84 and 4.83 s after the result (n=2), reference 4.63-5.40 s mean 5.04 (n=3); difference 0.2 s, no mode 3 on either client"
+  },
+  {
+   "scenario": "Fishing: Release after a server-set monster status 61 during the fight, Galka M",
+   "status": "matched",
+   "note": "Kuluu Release 3.73 and 3.74 s (n=2), reference 3.67 s (n=1); difference 0.07 s, no mode 3. Reference n=1 only"
+  }
+ ],
+ "not_run": [
+  "Leg C natural 61 packet contract (no 61 in 25 casts)",
+  "Leg D other race",
+  "Hume M rows 58, 60, 62 forced"
+ ]
+}
