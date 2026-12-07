@@ -666,11 +666,10 @@
   {
    "family": "movement",
    "scenario": "Platform spawn at N San d'Oria 231 (!pos 31.8 -2.0 6.4): floor leave and landing",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.21",
-   "evidence": "docs/terrain-paired-trials-0cy-20261206.json retrial_20261207 (stored reference 4cb22de baseline, game 30261102_0, build/reference-november; Kuluu main 1449f108e incl. a6c04930a, build/retrial-0cy21 dev build sha256 cd7e22b1114fc923...; svnat1111/Surveynat on xi-trial)",
-   "reason": "5 of 5 Kuluu runs land at (32.6559,6.5807) h0.3008. 3 of 5 (dt3 hold) match the reference rows exactly (2.1992, 1.9532, 2.0, 0.0 probe, push, 1.3183, 1.154, 0.908, 0.5803, 0.3008). Run 2 (dt4 hold) differs: Kuluu falls 1.4206 to 0.7662 to 0.3008 with no 0.0 probe, where the reference holds 1.4206, reads 0.0, then 0.3008. Run 0 (no stall) matches from the probe on.",
-   "reason_class": "needs-fix",
+   "evidence": "docs/terrain-paired-trials-0cy-20261206.json retrial_20261207b (reference 4cb22de baseline, game 30261102_0, build/reference-november, acct svref1111; Kuluu dev build sha256 d5c199dacd0adb34... with the dt4 hold change; svnat1111/Surveynat on xi-trial)",
+   "reason": "14 of 14 Kuluu runs land at (32.6559,6.5807) h0.3008. dt4 x3 match the reference exactly (2.1992, 1.8716, 1.4206 held, 0.0 probe, 0.3008); dt3 x8 match exactly (2.1992, 1.9532, 2.0, 0.0 probe, push, 1.3183, 1.154, 0.908, 0.5803, 0.3008); dt5 x3 read 1.9941 where the reference reads 2.0 (0.006, within 0.02). Reference sampled over about 40 placements (dt3 to dt11).",
    "identity": "november"
   },
   {

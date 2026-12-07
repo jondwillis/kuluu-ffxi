@@ -84,7 +84,7 @@ impl Default for ReferenceMotion {
 
 impl ReferenceMotion {
     /// Frame delta in 1/60 s for this actor update: 2.0 at a steady 30 Hz, elevated after a hitch.
-    fn update_dt(&mut self, hitch_interval: Option<f64>) -> (f32, bool) {
+    fn update_dt(&mut self, hitch_interval: Option<f64>) -> (f32, bool, bool) {
         if let Some(interval) = hitch_interval {
             self.hold_dt = ((1.0 + interval * 1000.0 / HITCH_MS_PER_UNIT).round() as f32).max(1.0);
             self.hold_updates = HITCH_HOLD_UPDATES;
@@ -92,9 +92,9 @@ impl ReferenceMotion {
         if self.hold_updates > 0 {
             self.hold_updates -= 1;
             self.hold_over = self.hold_updates == 0;
-            (self.hold_dt, false)
+            (self.hold_dt, false, true)
         } else {
-            (STEADY_DT, std::mem::take(&mut self.hold_over))
+            (STEADY_DT, std::mem::take(&mut self.hold_over), false)
         }
     }
 
@@ -180,7 +180,7 @@ impl ReferenceMotion {
             } else {
                 (self.elapsed - FRAME_SECONDS).max(0.0)
             };
-            let (dt, hold_ended) = self.update_dt(hitch_interval);
+            let (dt, hold_ended, in_hold) = self.update_dt(hitch_interval);
             self.advanced = true;
             let mut requested = std::mem::take(&mut self.pending);
             if actor_blocks(feet, requested) {
@@ -236,6 +236,7 @@ impl ReferenceMotion {
             if distance > 0.01 {
                 growth = growth.min(distance);
             }
+            let start = feet;
             self.fall_step = (self.fall_step + growth).min(1.0);
             if self.first_frame {
                 self.fall_step = self.fall_step.min(0.4);
@@ -247,7 +248,15 @@ impl ReferenceMotion {
                 horizontal.feet - Vec3::Y * self.fall_step,
             );
             feet = vertical.feet;
-            self.grounded = vertical.grounded;
+            // An idle actor that an edge push moved while it fell is not queried again for the rest
+            // of an elevated hold, though it is still above the floor. The hold-end probe then
+            // drops it, as the rows after a dt 4 or longer placement stall show. The push that
+            // lifts the actor at placement does not start this.
+            let pushed = in_hold
+                && requested.length() <= IDLE_DISTANCE
+                && Vec2::new(feet.x - start.x, feet.z - start.z).length() > 0.01
+                && feet.y < start.y - 0.01;
+            self.grounded = vertical.grounded || pushed;
             wall |= vertical.touched_wall;
         }
         (feet, self.grounded, wall)
