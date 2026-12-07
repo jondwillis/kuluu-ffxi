@@ -82,6 +82,14 @@ impl SubAreaActivation {
         })
     }
 
+    /// Whether a placement at `native` still waits on an interior swap. A shell box can cover open
+    /// street, and only the zone-in seed or a trigger crossing swaps its interior in. Once the
+    /// seed is applied, a position inside an inactive shell holds no swap to wait for, and the
+    /// exterior geometry is the support.
+    pub fn interior_swap_pending_at(&self, native: [f32; 3]) -> bool {
+        self.needs_seed && self.unloaded_interior_at(native)
+    }
+
     pub fn is_armed(&self) -> bool {
         self.latch.is_some()
     }
@@ -347,6 +355,22 @@ mod tests {
         activation.forget_zone();
         assert!(!activation.is_armed());
         assert_eq!(activation.active(), None);
+    }
+
+    #[test]
+    fn an_inactive_shell_blocks_placement_only_until_the_zone_in_seed_is_applied() {
+        let mut activation = armed_activation();
+        assert!(activation.interior_swap_pending_at(DEEP_INSIDE));
+        assert!(!activation.interior_swap_pending_at(OUT_IN_THE_STREET));
+        activation.needs_seed = false;
+        assert!(
+            activation.unloaded_interior_at(DEEP_INSIDE),
+            "the shell is still unloaded"
+        );
+        assert!(
+            !activation.interior_swap_pending_at(DEEP_INSIDE),
+            "no swap can arrive without a trigger crossing"
+        );
     }
 
     #[test]
