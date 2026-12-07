@@ -578,7 +578,8 @@ fn game_message_color(log_mode: Option<u8>) -> Option<Color> {
         Some(21 | 31) => ACTION_TEXT_COLOR,
         // A third party's hits and misses (40, 41) were Battle lines and keep
         // the battle colour; their colour was not observed.
-        Some(40 | 41) => ACTION_TEXT_COLOR,
+        // The starts-casting (52) and ability-use (65) lines keep it too.
+        Some(40 | 41 | 52 | 65) => ACTION_TEXT_COLOR,
         // The player's own defeat line: bright glyph samples (255,255,94) to
         // (255,255,105) in the solo melee loop, paler than the battle yellow.
         Some(36) => Color::srgb_u8(255, 255, 96),

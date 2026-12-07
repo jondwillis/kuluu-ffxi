@@ -1,0 +1,21 @@
+{
+ "bead": "kuluu-next-fljh",
+ "also": "kuluu-next-0mga",
+ "actor": "impl-fljh-w60",
+ "date": "2026-12-07",
+ "host": "MacBookPro.lan",
+ "kind": "Kuluu half live. Reference half reused from docs/config-chat-filters-paired-observations-w78-20261203.json (own and other player's Provoke, mode 65), docs/config-chat-filters-foes-w99-20261203.json (other player's starts casting, mode 52) and docs/chat-filters-paired-observations-20261202.json case R2b (own starts casting, mode 52). Reference pin 4cb22de, game 30261102_0, baseline profile.",
+ "kuluu": "Worktree build of branch worktree-agent-a863776d96d67bc4a with this change, run-client minimal-ui, 15 FPS cap. Trial pair jwnat1102 (Shadenative, observer or own actor) and jwref1102 (Shadecheck, run as a second Kuluu client for the other-player lines). Shared xi-trial, South Gustaberg zone 107, hornet fight, not in a party.",
+ "message_ids": "Read from the kuluu_session::battle_message debug trace on the live client: starts casting is message 327 (action category 8); 'uses Provoke on' is message 119 (category 6). Both reach the log as modes 52 and 65 once classified.",
+ "method": "Filters set with the agent set_chat_filters command and read back through the key-drive config query. Arrival from the key-drive chat_log query (pre-filter, mode shown). Drawn lines read from key-drive screenshots of the log window (key-drive shots under artifacts, untracked).",
+ "results": {
+  "row_13_own_provoke": "Row 13 OFF: 'Shadenative uses Provoke on the Huge Hornet.' drawn (mode 65, yellow). Row 13 ON alone: the line arrived (mode 65) and was not drawn; the hornet's hits and misses stayed. Matches the reference. Matched.",
+  "row_12_own_starts_casting": "Row 12 ON alone, WHM own Cure: 'starts casting Cure on Shadenative.' (mode 52) arrived and was not drawn on the second cast; 'casts Cure.' and 'recovers 0 HP.' stayed. The first cast, sent 2 s after the filter command, still drew the line, so the policy takes a moment to publish. Reference R2b hid starts casting and the casts/recovers lines together with rows 12 and 13 ON; which row hides the casts/recovers lines (reference mode 31) was not isolated, and Kuluu leaves those two lines unclassified. R2b stays different.",
+  "row_37_others_provoke": "Observer Kuluu, actor Kuluu Shadecheck. Row 37 OFF: 'Shadecheck uses Provoke on the Huge Hornet.' drawn. Row 37 ON alone: the line arrived (mode 65) and was not drawn; all hornet lines stayed. Matches the reference (w78 B). Matched.",
+  "row_36_others_starts_casting": "Observer Kuluu, actor Kuluu Shadecheck casting Cure on itself. Row 36 OFF: 'Shadecheck starts casting Cure on Shadecheck.' drawn. Row 36 ON alone: the line arrived (mode 52) and was not drawn; 'Shadecheck casts Cure.' and 'recovers 0 HP.' stayed. Matches w99 (starts casting hidden, casts stays). Matched.",
+  "rows_32_35_foes": "Unchanged: no consumer, nothing hidden, as in the reference (w78 B, w95).",
+  "rows_39_40": "Not sampled. The reference client could not run abilities or spells for the pair character (command error after !changejob), and a weakened actor on the loaded host was not staged. Rows 39 and 40 stay as scored by the 2026-12-07 re-trial."
+ },
+ "reference_attempt": "A reference launch on port 54351 for Shadecheck reached the world, but /ma and /ja answered 'A command error occurred' after a GM job change, so the other-player lines were driven from a second Kuluu client instead. The reference client was ended with /shutdown.",
+ "cleanup": "Filters restored to 0 and read back. Jobs restored with !changejob (Shadecheck WAR 99, Shadenative WAR 75). Both Kuluu clients ended; PIDs confirmed gone (one needed SIGTERM by PID after /shutdown closed its key-drive port but left the process). Leases released."
+}

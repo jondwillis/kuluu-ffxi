@@ -24,6 +24,15 @@
 //! cases; docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json).
 //! The Chat Filters rows of those modes split on [`ActorRelation`], which
 //! follows the kind of the acting entity.
+//!
+//! A starts-casting line is mode 52 and a "uses <ability> on <target>" line
+//! is mode 65, whether the player or another character outside the party
+//! acts (docs/config-chat-filters-paired-observations-w78-20261203.json,
+//! docs/config-chat-filters-foes-w99-20261203.json). The player's own two
+//! lines carry no relation. Another outside character's carry
+//! [`ActorRelation::OtherPc`], and the Chat Filters row follows it. Party
+//! members, monsters, NPCs and pets were not observed and stay
+//! unclassified.
 
 use crate::state::{ActorRelation, ChatChannel, ChatLine, EntityKind};
 use std::collections::HashSet;
@@ -88,6 +97,10 @@ const MSG_STATUS_GAIN: u16 = 280;
 const MSG_OBTAINS_GIL: u16 = 565;
 /// "<target> obtains N tabs. (Total: M)" after a training regime.
 const MSG_OBTAINS_TABS: u16 = 566;
+/// "<caster> starts casting <spell> on <target>."
+const MSG_STARTS_CASTING: u16 = 327;
+/// "<user> uses <ability> on <target>.", observed for Provoke.
+const MSG_USES_ABILITY_ON: u16 = 119;
 
 /// The mode of `/check` and `/checkparam` result lines, observed in the
 /// reference log whoever the target is.
@@ -97,6 +110,10 @@ const CHECK_LOG_MODE: u8 = 191;
 const THIRD_PARTY_HIT_MODE: u8 = 40;
 /// Miss lines between third parties outside the party.
 const THIRD_PARTY_MISS_MODE: u8 = 41;
+/// A starts-casting line of the player or a character outside the party.
+const STARTS_CASTING_MODE: u8 = 52;
+/// An ability-use line of the player or a character outside the party.
+const ABILITY_USE_MODE: u8 = 65;
 
 /// The relation of a third-party hit or miss line, from the acting entity's
 /// kind. Pets, NPCs and entities of unknown kind have none, so their lines
@@ -127,6 +144,15 @@ pub(super) fn battle_log_mode(
         return None;
     }
     let on_self = target == self_id;
+    if matches!(message_num, MSG_STARTS_CASTING | MSG_USES_ABILITY_ON) {
+        let observed_actor =
+            caster == self_id || (!party.contains(caster) && caster_kind == Some(EntityKind::Pc));
+        return observed_actor.then_some(if message_num == MSG_STARTS_CASTING {
+            STARTS_CASTING_MODE
+        } else {
+            ABILITY_USE_MODE
+        });
+    }
     if message_num == MSG_TIME_LEFT && caster == self_id && on_self {
         return Some(209);
     }
@@ -194,9 +220,11 @@ pub(super) fn classify(
     else {
         return;
     };
-    let relation = matches!(log_mode, THIRD_PARTY_HIT_MODE | THIRD_PARTY_MISS_MODE)
-        .then(|| third_party_relation(caster_kind))
-        .flatten();
+    let relation = match log_mode {
+        THIRD_PARTY_HIT_MODE | THIRD_PARTY_MISS_MODE => third_party_relation(caster_kind),
+        STARTS_CASTING_MODE | ABILITY_USE_MODE if caster != self_id => Some(ActorRelation::OtherPc),
+        _ => None,
+    };
     for line in lines {
         if line.channel == ChatChannel::Battle {
             line.relation = relation;
@@ -401,5 +429,56 @@ mod tests {
         assert_eq!(mob_miss.relation, Some(ActorRelation::MonsterOnOther));
         let own = run(MSG_HIT, ME, MOB, Some(EntityKind::Pc));
         assert_eq!(own.relation, None);
+    }
+
+    #[test]
+    fn starts_casting_and_ability_use_lines_take_modes_52_and_65() {
+        const STRANGER: u32 = 21;
+        let mut party = PartyRoster::default();
+        party.replace([ME, ALLY]);
+        let mode =
+            |message, caster, kind| battle_log_mode(message, caster, MOB, ME, &party, Some(kind));
+        assert_eq!(mode(MSG_STARTS_CASTING, ME, EntityKind::Pc), Some(52));
+        assert_eq!(mode(MSG_USES_ABILITY_ON, ME, EntityKind::Pc), Some(65));
+        assert_eq!(mode(MSG_STARTS_CASTING, STRANGER, EntityKind::Pc), Some(52));
+        assert_eq!(
+            mode(MSG_USES_ABILITY_ON, STRANGER, EntityKind::Pc),
+            Some(65)
+        );
+        // Party members, monsters, pets and NPCs were not observed.
+        assert_eq!(mode(MSG_STARTS_CASTING, ALLY, EntityKind::Pc), None);
+        for kind in [EntityKind::Mob, EntityKind::Npc, EntityKind::Pet] {
+            assert_eq!(mode(MSG_STARTS_CASTING, STRANGER, kind), None, "{kind:?}");
+            assert_eq!(mode(MSG_USES_ABILITY_ON, STRANGER, kind), None, "{kind:?}");
+        }
+        assert_eq!(
+            battle_log_mode(MSG_STARTS_CASTING, STRANGER, MOB, ME, &party, None),
+            None
+        );
+    }
+
+    #[test]
+    fn classify_marks_only_another_characters_special_action_lines() {
+        let party = PartyRoster::default();
+        let run = |message, caster, kind| {
+            let mut lines = [ChatLine {
+                channel: ChatChannel::Battle,
+                ..Default::default()
+            }];
+            classify(&mut lines, message, caster, MOB, ME, &party, kind);
+            let [line] = lines;
+            line
+        };
+        let own = run(MSG_STARTS_CASTING, ME, Some(EntityKind::Pc));
+        assert_eq!(own.channel, ChatChannel::GameMessage { log_mode: Some(52) });
+        assert_eq!(own.relation, None);
+        let other = run(MSG_USES_ABILITY_ON, 21, Some(EntityKind::Pc));
+        assert_eq!(
+            other.channel,
+            ChatChannel::GameMessage { log_mode: Some(65) }
+        );
+        assert_eq!(other.relation, Some(ActorRelation::OtherPc));
+        let monster = run(MSG_STARTS_CASTING, MOB, Some(EntityKind::Mob));
+        assert_eq!(monster.channel, ChatChannel::Battle);
     }
 }
