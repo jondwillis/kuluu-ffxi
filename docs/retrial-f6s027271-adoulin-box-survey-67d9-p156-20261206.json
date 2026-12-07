@@ -1,0 +1,103 @@
+{
+ "actor": "survey-67d9-p156",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-f6s0.27.27.1",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "slot": "local slot 0, ports 57431,57430,57001,57002",
+  "reference": "4cb22de1 baseline, run-reference.py --reference-root reference/xi-on-anything, game 30261102_0, account svref1111 Surveyref",
+  "kuluu": "target/debug/kuluu copied to build/survey-67d9-p156/kuluu-bin, built from main bd43bb09 (contains 7cef3407, 07cfdf55, fc7b292f); sha256 639dd2e3387bd806; baseline menu profile; account svnat1111 Surveynat",
+  "startup_smoke": "Kuluu reached the world in Ceizak Battlegrounds with no panic"
+ },
+ "fixture": "adoulin-nm-box-ceizak-5005",
+ "method": {
+  "inputs": "both characters at (431,178) in zone 261; !synadoulinbox on Kuluu, then player:setLocalVar('synE', 5005) on Kuluu, then !synadoulinbox on the reference; Talk to index 485 (Kuluu agent action talk, reference reference_target.py then Enter 0.43 s later); !synadoulinbox off sent 2.4 s after Talk while the lid is open",
+  "captures": "paired capture at +1 s after Talk and +3 s and +15 s after off (build/survey-67d9-p156/f/r2_* and r3_*, local, untracked); the reference frame from build/survey-131d-w136/fr_off was absent, so fresh reference frames of this scene were taken in each run",
+  "runs": "r1 invalid (Kuluu said It won't open; synE not set after a zone reload); r2 and r3 valid"
+ },
+ "kuluu_events": {
+  "r2": {
+   "talk_to_off_s": 2.39,
+   "event_start_s": 0.41,
+   "entity_removed_s": 2.56,
+   "event_ended_s": 3.8
+  },
+  "r3": {
+   "event_start_s": 0.0,
+   "off_s": 2.37,
+   "entity_removed_s": 2.65,
+   "event_ended_s": 3.42
+  }
+ },
+ "frames": {
+  "reference": "lid open in the box until Talk ends; no box and nothing drawn at the box spot 3 s and 15 s after off (r2 off3, r3 off15)",
+  "kuluu": "+1 s after Talk: lid open with pink glow; 3 s and 15 s after off: a pale translucent glowing open-box shaped quad still drawn at the box spot (r2 and r3)"
+ },
+ "particle_dump": {
+  "probe": "agent socket particle_census with no id filter (ParticleSimulator generators)",
+  "r3_3s_after_off": [
+   {
+    "id": "hik0",
+    "kind": "routine",
+    "instances": 2,
+    "emitting": 0,
+    "live_particles": 2,
+    "first_particle_world": [
+     433.5,
+     0.4763202667236328,
+     178.0
+    ],
+    "origin": [
+     433.5,
+     0.33514404296875,
+     178.0
+    ]
+   }
+  ],
+  "r3_15s_after_off": [
+   {
+    "id": "hik0",
+    "kind": "routine",
+    "instances": 2,
+    "emitting": 0,
+    "live_particles": 2,
+    "first_particle_world": [
+     433.5,
+     0.4763202667236328,
+     178.0
+    ],
+    "origin": [
+     433.5,
+     0.33514404296875,
+     178.0
+    ]
+   }
+  ],
+  "about_1_min_after_r2_off": [
+   {
+    "id": "hik0",
+    "kind": "routine",
+    "instances": 1,
+    "emitting": 0,
+    "live_particles": 1,
+    "first_particle_world": [
+     433.5,
+     0.4763202667236328,
+     178.0
+    ],
+    "origin": [
+     433.5,
+     0.33514404296875,
+     178.0
+    ]
+   }
+  ],
+  "reading": "Generator hik0 (routine kind, origin at the box spot 433.5, 0.335, 178.0) survives owner despawn with emitting 0 and one live particle per instance. It does not expire: instances grew from 1 to 2 across two removals and stayed at 15 s and 1 min. 07cfdf55 hands child generators of endless particles to the reaper but this particle is its own survivor. The cleanup bug is therefore in the routine particle path (hik0 is started by the chest open routine), not a render-only artifact.",
+  "not_collected": "Mesh3d plus FfxiParticleMaterial entity dump: no read-only probe exposes render entities, and no instrumentation was added"
+ },
+ "verdict": "different, needs-fix: the quad remains after 07cfdf55; the reference draws nothing. Row stays different.",
+ "other_observation": "Generators kir0, pou0, cil0, dln0 (routine, emitting 1) sit near (428, 170) in this zone, away from the box. Not analysed.",
+ "scorecard_row": "content: Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) removed with lid open: box disappears (synthetic provider)",
+ "cleanup": "item 1065 deleted from both characters with player:delItem, SQL count of item 1065 on chars 9 and 10 is 0; box off; both clients exited through /shutdown (PIDs gone, accounts_sessions 0); local slot 0 released; reference-port and keydrive-port leases released."
+}
