@@ -298,7 +298,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired (audit survey-131d-a297). Scored: letters, minus, brackets, ignored keys, modifiers, slash, digit 7, Left/Right paging, per-character storage in the reference. Unpaired: (1) assign ; = backslash quote backtick Insert on the reference (Kuluu key-drive has no names), expect assign or ignore, then same on Kuluu once names exist; (2) assign Up/Down/Left/Right arrows as a Commands key, expect assign or ignore on both; (3) Kuluu relaunch retention: bind B, relaunch same profile, expect binding kept (run-client.py makes a fresh profile each launch; needs reused config dir) and a second character shows the first binding or not (Kuluu keeps one keybinds.json per config dir, reference per character: undecided f6s0.68).",
+   "state": "open: mostly paired (survey-131d-w298). Newly scored: arrows Up/Down/Left/Right are not assignable and Up/Down move the cursor (matched), equals key assignable (matched), Kuluu relaunch retention (matched; second character sees the first binding, needs-fix kuluu-next-f6s0.68.10). Reference half done for semicolon, backslash, apostrophe (assign) and backtick, Insert (ignored). Unpaired: Kuluu half for semicolon, backslash, apostrophe, backtick and Insert, blocked on key-drive key names (kuluu-next-f6s0.68.11); Space, Tab, Backspace, function keys and numpad were scored earlier.",
    "basis": "Observed Key Assignment rows cover letters, digits, period and comma; Space, Tab, Backspace, function keys, numpad, modifiers and storage scope were not observed.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
@@ -314,7 +314,8 @@
     "fixture_group": "settings-bindings",
     "provider": "client-local"
    },
-   "feature_id": "input.key-assignment-assignable-keys-beyond-le-ab8100"
+   "feature_id": "input.key-assignment-assignable-keys-beyond-le-ab8100",
+   "needs": "kuluu-next-f6s0.68.11 (key-drive key names for semicolon, backslash, quote, backtick, Insert) for the Kuluu half of that branch"
   },
   {
    "family": "input",

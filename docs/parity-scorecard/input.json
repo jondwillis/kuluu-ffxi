@@ -772,6 +772,33 @@
    "family": "input",
    "identity": "november",
    "evidence": "docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json"
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment: Up, Down, Left and Right are not assignable on a Commands row; Up and Down move the list cursor",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.68",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w298-20261207.json",
+   "identity": "november",
+   "reason": "Enter then each arrow, Compact 2, frame crops. Neither client assigns an arrow; Up and Down move the cursor one row on both. Left and Right paging differs and stays in its own row."
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment: the equals key is assignable on a Commands row",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.68",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w298-20261207.json",
+   "identity": "november",
+   "reason": "Reference shows [=] after Enter then = on Items; Kuluu shows [=] on Attack through the key-drive name equal. Semicolon, backslash, apostrophe, backtick and Insert: reference assigns the first three of those and ignores backtick and Insert; Kuluu cannot be driven (kuluu-next-f6s0.68.11)."
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment: a Commands binding survives a client relaunch with the same configuration",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.68",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w298-20261207.json",
+   "identity": "november",
+   "reason": "Kuluu Attack bound to B stays [B] after a relaunch on the same config directory and character. The reference keeps a binding across logout for the same character (w277). Second-character scope differs (kuluu-next-f6s0.68.10)."
   }
  ]
 }

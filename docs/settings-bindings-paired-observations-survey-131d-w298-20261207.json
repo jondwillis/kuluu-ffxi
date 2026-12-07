@@ -1,0 +1,43 @@
+{
+ "worker": "survey-131d-w298",
+ "date": "2026-12-07",
+ "bead": "kuluu-next-f6s0.68",
+ "identity": {
+  "reference": "xi-on-anything default pinned reference from run-reference.py (build/reference-november), --accept-agreement, control port 54298, Shadecheck charid 7, Keyboard Size Compact 2",
+  "kuluu": "target/debug/kuluu at repo HEAD f5d41ab26, Compact2, key-drive 59298, Shadenative charid 8 then Shadecheck charid 7",
+  "server": "local synthetic slot 0 (ephemeral), local credential copies of jwref1102/jwnat1102",
+  "zones": "La Theine Plateau (reference), Bastok Mines (Kuluu)"
+ },
+ "scratch": "build/survey-131d-w298/ (not committed): pd.sh, crop.py, full.py, shot.py, cap/",
+ "cases": [
+  {
+   "id": "arrows-commands-row",
+   "gap": "input: Key Assignment: assignable keys beyond letters, digits, period and comma, and the storage scope of an assignment",
+   "inputs": "Commands list, Enter on a row, then Up, Down, Left or Right, frame crop read after each",
+   "reference": "No arrow assigns (row keeps [T]/[I]). Up and Down move the list cursor one row; Right and Left switch to the second list and back.",
+   "kuluu": "No arrow assigns. Up and Down move the cursor one row. Right and Left do nothing (existing row kuluu-next-f6s0.68.7).",
+   "outcome": "matched for not-assignable and Up/Down cursor; Left/Right paging stays in the existing needs-fix row",
+   "captures": "build/survey-131d-w298/cap/rr.png rr2.png rr3.png b_all.png"
+  },
+  {
+   "id": "punctuation-reference-half",
+   "gap": "same",
+   "inputs": "Commands row Items on the reference, Enter then one key each: ; = backslash apostrophe backtick Insert",
+   "reference": "; = backslash and apostrophe assign ([;], [=], [\\], ['] shown). Backtick and Insert leave the row unchanged.",
+   "kuluu": "KeyMsg::resolve has no name for ; backslash apostrophe backtick or insert, and single-char '=' is missing. Raw key-drive name 'equal' assigns [=] on the Attack row.",
+   "outcome": "equals matched; the other five Kuluu halves cannot be driven (harness bead kuluu-next-f6s0.68.11)",
+   "captures": "build/survey-131d-w298/cap/s_all.png e1c.png"
+  },
+  {
+   "id": "kuluu-relaunch-retention",
+   "gap": "same",
+   "inputs": "Attack bound to B in Kuluu (keybinds.json written at bind time). Client killed by PID. Relaunch with run-client.py --graphics-profile saved and HOME set to the earlier isolated runtime directory (run-client.py minimal-ui makes a fresh directory each launch), same character, then same directory as the second character Shadecheck.",
+   "reference": "Binding persists for the same character across logout and relaunch (w277); a second character shows it unbound (w286).",
+   "kuluu": "Same directory and character: Attack [B] kept. Same directory, second character (charid 7): Attack [B] also shown.",
+   "outcome": "retention matched; second-character scope different, existing row kuluu-next-f6s0.68.10 (comment added)",
+   "captures": "build/survey-131d-w298/cap/k1c.png k2c.png"
+  }
+ ],
+ "harness_notes": "Compact 2 opens the main menu with '-' and pages it with '-'. pair_drive capture needs the reference attached; use a key-drive screenshot request for a Kuluu-only frame. Run pair_drive key lists with --side before a zsh word-split variable breaks. No golden recorded: the stored observations are frame crops of a menu list with no state path on either side.",
+ "cleanup": "Reference stopped with reference_stop.py (exited normally). Kuluu stopped by PID. Local slot 0, account, reference-port leases and the host reservation released."
+}
