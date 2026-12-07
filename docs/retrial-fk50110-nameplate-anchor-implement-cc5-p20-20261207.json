@@ -1,0 +1,22 @@
+{
+ "date": "2026-12-07",
+ "worker": "implement-cc5-p20",
+ "beads": ["kuluu-next-fk50.110"],
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "server": "local lock server slot 0 (not LSB-produced behaviour); Mhaura by !zone 249 then !gotoid 17797183",
+  "reference": "reference/xi-on-anything, baseline profile, game 30261102_0, char Surveythrr",
+  "kuluu": "target/debug/kuluu built on main at cdb3a4dd (includes be1c4d70, JOINT_NAMEPLATE_RISE 0.5 yalm), --menu-profile baseline --graphics-profile saved, char Surveythrn",
+  "frames": "build/implement-cc5-p20/cap (not tracked): b1 (pitch 0, both clients), b2 (reference pitch open loop, Kuluu pitch 0.2)"
+ },
+ "fk50_110_mhaura_sign_nameplate": {
+  "setup": "Same as the p18 doc: camera_view look-rot 0, pitch 0, Kuluu chase distance 3. The reference distance cannot be set without a motionlog, so the reference scale is slightly larger (Galka 540 px against 513 px).",
+  "kuluu_b1": "'Laughing Bison' centre y 22, Galka head top y 92: 70 px above the head top. Galka head top to feet 513 px, so 0.137 Galka heights above the head. Label centre x 322, Galka head centre x about 330: over the Galka. The label no longer touches the head.",
+  "reference_b1": "Label is above the frame top (head top y 60, so the centre is more than 60 px above, at least 0.11 Galka heights). The p18 measurement of 0.15 Galka heights comes from a reference frame with the label in view.",
+  "reference_b2": "Reference pitch is open loop. The label is half cut at the frame top: centre about 71 px above the hair top (y 68), Galka 512 px, about 0.14 Galka heights.",
+  "kuluu_b2": "Kuluu pitch 0.2: label centre 49 px above head top (110), Galka 515 px, 0.095 Galka heights. The offset shrinks at a pitch other than 0; only the pitch 0 pair is a matched view.",
+  "offset_summary": "Matched view: Kuluu 0.137 against reference about 0.15 Galka heights above the head top (difference about 0.013, about 7 px at 720p). Same placement (over the Galka, clear of the head, below the board). Within the 0.9 tolerance. The p18 offset of about 0.23 Galka heights is closed by be1c4d70.",
+  "caveat": "The reference label position at pitch 0 is a lower bound in this run (off frame). The 0.15 figure is the p18 observation. At a Kuluu pitch of 0.2 the offset is 0.095, a spread of about 0.05 Galka heights that stays within rough proportion.",
+  "scoring": "board and label row scored matched."
+ }
+}
