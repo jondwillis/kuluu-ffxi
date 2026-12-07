@@ -1316,6 +1316,34 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Same defect as the 1,500 row: Kuluu prints entry 7593 '(F)NextIdx: 77' (index shift kuluu-next-yxn4.83) and has no 7F B4 formatter (yxn4.78); the value does not change the outcome."
+  },
+  {
+   "family": "chat",
+   "scenario": "Interaction pair: chat line opened over an event choice menu sends a real say line (Enter sends, choice stays)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.13",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.5 trial A. Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu sha256 a503d1e5 baseline profile, survey-131d-w235 2026-12-06; one run per side, timings indicative.",
+   "identity": "november",
+   "reason": "Explorer Moogle choice menu. Reference: '/' then 's hello' opens the Say line over the menu, Enter sends 'Shadecheck : hello' (mode 1) and the choice stays. Kuluu: keys consumed, the first Enter picks Nowhere and ends the event, no say line. Same defect as kuluu-next-f6s0.72.13.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "chat",
+   "scenario": "Interaction pair: PageUp, PageDown, menu key and Escape alone on an event choice menu (choice stays, Enter picks the highlighted row)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.5",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.5 trial B. Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu sha256 a503d1e5 baseline profile, survey-131d-w235 2026-12-06; one run per side, timings indicative.",
+   "identity": "november",
+   "reason": "Both clients keep the choice menu through PageUp, PageDown, the menu key and Escape with no line open; Enter then picks Nowhere and ends the event."
+  },
+  {
+   "family": "chat",
+   "scenario": "Interaction pair: second !cs after a finished event starts the event again",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.5",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.5 trial D. Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu sha256 a503d1e5 baseline profile, survey-131d-w235 2026-12-06; one run per side, timings indicative.",
+   "identity": "november",
+   "reason": "Both clients start the second Explorer Moogle event after the first ended. The p17 lead (Kuluu ignored a second !cs until a zone change) did not reproduce on this build."
   }
  ]
 }

@@ -10,9 +10,10 @@
 //! observation). Rows that cannot be removed (slots 53 to 62, Domain
 //! Invasion among them) open no prompt.
 //!
-//! A completed hold writes [`RemoveObjectiveRequested`]. Kuluu has no c2s
-//! 0x10D encoder yet, so the message is the end of the chain; no packet
-//! leaves the client. [`HOLD_TO_REMOVE`] follows the reference full hold in
+//! A completed hold writes [`RemoveObjectiveRequested`], and
+//! [`send_removal`] turns it into c2s 0x10D. The reference sends the packet
+//! only for a row whose count is below its required count; a completed row
+//! opens and closes the prompt and sends nothing. [`HOLD_TO_REMOVE`] follows the reference full hold in
 //! docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json.
 //!
 //! This owner holds the removal state. The list page, the root and the
@@ -29,12 +30,16 @@ use kuluu_render::hud::vanabout_detail::{
     VanaboutDetail, VanaboutDetailPresentationAvailable, VanaboutDetailView, HOLD_QUESTION,
     REMOVE_QUESTION, VANABOUT_DETAIL_PAGE,
 };
-use kuluu_render::hud::vanabout_list::{VanaboutListRow, VanaboutListView, VANABOUT_PAGE};
+use kuluu_render::hud::vanabout_list::{
+    VanaboutListRow, VanaboutListView, VanaboutRowClass, VANABOUT_PAGE,
+};
 use kuluu_render::{InputMode, MenuKind};
 
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
 use super::quests_menu::{RoeObjectives, OWNER};
+use crate::view_native::input::CommandTx;
 use crate::view_native::AppPhase;
+use kuluu_session::state::AgentCommand;
 
 /// How long Yes must stay pressed: the reference gauge fills in about 2.6 s
 /// (plus or minus 0.2 s of driver latency).
@@ -55,7 +60,7 @@ const LIST_LEVEL: MenuKind = MenuKind::Provided {
 };
 
 /// A completed hold on Yes: the player asked to remove the objective in
-/// `slot`. The sender of c2s 0x10D consumes this.
+/// `slot`. [`send_removal`] consumes this.
 #[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RemoveObjectiveRequested {
     pub slot: u8,
@@ -108,7 +113,7 @@ impl Plugin for VanaboutRemovalPlugin {
                 Update,
                 (
                     publish_detail.in_set(MenuNavigationSet::Providers),
-                    (apply_actions, tick_hold, validate)
+                    (apply_actions, tick_hold, send_removal, validate)
                         .chain()
                         .in_set(NativeProviderMenuSet::Effects),
                 )
@@ -234,6 +239,31 @@ fn tick_hold(
         stack.levels.retain(|level| level.kind != DETAIL_LEVEL);
     }
     removal.clear();
+}
+
+/// The packet for a removal request: none when the row is complete, that is
+/// its count has reached the required count.
+fn removal_command(row: &VanaboutListRow) -> Option<AgentCommand> {
+    if row.required.is_some_and(|required| row.count >= required) {
+        return None;
+    }
+    Some(AgentCommand::RemoveObjective { id: row.id })
+}
+
+/// Sends c2s 0x10D for each completed hold on an incomplete objective.
+fn send_removal(
+    mut requests: MessageReader<RemoveObjectiveRequested>,
+    list: Res<VanaboutListView>,
+    command: Option<Res<CommandTx>>,
+) {
+    for request in requests.read() {
+        let Some(row) = row_of(&list, request.slot).filter(|row| row.id == request.id) else {
+            continue;
+        };
+        if let (Some(command), Some(command_tx)) = (removal_command(row), command.as_deref()) {
+            let _ = command_tx.0.try_send(command);
+        }
+    }
 }
 
 /// Drops the detail when its objective leaves the log, the route clears, or
@@ -624,5 +654,46 @@ mod tests {
         app.update();
         assert_eq!(top(&app).0, LIST_LEVEL);
         assert!(app.world().resource::<VanaboutDetailView>().0.is_none());
+    }
+
+    fn send_app(count: u32, required: Option<u32>) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+        let (tx, rx) = tokio::sync::mpsc::channel(4);
+        let mut app = App::new();
+        app.add_message::<RemoveObjectiveRequested>()
+            .insert_resource(CommandTx(tx))
+            .insert_resource(VanaboutListView {
+                rows: vec![VanaboutListRow {
+                    slot: 43,
+                    id: 2987,
+                    name: None,
+                    count,
+                    required,
+                    removable: true,
+                    class: VanaboutRowClass::InLog,
+                }],
+            })
+            .add_systems(Update, send_removal);
+        app.world_mut()
+            .write_message(RemoveObjectiveRequested { slot: 43, id: 2987 });
+        app.update();
+        (app, rx)
+    }
+
+    #[test]
+    fn an_incomplete_objective_sends_one_removal() {
+        let (_app, mut rx) = send_app(1, Some(3));
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::RemoveObjective { id: 2987 })
+        ));
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn a_complete_objective_sends_nothing() {
+        let (_app, mut rx) = send_app(2, Some(1));
+        assert!(rx.try_recv().is_err());
+        let (_app, mut rx) = send_app(1, Some(1));
+        assert!(rx.try_recv().is_err());
     }
 }

@@ -896,18 +896,21 @@
     "chat: Interaction pair: chat entry, log scroll, menu key and Escape during a dialogue event (inputs consumed, no cancel)",
     "chat: Interaction pair: chat entry, log scroll, menu key and Escape during a cutscene stage before the first dialogue page (inputs consumed, no cancel)",
     "chat: Interaction pair: chat line open before a playable event starts (line stays open, Enter closes it, event proceeds)",
-    "chat: Interaction pair: chat entry, log scroll, menu key and Escape during an event choice menu (chat line opens over the menu, choice stays, Escape closes the line only)"
+    "chat: Interaction pair: chat entry, log scroll, menu key and Escape during an event choice menu (chat line opens over the menu, choice stays, Escape closes the line only)",
+    "chat: Interaction pair: chat line opened over an event choice menu sends a real say line (Enter sends, choice stays)",
+    "chat: Interaction pair: PageUp, PageDown, menu key and Escape alone on an event choice menu (choice stays, Enter picks the highlighted row)",
+    "chat: Interaction pair: second !cs after a finished event starts the event again"
    ],
    "related_rows": [
     "chat: Chat log wrap, indent and line count during events"
    ],
-   "evidence": "docs/interaction-pairs-residuals-survey-67d9-p24-20261205.json",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    },
    "feature_id": "chat.interaction-pair-chat-entry-sent-line-lo-8acda5",
-   "blocker_note": "Event choice menu row differs; fix Bead filed, re-trial after it lands."
+   "blocker_note": "Choice menu say-line and typed-line rows differ; fix Bead kuluu-next-f6s0.72.13 open. A real slash command over the choice menu stays unobserved (the line did not open in two reference runs), so the gap stays scored but not complete."
   },
   {
    "family": "chat",

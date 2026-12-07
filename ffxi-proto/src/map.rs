@@ -192,6 +192,10 @@ pub mod c2s {
     // (docs/option-command-observations.json).
     pub const JOB_MASTERY_DISPLAY: u16 = 0x11B;
 
+    // Sent by the pinned reference after a full hold on Yes in the Vana'Bout
+    // removal prompt (docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json).
+    pub const REMOVE_OBJECTIVE: u16 = 0x10D;
+
     // vendor/server/src/map/packets/c2s/0x0eb_reqsubmapnum.h GP_CLI_COMMAND_REQSUBMAPNUM.
     pub const REQSUBMAPNUM: u16 = super::event_query_wire::C2S_REQSUBMAPNUM;
 

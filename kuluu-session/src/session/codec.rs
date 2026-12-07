@@ -1170,6 +1170,21 @@ pub(crate) fn build_subpacket_conquest(sync: u16) -> [u8; 4] {
     build_subpacket_header(ffxi_proto::map::c2s::CONQUEST, 1, sync)
 }
 
+/// c2s 0x10D, 8 bytes: the header, then the objective id as a u32. The layout
+/// is one packet captured from the pinned reference after a full hold; the
+/// word after the header is the objective id, not the log slot
+/// (docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json).
+pub fn build_subpacket_remove_objective(sync: u16, id: u16) -> [u8; 8] {
+    let mut buf = [0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::REMOVE_OBJECTIVE,
+        2,
+        sync,
+    ));
+    buf[4..8].copy_from_slice(&u32::from(id).to_le_bytes());
+    buf
+}
+
 /// Linkshell slot 1 or 2 as the linkshell packets carry it.
 fn linkshell_slot_number(second: bool) -> u8 {
     if second {

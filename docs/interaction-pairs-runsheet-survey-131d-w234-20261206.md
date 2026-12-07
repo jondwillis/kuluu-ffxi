@@ -13,7 +13,19 @@ Scripts (JSON lines for `pair_drive.py script FILE`, `OUT` in every `capture` is
 | .72.6 | [interaction-pairs-72-6-full-bag-pool.jsonl](runsheet-scripts/interaction-pairs-72-6-full-bag-pool.jsonl) |
 | .72.8 | [interaction-pairs-72-8-shop-range-attack.jsonl](runsheet-scripts/interaction-pairs-72-8-shop-range-attack.jsonl) |
 
-Offline check (pair_drive has none of its own): `python3 scripts/check_pair_script.py docs/runsheet-scripts/*.jsonl`. It parses every step, resolves each key on both sides, compiles wait and compare paths and checks GM line length. Result today: 78, 74 and 89 steps, 0 problems. It does not prove the live state paths exist.
+Offline check (pair_drive has none of its own): `python3 scripts/check_pair_script.py docs/runsheet-scripts/*.jsonl`. It parses every step, resolves each key on both sides, compiles wait and compare paths and checks GM line length. Result after the w235 corrections: 82, 74 and 123 steps, 0 problems. The check flags `player.zone`, `player.pos` and `chat_log`, which do not exist live. It does not prove the other live state paths exist.
+
+## Corrections from the w235 run
+
+Survey survey-131d-w235 ran corrected copies under `build/survey-131d-w235/`. The scripts above now match them. `OUT` stays a placeholder.
+
+- Ref zone is `zone.id`; Kuluu zone is `zone_id`. `player.zone` does not exist.
+- Ref position is `player.position`; Kuluu position is `published_self_pose.pos`. `player.pos` does not exist.
+- Kuluu chat is read from the agent event stream. No `chat_log` key-drive query exists.
+- Keep 2 s between GM lines.
+- `!gotoid` lands at distance 0 from the target. Walk out to the range edge before reading distance.
+- The reference refuses GM lines while K.O. Raise through the Kuluu client with `!raise`.
+- `.72.6` has no w235 copy. Its script has none of the flagged paths, so it is unchanged.
 
 ## Summary
 

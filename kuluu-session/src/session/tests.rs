@@ -875,6 +875,25 @@ fn emote_send_block_mirrors_lsb_validator() {
 }
 
 #[test]
+fn an_event_text_entry_prompt_is_not_logged_as_speech() {
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+    let items = crate::event_dialog::ItemWording::default();
+    let mut dialog = crate::state::DialogState {
+        prompt: Some("Enter number:".into()),
+        text_entry: true,
+        ..Default::default()
+    };
+    emit_event_speech_to_chat(&tx, &dialog, &items);
+    assert!(rx.try_recv().is_err(), "the prompt is the input bar's label");
+    dialog.text_entry = false;
+    emit_event_speech_to_chat(&tx, &dialog, &items);
+    assert!(matches!(
+        rx.try_recv(),
+        Ok(AgentEvent::ChatLine { .. })
+    ));
+}
+
+#[test]
 fn event_speech_colours_the_item_it_names() {
     let text = "Oh, and take this. It's an adventurer coupon.\nArva should give you money for it.";
     let spans = event_speech_item_spans(
@@ -8824,6 +8843,12 @@ fn conquest_request_has_the_observed_header_only_shape() {
         u16::from_le_bytes([bytes[0], bytes[1]]),
         ffxi_proto::framing::subpacket_header_word(ffxi_proto::map::c2s::CONQUEST, 1)
     );
+}
+
+#[test]
+fn remove_objective_matches_the_observed_packet() {
+    let bytes = build_subpacket_remove_objective(0x05D2, 2987);
+    assert_eq!(bytes, [0x0d, 0x05, 0xd2, 0x05, 0xab, 0x0b, 0x00, 0x00]);
 }
 
 #[test]

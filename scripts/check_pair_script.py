@@ -5,6 +5,7 @@ Parses every step, resolves each key on both sides, compiles wait and compare pa
 chat line length. It never attaches to a client. Exit 0 when every file is clean, 1 otherwise.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -13,6 +14,9 @@ import pair_drive as pd  # noqa: E402
 
 VERBS = {"key", "chat", "text", "reset", "sleep", "state", "wait", "capture", "compare", "golden",
          "menu_goto", "font_color_set", "walk", "note"}
+# State paths that do not exist live. Use zone.id or zone_id, and player.position or published_self_pose.pos.
+# Kuluu chat comes from the agent event stream, so chat_log is not a key-drive path.
+NONEXISTENT = re.compile(r"\bplayer\.zone\b|\bplayer\.pos\b|\bchat_log\b")
 NEEDS = {"key": "keys", "chat": "line", "text": "text", "sleep": "s", "state": None, "wait": "expr",
          "capture": "name", "compare": "paths", "golden": "name", "menu_goto": "label"}
 
@@ -53,6 +57,8 @@ def check_file(path):
         if not raw or raw.startswith("#"):
             continue
         steps += 1
+        for match in NONEXISTENT.finditer(raw):
+            problems.append(f"{path}:{number}: nonexistent state path {match.group(0)!r}")
         try:
             check_step(json.loads(raw))
         except (ValueError, KeyError, TypeError, pd.DriveError) as err:

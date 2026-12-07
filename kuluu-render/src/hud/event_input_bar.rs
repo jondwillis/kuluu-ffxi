@@ -39,10 +39,13 @@ impl BaselineEventInputBarPlugin {
 
 impl Plugin for BaselineEventInputBarPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(self.spawn_schedule, spawn_event_input_bar)
+        app.init_resource::<EventInputBarOpen>()
+            .add_systems(self.spawn_schedule, spawn_event_input_bar)
             .add_systems(
                 Update,
-                update_event_input_bar.in_set(EventDialogPresentationSet),
+                update_event_input_bar
+                    .in_set(EventDialogPresentationSet)
+                    .before(crate::hud::chat_panel::update_chat_panel),
             );
     }
 }
@@ -50,6 +53,11 @@ impl Plugin for BaselineEventInputBarPlugin {
 /// The bar's window.
 #[derive(Component)]
 pub struct EventInputBar;
+
+/// Whether the bar is open. The reference hides the chat log while its input
+/// bar takes the log's place, so the chat log reads this.
+#[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct EventInputBarOpen(pub bool);
 
 #[derive(Component)]
 struct EventInputPrompt;
@@ -95,6 +103,7 @@ fn update_event_input_bar(
     state: Res<SceneState>,
     mode: Res<InputMode>,
     hud_hidden: Option<Res<HudHidden>>,
+    mut open: ResMut<EventInputBarOpen>,
     mut bars: Query<&mut Node, With<EventInputBar>>,
     mut prompts: Query<&mut Text, (With<EventInputPrompt>, Without<EventInputLine>)>,
     mut lines: Query<&mut Text, (With<EventInputLine>, Without<EventInputPrompt>)>,
@@ -116,6 +125,7 @@ fn update_event_input_bar(
     if node.display != want {
         node.display = want;
     }
+    open.set_if_neq(EventInputBarOpen(frame.is_some()));
     let (Some(frame), Ok(mut prompt), Ok(mut line)) =
         (frame, prompts.single_mut(), lines.single_mut())
     else {
@@ -202,6 +212,15 @@ mod tests {
             texts(&mut app),
             (Display::Flex, "Enter number:".into(), "47_".into())
         );
+    }
+
+    #[test]
+    fn the_open_flag_follows_the_bar_for_the_chat_log() {
+        let mut app = app();
+        show(&mut app, Some(entry_frame()), Some("4"));
+        assert_eq!(*app.world().resource::<EventInputBarOpen>(), EventInputBarOpen(true));
+        show(&mut app, None, None);
+        assert_eq!(*app.world().resource::<EventInputBarOpen>(), EventInputBarOpen(false));
     }
 
     #[test]

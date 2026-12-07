@@ -1,40 +1,46 @@
 # kuluu-next-f6s0.72.8 shop window with range loss, NPC leaving, damage and K.O. Survey survey-131d-w234, 2026-12-06.
 # Class: parts 1-2 shared-server; parts 3-5 lock-server (local slot). Zone 231, Arlenne 17723446 index 54.
 # Parts that need Kuluu walking with the shop open wait for kuluu-next-f6s0.72.12: run them with "side":"ref" until it lands.
-{"do":"note","text":"pre: !gotoid 17723446 on both, 5.9 yalms from Arlenne, menu empty. Wall 2 yalms behind the p24 spot: walk key numpad8."}
+# Corrections from the w235 run: ref zone is zone.id, ref position is player.position, Kuluu position is published_self_pose.pos.
+# Kuluu chat is read from the agent event stream, not from a key-drive state query. Keep 2 s between GM lines.
+{"do":"note","text":"pre: !gotoid 17723446 on both. It lands at distance 0 from Arlenne, so walk numpad8 out to the 5.9 yalm range edge before reading distance. Menu empty."}
 {"do":"reset"}
 {"do":"chat","line":"!gotoid 17723446"}
 {"do":"sleep","s":6}
-{"do":"compare","paths":["player.zone","menu","input_mode"]}
-{"do":"note","text":"PART 1 range threshold, reference only. Open the shop (control target index 54 then Enter; Kuluu agent talk), then tap numpad8 and read distance until menu closes."}
-{"do":"note","text":"open shop on ref: python3 scripts/reference_trade.py is not needed; use control target {index:54} then pair_drive key enter --side ref"}
+{"do":"compare","paths":["zone.id=zone_id","menu","input_mode"]}
+{"do":"note","text":"PART 1 range threshold, reference only. Probe position and Arlenne before opening the shop, then open it (control target index 54 then Enter; Kuluu agent talk), then tap numpad8 and read distance until menu closes."}
+{"do":"state","side":"ref","path":"entities[name=Arlenne].pos"}
+{"do":"state","side":"ref","path":"player.position"}
+{"do":"capture","name":"P1-open","out":"OUT"}
 {"do":"key","side":"ref","keys":["enter"]}
 {"do":"wait","side":"ref","expr":"menu==shopmain","timeout":10}
-{"do":"state","side":"ref","path":"entities[name=Arlenne].pos"}
-{"do":"state","side":"ref","path":"player.pos"}
-{"do":"key","side":"ref","keys":["numpad8"],"hold":0.4}
-{"do":"state","side":"ref","path":"player.pos"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.15}
+{"do":"sleep","s":0.35}
+{"do":"state","side":"ref","path":"player.position"}
 {"do":"state","side":"ref","path":"menu"}
-{"do":"key","side":"ref","keys":["numpad8"],"hold":0.4}
-{"do":"state","side":"ref","path":"player.pos"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.15}
+{"do":"sleep","s":0.35}
+{"do":"state","side":"ref","path":"player.position"}
 {"do":"state","side":"ref","path":"menu"}
-{"do":"key","side":"ref","keys":["numpad8"],"hold":0.4}
-{"do":"state","side":"ref","path":"player.pos"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.15}
+{"do":"sleep","s":0.35}
+{"do":"state","side":"ref","path":"player.position"}
 {"do":"state","side":"ref","path":"menu"}
-{"do":"key","side":"ref","keys":["numpad8"],"hold":0.4}
-{"do":"state","side":"ref","path":"player.pos"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.15}
+{"do":"sleep","s":0.35}
+{"do":"state","side":"ref","path":"player.position"}
 {"do":"state","side":"ref","path":"menu"}
-{"do":"key","side":"ref","keys":["numpad8"],"hold":0.4}
-{"do":"state","side":"ref","path":"player.pos"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.15}
+{"do":"sleep","s":0.35}
+{"do":"state","side":"ref","path":"player.position"}
 {"do":"state","side":"ref","path":"menu"}
-{"do":"key","side":"ref","keys":["numpad8"],"hold":0.4}
-{"do":"state","side":"ref","path":"player.pos"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.15}
+{"do":"sleep","s":0.35}
+{"do":"state","side":"ref","path":"player.position"}
 {"do":"state","side":"ref","path":"menu"}
-{"do":"key","side":"ref","keys":["numpad8"],"hold":0.4}
-{"do":"state","side":"ref","path":"player.pos"}
-{"do":"state","side":"ref","path":"menu"}
-{"do":"key","side":"ref","keys":["numpad8"],"hold":0.4}
-{"do":"state","side":"ref","path":"player.pos"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.15}
+{"do":"sleep","s":0.35}
+{"do":"state","side":"ref","path":"player.position"}
 {"do":"state","side":"ref","path":"menu"}
 {"do":"note","text":"PART 2 Buy list open (two levels) then leave range. After kuluu-next-f6s0.72.12 change side to both."}
 {"do":"reset"}
@@ -45,11 +51,41 @@
 {"do":"key","side":"ref","keys":["enter"]}
 {"do":"sleep","s":1.2}
 {"do":"state","side":"ref","path":"menu"}
-{"do":"capture","name":"P2-buy-list-open","out":"OUT"}
-{"do":"key","side":"ref","keys":["numpad8"],"hold":2.5}
-{"do":"sleep","s":1}
+{"do":"state","side":"ref","path":"menu_stack.depth"}
+{"do":"state","side":"ref","path":"cursor.label"}
+{"do":"capture","name":"P2-buy-open","out":"OUT"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.15}
+{"do":"sleep","s":0.35}
 {"do":"state","side":"ref","path":"menu"}
-{"do":"state","side":"ref","path":"player.pos"}
+{"do":"state","side":"ref","path":"menu_stack.depth"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.15}
+{"do":"sleep","s":0.35}
+{"do":"state","side":"ref","path":"menu"}
+{"do":"state","side":"ref","path":"menu_stack.depth"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.15}
+{"do":"sleep","s":0.35}
+{"do":"state","side":"ref","path":"menu"}
+{"do":"state","side":"ref","path":"menu_stack.depth"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.15}
+{"do":"sleep","s":0.35}
+{"do":"state","side":"ref","path":"menu"}
+{"do":"state","side":"ref","path":"menu_stack.depth"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.15}
+{"do":"sleep","s":0.35}
+{"do":"state","side":"ref","path":"menu"}
+{"do":"state","side":"ref","path":"menu_stack.depth"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.15}
+{"do":"sleep","s":0.35}
+{"do":"state","side":"ref","path":"menu"}
+{"do":"state","side":"ref","path":"menu_stack.depth"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.15}
+{"do":"sleep","s":0.35}
+{"do":"state","side":"ref","path":"menu"}
+{"do":"state","side":"ref","path":"menu_stack.depth"}
+{"do":"key","side":"ref","keys":["numpad8"],"hold":0.15}
+{"do":"sleep","s":0.35}
+{"do":"state","side":"ref","path":"menu"}
+{"do":"state","side":"ref","path":"menu_stack.depth"}
 {"do":"capture","name":"P2-after-walk","out":"OUT"}
 {"do":"note","text":"PART 3 (lock slot) NPC leaves the player: move Arlenne 14 yalms along x, then back. Open the shop first on both clients."}
 {"do":"reset"}
@@ -76,11 +112,11 @@
 {"do":"sleep","s":10}
 {"do":"state","path":"menu"}
 {"do":"state","path":"input_mode"}
-{"do":"state","path":"chat[-1].text"}
 {"do":"capture","name":"P4-hit-with-shop","out":"OUT"}
 {"do":"chat","line":"!synaggro off"}
-{"do":"note","text":"PART 5 (lock slot) K.O. while the shop is open. Overlaps kuluu-next-f6s0.72.7: check that Bead's evidence first and skip if it recorded a shop-open K.O."}
-{"do":"chat","line":"!raise"}
+{"do":"note","text":"PART 5 (lock slot) K.O. while the shop is open. Overlaps kuluu-next-f6s0.72.7: check that Bead's evidence first and skip if it recorded a shop-open K.O. Reference refuses GM lines while K.O., so raise through the Kuluu client."}
+{"do":"sleep","s":2}
+{"do":"chat","line":"!raise","side":"kuluu"}
 {"do":"sleep","s":6}
 {"do":"key","side":"ref","keys":["enter"]}
 {"do":"wait","side":"ref","expr":"menu==shopmain","timeout":10}

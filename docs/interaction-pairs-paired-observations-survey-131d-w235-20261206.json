@@ -1,0 +1,110 @@
+{
+ "run": "survey-131d-w235",
+ "date": "2026-12-06",
+ "beads": ["kuluu-next-f6s0.72.5", "kuluu-next-f6s0.72.8", "kuluu-next-f6s0.72.6"],
+ "label": "synthetic provider (not LSB-produced behaviour): GM lines (!cs, !gotoid, !synaggro, !addtreasure, setPos, setHP, setDropID) staged state",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "ephemeral local server, slot 0 (local any lock acquire --ttl 4h), released at the end",
+  "ports": "--server-ports 57431,57430,57001 (Kuluu +57002); reference control 54351; Kuluu key-drive 54352",
+  "pair": "jwref1102 Shadecheck charid 7 (reference), jwnat1102 Shadenative charid 8 (Kuluu); local-slot logins xsjwref1102, xsjwnat1102",
+  "reference": "4cb22de1 baseline, game 30261102_0, window 1280x720, minimal settings of run-reference.py baseline profile",
+  "kuluu": "repo ab3784345 plus a dirty tree, target/debug/kuluu sha256 a503d1e5, --graphics-profile saved --menu-profile baseline, 1280x720 requested (frames 2560x1440)",
+  "timing": "indicative: loaded host, key-drive frames 5 to 12 fps",
+  "fixture_changes": "slot only: seeded mob_groups 9231 and mob_spawn_points 17727400 (synaggro fixture), mob_droplist dropId 3500 item 12448 rate 1000 (dropId 9901 was refused by the server as too big), map container restarted twice; levels set to 1 and back to 99 in part 4. Slot database reset by local 0 lock release.",
+  "scratch": "build/survey-131d-w235/ (p5/, p8/, p6/ frames, *.out step logs, p6-part*-kuluu.log agent event captures)"
+ },
+ "script_defects_found": [
+  "docs/runsheet-scripts: paths player.zone, player.pos, chat_input and chat[-1] do not exist on the live state; reference uses zone.id, player.position, Kuluu zone_id and published_self_pose.pos. Kuluu key-drive has no chat_log query (kuluu-next-j48h), so Kuluu chat was read from the agent event stream.",
+  "docs/runsheet-scripts: GM lines sent back to back (no 2 s gap) were dropped or answered with 'A command error occurred.'; every chat step needs a sleep.",
+  "!gotoid puts the player on the NPC position (distance 0 in zone 231), not 5.9 yalms away.",
+  "The reference refuses typed GM lines while K.O. ('You cannot use that command while unconscious.'); raise it from the other client with '!raise <name>', then accept the prompt."
+ ],
+ "72.5": {
+  "fixture": "zone 231, !cs 862 Explorer Moogle choice menu 'Teleport to where? (Cost: 300 gil.)', Nowhere highlighted. No teleport row was picked.",
+  "A_enter_open_say_line": {
+   "reference": "'/' then 's hello' then Enter: the chat line opens over the choice menu with the Say tag; Enter sends 'Shadecheck : hello' (chat mode 1, window 2 log); menu stays 'query' and the event is not cancelled.",
+   "kuluu": "input_mode stays dialog for '/' and the typed text; the first Enter picks Nowhere and the event ends (world). No 'hello' line.",
+   "frames": ["build/survey-131d-w235/p5/A3-line-typed_ref.png", "build/survey-131d-w235/p5/A3-line-typed_kuluu.png", "build/survey-131d-w235/p5/cur_ref.png"],
+   "verdict": "different, needs-fix, owner kuluu-next-f6s0.72.13 (open). Adds a sent say line to the p24 finding."
+  },
+  "B_pageup_pagedown_menu_key_escape_alone": {
+   "reference": "menu stays query after PageUp, PageDown, menu key and after Escape with no line open; Enter then picks Nowhere (menu empty).",
+   "kuluu": "input_mode stays dialog through the same keys; Enter picks Nowhere (world).",
+   "frames": ["build/survey-131d-w235/p5/B2-escape-alone_ref.png", "build/survey-131d-w235/p5/B2-escape-alone_kuluu.png"],
+   "verdict": "matched"
+  },
+  "C_slash_time": {
+   "result": "not observed: in two reference runs '/' followed by 'time' did not open a visible line (C2, C4b frames), Enter then picked Nowhere. The line did open in trial A. Cause not found; chat_input readback is stale ('hello'). A real slash command over a choice menu stays unobserved.",
+   "frames": ["build/survey-131d-w235/p5/C2-slash-typed_ref.png", "build/survey-131d-w235/p5/C4b_ref.png"],
+   "verdict": "unverified"
+  },
+  "D_second_cs_after_finished_event": {
+   "reference": "second !cs 862 after the event ended starts the event (menu rem4li2).",
+   "kuluu": "second !cs 862 after the event ended starts the event (input_mode dialog); the p17 lead (ignored until a zone change) did not reproduce on this build, one run.",
+   "verdict": "matched"
+  },
+  "golden": "docs/trial-goldens/w234-evchoice-menu-open.json (reference menu == query at the choice menu)"
+ },
+ "72.8": {
+  "fixture": "zone 231, Arlenne 17723446 index 54, shop opened by control target index 54 + Enter on the reference and agent action talk on Kuluu. Player stands on the NPC position after !gotoid.",
+  "part1_range_threshold_reference_only": {
+   "reference": "taps of numpad8 0.15 s (about 1.02 yalms each) from distance 0: shop stays shopmain at 5.11 yalms and is closed at 6.13 yalms (2D distance to Arlenne at -188.277, 203.855). An earlier 0.4 s tap run: open at 4.45, closed at 6.66.",
+   "kuluu": "not run: walking with the shop open is blocked (kuluu-next-f6s0.72.12)",
+   "verdict": "reference threshold recorded for .72.12; no row change"
+  },
+  "part2_buy_list_reference_only": {
+   "reference": "Buy list open (menu 'shop', menu_stack.depth 1); the same taps close it at the 6th tap (about 6.1 yalms); depth 0.",
+   "kuluu": "not run (.72.12)",
+   "verdict": "unverified for Kuluu"
+  },
+  "part3_npc_leaves_player": {
+   "reference": "Arlenne setPos +14 on x with the shop open: reference entity read shows x -174.277; menu stays shopmain (window still drawn). Window not closed by an NPC move.",
+   "kuluu": "same server move: input_mode shop to world within 3 s; the shop window closed.",
+   "frames": ["build/survey-131d-w235/p8/P3-moved_ref.png", "build/survey-131d-w235/p8/P3-moved_kuluu.png"],
+   "restore": "NPC moved back, entity read at -188.277, 203.855 on the reference",
+   "verdict": "different, needs-fix (new Bead)"
+  },
+  "part4_damage_hits": {
+   "reference": "level 1 character, Goblin Digger from !synaggro release hit Shadenative (Kuluu) first. A second run from the reference: hpp 100 to 70 over 12 s, menu stays shopmain.",
+   "kuluu": "Goblin Digger hits for 0 or 1 point and misses, input_mode stays shop, window and cursor drawn (HP 30 to 25).",
+   "frames": ["build/survey-131d-w235/p8/P4-hit_ref.png", "build/survey-131d-w235/p8/P4-hit_kuluu.png"],
+   "verdict": "matched"
+  },
+  "part5_ko_with_shop_open": {
+   "reference": "!exec player:setHP(0): menu goes to dead, the Buy/Sell window is gone, K.O. help bar and 'Back to Home Point' window show.",
+   "kuluu": "K.O. help bar and window show but the Buy/Sell window is still drawn at the lower left, behind the Revival prompt 'Allow yourself to be revived?', and input_mode is shop again after Yes (5 s after the revive).",
+   "frames": ["build/survey-131d-w235/p8/P5-ko_ref.png", "build/survey-131d-w235/p8/P5-ko_kuluu.png", "build/survey-131d-w235/p8/P5-raise2_kuluu.png", "build/survey-131d-w235/p8/P5-after-revive_kuluu.png"],
+   "verdict": "different, needs-fix (new Bead). No shop-open K.O. row existed under .72.7."
+  }
+ },
+ "72.6": {
+  "fixture": "zone 100, party of reference leader and Kuluu member (/pcmd add, party_respond accept), bags 35 of 35 non-gil items plus gil (!setbag 35, 17 more Onion Swords; a further !additem was refused with 'You cannot obtain the onion sword.').",
+  "part1_pool_item_both_full": "!addtreasure 12448: pool added, chest icon on the party list in both; lot and pass not repeated (matched control exists, kuluu-next-e8yk).",
+  "part3_pool_timeout": {
+   "reference": "no action for the pool item: chat shows mode 121 'You do not meet the requirements to obtain the bronze cap.' then 'Bronze cap lost.' Reference poll could not time it.",
+   "kuluu": "same two lines (log_mode 121) and treasure_pool_cleared slot 0 about 296 s after the add (indicative, add at about 1796601277, lost at 1796601573.9 epoch s).",
+   "log": "build/survey-131d-w235/p6-part3-kuluu.log",
+   "verdict": "matched"
+  },
+  "part4_overflow": {
+   "reference": "10 items added without a decision; the 11th add produces the requirements and lost lines (mode 121) at once.",
+   "kuluu": "slots 0..9 fill; at the 11th add the same two lines print, slot 0 is cleared and the new item takes slot 0 (oldest displaced).",
+   "log": "build/survey-131d-w235/p6-part4-kuluu.log, frame p6/P4-eleven_ref.png",
+   "verdict": "matched"
+  },
+  "part5_solo_award_full_bag": {
+   "reference": "after /pcmd leave on both, !exec player:addTreasure(12448) adds a pool item with a chest icon on the Solo party box; no award line and no lost line.",
+   "kuluu": "treasure_pool_updated slot 2 and the same chest icon; no chat line.",
+   "frames": ["build/survey-131d-w235/p6/P5-both_ref_crop.png", "build/survey-131d-w235/p6/P5-both_kuluu.png"],
+   "verdict": "matched (the GM call makes a pool item, not a direct award)"
+  },
+  "part2_real_mob_drop": {
+   "reference": "Forest Funguar 17187262 (!spawnmob, !mobhere), setDropID(3500) NO_MOVE, killed by /attack <t> from the reference: 'Shadecheck defeats the Forest Funguar.' then 'You find a bronze cap on the Forest Funguar.' (mode 121); chest icon on the Solo box. A first attempt with dropId 9901 gave no drop: map log 'DropID 9901 too big'.",
+   "kuluu": "killed by agent action attack: 'Shadenative defeats the Forest Funguar.' (log_mode 36) then 'You find a bronze cap on the Forest Funguar.' (log_mode 121), treasure_pool_updated slot 0 dropper Forest Funguar; chest icon.",
+   "frames": ["build/survey-131d-w235/p6/P2-hud-compare.png"],
+   "not_run": "lot refusal on the mob-dropped item (covered by the matched 8409 control)",
+   "verdict": "matched"
+  }
+ }
+}
