@@ -1,0 +1,60 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.34",
+  "kuluu-next-w7r7.43",
+  "kuluu-next-w7r7.44",
+  "kuluu-next-w7r7.45"
+ ],
+ "actor": "survey-131d-w273",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (local slot 1; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, build/reference-november, control port 54330",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 9680, HEAD 4a08a9193 (no Rust source newer than the binary)",
+  "accounts": "local slot 1 accounts xssv3ref1114 (Surveythrr) and xssv3nat1114 (Surveythrn)"
+ },
+ "method": "Same recipe as docs/monster-family-tier2-paired-observations-20261206-survey-131d-w268.json: one synmob seed in Cirdas Caverns (270) with one map restart; per group the model was changed with synmob --no-restart, both clients hopped 230 then 270, HP mod 30000, !synmob spawned an aggressive level 1 mob 2 yalms away, motion_trace.py on the mob id only (ring 8192), 5 idle and melee captures, setHP(0), 13 death captures to about 25 s. Attack clip lengths are start to finish. About 2.6 min per group.",
+ "tier3": {
+  "8 car 16": "different, death clips and colour (w7r7.45), nameplate (w7r7.18)",
+  "10 ef 18": "model matched; death different (w7r7.45)",
+  "151 mico 376": "matched, nameplate (w7r7.18)",
+  "161 beet 408": "matched, nameplate (w7r7.18)",
+  "185 flow 526": "matched, nameplate (w7r7.18)",
+  "228 plat 777": "matched",
+  "347 buta 1357": "matched",
+  "443 gate 1818": "model matched; ded0 8.0 s against 4.5 s (w7r7.12)",
+  "447 odin 1829": "model matched; body removal late (w7r7.12)",
+  "504 h_to 2178": "matched, nameplate (w7r7.18)",
+  "505 e_bo 2181": "matched, nameplate (w7r7.18)",
+  "508 l_li 2189": "matched, nameplate (w7r7.18)",
+  "509 lili 2190": "different, undecided (at00 restarts; camera hides the body)",
+  "744 bigp 2920": "matched (wlk0 against idl0, same pose), nameplate (w7r7.18)"
+ },
+ "tier4_first_group_per_symbol": {
+  "202 saku 724": "different, reference draws no body (w7r7.34)",
+  "569 komo 2343": "different, undecided (Kuluu small stool, reference speck)",
+  "49 kaka 77": "matched, nameplate (w7r7.18)",
+  "610 empt 2461": "different, undecided (camera hides the body)",
+  "716 gglo 2818": "matched, neither draws",
+  "21 atmo 29": "different (w7r7.43, w7r7.12)",
+  "602 h_ho 2449": "matched",
+  "56 rouj 90": "matched, nameplate (w7r7.18)"
+ },
+ "tier4_not_run": "symbols after rouj in the runsheet order (clea, hen-, seka, e_me and all 2-group and single symbols), toum 26 groups share model 50 observed in tier 1, and the other groups of saku, komo, kaka, empt, gglo, atmo, h_ho and rouj (siblings by skeleton, to run only if the first group draws a monster body)",
+ "unscored": {
+  "chase-in": "synmob attacks at once",
+  "forced skill": "not run",
+  "random attack choice": "at* clip choice varies between clients over few samples and is not scored",
+  "nameplate": "checked at full size on frames death6 to death12; a nameplate not seen is recorded as not lingering"
+ },
+ "notes": [
+  "Kuluu camera was pitched down or higher than the reference for lili 2190, empt 2461 and l_li 2189.",
+  "Kuluu traces keep cor0 or idl0 running after a corpse is hidden."
+ ],
+ "cleanup": "!synmob off sent, /shutdown on both clients, PIDs 4067 (reference) and 6900 (Kuluu) confirmed exited; local slot 1 lock, reference-port 54330 and keydrive 9680 leases and the host reservation released"
+}
