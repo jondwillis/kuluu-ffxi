@@ -20,11 +20,10 @@
   {
    "family": "chat",
    "scenario": "Incoming tell format",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-iaz9",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11; re-observed artifacts/survey-e1c4-xr/ (ref/, kuluu/, ref-*-log.json, kuluu-events*.jsonl); ref 4cb22de game 30261102_0 baseline profile, Kuluu main bf04cfbf minimal-ui 30 FPS, sv5ref1114/sv5nat1114 zone 230, xi-trial, survey-e1c4-xr 2026-12-01",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows a received tell as 'Name>> text'; Kuluu shows '>>Name : text'. Re-trial 2026-12-01 (survey-e1c4-xr): reference frame 'Surveyfivn>> tell-k1', Kuluu '>>Surveyfivr : tell-r1'. Still different.",
+   "evidence": "docs/chat-tell-ls2-retrial-survey-131d-w305-20261207.json; frames build/survey-131d-w305/s/fs5_ref.png, hud_kuluu.png (not committed); ref 4cb22de game 30261102_0 baseline, Kuluu a38d282ad baseline Compact2, local slot 1",
+   "reason": "Re-trial 2026-12-07 (survey-131d-w305, 914db0e1a): reference 'Surveynat>> tell-from-kul', Kuluu 'Surveyref>> tell-from-ref'; same form, pink colour, chat mode 12 on both.",
    "identity": "october"
   },
   {
@@ -232,7 +231,7 @@
    "evidence": "artifacts/parity-survey-61fc/g1/notes.md (b1-11); artifacts/parity-survey-61fc/g1/l2rc.png; artifacts/parity-survey-61fc/g1/l2nc.png; ref2 chat_log modes 213/214/217",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "/l2 is delivered both ways. Reference draws '[2]<Name> text' (modes 213/214) and '[2]< Surveyl: Surveysixr >' at zone-in; Kuluu draws '<Surveysixr> text' with no [2] prefix, its own /l2 echo as grey 'Surveysixn : text', and no zone-in lines."
+   "reason": "/l2 is delivered both ways. Reference draws '[2]<Name> text' (modes 213/214) and '[2]< Surveyl: Surveysixr >' at zone-in; Kuluu draws '<Surveysixr> text' with no [2] prefix, its own /l2 echo as grey 'Surveysixn : text', and no zone-in lines. Re-trial 2026-12-07 (survey-131d-w305, docs/chat-tell-ls2-retrial-survey-131d-w305-20261207.json): the received and own /l2 lines now match ('[2]<Name> text', green); only the zone-in shell lines remain missing in Kuluu."
   },
   {
    "family": "chat",
