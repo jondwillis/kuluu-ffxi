@@ -8049,6 +8049,14 @@ fn decode_battle2_action(
                     cmd_no,
                     numbers,
                 );
+                tracing::debug!(
+                    target: "kuluu_session::battle_message",
+                    message_num = num,
+                    cas_id = actor_id,
+                    tar_id = target_id,
+                    category = cmd_no,
+                    lines = lines.len(),
+                );
                 battle_log_mode::classify(
                     &mut lines,
                     num,

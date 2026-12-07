@@ -28,12 +28,19 @@
 //! | 40, monster | monster hit on a character outside the party | Damage taken by others (C1) |
 //! | 41, other PC | miss by a character outside the party | Missed attacks by others (B29) |
 //! | 41, monster | monster miss on a character outside the party | Attacks evaded by others (C0) |
+//! | 52, own | the player's starts-casting line | Special actions started on/by you (B4) |
+//! | 52, other PC | starts-casting by a character outside the party | Special actions started on/by others (C3) |
+//! | 65, own | the player's "uses <ability> on" line | Special action effects on/by you (B5) |
+//! | 65, other PC | ability use by a character outside the party | Special action effects on/by others (C2) |
 //!
 //! The mode 40 and 41 rows are the bits in implement-ec11-w6's notes on
 //! kuluu-next-fljh (docs/chat-filters-paired-observations-20261202.json
-//! case reference_OFF/ON for others). Not consumed: started and effect rows
-//! (modes 52 and 65 need message-id observation), allies, foes, NPCs, lots
-//! and synthesis. Those rows have source-derived but unobserved selectors only.
+//! case reference_OFF/ON for others). The mode 52 and 65 rows are from
+//! docs/config-chat-filters-paired-observations-w78-20261203.json (own and
+//! other player's Provoke) and docs/config-chat-filters-foes-w99-20261203.json
+//! (starts-casting by another player). Not consumed: party, allies, foes, NPC
+//! started and effect rows, lots and synthesis. Those rows have
+//! source-derived but unobserved selectors only.
 
 use bevy::prelude::*;
 use kuluu_snapshot::{ActorRelation, ChatChannel, ChatLine};
@@ -87,6 +94,10 @@ const fn battle_row_bit(log_mode: u8, relation: Option<ActorRelation>) -> Option
         (40, Some(ActorRelation::MonsterOnOther)) => RowBit::High(1),
         (41, Some(ActorRelation::OtherPc)) => RowBit::Low(29),
         (41, Some(ActorRelation::MonsterOnOther)) => RowBit::High(0),
+        (52, None) => RowBit::Low(4),
+        (52, Some(ActorRelation::OtherPc)) => RowBit::High(3),
+        (65, None) => RowBit::Low(5),
+        (65, Some(ActorRelation::OtherPc)) => RowBit::High(2),
         _ => return None,
     })
 }
@@ -184,5 +195,35 @@ mod tests {
     fn modes_40_and_41_without_a_relation_are_admitted() {
         assert!(!words(u32::MAX, u32::MAX).hides(&line(Some(40))));
         assert!(!words(u32::MAX, u32::MAX).hides(&line(Some(41))));
+    }
+
+    #[test]
+    fn the_special_action_rows_split_the_players_lines_from_another_characters() {
+        use ActorRelation::OtherPc;
+        // (mode, relation, first word, second word) of rows 12, 13, 36 and 37.
+        let rows = [
+            (52, None, 1 << 4, 0),
+            (65, None, 1 << 5, 0),
+            (52, Some(OtherPc), 0, 1 << 3),
+            (65, Some(OtherPc), 0, 1 << 2),
+        ];
+        let at = |mode, relation: Option<ActorRelation>| ChatLine {
+            relation,
+            ..line(Some(mode))
+        };
+        for (mode, relation, low, high) in rows {
+            let hit = at(mode, relation);
+            assert!(words(low, high).hides(&hit), "mode {mode} {relation:?}");
+            assert!(
+                !words(!low, !high).hides(&hit),
+                "mode {mode} {relation:?} OFF"
+            );
+            for (other_mode, other_relation, ..) in rows {
+                if (other_mode, other_relation) != (mode, relation) {
+                    let other = at(other_mode, other_relation);
+                    assert!(!words(low, high).hides(&other), "{mode} hides {other_mode}");
+                }
+            }
+        }
     }
 }
