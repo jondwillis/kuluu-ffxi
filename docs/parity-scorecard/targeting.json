@@ -605,6 +605,50 @@
    "reason_class": null,
    "reason": "Fixed by 57df5951: at an exact tie a mob, then a player, then an NPC. Paired re-trial 2026-12-05 matches the reference.",
    "identity": "november"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Sub-target cursor (/ma \"Dia\" <st>) start position: no main target, three Forest Hares within 5 yalms",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.68.2",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w277-20261206.json; local slot 0, pair xssv6ref1114/xssv6nat1114, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu at 8c64b74da, Compact 2 on both, survey-131d-w277 2026-12-06",
+   "identity": "november",
+   "reason": "Reference opens the cursor on the caster (Target window Surveysixr, arrow over the player) with no main target before the command. Kuluu opens on a Forest Hare (Target window Forest Hare, input_mode sub_target).",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Sub-target cursor: Left, Right, Up and Down arrows do not move the cursor",
+   "status": "matched",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w277-20261206.json; local slot 0, pair xssv6ref1114/xssv6nat1114, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu at 8c64b74da, Compact 2 on both, survey-131d-w277 2026-12-06",
+   "identity": "november",
+   "reason": "Under Compact 2 the arrows rotate the camera on both clients and the Target window keeps its entry through Right, Right, Left, Up, Down."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Sub-target cursor: Tab and Shift+Tab move the cursor between candidates",
+   "status": "matched",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w277-20261206.json; local slot 0, pair xssv6ref1114/xssv6nat1114, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu at 8c64b74da, Compact 2 on both, survey-131d-w277 2026-12-06",
+   "identity": "november",
+   "reason": "Both move the cursor with Tab and Shift+Tab. Candidate order was not compared (reference cycled Hare, Hare, player; Kuluu Orcish Fodder, Hare, Hare)."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Sub-target cursor with Target Cursor keys bound to T (up), G (down), B (left) and M (right)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.68.2",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w277-20261206.json; local slot 0, pair xssv6ref1114/xssv6nat1114, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu at 8c64b74da, Compact 2 on both, survey-131d-w277 2026-12-06",
+   "identity": "november",
+   "reason": "Reference: M moved the cursor from the caster to a Forest Hare, a second M and B moved it again to the caster and the other player, T and G and the arrows left it. Kuluu: none of the four bound keys moved the cursor (Forest Hare stayed). Binds were saved on both (rows read [T] [G] [B] [M] after the bind).",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Sub-target cursor: Enter casts the spell on the cursor target",
+   "status": "matched",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w277-20261206.json; local slot 0, pair xssv6ref1114/xssv6nat1114, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu at 8c64b74da, Compact 2 on both, survey-131d-w277 2026-12-06",
+   "identity": "november",
+   "reason": "Both cast Dia on the Forest Hare under the cursor ('starts casting Dia on the Forest Hare', hare HP drops)."
   }
  ]
 }

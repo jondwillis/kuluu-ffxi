@@ -632,6 +632,22 @@
    "reason_class": "undecided",
    "question": "Needs a Kuluu rest readback (pose or status) to pair.",
    "bead": "kuluu-next-f6s0.68.9"
+  },
+  {
+   "family": "input",
+   "scenario": "Compact 2: Ranged Attack and Call For Help keys bound to U and O, solo, Forest Hare targeted, no ranged weapon",
+   "status": "matched",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w277-20261206.json; local slot 0, pair xssv6ref1114/xssv6nat1114, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu at 8c64b74da, Compact 2 on both, survey-131d-w277 2026-12-06",
+   "identity": "november",
+   "reason": "Neither client printed a chat line or changed state within 3 s of U or O (rows bound on both). Behaviour with a ranged weapon or a party was not tried."
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: no button starts autorun after keyboard movement input",
+   "status": "matched",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w277-20261206.json; local slot 0, pair xssv6ref1114/xssv6nat1114, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu at 8c64b74da, Compact 2 on both, survey-131d-w277 2026-12-06",
+   "identity": "november",
+   "reason": "13 pad buttons on a focused reference, each pressed 1 s after a 0.7 s W walk: neither client moved more than 0.0 yalm in the next 3 s. Only the keyboard walk gave movement input, no stick."
   }
  ]
 }

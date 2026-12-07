@@ -238,7 +238,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired 2026-12-07 (survey-131d-w239). Ctrl+C Check on a monster matched; Ctrl+A on a monster different (needs-fix f6s0.68.3). Ctrl+W/B matched earlier. Not paired: Ranged Attack and Call For Help (unbound by default), bound-key variants. | survey-131d-w264: Commands-list bind semantics paired 2026-12-06 (survey-131d-w264).",
+   "state": "open: partly paired (survey-131d-w239, w264, w277). Ranged Attack (U) and Call For Help (O) bound on both: no visible effect on either solo (matched, w277). Ctrl+A on a monster: reference engages, Kuluu does not (f6s0.68.3; w277 Kuluu run confounded by a claimed Hare). Ctrl+C on another player: Kuluu prints the title line, reference printed \"You cannot perform that action on the selected sub-target.\" (cause unclear, needs a clean rerun, no row). Not paired: Ranged Attack with a ranged weapon, Call For Help in a party.",
    "basis": "Root-menu Ctrl/Alt rows cover Items, Magic, Abilities, Equipment and chat modes; these six Commands-list actions have no row.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
@@ -249,7 +249,8 @@
     "input: Full: Ctrl+A with an attackable monster targeted engages",
     "input: Key Assignment Commands list: Open Main Menu row binds, clears on a repeat press, moves on a conflict, and Default plus Yes restores it",
     "input: Key Assignment Commands list: End, F2 to F12, Numpad 0 to 9, Numpad plus, minus and Enter are ignored; period and comma assign; Ctrl, Shift and Alt are stripped",
-    "input: Key Assignment: a Commands key bound to Open Main Menu does not take effect in the same session"
+    "input: Key Assignment: a Commands key bound to Open Main Menu does not take effect in the same session",
+    "input: Compact 2: Ranged Attack and Call For Help keys bound to U and O, solo, Forest Hare targeted, no ranged weapon"
    ],
    "related_rows": [],
    "evidence": "docs/key-assignment-paired-observations-survey-67d9-p18-20261205.json",
@@ -265,12 +266,14 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired 2026-12-07 (survey-131d-w239). West matched; Start, L2, R2, North different (needs-fix f6s0.68.4). Not paired: Autorun, View, Heal lock, Hide Windows, Logout, Screenshot functions (no state readback; need screenshots). | survey-131d-w253 per-function probe driver ready (docs/runsheet-scripts/input-bindings-pad-survey-131d-w253.py): autorun by position, view by camera or capture, heal by status, hide by capture, logout by chat tail, screenshot by file stamp, Start and L2/R2 macro windows by capture. | survey-131d-w264: Not run in survey-131d-w264 (stopped at the part B fixture failure; needs the vpad reference launch).",
+   "state": "open: partly paired 2026-12-07 (survey-131d-w239). West matched; Start, L2, R2, North different (needs-fix f6s0.68.4). Not paired: Autorun, View, Heal lock, Hide Windows, Logout, Screenshot functions (no state readback; need screenshots). | survey-131d-w253 per-function probe driver ready (docs/runsheet-scripts/input-bindings-pad-survey-131d-w253.py): autorun by position, view by camera or capture, heal by status, hide by capture, logout by chat tail, screenshot by file stamp, Start and L2/R2 macro windows by capture. | survey-131d-w264: Not run in survey-131d-w264 (stopped at the part B fixture failure; needs the vpad reference launch). | survey-131d-w277: autorun re-probed with a W walk first on a focused reference, all 13 buttons: neither client moved (matched). Screenshot: Kuluu R1 (right_trigger) writes screenshot-N.png in the working directory; no reference image file found on any button (reference screenshot button unobserved, f6s0.68.4). View, Hide, Logout not run.",
    "basis": "Stick, D-pad, dead-zone and vibration rows exist; button-to-function assignment has one different mapping row and no gap. Remapping lives in FFXiPadConfig.exe (scope exclusion) and hotplug is platform behaviour (scope exclusion).",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
     "input: Gamepad: West opens the main menu",
-    "input: Gamepad: Start, left trigger 2, right trigger 2 and North default functions"
+    "input: Gamepad: Start, left trigger 2, right trigger 2 and North default functions",
+    "input: Gamepad: no button starts autorun after keyboard movement input",
+    "input: Gamepad: left thumb press toggles Heal (resting) and no other button does"
    ],
    "related_rows": [],
    "evidence": "docs/census/settings-and-bindings.md",
@@ -286,7 +289,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired by survey-67d9-p20 2026-12-05. Scored: letters, minus and brackets assign; Space, Tab, Backspace, function keys, numpad keys, Home, Delete, PageUp and Enter ignored; modifiers stripped; bindings survive a Keyboard Size change (matched); slash differs (needs-fix f6s0.68.1). Unpaired: other punctuation (Kuluu key-drive has no ; = backslash quote backtick or Insert names), arrow keys, and the storage scope (per character or per install): no reference file changed after a bind, so the save point is not found. | survey-131d-w253 runsheet ready: docs/input-bindings-runsheet-survey-131d-w253-20261206.md part A and section A.5. Storage scope by content-hash diff across logouts with a no-bind control. Kuluu keybinds.json is one file per install. Kuluu key-drive lacks names for ; = backslash quote backtick Insert, so those keys run reference-only. | survey-131d-w264: Commands row sweep paired 2026-12-06 (survey-131d-w264): End, F-keys, numpad, modifiers matched; slash and 7 differ; Right/Left paging differs. Storage scope still undecided (reference USER hashes unchanged after bind; shared USER dir blocks a clean logout diff). ; = backslash quote reference-only.",
+   "state": "open: partly paired by survey-67d9-p20 2026-12-05. Scored: letters, minus and brackets assign; Space, Tab, Backspace, function keys, numpad keys, Home, Delete, PageUp and Enter ignored; modifiers stripped; bindings survive a Keyboard Size change (matched); slash differs (needs-fix f6s0.68.1). Unpaired: other punctuation (Kuluu key-drive has no ; = backslash quote backtick or Insert names), arrow keys, and the storage scope (per character or per install): no reference file changed after a bind, so the save point is not found. | survey-131d-w253 runsheet ready: docs/input-bindings-runsheet-survey-131d-w253-20261206.md part A and section A.5. Storage scope by content-hash diff across logouts with a no-bind control. Kuluu keybinds.json is one file per install. Kuluu key-drive lacks names for ; = backslash quote backtick Insert, so those keys run reference-only. | survey-131d-w264: Commands row sweep paired 2026-12-06 (survey-131d-w264): End, F-keys, numpad, modifiers matched; slash and 7 differ; Right/Left paging differs. Storage scope still undecided (reference USER hashes unchanged after bind; shared USER dir blocks a clean logout diff). ; = backslash quote reference-only. | survey-131d-w277 storage scope: reference saved nothing at bind time; /shutdown rewrote files under USER/<hex charid>/ (char 20 = USER/14) and the binds (B, M) persisted after relaunch for the same character. Which file holds them, and whether a second character shares them, not isolated. Kuluu writes keybinds.json (one file per install) at bind time; relaunch not run.",
    "basis": "Observed Key Assignment rows cover letters, digits, period and comma; Space, Tab, Backspace, function keys, numpad, modifiers and storage scope were not observed.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [

@@ -1,0 +1,36 @@
+{
+ "survey": "survey-131d-w277",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-f6s0.68",
+ "identity": "Local synthetic slot 0, pair xssv6ref1114 Surveysixr (reference build/reference-vpad-p3ap, --controller-trial-seed, no --virtual-gamepad) and xssv6nat1114 Surveysixn (Kuluu target/debug/kuluu built before HEAD 8c64b74da, no Rust change since), West Ronfaure. Reference control port 54377, Kuluu key-drive 59377. Scratch in build/survey-131d-w277 (not committed).",
+ "fixture": "Forest Hares 17187003, 17187004, 17187005 and Orcish Fodder 17186921 pinned with setMobMod NO_MOVE, setUnkillable, clearPath, setAutoAttackEnabled(false), setPos next to the players. WHM 99 with !addspell 23 on both. Reference reads: scripts/reference_target.py --read (stale name one press behind). Kuluu readback of the sub-target cursor is not in state (target.id stays null); the cursor entity was read from the Target window in captures.",
+ "menu_path": "Main menu is page 1 (Commands 1/2) and page 2 (- toggles). Config is Missions + 6 on page 2. Config Misc. 2 is 6 down from Gameplay on a fresh game (CAT_DOWN = 6). Key Assignment is 5 down from the first Misc. 2 row on a fresh reference. Both clients remember the page and row between visits and they remember different ones (reference reopened page 2 on Config, Kuluu page 1 on Party), so each visit needs a capture check.",
+ "C_subtarget": {
+  "setup": "Compact 2 on both (reference already Compact 2; Kuluu was Full and was set by Config Misc. 2 Keyboard Size, Enter on the option). No main target (reference target id 0).",
+  "C1_start": "/ma \"Dia\" <st>. Reference: Target window shows Surveysixr (the caster) and a purple arrow sits over the player. Kuluu: input_mode sub_target, Target window shows Forest Hare.",
+  "C1_arrows": "Right, Right, Left, Up, Down: neither Target window changed on either client (camera rotates). J/L/I/K (Menu Cursor and Camera) also did not move the reference cursor. numpad4/6/8/2 did not either.",
+  "C1_tab": "Tab and Shift+Tab moved the cursor on both. Reference sequence from self: Hare 17187005, Hare 17187004, Surveysixn, Hare 17187004 on Shift+Tab. Kuluu: Orcish Fodder, Hare, Hare, Orcish Fodder on Shift+Tab. Order not compared.",
+  "C2_bind": "Movement rows 14 to 17 bound to T, G, B, M on both (rows read [T] Menu/Target Cursor Up, [G] Down, [B] Left, [M] Right). Reference reopens the list at the top, so Down x14 from row 0.",
+  "C3_bound_keys": "Reference: M moved the cursor to Hare 17187005, a second M to the caster, B to Surveysixn, T back to the caster, G and Right changed nothing. Kuluu: M, M, B, T, G, Right left the Target window on Forest Hare each time.",
+  "C4_enter": "Reference: after M (Hare) Enter cast Dia on Forest Hare 17187005 (hare HP 93 percent). Kuluu: Enter cast Dia on the Forest Hare under the cursor ('Surveysixn casts Dia', 'The Forest Hare takes 3 points of damage'). Matched.",
+  "reading": "Kuluu moves its cursor with Tab but ignores bound Target Cursor keys. The reference moves it with a bound key (M, B) and starts on the caster, not on a monster."
+ },
+ "commands_list_actions": {
+  "attack_ctrl_a": "Reference with the Orcish Mesmerizer targeted by Tab: Ctrl+A engaged (player.status 1, engaged command menu, 'Select a target to auto-attack' help). With a Hare already claimed by Dia: 'Cannot attack. Your target is already claimed.' Kuluu with a Forest Hare targeted (claimed by the reference player, red name): no engage, no menu, no chat line. The claim confounds the Kuluu run, so this only repeats f6s0.68.3 (w239), it does not add a clean pair.",
+  "check_ctrl_c_player": "Kuluu: Ctrl+C on the other player printed \"Surveysixr's title: New Adventurer\" and the reference showed 'Surveysixn examines you.'. Reference: Ctrl+C and /check <t> with Surveysixn targeted printed 'You cannot perform that action on the selected sub-target.' and no title line. The cause is unclear (a leftover sub-target state is possible), so no row; needs a clean rerun with no earlier <st> use. Check on a Hare was matched in w239.",
+  "ranged_u_call_for_help_o": "Rows 15 and 16 of the Commands list bound to U and O on both. With a Forest Hare targeted, solo, no ranged weapon: no chat line and no state change on either client after U or O. Matched.",
+  "bound_list": "Commands row names read from the list: Abilities, Weapon Skills, Pet Commands, Confirm, Cancel, Open Main Menu, Select Window, Hide/Show Window, Take Screenshot, Toggle Walk/Run, Zoom In, Zoom Out, Ranged Attack, Call For Help (rows 15 and 16 after Down x15)."
+ },
+ "A5_storage_scope": {
+  "reference": "USER dir build/game-installs/30261102_0/USER/<hex charid>/ (char 20 is USER/14). Binds made at about 22:10 changed no file (USER/14 newest mtime stayed at login). /shutdown wrote acq, aix, cnf, eix, is, mcr*, mix, moix, pec and timestamp under USER/14 (hash diff of all USER files before and after). After relaunch with the same character the Movement list still read [B] and [M]: the reference saves at logout, not at bind time, and the binds persist for the character. Which of those files holds the assignment was not isolated (a second control logout would be needed), and the other-character check was not run (the second account is the Kuluu client).",
+  "kuluu": "keybinds.json in the config directory (here the isolated profile Library/Application Support/kuluu/keybinds.json) is written at bind time. It held only the overrides: movement target_cursor_up KeyT, down KeyG, left KeyB, right KeyM; commands ranged_attack KeyU, call_for_help KeyO, chat_unity null. Default plus Yes reduced it to {preset: Compact2}. One file per install, not per character. Relaunch not run.",
+  "restore": "Default plus Yes pressed on both. Reference saves it at its next logout (done: /shutdown)."
+ },
+ "D_pad": {
+  "driver": "build/survey-131d-w277/pad.py (scratch copy of docs/runsheet-scripts/input-bindings-pad-survey-131d-w253.py with a W walk before each autorun button and screenshot mtimes for shot). Held the focus lease, reference raised with pointer_window.py check.",
+  "autorun": "All 13 buttons after a 0.7 s W walk and 1 s settle: both clients moved 0.0 yalm in the next 3 s. left_thumb set reference status 33 (rest), as in w271. Matched row added.",
+  "shot": "Kuluu: right_trigger (R1) wrote screenshot-N.png in the working directory (mtime changed on that button only). Reference: no new image file appeared under the game install, build/reference-vpad-p3ap launch dirs or the home pictures on any button, so the reference screenshot button is unobserved (the Take Screenshot key [ was not pressed).",
+  "not_run": "view and hide pad buttons (no capture comparison run), logout probe."
+ },
+ "cleanup": "Both clients /shutdown, reference game pid and Kuluu pid confirmed gone. Local slot 0 and port leases released. An earlier relaunch of the reference hit 'FFXI-3101 Transmission error with lobby server' about 40 s after /shutdown; waiting about 100 s fixed it."
+}

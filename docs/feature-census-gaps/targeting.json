@@ -243,14 +243,19 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired by survey-67d9-p20 2026-12-05. A Target Cursor Left bind (U, Compact 2) did nothing on either client during a /ma <st> sub-target; the reference sub-target did not move with the arrows either, Kuluu moved to an NPC and an empty slot (row different, undecided). Unpaired: Up, Down and Right binds, and a sub-target session with several valid reference candidates (a party or a second player in range for <stpc>) to prove the bound key moves the cursor. | survey-131d-w253 runsheet ready (part C): /ma \"Dia\" <st> with three pinned Forest Hares, arrows first, then T/G/B/M bound under Compact 2. Needs a job with Dia; a Cure session needs two other players.",
+   "state": "open: paired by survey-131d-w277 2026-12-06 under Compact 2 with /ma \"Dia\" <st> and three pinned Hares. Reference starts on the caster; Kuluu on a Hare (needs-fix f6s0.68.2). Arrows move neither cursor (matched). Tab moves both (matched). Bound T/G/B/M move the reference cursor, Kuluu ignores them (needs-fix f6s0.68.2). Enter casts on the cursor target on both (matched). Unpaired: Cure with two valid players, candidate order.",
    "basis": "Menu-cursor keys are matched; no row or gap names the Target cursor keys.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
-    "targeting: Sub-target cursor (/ma \"Cure\" <st>) with the Left and Right arrows and a bound Target cursor Left key"
+    "targeting: Sub-target cursor (/ma \"Cure\" <st>) with the Left and Right arrows and a bound Target cursor Left key",
+    "targeting: Sub-target cursor (/ma \"Dia\" <st>) start position: no main target, three Forest Hares within 5 yalms",
+    "targeting: Sub-target cursor: Left, Right, Up and Down arrows do not move the cursor",
+    "targeting: Sub-target cursor: Tab and Shift+Tab move the cursor between candidates",
+    "targeting: Sub-target cursor with Target Cursor keys bound to T (up), G (down), B (left) and M (right)",
+    "targeting: Sub-target cursor: Enter casts the spell on the cursor target"
    ],
    "related_rows": [],
-   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w277-20261206.json",
    "triage": {
     "fixture_group": "settings-bindings",
     "provider": "client-local"
