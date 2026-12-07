@@ -24,9 +24,18 @@ pub struct ContactFace {
 /// Supplies authored faces in contact order. `None` means geometry is unavailable.
 pub trait ContactSource {
     fn candidates(&self, start_center: Vec3, end_center: Vec3) -> Option<Vec<ContactFace>>;
+
+    /// Highest up-facing floor under the feet's column that lies at most `ceiling` above them.
+    fn ground_below(&self, _feet: Vec3, _ceiling: f32) -> Option<f32> {
+        None
+    }
 }
 
 impl ContactSource for MzbCollisionGeometry {
+    fn ground_below(&self, feet: Vec3, ceiling: f32) -> Option<f32> {
+        self.ground_raycast(Vec2::new(feet.x, feet.z), feet.y + ceiling)
+    }
+
     fn candidates(&self, start: Vec3, end: Vec3) -> Option<Vec<ContactFace>> {
         self.terrain_contact_candidates(start, end).map(|faces| {
             faces
