@@ -1380,7 +1380,8 @@ pub fn dispatch_movement_system(
                             kuluu_render::dat_mzb::MAX_GROUND_STEP_UP,
                         )
                         .is_none());
-            let grounded_z = if zone_ready {
+            // A floorless hold has no floor in reach, so a far plateau must not pull it down.
+            let grounded_z = if zone_ready && !locals.floorless_hold {
                 ground_dialog_feet_wire_z(&env.collision, position)
             } else {
                 position.z
@@ -1398,8 +1399,11 @@ pub fn dispatch_movement_system(
         }
         prediction.initialized = true;
         locals.walker = super::walker::Walker::default();
-        locals.ground_seed = false;
-        locals.floorless_hold = false;
+        // A floorless hold lasts through the event. When control returns, the placement is
+        // grounded again, so a seat with no floor in reach keeps the server height instead of
+        // integrating gravity from the seed.
+        locals.ground_seed = !snapshot_driven;
+        locals.floorless_hold &= snapshot_driven;
         locals.grounding_failure = None;
     }
     prediction.snapshot_driven = snapshot_driven;
@@ -3033,6 +3037,61 @@ mod tests {
             app.world().resource::<LocalPlayerPrediction>().pos,
             Vec3::ZERO
         );
+    }
+
+    /// Chocobo Circuit 70 at `!pos -319.4 0 -527 70`: an NPC event ended over a column with no
+    /// floor in reach and the player fell for good. The reference stays at the placement
+    /// (kuluu-next-f6s0.27.19.3).
+    #[test]
+    fn floorless_hold_survives_an_event_that_ends_in_place() {
+        const PLATEAU_BEVY_Y: f32 = 62.5;
+        let (mut app, mut commands) = movement_app();
+        app.insert_resource(Time::<Fixed>::from_hz(RETAIL_MOVE_TICKS_PER_SEC as f64))
+            .add_systems(
+                Update,
+                recover_self_ground_system.after(dispatch_movement_system),
+            );
+        let file_id = {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.zone_id = Some(100);
+            scene.snapshot.self_pos.speed = kuluu_session::state::BASE_PACKET_SPEED;
+            kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot)
+        };
+        app.insert_resource(zone_slab_collision(PLATEAU_BEVY_Y, file_id));
+        app.world_mut()
+            .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id = file_id;
+        let mut tick = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<Time<Fixed>>()
+                .advance_by(Duration::from_secs_f32(1.0 / RETAIL_MOVE_TICKS_PER_SEC));
+            app.update();
+            while let Ok(command) = commands.try_recv() {
+                let (x, y, z) = match command {
+                    AgentCommand::Move { x, y, z, .. }
+                    | AgentCommand::GroundCorrection { x, y, z, .. } => (x, y, z),
+                    _ => continue,
+                };
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.self_pos.pos = WireVec3 { x, y, z };
+            }
+            app.world().resource::<SceneState>().snapshot.self_pos.pos
+        };
+        let per_sec = RETAIL_MOVE_TICKS_PER_SEC as usize;
+        for _ in 0..per_sec * 2 {
+            tick(&mut app);
+        }
+        assert!(app.world().resource::<DispatchLocals>().floorless_hold);
+        app.insert_resource(InputMode::Dialog(kuluu_render::DialogCursor::default()));
+        for _ in 0..per_sec {
+            tick(&mut app);
+        }
+        app.insert_resource(InputMode::World);
+        for _ in 0..per_sec * 5 {
+            let pos = tick(&mut app);
+            assert_eq!((pos.x, pos.y, pos.z), (0.0, 0.0, 0.0));
+        }
+        assert!(app.world().resource::<DispatchLocals>().floorless_hold);
     }
 
     #[test]
