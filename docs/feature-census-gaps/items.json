@@ -17,7 +17,11 @@
    "evidence": "docs/multi-client-followup-paired-observations-20261128.json cases treasure-full-bag-lot-refusal, treasure-full-bag-winner (both roles), treasure-free-slot-control; owner kuluu-next-f6s0.26.4 closed",
    "scorecard_rows": [
     "items: Full inventory: Cast Lot is refused with the inventory-full line and no lot is sent",
-    "items: Full inventory: a lot winner whose bag is full gets the requirements line and the item is lost"
+    "items: Full inventory: a lot winner whose bag is full gets the requirements line and the item is lost",
+    "items: Full inventory: Treasure Pool item undecided with full bags times out (requirements and lost lines, pool cleared)",
+    "items: Full inventory: eleventh Treasure Pool item displaces the oldest (requirements and lost lines for the displaced item)",
+    "items: Full inventory: solo GM addTreasure with a full bag adds a pool item with no award or lost line",
+    "items: Full inventory: mob drop with a full bag goes to the Treasure Pool (defeat line, 'You find' line, chest icon)"
    ]
   },
   {

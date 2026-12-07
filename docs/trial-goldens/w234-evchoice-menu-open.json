@@ -1,0 +1,14 @@
+{
+ "name": "w234-evchoice-menu-open",
+ "specs": [
+  "menu"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796600091,
+ "ref": {
+  "menu": "query"
+ },
+ "ref_missing": []
+}

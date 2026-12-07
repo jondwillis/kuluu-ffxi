@@ -675,6 +675,42 @@
    "reason_class": "needs-fix",
    "reason": "Reference shows the item card (icon, name, description) at the lower left while the furnace text is up; Kuluu shows the text only.",
    "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Full inventory: Treasure Pool item undecided with full bags times out (requirements and lost lines, pool cleared)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.6",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.6 part3. Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu sha256 a503d1e5 baseline profile, survey-131d-w235 2026-12-06; one run per side, timings indicative.",
+   "identity": "november",
+   "reason": "Both clients print 'You do not meet the requirements to obtain the bronze cap.' and 'Bronze cap lost.' (mode 121) and the pool clears; Kuluu timing about 296 s after the add."
+  },
+  {
+   "family": "items",
+   "scenario": "Full inventory: eleventh Treasure Pool item displaces the oldest (requirements and lost lines for the displaced item)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.6",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.6 part4. Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu sha256 a503d1e5 baseline profile, survey-131d-w235 2026-12-06; one run per side, timings indicative.",
+   "identity": "november",
+   "reason": "Ten items fill the pool without a line; the eleventh add prints the requirements and lost lines in both and Kuluu reuses slot 0."
+  },
+  {
+   "family": "items",
+   "scenario": "Full inventory: solo GM addTreasure with a full bag adds a pool item with no award or lost line",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.6",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.6 part5. Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu sha256 a503d1e5 baseline profile, survey-131d-w235 2026-12-06; one run per side, timings indicative.",
+   "identity": "november",
+   "reason": "After /pcmd leave on both, addTreasure leaves a chest icon on the Solo box and no chat line on either side."
+  },
+  {
+   "family": "items",
+   "scenario": "Full inventory: mob drop with a full bag goes to the Treasure Pool (defeat line, 'You find' line, chest icon)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.6",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.6 part2. Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu sha256 a503d1e5 baseline profile, survey-131d-w235 2026-12-06; one run per side, timings indicative.",
+   "identity": "november",
+   "reason": "Forest Funguar with a seeded 100 percent Bronze Cap drop, killed by each client: 'defeats the Forest Funguar.' (mode 36) then 'You find a bronze cap on the Forest Funguar.' (mode 121) and a chest icon on both. Lot refusal not repeated."
   }
  ]
 }

@@ -428,18 +428,21 @@
    "scorecard_rows": [
     "vendor: Interaction pair: NPC shop window open when the player is moved out of range (forced close, no line, world return)",
     "vendor: Interaction pair: NPC shop window open when an aggressive mob attacks the player (window stays open, attack lines)",
-    "vendor: Interaction pair: NPC shop window open and the player walks away with a movement key held (window stays open while walking, closes out of range)"
+    "vendor: Interaction pair: NPC shop window open and the player walks away with a movement key held (window stays open while walking, closes out of range)",
+    "vendor: Interaction pair: NPC shop window open when the server moves the NPC out of range (window stays open on the reference)",
+    "vendor: Interaction pair: NPC shop window open when a level 1 player takes damage from an aggressive mob (window stays open, damage lines)",
+    "vendor: Interaction pair: K.O. with the NPC shop window open (window closes, K.O. window and Revival prompt)"
    ],
    "related_rows": [
     "trade: Trade cancelled when the partner moves out of range: line and menu state"
    ],
-   "evidence": "docs/interaction-pairs-residuals-survey-67d9-p24-20261205.json",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    },
    "feature_id": "vendor.interaction-pair-npc-shop-window-or-a-pl-230621",
-   "blocker_note": "Walk-with-shop-open row differs; fix Bead filed, re-trial after it lands."
+   "blocker_note": "Rows differ: walk with shop open (kuluu-next-f6s0.72.12), NPC moved away (kuluu-next-f6s0.72.14), K.O. with shop open (kuluu-next-f6s0.72.15). Re-trial after they land. Reference range threshold is between 5.11 and 6.13 yalms (for .72.12); Buy list two-level walk-out is reference-only until .72.12."
   },
   {
    "family": "vendor",

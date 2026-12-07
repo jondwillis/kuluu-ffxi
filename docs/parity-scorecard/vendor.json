@@ -700,6 +700,35 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference closes the Buy list to the Buy/Sell menu with no line; Kuluu receives 0x040 and leaves the Buy list open."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Interaction pair: NPC shop window open when the server moves the NPC out of range (window stays open on the reference)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.14",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.8 part3. Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu sha256 a503d1e5 baseline profile, survey-131d-w235 2026-12-06; one run per side, timings indicative.",
+   "identity": "november",
+   "reason": "Arlenne setPos +14 yalms with the shop open. Reference keeps the shop open (the reference closes it only when the player moves out of range, threshold between 5.11 and 6.13 yalms). Kuluu closes it within 3 s.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "vendor",
+   "scenario": "Interaction pair: NPC shop window open when a level 1 player takes damage from an aggressive mob (window stays open, damage lines)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.8",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.8 part4. Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu sha256 a503d1e5 baseline profile, survey-131d-w235 2026-12-06; one run per side, timings indicative.",
+   "identity": "november",
+   "reason": "Goblin Digger hits that do 0 to 1 point (Kuluu) and a reference HP fall from 100 to 70 percent leave the shop open on both."
+  },
+  {
+   "family": "vendor",
+   "scenario": "Interaction pair: K.O. with the NPC shop window open (window closes, K.O. window and Revival prompt)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.15",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.8 part5. Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu sha256 a503d1e5 baseline profile, survey-131d-w235 2026-12-06; one run per side, timings indicative.",
+   "identity": "november",
+   "reason": "Reference closes the Buy/Sell window at K.O. Kuluu draws it behind the K.O. window and the Revival prompt and returns to shop input after the revive.",
+   "reason_class": "needs-fix"
   }
  ]
 }
