@@ -2809,7 +2809,7 @@
    },
    "feature_id": "world-render.event-scheduler-waits-and-spawns-event-o-9e524b",
    "json:scorecard_rows": "[\"world-render: Event scheduler wait (opcode 0xA2, zone 11 event 55 Twinkbrix): the next dialog page waits for the scheduler started by the preceding 0x9f\"]",
-   "blocker_note": "survey-131d-w274: 0xA2 has no duration operand; it waits for the scheduler started by the preceding 0x9f (zone 11 event 55 ops 16-17) to finish. Isolate with 30 fps burst frames of the next text page, T1-T0 over 3 runs per client (runsheet w274); 3 s sampling cannot see a gap under 3 s."
+   "blocker_note": "0x60 subs 0 and 1 have no use in any shipped event (w245 scan, w280 extension). No synthetic provider or parameter route; only a patched event DAT outside Git could run them (user decision). Sub 2 has a real witness: zone 51 event 518. docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md section w280."
   },
   {
    "family": "world-render",

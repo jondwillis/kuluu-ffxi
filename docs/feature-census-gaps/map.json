@@ -313,7 +313,7 @@
    },
    "feature_id": "map.event-map-marker-edits-event-opcodes-0xa-f76c48",
    "json:scorecard_rows": "[\"map: Event map marker reset (opcode 0xA8, zone 111 event 516 after marks A, B, C are placed): the map marker list is unchanged\"]",
-   "blocker_note": "survey-131d-w148: !cs fixture works (zone 102 ev 210/0/227/19, zone 103 ev 44); scoring needs Kuluu chat_log/state readback | survey-131d-w274: 0xA8 draws no map window; it resets a mark slot (event 516: map 111 slots 0-5, no condition). The effect shows only if marks exist. Run runsheet w274: place marks in slots 0-2, !cs 516, compare the map marker list."
+   "blocker_note": "0xA8 sub 1 has no use in any shipped event (w245 scan, w280 extension). No synthetic provider or parameter route; only a patched event DAT outside Git could run it (user decision). Sub 0 is reachable at zone 111 event 516 after placing marks (w274). docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md section w280."
   }
  ]
 }
