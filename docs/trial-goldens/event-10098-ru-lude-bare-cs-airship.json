@@ -1,0 +1,18 @@
+{
+ "name": "event-10098-ru-lude-bare-cs-airship",
+ "specs": [
+  "chat[mode=152].text",
+  "zone.id",
+  "player.status"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "kuluu-next-f6s0.67.9: reference after !zone 243 then bare !cs 10098 (waited ~25 s) plays the Pherimociel airship scene; it requests 19 NPC owners by 0x016 first. Survey record of no event was a too-short window.",
+ "recorded_at": 1796603263,
+ "ref": {
+  "chat[mode=152].text": "Pherimociel : The airship Endymion is all fueled up and going through a final flight check.",
+  "zone.id": 243,
+  "player.status": 0
+ },
+ "ref_missing": []
+}
