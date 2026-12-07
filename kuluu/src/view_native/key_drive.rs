@@ -47,6 +47,7 @@
 //!   {"query":"model_draws"} list actors with meshes, how many are in the main view's visible list, and the
 //!     Character Models Displayed and Clipping Plane settings
 //!   {"query":"transport_pose"} list transport entities (kind 0x3E): id, index, name, rendered pose pos and yaw, host_s
+//!   {"query":"fog_range"} read the fog start and end applied per draw class (landscape per zone and area, entity)
 //!   {"query":"menu_stack"} read the open menu levels: title, cursor row, row label and list length
 //!   {"query":"entities"} read the snapshot entity table: id, name, model, pos and animation byte
 //!   {"query":"chat_log","since":N,"limit":N} read chat lines as seq, retail log mode and text
@@ -67,6 +68,7 @@ mod camera_set;
 mod distortion_draws;
 mod effect_draws;
 mod transport_pose;
+mod fog_range;
 mod input_injection;
 mod key_names;
 mod menu_stack;
@@ -338,6 +340,7 @@ impl KeyMsg {
                 "sun_screen" => Some(Self::Query(StateQuery::SunScreen)),
                 "model_draws" => Some(Self::Query(StateQuery::ModelDraws)),
                 "transport_pose" => Some(Self::Query(StateQuery::TransportPose)),
+                "fog_range" => Some(Self::Query(StateQuery::FogRange)),
                 "chat_sources" => Some(Self::Query(StateQuery::ChatSources)),
                 "world_input" => Some(Self::Query(StateQuery::WorldInput)),
                 "zone_lod" => zone_lod::parse_query(query.placement),
@@ -536,6 +539,7 @@ pub enum StateQuery {
     SunScreen,
     ModelDraws,
     TransportPose,
+    FogRange,
     MenuStack,
     Recasts,
     Entities,
@@ -556,6 +560,7 @@ fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::V
         StateQuery::SunScreen => sun_screen::response(None, None),
         StateQuery::ModelDraws => model_draws::unavailable(),
         StateQuery::TransportPose => transport_pose::unavailable(),
+        StateQuery::FogRange => fog_range::unavailable(),
         StateQuery::MenuStack => menu_stack::response(None, None, false, None),
         StateQuery::Recasts => recasts::response(None, 0),
         StateQuery::Entities => entities::response(None),
@@ -619,6 +624,9 @@ async fn queued_state_query_response(
             }
             StateQuery::TransportPose => {
                 KeyMsg::ReadDistortionDraws(effect_draws::Read::TransportPoses, reply)
+            }
+            StateQuery::FogRange => {
+                KeyMsg::ReadDistortionDraws(effect_draws::Read::FogRange, reply)
             }
             StateQuery::MenuStack => KeyMsg::ReadMenuStack(reply),
             StateQuery::Recasts => KeyMsg::ReadScene(scene_reads::Read::Recasts, reply),
@@ -730,28 +738,7 @@ pub async fn serve_key_drive(
 }
 
 #[cfg(test)]
-mod knob_query_tests {
-    use super::*;
-
-    #[test]
-    fn only_a_knob_query_is_answered() {
-        let report = serde_json::json!({ "surface": "animation_room", "cases": ["zone"] });
-        assert_eq!(
-            knob_query_reply(r#"{"query":"knobs"}"#, Some(&report)).as_deref(),
-            Some(report.to_string().as_str())
-        );
-        // A room-less build says so rather than going quiet on the driver.
-        let absent = knob_query_reply(r#"{"query":"knobs"}"#, None).expect("absent-room answer");
-        let parsed: serde_json::Value = serde_json::from_str(&absent).expect("valid json");
-        assert!(
-            !parsed["compiled_in"].as_bool().unwrap(),
-            "a room-less build must not claim otherwise"
-        );
-        for not_a_query in [r#"{"key":"Enter"}"#, r#"{"text":"//whereami"}"#, "not json"] {
-            assert_eq!(knob_query_reply(not_a_query, Some(&report)), None);
-        }
-    }
-}
+mod knob_query_tests;
 
 /// Optional typed outputs keep the input adapter usable without capture consumers.
 #[derive(bevy::ecs::system::SystemParam)]
@@ -773,6 +760,9 @@ pub struct HostControlRequests<'w, 's> {
     pose: Option<ResMut<'w, CameraPoseOverride>>,
     sky: Option<Res<'w, kuluu_render::sun_moon::VanaSky>>,
     models: model_draws::Scene<'w, 's>,
+    weather: Option<Res<'w, kuluu_render::weather::ZoneWeather>>,
+    zone_lighting: Option<Res<'w, kuluu_render::ffxi_zone_material::ZoneGlobalLighting>>,
+    clipping: Option<Res<'w, kuluu_render::dat_mzb::ClippingPlane>>,
     transports: Query<
         'w,
         's,

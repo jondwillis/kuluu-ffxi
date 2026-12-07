@@ -125,6 +125,18 @@ The reply is `{"query":"transport_pose","status":"ok","host_s":F,"frame":N,"tran
 - Without the window host the reply is an `error` event.
 - Not yet checked live on a transport zone.
 
+### Fog range
+
+`{"query":"fog_range"}` reads the linear fog start and end Kuluu applies. It reads only.
+Kuluu has two draw classes, as the weather record carries one range for each.
+The reply is `{"query":"fog_range","status":"ok","classes":["landscape","entity"],"landscape":{start,end},"landscape_by_area":[{"area","start","end"}],"entity":{start,end}|null,"entity_source":"recomputed","draw_distance_scale","clipping_world","clipping_actors"}`.
+
+- `landscape` is the zone material uniform: terrain blocks and elements. `landscape_by_area` holds the per-area uniforms, sorted by area. A block with no area uses `landscape`.
+- `entity` is the actor range of the zone level (the player's area, else the zone). Each actor uniform is set per actor, so this value is recomputed with the same rule and scale, not read back.
+- Values are world units after the draw-distance scale and the Clipping Plane factor (`clipping_world` for landscape, `clipping_actors` for entity). Both factors are `null` when the Clipping Plane resource is absent.
+- The camera `DistanceFog` is outside this reading. `status` is `unavailable` before a zone loads.
+- Compare with the reference draw-log fog ends per class, for example Northern San d'Oria at night with Clipping Plane 13.
+
 ### Motion trace
 
 `motion_trace` records each traced actor's motion playback once per frame, after the pose update. It changes nothing.

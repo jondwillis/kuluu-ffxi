@@ -85,6 +85,7 @@ pub enum Read {
     SunScreen,
     ModelDraws,
     TransportPoses,
+    FogRange,
 }
 
 /// The reading for the live haze log, particle simulator, zone view or actor meshes.
@@ -97,6 +98,7 @@ pub(super) fn reading(read: Read, controls: &super::HostControlRequests) -> serd
         ),
         Read::SunScreen => super::sun_screen::reading(controls),
         Read::ModelDraws => super::model_draws::reading(&controls.models),
+        Read::FogRange => super::fog_range::reading(controls),
         Read::TransportPoses => super::transport_pose::reading(
             &controls.transports,
             controls.frame.as_deref().map(|frame| frame.0),
