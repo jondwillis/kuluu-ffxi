@@ -242,7 +242,7 @@
    "basis": "Residual of 'Chocobo raising: report clock and menu cursor memory' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
    "existing_row": null,
    "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w21); scene clock holds a stale hour until opcode 0xAA is implemented (kuluu-next-f6s0.27.7.4) | survey-131d-w244 2026-12-06 record audit: needs dropped: opcode 0xAA landed (e09a2611) and event 823 ran in both clients (luma 26.2 vs 26.1); the clock-vs-scene readback needs a time-of-day lock server (!addtime), so the bundle is kuluu-next-8nbt. | survey-131d-w258 2026-12-06: opcode 0xAA landed (e09a2611). The paired hour check needs opcode 0x83 (kuluu-next-f6s0.30.6.2) and the Kuluu clock-hold readout (kuluu-next-f6s0.27.7.12) on top of the 8nbt time-of-day lock. The w240 luma-only evidence (26.2 vs 26.1) is not a clock check.",
+   "state": "open: paired 2026-12-07 (survey-8d0c-w6, docs/chocobo-raising-retrial-paired-20261207-survey-8d0c-w6.json): Kuluu holds a fixed 9:00 (clock_hold origin cutscene, override_ticks 1944000) through event 823 at a real hour near 7:30 and releases it at event end; the reference clock_override_ticks stays -1 for the whole event. Second-hour Kuluu reading missing: event 823 stalls at 0x43 (kuluu-next-qrjv). Reference mechanism of opcode 0x77 unknown (kuluu-next-powd).",
    "reachability": "xi-trial: open the report from the trainer menu, compare the clock text and the cursor row when the menu reopens.",
    "triage": {
     "fixture_group": "chocobo-raising",
@@ -251,8 +251,8 @@
     "staging": "Raised chocobo; reopen the trainer menu twice per client."
    },
    "bundle": "kuluu-next-8nbt",
-   "needs": "kuluu-next-f6s0.27.7.12",
-   "blocker_note": "f6s0.30.6.2 closed; Kuluu half needs the clock-hold readout f6s0.27.7.12 (survey-8d0c, 2026-12-07)"
+   "needs": "kuluu-next-powd",
+   "blocker_note": "reference 0x77 clock effect unobserved (powd); Kuluu event 823 stalls on later visits (qrjv); survey-8d0c-w6 2026-12-07"
   },
   {
    "family": "activities",
@@ -939,13 +939,15 @@
    "existing_row": null,
    "residual_of": "activities: Chocobo raising: give-up and retire choices",
    "reachability": "Local slot: Go forward 1 unit repeatedly from the chick stage until the trainer menu shows a retire row; the stage-1 menu has none.",
-   "state": "open: not reached 2026-12-06 (survey-131d-w260): the stage-1 trainer menu has nine rows and no retire row on either side; 20 Go forward presses were not run. Message 11273 is unobserved on both sides.",
+   "state": "open: not reached 2026-12-07 (survey-8d0c-w6): retire row shows from stage ADULT_1 (day 29); Kuluu row reached stage 4 but event 823 stalls at 0x43 on later visits (kuluu-next-qrjv), reference row stayed stage 2. Route and desync notes in docs/chocobo-raising-retrial-paired-20261207-survey-8d0c-w6.json.",
    "triage": {
     "fixture_group": "chocobo-raising",
     "provider": "reachable",
     "reachable_on_xi_trial": "yes",
     "staging": "Disposable raised chocobo; restore char_chocobos after the run."
-   }
+   },
+   "needs": "kuluu-next-qrjv",
+   "blocker_note": "Kuluu event 823 stalls at 0x43 after the first visit; confirm on an idle host (survey-8d0c-w6 2026-12-07)"
   }
  ]
 }
