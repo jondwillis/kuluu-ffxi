@@ -294,5 +294,31 @@ class IdleSamples(unittest.TestCase):
         self.assertEqual(capacity.idle_cores(10, self.directory, snapshot=lambda: None), (None, {}))
 
 
+class WatchTest(unittest.TestCase):
+    def run_watch(self, states, slots=1, timeout=100.0, stream_changes=False):
+        samples, now, out = iter(states), [0.0], io.StringIO()
+        def sleep(seconds):
+            now[0] += seconds
+        code = capacity.watch(slots, timeout=timeout, poll=10.0, stream_changes=stream_changes, out=out,
+                              clock=lambda: now[0], sleep=sleep, probe=lambda: next(samples))
+        return code, out.getvalue().splitlines(), now[0]
+
+    def test_returns_once_slots_free(self):
+        busy, free = state(idle_cores=0.0), state(idle_cores=6.0)
+        code, lines, elapsed = self.run_watch([busy, busy, free])
+        self.assertEqual((code, len(lines), elapsed), (0, 1, 20.0))
+        self.assertIn("Room for 2", lines[0])
+
+    def test_stream_prints_each_change(self):
+        busy, free = state(idle_cores=0.0), state(idle_cores=6.0)
+        code, lines, _ = self.run_watch([busy, busy, free], stream_changes=True)
+        self.assertEqual((code, len(lines)), (0, 2))
+
+    def test_timeout_exits_tempfail(self):
+        code, lines, _ = self.run_watch([state(idle_cores=0.0)] * 20, timeout=25.0)
+        self.assertEqual(code, capacity.EX_TEMPFAIL)
+        self.assertTrue(lines[-1].startswith("Timeout:"))
+
+
 if __name__ == "__main__":
     unittest.main()

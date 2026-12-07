@@ -287,6 +287,7 @@ A launch waits while either of these holds:
 - Available memory after the launch would fall below `KULUU_MEMORY_RESERVE_MB`, which defaults to 1536.
 
 A waiting launch prints a `host capacity:` line each minute. After `KULUU_CAPACITY_WAIT` seconds (default 900) it exits 75.
+To wait for room without starting a launch, run `python3 scripts/host_capacity.py watch --slots 1` in the background. It exits 0 when a paired slot frees.
 An actor (`BEADS_ACTOR`) that runs one client may start one client of the other kind without idle room, to finish its pair.
 A second client of the same kind gets no exemption. Shut down the old Kuluu client before you relaunch it.
 Each admission prints the rule that admitted it and appends it to `admissions.jsonl` beside the launch records.

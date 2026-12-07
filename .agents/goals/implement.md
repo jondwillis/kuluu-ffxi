@@ -12,7 +12,7 @@ Close each Bead on its tests and its Kuluu check, with a verified, maintainable 
 After each commit, record the commit, the checks that passed, and the exact next check on the Bead.
 You may restructure code this work touches when the result is more faithful, clearer, faster, or more elegant. Preserve other sessions' work.
 For layout and rendering ideas, look at https://bevy.org/examples/.
-Delegate independent work and batch verification by build and fixture as bead-cycle describes. Size client-launching workers with `python3 scripts/host_capacity.py`.
+Delegate independent work and batch verification by build and fixture as bead-cycle describes. Size client-launching workers with `python3 scripts/host_capacity.py`. At 0 slots, keep `host_capacity.py watch` running in the background.
 While workers run, keep free slots and your own time filled as bead-cycle "Keep the session busy" describes.
 Report which rows await paired verification and which changed status. Keep unresolved branches linked to their owners.
 At batch boundaries, report closed Beads with commits and blockers with causes. Then take the next batch.

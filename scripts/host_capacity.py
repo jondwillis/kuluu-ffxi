@@ -29,6 +29,8 @@ Each admission appends a line to `admissions.jsonl` in the registry directory, w
   python3 scripts/host_capacity.py reserve --actor survey-x-w12 --pair --ttl 90m  # exit 75 when no slot is free now
   python3 scripts/host_capacity.py release --actor survey-x-w12
   python3 scripts/host_capacity.py reservations [--json]
+  python3 scripts/host_capacity.py watch --slots 1 --timeout 3600  # exit 0 once a paired slot is free, 75 at timeout
+  python3 scripts/host_capacity.py watch --stream  # also print a line each time the free slot count changes
   python3 scripts/host_capacity.py hook       # Claude Code PreToolUse hook on Agent (context only)
 
 Environment overrides, per host:
@@ -643,6 +645,33 @@ CLIENT_PROMPT = re.compile(r"run-client\.py|run-reference\.py|--pool pair|paired
 QUEUE_OK = "queue-ok"
 
 
+def watch(slots, *, timeout, poll=30.0, stream_changes=False, out=sys.stdout,
+          clock=time.monotonic, sleep=time.sleep, probe=None):
+    """Wait until `slots` paired slots are free. Return 0 when they are, EX_TEMPFAIL at the timeout.
+
+    With `stream_changes`, print one summary line each time the free slot count changes.
+    Without it, print only the final line, so a background run notifies once.
+    """
+    probe = probe or measure
+    deadline = clock() + timeout
+    last = None
+    while True:
+        state = probe()
+        free = paired_slots(state)
+        if stream_changes and free != last:
+            print(summary(state), flush=True, file=out)
+        last = free
+        if free >= slots:
+            if not stream_changes:
+                print(summary(state), flush=True, file=out)
+            return 0
+        if clock() >= deadline:
+            print(f"Timeout: {free} paired slot(s) free after {timeout:g} s, wanted {slots}. " + summary(state),
+                  flush=True, file=out)
+            return EX_TEMPFAIL
+        sleep(max(0.0, min(poll, deadline - clock())))
+
+
 def hook_decision(tool_input, state):
     """Return (deny, text) for a spawn. Deny a client-launching worker when no paired slot is free."""
     text = summary(state)
@@ -658,9 +687,11 @@ def hook_decision(tool_input, state):
         return True, (text + " This worker launches clients and would queue for up to 15 min, then exit 75. "
                       "Dispatch non-client work now (bead-cycle skill, Subagents), or reserve a slot first "
                       "(host_capacity.py reserve --actor <actor> --pair) and name the actor in the brief. "
-                      f"To queue anyway, add {QUEUE_OK} to the description.")
+                      f"To queue anyway, add {QUEUE_OK} to the description. To be told when a slot frees, run "
+                      "host_capacity.py watch --slots 1 in the background.")
     return False, text + (" A worker that launches clients will queue in run-client.py/run-reference.py. "
-                          "Prefer non-client work or wait for a running worker to finish (bead-cycle skill, Subagents).")
+                          "Prefer non-client work, or run host_capacity.py watch --slots 1 in the background "
+                          "to be told when a slot frees (bead-cycle skill, Subagents).")
 
 
 def hook():
@@ -681,7 +712,7 @@ def hook():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("action", nargs="?", choices=("status", "check", "hook", "reserve", "release", "reservations"),
+    parser.add_argument("action", nargs="?", choices=("status", "check", "hook", "reserve", "release", "reservations", "watch"),
                         default="status")
     parser.add_argument("kind", nargs="?", choices=tuple(COST), default="kuluu")
     parser.add_argument("--json", action="store_true")
@@ -690,7 +721,13 @@ def main():
     parser.add_argument("--kind", dest="kinds", action="append", choices=tuple(COST),
                         help="reserve: one client kind (repeatable)")
     parser.add_argument("--ttl", default="90m", help="reserve: lifetime, such as 90m or 2h (default 90m)")
+    parser.add_argument("--slots", type=int, default=1, help="watch: paired slots to wait for (default 1)")
+    parser.add_argument("--timeout", type=float, default=3600.0, help="watch: seconds before exit 75 (default 3600)")
+    parser.add_argument("--poll", type=float, default=30.0, help="watch: seconds between samples (default 30)")
+    parser.add_argument("--stream", action="store_true", help="watch: print a line each time the slot count changes")
     args = parser.parse_args()
+    if args.action == "watch":
+        return watch(args.slots, timeout=args.timeout, poll=args.poll, stream_changes=args.stream)
     if args.action in ("reserve", "release"):
         if not args.actor:
             parser.error(f"{args.action} needs --actor")

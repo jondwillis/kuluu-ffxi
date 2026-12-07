@@ -207,6 +207,10 @@ Size client-launching workers from the host, not from the backlog. Extra workers
 - Run `python3 scripts/host_capacity.py` before you dispatch them. Start at most the paired-worker slots it reports.
 - A paired worker holds one Kuluu and one reference client. Workers that only read, research, or edit files do not count.
 - When it reports 0 slots, dispatch non-client work. Wait only when no non-client work remains.
+- At 0 slots with queued paired work, start `python3 scripts/host_capacity.py watch --slots 1 --timeout 3600` in the background.
+  It exits 0 the moment a slot frees, so you act on the drop instead of on your next manual check.
+  Claude Code: run it with Bash `run_in_background`, or use Monitor with `watch --stream` for a line per slot change.
+  Codex and pi: run it in a background shell, or call it blocking when no other work remains.
 - Tell each worker to shut down its clients between scenario groups, and to treat exit 75 as a queue, not a failure.
 - Reserve before you dispatch a paired worker: `python3 scripts/host_capacity.py reserve --actor <actor> --pair`.
   Exit 75 means no slot is free now. Dispatch non-client work instead.
@@ -227,6 +231,7 @@ Run this check before you end a turn, start a wait, or answer a goal check-in:
 4. Do your own non-client work: integrate reports, decide reason classes, and restructure Beads.
 5. End the turn only when every slot is full or no reachable work remains.
    State the reason in the report, for example "Idle: 0 paired slots; batch has no non-client work."
+   Before you idle at 0 slots with paired work queued, keep a `host_capacity.py watch` running. A freed slot then notifies you.
 
 A held lease, family, or server is not a reason to stop. Take another group or Bead.
 Queue for a held resource only when no other reachable work exists.

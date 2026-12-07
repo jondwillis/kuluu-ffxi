@@ -87,6 +87,7 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
 ## Clients, builds, and disk
 
 - `python3 scripts/host_capacity.py` shows clients, load, memory, and free paired-worker slots. The [verify skill](../../verify/SKILL.md#host-capacity) gives the limits.
+- `python3 scripts/host_capacity.py watch [--slots N] [--timeout S] [--stream]` waits for free paired slots. It exits 0 when they free and 75 at the timeout.
 - `scripts/run-client.py` and `scripts/run-reference.py` wait for room, by default up to 15 min, then exit 75.
 - Reserve a paired slot for a worker before you dispatch it. See [Host reservations](#host-reservations).
 - `scripts/cargo.py` queues compilations in per-host slots: two by default, `KULUU_BUILD_SLOTS` elsewhere. A `build slots:` line means it waits.
@@ -160,12 +161,12 @@ Bucket mapping and enforcement:
 - Claude Code: tag the Agent description and pass `model` and `effort`: `light` haiku/low, `standard` sonnet/medium, `deep` opus/high, `frontier` fable/high.
   PreToolUse hooks enforce four rules:
   - `.agents/hooks/subagent_bucket.py` denies a spawn whose bucket, model, and effort disagree.
-  - `scripts/host_capacity.py hook` adds the capacity line, and at 0 slots denies a worker whose prompt launches clients. `queue-ok` in the description overrides.
+  - `scripts/host_capacity.py hook` adds the capacity line, and at 0 slots denies a worker whose prompt launches clients. The message points at `watch`. `queue-ok` in the description overrides.
   - `.agents/hooks/worker_actor.py` denies a subagent's lease, lock, or claim command that names no actor of its own.
   - `scripts/memory_check.py hook` denies a `bd remember` that reads as a per-run log or exceeds the memory budget.
   Session-start hooks run `hub_push.py --status` and `memory_check.py --startup`. Ordinary workers inherit loaded project instructions.
 - Codex: ask for the named agent, for example "spawn reference-researcher" (`.codex/agents/`). Give each worker the model and effort of its bucket.
-  Session-start hooks run `hub_push.py --status` and `memory_check.py --startup`. Run `host_capacity.py` before dispatch.
+  Session-start hooks run `hub_push.py --status` and `memory_check.py --startup`. Run `host_capacity.py` before dispatch, and `host_capacity.py watch` in a background shell at 0 slots.
   Check worker commands for an actor, and check a new memory against `.beads/PRIME.md` yourself.
 - pi: no built-in subagents. Work sequentially, or install a subagent extension such as `pi-subagents` and record that choice.
-  Run `hub_push.py --status`, `memory_check.py`, and `host_capacity.py` yourself, and check worker commands for an actor.
+  Run `hub_push.py --status`, `memory_check.py`, and `host_capacity.py` (or `host_capacity.py watch` at 0 slots) yourself, and check worker commands for an actor.

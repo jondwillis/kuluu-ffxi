@@ -8,7 +8,7 @@ Create and update Beads so the backlog covers every FFXI feature at the 0.9:1 fi
 File one Bead for each mechanism that can be implemented alone, and link every scenario it affects.
 Do not widen the closure scope of a Bead that another session holds or has landed. Give its owner the new rows in a comment.
 Resolve open questions in the scorecard shards under docs/parity-scorecard/ (see docs/feature-census.md): verify `unverified` rows, and decide `undecided` reason classes. Every `different` or `missing` row needs its reasoning and a reason class.
-Delegate independent work and batch verification by fixture as bead-cycle describes. Size client-launching workers with `python3 scripts/host_capacity.py`.
+Delegate independent work and batch verification by fixture as bead-cycle describes. Size client-launching workers with `python3 scripts/host_capacity.py`. At 0 slots, keep `host_capacity.py watch` running in the background.
 Close gaps as bead-cycle "Closing gaps" describes. Dispatch paired workers only from reachable groups, one fixture group each.
 Trials are scarce. Spend each launch on every scenario its fixture reaches:
 - Run a fixture group as one `scripts/pair_drive.py script` with clients kept logged in.
