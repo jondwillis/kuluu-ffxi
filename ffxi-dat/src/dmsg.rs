@@ -638,6 +638,26 @@ impl StringDat {
         Some(param_slots_of(&self.text(index)?))
     }
 
+    /// Whether entry `index` carries a `7F` code the decoder leaves as an
+    /// `{Auto:N}` marker and that is not a prompt. Such a code can read a
+    /// message parameter this decoder does not model (`7F B4` prints the
+    /// basic-message gil amount), so [`Self::param_slots`] undercounts the
+    /// entry's reads and cannot rule it out as the line a message addresses.
+    pub fn has_unmodelled_code(&self, index: usize) -> bool {
+        let Some(text) = self.text(index) else {
+            return false;
+        };
+        text.split(AUTO_MARKER_PREFIX).skip(1).any(|tail| {
+            let kind = tail
+                .strip_prefix(':')
+                .and_then(|t| t.split('}').next())
+                .and_then(|k| k.parse::<u8>().ok());
+            kind.is_some_and(|k| {
+                !PROMPT_MANUAL.contains(&k) && !PROMPT_AUTO.contains(&k) && k != PROMPT_VARIANT
+            })
+        })
+    }
+
     /// Decode entry `index` as a selection menu: text before the `CC_SELECTION`
     /// marker is the prompt, text after it the options, one per `CC_NEWLINE`.
     /// `None` if the entry has no Selection marker — i.e. plain speech, not a menu.
@@ -1311,6 +1331,17 @@ mod tests {
             )
         );
         assert_eq!(dat.param_slots(0), Some(1));
+    }
+
+    /// Zone 280 entry 7592 is `GIL:` then `7F B4`; prompt codes read nothing.
+    #[test]
+    fn unmodelled_codes_exclude_prompts() {
+        let gil = [b'G', b'I', b'L', b':', CC_AUTO, 0xB4, 0x00];
+        let prompted = [b'H', b'i', CC_AUTO, 0x31, CC_AUTO, 0x34, 9];
+        let dat = StringDat::parse(&synth(&[&gil, &prompted])).expect("parse");
+        assert!(dat.has_unmodelled_code(0));
+        assert!(!dat.has_unmodelled_code(1));
+        assert!(!dat.has_unmodelled_code(2), "out of range");
     }
 
     #[test]
