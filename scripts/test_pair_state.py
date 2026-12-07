@@ -170,37 +170,52 @@ class EventReadbackTest(unittest.TestCase):
         self.assertEqual(ps.sections_for(["env.wind.a"]), ["env"])
         self.assertEqual(ps.sections_for(["actors[index=5].flags"]), ["actors"])
 
-    def test_reference_wind_goes_through_the_readback_adapter(self):
-        from test_reference_readback import wind_reply
+    def test_reference_env_goes_through_the_readback_adapter(self):
+        import reference_readback as rb
+        from test_reference_readback import tag_word, weather_reply, wind_reply
         calls = []
+        weather_code = rb.build_weather_code(PIN)
 
         def call(name, args):
             calls.append((name, args["code"]))
+            if args["code"] == weather_code:
+                return weather_reply([[tag_word("fogd"), 0, 0, 1.0]])
             return wind_reply(a=7, b=9, flag=1, saved=(1, 2))
         out = ps.ref_env(call, pin=PIN)
         self.assertEqual((out["wind"]["a"], out["wind"]["b"]), (7, 9))
         self.assertTrue(out["wind"]["saved"]["active"])
-        self.assertEqual(calls[0][0], "lua")
+        self.assertEqual((out["weather"]["tag"], out["weather"]["server"]["tag"]), ("fogd", "bliz"))
+        self.assertEqual([c[0] for c in calls], ["lua", "lua"])
 
     def test_reference_actor_flags_go_through_the_readback_adapter(self):
-        from test_reference_readback import flags_reply
-        out = ps.ref_actors(lambda name, args: flags_reply([[4, 0x200000]]), pin=PIN)
-        self.assertEqual(out, [{"index": 4, "flags": 0x200000, "event_bit": True}])
+        from test_reference_readback import flags_reply, slot
+        out = ps.ref_actors(lambda name, args: flags_reply([slot(4, 0x200000)]), pin=PIN)
+        self.assertEqual((out[0]["index"], out[0]["flags"], out[0]["event_bit"]), (4, 0x200000, True))
+        self.assertTrue(out[0]["floor_snap_hold"])
 
     def test_reference_event_readers_fail_closed(self):
-        from test_reference_readback import flags_reply, wind_reply
+        import reference_readback as rb
+        from test_reference_readback import flags_reply, weather_reply, wind_reply
         with self.assertRaises(ps.SceneUnavailable):
             ps.ref_env(lambda name, args: wind_reply(sig=[0] * 7), pin=PIN)
+        weather_code = rb.build_weather_code(PIN)
+        with self.assertRaises(ps.SceneUnavailable):
+            ps.ref_env(lambda name, args: weather_reply(sig=[0] * 16) if args["code"] == weather_code
+                       else wind_reply(), pin=PIN)
         with self.assertRaises(ps.SceneUnavailable):
             ps.ref_actors(lambda name, args: flags_reply([], sig=[0] * 4), pin=PIN)
 
     def test_kuluu_reads_not_modelled(self):
-        wind = ps.kuluu_env(lambda name, **kw: {})["wind"]
+        env = ps.kuluu_env(lambda name, **kw: {})
+        wind, weather = env["wind"], env["weather"]
         self.assertEqual((wind["a"], wind["b"]), ("not_modelled", "not_modelled"))
+        self.assertEqual((weather["tag"], weather["weather"], weather["objects"]), ("not_modelled",) * 3)
+        self.assertEqual(set(weather["server"].values()), {"not_exposed"})
         reply = {"status": "ok", "entities": [{"id": 0x1000000 + 0x1A5}, {"id": 0x20}]}
         rows = ps.kuluu_actors(lambda name, **kw: reply)
         self.assertEqual([r["index"] for r in rows], [0x20, 0x1A5])
         self.assertTrue(all(r["flags"] == "not_modelled" for r in rows))
+        self.assertTrue(all(r["floor_snap_hold"] == r["words"] == "not_modelled" for r in rows))
 
     def test_pair_drive_resolves_the_selector_paths_on_both_sides(self):
         import pair_drive as pd
@@ -210,6 +225,8 @@ class EventReadbackTest(unittest.TestCase):
         self.assertEqual(pd.lookup(ref, path), 0x200000)
         self.assertEqual(pd.lookup(kul, path), "not_modelled")
         self.assertEqual(pd.lookup({"env": ps.kuluu_env(None)}, "env.wind.a"), "not_modelled")
+        self.assertEqual(pd.lookup({"env": ps.kuluu_env(None)}, "env.weather.server.weather"), "not_exposed")
+        self.assertEqual(pd.lookup({"actors": [{"index": 4, "words": {"0x12c": 8}}]}, "actors[index=4].words.0x12c"), 8)
 
 
 if __name__ == "__main__":

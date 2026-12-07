@@ -1,6 +1,19 @@
 {
  "comment": "Lock bundles are finite. Members are fixed; the bundle closes when its acceptance holds. A new leg needs a new Bead. acceptance_met records the date and evidence once it holds.",
  "bundles": {
+  "kuluu-next-2xn8": {
+   "acceptance": "Each tracked lobby and account trial is paired and commented, or carries a blocker with a cause.",
+   "members": [
+    "kuluu-next-f6s0.32",
+    "kuluu-next-f6s0.32.1.2",
+    "kuluu-next-f6s0.32.13",
+    "kuluu-next-f6s0.32.3.2",
+    "kuluu-next-f6s0.32.3.3",
+    "kuluu-next-f6s0.32.5",
+    "kuluu-next-f6s0.18.53"
+   ],
+   "acceptance_met": "survey-8d0c-w3 2026-12-07: lobby gaps 284, 285, 841 and the second-world create gap are scored; rows are matched or different with needs-fix Beads (7m8.27.1.1, f6s0.32.13.17/.18). Remaining legs need the patched reference POL tree (not built) or only optional masks S4/S6/S8/S9. No open gap names the bundle."
+  },
   "kuluu-next-43ya": {
    "acceptance": "Each member Bead has a comment with the paired result per preset, or a blocker with a cause.",
    "members": [
@@ -16,7 +29,7 @@
     "kuluu-next-f6s0.27.51.2",
     "kuluu-next-f6s0.27.9"
    ],
-   "acceptance_met": null
+   "acceptance_met": "survey-8d0c-w3 2026-12-07: every scored census gap and scorecard row of the members is matched, or different with a needs-fix Bead (f6s0.24.15.1 furrow plant hiding, speaker name). Remaining legs wait on unbuilt fixtures: net Trade driver 17g0, growth not producible, summon refusal needs the 0x00E fellow spawn replay. No open gap names the bundle."
   },
   "kuluu-next-4y3c": {
    "acceptance": "At least three member Beads receive paired results in one hold; lock release reports the checksum verified.",
@@ -182,7 +195,7 @@
     "kuluu-next-f6s0.27.2.22",
     "kuluu-next-f6s0.27.64"
    ],
-   "acceptance_met": null
+   "acceptance_met": "survey-8d0c-w3 2026-12-07: gaps 399, 474 and the DI and Odyssey rows are scored. Remaining legs wait on needs-fix Beads: jo28.1 (item name), jo28.2 (ZoneSubNo overlay), f6s0.64 (no Master Levels window in Kuluu). J1 needs four clients, J3 waits on ucg3.20.1. No open gap names the bundle."
   },
   "kuluu-next-obdg.2": {
    "acceptance": "At least one unsampled monster family paired across idle, locomotion and melee in one hold; evidence JSON committed; owner Bead kuluu-next-w7r7 commented; lock release checksum verified.",
@@ -203,6 +216,30 @@
     "kuluu-next-dwfc.5.6"
    ],
    "acceptance_met": null
+  },
+  "kuluu-next-vw15": {
+   "acceptance": "Scenarios from at least two tracked Beads are paired and commented in one hold.",
+   "members": [
+    "kuluu-next-f6s0.30.5",
+    "kuluu-next-f6s0.30.6",
+    "kuluu-next-f6s0.30.6.1",
+    "kuluu-next-f6s0.27.6",
+    "kuluu-next-f6s0.18.53",
+    "kuluu-next-f6s0.29.11",
+    "kuluu-next-zm81.31"
+   ],
+   "acceptance_met": "survey-8d0c-w3 2026-12-07: airship, ferry, Chocobet, Jeuno music and Chenon legs ran (w36, w47, w54); all member rows are matched or different with needs-fix (yxn4.7 quill entry, f6s0.18.53 guild advice). Chenon ranking is reference-only with no Kuluu side. No open gap names the bundle."
+  },
+  "kuluu-next-yzry": {
+   "acceptance": "Each member Bead has a paired result or a not-run comment with its next check.",
+   "members": [
+    "kuluu-next-f6s0.19",
+    "kuluu-next-f6s0.19.2",
+    "kuluu-next-dwfc.4.15",
+    "kuluu-next-dwfc.7.7",
+    "kuluu-next-zm81.6"
+   ],
+   "acceptance_met": "survey-8d0c-w3 2026-12-07: Y1 to Y5 all ran (w29, w52). Rows are matched or different with needs-fix Beads (f6s0.19.2 other-member colour, dwfc.7.9 knockback, f6s0.19 too-far line). No open gap names the bundle."
   }
  }
 }

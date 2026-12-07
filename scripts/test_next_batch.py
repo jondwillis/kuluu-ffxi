@@ -168,19 +168,49 @@ class NextBatch(unittest.TestCase):
             self.assertIsNone(next_batch.lock_state())
 
     def test_survey_prints_the_bundle_group(self):
-        ready = [bead('k-b', labels=['lock-bundle'], title='Vana 16:00 Selbina'), bead('k-b.1')]
+        ready = [bead('k-b', labels=['lock-bundle'], title='Vana 16:00 Selbina'), bead('k-b.1'),
+                 bead('k-idle', labels=['lock-bundle'], title='nothing left')]
+        records = {b['id']: {**b, 'status': 'open'} for b in ready}
+        gaps = [{'family': 'f', 'scenario': 's', 'state': 'open', 'owner_bead': 'k-b.1', 'bundle': 'k-b'}]
         out = io.StringIO()
         with mock.patch.object(next_batch, 'ready_beads', return_value=ready), \
-                mock.patch.object(next_batch.scorecard, 'bead_records', return_value={}), \
+                mock.patch.object(next_batch.scorecard, 'bead_records', return_value=records), \
+                mock.patch.object(next_batch.census_gaps_store, 'load_gaps', return_value=gaps), \
+                mock.patch.object(next_batch.census_wait, 'live_lease_owners', return_value=set()), \
                 mock.patch.object(next_batch, 'lock_state', return_value=({'owner': 'w1'}, 1)), \
                 contextlib.redirect_stdout(out):
             next_batch.main(['--mode', 'survey'])
         text = out.getvalue()
         self.assertIn('Lock bundles: 1 ready', text)
         self.assertIn('fallback server:lock (held by w1, 1 waiting)', text)
-        self.assertIn('Bundle k-b: 1 ready scenarios', text)
+        self.assertIn('Bundle k-b: 1 open gaps, 1 ready member Beads', text)
+        self.assertNotIn('Bundle k-idle', text)
+        self.assertIn('1 ready bundles have no open, unblocked gap', text)
         self.assertIn('k-b.1', text)
         self.assertIn('Reachable open census gaps:', text)
+
+
+class Claims(unittest.TestCase):
+    def test_an_expired_claim_without_a_live_lease_does_not_hold_a_gap(self):
+        import census_wait
+        now = census_wait.parse_time('2026-12-07T12:00:00Z')
+        expired = {'status': 'in_progress', 'assignee': 'w1', 'lease_expires_at': '2026-12-07T11:00:00Z'}
+        live = {'status': 'in_progress', 'assignee': 'w1', 'lease_expires_at': '2026-12-07T13:00:00Z'}
+        quiet = {'status': 'in_progress', 'assignee': 'w1', 'updated_at': '2026-12-05T00:00:00Z'}
+        self.assertEqual(census_wait.claim_state(expired, 'me', set(), now), 'stale')
+        self.assertEqual(census_wait.claim_state(expired, 'me', {'w1'}, now), 'held')
+        self.assertEqual(census_wait.claim_state(expired, 'me', None, now), 'held')
+        self.assertEqual(census_wait.claim_state(live, 'me', set(), now), 'held')
+        self.assertEqual(census_wait.claim_state(quiet, 'me', set(), now), 'stale')
+        self.assertEqual(census_wait.claim_state(expired, 'w1', set(), now), 'mine')
+
+    def test_both_scripts_count_a_held_gap_the_same_way(self):
+        import census_wait
+        gap = {'family': 'f', 'scenario': 's', 'state': 'open', 'owner_bead': 'k-a'}
+        records = {'k-a': {'status': 'in_progress', 'assignee': 'other', 'lease_expires_at': '2999-01-01T00:00:00Z'}}
+        self.assertEqual(census_wait.wait_class(gap, records, {}, 'me', set()), 'held')
+        _, _, held = next_batch.split_gaps([gap], records=records, actor='me', live=set())
+        self.assertEqual(len(held), 1)
 
 
 if __name__ == '__main__':

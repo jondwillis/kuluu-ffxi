@@ -10,7 +10,8 @@ The sun reading (--sun) projects the sun disc anchor with the rule of the
 lens-flare draw. See SUN_RULE below and docs/sun-lens-flare-research-20261202.md.
 
 The wind reading (--wind) returns the scene wind pair and the event save slot (WIND_RULE below).
-The actor flag reading (--actor-flags) returns the flag word of loaded actor slots (ACTOR_FLAGS_RULE below).
+The weather reading (--weather) returns the environment weather list and the server weather (WEATHER_RULE below).
+The actor flag reading (--actor-flags) returns the flag words of loaded actor slots (ACTOR_FLAGS_RULE below).
 
 The sun box reading (--sun-box) adds the occlusion box rectangle of the last
 occlusion query, read from its vertex buffer. See SUN_BOX_RULE below.
@@ -20,6 +21,7 @@ Usage:
   python3 scripts/reference_readback.py --port PORT --sun
   python3 scripts/reference_readback.py --port PORT --sun-box --samples 5 --interval 0.5
   python3 scripts/reference_readback.py --port PORT --wind
+  python3 scripts/reference_readback.py --port PORT --weather
   python3 scripts/reference_readback.py --port PORT --actor-flags --index 0x1a
   python3 scripts/reference_readback.py --port PORT --se-concurrency
 """
@@ -127,18 +129,71 @@ PINS = {
                 (0x100BA094, 0x10489460),  # restore helper: reads the saved first value
             ),
         },
+        "weather": {
+            # Environment weather list and the server weather globals, from a static reading of the
+            # pinned unpacked image; unchecked live. Contract: WEATHER_RULE below. The list layout
+            # agrees with the live trace in docs/weather-generator-transition-observations-20261129.json.
+            "environment": 0x1065DCBC,  # pointer to the root environment
+            "newest": 0x10,  # environment: pointer to the newest weather object
+            "tag_table": 0x1D8,  # environment: pointer to 20 u32 fourcc tags, indexed by weather number
+            "tags": 20,
+            "older": 0x08,  # object: pointer to the next older object
+            "tag": 0x10,  # object: u32 fourcc
+            "remaining": 0x14,  # object: i32 units of 1/60 Vana'diel second
+            "duration": 0x18,  # object: i32 same units; 0 for an instant change
+            "weight": 0x1C,  # object: f32 blend weight of this object
+            "max_objects": 4,
+            "applied": 0x10487190,  # u16 global: last server weather number applied (packet 0x057)
+            "applied_offset": 0x104840D4,  # u16 global: its offset field
+            "pending": 0x104819A6,  # u8 global: 1 while a stored 0x057 waits for the frame update
+            "pending_weather": 0x104819A0,  # u16 global: the stored weather number
+            "signature": (
+                (0x10094094, 0x1065DCBC),  # event weather set: environment global
+                (0x10094098, 0x0F9043E8),  # ... call to the tag lookup 0x1018D0E0
+                (0x100940A4, 0x0F4A17E8),  # ... call to the set-weather 0x10188AC0
+                (0x100BB661, 0xFD89DAE8),  # event 0xAE sub 0: call to the event weather set
+                (0x1018D0E2, 0x000001D8),  # tag lookup: table pointer at environment +0x1D8
+                (0x10189680, 0x8510418B),  # newest tag: object pointer at environment +0x10
+                (0x10189687, 0xC310408B),  # ... tag at object +0x10
+                (0x1018BF23, 0xE8084689),  # constructor: older link at +0x08
+                (0x1018C3C7, 0x85145E8D),  # update: remaining at +0x14
+                (0x1018C417, 0x8B18468B),  # ... duration at +0x18
+                (0x1018C42E, 0x8B1C5ED9),  # ... weight stored at +0x1C
+                (0x1009F33D, 0x10487190),  # 0x057 apply: weather number global
+                (0x1009F348, 0x104840D4),  # ... offset global
+                (0x1009F306, 0x104819A6),  # ... reads the pending flag
+                (0x1009F3D4, 0x104819A0),  # 0x057 store: pending weather number
+                (0x1009F3E5, 0x104819A6),  # ... sets the pending flag
+            ),
+        },
         "actors": {
-            # Actor slot table and the flag word the event render-flag opcode edits, from a static
+            # Actor slot table and the flag words the event actor-flag opcodes edit, from a static
             # reading of the pinned unpacked image; unchecked live. Contract: ACTOR_FLAGS_RULE below.
             "table": 0x10481CA0,  # array of actor record pointers, 4 bytes per slot index
             "slots": 0x900,
             "flags": 0x120,  # u32 on the actor record
             "event_bit": 0x200000,
+            "words": (0x120, 0x124, 0x128, 0x12C),  # every u32 flag word the event opcodes edit
+            # Bits whose union stops event placement from snapping the actor to the floor: (word, bit).
+            "floor_snap_hold": ((0x120, 0x200000), (0x120, 0x100000), (0x128, 0x4000)),
             "signature": (
                 (0x100B5A49, 0x10481CA0),  # event render-flag opcode: actor table
                 (0x100B5A67, 0x00000120),  # ... reads the flag word at +0x120
                 (0x100B5A73, 0x00200000),  # ... changes bit 0x200000 only
                 (0x100B5A7C, 0x00000120),  # ... writes the word back at +0x120
+                (0x100B362F, 0x00000120),  # opcode 0x2F: word +0x120
+                (0x100B363A, 0x00080000),  # ... bit 0x80000
+                (0x100B74B5, 0x00000124),  # opcode 0x74: word +0x124
+                (0x100B74C0, 0x7FFFFFFF),  # ... bit 0x80000000
+                (0x100B7504, 0x00000128),  # opcode 0x61: word +0x128
+                (0x100B9BEF, 0x0000012C),  # opcode 0x92: word +0x12C
+                (0x100B9BFA, 0x00010000),  # ... bit 0x10000
+                (0x100BA8F7, 0x0000012C),  # opcode 0xA4: word +0x12C
+                (0x100BA903, 0x04000000),  # ... bit 0x4000000
+                (0x10084649, 0x00000120),  # floor-snap hold predicate: word +0x120
+                (0x1008464F, 0x00000128),  # ... word +0x128
+                (0x10084658, 0x0B15EAC1),  # ... bit 21 of +0x120
+                (0x1008465D, 0x0B14E9C1),  # ... bit 20 of +0x120
             ),
         },
         "se_concurrency": {
@@ -484,23 +539,69 @@ return out
 #   the flag is 0 and the pair equals the rest values again. The values are read as raw words;
 #   `a_f` and `b_f` give the same bits as f32. Their unit is not established.
 
+WEATHER_TEMPLATE = """
+local m = xi.memory
+local out = { sig = {}, objects = {}, tags = {} }
+for _, a in ipairs({ @SIGADDRS@ }) do out.sig[#out.sig + 1] = m.read_uint32(a) end
+out.server = { m.read_uint16(@APPLIED@), m.read_uint16(@OFFSET@), m.read_uint8(@PENDING@), m.read_uint16(@PENDW@) }
+local env = m.read_uint32(@ENV@)
+if env ~= 0 then
+  out.env = 1
+  local t = m.read_uint32(env + @TAGTABLE@)
+  if t ~= 0 then for i = 0, @TAGS@ - 1 do out.tags[i + 1] = m.read_uint32(t + 4 * i) end end
+  local o = m.read_uint32(env + @NEWEST@)
+  while o ~= 0 and #out.objects < @MAXOBJ@ do
+    out.objects[#out.objects + 1] = { m.read_uint32(o + @TAG@), m.read_int32(o + @REMAIN@),
+                                      m.read_int32(o + @DUR@), m.read_float(o + @WEIGHT@) }
+    o = m.read_uint32(o + @OLDER@)
+  end
+end
+return out
+"""
+
+# WEATHER_RULE, in our words, from the event weather set, the 0x057 store and apply, and the
+# environment weather list:
+# - The root environment keeps a list of weather objects, newest first. Each object holds a fourcc
+#   tag, a remaining and a total transition time, and a blend weight. The newest object is the
+#   weather the scene moves toward; its weight reaches 1.0 when its remaining time reaches 0.
+# - A 20-entry table on the environment maps a weather number to its tag. A weather whose tag has
+#   no data falls back to the "suny" tag or leaves the list unchanged, so the newest tag can differ
+#   from the requested number.
+# - Event opcode 0xAE sub 0 calls the environment set-weather directly with a weather operand and an
+#   offset operand. It does not touch the server weather globals. Packet 0x057 stores a number and an
+#   offset, sets a pending flag, and the next frame update applies them and records the number.
+# - So after an event weather change the newest tag can differ from the tag of `server.weather`.
+#   The event itself restores it only through event opcode 0x78, which sets the environment back to
+#   `server.weather` with no transition. A later 0x057 or a zone change also replaces it.
+# - Time units are 1/60 Vana'diel second; real seconds are about units / 1500.
+WEATHER_UNITS_PER_SECOND = 1500.0
+
 ACTOR_FLAGS_TEMPLATE = """
 local m = xi.memory
 local out = { sig = {}, slots = {} }
 for _, a in ipairs({ @SIGADDRS@ }) do out.sig[#out.sig + 1] = m.read_uint32(a) end
 for _, i in ipairs({ @INDEXES@ }) do
   local p = m.read_uint32(@TABLE@ + 4 * i)
-  if p ~= 0 then out.slots[#out.slots + 1] = { i, m.read_uint32(p + @FLAGS@) } end
+  if p ~= 0 then
+    local row = { i }
+    for _, w in ipairs({ @WORDS@ }) do row[#row + 1] = m.read_uint32(p + w) end
+    out.slots[#out.slots + 1] = row
+  end
 end
 return out
 """
 
-# ACTOR_FLAGS_RULE, in our words, from the event opcode that sets or clears an actor flag:
+# ACTOR_FLAGS_RULE, in our words, from the event opcodes that set or clear actor flags:
 # - The event object names an actor slot index. The actor table maps the index to a record, or to
-#   zero when the slot is empty.
-# - The opcode sets bit 0x200000 of the u32 at record +0x120 when its operand byte is odd and
-#   clears it when even. No other bit changes.
-# - Readers of that bit are not yet named; the visible effect needs a live toggle.
+#   zero when the slot is empty. Some opcodes act on the event actor, others on an actor that an
+#   operand names.
+# - Opcode 0x33 sets bit 0x200000 of the u32 at record +0x120 when its operand byte is odd and
+#   clears it when even. No other bit changes. The sibling opcodes edit one bit each of the words
+#   at +0x120, +0x124, +0x128 and +0x12C, so the reading returns all four words.
+# - Bit 0x200000 has no reader of its own. A predicate reads the union of +0x120 bits 0x200000 and
+#   0x100000 and +0x128 bit 0x4000. While it holds, the event placement opcodes leave the actor's
+#   height alone instead of snapping it to the collision floor. `floor_snap_hold` is that union.
+#   The visible effect is inferred from the readers and is not yet confirmed live.
 # - A reading lists only slots that hold a record. An empty slot has no entry.
 MAX_ACTOR_READ = 0x900
 
@@ -555,6 +656,90 @@ def read_wind(ctl, pin):
     return wind_of(ctl.lua(build_wind_code(pin)), pin)
 
 
+def build_weather_code(pin):
+    weather = pin.get("weather")
+    if not weather:
+        raise ReadbackError("this reference pin has no weather layout")
+    subs = {
+        "@SIGADDRS@": ", ".join(str(a) for a, _ in weather["signature"]),
+        "@APPLIED@": weather["applied"], "@OFFSET@": weather["applied_offset"],
+        "@PENDING@": weather["pending"], "@PENDW@": weather["pending_weather"],
+        "@ENV@": weather["environment"], "@TAGTABLE@": weather["tag_table"], "@TAGS@": weather["tags"],
+        "@NEWEST@": weather["newest"], "@MAXOBJ@": weather["max_objects"], "@TAG@": weather["tag"],
+        "@REMAIN@": weather["remaining"], "@DUR@": weather["duration"], "@WEIGHT@": weather["weight"],
+        "@OLDER@": weather["older"],
+    }
+    code = WEATHER_TEMPLATE
+    for key, value in subs.items():
+        code = code.replace(key, str(value))
+    return guard(code)
+
+
+def fourcc(word):
+    """The four-character tag stored little-endian in a u32, or None for zero."""
+    word = int(word) & 0xFFFFFFFF
+    if word == 0:
+        return None
+    return word.to_bytes(4, "little").decode("ascii", "replace")
+
+
+def _lua_list(value):
+    """A Lua array as decoded from JSON: a list, or a dict keyed "1".."n" (an empty table is {})."""
+    if isinstance(value, list):
+        return value
+    if isinstance(value, dict):
+        return [value[k] for k in sorted(value, key=int)]
+    raise ReadbackError(f"expected a list, got {value!r}"[:200])
+
+
+def weather_of(reply, pin):
+    """The environment weather and the server weather globals from one WEATHER_TEMPLATE reply.
+
+    Returns {"tag", "weather", "weight", "objects", "server"}. `tag`, `weather` and `weight` describe
+    the newest object; `weather` is the first number whose table tag equals that tag. `objects` lists
+    every object newest first as {"tag", "weather", "remaining", "duration", "weight"}. `server` holds
+    the last applied 0x057 number and offset and the pending store. Fails closed on a code-signature
+    mismatch or when the environment does not exist yet.
+    """
+    if isinstance(reply, str):
+        reply = json.loads(reply)
+    if not isinstance(reply, dict) or "sig" not in reply or not isinstance(reply.get("server"), (list, dict)):
+        raise ReadbackError(f"unexpected weather reply: {reply!r}"[:200])
+    _check_words(pin["weather"]["signature"], reply["sig"], "weather")
+    if not reply.get("env"):
+        raise ReadbackError("scene objects not created")
+    tags = [int(t) & 0xFFFFFFFF for t in _lua_list(reply.get("tags", []))]
+
+    def number(tag_word):
+        return tags.index(tag_word) if tag_word in tags else None
+
+    objects = []
+    for obj in _lua_list(reply.get("objects", [])):
+        obj = _lua_list(obj)
+        if len(obj) != 4:
+            raise ReadbackError("weather reply holds a malformed object")
+        word = int(obj[0]) & 0xFFFFFFFF
+        weight = float(obj[3])
+        objects.append({"tag": fourcc(word), "weather": number(word), "remaining": int(obj[1]),
+                        "duration": int(obj[2]), "weight": round(weight, 5) if math.isfinite(weight) else None})
+    server = _lua_list(reply["server"])
+    if len(server) != 4:
+        raise ReadbackError("weather reply holds a malformed server block")
+    applied = int(server[0]) & 0xFFFF
+    newest = objects[0] if objects else {"tag": None, "weather": None, "weight": None}
+    return {
+        "tag": newest["tag"], "weather": newest["weather"], "weight": newest["weight"],
+        "objects": objects,
+        "server": {"weather": applied, "tag": fourcc(tags[applied]) if applied < len(tags) else None,
+                   "offset": int(server[1]) & 0xFFFF, "pending": (int(server[2]) & 0xFF) != 0,
+                   "pending_weather": int(server[3]) & 0xFFFF},
+    }
+
+
+def read_weather(ctl, pin):
+    return weather_of(ctl.lua(build_weather_code(pin)), pin)
+
+
 def build_actor_flags_code(pin, indexes=None):
     actors = pin.get("actors")
     if not actors:
@@ -566,7 +751,7 @@ def build_actor_flags_code(pin, indexes=None):
     subs = {
         "@SIGADDRS@": ", ".join(str(a) for a, _ in actors["signature"]),
         "@INDEXES@": ", ".join(str(i) for i in indexes),
-        "@TABLE@": actors["table"], "@FLAGS@": actors["flags"],
+        "@TABLE@": actors["table"], "@WORDS@": ", ".join(str(w) for w in actors["words"]),
     }
     code = ACTOR_FLAGS_TEMPLATE
     for key, value in subs.items():
@@ -577,21 +762,26 @@ def build_actor_flags_code(pin, indexes=None):
 def actor_flags_of(reply, pin):
     """Flag words of the loaded actor slots from one ACTOR_FLAGS_TEMPLATE reply.
 
-    Returns [{"index", "flags", "event_bit"}] sorted by index; `event_bit` is whether the bit the
-    event render-flag opcode edits is set. Fails closed on a code-signature mismatch.
+    Returns [{"index", "flags", "event_bit", "words", "floor_snap_hold"}] sorted by index. `flags`
+    is the word at +0x120 and `event_bit` is its bit that opcode 0x33 edits. `words` maps each flag
+    word offset ("0x120" ... "0x12c") to its value. Fails closed on a code-signature mismatch.
     """
     if isinstance(reply, str):
         reply = json.loads(reply)
     if not isinstance(reply, dict) or "sig" not in reply or not isinstance(reply.get("slots"), list):
         raise ReadbackError(f"unexpected actor flags reply: {reply!r}"[:200])
-    _check_words(pin["actors"]["signature"], reply["sig"], "actor flags")
-    bit = pin["actors"]["event_bit"]
+    actors = pin["actors"]
+    _check_words(actors["signature"], reply["sig"], "actor flags")
+    offsets = actors["words"]
     rows = []
     for slot in reply["slots"]:
-        if not isinstance(slot, list) or len(slot) != 2:
+        if not isinstance(slot, list) or len(slot) != 1 + len(offsets):
             raise ReadbackError("actor flags reply holds a malformed slot")
-        flags = int(slot[1]) & 0xFFFFFFFF
-        rows.append({"index": int(slot[0]), "flags": flags, "event_bit": bool(flags & bit)})
+        words = {off: int(v) & 0xFFFFFFFF for off, v in zip(offsets, slot[1:])}
+        flags = words[actors["flags"]]
+        rows.append({"index": int(slot[0]), "flags": flags, "event_bit": bool(flags & actors["event_bit"]),
+                     "words": {f"{off:#x}": v for off, v in words.items()},
+                     "floor_snap_hold": any(words[off] & bit for off, bit in actors["floor_snap_hold"])})
     return sorted(rows, key=lambda r: r["index"])
 
 
@@ -666,7 +856,8 @@ def main(argv=None):
     ap.add_argument("--sun", action="store_true", help="print the sun screen anchor instead of options")
     ap.add_argument("--sun-box", action="store_true", help="print sun anchor and occlusion box readings")
     ap.add_argument("--wind", action="store_true", help="print the scene wind pair and the event save slot")
-    ap.add_argument("--actor-flags", action="store_true", help="print the flag word of loaded actor slots")
+    ap.add_argument("--weather", action="store_true", help="print the environment weather list and server weather")
+    ap.add_argument("--actor-flags", action="store_true", help="print the flag words of loaded actor slots")
     ap.add_argument("--se-concurrency", action="store_true", help="print the event sound-effect concurrency flag")
     ap.add_argument("--index", action="append", default=[], help="actor slot index for --actor-flags, for example 0x1a")
     ap.add_argument("--samples", type=int, default=1, help="--sun-box readings to take")
@@ -680,6 +871,8 @@ def main(argv=None):
         pin = lookup_pin(commit, args.game_build)
         if args.wind:
             result = read_wind(Control(args.port), pin)
+        elif args.weather:
+            result = read_weather(Control(args.port), pin)
         elif args.se_concurrency:
             result = read_se_concurrency(Control(args.port), pin)
         elif args.actor_flags:

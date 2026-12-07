@@ -27,44 +27,82 @@ Never write a result as matched from one run. Every different row needs a reason
 ## 1. Wind override 0x97 and weather 0xAE sub 0
 
 Gap: "world-render: Event wind override (event opcode 0x97) and event weather change (0xAE sub 0) apply during the event and restore after it".
-Fixture: `event-vm-wind-ev857-z237`. Zone 237 (Metalworks), zone master event 857, the Cid welcome-back scene both clients already play.
-Readout Bead `kuluu-next-f6s0.67.6` is built (reference scene wind pair; Kuluu not modelled). Gap `needs` names it.
+Fixture: `event-vm-wind-ev857-z237`. Zone 237 (Metalworks), zone master event 857. A sweep by implement-cc5-w41 found no `0x97` in event 857, so repoint the fixture (witnesses below).
+Readout Bead `kuluu-next-f6s0.67.6` is built for wind and weather (reference values; Kuluu `not_modelled` or `not_exposed`). Gap `needs` names it.
 
-Readout: `python3 scripts/reference_readback.py --port PORT --wind` or pair_drive scene path `env.wind.a`, `env.wind.b`, `env.wind.saved.active`.
-Reading (November image, static; the live read is still to do): the `0x97` handler saves the pair once, writes two operands to the environment words at +0x138 and +0x13C, and a restore helper writes the saved pair back at event end.
-`saved.active` is 1 during the event. The values are raw u32 words (`a_f` and `b_f` give the f32 view; the unit is not established). Kuluu reads `not_modelled` in every field.
+Readout: `python3 scripts/reference_readback.py --port PORT --wind` and `--weather`, or pair_drive scene paths:
+- Wind: `env.wind.a`, `env.wind.b`, `env.wind.saved.active`.
+- Weather: `env.weather.tag`, `env.weather.weather`, `env.weather.weight`, `env.weather.objects`, `env.weather.server.weather`, `env.weather.server.tag`, `env.weather.server.pending`.
 
-Reference rule from the handler reading: the first `0x97` saves the zone wind pair for restore, then stores two operand values as the new pair.
-The restore comes at event end. A wind change draws nothing the frames can show, so the readout decides the row.
+Reading (November image, static; the live read is still to do):
+- `0x97` saves the pair once, writes two operands to the environment words at +0x138 and +0x13C, and a restore helper writes the saved pair back at event end. `saved.active` is 1 during the event. The values are raw u32 words (`a_f` and `b_f` give the f32 view; the unit is not established).
+- `0xAE` sub 0 calls the environment set-weather directly with a weather operand and an offset operand. It does not change the server weather globals that packet 0x057 sets.
+- The environment keeps a weather object list, newest first. `env.weather.tag` is the newest tag; `server.tag` is the tag of the last applied 0x057 weather. After an event change they can differ.
+- Weather has no restore at event end. Only `0x78` (instant set back to `server.weather`), a new 0x057 or a zone change replaces it.
+- Kuluu applies 0x057 weather but no key-drive query exposes it, so the server fields read `not_exposed`. Every other Kuluu field reads `not_modelled`.
 
-Steps once the readout exists:
-1. Hop to zone 237 on both sides (section 0). Read the wind pair at rest.
-2. `!cs 857`. Read the pair at +2 s, +6 s and at the last line of the scene.
-3. After the scene ends, read the pair at +10 s. It must equal the rest value.
+Witnesses from the opcode sweep (hypotheses until a pair shows the effect):
+
+| Opcode | Zone | Event | Note |
+| --- | --- | --- | --- |
+| `0x97` | 231 | 9 | First choice |
+| `0x97` | 245 | 9, 10 | Alternates |
+| `0x97` | 233 | 44 | Alternate |
+| `0xAE` sub 0 | 17 | 32001 | Weather operand 16 |
+| `0xAE` sub 0 | 210 | 191 | Alternate |
+
+Steps:
+1. Hop to the witness zone on both sides (section 0). Read `--wind` and `--weather` at rest.
+2. `!cs EVENT`. Read both at +2 s, +6 s and at the last line of the scene.
+3. After the scene ends, read both at +10 s. The wind pair must equal the rest value. Record whether the weather tag stays on the event value.
 4. Capture frames at +1, +3 and +6 s for the scene timing; p105 saw the reference start about 8 s after Kuluu.
-5. Weather half: the `0xAE` sub 0 effect is visible as fog. Look for a fog change in the event frames. If none shows, find an event whose sweep hit is `0xAE` with a weather operand and repeat; the `0x77` precedent is Beaucedine event 151 in [effects-cutscene-paired-observations](effects-cutscene-paired-observations-20261202.json).
+5. Repeat once. Then check that a wrong pin fails closed (edit a signature word in a scratch copy of the pin).
 
-Expected: reference pair differs during the event and returns after it. Kuluu reads `not_modelled`, which scores different and needs-fix with a new defect Bead.
-Open check: event 857 may use `0x97` with the rest values. Then read the pair in another zone event from the sweep (`ROM/20/49.DAT`, `ROM/20/41.DAT`).
+Expected: the reference wind pair differs during the event and returns after it. The reference weather tag moves to the event weather and the server tag stays. Kuluu reads `not_modelled`, which scores different and needs-fix with a new defect Bead.
 
 ## 2. Actor render flags 0x33 (and 0x2F to 0xC0 set)
 
 Gap: "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference".
-Fixture: `event-vm-renderflag-ev60-z143`. Zone 143, zone master event 60 (`0x33`, operand byte decides set or clear).
-Readout Bead `kuluu-next-f6s0.67.7` is built (reference actor flag word; Kuluu not modelled). Gap `needs` names it.
+Fixture: `event-vm-renderflag-ev60-z143`. Zone 143, zone master event 60. Its `0x33` has operand 0, so it clears the bit. Zone 102 event 205 runs `0x33` with operand 1 and sets it.
+Readout Bead `kuluu-next-f6s0.67.7` is built (reference actor flag words; Kuluu not modelled). Gap `needs` names it.
 
-Readout: `python3 scripts/reference_readback.py --port PORT --actor-flags --index N` or pair_drive path `actors[index=N].flags` and `actors[index=N].event_bit`.
-It lists loaded actor slots only. Kuluu rows come from its entity list, indexed by the low 12 bits of the entity id, with flags `not_modelled`.
-Reading (November image, static): `0x33` takes the actor index from the event object, maps it through the actor table, and copies operand bit 0 into bit 0x200000 of the record word at +0x120. The effect of that bit is not yet named. Live toggling is still to do.
+Readout: `python3 scripts/reference_readback.py --port PORT --actor-flags --index N` or pair_drive paths `actors[index=N].flags`, `actors[index=N].event_bit`, `actors[index=N].floor_snap_hold` and `actors[index=N].words.0x120` to `words.0x12c`.
+It lists loaded actor slots only. Kuluu rows come from its entity list, indexed by the low 12 bits of the entity id, with every flag field `not_modelled`.
 
-p105 saw no visible change in 6 s on either side, and Kuluu ended the event at once. So frames cannot decide the row.
-Handler reading: `0x33` sets or clears one bit (0x200000) in the flag word of the event actor. The Bead names what the bit shows.
+Reading (November image, static; the effect is inferred, not yet confirmed live):
+- `0x33` takes the actor index from the event object, maps it through the actor table, and copies operand bit 0 into bit 0x200000 of the record word at +0x120.
+- Bit 0x200000 has no reader of its own. A predicate reads the union of +0x120 bits 0x200000 and 0x100000 and +0x128 bit 0x4000. The readout calls it `floor_snap_hold`.
+- While the union holds, the event placement opcodes `0x1F`, `0x31`, `0x36`, `0x37` and `0xBA` keep the height they set. Otherwise they snap the actor to the collision floor.
+- The union is also copied into one bit of an outgoing 0x20-byte packet.
+- So 0x33 lets an event place an actor off the floor, for example on a ledge or in the air. The frames show it only when a later placement opcode moves that actor.
 
-Steps once the readout exists:
-1. Hop to zone 143. Read the flag word of the actor index that the event addresses.
-2. `!cs 60`. Read the word at +0.5 s, +2 s and after the event.
-3. Capture frames at +1, +3 and +6 s as in p105.
-4. If the Bead finds a sibling opcode with a visible effect (hidden actor, model swap, blink), run that event as a second leg and capture it in both clients.
+Sibling opcodes (one bit each; "target" is an actor that an operand names):
+
+| Opcode | Actor | Word, bit | Static reader effect |
+| --- | --- | --- | --- |
+| `0x2F` | target | +0x120, 0x80000 | Read in one render path, gated by a global flag |
+| `0x61` | event actor | +0x128, 0x1 | One reader; effect not named |
+| `0x74` | event actor | +0x124, bit 31 | Two readers; no event in the sweep uses it |
+| `0x7C` | target with +0x120 bit 0x200 | +0x128, 0x20000 | Gates a countdown timer on the record |
+| `0x84` | event actor | +0x12C, 0x1 (set only) | One-shot: a frame update acts once, then clears it |
+| `0x86` | target with +0x120 bit 0x200 | +0x12C, 0x8 | Read in one render path, gated by the same global flag as `0x2F` |
+| `0x92` | target | +0x12C, 0x10000 | One reader; effect not named |
+| `0x94` | target | +0x12C, 0x20000 | Two readers; effect not named |
+| `0xA4` | event actor | +0x12C, 0x4000000 | Forces an entity multiplier to 1.0 |
+| `0xA5` | event actor | +0x12C, 0x800 | No reader found |
+| `0xC0` | event actor | +0x12C, 0x1000 | Passed to a model method each frame |
+
+Witnesses from the opcode sweep: `0x33` set zone 102 event 205; `0x33` clear zone 143 event 60.
+Zone 87 event 164 runs `0x92`, `0x94`, `0x7B`, `0x81` and `0x7C` on actor index 465.
+Others: `0x2F` zone 273 event 7, `0x84` zone 233 event 0, `0x86` zone 252 event 189, `0x61` zone 26 event 544, `0xA4` zone 87 event 19, `0xA5` zone 245 event 10050, `0xC0` zone 165 event 32000.
+
+Steps:
+1. Hop to zone 102. Read the flag words of the actor index that event 205 addresses.
+2. `!cs 205`. Read the words at +0.5 s, +2 s and after the event. Record `event_bit` and `floor_snap_hold`.
+3. Capture frames at +1, +3 and +6 s. Look for the actor standing off the floor.
+4. Repeat with zone 143 event 60 for the clear.
+5. Run zone 87 event 164 for the sibling bits, and read `words.0x128` and `words.0x12c`.
+6. To confirm the floor effect, toggle bit 0x200000 live with a write-capable probe while a placement opcode runs. That needs a separate probe; the readout is read-only.
 
 Expected: the reference word changes and may restore. Kuluu reads `not_modelled`. A visible leg scores presentation; the flag leg scores the state.
 
