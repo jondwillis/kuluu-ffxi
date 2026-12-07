@@ -618,9 +618,9 @@
    "status": "different",
    "evidence": "docs/input-bindings-paired-observations-survey-131d-w271-20261206.json; local slot 0, pair xssv6ref1114/xssv6nat1114, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu at 048ef9573, survey-131d-w271 2026-12-06",
    "identity": "november",
-   "reason": "Both clients pick by camera view. The reference picked the nearer of player and Hare first (B1, B3). Kuluu skipped the Hare 2.7 yalms and the player 10.3 yalms to pick an NPC 19.7 yalms away (B2a), and did not cycle within a view. The reference camera yaw is unreadable, so no matched geometry.",
-   "reason_class": "undecided",
-   "question": "Should Kuluu Tab cycle the visible candidates nearest first as the reference did in B1 and B3? A paired trial needs the reference camera yaw read back."
+   "reason": "Both clients pick by camera view. The reference picked the nearer of player and Hare first (B1, B3). Kuluu skipped the Hare 2.7 yalms and the player 10.3 yalms to pick an NPC 19.7 yalms away (B2a), and did not cycle within a view. The reference camera yaw is unreadable, so no matched geometry. Decided survey-131d coordinator 2026-12-07: Kuluu skipping in-view candidates at 2.7 and 10.3 yalms, not cycling, and finding no target in B3 is a defect whatever the exact geometry; exact yaw pairing stays for the re-trial.",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.68.8"
   },
   {
    "family": "input",
@@ -630,7 +630,8 @@
    "identity": "november",
    "reason": "Reference player.status toggled to 33 and back on left_thumb only. Kuluu has no status readback and the Kuluu rest effect was not observed, so the row is unpaired, not matched.",
    "reason_class": "undecided",
-   "question": "Needs a Kuluu rest readback (pose or status) to pair."
+   "question": "Needs a Kuluu rest readback (pose or status) to pair.",
+   "bead": "kuluu-next-f6s0.68.9"
   }
  ]
 }
