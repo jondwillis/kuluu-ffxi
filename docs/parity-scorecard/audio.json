@@ -83,6 +83,16 @@
   },
   {
    "family": "audio",
+   "scenario": "Level-up sound: leveller K.O. during the hold (release and own cues)",
+   "status": "different",
+   "bead": "kuluu-next-zm81.6.1",
+   "evidence": "docs/retrial-zm81-implement-cc5-p31-20261207.json (reference half); docs/retrial-zm8161-implement-cc5-p32-20261207.json (Kuluu half)",
+   "identity": "november-instrumented-audio",
+   "reason": "Reference (p31): K.O. 4 s after the 0x02D burst; the leveller's own se012094 -381 pan 0 and se000007 -547 start 1.02 s after the K.O. voice. Kuluu 0b75643d (sha256 c03f53bc, local slot 0): the hold releases 1.02 to 1.07 s after the K.O. (chat line 'attains level' 1.02 s and 1.07 s after 'falls to the ground'; two runs, timing matches) but the level-up cues se012094 and se000007 are never requested, so the audio half is absent. A control level-up without K.O. in the same session requests both 10.1 s after the packet. The lvup routine effect (DAT 3310) is not dispatched for a K.O. leveller. Engaged leveller not observed.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "audio",
    "scenario": "Battle-end sword sheathe and zone-music ordering",
    "status": "different",
    "bead": "kuluu-next-zm81.11",
