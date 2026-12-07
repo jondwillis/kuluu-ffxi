@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.61",
+  "actor": "research-w244",
+  "scope": "Static recomp research of the hold between an event start packet and the first event task. Which actors the client waits for, how it requests them, and when it releases. No client was launched.",
+  "identity": {
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "game_version": "30261102_0",
+    "generated_tree": "build/reference-november/generated",
+    "unpacked_dll_sha256_prefix": "9ffe724cc88e61a1",
+    "game_dll_sha256_prefix": "d809ebe333019395",
+    "event_dats": {
+      "zone_280": "ROM/303/28.DAT sha256 a62cf2710c4890e1...",
+      "zone_234": "ROM/21/43.DAT sha256 abd18df934dc2248...",
+      "zone_230": "ROM/21/39.DAT sha256 9af8ffee2523e77e..."
+    }
+  },
+  "contract": {
+    "participant_source": "The zone event DAT. A block participates in event E when its event-id list holds E or 0xFFFE. 0xFFFF is the entry-zero marker and does not make a participant. Order is DAT block order.",
+    "event_dat_block_layout": "Interoperability contract, from the participant check: actor u32, count u32, count x u16 bytecode offsets, count x u16 event ids. File header: block count u32, then one u32 byte size per block.",
+    "player_alias": "Block actor 0x7FFFFFF0 (block 0) resolves to the local player. 0x7FFFFFC0 also resolves to the player; 0x7FFFFFC1..0x7FFFFFD1 and 0x7FFFFFF1..0x7FFFFFF5 resolve through other lookups (party-style aliases, unread). Plain actor ids use index = id & 0x3FF.",
+    "presence": "A participant is present when its entity exists, is not marked despawned, and has received a complete initial update (full spawn mask). Present participants get the event-participant flag and no request.",
+    "readiness_waits": "A present participant whose readiness flag is unset makes the client wait that frame with no request. In modes without bit 0x100 more readiness waits apply (pending action, model load). Their exact meaning is unread.",
+    "request": "At the first absent participant in DAT order, the client sends c2s 0x016 (8 bytes, u16 index at +4) once per round, then stops the walk for that frame. The next participant is requested only after this one is present.",
+    "retry": "A retry timer starts at 120 frame ticks and resets on each sent request. Each not-ready frame subtracts the frame delta. Below zero the requested set clears, so the same absent participant is requested again. 120 ticks is 2 s if the tick is 1/60 s (inferred from the VM 1/60 constant).",
+    "release": "All participants present, then one settling pass while any entity has a pending move flag. Then the event VM starts. There is no timeout.",
+    "start_reset": "Each event start clears the requested set, sets the retry timer to 120 and stops per-entity periodic re-request timers. The event DAT and message DAT load first; the walk waits for both.",
+    "cleanup": "Zone teardown clears the pending-event flag. The next event start resets the set and the timer."
+  },
+  "cross_checks": [
+    "Bastok Mines event 1 (zone 234): the rule gives player, 1, 2, 3, 4, 6, 8, 9, 0x0B-0x10, 0x16, 0x17, 0x13, 0x12, 0x1D, 0x22, 0x2E, 0x49. This equals the 22 recorded requests in docs/event-mines-opening-live-observations.json.",
+    "Mog House event 30023 (zone 230): the rule gives player, 141-145. The reference requested 0x400 and 142-145; 141 was present (docs/event-mog-house-first-talk-observations.json).",
+    "Mog Garden events 2047-2074 (zone 280): 90-94 participants each; the last is always index 142 (17924238). Event 2047: player, 32-50, 53-78, 87-89, 106-108, 9-28, 113, 114, 125, 128-134, 135, 136, 137-142. Matches the survey-131d-w15 hold ending 0.6-0.8 s after 17924238 arrived (docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w15.json)."
+  ],
+  "kuluu_difference": {
+    "reason_class": "needs-fix",
+    "observed": "EventDat::actors_with_event takes exact entries only, so the 0xFFFE participants are never requested. Kuluu paces requests at a fixed 400 ms without waiting for each answer, requests present actors other than the trigger, always requests the player, and never retries."
+  },
+  "evidence_locators": {
+    "note": "Guest addresses in the 30261102_0 image. They locate evidence only; they are not a Kuluu contract.",
+    "s2c_0x034_handler": "0x100a02d0 sets the pending-event flag and calls event init 0x100aed00",
+    "event_init": "0x100aed00 stores the event id and calls 0x100aece0 (clear requested set, timer 120)",
+    "per_frame_driver": "0x10096866 calls the load state machine 0x100aea40 until it returns ready",
+    "participant_walk": "0x100aeea0",
+    "participant_test": "0x100bd130 (exact id or 0xFFFE)",
+    "actor_alias_resolve": "0x100af180, alias jump table 0x100af284/0x100af25c",
+    "requested_bitset": "0x100af2c0 set, 0x100af2f0 test",
+    "retry_timer": "0x100aecc0",
+    "c2s_0x016_builder": "0x100aec70",
+    "complete_spawn_mask": "s2c 0x00E handler near 0x1009b9dc"
+  },
+  "open": [
+    "A reference c2s 0x016 tap during one Chacharoon hold, to confirm the request list equals the absent subset of the participants.",
+    "Whether the server's answer for a status-DISAPPEAR NPC always counts as present. The w15 hold released, so it did there.",
+    "The Green Thumb Moogle hide at about +7 s. This path sends no request for a present participant, so it does not explain the hide."
+  ]
+}
