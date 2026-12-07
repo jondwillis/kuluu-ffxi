@@ -8827,6 +8827,12 @@ fn conquest_request_has_the_observed_header_only_shape() {
 }
 
 #[test]
+fn remove_objective_matches_the_observed_packet() {
+    let bytes = build_subpacket_remove_objective(0x05D2, 2987);
+    assert_eq!(bytes, [0x0d, 0x05, 0xd2, 0x05, 0xab, 0x0b, 0x00, 0x00]);
+}
+
+#[test]
 fn history_failure_maps_to_unavailable_without_error_text() {
     let err = anyhow::anyhow!("deadline has elapsed").context("AH history request timed out");
     let event = history_event(Err(err), true);

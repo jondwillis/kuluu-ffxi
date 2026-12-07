@@ -2891,6 +2891,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::RequestCurrencies { .. } => (),
         AgentCommand::SetUnityChat { .. } => (),
         AgentCommand::RequestConquest => (),
+        AgentCommand::RemoveObjective { .. } => (),
         AgentCommand::LinkshellName { .. } => (),
         AgentCommand::LinkshellEquip { .. } => (),
         AgentCommand::LinkshellUnequip { .. } => (),

@@ -45,7 +45,8 @@ pub use codec::{
     build_subpacket_item_move, build_subpacket_item_search, build_subpacket_item_stack,
     build_subpacket_item_use, build_subpacket_job_mastery_display, build_subpacket_layout_end,
     build_subpacket_motion, build_subpacket_myroom_job, build_subpacket_pbx,
-    build_subpacket_reqlogout, build_subpacket_reqsubmapnum, build_subpacket_search_comment,
+    build_subpacket_remove_objective, build_subpacket_reqlogout, build_subpacket_reqsubmapnum,
+    build_subpacket_search_comment,
     build_subpacket_shop_buy, build_subpacket_shop_sell_req, build_subpacket_shop_sell_set,
     build_subpacket_sit, build_subpacket_style_lock, build_subpacket_tracking_end,
     build_subpacket_tracking_list, build_subpacket_tracking_start, log_action_sent,
@@ -5311,6 +5312,16 @@ async fn keepalive_loop(
                             .await
                         {
                             tracing::warn!(%error, "synthesis request send failed");
+                        }
+                    }
+                    Some(AgentCommand::RemoveObjective { id }) => {
+                        let payload = build_subpacket_remove_objective(sub_seq, id);
+                        sub_seq = sub_seq.wrapping_add(1);
+                        if let Err(error) = map
+                            .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                            .await
+                        {
+                            tracing::warn!(%error, id, "objective removal send failed");
                         }
                     }
                     Some(AgentCommand::RequestConquest) => {
