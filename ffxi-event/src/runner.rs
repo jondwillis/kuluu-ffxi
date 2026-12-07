@@ -288,6 +288,11 @@ impl DialogRunner {
         self.vm.set_current_zone(zone);
     }
 
+    /// Install the client game clock 0x83 stores; see [`EventVm::set_game_clock`].
+    pub fn set_game_clock(&mut self, clock: crate::vm::ClientGameClock) {
+        self.vm.set_game_clock(clock);
+    }
+
     /// Install the install's DAT root the VM resolves motion DATs against to
     /// read authored routine lengths; see [`EventVm::set_dat_root`]. The
     /// session shares its `Arc<DatRoot>` across every runner it drives so the

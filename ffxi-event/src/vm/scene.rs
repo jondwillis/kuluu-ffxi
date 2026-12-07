@@ -241,6 +241,7 @@ impl EventVm {
         vm.actor_types = self.actor_types.clone();
         vm.entity_positions = self.entity_positions.clone();
         vm.weather_forecast = self.weather_forecast.clone();
+        vm.game_clock = self.game_clock;
         vm.zone_rects = self.zone_rects.clone();
         vm.current_zone = self.current_zone;
         vm.dat_root = self.dat_root.clone();
@@ -1105,6 +1106,7 @@ impl EventVm {
         child.actor_types = self.actor_types.clone();
         child.entity_positions = self.entity_positions.clone();
         child.weather_forecast = self.weather_forecast.clone();
+        child.game_clock = self.game_clock;
         child.zone_rects = self.zone_rects.clone();
         child.current_zone = self.current_zone;
         child.dat_root = self.dat_root.clone();

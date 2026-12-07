@@ -686,6 +686,43 @@ fn leading_int(text: &[u8]) -> i32 {
     let value = if negative { -magnitude } else { magnitude };
     value.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32
 }
+/// 0x83: store the client game clock to the work operand at +1.
+const OP_GAME_CLOCK: u8 = 0x83;
+const GAME_CLOCK_SIZE: usize = 3;
+
+/// The client game clock: the server `GameTime` from the zone-in packet,
+/// advanced by elapsed wall-clock seconds.
+#[derive(Clone, Copy, Debug)]
+pub struct ClientGameClock {
+    synced_seconds: u32,
+    synced_at: Option<std::time::Instant>,
+}
+
+impl ClientGameClock {
+    /// A clock that read `game_time` at `at` and keeps counting.
+    pub fn synced(game_time: u32, at: std::time::Instant) -> Self {
+        Self {
+            synced_seconds: game_time,
+            synced_at: Some(at),
+        }
+    }
+
+    /// A clock frozen at `game_time`.
+    pub fn frozen(game_time: u32) -> Self {
+        Self {
+            synced_seconds: game_time,
+            synced_at: None,
+        }
+    }
+
+    fn now(&self, at: std::time::Instant) -> u32 {
+        let elapsed = self
+            .synced_at
+            .map_or(0, |synced| at.saturating_duration_since(synced).as_secs());
+        self.synced_seconds.wrapping_add(elapsed as u32)
+    }
+}
+
 /// 0xAA: split the seconds operand at +1 into seven calendar fields, written
 /// to the work operands at +3, +5, ... +15.
 const OP_CALENDAR_SPLIT: u8 = 0xAA;
@@ -888,6 +925,9 @@ pub struct EventVm {
     /// forecast DATs and shares one copy across every VM it drives; `None` in a
     /// host that never injects it, where 0x72 advances without writing.
     weather_forecast: Option<Arc<ffxi_dat::weather::WeatherForecast>>,
+    /// The client game clock 0x83 reads. `None` in a host that never syncs
+    /// it, where 0x83 advances without writing.
+    game_clock: Option<ClientGameClock>,
     /// The zone's range rects 0x82 RANGE_RECT hit-tests against
     /// (research/XiEvents/OpCodes/0x0082.md): every RID chunk of the event
     /// zone's resource DAT (ffxi-dat zone_interaction). The host loads it once
@@ -1199,6 +1239,7 @@ impl EventVm {
             parked_on_action_hold: false,
             parked_on_move_hold: false,
             weather_forecast: None,
+            game_clock: None,
             zone_rects: Arc::new(Vec::new()),
             current_zone: 0,
             dat_root: None,
@@ -1537,6 +1578,14 @@ impl EventVm {
     ) {
         self.weather_forecast = Some(forecast.clone());
         let mut land = |child: &mut EventVm| child.set_weather_forecast(forecast.clone());
+        self.for_each_child_vm(&mut land);
+    }
+
+    /// Install the client game clock 0x83 stores. The host syncs it only where
+    /// the reference does, at zone-in (docs/airship-attendant-research-20261202.md).
+    pub fn set_game_clock(&mut self, clock: ClientGameClock) {
+        self.game_clock = Some(clock);
+        let mut land = |child: &mut EventVm| child.set_game_clock(clock);
         self.for_each_child_vm(&mut land);
     }
 
@@ -2386,6 +2435,15 @@ impl EventVm {
                         self.setworkofs(CALENDAR_FIELDS_OFS + 2 * n, field as i32, 0);
                     }
                     self.exec_pointer += CALENDAR_SPLIT_SIZE;
+                }
+                // Stores the client game clock, in Earth seconds since the
+                // Vana'diel epoch, to the operand at +1.
+                OP_GAME_CLOCK => {
+                    if let Some(clock) = self.game_clock {
+                        let seconds = clock.now(std::time::Instant::now());
+                        self.setworkofs(1, seconds as i32, 0);
+                    }
+                    self.exec_pointer += GAME_CLOCK_SIZE;
                 }
                 OP_SETBITWORK => {
                     self.op_bitwork(true);
@@ -7294,6 +7352,29 @@ mod tests {
         assert_eq!(e.work_zone(3), 0, "entry 0 does not run");
         assert_eq!(e.work_zone(4), 1, "entry 1 runs");
         assert_eq!(e.actor_state.lock().unwrap().jump_index, 0);
+    }
+
+    /// 0x83 stores the zone-in synced clock and steps 3; with param 0 left at
+    /// zero, `MOD 864` still yields the clock phase (the port attendants).
+    #[test]
+    fn game_clock_store_feeds_the_attendant_phase() {
+        let z2 = (WORK_ZONE_BASE as u16 + 2).to_le_bytes();
+        let mut data = vec![OP_GAME_CLOCK];
+        data.extend_from_slice(&z2);
+        data.push(OP_MOD);
+        data.extend_from_slice(&(WORK_ZONE_BASE as u16 + 3).to_le_bytes());
+        data.extend_from_slice(&z2);
+        data.extend_from_slice(&REF1); // 864
+        data.push(OP_END);
+        let mut e = vm(data.clone(), vec![0, 864]);
+        e.set_game_clock(ClientGameClock::frozen(1_000_000));
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.work_zone(2), 1_000_000);
+        assert_eq!(e.work_zone(3), 1_000_000 % 864);
+
+        let mut unsynced = vm(data, vec![0, 864]);
+        assert_eq!(unsynced.step(), StepResult::Done);
+        assert_eq!(unsynced.work_zone(2), 0, "no clock leaves the operand");
     }
 
     /// 0xAA at the epoch, and at year 888, month 4, day 5, 05:30 (day 814,
