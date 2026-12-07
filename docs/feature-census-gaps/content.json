@@ -1191,7 +1191,9 @@
     "content: Treasure chest NPC (Shami's Trove Coffer/Crate/Chest, Ceizak Treasure Box with model 969) drawn from s2c 0x00E look word (synthetic provider)",
     "content: Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) open motion: lid opens with glow on Talk, then closes (synthetic provider)",
     "content: Adoulin Treasure Box (Ceizak Battlegrounds 5005) Talk without Orvail Box Key: zone text 7072 and no event (synthetic provider)",
-    "content: Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) removed with lid open: box disappears (synthetic provider)"
+    "content: Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) removed with lid open: box disappears (synthetic provider)",
+    "content: Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) removed while closed (expiry stand-in): box disappears (synthetic provider)",
+    "content: Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) after zoning out and back in: box drawn again (synthetic provider)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Treasure Box actors in zones 260-267 with one Talk event each (5004-5007); only generic text 7072. Event bytecode text not decoded.",
    "bundle": "kuluu-next-j5tt"

@@ -2926,6 +2926,24 @@
    "evidence": "docs/dynamis-divergence-survey-131d-w139-20261205.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de1 baseline, game 30261102_0, local slot 2, Kuluu target/debug/kuluu; survey-131d-w139 2026-12-05",
    "reason": "Both clients arrive in zone 294 at the same position after the overlay moves the player to the origin; pair_drive compare of zone and position matched. Retail arrival position is retail-only.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) removed while closed (expiry stand-in): box disappears (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.27",
+   "evidence": "docs/adoulin-nm-box-expiry-rezone-survey-131d-w295-20261207.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu build/survey-131d-w295/kuluu-bin (main, built 2026-12-06 22:18); local slot 1, MacBookPro; survey-131d-w295 2026-12-07",
+   "reason": "!synadoulinbox off with the lid closed and no Talk: neither client draws anything at the box spot 2.5 s and about 14 s later. Stand-in for expiry; the retail timer is not producible.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) after zoning out and back in: box drawn again (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.27",
+   "evidence": "docs/adoulin-nm-box-expiry-rezone-survey-131d-w295-20261207.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu build/survey-131d-w295/kuluu-bin (main, built 2026-12-06 22:18); local slot 1, MacBookPro; survey-131d-w295 2026-12-07",
+   "reason": "Box shown, both characters zone to 260 and back to 261: both clients draw the closed box again. The synthetic box has no per-player eligibility state to clear.",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,26 @@
+{
+ "actor": "survey-131d-w295",
+ "date": "2026-12-07",
+ "beads": [
+  "kuluu-next-f6s0.27.27",
+  "kuluu-next-j5tt"
+ ],
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "local slot 1, ports 57441,57440,57011,57012, released",
+  "reference": "4cb22de baseline, build/reference-november, game 30261102_0, control port 54420, private account xssv3ref1114 Surveythrr",
+  "kuluu": "target/debug/kuluu copied to build/survey-131d-w295/kuluu-bin (main, built 2026-12-06 22:18), saved profile, baseline menu, Compact2, account xssv3nat1114 Surveythrn"
+ },
+ "fixture": "adoulin-nm-box-ceizak-5005; both characters in zone 261 at (431,178) via !zone 261; !synadoulinbox sent once (server-wide actor, both clients see it); characters turned with numpad4 so the box is in frame",
+ "legs": {
+  "expiry_while_closed": "!synadoulinbox off with no Talk: both clients draw the closed box before; 2.5 s and about 14 s after off nothing is drawn at the spot in either (frames build/survey-131d-w295/f/off_strip.png). Kuluu entity list drops the actor; the reference list still carries it (known readback artifact).",
+  "rezone_with_box": "box on, !zone 260 then !zone 261 in both: both clients draw the closed box again after the zone-in (f/rz_strip.png); both entity lists carry actor 17846757."
+ },
+ "unpaired": "real notorious-monster kill eligibility, Orvail key consumption and purchase, retail expiry timer, rewards: retail-only, no server script (LSB has none); not producible",
+ "scorecard_rows": [
+  "content: Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) removed while closed (expiry stand-in): box disappears (synthetic provider): matched",
+  "content: Adoulin Treasure Box (Ceizak Battlegrounds 5005, model 969) after zoning out and back in: box drawn again (synthetic provider): matched"
+ ],
+ "cleanup": "box off, item 1065 deleted, both clients shut down (no listeners remain), local slot 1 released, account/port leases and host reservation released"
+}
