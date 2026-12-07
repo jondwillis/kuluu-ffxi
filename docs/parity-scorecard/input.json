@@ -707,6 +707,22 @@
    "bead": "kuluu-next-f6s0.68.10",
    "reason_class": "needs-fix",
    "question": "Which candidates the reference lists for Cure <st> and in what order (distance, index or facing) is not isolated."
+  },
+  {
+   "family": "input",
+   "scenario": "Compact 2: Ranged Attack key U with a shortbow and arrows equipped and a Forest Funguar targeted in range",
+   "status": "matched",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w290-20261207.json; local slot 2, pair xsjwref1102 Shadecheck / xsjwnat1102 Shadenative, pinned reference game 30261102_0, Kuluu target/debug/kuluu at a8ebc8afa, Compact 2 on both, survey-131d-w290 2026-12-07",
+   "identity": "november",
+   "reason": "Neither client fired a ranged attack on U (no line, arrows unchanged); /ra <t> fired on both. The reference key was bound from saved config, so its inaction is unexplained; Kuluu has no consumer of the ranged_attack bind."
+  },
+  {
+   "family": "input",
+   "scenario": "Compact 2: Call For Help key O in a party of two with an engaged Forest Funguar",
+   "status": "matched",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w290-20261207.json; local slot 2, pair xsjwref1102 Shadecheck / xsjwnat1102 Shadenative, pinned reference game 30261102_0, Kuluu target/debug/kuluu at a8ebc8afa, Compact 2 on both, survey-131d-w290 2026-12-07",
+   "identity": "november",
+   "reason": "Neither client printed a line or changed state on O; reference /helpme printed nothing either. Party-side effect is not visible in the chat log."
   }
  ]
 }

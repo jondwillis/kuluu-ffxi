@@ -238,7 +238,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired (survey-131d-w239, w264, w277). Ranged Attack (U) and Call For Help (O) bound on both: no visible effect on either solo (matched, w277). Ctrl+A on a monster: reference engages, Kuluu does not (f6s0.68.3; w277 Kuluu run confounded by a claimed Hare). Ctrl+C on another player: Kuluu prints the title line, reference printed \"You cannot perform that action on the selected sub-target.\" (cause unclear, needs a clean rerun, no row). Not paired: Ranged Attack with a ranged weapon, Call For Help in a party. | survey-131d-w286 (Compact 2 both): Ctrl+A on an untouched monster differs (reference engages, Kuluu nothing; f6s0.68.3). Ctrl+C on a monster (reference con lines) and on a player (reference title line plus equipment view) differ, Kuluu nothing (f6s0.68.3). Ranged Attack with a ranged weapon and Call For Help in a party tried but not isolated: GM equip did not take, no party formed.",
+   "state": "open: partly paired (survey-131d-w239, w264, w277). Ranged Attack (U) and Call For Help (O) bound on both: no visible effect on either solo (matched, w277). Ctrl+A on a monster: reference engages, Kuluu does not (f6s0.68.3; w277 Kuluu run confounded by a claimed Hare). Ctrl+C on another player: Kuluu prints the title line, reference printed \"You cannot perform that action on the selected sub-target.\" (cause unclear, needs a clean rerun, no row). Not paired: Ranged Attack with a ranged weapon, Call For Help in a party. | survey-131d-w286 (Compact 2 both): Ctrl+A on an untouched monster differs (reference engages, Kuluu nothing; f6s0.68.3). Ctrl+C on a monster (reference con lines) and on a player (reference title line plus equipment view) differ, Kuluu nothing (f6s0.68.3). Ranged Attack with a ranged weapon and Call For Help in a party tried but not isolated: GM equip did not take, no party formed. | survey-131d-w290 (Compact 2 both, RNG 99 with shortbow and arrows equipped, party of two): Ranged Attack U with a Funguar in range and Call For Help O in a party with an engaged Funguar paired. Neither bound key does anything on either client (reference /ra fires, Kuluu /ra fires, the U key fires on neither; reference /helpme prints nothing); matched on outcome. Weapon Skills and Pet Commands already paired (Ctrl+W, Ctrl+B Abilities). Reference screenshot key still unobserved (no file route found). All six branches now have a row.",
    "basis": "Root-menu Ctrl/Alt rows cover Items, Magic, Abilities, Equipment and chat modes; these six Commands-list actions have no row.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
@@ -253,10 +253,12 @@
     "input: Compact 2: Ranged Attack and Call For Help keys bound to U and O, solo, Forest Hare targeted, no ranged weapon",
     "input: Compact 2: Ctrl+A with an untouched attackable monster targeted engages",
     "input: Compact 2: Ctrl+C Check with a monster targeted prints the check lines",
-    "input: Compact 2: Ctrl+C Check with another player targeted prints the title line and opens the equipment view"
+    "input: Compact 2: Ctrl+C Check with another player targeted prints the title line and opens the equipment view",
+    "input: Compact 2: Ranged Attack key U with a shortbow and arrows equipped and a Forest Funguar targeted in range",
+    "input: Compact 2: Call For Help key O in a party of two with an engaged Forest Funguar"
    ],
    "related_rows": [],
-   "evidence": "docs/key-assignment-paired-observations-survey-67d9-p18-20261205.json; docs/input-bindings-paired-observations-survey-131d-w286-20261206.json",
+   "evidence": "docs/key-assignment-paired-observations-survey-67d9-p18-20261205.json; docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; docs/input-bindings-paired-observations-survey-131d-w290-20261207.json",
    "triage": {
     "fixture_group": "settings-bindings",
     "provider": "client-local"
