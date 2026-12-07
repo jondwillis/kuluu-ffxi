@@ -711,7 +711,7 @@
    "owner_bead": "kuluu-next-dwfc.2.5",
    "priority": 4,
    "confidence": "exists",
-   "state": "partial 2026-12-06 (survey-131d-w225): line break 60 matched on every race after 8e213eca: Tarutaru M, Elvaan M and F, Mithra (w223, ref 4.80-4.93 s vs Kuluu 4.94-5.06 s, n=4-6), Galka M and Hume M (w225, ref 4.87 s vs Kuluu 4.88 and 4.91 s, n=5-8, load 6.8-8.5). Open: natural rod break 59 (needs-fix, status 59 missing from the release table, Kuluu 3.57 s vs ref 5.07 s), natural 59 and 61 on other races (not reached in 35 more casts), fsh7-9 nudge-motion rescope. Earlier partial states are in history/craft.jsonl",
+   "state": "partial 2026-12-06 (survey-131d-w236): line break 60 matched on every race (w223, w225). Hume M re-trial: natural rod break 59 differs (ref 4.97 s n=3, Kuluu 3.71 s n=2), server-injected 59 differs (ref 4.78-5.09 s n=3, Kuluu 30.5 s, no Release f6s0.29.20), monster 61 consistent (ref 2.53 s n=1, Kuluu 2.70 and 2.81 s). Open: 59 release table entry (dwfc.2.5), other-race 59 and 61, fsh7-9 nudge-motion rescope. Earlier states in history/craft.jsonl",
    "reason": "Remaining: natural rod break 59 release table entry (implementation); other-race 59 and 61; fsh7-9 nudge-motion observation.",
    "residual_of": "craft: Release delay after the fight resolves (3.25 s) with packet timestamps",
    "triage": {
@@ -743,11 +743,12 @@
     "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w9.json",
     "docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w16.json",
     "docs/craft-fishing-residuals-survey-67d9-p21-20261205.json",
-    "docs/fishing-release-delay-paired-survey-131d-w223-20261206.json"
+    "docs/fishing-release-delay-paired-survey-131d-w223-20261206.json",
+    "docs/fishing-release-delay-paired-survey-131d-w236-20261206.json"
    ],
    "observation": "survey-131d-n45 2026-12-05 proposal: fsh7-9 are arrow-phase nudge motions with no result status or release, so the release-delay clause should be rescoped to nudge-motion observation. Clause kept until a paired nudge observation or a server-side check shows otherwise. Reference natural 59 and 61 were missed in w36 because Enter went in 2.4-4.4 s after hook (line break 60); use scripts/reference_fishing_arrow_clock.py --enter-after-zero-ms 1000. Recipe in docs/fishing-release-delay-runsheet-survey-131d-r23-20261205.md Leg A.",
-   "needs": "kuluu-next-f6s0.29.19",
-   "blocker_note": "Line-break 60 is matched on every race. Rod break 59 waits for the Kuluu release fix f6s0.29.20; rare 59/61 and fsh7-9 waits for the forcing provider f6s0.29.19."
+   "needs": "kuluu-next-dwfc.2.5",
+   "blocker_note": "Line break 60 is matched on every race. Rod break 59 waits for the Kuluu release fix dwfc.2.5 and f6s0.29.20. The forcing route (fishing-stage, f6s0.29.19) is staged and exercised; it forces monster 61 only. fsh7-9 has no result status."
   },
   {
    "family": "craft",

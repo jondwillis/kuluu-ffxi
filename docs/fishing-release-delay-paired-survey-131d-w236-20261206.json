@@ -1,0 +1,140 @@
+{
+ "title": "Fishing monster (61) and rod break (59) release delay and fight camera: Hume M paired, one ephemeral local server",
+ "date": "2026-12-06",
+ "actor": "survey-131d-w236",
+ "beads": [
+  "kuluu-next-f6s0.29.19",
+  "kuluu-next-dwfc.2.5",
+  "kuluu-next-f6s0.29.20",
+  "kuluu-next-f6s0.29.21"
+ ],
+ "identity": {
+  "reference": "build/reference-november pin 4cb22de baseline, game 30261102_0; reference_fishing_arrow_clock.py c150 with Enter 1.0 s after stamina 0; statuses from s2c 0x037 via reference_packet_tap.py",
+  "kuluu": "build/survey-131d-w236/kuluu-bin, copy of the w225 binary (descendant of 8e213eca), sha256 895d5bdb4025fc5d69db0e5ba1be34afa65a029ad9f9621dda87c189aa9ed18e, minimal-ui, Standard keyboard preset, scripts/kuluu_fish_bot.py (Left/Right arrow, Enter), times from agent self_server_status receipt clock",
+  "server": "ephemeral local slot 0, pair chars 9 (reference) and 10 (Kuluu), both Hume M level 99, skill 48=200, Willow rod 17391 and Little Worm 17396; West Ronfaure bank -367.755 -9.64 -448.463 (reference rot 55, Kuluu rot 76); Carpenters' Landing tried first (monster row 16785409, no monster result in 7 casts)",
+  "host": "MacBookPro.lan; 1-min load 7-24 during samples"
+ },
+ "fixture": {
+  "forced_61": "synthetic_provider.py local 0 fishing-stage apply (mobid 17186819: rarity 60000, areaid 1, map restart); GetMobByID(17186819) true; reverted with fishing-stage revert, SELECT confirmed 1000 0 (also reverted the zone-2 row 16785409 staged first)",
+  "injected_59": "fixture fishing-0x037-result-59-rod-break rendered with --base (reference idle 0x037 hex) and --set 0x24:u32=<charid>, real /fish, !inject typed 2.0 s (reference chat_send) or about 3.2 s (Kuluu typed after status 57) after the hook; no key presses"
+ },
+ "samples_s_result_to_idle": {
+  "61_monster_forced_pool": {
+   "reference": [
+    2.53
+   ],
+   "kuluu": [
+    2.7,
+    2.81
+   ],
+   "note": "Both clients got the monster result with a crab attacking; reference n=1 only (0 of about 50 reference casts gave a second 61). Row 111 matched at 2.84 vs 2.78 (w44, n=6 and n=10) stays supported."
+  },
+  "59_natural_rod_break": {
+   "reference": [
+    5.02,
+    5.02,
+    4.88
+   ],
+   "kuluu": [
+    3.78,
+    3.65
+   ],
+   "note": "Natural, no injection; the rod broke each time and was re-added. Reference mean 4.97, Kuluu mean 3.71, 1.26 s apart: different, row 113 stays needs-fix dwfc.2.5."
+  },
+  "59_injected": {
+   "reference": [
+    4.778,
+    4.827,
+    5.094
+   ],
+   "kuluu": [
+    30.52
+   ],
+   "note": "Kuluu sends no Release for the server-set 59: result at +0.21 s after Enter, then fight timeout 62 at +26.9 s and idle 30.5 s after the result. Same pattern as w9; row 106 stays needs-fix f6s0.29.20. A first Kuluu try that typed the line without opening chat first moved the character to status 33 (resting, h in the text); the second try opened chat with '/' and Backspace."
+  }
+ },
+ "natural_controls": {
+  "58": {
+   "reference": {
+    "n": 20,
+    "mean": 5.83,
+    "min": 5.6,
+    "max": 6.35
+   },
+   "kuluu": {
+    "n": 26,
+    "mean": 6.07,
+    "min": 5.82,
+    "max": 7.49
+   }
+  },
+  "60": {
+   "reference": {
+    "n": 10,
+    "mean": 5.12,
+    "min": 4.84,
+    "max": 5.7
+   },
+   "kuluu": {
+    "n": 4,
+    "mean": 5.08,
+    "min": 4.76,
+    "max": 5.45
+   }
+  },
+  "62": {
+   "reference": {
+    "n": 13,
+    "mean": 3.73,
+    "min": 3.57,
+    "max": 4.06
+   },
+   "kuluu": {
+    "n": 15,
+    "mean": 3.79,
+    "min": 3.38,
+    "max": 5.82,
+    "note": "one 5.82 under load 15-24"
+   }
+  }
+ },
+ "camera_while_reeling": {
+  "bead": "kuluu-next-f6s0.29.21",
+  "method": "One natural cast per client, concurrent, camera sampled about every 0.3 s from 5 s before the cast through the result. Kuluu: key-drive world_input camera.chase_yaw/chase_pitch/chase_distance. Reference: scripts/reference_readback.py --sun camera eye (read-only). The eye probe was checked live: a 0.3 s Left arrow on the reference moved the eye from (-368.631,-12.28,-444.56) to (-370.566,-12.28,-445.618).",
+  "keys": "Kuluu Standard preset: bot taps Left and Right arrows per fishing_progress arrow side, Enter at fish_hp 0. Reference: arrow-clock plan c150 injecting the arrow presses, Enter 1.0 s after stamina 0.",
+  "kuluu": {
+   "samples": 212,
+   "yaw_rad": {
+    "before": -3.9958,
+    "min": -3.9958,
+    "max": -3.8277,
+    "after": -3.9756
+   },
+   "pitch_rad": {
+    "min": 0.0,
+    "max": 0.1374
+   },
+   "distance": 4.0,
+   "moving_window_s": [
+    19.2,
+    40.6
+   ],
+   "note": "Camera yaw moves up to 0.168 rad (9.6 deg) and pitch up to 0.137 rad during the fight and does not return to the start (net 0.02 rad)."
+  },
+  "reference": {
+   "samples": 147,
+   "duration_s": 69.9,
+   "eye": "(-368.631,-12.28,-444.56) in all 147 samples, cast, fight and result",
+   "note": "Camera did not move."
+  },
+  "verdict": "different: Kuluu Standard-preset arrow input orbits the chase camera during the fight; the reference camera stays still",
+  "limits": "n=1 cast per client; reference eye is from a camera getter, not a screenshot; reference arrows are injected by the arrow clock tool, not a physical keyboard"
+ },
+ "not_run": [
+  "fsh7-9 nudge motions (arrow-phase animation, no result status, rescoped by survey-67d9)",
+  "other races (Hume M only)",
+  "a second reference monster 61 sample"
+ ],
+ "files": "build/survey-131d-w236/ (scratch): ref_mon*.jsonl kul_mon*.jsonl inj59*.jsonl cam_k.jsonl cam_r.jsonl",
+ "cleanup": "see report"
+}

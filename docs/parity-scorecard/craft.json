@@ -986,7 +986,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.29.20",
    "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w9.json; reference /Users/jon/src/xi-ref-vpad pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu sha256 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc, local server slot 1, Hume M, survey-131d-w9 2026-12-04",
-   "reason": "Reference idle 5.0 s (n=2) after the injected 59. Kuluu sends no Release and idles 26.8 s after it (fight timeout). Same cause as survey-0a90-w40 on Galka M. Server-forced byte, synthetic; Kuluu inject came 4.7 s later in the fight. needs-fix, owner kuluu-next-f6s0.29.20.",
+   "reason": "Reference idle 5.0 s (n=2) after the injected 59. Kuluu sends no Release and idles 26.8 s after it (fight timeout). Same cause as survey-0a90-w40 on Galka M. Server-forced byte, synthetic; Kuluu inject came 4.7 s later in the fight. needs-fix, owner kuluu-next-f6s0.29.20. | Re-trial survey-131d-w236 2026-12-06 (Kuluu build 895d5bdb, local slot 0, injected 3.2 s after the hook): reference idle 4.78, 4.83 and 5.09 s (n=3); Kuluu result then idle 30.5 s (n=1) via fight timeout 62, still no Release. Evidence docs/fishing-release-delay-paired-survey-131d-w236-20261206.json.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -1035,7 +1035,7 @@
    "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
    "evidence": "docs/fishing-paired-observations-survey-131d-w44-20261205.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w44/kuluu sha256 da65a034, local slot 1, Hume M, survey-131d-w44 2026-12-05",
-   "reason": "Both natural. Reference n=6 mean 2.84 s (2.72-3.01), Kuluu n=10 mean 2.78 s (2.69-2.87), 0.06 s apart, inside 0.5 s. The earlier 3.5-3.6 s reference figures were not reproduced.",
+   "reason": "Both natural. Reference n=6 mean 2.84 s (2.72-3.01), Kuluu n=10 mean 2.78 s (2.69-2.87), 0.06 s apart, inside 0.5 s. The earlier 3.5-3.6 s reference figures were not reproduced. | Re-checked survey-131d-w236 2026-12-06 (fishing-stage forced pool, West Ronfaure, Kuluu build 895d5bdb): reference 2.53 s (n=1), Kuluu 2.70 and 2.81 s (n=2); consistent, n too small to replace the w44 numbers. Evidence docs/fishing-release-delay-paired-survey-131d-w236-20261206.json.",
    "identity": "november"
   },
   {
@@ -1053,7 +1053,7 @@
    "status": "different",
    "bead": "kuluu-next-dwfc.2.5",
    "evidence": "docs/fishing-paired-observations-survey-131d-w44-20261205.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w44/kuluu sha256 da65a034, local slot 1, Hume M, survey-131d-w44 2026-12-05",
-   "reason": "Both natural (rod ranks 0, Enter 1.0 s after stamina 0). Reference n=5 mean 5.07 s (4.81-5.35), Kuluu n=5 mean 3.57 s (3.49-3.66), 1.5 s apart, outside 0.5 s. Kuluu keeps the 3.25 s default for 59. needs-fix, owner kuluu-next-dwfc.2.5.",
+   "reason": "Both natural (rod ranks 0, Enter 1.0 s after stamina 0). Reference n=5 mean 5.07 s (4.81-5.35), Kuluu n=5 mean 3.57 s (3.49-3.66), 1.5 s apart, outside 0.5 s. Kuluu keeps the 3.25 s default for 59. needs-fix, owner kuluu-next-dwfc.2.5. | Re-trial survey-131d-w236 2026-12-06 on build 895d5bdb: reference natural 5.02, 5.02 and 4.88 s (n=3), Kuluu 3.78 and 3.65 s (n=2), still 1.26 s apart. Evidence docs/fishing-release-delay-paired-survey-131d-w236-20261206.json.",
    "identity": "november",
    "reason_class": "needs-fix"
   },
@@ -1084,6 +1084,16 @@
    "evidence": "docs/fishing-release-delay-paired-survey-131d-w209-20261206.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w209/kuluu-bin sha256 895d5bdb (descendant of 8e213eca), local slot 2, Carpenters' Landing bank, MacBookPro, survey-131d-w209 2026-12-06",
    "reason": "Reference 5.71 s (5.55-5.85; n=8), Kuluu 5.78 s (5.59-5.91; n=3); 0.07 s apart, inside 0.5 s.",
    "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: camera stays still while reeling, Standard keyboard preset",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.21",
+   "evidence": "docs/fishing-release-delay-paired-survey-131d-w236-20261206.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w236/kuluu-bin sha256 895d5bdb, Standard keyboard preset, local slot 0, Hume M, West Ronfaure bank, survey-131d-w236 2026-12-06",
+   "reason": "One natural cast per client. Reference camera eye identical in 147 samples over 70 s through cast, fight (arrow plan c150, Enter) and result; the eye probe moved 2 yalms after a Left arrow, so it reads the live camera. Kuluu chase_yaw moved from -3.996 to -3.828 rad (0.17 rad) and chase_pitch up to 0.137 rad during the fight while the bot tapped Left and Right arrows, and ended 0.02 rad off its start. The Standard preset orbits the camera with the same arrows that steer the fight. n=1 per client. needs-fix, owner kuluu-next-f6s0.29.21.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }
