@@ -61,6 +61,7 @@
 
 mod camera_pose;
 mod chat_log;
+mod clock_hold;
 mod config;
 mod entities;
 mod camera_set;
@@ -83,6 +84,7 @@ mod zone_lod;
 pub use camera_pose::CameraPoseOverride;
 use camera_pose::CameraPoseRequest;
 use camera_set::CameraSet;
+use effect_draws::Read as Draw;
 use input_injection::{Injection, Request, SyntheticInput};
 use key_names::{char_keycode, digit_keycode, punctuation_key};
 use std::net::SocketAddr;
@@ -336,6 +338,7 @@ impl KeyMsg {
                 "distortion_draws" => Some(Self::Query(StateQuery::DistortionDraws)),
                 "effect_draws" => Some(Self::Query(StateQuery::EffectDraws)),
                 "sun_screen" => Some(Self::Query(StateQuery::SunScreen)),
+                "clock_hold" => Some(Self::Query(StateQuery::ClockHold)),
                 "model_draws" => Some(Self::Query(StateQuery::ModelDraws)),
                 "transport_pose" => Some(Self::Query(StateQuery::TransportPose)),
                 "chat_sources" => Some(Self::Query(StateQuery::ChatSources)),
@@ -534,6 +537,7 @@ pub enum StateQuery {
     DistortionDraws,
     EffectDraws,
     SunScreen,
+    ClockHold,
     ModelDraws,
     TransportPose,
     MenuStack,
@@ -554,6 +558,7 @@ fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::V
         StateQuery::DistortionDraws => distortion_draws::response(None),
         StateQuery::EffectDraws => effect_draws::response(None, None),
         StateQuery::SunScreen => sun_screen::response(None, None),
+        StateQuery::ClockHold => clock_hold::response(None),
         StateQuery::ModelDraws => model_draws::unavailable(),
         StateQuery::TransportPose => transport_pose::unavailable(),
         StateQuery::MenuStack => menu_stack::response(None, None, false, None),
@@ -605,21 +610,11 @@ async fn queued_state_query_response(
             StateQuery::ParticleCensus { filter, elements } => {
                 KeyMsg::ReadParticleCensus(filter, elements, reply)
             }
-            StateQuery::DistortionDraws => {
-                KeyMsg::ReadDistortionDraws(effect_draws::Read::Haze, reply)
-            }
-            StateQuery::EffectDraws => {
-                KeyMsg::ReadDistortionDraws(effect_draws::Read::Effects, reply)
-            }
-            StateQuery::SunScreen => {
-                KeyMsg::ReadDistortionDraws(effect_draws::Read::SunScreen, reply)
-            }
-            StateQuery::ModelDraws => {
-                KeyMsg::ReadDistortionDraws(effect_draws::Read::ModelDraws, reply)
-            }
-            StateQuery::TransportPose => {
-                KeyMsg::ReadDistortionDraws(effect_draws::Read::TransportPoses, reply)
-            }
+            StateQuery::DistortionDraws => KeyMsg::ReadDistortionDraws(Draw::Haze, reply),
+            StateQuery::EffectDraws => KeyMsg::ReadDistortionDraws(Draw::Effects, reply),
+            StateQuery::SunScreen => KeyMsg::ReadDistortionDraws(Draw::SunScreen, reply),
+            StateQuery::ModelDraws => KeyMsg::ReadDistortionDraws(Draw::ModelDraws, reply),
+            StateQuery::TransportPose => KeyMsg::ReadDistortionDraws(Draw::TransportPoses, reply),
             StateQuery::MenuStack => KeyMsg::ReadMenuStack(reply),
             StateQuery::Recasts => KeyMsg::ReadScene(scene_reads::Read::Recasts, reply),
             StateQuery::Entities => KeyMsg::ReadScene(scene_reads::Read::Entities, reply),
@@ -627,6 +622,7 @@ async fn queued_state_query_response(
                 KeyMsg::ReadScene(scene_reads::Read::ChatLog { since, limit }, reply)
             }
             StateQuery::Config => KeyMsg::ReadScene(scene_reads::Read::Config, reply),
+            StateQuery::ClockHold => KeyMsg::ReadScene(scene_reads::Read::ClockHold, reply),
             StateQuery::Rumble(clear) => KeyMsg::ReadRumble(clear, reply),
         });
     }
@@ -772,6 +768,7 @@ pub struct HostControlRequests<'w, 's> {
     graphics: Option<Res<'w, kuluu_render::graphics_settings::GraphicsSettings>>,
     pose: Option<ResMut<'w, CameraPoseOverride>>,
     sky: Option<Res<'w, kuluu_render::sun_moon::VanaSky>>,
+    vana_clock: Option<Res<'w, kuluu_render::vana_time::VanaClock>>,
     models: model_draws::Scene<'w, 's>,
     transports: Query<
         'w,
