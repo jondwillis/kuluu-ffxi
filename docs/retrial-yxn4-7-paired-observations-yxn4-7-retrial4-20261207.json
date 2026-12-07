@@ -1,0 +1,34 @@
+{
+ "schema": "kuluu.retrial-paired-observations/1",
+ "date": "2026-12-07",
+ "actor": "yxn4-7-retrial4",
+ "beads": [
+  "kuluu-next-yxn4.7"
+ ],
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "MacBookPro.lan; local server slot 2 (ephemeral lock-server copy)",
+  "game": "30261102_0",
+  "reference": {
+   "pin": "4cb22de1",
+   "profile": "baseline",
+   "character": "Surveyref (char 9, local copy of svref1111)"
+  },
+  "kuluu": {
+   "binary": "target/debug/kuluu sha256 f330cda652905e25",
+   "menu_profile": "baseline",
+   "character": "Surveynat (char 10, local copy of svnat1111)"
+  }
+ },
+ "fixture": "Greeter Moogle zone 232 event 806 (overlay login-campaign-greeter-806), !pos 62 -16 -124.5 232, setCurrency login_points 500, one Enter per capture. Kuluu bag slots 29 and 30 deleted by SQL before login (pre-state on the Bead).",
+ "scenarios": {
+  "login_806_prize_purchase_quantity": {
+   "inputs": "Talk, Check/Exchange points, 10-point items, Beastmen's seal, Yes, Enter, quantity 1, Enter, Enter",
+   "reference": "'How many would you like, kupo?' then bar 'Enter number:' then 'Wait one short second while I get your goods!' then 'Obtained: Beastmen's seal.'; list header 10-pt. items (490 pts.); item 1126 added to char 9 slot 25. Frames build/yxn4-7-retrial4/cap/c10_ref.png c11_ref.png r16_ref.png c17_ref.png (git-ignored).",
+   "kuluu": "Same four lines in the same order with the same text; list header 490 pts.; item 1126 added to char 10 slot 29. Frames c10_kuluu.png c11_kuluu.png c12_kuluu.png c17_kuluu.png.",
+   "verdict": "matched",
+   "presentation_note": "Kuluu shows a centred dialog panel with an 'Enter send / Esc cancel' hint and hides the chat log while the bar is open; the reference draws a bottom-left bar with a text cursor. Accepted on the casket row.",
+   "trial_note": "The first reference attempt typed '1' with a key tap, which did not reach the bar; the reference returned to the item list. Redone with the text verb."
+  }
+ }
+}

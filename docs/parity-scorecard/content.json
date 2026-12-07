@@ -251,12 +251,10 @@
   {
    "family": "content",
    "scenario": "Login Campaign: prize purchase quantity (Enter number:) and Obtained line",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.7",
-   "evidence": "artifacts/parity-survey-61fc/w13/notes.md + artifacts/parity-survey-61fc/w13/pairs/gm18.png",
-   "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu cancels event 806 at opcode 0x71 ('Cutscene error ... unsupported opcode'); the reference asks 'Enter number:' and completes the purchase."
+   "evidence": "docs/retrial-yxn4-7-paired-observations-yxn4-7-retrial4-20261207.json (paired single-step trial, local slot 2)",
+   "identity": "current"
   },
   {
    "family": "content",
