@@ -3153,6 +3153,62 @@
    "reason_class": null,
    "reason": "Both clients print 'I can take the following:', the same five 'Your dancer's ...' lines in the same order (toe shoes last) and 'That should cover it!' for the male-model set and for the female-model set (synthetic provider).",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: trainer menu nine rows, scroll clamp and cursor reset after care and Go forward",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.7.9",
+   "evidence": "docs/chocobo-raising-retrial-paired-20261206-w260.json (survey-131d-w260, local slot 0, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 560c368c, main d9bef1898 tree, baseline menu profile) section Chocobo raising",
+   "identity": "november",
+   "reason": "Both clients: nine rows in the same order, clamp at Nothing, cursor on row 1 after Care > Nothing, after Never mind and after Go forward 1 unit (no cursor memory, no prompt)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: care menu rows and clamp (Watch over, Scold, Walk, Nothing)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.7.9",
+   "evidence": "docs/chocobo-raising-retrial-paired-20261206-w260.json (survey-131d-w260, local slot 0, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 560c368c, main d9bef1898 tree, baseline menu profile) section Chocobo raising",
+   "identity": "november",
+   "reason": "Four rows, same order and clamp. The watch-over text name slot is its own row."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: care schedule plan menu, confirm and registration text",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.7.9",
+   "evidence": "docs/chocobo-raising-retrial-paired-20261206-w260.json (survey-131d-w260, local slot 0, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 560c368c, main d9bef1898 tree, baseline menu profile) section Chocobo raising",
+   "identity": "november",
+   "reason": "Plan menu, plan text, Is this okay? Yes/No (cursor Yes), registration and re-registration lines, 1 day relabel and Never mind all equal."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: give-up prompt and decline path",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.7.9",
+   "evidence": "docs/chocobo-raising-retrial-paired-20261206-w260.json (survey-131d-w260, local slot 0, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 560c368c, main d9bef1898 tree, baseline menu profile) section Chocobo raising",
+   "identity": "november",
+   "reason": "Prompt text, Give up? rows with cursor on No, decline line and return into the condition report equal. The Yes path was not run."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: condition report name and sex slots (251)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.7.13",
+   "evidence": "docs/chocobo-raising-retrial-paired-20261206-w260.json (survey-131d-w260, local slot 0, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 560c368c, main d9bef1898 tree, baseline menu profile) section Chocobo raising",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints an empty name ('Let us analyze 's') and a literal '[male/female]'; the reference prints the chocobo name and male or female."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: care watch-over text name slot",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.7.13",
+   "evidence": "docs/chocobo-raising-retrial-paired-20261206-w260.json (survey-131d-w260, local slot 0, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 560c368c, main d9bef1898 tree, baseline menu profile) section Chocobo raising",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu 'If you watch over , it will...' against the reference 'If you watch over Chocobo, it will...'."
   }
  ]
 }

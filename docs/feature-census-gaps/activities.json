@@ -176,13 +176,20 @@
    "existing_row": null,
    "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
    "reachability": "xi-trial with ENABLE_CHOCOBO_RAISING: recipe chocobo-raising-forget (docs/trial-staging-recipes-20261201.json); open the stable clerk plan window and the condition view in both clients.",
-   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21): the Kuluu naming bug (f6s0.27.7.8) blocks every Kuluu raising flow; 0xAA (f6s0.27.7.4) blocks only the scene clock hour. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9. | survey-131d-w244 2026-12-06 record audit: needs dropped: the naming word list and flow paired and matched live (impl-pair-w240); f6s0.27.7.8 now only tracks naming Escape and logout. | survey-131d-w258 2026-12-06: naming (kuluu-next-f6s0.27.7.8) matched in the w240 pair, so no code blocks the Kuluu half; the paired re-trial waits only on kuluu-next-f6s0.27.7.9 (runsheet docs/chocobo-raising-retrial-runsheet-survey-131d-w250-20261206.md).",
+   "state": "scored 2026-12-06 (survey-131d-w260): care menu, schedule plan flow and trainer menu matched; condition and care text name slots are needs-fix (kuluu-next-f6s0.27.7.13). Evidence docs/chocobo-raising-retrial-paired-20261206-w260.json",
    "triage": {
     "fixture_group": "chocobo-raising",
     "provider": "reachable",
     "reachable_on_xi_trial": "yes",
     "staging": "Raised chocobo via GM debug menu; compare condition view, care plan and schedule rows."
-   }
+   },
+   "scorecard_rows": [
+    "npc: Chocobo raising: trainer menu nine rows, scroll clamp and cursor reset after care and Go forward",
+    "npc: Chocobo raising: care menu rows and clamp (Watch over, Scold, Walk, Nothing)",
+    "npc: Chocobo raising: care schedule plan menu, confirm and registration text",
+    "npc: Chocobo raising: condition report name and sex slots (251)",
+    "npc: Chocobo raising: care watch-over text name slot"
+   ]
   },
   {
    "family": "activities",
@@ -194,13 +201,16 @@
    "existing_row": null,
    "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
    "reachability": "xi-trial: choose give-up and retire from the trainer menu on a disposable raised chocobo (char_chocobos restore replays).",
-   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21): the Kuluu naming bug (f6s0.27.7.8) blocks every Kuluu raising flow; 0xAA (f6s0.27.7.4) blocks only the scene clock hour. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9. | survey-131d-w244 2026-12-06 record audit: needs dropped: the naming flow paired and matched live (impl-pair-w240); f6s0.27.7.8 keeps only naming Escape and logout. | survey-131d-w258 2026-12-06: naming (kuluu-next-f6s0.27.7.8) matched in the w240 pair, so no code blocks the Kuluu half; the paired re-trial waits only on kuluu-next-f6s0.27.7.9 (runsheet docs/chocobo-raising-retrial-runsheet-survey-131d-w250-20261206.md).",
+   "state": "scored 2026-12-06 (survey-131d-w260): give-up decline path matched; retire split to its own gap",
    "triage": {
     "fixture_group": "chocobo-raising",
     "provider": "reachable",
     "reachable_on_xi_trial": "yes",
     "staging": "Disposable raised chocobo; restore char_chocobos after the run."
-   }
+   },
+   "scorecard_rows": [
+    "npc: Chocobo raising: give-up prompt and decline path"
+   ]
   },
   {
    "family": "activities",
@@ -212,13 +222,16 @@
    "existing_row": null,
    "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
    "reachability": "xi-trial: open the report from the trainer menu, compare the clock text and the cursor row when the menu reopens.",
-   "state": "open: split 2026-12-03 (survey-5ef9-w21): menu cursor memory needs the naming fix (f6s0.27.7.8); the report scene clock hour is its own residual. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9. | survey-131d-w244 2026-12-06 record audit: needs dropped: the naming flow paired and matched live (impl-pair-w240); the clock hour is the sibling residual. | survey-131d-w258 2026-12-06: naming (kuluu-next-f6s0.27.7.8) matched in the w240 pair, so no code blocks the Kuluu half; the paired re-trial waits only on kuluu-next-f6s0.27.7.9 (runsheet docs/chocobo-raising-retrial-runsheet-survey-131d-w250-20261206.md).",
+   "state": "scored 2026-12-06 (survey-131d-w260): cursor resets to row 1 after Go forward and after care in both clients; the scene clock hour is its own gap",
    "triage": {
     "fixture_group": "chocobo-raising",
     "provider": "reachable",
     "reachable_on_xi_trial": "yes",
     "staging": "Raised chocobo; reopen the trainer menu twice per client."
-   }
+   },
+   "scorecard_rows": [
+    "npc: Chocobo raising: trainer menu nine rows, scroll clamp and cursor reset after care and Go forward"
+   ]
   },
   {
    "family": "activities",
@@ -914,6 +927,24 @@
     "provider": "lsb"
    },
    "feature_id": "activities.chocobo-digging-dig-motion-on-the-chocob-bb887f"
+  },
+  {
+   "family": "activities",
+   "owner_bead": "kuluu-next-f6s0.27.7.9",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Chocobo raising: retire choice at an older stage",
+   "basis": "Residual of 'Chocobo raising: give-up and retire choices' after the give-up decline path was scored (survey-131d-w260 2026-12-06).",
+   "existing_row": null,
+   "residual_of": "activities: Chocobo raising: give-up and retire choices",
+   "reachability": "Local slot: Go forward 1 unit repeatedly from the chick stage until the trainer menu shows a retire row; the stage-1 menu has none.",
+   "state": "open: not reached 2026-12-06 (survey-131d-w260): the stage-1 trainer menu has nine rows and no retire row on either side; 20 Go forward presses were not run. Message 11273 is unobserved on both sides.",
+   "triage": {
+    "fixture_group": "chocobo-raising",
+    "provider": "reachable",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Disposable raised chocobo; restore char_chocobos after the run."
+   }
   }
  ]
 }
