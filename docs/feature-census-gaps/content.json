@@ -1194,7 +1194,7 @@
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Treasure Box actors in zones 260-267 with one Talk event each (5004-5007); only generic text 7072. Event bytecode text not decoded.",
    "needs": "kuluu-next-f6s0.27.27.1",
-   "blocker_note": "Waits for a Kuluu fix that reaps routine generator hik0 on owner despawn; then kuluu-next-j5tt L4",
+   "blocker_note": "Waits for a Kuluu fix that reaps routine generator hik0 on owner despawn; then kuluu-next-j5tt L4. Eligibility, key use, expiry and rewards stay retail-only server behaviour; lid close tracked by kuluu-next-8lvn.",
    "bundle": "kuluu-next-j5tt"
   },
   {
