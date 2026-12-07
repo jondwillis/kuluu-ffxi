@@ -82,7 +82,7 @@ pub use camera_pose::CameraPoseOverride;
 use camera_pose::CameraPoseRequest;
 use camera_set::CameraSet;
 use input_injection::{Injection, Request, SyntheticInput};
-use key_names::{char_keycode, digit_keycode};
+use key_names::{char_keycode, digit_keycode, punctuation_key};
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -429,7 +429,7 @@ impl KeyMsg {
                 '-' => Some((KeyCode::Minus, char_lk())),
                 '[' => Some((KeyCode::BracketLeft, char_lk())),
                 ']' => Some((KeyCode::BracketRight, char_lk())),
-                _ => None,
+                _ => punctuation_key(&n),
             };
         }
         let (kc, lk) = match n.as_str() {
@@ -478,7 +478,7 @@ impl KeyMsg {
             "f11" => (KeyCode::F11, Key::F11),
             "f12" => (KeyCode::F12, Key::F12),
             "printscreen" | "prtsc" | "prtscn" => (KeyCode::PrintScreen, Key::PrintScreen),
-            _ => return None,
+            _ => return punctuation_key(&n),
         };
         Some((kc, lk))
     }

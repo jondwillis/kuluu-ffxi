@@ -168,16 +168,26 @@ class KeyNamesTest(unittest.TestCase):
 
     def test_unknown_keys_raise_instead_of_dropping(self):
         with self.assertRaises(pd.DriveError):
-            pd.kuluu_key("Insert")
+            pd.kuluu_key("Numpad.")
         with self.assertRaises(pd.DriveError):
             pd.ref_key("!")
         with self.assertRaises(pd.DriveError):
             pd.parse_key("hyper+a")
 
     def test_norm_reports_both_sides(self):
-        info = pd.normalise("insert")
-        self.assertEqual(info["ref"], "insert")
+        info = pd.normalise("numpad.")
+        self.assertEqual(info["ref"], "numpad.")
         self.assertIsNone(info["kuluu"])
+
+
+class PunctuationKeysTest(unittest.TestCase):
+    def test_both_spellings_resolve_on_both_sides(self):
+        for name, char in (("semicolon", ";"), ("backslash", "\\"), ("quote", "'"), ("backtick", "`"), ("equal", "=")):
+            for spelling in (name, char):
+                info = pd.normalise(spelling)
+                self.assertEqual(info["ref"], char, spelling)
+                self.assertEqual(info["kuluu"], char, spelling)
+        self.assertEqual(pd.normalise("Insert")["kuluu"], "insert")
 
 
 class PredicateTest(unittest.TestCase):
@@ -278,7 +288,7 @@ class ClientTest(Base):
 
     def test_key_validates_before_sending_anywhere(self):
         with self.assertRaises(pd.DriveError):
-            self.pair.key(["down", "insert"])
+            self.pair.key(["down", "numpad."])
         self.assertEqual(self.ref.seen, [])
         self.assertEqual(self.kul.drive_lines, [])
 
@@ -480,7 +490,7 @@ class ScriptTest(Base):
         self.assertFalse(out[0]["ok"])
 
     def test_optional_step_failure_continues(self):
-        code, out = self.run_lines(['{"do":"key","keys":["insert"],"optional":true}', '{"do":"note"}'])
+        code, out = self.run_lines(['{"do":"key","keys":["numpad."],"optional":true}', '{"do":"note"}'])
         self.assertEqual(code, 0)
         self.assertEqual([o["ok"] for o in out], [False, True])
 

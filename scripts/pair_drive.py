@@ -152,15 +152,17 @@ ALIASES = {
     "subtract": "numpad-", "numpadsubtract": "numpad-", "numpadminus": "numpad-", "menu": "numpad-",
     "add": "numpad+", "plus": "numpad+", "+": "numpad+", "numpadadd": "numpad+", "numpadplus": "numpad+",
     "slash": "/", "period": ".", "comma": ",",
+    "equal": "=", "equals": "=", "semicolon": ";", "backslash": "\\", "quote": "'", "apostrophe": "'",
+    "backquote": "`", "backtick": "`", "grave": "`", "ins": "insert",
 }
 MODIFIERS = {"ctrl": "ctrl", "control": "ctrl", "shift": "shift", "alt": "alt", "cmd": "cmd", "win": "cmd"}
 COMMON = (["enter", "escape", "tab", "space", "backspace", "delete", "home", "end", "pageup", "pagedown",
            "up", "down", "left", "right", "numpadenter", "numpad-", "numpad+"]
           + [f"numpad{i}" for i in range(10)] + [f"f{i}" for i in range(1, 13)])
-KULUU_NAMES = set(COMMON) | {"printscreen"}
-KULUU_CHARS = set("abcdefghijklmnopqrstuvwxyz0123456789/,.-[]")
+KULUU_NAMES = set(COMMON) | {"insert", "printscreen"}
+KULUU_CHARS = set("abcdefghijklmnopqrstuvwxyz0123456789/,.-[]=;'`\\")
 REF_NAMES = set(COMMON) | {"insert", "numpad.", "numpad/", "numpad*", "printscreen"}
-REF_CHARS = KULUU_CHARS | set("=;'`\\")
+REF_CHARS = KULUU_CHARS
 # Source: the key-drive resolver and the reference key table. Reference chords split on "+",
 # so numpad+ is spelled "add" there.
 KULUU_SPELLING = {"numpad-": "NumpadSubtract", "numpad+": "NumpadAdd", "numpadenter": "NumpadEnter"}
