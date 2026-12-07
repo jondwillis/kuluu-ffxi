@@ -9,7 +9,7 @@ the clock of scripts/burst_capture.py frame stamps. Read-only on both sides; no 
   transport_pose_sampler.py reference --port P hook install --ids SID[,SID]
   transport_pose_sampler.py reference --port P hook follow --out ref-frames.jsonl [--seconds 1200] [--every 2]
   transport_pose_sampler.py reference --port P hook remove
-  transport_pose_sampler.py kuluu --socket /tmp/kuluu-a.sock sample --out kuluu.jsonl [--name-re RE] [--id N] [--hz 10] [--seconds 240]
+  transport_pose_sampler.py kuluu --port P sample --out kuluu.jsonl [--name-re RE] [--id N] [--hz 10] [--seconds 240]
 
 Reference: the control `lua` command reads the entity table through xi.game by field path. No guest
 address appears here. `discover` lists every non-player entity (index, server id, name, position)
@@ -21,9 +21,11 @@ Entity Movement.LocalPosition holds the server position. It does not follow rout
 show the spline pose. `hook` adds a read-only `frame` listener that records, every game frame, the
 entity position and the actor words that the point-list motion task writes (PINS below). The guest
 offsets live only in PINS, keyed by reference commit and game build, and code signatures guard them.
-Kuluu: the agent socket has no entity list query (bead kuluu-next-r55a). The sampler sends `snapshot`
-at --hz and records every `entity_upserted` event whose id or name matches. Without a matching
-event the output holds only `no_ship` rows. That outcome is the evidence for the tool request.
+Kuluu: the key-drive `entities` query (id, name, pos, anim; no actor index or heading yet) is sent
+at --hz on one TCP connection. Rows use the reference shape (index, id, name, x, y, z, yaw) and
+`pair` joins both files by nearest t_mono. The entity position is the wire position, not the
+rendered spline pose; that needs kuluu-next-f6s0.30.15. With no match the output holds only a
+`no_ship` row.
 """
 import argparse
 import json
@@ -327,54 +329,95 @@ def reference(args):
     return 0
 
 
+def kuluu_rows(reply, wanted, rx):
+    """Shared-shape rows (index, id, name, x, y, z, yaw) from one `entities` reply.
+
+    `act_index` and `heading` (u8, 256 per turn) appear only when the build reports them;
+    yaw stays null; `heading` is kept raw.
+    """
+    out = []
+    for ent in reply.get("entities") or []:
+        name = ent.get("name") or ""
+        if ent.get("id") in wanted or (rx and rx.search(name)):
+            pos = ent.get("pos") or {}
+            row = {"index": ent.get("act_index"), "id": ent.get("id"), "name": name,
+                   "x": pos.get("x"), "y": pos.get("y"), "z": pos.get("z"), "yaw": None}
+            if "heading" in ent:
+                row["heading"] = ent["heading"]
+            out.append(row)
+    return out
+
+
+def pair_rows(ref, kul, max_gap=0.1):
+    """Pair each Kuluu sample with the nearest reference sample by t_mono; drop pairs over max_gap."""
+    ref = sorted((r for r in ref if "t_mono" in r and r.get("rows")), key=lambda r: r["t_mono"])
+    out = []
+    for k in kul:
+        if "t_mono" not in k or not k.get("rows") or not ref:
+            continue
+        best = min(ref, key=lambda r: abs(r["t_mono"] - k["t_mono"]))
+        gap = best["t_mono"] - k["t_mono"]
+        if abs(gap) <= max_gap:
+            out.append({"t_mono": k["t_mono"], "gap_s": round(gap, 4), "kuluu": k["rows"], "reference": best["rows"]})
+    return out
+
+
+def read_jsonl(path):
+    rows = []
+    for line in Path(path).read_text().splitlines():
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            pass
+    return rows
+
+
+def pair(args):
+    out = pair_rows(read_jsonl(args.ref), read_jsonl(args.kuluu), args.max_gap)
+    Path(args.out).write_text("".join(json.dumps(r, separators=(",", ":")) + "\n" for r in out))
+    print(f"paired {len(out)} rows -> {args.out}")
+    return 0 if out else 1
+
+
 def kuluu(args):
-    sock = socket.socket(socket.AF_UNIX)
-    sock.connect(args.socket)
-    sock.settimeout(0.02)
-    buf = b""
+    """Poll the key-drive `entities` query over one persistent TCP connection."""
+    sock = socket.create_connection((args.host, args.port))
+    sock.settimeout(0.05)
     rx = re.compile(args.name_re, re.I) if args.name_re else None
     wanted = set(args.id)
+    state = {"buf": b"", "seen": 0, "sent": 0}
     with open(args.out, "w", buffering=1) as fh:
         emit(fh, {"meta": "kuluu", "name_re": args.name_re, "ids": sorted(wanted), "hz": args.hz})
-        state = {"seen": 0, "buf": b""}
 
-        def drain(now):
-            while True:
-                try:
-                    data = sock.recv(1 << 20)
-                except (socket.timeout, BlockingIOError):
-                    break
+        def step(now):
+            sock.sendall(b'{"query":"entities"}\n')
+            state["sent"] += 1
+            try:
+                data = sock.recv(1 << 22)
+            except (socket.timeout, BlockingIOError):
+                data = b""
+            else:
                 if not data:
                     emit(fh, {"t_mono": now, "closed": True})
                     raise SystemExit(3)
-                state["buf"] += data
+            state["buf"] += data
             while b"\n" in state["buf"]:
                 line, state["buf"] = state["buf"].split(b"\n", 1)
                 try:
-                    ev = json.loads(line)
+                    reply = json.loads(line)
                 except ValueError:
                     continue
-                handle(now, ev)
-
-        def handle(now, ev):
-            if ev.get("type") != "entity_upserted":
-                return
-            ent = ev.get("entity") or {}
-            name = ent.get("name") or ""
-            if ent.get("id") in wanted or (rx and rx.search(name)):
-                state["seen"] += 1
-                emit(fh, {"t_mono": now, "id": ent.get("id"), "index": ent.get("act_index"),
-                          "name": name, "kind": ent.get("kind"), "pos": ent.get("pos"),
-                          "pos_present": ev.get("pos_present")})
-
-        def step(now):
-            sock.sendall(b'{"cmd":"snapshot"}\n')
-            drain(now)
+                if reply.get("query") != "entities":
+                    continue
+                rows = kuluu_rows(reply, wanted, rx)
+                if rows:
+                    state["seen"] += 1
+                    emit(fh, {"t_mono": now, "rows": rows})
 
         run_loop(args.hz, args.seconds, step)
         if not state["seen"]:
-            emit(fh, {"t_mono": time.monotonic(), "no_ship": True,
-                      "note": "no entity_upserted matched; the agent socket has no entity list query"})
+            emit(fh, {"t_mono": time.monotonic(), "no_ship": True, "queries": state["sent"],
+                      "note": "no entities row matched; the transport may be absent from the snapshot table"})
     return 0
 
 
@@ -397,18 +440,26 @@ def parser():
     r.add_argument("--hz", type=float, default=20.0)
     r.add_argument("--seconds", type=float, default=240.0)
     k = sub.add_parser("kuluu")
-    k.add_argument("--socket", required=True)
+    k.add_argument("--port", type=int, required=True, help="FFXI_KEY_DRIVE TCP port")
+    k.add_argument("--host", default="127.0.0.1")
     k.add_argument("op", choices=("sample",))
     k.add_argument("--name-re")
     k.add_argument("--id", type=int, action="append", default=[])
     k.add_argument("--out", default="kuluu-transport.jsonl")
     k.add_argument("--hz", type=float, default=10.0)
     k.add_argument("--seconds", type=float, default=240.0)
+    p = sub.add_parser("pair")
+    p.add_argument("--ref", required=True)
+    p.add_argument("--kuluu", required=True)
+    p.add_argument("--out", default="transport-pair.jsonl")
+    p.add_argument("--max-gap", type=float, default=0.1)
     return ap
 
 
 def main(argv=None):
     args = parser().parse_args(argv)
+    if args.side == "pair":
+        return pair(args)
     if args.side == "reference" and (args.op == "hook") != (args.hook_op is not None):
         print("hook needs install, follow or remove; other ops take none", file=sys.stderr)
         return 2

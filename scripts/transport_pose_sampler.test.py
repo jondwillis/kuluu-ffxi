@@ -30,8 +30,29 @@ class SamplerTests(unittest.TestCase):
         self.assertGreaterEqual(len(stamps), 20)
         self.assertTrue(all(b > a for a, b in zip(stamps, stamps[1:])))
 
+    def test_kuluu_rows_filter_and_shape(self):
+        reply = {"entities": [
+            {"id": 5, "name": "Ship", "pos": {"x": 1, "y": 2, "z": 3}, "heading": 7},
+            {"id": 6, "name": "Bob", "pos": {"x": 0, "y": 0, "z": 0}}]}
+        rows = S["kuluu_rows"](reply, {5}, None)
+        self.assertEqual([r["id"] for r in rows], [5])
+        self.assertEqual((rows[0]["x"], rows[0]["heading"]), (1, 7))
+        rx = S["re"].compile("bob", S["re"].I)
+        self.assertEqual([r["id"] for r in S["kuluu_rows"](reply, set(), rx)], [6])
+
+    def test_pair_rows_nearest_and_gap(self):
+        ref = [{"t_mono": 1.00, "rows": [{"id": 1}]}, {"t_mono": 1.05, "rows": [{"id": 1}]}]
+        kul = [{"t_mono": 1.04, "rows": [{"id": 1}]}, {"t_mono": 2.0, "rows": [{"id": 1}]}]
+        out = S["pair_rows"](ref, kul)
+        self.assertEqual(len(out), 1)
+        self.assertAlmostEqual(out[0]["gap_s"], 0.01, places=3)
+
+    def test_pair_parser(self):
+        a = S["parser"]().parse_args(["pair", "--ref", "a", "--kuluu", "b"])
+        self.assertEqual(a.max_gap, 0.1)
+
     def test_hz_flag_parses(self):
-        args = S["parser"]().parse_args(["kuluu", "--socket", "/x", "sample"])
+        args = S["parser"]().parse_args(["kuluu", "--port", "1", "sample"])
         self.assertGreaterEqual(args.hz, 10)
 
     def pin(self):
