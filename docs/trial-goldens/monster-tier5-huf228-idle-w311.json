@@ -1,0 +1,38 @@
+{
+ "name": "monster-tier5-huf228-idle-w311",
+ "specs": [
+  "entities[name=Synmob].model.look",
+  "entities[name=Synmob].anim",
+  "entities[name=Synmob].anim_set"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "survey-131d-w311 huf228 idle state, synthetic provider",
+ "recorded_at": 1796655641,
+ "ref": {
+  "entities[name=Synmob].model.look": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "entities[name=Synmob].anim": "idl",
+  "entities[name=Synmob].anim_set": [
+   "idl",
+   "si1",
+   "wlk",
+   "run",
+   "ci1",
+   "idl",
+   "idl",
+   "idl",
+   "wlk",
+   "run"
+  ]
+ },
+ "ref_missing": []
+}

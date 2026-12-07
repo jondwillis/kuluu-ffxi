@@ -1,0 +1,38 @@
+{
+ "name": "monster-tier6-w310-moru382r-model",
+ "specs": [
+  "entities[id=17885206].name",
+  "entities[id=17885206].model.look",
+  "entities[id=17885206].anim_set"
+ ],
+ "loose": true,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796656380,
+ "ref": {
+  "entities[id=17885206].name": "Synmob",
+  "entities[id=17885206].model.look": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "entities[id=17885206].anim_set": [
+   "idl",
+   "si1",
+   "wlk",
+   "run",
+   "ci1",
+   "idl",
+   "idl",
+   "idl",
+   "wlk",
+   "run"
+  ]
+ },
+ "ref_missing": []
+}
