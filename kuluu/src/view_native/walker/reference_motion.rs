@@ -15,6 +15,8 @@ const HITCH_SECONDS: f64 = FRAME_SECONDS * 1.5;
 const HITCH_MS_PER_UNIT: f64 = 72.0;
 /// Actor updates, the hitch update included, that keep the elevated frame delta.
 const HITCH_HOLD_UPDATES: u8 = 4;
+/// Height above the feet the hold-end ground probe still counts as the floor under them.
+const PROBE_CEILING: f32 = 0.01;
 
 /// Owns terrain cadence and falling; dispatch owns input and final position.
 #[derive(Debug)]
@@ -30,6 +32,10 @@ pub struct ReferenceMotion {
     pub(crate) advanced: bool,
     hold_updates: u8,
     hold_dt: f32,
+    /// The next update is the first at the steady frame delta after an elevated hold.
+    hold_over: bool,
+    /// Position the next query starts from while the published height differs from it.
+    stored: Option<Vec3>,
     clock: Option<FrameClock>,
     batch_key: Option<u128>,
 }
@@ -68,6 +74,8 @@ impl Default for ReferenceMotion {
             advanced: false,
             hold_updates: 0,
             hold_dt: STEADY_DT,
+            hold_over: false,
+            stored: None,
             clock: None,
             batch_key: None,
         }
@@ -76,16 +84,17 @@ impl Default for ReferenceMotion {
 
 impl ReferenceMotion {
     /// Frame delta in 1/60 s for this actor update: 2.0 at a steady 30 Hz, elevated after a hitch.
-    fn update_dt(&mut self, hitch_interval: Option<f64>) -> f32 {
+    fn update_dt(&mut self, hitch_interval: Option<f64>) -> (f32, bool) {
         if let Some(interval) = hitch_interval {
             self.hold_dt = ((1.0 + interval * 1000.0 / HITCH_MS_PER_UNIT).round() as f32).max(1.0);
             self.hold_updates = HITCH_HOLD_UPDATES;
         }
         if self.hold_updates > 0 {
             self.hold_updates -= 1;
-            self.hold_dt
+            self.hold_over = self.hold_updates == 0;
+            (self.hold_dt, false)
         } else {
-            STEADY_DT
+            (STEADY_DT, std::mem::take(&mut self.hold_over))
         }
     }
 
@@ -171,7 +180,7 @@ impl ReferenceMotion {
             } else {
                 (self.elapsed - FRAME_SECONDS).max(0.0)
             };
-            let dt = self.update_dt(hitch_interval);
+            let (dt, hold_ended) = self.update_dt(hitch_interval);
             self.advanced = true;
             let mut requested = std::mem::take(&mut self.pending);
             if actor_blocks(feet, requested) {
@@ -181,13 +190,27 @@ impl ReferenceMotion {
             // can alternate at a curb edge: the fall misses the edge and the next query lifts
             // the feet back onto it.
             if self.grounded && !self.refresh && requested.length() <= IDLE_DISTANCE {
+                if hold_ended {
+                    // The first steady update after an elevated hold publishes the floor under
+                    // the actor's centre and keeps the old height as the start of the next
+                    // query. An actor held up only by an edge contact then drops through that
+                    // query; over flat ground the probe equals the feet and nothing shows.
+                    if let Some(floor) = source.ground_below(feet, PROBE_CEILING) {
+                        if floor < feet.y - 1.0e-3 {
+                            self.stored = Some(feet);
+                            self.refresh = true;
+                            feet.y = floor;
+                        }
+                    }
+                }
                 continue;
             }
             self.refresh = false;
             if self.grounded {
                 self.fall_step = 0.0;
             }
-            let horizontal = resolve_contact(source, feet, feet + requested);
+            let probed = self.stored.take();
+            let horizontal = resolve_contact(source, probed.unwrap_or(feet), feet + requested);
             wall |= horizontal.touched_wall;
             if matches!(
                 horizontal.status,
@@ -195,6 +218,17 @@ impl ReferenceMotion {
             ) {
                 self.reset();
                 return (feet, false, wall);
+            }
+            // When the floor at the stored height holds against the probe drop, the actor stays.
+            // The reference rows hold that height with no further change; a fall step from here
+            // would leave the edge and bounce back.
+            if probed.is_some()
+                && horizontal.grounded
+                && horizontal.status == ContactStatus::Resolved
+            {
+                feet = horizontal.feet;
+                self.grounded = true;
+                continue;
             }
             let distance =
                 Vec2::new(horizontal.feet.x - feet.x, horizontal.feet.z - feet.z).length();

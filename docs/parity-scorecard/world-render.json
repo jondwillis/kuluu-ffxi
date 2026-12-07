@@ -9411,10 +9411,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family sinr Shinryu (model 2367) (group 581): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier1-paired-observations-20261206-survey-131d-w265.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w265 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same enormous dark body fills the frame in both and the reference green and purple effects appear at the end of melee. Kuluu tints the body purple and draws a pink wash where the reference shows green streaks; the cause is not isolated and no defect was filed. Clip set at10 and at30 to at90 (random choice) and dd00 7.67 s against 8.16 s.",
-   "reason_class": "undecided"
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Recaptured with the mob held 8 yalms away at the zone-in camera: the same enormous dark dragon with red-brown claws and violet wing membrane in both, so the body tint is not a difference. Clips btl0 11.8 s against 11.3 s and dd00 7.86 s against 7.64 s match.",
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -9422,11 +9422,12 @@
    "identity": "november",
    "scenario": "Monster family sinr Shinryu (model 2367) (group 581): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-tier1-paired-observations-20261206-survey-131d-w265.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w265 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same collapse (dd00) and body removal. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture; the reference drops it with the corpse.",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same collapse and removal timing. Two differences: at death the reference shows a translucent violet light pillar with vertical streaks, while Kuluu fills the upper frame with opaque white and the lower frame with saturated magenta (kuluu-next-w7r7.46); and Kuluu keeps the grey Synmob nameplate after the corpse is gone while the reference drops it.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.18"
+    "kuluu-next-w7r7.18",
+    "kuluu-next-w7r7.46"
    ]
   },
   {
@@ -10238,10 +10239,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family lili (model 2190) (group 509): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same very tall winged body, cut off by the top of the frame at 2 yalms. The reference restarts at00 six times (0.24 s each) and Kuluu plays one 24.15 s at00; the pose cannot be compared at this camera height.",
-   "reason_class": "undecided"
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Recaptured with both cameras at the zone-in pitch (Kuluu chase_pitch 0.359 against reference -0.359) at 2 yalms: the same very tall winged body, the same striped legs and wing ribbons with a gold glow, cut off by the top of the frame in both. Traces: idl0 17.6 s against 16.9 s in both; the earlier at00 restarts came from the mob attacking and did not recur with the mob held in place.",
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -10249,8 +10250,8 @@
    "identity": "november",
    "scenario": "Monster family lili (model 2190) (group 509): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
-   "evidence": "docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same collapse (ded0 7.16 s against 7.05 s) and removal in both; no nameplate seen in either.",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same collapse (ded0 7.19 s against 7.05 s) and removal in both; no nameplate seen in either.",
    "reason_class": null
   },
   {
@@ -10308,9 +10309,12 @@
    "identity": "november",
    "scenario": "Monster family komo (model 2343) (group 569): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference draws only a tiny orange speck with no clip layers; Kuluu draws a small brown wooden stool at the mob spot and plays idl0. Class: scenery object.",
-   "reason_class": "undecided"
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "At 2 yalms the reference draws only a tiny orange speck with no clip layers; Kuluu draws a small brown wooden stool and plays idl0. A recapture at 12 yalms shows neither body (both draw nothing at that range), and a 5 yalm capture put the Kuluu camera inside the avatar, so 2 yalms is the valid pair. The stool is scenery the reference does not draw, the same class as saku 724.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
   },
   {
    "family": "world-render",
@@ -10318,7 +10322,7 @@
    "identity": "november",
    "scenario": "Monster family komo (model 2343) (group 569): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
-   "evidence": "docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
    "reason": "Both bodies are gone by 3 s; no nameplate seen.",
    "reason_class": null
   },
@@ -10464,6 +10468,568 @@
    "reason": "Reference holds a Soulflayer close shot with dialog for over 10 s. Kuluu shows empty scenery and no dialog line.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family clea (model 298) (group 122): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same glowing crystal orb in both at 2 yalms. The reference trace has no clip layers; Kuluu plays idl0 only.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family clea (model 298) (group 122): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same orb at death1 to death6. The reference orb is gone at death12; Kuluu still draws it there. Kuluu also keeps the grey Synmob nameplate.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12",
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family hen- (model 1553) (group 399): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same tall green and gold clock-like object in both; btl0 in both (32.7 s against 14.2 s, one uninterrupted loop each).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family hen- (model 1553) (group 399): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Both objects are gone by death6 and no nameplate lingers in either.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family seka (model 2615) (group 642): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same green leafy plant body in both. Clips at00, at10, btl0, ded0 match; Kuluu also played at20 (random choice, not scored); ded0 3.79 s against 3.71 s.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family seka (model 2615) (group 642): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family e_me (model 2674) (group 652): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same armoured warrior with pink blades in both. Clip set at00, at10, at20, btl0, ded0 matches; ded0 7.42 s against 7.26 s.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family e_me (model 2674) (group 652): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Kuluu keeps a large pink wing effect at the body at death3 and a faded wing at death6; the reference body is on the ground at death3 with no wing and gone by death6.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family eld (model 61) (group 33): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same dark standing figure in both; idl0 in both.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family eld (model 61) (group 33): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family oba (model 102) (group 59): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same green-robed elder figure in both. The reference trace has no clip layers; Kuluu plays idl0 only, same pose.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family oba (model 102) (group 59): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family rook (model 322) (group 133): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Neither client draws a body; the reference shows a small speck at idle, Kuluu plays idl0 on nothing visible.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family rook (model 322) (group 133): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Nothing visible at death in either client; no nameplate lingers in either.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family came (model 333) (group 136): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same orange camel body in both. Clip set at00, at10, btl0, ded0 matches; ded0 2.67 s against 2.63 s.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family came (model 333) (group 136): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same collapse and removal in both; no nameplate lingers in either.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family kasa (model 758) (group 214): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference draws only a small speck; Kuluu draws a large red parasol and a red bench and plays idl0. Scenery the reference does not draw, the same class as saku 724.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family kasa (model 758) (group 214): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The Kuluu parasol and bench are gone by death6; the reference never drew them.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family hina (model 759) (group 215): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference draws only a glowing pink orb; Kuluu draws a tea-room scene (paper screen, lamp, mat, flowers) and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family hina (model 759) (group 215): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference orb is gone by death6; Kuluu removes the scene at about the same time but leaves a small pink glow until death12.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family chai (model 991) (group 267): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Neither client draws a body; the reference shows a small speck at idle, Kuluu plays idl0 on nothing visible.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family chai (model 991) (group 267): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Nothing visible at death in either client; no nameplate lingers in either.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family eld2 (model 1308) (group 334): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same blond figure in dark clothes in both. Clips at00, at10, at20, btl0 and the death clip (ded_ against ded0, 4.23 s against 4.14 s) match.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family eld2 (model 1308) (group 334): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family map2 (model 1520) (group 388): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference draws only a small speck; Kuluu draws a large parchment map table and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family map2 (model 1520) (group 388): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The Kuluu table is gone by death6; the reference never drew one.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family auto (model 1588) (group 407): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference draws only a small speck; Kuluu draws a small red figure and plays idl0. A body the reference does not draw (kuluu-next-w7r7.34).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family auto (model 1588) (group 407): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The Kuluu figure is gone by death5 and Kuluu keeps the grey Synmob nameplate to death12; the reference never drew a body.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34",
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family riz (model 1600) (group 411): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same brown insect-like body in both and the clip set at00, at10, at20, at60, btl0, dd00 matches (dd00 3.11 s against 3.03 s). Kuluu draws a large solid white blade polygon on the body from idle onward; the reference draws a normal weapon (kuluu-next-w7r7.33).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.33"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family riz (model 1600) (group 411): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Kuluu keeps the white blade polygon at death1 and death3 and keeps the grey Synmob nameplate to death12; the reference body lies collapsed at death1 and the plate goes with it.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.33",
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family peng (model 1724) (group 420): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same small green lizard-like body in both. Clips at00, at20, btl0, ded0 match; ded0 2.36 s against 2.31 s.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family peng (model 1724) (group 420): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family cats (model 28) (group 20): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same small dark thin body in both at 2 yalms. Clip set at00, at10, at20, btl0 matches (at10 2.12 s against 2.13 s, at00 2.08 s against 2.09 s).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family cats (model 28) (group 20): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference plays gh00 (2.8 s) then gh10 and the body is gone by about 3 s; Kuluu plays no death clip (cor0 only), the same missing-death-clip pattern as car 16. Kuluu also keeps the grey Synmob nameplate to death12.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.45",
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family yuka (model 56) (group 31): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference draws only a small speck; Kuluu draws two grey chevron-shaped plates on the floor and plays idl0. Scenery the reference does not draw (kuluu-next-w7r7.34).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family yuka (model 56) (group 31): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The Kuluu plates are gone by death6; the reference never drew them.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family lion (model 60) (group 32): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same red-haired figure in yellow clothes in both. The reference plays wlk0 only (41.6 s), Kuluu idl0 only, same pose.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family lion (model 60) (group 32): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family cum (model 62) (group 34): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same dark-robed blond figure in both; idl0 in both (the reference restarts it once).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family cum (model 62) (group 34): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family sid (model 63) (group 35): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same grey-and-blue clothed figure in both. The reference plays wlk0 only (41 s), Kuluu idl0 only, same pose.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family sid (model 63) (group 35): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family e_de (model 67) (group 39): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same dark-robed figure in both; idl0 in both.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family e_de (model 67) (group 39): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family corn (model 70) (group 42): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same red-and-yellow robed figure in both. The reference plays wlk0 only (35.9 s), Kuluu idl0 only, same pose.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family corn (model 70) (group 42): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family pre (model 71) (group 43): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same purple-robed figure in both. The reference plays wlk0 only (38.6 s), Kuluu idl0 only, same pose.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family pre (model 71) (group 43): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w279 2026-12-06, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
   }
  ]
 }

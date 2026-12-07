@@ -1529,12 +1529,11 @@
   {
    "family": "content",
    "scenario": "Temenos Furnace event 1039 'Enter number:' numeric prompt",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.7",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w53-20261202.json (survey-f8a8-w53, synthetic provider, ref 4cb22de game 30261102_0 baseline, Minimum 30 FPS Kuluu); frames artifacts/survey-f8a8-w53/ref/lf7-*; kuluu/lf7-*; docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json (synProbe legs 10-12: Kuluu stalls at opcode 0x71 offset 1485, cancelled finish 0)",
+   "evidence": "docs/retrial-yxn4-7-paired-observations-survey-131d-w285-20261207.json (survey-131d-w285, ref pin 4cb22de1, game 30261102_0, Kuluu b0d9ed71e sha 425b238e, local server slot 0 on MacBookPro.lan, synthetic provider (not LSB-produced behaviour))#scenarios.temenos_1039",
    "identity": "november",
-   "reason": "Event 1039: the reference prints 'Able to change up to 0. Enter 0 to cancel.' and opens an 'Enter number:' prompt. Kuluu prints the same two lines, then 'Cutscene error: event 1039 in zone 37 stalled at 0x71 (offset 1485, unsupported opcode); cancelled.' and shows no number prompt. Routed 2026-12-03 from survey Bead kuluu-next-f6s0.27.40 to implementation Bead kuluu-next-yxn4.7.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-07 after 76a9ca445: both open the Enter number: bar, 3 prints 'Changing 6 shards of hope into 3 shards of trust.' and the Create. / Do not create. menu follows. Kuluu hides the log while the bar is open and draws item names white; both inside tolerance."
   },
   {
    "family": "content",

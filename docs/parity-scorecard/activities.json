@@ -323,10 +323,10 @@
    "scenario": "Chocobo Racing: second Trade to Michaela starts event 405 engraving text with the traded cup name (synthetic provider)",
    "status": "different",
    "evidence": "synthetic provider (not LSB-produced behaviour), local slot 0 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu build/w35/kuluu baseline; 2026-12-04 survey-a0a0-w35; docs/lock-bundle-9mxi-legJ-paired-observations-20261204.json",
-   "reason": "Reference shows 'You have come for the trophy stand engraving...' with Crystal Stakes mythril cup on the second Trade. Kuluu npc_trade starts event 404 greeting with nums [303,304,305] on every Trade and never shows 405 or the item name. Cause unconfirmed.",
+   "reason": "Reference shows event 405 engraving text on the second Trade without leaving the pose. Kuluu shows the 404 greeting on the first Trade, then falls after the event and gets no reply to a second Trade (kuluu-next-f6s0.27.19.3, open; 27.19.1 is closed). No Michaela fix landed since the 2026-12-06 trial.",
    "reason_class": "needs-fix",
    "identity": "november",
-   "bead": "kuluu-next-f6s0.27.19.1"
+   "bead": "kuluu-next-f6s0.27.19.3"
   },
   {
    "family": "activities",
@@ -508,9 +508,9 @@
    "scenario": "Chocobet quill entry limits (999 and zero cancel)",
    "status": "different",
    "bead": "kuluu-next-yxn4.7",
-   "evidence": "docs/lock-bundle-vw15-paired-observations-20261204.json; artifacts/vw15-w36/ (git-ignored); Kuluu df9ce3a1 target/debug/kuluu sha 6875403a; reference pin 4cb22de1 game 30261102_0; local server slot 1 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
+   "evidence": "docs/retrial-yxn4-7-paired-observations-survey-131d-w285-20261207.json (survey-131d-w285, ref pin 4cb22de1, game 30261102_0, Kuluu b0d9ed71e sha 425b238e, local server slot 0 on MacBookPro.lan, synthetic provider (not LSB-produced behaviour))#scenarios.chocobet",
    "identity": "november",
-   "reason": "The reference opens an 'Enter quill amount' box: 1000 gives the 999 limit line, 0 gives 'Are you having second thoughts?' and a Cancel your bet? query, 1 gives '1 quill brings your total to 100 gil'. Kuluu ends the event right after 'How many quills would you like to purchase?' because the number input (opcode 0x71) is not implemented.",
+   "reason": "Re-trial 2026-12-07 after 76a9ca445: Kuluu now opens the quill bar; 1000 gives the 999 limit line, 0 gives 'Are you having second thoughts?' and the Cancel your bet? query, 1 gives the 100 gil line and Proceed?, same text as the reference. Still differs: the Kuluu bar label reads 'Enter number:' where the reference reads 'Enter quill amount:' (prompt strings by request type are open in kuluu-next-yxn4.7).",
    "reason_class": "needs-fix"
   },
   {
@@ -518,9 +518,9 @@
    "scenario": "Chocobet purchase result: Best of luck line and ticket",
    "status": "different",
    "bead": "kuluu-next-yxn4.7",
-   "evidence": "docs/lock-bundle-vw15-paired-observations-20261204.json; artifacts/vw15-w36/ (git-ignored); Kuluu df9ce3a1 target/debug/kuluu sha 6875403a; reference pin 4cb22de1 game 30261102_0; local server slot 1 on JonathaMini8044 (synthetic provider (not LSB-produced behaviour))",
+   "evidence": "docs/retrial-yxn4-7-paired-observations-survey-131d-w285-20261207.json (survey-131d-w285, ref pin 4cb22de1, game 30261102_0, Kuluu b0d9ed71e sha 425b238e, local server slot 0 on MacBookPro.lan, synthetic provider (not LSB-produced behaviour))#scenarios.chocobet",
    "identity": "november",
-   "reason": "The reference sells the ticket (Best of luck! Thank you for your patronage., 100 gil, item 2479, grandstand pass). Kuluu cannot reach the purchase because the quill entry cancels the event. Staged ticket exdata read back byte-identical, so only the purchase leg is open.",
+   "reason": "Re-trial 2026-12-07: Kuluu now reaches the purchase; with a full bag both clients print 'You cannot obtain the chocobet ticket. Come back after sorting your inventory.'. The ticket sale (Best of luck line, item 2479) was not reached: bags were full and the counter closed before a retry. Row stays different until a free-bag paired sale.",
    "reason_class": "needs-fix"
   },
   {

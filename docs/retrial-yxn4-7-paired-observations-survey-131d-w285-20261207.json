@@ -1,0 +1,66 @@
+{
+ "schema": "kuluu.retrial-paired-observations/1",
+ "date": "2026-12-07",
+ "actor": "survey-131d-w285",
+ "beads": ["kuluu-next-yxn4.7", "kuluu-next-0v2r", "kuluu-next-f6s0.27.19.1"],
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "MacBookPro.lan; local server slot 0 (ephemeral lock-server copy), released",
+  "game": "30261102_0",
+  "reference": {"pin": "4cb22de1", "profile": "baseline", "character": "Surveyref (char 9, local copy of account svref1111)"},
+  "kuluu": {"binary": "target/debug/kuluu sha256 425b238e", "repo_head": "b0d9ed71e", "menu_profile": "baseline", "character": "Surveynat (char 10, local copy of account svnat1111)"}
+ },
+ "scenarios": {
+  "temenos_1039": {
+   "fixture": "limbus-furnace-temenos-1033-1039, synProbe 1039, 12 shards of hope (10006) added",
+   "inputs": "Talk, Enter (list), Change to shard of trust, Enter, Enter number: 3, Enter",
+   "paired": [
+    "menu 'Do what? (shard of hope: 10.)' with Change to shard of trust / bravery / justice",
+    "'Able to change up to 5.' and 'Enter 0 to cancel.' lines",
+    "Enter number: bar opens on both",
+    "typing 3 prints 'Changing 6 shards of hope into 3 shards of trust.'",
+    "'What will you do?' Create. / Do not create. with Do not create selected"
+   ],
+   "kuluu_differences": [
+    "the Kuluu log is hidden while the bar is open; the reference keeps the two lines above the bar",
+    "item names in the Changing line are white in Kuluu, green in the reference"
+   ],
+   "verdict": "matched (number entry reaches the same result and menu)",
+   "frames": "build/survey-131d-w285/c/b2, b3, b4 (git-ignored)"
+  },
+  "shami_322_retrieve": {
+   "fixture": "Port Jeuno (246) Shami, player:addSeals(20,2), ShamiPurchasedOrbs 1 (the first-time dialogue ends without the menu on both clients)",
+   "inputs": "Talk, Enter, Retrieve Kindred's crests, Enter, Enter, Enter number: 25 then 5",
+   "paired": [
+    "menu What'll it be, adventurer? Never mind / Exchange / Retrieve Kindred's crests",
+    "'I have 20 Kindred's crests of yours. So, how many do you want back?' and the Enter number: bar",
+    "25 gives 'Whoa, whoa, whoa! ... I ain't got no more than 20 of your Kindred's crests. Now, let's try this again.' and ends the event",
+    "5 gives 'Just to double-check, that's 5 Kindred's crests. Here you go.'"
+   ],
+   "not_paired": "The Kuluu bag was full ('You cannot obtain the Kindred's crest'), so the You obtain line was not compared; the reference received 5 crests (stored 20 to 15).",
+   "verdict": "matched for quantity entry, over-limit and confirmation lines"
+  },
+  "chocobet": {
+   "fixture": "chocobet-clerk-talk-212 stock counter, race C4 No. 147968, counter open at the first talk",
+   "paired": [
+    "intro, 6-row menu, pair selection (Entries No. 1 and No. 2), 'Proceed?' Yes/No",
+    "quill bar opens on both; 1000 gives 'You can only purchase up to 999 quills on a single chocobet ticket.'",
+    "0 gives 'Are you having second thoughts?' and the Cancel your bet? query (Yes, this doesn't feel right... / No, no, no! Let it ride!)",
+    "1 gives '1 quill brings your total to 100 gil. Would you care to proceed?' and Proceed? Yes/No",
+    "Yes with a full bag gives 'You cannot obtain the chocobet ticket. Come back after sorting your inventory.' on both clients"
+   ],
+   "kuluu_differences": [
+    "the bar label reads 'Enter number:'; the reference reads 'Enter quill amount:'"
+   ],
+   "not_paired": "The ticket sale ('Best of luck! Thank you for your patronage.', item 2479) was not reached: both bags were full and the counter closed (bets close 47 s after the slot start) before the retry.",
+   "verdict": "limits and zero cancel match; label differs; purchase result unpaired"
+  },
+  "login_campaign_806": "not run: no fixture or staging recipe for the GM-staged campaign on a local server",
+  "michaela_405": "not run: kuluu-next-f6s0.27.19.3 (open) already records that Kuluu gets no reply to a second Trade; no Michaela code landed since",
+  "chat_rows": "not run: no speaker panel code and no Window 2 default resize change in kuluu* since the last check (grep); rows stay different"
+ },
+ "fixture_notes": [
+  "Both local-copy characters had a full 30-slot bag; !delitem <id> removes one item per call.",
+  "A leftover pair_drive wait or helper connection blocks the single-peer agent socket for later GM lines."
+ ]
+}

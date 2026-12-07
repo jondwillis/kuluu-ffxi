@@ -1,0 +1,67 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.33",
+  "kuluu-next-w7r7.34",
+  "kuluu-next-w7r7.45",
+  "kuluu-next-w7r7.46"
+ ],
+ "actor": "survey-131d-w279",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (local slot 1; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, build/reference-november, control port 54379",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 9679 (no Rust source newer than the binary)",
+  "accounts": "local slot 1 accounts xssv3ref1114 (Surveythrr) and xssv3nat1114 (Surveythrn)"
+ },
+ "method": "Same recipe as docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json: one synmob seed in Cirdas Caverns (270) with one map restart; per group the model was changed with synmob --no-restart, both clients hopped 230 then 270, HP mod 30000, !synmob spawned an aggressive level 1 mob 2 yalms away, motion_trace.py on the mob id only (ring 8192), 5 idle captures, setHP(0), 13 death captures to about 25 s. Undecided rows lili, empt, komo and sinr were recaptured: for tall bodies the mob was held with NO_MOVE and the players were placed 8 to 12 yalms away (setPos), at the zone-in camera on both sides (Kuluu chase_pitch 0.359 matches the reference zone-in pitch -0.359). Melee clips for the 5 to 12 yalm captures come from the earlier tier rows.",
+ "undecided_rows": {
+  "509 lili 2190": "matched (model) and matched (death) after recapture at the zone-in camera; the at00 restarts were attacks, absent with the mob held in place",
+  "610 empt 2461": "model matched at 12 yalms; death different (reference body still drawn at about 20 s, Kuluu gone by death9; w7r7.12)",
+  "569 komo 2343": "different, needs-fix (Kuluu draws a stool, reference a speck; w7r7.34); 12 yalm recapture draws neither, 5 yalm put the Kuluu camera inside the avatar",
+  "581 sinr 2367": "model matched (same dark dragon, tint is not a difference); death different (Kuluu magenta and white wash against violet pillar, w7r7.46; nameplate w7r7.18)"
+ },
+ "tier4_first_group_per_symbol": {
+  "122 clea 298": "model matched; death different, orb kept at death12 (w7r7.12, w7r7.18)",
+  "399 hen- 1553": "matched",
+  "642 seka 2615": "matched, nameplate (w7r7.18)",
+  "652 e_me 2674": "model matched; death different, pink wing kept (w7r7.12)",
+  "33 eld 61": "matched, nameplate (w7r7.18)",
+  "59 oba 102": "matched, nameplate (w7r7.18)",
+  "133 rook 322": "matched, neither draws",
+  "136 came 333": "matched",
+  "214 kasa 758": "different, Kuluu draws a parasol and bench the reference does not (w7r7.34)",
+  "215 hina 759": "different, Kuluu draws a tea-room scene, reference a pink orb (w7r7.34)",
+  "267 chai 991": "matched, neither draws",
+  "334 eld2 1308": "matched, nameplate (w7r7.18)",
+  "388 map2 1520": "different, Kuluu draws a map table the reference does not (w7r7.34)",
+  "407 auto 1588": "different, Kuluu draws a red figure the reference does not (w7r7.34, w7r7.18)",
+  "411 riz 1600": "different, white blade polygon (w7r7.33), nameplate (w7r7.18)",
+  "420 peng 1724": "matched, nameplate (w7r7.18)",
+  "20 cats 28": "model matched; death different, no death clip (w7r7.45, w7r7.18)",
+  "31 yuka 56": "different, Kuluu draws grey chevron plates the reference does not (w7r7.34)",
+  "32 lion 60": "matched (wlk0 against idl0, same pose), nameplate (w7r7.18)",
+  "34 cum 62": "matched, nameplate (w7r7.18)",
+  "35 sid 63": "matched (wlk0 against idl0, same pose), nameplate (w7r7.18)",
+  "39 e_de 67": "matched, nameplate (w7r7.18)",
+  "42 corn 70": "matched (wlk0 against idl0, same pose), nameplate (w7r7.18)",
+  "43 pre 71": "matched (wlk0 against idl0, same pose), nameplate (w7r7.18)"
+ },
+ "tier4_not_run": "single symbols after pre (aldo, blac, miko, vere, mogu ... through shan, runsheet groups 45 to 766), toum 26 groups, and sibling groups of every symbol run (siblings by skeleton, to run only if the first group draws a monster body)",
+ "notes": [
+  "Camera: a setPos 5 yalms from the mob put the Kuluu camera inside the avatar for komo (camera collision against the cavern wall); 12 yalms gave a clean frame but komo is not drawn by either client at that range.",
+  "The reference death12 frame shows the corpse of empt 2461 still drawn; Kuluu removes it before death9.",
+  "Five groups (kasa, hina, map2, auto, yuka) plus saku, komo and maou add to the Kuluu-draws-scenery class on kuluu-next-w7r7.34: models the reference reduces to a speck."
+ ],
+ "unscored": {
+  "chase-in": "synmob attacks at once",
+  "forced skill": "not run",
+  "random attack choice": "at* clip choice varies between clients over few samples and is not scored",
+  "nameplate": "checked at full size on frames death6 to death12"
+ },
+ "cleanup": "!synmob off sent; /shutdown on the reference; own Kuluu PID 57818 and stale run-reference wrapper 35190 stopped and confirmed exited; local slot 1 lock, reference-port 54379 and keydrive 9679 leases and the host reservation released at hand-back"
+}
