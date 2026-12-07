@@ -1927,12 +1927,11 @@
   {
    "family": "npc",
    "scenario": "Chocobo raising: naming flow word lists and completion",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.7.8",
-   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-naming-flow (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded); docs/retrial-ec11-w21-logwindow-chocobo-naming-paired-observations-20261205.json; docs/retrial-ec11-w24-chocobo-naming-wordlist-header-20261205.json",
+   "evidence": "docs/chocobo-raising-paired-observations-20261202.json chocobo-naming-flow (survey-e1c4-zz33 752702d9; xi-trial, pin 4cb22de, game 30261102_0, baseline; Kuluu exe sha256 07d19455 built 2026-12-01, source commit unrecorded); docs/retrial-ec11-w21-logwindow-chocobo-naming-paired-observations-20261205.json; docs/retrial-ec11-w24-chocobo-naming-wordlist-header-20261205.json | docs/pair-batch-impl-pair-w240-paired-observations-20261206.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Word-list part matched 2026-12-05 (Kuluu main c08715d4 vs stored reference w17): title Choose a word.(???), rows Ace/Air/Aki, /logout refused with You cannot use that command at this time. Row stays different: naming completion is unpaired, and the Hear-the-report menu and chick model still differ."
+   "reason": "Paired 2026-12-06 (impl-pair-w240, same local slot, reference live): Hear-the-report menu, Are you sure?, trainer menu, category lists, Choose a word.(Ace) header, Ace Air? Yes! confirm and the new-name line all match. The chick model difference stays on its own row."
   },
   {
    "family": "npc",

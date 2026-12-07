@@ -963,11 +963,20 @@
   {
    "family": "combat",
    "scenario": "Brown casket: opening the combination number input",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.7",
-   "evidence": "docs/casket-number-input-paired-observations-20261206.json",
-   "reason_class": "undecided",
-   "reason": "Paired 2026-12-06 (Kuluu 6ed0004c plus a local startup fix): Enter number: opens; wrong 30 gives the same greater-than-30 hunch; Escape consumes no attempt; 47 gives the succeeded-in-opening line and the same item-list prompt. Presentation differs: the reference draws a one-line lower-left bar with the chat log hidden, Kuluu a centred panel with a send/cancel hint that also logs the prompt as a chat line. Separate defects: after a wrong number the Kuluu camera pitch jumps near top-down and the target is lost; HEAD panics at startup with a schedule cycle from b590a4d8.",
+   "evidence": "docs/casket-number-input-paired-observations-20261206.json | docs/pair-batch-impl-pair-w240-paired-observations-20261206.json",
+   "reason": "Paired 2026-12-06 (impl-pair-w240, baseline menu profile, current main): Enter number: opens as a one-line lower-left bar with the chat log hidden and the prompt not logged, wrong number gives the greater-than hunch line, no Cutscene error. Reference half stored (docs/casket-number-input-paired-observations-20261206.json). Camera defect after a wrong number has its own row.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Brown casket: after a wrong number the camera and target stay as they were",
+   "status": "different",
+   "bead": "kuluu-next-yxn4.105",
+   "evidence": "docs/pair-batch-impl-pair-w240-paired-observations-20261206.json; docs/casket-number-input-paired-observations-20261206.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference keeps camera and target after a wrong number. Kuluu camera pitch jumps to 1.32 rad (top-down) and the target is lost; reproduced again 2026-12-06 on current main.",
    "identity": "november"
   },
   {

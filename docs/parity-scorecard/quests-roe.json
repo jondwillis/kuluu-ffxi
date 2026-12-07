@@ -276,12 +276,12 @@
   {
    "family": "quests-roe",
    "scenario": "Vana'Bout: fixed VBD row (Domain Invasion) opens no removal prompt (synthetic provider, not LSB-produced behaviour)",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-f6s0.21.4.4",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json vanabout-detail-removal (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a) | docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json vanabout-detail-removal (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a) | docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json | docs/pair-batch-impl-pair-w240-paired-observations-20261206.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-06 (implement-7bb2-p2): reference Enter on Domain Invasion (VBD) opens the detail (1/80, 20 plaudits, 500 Spa. 2500 EXP) with no Remove prompt. Kuluu half NOT RUN: startup panic at HEAD (bevy Update schedule cycle through the Vana'Bout removal systems)."
+   "reason": "Paired 2026-12-06 (impl-pair-w240, main tree through 1e20a9c46): Kuluu Enter on Domain Invasion (VBD) opens nothing; reference opens a detail (1/80, 20 plaudits, 500 Spa. 2500 EXP) with no prompt and Escape returns."
   },
   {
    "family": "quests-roe",
@@ -298,10 +298,10 @@
    "scenario": "Vana'Bout remove objective: full Yes hold sends c2s 0x10D and the list rebuilds without the slot (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-v9hf",
-   "evidence": "docs/lock-ak76-skipped-members-survey-67d9-p106-20261205.json | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 7981cfd6 tree, binary includes the Vana'Bout list commits), survey-67d9-p106 2026-12-05",
+   "evidence": "docs/lock-ak76-skipped-members-survey-67d9-p106-20261205.json | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 7981cfd6 tree, binary includes the Vana'Bout list commits), survey-67d9-p106 2026-12-05 | docs/pair-batch-impl-pair-w240-paired-observations-20261206.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Re-walked with the Kuluu Quests window now present. Reference: Enter on the first Vana'Bout row opens the detail pane, a second Enter the 'Deselecting the objective will clear your progress. Select and hold Yes to proceed.' prompt, and a 4 s hold on Yes returns a list rebuilt without the slot (c2s 0x10D recorded by w10). Kuluu: Enter on the row does nothing (no detail, no prompt, no hold, no 0x10D). The injected -removed-slot43 0x111 rebuilds the Kuluu list without 'Thanks and Come Again! (VB)' identically to the reference."
+   "reason": "Re-walked with the Kuluu Quests window now present. Reference: Enter on the first Vana'Bout row opens the detail pane, a second Enter the 'Deselecting the objective will clear your progress. Select and hold Yes to proceed.' prompt, and a 4 s hold on Yes returns a list rebuilt without the slot (c2s 0x10D recorded by w10). Kuluu: Enter on the row does nothing (no detail, no prompt, no hold, no 0x10D). The injected -removed-slot43 0x111 rebuilds the Kuluu list without 'Thanks and Come Again! (VB)' identically to the reference. Re-trial 2026-12-06 (impl-pair-w240): Kuluu full hold on slot 43 sends c2s 0x10D with the reference byte form (0d05 seq ab0b0000) and slot 44 sends nothing; list rebuild on s2c 0x111 not run, row stays unmatched. One earlier set of three holds on another build of the same source showed no packet (unexplained)."
   },
   {
    "family": "quests-roe",
@@ -334,11 +334,21 @@
    "family": "quests-roe",
    "scenario": "Vana'Bout slot 44 detail: completable row 2/1, Special Reward 30 plaudits, Remove objective Yes/No with cursor on Yes (synthetic provider (not LSB-produced behaviour))",
    "status": "different",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed); docs/survey-131d-w107-landed-checks-20261205.json#vanabout | docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json",
-   "reason": "Re-trial 2026-12-06 (implement-7bb2-p2, local server slot 0, synthetic provider (not LSB-produced behaviour), ref 4cb22de1 baseline game 30261102_0): reference slot 44 detail repeated (2/1, Special Reward 30 plaudits, 1000 Spa. 5000 EXP, Not Repeatable, Remove objective? cursor Yes) and the detail replaces the list in its panel. Kuluu half NOT RUN: clients at main HEAD 6ed0004c and f97f6b02 (b590a4d8) panic at startup with a bevy Update schedule cycle through the Vana'Bout removal systems (Effects and Providers sets). Row stays different until Kuluu starts and is paired.",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed); docs/survey-131d-w107-landed-checks-20261205.json#vanabout | docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json | docs/pair-batch-impl-pair-w240-paired-observations-20261206.json",
+   "reason": "Paired 2026-12-06 (impl-pair-w240): detail text, Number Required 2/1, rewards line and Remove objective? Yes/No with cursor on Yes match the recorded reference. One difference: the inline star icon in the description prints as two empty glyph boxes in Kuluu.",
    "identity": "november",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.21.4.4"
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Vana'Bout hold prompt: No returns to the Remove objective? Yes/No prompt with the detail kept (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.21.4.7",
+   "evidence": "docs/pair-batch-impl-pair-w240-paired-observations-20261206.json; docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Enter on No in the hold prompt returns to Remove objective? with cursor Yes and the detail kept. Kuluu closes the detail and returns to the objective list (paired 2026-12-06).",
+   "identity": "november"
   },
   {
    "family": "quests-roe",

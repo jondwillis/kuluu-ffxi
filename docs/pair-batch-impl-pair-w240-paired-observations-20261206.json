@@ -1,0 +1,66 @@
+{
+ "worker": "impl-pair-w240",
+ "date": "2026-12-06",
+ "beads": ["kuluu-next-f6s0.27.7.8", "kuluu-next-f6s0.27.7.4", "kuluu-next-f6s0.21.4.7", "kuluu-next-f6s0.21.4.8", "kuluu-next-yxn4.7"],
+ "identity": {
+  "kuluu": "main HEAD bd43bb096 tree (commits through 1e20a9c46 incl. 0124d0081, 76a9ca445), debug build target/idx-pool-1/debug/kuluu, baseline menu profile, 15 FPS cap, 2560x1440 capture; sha256 prefix 170b82c0f5598741 (first build). Scenario 2 first walk ran on that build. A second build with two temporary tracing::warn lines in vanabout_removal.rs was used for the 0x10D check (lines reverted, not committed); the final clean rebuild was used for scenarios 1 and 3.",
+  "reference": "pin 4cb22de, game 30261102_0, baseline profile, build/reference-november, 1280x720, char Surveythrr (charid 13), live for scenario 1 only",
+  "server": "local lock slot 1 (copy of the trial database, synthetic provider, not LSB-produced beyond stock scripts). Accounts svref1111-like pair sv3ref1114/sv3nat1114 (chars 13 and 14). Slot 1 was released and re-acquired once (fresh database) after a stale session blocked the relogin.",
+  "game_dat_install": "build/game-installs/30261102_0"
+ },
+ "scenario_1_chocobo_naming_event_823": {
+  "fixture": "UPDATE char_inventory SET itemId=2312 slot 30 for charids 13 and 14 (offline); !gotoid 17719570; reference trade via scripts/reference_trade.py --index 274 --slot 29; Kuluu agent npc_trade offer [[30,1]]; UPDATE char_chocobos SET created=created - interval 4 day for both; talk.",
+  "steps_matched": [
+   "'Hello, <name>. I have some information to relay to you regarding your egg.' then 'Hear the report?' with rows 'Hear a detailed report.', 'Hear a brief report.', 'Skip the report.' (earlier w17/w24 difference: Kuluu skipped this menu; now matches)",
+   "Skip the report -> 'Are you sure?' Yes/No, cursor on No on both",
+   "Yes -> trainer menu 'What would you like to do?' (Ask about chocobo's condition. / Care for your chocobo. / Set up a care schedule.), 'One moment please...' line",
+   "Name your chocobo (Down x3, Enter): 'The time has come to name your chocobo! I wonder what kind of name you will choose...'",
+   "first-name category list, 3-letter words, Ace; last-name category list 'Choose a word category (last name).' 1/2/3-letter words",
+   "last-name word list title 'Choose a word.(Ace)' with rows Ace, Air, Aki (cursor Air)",
+   "confirm 'Is this name okay?' with rows 'Ace Air? Yes!' and 'On second thought...' cursor on the second row on both",
+   "Yes -> 'Hantileon : Your chocobo seems to like its new name!' on both"
+  ],
+  "still_different": [
+   "Scene model: reference shows the chick; Kuluu frames an adult-size chocobo at leg height (npc.json row 'Chocobo raising: egg and chick scene model', unchanged).",
+   "Kuluu keeps the earlier Hantileon lines in the chat log box; the reference log box shows only the last line. Log presentation, not event content."
+  ],
+  "lighting_hour": "Event 823 scene mean luma at the confirm frame: reference 26.2, Kuluu 26.1 (frames n4). Both interiors are dark. The HUD clock is hidden during the event, so no clock readback was taken inside the event: the lighting-hour acceptance is supported by luma only, not a clock-vs-scene check. Outside the event the Kuluu HUD clock read 11:23 and the reference 9:54 at different instants.",
+  "server_state_after": "char_chocobos for charids 13 and 14 both kept first_name and last_name Chocobo/Chocobo and stage 2 on both sides, so the server row is the same for both.",
+  "exit": "Kuluu cannot log out inside the trainer menu (event open); stopped by SIGTERM to its own PID. Local slot reset by lock release.",
+  "artifacts_ignored_scratch": "build/impl-pair-w240/{ra*,ka*,kb*,sk1,h1,n1-n6}_*.png"
+ },
+ "scenario_2_vanabout": {
+  "fixture": "!inject synthetic/roe-plaudits-0x110.bin then synthetic/roe-activelog-0x111-slots-43-62.bin (local slot 1, Surveythrn charid 14, Valkurm Dunes); numpad- Right Down Enter, Down x4 Enter. KULUU_TRACE_OUT_IDS=0x10D with RUST_LOG=warn,map_packet=trace.",
+  "kuluu_observations": {
+   "slot44_detail": "Enter on 'Here We Go Again (VB)': detail in the list's panel with text, 'Number Required 2/1', 'Rewards: (Not Repeatable) 1000 Spa. 5000 EXP', 'Remove objective?' Yes/No with cursor on Yes. Equals the recorded reference text and order. The inline star icon of the description prints as two empty glyph boxes in Kuluu ('from [][]Return to Delkfutt's Tower'); the reference prints the star glyph.",
+   "slot43_detail": "'Thanks and Come Again! (VB)' 1/3, 25 plaudits, same prompt with cursor on Yes.",
+   "hold_prompt_open": "Enter on Yes: 'Deselecting the objective will clear your progress. Select and hold Yes to proceed.' with a gauge bar and Yes/No, cursor opens on No, Left moves it to Yes (same as the reference first frame).",
+   "no_on_hold_prompt": "Enter on No in the hold prompt closes the detail and returns to the objective LIST. Reference: returns to the 'Remove objective?' Yes/No prompt (cursor Yes) with the detail kept. DIFFERENT.",
+   "vbd_row": "Enter on 'Domain Invasion (VBD)' opens nothing in Kuluu. Reference: detail (1/80, 20 plaudits, 500 Spa. 2500 EXP) with no prompt, Escape returns. DIFFERENT.",
+   "slot43_full_hold": "Hold Enter on Yes for 3.5 to 4 s, three runs on the instrumented build: hold completes at 2.611 to 2.618 s (reference about 2.6 s) and the client sends c2s 0x10D. Bytes seen: 0d05a100ab0b0000, 0d054601ab0b0000. Layout equals the reference 0d05d205ab0b0000: u16 id|size<<9 = 0x050d, u16 sequence, u32 objective id 0x0BAB (2987). Only the sequence word differs, as expected.",
+   "slot44_full_hold": "Full 4 s hold on slot 44 (2/1): hold completes, detail closes, NO c2s 0x10D. Matches the reference no-send rule.",
+   "not_reproduced": "Three earlier full holds on slot 43 on the first (non-instrumented) build of the same source showed the detail closing but no 0x10D in the trace; the instrumented build sent it 3 of 3. Cause not found. The clean rebuild was not re-walked for scenario 2 (the client was kept for scenarios 1 and 3), so the unexplained no-send is open and the send is not yet confirmed on a clean binary."
+  },
+  "rows": {
+   "slot 44 detail": "different (star glyph boxes) needs-fix",
+   "VBD row opens no removal prompt": "different needs-fix: reference opens a prompt-less detail, Kuluu opens nothing",
+   "full hold sends c2s 0x10D": "partly matched (bytes and no-send rule); list rebuild on s2c 0x111 not run, so the row stays unmatched",
+   "400 ms hold on Yes": "not run on Yes (the 0.4 s hold was taken with the cursor on No), row unchanged"
+  }
+ },
+ "scenario_3_casket_number_input": {
+  "fixture": "East Ronfaure zone 101, local slot 1, Treasure_Casket id 17191481 staged with eleven short !exec lines (the per-line limit is 115 bytes and exec globals do not persist): resetLocalVars, PARTYID leader id, MOBLVL 20, ATTEMPTS 5, CORRECT_NUM 47, LOCKED 1, LOOT_TYPE 2, HINTS_TABLE 1234567, SPAWNSTATUS 1, SPAWNTIME now, setPos beside the player, model 966. Script: build/impl-pair-w240/stage.sh (ignored scratch).",
+  "kuluu_observations": {
+   "presentation_baseline": "After the 10-99 line, Enter opens a one-line input bar 'Enter number:' with an underscore cursor at the lower left, chat log hidden, prompt not logged, no hint text. Matches the recorded reference (one-line lower-left bar, log hidden, November frames ref1/k22.png and k23.png).",
+   "wrong_30": "Log line \"You have a hunch that the lock's combination is greater than 30.\" Event ends. Camera pitch jumps to 1.32 rad (top-down) and the target is lost (kuluu-next-yxn4.105 still reproduces at this build).",
+   "after_wrong_number": "A later camera_view.py request and a hung one-shot camera socket call left the client in a state where the character climbed (server pos_y rose to 6292) until the client was stopped. Cause unknown: likely my camera requests on a top-down camera. Not claimed as a Kuluu defect. A second wrong number, Pilgrim Moogle 2001 and the Chocobet quill were not reached."
+  },
+  "reference": "stored reference half only (docs/casket-number-input-paired-observations-20261206.json): bar, 30 -> greater-than hint, Escape, 47 -> succeeded. A reference run in this batch quit by itself while staging (log '[recomp] quit' after a chat line), so no new reference casket evidence.",
+  "rows": {
+   "Brown casket: opening the combination number input": "matched (bar opens, same lower-left one-line presentation, no Cutscene error, hint and success lines)",
+   "Casket wrong number: camera and target kept": "different needs-fix (new row, kuluu-next-yxn4.105)"
+  },
+  "not_run": ["second wrong number", "attempt exhaustion", "Pilgrim Moogle event 2001 exchange quantity", "Chocobet quill entry", "Escape and expiry on a clean binary"]
+ },
+ "cleanup": "Kuluu stopped by /shutdown or SIGTERM to its own PID; local slot 1 released (database reset); build, account, port leases released; host reservation released. Stale accounts_sessions rows 1010 and 1011 were deleted once after the processes exited (the relogin then still failed with 'no session or pending session', so the slot was released and re-acquired; the stale-row delete is not a safe recovery)."
+}
