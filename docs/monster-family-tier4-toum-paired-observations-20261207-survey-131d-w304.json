@@ -1,0 +1,73 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.34",
+  "kuluu-next-w7r7.39",
+  "kuluu-next-w7r7.41",
+  "kuluu-next-w7r7.49"
+ ],
+ "actor": "survey-131d-w304",
+ "recorded": "2026-12-07",
+ "label": "synthetic provider via synmob (local slot 0; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, build/reference-november, control port 54400",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 59400",
+  "accounts": "local slot 0 accounts xssv3ref1114 (Surveythrr) and xssv3nat1114 (Surveythrn)"
+ },
+ "method": "Recipe of docs/monster-family-tier4-doubles-second-group-paired-observations-20261207-survey-131d-w302.json applied to the 26 tier 4 toum groups (models 52 to 3500; group 50 is tier 1 and not run): synmob model per group with --no-restart, both clients hopped 230 then 270, HP mod 30000, !synmob aggressive level 1 mob 2 yalms away, motion_trace.py on the mob id (ring 8192), 5 idle captures, setHP(0), 13 death captures to about 25 s. About 2.6 min per group. Same default camera on both sides.",
+ "counts": {
+  "groups": 26,
+  "model_rows_matched": 2,
+  "model_rows_different": 24,
+  "death_rows_matched": 7,
+  "death_rows_different": 19
+ },
+ "results": {
+  "toum 52": "model different (kuluu-next-w7r7.49); death matched | ref small arrow speck; Kuluu draws nothing (idl0 only); death: speck gone both, no plate seen",
+  "toum 53": "model different (kuluu-next-w7r7.41); death matched | ref speck; Kuluu draws large flat black quad with magenta and white arc (gone by death6)",
+  "toum 1316": "model different (kuluu-next-w7r7.49); death matched | ref arrow speck (plus a static white dot present in both); Kuluu no speck",
+  "toum 1336": "model different (kuluu-next-w7r7.49); death different (kuluu-next-w7r7.18) | ref arrow speck; Kuluu none; nameplate lingers in Kuluu",
+  "toum 1508": "model different (kuluu-next-w7r7.41); death different (kuluu-next-w7r7.12, kuluu-next-w7r7.18) | ref speck and orange glow orb; Kuluu small teal oval orb; orb and plate persist in Kuluu after death, ref gone",
+  "toum 1525": "model different (kuluu-next-w7r7.41, kuluu-next-w7r7.39); death different (kuluu-next-w7r7.12) | both purple flame; Kuluu spikier with dark wisps and a white flat quad top left; Kuluu flame persists dim at death6",
+  "toum 1916": "model different (kuluu-next-w7r7.41); death different (kuluu-next-w7r7.18) | both flame streaks (btl0); Kuluu much larger and brighter; body gone both; plate lingers",
+  "toum 2291": "model different (kuluu-next-w7r7.49); death different (kuluu-next-w7r7.18) | ref speck; Kuluu none; btl0 both; plate lingers",
+  "toum 2292": "model different (kuluu-next-w7r7.49); death different (kuluu-next-w7r7.18) | ref speck and plate; Kuluu plate only no body; plate lingers",
+  "toum 2293": "model different (kuluu-next-w7r7.49); death different (kuluu-next-w7r7.18) | ref speck and plate; Kuluu plate only no body; plate lingers",
+  "toum 2300": "model different (kuluu-next-w7r7.34); death matched | ref small arrow speck plus dot; Kuluu draws a grey rock with white lump (scenery) until death6",
+  "toum 2315": "model matched; death different (kuluu-next-w7r7.12, kuluu-next-w7r7.18) | both draw a yellow lightning bar with plate; Kuluu bar and plate persist after death while the ref bar is gone by death6",
+  "toum 2318": "model different (kuluu-next-w7r7.41, kuluu-next-w7r7.39); death different (kuluu-next-w7r7.12) | ref blue whirlwind with blue ground pool; Kuluu whiter whirl with tall white beam and black flat quad; Kuluu whirl persists at death6, ref gone",
+  "toum 2342": "model different (kuluu-next-w7r7.41); death different (kuluu-next-w7r7.12, kuluu-next-w7r7.18) | both draw a red sigil and ember orb; Kuluu brighter additive and larger; sigil and orb persist at death6, ref gone",
+  "toum 2357": "model different (kuluu-next-w7r7.41); death different (kuluu-next-w7r7.18) | both draw a blue starburst (btl0); Kuluu larger and brighter; body gone both; plate lingers in Kuluu",
+  "toum 2404": "model different (kuluu-next-w7r7.41); death different (kuluu-next-w7r7.12, kuluu-next-w7r7.18) | both draw a sigil with a green orb; ref yellow/blue/red coloured, Kuluu blown out white-pink additive; Kuluu sigil and orb persist at death6, ref gone",
+  "toum 2410": "model different (kuluu-next-w7r7.41, kuluu-next-w7r7.39); death different (kuluu-next-w7r7.12, kuluu-next-w7r7.18) | ref soft blue energy orb with vertical beam; Kuluu draws a large flat opaque blue striped quad with white core, persisting after death (ref gone by death6)",
+  "toum 2411": "model different (kuluu-next-w7r7.41, kuluu-next-w7r7.39); death different (kuluu-next-w7r7.12, kuluu-next-w7r7.18) | ref campfire: tripod poles, wood pile, flame and smoke; Kuluu flame glow and smoke only, no poles or wood; Kuluu fire and smoke persist at death6, ref gone",
+  "toum 2412": "model different (kuluu-next-w7r7.41, kuluu-next-w7r7.39); death different (kuluu-next-w7r7.12) | ref standing torch: pole, tripod legs and flame; Kuluu flame only, no pole; flame persists at death6, ref gone",
+  "toum 2413": "model different (kuluu-next-w7r7.49); death different (kuluu-next-w7r7.18) | ref draws a large grey wooden crate beside the mob spot plus a speck; Kuluu draws nothing but the plate; plate lingers",
+  "toum 2422": "model different (kuluu-next-w7r7.49); death matched | both draw green sparkles; ref also draws a small arrow speck, Kuluu none; death matched, no plate seen",
+  "toum 2448": "model different (kuluu-next-w7r7.49); death matched | ref arrow speck plus a small dot; Kuluu dot only, no speck; death matched",
+  "toum 2490": "model matched; death different (kuluu-next-w7r7.12) | same teal-black vortex with pink core in both (Kuluu slightly brighter); vortex persists at death6 in Kuluu, ref gone",
+  "toum 2491": "model different (kuluu-next-w7r7.41, kuluu-next-w7r7.39); death different (kuluu-next-w7r7.12) | ref soft white-cream glow orb; Kuluu orange-white starburst with a flat dark grey quad below; Kuluu glow persists at death6, ref gone",
+  "toum 2796": "model different (kuluu-next-w7r7.49); death different (kuluu-next-w7r7.18) | ref arrow speck and plate; Kuluu plate only no speck; plate lingers",
+  "toum 3500": "model different (kuluu-next-w7r7.49); death matched | ref arrow speck near the bottom edge; Kuluu none; no plate seen in either"
+ },
+ "patterns": {
+  "speck_only_in_reference": "52, 1316, 1336, 2291, 2292, 2293, 2422, 2448, 2796, 3500: reference draws a small orange arrow speck, Kuluu draws nothing (kuluu-next-w7r7.49, new); 2413 also (crate)",
+  "scenery_poles_missing": "2411 campfire and 2412 torch: Kuluu draws flame and smoke but not the poles or wood (w7r7.49)",
+  "effect_models_drawn_differently": "53, 1508, 1525, 1916, 2318, 2342, 2357, 2404, 2410, 2411, 2412, 2491: colour, scale, flat quads (w7r7.41, w7r7.39)",
+  "scenery_where_ref_shows_speck": "2300: grey rock (w7r7.34)",
+  "effects_persist_after_death": "1508, 1525, 2315, 2318, 2342, 2404, 2410, 2411, 2412, 2490, 2491 (w7r7.12); nameplate lingers on others (w7r7.18)"
+ },
+ "unscored": {
+  "chase-in": "synmob attacks at once",
+  "forced skill": "not run",
+  "random attack choice": "at* clip choice varies between clients over few samples and is not scored",
+  "nameplate": "checked on frames death6 to death12 where a plate was visible; groups 52, 53, 1316, 2300, 2422, 3500 place the mob near the bottom edge and no plate was visible in either client"
+ },
+ "notes": [
+  "Reference records no clip start for most groups (mob shows a speck); Kuluu plays idl0 or btl0.",
+  "Group 50 (tier 1, fixture apollyon Pummelers) is not part of this run."
+ ]
+}
