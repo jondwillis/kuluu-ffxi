@@ -12,6 +12,7 @@ pub mod chat_input;
 pub mod chat_log_settings;
 pub mod chat_mode_label;
 pub mod chat_panel;
+pub mod speaker_panel;
 pub mod log_view;
 pub mod check_view;
 pub mod chrome;

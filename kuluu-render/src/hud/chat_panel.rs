@@ -113,6 +113,7 @@ impl Plugin for ChatPanelPlugin {
             .init_resource::<ChatScrollAccum>()
             .init_resource::<BattleScrollAccum>()
             .init_resource::<DebugScrollAccum>()
+            .init_resource::<super::speaker_panel::SpeakerHolds>()
             .add_systems(
                 bevy::app::PreUpdate,
                 // Claim the wheel over the log before the camera zoom spends it.
@@ -132,6 +133,13 @@ impl Plugin for ChatPanelPlugin {
                     update_chat_tab_visuals_system,
                     apply_chat_layout.before(update_chat_panel),
                     update_chat_panel,
+                    (
+                        super::speaker_panel::follow_speaker_holds,
+                        super::speaker_panel::update_speaker_panel,
+                        super::speaker_panel::present_speaker_panel,
+                    )
+                        .chain()
+                        .before(update_chat_panel),
                 ),
             );
     }
@@ -732,6 +740,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
             ChatPanel { kind },
             crate::hud::chrome::PanelChrome::PLAIN,
             ChatPanelDecay::default(),
+            super::speaker_panel::SpeakerPanel::default(),
             RelativeCursorPosition::default(),
             Node {
                 width: Val::Percent(100.0),
@@ -757,6 +766,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
             Visibility::Hidden,
         ))
         .with_children(|p| {
+            super::speaker_panel::spawn_frame(p);
             for slot in 0..EXPANDED_ROWS {
                 p.spawn((
                     ChatRow { slot },
@@ -813,6 +823,7 @@ pub fn update_chat_panel(
         &mut Visibility,
         &RelativeCursorPosition,
         &Children,
+        &super::speaker_panel::SpeakerPanel,
     )>,
     mut rows: Query<
         (
@@ -870,7 +881,7 @@ pub fn update_chat_panel(
 
     let mut all = refill.then(|| rendered_chat(&state));
 
-    for (panel, mut border, mut node, mut decay, mut visibility, rel_cursor, panel_children) in
+    for (panel, mut border, mut node, mut decay, mut visibility, rel_cursor, panel_children, speaker) in
         &mut panel_q
     {
         let scroll_offset = match panel.kind {
@@ -908,7 +919,9 @@ pub fn update_chat_panel(
         let view = log.panel_view(panel.kind, graphics.chat_layout);
         let compact_height_limit =
             height_limit.clamp(0.0, panel_max_height_px(view.settings.max_lines));
-        let compact_limit = compact_height_limit - PANEL_CHROME_PX;
+        // Pinned speaker rows take their height from the log rows.
+        let speaker_px = if chat_expanded { 0.0 } else { speaker.reserved_px };
+        let compact_limit = compact_height_limit - PANEL_CHROME_PX - speaker_px;
         let mut cap = row_px
             .iter()
             .scan(0.0, |used, h| {
@@ -970,7 +983,7 @@ pub fn update_chat_panel(
         } else if chat_expanded {
             PANEL_EXPANDED_HEIGHT_PX.min(height_limit)
         } else {
-            (PANEL_CHROME_PX + rows_h).min(compact_height_limit)
+            (PANEL_CHROME_PX + rows_h + speaker_px).min(compact_height_limit)
         };
         let want_h = Val::Px(target_h);
         if node.height != want_h {
@@ -981,7 +994,7 @@ pub fn update_chat_panel(
         // idle hide: a new line shows it and it idles out again.
         let want_visibility = if region_map_covers_log || input_bar_open {
             Visibility::Hidden
-        } else if chat_expanded || decay.drawn_lines > 0.0 {
+        } else if chat_expanded || decay.drawn_lines > 0.0 || speaker_px > 0.0 {
             Visibility::Inherited
         } else {
             Visibility::Hidden
@@ -1090,7 +1103,7 @@ pub fn update_chat_panel(
 }
 
 /// Writes `segments` into the body's span children and spawns the missing ones.
-fn sync_row_spans(
+pub(crate) fn sync_row_spans(
     commands: &mut Commands,
     body_child: Entity,
     span_children: Option<&Children>,
@@ -1309,7 +1322,7 @@ fn continuation_indent_px(line: &ChatLine) -> f32 {
 /// whatever the line's channel (docs/option-command-observations.json).
 const STAMP_COLOR: Color = ECHO_TEXT_COLOR;
 
-fn line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(String, Color)> {
+pub(crate) fn line_runs(l: &ChatLine, palette: Option<&ChatPalette>) -> Vec<(String, Color)> {
     let runs = unstamped_line_runs(l, palette);
     if l.stamp.is_empty() {
         return runs;
