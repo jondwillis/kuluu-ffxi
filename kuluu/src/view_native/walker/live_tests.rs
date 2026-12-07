@@ -2275,10 +2275,12 @@ fn north_san_doria_idle_platform_seed_falls_to_the_lower_floor() {
     );
 }
 
-/// Recorded placement rows on the zone 231 platform: a stall of about 0.144 s is one update, then
-/// 30 Hz. The reference rows are 2.1992, 1.9532, 2.0, 2.0. They then leave the platform to 0.0 and
-/// the 0.3008 lip on the first update after the elevated frame delta ends; that step is not
-/// replayed here because the solver holds 2.0 at that update.
+/// Recorded placement rows on the zone 231 platform (research capture of three reference runs): a
+/// stall of about 0.144 s is one update, then 30 Hz. Published heights are 2.1992, 1.9532, 2.0,
+/// 2.0, then about 0.0 with x and y unchanged, then the actor is pushed to (32.6559, 6.5807) and
+/// falls 1.3183, 1.154, 0.908, 0.5803 to the 0.3008 lip. The 0.0 row is the placement ground
+/// probe: only the 0.0 floor lies under the pushed centre, and the next query runs from the
+/// stored 2.0 height to it.
 #[test]
 fn north_san_doria_platform_placement_stall_replays_the_trial_rows() {
     use super::terrain_policy::{step as policy_step, TerrainPolicy};
@@ -2288,8 +2290,8 @@ fn north_san_doria_platform_placement_stall_replays_the_trial_rows() {
     let geom = zone_collision(&root, 231);
     let mut state = Walker::default();
     let mut at = (31.8, 6.4, -2.0);
-    let mut heights = vec![];
-    for tick in 0..4 {
+    let mut rows = vec![];
+    for tick in 0..12 {
         let dt = if tick == 0 { 0.144 } else { 1.0 / 30.0 };
         let res = policy_step(
             TerrainPolicy::Reference,
@@ -2307,10 +2309,30 @@ fn north_san_doria_platform_placement_stall_replays_the_trial_rows() {
             true,
         );
         at = (at.0 + res.dx, at.1 + res.dy, res.feet_z);
-        heights.push(-at.2);
+        rows.push((at.0, at.1, -at.2));
     }
-    for (got, want) in heights.iter().zip([2.1992, 1.9532, 2.0, 2.0]) {
-        assert!((got - want).abs() < 0.002, "{heights:?}");
+    let want = [
+        (32.4349, 6.3597, 2.1992),
+        (32.4349, 6.3597, 1.9532),
+        (32.4349, 6.3597, 2.0),
+        (32.4349, 6.3597, 2.0),
+        (32.4349, 6.3597, 0.0),
+        (32.6559, 6.5807, 1.3183),
+        (32.6559, 6.5807, 1.154),
+        (32.6559, 6.5807, 0.908),
+        (32.6559, 6.5807, 0.5803),
+        (32.6559, 6.5807, 0.3008),
+    ];
+    for (got, want) in rows.iter().zip(want) {
+        assert!(
+            (got.0 - want.0).abs() < 0.002
+                && (got.1 - want.1).abs() < 0.002
+                && (got.2 - want.2).abs() < 0.002,
+            "{rows:?}"
+        );
+    }
+    for got in &rows[10..] {
+        assert!((got.2 - 0.3008).abs() < 0.002, "{rows:?}");
     }
 }
 
