@@ -174,11 +174,19 @@ pub struct EventTrigger {
 /// The low bits of an entity id are its index in the zone's actor table.
 const ACTOR_INDEX_MASK: u32 = 0x03FF;
 
-/// The prompt of an event text-input bar. The pinned reference selects a
-/// fixed string by window type 1 to 5 and shows 'Enter number:' for the
-/// casket combination lock and the exchange quantity; no other type's string
-/// is recorded, so every type shows this one.
-const TEXT_INPUT_PROMPT: &str = "Enter number:";
+/// The prompt of an event text-input bar, chosen by window type. The pinned
+/// reference shows a different label for each of types 1 to 5 (the Chocobet
+/// counter passes type 1; the casket, exchange and furnace events pass 2).
+/// Other types show 'Enter number:' here; the reference draws no table label
+/// for them.
+fn text_input_prompt(kind: i32) -> &'static str {
+    match kind {
+        1 | 3 => "Enter quill amount:",
+        4 => "Enter password:",
+        5 => "Enter name:",
+        _ => "Enter number:",
+    }
+}
 
 pub struct DialogSession {
     /// Clearing or replacing an event invalidates every prepared batch from its previous generation.
@@ -582,8 +590,8 @@ impl DialogSession {
                     reason: UndriveableReason::StoppedOnOpcode,
                 }
             }
-            DialogStep::TextInput(_) => {
-                let dialog = text_input_dialog(&active, runner.cancel_armed());
+            DialogStep::TextInput(input) => {
+                let dialog = text_input_dialog(&active, runner.cancel_armed(), input.kind);
                 self.text_input_open = true;
                 self.runner = Some(runner);
                 self.active = Some(active);
@@ -1000,9 +1008,9 @@ impl DialogSession {
                 final_position,
                 error: None,
             },
-            DialogStep::TextInput(_) => {
+            DialogStep::TextInput(input) => {
                 self.text_input_open = true;
-                Advance::Frame(text_input_dialog(active, runner.cancel_armed()))
+                Advance::Frame(text_input_dialog(active, runner.cancel_armed(), input.kind))
             }
             DialogStep::Stopped(op) => {
                 tracing::warn!(
@@ -2335,14 +2343,14 @@ fn resolve_fishing(
 
 /// The frame for an open text-input window: no choice rows, and the viewer
 /// answers with `AgentCommand::TextInput`.
-fn text_input_dialog(active: &ActiveEvent, cancel_armed: bool) -> DialogState {
+fn text_input_dialog(active: &ActiveEvent, cancel_armed: bool, kind: i32) -> DialogState {
     DialogState {
         event_id: active.agent_event_id,
         npc_id: active.unique_no,
         npc_name: active.npc_name.clone(),
         act_index: active.act_index,
         event_para: active.event_id,
-        prompt: Some(TEXT_INPUT_PROMPT.to_string()),
+        prompt: Some(text_input_prompt(kind).to_string()),
         text_entry: true,
         cancel_armed,
         ..DialogState::default()
@@ -7082,5 +7090,18 @@ mod home_point_menu_tests {
         let (question, rows, _) = settings.last().unwrap();
         assert_eq!(question, "Which setting would you like?");
         assert_eq!(rows, &["Select by region.", "Select by expansion."]);
+    }
+}
+
+#[cfg(test)]
+mod text_input_prompt_tests {
+    use super::text_input_prompt;
+
+    #[test]
+    fn prompt_follows_window_type() {
+        assert_eq!(text_input_prompt(1), "Enter quill amount:");
+        assert_eq!(text_input_prompt(2), "Enter number:");
+        assert_eq!(text_input_prompt(4), "Enter password:");
+        assert_eq!(text_input_prompt(5), "Enter name:");
     }
 }
