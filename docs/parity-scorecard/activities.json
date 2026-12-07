@@ -695,6 +695,33 @@
    "reason": "Reference plays chh0/chh1; Kuluu plays none.",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "activities",
+   "bead": "kuluu-next-7m8.9.17",
+   "identity": "november",
+   "scenario": "Fishing /fish with no rod in the ranged slot (Little Worm in ammo) at the West Ronfaure shore: refusal line",
+   "status": "matched",
+   "evidence": "docs/fishing-gate-menu-paired-observations-survey-131d-w301-20261207.json; docs/trial-goldens/fish-no-rod-refusal-w301.json",
+   "reason": "Both print \"You can't fish without a rod in your hands.\" and do not cast (reference chat line, Kuluu on-screen line; Kuluu chat_log does not retain it). (private local lock copy (xi-local slot 1, MacBookPro), survey-131d-w301, Kuluu 75da5925 gate writer)"
+  },
+  {
+   "family": "activities",
+   "bead": "kuluu-next-7m8.9.17",
+   "identity": "november",
+   "scenario": "Fishing: Commands menu at the shore with rod and Little Worm equipped has no Fish row (pages 1 and 2)",
+   "status": "matched",
+   "evidence": "docs/fishing-gate-menu-paired-observations-survey-131d-w301-20261207.json; docs/trial-goldens/fish-no-rod-refusal-w301.json",
+   "reason": "Both show Status..Map on page one and Missions..Log Out on page two; neither adds a Fish row at the water. Kuluu draws a 1/2 and 2/2 page title that the reference lacks (presentation, tracked on the menu rows). (private local lock copy (xi-local slot 1, MacBookPro), survey-131d-w301)"
+  },
+  {
+   "family": "activities",
+   "bead": "kuluu-next-7m8.9.17",
+   "identity": "november",
+   "scenario": "Fishing /fish with rod and Little Worm at the West Ronfaure shore: cast, bite, fight prompt text and lost catch",
+   "status": "matched",
+   "evidence": "docs/fishing-gate-menu-paired-observations-survey-131d-w301-20261207.json; docs/trial-goldens/fish-no-rod-refusal-w301.json",
+   "reason": "Both cast, both reach the bite ('Your keen angler's senses tell you that this is the pull of a moat carp!' or 'You have a bad feeling about this one.' by random catch), 'You don't know how much longer...' and 'You lost your catch.' with no input; Kuluu bait count fell 12->7 on the lost catch. The earlier single run in which Kuluu stayed at 'Waiting for a bite' (survey-131d-w297) did not reproduce in two casts (bite after about 15 s). (private local lock copy (xi-local slot 1, MacBookPro), survey-131d-w301)"
   }
  ]
 }

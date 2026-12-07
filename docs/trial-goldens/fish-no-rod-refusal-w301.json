@@ -1,0 +1,14 @@
+{
+ "name": "fish-no-rod-refusal-w301",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796642508,
+ "ref": {
+  "chat[-1].text": "You can't fish without a rod in your hands.1"
+ },
+ "ref_missing": []
+}
