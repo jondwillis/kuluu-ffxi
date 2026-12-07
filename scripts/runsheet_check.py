@@ -24,7 +24,7 @@ PATH = re.compile(r'\b((?:docs|scripts|artifacts)/[A-Za-z0-9_./*<>{}-]+)')
 SHARDED = {'docs/feature-census-gaps.json': 'docs/feature-census-gaps',
            'docs/parity-scorecard.json': 'docs/parity-scorecard'}
 # LSB server-tree folders: sheets cite them for overlays, but they live in the server checkout.
-SERVER_TREE = ('scripts/commands/', 'scripts/zones/', 'scripts/globals/', 'scripts/enum/',
+SERVER_TREE = ('scripts/commands', 'scripts/battlefields/', 'scripts/zones/', 'scripts/globals/', 'scripts/enum/',
                'scripts/mixins/', 'scripts/effects/', 'scripts/actions/', 'scripts/quests/', 'scripts/missions/')
 FIXTURE = re.compile(r'`([a-z0-9][a-z0-9_-]*-\d[a-z0-9_-]*)`')
 
