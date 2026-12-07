@@ -42,7 +42,27 @@
   "268 mido 992": "matched, neither draws",
   "269 hoso 993": "matched, neither draws",
   "282 ppos 1070": "matched, neither draws (Kuluu shows a nameplate at idle only)",
-  "283 prom 1071": "different, Kuluu draws giant armoured legs the reference does not (w7r7.34)"
+  "283 prom 1071": "different, Kuluu draws giant armoured legs the reference does not (w7r7.34)",
+  "286 baha 1074": "different, undecided (reference plays gh00/gh10 and the body sweeps near the player, Kuluu idl0 with the wing at the frame edge)",
+  "290 u_ge 1097": "different, Kuluu draws a stalactite strip the reference does not (w7r7.34)",
+  "305 socc 1160": "matched, nameplate (w7r7.18)",
+  "329 bas 1287": "different, effect-only model drawn differently (w7r7.41)",
+  "259 ork 977": "matched on the 10 yalm recapture (first 2 yalm capture had the body hidden behind the player in Kuluu)",
+  "336 kan- 1315": "different, Kuluu draws a figure and lamp post the reference does not (w7r7.34), nameplate (w7r7.18)",
+  "353 eass 1387": "different, Kuluu draws a banner frame the reference does not (w7r7.34); orb kept at death12 (w7r7.12)",
+  "354 earb 1388": "different, Kuluu draws a banner frame the reference does not (w7r7.34); orb kept at death12 (w7r7.12)",
+  "355 sasa 1390": "different, Kuluu draws a potted palm the reference does not (w7r7.34)",
+  "356 eve 1407": "matched, nameplate (w7r7.18)",
+  "357 jir 1415": "matched, nameplate (w7r7.18)",
+  "358 cum2 1420": "matched, nameplate (w7r7.18)",
+  "360 gilg 1423": "matched, nameplate (w7r7.18)",
+  "361 gra 1426": "matched, nameplate (w7r7.18)",
+  "368 pri 1446": "matched, nameplate (w7r7.18)",
+  "371 juno 1451": "matched, nameplate (w7r7.18)",
+  "373 mash 1455": "matched, neither draws",
+  "377 atl 1500": "different, Kuluu draws a banner stand the reference does not (w7r7.34)",
+  "379 chos 1502": "different, Kuluu draws a lantern, sign and banner the reference does not (w7r7.34), nameplate (w7r7.18)",
+  "383 porl 1506": "different, Kuluu draws a hanging lantern the reference does not (w7r7.34)"
  },
  "unscored": {
   "chase-in": "synmob attacks at once",
@@ -54,5 +74,5 @@
   "Models whose reference trace shows only wlk0 (or no clip start) against Kuluu idl0 are the same pose; the lone clip is a standing loop.",
   "Mobs that are NPC-like humanoids dominate the single symbols; no new mechanism was found beyond w7r7.18 (nameplate) and w7r7.34 (scenery)."
  ],
- "not_run": "remaining single symbols after prom 1071 (runsheet order), toum and doubles, siblings; ork 977 recapture pending"
+ "not_run": "remaining single symbols after porl 1506 (runsheet order, next maho 1507), toum and the 2-group symbols m_le to adam, siblings of every run symbol, tiers 5 and 6"
 }

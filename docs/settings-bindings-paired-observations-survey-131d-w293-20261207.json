@@ -1,0 +1,65 @@
+{
+ "worker": "survey-131d-w293",
+ "date": "2026-12-07",
+ "bead": "kuluu-next-f6s0.68",
+ "label": "local synthetic slot 2 (ephemeral server); local copies of leased pair svref1111/svnat1111 (Surveyref charid 9, Surveynat charid 10)",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de baseline via the patched clone /Users/jon/src/xi-ref-vpad (virtual-gamepad.patch), run-reference.py --virtual-gamepad --controller-trial-seed, control port 54393, keyboard size Full (character default)",
+  "kuluu": "target/debug/kuluu at repo HEAD 3aeafdc52, key-drive 59393. F-key party run: --keyboard Compact2. Sweep, ground target and pad runs: --keyboard Standard (Full) so both clients use Full",
+  "zones": "Bastok Mines (234) for the F-key and sweep runs; West Ronfaure (100, !pos -417 -48 346 100) for the ground target run"
+ },
+ "scratch": "build/survey-131d-w293/ (not committed): sweep.py, padshot.py, cap/",
+ "cases": [
+  {
+   "id": "fkeys-party-of-two",
+   "gap": "input: Fixed keyboard shortcuts outside Key Assignment: complete enumeration of chords and outcomes",
+   "inputs": "Party of the two characters (/pcmd add on the reference, /join on Kuluu), no target, Escape between keys, each of F1 to F12 pressed once and twice, target read back from the reference Target window (reference_target.py --read) and the Kuluu selected_entity query",
+   "reference": "F1 self; F2 the other member; F3-F6 nothing; F7 self; F8 the nearest NPC (Leonie); F9 the other party member; F10 Leonie; F11 and F12 nothing. A second press changed nothing.",
+   "kuluu": "F1 selected the Kuluu player (self) and F2 the other member (same as the reference by role); F3-F12 selected nothing.",
+   "outcome": "F1, F2, F3-F6, F11, F12 matched; F7, F8, F9, F10 different, needs-fix (kuluu-next-m3lx)",
+   "captures": "build/survey-131d-w293/cap/fk_f9_both.png fk_f10_both.png"
+  },
+  {
+   "id": "fixed-keys-chat",
+   "gap": "input: Fixed keyboard shortcuts outside Key Assignment: complete enumeration of chords and outcomes",
+   "inputs": "Full keyboard on both, solo no target, each key tapped, chat log read back before and 1.2 s after: F7 F8 F10 F11 F12 Shift+Tab Ctrl+Y Ctrl+Up Ctrl+Down Alt+Up Home End PageUp Insert Ctrl+D Ctrl+G Ctrl+N Ctrl+K Ctrl+O Numpad+",
+   "reference": "no new chat line for any key",
+   "kuluu": "no new chat line for any key",
+   "outcome": "matched on chat"
+  },
+  {
+   "id": "fixed-keys-camera",
+   "gap": "input: Fixed keyboard shortcuts outside Key Assignment: complete enumeration of chords and outcomes",
+   "inputs": "Full keyboard on both. Frames 4 s after Escape and 1.5 s after the key (320x180 grayscale mean absolute difference; idle noise 0.4 to 1.4), Kuluu chase yaw/pitch/distance and published pose read from world_input, reference pose from the player state.",
+   "reference": "Ctrl+Up, Ctrl+Down, Alt+Up change the view (frame difference 39 to 41; Ctrl+Up and Alt+Up raise the horizon, Ctrl+Down lowers it) and the view stays changed 3 s later. PageUp changes the view (21). Home after a camera swing with Left returns the camera behind the character. Ctrl+D turns the character about 0.2 rad and moves it about 0.6 yalm per tap (3 taps: heading -2.91, -2.68, -2.47). Numpad+ opens the log window. F7 F8 F10 F11 F12 Shift+Tab Ctrl+Y End Insert Ctrl+G Ctrl+N Ctrl+K Ctrl+O: no view change.",
+   "kuluu": "No key changes the chase yaw, pitch or distance (readback constant at -1.571, 0.362, 4.0), frame difference 0.5 to 0.9, and Ctrl+D does not move the character. Home after a Left camera swing (yaw -1.571 to -0.147) leaves yaw at -0.147. Numpad+ opens the log window (matches).",
+   "outcome": "Home camera reset, Ctrl+Up, Ctrl+Down, Alt+Up and PageUp camera effect, and Ctrl+D character turn all different, needs-fix (kuluu-next-f6s0.68). Caveat: Kuluu PageUp frame difference was 7 to 10 in the sweep with no readback change and unchanged frames on review.",
+   "captures": "build/survey-131d-w293/cap/g1.png g2.png g3.png g4.png gh.png"
+  },
+  {
+   "id": "ctrl-arrow-ground-target",
+   "gap": "input: Fixed keyboard shortcuts outside Key Assignment: complete enumeration of chords and outcomes",
+   "inputs": "GEO 99 on both (!changejob GEO 99, !addspell 798), West Ronfaure, /ma \"Geo-Regen\" <st> sent to both, Ctrl+Up held 0.6 s twice, Ctrl+Down once, frames after each",
+   "reference": "Sub-target cursor opens with a blue ground ring; the ring moves with Ctrl+Up and Ctrl+Down. Camera very close (characters overlap), so the ring is a thin line in the frames.",
+   "kuluu": "input_mode sub_target after the cast (the cast now enters the sub-target mode; the 2026-12-02 trial printed a command error). Ctrl+Up and Ctrl+Down: input_mode stays sub_target, chase pitch unchanged, no ground ring drawn.",
+   "outcome": "different, needs-fix (kuluu-next-f6s0.37.5)",
+   "captures": "build/survey-131d-w293/cap/gt1_both.png gg.png"
+  },
+  {
+   "id": "pad-screenshot",
+   "gap": "input: Gamepad: default button assignment of the 13 pad functions in play",
+   "inputs": "Virtual pad attached on both. Each of the 13 buttons pressed 0.4 s, 3 s settle, Escape twice between. Files watched: screenshot-N.png in the Kuluu working directory, the reference guest viewer tree (build/game-installs/PlayOnlineViewer, where guest pub/home/open/ScreenShots would appear), reference chat tail.",
+   "reference": "No image file and no chat line for any of the 13 buttons. Static: host/modern.c names pad function 25 as the tool's Take Screenshot and says this game opens its soft keyboard with it; no default button reaches it.",
+   "kuluu": "right_trigger (R1) wrote screenshot-N.png in the working directory on every press (screenshot-2.png this run). No other button did.",
+   "outcome": "different, undecided (kuluu-next-f6s0.68.4): Kuluu has a default screenshot button that the reference lacks."
+  },
+  {
+   "id": "pad-heal-readback",
+   "gap": "input: Gamepad: default button assignment of the 13 pad functions in play",
+   "inputs": "Check of Kuluu world_input for a player status field",
+   "outcome": "not paired: Kuluu still has no player status readback; waiting on kuluu-next-f6s0.68.9."
+  }
+ ],
+ "harness_notes": "The default reference lacks the virtual pad; run-reference.py needs --reference-root /Users/jon/src/xi-ref-vpad. Reference Keyboard Size is Full for the local-copy characters. Reference Config could not be reached by menu-goto (Kuluu only), so Kuluu was relaunched with --keyboard Standard instead. A Kuluu logout drops it from the party. Kuluu R1 screenshots overwrite or add screenshot-N.png in the repository root (untracked, not staged).",
+ "cleanup": "Reference stopped with reference_stop.py, Kuluu stopped by /shutdown and its PID, local slot 2, leases and host reservation released."
+}

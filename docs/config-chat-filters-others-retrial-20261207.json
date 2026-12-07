@@ -1,0 +1,19 @@
+{
+ "bead": "kuluu-next-fljh",
+ "actor": "retrial-fljh",
+ "date": "2026-12-07",
+ "host": "MacBookPro.lan",
+ "kind": "Kuluu half only. Reference half reused from docs/config-chat-filters-paired-observations-w78-20261203.json (pin 4cb22de, game 30261102_0, baseline profile).",
+ "kuluu": "target/debug/kuluu built 2026-12-06 22:18 from main after 98e61830 (modes 40 and 41 with ActorRelation), run-client minimal-ui, 15 FPS cap. Trialqk (Kuluu observer) and Trialqr (reference actor, level 99), shared xi-trial, South Gustaberg zone 107, not in a party.",
+ "method": "Filters set with the agent set_chat_filters command (low and high words), read back through the key-drive config query. The reference actor fought a mob with /attack. Drawn lines were read from key-drive screenshots of the log window every 2 s. Arrived lines came from the key-drive chat query, which is pre-filter.",
+ "results": {
+  "baseline_filters_off": "Third-party lines 'Trialqr hits the Huge Hornet', 'The Huge Hornet hits Trialqr' and 'Trialqr defeats' are drawn.",
+  "row_38_attacks_by_others_alone": "Hornet fight. Arrived: mode 40 'Trialqr hits the Huge Hornet' x2, mode 41 'The Huge Hornet misses Trialqr', mode 40 'The Huge Hornet hits Trialqr'. Drawn: the monster miss and the monster hit. The other player's hits were never drawn. Matches the reference. Matched.",
+  "row_41_damage_taken_by_others_alone": "Ding Bats fight. Arrived: 'Trialqr hits the Ding Bats' x2 and 'The Ding Bats hits Trialqr for 1 point' x2. Drawn: the other player's hit and defeat lines. The monster hits on the other player were never drawn. Matches the reference. Matched.",
+  "row_39_missed_attacks_by_others": "Not sampled. The level 99 reference actor never missed, and setMod ACC -900 produced no misses. No paired result.",
+  "row_40_attacks_evaded_by_others": "Not sampled. No monster miss on the other player occurred with row 40 ON. Targeting of wandering mobs failed ('Unable to see', 'out of range'). No paired result.",
+  "rows_12_13_36_37": "Not run. chat_filter.rs on main still has no consumer for modes 52 and 65, so the stored differences stand (own Provoke row 13, starts-casting rows 12 and 36, other player's Provoke row 37)."
+ },
+ "cleanup": "Filters restored to 0 and read back. Both clients ended with /shutdown. Kuluu PID 34372 and reference PID 43875 confirmed exited. An earlier reference launch (PID 35826) stopped with reference_stop.py because the agreement was not skipped; the account logged in again without error. Leases and host reservation released.",
+ "provisioning": "Pair tp17ref1207 and tp17nat1207 (Trialqr 72, Trialqk 73) was provisioned because no pair account had credentials on this host. docs/trial-characters.json holds the entries."
+}

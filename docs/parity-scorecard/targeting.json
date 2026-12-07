@@ -660,6 +660,35 @@
    "bead": "kuluu-next-f6s0.68.2",
    "reason_class": "needs-fix",
    "question": "Which candidates the reference lists for Cure <st> and in what order (distance, index or facing) is not isolated."
+  },
+  {
+   "scenario": "Party of two, no target: F3 to F6, F11 and F12 select nothing",
+   "status": "matched",
+   "bead": "kuluu-next-m3lx",
+   "reason": "Reference and Kuluu selected nothing on each key (F1 self and F2 the other member also agree by role).",
+   "family": "targeting",
+   "identity": "november",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json"
+  },
+  {
+   "scenario": "Party of two, no target: F7 selects self, F8 and F10 the nearest NPC, F9 the other party member",
+   "status": "different",
+   "bead": "kuluu-next-m3lx",
+   "reason_class": "needs-fix",
+   "reason": "Reference F7 selected the player, F8 and F10 selected the NPC Leonie, F9 selected the other party member. Kuluu selected nothing on any of the four keys.",
+   "family": "targeting",
+   "identity": "november",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json"
+  },
+  {
+   "scenario": "Ground sub-target cursor for /ma \"Geo-Regen\" <st>: Ctrl+Up and Ctrl+Down move the ground ring",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.37.5",
+   "reason_class": "needs-fix",
+   "reason": "Reference ring moved with Ctrl+Up and Ctrl+Down. Kuluu now enters sub_target mode for the cast, but draws no ground ring and Ctrl+Up and Ctrl+Down change nothing (input_mode stays sub_target, pitch constant).",
+   "family": "targeting",
+   "identity": "november",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json"
   }
  ]
 }

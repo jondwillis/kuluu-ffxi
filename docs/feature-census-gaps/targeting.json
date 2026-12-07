@@ -113,7 +113,7 @@
    "owner_bead": "kuluu-next-f6s0.37",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-03 (survey-5ef9-w5): bare echo and alias, argument parse, tap, hold, Alt, Tab, range clamp, camera direction and cast offset paired through its nine scorecard_rows (one matched, eight different or missing needs-fix; gts-1..11 and gts-13 scored 2026-12-02). Residual: slope snap (gts-12). | Earlier: partial: 2026-12-02 (survey-f8a8-w58) cursor opened on the reference by /ma \"Geo-Regen\" <st> but no sloped ground reached; gts-12 still open | Earlier: partial: paired 2026-12-02 (survey-485f-w42): gts-13 persistence scored (reference persists, Kuluu does not) and gts-7 scored on Kuluu; slope snap gts-12 still open (no slope reached, marker legible only as a large ring) | Earlier: partial: paired 2026-12-02 (gts-1..6, 8..11 scored); slope snap gts-12, increment change while open gts-7, persistence gts-13 open | survey-f8a8-w61 2026-12-02: not attempted this session; gts-12 still open",
+   "state": "scored 2026-12-03 (survey-5ef9-w5): bare echo and alias, argument parse, tap, hold, Alt, Tab, range clamp, camera direction and cast offset paired through its nine scorecard_rows (one matched, eight different or missing needs-fix; gts-1..11 and gts-13 scored 2026-12-02). Residual: slope snap (gts-12). | Earlier: partial: 2026-12-02 (survey-f8a8-w58) cursor opened on the reference by /ma \"Geo-Regen\" <st> but no sloped ground reached; gts-12 still open | Earlier: partial: paired 2026-12-02 (survey-485f-w42): gts-13 persistence scored (reference persists, Kuluu does not) and gts-7 scored on Kuluu; slope snap gts-12 still open (no slope reached, marker legible only as a large ring) | Earlier: partial: paired 2026-12-02 (gts-1..6, 8..11 scored); slope snap gts-12, increment change while open gts-7, persistence gts-13 open | survey-f8a8-w61 2026-12-02: not attempted this session; gts-12 still open | survey-131d-w293: Ctrl+Up/Down with the Geo-Regen <st> cursor: reference ring moves, Kuluu enters sub_target mode but draws no ring and ignores the keys (different, needs-fix, f6s0.37.5).",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "reachable_on_xi_trial": "yes: ground-target spells (e.g. GEO Geo-spells) via !changejob GEO 99",
@@ -243,7 +243,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: paired by survey-131d-w277 2026-12-06 under Compact 2 with /ma \"Dia\" <st> and three pinned Hares. Reference starts on the caster; Kuluu on a Hare (needs-fix f6s0.68.2). Arrows move neither cursor (matched). Tab moves both (matched). Bound T/G/B/M move the reference cursor, Kuluu ignores them (needs-fix f6s0.68.2). Enter casts on the cursor target on both (matched). Unpaired: Cure with two valid players, candidate order. | survey-131d-w286: Cure <st> starts on the caster on both and Enter casts on the cursor (matched). Tab candidate set and order differ (reference Wild Sheep then Scarab Beetle, Kuluu other player, Forest Hare, Orcish Fodder, caster); rule not isolated.",
+   "state": "scored 2026-12-07 (audit survey-131d-a297): start position, arrows, Tab, bound T/G/B/M, Enter, and Cure candidate order all have rows (f6s0.68.2).",
    "basis": "Menu-cursor keys are matched; no row or gap names the Target cursor keys.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
