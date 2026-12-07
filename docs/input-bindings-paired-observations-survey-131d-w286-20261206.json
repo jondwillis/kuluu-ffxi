@@ -1,0 +1,110 @@
+{
+ "survey": "survey-131d-w286",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-f6s0.68",
+ "identity": "Local synthetic slot 2 (ephemeral server). Pair jwref1102 Shadecheck (reference, charid 7, build/reference-vpad-p3ap) and jwnat1102 Shadenative (Kuluu, charid 8, target/debug/kuluu), both set WHM/RDM 99 in West Ronfaure by SQL. Reference control port 54387, Kuluu key-drive 59387, Kuluu launched with --keyboard Compact2. Scratch in build/survey-131d-w286 (not committed).",
+ "fixture": "Forest Funguar 17187113, Wild Sheep 17187117, Carrion Worm 17187112 pinned with setMobMod NO_MOVE, setUnkillable(true), setPos next to the players (no Forest Hares near the spawn). GM exec lines must be 115 bytes or less and Lua globals do not persist between lines.",
+ "rows": {
+  "ctrl_a_untouched_monster": {
+   "setup": "Compact 2 on both (reference Config Misc. 2 Keyboard Size reads Compact 2; Kuluu --keyboard Compact2), Forest Funguar 17187113 pinned 3 yalms away, untouched, targeted by name (reference) and Tab (Kuluu), then Ctrl+A.",
+   "reference": "player.status 1 (engaged), Commands menu Switch Target/Magic/Abilities/Trust/Items/Disengage/Check, help line 'Select a target to auto-attack.', Target window Locked.",
+   "kuluu": "no engage (selected_entity_status no_target, input_mode world, no menu), no chat line.",
+   "result": "differs",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.68.3",
+   "captures": "build/survey-131d-w286/cap/a3_both.png"
+  },
+  "ctrl_c_monster": {
+   "setup": "Same Compact 2 pair, Forest Funguar 3 yalms in front, targeted, Ctrl+C.",
+   "reference": "Chat line \"The Forest Funguar seems too weak to be worthwhile. It seems to have low evasion and defense.\"",
+   "kuluu": "No chat line, no state change.",
+   "result": "differs",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.68.3",
+   "captures": "build/survey-131d-w286/cap/c4_both.png"
+  },
+  "ctrl_c_player": {
+   "setup": "Same pair, the other player targeted (reference Shadenative, Kuluu Shadecheck), Ctrl+C on both at once.",
+   "reference": "Chat line \"Shadenative's title: New Adventurer\" and the equipment view opens (Shadenative, Lv.75 White Mage / Lv.1 Red Mage, grid plus View Wares).",
+   "kuluu": "No title line and no equipment view; its only new chat line was \"Shadecheck examines you.\" from the reference player's check.",
+   "result": "differs",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.68.3",
+   "captures": "build/survey-131d-w286/cap/c5_both.png"
+  },
+  "storage_reference": {
+   "method": "sha256 of every file under build/game-installs/30261102_0/USER/7 and USER/8 before and after the reference /shutdown, after Ranged Attack [U] and Call For Help [O] were bound in Config Misc. 2 Key Assignment Commands (about 25 min earlier).",
+   "result": "Only USER/7/cnf.dat, gst, is.dat and timestamp.dat changed. cnf.dat is the config file, so the assignment most likely lives there. No USER/8 file changed (that is the Kuluu character, not logged in on the reference).",
+   "note": "Binds are written at logout, not at bind time (w277)."
+  },
+  "storage_kuluu": {
+   "file": "artifacts/verification-runtime/native-ui-*/Library/Application Support/kuluu/keybinds.json (isolated profile), written at bind time",
+   "content": {
+    "preset": "Compact2",
+    "assignments": {
+     "commands": {
+      "call_for_help": "KeyO",
+      "chat_unity": null,
+      "ranged_attack": "KeyU"
+     }
+    }
+   },
+   "scope": "one file per config directory, not per character",
+   "relaunch": "not run: run-client.py makes a fresh isolated profile directory per launch"
+  },
+  "storage_second_character": {
+   "method": "Relaunched the reference as Shadenative (charid 8, the other account) and opened Config Misc. 2 Key Assignment Commands, scrolled to the end.",
+   "result": "Ranged Attack and Call For Help read blank (unbound) on charid 8 while charid 7 had them as [U] and [O] before its logout. The key assignment is per character on the reference (USER/<hex charid>/cnf.dat changed at charid 7 logout), not shared.",
+   "kuluu": "one keybinds.json per config directory shared by every character on that profile",
+   "reason_class": "undecided",
+   "bead": "kuluu-next-f6s0.68",
+   "captures": "build/survey-131d-w286/cap/rkc.png"
+  },
+  "gamepad_config_labels": {
+   "reference": "Config > Gamepad Buttons page: Select/Confirm A, Cancel B, Active Window Y, Main Menu X, Autorun LB, Macro Palette (Ctrl) LT, Macro Palette (Alt) RT, Heal/Lock Target L Stick, Change View R Stick, Target Nearby NPC None, Map None, Hide Menus Back, Logout Start, Soft Keyboard RB."
+  },
+  "pad_view_right_stick": {
+   "setup": "Reference from build/reference-vpad-p3ap (--controller-trial-seed), pad driven with gamepad_button right_stick; Kuluu key-drive gamepad right_thumb. Reference Config > Gamepad lists Change View = R Stick.",
+   "reference": "R Stick press moved the camera from first person to the close chase view behind the head.",
+   "kuluu": "right_thumb press moved camera chase_distance 4.0 to 0.0 (chase to first person).",
+   "result": "matched: both toggle first-person and chase view (start states differed, direction followed the start state).",
+   "captures": "build/survey-131d-w286/cap/pad_view_cmp.png"
+  },
+  "pad_hide_back": {
+   "reference": "Back toggles the HUD: compass, clock, party/self HP and network indicator hide on the first press and return on the second (name tags stay).",
+   "kuluu": "select toggles the HUD the same way: compass, clock, self window and network indicator hide on one press and return on the next.",
+   "result": "matched",
+   "captures": "build/survey-131d-w286/cap/hide_0_ref.png hide_1_ref.png hide_2_ref.png kh_cmp.png"
+  },
+  "pad_logout_start": {
+   "reference": "Start opens a 'Log out?' Yes/No dialog at the bottom left with the cursor on No (Config > Gamepad: Logout = Start).",
+   "kuluu": "start does nothing: no dialog, no menu, no chat line.",
+   "result": "differs",
+   "reason_class": "needs-fix",
+   "bead": "NEW child of kuluu-next-f6s0.68 (pad Logout)",
+   "captures": "build/survey-131d-w286/cap/lo1_both.png lo2_both.png"
+  },
+  "reference_screenshot_key": {
+   "reference": "Take Screenshot key [ pressed on the reference: no new file under build/game-installs/30261102_0, build/reference-vpad-p3ap, ~/Pictures, ~/Documents or ~/Library/Application Support, and no chat line. No pad button is assigned to it in Config > Gamepad. Reference screenshot output is unobserved (likely not implemented by the recompiled platform layer).",
+   "kuluu": "Take Screenshot writes screenshot-N.png in the working directory (w277)."
+  },
+  "ranged_attack_and_call_for_help": {
+   "result": "not isolated",
+   "reason": "Keys U (Ranged Attack) and O (Call For Help) were bound on both clients (reference list rows 16 and 17 after Down x15 from Attack, Kuluu menu-goto Config, Misc. 2, Key Assignment, Commands). GM exec addItem 17152 shortbow and 17318 wooden arrows reached the Kuluu client (item attr lines) but equipItem printed nothing and no ranged weapon was visible, and the reference printed no line on U with a monster targeted. Call For Help needs a party that this pair did not form. Nothing new beyond w277 (matched, no weapon, solo).",
+   "next": "Equip the bow through the Equipment menu on both, then press U with a monster in range; form a party with /pcmd add then press O."
+  },
+  "subtarget_order_cure": {
+   "setup": "/ma \"Cure\" <st> on both, then Tab and Enter. Pair at the same spot first (distance 0), then 6.7 yalms apart. Orcish Fodder 4 yalms and Carrion Worm 8 yalms from the pair (first test), Wild Sheep, Scarab Beetle, Forest Hare 40 to 50 yalms away (second test).",
+   "reference": "Cursor starts on the caster. First test (players at distance 0): Tab went to the other player and stayed there. Second test: Tab went Wild Sheep, one blank frame, Wild Sheep, Scarab Beetle.",
+   "kuluu": "Cursor starts on the caster. First test: Tab alternated Orcish Fodder and the caster and never reached the other player. Second test: Tab went the other player (Shadecheck), Forest Hare, Orcish Fodder, caster.",
+   "enter": "Both clients cast Cure on the entity under the cursor ('Shadecheck starts casting Cure on Shadenative', Kuluu self-cast recovers 30 HP). Matched.",
+   "result": "Start matched (caster) for Cure, candidate set and order differ; the rule is not isolated (monsters show on both for Cure).",
+   "reason_class": "undecided",
+   "bead": "kuluu-next-f6s0.68",
+   "captures": "build/survey-131d-w286/cap/st1_strip.png st2_strip.png st3_strip.png"
+  }
+ },
+ "status": "complete for this run",
+ "cleanup": "See hand-back: both clients ended by /shutdown plus SIGTERM of the Kuluu pid; local slot 2 released; leases released.",
+ "harness_notes": "Local server accepts local copies of the pair credentials (synthetic_provider.py local 2 creds jw-ref-login.json). GM exec lines max 115 bytes, Lua globals do not persist between lines, setMobMod NO_MOVE and setUnkillable(true) work but mobs still despawn and respawn; spawned mobs often fall out of the Kuluu entity table. pair_drive single-side capture fails and a held key-drive connection (pad scripts) blocks Kuluu screenshots. menu-goto without --side kuluu also posts to the reference (reports unverified). The vpad build is launched without --virtual-gamepad (the marker check fails)."
+}

@@ -648,6 +648,65 @@
    "evidence": "docs/input-bindings-paired-observations-survey-131d-w277-20261206.json; local slot 0, pair xssv6ref1114/xssv6nat1114, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu at 8c64b74da, Compact 2 on both, survey-131d-w277 2026-12-06",
    "identity": "november",
    "reason": "13 pad buttons on a focused reference, each pressed 1 s after a 0.7 s W walk: neither client moved more than 0.0 yalm in the next 3 s. Only the keyboard walk gave movement input, no stick."
+  },
+  {
+   "family": "input",
+   "scenario": "Compact 2: Ctrl+A with an untouched attackable monster targeted engages",
+   "status": "different",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
+   "identity": "november",
+   "reason": "Forest Funguar 3 yalms away, untouched: reference status 1, engaged command menu, help line 'Select a target to auto-attack.'. Kuluu: no engage, no menu, no line.",
+   "bead": "kuluu-next-f6s0.68.3",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "input",
+   "scenario": "Compact 2: Ctrl+C Check with a monster targeted prints the check lines",
+   "status": "different",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
+   "identity": "november",
+   "reason": "Reference printed 'The Forest Funguar seems too weak to be worthwhile.' and the evasion line. Kuluu printed nothing.",
+   "bead": "kuluu-next-f6s0.68.3",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "input",
+   "scenario": "Compact 2: Ctrl+C Check with another player targeted prints the title line and opens the equipment view",
+   "status": "different",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
+   "identity": "november",
+   "reason": "Reference printed \"Shadenative's title: New Adventurer\" and opened the equipment grid with View Wares. Kuluu printed no title line and opened nothing (the check only reached the other player as \"examines you\").",
+   "bead": "kuluu-next-f6s0.68.3",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: right stick press toggles first-person and chase camera views",
+   "status": "matched",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
+   "identity": "november",
+   "reason": "Reference R Stick (Config Gamepad: Change View) and Kuluu right_thumb both switch between first person and the close chase view.",
+   "bead": "kuluu-next-f6s0.68"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: Back toggles the HUD windows",
+   "status": "matched",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
+   "identity": "november",
+   "reason": "Reference Back hid compass, clock, self window and network indicator on one press and restored them on the next. Kuluu select did the same.",
+   "bead": "kuluu-next-f6s0.68"
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment: an assignment is stored per character",
+   "status": "different",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
+   "identity": "november",
+   "reason": "Reference: Ranged Attack [U] and Call For Help [O] bound on charid 7 were blank on charid 8 (config in USER/<hex charid>/cnf.dat, written at logout). Kuluu keeps one keybinds.json per config directory, shared by every character.",
+   "bead": "kuluu-next-f6s0.68",
+   "reason_class": "undecided",
+   "question": "Which candidates the reference lists for Cure <st> and in what order (distance, index or facing) is not isolated."
   }
  ]
 }
