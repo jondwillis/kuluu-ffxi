@@ -172,7 +172,11 @@ fn a_settings_change_redraws_at_maximum_and_restarts_the_timer() {
 
 #[test]
 fn each_layout_switch_redraws_both_panels() {
-    let one = ChatLogSettings::default();
+    // An untouched Window 2 shrinks slowly; this test is about the redraw.
+    let mut one = ChatLogSettings::default();
+    for window in &mut one.windows {
+        window.resize_untouched = false;
+    }
     for kind in [ChatKind::Battle, ChatKind::Social] {
         let mut decay = ChatPanelDecay::default();
         decay.view(one.panel_view(kind, ChatLayout::Unified), 10, 0.0);
@@ -367,4 +371,45 @@ fn the_chat_log_plugin_starts_from_the_built_in_settings() {
     assert_eq!(window.min_lines, 0);
     assert_eq!(window.width_level, WIDTH_LEVELS);
     assert_eq!(window.secs_per_row(), ROW_HIDE_SECS);
+}
+
+/// Window 2 with Resize Time never edited holds about 50 s, then loses one
+/// row per 30 s; Window 1, and Window 2 after an edit, follow the level.
+#[test]
+fn untouched_window_two_holds_then_drops_slowly() {
+    let window = LogWindowSettings {
+        resize_untouched: true,
+        ..settings(true, 0, 10)
+    };
+    let two = |settings| PanelView {
+        window: Some(LogWindow::Two),
+        ..view(settings)
+    };
+    let mut decay = ChatPanelDecay::default();
+    decay.view(two(window), 10, 0.0);
+    decay.lines_arrived(12, 10, 0.0);
+    run(&mut decay, 10, 0.0, 49.0);
+    assert_eq!(decay.shown_rows, 10, "held until about 50 s");
+    run(&mut decay, 10, 49.0, 51.0);
+    assert_eq!(decay.shown_rows, 9);
+    run(&mut decay, 10, 51.0, 79.0);
+    assert_eq!(decay.shown_rows, 9);
+    run(&mut decay, 10, 79.0, 81.0);
+    assert_eq!(decay.shown_rows, 8, "then one row per 30 s");
+
+    let mut one = ChatPanelDecay::default();
+    one.view(view(window), 10, 0.0);
+    one.lines_arrived(12, 10, 0.0);
+    run(&mut one, 10, 0.0, 6.0);
+    assert_eq!(one.shown_rows, 9, "Window 1 keeps the slider formula");
+
+    let edited = LogWindowSettings {
+        resize_untouched: false,
+        ..window
+    };
+    let mut after = ChatPanelDecay::default();
+    after.view(two(edited), 10, 0.0);
+    after.lines_arrived(12, 10, 0.0);
+    run(&mut after, 10, 0.0, 6.0);
+    assert_eq!(after.shown_rows, 9, "an edited Window 2 follows the level");
 }

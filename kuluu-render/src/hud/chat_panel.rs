@@ -9,7 +9,7 @@ use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpanKind, SceneSnapshot, Stage};
 
 use crate::graphics_settings::{ChatLayout, GraphicsSettings};
 use crate::hud::chat_log_settings::{
-    row_hide_secs, ChatLogSettings, LogWindowSettings, PanelView, DEFAULT_RESIZE_LEVEL,
+    row_hide_secs, ChatLogSettings, LogWindow, LogWindowSettings, PanelView, DEFAULT_RESIZE_LEVEL,
     WIDTH_LEVELS,
 };
 use crate::hud::layout::{HudPlace, HudRegion};
@@ -195,6 +195,15 @@ pub struct ChatPanelDecay {
 }
 
 impl ChatPanelDecay {
+    fn window_id(&self) -> Option<LogWindow> {
+        self.seen_view.and_then(|view| view.window)
+    }
+
+    /// Seconds from a restart of the timer to the first hidden line.
+    fn first_secs(&self) -> f32 {
+        self.window.first_drop_secs(self.window_id())
+    }
+
     /// New lines show one more row each, up to `cap`, and restart the timer.
     pub fn lines_arrived(&mut self, lines: usize, cap: usize, now: f32) {
         if lines == 0 {
@@ -205,14 +214,14 @@ impl ChatPanelDecay {
             self.hidden_lines = 0;
         }
         self.shown_rows = (self.shown_rows + lines).min(cap);
-        self.next_drop_secs = now + self.window.secs_per_row();
+        self.next_drop_secs = now + self.first_secs();
     }
 
     /// Interaction shows every row that fits and restarts the timer.
     pub fn hold(&mut self, cap: usize, now: f32) {
         self.shown_rows = cap;
         self.hidden_lines = 0;
-        self.next_drop_secs = now + self.window.secs_per_row();
+        self.next_drop_secs = now + self.first_secs();
     }
 
     /// Takes the panel's current view. A change of the window's settings or
@@ -246,7 +255,7 @@ impl ChatPanelDecay {
 
     /// Keeps the rows that show now and restarts the timer.
     pub fn keep(&mut self, now: f32) {
-        self.next_drop_secs = now + self.window.secs_per_row();
+        self.next_drop_secs = now + self.first_secs();
     }
 
     /// Hides due text lines and advances the drawn height. Growth is
@@ -266,7 +275,7 @@ impl ChatPanelDecay {
                     self.shown_rows -= 1;
                     self.hidden_lines = 0;
                 }
-                self.next_drop_secs += self.window.secs_per_row();
+                self.next_drop_secs += self.window.next_drop_secs(self.window_id());
             }
         } else {
             self.shown_rows = cap;

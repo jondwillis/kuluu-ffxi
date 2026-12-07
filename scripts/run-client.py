@@ -41,7 +41,7 @@ def seed_chat_window(config, char_id, values=CHAT_KEEP_VISIBLE):
     path.chmod(0o600)
 
 
-def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='Standard', chat_char_id=None):
+def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='Standard', chat_char_id=None, chat_layout=None):
     """Isolate UI verification settings without changing the player's files.
 
     chat_char_id seeds Config > Windows so the chat log box stays visible for that character."""
@@ -79,6 +79,8 @@ def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='S
         'depth_of_field': False, 'neural_uplift': False,
         'enhanced_actor_arrival': False, 'render_scale': 1.0, 'ui_scale': ui_scale,
     }
+    if chat_layout:
+        settings['chat_layout'] = chat_layout
     keybinds = config / 'keybinds.json'
     # Without this file the client loads the Compact 2 first-run layout, so numpad keys do nothing.
     if keyboard and not keybinds.exists():
@@ -124,6 +126,7 @@ def main():
     parser.add_argument('--keyboard', default='Standard', help="Keyboard preset seeded into a fresh minimal-ui settings directory (default Standard, the Full layout); 'none' seeds nothing, so the client keeps its first-run layout. The saved profile never gets a seeded file.")
     parser.add_argument('--ui-scale', type=float, default=1.0, help='UI Scale for the minimal-ui profile, 0.5 to 2.0 (default 1.0); for layout checks at another scale.')
     parser.add_argument('--chat-keep-visible', action='store_true', help='Seed the isolated profile with Config > Windows Window 1 Reactive OFF and Minimum lines 4, so chat-reading captures see the log box after the line idles out. Without it the box hides about 5 s per line after the last line.')
+    parser.add_argument('--chat-layout', choices=['Unified', 'Tabbed', 'Vertical', 'SideBySide'], help='Seed the isolated profile with this Multi-window layout (Vertical gives two log windows).')
     parser.add_argument('--chat-char-id', type=int, default=None, help='charid for --chat-keep-visible when the character is not in docs/trial-characters.json.')
     parser.add_argument('--server-ports', default='58431,58430,58001,58002', help='Loopback auth,data,view,search ports (default: the shared trial relay). The synthetic provider uses 59431,59430,59001,59002.')
     parser.add_argument('--fps-cap', type=int, default=int(os.environ.get('KULUU_VERIFICATION_FPS', '30')), help='Frame cap for the minimal-ui profile, 10 to 120 (default 30, or KULUU_VERIFICATION_FPS). Lower it for checks that do not depend on timing, motion, or frame pacing. Unfocused windows update at most 60 times a second.')
@@ -177,7 +180,7 @@ def main():
         command.extend(['--character', args.character])
     if not args.focus:
         command.append('--unfocused')
-    runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale, args.fps_cap, None if args.keyboard.lower() == 'none' else args.keyboard, chat_char_id)
+    runtime = prepare_graphics_profile(env, args.graphics_profile, args.ui_scale, args.fps_cap, None if args.keyboard.lower() == 'none' else args.keyboard, chat_char_id, args.chat_layout)
     if runtime:
         print(f'[run-client] minimal-ui: Reference Minimum, {args.fps_cap} FPS, UI Scale {args.ui_scale}; isolated settings: {runtime}', flush=True)
     # Queue behind other sessions' clients while this host lacks CPU or memory (exit 75 on timeout).
