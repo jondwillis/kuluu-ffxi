@@ -433,7 +433,7 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.67 (docs/census/event-vm-opcodes.md); no paired trial yet.",
+   "state": "open: survey-131d-w269 2026-12-07 (docs/event-opcode-witness-paired-survey-131d-w269-20261207.json): 0xD9 paired at zone 102 event 227. Reference concurrency flag goes 0 to 1 with limit 20 within 4 s and holds through the event; Kuluu has no limit state. Different, needs-fix (kuluu-next-f6s0.67.13). Peak concurrent sound count not measured.",
    "basis": "When its operand is 0 the reference raises the sound-effect concurrency limit to 20. Kuluu steps over the opcode. Opcodes: 0xD9.",
    "reachability": "Fixture event-vm-sfxlimit-ev227-z102; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 4. Waits for the readout kuluu-next-f6s0.67.8. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md.",
    "scorecard_rows": [],

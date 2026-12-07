@@ -1,0 +1,65 @@
+{
+ "actor": "survey-131d-w269",
+ "date": "2026-12-07",
+ "label": "LSB-produced behaviour via bare !cs or NPC talk (no synthetic provider rows)",
+ "identity": {
+  "reference": "reference pin 4cb22de1, baseline profile, game 30261102_0",
+  "kuluu": "target/debug/kuluu built 2026-12-06 19:55, no source change since; baseline menu profile",
+  "server": "local lock server slot 2 (released); characters Surveythrr (reference) and Surveythrn (Kuluu)"
+ },
+ "note": "Reference actor slots load slowly after a !pos: 0x2cc and 0x10f were empty at 6 s and loaded by about 30 s. The w266 empty-slot readbacks used 14 s.",
+ "scenarios": [
+  {
+   "opcode": "0xAD",
+   "setup": "Witness A: zone 230, !pos 16 2.1 14 230, readback index 0x20f at 18 s and again at 30 s",
+   "reference": "slot 0x20f empty both times",
+   "kuluu": "no entity with id 17719823 in the scene list",
+   "result": "inconclusive: the yaml actor is not spawned in either client although neighbouring actors are"
+  },
+  {
+   "opcode": "0xAD",
+   "setup": "Witness B: zone 230, !pos -185 -2 -1 230, Ephemeral Moogle (index 716) loaded in both; talk (Kuluu agent action, reference target 716 then Enter) starts event 3549",
+   "reference": "Greeting text, choice list (Crystals returned to me, A bit of an explanation, Nothing for now). Crystals branch: 'Which element?' with only 'Never mind.' (no crystals held). Explanation branch: 'Inquire about what?' list, then the same two explanation texts, looping.",
+   "kuluu": "Same texts, same menus, same loop. Moogle entity row (position -185.75 -3.86 -2.0) unchanged in both clients at every stop.",
+   "result": "no divergence seen; whether the 0xAD ops at 164 and 194 ran is not established (branch behind the crystal trade). The gap stays open.",
+   "frames": "build/survey-131d-w269/b*, c*, d* (not committed)"
+  },
+  {
+   "opcode": "0xB9",
+   "setup": "!addkeyitem MAP_OF_THE_WINDURST_AREA, !zone 238, !pos 169.855 -0.295 -1 238, talk to Zelala (index 271, loaded in both), choose 'Mark me up!'",
+   "reference": "During the dialogue the map window opens on Windurst Waters, then Windurst Walls, with the marker list on the right filling (Melody Minstrel, Item Depository, Reputation, Gold World Pass, Immigration, Traveling bard). The scene dims first.",
+   "kuluu": "Same dialogue text and the same scene dimming. No map window opens and no marker list is drawn.",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.18.52",
+   "frames": "build/survey-131d-w269/o*, p9* (not committed)"
+  },
+  {
+   "opcode": "0xA8",
+   "setup": "!addallmaps, !zone 111, !pos 239 -0.2 126 111 (Ethereal Junction index 426 loaded in both after 30 s), bare !cs 516",
+   "reference": "No map window, no text in 20 s. The Junction shimmer is the NPC's own effect.",
+   "kuluu": "Same: no map window, no text. The shimmer draws an opaque dark quad (already kuluu-next-b3hg).",
+   "result": "no divergence for event 516; it opens no map in either client, so the map-present case is still unobserved. Alternate zone 102 event 7012 (Nickael) untested."
+  },
+  {
+   "opcode": "0x97",
+   "setup": "zone 231, bare !cs 9 (master block), reference_readback.py --wind during and after",
+   "reference": "During the dialogue: a=0 b=1, saved slot active with a=4 b=10. After the event: a=4 b=10, saved slot inactive.",
+   "kuluu": "env.wind is not modelled; dialogue text identical.",
+   "result": "different (reference effect observed, Kuluu cannot show it)",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.67.12"
+  },
+  {
+   "opcode": "0xD9",
+   "setup": "zone 102, bare !cs 227 (lead block), reference_readback.py --se-concurrency",
+   "reference": "flag 0 before; 1 with raised_limit 20 at +4 s, +6 s and through about 25 further dialogue stops.",
+   "kuluu": "Steps over the opcode; no limit state. The peak concurrent sound count was not measured (no audio-instrumented reference root here).",
+   "result": "different (reference flag observed, Kuluu has no counterpart)",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.67.13",
+   "also_seen": "The reference runs a full cutscene with camera and actors for the event; the Kuluu camera stays on the field view while the text runs. Not isolated to 0xD9."
+  }
+ ],
+ "cleanup": "Both clients stopped by PID after /shutdown left them up with an event open; processes confirmed gone before the local server release."
+}

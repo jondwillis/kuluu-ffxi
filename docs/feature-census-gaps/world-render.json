@@ -2683,7 +2683,7 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.67 (docs/census/event-vm-opcodes.md); no paired trial yet.",
+   "state": "open: survey-131d-w269 2026-12-07 (docs/event-opcode-witness-paired-survey-131d-w269-20261207.json): 0x97 paired at zone 231 event 9. Reference wind pair is a=0 b=1 with the saved slot active during the event and a=4 b=10 after; Kuluu does not model wind. Different, needs-fix (kuluu-next-f6s0.67.12). 0xAE sub 0 weather still unpaired.",
    "basis": "The reference saves the zone wind values for restore at event end and sets them from two operands (97), and changes zone weather (AE sub 0). Kuluu steps over both. The 0x77/0x78 weather override is scored separately. Opcodes: 0x97 0xAE.",
    "reachability": "Fixture event-vm-wind-ev9-z231; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 1. Waits for the wind readout kuluu-next-f6s0.67.6. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md.",
    "scorecard_rows": [],
@@ -2719,7 +2719,7 @@
    },
    "feature_id": "world-render.event-scheduler-waits-and-spawns-event-o-9e524b",
    "json:scorecard_rows": "[\"Ru'Lude Gardens zone event 104 holds at the stairs with Nuria beside the player\"]",
-   "blocker_note": "0xAD replacement witness (w270): w266 targets failed. Zone 231 event 32741 (index 392) has no LSB npcs.yaml row, so it never spawns. Zone 230 event 32712 target Moogle 17719823 (index 527, at 16.0 2.1 11.9) is a normal yaml NPC; npc_list has no zone 230 rows, so w266 probably read it out of range. Retry: !zone 230, !pos 16 2.1 14 230, actor check 0x20f, then !cs 32712. Second choice: Ephemeral Moogle event 3549 (index 716, at -185.75 -2 -3.86, content soa). Fixture fallback: edit turnclip-0x00e-spawn-2712 to id 0x10e7188, ActIndex 392. See docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md section 0xAD replacement witness (w270)."
+   "blocker_note": "0xAD (survey-131d-w269 2026-12-07, docs/event-opcode-witness-paired-survey-131d-w269-20261207.json): Witness A zone 230 event 32712 actor is not spawned in either client even at 30 s after !pos. Witness B event 3549 Ephemeral Moogle (index 716) loaded in both; talk, crystal and explanation branches show no divergence, but the 0xAD ops were not confirmed to run (they sit behind the crystal trade branch, which needs crystals). Next: carry crystals to the Moogle and take the element branch, or the packet fixture plan. Reference actor slots need about 30 s to load after !pos."
   },
   {
    "family": "world-render",
