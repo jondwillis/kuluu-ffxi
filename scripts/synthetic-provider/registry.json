@@ -30986,6 +30986,44 @@
       "trials": [],
       "lock_bundle": "",
       "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "login-campaign-greeter-806",
+      "kind": "event-overlay",
+      "census_gaps": [
+        "Login Campaign: prize purchase quantity (Enter number:) and Obtained line"
+      ],
+      "owner_bead": "kuluu-next-yxn4.7",
+      "zone": {
+        "id": 232,
+        "name": "Port San d'Oria"
+      },
+      "actor": {
+        "name": "Greeter Moogle",
+        "script": "Greeter_Moogle",
+        "source": "image /server/scripts/zones/Port_San_dOria/npcs/Greeter_Moogle.lua (stock script, event 806)"
+      },
+      "overlay": {
+        "file": "fixtures/login-campaign-greeter-806/Greeter_Moogle.lua",
+        "mount": "/server/scripts/zones/Port_San_dOria/npcs/Greeter_Moogle.lua"
+      },
+      "events": {
+        "trigger": "Talk starts original event 806 with the stock handlers; the overlay only reports the exchange window as open.",
+        "params": "stock: p0 campaign date, p1 login points, p2-p5 packed prices, p6 hidden options"
+      },
+      "layout_source": "Event 806 text and menus observed in the pinned reference (Bead kuluu-next-yxn4.7 notes); item lists and purchase come from image scripts/events/login_campaign.lua.",
+      "staging": {
+        "zone": 232,
+        "pos": [
+          62.5,
+          -16.0,
+          -126.7,
+          0
+        ],
+        "note": "Stage login points with !exec player:setCurrency('login_points', 500). Free bag slots are needed for the Obtained line."
+      },
+      "limits": "Window dates and the campaign setting are bypassed. Prize lists come from the image data table, not retail.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
     }
   ],
   "gaps": [

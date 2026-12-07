@@ -92,7 +92,9 @@ The 0x71 handler is `0x100b7e10`, the callback `0x100b83d0` and the window opene
 - The callback copies 16 bytes of text into the buffer when it gets a text pointer. With a null pointer it zeroes the buffer.
   Both paths clear the flag. A null result therefore reads as 0 [inf: the Escape path passes null].
 - A type of -1 is stored as 0. Types 1 to 5 select resource `0x0B` strings `0xB9`, `0xBE`, `0xB9`, `0xC8` and `0xC9` for the prompt.
-  Other types take another prompt path. The prompt strings are not resolved here.
+  Other types take another prompt path.
+- Prompt strings, resolved 2026-12-07 (static reading, Kuluu `0c6f0a75c`): type 1 reads "Enter quill amount:", type 2 "Enter number:", type 4 "Enter password:", type 5 "Enter name:".
+  Chocobet passes type 1. The casket, exchange and furnace events pass type 2. The reference showed "Enter quill amount:" and "Enter number:" live in the 2026-12-07 paired trial. The Kuluu label is not yet re-checked live. Digit-only filtering per type and the type-0 label are open.
 - The brown casket (zone 101, event 1005) uses `71 12 0380 0480`: type = reference 3 + 1, limit = reference 4.
 
 ### Event 221: ticket redemption
