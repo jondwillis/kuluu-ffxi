@@ -334,5 +334,42 @@
     "difference": "Reference cycles x 6.6622/6.8322; Kuluu refuses the step and stands still at 7.4167."
    }
   }
+ },
+ "retrial_20261206c": {
+  "actor": "research-0cy21",
+  "host": "MacBookPro",
+  "identity": {
+   "reference": "pin 4cb22de, game 30261102_0, baseline launcher profile, build/reference-november; reference cycle taken from retrial_20261206b trial 0cy.22 (same pin and game)",
+   "kuluu": "main with sub-area fix e0a34465, dev build sha256 52c9abd06e028d02cb72479be28d077876ed41ef82ff245383a2c98da703f2a7 (target/debug/kuluu built 21:38 after the fix sources), --fps-cap 60, acct svnat1111 char Surveynat, key-drive 57911, xi-trial",
+   "scratch": "build/0cy21-queries (not in Git): kt.py, k230_a/b/c.json, captured_queries.json, r2_*/r3_* dumps"
+  },
+  "trials": {
+   "0cy.22_void_edge_230": {
+    "verdict": "matched",
+    "tolerance": 0.02,
+    "aim": "!pos 3.0 1.4 -110.5 230, camera yaw -1.5708, numpad8 held 3 s after 12 s settle",
+    "reference": "x alternates 6.6622/6.8322 at y -110.4995",
+    "kuluu": {
+     "runs": 3,
+     "x_cycle": [
+      6.6628,
+      6.8294
+     ],
+     "max_x": [
+      6.8333,
+      6.8347,
+      6.8333
+     ],
+     "height": 1.4
+    },
+    "max_diff": 0.0028,
+    "note": "Kuluu walks to the edge and cycles; the earlier stop at x 7.4167 does not recur."
+   },
+   "0cy.21_platform_231_query_capture": {
+    "verdict": "different",
+    "reason_class": "needs-fix",
+    "note": "No Kuluu run. Reference per-update collision-query capture (3 runs): the update that publishes h0.0 issues no query; the next update's horizontal query from stored height 2.0 to proposed height ~0 stops at the platform edge at 1.4 with push +0.2210,+0.2210. See Bead kuluu-next-0cy.21 notes and build/0cy21-queries/captured_queries.json."
+   }
+  }
  }
 }

@@ -676,11 +676,10 @@
   {
    "family": "movement",
    "scenario": "Void edge 230 at (7.5,-110.5) walking +x: edge behaviour",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.22",
-   "evidence": "docs/terrain-paired-trials-0cy-20261206.json retrial_20261206b (reference 4cb22de baseline, game 30261102_0, build/reference-november; Kuluu main dev build sha256 b6c9f91a..., includes 5be1efc7f and 6085cb29; sv4ref1114/sv4nat1114 on xi-trial)",
-   "reason": "Reference 2-frame cycle x 6.6622/6.8322. Kuluu reproduces on current main: stops at x7.4167 in 3 of 3 from x3.0 and x6.0, and at the same x for y -108..-111.5; no actor within 11 yalm.",
-   "reason_class": "needs-fix",
+   "evidence": "docs/terrain-paired-trials-0cy-20261206.json retrial_20261206c (reference 4cb22de baseline, game 30261102_0, build/reference-november; Kuluu main dev build sha256 52c9abd0..., includes sub-area fix e0a34465; svref1111/svnat1111 on xi-trial)",
+   "reason": "Reference 2-frame cycle x 6.6622/6.8322 (y -110.4995). Kuluu on main with e0a34465: 3 of 3 runs alternate x 6.6628/6.8294, height 1.4, max difference 0.0028 (tolerance 0.02). Earlier stop at x7.4167 fixed.",
    "identity": "november"
   },
   {
