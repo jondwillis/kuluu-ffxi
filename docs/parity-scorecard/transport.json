@@ -1104,12 +1104,22 @@
   },
   {
    "family": "transport",
-   "scenario": "Port San d'Oria Louis and Kazham Majjih: exact arrival and departure edge second",
+   "scenario": "Port San d'Oria Louis: exact arrival and departure edge second",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.6.2",
    "evidence": "docs/retrial-lobby-survey-131d-w289-20261207.json#transport_louis_edge (survey-131d-w289, Kuluu only, local slot 1, Kuluu build 2026-12-06 22:18 sha 425b238e4e96); reference half docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json (pin 4cb22de, game 30261102_0)",
    "identity": "november",
    "reason": "Re-trial 2026-12-07 after f6s0.30.6.2 (0x83 client clock): Louis text switches at the integer client clock second in both edges over 2 cycles (A 456->457, D 606->607; send brackets A (455.91,457.61], D (605.95,607.71]). Stored reference brackets A (453.60,456.03], D (605.50,607.86] overlap; the A offset matches the reference key-press send-to-read delay (inferred 1.2-1.4 s). The 0 to 2.4 s late switch from param 0 is gone. Kazham Majjih not re-run."
+  },
+  {
+   "family": "transport",
+   "scenario": "Kazham Majjih: exact arrival and departure edge second",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.6.2",
+   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json (reference half)",
+   "identity": "november",
+   "reason": "Split 2026-12-07 from the Louis+Majjih row (survey-131d coordinator): Majjih was not re-run after f6s0.30.6.2; the pre-fix 0 to 2.4 s late switch stands until a Kuluu check. Awaits re-trial.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "transport",

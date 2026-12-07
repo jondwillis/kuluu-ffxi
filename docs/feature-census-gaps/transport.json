@@ -649,7 +649,8 @@
     "transport: Port San d'Oria Louis and Nazar: arrival, docked, soon and wrap reports after zone-in",
     "transport: Kazham Majjih Bakrhamab and Shey Wayatih: arrival, docked, soon and wrap reports after zone-in",
     "transport: Port San d'Oria Louis and Kazham Majjih: report after !addtime without a zone change",
-    "transport: Port San d'Oria Louis and Kazham Majjih: exact arrival and departure edge second"
+    "transport: Port San d'Oria Louis: exact arrival and departure edge second",
+    "transport: Kazham Majjih: exact arrival and departure edge second"
    ]
   },
   {
@@ -665,7 +666,8 @@
    "scorecard_rows": [
     "transport: Port San d'Oria Louis: attendant clock equals server game seconds and the arrival and departure edges bracket alike",
     "transport: Port San d'Oria Louis: hours field of the departure forecast at the one-hour boundary",
-    "transport: Port San d'Oria Louis and Kazham Majjih: exact arrival and departure edge second",
+    "transport: Port San d'Oria Louis: exact arrival and departure edge second",
+    "transport: Kazham Majjih: exact arrival and departure edge second",
     "transport: Port Bastok Bodaway: arrival and departure edge, param 0 control (A 30, D 173)"
    ],
    "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json",
