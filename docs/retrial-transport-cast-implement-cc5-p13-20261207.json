@@ -1,0 +1,34 @@
+{
+ "actor": "implement-cc5-p13",
+ "date": "2026-12-07",
+ "beads": ["kuluu-next-f6s0.30.6.2", "kuluu-next-f6s0.66.3", "kuluu-next-fljh", "kuluu-next-f6s0.27.27.1"],
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044 (Mac mini)",
+  "server": "local slot 0, ports 57431,57430,57001,57002, released at hand-back",
+  "reference": "xi-on-anything pin 4cb22de baseline, --reference-root reference/xi-on-anything, game 30261102_0, control port 54310, private account xssv3ref1114 Surveythrr (id 13, index 1025)",
+  "kuluu": "target/debug/kuluu reused: no kuluu crate, ffxi-event or ffxi-proto change between 757e5145 and HEAD 38cdf555 (built 2026-12-06 22:25), baseline menu profile, account xssv3nat1114 Surveythrn (id 14)"
+ },
+ "transport": {
+  "row": "Port San d'Oria Louis and Kazham Majjih: report after !addtime without a zone change",
+  "method": "Same sequence on both clients: !addtime so the zone-in phase is about 418 (Louis) or 810 (Majjih); !pos with zone re-zones both (zone 232 / 250); !addtime 450 sent once, no further zone change; Talk to the NPC (reference reference_target.py --index then Enter; Kuluu agent action talk). Target index is the entity id masked to 12 bits: Louis 17727597 -> 109, Majjih 17801250 -> 34.",
+  "louis": {"client_phase_ref": 435.4, "client_phase_kuluu": 440.3, "server_phase_after_addtime": "21 to 26", "reference_text": "Louis : The airship will arrive soon.", "kuluu_text": "The airship will arrive soon.", "kuluu_dialog_nums0": 442, "note": "param 0 (server phase 21 to 26) would give an arrival about 7 minutes away, so the text follows the client clock in both"},
+  "majjih": {"client_phase_ref": 826.8, "client_phase_kuluu": 831.9, "server_phase_after_addtime": "413 to 418", "reference_text": "Majjih Bakrhamab : The next flight is now departing.", "kuluu_text": "The next flight is now departing.", "kuluu_dialog_nums0": 335},
+  "verdict": "matched at both terminals: same text from the client clock after a server clock change without a zone change. The earlier difference (Kuluu followed param 0) is gone after ece9e993.",
+  "unpaired": "Edge-second switch timing (second row) was not re-measured and stays different. Kuluu dialog nums[0] for Majjih (335) is not the client phase (831.9) seen in the p11 Kuluu-only run; the text agrees with the reference, the num meaning is unexplained.",
+  "driver": "build/implement-cc5-p13/tr.py (untracked)"
+ },
+ "cast_0x03A": {
+  "row": "Server-triggered cast animation (s2c 0x03A type 0 Cure) plays on the named caster",
+  "method": "magic-sched-0x03a-cast rendered per client with caster and target set to the client's own PC (reference id 13 index 1025, Kuluu id 14 index 1026; `local 0 render ... --set 4:u32 --set 8:u32 --set 12:u16 --set 14:u16`), injected once per client, motion_trace on the own actor in both.",
+  "reference": "mw10/mw11/mw12 start at +1.6 s after the send, mw20/mw21/mw22 start 1.03 s later (loop_limit 2), then idle (build/implement-cc5-p13/cast_ref.json).",
+  "kuluu": "mw10/mw11/mw12 start about 1.6 s after the send, mw20/mw21/mw22 start 1.00 s later with loop_limit 2 (build/implement-cc5-p13/cast_kul.json).",
+  "verdict": "matched for caster = target = self, type 0 file 1. Not tested: other types 1..12, an NPC caster, a second PC as target.",
+  "no_golden": "pair_drive goldens hold scene state paths; clip transitions are not one, so no golden was recorded."
+ },
+ "fljh": {
+  "result": "not scored. A paired own-attack fight could not be set up: with the Synmob at the placement both engage requests ended in 'Unable to see the Synmob.' in both clients (rotation and mob position changes did not help). Rows 14 and 15 stay matched under kuluu-next-1yjl.20 (w64 paired). Rows 12, 13, 32-41 are unchanged and stay different.",
+  "chat_filter_check": "Kuluu with set_chat_filters high=960 (rows 38-41) while the mob attacked the Kuluu character only: no third-party lines arrived, so nothing to compare."
+ },
+ "box": "Row f6s0.27.27.1 already matched (survey-131d-w284); not re-run."
+}

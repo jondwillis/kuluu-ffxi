@@ -9140,12 +9140,11 @@
   {
    "family": "world-render",
    "scenario": "Server-triggered cast animation (s2c 0x03A type 0 Cure) plays on the named caster (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.66.3",
-   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
-   "reason": "Reference caster plays mw10/mw11 then mw20/mw21; Kuluu plays no clip.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240 ; re-trial after 98a74fb3: docs/retrial-transport-cast-implement-cc5-p13-20261207.json (synthetic provider); reference 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu; local slot 0; implement-cc5-p13 2026-12-07",
+   "reason": "Matched 2026-12-07 for caster=target=self, type 0 file 1: both play mw10/11/12 about 1.6 s after the packet, then mw20/21/22 (loop limit 2) 1.0 s later. Other types and NPC casters untested. Earlier: Kuluu played no clip.",
+   "identity": "november"
   },
   {
    "family": "world-render",
