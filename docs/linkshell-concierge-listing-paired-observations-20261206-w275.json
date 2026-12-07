@@ -1,0 +1,34 @@
+{
+ "actor": "survey-131d-w275",
+ "date": "2026-12-06",
+ "server": "local synthetic provider slot 0 (private DB)",
+ "reference": "build/reference-november baseline, game 30261102_0, control port 54275",
+ "kuluu": "target/debug/kuluu native-window, baseline menu profile",
+ "accounts": "svref1111 Surveyref char 9 (reference), svnat1111 Surveynat char 10 (Kuluu)",
+ "correction": "Linkshell Concierge is id 17723854 index 462 at 76.26 0 9.7 (event 6100). Id 17723853 index 461 near 114 -10 is the A.M.A.N. Liaison; the earlier census coordinates were wrong.",
+ "fixture": {
+  "sql": [
+   "INSERT linkshells (101,'AlphaShell',61680),(102,'BetaShell',4095)",
+   "INSERT linkshell_concierge zone 231 slot 0 ls 5 lang 2 members 5 active 1; slot 1 ls 101 lang 2 members 3 active 0; slot 4 ls 102 lang 1 members 8 active 2"
+  ],
+  "revert": "local server discarded at release; no shared DB touched"
+ },
+ "inputs": [
+  "!pos 78.5 0 9.7 231 on both",
+  "talk (reference target index 462 + Enter; Kuluu agent action talk id 17723854 index 462)",
+  "Enter x2 to the menu, Down, Enter on 'Show me recruiting linkshells.', Enter"
+ ],
+ "packets_s2c_0x048": {
+  "reference_tap_records": [
+   "4840b600fefefefe000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "4840b6000001ffff030203020302030205000000000077f700b55496159313fc0000000000000000650000000000f0f0006cc40806d20530cf0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000045410300c50005000000000000000000",
+   "4840b60004ffffff0302030203020302660000000000ff0f00705501b4814c33f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003820900000000000000000000000000",
+   "4840b600ffffffff030203020302030200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "4840b600ffffffff030203020302030200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  ],
+  "kuluu_trace": "build/survey-131d-w275/kul.log map_packet opcode=72 carries the same slot bytes (header ff, slots 0,1,4, end packet)"
+ },
+ "reference_window": "Linkshell window: help line 'Select a Linkshell, Pearlsack, or Linkpearl.'; title 'Linkshells Seeking Members'; columns Linkshell/Lang/Left; rows Surveyls E 5, AlphaShell E 3, BetaShell J 8 with coloured icons; right-hand language filter View All/Japanese J/English E/Other.",
+ "kuluu_result": "Chat line 'Cutscene error: event 6100 in zone 231 stalled at 0x71 (offset 292, unsupported opcode); cancelled.' No window.",
+ "frames": "build/survey-131d-w275/s/p4_ref.png, p4_kuluu.png (untracked scratch)"
+}
