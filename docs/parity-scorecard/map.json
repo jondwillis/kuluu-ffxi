@@ -465,6 +465,15 @@
    "reason_class": "needs-fix",
    "reason": "Reference prints 'There is no map for this area.' twice when the event opens the map; Kuluu prints only the dialog text.",
    "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Event map marker reset (opcode 0xA8, zone 111 event 516 after marks A, B, C are placed): the map marker list is unchanged",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/event-opcode-witness-paired-survey-131d-w276-20261207.json (survey-131d-w276, ref 4cb22de baseline, game 30261102_0, local server zone 111)",
+   "reason": "Both clients keep marks A, B, C named and lit after the event.",
+   "identity": "november"
   }
  ]
 }

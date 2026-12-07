@@ -299,7 +299,7 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-131d-w269 2026-12-07 (docs/event-opcode-witness-paired-survey-131d-w269-20261207.json): 0xB9 paired at zone 238 Zelala talk (Mark me up). Reference opens the map window and fills the marker list across two maps; Kuluu shows the same text and dimming but no map window. Different, needs-fix (kuluu-next-f6s0.18.52). 0xA8 with a map present: zone 111 event 516 opens no map in either client, still unobserved. Earlier: 0xA8 no-map case needs-fix (kuluu-next-f6s0.67.4). | survey-131d-w272 2026-12-07: 0xA8 zone 102 event 7012 (Nickael) opens no map in either client; map-present case still unobserved.",
+   "state": "open: survey-131d-w269 2026-12-07 (docs/event-opcode-witness-paired-survey-131d-w269-20261207.json): 0xB9 paired at zone 238 Zelala talk (Mark me up). Reference opens the map window and fills the marker list across two maps; Kuluu shows the same text and dimming but no map window. Different, needs-fix (kuluu-next-f6s0.18.52). 0xA8 with a map present: zone 111 event 516 opens no map in either client, still unobserved. Earlier: 0xA8 no-map case needs-fix (kuluu-next-f6s0.67.4). | survey-131d-w272 2026-12-07: 0xA8 zone 102 event 7012 (Nickael) opens no map in either client; map-present case still unobserved. | survey-131d-w276 2026-12-07 (docs/event-opcode-witness-paired-survey-131d-w276-20261207.json): 0xA8 map-present case paired at zone 111 event 516 with marks A, B, C in slots 0-2: the marker list is unchanged in both clients, name kept. Matched. The w274 reading (event resets map marker slots) does not hold for the player marker list.",
    "basis": "0xA8 sub 0 opens a map and resets a marker to the empty default; sub 1 resets without opening. 0xB9 edits or renames a marker. Kuluu steps over both. Opcodes: 0xA8 0xB9.",
    "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md. 2026-12-06 (survey-131d-w262): Opcode 0xA8 sub 1 (reset without opening) has no reachable game-data witness: no decoded event entry uses it (survey-131d-w245 control-flow walk). Proposed, not applied: record it as excluded unreachable once docs/feature-census.md defines that case.",
    "scorecard_rows": [],
@@ -312,7 +312,7 @@
     "provider": "lsb"
    },
    "feature_id": "map.event-map-marker-edits-event-opcodes-0xa-f76c48",
-   "json:scorecard_rows": "[\"map: Event map open (opcode 0xA8): La Theine Plateau event 210 prints the no-map line without the zone map\"]",
+   "json:scorecard_rows": "[\"map: Event map marker reset (opcode 0xA8, zone 111 event 516 after marks A, B, C are placed): the map marker list is unchanged\"]",
    "blocker_note": "survey-131d-w148: !cs fixture works (zone 102 ev 210/0/227/19, zone 103 ev 44); scoring needs Kuluu chat_log/state readback | survey-131d-w274: 0xA8 draws no map window; it resets a mark slot (event 516: map 111 slots 0-5, no condition). The effect shows only if marks exist. Run runsheet w274: place marks in slots 0-2, !cs 516, compare the map marker list."
   }
  ]

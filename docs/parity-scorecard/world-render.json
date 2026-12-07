@@ -9950,6 +9950,16 @@
    "needs": [
     "kuluu-next-w7r7.18"
    ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event scheduler wait (opcode 0xA2, zone 11 event 55 Twinkbrix): the next dialog page waits for the scheduler started by the preceding 0x9f",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.3.5",
+   "evidence": "docs/event-opcode-witness-paired-survey-131d-w276-20261207.json (survey-131d-w276, ref 4cb22de baseline, 3 runs per client, chat-log polling)",
+   "reason": "Reference shows the next page 5.37 to 5.44 s after Enter (mean 5.40 s, spread 0.08 s). Kuluu shows it within 0.04 s because it does not hold on 0xA2.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }
