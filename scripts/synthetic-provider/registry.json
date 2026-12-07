@@ -30229,19 +30229,20 @@
       ],
       "owner_bead": "kuluu-next-f6s0.67",
       "commands": [
-        "!zone 237",
+        "!zone 231",
         "(wait 12 s after both zone-ins)",
-        "!cs 857"
+        "!cs 9",
+        "(press Enter at the dialog on both sides before the end reads)"
       ],
-      "layout_source": "Event ids from the opcode sweep in docs/event-vm-opcodes-paired-survey-67d9-p105-20261206.json (survey-67d9-p105); a linear sweep, so each id is a hypothesis until the pair shows its effect. No Lua overlay and no packet: the line is LSB !cs (player:startEvent). Zone master block of Metalworks (ROM/21/46.DAT).",
+      "layout_source": "Zone 231 (Northern San d'Oria) event 9, zone master block, opcode 0x97. Repointed from zone 237 event 857 (no 0x97 there) after the live pair of implement-cc5-p39, 2026-12-07 (docs/event-vm-opcodes-readback-paired-implement-cc5-p39-20261207.json). No Lua overlay and no packet: the line is LSB !cs (player:startEvent).",
       "staging": {
-        "zone": 237,
+        "zone": 231,
         "fresh_session": true,
         "runsheet": "docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 1"
       },
-      "superseded_note": "Zone 237 event 857 holds no 0x97 (control-flow walk, survey-131d-w245). Superseded by event-vm-wind-ev9-z231.",
-      "limits": "No wind readout exists yet; the pair waits for kuluu-next-f6s0.67.6. Kuluu has no wind state.",
-      "provenance": "synthetic provider (not LSB-produced behaviour)"
+      "limits": "Reference wind pair reads a=4 b=10 at rest, a=0 b=1 from about 5 s into the event and a=4 b=10 after the dialog ends. Kuluu env.wind reads not_modelled (kuluu-next-f6s0.67.12). The weather half is not isolated: event 9 changes no weather. Zone 231 server weather can change on its own during a long run.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)",
+      "note": "Same scenario as event-vm-wind-ev9-z231; the id keeps the old name so older references resolve."
     },
     {
       "id": "event-vm-wind-ev9-z231",

@@ -1,0 +1,22 @@
+{
+ "name": "event-vm-wind-ev9-z231-during",
+ "specs": [
+  "env.wind.a",
+  "env.wind.b",
+  "env.wind.saved.active",
+  "env.wind.saved.a",
+  "env.wind.saved.b"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference values 6 to 14 s after !cs 9 in zone 231 (event 0x97 active). Rest and end+10 s read a=4 b=10, saved.active false. Three reference runs and one paired run, build/implement-cc5-p39/z231_run1.jsonl. Kuluu reads not_modelled, so a check against Kuluu differs by design (kuluu-next-f6s0.67.12). Entered by hand from the logged readings, not by pair_drive golden.",
+ "recorded_at": 1796679906,
+ "ref": {
+  "env.wind.a": 0,
+  "env.wind.b": 1,
+  "env.wind.saved.active": true,
+  "env.wind.saved.a": 4,
+  "env.wind.saved.b": 10
+ },
+ "ref_missing": []
+}

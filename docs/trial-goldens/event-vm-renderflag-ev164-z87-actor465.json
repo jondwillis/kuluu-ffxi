@@ -1,0 +1,18 @@
+{
+ "name": "event-vm-renderflag-ev164-z87-actor465",
+ "specs": [
+  "actors[index=465].words.0x12c",
+  "actors[index=465].floor_snap_hold",
+  "actors[index=465].event_bit"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference word at +0x12C of actor 465 from 6 s after !cs 164 in zone 87. Bits 0x10000 (op 0x92) and 0x20000 (op 0x94) come on between +2 s and +6 s. Bit 0x200000 differs between runs (0x20230000 in the paired run, 0x20030000 in run 1), so only the 0x30000 delta is a decided value. Logs: build/implement-cc5-p39/z87_pair1.jsonl and z87_run1.jsonl. Kuluu reads not_modelled. Entered by hand.",
+ "recorded_at": 1796679906,
+ "ref": {
+  "actors[index=465].words.0x12c": 539164672,
+  "actors[index=465].floor_snap_hold": false,
+  "actors[index=465].event_bit": false
+ },
+ "ref_missing": []
+}

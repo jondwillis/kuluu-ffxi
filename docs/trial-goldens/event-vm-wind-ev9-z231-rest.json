@@ -1,0 +1,18 @@
+{
+ "name": "event-vm-wind-ev9-z231-rest",
+ "specs": [
+  "env.wind.a",
+  "env.wind.b",
+  "env.wind.saved.active"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference rest and end+10 s values in zone 231, tracked over three runs. Kuluu reads not_modelled (kuluu-next-f6s0.67.12). Entered by hand from the logged readings.",
+ "recorded_at": 1796679906,
+ "ref": {
+  "env.wind.a": 4,
+  "env.wind.b": 10,
+  "env.wind.saved.active": false
+ },
+ "ref_missing": []
+}
