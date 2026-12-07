@@ -65,7 +65,7 @@
     "kuluu-next-f6s0.29.8",
     "kuluu-next-gqop"
    ],
-   "acceptance_met": null
+   "acceptance_met": "2026-12-02: holds w46 (9 rows, 4 members split, docs/lock-bundle-4y3c-paired-observations-w46-20261202.json) and w53, then w98 (2026-12-03, docs/lock-bundle-4y3c-paired-observations-w98-20261203.json), each released with the checksum verified; later holds w8, w26, w33, w66, p104 added rows"
   },
   "kuluu-next-8nbt": {
    "acceptance": "See the bundle Bead acceptance field.",
