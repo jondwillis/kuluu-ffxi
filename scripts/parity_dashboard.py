@@ -17,12 +17,27 @@ import webbrowser
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import census_gaps_store  # noqa: E402
+import census_wait  # noqa: E402
 import parity_scorecard  # noqa: E402
 import scorecard_store  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEMPLATE = pathlib.Path(__file__).with_name('parity_dashboard.html')
-BEAD_FIELDS = ('id', 'title', 'status', 'issue_type', 'priority', 'parent', 'created_at', 'closed_at', 'labels')
+BEAD_FIELDS = ('id', 'title', 'status', 'issue_type', 'priority', 'parent', 'assignee', 'created_at', 'closed_at',
+               'labels')
+GAP_FIELDS = ('family', 'scenario', 'state', 'owner_bead', 'priority', 'basis', 'reachability', 'needs', 'bundle',
+              'residual_of', 'blocker_note', 'reason')
+
+
+# What each census_wait class means, for the dashboard legend.
+WAIT_TEXT = {
+    'reachable': 'Nothing blocks it, or its blocker is closed. A survey worker can take it now.',
+    'lock bundle': 'Queued in an open lock bundle: a batch that needs an isolated server, run one at a time.',
+    'survey resource': 'Waits for a harness, provider, fixture or driver Bead that survey workers build.',
+    'implementation': 'Waits for a Kuluu behaviour change (bug, feature or implement Bead).',
+    'unknown blocker': 'A leg ran and failed, and the blocker is not identified yet.',
+    'other': 'Waits for another open Bead.',
+}
 
 
 def bd_json(*args):
@@ -40,9 +55,19 @@ def bead_state(bead, blocked):
 
 
 def load_beads():
-    blocked = {bead['id'] for bead in bd_json('blocked')}
-    return [{**{key: bead.get(key) for key in BEAD_FIELDS}, 'state': bead_state(bead, blocked)}
+    """Return slim Bead records with their `bd stats` bucket and, for blocked Beads, the Beads that block them."""
+    blocked = {bead['id']: bead.get('blocked_by') or [] for bead in bd_json('blocked')}
+    return [{**{key: bead.get(key) for key in BEAD_FIELDS}, 'state': bead_state(bead, blocked),
+             'blocked_by': blocked.get(bead['id'], [])}
             for bead in bd_json('list', '--all', '--limit', '0')]
+
+
+def gap_record(gap, unresolved, records, bundles):
+    """Return the dashboard fields of a gap: its known state, raw first word, and wait class while open."""
+    is_open = id(gap) in unresolved
+    return {**{key: gap.get(key) for key in GAP_FIELDS if key in gap},
+            'kind': parity_scorecard.gap_kind(gap), 'disposition': parity_scorecard.gap_disposition(gap),
+            'open': is_open, 'wait': census_wait.wait_class(gap, records, bundles) if is_open else None}
 
 
 def display_status(row):
@@ -69,11 +94,13 @@ def scorecard_history(current, current_gaps):
             old = census_gaps_store.load_at(revision, ROOT)
             gaps = old['gaps'] if old else None
         open_gaps = None if gaps is None else len(parity_scorecard.open_gaps(gaps))
+        gap_counts = None if gaps is None else Counter(
+            parity_scorecard.gap_kind(gap) for gap in gaps if parity_scorecard.well_formed(gap))
         states = {(row['family'], row['scenario']): row['status'] for row in rows}
         changes = Counter((previous.get(key, 'added'), states.get(key, 'removed'))
                           for key in previous.keys() | states.keys()
                           if previous.get(key) != states.get(key))
-        history.append(dict(label=label, open_gaps=open_gaps, counts=Counter(map(display_status, rows)),
+        history.append(dict(label=label, open_gaps=open_gaps, gap_counts=gap_counts, counts=Counter(map(display_status, rows)),
                             changes=sorted((a, b, n) for (a, b), n in changes.items()) if history else []))
         previous = states
     return history
@@ -89,15 +116,20 @@ def build(out):
     commit = subprocess.run(
         ['git', 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, cwd=ROOT).stdout.strip()
     unresolved = {id(gap) for gap in parity_scorecard.open_gaps(gaps)}
+    beads = load_beads()
+    records = {bead['id']: bead for bead in beads}
+    bundles = census_wait.load_bundles(ROOT)
     data = {
         'generated': datetime.datetime.now().astimezone().isoformat(timespec='minutes'),
         'commit': commit,
         'rows': scorecard['rows'],
         'history': scorecard_history(scorecard['rows'], gaps if have_gaps else None),
-        'gaps': [{**gap, 'disposition': parity_scorecard.gap_disposition(gap), 'open': id(gap) in unresolved}
-                 for gap in gaps],
+        'gaps': [gap_record(gap, unresolved, records, bundles) for gap in gaps],
+        'gap_states': {**parity_scorecard.GAP_STATES, parity_scorecard.UNRECOGNIZED:
+                       'The state does not start with a known word. Counts as open; fix the register entry.'},
+        'wait_classes': WAIT_TEXT,
         'open_gaps': len(unresolved),
-        'beads': load_beads(),
+        'beads': beads,
     }
     # "</" inside the JSON would end the script element early.
     payload = json.dumps(data, separators=(',', ':')).replace('</', '<\\/')
