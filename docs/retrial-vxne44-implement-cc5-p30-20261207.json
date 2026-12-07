@@ -1,0 +1,53 @@
+{
+ "bead": "kuluu-next-vxne.4.4",
+ "worker": "implement-cc5-p30",
+ "date": "2026-12-07",
+ "scope": "Kuluu half of the paired re-trial for the Effects battle-only scope fix (c900f6b1). The reference half is reused from stored observations; no reference was launched.",
+ "identity": {
+  "kuluu": "target/debug/kuluu sha256 b413113e110466ff (rebuilt at 09:47, may since differ if rebuilt) built 2026-12-07 09:47 from main at c900f6b1 plus later commits that do not touch kuluu-render/src/effect_filter.rs; run-client.py with KULUU_WINDOW_HIDDEN=1, Reference Minimum 30 FPS, key-drive 57460",
+  "server": "local synthetic slot 1 (xi-local-1, isolated LSB), West Ronfaure (zone 100) at night",
+  "character": "Surveysevn (char 23, account sv7nat1114) on the private local database; BLM99 via !changejob, Dia via !exec addSpell(23). The slot database was removed at release, so no restore was needed.",
+  "reference_halves_reused": [
+   "docs/config-world-visuals-paired-observations-20261201.json case B (w32): All effects + You->monster ON, Dia sparkle stays while idle and disappears once engaged",
+   "docs/config-effects-battle-scope-fire-paired-observations-survey-131d-w21-20261205.json case fire-engaged: reference removes the Fire flame while engaged (Status 1), keeps it idle, popup stays",
+   "docs/config-effects-scope-party-damage-paired-observations-20261202.json (w40): reference removes the spell target effect while engaged, keeps it idle"
+  ],
+  "reuse_basis": "Same pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, same settings (All effects during battle ON, You->monster ON, other Effects rows OFF) and same scenario shape (spell on a Forest Hare, idle then engaged)."
+ },
+ "settings": "Config > Effects set through the page on Kuluu: effect_all_effects_during_battle=1 and effect_you_to_monster=1, every other effect_* row 0 (read back from the key-drive config query).",
+ "method": "Each cell: GM-staged Forest Hare 3 yalms north of the player (NO damage kill, hare untouched except setPos), Dia via a typed /ma line, polled with the key-drive effect_draws query (drawn particle generator ids, minus the 11 ambient zone ids) and 2 screenshots per poll round. Engage state read on the server with player:getAnimation(): 0 idle, 1 engaged (player:getStatus() stays 0 and is not the engage byte).",
+ "cells": [
+  {
+   "id": "dia-idle",
+   "state": "anim 0",
+   "result": "Cast rings gn20..gn23, then the hit-phase generators on the hare: ge40..ge43, kk00, pp04, pp05, pp06, hy00, then fls0/gr00/gr02/kn00/kr00/pp00/rn00/vib0. The sparkle on the hare is visible in frames, and the 4 damage popup shows. Two idle runs (idle, idle2) agree.",
+   "artifacts": "build/implement-cc5-p30/idle, idle2 (local, gitignored): frames, draws.json, idle_sheet.png, idle2_sheet.png"
+  },
+  {
+   "id": "dia-engaged-engage-command",
+   "state": "anim 1 after the agent engage command with the hare 3 yalms away and the player facing it (the first attempts at 9 and 6 yalms were refused by the server: Unable to see / out of range, so their captures are not engaged)",
+   "result": "Cast rings gn20..gn23 only for about 2 s, no ge4x, kk00, pp0x or hy00 generators at all; the 4 damage popup shows and no sparkle is drawn on the hare (eng3_sheet.png).",
+   "artifacts": "build/implement-cc5-p30/eng3"
+  },
+  {
+   "id": "dia-engaged-real-attack",
+   "state": "anim 1 after a typed /attack <t> (Switch Target engaged menu open, auto-attack hits in the log)",
+   "result": "Same as the engage command: no hit-phase generators on the hare over the 12 s window; the popup shows.",
+   "artifacts": "build/implement-cc5-p30/eng4"
+  },
+  {
+   "id": "dia-after-disengage",
+   "state": "anim 0 after attack_off",
+   "result": "Full hit-phase set returns (the idle2 run). The scope turns on and off with the engage state.",
+   "artifacts": "build/implement-cc5-p30/idle2"
+  }
+ ],
+ "verdict": "matched for the You->monster engaged cell. Kuluu now agrees with the reference on all three observed behaviours: sparkle drawn idle, removed when engaged (engage command and real /attack), popup kept.",
+ "earlier_cause_note": "The survey-131d-w21 note that a real /attack also kept the flame was taken on the pre-fix build (self_bt_target_id stays 0). With the fix the /attack path removes it.",
+ "gaps": [
+  "Party->monster partner sparks, the non-party relations and Screen shaking remain unpaired (scorecard row 'source and target relation toggles suppress battle effects' stays different).",
+  "Status 3 (dead) is covered by the unit test only; no live dead-state cell was run.",
+  "No golden recorded in docs/trial-goldens: pair_drive golden writes only with the reference attached, and no reference was launched."
+ ],
+ "cleanup": "Kuluu exited through /shutdown (pid 36638 confirmed gone). Local slot 1 released and removed. Reservation released at hand-back."
+}

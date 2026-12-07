@@ -150,10 +150,10 @@
    "scenario": "Config > Effects: source and target relation toggles suppress battle effects",
    "status": "different",
    "bead": "kuluu-next-vxne.4",
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_eff.png); docs/config-client-local-paired-observations-20261128.json case effects-scope; docs/retrial-vxne4-vxne6-zm816-paired-observations-20261202.json case A2_relation_toggles; docs/config-effects-scope-party-damage-paired-observations-20261202.json; docs/retrial-b1-chat-filters-20261203.json (re-trial 2026-12-03 build 3c93ec22: still different, partial)",
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md (ref1/pg_eff.png); docs/config-client-local-paired-observations-20261128.json case effects-scope; docs/retrial-vxne4-vxne6-zm816-paired-observations-20261202.json case A2_relation_toggles; docs/config-effects-scope-party-damage-paired-observations-20261202.json; docs/retrial-b1-chat-filters-20261203.json (re-trial 2026-12-03 build 3c93ec22: still different, partial); docs/retrial-vxne44-implement-cc5-p30-20261207.json (re-trial 2026-12-07 build c900f6b1: You->monster engaged cell matches)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-02 (w35 binary): the out-of-battle You->you scope now matches. Still different: with All effects ON and You->monster ON while engaged the reference removes the target effect and Kuluu keeps it (vxne.4.4). Party->monster partner sparks and Screen shaking are not paired."
+   "reason_class": "undecided",
+   "reason": "Re-trial 2026-12-07 (c900f6b1, implement-cc5-p30): with All effects ON and You->monster ON the Dia hit sparkle is drawn idle and removed while engaged (engage command and real /attack), as the reference does; the popup stays. The earlier out-of-battle You->you result still matches. Not yet paired: Party->monster partner sparks, the non-party relations and Screen shaking, so the row stays different until those are observed."
   },
   {
    "family": "config",
