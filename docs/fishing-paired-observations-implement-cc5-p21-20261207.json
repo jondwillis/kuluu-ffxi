@@ -1,0 +1,30 @@
+{
+ "title": "Fishing natural monster (61) no-Release contract, Leg C re-trial; idle timing and Hume M rows not run",
+ "date": "2026-12-07",
+ "actor": "implement-cc5-p21",
+ "bead": "kuluu-next-f6s0.29.20",
+ "identity": {
+  "kuluu": "HEAD cdb3a4dd debug build, build/implement-cc5-p21/kuluu-bin sha256 3fa72b36b2859dcedadb0c7c4067abaf5d86bbd19177231bd2712195be1682b3, RUST_LOG kuluu_session::fishing=debug",
+  "reference": "reference/xi-on-anything pin 4cb22de baseline (--reference-root reference/xi-on-anything; build/reference-november is absent), c2s tap on 0x110 with payload",
+  "fixture": "local slot 1 (own hold), Hume M chars 9 (reference) and 10 (Kuluu), West Ronfaure bank -367.755 -9.64 -448.463 rot 55, Willow Rod 17391 + Little Worm 17396, fishing_mob 17186819 rarity 60000 areaid 1 via fishing-stage apply (map restarted)",
+  "host_load": "19-25 on 8 CPUs throughout"
+ },
+ "variants_tried": [
+  "A: stock rod ranks 1-5, mob row as staged: Kuluu 28 casts and reference 6 casts, results 58 x15, 60 x6, 62 x6 (3 Kuluu and 1 reference were immediate 62 with no fight), 61 x0",
+  "B: rod 17391 min_rank=max_rank=0 (w44 recipe), map restarted: Kuluu about 14 and reference about 6 casts, mostly 60, 61 x0; rods broke (59) and needed re-adding",
+  "C: rod ranks 1-5, breakable=0, mob row ranking=1 difficulty=1 level=1, map restarted: Kuluu 8 and reference 18 casts with 7 x 58, 4 x 60, 5 x 62, 61 x0; the Kuluu client then stopped receiving results"
+ ],
+ "total_natural_61": 0,
+ "findings": [
+  "The staged monster row (rarity 60000, areaid 1) does not make monster hooks likely at this spot: no natural 61 in about 80 casts across three fixture variants. Earlier sessions saw 61 at about 1 in 15 to 1 in 120 casts, so the odds are low whatever the rarity. Selection is not a plain weight against the fish rows.",
+  "Immediate 56 to 62 with no fight occurred in both clients. On the reference the first Release after such a 62 went out about 11 s after the result in one trace.",
+  "Local-slot staging notes: the second map restart drops unsaved equipment, so /equip range and ammo again after each relog; a 59 removes the rod; the agent socket holds one peer, so GM lines from the bot connection block pair_drive lines."
+ ],
+ "idle_timing": "Not measured. Host load 19-25 with 0 idle cores; result-to-status-0 on both clients was 7-14 s in this run, as in p16.",
+ "rows": [
+  {"scenario": "Fishing: no Release after a natural monster (status 61)", "status": "unverified", "reason_class": "needs-fix", "note": "no natural 61 produced on either client; contract covered by the unit test only"},
+  {"scenario": "Fishing: result to idle after server-set 59 and 61, Galka M", "status": "unverified", "reason_class": "needs-fix", "note": "host load too high to measure"},
+  {"scenario": "Fishing: Hume M forced 58, 60, 62 Release", "status": "unverified", "reason_class": "needs-fix", "note": "not run"}
+ ],
+ "next_check": "A fixture that makes a monster hook likely: read the LSB fishing selection for fishing_mob (areaid, bait, zone gate) from a source that is not a correctness authority only to find the DB gate, or remove all fish rows of group 17 (fishing_group) in the slot DB so only the mob remains. Run on a low-load host."
+}
