@@ -553,7 +553,7 @@
    "owner_bead": "kuluu-next-f6s0.27.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-67d9-p37 2026-12-05: Pilgrim Moogle menus (4ce9-w55), Amplifier item help, Use refusal and status 629 icon via !addeffect 629 1 3600 (p37; resolves the w46 addStatusEffectEx setup failure), and Gaol line 7259 (jo28-w35, different) paired; exchange purchase quantity step and a real foray unrun",
+   "state": "partial: survey-67d9-p37 2026-12-05: Pilgrim Moogle menus (4ce9-w55), Amplifier item help, Use refusal and status 629 icon via !addeffect 629 1 3600 (p37; resolves the w46 addStatusEffectEx setup failure), and Gaol line 7259 (jo28-w35, different) paired; exchange purchase quantity step and a real foray unrun | survey-131d-w244 2026-12-06 record audit: closed bundle kuluu-next-9mxi removed; needs yxn4.7 dropped: opcode 0x71 landed and paired (casket, 45323124) so the Pilgrim Moogle quantity step can run; rerun it on a local server with the 4ce9-w55 overlay. Real foray and Gaol points stay retail-only.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: no Otherworldly Vortex or Pilgrim Moogle actor or script on the trial server (Swirling_Vortex.lua files are Al'Taieu/CoP vortexes, unrelated).",
@@ -575,10 +575,7 @@
     "content: Moogle Amplifier status effect 629: gain line and status icon with countdown",
     "content: Gaol 7259 amplifier line text selected by ZoneSubNo overlay in instance 12900"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Moogle Amplifier is status effect 629; Rabao event menus fid 6667 12176-12280; RP lines are Sheol zone text (fid 68536/68537), which LSB cannot serve.",
-   "bundle": "kuluu-next-9mxi",
-   "blocker_note": "Kuluu stalls at opcode 0x71 so the amplifier quantity step cannot finish; the overlay has no purchase reply, retail foray and RP counts are retail-only. No LSB provider for purchase, use (item 6608 has no handler) or Gaol points. Status 629 icon: !addeffect 629 1 3600 (addStatusEffectEx is nil here).",
-   "needs": "kuluu-next-yxn4.7"
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Moogle Amplifier is status effect 629; Rabao event menus fid 6667 12176-12280; RP lines are Sheol zone text (fid 68536/68537), which LSB cannot serve."
   },
   {
    "family": "content",
@@ -1173,7 +1170,7 @@
    "owner_bead": "kuluu-next-f6s0.27.27",
    "priority": 4,
    "confidence": "verify existence",
-   "state": "partial 2026-12-06 survey-131d-w136 (docs/adoulin-nm-box-survey-131d-w136-20261205.json): no-key Talk prints zone text 7072 with no event in both clients (matched); box removed with lid open leaves a pale quad in Kuluu only (needs-fix kuluu-next-f6s0.27.27.1); real eligibility, key use, expiry timer, rewards stay retail-only | earlier: partial 2026-12-06 survey-131d-w112 (docs/trove-chest-look-survey-131d-w112-20261205.json): model 969 on the Treasure Box is drawn by both clients; Talk opens the lid with glow for about 3.4 s of event in both, but Kuluu never closes the lid (needs-fix kuluu-next-8lvn); eligibility, key use, expiry, rewards stay retail-only | earlier: partial 2026-12-05 survey-131d-w7 (docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w7.json): Talk to the synthetic Treasure Box (event 5005) starts and ends the event with no dialogue in both clients (row matched); the box is not drawn in either client and no 30 fps capture was possible, so open motion is unpaired; eligibility, key use, expiry, rewards stay retail-only | earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial 2026-12-06 survey-131d-w136 (docs/adoulin-nm-box-survey-131d-w136-20261205.json): no-key Talk prints zone text 7072 with no event in both clients (matched); box removed with lid open leaves a pale quad in Kuluu only (needs-fix kuluu-next-f6s0.27.27.1); real eligibility, key use, expiry timer, rewards stay retail-only | earlier: partial 2026-12-06 survey-131d-w112 (docs/trove-chest-look-survey-131d-w112-20261205.json): model 969 on the Treasure Box is drawn by both clients; Talk opens the lid with glow for about 3.4 s of event in both, but Kuluu never closes the lid (needs-fix kuluu-next-8lvn); eligibility, key use, expiry, rewards stay retail-only | earlier: partial 2026-12-05 survey-131d-w7 (docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w7.json): Talk to the synthetic Treasure Box (event 5005) starts and ends the event with no dialogue in both clients (row matched); the box is not drawn in either client and no 30 fps capture was possible, so open motion is unpaired; eligibility, key use, expiry, rewards stay retail-only | earlier: partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01 | survey-131d-w244 2026-12-06 record audit: closed bundle kuluu-next-9mxi removed; needs f6s0.27.27.1 still open (07cfdf55 did not reap hik0, re-trial p156).",
    "evidence": "Official discovery lead https://forum.square-enix.com/ffxi/threads/64574-August-12-2026-%28JST%29-Version-Update; no paired executable trial. Key purchase tracked separately by kuluu-next-f6s0.28.14.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
@@ -1195,7 +1192,6 @@
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Treasure Box actors in zones 260-267 with one Talk event each (5004-5007); only generic text 7072. Event bytecode text not decoded.",
    "needs": "kuluu-next-f6s0.27.27.1",
-   "bundle": "kuluu-next-9mxi",
    "blocker_note": "Eligibility, key use, expiry and rewards are retail-only server behaviour. Open motion paired 2026-12-06; lid close tracked by kuluu-next-8lvn."
   },
   {
@@ -1456,7 +1452,7 @@
    "owner_bead": "kuluu-next-f6s0.27.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-03 survey-4ce9-w41 (docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 583): dyn decoration paired matched; published Valentione NPCs not visible in either client from -150,-2,60 (reference entity list had 1 of 6); the off-state counts in the GM reply are server text and differ only through server state | partial: registry route did not spawn a visible actor at the reference; nothing to compare Fixture 2221007e (survey-4ce9-w18 2026-12-03): valentione-spawn-230, GM command !synvalentione [on|dyn|off] (command overlay, needs a map restart after stage); on shows 17719826, 17719827 and 17719656-17719659, dyn adds a nil-checked dynamic model 1293 NPC. Source-derived, unobserved.",
+   "state": "partial 2026-12-03 survey-4ce9-w41 (docs/lock-bundle-mixed2-paired-observations-20261203-w41.json member 583): dyn decoration paired matched; published Valentione NPCs not visible in either client from -150,-2,60 (reference entity list had 1 of 6); the off-state counts in the GM reply are server text and differ only through server state | partial: registry route did not spawn a visible actor at the reference; nothing to compare Fixture 2221007e (survey-4ce9-w18 2026-12-03): valentione-spawn-230, GM command !synvalentione [on|dyn|off] (command overlay, needs a map restart after stage); on shows 17719826, 17719827 and 17719656-17719659, dyn adds a nil-checked dynamic model 1293 NPC. Source-derived, unobserved. | survey-131d-w244 2026-12-06 record audit: closed bundle kuluu-next-9mxi removed; needs f6s0.27.1.1 (new lock leg) still open.",
    "triage": {
     "fixture_group": "seasonal-event-provider",
     "provider": "reachable-with-staging",
@@ -1466,7 +1462,6 @@
     "world-render: Valentione dynamic decoration (!synvalentione dyn): red lantern over the Southern San d'Oria stairs (synthetic provider, not LSB-produced behaviour)"
    ],
    "needs": "kuluu-next-f6s0.27.1.1",
-   "bundle": "kuluu-next-9mxi",
    "blocker_note": "Published Valentione NPC readback is open: reference lists 1 of 6 and Kuluu Tab cannot select them; rerun needs a new lock leg"
   },
   {

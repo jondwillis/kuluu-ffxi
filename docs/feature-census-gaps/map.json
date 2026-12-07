@@ -299,7 +299,7 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: 0xA8 paired 2026-12-06 (survey-67d9-p105) and scored different needs-fix (La Theine event 210 no-map lines; kuluu-next-f6s0.67.4). Unpaired and kept here: 0xA8 with a map present (map window opens, marker reset), sub 1 reset without opening, and 0xB9 marker edit or rename.",
+   "state": "open: 0xA8 paired 2026-12-06 (survey-67d9-p105) and scored different needs-fix (La Theine event 210 no-map lines; kuluu-next-f6s0.67.4). Unpaired and kept here: 0xA8 with a map present (map window opens, marker reset), sub 1 reset without opening, and 0xB9 marker edit or rename. | survey-131d-w244 2026-12-06 record audit: needs kuluu-next-j48h dropped: key-drive entities, chat_log and config queries are on main (f1e286cb); live readback unverified, a trial that finds a query broken files a defect Bead.",
    "basis": "0xA8 sub 0 opens a map and resets a marker to the empty default; sub 1 resets without opening. 0xB9 edits or renames a marker. Kuluu steps over both. Opcodes: 0xA8 0xB9.",
    "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients.",
    "scorecard_rows": [],
@@ -313,7 +313,6 @@
    },
    "feature_id": "map.event-map-marker-edits-event-opcodes-0xa-f76c48",
    "json:scorecard_rows": "[\"map: Event map open (opcode 0xA8): La Theine Plateau event 210 prints the no-map line without the zone map\"]",
-   "needs": "kuluu-next-j48h",
    "blocker_note": "survey-131d-w148: !cs fixture works (zone 102 ev 210/0/227/19, zone 103 ev 44); scoring needs Kuluu chat_log/state readback"
   }
  ]

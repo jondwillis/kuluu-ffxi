@@ -2265,13 +2265,12 @@
    "basis": "Residual of 'Camera route attach mode 6 shots (e094, e098, e161) after the third Mayakov line of zone 80 event 175' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
    "existing_row": null,
    "residual_of": "world-render: Camera route attach mode 6 shots (e094, e098, e161) after the third Mayakov line of zone 80 event 175",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w21); mode-6 chunks never run in Kuluu until the e040 stall is fixed (kuluu-next-dwfc.5.1.1)",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w21); mode-6 chunks never run in Kuluu until the e040 stall is fixed (kuluu-next-dwfc.5.1.1) | survey-131d-w244 2026-12-06 record audit: needs dropped: fc7b292f (merged 9fb25909) fixed the zone 80 event 175 stall offline (22 frames to Ended); re-trial !cs 175 80 72 in both clients to score framing.",
    "reachability": "Zone 80 !cs 175 80 72; Kuluu event stalls after the e040 line, so the mode-6 camera chunks never run in Kuluu. Needs: the Kuluu stall after e040 fixed first",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial"
-   },
-   "needs": "kuluu-next-dwfc.5.1.1"
+   }
   },
   {
    "family": "world-render",
@@ -2675,7 +2674,7 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired 2026-12-06 (survey-67d9-p105): Ru'Lude Gardens zone event 104 (opcode sweep shows 0xAD) differs, scored needs-fix (kuluu-next-f6s0.67.5); the opcode at fault is not isolated. Unpaired and kept here: 0xA2 and 0x60 subs 0 to 2, and a trial that isolates 0xAD.",
+   "state": "open: partly paired 2026-12-06 (survey-67d9-p105): Ru'Lude Gardens zone event 104 (opcode sweep shows 0xAD) differs, scored needs-fix (kuluu-next-f6s0.67.5); the opcode at fault is not isolated. Unpaired and kept here: 0xA2 and 0x60 subs 0 to 2, and a trial that isolates 0xAD. | survey-131d-w244 2026-12-06 record audit: needs kuluu-next-j48h dropped: key-drive entities, chat_log and config queries are on main (f1e286cb); live readback unverified, a trial that finds a query broken files a defect Bead.",
    "basis": "0xA2 is the wait twin of the 0xC7EF scheduler family and yields while that scheduler runs; Kuluu handles the load and end twins but not 0xA2. 0x60 sets a flag or spawns a zone resource by FourCC with sub-dependent widths (4, 6, 2; Kuluu uses 6). 0xAD starts an actor-to-actor motion action. Opcodes: 0xA2 0x60 0xAD.",
    "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients.",
    "scorecard_rows": [],
@@ -2689,7 +2688,6 @@
    },
    "feature_id": "world-render.event-scheduler-waits-and-spawns-event-o-9e524b",
    "json:scorecard_rows": "[\"Ru'Lude Gardens zone event 104 holds at the stairs with Nuria beside the player\"]",
-   "needs": "kuluu-next-j48h",
    "blocker_note": "survey-131d-w148: !cs fixture works (zone 102 ev 210/0/227/19, zone 103 ev 44); scoring needs Kuluu chat_log/state readback"
   },
   {

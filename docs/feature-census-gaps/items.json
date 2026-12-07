@@ -405,7 +405,7 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: open case paired 2026-12-06 (survey-67d9-p105) and scored different needs-fix (Temenos Furnace event 1037 card; kuluu-next-f6s0.67.3). Unpaired and kept here: operand 0 closes the card (events 1035, 1036, 1037 close it with 0).",
+   "state": "open: open case paired 2026-12-06 (survey-67d9-p105) and scored different needs-fix (Temenos Furnace event 1037 card; kuluu-next-f6s0.67.3). Unpaired and kept here: operand 0 closes the card (events 1035, 1036, 1037 close it with 0). | survey-131d-w244 2026-12-06 record audit: needs kuluu-next-j48h dropped: key-drive entities, chat_log and config queries are on main (f1e286cb); live readback unverified, a trial that finds a query broken files a defect Bead.",
    "basis": "The reference opens the item info window for an item operand, or closes it for 0, and shares the window routine with 0xCC. Kuluu steps over 0x93. Opcodes: 0x93.",
    "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients.",
    "scorecard_rows": [],
@@ -419,7 +419,6 @@
    },
    "feature_id": "items.event-item-info-window-event-opcode-0x93-dd4fe6",
    "json:scorecard_rows": "[\"items: Event item info window (event opcode 0x93) opens for the given item: Temenos Furnace event 1037 result card\"]",
-   "needs": "kuluu-next-j48h",
    "blocker_note": "survey-131d-w148: !cs fixture works (zone 102 ev 210/0/227/19, zone 103 ev 44); scoring needs Kuluu chat_log/state readback"
   }
  ]
