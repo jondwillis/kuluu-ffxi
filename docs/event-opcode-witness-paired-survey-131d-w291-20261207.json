@@ -1,0 +1,52 @@
+{
+ "schema": "kuluu.paired-observation/1",
+ "actor": "survey-131d-w291",
+ "date": "2026-12-07",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de, baseline profile, game 30261102_0, --accept-agreement",
+  "kuluu": "target/debug/kuluu (workspace build), baseline menu profile",
+  "server": "local ephemeral lock-server slot 1, released afterwards",
+  "characters": "Surveythrr (reference, port 54391) and Surveythrn (Kuluu), local copies of accounts sv3ref1114 and sv3nat1114"
+ },
+ "task1_0xAD_retrieval": {
+  "gap": "world-render: Event scheduler waits and spawns (event opcodes 0xA2, 0x60 subs 0 to 2 and 0xAD) hold the script and start routines as in the reference",
+  "setup": "zone 230, !pos -185 -2 -1 230, !additem 4096 12 on each character. Store first: trade 1 Fire Crystal (reference trade grid row 7 then Right to OK; Kuluu agent npc_trade slot 13 qty 1) starting event 3550. Then talk to Ephemeral Moogle (id 17720012, index 716): event 3549, menu 'Crystals returned to me.', element 'Fire', quantity 'As many you can fit.', 'Yes.'. Reference showed 'You have stored 1 fire crystal for a total of 1.' and Kuluu stored the same.",
+  "reference": {
+   "store_3550": "Burst of white light then purple sparks and a gold ring on the Moogle for about 2 s after the 'let the magic begin' page is advanced, then 'That's all there is to it, kupo!'.",
+   "retrieval_3549": "After 'Okay... Moogle Magic, ahoy!' is advanced: a white crystal prism around the Moogle with rising light rays, then a ground flare, about 2 s (frames 3 to 5 of 8 at about 0.6 s spacing), then 'Obtained: Fire crystal.'",
+   "frames": "build/survey-131d-w291/z1..z8_ref.png (not committed)"
+  },
+  "kuluu": {
+   "store_3550": "Same text and stored count, no effect (as in followup_w272).",
+   "retrieval_3549": "Same lines ('Okay...', 'Moogle Magic, ahoy!', then 'Obtained: Fire crystal.' and an item gain), no effect on the Moogle in six frames after the page advance (about 4 s).",
+   "frames": "build/survey-131d-w291/b1..b6_kuluu.png (not committed)"
+  },
+  "result": "different",
+  "reason_class": "needs-fix",
+  "bead": "kuluu-next-f6s0.67.14",
+  "note": "Same missing 0xAD actor effect as the store branch; the effect is attributed to 0xAD (the retrieval branch's two ops at 164 and 194) without a bisect. The gap is scored with four rows (0xA2, 0x60 sub 2, 0xAD store, 0xAD retrieval)."
+ },
+ "cleanup": "Reference stopped with /shutdown and confirmed gone (port 54391 closed). Kuluu stopped by PID before releasing the local server.",
+ "task2_majjih_edge": {
+  "row": "transport: Kazham Majjih: exact arrival and departure edge second",
+  "bead": "kuluu-next-f6s0.30.6.2",
+  "method": "Louis method (docs/retrial-lobby-survey-131d-w289-20261207.json transport_louis_edge) in Kazham zone 250. Kuluu only; reference half stored in docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json. Majjih Bakrhamab id 17801250 index 34 talked through the agent socket (action talk, then end_event). send phase = (unix-1009810800) MOD 864; event_dialog nums[0] = client clock. Two cycles at 2.2 s sampling (aligned, same phases), then a third cycle at 1.1 s sampling.",
+  "kuluu_c1_c2_2p2s": {
+   "A": "clock 255 arriving, 257 departing (both cycles)",
+   "D": "clock 386 departing, 388 arriving (both cycles)"
+  },
+  "kuluu_c3_1p1s": {
+   "A": "send 256.95 clock 256 'now arriving'; send 258.06 clock 257 'will depart in less than an hour (2 minutes in Earth time)'",
+   "D": "send 387.77 clock 387 'now departing'; send 388.88 clock 388 'will arrive in about 5 hours (12 minutes in Earth time)'"
+  },
+  "kuluu_switch": "A at integer client clock 257 (send phase bracket (256.95, 258.06]); D at integer client clock 388 (send phase bracket (387.77, 388.88]). These equal the script constants 257 and 388. Client clock lags the send phase by 0.3 to 1.5 s (round trip).",
+  "stored_reference_send_brackets": {
+   "A": "(254.25, 256.30]",
+   "D": "(386.59, 386.82]"
+  },
+  "analysis": "The reference sends by key presses and reads the clock about 1.2 to 1.4 s after the send (inferred in w289 from Louis, not measured). Adding 1.3 s, the reference brackets become clock (255.5, 257.6] for A and (387.9, 388.1] for D. Both contain Kuluu's switch seconds 257 and 388. Before the 0x83 fix Kuluu switched 0 to 2.4 s late (A (258.25, 260.57], D (388.54, 388.98] in w11 send phases); the cycles above show the switch now on the integer client second.",
+  "verdict": "matched at 1.1 s sampling for Majjih (the same limit as Louis: the reference delay is inferred, no reference re-run)."
+ }
+}

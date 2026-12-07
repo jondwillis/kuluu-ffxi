@@ -1114,12 +1114,11 @@
   {
    "family": "transport",
    "scenario": "Kazham Majjih: exact arrival and departure edge second",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.6.2",
-   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json (reference half)",
+   "evidence": "docs/event-opcode-witness-paired-survey-131d-w291-20261207.json task2_majjih_edge (survey-131d-w291, Kuluu at 1.1 s sampling) against the stored reference half docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json",
    "identity": "november",
-   "reason": "Split 2026-12-07 from the Louis+Majjih row (survey-131d coordinator): Majjih was not re-run after f6s0.30.6.2; the pre-fix 0 to 2.4 s late switch stands until a Kuluu check. Awaits re-trial.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu switches Majjih's text at the integer client clock second 257 (arrive to depart) and 388 (depart to arrive), matching the script constants. The stored reference send brackets, shifted by the inferred 1.3 s harness delay, contain both seconds. Same method and limit as the Louis row (w289)."
   },
   {
    "family": "transport",

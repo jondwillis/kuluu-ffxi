@@ -11616,6 +11616,26 @@
    "needs": [
     "kuluu-next-w7r7.34"
    ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event 3550 at the Ephemeral Moogle (opcode 0xAD actor action, crystal store): the burst effect draws on the Moogle during 'let the magic begin'",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.14",
+   "evidence": "docs/event-opcode-witness-paired-survey-131d-w269-20261207.json followup_w272 (survey-131d-w272, ref 4cb22de baseline); re-observed in docs/event-opcode-witness-paired-survey-131d-w291-20261207.json",
+   "reason": "Reference draws a white burst with purple sparks on the Moogle for about 2 s after the text pages. Kuluu shows the same text and stored-crystal count but draws no effect.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event 3549 at the Ephemeral Moogle (opcode 0xAD actor action, crystal retrieval): the effect draws on the Moogle between 'Moogle Magic, ahoy!' and 'Obtained: Fire crystal.'",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.14",
+   "evidence": "docs/event-opcode-witness-paired-survey-131d-w291-20261207.json (survey-131d-w291, ref 4cb22de baseline, local lock server)",
+   "reason": "Reference draws a white crystal prism with rising light rays and a ground flare on the Moogle for about 2 s, then prints 'Obtained: Fire crystal.' Kuluu prints the same lines and obtains the crystal but draws no effect in six frames.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }
