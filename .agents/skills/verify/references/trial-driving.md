@@ -47,7 +47,7 @@ A scene section is read only when a path names it. `state --scene` prints all th
 Example step: `{"do":"golden","name":"funguar-hit-lines","paths":["entities[name=Funguar].name","chat[mode=20].text","chat[mode=21].text"]}`.
 
 Status on 2026-12-05: the reference side uses the control `entities`, `chat_log` and `lua` commands. Its model, animation and config reads are unchecked live (`kuluu-next-0bcz`). A reference build with no runtime stamp reads config as missing.
-Kuluu needs the key-drive queries `entities`, `chat_log` and `config`, which do not exist yet (`kuluu-next-j48h`). Until then a scene path on Kuluu fails with a drive error, not a silent mismatch.
+Kuluu serves the key-drive queries `entities`, `chat_log` and `config` (`kuluu-next-j48h`; see the verify skill table). An older build without them fails a scene path with a drive error, not a silent mismatch.
 
 Read the ports from `XI_CONTROL_PORT`, `FFXI_AGENT_LISTEN`, and `FFXI_KEY_DRIVE`. There is no default port.
 Put scratch files under `build/<actor>/`, never in the repository root.
