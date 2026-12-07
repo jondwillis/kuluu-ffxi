@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 
+from focus_cue import TITLE_TAG, hold
 from host_capacity import admit
 from launch_focus import keep_user_focus
 
@@ -181,8 +182,19 @@ def main():
         print(f'[run-client] minimal-ui: Reference Minimum, {args.fps_cap} FPS, UI Scale {args.ui_scale}; isolated settings: {runtime}', flush=True)
     # Queue behind other sessions' clients while this host lacks CPU or memory (exit 75 on timeout).
     admit('kuluu')
-    if not args.focus:
-        keep_user_focus()
+    if args.focus:
+        # A focused launch is for a person at the window: hold the host focus lease and show the cue
+        # until the client exits. The launcher stays as the parent, so the lease always ends.
+        env['KULUU_TRIAL_TITLE_TAG'] = TITLE_TAG
+        with hold(f'run-client --focus {os.environ.get("BEADS_ACTOR", "")}'.strip()):
+            child = subprocess.Popen(command, env=env)
+            try:
+                raise SystemExit(child.wait())
+            finally:
+                if child.poll() is None:
+                    child.terminate()
+                    child.wait()
+    keep_user_focus()
     os.execve(exe, command, env)
 
 if __name__ == '__main__':

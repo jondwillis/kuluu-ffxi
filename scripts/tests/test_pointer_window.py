@@ -33,6 +33,21 @@ class PointerWindowTests(unittest.TestCase):
         self.assertEqual(pw.occluders([ghost, mine], 2, (150, 100)), [])
         self.assertTrue(pw.occluders([front], 2, (300, 100))[0]["missing"])
 
+    def test_coverage_points_span_the_content_area(self):
+        pts = pw.coverage_points(B, 28)
+        self.assertEqual(len(pts), 20)
+        self.assertTrue(all(pw.rect_contains(pw.content_rect(B, 28), *p) for p in pts))
+        covering = {"id": 1, "owner": "Other", "alpha": 1.0, "bounds": (400, 250, 200, 200)}
+        mine = {"id": 2, "owner": "Me", "alpha": 1.0, "bounds": B}
+        centre = (300, 200)
+        self.assertEqual(pw.occluders([covering, mine], 2, centre), [])
+        self.assertTrue(any(pw.occluders([covering, mine], 2, p) for p in pts))
+
+    def test_target_is_the_largest_window(self):
+        small = {"id": 1, "pid": 7, "layer": 0, "bounds": (0, 0, 80, 80)}
+        big = {"id": 2, "pid": 7, "layer": 0, "bounds": B}
+        self.assertEqual(pw.target_window([small, big], 7)["id"], 2)
+
     def test_interpolate_ends_at_target(self):
         pts = pw.interpolate((0, 0), (10, 20), 4)
         self.assertEqual(len(pts), 4)

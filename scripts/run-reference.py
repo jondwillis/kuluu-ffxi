@@ -7,10 +7,12 @@ import os
 import re
 from pathlib import Path
 import stat
+import subprocess
 import sys
 import tempfile
 
 from host_capacity import admit
+from focus_cue import hold
 from launch_focus import keep_user_focus
 from reference_stderr import capture_stderr
 
@@ -618,6 +620,14 @@ def main():
               'means a restricted context; rerun with host permission.', file=sys.stderr)
     # Queue behind other sessions' clients while this host lacks CPU or memory (exit 75 on timeout).
     admit('reference')
+    if args.focus:
+        # A focused launch is for a person at the window: hold the host focus lease and show the cue
+        # until the app exits. The launcher stays as the parent, so the lease always ends.
+        with hold(f'run-reference --focus {os.environ.get("BEADS_ACTOR", "")}'.strip()):
+            if audio_mode == 'silent-working-sink':
+                return supervise_silent_audio(command, manifest_path)
+            with capture_stderr():
+                return subprocess.call(command)
     if audio_mode == 'silent-working-sink':
         return supervise_silent_audio(command, manifest_path)
     with capture_stderr():

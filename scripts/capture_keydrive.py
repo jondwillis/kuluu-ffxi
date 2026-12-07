@@ -17,6 +17,8 @@ It needs a visible window; the per-request route above stays the fallback for an
 """
 import argparse, json, os, socket, sys, time
 
+from focus_cue import hold
+
 
 def tick_times(t0, fps, seconds):
     """Request deadlines on a fixed grid from t0, so a slow frame does not shift later ones."""
@@ -94,7 +96,9 @@ def main():
     ap.add_argument("--burst", action="store_true", help="use the client capture_burst request")
     a = ap.parse_args()
     if a.burst:
-        doc = run_burst("127.0.0.1", a.port, a.out, a.fps, a.seconds)
+        # An occluded or unfocused window drops burst frames, so the host must stay hands-off.
+        with hold(f"capture_keydrive --burst {os.environ.get('BEADS_ACTOR', '')}".strip()):
+            doc = run_burst("127.0.0.1", a.port, a.out, a.fps, a.seconds)
         if doc is None:
             print("capture_keydrive: no timestamps.json from the client (old build, occluded window, or no frames)", file=sys.stderr)
             sys.exit(1)

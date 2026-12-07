@@ -32,3 +32,4 @@ After triage, the goal is done when all conditions hold:
 - Every `different` or `missing` row has reason class `needs-fix` or `intentional`.
 - Every `needs-fix` row names a Bead that meets the handoff contract.
 @turns At {turns} turns, stop this run and report unfinished work as a handoff.
+Take the `focus:<host>` lease only for spans that need focus or an unoccluded window; the verify skill's focus lease section gives the rules.

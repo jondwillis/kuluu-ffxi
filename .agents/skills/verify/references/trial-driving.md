@@ -112,6 +112,9 @@ Put scratch files under `build/<actor>/`, never in the repository root.
   Capture hover UI with `KULUU_FRAME_CAPTURE_DIR` frame sequences (warmup and frames env vars; raw RGBA plus JSON).
 - The chat log idle-hides one row per 5.1 s. Older lines can be gone before a capture. A missing line is not a lost message.
 - A Kuluu window capture can be blank. Use `scripts/capture_keydrive.py`.
+- Focus-sensitive steps hold the `focus:<host>` lease and show the hands-off cue: `--focus` launches, `capture_keydrive.py --burst`, and `pointer_window.py` raise or grab steps.
+  A `pair_drive.py` step that calls one of them waits when another pair holds the lease. Do not wrap key-drive `screenshot` or `key` steps; they need no focus.
+  See [Focus lease and hands-off cue](../SKILL.md#focus-lease-and-hands-off-cue).
 
 ## Launch state and persistence
 

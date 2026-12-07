@@ -367,10 +367,13 @@ class ReferenceProfileTests(unittest.TestCase):
             root = Path(temp).resolve()
             ref, _, credentials = self.launcher_fixture(root)
             main = REFERENCE['main']
-            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
+            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None,
+                                              'hold': lambda note: contextlib.nullcontext()}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--focus']), \
-                    patch('os.chdir'), patch('os.execv'):
+                    patch('os.chdir'), patch('subprocess.call', return_value=0) as launched, patch('os.execv') as execed:
                 main()
+            launched.assert_called_once()
+            execed.assert_not_called()
             self.assertFalse([key for key in os.environ if key.startswith('SDL_WINDOW_ACTIVATE') or key == 'SDL_MAC_BACKGROUND_APP'])
 
     def test_reference_override_owns_runtime_files(self):

@@ -132,6 +132,43 @@ class ClientProfileTests(unittest.TestCase):
             self.assertEqual(env['FFXI_WINDOW_SIZE'], '1280x720')
             self.assertIn('--unfocused', command)
 
+    def test_focus_launch_holds_the_lease_and_tags_the_title(self):
+        main = LAUNCHER['main']
+        held = []
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            game = root / 'game'
+            game.mkdir()
+            certificate = root / 'login.cert'
+            certificate.write_text('test certificate')
+            arguments = ['run-client.py', '--game', str(game), '--certificate', str(certificate),
+                         '--executable', str(root / 'client'), '--focus']
+
+            class Hold:
+                def __enter__(self):
+                    held.append('enter')
+
+                def __exit__(self, *exc):
+                    held.append('exit')
+
+            with patch.dict(os.environ, {'HOME': str(root / 'player')}, clear=True), \
+                    patch.dict(main.__globals__, {'ROOT': root, 'admit': lambda kind: None,
+                                                   'hold': lambda note: Hold()}), \
+                    patch('sys.argv', arguments), patch('os.chdir'), \
+                    patch('ssl.PEM_cert_to_DER_cert', return_value=b'test DER'), \
+                    patch('subprocess.run') as openssl, patch('os.execve') as execute, \
+                    patch('subprocess.Popen') as popen:
+                openssl.return_value.stdout = b'key'
+                popen.return_value.wait.return_value = 0
+                popen.return_value.poll.return_value = 0
+                with self.assertRaises(SystemExit) as raised:
+                    main()
+            self.assertEqual(raised.exception.code, 0)
+            execute.assert_not_called()
+            self.assertEqual(held, ['enter', 'exit'])
+            self.assertEqual(popen.call_args.kwargs['env']['KULUU_TRIAL_TITLE_TAG'], 'trial: hands off')
+            self.assertNotIn('--unfocused', popen.call_args.args[0])
+
 
 if __name__ == '__main__':
     unittest.main()

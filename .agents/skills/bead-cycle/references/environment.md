@@ -50,6 +50,10 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
   It clones a level 99 character into new accounts, writes private credential files, and adds registry entries.
   It never changes an existing account. `--race N`, `--place zone:x,y,z,rot`, and `--template charid` vary the fixture.
   Commit the `docs/trial-characters.json` change. Record fixture changes on the owning Bead, and in the entry's `fixture` note when they stay.
+- Focus lease: `focus:<host>` guards spans that need keyboard focus or an unoccluded window. The scripts take it for you:
+  `run-client.py --focus`, `run-reference.py --focus`, `capture_keydrive.py --burst`, and `pointer_window.py`.
+  Wrap other commands with `python3 scripts/focus_cue.py hold --note <bead> -- COMMAND`. Take it only for the span, never for a whole session.
+  While it is held, the host shows a notification and a menu-bar item "HANDS OFF". See the [verify skill](../../verify/SKILL.md#focus-lease-and-hands-off-cue).
 - Trial accounts allow one active client per account per server. Characters on one account do not isolate sessions.
 - Restore a character from a complete row dump with `scripts/fixture_restore_sql.py`.
 
@@ -87,6 +91,7 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
 - Reserve a paired slot for a worker before you dispatch it. See [Host reservations](#host-reservations).
 - `scripts/cargo.py` queues compilations in per-host slots: two by default, `KULUU_BUILD_SLOTS` elsewhere. A `build slots:` line means it waits.
   It lowers job counts while clients run. Avoid concurrent builds during CPU or timing measurements.
+- A client that needs focus waits on the `focus:<host>` lease; plan non-focus work for the wait.
 - Reuse a target with its `build:<path>` lease. Never rebuild a target while a client runs from it; launch with `scripts/run-client.py --executable`.
 - Allocate an auxiliary target when concurrent runs need isolation.
 - Lower the Kuluu frame cap for checks that do not depend on timing.

@@ -168,6 +168,8 @@ The sink advances the software mixer and discards samples. It opens music and so
 The launcher keeps the user's keyboard focus. It sets SDL's no-activate hints, so the host does not make its window key.
 macOS still activates the app when the launching terminal is frontmost; `scripts/launch_focus.py` then reactivates the previous app.
 Pass `--focus` (or `FFXI_LAUNCH_FOCUS=1`) only when a person will operate the window.
+`--focus` holds the `focus:<host>` lease and shows the hands-off cue until the reference exits; see the [verify skill](../verify/SKILL.md#focus-lease-and-hands-off-cue).
+The reference window title has no tag hook; the host cue is its only signal.
 The window opens visible on the desktop. The guest receives its activation messages either way.
 Do not activate a client window from a script or desktop tool unless the check requires real pointer or keyboard focus.
 

@@ -23,3 +23,4 @@ Run the comparisons that can proceed. Record any blocker and what is needed to r
 @batch The goal is done after that triage and when `python3 scripts/next_batch.py --parent {batch}` lists no Bead you can advance.
 @nobatch The goal is done after that triage and when `python3 scripts/next_batch.py` lists no Bead that implement mode can advance.
 @turns At {turns} turns, stop this run and report unfinished work as a handoff.
+Take the `focus:<host>` lease only for spans that need focus or an unoccluded window; the verify skill's focus lease section gives the rules.

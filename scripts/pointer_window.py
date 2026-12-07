@@ -3,13 +3,19 @@
 
 macOS only. Needs Accessibility trust for the calling terminal and pyobjc (Quartz, AppKit).
 Content coordinates are relative to the window rect minus --inset-top (title bar height).
-Subcommands: check, move, edge, capture. Exit 0 ok, 2 refused (not topmost or occluded), 1 error.
+Subcommands: check, move, edge, capture.
+check without --point and capture test a grid over the whole content area, not only the centre.
+Every subcommand that raises the window runs under the host focus lease (focus_cue.py). Exit 0 ok, 2 refused (not topmost or occluded), 1 error.
 """
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from focus_cue import hold  # noqa: E402
 
 REFUSED = 2
 
@@ -38,6 +44,17 @@ def edge_point(bounds, edge, inset_top=0):
         "top": (x + w / 2, y),
         "bottom": (x + w / 2, y + h - 1),
     }[edge]
+
+
+def coverage_points(bounds, inset_top=0, cols=5, rows=4):
+    """Grid of screen points spread over the whole content area, edges inset by 2 px.
+
+    A covering window rarely hides the centre only; the capture needs every part of the window visible.
+    """
+    x, y, w, h = content_rect(bounds, inset_top)
+    xs = [x + 2 + (w - 5) * i / (cols - 1) for i in range(cols)]
+    ys = [y + 2 + (h - 5) * j / (rows - 1) for j in range(rows)]
+    return [(px, py) for py in ys for px in xs]
 
 
 def occluders(stack, target_id, point):
@@ -85,7 +102,8 @@ def target_window(stack, pid):
     mine = [w for w in stack if w["pid"] == pid and w["layer"] == 0 and w["bounds"][2] > 50 and w["bounds"][3] > 50]
     if not mine:
         sys.exit(f"pointer_window: no on-screen window for pid {pid}")
-    return mine[0]
+    # The client's main window is its largest; a small auxiliary window must not stand in for it.
+    return max(mine, key=lambda w: w["bounds"][2] * w["bounds"][3])
 
 
 def raise_pid(pid):
@@ -168,8 +186,7 @@ def run(args):
         def pts(b):
             if args.point:
                 return [content_to_screen(b, parse_xy(args.point), args.inset_top)]
-            r = content_rect(b, args.inset_top)
-            return [(r[0] + r[2] / 2, r[1] + r[3] / 2)]
+            return coverage_points(b, args.inset_top)
         win, points, blockers = locate(args, pts, raise_first=not args.no_raise)
         report(win, points, blockers)
         return REFUSED if blockers else 0
@@ -200,7 +217,7 @@ def run(args):
         print(json.dumps({"cursor": cursor_location()}))
         return 0
     if args.cmd == "capture":
-        win, points, blockers = locate(args, lambda b: [(b[0] + b[2] / 2, b[1] + b[3] / 2)], raise_first=not args.no_raise)
+        win, points, blockers = locate(args, lambda b: coverage_points(b, args.inset_top), raise_first=not args.no_raise)
         report(win, points, blockers)
         if blockers:
             return REFUSED
@@ -230,7 +247,14 @@ def main(argv=None):
         if name == "capture":
             s.add_argument("--out", required=True)
     args = p.parse_args(argv)
-    return run(args)
+    # Raising a window, posting pointer events, and grabbing a window all need the user's hands off.
+    needs_focus = args.cmd != "check" or not args.no_raise
+    if args.dry_run and args.no_raise:
+        needs_focus = False
+    if not needs_focus:
+        return run(args)
+    with hold(f"pointer_window {args.cmd} {os.environ.get('BEADS_ACTOR', '')}".strip()):
+        return run(args)
 
 
 if __name__ == "__main__":
