@@ -115,6 +115,16 @@ The window host answers on its next frame with one line:
 - Without the window host, or with no answer in 3 s, the reply is an `error` event.
 - The reference counterpart is `scripts/reference_particle_census.py`. See the reference-client skill.
 
+### Transport pose
+
+`{"query":"transport_pose"}` lists every transport entity (kind 0x3E) in the render world. It reads only.
+The reply is `{"query":"transport_pose","status":"ok","host_s":F,"frame":N,"transports":[{"id","act_index","kind":62,"name","pos":{x,y,z},"yaw","host_s"}]}`.
+
+- `pos` and `yaw` are the pose the render system applied last frame: the authored path sample, not the wire position. Without a path they fall back to the wire position. `pos` uses the wire frame. `yaw` is in radians.
+- `host_s` is the monotonic clock of `motion_trace`. Poll at 10 Hz or faster, one query per sample.
+- Without the window host the reply is an `error` event.
+- Not yet checked live on a transport zone.
+
 ### Motion trace
 
 `motion_trace` records each traced actor's motion playback once per frame, after the pose update. It changes nothing.

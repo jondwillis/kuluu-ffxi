@@ -46,6 +46,7 @@
 //!   {"query":"sun_screen"} read the sun's screen position (physical pixels), direction and altitude from state
 //!   {"query":"model_draws"} list actors with meshes, how many are in the main view's visible list, and the
 //!     Character Models Displayed and Clipping Plane settings
+//!   {"query":"transport_pose"} list transport entities (kind 0x3E): id, index, name, rendered pose pos and yaw, host_s
 //!   {"query":"menu_stack"} read the open menu levels: title, cursor row, row label and list length
 //!   {"query":"entities"} read the snapshot entity table: id, name, model, pos and animation byte
 //!   {"query":"chat_log","since":N,"limit":N} read chat lines as seq, retail log mode and text
@@ -65,6 +66,7 @@ mod entities;
 mod camera_set;
 mod distortion_draws;
 mod effect_draws;
+mod transport_pose;
 mod input_injection;
 mod key_names;
 mod menu_stack;
@@ -335,6 +337,7 @@ impl KeyMsg {
                 "effect_draws" => Some(Self::Query(StateQuery::EffectDraws)),
                 "sun_screen" => Some(Self::Query(StateQuery::SunScreen)),
                 "model_draws" => Some(Self::Query(StateQuery::ModelDraws)),
+                "transport_pose" => Some(Self::Query(StateQuery::TransportPose)),
                 "chat_sources" => Some(Self::Query(StateQuery::ChatSources)),
                 "world_input" => Some(Self::Query(StateQuery::WorldInput)),
                 "zone_lod" => zone_lod::parse_query(query.placement),
@@ -532,6 +535,7 @@ pub enum StateQuery {
     EffectDraws,
     SunScreen,
     ModelDraws,
+    TransportPose,
     MenuStack,
     Recasts,
     Entities,
@@ -551,6 +555,7 @@ fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::V
         StateQuery::EffectDraws => effect_draws::response(None, None),
         StateQuery::SunScreen => sun_screen::response(None, None),
         StateQuery::ModelDraws => model_draws::unavailable(),
+        StateQuery::TransportPose => transport_pose::unavailable(),
         StateQuery::MenuStack => menu_stack::response(None, None, false, None),
         StateQuery::Recasts => recasts::response(None, 0),
         StateQuery::Entities => entities::response(None),
@@ -611,6 +616,9 @@ async fn queued_state_query_response(
             }
             StateQuery::ModelDraws => {
                 KeyMsg::ReadDistortionDraws(effect_draws::Read::ModelDraws, reply)
+            }
+            StateQuery::TransportPose => {
+                KeyMsg::ReadDistortionDraws(effect_draws::Read::TransportPoses, reply)
             }
             StateQuery::MenuStack => KeyMsg::ReadMenuStack(reply),
             StateQuery::Recasts => KeyMsg::ReadScene(scene_reads::Read::Recasts, reply),
@@ -765,6 +773,14 @@ pub struct HostControlRequests<'w, 's> {
     pose: Option<ResMut<'w, CameraPoseOverride>>,
     sky: Option<Res<'w, kuluu_render::sun_moon::VanaSky>>,
     models: model_draws::Scene<'w, 's>,
+    transports: Query<
+        'w,
+        's,
+        (
+            &'static kuluu_render::components::WorldEntity,
+            &'static kuluu_render::transport::RenderedTransportPose,
+        ),
+    >,
     near_fades: Query<
         'w,
         's,

@@ -147,7 +147,11 @@ fn load_transport_models(
             }
             commands
                 .entity(entity)
-                .insert((asset, TransportPlayback::default()));
+                .insert((
+                    asset,
+                    TransportPlayback::default(),
+                    RenderedTransportPose::default(),
+                ));
         }
         commands.entity(entity).remove::<LoadingTransport>();
     }
@@ -211,6 +215,16 @@ fn eased_progress(t: f32, mode: u32) -> f32 {
     }
 }
 
+/// The pose `pose_transports` last wrote for a transport entity: the path sample (or the wire
+/// position when no path applies) in the wire frame, and the yaw it applied. Read-only
+/// observers such as the agent socket `transport_pose` query use it.
+#[derive(Component, Default, Debug, Clone, PartialEq)]
+pub struct RenderedTransportPose {
+    pub name: Option<String>,
+    pub pos: kuluu_snapshot::Vec3,
+    pub yaw: f32,
+}
+
 #[derive(Component, Default)]
 struct TransportPlayback {
     key: Option<(u8, Option<u32>)>,
@@ -243,11 +257,12 @@ fn pose_transports(
         &WorldEntity,
         &TransportAsset,
         &mut TransportPlayback,
+        &mut RenderedTransportPose,
         &mut Transform,
         &mut Visibility,
     )>,
 ) {
-    for (world, asset, mut playback, mut transform, mut visibility) in &mut query {
+    for (world, asset, mut playback, mut rendered, mut transform, mut visibility) in &mut query {
         let Some(record) = table.get(world.id) else {
             continue;
         };
@@ -280,6 +295,16 @@ fn pose_transports(
             .unwrap_or((native, None));
         let yaw = yaw.unwrap_or_else(|| heading_yaw(wire.heading));
         *transform = native_model_transform(position, yaw);
+        // `wire_native_position` swaps y and z, so the same swap returns the wire frame.
+        *rendered = RenderedTransportPose {
+            name: wire.name.clone(),
+            pos: kuluu_snapshot::Vec3 {
+                x: position.x,
+                y: position.z,
+                z: position.y,
+            },
+            yaw,
+        };
     }
 }
 
