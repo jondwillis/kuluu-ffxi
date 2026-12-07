@@ -1,0 +1,57 @@
+{
+ "bead": "kuluu-next-f6s0.66",
+ "actor": "survey-131d-w287",
+ "date": "2026-12-07",
+ "label": "synthetic provider (not LSB-produced behaviour); s2c 0x038 and 0x03A injected with !inject on each client",
+ "identity": "ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-06 22:18 (after 5ac66c204), --menu-profile baseline; local server slot 3 (synthetic provider, not LSB-produced behaviour); chars Surveythrr id 13 / Surveythrn id 14 in zone 103; motion_trace ids 13,14; survey-131d-w287 2026-12-07",
+ "method": "render magic-sched-0x03a-cast / sched-0x038-routine with --set caster 13 target 14 indexes 1025/1024 fileNum 1 and type 0..13; scripts/motion_trace.py on ids 13,14 in both clients; Kuluu log confirms sub_opcodes 0x03a received; reference receives the same !inject. Clip start offsets are relative to the first non-idle clip in each client (latency 1.2 to 1.9 s differs by client and is not scored).",
+ "results": {
+  "type0_cure": {
+   "ref": "mw10/11/12 then mw20/21/22 +0.99 s",
+   "kuluu": "mw10/11/12 then mw20/21/22 +0.99 s",
+   "verdict": "matched (re-trial of w240 row; fix 5ac66c204, kuluu-next-f6s0.66.3)"
+  },
+  "type1_file1": {
+   "ref": "mi20/21/22 then mi30/31/32 +0.65 s",
+   "kuluu": "mi20/21/22 then mi30/31/32 +0.64 s",
+   "verdict": "matched"
+  },
+  "type2_file1": {
+   "ref": "cm00/01/02",
+   "kuluu": "cm00/01/02",
+   "verdict": "matched"
+  },
+  "type4_file1": {
+   "ref": "po00 then po10 +2.0 s",
+   "kuluu": "po00 then po10 +1.96 s",
+   "verdict": "matched"
+  },
+  "types_3_5_7_8_10_11_12": {
+   "ref": "no motion clip on 13 or 14",
+   "kuluu": "no motion clip on 13 or 14",
+   "verdict": "matched on motion only; particles and sound not traced"
+  },
+  "type6_file1": {
+   "ref": "b000/b001/b002 then b020/b021/b022 +0.55 s (3 runs)",
+   "kuluu": "pp30 then pp40 +2.6 s (3 runs; first cold run nothing)",
+   "verdict": "different, needs-fix kuluu-next-f6s0.66.6"
+  },
+  "type9_file1": {
+   "ref": "wz20 on caster only (2 runs)",
+   "kuluu": "wz20 on caster plus dfm1 on target 14 about 1.1 s later (2 runs)",
+   "verdict": "different, needs-fix kuluu-next-f6s0.66.6"
+  },
+  "drop_gates": {
+   "ref": "wrong UniqueNoCas 99 and type 13: no clip",
+   "kuluu": "same",
+   "verdict": "matched"
+  },
+  "sched_0x038_sswh_on_pc": {
+   "ref": "mw10/11/12 then mw20/21/22 +0.96 s",
+   "kuluu": "mw10/11/12 then mw20/21/22 +0.98 s",
+   "verdict": "matched; routine key sswh in the caster's skeleton DAT (packet bytes 38 0a 00 00 | 0d000000 | 0e000000 | 'sswh' | 0104 0004)"
+  }
+ },
+ "task2_weather_0xAE_sub0": "Not paired. Neither client has a weather readout (Kuluu world_input has no weather field; the reference weather globals are only documented as VAs in docs/weather-generator-transition-observations-20261129.json, with no stable control-port reader). Zone 210 event 191 and zone 17 event 32001 differ in larger ways (w282). Route left: add a weather readback to world_input (with the wind readout kuluu-next-f6s0.67.6) and read the reference weather global through xi.memory, then run a bare event.",
+ "cleanup": "Kuluu pid 11165 and reference pid 11162 ended by kill by PID and confirmed gone; local server slot 3 released; leases released at hand-back."
+}

@@ -371,5 +371,35 @@
     "note": "No Kuluu run. Reference per-update collision-query capture (3 runs): the update that publishes h0.0 issues no query; the next update's horizontal query from stored height 2.0 to proposed height ~0 stops at the platform edge at 1.4 with push +0.2210,+0.2210. See Bead kuluu-next-0cy.21 notes and build/0cy21-queries/captured_queries.json."
    }
   }
+ },
+ "retrial_20261207": {
+  "actor": "retrial-0cy21",
+  "host": "MacBookPro",
+  "identity": {
+   "reference": "stored half only (no new reference run): pin 4cb22de, game 30261102_0, baseline profile, build/reference-november; dt3 rows from build/0cy21-queries/r3_0..2.txt and r2_0/r2_2.txt, dt4 rows from r2_1.txt",
+   "kuluu": "main at 1449f108e (includes a6c04930a), dev build build/retrial-0cy21/target/debug/kuluu sha256 cd7e22b1114fc923..., --fps-cap 60, acct svnat1111 char Surveynat, agent-socket !pos, KULUU_WALKER_BRANCH per-tick log (two ticks per 30 Hz update), xi-trial",
+   "scratch": "build/retrial-0cy21 (not in Git): drive.py, an.py, run0..4.txt"
+  },
+  "trials": {
+   "0cy.21_platform_231_reretrial": {
+    "verdict": "different",
+    "reason_class": "needs-fix",
+    "tolerance": 0.02,
+    "reference": {
+     "dt3_hold": "2.1992, 1.9532, 2.0, 2.0, 0.0 (probe), push to (32.6559,6.5807) 1.3183, 1.154, 0.908, 0.5803, land 0.3008 (3 of 3)",
+     "dt4_hold": "2.1992, 1.8716, push to (32.6559,6.5807) 1.4206 held 2 frames, 0.0 (probe), land 0.3008 (1 run, r2_1)"
+    },
+    "kuluu_runs": {
+     "run1": "dt3 sequence exact: 2.1992, 1.9532, 2.0, 0.0, push, 1.3183, 1.154, 0.908, 0.5803, 0.3008. Max diff 0.0.",
+     "run3": "same as run1, exact; later hitch 0.0 then 0.3008 pair",
+     "run4": "same as run1, exact; later hitch 0.0 then 0.3008 pair",
+     "run0": "no stall (dt2 placement): 2.1992, 2.0349, 2.0 x12 frames, 0.0, push, 1.3183, 1.154, 0.908, 0.5803, 0.3008. Pre-probe rows have no reference counterpart (reference always stalled); probe, push and fall rows exact.",
+     "run2": "dt4 hold: 2.1992, 1.8716, push 1.4206 (match), then 0.7662 then 0.3008 with no 0.0 probe. Reference dt4: 1.4206 held, 0.0, 0.3008."
+    },
+    "end_state": "5 of 5 land at (32.6559,6.5807) h0.3008",
+    "difference": "3 of 5 runs match the reference dt3 sequence exactly; run 0 differs only before the probe (no hold); run 2 (dt4 hold) takes a dt4 fall step to 0.7662 at the update where the reference holds 1.4206 with no query, then lands without the 0.0 probe row.",
+    "caveat": "Reference dt4 comes from one stored run; Kuluu dt4 seen in 1 of 5 runs."
+   }
+  }
  }
 }

@@ -2778,22 +2778,28 @@
    "owner_bead": "kuluu-next-f6s0.66",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-06: s2c 0x03A type 0 paired (scored, different). 0x038 half already paired in the Gathering sparkle and Dangruf kan1 rows; key hits on a PC shows no motion clip in either client. 0x03A types 1..12 unpaired.",
+   "state": "scored 2026-12-07 (survey-131d-w287, docs/s2c-03a-paired-retrial-survey-131d-w287-20261207.json): 0x03A types 0, 1, 2, 4 matched; types 3, 5, 7, 8, 10, 11, 12 no motion clip in either (motion only); wrong caster id and type 13 dropped in both; 0x038 key sswh on a PC matched. Types 6 and 9 differ (needs-fix kuluu-next-f6s0.66.6). Unpaired: fileNum other than 1, NPC casters, particle and sound effects of the routines, 0x038 names beyond sswh/hits/efon/efof.",
    "basis": "The reference makes one actor play a named four-character scheduler routine aimed at a second actor (0x038, for example the fishing hits/hitl routines during a fight) and plays a cast or use animation by action type (0x03A). Event-driven scheduler links are scored separately. Packets: s2c 0x038, s2c 0x03A.",
    "reachability": "0x038 during a fishing fight on LSB; 0x03A needs a trigger trace or a synthetic-provider recipe.",
    "scorecard_rows": [
-    "world-render: Server-triggered cast animation (s2c 0x03A type 0 Cure) plays on the named caster (synthetic provider)"
+    "world-render: Server-triggered cast animation (s2c 0x03A type 0 Cure) plays on the named caster (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A types 1, 2 and 4, fileNum 1) plays the same caster clips (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A types 3, 5, 7, 8, 10, 11 and 12, fileNum 1) plays no caster or target motion clip (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A type 6, fileNum 1) plays the same caster clips (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A type 9, fileNum 1) plays no target clip (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A) is dropped for a wrong caster id and for type 13 (synthetic provider)",
+    "world-render: Server-triggered scheduler routine (s2c 0x038 key sswh) plays the caster skeleton motion on a PC (synthetic provider)"
    ],
    "related_rows": [
     "combat: Scheduler 0x3C blocking link: Cure on a party member plays release motion and burst on the caster and sparkle on the target"
    ],
-   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json",
+   "evidence": "docs/s2c-03a-paired-retrial-survey-131d-w287-20261207.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "lsb"
    },
    "feature_id": "world-render.server-triggered-scheduler-routines-s2c-d5b874",
-   "needs": "kuluu-next-f6s0.66.3"
+   "needs": "kuluu-next-f6s0.66.6"
   },
   {
    "family": "world-render",
@@ -2821,7 +2827,7 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-131d-w269 2026-12-07 (docs/event-opcode-witness-paired-survey-131d-w269-20261207.json): 0x97 paired at zone 231 event 9. Reference wind pair is a=0 b=1 with the saved slot active during the event and a=4 b=10 after; Kuluu does not model wind. Different, needs-fix (kuluu-next-f6s0.67.12). 0xAE sub 0 weather still unpaired. | survey-131d-w282 2026-12-07: 0xAE sub 0 tried at zone 210 event 191 and zone 17 event 32001; both events differ in larger ways (race scene, teleport cutscene) and no weather readout exists, so the weather part is not isolated. Still unpaired.",
+   "state": "open: survey-131d-w269 2026-12-07 (docs/event-opcode-witness-paired-survey-131d-w269-20261207.json): 0x97 paired at zone 231 event 9. Reference wind pair is a=0 b=1 with the saved slot active during the event and a=4 b=10 after; Kuluu does not model wind. Different, needs-fix (kuluu-next-f6s0.67.12). 0xAE sub 0 weather still unpaired. | survey-131d-w282 2026-12-07: 0xAE sub 0 tried at zone 210 event 191 and zone 17 event 32001; both events differ in larger ways (race scene, teleport cutscene) and no weather readout exists, so the weather part is not isolated. Still unpaired. | survey-131d-w287 2026-12-07: weather half still unpaired; no readout in either client (Kuluu world_input has no weather field, the reference weather global has no control-port reader). Route: add the weather readback next to the wind readout (kuluu-next-f6s0.67.6), then run a bare event.",
    "basis": "The reference saves the zone wind values for restore at event end and sets them from two operands (97), and changes zone weather (AE sub 0). Kuluu steps over both. The 0x77/0x78 weather override is scored separately. Opcodes: 0x97 0xAE.",
    "reachability": "Fixture event-vm-wind-ev9-z231; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 1. Waits for the wind readout kuluu-next-f6s0.67.6. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md.",
    "scorecard_rows": [],
