@@ -1,0 +1,328 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.34",
+  "kuluu-next-w7r7.44"
+ ],
+ "actor": "survey-131d-w311",
+ "recorded": "2026-12-07",
+ "label": "synthetic provider via synmob (local slot 0; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, build/reference-november, control port 54400",
+  "kuluu": "target/debug/kuluu --graphics-profile saved --keyboard Compact2, key-drive 59400",
+  "accounts": "local slot 0 accounts xssv3ref1114 (Surveythrr) and xssv3nat1114 (Surveythrn)"
+ },
+ "method": "Recipe of docs/monster-family-tier5-paired-observations-20261207-survey-131d-w308.json: synmob model per group with --no-restart, both clients hopped 230 then 270, HP mod 30000, !synmob, mob held in place with NO_MOVE, reference player at z -312.3 and Kuluu player at z -316.3, x -186, so each camera sees the mob 8 yalms ahead and beside its own player near screen centre. motion_trace.py on the mob id (ring 8192), 5 idle captures, setHP(0), 13 death captures to about 25 s. Same default camera on both sides. Idle frames idle2 and the death frames death1, death6 and death12 were read in both clients. From group 171 on, a pair_drive.py golden step recorded the reference state of entities[name=Synmob].model.look, .anim and .anim_set (docs/trial-goldens/monster-tier5-<tag>-idle-w311.json).",
+ "counts": {
+  "tier5_groups_paired": 26,
+  "model_rows_matched": 23,
+  "model_rows_different": 3,
+  "death_rows_matched": 3,
+  "death_rows_different": 23
+ },
+ "tier5_groups": {
+  "68 elv (model 134)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same hooded dark-blue robed figure in the same upright pose beside the player; the reference records no clip and Kuluu plays idl0, with no visible pose difference.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "69 elv (model 138)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same bare-legged figure in a brown tunic in the same upright pose beside the player; the reference records no clip and Kuluu plays idl0, with no visible pose difference.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "70 elv (model 142)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same pale figure in a brown-red tunic in the same upright pose beside the player; the reference records idl0 and Kuluu plays idl0.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "73 huf (model 151)": {
+   "class": "player-race",
+   "model": "different (w7r7.44)",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same hooded figure in a grey-brown tunic beside the player. The reference plays wlk0 only and holds a walking stride with the legs apart; Kuluu plays idl0 only and stands with the legs together (same mechanism as kuluu-next-w7r7.44).",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "74 kids (model 155)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same small child in a dark outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "75 kids (model 158)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same small child in an orange-brown outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "76 kids (model 166)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same small child in a dark outfit at the same spot beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "77 kids (model 167)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same very small child in a dark outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "78 kids (model 171)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same very small child in an orange-brown outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "79 kids (model 178)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same small child in a grey and brown outfit beside the player in the same upright pose; both play idl0.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "80 kids (model 181)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same small child in a dark outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "81 kids (model 182)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same very small child in an orange-brown outfit beside the player in a similar upright pose. The reference records no clip and Kuluu plays idl0, with no visible pose difference.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "82 kids (model 183)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same very small child in a brown outfit beside the player in the same upright pose; both play idl0.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "83 tar (model 189)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same small Tarutaru in a green and brown outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "84 mit (model 199)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same slim Mithra with red hair and a grey outfit beside the player in the same upright pose. The reference records no clip and Kuluu plays idl0, with no visible pose difference.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "86 elv (model 207)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same pale figure in a dark red tunic with a white collar and dark trousers beside the player in the same upright pose. The reference plays wlk0 and Kuluu idl0, but no stride is visible at this scale.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "88 mit (model 217)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same slim Mithra in an orange-brown outfit with grey boots beside the player in the same upright pose. The reference plays wlk0 and Kuluu idl0, but no stride is visible at this scale.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "89 huf (model 228)": {
+   "class": "player-race",
+   "model": "different (w7r7.44)",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same brown-clad figure with a brown cap beside the player. The reference plays wlk0 only and holds a walking stride with the legs apart; Kuluu plays idl0 only and stands with the legs together (same mechanism as kuluu-next-w7r7.44).",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "90 huf (model 229)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same hooded figure in a blue and grey striped robe beside the player in the same upright pose. The reference records no clip and Kuluu plays idl0, with no visible pose difference.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "91 mit (model 233)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same slim Mithra in silver armour with blond hair beside the player in the same upright pose. The reference plays wlk0 and Kuluu idl0, but no stride is visible at this scale.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "92 tar (model 243)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same small Tarutaru in a green sweater with a brown top-knot beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "93 tar (model 247)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same small Tarutaru in a beige outfit with a cap beside the player in the same upright pose; both play idl0.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "94 mit (model 248)": {
+   "class": "player-race",
+   "model": "matched",
+   "death": "different (w7r7.18)",
+   "observation": "Both draw the same slim Mithra in grey armour with a grey helm beside the player in the same upright pose. The reference plays wlk0 and Kuluu idl0, but no stride is visible at this scale.",
+   "death_observation": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both."
+  },
+  "184 dumm (model 523)": {
+   "class": "object",
+   "model": "different (w7r7.34)",
+   "death": "matched",
+   "observation": "Kuluu draws a small wooden practice-dummy object beside the player, standing with the idl0 clip; the reference draws only a small arrow speck at that spot and records no clip (same class as kuluu-next-w7r7.34, Kuluu draws a body the reference shows as a speck).",
+   "death_observation": "Neither client draws a nameplate for this object model at any capture, alive or dead, so none lingers; the object (Kuluu) and the arrow speck (reference) are gone by death6 in both."
+  },
+  "217 san (model 763)": {
+   "class": "npc",
+   "model": "matched",
+   "death": "matched",
+   "observation": "Both draw the same set of grey poles with a red banner at the spot; both play btl0 then idl0 with matching clip lengths (about 16.5 s).",
+   "death_observation": "The poles and banner are gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers."
+  },
+  "218 bas (model 764)": {
+   "class": "npc",
+   "model": "matched",
+   "death": "matched",
+   "observation": "Both draw the same wooden stand hung with beaded garlands and blue cloth at the spot; both play btl0 then idl0 with matching clip lengths (about 16.5 s).",
+   "death_observation": "The stand is gone by death6 in both clients. Neither client draws a nameplate for this model at any capture, so none lingers."
+  }
+ },
+ "per_bead_row_counts": {
+  "44": 2,
+  "34": 1,
+  "18": 23
+ },
+ "golden": {
+  "ran": true,
+  "files": "docs/trial-goldens/monster-tier5-<tag>-idle-w311.json for groups 171 onward (18 files); groups 134 to 167 ran before the step was added",
+  "result": "Each golden records match false. The reference reads model.look as eight zeros and anim_set from its tables; Kuluu reads model.look as [model] and anim_set as null, so the paths differ by adapter schema (kuluu-next-0bcz class) and do not decide any row. The scored rows rest on the frames and the motion traces."
+ },
+ "unscored": {
+  "chase-in": "synmob attacks at once",
+  "forced skill": "not run",
+  "random attack choice": "at* clip choice varies between clients over few samples and is not scored",
+  "locomotion": "ref wlk0 loop against Kuluu idl0 is scored from the visible stride only (w7r7.44)"
+ },
+ "not_run": [
+  "219 bas_ (model 765)",
+  "220 bas_ (model 766)",
+  "221 san_ (model 767)",
+  "222 san_ (model 768)",
+  "223 win_ (model 769)",
+  "224 win_ (model 770)",
+  "237 flag (model 814)",
+  "238 flag (model 815)",
+  "239 flag (model 816)",
+  "240 flag (model 817)",
+  "243 kids (model 822)",
+  "244 kids (model 823)",
+  "245 mit (model 824)",
+  "246 mit (model 825)",
+  "247 mit (model 826)",
+  "249 gal (model 830)",
+  "250 hum_ (model 836)",
+  "253 doll (model 970)",
+  "254 elv_ (model 971)",
+  "255 mit (model 972)",
+  "256 elv_ (model 973)",
+  "260 book (model 980)",
+  "273 hum_ (model 1004)",
+  "311 bas_ (model 1240)",
+  "312 bas_ (model 1241)",
+  "313 bas_ (model 1242)",
+  "314 san_ (model 1243)",
+  "315 san_ (model 1244)",
+  "316 san_ (model 1245)",
+  "317 win_ (model 1247)",
+  "318 win_ (model 1248)",
+  "321 bas_ (model 1268)",
+  "322 bas_ (model 1271)",
+  "323 bas_ (model 1273)",
+  "324 san_ (model 1274)",
+  "325 san_ (model 1275)",
+  "326 san_ (model 1283)",
+  "327 win_ (model 1285)",
+  "328 win_ (model 1286)",
+  "330 tent (model 1295)",
+  "359 mit (model 1421)",
+  "363 mit (model 1428)",
+  "364 gal (model 1430)",
+  "365 tar (model 1433)",
+  "366 hum_ (model 1442)",
+  "367 tar (model 1443)",
+  "370 elv_ (model 1448)",
+  "374 cube (model 1456)",
+  "375 elv_ (model 1472)",
+  "378 choj (model 1501)",
+  "380 chob (model 1503)",
+  "381 chow (model 1504)",
+  "382 chog (model 1505)",
+  "391 bed0 (model 1523)",
+  "394 mit (model 1534)",
+  "396 gal (model 1540)",
+  "463 egg (model 1996)",
+  "506 hum_ (model 2184)",
+  "520 mit (model 2250)",
+  "522 huf_ (model 2261)",
+  "524 grim (model 2269)",
+  "525 grim (model 2270)",
+  "526 orb (model 2271)",
+  "527 ramp (model 2272)",
+  "529 ches (model 2274)",
+  "530 lett (model 2275)",
+  "533 knif (model 2282)",
+  "536 grim (model 2290)",
+  "543 flag (model 2310)",
+  "544 flag (model 2311)",
+  "545 flag (model 2313)",
+  "558 boxb (model 2330)",
+  "559 boxs (model 2331)",
+  "588 bouq (model 2409)",
+  "593 port (model 2420)",
+  "667 elv_ (model 2728)",
+  "674 gold (model 2736)",
+  "677 gold (model 2744)",
+  "680 gold (model 2750)",
+  "689 ship (model 2784)",
+  "706 tar_ (model 2807)",
+  "714 bed_ (model 2816)",
+  "724 warp (model 2826)",
+  "725 warp (model 2827)",
+  "726 book (model 2828)",
+  "735 choc (model 2875)",
+  "756 hum_ (model 3007)",
+  "757 tar (model 3008)",
+  "758 elv_ (model 3009)",
+  "760 hum_ (model 3041)",
+  "761 hum_ (model 3042)",
+  "762 elv_ (model 3043)",
+  "765 huf_ (model 3102)",
+  "768 tar (model 3140)"
+ ],
+ "notes": [
+  "Tier 5 groups are player-race, pet, object and npc classes, not monsters.",
+  "Death rows: in 23 of 26 groups Kuluu keeps the grey Synmob nameplate at the corpse spot to death12 while the reference drops it with the corpse (w7r7.18). The body is gone by death12 in both.",
+  "Model 523 (object, practice dummy): Kuluu draws a small wooden dummy; the reference draws only an arrow speck (w7r7.34). Neither draws a plate for it, so its death row matches.",
+  "Models 763 and 764 (npc scenery props) draw the same props in both clients and both vanish by death6; no plate in either, so both rows match.",
+  "Stride judgement: huf 151 and huf 228 show the reference mid-stride with one leg forward against Kuluu legs together (w7r7.44). On kids, tar, mit and elv models at this scale no stride was visible, so those rows are matched although the reference trace shows wlk0."
+ ]
+}
