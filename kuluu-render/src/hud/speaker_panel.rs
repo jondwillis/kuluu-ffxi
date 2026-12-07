@@ -37,8 +37,8 @@ use crate::snapshot::SceneState;
 pub const SPEAKER_MAX_ROWS: usize = 4;
 
 const ROW_PX: f32 = 16.0;
-const BORDER_PX: f32 = 1.0;
-const FRAME_PADDING_PX: f32 = 3.0;
+const BORDER: style::Length = style::Length::points(1.0);
+const FRAME_PADDING: style::Length = style::Length::points(3.0);
 
 /// The Chat Filters row key of each channel that has a Hold state.
 const HOLD_KEYS: [(ChatChannel, ConfigKey); 10] = [
@@ -176,13 +176,13 @@ pub(crate) fn spawn_frame(panel: &mut ChildSpawnerCommands) {
             SpeakerFrame,
             Node {
                 position_type: PositionType::Absolute,
-                top: Val::Px(0.0),
-                left: Val::Px(0.0),
-                right: Val::Px(0.0),
+                top: Val::ZERO,
+                left: Val::ZERO,
+                right: Val::ZERO,
                 display: Display::None,
                 flex_direction: FlexDirection::Column,
-                border: UiRect::all(Val::Px(BORDER_PX)),
-                padding: UiRect::horizontal(Val::Px(FRAME_PADDING_PX)),
+                border: UiRect::all(BORDER.val()),
+                padding: UiRect::horizontal(FRAME_PADDING.val()),
                 overflow: Overflow::clip(),
                 ..default()
             },
@@ -234,15 +234,13 @@ pub fn follow_speaker_holds(
 
 /// Feeds each panel its arrivals, clears it on the full log or a zone entry,
 /// promotes lines, and keeps the log's idle shrink off while rows show.
-#[allow(clippy::too_many_arguments)]
 pub fn update_speaker_panel(
     time: Res<Time>,
     state: Res<SceneState>,
     mode: Res<InputMode>,
     active: Res<ActiveChatTab>,
     holds: Res<SpeakerHolds>,
-    graphics: Res<GraphicsSettings>,
-    log_settings: Option<Res<ChatLogSettings>>,
+    (graphics, log_settings): (Res<GraphicsSettings>, Option<Res<ChatLogSettings>>),
     mut panels: Query<(&ChatPanel, &mut SpeakerPanel, &mut ChatPanelDecay)>,
 ) {
     let now = time.elapsed_secs();
@@ -358,7 +356,7 @@ pub fn present_speaker_panel(
         } else if measured > 0.0 {
             measured
         } else {
-            lines.len() as f32 * ROW_PX + 2.0 * BORDER_PX
+            lines.len() as f32 * ROW_PX + 2.0 * BORDER.pt()
         };
         if speaker.reserved_px != want_px {
             speaker.reserved_px = want_px;
