@@ -1,0 +1,40 @@
+{
+ "actor": "survey-131d-w266",
+ "date": "2026-12-06",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "reference pin 4cb22de1, baseline profile, game 30261102_0",
+  "kuluu": "target/debug/kuluu rebuilt 2026-12-06 19:55 at main after d9bef1898, baseline menu profile",
+  "server": "local lock server slot 2 (released); characters Surveythrr (reference) and Surveythrn (Kuluu)"
+ },
+ "scenarios": [
+  {
+   "opcode": "0x93",
+   "setup": "!zone 37, !cs 1037 10018 10019 10022, fresh login",
+   "reference": "Item card 'Alabaster core' with description is drawn at the lower left while the first text page is up (about 8 s after the line). Enter replaces it with the 'What will you do?' choice window, and the card is gone.",
+   "kuluu": "Same text and the same choice window; the item card is never drawn.",
+   "result": "different (open and close cases both observed on the reference)",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.67.3",
+   "frames": "build/survey-131d-w266/s1_c_*.png, s1_d_*.png (not committed)"
+  },
+  {
+   "opcode": "0xA2",
+   "setup": "!zone 11, !cs 55 (Twinkbrix, sole), fresh login",
+   "reference": "Six text pages, one Enter each; event ends after the sixth.",
+   "kuluu": "Same six pages, same Enter count, event ends the same way.",
+   "result": "no divergence seen at 3 s page granularity; the scheduler wait itself was not isolated, so the gap stays open",
+   "new_difference": "Kuluu prints the literal {Num:0..3} placeholders where the reference prints 0 (bare !cs sends no values). Covered by kuluu-next-yxn4.87.",
+   "frames": "build/survey-131d-w266/s2_*.png (not committed)"
+  },
+  {
+   "opcode": "0xAD",
+   "setup": "zone 230 event 32712 (actor index 527) and alternate zone 231 event 32741 (actor index 392)",
+   "reference": "Actor slot readback returned no loaded actor for index 0x20f or 392 after a 14 s settle.",
+   "kuluu": "No entity with either id in the scene list.",
+   "result": "inconclusive: LSB spawns neither witness actor, so the action has no target. Alternate !cs 32741 showed no text or visible change on either side.",
+   "next": "Pick a 0xAD witness whose actor LSB spawns, or place the actor by packet."
+  }
+ ],
+ "not_run": "0xB9/0xA8, 0x97, 0xD9: stopped at the first fixture failure (0xAD actors absent)."
+}

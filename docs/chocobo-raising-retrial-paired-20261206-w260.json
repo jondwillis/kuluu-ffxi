@@ -1,0 +1,49 @@
+{
+ "bead": "kuluu-next-f6s0.27.7.9",
+ "worker": "survey-131d-w260",
+ "date": "2026-12-06",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, build/reference-november, 1280x720, control port 54370",
+  "kuluu": "debug build target/debug/kuluu sha256 prefix 560c368c300ae076, built 2026-12-06 18:53 from main working tree at d9bef1898 (HEAD 8edd4f58b at start), --menu-profile baseline, 15 FPS cap, 2560x1440 key-drive frames",
+  "server": "local slot 0 (synthetic provider, baseline restore), chars Surveythrr 13 (reference) and Surveythrn 14 (Kuluu), Hantileon 17719570 zone 230",
+  "fixture": "Egg 2312 traded to Hantileon (Kuluu via agent npc_trade; reference via reference_trade.py, which was unreliable on this inventory, so the reference row was copied from the Kuluu char's server-made egg row with INSERT SELECT charid 13), then created minus 4 days on both rows. Server rewrites conditions/affection on load, so condition text lines that depend on conditions differ by fixture state and are not scored.",
+  "scratch": "build/survey-131d-w260/shots (ignored)"
+ },
+ "scenarios": {
+  "naming_reference_half": "Reference repeated: Hear the report?, Skip, Are you sure, trainer menu, 3-letter first name Ace, last name list 'Choose a word.(Ace)' Ace/Air/Aki cursor Air, 'Ace Air? Yes!' confirm, 'Your chocobo seems to like its new name!' then the event continues straight into the condition report (251). Kuluu repeated the same chain and the same lines (shots k82). Matches w240.",
+  "condition_251": {
+   "reference": "Let us analyze Ace's current condition... / It looks like your chocobo is...a male! (female for sex 1) / Strength: Poor ... Receptivity: Poor / Regarding affection... / completely full / affection-or-stable line / personality / weather / abilities / closing line. Unnamed chick prints the name Chocobo (reference 'Let us analyze Chocobo's current condition...').",
+   "kuluu": "Let us analyze 's current condition... (empty name, also after naming completed) / It looks like your chocobo is...a [male/female]! (literal placeholder, sex 0 and 1) / lines otherwise equal / affection line starts with an empty name ('has been receiving plenty of affection').",
+   "verdict": "different needs-fix"
+  },
+  "care_menu": {
+   "reference": "What will you do? Watch over the chocobo. / Scold the chocobo. / Go on a walk (short). / Nothing. cursor stops on the last row. Watch over: text 'If you watch over Chocobo, it will gradually return your affection.' then confirm 'Watch over the chocobo?' (reference passed it with Enter on the default row) and the menu returns. Nothing returns to the trainer menu with the cursor on row 1.",
+   "kuluu": "Same four rows and order, same clamp, same trainer-menu return. Watch over text 'If you watch over , it will gradually return your affection.' (empty name) and a 'Watch over the chocobo? Yes./No.' confirm with the cursor on No.",
+   "verdict": "rows matched; text name slot different needs-fix"
+  },
+  "trainer_menu": "Nine rows both sides: Ask about chocobo's condition., Care for your chocobo., Set up a care schedule., Name your chocobo., Go forward 1 unit., Abilities print (debug)., User work print (debug)., Give up chocobo raising., Nothing. Scroll clamps at Nothing. Matched.",
+  "schedule": "Reference and Kuluu equal: 'Next program: Basic care' Plan 1: Basic care (3 days) / Plan 2: Basic care (7 days) / Never mind., cursor Plan 1; text 'This is the basic care plan for your chocobo. Under this plan, we will provide for your chocobo's most fundamental needs.'; 'Is this okay?' Yes./No. cursor Yes; 'Plan 1 will be registered as follows: Basic care\\nNumber of days: 1'; 'Plan 1 has been successfully registered on your chocobo's care schedule.'; the plan menu returns with 'Plan 1: Basic care (1 day)' on both; Never mind returns to the trainer menu cursor row 1. Matched.",
+  "give_up": "Reference and Kuluu equal: 'What is this? Are you telling me that you no longer want to raise this chocobo?', menu 'Give up?' Yes, I can't do it anymore. / No, I want to continue. cursor No; No gives 'I see. May you always continue to care for your chocobo!' and the event continues into the condition report. Yes not chosen (would delete the chocobo). Matched for the decline path.",
+  "cursor_after_go_forward": "Go forward 1 unit (row 5) applies at once with no prompt on either side. The trainer menu reopens with the cursor on row 1 in the reference (frames r230-r232) and in Kuluu (k230-k232). Matched: no cursor memory in either client.",
+  "retire": "Not reached: no retire row in the stage-1 trainer menu; stage advance by Go forward was not run (20 forwards not attempted). Gap stays open.",
+  "kuluu_detailed_report_observation": "Kuluu detailed report (event 823 path) printed '--Chocobo Status Report: Day 1-Day 4--', 'Plan: Basic Care', 'We have been taking good care of your egg...', 'Adorable, is it not? You may name it at a later time.', then the naming advice and 'seems quite perky lately...' with an empty name before the condition report. The reference detailed report was not run (reference took Skip). Unpaired."
+ },
+ "differences": [
+  {
+   "row": "condition report: name slot and sex word",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.27.7.13"
+  },
+  {
+   "row": "care watch-over text name slot",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.27.7.13"
+  },
+  {
+   "row": "watch-over confirm prompt present in Kuluu, reference unconfirmed",
+   "reason_class": "undecided",
+   "note": "Reference was passed with Enter; first frame of the confirm not captured. Re-observe."
+  }
+ ],
+ "cleanup": "Kuluu stopped by SIGTERM to its own PID 67522 (event open, /logout refused inside the trainer menu, as in w240); reference stopped by reference_stop.py (forced after 90 s, PID 67521). Local slot 0 released (database reset), reference-port 54370 and keydrive 54371 leases released, host reservation released. Two earlier Kuluu restarts in the run (PIDs 98548, 31164, 41603) also stopped by own-PID SIGTERM."
+}

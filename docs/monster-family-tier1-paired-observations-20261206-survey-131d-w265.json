@@ -1,0 +1,46 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.41",
+  "kuluu-next-w7r7.42",
+  "kuluu-next-w7r7.43"
+ ],
+ "actor": "survey-131d-w265",
+ "recorded": "2026-12-06",
+ "label": "synthetic provider via synmob (local slot 1; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, build/reference-november, control port 54265",
+  "kuluu": "target/debug/kuluu --graphics-profile saved, key-drive 9665, HEAD 56a5d35bc",
+  "accounts": "local slot 1 accounts xssv3ref1114 (Surveythrr) and xssv3nat1114 (Surveythrn)"
+ },
+ "method": "One synmob seed in Cirdas Caverns (270) with one map restart; per group the model was changed with synmob --no-restart, both clients hopped 230 then 270, HP mod raised to 30000, !synmob spawned an aggressive level 1 mob 2 yalms away. motion_trace.py recorded the mob on both clients (reference ring 8192, Kuluu capacity 8192), 5 idle and melee captures, GetMobByID(id):setHP(0), 13 death captures to about 25 s. Attack clip lengths are start to finish.",
+ "results": {
+  "28 toum 50": "neither draws a body",
+  "128 bit 314": "different, melee chain (w7r7.42), nameplate (w7r7.18)",
+  "201 demo 698": "matched, nameplate (w7r7.18)",
+  "212 demo 745": "matched, nameplate (w7r7.18)",
+  "479 h_qu 2067": "matched",
+  "483 bell 2091": "matched",
+  "484 whal 2092": "matched, body removal late (w7r7.12)",
+  "487 kame 2121": "matched, nameplate (w7r7.18)",
+  "512 cats 2197": "matched, nameplate (w7r7.18)",
+  "517 demo 2221": "matched, nameplate (w7r7.18)",
+  "554 atmo 2325": "different (w7r7.43)",
+  "581 sinr 2367": "colour tint undecided, nameplate (w7r7.18)"
+ },
+ "unscored": {
+  "chase-in": "synmob attacks at once",
+  "forced skill": "not run",
+  "random attack choice": "at* clip choice varies between clients over few samples and is not scored",
+  "sparse frames": "death captures are 1 to 4 s apart, so the corpse fade is not resolved"
+ },
+ "notes": [
+  "The first pass of toum 50, bit 314, demo 698, 745 and h_qu 2067 had a reference trace ring of 2048 samples (--max limit is 8192) and the player id in the ring; all five were rerun with the mob id only.",
+  "Kuluu motion traces keep cor0 running after a corpse is hidden; the reference ends the layer at about 12 to 17 s. Visually the bodies leave in both clients except whal 2092."
+ ],
+ "cleanup": "!synmob off sent, /shutdown on both clients, PIDs 44842 (reference) and 44990 (Kuluu) confirmed exited"
+}
