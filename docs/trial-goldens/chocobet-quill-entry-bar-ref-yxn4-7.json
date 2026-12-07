@@ -1,0 +1,14 @@
+{
+ "name": "chocobet-quill-entry-bar-ref-yxn4-7",
+ "specs": [
+  "menu"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Chocobet quill entry bar on the reference: menu passinpu with label 'Enter quill amount:' (Kuluu type-1 window)",
+ "recorded_at": 1796656648,
+ "ref": {
+  "menu": "passinpu"
+ },
+ "ref_missing": []
+}

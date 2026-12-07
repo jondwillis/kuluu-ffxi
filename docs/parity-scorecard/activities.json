@@ -504,22 +504,20 @@
   {
    "family": "activities",
    "scenario": "Chocobet quill entry limits (999 and zero cancel)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.7",
-   "evidence": "docs/retrial-yxn4-7-paired-observations-survey-131d-w285-20261207.json (survey-131d-w285, ref pin 4cb22de1, game 30261102_0, Kuluu b0d9ed71e sha 425b238e, local server slot 0 on MacBookPro.lan, synthetic provider (not LSB-produced behaviour))#scenarios.chocobet",
+   "evidence": "docs/retrial-yxn4-7-paired-observations-implement-cc5-p22-20261207.json (implement-cc5-p22, ref pin 4cb22de1, game 30261102_0, Kuluu branch commit 2ebabd34 sha 6cbd346e, local server slot 0 on JonathaMini8044.lan, synthetic provider (not LSB-produced behaviour))#scenarios.chocobet_quill_label",
    "identity": "november",
-   "reason": "Re-trial 2026-12-07 after 76a9ca445: Kuluu now opens the quill bar; 1000 gives the 999 limit line, 0 gives 'Are you having second thoughts?' and the Cancel your bet? query, 1 gives the 100 gil line and Proceed?, same text as the reference. Still differs: the Kuluu bar label reads 'Enter number:' where the reference reads 'Enter quill amount:' (prompt strings by request type are open in kuluu-next-yxn4.7).",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-07 (implement-cc5-p22): the limits, zero cancel and 100 gil lines matched earlier (survey-131d-w285). The bar label now reads 'Enter quill amount:' in both clients (window type 1 selects it; golden docs/trial-goldens/chocobet-quill-entry-bar-ref-yxn4-7.json)."
   },
   {
    "family": "activities",
    "scenario": "Chocobet purchase result: Best of luck line and ticket",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.7",
-   "evidence": "docs/retrial-yxn4-7-paired-observations-survey-131d-w285-20261207.json (survey-131d-w285, ref pin 4cb22de1, game 30261102_0, Kuluu b0d9ed71e sha 425b238e, local server slot 0 on MacBookPro.lan, synthetic provider (not LSB-produced behaviour))#scenarios.chocobet",
+   "evidence": "docs/retrial-yxn4-7-paired-observations-implement-cc5-p22-20261207.json (implement-cc5-p22, ref pin 4cb22de1, game 30261102_0, Kuluu branch commit 2ebabd34 sha 6cbd346e, local server slot 0 on JonathaMini8044.lan, synthetic provider (not LSB-produced behaviour))#scenarios.chocobet_ticket_sale",
    "identity": "november",
-   "reason": "Re-trial 2026-12-07: Kuluu now reaches the purchase; with a full bag both clients print 'You cannot obtain the chocobet ticket. Come back after sorting your inventory.'. The ticket sale (Best of luck line, item 2479) was not reached: bags were full and the counter closed before a retry. Row stays different until a free-bag paired sale.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-07 (implement-cc5-p22), free bag: both clients print 'Obtained: Chocobet ticket.', 'Obtained key item: Chocobo Circuit grandstand pass.' and 'Best of luck! Thank you for your patronage.' in that order; gil falls 100 per quill and item 2479 is added. The legs ran in different bet windows with 1 and 2 quills."
   },
   {
    "family": "activities",

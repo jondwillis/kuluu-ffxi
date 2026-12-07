@@ -1,0 +1,44 @@
+{
+ "schema": "kuluu.retrial-paired-observations/1",
+ "date": "2026-12-07",
+ "actor": "implement-cc5-p22",
+ "beads": ["kuluu-next-yxn4.7"],
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "JonathaMini8044.lan; local server slot 0 (ephemeral lock-server copy)",
+  "game": "30261102_0",
+  "reference": {"pin": "4cb22de1", "profile": "baseline", "character": "Shadecheck (char 7, local copy of account jwref1102)"},
+  "kuluu": {"branch": "implement-cc5-p22 (commit 2ebabd34, not merged)", "binary": "target/debug/kuluu sha256 6cbd346e", "menu_profile": "baseline", "character": "Shadenative (char 8, local copy of account jwnat1102)"}
+ },
+ "spec": {
+  "finding": "The event text-input window type selects the bar label. Type = work operand +2 plus one. The Chocobet counter (zone 70, event 212) opens type 1 and the reference shows 'Enter quill amount:'. Mog Bonanza (zone 236, event 467) opens type 2 and shows 'Enter number:'.",
+  "kuluu_measure": "kuluu_session::event_dialog traces the type at debug level; Chocobet logged kind=1 and Bonanza kind=2 in the same build.",
+  "unrecorded": "Types 3 to 5 and types outside 1 to 5 have no recorded reference string; Kuluu keeps 'Enter number:' for them. The casket, Pilgrim Moogle, Shami and Temenos bars read 'Enter number:' in the reference, so by construction none of them is type 1 (their types were not read on Kuluu in this run)."
+ },
+ "scenarios": {
+  "chocobet_quill_label": {
+   "fixture": "chocobet-clerk-talk-212 stock counter, race C4, !setgil 5000, free bag",
+   "inputs": "Talk, Purchase a chocobet ticket, Entry 1 then Entry 2, Proceed? Yes, quill bar",
+   "reference": "bar label 'Enter quill amount:' (menu passinpu); golden docs/trial-goldens/chocobet-quill-entry-bar-ref-yxn4-7.json; frame build/implement-cc5-p22/cap/t3_ref.png (git-ignored)",
+   "kuluu": "bar label 'Enter quill amount:'; frame build/implement-cc5-p22/cap/k4_kuluu.png (git-ignored). Before the change the same bar read 'Enter number:' (a7_kuluu.png)",
+   "verdict": "matched (label)",
+   "presentation_note": "Kuluu hides the chat log while the bar is open and the reference keeps it visible; this was already accepted on the casket row (kuluu-next-yxn4.7 notes)."
+  },
+  "chocobet_ticket_sale": {
+   "fixture": "same counter, free bag (14 of 30 slots used), gil 5000 on both",
+   "reference": "2 quills typed: lines 'Obtained: Chocobet ticket.', 'Obtained key item: Chocobo Circuit grandstand pass.', 'Best of luck! Thank you for your patronage.'; gil 5000 to 4800; item 2479 added (exdata quills 2, race 148000)",
+   "kuluu": "1 quill typed (earlier build, same sale path): the same three lines in the same order; gil 5000 to 4900; item 2479 added (exdata quills 1, race 147996). The quills and race differ because the counter slot passed between the two legs.",
+   "verdict": "matched (lines, order, gil per quill, item and key item)",
+   "caveat": "The two legs ran in different bet windows and with 1 and 2 quills. Kuluu was launched twice; the sale was on the first launch (label still 'Enter number:'); the label fix is the only code difference between the builds."
+  },
+  "login_campaign_806": {
+   "verdict": "not run",
+   "needs": "No Greeter_Moogle Lua exists in vendor/server (npcs.yaml names the script only), so event 806 must be started by a server Lua overlay or '!exec player:startEvent(806, ...)' with the work-zone parameters the event block reads (campaign id, points, prize table). Those parameters are not recorded in docs/. Recover them from the survey notes (artifacts/parity-survey-61fc/w13, not on this host) or read them from the event block (ROM/21/41.DAT, actor 0x010e80a7, entry 1) before staging."
+  }
+ },
+ "fixture_notes": [
+  "The Chocobet counter is open only in short windows of the 15-minute race cycle on a fresh local server; the reference poll waited about 25 minutes for one.",
+  "The reference ignored /shutdown after the sale (port closed, process stayed); reference_stop.py ended PID 71868 and char_flags.disconnecting was reset on the local copy.",
+  "The Kuluu event-dialog fixture bonanza-moogle-talk-467 loops on its update replies; the Kuluu client was ended with SIGTERM to its own PID after /shutdown was unreachable in dialog mode."
+ ]
+}
