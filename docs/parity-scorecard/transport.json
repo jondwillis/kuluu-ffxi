@@ -1096,12 +1096,11 @@
   {
    "family": "transport",
    "scenario": "Port San d'Oria Louis and Kazham Majjih: report after !addtime without a zone change",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.6.2",
-   "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json; artifacts/airship-w40/keep/; reproduced 2026-12-04 survey-vw15-w36: docs/lock-bundle-vw15-paired-observations-20261204.json (Louis 2 hours (5 minutes) vs depart 1 minute; Majjih now arriving vs depart 1 minute)",
+   "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json; artifacts/airship-w40/keep/; reproduced 2026-12-04 survey-vw15-w36: docs/lock-bundle-vw15-paired-observations-20261204.json (Louis 2 hours (5 minutes) vs depart 1 minute; Majjih now arriving vs depart 1 minute) ; re-trial after ece9e993: docs/retrial-transport-cast-implement-cc5-p13-20261207.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline game 30261102_0; Kuluu target/debug/kuluu (main 757e5145 crates); local slot 0, Mac mini; implement-cc5-p13 2026-12-07",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "The reference keeps its zone-in clock; Kuluu follows server param 0. Louis at server phase 48: reference depart 2 minutes, Kuluu arrival 6 minutes. Majjih at 401: reference arrival 4 minutes, Kuluu arrival 12 minutes. Opcode 0x83 is not implemented in Kuluu. | 2026-12-04 survey-131d-w8: !addtime 3600 with no zone: reference t=688 'arrive in about 4 hours (10 min)' unchanged, Kuluu param0 828 'arrive in about 3 hours (8 min)'; fix tracked with kuluu-next-f6s0.30.6.3."
+   "reason": "Matched 2026-12-07 after ece9e993: Louis at client phase 435 to 440 both 'arrive soon' and Majjih at 827 to 832 both 'now departing', after !addtime 450 without a zone change (server phase would give a different text). Earlier difference: Kuluu followed param 0. | The reference keeps its zone-in clock; Kuluu follows server param 0. Louis at server phase 48: reference depart 2 minutes, Kuluu arrival 6 minutes. Majjih at 401: reference arrival 4 minutes, Kuluu arrival 12 minutes. Opcode 0x83 is not implemented in Kuluu. | 2026-12-04 survey-131d-w8: !addtime 3600 with no zone: reference t=688 'arrive in about 4 hours (10 min)' unchanged, Kuluu param0 828 'arrive in about 3 hours (8 min)'; fix tracked with kuluu-next-f6s0.30.6.3."
   },
   {
    "family": "transport",
