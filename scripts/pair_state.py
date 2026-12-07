@@ -16,7 +16,7 @@ name: one level with row, label and length None.
 
 The reference adapter names game fields (Race, Look.Head, Animations) only through the control
 port `lua` command. No guest address appears here. Kuluu comes from three key-drive queries,
-`entities`, `chat_log` and `config`, which the client does not serve yet (impl Bead kuluu-next-j48h). `anim` is the base idle motion tag (Animations[0]), not the
+`entities`, `chat_log` and `config` (impl Bead kuluu-next-j48h). `anim` is the base idle motion tag (Animations[0]), not the
 playing motion; `anim_set` lists all ten tags (slots 5-9 follow state). The reference model, animation
 and config reads are unchecked live (Bead kuluu-next-0bcz). Option reads go through
 reference_readback.py, which owns the guest addresses and the code-signature check.
