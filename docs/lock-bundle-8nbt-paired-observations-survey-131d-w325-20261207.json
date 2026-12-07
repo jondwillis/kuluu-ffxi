@@ -1,0 +1,150 @@
+{
+ "actor": "survey-131d-w325",
+ "date": "2026-12-07",
+ "bundle": "kuluu-next-8nbt",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro",
+  "local_slot": 2,
+  "ports": "57451,57450,57021 (Kuluu +57022)",
+  "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, root build/reference-november, game 30261102_0",
+  "kuluu_commit": "6efd86a7e",
+  "kuluu_sha256": "9517a9f25aaa4b345abf337ac9710eb8e11e7c669e2bbe5dbfee63d8de9c319d",
+  "kuluu_launch": "--menu-profile baseline --graphics-profile saved",
+  "characters": {
+   "reference": "Surveythrr",
+   "kuluu": "Surveythrn"
+  },
+  "launch": "launch 1 only (no draw-log clone)",
+  "load_note": "host load 15 to 19 during the hold; reference launch waited about 5 min for a slot"
+ },
+ "legs_run": {
+  "xjqd_camera_view_live_check": {
+   "result": "reference loop converged near target but oscillated: pitch asks 0.15 -> achieved 0.187 (not within 0.03), yaw within 0.025 rad after 2 passes; pitch asks 0.1 -> 0.123 (Mhaura), asks 0 -> 0.084 (La Theine) or -0.012. Kuluu readback exact after the first call (first call after a zone-in read -0.20 for a 0.15 request, -0.147 for 0.1, -0.126 for 0.0; repeating the call gave an exact readback). Sign known: Kuluu chase pitch is the negation. Use the achieved reference pitch on both sides."
+  },
+  "A3_leg12_valkurm_qm2": {
+   "zone": 103,
+   "pos": "-715.0 -10.75 63.5 103",
+   "actor": 17199727,
+   "observations": [
+    "disappear at 05:00 (second pass, day offset 1): reference actor flags word 1077936640 -> 1077952512 and Kuluu entity removed, both between two polls 3.3 s apart (14:43:32 and 14:43:35). First pass: reference entity stays listed (spawn_flags 2) while Kuluu removes it.",
+    "appear at 18:00: reference entity appears (spawn_flags 2, flags 1077936640) and Kuluu entity present in the same poll window (14:41:02, 3.3 s resolution); both absent before after the zone-in at 17:26.",
+    "model is an invisible prop: nothing drawn on either side."
+   ],
+   "verdict": "state timing matched at 3.3 s poll resolution (runsheet asks 2 s; finer polling not run). Representation differs: reference keeps the actor with a flag word, Kuluu removes the entity. Not visible. pair_state anim readback differs by adapter only (ref tag 'idl', Kuluu numeric 0)."
+  },
+  "A1_leg10_lower_jeuno_lamp": {
+   "zone": 245,
+   "pos": "-8.76 0 9.6 245",
+   "actor": 17780892,
+   "observations": [
+    "T=0.6 lead 50: server did not move the lamp to animation 8 between 00:22 and 01:24 (Kuluu anim stayed 9; reference anim_set slots stayed idl). Same as w22: the hour trigger does not fire after a clock jump.",
+    "forced setAnimation(8) via !exec: Kuluu anim 9 -> 8 within 5 s. Reference anim_set (pair_state) does not expose the lamp state, so no reference state value.",
+    "frames lj-dark-0100 and lj-lit-anim8 (reference above, Kuluu below): the lamp is out of the reference frame at the achieved pitch 0.187 and ground-level framing; the Kuluu frame shows the lamp only at the top edge. No lamp crop could be paired."
+   ],
+   "verdict": "unpaired in this hold (framing). The gap state records leg 10 matched by p35 (docs/census-fk5015-1-implement-cc5-p35-20261207.json); this hold adds no contradiction."
+  },
+  "A2_leg11_mhaura_sign": {
+   "zone": 249,
+   "actor": 17797183,
+   "observations": [
+    "Kuluu now draws the sign (fk50.110 closed). Both clients list the Laughing Bison; reference anim tag '1dl' and Kuluu anim 0 did not change across 08:00 (state is not the flip carrier).",
+    "frames mh-before0800 and mh-after0800: the avatar stands on the sign after !gotoid and hides it; a !pos 51 41.7 -14 249 put the avatar in the air (wrong y). A walk of 1.2 s placed both avatars in front of the sign. No clean face crop obtained."
+   ],
+   "verdict": "unpaired in this hold (occlusion); gap 1 state already records the face flips matched by another pass."
+  },
+  "A4_W2_weather_table_per_zone_reference": {
+   "method": "reference_readback.py --weather after each !setweather N (no zone-in; the tag is the record the weather list selected, the server tag is the weather code). Weight shown is mid blend. Tag 'suny' with weather 1 means no record for that id, the reference falls back to suny.",
+   "tables": {
+    "102 La Theine": "0 fine, 1 suny, 2 clod, 3 mist, 6 rain, 10 wind; 4,5,7,8,9,11..19 -> suny",
+    "100 West Ronfaure": "0 fine, 1 suny, 2 clod, 3 mist; 6 and 10 -> suny (no rain or wind record); all others suny",
+    "106 North Gustaberg": "0 fine, 1 suny, 2 clod, 3 mist; all others suny",
+    "114 Eastern Altepa Desert": "0 fine, 1 suny, 2 -> suny, 3 -> suny, 4 dryw, 5 heat, 8 dust, 9 sand; all others suny",
+    "108 Konschtat Highlands": "0 fine, 1 suny, 2 clod, 3 mist, 8 dust, 14 thdr; all others suny"
+   },
+   "raw": "build/survey-131d-w325/wsweep-<zone>.txt (scratch, not committed)",
+   "finding": "The selected record depends on the zone: each zone ships its own subset of weat tags and an id without one falls back to suny. Ids 3 and 6 pick mist and rain in La Theine as the draw-log fog end (151.4, 153.5) implied. Rain and wind exist in La Theine only among the five zones read; the desert set adds dryw, heat, dust, sand; Konschtat adds dust and thdr. A single-hop suny fallback matches Kuluu weather_type_preference."
+  },
+  "A5_leg13_kuluu_half_la_theine": {
+   "zone": 102,
+   "pos": "480 69 235 102",
+   "camera": "reference achieved pitch 0.084, look-rot 0; Kuluu readback pitch -0.126 (not repeated; residual 0.04 rad)",
+   "method": "capture 40 s after each !setweather, mean luma of the whole frame and of the crop (256,108)-(1024,324) of 1280x720; Kuluu 2560x1440 resized",
+   "numbers": {
+    "w1": {
+     "ref_frame": 93.9,
+     "kuluu_frame": 84.9,
+     "ref_crop": 111.4,
+     "kuluu_crop": 105.8
+    },
+    "w2": {
+     "ref_frame": 87.2,
+     "kuluu_frame": 78.9,
+     "ref_crop": 105.8,
+     "kuluu_crop": 99.8
+    },
+    "w3": {
+     "ref_frame": 80.3,
+     "kuluu_frame": 74.5,
+     "ref_crop": 98.4,
+     "kuluu_crop": 92.5
+    },
+    "w6": {
+     "ref_frame": 78.6,
+     "kuluu_frame": 69.5,
+     "ref_crop": 99.7,
+     "kuluu_crop": 87.1
+    }
+   },
+   "ratios_vs_w1_frame": {
+    "w2": {
+     "ref": 0.929,
+     "kuluu": 0.929
+    },
+    "w3": {
+     "ref": 0.855,
+     "kuluu": 0.878
+    },
+    "w6": {
+     "ref": 0.837,
+     "kuluu": 0.819
+    }
+   },
+   "verdict": "Kuluu dims for clouds, fog and rain in the same order and about the same ratio as the reference (within 0.03 of the w1-relative ratio on the whole frame). The id-to-record selection for 3 and 6 is matched by luminance trend in La Theine. Kuluu exposes no weather tag, so the record name itself is unpaired. Absolute Kuluu frame mean is about 0.90 of the reference at every weather (global offset, not weather specific)."
+  },
+  "leg3_outdoor_lighting_by_hour": {
+   "zone": 102,
+   "hours": "T=12, 18, 0, 6 (weather 1, day offsets 3..6; weekday and moon changed with the days)",
+   "sky_crop_ratio_kuluu_over_reference_rgb": {
+    "12": [
+     0.9,
+     0.89,
+     0.89
+    ],
+    "18": [
+     0.93,
+     0.93,
+     0.92
+    ],
+    "0": [
+     0.89,
+     0.88,
+     0.88
+    ],
+    "6": [
+     0.87,
+     0.86,
+     0.87
+    ]
+   },
+   "ground_crop": "not scored: the bottom crop includes the chat window and the avatar, which differ per client (ratios 1.13 to 1.47)",
+   "verdict": "Both skies change with the hour in the same order (noon blue-grey, dusk orange, midnight dark blue, dawn dark orange-brown). Kuluu sky is a constant 0.86 to 0.93 of the reference. Same global darkening as the weather legs; reason class undecided (global exposure offset, not an hour-specific defect). Ground lighting needs a crop without HUD."
+  }
+ },
+ "legs_skipped": {
+  "13_table2_caller_trace": "blocker 7m8.22 open; only the reference record selection (A4/W2) and the Kuluu luminance check were run, no caller trace",
+  "15_16_drawlog_legs": "launch 2 (draw-log clone) not run; fog and light counts already have reference and Kuluu halves from p40 and w22",
+  "1_2_4_5_6_7_8_9_14": "not run in this hold: host load 15 to 19 and a 5 min reference launch wait left time for the legs above only; leg 8 still needs the we3d open-sky pose, leg 14 weekday moon steps open",
+  "xjqd": "still open as a Bead; the live check above was run, see result"
+ }
+}
