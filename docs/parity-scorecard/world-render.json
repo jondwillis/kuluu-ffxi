@@ -1447,10 +1447,10 @@
    "scenario": "Southern San d'Oria [S] !cs 175 80 72: scene camera shots and dialog timing",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.1",
-   "evidence": "docs/solo-event-scene-supplement-paired-observations-20261202.json#cases.camera-mode-6-event-175-zone-80",
+   "evidence": "docs/solo-event-scene-supplement-paired-observations-20261202.json#cases.camera-mode-6-event-175-zone-80; re-trial after fc7b292f: docs/retrial-dwfc511-zone80-cs175-survey-67d9-p157-20261206.json#framing",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "The reference fades to an interior doorway shot and shows the Mayakov line at 19.3 s; Kuluu shows a dark overhead exterior frame and the line at 9.9 s. The Bead covers camera route attach modes."
+   "reason": "Re-trial 2026-12-06 after fc7b292f (survey-67d9-p157): the scene now plays to the end in Kuluu, but the framing still differs. Reference frames show the Mayakov inn interior (doorway with barrel and stair, table with lamp, bar, close-ups of Mayakov and the player). Kuluu frames show the exterior plaza at dusk with mostly black floor and buildings, floating or cut-off characters, no interior, and the Mayakov card over a black floor. Kuluu cues e094 twice but never e098, e161, e093 or e099. Kuluu shows the first line at 9.35 s against 11.77 s in the reference and ends at 58.6 s against 72.5 s with the same Enter pacing. Owner kuluu-next-dwfc.5.1 (camera route attach modes and interior framing); cause of the missing e098 and e161 cues is unknown."
   },
   {
    "family": "world-render",
@@ -2265,7 +2265,7 @@
    "scenario": "Southern San d'Oria [S] !cs 175 80 72: Kuluu stops cue and dialog output after the third Mayakov line (e040)",
    "status": "matched",
    "bead": "kuluu-next-dwfc.5.1.1",
-   "evidence": "docs/event-175-scene-end-paired-observations-impl-pair-w243-20261206.json (impl-pair-w243, 2026-12-06): after fc7b292f (INITIAL_ACTOR_SPEED 50) Kuluu plays the scene on and closes the cutscene session with exit ScriptEnded 93.3 s after !cs 175 80 72 with Enter presses every 3 s; the reference is at status 0 with no menu after the same run. Earlier difference: docs/solo-event-scene-paired-observations-20261202.json trial camera-175-stall. Mode 6 shot framing (e094, e098, e161) not scored",
+   "evidence": "docs/event-175-scene-end-paired-observations-impl-pair-w243-20261206.json (impl-pair-w243, 2026-12-06): after fc7b292f (INITIAL_ACTOR_SPEED 50) Kuluu plays the scene on and closes the cutscene session with exit ScriptEnded 93.3 s after !cs 175 80 72 with Enter presses every 3 s; the reference is at status 0 with no menu after the same run. Earlier difference: docs/solo-event-scene-paired-observations-20261202.json trial camera-175-stall. Mode 6 shot framing (e094, e098, e161) not scored; second paired check docs/retrial-dwfc511-zone80-cs175-survey-67d9-p157-20261206.json (survey-67d9-p157, 2026-12-06, fc7b292f build 639dd2e3): Kuluu 22 dialog rows and cutscene_ended at 58.6 s and 64.1 s, reference 22 rows and a normal end at 72.5 s. Kuluu cues e094 but not e098 or e161 (see the framing row)",
    "identity": "november"
   },
   {

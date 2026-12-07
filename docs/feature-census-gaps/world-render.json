@@ -2265,12 +2265,15 @@
    "basis": "Residual of 'Camera route attach mode 6 shots (e094, e098, e161) after the third Mayakov line of zone 80 event 175' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
    "existing_row": null,
    "residual_of": "world-render: Camera route attach mode 6 shots (e094, e098, e161) after the third Mayakov line of zone 80 event 175",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w21); mode-6 chunks never run in Kuluu until the e040 stall is fixed (kuluu-next-dwfc.5.1.1) | survey-131d-w244 2026-12-06 record audit: needs dropped: fc7b292f (merged 9fb25909) fixed the zone 80 event 175 stall offline (22 frames to Ended); re-trial !cs 175 80 72 in both clients to score framing.",
+   "state": "scored 2026-12-06 (survey-67d9-p157): stall fixed by fc7b292f, framing still different; row 'scene camera shots and dialog timing' needs-fix under kuluu-next-dwfc.5.1; Kuluu never cues e098 or e161",
    "reachability": "Zone 80 !cs 175 80 72; Kuluu event stalls after the e040 line, so the mode-6 camera chunks never run in Kuluu. Needs: the Kuluu stall after e040 fixed first",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Southern San d'Oria [S] !cs 175 80 72: scene camera shots and dialog timing"
+   ]
   },
   {
    "family": "world-render",
