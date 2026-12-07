@@ -11645,21 +11645,21 @@
    "status": "different",
    "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w288 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Both draw a large dark winged body. The reference plays gh00 and gh10 and the body sweeps across the frame near the player; Kuluu plays idl0 and the wing stays at the right edge. Cause (clip set, placement or camera) is not yet known.",
-   "reason_class": "undecided"
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.47",
    "identity": "november",
    "scenario": "Monster family baha (model 1074) (group 286): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w288.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w288 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Both bodies are gone by death6; the placements differ so the removal is not comparable.",
-   "reason_class": "undecided"
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.47",
    "identity": "november",
    "scenario": "Monster family u_ge (model 1097) (group 290): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
