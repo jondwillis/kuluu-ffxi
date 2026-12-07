@@ -65,6 +65,14 @@ pub const RESIZE_LEVELS: u16 = 27;
 /// The Resize Time level a window starts at.
 pub const DEFAULT_RESIZE_LEVEL: u16 = 2;
 
+/// Window 2 with its Resize Time never edited held its rows 47-53 s after the
+/// last line, then lost one row about every 30 s
+/// (docs/log-window-idle-shrink-default-paired-observations-20261203.json).
+/// After any edit of the field, even back to level 2, it follows the level.
+pub const UNTOUCHED_FIRST_SECS: f32 = 50.0;
+/// Seconds per row after the first removal of an untouched Window 2.
+pub const UNTOUCHED_ROW_SECS: f32 = 30.0;
+
 /// Seconds between two row removals of an idle reactive window at a Resize
 /// Time level. Measured 3.07, 5.13, 13.3 and 30.8 s at levels 0, 2, 10 and
 /// 27: about 3 s plus 1 s for each level, each about 2.7 % long.
@@ -93,6 +101,10 @@ pub struct LogWindowSettings {
     pub width_level: u16,
     /// Resize Time level, 0 to [`RESIZE_LEVELS`].
     pub resize_level: u16,
+    /// Whether the Resize Time field was never edited. Window 2 then keeps
+    /// its observed slow default ([`UNTOUCHED_FIRST_SECS`] then
+    /// [`UNTOUCHED_ROW_SECS`]); Window 1 follows the level either way.
+    pub resize_untouched: bool,
 }
 
 impl Default for LogWindowSettings {
@@ -103,6 +115,7 @@ impl Default for LogWindowSettings {
             min_lines: 0,
             width_level: WIDTH_LEVELS,
             resize_level: DEFAULT_RESIZE_LEVEL,
+            resize_untouched: true,
         }
     }
 }
@@ -115,6 +128,28 @@ impl LogWindowSettings {
 
     pub fn secs_per_row(&self) -> f32 {
         row_hide_secs(self.resize_level)
+    }
+
+    /// Seconds from the last line to the first removal in `window`.
+    pub fn first_drop_secs(&self, window: Option<LogWindow>) -> f32 {
+        if self.slow_default(window) {
+            UNTOUCHED_FIRST_SECS
+        } else {
+            self.secs_per_row()
+        }
+    }
+
+    /// Seconds between removals after the first in `window`.
+    pub fn next_drop_secs(&self, window: Option<LogWindow>) -> f32 {
+        if self.slow_default(window) {
+            UNTOUCHED_ROW_SECS
+        } else {
+            self.secs_per_row()
+        }
+    }
+
+    fn slow_default(&self, window: Option<LogWindow>) -> bool {
+        window == Some(LogWindow::Two) && self.resize_untouched
     }
 }
 

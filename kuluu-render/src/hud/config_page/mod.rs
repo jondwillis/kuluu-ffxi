@@ -350,6 +350,11 @@ impl ConfigFieldValues {
         self.0.get(&key).copied().unwrap_or_else(|| key.initial())
     }
 
+    /// Whether `key` was ever written, as opposed to showing its initial value.
+    pub fn is_set(&self, key: ConfigKey) -> bool {
+        self.0.contains_key(&key)
+    }
+
     pub fn set(&mut self, key: ConfigKey, value: u16) {
         self.0.insert(key, value);
     }

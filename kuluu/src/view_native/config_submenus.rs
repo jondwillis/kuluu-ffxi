@@ -114,6 +114,7 @@ pub(super) fn chat_log_settings(values: &ConfigFieldValues) -> ChatLogSettings {
                 min_lines: values.get(keys.min_lines),
                 width_level: values.get(keys.width),
                 resize_level: values.get(keys.resize_time),
+                resize_untouched: !values.is_set(keys.resize_time),
             }
         }),
         routes: LogWindow::ALL.map(|window| {
