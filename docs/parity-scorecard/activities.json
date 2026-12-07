@@ -508,7 +508,7 @@
    "bead": "kuluu-next-yxn4.7",
    "evidence": "docs/retrial-yxn4-7-paired-observations-survey-131d-w285-20261207.json (survey-131d-w285, ref pin 4cb22de1, game 30261102_0, Kuluu b0d9ed71e sha 425b238e, local server slot 0 on MacBookPro.lan, synthetic provider (not LSB-produced behaviour))#scenarios.chocobet",
    "identity": "november",
-   "reason": "Re-trial 2026-12-07 after 76a9ca445: Kuluu now opens the quill bar; 1000 gives the 999 limit line, 0 gives 'Are you having second thoughts?' and the Cancel your bet? query, 1 gives the 100 gil line and Proceed?, same text as the reference. Still differs: the Kuluu bar label reads 'Enter number:' where the reference reads 'Enter quill amount:' (prompt strings by request type are open in kuluu-next-yxn4.7).",
+   "reason": "Re-trial 2026-12-07 after 76a9ca445: Kuluu now opens the quill bar; 1000 gives the 999 limit line, 0 gives 'Are you having second thoughts?' and the Cancel your bet? query, 1 gives the 100 gil line and Proceed?, same text as the reference. Still differs: the Kuluu bar label reads 'Enter number:' where the reference reads 'Enter quill amount:' (prompt strings by request type are open in kuluu-next-yxn4.7). Fix 0c6f0a75c (2026-12-07, yxn4-7-retrial): the bar label now follows the window type from a static reading of the pinned reference (type 1 'Enter quill amount:', type 2 'Enter number:', 4 'Enter password:', 5 'Enter name:'; Chocobet passes type 1, the casket, exchange and furnace events pass 2). Unit-tested only; the live Kuluu half is not yet run, so the row stays different.",
    "reason_class": "needs-fix"
   },
   {
