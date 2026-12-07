@@ -2186,8 +2186,8 @@
     "provider": "synthetic-provider"
    },
    "scorecard_rows": [],
-   "needs": "kuluu-next-yxn4.66",
-   "blocker_note": "The item-list window rows need the 0xD4 sub-case 3 descriptors and the 9512 gate is unidentified."
+   "needs": "kuluu-next-yxn4.106",
+   "blocker_note": "The item-list window rows need the 0xD4 sub-case 3 descriptors and the 9512 gate is unidentified. | survey-131d-w258: the reference item-row presentation has never been observed; kuluu-next-yxn4.106 observes it first, then kuluu-next-yxn4.66 models it."
   },
   {
    "family": "content",

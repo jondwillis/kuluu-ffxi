@@ -243,7 +243,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired by survey-67d9-p20 2026-12-05. A Target Cursor Left bind (U, Compact 2) did nothing on either client during a /ma <st> sub-target; the reference sub-target did not move with the arrows either, Kuluu moved to an NPC and an empty slot (row different, undecided). Unpaired: Up, Down and Right binds, and a sub-target session with several valid reference candidates (a party or a second player in range for <stpc>) to prove the bound key moves the cursor.",
+   "state": "open: partly paired by survey-67d9-p20 2026-12-05. A Target Cursor Left bind (U, Compact 2) did nothing on either client during a /ma <st> sub-target; the reference sub-target did not move with the arrows either, Kuluu moved to an NPC and an empty slot (row different, undecided). Unpaired: Up, Down and Right binds, and a sub-target session with several valid reference candidates (a party or a second player in range for <stpc>) to prove the bound key moves the cursor. | survey-131d-w253 runsheet ready (part C): /ma \"Dia\" <st> with three pinned Forest Hares, arrows first, then T/G/B/M bound under Compact 2. Needs a job with Dia; a Cure session needs two other players.",
    "basis": "Menu-cursor keys are matched; no row or gap names the Target cursor keys.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [

@@ -791,7 +791,7 @@
    "confidence": "exists",
    "state": "open: 2026-12-06 attempt reached the wrong NPC. Concierge is id 17723853 index 461 zone 231 pos 112 0 -9 (event 6100); Enter on the targeted index opened the neighbouring A.M.A.N. Liaison dialog in both clients. Main Menu > Linkshell has no concierge entry. Retry with the concierge as the only NPC in range.",
    "basis": "The reference fills the Linkshell Concierge table (linkshell id, encoded name, colour and flags) read by the concierge window. No row or gap names the concierge. Packets: s2c 0x048.",
-   "reachability": "Open the Linkshell Concierge from the Linkshell menu; LSB must send listings.",
+   "reachability": "Zone 231, !pos 112 0 -9 231, face the Linkshell Concierge (index 461) and talk; LSB event 6100 sends 0x048 through sendLinkshellConcierge.",
    "scorecard_rows": [],
    "related_rows": [],
    "evidence": "docs/census/packet-handlers.json",

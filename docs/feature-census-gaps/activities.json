@@ -176,7 +176,7 @@
    "existing_row": null,
    "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
    "reachability": "xi-trial with ENABLE_CHOCOBO_RAISING: recipe chocobo-raising-forget (docs/trial-staging-recipes-20261201.json); open the stable clerk plan window and the condition view in both clients.",
-   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21): the Kuluu naming bug (f6s0.27.7.8) blocks every Kuluu raising flow; 0xAA (f6s0.27.7.4) blocks only the scene clock hour. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9. | survey-131d-w244 2026-12-06 record audit: needs dropped: the naming word list and flow paired and matched live (impl-pair-w240); f6s0.27.7.8 now only tracks naming Escape and logout.",
+   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21): the Kuluu naming bug (f6s0.27.7.8) blocks every Kuluu raising flow; 0xAA (f6s0.27.7.4) blocks only the scene clock hour. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9. | survey-131d-w244 2026-12-06 record audit: needs dropped: the naming word list and flow paired and matched live (impl-pair-w240); f6s0.27.7.8 now only tracks naming Escape and logout. | survey-131d-w258 2026-12-06: naming (kuluu-next-f6s0.27.7.8) matched in the w240 pair, so no code blocks the Kuluu half; the paired re-trial waits only on kuluu-next-f6s0.27.7.9 (runsheet docs/chocobo-raising-retrial-runsheet-survey-131d-w250-20261206.md).",
    "triage": {
     "fixture_group": "chocobo-raising",
     "provider": "reachable",
@@ -194,7 +194,7 @@
    "existing_row": null,
    "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
    "reachability": "xi-trial: choose give-up and retire from the trainer menu on a disposable raised chocobo (char_chocobos restore replays).",
-   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21): the Kuluu naming bug (f6s0.27.7.8) blocks every Kuluu raising flow; 0xAA (f6s0.27.7.4) blocks only the scene clock hour. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9. | survey-131d-w244 2026-12-06 record audit: needs dropped: the naming flow paired and matched live (impl-pair-w240); f6s0.27.7.8 keeps only naming Escape and logout.",
+   "state": "open: needs repointed 2026-12-03 (survey-5ef9-w21): the Kuluu naming bug (f6s0.27.7.8) blocks every Kuluu raising flow; 0xAA (f6s0.27.7.4) blocks only the scene clock hour. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9. | survey-131d-w244 2026-12-06 record audit: needs dropped: the naming flow paired and matched live (impl-pair-w240); f6s0.27.7.8 keeps only naming Escape and logout. | survey-131d-w258 2026-12-06: naming (kuluu-next-f6s0.27.7.8) matched in the w240 pair, so no code blocks the Kuluu half; the paired re-trial waits only on kuluu-next-f6s0.27.7.9 (runsheet docs/chocobo-raising-retrial-runsheet-survey-131d-w250-20261206.md).",
    "triage": {
     "fixture_group": "chocobo-raising",
     "provider": "reachable",
@@ -212,7 +212,7 @@
    "existing_row": null,
    "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
    "reachability": "xi-trial: open the report from the trainer menu, compare the clock text and the cursor row when the menu reopens.",
-   "state": "open: split 2026-12-03 (survey-5ef9-w21): menu cursor memory needs the naming fix (f6s0.27.7.8); the report scene clock hour is its own residual. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9. | survey-131d-w244 2026-12-06 record audit: needs dropped: the naming flow paired and matched live (impl-pair-w240); the clock hour is the sibling residual.",
+   "state": "open: split 2026-12-03 (survey-5ef9-w21): menu cursor memory needs the naming fix (f6s0.27.7.8); the report scene clock hour is its own residual. | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); not yet trialled; paired re-trial Bead kuluu-next-f6s0.27.7.9. | survey-131d-w244 2026-12-06 record audit: needs dropped: the naming flow paired and matched live (impl-pair-w240); the clock hour is the sibling residual. | survey-131d-w258 2026-12-06: naming (kuluu-next-f6s0.27.7.8) matched in the w240 pair, so no code blocks the Kuluu half; the paired re-trial waits only on kuluu-next-f6s0.27.7.9 (runsheet docs/chocobo-raising-retrial-runsheet-survey-131d-w250-20261206.md).",
    "triage": {
     "fixture_group": "chocobo-raising",
     "provider": "reachable",
@@ -229,7 +229,7 @@
    "basis": "Residual of 'Chocobo raising: report clock and menu cursor memory' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
    "existing_row": null,
    "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w21); scene clock holds a stale hour until opcode 0xAA is implemented (kuluu-next-f6s0.27.7.4) | survey-131d-w244 2026-12-06 record audit: needs dropped: opcode 0xAA landed (e09a2611) and event 823 ran in both clients (luma 26.2 vs 26.1); the clock-vs-scene readback needs a time-of-day lock server (!addtime), so the bundle is kuluu-next-8nbt.",
+   "state": "open: residual split 2026-12-03 (survey-5ef9-w21); scene clock holds a stale hour until opcode 0xAA is implemented (kuluu-next-f6s0.27.7.4) | survey-131d-w244 2026-12-06 record audit: needs dropped: opcode 0xAA landed (e09a2611) and event 823 ran in both clients (luma 26.2 vs 26.1); the clock-vs-scene readback needs a time-of-day lock server (!addtime), so the bundle is kuluu-next-8nbt. | survey-131d-w258 2026-12-06: opcode 0xAA landed (e09a2611). The paired hour check needs opcode 0x83 (kuluu-next-f6s0.30.6.2) and the Kuluu clock-hold readout (kuluu-next-f6s0.27.7.12) on top of the 8nbt time-of-day lock. The w240 luma-only evidence (26.2 vs 26.1) is not a clock check.",
    "reachability": "xi-trial: open the report from the trainer menu, compare the clock text and the cursor row when the menu reopens.",
    "triage": {
     "fixture_group": "chocobo-raising",
@@ -237,7 +237,8 @@
     "reachable_on_xi_trial": "yes",
     "staging": "Raised chocobo; reopen the trainer menu twice per client."
    },
-   "bundle": "kuluu-next-8nbt"
+   "bundle": "kuluu-next-8nbt",
+   "needs": "kuluu-next-f6s0.30.6.2"
   },
   {
    "family": "activities",
@@ -514,7 +515,7 @@
    "owner_bead": "kuluu-next-f6s0.27.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-05 survey-131d-w15 (docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w15.json): result scenes 2047 to 2074 (presets 6 to 18) paired with full capture: scene content matches and no creature, stage or effect draws; reference holds status 4 for 30.7 to 32.0 s until participants 17924232-17924238 arrive (s2c 0x00E tap), Kuluu has no hold; row different, needs-fix, owner kuluu-next-f6s0.18.61; growth and creature effects not producible",
+   "state": "partial 2026-12-05 survey-131d-w15 (docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w15.json): result scenes 2047 to 2074 (presets 6 to 18) paired with full capture: scene content matches and no creature, stage or effect draws; reference holds status 4 for 30.7 to 32.0 s until participants 17924232-17924238 arrive (s2c 0x00E tap), Kuluu has no hold; row different, needs-fix, owner kuluu-next-f6s0.18.61; growth and creature effects not producible | survey-131d-w258 2026-12-06: participant load gate landed (ee0e05305) and the request order matches; the Kuluu hold is still too short (first text +15..20 s vs reference +32..46 s). Next step is a datagram-cadence tap in kuluu-next-f6s0.18.61. Growth and creature effects are not producible.",
    "triage": {
     "fixture_group": "mog-garden-provider",
     "reachable_on_xi_trial": "no on current init: Chacharoon is listed in mog_garden npcs.yaml but hidden; kuluu-next-f6s0.27.9 is blocked.",

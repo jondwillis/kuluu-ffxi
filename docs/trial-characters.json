@@ -50,7 +50,9 @@
     {"account": "tp11ref1203", "accid": 1044, "characters": [{"name": "Trialkr", "charid": 60}], "credentials": "tp11-ref-login.json", "side": "reference", "pair": "tp11nat1203", "fixture": "template char 10"},
     {"account": "tp11nat1203", "accid": 1045, "characters": [{"name": "Trialkk", "charid": 61}], "credentials": "tp11-nat-login.json", "side": "kuluu", "pair": "tp11ref1203", "fixture": "template char 10"},
     {"account": "tp12ref1203", "accid": 1046, "characters": [{"name": "Triallr", "charid": 62}], "credentials": "tp12-ref-login.json", "side": "reference", "pair": "tp12nat1203", "fixture": "template char 10"},
-    {"account": "tp12nat1203", "accid": 1047, "characters": [{"name": "Triallk", "charid": 63}], "credentials": "tp12-nat-login.json", "side": "kuluu", "pair": "tp12ref1203", "fixture": "template char 10"}
+    {"account": "tp12nat1203", "accid": 1047, "characters": [{"name": "Triallk", "charid": 63}], "credentials": "tp12-nat-login.json", "side": "kuluu", "pair": "tp12ref1203", "fixture": "template char 10"},
+    {"account": "tp14ref1206", "accid": 1050, "characters": [{"name": "Bazaarr", "charid": 66}], "credentials": "tp14-ref-login.json", "side": "reference", "pair": "tp14nat1206", "fixture": "seller fixture for kuluu-next-tbel.17: Northern San d'Oria, one bazaar ware"},
+    {"account": "tp14nat1206", "accid": 1051, "characters": [{"name": "Bazaark", "charid": 67}], "credentials": "tp14-nat-login.json", "side": "kuluu", "pair": "tp14ref1206", "fixture": "seller fixture for kuluu-next-tbel.17: Northern San d'Oria, one bazaar ware"}
   ],
   "excluded": [
     {"account": "verilight", "accid": 1000, "reason": "No agent credential file; treat as owned by the user."}
