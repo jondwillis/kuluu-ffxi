@@ -1,0 +1,23 @@
+{
+ "bead": "kuluu-next-0v2r.3",
+ "date": "2026-12-07",
+ "actor": "impl-0v2r3-w1",
+ "scenario": "Window 2 untouched default Resize Time, 12 Say lines 2 s apart, Multi-window Vertical, Reactive ON, Max 10, Min 0",
+ "reference_half": {
+  "source": "docs/log-window-idle-shrink-default-paired-observations-20261203.json, scenarios d1_d2_window2_default",
+  "identity": "ref pin 4cb22de, game 30261102_0, same scenario and settings; the pin does not change, so the stored half is reused",
+  "result": "10 rows held until 47-53 s after the last line, then one row about every 30 s (d1 steps +51, +83, +111 s from the last line; d2 +53, +83, +113 s)"
+ },
+ "kuluu_half": {
+  "identity": "target/debug/kuluu built from the Bead 0v2r.3 change on top of main 1b611a74e, minimal-ui (Reference Minimum, 30 FPS), game 30261102_0, character Shadenative (charid 8) on xi-trial, graphics.json chat_layout Vertical, no Config edit of log2_resize_time",
+  "method": "Twelve /s lines typed through key-drive, one every 2 s, last Enter at t=23.1 s; key-drive screenshot every 3 s for 140 s; top text row of the Window 2 box read per frame (frames not committed, build/impl-0v2r3-w1/frames)",
+  "result": "10 rows held through +49.2 s; first row lost between +49.2 and +52.2 s; second row lost between +79.3 and +82.3 s; third between +109.3 and +112.3 s (about 30 s per row)"
+ },
+ "tolerance": "Bead acceptance: first loss within 10 s of the reference, per-row interval within 3 s",
+ "comparison": {
+  "first_loss": "Kuluu +49-52 s against reference +47-53 s: within 10 s",
+  "interval": "Kuluu 30 +/- 3 s against reference about 28-30 s: within 3 s"
+ },
+ "status": "matched",
+ "residual": "The reference Window 2 with an explicit Resize Time edit follows the slider (survey-5ef9-w74); Kuluu follows the same rule once the field is written. A saved explicit level 2 reads as untouched after a restart, because the Config store keeps no written-flag. The reference persistence of this state is unobserved."
+}

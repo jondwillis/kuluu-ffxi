@@ -1110,10 +1110,9 @@
    "bead": "kuluu-next-0v2r",
    "identity": "november",
    "scenario": "Window 2 untouched default Resize Time: reference interval stays slow (about 50 s then 30 s per row) until the slider is edited; Kuluu follows the level-2 formula",
-   "status": "different",
-   "evidence": "docs/chat-party-paired-observations-survey-5ef9-w74-20261204.json#scenarios.fresh_default",
-   "reason_class": "needs-fix",
-   "reason": "After an explicit edit to level 2 the reference shrinks at 4-5 s per row like Kuluu, so only the untouched default differs. Candidate reference defect; needs a fresh-launch read before and after an edit. Decided needs-fix 2026-12-04: the baseline profile shows the slow interval on a fresh launch, so Kuluu matches the observable default (50 s then 30 s per row) unless a cause such as a reference defect is isolated; owner 0v2r.3 isolates it with a fresh launch reading the Window 2 interval before and after one edit."
+   "status": "matched",
+   "evidence": "docs/log-window-2-untouched-resize-retrial-impl-0v2r3-w1-20261207.json",
+   "reason": "Re-trial 2026-12-07 (impl-0v2r3-w1, kuluu-next-0v2r.3): untouched Window 2 holds 10 rows, first loss at +49-52 s, then 30 s per row; stored reference d1/d2 shows +47-53 s then about 30 s. An explicit Resize Time edit follows the level on both."
   },
   {
    "family": "chat",

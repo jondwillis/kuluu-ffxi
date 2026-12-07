@@ -331,6 +331,7 @@ fn window_fields_set_their_log_window() {
             min_lines: 3,
             width_level: 4,
             resize_level: 10,
+            resize_untouched: false,
         }
     );
     assert_eq!(
@@ -340,6 +341,8 @@ fn window_fields_set_their_log_window() {
             ..Default::default()
         }
     );
+    values.set(ConfigKey::new("log2_resize_time"), 2);
+    assert!(!chat_log_settings(&values).window(LogWindow::Two).resize_untouched);
 }
 
 #[test]
