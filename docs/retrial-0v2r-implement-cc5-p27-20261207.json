@@ -1,0 +1,14 @@
+{
+  "bead": "kuluu-next-0v2r",
+  "actor": "implement-cc5-p27",
+  "date": "2026-12-07",
+  "landed_commit": "d67500d3",
+  "live_run": false,
+  "reason_no_live_run": "Goldens log-window-mode-menu and log-window-fullscreen-menu already matched Kuluu-only earlier on 2026-12-07 (implement-cc5-p8, exit 0); no code changed since. Remaining differing rows need code owned by 0v2r.2 and 0v2r.3.",
+  "rows_changed": [],
+  "still_different": [
+    {"scenario": "Speaker panel held Tell pinned row", "owner": "kuluu-next-0v2r.2", "reason_class": "needs-fix"},
+    {"scenario": "Window 2 untouched default Resize Time", "owner": "kuluu-next-0v2r.3", "reason_class": "needs-fix"}
+  ],
+  "children_state": "0v2r.2 and 0v2r.3 in progress by other sessions with expired leases; 0v2r.1, .4, .5 open"
+}
