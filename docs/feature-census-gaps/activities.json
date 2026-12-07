@@ -641,7 +641,9 @@
     "Chocobo Racing: engraving query Yes row shows the completion text then the synthetic cancel line, inventory unchanged (synthetic provider)"
    ],
    "resolution_reason": "survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Michaela 17064140 events 404/405 contain no 0xB4 or 0xBF instruction; generic event dialogue; fixture michaela-talk-404-405.",
-   "blocker_note": "Settlement handler landed (f6s0.27.19.4); needs a paired combine trial"
+   "blocker_note": "Unpaired: Esc option value, trophies 307/308, settle via Yes row; the Michaela overlay inverts Yes/No (f6s0.27.19.5). Retail display/storage needs a retail provider.",
+   "needs": "kuluu-next-f6s0.27.19.5",
+   "bundle": "kuluu-next-j5tt"
   },
   {
    "family": "activities",
