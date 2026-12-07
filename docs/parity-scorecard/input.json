@@ -540,11 +540,11 @@
    "family": "input",
    "scenario": "Tab with a monster 3 yalms away and a second player at the same spot selects the target",
    "status": "different",
-   "bead": "kuluu-next-f6s0.68",
+   "bead": "kuluu-next-f6s0.68.8",
    "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json; docs/input-bindings-paired-observations-survey-131d-w264-20261206.json",
    "identity": "november-virtual-gamepad",
-   "reason": "Reference selected the Forest Hare; Kuluu selected the other player. Fixture overlap leaves the candidate rule unclear; rerun with the player 10 yalms away. survey-131d-w264 2026-12-06: the Hare could not be pinned, so the 10 yalm geometry was not reached. At the shared spot the reference picked the other player first (w239: the Hare), then Hare 17186879 and Hare 17186880; Kuluu picked the other player, Hare 17186880 (skipping the Hare 2.3 yalms away), then the player. Neither client picked the nearest candidate first when none overlapped. Rule unresolved.",
-   "reason_class": "undecided"
+   "reason": "Reference selected the Forest Hare; Kuluu selected the other player. Fixture overlap leaves the candidate rule unclear; rerun with the player 10 yalms away. survey-131d-w264 2026-12-06: the Hare could not be pinned, so the 10 yalm geometry was not reached. At the shared spot the reference picked the other player first (w239: the Hare), then Hare 17186879 and Hare 17186880; Kuluu picked the other player, Hare 17186880 (skipping the Hare 2.3 yalms away), then the player. Neither client picked the nearest candidate first when none overlapped. Rule unresolved. Decided needs-fix (survey-131d coordinator): Kuluu skips the Hare 2.3 yalms away and its cycle order differs; same Tab candidate mechanism as f6s0.68.8.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "input",
