@@ -1,0 +1,26 @@
+{
+ "date": "2026-12-07",
+ "worker": "implement-cc5-p14",
+ "bead": "kuluu-next-f6s0.21.4.7",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "server": "local server slot 0 (JonathaMini8044), fixtures roe-plaudits-0x110 and roe-activelog-0x111-slots-43-62 injected by GM line in Valkurm Dunes",
+  "reference": "pin 4cb22de1, baseline profile, game 30261102_0, --reference-root reference/xi-on-anything, char Surveythrr",
+  "kuluu": "target/debug/kuluu sha256 cdecec3f94f9b14f built from HEAD 2c60d4bd (includes c49d7676, the ee767a7a cherry-pick), baseline menu profile, fps cap 15, char Surveythrn",
+  "frames": "build/implement-cc5-p14/cap (not tracked)"
+ },
+ "goldens_kuluu_only": {
+  "vanabout-slot44-removeprompt-ref": "exit 0",
+  "vanabout-slot44-holdprompt-ref": "exit 0",
+  "vanabout-slot44-holdno-closes-prompt-ref": "exit 6 before re-record: menu_stack.top.length ref 10 vs Kuluu 14. A paired 15-Down walk shows both lists wrap after 14 rows, so the reference length is the visible page. Re-recorded with depth and top.row only; exit 0",
+  "vanabout-vbd-detail-noprompt-ref": "exit 0"
+ },
+ "paired": {
+  "slot44_detail": "Header strip reads RoE in both. Text, 2/1, rewards, Not Repeatable and Yes/No cursor Yes match. Star icon is two boxes in Kuluu (kuluu-next-f6s0.21.4.9). Reference lays the detail out in columns with the prompt in a separate box; Kuluu uses one panel.",
+  "escape": "Escape on Remove objective? closes only the prompt in both (depth 3, row 1, detail drawn). Second Escape closes the detail and shows the list at row 1 in both. Matches.",
+  "hold_prompt_no": "Enter on No closes the prompt and keeps the detail in both; second Enter reopens Remove objective? (depth 4, row 0) in both. Matches. Hidden difference: reference list cursor moves under the held detail on Down (rows 2, 3, 4 read) while Kuluu stays at 1; not visible, Escape returns both to row 1.",
+  "vbd_enter": "Domain Invasion (VBD) detail: depth 3 row 7 after Enter in both; Enter again leaves the stack and the detail unchanged in both. Matches.",
+  "no_on_first_prompt": "NEW. Reference: Enter on No in the first Remove objective? prompt closes the prompt and keeps the detail drawn (depth 3, row 1); Enter reopens the prompt. Kuluu: same state numbers but the detail closes with the prompt and only the list is drawn. Row filed, needs-fix."
+ },
+ "cleanup": "Both clients shut down by /shutdown, local server released, leases released. No character rows edited."
+}
