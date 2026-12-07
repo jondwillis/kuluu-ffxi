@@ -238,7 +238,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired (survey-131d-w239, w264, w277). Ranged Attack (U) and Call For Help (O) bound on both: no visible effect on either solo (matched, w277). Ctrl+A on a monster: reference engages, Kuluu does not (f6s0.68.3; w277 Kuluu run confounded by a claimed Hare). Ctrl+C on another player: Kuluu prints the title line, reference printed \"You cannot perform that action on the selected sub-target.\" (cause unclear, needs a clean rerun, no row). Not paired: Ranged Attack with a ranged weapon, Call For Help in a party. | survey-131d-w286 (Compact 2 both): Ctrl+A on an untouched monster differs (reference engages, Kuluu nothing; f6s0.68.3). Ctrl+C on a monster (reference con lines) and on a player (reference title line plus equipment view) differ, Kuluu nothing (f6s0.68.3). Ranged Attack with a ranged weapon and Call For Help in a party tried but not isolated: GM equip did not take, no party formed. | survey-131d-w290 (Compact 2 both, RNG 99 with shortbow and arrows equipped, party of two): Ranged Attack U with a Funguar in range and Call For Help O in a party with an engaged Funguar paired. Neither bound key does anything on either client (reference /ra fires, Kuluu /ra fires, the U key fires on neither; reference /helpme prints nothing); matched on outcome. Weapon Skills and Pet Commands already paired (Ctrl+W, Ctrl+B Abilities). Reference screenshot key still unobserved (no file route found). All six branches now have a row.",
+   "state": "scored 2026-12-07 (audit survey-131d-a297): all six Commands-list actions have paired rows (w239, w264, w277, w286, w290); differences carry f6s0.68.3.",
    "basis": "Root-menu Ctrl/Alt rows cover Items, Magic, Abilities, Equipment and chat modes; these six Commands-list actions have no row.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
@@ -271,7 +271,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired 2026-12-07 (survey-131d-w239). West matched; Start, L2, R2, North different (needs-fix f6s0.68.4). Not paired: Autorun, View, Heal lock, Hide Windows, Logout, Screenshot functions (no state readback; need screenshots). | survey-131d-w253 per-function probe driver ready (docs/runsheet-scripts/input-bindings-pad-survey-131d-w253.py): autorun by position, view by camera or capture, heal by status, hide by capture, logout by chat tail, screenshot by file stamp, Start and L2/R2 macro windows by capture. | survey-131d-w264: Not run in survey-131d-w264 (stopped at the part B fixture failure; needs the vpad reference launch). | survey-131d-w277: autorun re-probed with a W walk first on a focused reference, all 13 buttons: neither client moved (matched). Screenshot: Kuluu R1 (right_trigger) writes screenshot-N.png in the working directory; no reference image file found on any button (reference screenshot button unobserved, f6s0.68.4). View, Hide, Logout not run. | survey-131d-w286: View (R Stick) and Hide (Back) matched: both toggle the camera view and the HUD. Logout: reference Start opens a 'Log out?' Yes/No dialog (cursor on No); Kuluu Start does nothing (the comyn prompt of f6s0.68.4). Screenshot: the reference Take Screenshot key wrote no file anywhere and prints no line (unobserved); no pad button is assigned to it. | survey-131d-w293 (patched vpad reference, all 13 buttons on both): Screenshot paired: no reference button writes a screenshot file or chat line; Kuluu right_trigger writes screenshot-N.png (different, undecided, f6s0.68.4). Heal lock still unpaired: Kuluu has no player status readback, waiting on kuluu-next-f6s0.68.9.",
+   "state": "open: partly paired (audit survey-131d-a297). 12 of 13 functions paired (West, Start/Logout, L2, R2, North, Autorun, View, Hide, Screenshot). Unpaired: Heal lock (left thumb). Reference toggles player.status 33 and back on left_thumb only; pair needs a Kuluu rest readback (pose or status) after pressing left_thumb while standing, expect status/pose rest then stand (f6s0.68.9).",
    "basis": "Stick, D-pad, dead-zone and vibration rows exist; button-to-function assignment has one different mapping row and no gap. Remapping lives in FFXiPadConfig.exe (scope exclusion) and hotplug is platform behaviour (scope exclusion).",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
@@ -280,7 +280,8 @@
     "input: Gamepad: no button starts autorun after keyboard movement input",
     "input: Gamepad: left thumb press toggles Heal (resting) and no other button does",
     "input: Gamepad: right stick press toggles first-person and chase camera views",
-    "input: Gamepad: Back toggles the HUD windows"
+    "input: Gamepad: Back toggles the HUD windows",
+    "input: Gamepad: no pad button writes a screenshot file in the reference; Kuluu right trigger writes screenshot-N.png"
    ],
    "related_rows": [],
    "evidence": "docs/census/settings-and-bindings.md; docs/input-bindings-paired-observations-survey-131d-w286-20261206.json",
@@ -288,7 +289,8 @@
     "fixture_group": "settings-bindings",
     "provider": "client-local"
    },
-   "feature_id": "input.gamepad-default-button-assignment-of-the-0aa03f"
+   "feature_id": "input.gamepad-default-button-assignment-of-the-0aa03f",
+   "needs": "kuluu-next-f6s0.68.9"
   },
   {
    "family": "input",
@@ -296,7 +298,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired by survey-67d9-p20 2026-12-05. Scored: letters, minus and brackets assign; Space, Tab, Backspace, function keys, numpad keys, Home, Delete, PageUp and Enter ignored; modifiers stripped; bindings survive a Keyboard Size change (matched); slash differs (needs-fix f6s0.68.1). Unpaired: other punctuation (Kuluu key-drive has no ; = backslash quote backtick or Insert names), arrow keys, and the storage scope (per character or per install): no reference file changed after a bind, so the save point is not found. | survey-131d-w253 runsheet ready: docs/input-bindings-runsheet-survey-131d-w253-20261206.md part A and section A.5. Storage scope by content-hash diff across logouts with a no-bind control. Kuluu keybinds.json is one file per install. Kuluu key-drive lacks names for ; = backslash quote backtick Insert, so those keys run reference-only. | survey-131d-w264: Commands row sweep paired 2026-12-06 (survey-131d-w264): End, F-keys, numpad, modifiers matched; slash and 7 differ; Right/Left paging differs. Storage scope still undecided (reference USER hashes unchanged after bind; shared USER dir blocks a clean logout diff). ; = backslash quote reference-only. | survey-131d-w277 storage scope: reference saved nothing at bind time; /shutdown rewrote files under USER/<hex charid>/ (char 20 = USER/14) and the binds (B, M) persisted after relaunch for the same character. Which file holds them, and whether a second character shares them, not isolated. Kuluu writes keybinds.json (one file per install) at bind time; relaunch not run. | survey-131d-w286 storage scope: reference binds are per character. Between two /shutdown runs only USER/<hex charid>/cnf.dat, gst, is.dat and timestamp.dat changed (cnf.dat is the config), and a second character (charid 8) showed Ranged Attack and Call For Help unbound while charid 7 had U and O. Kuluu keeps one keybinds.json per config directory (undecided, f6s0.68). Kuluu relaunch retention not run (run-client.py creates a fresh profile per launch).",
+   "state": "open: partly paired (audit survey-131d-a297). Scored: letters, minus, brackets, ignored keys, modifiers, slash, digit 7, Left/Right paging, per-character storage in the reference. Unpaired: (1) assign ; = backslash quote backtick Insert on the reference (Kuluu key-drive has no names), expect assign or ignore, then same on Kuluu once names exist; (2) assign Up/Down/Left/Right arrows as a Commands key, expect assign or ignore on both; (3) Kuluu relaunch retention: bind B, relaunch same profile, expect binding kept (run-client.py makes a fresh profile each launch; needs reused config dir) and a second character shows the first binding or not (Kuluu keeps one keybinds.json per config dir, reference per character: undecided f6s0.68).",
    "basis": "Observed Key Assignment rows cover letters, digits, period and comma; Space, Tab, Backspace, function keys, numpad, modifiers and storage scope were not observed.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
@@ -320,12 +322,19 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired 2026-12-07 (survey-131d-w239). Solo no-target sweep of 20 keys matched on menu and input mode; Tab target differs (undecided, fixture overlap). Not paired: F7-F12 with a party, Ctrl+arrows ground target, chat and camera effects of the swept keys. | survey-131d-w253 Tab rerun sheet ready (docs/runsheet-scripts/input-bindings-B-tab-survey-131d-w253.jsonl): other player 10 yalms off, reversed distances, and facing variants. | survey-131d-w264: Tab rerun survey-131d-w264 2026-12-06: Hare NO_MOVE did not hold, 10 yalm geometry not reached; row stays undecided with new first-pick and cycle evidence. | survey-131d-w293 (Full keyboard both, docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json): chat effects of the swept keys paired: no chat line on either side (matched). Camera and character effects: Home camera reset, Ctrl+Up/Down, Alt+Up and PageUp camera tilt, and Ctrl+D character turn and step happen in the reference only (different, needs-fix, f6s0.68). F7-F12 with a party of two paired under targeting (F7-F10 different, F11 and F12 matched; m3lx). Ctrl+arrows with the ground cursor paired under targeting (f6s0.37.5). Still unpaired: Tab (undecided, see above).",
+   "state": "scored 2026-12-07 (audit survey-131d-a297): solo sweep, chat effects, camera and character effects, Tab (needs-fix f6s0.68.8), F7-F12 with a party (m3lx) and Ctrl+arrow ground cursor (f6s0.37.5) all have rows.",
    "basis": "Known fixed shortcuts (F1-F12, Ctrl/Alt letters, macro chords, reset chord) have rows; no static or observed enumeration of the full set exists.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
     "input: Fixed keys with no target while solo: F7, F8, F10, F11, F12, Ctrl+Y, Ctrl+arrows, Alt+Up, Home, End, PageUp, Insert and Ctrl+D/G/N/K/O change no menu or input mode; Numpad+ opens the log window",
-    "input: Tab with a monster 3 yalms away and a second player at the same spot selects the target"
+    "input: Fixed keys with no target while solo (Full keyboard): none of F7, F8, F10, F11, F12, Shift+Tab, Ctrl+Y, Ctrl+arrows, Alt+Up, Home, End, PageUp, Insert, Ctrl+D/G/N/K/O or Numpad+ prints a chat line",
+    "input: Full keyboard: Home after a camera swing returns the camera behind the character",
+    "input: Full keyboard: Ctrl+Up, Ctrl+Down, Alt+Up and PageUp tapped with no target change the camera view",
+    "input: Tab with a monster 3 yalms away and a second player at the same spot selects the target",
+    "targeting: Party of two, no target: F7 selects self, F8 and F10 the nearest NPC, F9 the other party member",
+    "targeting: Targeting: F9-F12 in a three-party alliance (own party, two allied parties)",
+    "targeting: Ground sub-target cursor for /ma \"Geo-Regen\" <st>: Ctrl+Up and Ctrl+Down move the ground ring",
+    "targeting: Ground-target point: Alt+arrows move the point like Ctrl+arrows; plain arrows change sub-target"
    ],
    "related_rows": [],
    "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json",
