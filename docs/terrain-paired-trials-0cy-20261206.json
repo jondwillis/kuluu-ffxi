@@ -1,0 +1,243 @@
+{
+ "id": "terrain-paired-trials-0cy-20261206",
+ "date": "2026-12-06",
+ "beads": [
+  "kuluu-next-0cy.17",
+  "kuluu-next-0cy.18",
+  "kuluu-next-0cy.19"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de, game 30261102_0, baseline launcher profile, build/reference-november, 30 FPS, acct jwref1102 char Shadecheck, control port 54719, host MacBookPro",
+  "kuluu": "main 96a5f0e70 (includes 87f4f76d, 52fae335, d952c992), dev build build/stair-w1/target/debug/kuluu sha256 7e27540d8da45fa0..., --fps-cap 60, acct jwnat1102 char Shadenative, xi-trial, same host",
+  "server": "xi-trial"
+ },
+ "method": {
+  "reference": "Lua frame observer on Movement.LocalPosition (build/pair-0cy/obs.lua) and FFXI_MOTIONLOG rows; !pos X A Y zone, A = -height; camera_view.py look-rot; 200 ms stall busy-wait in the frame callback at y>=24.0",
+  "kuluu": "FFXI_KEY_DRIVE world_input polled about every 16 ms (published_self_pose and camera.view_translation), camera yaw request (yaw = atan2(dy,dx) - pi/2), numpad8 hold; stall by SIGSTOP/SIGCONT of the owned PID for 200 ms right after the poll that saw y>=23.9..24.1. Kuluu has no in-process stall hook",
+  "caveat": "Kuluu samples are 60 Hz polls of the published pose, not 30 Hz terrain frames; reference rows are one per frame. Raw traces in build/pair-0cy (not in Git)."
+ },
+ "trials": {
+  "1_hitch_231_curb": {
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "reference": {
+    "rows": [
+     [
+      "y24.0269",
+      "h0.0",
+      "dt2"
+     ],
+     [
+      "y25.1119",
+      "h-0.1643",
+      "dt4"
+     ],
+     [
+      "y25.2819",
+      "h-0.4920",
+      "dt4"
+     ],
+     [
+      "y25.4519",
+      "h-0.5",
+      "dt4"
+     ]
+    ],
+    "first_update_move": 1.085,
+    "fall_steps": [
+     0.1643,
+     0.3277,
+     0.008
+    ]
+   },
+   "kuluu": {
+    "runs": 3,
+    "rows_run1": [
+     [
+      "y24.1137",
+      "h0.0"
+     ],
+     [
+      "y24.2804",
+      "h0.0827"
+     ],
+     [
+      "y25.2804",
+      "h0.5"
+     ],
+     [
+      "y25.447",
+      "h0.5"
+     ]
+    ],
+    "rows_run2": [
+     [
+      "y24.1137",
+      "h0"
+     ],
+     [
+      "y25.1137",
+      "h0.5"
+     ],
+     [
+      "y25.2804",
+      "h0.5"
+     ]
+    ],
+    "rows_run3": [
+     [
+      "y24.197",
+      "h0"
+     ],
+     [
+      "y25.197",
+      "h0.5"
+     ],
+     [
+      "y25.3637",
+      "h0.5"
+     ]
+    ],
+    "note": "Kuluu hitch update moves 1.0 yalm (matches 1.04-1.085 within 0.09) but the whole 0.5 drop lands in that one update; reference drops 0.1643 then 0.3277 over two updates. In run1 one normal step (0.1667, fall 0.0827) precedes the hitch update."
+   },
+   "difference": "fall height after the stall update: reference 0.1643 (then 0.4920), Kuluu 0.5 at once (or 0.0827 then 0.5). Horizontal first move within 0.09 not 0.02."
+  },
+  "2_ledge_234": {
+   "verdict": "matched",
+   "reference": {
+    "idle_settle": {
+     "x": -9.8,
+     "y": -30.7099,
+     "h": 3.9358,
+     "first_frames_h": [
+      4.024,
+      3.8925
+     ]
+    },
+    "walk_rot19": {
+     "h_range": [
+      3.7116,
+      3.9601
+     ],
+     "y_range": [
+      -30.8,
+      -30.594
+     ],
+     "x_step": "0.15-0.17",
+     "end": "(2.62,-30.79) h3.95"
+    }
+   },
+   "kuluu": {
+    "idle_settle": {
+     "x": -9.8,
+     "y": -30.7099,
+     "h": 3.9323
+    },
+    "walk": {
+     "h_range": [
+      3.711,
+      3.9605
+     ],
+     "y_range": [
+      -30.799,
+      -30.618
+     ],
+     "x_step": 0.15
+    }
+   },
+   "note": "Both settle at the same point (h within 0.0035) and both bob over the same h and y envelope while sliding +x along the ledge strip; neither falls. Per-frame phase is not comparable (aim and cadence differ). The (0.89,-0.46) heading was reproduced by camera rot 19 in the reference and yaw -2.047 in Kuluu; both ended up sliding +x."
+  },
+  "3_platform_231": {
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "reference": {
+    "rows": [
+     [
+      "31.8,6.4",
+      "h2.0"
+     ],
+     [
+      "32.4349,6.3597",
+      "h2.1992"
+     ],
+     [
+      "h1.9532"
+     ],
+     [
+      "h2.0"
+     ],
+     [
+      "h0.0 (one probe frame)"
+     ],
+     [
+      "32.6559,6.5807",
+      "h1.3183"
+     ],
+     [
+      "1.154"
+     ],
+     [
+      "0.908"
+     ],
+     [
+      "0.5803"
+     ],
+     [
+      "0.3008 landed"
+     ]
+    ]
+   },
+   "kuluu": {
+    "observed_seconds": 100,
+    "result": "first query (32.4349,6.3597) h2.0 then held at h2.0 for the whole observation; no 2.1992 push, no 0.0 frame, no fall, never reaches 0.3008"
+   },
+   "difference": "Kuluu keeps a 2.0 floor that the reference leaves after about 10 frames (0.0 probe then fall to 0.3008). The reference's one 0.0 frame does not appear in Kuluu."
+  },
+  "4_void_edges_230": {
+   "edge_7.5_-110.5": {
+    "verdict": "different",
+    "reason_class": "needs-fix",
+    "reference": "from x3.0 walking +x: 2-frame cycle x 6.6622 / 6.8322, h -1.4, y -110.4995",
+    "kuluu": "walks 0.083/poll to x 7.417 and stops there; no cycle (0.58 and 0.75 yalm from the reference states)"
+   },
+   "edge_31.5_-91.5": {
+    "verdict": "matched",
+    "reference": "2-frame cycle x 31.1658 / 30.9958 (second run 31.1641/30.9964), h -2.2 / -2.1755, y -91.93 (second run drifted -92.56..-92.79 from aim)",
+    "kuluu": "cycle x 31.163 / 30.996, h -2.2 / -2.177, y -91.933"
+   }
+  },
+  "5_stair_first_person_231": {
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "flight": "zone 231 wire (-148.25,205.75) walking -x, 8 yalm rise in 0.5 yalm risers at 1 yalm tread pitch (DAT collision scan, ffxi-dat collision-triangles 231, 4 zones scanned; zone 234 and 230 candidates not walkable or not verified); start with !pos -144.5 12.0 205.75 231, camera aimed -x in third person, 0.4 s walk to turn, then first person.",
+   "reference": {
+    "eye_offset_above_feet_steady": 1.646,
+    "flight_offset_min_max_mean": [
+     0.808,
+     1.225,
+     1.015
+    ],
+    "max_eye_step_per_frame": 0.1,
+    "snap": "none, eye eases each riser"
+   },
+   "kuluu": {
+    "eye_offset_above_feet_steady": 1.647,
+    "flight_offset_min_max_mean": [
+     1.03,
+     1.442,
+     1.227
+    ],
+    "max_eye_step_per_poll": 0.052,
+    "snap": "none, eye eases each riser",
+    "settle_after_stop_s": 0.5
+   },
+   "difference": "No snap in either client (matches the Bead condition). But mean eye lag in the flight is 0.63 reference vs 0.42 Kuluu (maximum 0.84 vs 0.62): Kuluu follows risers faster by about 0.2 yalm, outside the 0.1 tolerance. The curb result (peak lag 0.43 vs 0.47) stays within tolerance."
+  }
+ },
+ "uncertain": [
+  "Kuluu stall is SIGSTOP of the process, not an in-process frame stall; the reference stall sits before the actor update, Kuluu after the poll before it.",
+  "Edge 7.5,-110.5 Kuluu stop could be a different start phase; one rerun gave the same stop at 7.417.",
+  "Platform Kuluu run began after zone-in settle; the reference rows come from the same placement 15 min after zone-in."
+ ],
+ "needs_fix_beads": []
+}

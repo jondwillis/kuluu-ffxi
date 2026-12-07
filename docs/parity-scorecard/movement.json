@@ -644,6 +644,64 @@
    "reason": "Reference ends at (-0.7013,-1.7899); Kuluu ends at (-1.2000,-1.7876). The y push matches within 0.003, the reference also moves 0.50 in x and Kuluu does not. Seen from 246 and within the zone.",
    "reason_class": "needs-fix",
    "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Curb walk-off with a 200 ms frame stall (231 from 2.507,20.447 walking +y): first-update move and fall steps",
+   "status": "different",
+   "bead": "kuluu-next-0cy.20",
+   "evidence": "docs/terrain-paired-trials-0cy-20261206.json (pin 4cb22de baseline, game 30261102_0; Kuluu main 96a5f0e70 dev build; jwref1102/jwnat1102 on xi-trial)",
+   "reason": "Reference +1.085, falls 0.1643 then 0.3277; Kuluu +1.0 and the full 0.5 in one update. Kuluu stall is SIGSTOP.",
+   "reason_class": "needs-fix",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Ledge strip at Bastok Mines 234 (!pos -9.8 -4.0153 -31.2): idle settle and slide along the strip",
+   "status": "matched",
+   "bead": "kuluu-next-0cy.17",
+   "evidence": "docs/terrain-paired-trials-0cy-20261206.json (pin 4cb22de baseline, game 30261102_0; Kuluu main 96a5f0e70 dev build; jwref1102/jwnat1102 on xi-trial)",
+   "reason": "Both settle at (-9.8,-30.7099) h3.9358 vs 3.9323; both bob h 3.711-3.960 and y -30.80..-30.59 while sliding +x. No fall.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Platform spawn at N San d'Oria 231 (!pos 31.8 -2.0 6.4): floor leave and landing",
+   "status": "different",
+   "bead": "kuluu-next-0cy.21",
+   "evidence": "docs/terrain-paired-trials-0cy-20261206.json (pin 4cb22de baseline, game 30261102_0; Kuluu main 96a5f0e70 dev build; jwref1102/jwnat1102 on xi-trial)",
+   "reason": "Reference leaves h2.0 after about 10 frames and lands 0.3008 via 1.3183,1.154,0.908,0.5803; Kuluu holds h2.0 for 100 s.",
+   "reason_class": "needs-fix",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Void edge 230 at (7.5,-110.5) walking +x: edge behaviour",
+   "status": "different",
+   "bead": "kuluu-next-0cy.22",
+   "evidence": "docs/terrain-paired-trials-0cy-20261206.json (pin 4cb22de baseline, game 30261102_0; Kuluu main 96a5f0e70 dev build; jwref1102/jwnat1102 on xi-trial)",
+   "reason": "Reference 2-frame cycle x 6.6622/6.8322; Kuluu stops at x7.417.",
+   "reason_class": "needs-fix",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "Void edge 230 at (31.5,-91.5) walking +x: 2-frame cycle",
+   "status": "matched",
+   "bead": "kuluu-next-0cy.17",
+   "evidence": "docs/terrain-paired-trials-0cy-20261206.json (pin 4cb22de baseline, game 30261102_0; Kuluu main 96a5f0e70 dev build; jwref1102/jwnat1102 on xi-trial)",
+   "reason": "Reference x 31.1658/30.9958 h -2.2/-2.1755; Kuluu 31.163/30.996 h -2.2/-2.177.",
+   "identity": "november"
+  },
+  {
+   "family": "movement",
+   "scenario": "First-person eye height on a multi-riser stair flight (231 from -148.25,205.75 walking -x)",
+   "status": "different",
+   "bead": "kuluu-next-0cy.23",
+   "evidence": "docs/terrain-paired-trials-0cy-20261206.json (pin 4cb22de baseline, game 30261102_0; Kuluu main 96a5f0e70 dev build; jwref1102/jwnat1102 on xi-trial)",
+   "reason": "No snap in either client; mean eye lag in flight 0.63 reference vs 0.42 Kuluu (max 0.84 vs 0.62), outside 0.1.",
+   "reason_class": "needs-fix",
+   "identity": "november"
   }
  ]
 }
