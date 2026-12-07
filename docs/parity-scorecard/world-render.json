@@ -15505,10 +15505,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family elv (model 47) (group 27): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w308.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w308 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same hooded humanoid in the same standing pose beside the player; the reference records no clip and Kuluu plays idl0, with no visible pose difference. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-trace-repair-20261207-survey-131d-w315.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w315 2026-12-07, per-actor clip trace scripts/motion_trace.py installed before the spawn",
+   "reason": "Motion trace taken with the tap installed before the spawn (build/survey-131d-w315, elv47) shows the reference playing wlk0 through the idle phase and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible (kuluu-next-w7r7.44). Earlier note: Both draw the same hooded humanoid in the same standing pose beside the player; the reference records no clip and Kuluu plays idl0, with no visible pose difference. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   },
   {
    "family": "world-render",
@@ -15551,10 +15554,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family elv (model 66) (group 38): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w308.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w308 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same Elvaan woman in a red and blue robe in the same standing pose beside the player. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-trace-repair-20261207-survey-131d-w315.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w315 2026-12-07, per-actor clip trace scripts/motion_trace.py installed before the spawn",
+   "reason": "Motion trace taken with the tap installed before the spawn (build/survey-131d-w315, elv66) shows the reference playing wlk0 through the idle phase and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible (kuluu-next-w7r7.44). Earlier note: Both draw the same Elvaan woman in a red and blue robe in the same standing pose beside the player. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   },
   {
    "family": "world-render",
@@ -15800,8 +15806,8 @@
    "identity": "november",
    "scenario": "Monster family elv (model 131) (group 67): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w308.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w308 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same hooded figure in a long dark-blue robe with a pale hem in the same upright pose beside the player; both play idl0 (a red trim patch shows at the hip in Kuluu only, within tolerance). Class from the runsheet: player-race, not a monster.",
+   "evidence": "docs/monster-family-tier5-trace-repair-20261207-survey-131d-w315.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w315 2026-12-07, per-actor clip trace scripts/motion_trace.py installed before the spawn",
+   "reason": "Reference trace taken with the tap installed before the spawn (build/survey-131d-w315, elv131) still holds no clip start in the idle phase: a direct read shows a non-null skeleton and null motion lists in all slots, so the reference plays no looping clip here; Kuluu plays idl0. Frames show the same upright figure. Earlier note: Both draw the same hooded figure in a long dark-blue robe with a pale hem in the same upright pose beside the player; both play idl0 (a red trim patch shows at the hip in Kuluu only, within tolerance). Class from the runsheet: player-race, not a monster.",
    "reason_class": null
   },
   {
@@ -16211,8 +16217,8 @@
    "identity": "november",
    "scenario": "Monster family elv (model 138) (group 69): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same bare-legged figure in a brown tunic in the same upright pose beside the player; the reference records no clip and Kuluu plays idl0, with no visible pose difference. Class from the runsheet: player-race, not a monster.",
+   "evidence": "docs/monster-family-tier5-trace-repair-20261207-survey-131d-w315.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w315 2026-12-07, per-actor clip trace scripts/motion_trace.py installed before the spawn",
+   "reason": "Motion trace taken with the tap installed before the spawn (build/survey-131d-w315, elv138): reference idl0 from 1.8 s after a short wlk0 at spawn, Kuluu idl0, so both play idl0. Earlier note: Both draw the same bare-legged figure in a brown tunic in the same upright pose beside the player; the reference records no clip and Kuluu plays idl0, with no visible pose difference. Class from the runsheet: player-race, not a monster.",
    "reason_class": null
   },
   {
@@ -16461,10 +16467,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family kids (model 182) (group 81): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same very small child in an orange-brown outfit beside the player in a similar upright pose. The reference records no clip and Kuluu plays idl0, with no visible pose difference. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-trace-repair-20261207-survey-131d-w315.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w315 2026-12-07, per-actor clip trace scripts/motion_trace.py installed before the spawn",
+   "reason": "Motion trace taken with the tap installed before the spawn (build/survey-131d-w315, kids182) shows the reference playing wlk0 through the idle phase and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible (kuluu-next-w7r7.44). Earlier note: Both draw the same very small child in an orange-brown outfit beside the player in a similar upright pose. The reference records no clip and Kuluu plays idl0, with no visible pose difference. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   },
   {
    "family": "world-render",
@@ -16533,10 +16542,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family mit (model 199) (group 84): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same slim Mithra with red hair and a grey outfit beside the player in the same upright pose. The reference records no clip and Kuluu plays idl0, with no visible pose difference. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-trace-repair-20261207-survey-131d-w315.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w315 2026-12-07, per-actor clip trace scripts/motion_trace.py installed before the spawn",
+   "reason": "Motion trace taken with the tap installed before the spawn (build/survey-131d-w315, mit199) shows the reference playing wlk0 through the idle phase and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible (kuluu-next-w7r7.44). Earlier note: Both draw the same slim Mithra with red hair and a grey outfit beside the player in the same upright pose. The reference records no clip and Kuluu plays idl0, with no visible pose difference. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   },
   {
    "family": "world-render",
@@ -16634,10 +16646,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family huf (model 229) (group 90): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same hooded figure in a blue and grey striped robe beside the player in the same upright pose. The reference records no clip and Kuluu plays idl0, with no visible pose difference. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-trace-repair-20261207-survey-131d-w315.json | local slot 3 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w315 2026-12-07, per-actor clip trace scripts/motion_trace.py installed before the spawn",
+   "reason": "Motion trace taken with the tap installed before the spawn (build/survey-131d-w315, huf229) shows the reference playing wlk0 through the idle phase and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible (kuluu-next-w7r7.44). Earlier note: Both draw the same hooded figure in a blue and grey striped robe beside the player in the same upright pose. The reference records no clip and Kuluu plays idl0, with no visible pose difference. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   },
   {
    "family": "world-render",

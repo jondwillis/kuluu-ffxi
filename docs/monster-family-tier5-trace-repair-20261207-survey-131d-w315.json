@@ -1,0 +1,94 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.44",
+  "kuluu-next-4kep"
+ ],
+ "actor": "survey-131d-w315",
+ "recorded": "2026-12-07",
+ "label": "synthetic provider via synmob (local slot 3; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, build/reference-november, control port 54434",
+  "kuluu": "target/debug/kuluu --graphics-profile saved --keyboard Compact2, key-drive 59434",
+  "accounts": "local slot 3 accounts xssv3ref1114 (Surveythrr) and xssv3nat1114 (Surveythrn)"
+ },
+ "method": "Recipe of survey-131d-w311 (synmob model per group with --no-restart, hop 230 then 270, HP mod 30000, mob 8 yalms ahead with NO_MOVE, reference player z -312.3 and Kuluu player z -316.3 at x -186, 5 idle captures, setHP(0), 13 death captures). Change: scripts/motion_trace.py was installed on both clients BEFORE !synmob, with the id window 17885176-17885235 (dynamic mob ids on slot 3 start at 17885184), so the first sample precedes the mob. Idle phase = from NO_MOVE to setHP(0), about 33 s of trace.",
+ "results": {
+  "elv47": {
+   "group": 27,
+   "model": 47,
+   "reference_clip_during_idle": "wlk0",
+   "kuluu_clip_during_idle": "idl0",
+   "model_row": "different"
+  },
+  "elv66": {
+   "group": 38,
+   "model": 66,
+   "reference_clip_during_idle": "wlk0",
+   "kuluu_clip_during_idle": "idl0",
+   "model_row": "different"
+  },
+  "elv131": {
+   "group": 67,
+   "model": 131,
+   "reference_clip_during_idle": "none (no motion node in slots 0-6)",
+   "kuluu_clip_during_idle": "idl0",
+   "model_row": "matched"
+  },
+  "elv138": {
+   "group": 69,
+   "model": 138,
+   "reference_clip_during_idle": "idl0",
+   "kuluu_clip_during_idle": "idl0",
+   "model_row": "matched"
+  },
+  "huf229": {
+   "group": 90,
+   "model": 229,
+   "reference_clip_during_idle": "wlk0",
+   "kuluu_clip_during_idle": "idl0",
+   "model_row": "different"
+  },
+  "kids182": {
+   "group": 81,
+   "model": 182,
+   "reference_clip_during_idle": "wlk0",
+   "kuluu_clip_during_idle": "idl0",
+   "model_row": "different"
+  },
+  "mit199": {
+   "group": 84,
+   "model": 199,
+   "reference_clip_during_idle": "wlk0",
+   "kuluu_clip_during_idle": "idl0",
+   "model_row": "different"
+  }
+ },
+ "counts": {
+  "rescored_different_needs_fix": 5,
+  "kept_matched": 2
+ },
+ "rescored_different_needs_fix": [
+  "elv47 (group 27)",
+  "elv66 (38)",
+  "huf229 (90)",
+  "kids182 (81)",
+  "mit199 (84)"
+ ],
+ "kept_matched": {
+  "elv138 (group 69)": "ref idl0 from 1.8 s (after a short wlk0 at spawn) through the idle phase, Kuluu idl0: both idl0.",
+  "elv131 (group 67)": "Reference trace has no clip start before the death idl0 at 34 s; see trace_defect."
+ },
+ "trace_defect": {
+  "finding": "With the tap installed before the spawn, six of seven rows record clips. elv131 stays empty for the whole idle phase. A direct read on a fresh elv131 mob (build/survey-131d-w315/diag.py) shows the skeleton pointer at actor+0x6B8 non-null (stable) and all seven slot list heads (+0x24+slot*0x14+4) null from 8 s after spawn; slot 3 held one node (eye3) at 3 s only. So the empty trace is the reference state for this model (no looping motion node, so no clip to report), not an offset or install-timing fault. The harness cannot show whether the reference then draws a bind pose; frames show the same upright hooded figure on both sides.",
+  "earlier_empties": "The w308 and w311 traces of the other six rows were also empty, with layers [] in every sample, but those rows now show wlk0 or idl0 nodes under the same pins. The tap there was installed after the spawn. Why a late install read no nodes is not established (the node lists were not dumped at the time). Pre-spawn install is the working recipe.",
+  "offsets": "PINS for 4cb22de1 / 30261102_0 read fine: the same offsets give wlk0, run0 and idl0 nodes with loop counts on the other rows."
+ },
+ "other_findings": [
+  "Slot ownership: the first elv47 attempt ran synthetic_provider.py local 0 (copied from w311) and so changed slot 0's pool model (survey-131d-w312's server). Discarded, rerun on slot 3. The synmob rows there were not used.",
+  "Reference holds wlk0 through the whole idle phase on 5 rows while Kuluu holds idl0 (kuluu-next-w7r7.44)."
+ ],
+ "goldens": "Goldens recorded per row (docs/trial-goldens/monster-tier5-*-idle-w315.json) report match false (adapter look schema differs) and are not committed.",
+ "scratch": "build/survey-131d-w315/"
+}
