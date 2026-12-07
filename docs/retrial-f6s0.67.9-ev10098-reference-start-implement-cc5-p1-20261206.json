@@ -1,0 +1,145 @@
+{
+ "actor": "implement-cc5-p1",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-f6s0.67.9",
+ "scenario": "reference: !zone 243, then bare !cs 10098 about 8 s after tap install; c2s tap ids 0x015,0x016 (only those occurred)",
+ "result": "reference sent 26 0x016 actor requests over about 14 s (first one is the player index 1024), then played the Pherimociel airship text (chat modes 150/152) and opened menu rem4li2. Hypotheses H2 and H3 refuted; H1 holds in its timing part.",
+ "c2s_counts": {
+  "0x015": 46,
+  "0x016": 26
+ },
+ "actor_requests_0x016": [
+  {
+   "t_s": 9.02,
+   "frame": 258,
+   "index": 1024
+  },
+  {
+   "t_s": 9.53,
+   "frame": 271,
+   "index": 1024
+  },
+  {
+   "t_s": 10.08,
+   "frame": 285,
+   "index": 15
+  },
+  {
+   "t_s": 10.68,
+   "frame": 302,
+   "index": 15
+  },
+  {
+   "t_s": 11.36,
+   "frame": 319,
+   "index": 112
+  },
+  {
+   "t_s": 12.08,
+   "frame": 337,
+   "index": 147
+  },
+  {
+   "t_s": 12.92,
+   "frame": 359,
+   "index": 193
+  },
+  {
+   "t_s": 13.42,
+   "frame": 372,
+   "index": 193
+  },
+  {
+   "t_s": 13.93,
+   "frame": 384,
+   "index": 193
+  },
+  {
+   "t_s": 14.57,
+   "frame": 399,
+   "index": 194
+  },
+  {
+   "t_s": 15.17,
+   "frame": 411,
+   "index": 194
+  },
+  {
+   "t_s": 15.83,
+   "frame": 425,
+   "index": 192
+  },
+  {
+   "t_s": 16.98,
+   "frame": 451,
+   "index": 198
+  },
+  {
+   "t_s": 17.44,
+   "frame": 462,
+   "index": 198
+  },
+  {
+   "t_s": 17.96,
+   "frame": 476,
+   "index": 198
+  },
+  {
+   "t_s": 18.57,
+   "frame": 491,
+   "index": 217
+  },
+  {
+   "t_s": 18.97,
+   "frame": 500,
+   "index": 217
+  },
+  {
+   "t_s": 19.44,
+   "frame": 511,
+   "index": 200
+  },
+  {
+   "t_s": 19.95,
+   "frame": 523,
+   "index": 201
+  },
+  {
+   "t_s": 20.38,
+   "frame": 533,
+   "index": 201
+  },
+  {
+   "t_s": 20.9,
+   "frame": 547,
+   "index": 202
+  },
+  {
+   "t_s": 21.41,
+   "frame": 561,
+   "index": 209
+  },
+  {
+   "t_s": 21.82,
+   "frame": 572,
+   "index": 209
+  },
+  {
+   "t_s": 22.28,
+   "frame": 584,
+   "index": 210
+  },
+  {
+   "t_s": 22.8,
+   "frame": 596,
+   "index": 211
+  },
+  {
+   "t_s": 23.22,
+   "frame": 607,
+   "index": 211
+  }
+ ],
+ "golden": "docs/trial-goldens/event-10098-ru-lude-bare-cs-airship.json",
+ "kuluu": "same session: event 10098 resolved on another participating actor (ZoneMasterBlock) about 20 s after !cs; its key-drive chat_log was unavailable (binary predates the query), so Kuluu chat text was not read back"
+}
