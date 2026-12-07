@@ -703,9 +703,9 @@
    "status": "different",
    "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
    "identity": "november",
-   "reason": "Reference: Ranged Attack [U] and Call For Help [O] bound on charid 7 were blank on charid 8 (config in USER/<hex charid>/cnf.dat, written at logout). Kuluu keeps one keybinds.json per config directory, shared by every character.",
-   "bead": "kuluu-next-f6s0.68",
-   "reason_class": "undecided",
+   "reason": "Reference: Ranged Attack [U] and Call For Help [O] bound on charid 7 were blank on charid 8 (config in USER/<hex charid>/cnf.dat, written at logout). Kuluu keeps one keybinds.json per config directory, shared by every character. Decided needs-fix (survey-131d coordinator): per-character storage is observable behavior, not presentation.",
+   "bead": "kuluu-next-f6s0.68.10",
+   "reason_class": "needs-fix",
    "question": "Which candidates the reference lists for Cure <st> and in what order (distance, index or facing) is not isolated."
   }
  ]
