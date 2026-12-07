@@ -60,6 +60,9 @@ const AUTO_CAPITALIZE: u8 = 0x80;
 /// chosen by numeric parameter `n`; see [`MARKER_PLURAL`]. Zone 230 entry 63
 /// reads `within <n1> minute 7F 92 01 [/s].`.
 const AUTO_PLURAL: u8 = 0x92;
+/// `0x7F 0xB4 <n>`: numeric parameter `n` printed as a grouped gil amount,
+/// "1,500 gil". Mog Garden entry 7592 reads `GIL:7F B4 00`.
+const AUTO_GIL: u8 = 0xB4;
 /// `0x7F 0x93`: the line's string argument. The code is two bytes long, so
 /// the next byte is text: zone 101 entry 11011 reads `I'm 7F 93, your`.
 const AUTO_LINE_STRING: u8 = 0x93;
@@ -193,6 +196,8 @@ pub const MARKER_SELECTION: &str = "Selection";
 pub const MARKER_NUM: &str = "Num";
 /// A numeric parameter the game prints with at least two digits.
 pub const MARKER_PADDED_NUM: &str = "PaddedNum";
+/// A numeric parameter the game prints as a grouped gil amount (`7F B4`).
+pub const MARKER_GIL: &str = "Gil";
 pub const MARKER_CHOICE: &str = "Choice";
 pub const MARKER_ITEM: &str = "Item";
 pub const MARKER_KEY_ITEM: &str = "KeyItem";
@@ -323,7 +328,7 @@ pub fn plain_marker(name: &str) -> String {
 /// parameter selects a *name* the packet carries as a string, and
 /// [`MARKER_AUTO`] / [`MARKER_SET_COLOR`] because their byte is a formatting
 /// kind, not a parameter index.
-const NUM_PARAM_MARKERS: [&str; 24] = [
+const NUM_PARAM_MARKERS: [&str; 25] = [
     MARKER_NAMING_WORD,
     MARKER_MISSION_NAME,
     MARKER_QUEST_NAME,
@@ -342,6 +347,7 @@ const NUM_PARAM_MARKERS: [&str; 24] = [
     MARKER_VANA_TIME,
     MARKER_NUM,
     MARKER_PADDED_NUM,
+    MARKER_GIL,
     MARKER_CHOICE,
     MARKER_ITEM,
     MARKER_KEY_ITEM,
@@ -883,6 +889,10 @@ fn decode_dialog_entry(bytes: &[u8]) -> (String, Option<u8>) {
                     out.push_str(&format!("{{{MARKER_PLURAL}:{}}}", bytes[i + 2]));
                     i += 2;
                 }
+                Some(&AUTO_GIL) if i + 2 < bytes.len() => {
+                    out.push_str(&format!("{{{MARKER_GIL}:{}}}", bytes[i + 2]));
+                    i += 2;
+                }
                 Some(&AUTO_LINE_STRING) => {
                     push_plain(&mut out, MARKER_LINE_STRING);
                     i += 1;
@@ -1337,11 +1347,23 @@ mod tests {
     #[test]
     fn unmodelled_codes_exclude_prompts() {
         let gil = [b'G', b'I', b'L', b':', CC_AUTO, 0xB4, 0x00];
+        let unmodelled = [b'x', CC_AUTO, 0x97, 0x00];
         let prompted = [b'H', b'i', CC_AUTO, 0x31, CC_AUTO, 0x34, 9];
-        let dat = StringDat::parse(&synth(&[&gil, &prompted])).expect("parse");
-        assert!(dat.has_unmodelled_code(0));
+        let dat = StringDat::parse(&synth(&[&gil, &prompted, &unmodelled])).expect("parse");
+        assert!(!dat.has_unmodelled_code(0), "7F B4 is modelled");
         assert!(!dat.has_unmodelled_code(1));
-        assert!(!dat.has_unmodelled_code(2), "out of range");
+        assert!(dat.has_unmodelled_code(2));
+        assert!(!dat.has_unmodelled_code(3), "out of range");
+    }
+
+    /// `7F B4 <n>` is the gil amount of parameter `n`, so the entry reads
+    /// that slot.
+    #[test]
+    fn gil_code_reads_its_parameter_slot() {
+        let gil = [b'G', b'I', b'L', b':', CC_AUTO, 0xB4, 0x00];
+        let dat = StringDat::parse(&synth(&[&gil])).expect("parse");
+        assert_eq!(dat.text(0).as_deref(), Some("GIL:{Gil:0}"));
+        assert_eq!(dat.param_slots(0), Some(1));
     }
 
     #[test]

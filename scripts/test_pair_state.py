@@ -165,6 +165,25 @@ class SunScreenTest(unittest.TestCase):
             ps.ref_sun_screen(lambda name, args: {"sig": []}, pin={"sun": None})
 
 
+class ClockHoldTest(unittest.TestCase):
+    def test_kuluu_reader_keeps_the_hold_fields(self):
+        reply = {"status": "ok", "active": True, "origin": "cutscene", "hour": 18, "minute": 30,
+                 "override_ticks": 3888000, "query": "clock_hold"}
+        out = ps.kuluu_clock_hold(lambda name: reply)
+        self.assertEqual(out, {k: reply[k] for k in ("active", "origin", "hour", "minute", "override_ticks")})
+        with self.assertRaises(ps.SceneUnavailable):
+            ps.kuluu_clock_hold(lambda name: {"status": "resources_unavailable"})
+        self.assertEqual(ps.sections_for(["clock_hold.hour"]), ["clock_hold"])
+
+    def test_reference_reader_derives_hour_from_ticks(self):
+        import unittest.mock as mock
+        with mock.patch.object(ps, "ref_sun_screen", return_value={"clock_override_ticks": 3888000}):
+            self.assertEqual(ps.ref_clock_hold(None), {"active": True, "override_ticks": 3888000, "hour": 18, "minute": 0})
+        with mock.patch.object(ps, "ref_sun_screen", return_value={"clock_override_ticks": -1}):
+            out = ps.ref_clock_hold(None)
+        self.assertEqual((out["active"], out["hour"]), (False, None))
+
+
 class EventReadbackTest(unittest.TestCase):
     def test_paths_select_sections(self):
         self.assertEqual(ps.sections_for(["env.wind.a"]), ["env"])

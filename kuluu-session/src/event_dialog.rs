@@ -2533,8 +2533,13 @@ pub fn substitute_nums(text: String, params: &[i32]) -> String {
     let text = substitute_param_marker(text, MARKER_NUM, &|index| {
         params.get(index).map(|v| v.to_string())
     });
-    substitute_param_marker(text, ffxi_dat::dmsg::MARKER_PADDED_NUM, &|index| {
+    let text = substitute_param_marker(text, ffxi_dat::dmsg::MARKER_PADDED_NUM, &|index| {
         Some(format!("{:02}", params.get(index).copied().unwrap_or(0)))
+    });
+    substitute_param_marker(text, ffxi_dat::dmsg::MARKER_GIL, &|index| {
+        Some(ffxi_dat::sysmes::format_gil(i64::from(
+            params.get(index).copied().unwrap_or(0),
+        )))
     })
 }
 
@@ -3716,14 +3721,15 @@ mod zone_text_skew_tests {
         }
     }
 
-    /// Mog Garden 7592 is `GIL:` plus an unmodelled `7F B4`; 7593 reads slot 0.
-    /// The message fills slot 0, yet the wire entry stands.
+    /// Mog Garden 7592 is `GIL:` plus `7F B4`; it reads slot 0 like 7593. An
+    /// entry with a code this client does not decode keeps the wire index.
     const MOG_GARDEN_BLOCK: (usize, &[u32]) = (
         7591,
         &[
             NONE,             // 7591 control: reads nothing
-            UNMODELLED_SHAPE, // 7592 GIL:{Auto:180}
+            ITEM,             // 7592 GIL:{Gil:0}
             ITEM,             // 7593 (F)NextIdx: {Num:0}
+            UNMODELLED_SHAPE, // an entry with an unmodelled code
         ],
     );
 
@@ -3738,9 +3744,10 @@ mod zone_text_skew_tests {
             )
         };
         assert_eq!(resolve(7592), Some((7592, 0)));
+        assert_eq!(resolve(7594), Some((7594, 0)));
         // Control: a line with a modelled shape still resolves as before.
         assert_eq!(resolve(7593), Some((7593, 0)));
-        assert_eq!(resolve(7591), Some((7593, 2)));
+        assert_eq!(resolve(7591), Some((7592, 1)));
     }
 
     #[test]
@@ -3754,6 +3761,17 @@ mod zone_text_skew_tests {
 
 #[cfg(test)]
 pub(crate) mod tests {
+    #[test]
+    fn gil_amounts_group_digits_and_default_to_zero() {
+        let text = "GIL:{Gil:0} {Gil:1} {Gil:2}".to_string();
+        assert_eq!(
+            super::substitute_nums(text, &[1500, 1_234_567]),
+            "GIL:1,500 gil 1,234,567 gil 0 gil"
+        );
+        assert_eq!(super::substitute_nums("{Gil:0}".into(), &[1]), "1 gil");
+        assert_eq!(super::substitute_nums("{Gil:0}".into(), &[-42]), "-42 gil");
+    }
+
     #[test]
     fn padded_numbers_print_two_digits_and_zero_for_absent_parameters() {
         let text = "{PaddedNum:0} {PaddedNum:1} {PaddedNum:5} {Num:0}".to_string();
