@@ -2478,6 +2478,18 @@ fn handle_sub_packet(
                 });
             }
         }
+        s2c::MAGIC_SCHEDULOR => {
+            if let Ok(p) = decode::MagicSchedulor::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::MagicRoutineStart {
+                    caster_id: p.unique_no_cast,
+                    target_id: p.unique_no_target,
+                    kind: p.kind,
+                    file_num: p.file_num,
+                });
+            }
+        }
         s2c::MAP_SCHEDULOR => {
             if let Ok(p) = decode::MapSchedulor::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))

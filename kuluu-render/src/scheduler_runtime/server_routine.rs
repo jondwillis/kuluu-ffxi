@@ -6,6 +6,11 @@
 //! (docs/s2c-039-mapschedulor-spec-20261206.md); with actors it uses the caster as host and
 //! the target as target. The Dangruf Wadi geysers (`kan1`..`kan3`) live only in the zone DAT,
 //! so they start from 0x039 and not from 0x038.
+//!
+//! s2c 0x03A MAGICSCHEDULOR names a cast animation file and not a routine
+//! (docs/s2c-03a-magicschedulor-spec-20261206.md). The file id comes from the type and the
+//! file number. Its `main` runs on the caster, aimed at the packet target. The caster's own
+//! skeleton routines supply the `mw1?`/`mw2?` motions.
 
 use super::*;
 
@@ -65,6 +70,33 @@ fn server_routine_source(
 }
 
 #[cfg(not(target_arch = "wasm32"))]
+/// The effect DAT file id an s2c 0x03A packet of `kind` and `n` (fileNum) loads. `None`
+/// drops the packet: a type above 12 (the reference's limit), or type 7, which names no DAT (it looks up a routine
+/// in the caster's own model; Kuluu does not implement it).
+fn magic_schedulor_file_id(kind: u8, n: u16) -> Option<u32> {
+    let n = u32::from(n);
+    Some(match kind {
+        0 => ffxi_vocab::action_anim::SPELL_FILE_TABLE_OFFSET + n,
+        1 if n < 100 => 0x1330 + n,
+        1 => 0xDCA5 + n,
+        2 => 0x113C + n,
+        3 => 0x1394 + n,
+        4 => 0xC7EF + n,
+        5 => 0xDD6D + n,
+        6 => 0xD48 + n,
+        8 => 0x1071B + n,
+        9 if n < 0x200 => 0xF3C + n,
+        9 if n < 0x600 => 0xC1EF + n,
+        9 if n < 0x800 => 0xE739 + n,
+        9 => 0x14B07 + n,
+        10 => 0x11323 + n,
+        11 => 0x11423 + n,
+        12 => 0x19031 + n,
+        _ => return None,
+    })
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 /// Starts each server-named routine on its actor, aimed at its target. The reference drops
 /// the packet unless both actors exist, so an untracked actor or target starts nothing.
 /// The actor state-bit and global-flag gates, including the 0x039 bit 30 gate, are not
@@ -89,6 +121,32 @@ pub fn dispatch_server_actor_routines(
         return;
     }
     for ev in events.recent.iter().rev().take(new_count).rev() {
+        if let kuluu_snapshot::ViewerEvent::ActorMagicCast {
+            actor_id,
+            target_id,
+            kind,
+            file_num,
+        } = *ev
+        {
+            // The reference drops the packet unless both actors exist, then starts `main`
+            // of the loaded DAT, or nothing when the DAT has none. Its actor index, server
+            // id, and state-bit gates are not implemented.
+            if let Some(file_id) = magic_schedulor_file_id(kind, file_num).filter(|_| {
+                tracked.by_id.contains_key(&actor_id) && tracked.by_id.contains_key(&target_id)
+            }) {
+                cache.defer(
+                    file_id,
+                    PendingActionDispatch::Routine {
+                        actor_id,
+                        target_id,
+                        routine: *b"main",
+                        duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
+                        cutscene_actor: None,
+                    },
+                );
+            }
+            continue;
+        }
         let (actor_id, target_id, key, zone_id, zone_dat) = match *ev {
             kuluu_snapshot::ViewerEvent::ActorRoutineStarted {
                 actor_id,
@@ -193,6 +251,83 @@ mod server_routine_tests {
                 stages: Vec::new(),
             })
             .collect()
+    }
+
+    #[test]
+    fn s2c_03a_maps_each_type_to_the_reference_file_base() {
+        // Spell 1 is Cure, file 2801.
+        assert_eq!(magic_schedulor_file_id(0, 1), Some(2801));
+        assert_eq!(magic_schedulor_file_id(1, 99), Some(0x1330 + 99));
+        assert_eq!(magic_schedulor_file_id(1, 100), Some(0xDCA5 + 100));
+        assert_eq!(magic_schedulor_file_id(2, 1), Some(4413));
+        assert_eq!(magic_schedulor_file_id(3, 1), Some(5013));
+        assert_eq!(magic_schedulor_file_id(4, 1), Some(51_184));
+        assert_eq!(magic_schedulor_file_id(5, 1), Some(56_686));
+        assert_eq!(magic_schedulor_file_id(6, 1), Some(3401));
+        assert_eq!(magic_schedulor_file_id(8, 1), Some(67_356));
+        assert_eq!(magic_schedulor_file_id(9, 1), Some(3901));
+        assert_eq!(magic_schedulor_file_id(9, 0x200), Some(0xC1EF + 0x200));
+        assert_eq!(magic_schedulor_file_id(9, 0x600), Some(0xE739 + 0x600));
+        assert_eq!(magic_schedulor_file_id(9, 0x800), Some(0x14B07 + 0x800));
+        assert_eq!(magic_schedulor_file_id(10, 1), Some(70_436));
+        assert_eq!(magic_schedulor_file_id(11, 1), Some(70_692));
+        assert_eq!(magic_schedulor_file_id(12, 1), Some(102_450));
+    }
+
+    #[test]
+    fn s2c_03a_drops_type_7_and_types_above_12() {
+        assert_eq!(magic_schedulor_file_id(7, 1), None);
+        assert_eq!(magic_schedulor_file_id(13, 1), None);
+        assert_eq!(magic_schedulor_file_id(255, 1), None);
+    }
+
+    #[test]
+    fn s2c_03a_defers_main_on_the_caster_only_when_both_actors_are_tracked() {
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let mut app = App::new();
+        app.init_resource::<crate::snapshot::EventLog>()
+            .init_resource::<crate::entity_table::EntityTable>()
+            .init_resource::<crate::scene::TrackedEntities>()
+            .init_resource::<ActionDatCache>()
+            .add_systems(Update, dispatch_server_actor_routines);
+        for (id, ent) in [
+            (17u32, Entity::from_raw_u32(1000).unwrap()),
+            (18, Entity::from_raw_u32(1001).unwrap()),
+        ] {
+            app.world_mut()
+                .resource_mut::<crate::scene::TrackedEntities>()
+                .by_id
+                .insert(id, ent);
+        }
+        let cast = |actor_id, target_id, kind| kuluu_snapshot::ViewerEvent::ActorMagicCast {
+            actor_id,
+            target_id,
+            kind,
+            file_num: 1,
+        };
+        let pending = |app: &App| app.world().resource::<ActionDatCache>().pending.len();
+        for ev in [
+            cast(17, 99, 0),
+            cast(99, 18, 0),
+            cast(17, 18, 13),
+            cast(17, 18, 7),
+        ] {
+            app.world_mut()
+                .resource_mut::<crate::snapshot::EventLog>()
+                .push(ev);
+            app.update();
+        }
+        assert_eq!(pending(&app), 0);
+        app.world_mut()
+            .resource_mut::<crate::snapshot::EventLog>()
+            .push(cast(17, 18, 0));
+        app.update();
+        let cache = app.world().resource::<ActionDatCache>();
+        assert!(matches!(
+            cache.pending.as_slice(),
+            [(2801, PendingActionDispatch::Routine { actor_id: 17, target_id: 18, routine, .. })]
+                if routine == b"main"
+        ));
     }
 
     #[test]

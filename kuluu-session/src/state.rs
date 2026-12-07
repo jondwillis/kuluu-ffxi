@@ -3667,7 +3667,9 @@ impl SessionState {
                 changed
             }
             // A one-shot cue for the renderer; the session mirror keeps no state for it.
-            AgentEvent::ZoneRoutineStart { .. } | AgentEvent::ActorRoutineStart { .. } => false,
+            AgentEvent::ZoneRoutineStart { .. }
+            | AgentEvent::ActorRoutineStart { .. }
+            | AgentEvent::MagicRoutineStart { .. } => false,
             AgentEvent::VisibilityListReplaced { ids } => {
                 let previous = self.visibility_list.replace(ids.clone());
                 let previous = previous.unwrap_or_default();
@@ -4459,6 +4461,15 @@ pub enum AgentEvent {
         key: [u8; 4],
         zone_id: u16,
         zone_dat: bool,
+    },
+
+    /// s2c 0x03A: play the cast animation effect file chosen by `kind` and `file_num` on
+    /// `caster_id`, aimed at `target_id`.
+    MagicRoutineStart {
+        caster_id: u32,
+        target_id: u32,
+        kind: u8,
+        file_num: u16,
     },
 
     /// s2c 0x077 with bit 0 set: these ids replace the visibility list.
