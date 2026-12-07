@@ -2227,25 +2227,51 @@ fn north_san_doria_idle_platform_seed_is_pushed_off_the_platform() {
     );
 }
 
-/// The reference keeps falling at the pushed point: 2.1992, 1.8716, 1.4206 (the next frame also
-/// moves to (32.6559, 6.5807)), then 0.0 and the 0.3008 lip. Only the 0.0 floor lies in that
-/// column. Kuluu settles back on 2.0 at the pushed point, because a grounded walker that has
-/// not moved keeps its height without a query and the contact solver offers a 2.0 surface there.
-/// Which of the two the reference lacks is not yet observed.
+/// The reference keeps falling at the pushed point after the zone-in stall: 2.1992, 1.8716, then
+/// (32.6559, 6.5807) at 1.4206, 0.0 and the 0.3008 lip. Only the 0.0 floor lies in that column.
+/// The first call is a 0.2 s stall, which runs one update with an elevated frame delta. The fall
+/// then reaches 1.8716, where the wall push moves the actor off the platform edge. The 2.0
+/// platform stays under the march but must not report support once the push took the actor away.
 #[test]
-#[ignore = "kuluu-next-0cy.17: Kuluu holds 2.0 at the pushed point where the reference falls to 0.0"]
 fn north_san_doria_idle_platform_seed_falls_to_the_lower_floor() {
+    use super::terrain_policy::{step as policy_step, TerrainPolicy};
     let Some(root) = ffxi_dat::archive::open_test_install() else {
         return;
     };
     let geom = zone_collision(&root, 231);
     let mut state = Walker::default();
     let mut at = (31.8, 6.4, -2.0);
-    let trace = reference_ticks(&geom, &mut state, &mut at, (0.0, 0.0), 0.0, 240);
-    let last = -trace.last().unwrap().0 .2;
+    let mut trace = vec![];
+    for tick in 0..60 {
+        let dt = if tick == 0 { 0.2 } else { 1.0 / 30.0 };
+        let res = policy_step(
+            TerrainPolicy::Reference,
+            &geom,
+            &ObstacleSet::default(),
+            &mut state,
+            at.0,
+            at.1,
+            at.2,
+            0.0,
+            0.0,
+            RUN,
+            dt,
+            false,
+            true,
+        );
+        at = (at.0 + res.dx, at.1 + res.dy, res.feet_z);
+        trace.push(at);
+    }
+    let close = |got: (f32, f32, f32), x: f32, y: f32, h: f32| {
+        (got.0 - x).abs() < 0.002 && (got.1 - y).abs() < 0.002 && (-got.2 - h).abs() < 0.002
+    };
+    assert!(close(trace[0], 32.4349, 6.3597, 2.1992), "{:?}", trace[0]);
+    assert!(close(trace[1], 32.4349, 6.3597, 1.8716), "{:?}", trace[1]);
+    assert!(close(trace[2], 32.6559, 6.5807, 1.4206), "{:?}", trace[2]);
+    let last = -trace.last().unwrap().2;
     assert!(
-        last.abs() < 0.02 || (last - 0.3008).abs() < 0.02,
-        "did not land on the lower floor: {last}"
+        (last - 0.3008).abs() < 0.02,
+        "did not settle on the 0.3008 lip: {last}"
     );
 }
 
