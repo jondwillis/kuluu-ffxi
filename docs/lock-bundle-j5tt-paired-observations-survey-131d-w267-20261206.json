@@ -1,0 +1,52 @@
+{
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "actor": "survey-131d-w267",
+  "date": "2026-12-06",
+  "bundle": "kuluu-next-j5tt",
+  "identity": {
+    "host": "MacBookPro.lan",
+    "kuluu_commit": "20ef83d58cfc573d662683918c05155a865a5cf2",
+    "kuluu_binary_sha256": "b7b3eb4dc402d64f1b925ca89476edae4ff52aed60c43295679f8f721db70b8e",
+    "reference_pin": "4cb22de1 baseline profile",
+    "game": "30261102_0",
+    "lock_server": "local slot 0, image 3177d4f6 (LSB 73e01519)",
+    "settings": "1280x720 reference; Kuluu menu-profile baseline, graphics saved",
+    "accounts": "svref1111 (Surveyref), svnat1111 (Surveynat)"
+  },
+  "legs": {
+    "L1": {
+      "member": "kuluu-next-f6s0.27.1.1",
+      "verdict": "matched",
+      "observations": [
+        "After !synvalentione both clients load the same two of six ids: 17719657 (Valentione Single, index 361, reference Render.Flags0 1077936640) and 17719826 (model 1293, index 530). 17719827, 17719656, 17719658, 17719659 are not loaded in either client.",
+        "Kuluu names 17719826 'blank'; the reference name is empty.",
+        "After !synvalentione off Kuluu drops both entities; the reference keeps the rows with Render.Flags0 raised by 15872 (hidden).",
+        "Talk by id and index is inert on both clients (LSB has no Valentione_Single script); no event, no refusal text seen in Kuluu. Reference showed Target out of range at 11.7 yalms."
+      ]
+    },
+    "L2": {
+      "member": "kuluu-next-f6s0.27.10",
+      "verdict": "partial: quantity step matched, Moogle model different",
+      "observations": [
+        "Menu Inquire about what, list Which item (1500 segments at synU 2, 150000 at synU 4), Enter number prompt, typing 1 and 99, and Escape cancel all match; both return to the list after the typed number (overlay has no purchase reply).",
+        "Reference c2s 0x05B captured: 5b0a2d0197700f010b00000097000100f700d107 at the first list pick, and a second with seq 0x76 at the cancel pick, identical payload. Kuluu bytes not captured.",
+        "Different: Kuluu draws no Pilgrim Moogle model during the event, the reference does. Needs-fix kuluu-next-f6s0.27.10.3.",
+        "Unrun: L2.6 empty balance, L2.7 currencies row (known different, kuluu-next-f6s0.27.10.1), cap line 12211 text (hidden under the prompt in the reference frame)."
+      ]
+    },
+    "L3": {
+      "member": "kuluu-next-f6s0.27.19.1",
+      "verdict": "different",
+      "observations": [
+        "Reference: Trade 1 (gold cup, list row 28) gives event 404 greeting and menu. Trade 2 (mythril cup, row 33) without rezone gives event 405 text naming the Crystal Stakes mythril cup and the Continue with the engraving query. c2s 0x036 hex 36208200cc600401010000... and 3620c701cc600401... (item id 0x0130 and 0x0130+1 slots 0x1b and 0x1e). The server does not drop a second Trade.",
+        "Kuluu: Trade 1 (npc_trade offer [[25,1]]) gives the 404 greeting. After end_event the player height value rises about 30 per second (69, 190, 299, 392 at 3 s steps), the view is sky. A second npc_trade ([[27,1]]) after 0 or 7 s returns no event or chat line.",
+        "A rezone resets the Michaela local var, so the next Trade starts 404 again; this explains the earlier claim that Kuluu starts 404 only.",
+        "Kuluu inventory was full (30 slots); !additem failed silently until three stacks were dropped with drop_item."
+      ],
+      "needs_fix": "kuluu-next-f6s0.27.19.3"
+    },
+    "L4": "skipped (gated, no hik0 fix)",
+    "L5": "skipped (gated, .3 and .4 not landed)"
+  },
+  "release": "local-server slot 0, leases, host reservation released; both clients stopped by own PID, exit confirmed"
+}
