@@ -43,6 +43,8 @@ local function trophyTrade(player, trade)
     local n = player:getLocalVar('syntheticTrophy')
     player:setLocalVar('syntheticTrophy', (n + 1) % 2)
     player:startEvent(404 + n, first, trade:getItemCount(), mixed, 0, 0, 0, 0, 0)
+    -- Close the trade container without consuming items. Otherwise the server warns "left a trade open" at event end.
+    player:confirmTrade()
     return true
 end
 
