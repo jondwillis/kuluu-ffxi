@@ -9606,7 +9606,9 @@ fn emit_event_speech_to_chat(
     dialog: &crate::state::DialogState,
     items: &crate::event_dialog::ItemWording,
 ) {
-    if !dialog.choices.is_empty() {
+    // A text-entry prompt is the input bar's label, not speech: the
+    // reference does not log it.
+    if !dialog.choices.is_empty() || dialog.text_entry {
         return;
     }
     let Some(text) = dialog.prompt.as_ref() else {

@@ -875,6 +875,25 @@ fn emote_send_block_mirrors_lsb_validator() {
 }
 
 #[test]
+fn an_event_text_entry_prompt_is_not_logged_as_speech() {
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+    let items = crate::event_dialog::ItemWording::default();
+    let mut dialog = crate::state::DialogState {
+        prompt: Some("Enter number:".into()),
+        text_entry: true,
+        ..Default::default()
+    };
+    emit_event_speech_to_chat(&tx, &dialog, &items);
+    assert!(rx.try_recv().is_err(), "the prompt is the input bar's label");
+    dialog.text_entry = false;
+    emit_event_speech_to_chat(&tx, &dialog, &items);
+    assert!(matches!(
+        rx.try_recv(),
+        Ok(AgentEvent::ChatLine { .. })
+    ));
+}
+
+#[test]
 fn event_speech_colours_the_item_it_names() {
     let text = "Oh, and take this. It's an adventurer coupon.\nArva should give you money for it.";
     let spans = event_speech_item_spans(
