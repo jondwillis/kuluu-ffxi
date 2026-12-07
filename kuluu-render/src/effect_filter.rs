@@ -15,7 +15,7 @@
 //! reference trials of 2026-11-28 drew every effect out of battle with the
 //! row ON, even with a relation row ON, and removed the self result effect
 //! with the row OFF. With the row ON Kuluu removes effects only while the
-//! player has an engaged target. Whether being fought without engaging counts as battle
+//! player's server status is engaged (1) or dead (3). Whether being fought without engaging counts as battle
 //! is unobserved.
 //!
 //! Casting effects (`ca??` routines) are never removed: the reference keeps
@@ -100,6 +100,17 @@ impl EffectFilter {
     }
 }
 
+/// Server status byte of a dead player (reference readback).
+const STATUS_DEAD: u8 = 3;
+
+/// Whether the player's own server status counts as battle for the
+/// "All effects during battle" scope: engaged (1) or dead (3). The snapshot
+/// byte is the only engage signal for the local player, because the server
+/// sends no target update for it, and the session clears it on zone change.
+pub const fn battle_status(self_server_status: u8) -> bool {
+    self_server_status == ffxi_proto::decode::animation::ATTACK || self_server_status == STATUS_DEAD
+}
+
 /// What the effect scheduler reads to admit an effect.
 #[derive(SystemParam)]
 pub struct EffectGate<'w, 's> {
@@ -124,11 +135,7 @@ impl EffectGate<'_, '_> {
             return false;
         };
         if filter.battle_only {
-            let engaged = table
-                .self_id()
-                .and_then(|me| table.get(me))
-                .is_some_and(|record| record.entity.bt_target_id != 0);
-            if !engaged {
+            if !battle_status(state.snapshot.self_server_status) {
                 return false;
             }
         }
@@ -244,7 +251,7 @@ mod tests {
     }
 
     #[test]
-    fn battle_only_removes_just_while_the_player_is_engaged() {
+    fn battle_only_removes_just_while_self_status_is_engaged_or_dead() {
         let mut world = World::new();
         world.insert_resource(
             EffectFilter::from_relations(
@@ -271,38 +278,14 @@ mod tests {
             })
             .id();
         let check = move |gate: EffectGate| gate.removes(mob, Some(me), *b"sp01");
-        assert!(!world.run_system_once(check).unwrap());
-        let mut entity = kuluu_snapshot::Entity {
-            id: 1,
-            act_index: 1,
-            kind: EntityKind::Pc,
-            name: None,
-            pos: kuluu_snapshot::Vec3 {
-                x: 0.0,
-                y: 0.0,
-                z: 0.0,
-            },
-            heading: 0,
-            hp_pct: Some(100),
-            bt_target_id: 0,
-            face_target: 0,
-            position_update: None,
-            name_vis: None,
-            claim_id: 0,
-            speed: 0,
-            speed_base: 0,
-            look: None,
-            animation: 0,
-            animationsub: 0,
-            mount: None,
-            status: 0,
-            char_flags: Default::default(),
-            monstrosity: false,
-        };
-        world.resource_mut::<EntityTable>().upsert(&entity);
-        assert!(!world.run_system_once(check).unwrap());
-        entity.bt_target_id = 7;
-        world.resource_mut::<EntityTable>().upsert(&entity);
-        assert!(world.run_system_once(check).unwrap());
+        let mut results = Vec::new();
+        for status in [0u8, 1, 3, 33] {
+            world
+                .resource_mut::<SceneState>()
+                .snapshot
+                .self_server_status = status;
+            results.push(world.run_system_once(check).unwrap());
+        }
+        assert_eq!(results, [false, true, true, false]);
     }
 }
