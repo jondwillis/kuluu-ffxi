@@ -90,7 +90,7 @@
    "bead": "kuluu-next-f6s0.29.3",
    "evidence": "docs/selbina-fishing-location-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "On the Selbina transect at z \u221244.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions. | FI-C1 2026-12-02: re-trial after the f6s0.29.3 fix.",
+   "reason": "On the Selbina transect at z −44.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions. | FI-C1 2026-12-02: re-trial after the f6s0.29.3 fix.",
    "identity": "november"
   },
   {
@@ -917,22 +917,20 @@
   {
    "family": "craft",
    "scenario": "Fishing: Release after a server-set rod break status 59 during the fight, Galka M",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.20",
-   "evidence": "docs/fishing-paired-observations-survey-0a90-w40-20261204.json; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu 2026-12-04, local server slot 2, Galka M, survey-0a90-w40",
-   "reason": "Reference releases, idle 5.34 s after 59 (n=1). Kuluu sends no Release; the server clears after the fight timeout, 32.4 s. Server-forced byte, synthetic.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-paired-observations-implement-cc5-p16-20261207.json; docs/fishing-paired-observations-survey-0a90-w40-20261204.json; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu 2026-12-04, local server slot 2, Galka M, survey-0a90-w40",
+   "reason": "Re-trial implement-cc5-p16 2026-12-07 (fix 4a9e7dd6, local slot 1, host load 20-27): Kuluu Release 4.84 and 4.83 s after the result (n=2), reference 4.63, 5.09, 5.40 s (n=3); no mode 3 on either client. Result-to-idle not usable (server status delay 8-14 s under load).",
+   "identity": "november"
   },
   {
    "family": "craft",
    "scenario": "Fishing: Release after a server-set monster status 61 during the fight, Galka M",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.29.20",
-   "evidence": "docs/fishing-paired-observations-survey-0a90-w40-20261204.json; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu 2026-12-04, local server slot 2, Galka M, survey-0a90-w40",
-   "reason": "Reference idle 4.1-4.2 s after 61 (n=2). Kuluu sends no Release; idle 32 s after 61. Server-forced byte, synthetic.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-paired-observations-implement-cc5-p16-20261207.json; docs/fishing-paired-observations-survey-0a90-w40-20261204.json; ref pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu 2026-12-04, local server slot 2, Galka M, survey-0a90-w40",
+   "reason": "Re-trial implement-cc5-p16 2026-12-07 (fix 4a9e7dd6, local slot 1, host load 20-27): Kuluu Release 3.73 and 3.74 s after the result (n=2), reference 3.67 s (n=1, c2s tap); no mode 3 on either client. Reference n=1.",
+   "identity": "november"
   },
   {
    "family": "craft",
