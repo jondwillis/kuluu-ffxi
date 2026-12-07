@@ -15574,10 +15574,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family elv (model 68) (group 40): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w308.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w308 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same purple-robed mage with a staff in the same upright pose beside the player. The reference plays wlk0 and Kuluu idl0, but the long robe hides any stride, so no visible pose difference. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
+   "reason": "Motion trace (scripts/motion_trace.py, mob actor, build/survey-131d-w308/an_elv68.out) shows the reference playing wlk0 only from the first start to the end of the capture and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible at this scale (kuluu-next-w7r7.44). Earlier note: Both draw the same purple-robed mage with a staff in the same upright pose beside the player. The reference plays wlk0 and Kuluu idl0, but the long robe hides any stride, so no visible pose difference. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   },
   {
    "family": "world-render",
@@ -15623,10 +15626,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family tar (model 74) (group 46): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w308.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w308 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same small Tarutaru in a dark outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
+   "reason": "Motion trace (scripts/motion_trace.py, mob actor, build/survey-131d-w308/an_tar74.out) shows the reference playing wlk0 only from the first start to the end of the capture and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible at this scale (kuluu-next-w7r7.44). Earlier note: Both draw the same small Tarutaru in a dark outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   },
   {
    "family": "world-render",
@@ -16276,10 +16282,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family kids (model 155) (group 74): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same small child in a dark outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
+   "reason": "Motion trace (scripts/motion_trace.py, mob actor, build/survey-131d-w311/an_kids155.out) shows the reference playing wlk0 only from the first start to the end of the capture and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible at this scale (kuluu-next-w7r7.44). Earlier note: Both draw the same small child in a dark outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   },
   {
    "family": "world-render",
@@ -16299,10 +16308,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family kids (model 158) (group 75): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same small child in an orange-brown outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
+   "reason": "Motion trace (scripts/motion_trace.py, mob actor, build/survey-131d-w311/an_kids158.out) shows the reference playing wlk0 only from the first start to the end of the capture and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible at this scale (kuluu-next-w7r7.44). Earlier note: Both draw the same small child in an orange-brown outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   },
   {
    "family": "world-render",
@@ -16322,10 +16334,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family kids (model 166) (group 76): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same small child in a dark outfit at the same spot beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
+   "reason": "Motion trace (scripts/motion_trace.py, mob actor, build/survey-131d-w311/an_kids166.out) shows the reference playing wlk0 only from the first start to the end of the capture and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible at this scale (kuluu-next-w7r7.44). Earlier note: Both draw the same small child in a dark outfit at the same spot beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   },
   {
    "family": "world-render",
@@ -16345,10 +16360,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family kids (model 167) (group 77): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same very small child in a dark outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
+   "reason": "Motion trace (scripts/motion_trace.py, mob actor, build/survey-131d-w311/an_kids167.out) shows the reference playing wlk0 only from the first start to the end of the capture and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible at this scale (kuluu-next-w7r7.44). Earlier note: Both draw the same very small child in a dark outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   },
   {
    "family": "world-render",
@@ -16368,10 +16386,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family kids (model 171) (group 78): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same very small child in an orange-brown outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
+   "reason": "Motion trace (scripts/motion_trace.py, mob actor, build/survey-131d-w311/an_kids171.out) shows the reference playing wlk0 only from the first start to the end of the capture and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible at this scale (kuluu-next-w7r7.44). Earlier note: Both draw the same very small child in an orange-brown outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   },
   {
    "family": "world-render",
@@ -16414,10 +16435,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family kids (model 181) (group 80): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same small child in a dark outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
+   "reason": "Motion trace (scripts/motion_trace.py, mob actor, build/survey-131d-w311/an_kids181.out) shows the reference playing wlk0 only from the first start to the end of the capture and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible at this scale (kuluu-next-w7r7.44). Earlier note: Both draw the same small child in a dark outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   },
   {
    "family": "world-render",
@@ -16483,10 +16507,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family tar (model 189) (group 83): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same small Tarutaru in a green and brown outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
+   "reason": "Motion trace (scripts/motion_trace.py, mob actor, build/survey-131d-w311/an_tar189.out) shows the reference playing wlk0 only from the first start to the end of the capture and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible at this scale (kuluu-next-w7r7.44). Earlier note: Both draw the same small Tarutaru in a green and brown outfit beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   },
   {
    "family": "world-render",
@@ -16529,10 +16556,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family elv (model 207) (group 86): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same pale figure in a dark red tunic with a white collar and dark trousers beside the player in the same upright pose. The reference plays wlk0 and Kuluu idl0, but no stride is visible at this scale. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
+   "reason": "Motion trace (scripts/motion_trace.py, mob actor, build/survey-131d-w311/an_elv207.out) shows the reference playing wlk0 only from the first start to the end of the capture and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible at this scale (kuluu-next-w7r7.44). Earlier note: Both draw the same pale figure in a dark red tunic with a white collar and dark trousers beside the player in the same upright pose. The reference plays wlk0 and Kuluu idl0, but no stride is visible at this scale. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   },
   {
    "family": "world-render",
@@ -16552,10 +16582,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family mit (model 217) (group 88): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same slim Mithra in an orange-brown outfit with grey boots beside the player in the same upright pose. The reference plays wlk0 and Kuluu idl0, but no stride is visible at this scale. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
+   "reason": "Motion trace (scripts/motion_trace.py, mob actor, build/survey-131d-w311/an_mit217.out) shows the reference playing wlk0 only from the first start to the end of the capture and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible at this scale (kuluu-next-w7r7.44). Earlier note: Both draw the same slim Mithra in an orange-brown outfit with grey boots beside the player in the same upright pose. The reference plays wlk0 and Kuluu idl0, but no stride is visible at this scale. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   },
   {
    "family": "world-render",
@@ -16624,10 +16657,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family mit (model 233) (group 91): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same slim Mithra in silver armour with blond hair beside the player in the same upright pose. The reference plays wlk0 and Kuluu idl0, but no stride is visible at this scale. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
+   "reason": "Motion trace (scripts/motion_trace.py, mob actor, build/survey-131d-w311/an_mit233.out) shows the reference playing wlk0 only from the first start to the end of the capture and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible at this scale (kuluu-next-w7r7.44). Earlier note: Both draw the same slim Mithra in silver armour with blond hair beside the player in the same upright pose. The reference plays wlk0 and Kuluu idl0, but no stride is visible at this scale. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   },
   {
    "family": "world-render",
@@ -16647,10 +16683,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family tar (model 243) (group 92): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same small Tarutaru in a green sweater with a brown top-knot beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
+   "reason": "Motion trace (scripts/motion_trace.py, mob actor, build/survey-131d-w311/an_tar243.out) shows the reference playing wlk0 only from the first start to the end of the capture and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible at this scale (kuluu-next-w7r7.44). Earlier note: Both draw the same small Tarutaru in a green sweater with a brown top-knot beside the player in a similar upright pose. The reference plays wlk0 and Kuluu idl0, but at this size no stride is visible. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   },
   {
    "family": "world-render",
@@ -16693,10 +16732,13 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family mit (model 248) (group 94): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
+   "status": "different",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w311.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w311 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same slim Mithra in grey armour with a grey helm beside the player in the same upright pose. The reference plays wlk0 and Kuluu idl0, but no stride is visible at this scale. Class from the runsheet: player-race, not a monster.",
-   "reason_class": null
+   "reason": "Motion trace (scripts/motion_trace.py, mob actor, build/survey-131d-w311/an_mit248.out) shows the reference playing wlk0 only from the first start to the end of the capture and Kuluu playing idl0 only, so the clip differs whether or not a stride is visible at this scale (kuluu-next-w7r7.44). Earlier note: Both draw the same slim Mithra in grey armour with a grey helm beside the player in the same upright pose. The reference plays wlk0 and Kuluu idl0, but no stride is visible at this scale. Class from the runsheet: player-race, not a monster.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
   },
   {
    "family": "world-render",

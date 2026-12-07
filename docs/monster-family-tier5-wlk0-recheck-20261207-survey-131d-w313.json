@@ -1,0 +1,98 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.44"
+ ],
+ "actor": "survey-131d-w313",
+ "recorded": "2026-12-07",
+ "method": "No launch. Re-read the per-actor clip traces (scripts/motion_trace.py output summarised in build/survey-131d-w308/an_*.out and build/survey-131d-w311/an_*.out) for every tier 5 model row scored matched. A row whose trace shows reference wlk0 against Kuluu idl0 differs in clip (kuluu-next-w7r7.44) whatever stride is visible.",
+ "rescored_to_different_needs_fix": [
+  {
+   "scenario": "Monster family kids (model 155) (group 74): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "trace": "ref wlk0 only, Kuluu idl0 only (kids155)"
+  },
+  {
+   "scenario": "Monster family kids (model 158) (group 75): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "trace": "ref wlk0 only, Kuluu idl0 only (kids158)"
+  },
+  {
+   "scenario": "Monster family kids (model 166) (group 76): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "trace": "ref wlk0 only, Kuluu idl0 only (kids166)"
+  },
+  {
+   "scenario": "Monster family kids (model 167) (group 77): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "trace": "ref wlk0 only, Kuluu idl0 only (kids167)"
+  },
+  {
+   "scenario": "Monster family kids (model 171) (group 78): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "trace": "ref wlk0 only, Kuluu idl0 only (kids171)"
+  },
+  {
+   "scenario": "Monster family kids (model 181) (group 80): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "trace": "ref wlk0 only, Kuluu idl0 only (kids181)"
+  },
+  {
+   "scenario": "Monster family tar (model 189) (group 83): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "trace": "ref wlk0 only, Kuluu idl0 only (tar189)"
+  },
+  {
+   "scenario": "Monster family tar (model 243) (group 92): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "trace": "ref wlk0 only, Kuluu idl0 only (tar243)"
+  },
+  {
+   "scenario": "Monster family elv (model 207) (group 86): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "trace": "ref wlk0 only, Kuluu idl0 only (elv207)"
+  },
+  {
+   "scenario": "Monster family mit (model 217) (group 88): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "trace": "ref wlk0 only, Kuluu idl0 only (mit217)"
+  },
+  {
+   "scenario": "Monster family mit (model 233) (group 91): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "trace": "ref wlk0 only, Kuluu idl0 only (mit233)"
+  },
+  {
+   "scenario": "Monster family mit (model 248) (group 94): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "trace": "ref wlk0 only, Kuluu idl0 only (mit248)"
+  },
+  {
+   "scenario": "Monster family elv (model 68) (group 40): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "trace": "ref wlk0 only, Kuluu idl0 only (elv68)"
+  },
+  {
+   "scenario": "Monster family tar (model 74) (group 46): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "trace": "ref wlk0 only, Kuluu idl0 only (tar74)"
+  }
+ ],
+ "counts": {
+  "rescored": 14,
+  "w311": 12,
+  "w308": 2
+ },
+ "kept_matched": {
+  "both_idl0_in_trace": [
+   "elv130, elv65, mit76, kids114 (w308)",
+   "elv134, elv142, kids178, kids183, tar247 (w311)"
+  ],
+  "both_btl0_idl0": [
+   "san763",
+   "bas764"
+  ],
+  "reference_trace_empty_ambiguous": {
+   "308": [
+    "elv47 (group 27)",
+    "elv66 (38)",
+    "elv131 (67)"
+   ],
+   "311": [
+    "elv138 (69)",
+    "huf229 (90)",
+    "kids182 (81)",
+    "mit199 (84)"
+   ]
+  },
+  "why": "Reference trace holds no clip start for these rows, so no wlk0 against idl0 contradiction is recorded. The trace gap is not evidence of idl0. They stay matched as scored; a re-pair with a fresh reference trace (and a golden for anim_set) would settle them. Not done: the 14 rescores need no launch."
+ },
+ "note_golden": "w311 golden entities[name=Synmob].anim reads idl for wlk0 rows too, so it is a state label, not the clip; the trace is the clip evidence.",
+ "commit_scope": "docs/parity-scorecard/world-render.json plus this file"
+}
