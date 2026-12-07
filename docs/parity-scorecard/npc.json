@@ -3138,10 +3138,10 @@
    "family": "npc",
    "scenario": "Event actor motion setters (event opcode 0xD3): Ru'Lude Gardens event 10098 after a clean login",
    "status": "different",
-   "bead": "kuluu-next-f6s0.67.9",
-   "evidence": "docs/event-vm-opcodes-and-alliance-retrial-survey-67d9-p109-20261206.json scenario motion-ev10098; ref pin 4cb22de1 baseline game 30261102_0; Kuluu target/debug/kuluu built 2026-12-05 22:46, baseline menus, Minimum 30 FPS; local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour); survey-67d9-p109 2026-12-06",
+   "bead": "kuluu-next-f6s0.67.11",
+   "evidence": "docs/event-10098-ru-lude-bare-cs-airship-paired-survey-131d-w241-20261207.json; ref pin 4cb22de1 baseline; Kuluu build main 3d22d4ac1, baseline menus, Minimum 30 FPS; local lock server slot 1 (synthetic provider, not LSB-produced behaviour); survey-131d-w241 2026-12-07",
    "reason_class": "needs-fix",
-   "reason": "Reference: bare !cs 10098 after 20 s idle in zone 243 starts nothing (no chat line, no camera change, no menu in 25 s). Kuluu: a black airship cutscene starts at once with 'The airship Endymion is all fueled up and going through a final flight check.' and a deployment prompt. Opcode 0xD3 itself is not isolated.",
+   "reason": "Both clients start the airship scene after bare !cs 10098 on a clean login. Reference: camera cuts to the Pherimociel indoor room, speaker line 'Pherimociel : The airship Endymion is all fueled up...' in the chat log, then menu rem4li2. Kuluu: black void backdrop and a centred box titled with the player name, no speaker prefix. Opcode 0xD3 itself is not isolated.",
    "identity": "november"
   },
   {

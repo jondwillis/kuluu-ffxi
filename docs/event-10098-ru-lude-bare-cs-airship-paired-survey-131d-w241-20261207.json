@@ -1,0 +1,14 @@
+{
+ "actor": "survey-131d-w241",
+ "date": "2026-12-07",
+ "bead": "kuluu-next-f6s0.67",
+ "scenario": "Event actor motion setters (event opcode 0xD3): Ru'Lude Gardens event 10098 after a clean login",
+ "setup": "local lock server slot 1; reference baseline profile pin 4cb22de1 (account sv4ref1114, Surveyfour); Kuluu build/survey-131d-w241/debug/kuluu from main 3d22d4ac1 (Surveyfoun); minimal-ui 30 FPS; fresh logins, !zone 243, 30 s idle, bare !cs 10098 on both, frames at +10, +25, +40 s",
+ "before_event": "entities Nuria pos.x 43.03 and Artisan Moogle pos.x 52.109 match on both sides",
+ "reference": "camera cuts to the Pherimociel indoor room; chat mode 152 line 'Pherimociel : The airship Endymion is all fueled up and going through a final flight check.' with continue marker; menu rem4li2 at +40 s",
+ "kuluu": "black void backdrop; centred dialogue box titled with the player name 'Surveyfoun' with the same text and 'Enter to continue'; no speaker prefix; chat[-1] holds the text without 'Pherimociel : '",
+ "result": "different, needs-fix kuluu-next-f6s0.67.11. Start timing was not measured here; docs/retrial-f6s0.67.9-ev10098-reference-start-implement-cc5-p1-20261206.json gives about 15 s reference and 20 s Kuluu.",
+ "unpaired": "0xD3 effect on the actor, 0x91, 0xD8, 0xAE subs 1 to 10",
+ "frames": "scratch build/survey-131d-w241-scratch/cap/p10|p25|p40_{ref,kuluu}.png (not committed)",
+ "golden": "docs/trial-goldens/event-10098-ru-lude-scene-start-w241.json"
+}
