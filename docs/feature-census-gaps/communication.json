@@ -789,10 +789,12 @@
    "owner_bead": "kuluu-next-f6s0.66",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: 2026-12-06 attempt reached the wrong NPC. Concierge is id 17723853 index 461 zone 231 pos 112 0 -9 (event 6100); Enter on the targeted index opened the neighbouring A.M.A.N. Liaison dialog in both clients. Main Menu > Linkshell has no concierge entry. Retry with the concierge as the only NPC in range.",
+   "state": "scored: 2026-12-06 survey-131d-w275 paired at the real concierge (id 17723854 index 462, pos 76.26 0 9.7; 17723853 is the A.M.A.N. Liaison). Same 0x048 bytes in both; reference opens the Seeking Members list, Kuluu stalls event 6100 at 0x71. needs-fix kuluu-next-f6s0.66.5.",
    "basis": "The reference fills the Linkshell Concierge table (linkshell id, encoded name, colour and flags) read by the concierge window. No row or gap names the concierge. Packets: s2c 0x048.",
-   "reachability": "Zone 231, !pos 112 0 -9 231, face the Linkshell Concierge (index 461) and talk; LSB event 6100 sends 0x048 through sendLinkshellConcierge.",
-   "scorecard_rows": [],
+   "reachability": "Zone 231, !pos 76 0 10 231, talk to the Linkshell Concierge (id 17723854, index 462; index 461 is the A.M.A.N. Liaison), choose 'Show me recruiting linkshells.'; LSB event 6100 sends 0x048. Needs linkshell_concierge rows staged on a local server (survey-131d-w275).",
+   "scorecard_rows": [
+    "communication: Linkshell Concierge recruitment listings (s2c 0x048) fill the concierge window: reference opens 'Linkshells Seeking Members' with name, language and members-left rows with colour icons; Kuluu receives the same packets but event 6100 stalls at an unsupported 0x71 and no window opens"
+   ],
    "related_rows": [],
    "evidence": "docs/census/packet-handlers.json",
    "triage": {

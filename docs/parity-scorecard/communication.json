@@ -1512,6 +1512,16 @@
    "evidence": "docs/aim-observer-kuluu-performer-w7-paired-observations-20261203.json (survey-aim-w7, ref 4cb22de baseline, game 30261102_0, xi-trial Bastok Mines, Kuluu performer to reference observer)",
    "reason": "Reference observer prints 'slaps his own face.' (mode 15) and draws no arm motion, as for a reference performer.",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Linkshell Concierge recruitment listings (s2c 0x048) fill the concierge window: reference opens 'Linkshells Seeking Members' with name, language and members-left rows with colour icons; Kuluu receives the same packets but event 6100 stalls at an unsupported 0x71 and no window opens",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.66.5",
+   "evidence": "docs/linkshell-concierge-listing-paired-observations-20261206-w275.json (survey-131d-w275, ref 4cb22de baseline, game 30261102_0, local server zone 231 concierge id 17723854 index 462)",
+   "reason": "Same 0x048 bytes reach both clients. Reference draws the 3-row list in slot order; Kuluu prints 'Cutscene error: event 6100 in zone 231 stalled at 0x71 (offset 292, unsupported opcode); cancelled.'",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

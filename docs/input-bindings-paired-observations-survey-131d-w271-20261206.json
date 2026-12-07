@@ -1,0 +1,40 @@
+{
+ "survey": "survey-131d-w271",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-f6s0.68",
+ "identity": "Local synthetic slot 0 (not xi-trial; spawns needed), pair xssv6ref1114 Surveysixr (reference) and xssv6nat1114 Surveysixn (Kuluu), West Ronfaure. Reference build/reference-vpad-p3ap (pin baseline game 30261102_0, launched with --controller-trial-seed; launcher marker check refused --virtual-gamepad because the marker string in this build is 'XI control virtual gamepad', so it ran without that flag and the control gamepad handler still worked). Kuluu target/debug/kuluu rebuilt at HEAD 048ef9573, Keyboard Size Full, fps cap 15. Artifacts in build/survey-131d-w271 (not committed).",
+ "fixture": "Forest Hares 17186877, 17186878, 17186880 and Scarab Beetle 17186885 pinned with setMobMod NO_MOVE, setUnkillable, clearPath, setAutoAttackEnabled(false), setPos; GM lines must stay under 115 bytes (two lines per mob). The pin held on the local server (no walking over 60 s). A moved mob stays as a ghost in the reference entity list until the reference zones; a !zone 100 round trip refreshes it. Reference Tab/target reads: scripts/reference_target.py --read (name lags one press behind id). Kuluu: world_input target.id.",
+ "B_tab": {
+  "B1_same_spot_hare_3": "reference: Tab1 other player (id 21), Tab2 Hare 17186877, Tab3 player, Shift+Tab Hare. Kuluu (camera yaw -1.53): Tab x3 and Shift+Tab all stayed on the other player (id 20); the Hare 2.7 yalms away was never chosen.",
+  "B2a_kuluu_actor_player_10.3_hare_2.7": "Kuluu Tab1 17187491 Palcomondau (NPC 19.7 yalms away), further Tabs and Shift+Tab unchanged. Neither the Hare (2.7) nor the player (10.3) was chosen.",
+  "B2b_reference_actor": "The other player was not in the reference entity list at 10 yalms (list held only self), so the reference had one candidate, the Hare, and kept it on every Tab. No order information.",
+  "B3_player_3_hare_10": "reference: Tab1 other player; Tabs 2 and 3 and Shift+Tab stayed on the player (Hare 10 yalms, Grappler 22 yalms not chosen). Kuluu at yaw -1.53: no target after Tab x3 and Shift+Tab.",
+  "B4_camera_facing": "Kuluu at B3 geometry, Tab x3 per yaw: yaw 0 Hare 17186877 each time; yaw 1.57 player 20, Aaveleon 17187490, Signpost 17187507; yaw 3.14 player 20, Grappler 17186887, player 20; yaw -1.57 Grappler each time. The candidate set and order follow the camera facing. The reference also changed with camera facing (after turning the camera right 1.5 s: Surveysixn, Signpost, Aaveleon on Tabs 1 to 3; the reference camera yaw is not readable, so no matched geometry).",
+  "reading": "Both clients use the camera view, so the order cannot be compared at a single spot without reading the reference camera yaw. In the reference, the nearer of player and Hare came first in both cases tried (B1, B3). Kuluu skips the nearest candidates in some views and does not cycle within a view (target stays after repeated Tab). Tab row stays undecided; the question is whether Kuluu Tab should cycle visible candidates nearest first as the reference did in B1 and B3."
+ },
+ "C_subtarget": {
+  "status": "Not paired. Kuluu showed input_mode sub_target for /ma \"Dia\" <st> (WHM 99, !addspell 23 'Added spell 23'). Reference: the Target window held the character itself (id 20) after Escape, the chase camera had collapsed into the character, the blue arrow was not visible, and numpad6/numpad4/numpad8/numpad2 and Right did not change the Target window or show an arrow (Right rotated the camera). The sub-target state is not readable on the reference except by capture, and the sticky self target left it unclear whether the cursor was open. Under Full keyboard the cursor keys are unverified (the p20 trial used Compact 2). Bound-key steps C2 to C4 not run. f6s0.68.2 stays open and unchanged."
+ },
+ "D_pad": {
+  "driver_defect": "The runsheet pad driver sends names the reference does not have: the control gamepad uses SDL names (south east west north back guide left_stick right_stick left_shoulder right_shoulder, triggers as axes left_trigger and right_trigger). With the unmapped names the reference never moved. A scratch copy with the mapping (L1 left_shoulder, R1 right_shoulder, L2 and R2 axis 1.0, select back, mode guide, left_thumb left_stick, right_thumb right_stick) worked.",
+  "focus": "The reference ignores the virtual pad while its window is unfocused (the launcher drops SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS without --virtual-gamepad, and the marker mismatch blocked that flag). Runs held the focus lease and raised the reference window with pointer_window.py check.",
+  "menu_probe_after_each_button": {
+   "south": "ref none, Kuluu menu (leftover from the previous run on that first button; not repeatable on later probes)",
+   "west": "ref menuwind, Kuluu menu (matched)",
+   "north": "ref none, Kuluu passive_cursor logwindo (differs, f6s0.68.4)",
+   "left_trigger2": "ref mcr1long, Kuluu world (differs, f6s0.68.4)",
+   "right_trigger2": "ref mcr2long, Kuluu chat (differs, f6s0.68.4)",
+   "start": "ref comyn (the prompt), Kuluu world (differs, f6s0.68.4 and .68.5)",
+   "others": "east, left_trigger, right_trigger, select, mode, left_thumb, right_thumb: no menu on either"
+  },
+  "autorun_probe": "No button changed the position of either client (3 s after each press). No default autorun button was found on either client in this setup; autorun may need movement input first, so this is not a decided result.",
+  "heal_probe": "Reference player.status toggled 0/33 (resting) on left_thumb in both runs, never on another button; right_thumb did not toggle. Kuluu has no status readback and its input_mode stayed world, so the Kuluu rest effect is unobserved.",
+  "not_run": "view, hide, logout and shot probes, and the Start prompt text and macro palette captures (time limit; reservation ended)."
+ },
+ "cleanup": "Both clients /shutdown; reference gone, own key-drive listener gone (an unrelated Kuluu pid 6900 for Surveythrn belongs to another session). Local slot 0 released, port leases released.",
+ "not_run": [
+  "A storage scope with logout cycle",
+  "A.5 digit and slash rows (already scored in w264)",
+  "Commands list actions Attack/Check/Ranged/Call for Help"
+ ]
+}

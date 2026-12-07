@@ -58,6 +58,14 @@ fn publish_cadence(
     cadence.period = super::reference_motion::FRAME_SECONDS as f32;
 }
 
+/// Whether `KULUU_WALKER_BRANCH` is set. It enables the per-tick `walker_branch` log, which names
+/// the owner that resolved each tick and why. A live-only difference from the DAT harness
+/// usually shows there as a smoothed fallback or a geometry that is not ready.
+fn trace_enabled() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var_os("KULUU_WALKER_BRANCH").is_some())
+}
+
 /// Resolve through one selected owner; compatibility cases reset queued motion.
 #[allow(clippy::too_many_arguments)]
 pub fn step(
@@ -86,14 +94,14 @@ pub fn step(
             && feet.y >= door.min.y - margin
             && feet.y <= door.max.y + margin
     });
-    if policy == TerrainPolicy::Smoothed
-        || noclip
-        || near_door
-        || (geometry_ready
-            && geom
-                .candidates(feet + Vec3::Y * 0.5, feet + displacement + Vec3::Y * 0.5)
-                .is_none())
-    {
+    let candidates_none = geometry_ready
+        && geom
+            .candidates(feet + Vec3::Y * 0.5, feet + displacement + Vec3::Y * 0.5)
+            .is_none();
+    if policy == TerrainPolicy::Smoothed || noclip || near_door || candidates_none {
+        if trace_enabled() {
+            tracing::info!(target: "walker_branch", branch = "smoothed", ?policy, noclip, near_door, candidates_none, geometry_ready, x = feet.x, h = feet.y, y = feet.z, dt);
+        }
         state.reference.reset();
         return super::step::step(
             geom,
@@ -109,6 +117,9 @@ pub fn step(
             noclip,
             geometry_ready,
         );
+    }
+    if trace_enabled() {
+        tracing::info!(target: "walker_branch", branch = "reference", ?policy, geometry_ready, x = feet.x, h = feet.y, y = feet.z, dt);
     }
     if !geometry_ready {
         let actor_blocked = super::step::contact_blocks(

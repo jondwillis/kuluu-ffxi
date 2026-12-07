@@ -61,5 +61,31 @@
    "also_seen": "The reference runs a full cutscene with camera and actors for the event; the Kuluu camera stays on the field view while the text runs. Not isolated to 0xD9."
   }
  ],
- "cleanup": "Both clients stopped by PID after /shutdown left them up with an event open; processes confirmed gone before the local server release."
+ "cleanup": "Both clients stopped by PID after /shutdown left them up with an event open; processes confirmed gone before the local server release.",
+ "followup_w272": {
+  "actor": "survey-131d-w272",
+  "date": "2026-12-07",
+  "setup": "local lock server slot 2, fresh characters Surveythrr (reference, port 54310) and Surveythrn (Kuluu). !additem 4096 12 on both (bag had free slots; reference chat 'You obtain 12 fire crystals!'). Reference trade grid row 7 (Fire Crystal), quantity 1; Kuluu agent npc_trade.",
+  "scenarios": [
+   {
+    "opcode": "0xAD",
+    "setup": "zone 230, !pos -185 -2 -1 230, talk to Ephemeral Moogle (index 716). The 'Crystals returned to me' branch still lists only 'Never mind' (the Moogle holds nothing stored yet), so the 0xAD ops at 164 and 194 stay unreachable. Trading a Fire Crystal to the Moogle starts event 3550 (0xAD at op 36 of 73).",
+    "reference": "During 'You want me to hold onto these, kupo? Then let the magic begin!' a white burst with purple sparks and green rays draws on the Moogle for about 2 s, then 'You have stored 1 fire crystal for a total of 1.' Entity anim stays idle.",
+    "kuluu": "Same text and the same stored-crystal quantity change, but no effect on the Moogle in four frames over 4 s.",
+    "result": "different",
+    "reason_class": "needs-fix",
+    "bead": "kuluu-next-f6s0.67.14",
+    "note": "The effect is attributed to 0xAD from the sole-route reading; no bisect isolated it. The ops at 164 and 194 (retrieval branch) were not run.",
+    "frames": "build/survey-131d-w272/e1_ref.png, ke1..ke4_kuluu.png (not committed)"
+   },
+   {
+    "opcode": "0xA8",
+    "setup": "zone 102 (La Theine), !addallmaps, bare !cs 7012 (Nickael)",
+    "reference": "Text 'Oh no! Please don't be mad, but...I forgot to record your time.' No map window.",
+    "kuluu": "Same text, no map window.",
+    "result": "no divergence; event 7012 opens no map in either client. The map-present case of 0xA8 stays unobserved (the second alternate after zone 111 event 516)."
+   }
+  ],
+  "cleanup": "Both clients stopped by PID and confirmed gone before releasing the local server, the reference-port lease and the host reservation."
+ }
 }

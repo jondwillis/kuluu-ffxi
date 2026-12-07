@@ -7,6 +7,8 @@ Usage: input-bindings-pad-survey-131d-w253.py REF_PORT KEY_PORT PROBE BUTTON...
 Each BUTTON is pressed 0.4 s, then the probe reads both clients after SETTLE seconds and prints
 one JSON line per button. The reference needs the patched virtual-gamepad build (see the
 reference-client skill). Run from the repo root so scripts/pair_drive.py resolves.
+The reference needs its window focused (hold the focus lease and raise it with pointer_window.py check) because the
+launcher drops the background-events hint. REFMAP maps the driver names to the reference SDL names (survey-131d-w271).
 The probes read; they do not decide. Compare the lines by hand and record the outcome.
 """
 import json
@@ -18,6 +20,18 @@ import time
 BUTTONS = ["south", "east", "west", "north", "left_trigger", "right_trigger", "left_trigger2",
            "right_trigger2", "select", "start", "mode", "left_thumb", "right_thumb"]
 SETTLE = {"menu": 1.5, "autorun": 3.0, "view": 1.5, "heal": 2.0, "hide": 1.0, "logout": 3.0, "shot": 2.0}
+
+
+REFMAP = {"south":"south","east":"east","west":"west","north":"north","left_trigger":"left_shoulder","right_trigger":"right_shoulder",
+          "select":"back","start":"start","mode":"guide","left_thumb":"left_stick","right_thumb":"right_stick"}
+AXISMAP = {"left_trigger2":"left_trigger","right_trigger2":"right_trigger"}
+
+
+def ref_press(ref, b, down):
+    if b in AXISMAP:
+        ref.call("gamepad_axis", {"axis": AXISMAP[b], "value": 1.0 if down else 0.0})
+    else:
+        ref.call("gamepad_button", {"button": REFMAP[b], "down": down})
 
 
 class Ref:
@@ -86,10 +100,10 @@ def main(argv):
     try:
         for b in buttons:
             before = read(probe, ref, kuluu, ref_port)
-            ref.call("gamepad_button", {"button": b, "down": True})
+            ref_press(ref, b, True)
             kuluu.send({"gamepad": {"button": b, "value": 1}})
             time.sleep(0.4)
-            ref.call("gamepad_button", {"button": b, "down": False})
+            ref_press(ref, b, False)
             kuluu.send({"gamepad": {"button": b, "value": 0}})
             time.sleep(SETTLE[probe])
             after = read(probe, ref, kuluu, ref_port)
