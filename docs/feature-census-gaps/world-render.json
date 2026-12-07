@@ -2659,12 +2659,12 @@
    "confidence": "exists",
    "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.67 (docs/census/event-vm-opcodes.md); no paired trial yet.",
    "basis": "The reference saves the zone wind values for restore at event end and sets them from two operands (97), and changes zone weather (AE sub 0). Kuluu steps over both. The 0x77/0x78 weather override is scored separately. Opcodes: 0x97 0xAE.",
-   "reachability": "Fixture event-vm-wind-ev857-z237; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 1. Waits for the wind readout kuluu-next-f6s0.67.6.",
+   "reachability": "Fixture event-vm-wind-ev857-z237; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 1. Waits for the wind readout kuluu-next-f6s0.67.6. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md.",
    "scorecard_rows": [],
    "related_rows": [
     "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard"
    ],
-   "evidence": "docs/census/event-vm-opcodes.md",
+   "evidence": "docs/census/event-vm-opcodes.md; docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md",
    "triage": {
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
@@ -2681,12 +2681,12 @@
    "confidence": "exists",
    "state": "open: partly paired 2026-12-06 (survey-67d9-p105): Ru'Lude Gardens zone event 104 (opcode sweep shows 0xAD) differs, scored needs-fix (kuluu-next-f6s0.67.5); the opcode at fault is not isolated. Unpaired and kept here: 0xA2 and 0x60 subs 0 to 2, and a trial that isolates 0xAD. | survey-131d-w244 2026-12-06 record audit: needs kuluu-next-j48h dropped: key-drive entities, chat_log and config queries are on main (f1e286cb); live readback unverified, a trial that finds a query broken files a defect Bead.",
    "basis": "0xA2 is the wait twin of the 0xC7EF scheduler family and yields while that scheduler runs; Kuluu handles the load and end twins but not 0xA2. 0x60 sets a flag or spawns a zone resource by FourCC with sub-dependent widths (4, 6, 2; Kuluu uses 6). 0xAD starts an actor-to-actor motion action. Opcodes: 0xA2 0x60 0xAD.",
-   "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients.",
+   "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md. 2026-12-06 (survey-131d-w262): Opcode 0x60 subs 0 and 1 have no reachable game-data witness: only sub 2 appears (24 events) in the decoded event entries (survey-131d-w245 control-flow walk). Proposed, not applied: record them as excluded unreachable once docs/feature-census.md defines that case.",
    "scorecard_rows": [],
    "related_rows": [
     "combat: Scheduler 0x3C blocking link: Cure on a party member plays release motion and burst on the caster and sparkle on the target"
    ],
-   "evidence": "docs/census/event-vm-opcodes.md",
+   "evidence": "docs/census/event-vm-opcodes.md; docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md",
    "triage": {
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"

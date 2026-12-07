@@ -259,7 +259,7 @@
    "confidence": "exists",
    "state": "scored 2026-12-06 (survey-131d-w164): event-opened menu, Layout menu, Open Mog state, visitor Moogle and the rmlo1 layout row paired and matched",
    "basis": "The reference opens the Mog House menu from an event script ('menu    myroom', or 'menu    rmlo1' in one state). Kuluu steps over the opcode. Opcodes: 0x85.",
-   "reachability": "Reachable now. Fixture event-vm-moghouse-menu-z230-1 (staged chars.moghouse, Moogle talk); docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 5. menu_stack readouts exist on both sides.",
+   "reachability": "Reachable now. Fixture event-vm-moghouse-menu-z230-1 (staged chars.moghouse, Moogle talk); docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 5. menu_stack readouts exist on both sides. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md.",
    "scorecard_rows": [
     "mog-house: Event-opened Mog House menu (event opcode 0x85) in the own Mog House, and the Layout menu entered from it",
     "mog-house: Event-opened Mog House menu in the Open Mog state: Close Mog label, help line, dim Layout row, remembered cursor",
@@ -269,7 +269,7 @@
    "related_rows": [
     "mog-house: Mog House menu: rows and help text"
    ],
-   "evidence": "docs/census/event-vm-opcodes.md",
+   "evidence": "docs/census/event-vm-opcodes.md; docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md",
    "triage": {
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"

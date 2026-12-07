@@ -3705,13 +3705,13 @@ class DoorAndStyleLockFixtures(unittest.TestCase):
         registry = provider.load_registry()
         census = {g['scenario']: g for g in census_gaps_store.load(root=ROOT)['gaps']}
         gaps = {g['scenario']: g for g in registry['gaps']}
-        # `needs` names the real blocker, never a bundle: the door gap waits on the scheduler defect Bead
-        # while its fixtures still mount under the sgqb lock bundle.
+        # `needs` names the real blocker, never a bundle. The door gap was scored and carries no `needs`
+        # now; its fixtures still mount under the sgqb lock bundle.
         for scenario, bundle, needs, ids in (
-                (self.DOOR_GAP, 'kuluu-next-sgqb', 'kuluu-next-dwfc.4.17',
+                (self.DOOR_GAP, 'kuluu-next-sgqb', None,
                  ['promyvion-door-0g1-open-close-exec', *self.DOOR_PACKETS]),
                 (self.LOCK_GAP, 'kuluu-next-ak76', 'kuluu-next-ak76', list(self.LOCK_PACKETS))):
-            self.assertEqual(census[scenario]['needs'], needs)
+            self.assertEqual(census[scenario].get('needs'), needs)
             self.assertEqual([gaps[scenario]['fixture'], *gaps[scenario]['also_fixtures']], ids)
             for fixture_id in ids:
                 item = provider.fixture(registry, fixture_id)

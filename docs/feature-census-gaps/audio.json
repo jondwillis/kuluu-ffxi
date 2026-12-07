@@ -435,10 +435,10 @@
    "confidence": "exists",
    "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.67 (docs/census/event-vm-opcodes.md); no paired trial yet.",
    "basis": "When its operand is 0 the reference raises the sound-effect concurrency limit to 20. Kuluu steps over the opcode. Opcodes: 0xD9.",
-   "reachability": "Fixture event-vm-sfxlimit-ev974-z230; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 4. Waits for the readout kuluu-next-f6s0.67.8.",
+   "reachability": "Fixture event-vm-sfxlimit-ev974-z230; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 4. Waits for the readout kuluu-next-f6s0.67.8. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md.",
    "scorecard_rows": [],
    "related_rows": [],
-   "evidence": "docs/census/event-vm-opcodes.md",
+   "evidence": "docs/census/event-vm-opcodes.md; docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md",
    "triage": {
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"

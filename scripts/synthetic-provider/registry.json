@@ -30239,7 +30239,29 @@
         "fresh_session": true,
         "runsheet": "docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 1"
       },
+      "superseded_note": "Zone 237 event 857 holds no 0x97 (control-flow walk, survey-131d-w245). Superseded by event-vm-wind-ev9-z231.",
       "limits": "No wind readout exists yet; the pair waits for kuluu-next-f6s0.67.6. Kuluu has no wind state.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "event-vm-wind-ev9-z231",
+      "kind": "gm-command",
+      "census_gaps": [
+        "world-render: Event wind override (event opcode 0x97) and event weather change (0xAE sub 0) apply during the event and restore after it"
+      ],
+      "owner_bead": "kuluu-next-f6s0.67",
+      "commands": [
+        "!zone 231",
+        "(wait 12 s after both zone-ins)",
+        "!cs 9"
+      ],
+      "layout_source": "Zone 231 (Northern San d'Oria) event 9, zone master block, opcode 0x97 at op 15 of 29. Alternates: zone 245 event 9, zone 233 event 44, zone 50 event 72. Weather witness 0xAE sub 0: zone 17 event 32001 (op 476 of 516) or zone 210 event 191. No Lua overlay and no packet: the line is LSB !cs (player:startEvent). Witness from the control-flow walk in docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md; static evidence, a hypothesis until a pair shows its effect.",
+      "staging": {
+        "zone": 231,
+        "fresh_session": true,
+        "runsheet": "docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md section 1"
+      },
+      "limits": "No wind readout exists yet; the pair waits for kuluu-next-f6s0.67.6. Kuluu has no wind state. Replaces event-vm-wind-ev857-z237.",
       "provenance": "synthetic provider (not LSB-produced behaviour)"
     },
     {
@@ -30260,7 +30282,29 @@
         "fresh_session": true,
         "runsheet": "docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 2"
       },
+      "superseded_note": "Zone 143 event 60 holds 0x33 with operand 0, a clear that shows nothing new on a visible actor (control-flow walk, survey-131d-w245). Superseded by event-vm-renderflag-ev164-z87.",
       "limits": "Survey-67d9-p105 saw no visible change; the pair waits for the flag readback kuluu-next-f6s0.67.7.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "event-vm-renderflag-ev164-z87",
+      "kind": "gm-command",
+      "census_gaps": [
+        "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference"
+      ],
+      "owner_bead": "kuluu-next-f6s0.67",
+      "commands": [
+        "!zone 87",
+        "(wait 12 s after both zone-ins)",
+        "!cs 164"
+      ],
+      "layout_source": "Zone 87 (Bastok Markets [S]) event 164, zone master block, render set 0x92 0x94 0x7B 0x81 0x7C on Engelhart (0x10571d1, index 465) at ops 6 to 34 of 62. Single-op witnesses: 0x33 operand 1 zone 102 event 205, 0x84 zone 233 event 0, 0x86 0x95 0x96 zone 252 event 189, 0x61 zone 26 event 544. No Lua overlay and no packet: the line is LSB !cs (player:startEvent). Witness from the control-flow walk in docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md; static evidence, a hypothesis until a pair shows its effect.",
+      "staging": {
+        "zone": 87,
+        "fresh_session": true,
+        "runsheet": "docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md section 7"
+      },
+      "limits": "Pair waits for the flag readback kuluu-next-f6s0.67.7. Check actor slot 0x1d1 on the reference first. Replaces event-vm-renderflag-ev60-z143.",
       "provenance": "synthetic provider (not LSB-produced behaviour)"
     },
     {
@@ -30283,7 +30327,30 @@
         "never_after": "!cs 104",
         "runsheet": "docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 3"
       },
+      "superseded_note": "Zone 243 event 10098 holds no 0xD3 (control-flow walk, survey-131d-w245). Superseded by event-vm-motion-ev7-z273.",
       "limits": "Scene-level observation. Opcode 0xD3 is not isolated by a frame; the pair compares the whole scene.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "event-vm-motion-ev7-z273",
+      "kind": "gm-command",
+      "census_gaps": [
+        "npc: Event actor motion and orientation setters (event opcodes 0x91, 0xD3, 0xD8 and 0xAE subs 1 to 10) take effect on the actor"
+      ],
+      "owner_bead": "kuluu-next-f6s0.67",
+      "commands": [
+        "(fresh login of both clients)",
+        "!zone 273",
+        "(wait 12 s after both zone-ins)",
+        "!cs 7"
+      ],
+      "layout_source": "Zone 273 (Woh Gates) event 7, lead block Dummy 0x11111ca, 0xD3 at about op 91 of 135 on Arciela (0x11111cb, index 459). Alternates: zone 243 event 10244 (Iroha), zone 80 event 184. 0xD8: zone 244 event 10235. 0xAE sub 1: zone 237 event 923. No Lua overlay and no packet: the line is LSB !cs (player:startEvent). Witness from the control-flow walk in docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md; static evidence, a hypothesis until a pair shows its effect.",
+      "staging": {
+        "zone": 273,
+        "fresh_session": true,
+        "runsheet": "docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md section 4"
+      },
+      "limits": "Scene-level observation. Check actor slot 459 on the reference first. After another event in the same session the reference may start nothing, so log in fresh. Replaces event-vm-motion-ev10098-z243.",
       "provenance": "synthetic provider (not LSB-produced behaviour)"
     },
     {
@@ -30304,7 +30371,29 @@
         "audio": "reference on xi-ref-audio with FFXI_SOUND_LOG=1 --silent-audio; Kuluu with --sound, master volume 0, RUST_LOG=info,audio=info",
         "runsheet": "docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 4"
       },
+      "superseded_note": "Zone 230 event 974 holds no 0xD9 (control-flow walk, survey-131d-w245). Superseded by event-vm-sfxlimit-ev227-z102.",
       "limits": "Needs the peak-concurrent readout kuluu-next-f6s0.67.8.",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "event-vm-sfxlimit-ev227-z102",
+      "kind": "gm-command",
+      "census_gaps": [
+        "audio: Event sound-effect concurrency raise (event opcode 0xD9) lets up to 20 sound effects play at once"
+      ],
+      "owner_bead": "kuluu-next-f6s0.67",
+      "commands": [
+        "!zone 102",
+        "(wait 12 s after both zone-ins)",
+        "!cs 227"
+      ],
+      "layout_source": "Zone 102 (La Theine Plateau) event 227, lead block 0x10662fc, 0xD9 raise at op 9 of 938 and d9 01 at op 915. Alternates: zone 126 event 66, zone 153 event 30. No Lua overlay and no packet: the line is LSB !cs (player:startEvent). Witness from the control-flow walk in docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md; static evidence, a hypothesis until a pair shows its effect.",
+      "staging": {
+        "zone": 102,
+        "fresh_session": true,
+        "runsheet": "docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md section 3"
+      },
+      "limits": "Needs the peak-concurrent readout kuluu-next-f6s0.67.8. Replaces event-vm-sfxlimit-ev974-z230. The meaning of d9 01 as a restore is not verified.",
       "provenance": "synthetic provider (not LSB-produced behaviour)"
     },
     {
@@ -32432,8 +32521,8 @@
       "owner_bead": "kuluu-next-f6s0.67",
       "fixture_group": "event-vm-opcodes",
       "fixture_kind": "gm-command",
-      "route": "Local lock slot. Section 1 of docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md",
-      "fixture": "event-vm-wind-ev857-z237",
+      "route": "Local lock slot. Section 1 of docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md",
+      "fixture": "event-vm-wind-ev9-z231",
       "limits": "No wind readout exists yet; the pair waits for kuluu-next-f6s0.67.6. Kuluu has no wind state."
     },
     {
@@ -32442,8 +32531,8 @@
       "owner_bead": "kuluu-next-f6s0.67",
       "fixture_group": "event-vm-opcodes",
       "fixture_kind": "gm-command",
-      "route": "Local lock slot. Section 2 of docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md",
-      "fixture": "event-vm-renderflag-ev60-z143",
+      "route": "Local lock slot. Section 7 of docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md",
+      "fixture": "event-vm-renderflag-ev164-z87",
       "limits": "Survey-67d9-p105 saw no visible change; the pair waits for the flag readback kuluu-next-f6s0.67.7."
     },
     {
@@ -32452,8 +32541,8 @@
       "owner_bead": "kuluu-next-f6s0.67",
       "fixture_group": "event-vm-opcodes",
       "fixture_kind": "gm-command",
-      "route": "Local lock slot, fresh login. Section 3 of docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md",
-      "fixture": "event-vm-motion-ev10098-z243",
+      "route": "Local lock slot, fresh login. Section 4 of docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md",
+      "fixture": "event-vm-motion-ev7-z273",
       "limits": "Scene-level observation. Opcode 0xD3 is not isolated by a frame; the pair compares the whole scene."
     },
     {
@@ -32462,8 +32551,8 @@
       "owner_bead": "kuluu-next-f6s0.67",
       "fixture_group": "event-vm-opcodes",
       "fixture_kind": "gm-command",
-      "route": "Local lock slot, audio launch. Section 4 of docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md",
-      "fixture": "event-vm-sfxlimit-ev974-z230",
+      "route": "Local lock slot, audio launch. Section 3 of docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md",
+      "fixture": "event-vm-sfxlimit-ev227-z102",
       "limits": "Needs the peak-concurrent readout kuluu-next-f6s0.67.8."
     },
     {
