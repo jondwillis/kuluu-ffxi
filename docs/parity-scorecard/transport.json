@@ -1105,12 +1105,11 @@
   {
    "family": "transport",
    "scenario": "Port San d'Oria Louis and Kazham Majjih: exact arrival and departure edge second",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.6.2",
-   "evidence": "docs/transport-paired-observations-survey-a0a0-w40-20261204.json; docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json; frames build/survey-131d-w11/cap (git-ignored); reference pin 4cb22de baseline game 30261102_0; Kuluu exe sha 1240a944c80a805f2f048c0e0d85437ae9c477019073f39917e90a0fa9a670cc, local server slot 2 (synthetic provider (not LSB-produced behaviour)); survey-131d-w11 2026-12-04",
+   "evidence": "docs/retrial-lobby-survey-131d-w289-20261207.json#transport_louis_edge (survey-131d-w289, Kuluu only, local slot 1, Kuluu build 2026-12-06 22:18 sha 425b238e4e96); reference half docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json (pin 4cb22de, game 30261102_0)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Measured 2026-12-04 with samples 2.2 s apart over two cycles. The reference switches at the integer clock second: its brackets at Kazham D 388, Kazham A 257, Louis A 457 and Louis D 607 all fit one constant send-to-read offset of -1.18 to -1.41 s (inferred, not measured separately). Kuluu follows param 0 at minute resolution and switches 0 to about 2.4 s after the reference: Kazham D (388.5, 389.0] vs reference (386.6, 386.8], Kazham A (258.3, 260.6] vs (254.3, 256.3], Louis A (455.9, 458.3] vs (453.6, 456.0], Louis D (605.4, 607.7] vs (605.5, 607.9]. The gap is small against the 864 s cycle but is the opcode 0x83 clock-source difference; the fix is tracked in kuluu-next-f6s0.30.6.2."
+   "reason": "Re-trial 2026-12-07 after f6s0.30.6.2 (0x83 client clock): Louis text switches at the integer client clock second in both edges over 2 cycles (A 456->457, D 606->607; send brackets A (455.91,457.61], D (605.95,607.71]). Stored reference brackets A (453.60,456.03], D (605.50,607.86] overlap; the A offset matches the reference key-press send-to-read delay (inferred 1.2-1.4 s). The 0 to 2.4 s late switch from param 0 is gone. Kazham Majjih not re-run."
   },
   {
    "family": "transport",

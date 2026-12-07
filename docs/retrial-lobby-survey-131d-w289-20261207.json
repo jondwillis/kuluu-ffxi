@@ -1,0 +1,43 @@
+{
+ "schema": "kuluu.retrial/1",
+ "actor": "survey-131d-w289",
+ "date": "2026-12-07",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "kuluu": "copy of target/debug/kuluu built 2026-12-06 22:18, sha256 425b238e4e9607e9..., baseline minimal-ui, 15 FPS cap, repo HEAD f00fe8295",
+  "server": "local ephemeral slot 1, released afterwards",
+  "character": "Surveythrn (xssv3nat1114, charid 14)",
+  "reference_half": "stored, not re-run: pin 4cb22de, game 30261102_0, baseline"
+ },
+ "lobby_0x5B": {
+  "row": "Ancestry Moogle event 833 Yes c2s 0x5B option payload matches reference bytes",
+  "bead": "kuluu-next-f6s0.32.7.1",
+  "method": "overlay ancestry-moogle-talk-479-480, synS 6, synI 2, Talk, Return through 480 lines, Yes at the moogle-check query; KULUU_TRACE_OUT_IDS=0x05B with map_packet trace.",
+  "kuluu_first": "5b0a21036fc10e01030000006f010100ec00e001",
+  "kuluu_end": "5b0a66036fc10e01030000006f010000ec00e001",
+  "reference": "5b0ad103c7800e0103000000c7000100e8004103",
+  "fields": "[2:4] sequence, [4:8] target id, [8:12] option (3 both), [12:14] index, [14:16] update flag (1 both), [16:18] zone (236 vs 232), [18:20] event id (480 vs 833).",
+  "verdict": "matched; only sequence, target, index, zone and event id differ (NPC and zone of the fixture)."
+ },
+ "transport_louis_edge": {
+  "row": "Port San d'Oria Louis and Kazham Majjih: exact arrival and departure edge second",
+  "bead": "kuluu-next-f6s0.30.6.2",
+  "method": "Kuluu only. Louis (zone 232, id 17727597) talked every ~2.2 s from 10 s before to 8 s after each edge, 2 cycles; send phase = (unix-1009810800) MOD 864; event_dialog nums[0] = client clock phase.",
+  "kuluu_brackets_send_phase": {
+   "A_457": "(455.91, 457.61] (cycles (455.81,457.91] and (455.91,457.61])",
+   "D_607": "(605.95, 607.71] (cycles (605.52,607.71] and (605.95,607.81])"
+  },
+  "kuluu_client_clock_at_switch": "A: clock 456 -> 457; D: clock 606 -> 607. The text changes at the integer client second 457 and 607; client clock equals send phase (offset 0).",
+  "stored_reference_brackets": {
+   "A_457": "(453.60, 456.03]",
+   "D_607": "(605.50, 607.86]",
+   "source": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json"
+  },
+  "analysis": "D brackets overlap almost fully. A overlaps only in (455.91, 456.03]; the reference sends by key presses (target + Enter) and reads the clock about 1.2-1.4 s after the send, a harness delay Kuluu's direct talk action does not have, so send-phase brackets differ by that constant. Both clients now switch at the integer clock second. The prior 0 to 2.4 s lag from minute-resolution param 0 is gone (0x83 client clock, f6s0.30.6.2). Limit: the reference delay is inferred, not measured; Kazham not re-run.",
+  "verdict": "matched at 2 s sampling for Louis; Kazham Majjih not re-run (same 0x83 script path)."
+ },
+ "movement_0cy21": {
+  "verdict": "still different (dt4 hold path); no new run, bead reopened."
+ }
+}

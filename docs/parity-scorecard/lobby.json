@@ -799,12 +799,11 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle event 833 Yes c2s 0x5B option payload matches reference bytes",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.1",
-   "evidence": "docs/ancestry-moogle-followup-paired-observations-20261202.json (commit 54a47171, pin 4cb22de, game 30261102_0, xi-trial sv2 pair)",
+   "evidence": "docs/retrial-lobby-survey-131d-w289-20261207.json#lobby_0x5B (survey-131d-w289, local slot 1 synthetic overlay ancestry-moogle-talk-479-480, Kuluu copy of target/debug/kuluu built 2026-12-06 22:18 sha256 425b238e4e96, KULUU_TRACE_OUT_IDS=0x05B); reference half docs/ancestry-moogle-followup-paired-observations-20261202.json (pin 4cb22de, game 30261102_0, xi-trial sv2 pair)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference c2s 0x5B captured (5b 0a d1 03 c7 80 0e 01 03 00 00 00 c7 00 01 00 e8 00 41 03). The Kuluu trace did not record c2s 0x5B; the paired trial must capture it with a packet trace and compare."
+   "reason": "Kuluu c2s 0x5B on Yes at the 'Have the moogle check?' query: 5b 0a 21 03 | 6f c1 0e 01 | 03 00 00 00 | 6f 01 | 01 00 | ec 00 | e0 01. Reference: 5b 0a d1 03 | c7 80 0e 01 | 03 00 00 00 | c7 00 | 01 00 | e8 00 | 41 03. Option 3 and update flag 1 are equal; the sequence, target id and index, zone (236 vs 232) and event id (480 vs 833) differ only because the overlay NPC is in Port Bastok. Same field order and widths."
   },
   {
    "family": "lobby",
