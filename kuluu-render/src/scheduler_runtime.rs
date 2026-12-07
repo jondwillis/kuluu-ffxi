@@ -6053,8 +6053,10 @@ pub fn dispatch_entity_emoted(
     flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
 }
 
-// s2c 0x029 BATTLE_MESSAGE msg_num=9 (kuluu-session emit_battle_message_audio_event) plays the
-// level-up effect on the player who leveled up; ROM/13/35.DAT's `main` runs as an effect DAT —
+// s2c 0x029 BATTLE_MESSAGE msg_num=9 (kuluu-session battle_message_audio_event) plays the
+// level-up effect on the player who leveled up. The session holds the event and its chat line
+// for the reference wait (kuluu-session level_up_hold), so this plays on arrival of the event.
+// ROM/13/35.DAT's `main` runs as an effect DAT —
 // VFX generators plus a linked `mdam`, resolved through the same tiers spell effects use. The SFX
 // half rides the same event in audio.rs.
 #[cfg(not(target_arch = "wasm32"))]

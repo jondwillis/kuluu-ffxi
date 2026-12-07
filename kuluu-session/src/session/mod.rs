@@ -26,6 +26,7 @@ mod codec;
 mod combat_popups;
 mod guild_shop;
 mod key_items;
+pub(crate) mod level_up_hold;
 mod spell_recasts;
 mod synthesis;
 mod treasure;
@@ -1998,34 +1999,39 @@ fn handle_sub_packet(
                 }
             }
         }
-        s2c::BATTLE_MESSAGE => {
-            for line in decode_battle_message(
+        op @ (s2c::BATTLE_MESSAGE | s2c::BATTLE_MESSAGE2) => {
+            let is_029 = op == s2c::BATTLE_MESSAGE;
+            let mut events: Vec<AgentEvent> = decode_battle_message(
                 sub.data,
                 name_cache,
                 kind_cache,
-                true,
+                is_029,
                 mes_basic.table(),
                 self_char_id,
                 chat_receipts.party(),
-            ) {
-                let _ = event_tx.send(AgentEvent::ChatLine { line });
+            )
+            .into_iter()
+            .map(|line| AgentEvent::ChatLine { line })
+            .collect();
+            events.extend(battle_message_audio_event(sub.data, is_029));
+            match battle_message_number(sub.data) {
+                Some((actor_id, level_up_hold::LEVEL_UP_MESSAGE)) => {
+                    chat_receipts.level_ups_mut().hold(
+                        std::time::Instant::now(),
+                        actor_id,
+                        kind_cache.contains_key(&actor_id),
+                        events,
+                    )
+                }
+                _ => {
+                    for event in events {
+                        let _ = event_tx.send(event);
+                    }
+                }
             }
-            emit_battle_message_audio_event(sub.data, true, event_tx);
-            emit_engage_refusal_event(sub.data, self_char_id, event_tx);
-        }
-        s2c::BATTLE_MESSAGE2 => {
-            for line in decode_battle_message(
-                sub.data,
-                name_cache,
-                kind_cache,
-                false,
-                mes_basic.table(),
-                self_char_id,
-                chat_receipts.party(),
-            ) {
-                let _ = event_tx.send(AgentEvent::ChatLine { line });
+            if is_029 {
+                emit_engage_refusal_event(sub.data, self_char_id, event_tx);
             }
-            emit_battle_message_audio_event(sub.data, false, event_tx);
         }
         s2c::SHOP_LIST => {
             if let Some(page) = decode_shop_list(sub.data) {
@@ -5997,6 +6003,11 @@ async fn keepalive_loop(
             }
             _ = tick.tick() => {
                 spell_recasts.publish(std::time::Instant::now());
+                chat_receipts.level_ups_mut().release(
+                    std::time::Instant::now(),
+                    |id| kind_cache.contains_key(&id),
+                    &event_tx,
+                );
                 // A Query without a reply fails visibly instead of pending forever.
                 let (expired, next) = recipient_lookup.expire(std::time::Instant::now());
                 if let Some(name) = expired {
@@ -7536,9 +7547,16 @@ fn substitute_system_placeholders(raw: &str, para: u32, para2: u32) -> String {
     s
 }
 
-fn emit_battle_message_audio_event(data: &[u8], is_029: bool, event_tx: &EventSender) {
+/// The actor id and message number of a 0x029 or 0x02D body.
+fn battle_message_number(data: &[u8]) -> Option<(u32, u16)> {
+    let actor = u32::from_le_bytes(data.get(0..4)?.try_into().ok()?);
+    let message = u16::from_le_bytes(data.get(20..22)?.try_into().ok()?);
+    (data.len() >= 24).then_some((actor, message))
+}
+
+fn battle_message_audio_event(data: &[u8], is_029: bool) -> Option<AgentEvent> {
     if data.len() < 24 {
-        return;
+        return None;
     }
     let cas_id = u32::from_le_bytes(data[0..4].try_into().unwrap());
     let (data1, data2) = if is_029 {
@@ -7554,16 +7572,12 @@ fn emit_battle_message_audio_event(data: &[u8], is_029: bool, event_tx: &EventSe
     };
     let message_num = u16::from_le_bytes(data[20..22].try_into().unwrap());
     match message_num {
-        9 => {
-            let _ = event_tx.send(AgentEvent::LevelUp { player_id: cas_id });
-        }
-        53 => {
-            let _ = event_tx.send(AgentEvent::SkillLevelUp {
-                skill_id: data1 as u16,
-                level: data2,
-            });
-        }
-        _ => {}
+        level_up_hold::LEVEL_UP_MESSAGE => Some(AgentEvent::LevelUp { player_id: cas_id }),
+        53 => Some(AgentEvent::SkillLevelUp {
+            skill_id: data1 as u16,
+            level: data2,
+        }),
+        _ => None,
     }
 }
 

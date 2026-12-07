@@ -181,6 +181,44 @@ fn equipped_npc_partial_packets_preserve_folded_and_published_appearance() {
     }
 }
 
+/// Battle-message events of one sub packet, then the level-up events its hold releases.
+fn held_level_up_events(
+    opcode: u16,
+    body: &[u8],
+    leveller_present: bool,
+) -> (Vec<AgentEvent>, Vec<AgentEvent>) {
+    let leveller = u32::from_le_bytes(body[..4].try_into().unwrap());
+    let mut kinds = std::collections::HashMap::new();
+    if leveller_present {
+        kinds.insert(leveller, CachedEntityKind::from(EntityKind::Pc));
+    }
+    let mut chat = ChatReceiptScope::new(false);
+    let immediate = sub_packet_events_in_scope(
+        opcode,
+        body,
+        &ffxi_dat::autotranslate_names::InstalledNames::default(),
+        0,
+        &mut kinds,
+        &mut NpcNameResolver::new(None),
+        &mut chat,
+    );
+    // The hold starts when the packet is handled, so this stamp is no earlier.
+    let received = std::time::Instant::now();
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
+    let wait = if leveller_present {
+        super::level_up_hold::PRESENT_HOLD
+    } else {
+        super::level_up_hold::ABSENT_HOLD
+    };
+    let present = |id| kinds.contains_key(&id);
+    chat.level_ups_mut()
+        .release(received + wait / 2, present, &tx);
+    assert!(rx.try_recv().is_err(), "released before the hold ended");
+    chat.level_ups_mut().release(received + wait, present, &tx);
+    let released = std::iter::from_fn(|| rx.try_recv().ok()).collect();
+    (immediate, released)
+}
+
 #[test]
 fn level_up_battle_packets_preserve_the_leveling_caster_through_viewer_dispatch() {
     // vendor/server/src/map/packets/s2c/0x029_battle_message.h PacketData;
@@ -197,33 +235,38 @@ fn level_up_battle_packets_preserve_the_leveling_caster_through_viewer_dispatch(
     body[4..8].copy_from_slice(&DEFEATED_TARGET.to_le_bytes());
     body[TEST_PINNED_MESSAGE_OFFSET..TEST_PINNED_MESSAGE_OFFSET + 2]
         .copy_from_slice(&TEST_PINNED_LEVEL_UP_MESSAGE.to_le_bytes());
+    let is_level_up = |event: &AgentEvent| matches!(event, AgentEvent::LevelUp { .. });
     for opcode in [
         ffxi_proto::map::s2c::BATTLE_MESSAGE,
         ffxi_proto::map::s2c::BATTLE_MESSAGE2,
     ] {
-        let events = sub_packet_events(opcode, &body);
-        let level_ups: Vec<_> = events
-            .into_iter()
-            .filter(|event| matches!(event, AgentEvent::LevelUp { .. }))
-            .filter_map(crate::wire_translate::event_to_viewer_event)
-            .collect();
-        assert_eq!(level_ups.len(), 1);
-        assert!(matches!(
-            level_ups[0],
-            kuluu_snapshot::ViewerEvent::LevelUp {
-                player_id: LEVELING_CASTER
-            }
-        ));
+        for present in [true, false] {
+            // The level-up presentation waits; nothing of it is sent on receipt.
+            let (immediate, released) = held_level_up_events(opcode, &body, present);
+            assert!(immediate.is_empty(), "{immediate:?}");
+            let level_ups: Vec<_> = released
+                .into_iter()
+                .filter(is_level_up)
+                .filter_map(crate::wire_translate::event_to_viewer_event)
+                .collect();
+            assert_eq!(level_ups.len(), 1);
+            assert!(matches!(
+                level_ups[0],
+                kuluu_snapshot::ViewerEvent::LevelUp {
+                    player_id: LEVELING_CASTER
+                }
+            ));
+        }
         assert!(
             !sub_packet_events(opcode, &body[..TEST_PINNED_MESSAGE_OFFSET])
                 .iter()
-                .any(|event| matches!(event, AgentEvent::LevelUp { .. }))
+                .any(is_level_up)
         );
         let mut unrelated = body;
         unrelated[TEST_PINNED_MESSAGE_OFFSET..TEST_PINNED_MESSAGE_OFFSET + 2].fill(0);
         assert!(!sub_packet_events(opcode, &unrelated)
             .iter()
-            .any(|event| matches!(event, AgentEvent::LevelUp { .. })));
+            .any(is_level_up));
     }
 }
 
@@ -275,6 +318,26 @@ fn sub_packet_events_with_npc_names(
     kinds: &mut std::collections::HashMap<u32, CachedEntityKind>,
     npc_names: &mut NpcNameResolver,
 ) -> Vec<AgentEvent> {
+    sub_packet_events_in_scope(
+        opcode,
+        body,
+        names,
+        self_char_id,
+        kinds,
+        npc_names,
+        &mut ChatReceiptScope::new(false),
+    )
+}
+
+fn sub_packet_events_in_scope(
+    opcode: u16,
+    body: &[u8],
+    names: &ffxi_dat::autotranslate_names::InstalledNames,
+    self_char_id: u32,
+    kinds: &mut std::collections::HashMap<u32, CachedEntityKind>,
+    npc_names: &mut NpcNameResolver,
+    chat: &mut ChatReceiptScope,
+) -> Vec<AgentEvent> {
     let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
     handle_sub_packet(
         &framing::SubPacket {
@@ -307,7 +370,7 @@ fn sub_packet_events_with_npc_names(
         &mut ShopSession::default(),
         &mut ReceivedSpellRecasts::new(self_char_id, SpellMetadata::Missing, tx.clone()),
         None,
-        &mut ChatReceiptScope::new(false),
+        chat,
         &mut BlueMagicReceiptScope::new(false),
         &mut super::ServerVanaClock::default(),
     );

@@ -2796,6 +2796,36 @@ mod tests {
         assert_eq!(ear.place(Vec3::new(0.05, 0.0, 0.0)).1, se_mixer::CENTRE_PAN);
     }
 
+    /// The pan follows the live lens, so a paired pan check must match the focal length.
+    /// The geometry is the w22 mirror pairing in
+    /// docs/level-up-presentation-reference-observations-20261207.md. The chase eye is 4
+    /// behind and 1.5 above an anchor 1.14 over the feet. The other character's waist is 2.479
+    /// to the side.
+    #[test]
+    fn the_observer_pan_follows_the_live_focal_length() {
+        let anchor = Vec3::new(0.0, 1.14, 0.0);
+        let eye = anchor + Vec3::new(-4.0, 1.5, 0.0);
+        let xf =
+            GlobalTransform::from(Transform::from_translation(eye).looking_at(anchor, Vec3::Y));
+        let pan = |focal: f32, side: f32| {
+            let lens = Projection::Perspective(PerspectiveProjection {
+                fov: 2.0 * (192.0 / focal).atan(),
+                ..default()
+            });
+            SfxCameraEar::new(&xf, Some(&lens))
+                .place(Vec3::new(0.0, 1.05, side))
+                .1
+        };
+        // The reference pans fit a focal near 395: byte 92 on one side, 35 on the mirror side.
+        assert_eq!(pan(395.0, 2.479), 92);
+        assert_eq!(pan(395.0, -2.479), 35);
+        // A shorter focal (wider view) pans less.
+        assert!(pan(350.0, -2.479) > 35);
+        assert!(pan(192.0 / 30f32.to_radians().tan(), -2.479) > pan(350.0, -2.479));
+        assert_eq!(se_mixer::level_hundredths(118, 92), -242);
+        assert_eq!(se_mixer::level_hundredths(118, 39), -262);
+    }
+
     #[test]
     fn a_world_cue_pans_toward_its_side_and_drops_behind_the_camera() {
         let eye = Vec3::ZERO;

@@ -64,8 +64,14 @@ pub(crate) struct ChatReceiptScope {
     /// The party the battle-line classifier reads; it lives and clears with
     /// this scope's session, and the zone-in login clears it.
     party: crate::session::PartyRoster,
+    /// Level-up lines held before presentation. They outlive a zone change, which
+    /// releases them because their levellers leave with the zone.
+    level_ups: crate::session::level_up_hold::LevelUpHold,
 }
 impl ChatReceiptScope {
+    pub(crate) fn level_ups_mut(&mut self) -> &mut crate::session::level_up_hold::LevelUpHold {
+        &mut self.level_ups
+    }
     pub(crate) fn party(&self) -> &crate::session::PartyRoster {
         &self.party
     }
@@ -84,6 +90,7 @@ impl ChatReceiptScope {
             pending_source: fresh.then(|| initialized_source(epoch)),
             pending_items: BTreeMap::new(),
             party: Default::default(),
+            level_ups: Default::default(),
         }
     }
     pub(crate) fn login(&mut self, self_id: u32, zone: u16, tx: &EventSender) {
