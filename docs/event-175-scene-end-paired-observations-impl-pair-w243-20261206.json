@@ -1,0 +1,16 @@
+{
+ "id": "event-175-scene-end",
+ "actor": "impl-pair-w243",
+ "date": "2026-12-06",
+ "beads": [
+  "kuluu-next-dwfc.5.1.1",
+  "kuluu-next-dwfc.2.5"
+ ],
+ "setup": "xi-trial, pair jwref1102 (Shadecheck, reference pin 4cb22de, baseline) and jwnat1102 (Shadenative, Kuluu debug build of main 1e4b86c3 after cargo.py build), KULUU_MENU_PROFILE=baseline. Both K.O. at login in Pso'Xja; Kuluu !raise for both (Enter on the reference raise prompt), then !zone 80. Both then in zone 80.",
+ "inputs": "!cs 175 80 72 on both clients, then Enter on both every 3 s for 135 s (45 presses).",
+ "kuluu": "cutscene session opened 00:41:31.8Z (event_id 524463), closed 00:43:05.4Z with exit ScriptEnded (93.6 s). Before the fix it stalled after the third Mayakov line for 150 s with no close.",
+ "reference": "status 0 and no menu after the run (control returned); end time not logged, no frames captured.",
+ "result": "Stall resolved: Kuluu ends the scene. Scorecard row 'Southern San d'Oria [S] !cs 175 80 72: Kuluu stops cue and dialog output...' moved to matched. Mode 6 camera framing (e094, e098, e161) remains unscored: needs a paired frame capture.",
+ "fishing_2_5": "No new trial. No golden covers fishing; pair_drive state does not expose the status path. Status 59 table entry in kuluu-session/src/fishing.rs is not implemented (only 58 and 60 entries), so no re-trial was run.",
+ "cleanup": "Both clients shut down with /shutdown, ports closed. Characters 7 and 8 restored by UPDATE to zone 9 pos 123.5 16 -288 rot 0 hp 0 (their pre-trial K.O. state)."
+}

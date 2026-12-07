@@ -2263,11 +2263,9 @@
   {
    "family": "world-render",
    "scenario": "Southern San d'Oria [S] !cs 175 80 72: Kuluu stops cue and dialog output after the third Mayakov line (e040)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.5.1.1",
-   "evidence": "docs/solo-event-scene-paired-observations-20261202.json trial camera-175-stall (survey-scene3)",
-   "reason_class": "needs-fix",
-   "reason": "The reference plays the whole Mayakov scene (interior shots, many lines) and returns control; Kuluu shows lines 1 to 3 (cues e030, e040), then no cue, dialog or cutscene_ended for 150 s.",
+   "evidence": "docs/event-175-scene-end-paired-observations-impl-pair-w243-20261206.json (impl-pair-w243, 2026-12-06): after fc7b292f (INITIAL_ACTOR_SPEED 50) Kuluu plays the scene on and closes the cutscene session with exit ScriptEnded 93.3 s after !cs 175 80 72 with Enter presses every 3 s; the reference is at status 0 with no menu after the same run. Earlier difference: docs/solo-event-scene-paired-observations-20261202.json trial camera-175-stall. Mode 6 shot framing (e094, e098, e161) not scored",
    "identity": "november"
   },
   {
