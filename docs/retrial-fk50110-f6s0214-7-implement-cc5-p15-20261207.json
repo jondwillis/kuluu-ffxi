@@ -1,0 +1,22 @@
+{
+ "date": "2026-12-07",
+ "worker": "implement-cc5-p15",
+ "beads": ["kuluu-next-fk50.110", "kuluu-next-f6s0.21.4.7"],
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "server": "local lock server slot 0 (JonathaMini8044), fixtures roe-plaudits-0x110 and roe-activelog-0x111-slots-43-62 injected by GM line; Mhaura by !zone 249 then !gotoid 17797183",
+  "reference": "reference/xi-on-anything, baseline profile, game 30261102_0, char Surveythrr",
+  "kuluu": "target/debug/kuluu built on main at f80b2f07 (includes 3931ed3a and 0fdaae9c), sha256 3cfcef17e1308e95, --menu-profile baseline --graphics-profile saved, char Surveythrn",
+  "frames": "build/implement-cc5-p15/cap (not tracked): g10c/g10d (sign), n1/n2 (No on prompt), dn1/dn2/en (Down under held detail)"
+ },
+ "fk50_110_mhaura_sign_nameplate": {
+  "setup": "both clients at the NPC after !gotoid 17797183, camera look-rot 0; Kuluu chase distance 3 gives the same Galka size as the reference default zoom; reference pitch 0.4 for g10d (Kuluu clamps to 0.31)",
+  "result": "DIFFERENT. Reference g10d: 'Laughing Bison' is centred at about x 365, y 237, about 28 px above the Galka head top (y 262) and over the Galka, left of the board. Kuluu g10d: label centred at about x 640, y 398, at the NPC root x and Hume-waist height, about 270 px (about 1.2 yalms) below the Galka head (head top about y 130) and about 270 px right of the Galka. Commit 3931ed3a (nameplate at joint 28 bind position) did not put the label above the Galka head. At pitch 0.1 (g10c) the reference label is above the frame top; Kuluu draws it at y 385.",
+  "scoring": "board+label row stays different, needs-fix. Next: place the label at the animated Galka head (joint 28 world position with the Galka chain offset from the root), not the bind height at the root x."
+ },
+ "f6s0_21_4_7_no_on_first_prompt": {
+  "walk": "Commands (minus on Kuluu, numpad minus on the reference), minus for page 2, Down, Enter (Quests), Down x4, Enter (Vana'Bout), Down (slot 44), Enter, Right to No, Enter.",
+  "result": "MATCHED on the contract. After Enter on No both clients drop the stack to depth 3 and keep the detail drawn over the list level (n1). A second Enter reopens Remove objective? on both (depth 4, n2). Layout still differs (Kuluu detail panel leaves rows below it visible, the reference detail fills the panel; star icon prints as two boxes), tracked by the slot 44 detail row.",
+  "down_under_held_detail": "Reference: with the detail held, Down moves the hidden list cursor (stack row 1 to 2 to 3) and the frame does not change; Enter then reopens Remove objective? for the SAME held detail (Here We Go Again), not the row under the cursor (frame en). Kuluu: the list cursor stays at row 1; the frame does not change and Enter reopens the same prompt. The visible behaviour matches; only the hidden cursor row differs (Kuluu frozen, reference moving). The reference restores the detail's row on the second Escape (p12 note), so the cursor move is not visible."
+ }
+}

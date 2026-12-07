@@ -360,11 +360,10 @@
   {
    "family": "quests-roe",
    "scenario": "Vana'Bout Remove objective? prompt: No closes only the prompt, the detail stays and a second Enter reopens the prompt (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.21.4.7",
-   "evidence": "docs/retrial-f6s0214-7-implement-cc5-p14-20261207.json",
-   "reason": "implement-cc5-p14 2026-12-07: pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cdecec3f94f9b14f (HEAD 2c60d4bd, includes c49d7676), synthetic provider local slot 0 (not LSB-produced behaviour), minimal-ui baseline menu profile. Reference: Enter on No in the first Remove objective? prompt closes the prompt, keeps the detail drawn and the list level focused (depth 3, row 1); a second Enter reopens the prompt (depth 4, row 0). Kuluu: state matches (depth 3, row 1; second Enter reopens) but the detail is closed with the prompt and the list is drawn alone (frames build/implement-cc5-p14/cap/n1, not committed).",
-   "reason_class": "needs-fix",
+   "evidence": "docs/retrial-fk50110-f6s0214-7-implement-cc5-p15-20261207.json; docs/retrial-f6s0214-7-implement-cc5-p14-20261207.json",
+   "reason": "implement-cc5-p15 2026-12-07: Kuluu main f80b2f07 (0fdaae9c) sha256 3cfcef17e1308e95 vs reference/xi-on-anything baseline, local slot 0 (not LSB-produced behaviour). Enter on No on the first prompt: both drop to depth 3 with the detail drawn; second Enter reopens the prompt on both (depth 4). Down under the held detail: reference moves the hidden list cursor (row 1 to 3) with no visible change and Enter reopens the held detail's prompt; Kuluu keeps the cursor still, same visible result. implement-cc5-p14 2026-12-07: pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 cdecec3f94f9b14f (HEAD 2c60d4bd, includes c49d7676), synthetic provider local slot 0 (not LSB-produced behaviour), minimal-ui baseline menu profile. Reference: Enter on No in the first Remove objective? prompt closes the prompt, keeps the detail drawn and the list level focused (depth 3, row 1); a second Enter reopens the prompt (depth 4, row 0). Kuluu: state matches (depth 3, row 1; second Enter reopens) but the detail is closed with the prompt and the list is drawn alone (frames build/implement-cc5-p14/cap/n1, not committed).",
    "identity": "november"
   },
   {
