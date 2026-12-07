@@ -4,7 +4,11 @@
  "beads": [
   "kuluu-next-0cy.17",
   "kuluu-next-0cy.18",
-  "kuluu-next-0cy.19"
+  "kuluu-next-0cy.19",
+  "kuluu-next-0cy.20",
+  "kuluu-next-0cy.21",
+  "kuluu-next-0cy.22",
+  "kuluu-next-0cy.23"
  ],
  "identity": {
   "reference": "pin 4cb22de, game 30261102_0, baseline launcher profile, build/reference-november, 30 FPS, acct jwref1102 char Shadecheck, control port 54719, host MacBookPro",
@@ -239,5 +243,96 @@
   "Edge 7.5,-110.5 Kuluu stop could be a different start phase; one rerun gave the same stop at 7.417.",
   "Platform Kuluu run began after zone-in settle; the reference rows come from the same placement 15 min after zone-in."
  ],
- "needs_fix_beads": []
+ "needs_fix_beads": [],
+ "retrial_20261206b": {
+  "actor": "survey-0cy-w2",
+  "host": "MacBookPro",
+  "identity": {
+   "reference": "pin 4cb22de, game 30261102_0, baseline launcher profile, build/reference-november, 30 FPS, acct sv4ref1114 char Surveyfour, control port 54380; no code change",
+   "kuluu": "main with 5be1efc7f (hitch) and 6085cb29 (eye) ancestors (HEAD at record 225ab4dc4), dev build build/stair-w1/target/debug/kuluu sha256 b6c9f91a7ee40b78..., --fps-cap 60, acct sv4nat1114 char Surveyfoun, key-drive 57795, xi-trial",
+   "scratch": "build/0cy-w2 (not in Git): r21_*.txt, r21diff*.txt, h*.json, s*.json, k21_*.json, w*.json"
+  },
+  "method_notes": "Reference rows by Lua frame observer on the player entity (position, dt float, deltas, status, speed; r21diff adds a per-frame word diff of the entity and its actor struct, read-only). Kuluu rows by key-drive world_input polls (about 60 Hz); stall by SIGSTOP/SIGCONT of the owned PID; aim by camera yaw request.",
+  "trials": {
+   "0cy.20_curb_hitch_231": {
+    "verdict": "matched",
+    "tolerance": 0.02,
+    "reference_stored": "first update +1.085 y, fall 0.1643 then 0.4920 (step 0.3277) then 0.5",
+    "kuluu": {
+     "valid_runs": 4,
+     "trigger_y_ge": "23.9 or 24.0 (run 3 stalled after the fall began at y24.40 and is excluded)",
+     "first_hitch_update_move": [
+      1.0927,
+      1.0718,
+      1.0806,
+      1.0857
+     ],
+     "fall_after_stall": "0.1643, 0.4920, 0.5 in all 4 runs (identical to the reference values)"
+    },
+    "max_diff": {
+     "move": 0.013,
+     "fall": 0.0
+    },
+    "note": "Runs 1, 4, 5 show one normal 0.167 step with h 0 before the hitch update; that step is the SIGSTOP landing one poll after the trigger, not part of the hitch update. The fall values are exact."
+   },
+   "0cy.23_stair_first_person_231": {
+    "verdict": "matched",
+    "tolerance": 0.1,
+    "start": "!pos -144.5 12.0 205.75 231, yaw 1.5708 (walk -x), numpad8 0.4 s, toggle first person, numpad8 3.5 s",
+    "metric": "eye offset above feet over the flight, same window rule on both sides: first to last feet change in the flight",
+    "reference_recomputed_from_stored_motion_log (ref_stairD, 30 Hz, 90 rows)": {
+     "min": 0.808,
+     "max": 1.358,
+     "mean": 1.031,
+     "steady": 1.644
+    },
+    "kuluu_3_runs (60 Hz polls)": {
+     "min": [
+      0.797,
+      0.797,
+      0.797
+     ],
+     "max": [
+      1.377,
+      1.361,
+      1.351
+     ],
+     "mean": [
+      1.023,
+      1.009,
+      1.006
+     ],
+     "steady": 1.647
+    },
+    "max_diff": {
+     "min": 0.011,
+     "max": 0.019,
+     "mean": 0.025,
+     "steady": 0.003
+    },
+    "note": "The earlier file reported the reference max as 1.225 with a different window; with one window rule on both sides the first-riser peak is in both. No snap in any run."
+   },
+   "0cy.21_platform_231": {
+    "verdict": "different",
+    "reason_class": "needs-fix",
+    "reference_runs": 3,
+    "reference_rows": "Per frame after !pos 31.8 -2.0 6.4 231 (first row h2.0): dt 2 on the first row, then dt 3 for exactly 4 updates (h 2.1992 with push to 32.4349,6.3597; 1.9532; 2.0; 2.0), then dt 2 again. First dt 2 update: h reads 0.0 (x,y unchanged, no fall step, dt 2). Next update: push to 32.6559,6.5807 and h 1.3183. Then 1.154 (0.1643), 0.908 (0.2460), 0.5803 (0.3277), 0.3008 landed (0.2795), then rests. Identical in 3 of 3 runs.",
+    "reference_state_fields": "Status stays 0, MovementSpeed 5.0, move deltas 0 across the whole sequence: no grounded or airborne value in the exposed entity fields. A per-frame word diff of the entity and its actor struct (r21diff, 3 runs) shows one actor word pair change to a set value on the first fall update (the 1.3183 row), then to a different value on the next, and a state word set on the landing update. Local move count and lock words change during the dt 3 hold. No other word changes between the 0.0 probe row and the fall.",
+    "answer": "The 0.0 row is a probe frame, not a fall step: h goes 2.0 to 0.0 in one update with x,y unchanged, the next update pushes x,y by +0.2210,+0.2210 and shows h 1.3183 (0.6817 below 2.0), and fall steps then grow 0.1643, 0.2460, 0.3277 (+0.0817 per update at dt 2).",
+    "kuluu_3_runs": "Same seed after a zone-in: placement 31.8,6.4,h2.0 then push to 32.4349,6.3597 h2.0 at the first in_zone publication, then holds h2.0 for the whole 10 s poll window in 3 of 3 runs. No 0.0 probe, no airborne, no fall.",
+    "difference": "Kuluu never leaves the 2.0 floor; reference leaves it one update after the elevated dt ends. Not a placement problem."
+   },
+   "0cy.22_void_edge_230": {
+    "verdict": "different",
+    "reason_class": "needs-fix",
+    "kuluu_reproduces_on_current_main": true,
+    "aim": "!pos 3.0 1.4 -110.5 230 (pose z 1.4), camera yaw -1.5708 (atan2(0,1) - pi/2, walk +x), numpad8 held 2.5 s from the first poll",
+    "runs": "stops at x 7.4167 in 3 of 3 from x 3.0 (0.9 s) and from x 6.0 (0.29 s); stays there for the rest of the 3.7 s poll",
+    "other_rows": "start x 5.0 at y -109.5, -111.5 and -108.0 stop at x 7.4167 too: a straight edge across y -108..-111.5, one step (0.0833) short of x 7.5",
+    "nearby_entities": "25 entities in the table; nearest to (7.42,-110.5) are Hantileon 11.4 at (-2.67,-105.29), Ferdoulemiont 15.2, Chocobo 15.4. No NPC, mob or door within 11 yalm, so actor contact is ruled out.",
+    "trace": "walker::debug::record_tick is the ramp-field stair panel recorder (enabled by the stair HUD panels, called at the smoothed walker::step sites). It does not cover terrain_policy::step reference motion, so no tick trace exists for the stop. Open point: terrain_policy::step falls back to the smoothed step when geom.candidates() is None for the step segment; the fixed edge at 7.5 across 3.5 yalm of y suggests the live run takes that fallback or a no-floor refusal, which the DAT-only live-loop test did not.",
+    "difference": "Reference cycles x 6.6622/6.8322; Kuluu refuses the step and stands still at 7.4167."
+   }
+  }
+ }
 }

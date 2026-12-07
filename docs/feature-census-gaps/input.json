@@ -238,7 +238,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired 2026-12-07 (survey-131d-w239). Ctrl+C Check on a monster matched; Ctrl+A on a monster different (needs-fix f6s0.68.3). Ctrl+W/B matched earlier. Not paired: Ranged Attack and Call For Help (unbound by default), bound-key variants.",
+   "state": "open: partly paired 2026-12-07 (survey-131d-w239). Ctrl+C Check on a monster matched; Ctrl+A on a monster different (needs-fix f6s0.68.3). Ctrl+W/B matched earlier. Not paired: Ranged Attack and Call For Help (unbound by default), bound-key variants. | survey-131d-w264: Commands-list bind semantics paired 2026-12-06 (survey-131d-w264).",
    "basis": "Root-menu Ctrl/Alt rows cover Items, Magic, Abilities, Equipment and chat modes; these six Commands-list actions have no row.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
@@ -246,7 +246,10 @@
     "input: Compact 2: Ctrl+A with a non-attackable NPC target prints a refusal line",
     "input: Compact 2: Ctrl+C Check with a guard NPC targeted prints no line",
     "input: Full: Ctrl+C Check with a Forest Hare targeted prints the two check lines",
-    "input: Full: Ctrl+A with an attackable monster targeted engages"
+    "input: Full: Ctrl+A with an attackable monster targeted engages",
+    "input: Key Assignment Commands list: Open Main Menu row binds, clears on a repeat press, moves on a conflict, and Default plus Yes restores it",
+    "input: Key Assignment Commands list: End, F2 to F12, Numpad 0 to 9, Numpad plus, minus and Enter are ignored; period and comma assign; Ctrl, Shift and Alt are stripped",
+    "input: Key Assignment: a Commands key bound to Open Main Menu does not take effect in the same session"
    ],
    "related_rows": [],
    "evidence": "docs/key-assignment-paired-observations-survey-67d9-p18-20261205.json",
@@ -262,7 +265,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired 2026-12-07 (survey-131d-w239). West matched; Start, L2, R2, North different (needs-fix f6s0.68.4). Not paired: Autorun, View, Heal lock, Hide Windows, Logout, Screenshot functions (no state readback; need screenshots). | survey-131d-w253 per-function probe driver ready (docs/runsheet-scripts/input-bindings-pad-survey-131d-w253.py): autorun by position, view by camera or capture, heal by status, hide by capture, logout by chat tail, screenshot by file stamp, Start and L2/R2 macro windows by capture.",
+   "state": "open: partly paired 2026-12-07 (survey-131d-w239). West matched; Start, L2, R2, North different (needs-fix f6s0.68.4). Not paired: Autorun, View, Heal lock, Hide Windows, Logout, Screenshot functions (no state readback; need screenshots). | survey-131d-w253 per-function probe driver ready (docs/runsheet-scripts/input-bindings-pad-survey-131d-w253.py): autorun by position, view by camera or capture, heal by status, hide by capture, logout by chat tail, screenshot by file stamp, Start and L2/R2 macro windows by capture. | survey-131d-w264: Not run in survey-131d-w264 (stopped at the part B fixture failure; needs the vpad reference launch).",
    "basis": "Stick, D-pad, dead-zone and vibration rows exist; button-to-function assignment has one different mapping row and no gap. Remapping lives in FFXiPadConfig.exe (scope exclusion) and hotplug is platform behaviour (scope exclusion).",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
@@ -283,12 +286,14 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired by survey-67d9-p20 2026-12-05. Scored: letters, minus and brackets assign; Space, Tab, Backspace, function keys, numpad keys, Home, Delete, PageUp and Enter ignored; modifiers stripped; bindings survive a Keyboard Size change (matched); slash differs (needs-fix f6s0.68.1). Unpaired: other punctuation (Kuluu key-drive has no ; = backslash quote backtick or Insert names), arrow keys, and the storage scope (per character or per install): no reference file changed after a bind, so the save point is not found. | survey-131d-w253 runsheet ready: docs/input-bindings-runsheet-survey-131d-w253-20261206.md part A and section A.5. Storage scope by content-hash diff across logouts with a no-bind control. Kuluu keybinds.json is one file per install. Kuluu key-drive lacks names for ; = backslash quote backtick Insert, so those keys run reference-only.",
+   "state": "open: partly paired by survey-67d9-p20 2026-12-05. Scored: letters, minus and brackets assign; Space, Tab, Backspace, function keys, numpad keys, Home, Delete, PageUp and Enter ignored; modifiers stripped; bindings survive a Keyboard Size change (matched); slash differs (needs-fix f6s0.68.1). Unpaired: other punctuation (Kuluu key-drive has no ; = backslash quote backtick or Insert names), arrow keys, and the storage scope (per character or per install): no reference file changed after a bind, so the save point is not found. | survey-131d-w253 runsheet ready: docs/input-bindings-runsheet-survey-131d-w253-20261206.md part A and section A.5. Storage scope by content-hash diff across logouts with a no-bind control. Kuluu keybinds.json is one file per install. Kuluu key-drive lacks names for ; = backslash quote backtick Insert, so those keys run reference-only. | survey-131d-w264: Commands row sweep paired 2026-12-06 (survey-131d-w264): End, F-keys, numpad, modifiers matched; slash and 7 differ; Right/Left paging differs. Storage scope still undecided (reference USER hashes unchanged after bind; shared USER dir blocks a clean logout diff). ; = backslash quote reference-only.",
    "basis": "Observed Key Assignment rows cover letters, digits, period and comma; Space, Tab, Backspace, function keys, numpad, modifiers and storage scope were not observed.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
     "input: Key Assignment: letters, minus and square brackets are assignable; Space, Tab, Backspace, function keys, numpad keys, Home, Delete, PageUp and Enter are ignored; Ctrl and Shift are stripped",
-    "input: Key Assignment: slash key is not assignable"
+    "input: Key Assignment: slash key is not assignable",
+    "input: Key Assignment: the digit 7 is not assignable",
+    "input: Key Assignment: Right and Left page the Commands list"
    ],
    "related_rows": [],
    "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json",
@@ -304,7 +309,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired 2026-12-07 (survey-131d-w239). Solo no-target sweep of 20 keys matched on menu and input mode; Tab target differs (undecided, fixture overlap). Not paired: F7-F12 with a party, Ctrl+arrows ground target, chat and camera effects of the swept keys. | survey-131d-w253 Tab rerun sheet ready (docs/runsheet-scripts/input-bindings-B-tab-survey-131d-w253.jsonl): other player 10 yalms off, reversed distances, and facing variants.",
+   "state": "open: partly paired 2026-12-07 (survey-131d-w239). Solo no-target sweep of 20 keys matched on menu and input mode; Tab target differs (undecided, fixture overlap). Not paired: F7-F12 with a party, Ctrl+arrows ground target, chat and camera effects of the swept keys. | survey-131d-w253 Tab rerun sheet ready (docs/runsheet-scripts/input-bindings-B-tab-survey-131d-w253.jsonl): other player 10 yalms off, reversed distances, and facing variants. | survey-131d-w264: Tab rerun survey-131d-w264 2026-12-06: Hare NO_MOVE did not hold, 10 yalm geometry not reached; row stays undecided with new first-pick and cycle evidence.",
    "basis": "Known fixed shortcuts (F1-F12, Ctrl/Alt letters, macro chords, reset chord) have rows; no static or observed enumeration of the full set exists.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [

@@ -541,9 +541,9 @@
    "scenario": "Tab with a monster 3 yalms away and a second player at the same spot selects the target",
    "status": "different",
    "bead": "kuluu-next-f6s0.68",
-   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json; docs/input-bindings-paired-observations-survey-131d-w264-20261206.json",
    "identity": "november-virtual-gamepad",
-   "reason": "Reference selected the Forest Hare; Kuluu selected the other player. Fixture overlap leaves the candidate rule unclear; rerun with the player 10 yalms away.",
+   "reason": "Reference selected the Forest Hare; Kuluu selected the other player. Fixture overlap leaves the candidate rule unclear; rerun with the player 10 yalms away. survey-131d-w264 2026-12-06: the Hare could not be pinned, so the 10 yalm geometry was not reached. At the shared spot the reference picked the other player first (w239: the Hare), then Hare 17186879 and Hare 17186880; Kuluu picked the other player, Hare 17186880 (skipping the Hare 2.3 yalms away), then the player. Neither client picked the nearest candidate first when none overlapped. Rule unresolved.",
    "reason_class": "undecided"
   },
   {
@@ -563,6 +563,53 @@
    "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json",
    "identity": "november-virtual-gamepad",
    "reason": "Reference: Start opens comyn, L2 the Ctrl macro bar, R2 the Alt macro bar, North nothing. Kuluu: North selects the log window, R2 opens chat, Start and L2 nothing.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment Commands list: Open Main Menu row binds, clears on a repeat press, moves on a conflict, and Default plus Yes restores it",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.68",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w264-20261206.json; xi-trial shared server, pair sv5ref1114/sv5nat1114, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 560c368c at 156a0fba0, survey-131d-w264 2026-12-06",
+   "identity": "november",
+   "reason": "Keyboard Size Full. g assigns at once, g again clears, g on the next row moves it, back on row 8 moves it back; Default then Yes restores [-] and [F]. Same on both."
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment Commands list: End, F2 to F12, Numpad 0 to 9, Numpad plus, minus and Enter are ignored; period and comma assign; Ctrl, Shift and Alt are stripped",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.68",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w264-20261206.json; xi-trial shared server, pair sv5ref1114/sv5nat1114, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 560c368c at 156a0fba0, survey-131d-w264 2026-12-06",
+   "identity": "november",
+   "reason": "One press per key on row 8, row read by frame crop. Both leave the row unchanged for End, F2-F4, F6-F12, Numpad0-4,6,7,9, Numpad+, -, Enter; both assign period and comma; Ctrl+G and Alt+G assign G and Shift+G clears a row holding G."
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment: a Commands key bound to Open Main Menu does not take effect in the same session",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.68",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w264-20261206.json; xi-trial shared server, pair sv5ref1114/sv5nat1114, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 560c368c at 156a0fba0, survey-131d-w264 2026-12-06",
+   "identity": "november",
+   "reason": "After binding G and closing Config, g opens no menu on either client. Limited to the same session; a relog was not run."
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment: the digit 7 is not assignable",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.68.6",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w264-20261206.json; xi-trial shared server, pair sv5ref1114/sv5nat1114, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 560c368c at 156a0fba0, survey-131d-w264 2026-12-06",
+   "identity": "november",
+   "reason": "Reference leaves the row unchanged on 7; Kuluu assigns [7].",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment: Right and Left page the Commands list",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.68.7",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w264-20261206.json; xi-trial shared server, pair sv5ref1114/sv5nat1114, ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 560c368c at 156a0fba0, survey-131d-w264 2026-12-06",
+   "identity": "november",
+   "reason": "Reference Right opens a second list (P Chat: /Party, T Chat: /Tell, Chat: /Linkshell) and Left returns; Kuluu leaves the list unchanged.",
    "reason_class": "needs-fix"
   }
  ]

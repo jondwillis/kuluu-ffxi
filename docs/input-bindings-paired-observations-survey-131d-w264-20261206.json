@@ -1,0 +1,33 @@
+{
+ "survey": "survey-131d-w264",
+ "date": "2026-12-06",
+ "bead": "kuluu-next-f6s0.68",
+ "identity": "xi-trial shared server, pair sv5ref1114 (Surveyfivr, reference) and sv5nat1114 (Surveyfivn, Kuluu), reference pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 560c368c built at HEAD 156a0fba0, Keyboard Size Full on both, West Ronfaure. Artifacts in build/survey-131d-w264 (not committed).",
+ "navigation": "Reference menus remember cursor and page and expose no row text, so the mirrored menu_goto of the w253 sheet failed. Working path: open with numpad minus (the Commands menu), numpad minus pages to page 2, Down x6 Config, Enter, Enter lands on Misc. 2, Down to Key Assignment, Right Commands, Enter, Down x8. Kuluu: menu_goto Status (reset), minus pages, menu_goto Config reset=false, Misc. 2, Down x5 on a fresh page only.",
+ "A_commands_list_row8": {
+  "bind_clear_conflict": "matched. g assigns [G] at once, g again clears, again assigns; g on row 9 moves G there and clears row 8; back on row 8 moves it back. Same on both.",
+  "default_restore": "matched. Default then Yes returns row 8 to [-] and row 9 to [F] on the reference; Kuluu keybinds.json returns to {preset: Standard}. The prompt opens on No on both; Left selects Yes.",
+  "bound_key_in_session": "matched (limited). After binding G to Open Main Menu and closing Config, g opens nothing on either client, and the old minus key still opens the menu on both under Compact 2. Under Full the reference opens the menu only on numpad minus (main-row minus does nothing), Kuluu opens on both. Whether the reference applies the table after a relog was not run.",
+  "key_sweep": {
+   "ignored_both": "End, F2 to F4, F6 to F12, Numpad 0 to 4, 6, 7, 9, Numpad+, Numpad-, Numpad Enter",
+   "assign_both": "period, comma, g; Ctrl+G and Alt+G assign G, Shift+G on a row holding G clears it (modifiers stripped)",
+   "slash": "reference ignores, Kuluu assigns [/] (row input: slash key is not assignable)",
+   "digit_7": "reference ignores, Kuluu assigns [7] (new needs-fix kuluu-next-f6s0.68.6)",
+   "reference_only_punctuation": "; = backslash quote assign on the reference; backtick and Insert unreadable in the frame. Kuluu key-drive has no names for them, so not paired.",
+   "arrows": "Right pages the reference Commands list to a second list (P Chat: /Party, T Chat: /Tell, Chat: /Linkshell); Left pages back. Kuluu leaves the list unchanged (new needs-fix kuluu-next-f6s0.68.7)."
+  },
+  "storage_scope": {
+   "kuluu": "keybinds.json is written at the moment of the bind (main_menu KeyG, select_window null) in one file in the shared config directory, per install. Not tested across characters.",
+   "reference": "Not decided. Hashes of USER and SYS under the game install were identical for the reference character directory (USER/11) before and after a bind plus Config close. The reference game install USER directory is shared by every reference client on the host, so a logout hash cycle with a control needs an isolated host. Not run."
+  }
+ },
+ "B_tab": {
+  "fixture": "Forest Hare 17186879 via !mobhere plus setPos; the NO_MOVE mob mod did not hold it on this build: the Hare walked 2 to 20 yalms in 10 to 20 s, so the 10 yalm geometry of part B could not be held.",
+  "B1_overlap_player_hare_2_3_yalms": "reference: Tab 1 other player (id 18, 0 yalms), Tab 2 Hare 17186879, Tab 3 Hare 17186880, Shift+Tab back to 17186879. Kuluu: Tab 1 other player (id 17), Tab 2 Hare 17186880 (skips the Hare at 2.3 yalms), Tab 3 other player, Shift+Tab player.",
+  "B2_player_10_yalms": "Kuluu actor, hares about 5 and 28 yalms: Tab 1 Hare 17186880, Tab 2 17186879, Tab 3 17186880. Reference actor, player 10.3, hares 16.9, 18.6, 26.5: Tab 1 Hare 17186880, Tab 2 17186879, Tab 3 17186880. Geometry differed between sides, so no match is claimed.",
+  "reading": "w239 saw the reference pick the Hare first at the shared spot; today it picked the other player first. The first pick is not stable under overlap on the reference, and neither client picks the nearest candidate first when none overlaps. The row stays undecided."
+ },
+ "C_subtarget": "Not run. Stopped at the part B fixture failure.",
+ "D_pad": "Not run. The patched virtual-gamepad reference needs a separate launch (build/reference-vpad-p3ap).",
+ "cleanup": "Hare unkillable and NO_MOVE reset, both clients /shutdown, PIDs 51078 (reference) and 45083 (Kuluu) confirmed gone, leases and host reservation released."
+}
