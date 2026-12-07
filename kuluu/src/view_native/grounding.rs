@@ -7,7 +7,8 @@ pub struct GroundingFailed {
     pub wire_position: Vec3,
 }
 
-/// Interior handoff readiness after the main collision set matches the current zone.
+/// Interior handoff readiness after the main collision set matches the current zone. A shell box
+/// that covers open street holds no placement once the zone-in seed has been applied.
 pub(crate) fn fresh_placement_geometry_ready(
     collision: &kuluu_render::dat_mzb::MzbCollisionGeometry,
     in_flight: &kuluu_render::dat_mzb::LoadMzbInFlight,
@@ -20,7 +21,7 @@ pub(crate) fn fresh_placement_geometry_ready(
     let Some(interiors) = interiors else {
         return true;
     };
-    !interiors.unloaded_interior_at([wire_position.x, wire_position.z, wire_position.y])
+    !interiors.interior_swap_pending_at([wire_position.x, wire_position.z, wire_position.y])
         && interiors.active().is_none_or(|id| {
             collision
                 .block(kuluu_render::dat_mzb::ZONE_SLOT_SUB_AREA)
@@ -474,5 +475,57 @@ mod tests {
             app.world().get::<Transform>(door).unwrap().translation.y,
             TEST_FLOOR_HEIGHT
         );
+    }
+
+    /// A shell box can cover open street. After the zone-in seed says "no sub-area", no swap can
+    /// arrive without a trigger crossing, so the walk-in placement must not wait for one.
+    #[test]
+    fn placement_inside_a_shell_box_proceeds_once_the_zone_in_seed_is_applied() {
+        use bevy::ecs::system::RunSystemOnce;
+        use kuluu_render::dat_mzb::{
+            LoadMzbInFlight, LoadMzbRequest, ZoneAreaMap, ZoneChunkLightMap,
+        };
+        use kuluu_render::sub_area_activation::{
+            drive_sub_area_activation, SetSubArea, SubAreaActivation, SubAreaChanged,
+        };
+        let (mut app, _door) =
+            remote_app(floors(&[(0.0, 4.0, TEST_UPPER_FLOOR)]), EntityKind::Other);
+        app.add_message::<SetSubArea>()
+            .add_message::<SubAreaChanged>()
+            .add_message::<LoadMzbRequest>()
+            .init_resource::<ZoneAreaMap>()
+            .init_resource::<ZoneChunkLightMap>()
+            .init_resource::<kuluu_render::dat_mmb::MmbLoadQueue>()
+            .init_resource::<LoadMzbInFlight>()
+            .insert_resource(boarding_activation());
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.zone_id = Some(BOARDING_ZONE);
+            scene.snapshot.self_pos.pos = kuluu_snapshot::Vec3 {
+                x: BOARDING_POSITION.x,
+                y: -BOARDING_POSITION.z,
+                z: -BOARDING_POSITION.y,
+            };
+            scene.snapshot.sub_area = Some(kuluu_render::sub_area_activation::NO_SUB_AREA);
+        }
+        let placement_ready = |app: &App| {
+            let world = app.world();
+            let position = world.resource::<SceneState>().snapshot.self_pos.pos;
+            fresh_placement_geometry_ready(
+                world.resource::<MzbCollisionGeometry>(),
+                world.resource::<LoadMzbInFlight>(),
+                Some(world.resource::<SubAreaActivation>()),
+                Vec3::new(position.x, position.y, position.z),
+            )
+        };
+        assert!(
+            !placement_ready(&app),
+            "the zone-in seed is not applied yet"
+        );
+        app.world_mut()
+            .run_system_once(drive_sub_area_activation)
+            .unwrap();
+        assert_eq!(app.world().resource::<SubAreaActivation>().active(), None);
+        assert!(placement_ready(&app), "no interior swap can arrive");
     }
 }
