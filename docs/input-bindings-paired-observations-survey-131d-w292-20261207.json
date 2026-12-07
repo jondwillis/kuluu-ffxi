@@ -1,0 +1,39 @@
+{
+ "survey": "survey-131d-w292",
+ "date": "2026-12-07",
+ "bead": "kuluu-next-f6s0.68",
+ "identity": "Local synthetic slot 2 (ephemeral server). Pair xsjwref1102 Shadecheck (reference, charid 7, pinned reference from run-reference.py, game 30261102_0) and xsjwnat1102 Shadenative (Kuluu, charid 8, target/debug/kuluu at main dc9513a09), both RNG 99 by !changejob, West Ronfaure, Compact 2 on both. Reference control port 54392, Kuluu key-drive 59392. Scratch build/survey-131d-w292 (not committed). Host MacBookPro.lan.",
+ "fixture": "Shortbow 17152 and Wooden Arrow 17318 x99 on both, /equip range and ammo. Forest Funguar 17187113 with NO_MOVE, NO_AGGRO, NO_DESPAWN, IDLE_DESPAWN 0 and setUnkillable (three GM exec lines; without NO_DESPAWN it vanished within seconds and Kuluu listed it only right after a respawn). !pos takes x y z zone [player], not a rotation. Tab spot P = LSB (-416.7, -48, 346.3) with Funguar 3.5 yalms away at (-414.1, 348.6) in view (pos B) or (-419.3, 344) behind (pos A). Wandering Scarab Beetle, Forest Hare and Wild Rabbit sit in range and join the candidates.",
+ "rows": {
+  "ranged_attack_u_control": {
+   "setup": "Reference only, one session: Funguar targeted 3 yalms in front, Compact 2, bow and arrows equipped, U bound on this character.",
+   "result": "Ctrl+A fired: player.status 1 (engaged) and auto-attack lines. U while engaged: no ranged line, no arrow line (2 presses, 5 s watch). /attackoff (status 0), then U: no line. /ra <t> then fired: \"Shadecheck's ranged attack hits the Forest Funguar for 33 points of damage.\" and an archery skill line. The reference U bind therefore does nothing in a session where Ctrl+A works; w290 match on 'no effect in either client' stands. Kuluu has no consumer of ranged_attack, so Kuluu also does nothing.",
+   "captures": "build/survey-131d-w292/cap/u_engaged_both.png"
+  },
+  "tab_other_player_10_yalms": {
+   "setup": "Actor at P, other player 9.5 yalms east, Funguar 3.5 yalms in view. Reference Escape x2 does not clear the target, so the reference first press starts from the previous target (Scarab Beetle here). Kuluu starts with no target.",
+   "reference": "Tab x4 then Shift+Tab: Forest Funguar, Forest Hare, Shadenative, Scarab Beetle, then Shadenative (a cycle over 4 candidates including a Hare 18+ yalms away; the Funguar at 3.5 is first from Scarab).",
+   "kuluu": "Tab x4 then Shift+Tab: Shadecheck (player 9.5), Forest Funguar, Shadecheck, Forest Funguar, Forest Funguar (Shift+Tab did not go back). Two candidates only; Scarab Beetle and Hare in range never selected. First pick is the player at 9.5 although the Funguar is at 3.5 in view.",
+   "result": "differs: candidate set (4 against 2), first pick, and no reverse step in Kuluu"
+  },
+  "tab_other_player_3_funguar_10": {
+   "setup": "Actor at P, other player 3.0 yalms east, Funguar 9.9 yalms in view.",
+   "reference": "Tab x4, Shift+Tab (start from the other player): Scarab Beetle (7.6), Forest Funguar (9.9), Wild Rabbit, Scarab Beetle, then Wild Rabbit. The other player at 3.0 was not in the four steps.",
+   "kuluu": "Tab x4, Shift+Tab: Shadecheck (3.0), Scarab Beetle, Shadecheck, Scarab Beetle, Scarab Beetle. The Funguar at 9.9 was never selected.",
+   "result": "differs: reference cycles through monsters out to the Funguar and beyond; Kuluu cycles player and one monster only"
+  },
+  "tab_same_spot_funguar_front_and_behind": {
+   "setup": "Both players at P, Funguar 3.5 yalms behind (pos A) then in front (pos B).",
+   "reference": "Pos A (behind): Shadenative, Scarab Beetle, repeated (2-cycle, Funguar never picked). Pos B (front): Shadenative, Forest Funguar, Scarab Beetle, Shadenative.",
+   "kuluu": "Pos A: Shadecheck, a mob id 17187491 (id lookup unreliable), Shadecheck, Scarab Beetle. Pos B: Shadecheck, Forest Funguar, Shadecheck, Forest Funguar.",
+   "result": "Both clients take the facing into account (a monster behind the actor is skipped, in front it joins the cycle) and both pick the other player first from no target at the same spot. Candidate set beyond that differs, as above."
+  },
+  "fkeys_f7_f12_no_party": {
+   "setup": "Party could not be formed (second /pcmd add: 'You cannot invite that person at this time'; first invite expired). F2, F7 to F12 pressed on both, Escape between.",
+   "result": "Not scored. Readback was unreliable: reference reference_target.py id and name lag one press apart; Kuluu target went to null for F7, F9 to F12. Kept in the gap state as unpaired."
+  },
+  "gamepad_heal": {
+   "result": "Not run (the vpad reference build needs a relaunch; budget). Stays in the gamepad gap state."
+  }
+ }
+}
