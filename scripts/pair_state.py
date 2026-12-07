@@ -7,8 +7,12 @@ Both sides map into one schema, so one path reads the same on each:
   config    {"option name": value}                                  selected option values
   menu_stack {"depth", "levels": [{"title","row","label","length"}], "top": level|None}  bottom to top
   cursor    {"title", "row", "label"}  the top level, or the all-None row when no menu is open
-  env       {"wind": {"a", "b", "a_f", "b_f", "saved": {"active", "a", "b"}}}  reference; Kuluu has "not_modelled" in a and b
-  actors    [{"index", "flags", "event_bit"}]  reference, loaded slots; Kuluu rows carry flags "not_modelled"
+  env       {"wind": {"a", "b", "a_f", "b_f", "saved": {"active", "a", "b"}},
+             "weather": {"tag", "weather", "weight", "objects", "server": {"weather", "tag", "offset", "pending", "pending_weather"}}}
+            reference; Kuluu has "not_modelled" in every wind field and every event weather field,
+            and "not_exposed" in the server fields (it applies 0x057 but no query reports it)
+  actors    [{"index", "flags", "event_bit", "words", "floor_snap_hold"}]  reference, loaded slots;
+            Kuluu rows carry "not_modelled" in every flag field
   recasts   {"spells": [{"id","remaining_seconds"}], "abilities": [...]}  running timers, sorted by id
 
 The reference menu_stack comes from reference_menu.py, which owns the window-manager addresses and
@@ -339,17 +343,19 @@ def ref_sun_screen(call, pin=None):
 
 
 def ref_env(call, pin=None):
-    """The scene wind pair and the event save slot read through reference_readback.
+    """The scene wind pair, its event save slot and the weather, read through reference_readback.
 
-    Fails closed: an unknown pin, a missing runtime stamp or a code-signature mismatch raises
-    SceneUnavailable.
+    Two `lua` calls: wind, then weather. Fails closed: an unknown pin, a missing runtime stamp or a
+    code-signature mismatch in either reading raises SceneUnavailable.
     """
     import reference_readback as rb
     try:
         pin = pin or _default_pin()
-        return {"wind": rb.wind_of(call("lua", {"code": rb.build_wind_code(pin)}), pin)}
+        wind = rb.wind_of(call("lua", {"code": rb.build_wind_code(pin)}), pin)
+        weather = rb.weather_of(call("lua", {"code": rb.build_weather_code(pin)}), pin)
+        return {"wind": wind, "weather": weather}
     except (rb.ReadbackError, OSError, KeyError, ValueError, TypeError) as err:
-        raise SceneUnavailable(f"reference wind readback failed: {err}") from err
+        raise SceneUnavailable(f"reference env readback failed: {err}") from err
 
 
 def ref_actors(call, pin=None):
@@ -472,25 +478,37 @@ def kuluu_sun_screen(query):
 
 
 NOT_MODELLED = "not_modelled"
+# Kuluu holds the state, but no key-drive query reports it, so a pair cannot read it yet.
+NOT_EXPOSED = "not_exposed"
 TARGET_INDEX_MASK = 0xFFF
 
 
 def kuluu_env(query):
-    """Kuluu holds no scene wind state. Every wind field reads the explicit not_modelled marker."""
+    """Explicit markers for the scene wind and weather fields.
+
+    Kuluu holds no scene wind state, and its event VM steps over opcode 0xAE sub 0, so the wind and
+    the event weather fields read not_modelled. Kuluu applies the server weather of packet 0x057, but
+    no key-drive query reports it, so the server fields read not_exposed.
+    """
     return {"wind": {"a": NOT_MODELLED, "b": NOT_MODELLED, "a_f": NOT_MODELLED, "b_f": NOT_MODELLED,
-                     "saved": {"active": NOT_MODELLED, "a": NOT_MODELLED, "b": NOT_MODELLED}}}
+                     "saved": {"active": NOT_MODELLED, "a": NOT_MODELLED, "b": NOT_MODELLED}},
+            "weather": {"tag": NOT_MODELLED, "weather": NOT_MODELLED, "weight": NOT_MODELLED,
+                        "objects": NOT_MODELLED,
+                        "server": {"weather": NOT_EXPOSED, "tag": NOT_EXPOSED, "offset": NOT_EXPOSED,
+                                   "pending": NOT_EXPOSED, "pending_weather": NOT_EXPOSED}}}
 
 
 def kuluu_actors(query):
     """One row per Kuluu entity, indexed by the target index (low 12 bits of the id), with flags not_modelled.
 
-    Kuluu holds no actor flag word, so the event render-flag opcodes leave no state to read.
+    Kuluu holds no actor flag words, so the event actor-flag opcodes leave no state to read.
     """
     rows = []
     for e in kuluu_entities(query):
         eid = e.get("id")
         index = eid & TARGET_INDEX_MASK if isinstance(eid, int) and not isinstance(eid, bool) else None
-        rows.append({"index": index, "flags": NOT_MODELLED, "event_bit": NOT_MODELLED})
+        rows.append({"index": index, "flags": NOT_MODELLED, "event_bit": NOT_MODELLED,
+                     "words": NOT_MODELLED, "floor_snap_hold": NOT_MODELLED})
     return sorted(rows, key=lambda r: (r["index"] is None, r["index"] or 0))
 
 

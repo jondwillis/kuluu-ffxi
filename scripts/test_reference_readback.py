@@ -296,6 +296,11 @@ def flags_reply(slots, sig=None):
     return {"sig": sig or [w for _, w in PIN["actors"]["signature"]], "slots": slots}
 
 
+def slot(index, flags=0, w124=0, w128=0, w12c=0):
+    """One ACTOR_FLAGS_TEMPLATE row: the index, then the words at +0x120, +0x124, +0x128 and +0x12C."""
+    return [index, flags, w124, w128, w12c]
+
+
 class ActorFlagsTest(unittest.TestCase):
     def test_template_reads_only_and_lists_requested_slots(self):
         code = rb.build_actor_flags_code(PIN, [3, 0x1A])
@@ -315,20 +320,36 @@ class ActorFlagsTest(unittest.TestCase):
                 rb.build_actor_flags_code(PIN, bad)
 
     def test_rows_sorted_with_event_bit(self):
-        out = rb.actor_flags_of(flags_reply([[9, 0x200010], [2, 0x10]]), PIN)
-        self.assertEqual(out, [{"index": 2, "flags": 0x10, "event_bit": False},
-                               {"index": 9, "flags": 0x200010, "event_bit": True}])
+        out = rb.actor_flags_of(flags_reply([slot(9, 0x200010), slot(2, 0x10)]), PIN)
+        self.assertEqual([(r["index"], r["flags"], r["event_bit"]) for r in out],
+                         [(2, 0x10, False), (9, 0x200010, True)])
+
+    def test_template_reads_every_flag_word(self):
+        code = rb.build_actor_flags_code(PIN, [1])
+        self.assertIn(", ".join(str(w) for w in PIN["actors"]["words"]), code)
+
+    def test_words_and_floor_snap_hold(self):
+        row = rb.actor_flags_of(flags_reply([slot(5, w12c=0x4000000)]), PIN)[0]
+        self.assertEqual(row["words"], {"0x120": 0, "0x124": 0, "0x128": 0, "0x12c": 0x4000000})
+        self.assertFalse(row["floor_snap_hold"])
+        for kwargs in ({"flags": 0x200000}, {"flags": 0x100000}, {"w128": 0x4000}):
+            row = rb.actor_flags_of(flags_reply([slot(5, **kwargs)]), PIN)[0]
+            self.assertTrue(row["floor_snap_hold"], kwargs)
+        row = rb.actor_flags_of(flags_reply([slot(5, 0x80000, w128=1)]), PIN)[0]
+        self.assertFalse(row["floor_snap_hold"])
 
     def test_signature_mismatch_and_bad_shape_fail_closed(self):
         with self.assertRaises(rb.ReadbackError):
             rb.actor_flags_of(flags_reply([], sig=[1, 2, 3, 4]), PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.actor_flags_of(flags_reply([[1, 0x200000]]), PIN)
         with self.assertRaises(rb.ReadbackError):
             rb.actor_flags_of(flags_reply([[1]]), PIN)
         with self.assertRaises(rb.ReadbackError):
             rb.actor_flags_of({"sig": []}, PIN)
 
     def test_over_control_port(self):
-        port, seen = serve(lambda code: json.dumps(flags_reply([[7, 0x200000]])))
+        port, seen = serve(lambda code: json.dumps(flags_reply([slot(7, 0x200000)])))
         out = rb.read_actor_flags(rb.Control(port), PIN, [7])
         self.assertTrue(out[0]["event_bit"])
         self.assertEqual(len(seen), 1)
@@ -338,6 +359,88 @@ class ActorFlagsTest(unittest.TestCase):
         if word is None:
             self.skipTest("pinned unpacked image not generated")
         for addr, expected in PIN["actors"]["signature"]:
+            self.assertEqual(word(addr), expected, f"{addr:#x}")
+
+
+TAGS = ["fine", "suny", "clod", "mist", "dryw", "heat", "rain", "squl", "dust", "sand",
+        "wind", "stom", "snow", "bliz", "thdr", "bolt", "aura", "ligt", "fogd", "dark"]
+
+
+def tag_word(name):
+    return int.from_bytes(name.encode(), "little")
+
+
+def weather_reply(objects=None, server=(13, 7, 0, 13), env=True, sig=None):
+    """A WEATHER_TEMPLATE reply with a synthetic 20-entry tag table."""
+    reply = {"sig": sig or [w for _, w in PIN["weather"]["signature"]], "server": list(server),
+             "tags": [tag_word(n) for n in TAGS],
+             "objects": objects if objects is not None else [[tag_word("bliz"), 0, 25200, 1.0]]}
+    if env:
+        reply["env"] = 1
+    return reply
+
+
+class WeatherTest(unittest.TestCase):
+    def test_template_reads_only_and_names_every_signature_address(self):
+        code = rb.build_weather_code(PIN)
+        self.assertNotIn("@", code)
+        for addr, _ in PIN["weather"]["signature"]:
+            self.assertIn(str(addr), code)
+        for word in ("write_", "alloc", "ffi."):
+            self.assertNotIn(word, code)
+
+    def test_newest_object_and_server_globals(self):
+        out = rb.weather_of(weather_reply(), PIN)
+        self.assertEqual((out["tag"], out["weather"], out["weight"]), ("bliz", 13, 1.0))
+        self.assertEqual(out["server"], {"weather": 13, "tag": "bliz", "offset": 7, "pending": False,
+                                         "pending_weather": 13})
+
+    def test_event_change_shows_as_newest_tag_against_server_weather(self):
+        objects = [[tag_word("fogd"), 9000, 36000, 0.75], [tag_word("bliz"), 0, 25200, 0.25]]
+        out = rb.weather_of(json.dumps(weather_reply(objects)), PIN)
+        self.assertEqual((out["tag"], out["weather"]), ("fogd", 18))
+        self.assertEqual(out["server"]["tag"], "bliz")
+        self.assertEqual([o["tag"] for o in out["objects"]], ["fogd", "bliz"])
+        self.assertEqual(out["objects"][0], {"tag": "fogd", "weather": 18, "remaining": 9000,
+                                             "duration": 36000, "weight": 0.75})
+
+    def test_dict_form_lists_empty_list_and_unknown_tag(self):
+        reply = weather_reply(objects={})
+        reply["tags"] = {str(i + 1): w for i, w in enumerate(reply["tags"])}
+        out = rb.weather_of(reply, PIN)
+        self.assertEqual((out["tag"], out["weather"], out["weight"], out["objects"]), (None, None, None, []))
+        self.assertEqual(out["server"]["tag"], "bliz")
+        out = rb.weather_of(weather_reply([[tag_word("zzzz"), 0, 0, 1.0]], server=(99, 0, 1, 2)), PIN)
+        self.assertEqual((out["tag"], out["weather"]), ("zzzz", None))
+        self.assertIsNone(out["server"]["tag"])
+        self.assertTrue(out["server"]["pending"])
+
+    def test_signature_mismatch_and_bad_shape_fail_closed(self):
+        bad = weather_reply()
+        bad["sig"] = [0] + bad["sig"][1:]
+        with self.assertRaises(rb.ReadbackError):
+            rb.weather_of(bad, PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.weather_of(weather_reply(env=False), PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.weather_of(weather_reply(objects=[[1, 2]]), PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.weather_of(weather_reply(server=(1, 2)), PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.weather_of({"sig": []}, PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.build_weather_code({k: v for k, v in PIN.items() if k != "weather"})
+
+    def test_over_control_port(self):
+        port, seen = serve(lambda code: json.dumps(weather_reply()))
+        self.assertEqual(rb.read_weather(rb.Control(port), PIN)["tag"], "bliz")
+        self.assertEqual(len(seen), 1)
+
+    def test_signature_words_match_the_pinned_image(self):
+        word = image_word_reader()
+        if word is None:
+            self.skipTest("pinned unpacked image not generated")
+        for addr, expected in PIN["weather"]["signature"]:
             self.assertEqual(word(addr), expected, f"{addr:#x}")
 
 
