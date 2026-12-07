@@ -637,7 +637,7 @@
     "activities: Chocobo Racing: two-item cup Trade to Michaela starts event 404 greeting and choice menu (synthetic provider)"
    ],
    "resolution_reason": "survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Michaela 17064140 events 404/405 contain no 0xB4 or 0xBF instruction; generic event dialogue; fixture michaela-talk-404-405.",
-   "needs": "kuluu-next-f6s0.27.19.3",
+   "needs": "kuluu-next-f6s0.27.19.4",
    "blocker_note": "Second Trade works in the reference without rezone (fixture is fine). Kuluu falls after the event and gets no reply to a second Trade: kuluu-next-f6s0.27.19.3. Kuluu 405 text not yet seen after a rezone-free second Trade",
    "bundle": "kuluu-next-j5tt"
   },
