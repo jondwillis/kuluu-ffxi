@@ -702,6 +702,19 @@
    "needs": [
     "kuluu-next-n2df.21"
    ]
+  },
+  {
+   "scenario": "Untargeted idle player attacked by a monster: target switches to the attacker (Auto-target OFF)",
+   "status": "different",
+   "bead": "kuluu-next-n2df.21",
+   "reason_class": "needs-fix",
+   "reason": "Untargeted idle player, no target before the spawn. /autotarget off was sent by chat to the tested client (no Config readback on either client). One Synmob (Cirdas Caverns, model 379) spawned beside the player and attacked it (\"The Synmob misses <player>\"); the other player waited in another zone. Reference (survey-131d-w322 run): the Target box shows Synmob from about 4 s after the spawn to the end of 25 s, so the switch does not depend on Auto-target. Kuluu (this run): no Target box in any frame and world_input target.id stays null for the whole run while the mob attacks (state log tgt.log). Same difference as the Auto-target ON row: the reference target follows the attacker, Kuluu keeps none.",
+   "family": "targeting",
+   "identity": "november",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | frames build/survey-131d-w324/f/tgt_koff (t_before, t0, t2, t5, t8, t12, t20, Kuluu) and build/survey-131d-w322/f/tgt_roff (reference), state log tgt.log in each; local slot 0 synthetic provider, survey-131d-w324 2026-12-07",
+   "needs": [
+    "kuluu-next-n2df.21"
+   ]
   }
  ]
 }
