@@ -285,3 +285,54 @@ Measurement:
 5. Also record the own actor's entity row at 100 ms steps between `T0` and `T1` (reference `--actor-flags` plus entity readback; Kuluu `state --scene`). The wait should hold until the actor's motion ends in both.
 6. Repeat 3 times per client. A divergence needs a mean gap over 0.3 s (9 frames at 30 fps) and a spread under 0.1 s.
 - Alternate bare-`!cs` witness (no menu choice): zone 144 event 32000 (master block). Use `!cs 32000` and measure from the command stamp to the first text page.
+
+## Synthetic or param-gated witnesses (w280)
+
+Author: survey-131d-w280, 2026-12-06. File research only. No client, server or lease was used.
+Question: can the synthetic provider or a local-server Lua overlay make both clients run an event that executes `0x91`, `0x60` subs 0 and 1, `0xAE` sub 2, `0xA8` sub 1 or `0x74`? Also `0x60` sub 2, `0xAE` sub 0 and `0xA8` sub 0.
+
+### What a server can and cannot supply
+
+- The event VM runs script bytes from the zone event DAT. The server sends only an event number and parameters: s2c `0x032` (event number, `EventPara`, mode) and `0x034` (the same plus eight parameter words).
+- The provider kinds `event-overlay`, `packet-injection` and `packet-rewrite` (`scripts/synthetic-provider/registry.json`) start an original event id with chosen parameters. None of them carries script bytes.
+- Both clients look the event up in the DAT block table by id. An id with no block starts nothing.
+- Route (a), a server-supplied script, does not exist for either client.
+
+### Route (b): param-gated branches
+
+The scanner walked each event entry, but it missed three kinds of branch. This check adds them.
+
+- `0x82` range-rect miss: the jump target is the u16 at +5. A hit or a miss depends on the player position, so `!pos` can choose the arm.
+- `0x9D` sub 7 indexed call: the table is at +2 and the index is a work operand. A parameter can select the entry.
+- Both arms of every `0x01 0x02 0x1A 0x3E 0x44` jump were already followed.
+- Method: the w245 `scan.py` walk plus these targets. The `0x9D` sub 7 table was read for 0 and for 12 entries. Scratch `build/survey-131d-w245/` (not committed).
+- Result: the extension adds no use of any gap opcode in either run. It found no use of `0x91`, `0x74`, `0x60` subs 0 and 1, `0xAE` sub 2 or `0xA8` sub 1. The shipped events hold 8 `0x82` uses and 16 `0x9D` sub 7 uses, so the extension did walk new arms.
+- The only `0x91` hits come from three event entries that stop on an unknown opcode (zone 37 event 1032, zone 70 events 488 and 497). The byte `0x91` sits in a table of 16-bit pointers there, with sub bytes 128 and 28. It is data decoded as code, not a use.
+- Thirteen non-zone DATs parse as event tables. They hold none of these opcodes.
+- 261 entries do not decode (235 run past the data end, 26 hit an unknown opcode). Their decoded part holds none of these opcodes either, apart from the three false hits above.
+- So no `!cs id p0 p1 ...` value and no `0x034` parameter byte reaches these opcodes. A parameter changes which existing branch runs. It cannot add an opcode.
+
+### Per branch
+
+| Branch | Route | Setup |
+| --- | --- | --- |
+| `0x91` speed base | Not reachable without asset edits | No event in `30261102_0` reaches it. The server cannot add one. |
+| `0x60` sub 0 | Not reachable without asset edits | Same. Only sub 2 appears in shipped events. |
+| `0x60` sub 1 | Not reachable without asset edits | Same. |
+| `0x60` sub 2 | Real event, no synthetic needed | Zone 51 event 518 (lead `0x10332de`, op 14 of 145). Alternate zone 280 event 1087. See witness 12 above. |
+| `0xAE` sub 0 weather | Real event, no synthetic needed | Zone 17 event 32001 (master), bare `!cs 32001`, op 476 of 516. Faster: zone 210 event 191, op 3 of 83, weather 1. See witness 2. Unpaired only because nobody has run the pair. |
+| `0xAE` sub 2 name colour reset | Not reachable without asset edits | No use. Sub 1 (zone 237 event 923) sets the colour but never resets it. |
+| `0xA8` sub 1 reset without opening | Not reachable without asset edits | No use. Sub 0 resets a mark (zone 111 event 516, bare `!cs 516`; marks first, see w274). |
+| `0x74` render set | Not reachable without asset edits | No use. |
+
+### Route (c): a patched event DAT outside Git
+
+- Both launchers accept an install path: `run-client.py --game` and `run-reference.py --game` (the reference check requires matching DLLs, not matching event DATs).
+- A scratch copy of `build/game-installs/30261102_0` with one patched zone event block would make both clients run the same synthetic bytes. The patch could be one event in a zone with a simple entry.
+- This is an asset edit. No patched file or byte dump may enter Git. It runs the handler only, with bytes no game ever ran. It cannot show what the shipped game does.
+- Whether the reference accepts a patched DAT (file hash checks, DAT cache) is not tested. Do not start it without the user decision on excluding these opcodes.
+- Recommended: leave the five branches open as "no shipped use". Score them by handler reading, or exclude them from the census, as the "No reachable witness" section above says.
+
+### Census blockers
+
+`blocker_note` is set on the gaps that name these opcodes: npc (render flags with `0x74`), npc (motion setters with `0x91` and `0xAE` sub 2), world-render (`0x60` subs 0 and 1), map (`0xA8` sub 1).

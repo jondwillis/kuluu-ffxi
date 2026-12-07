@@ -1297,7 +1297,7 @@
    },
    "feature_id": "npc.event-actor-render-flags-blink-speech-fr-97b7e4",
    "needs": "kuluu-next-f6s0.67.7",
-   "blocker_note": "Event 60 shows no visible change; the actor flag word readout is kuluu-next-f6s0.67.7."
+   "blocker_note": "0x74 has no use in any shipped event (w245 scan, w280 extension with 0x82 miss and 0x9D sub 7 targets). A server cannot supply script bytes, so no synthetic or param-gated witness exists. Only a patched event DAT outside Git could run it; that needs a user decision. docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md section w280."
   },
   {
    "family": "npc",
@@ -1319,7 +1319,8 @@
    },
    "feature_id": "npc.event-actor-motion-and-orientation-sette-369c52",
    "json:scorecard_rows": "[\"npc: Event actor motion setters (event opcode 0xD3): Ru'Lude Gardens event 10098 after a clean login\"]",
-   "needs": "kuluu-next-f6s0.67.1"
+   "needs": "kuluu-next-f6s0.67.1",
+   "blocker_note": "0x91 and 0xAE sub 2 have no use in any shipped event (w245 scan, w280 extension). Event parameters only select existing branches. No synthetic provider route; only a patched event DAT outside Git could run them, which needs a user decision. 0xD3, 0xD8 and 0xAE subs 1, 3 to 8 have real witnesses. docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md section w280."
   },
   {
    "family": "npc",

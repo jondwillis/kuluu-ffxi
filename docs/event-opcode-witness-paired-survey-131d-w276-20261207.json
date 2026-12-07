@@ -1,0 +1,31 @@
+{
+ "actor": "survey-131d-w276",
+ "date": "2026-12-07",
+ "label": "LSB-produced behaviour via bare !cs (no synthetic provider rows)",
+ "identity": {
+  "reference": "reference pin 4cb22de, baseline profile, game 30261102_0, control port 54376 (no --fps-cap option; baseline 30 FPS pacing)",
+  "kuluu": "target/debug/kuluu rebuilt 2026-12-06 21:3x at f8f08623a, baseline menu profile, --fps-cap 60",
+  "server": "local lock server slot 2 (released); characters Shadecheck (reference) and Shadenative (Kuluu)"
+ },
+ "setup_incident": "Reference first launched on default control port 54300 which another worker's reference already held; the first launch could not listen, so about 12 commands (!addallmaps, !zone 111 four times, map-menu keys) went to that other worker's client (char Surveyref). Relaunched on leased port 54376; killed own PIDs; cleared own stale accounts_sessions row.",
+ "scenarios": [
+  {
+   "opcode": "0xA8",
+   "setup": "Zone 111 after !addallmaps. Marks A, B, C placed in map marker slots 0-2 on both clients (Map > Markers > slot > Markers row > accept position > type name > Enter). Marker list captured, !cs 516 sent to both, event ended, list captured again.",
+   "reference": "Before: slots 0-2 A, B, C. After !cs 516: A, B, C still named, icons not dimmed. The player menu stayed closed for about 30 s after the cs, then opened after Escape.",
+   "kuluu": "Before: A, B, C. After: A, B, C unchanged. Menu would not open after the cs until the GM line !release was sent.",
+   "result": "matched on the marker list: 0xA8 in event 516 clears no map marker in either client. The w274 reading (resets mark slots 0-5 of the map) does not apply to the player marker list; the slots belong to another store (the chocobo dig marks cited in docs/chocobo-hot-and-cold-research-20261203.md). No-marks control not run: with marks unchanged it cannot differ.",
+   "artifacts": "build/survey-131d-w276/f/before_k_kuluu.png, after_k_kuluu.png, c1_ref.png, after_r_ref.png (scratch, not committed)",
+   "side_findings": "Kuluu key-driven name entry: the first name typed right after the position accept was lost once (slot 0 stayed empty until Change Name); typing after a 2.5 s pause worked for slots 1 and 2. Possible Kuluu input race, not scored."
+  },
+  {
+   "opcode": "0xA2",
+   "setup": "Zone 11 (Oldton Movalpolos) bare !cs 55 (Twinkbrix). Pages: fill-you-in, Rules, Heres we go!, then ops 0x9f/0xa2 on scheduler main, then And the total is. Enter on page 3 is T0; T1 is the first appearance of the next page text. 3 runs per client, scripted by build/survey-131d-w276/wait.py (not committed).",
+   "method_deviation": "T1 came from chat-log polling every 30 ms (reference control chat_log with new seq; Kuluu agent chat_line receipt time), not from 30 fps burst frames. No t_mono field exists on the Kuluu chat_line, so receipt time was used for both. Frame confirmation not done.",
+   "reference": "Gap T0 to next page: 5.365 s, 5.415 s, 5.440 s (mean 5.40 s, spread 0.075 s). Includes about 0.1 s key hold and call latency.",
+   "kuluu": "Gap: 0.037 s, 0.040 s, 0.041 s polled; 0.014 s, 0.029 s, 0.009 s event receipt (mean 0.04 s).",
+   "result": "different, needs-fix: Kuluu does not hold on the 0xA2 scheduler wait; the next page shows at once while the reference waits about 5.4 s. Meets the divergence rule (mean gap over 0.3 s, spread under 0.1 s). Owner kuluu-next-dwfc.3.5.",
+   "side_findings": "Kuluu prints literal {Num:0} to {Num:3} in Twinkbrix text where the reference prints 0 (kuluu-next-yxn4.87 already open)."
+  }
+ ]
+}
