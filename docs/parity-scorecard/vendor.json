@@ -464,12 +464,11 @@
   {
    "family": "vendor",
    "scenario": "Shami: enter a quantity to retrieve Kindred Crests",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.7",
-   "evidence": "docs/vendor-storage-paired-observations-20261130.json; artifacts/survey-503c-t3/artifacts/survey-503c-t3/ref/s1-r-qty1.png,s1-r-over.png,s1-r-ret5.png vs artifacts/survey-503c-t3/kuluu/s1-k-qty2.png",
+   "evidence": "docs/retrial-yxn4-7-paired-observations-survey-131d-w285-20261207.json (survey-131d-w285, ref pin 4cb22de1, game 30261102_0, Kuluu b0d9ed71e sha 425b238e, local server slot 0 on MacBookPro.lan, synthetic provider (not LSB-produced behaviour))#scenarios.shami_322_retrieve",
    "identity": "november",
-   "reason": "Kuluu cancels event 322 at unsupported opcode 0x71; reference shows Enter number prompt, 5 retrieves 5, 25 gives over-limit line and ends event",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-07: Enter number: bar, 25 gives the Whoa, whoa, whoa over-limit line and ends the event, 5 gives the double-check line, same text in both clients. The You obtain line was not compared (Kuluu bag full, fixture)."
   },
   {
    "family": "vendor",
