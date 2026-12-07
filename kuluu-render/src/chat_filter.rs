@@ -28,6 +28,7 @@
 //! | 40, monster | monster hit on a character outside the party | Damage taken by others (C1) |
 //! | 41, other PC | miss by a character outside the party | Missed attacks by others (B29) |
 //! | 41, monster | monster miss on a character outside the party | Attacks evaded by others (C0) |
+//! | 31, own | the result of the player's own healing spell on the player | Special action effects on/by you (B5) |
 //! | 52, own | the player's starts-casting line | Special actions started on/by you (B4) |
 //! | 52, other PC | starts-casting by a character outside the party | Special actions started on/by others (C3) |
 //! | 65, own | the player's "uses <ability> on" line | Special action effects on/by you (B5) |
@@ -94,6 +95,7 @@ const fn battle_row_bit(log_mode: u8, relation: Option<ActorRelation>) -> Option
         (40, Some(ActorRelation::MonsterOnOther)) => RowBit::High(1),
         (41, Some(ActorRelation::OtherPc)) => RowBit::Low(29),
         (41, Some(ActorRelation::MonsterOnOther)) => RowBit::High(0),
+        (31, None) => RowBit::Low(5),
         (52, None) => RowBit::Low(4),
         (52, Some(ActorRelation::OtherPc)) => RowBit::High(3),
         (65, None) => RowBit::Low(5),
@@ -225,5 +227,16 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn row_13_alone_hides_the_result_of_the_players_own_healing_spell() {
+        let result = line(Some(31));
+        assert!(policy(1 << 5).hides(&result));
+        assert!(!policy(!(1 << 5)).hides(&result));
+        assert!(
+            !policy(1 << 4).hides(&result),
+            "row 12 hides only the start line"
+        );
     }
 }

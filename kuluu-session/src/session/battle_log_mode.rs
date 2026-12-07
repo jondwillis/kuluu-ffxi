@@ -78,6 +78,8 @@ const MSG_SKILL_DAMAGE_SECONDARY: u16 = 264;
 const MSG_DEFEATS: u16 = 6;
 /// "<target> recovers N HP."
 const MSG_RECOVER_HP: u16 = 24;
+/// "<caster> casts <spell>. <target> recovers N HP."
+const MSG_MAGIC_RECOVERS_HP: u16 = 7;
 /// "<caster> scores a critical hit!" and the damage line under it.
 const MSG_CRITICAL_HIT: u16 = 67;
 /// "<player> gains N experience points."
@@ -181,6 +183,7 @@ pub(super) fn battle_log_mode(
         (MSG_SKILL_DAMAGE | MSG_SKILL_DAMAGE_SECONDARY, true, _) if caster != self_id => 28,
         (MSG_MISS, true, _) => 29,
         (MSG_RECOVER_HP, true, _) => 31,
+        (MSG_MAGIC_RECOVERS_HP, true, _) if caster == self_id => 31,
         (MSG_HIT | MSG_CRITICAL_HIT, _, true) => 20,
         (MSG_MISS, _, true) => 21,
         (MSG_HIT | MSG_CRITICAL_HIT | MSG_SPELL_DAMAGE, false, false) if caster_in_party => 25,
@@ -252,6 +255,17 @@ mod tests {
         assert_eq!(mode(MSG_CRITICAL_HIT, MOB, ME), Some(28));
         assert_eq!(mode(MSG_MISS, MOB, ME), Some(29));
         assert_eq!(mode(MSG_RECOVER_HP, ME, ME), Some(31));
+        assert_eq!(mode(MSG_MAGIC_RECOVERS_HP, ME, ME), Some(31));
+        assert_eq!(
+            mode(MSG_MAGIC_RECOVERS_HP, ALLY, ME),
+            None,
+            "another's healing spell"
+        );
+        assert_eq!(
+            mode(MSG_MAGIC_RECOVERS_HP, ME, ALLY),
+            None,
+            "own spell on another"
+        );
         assert_eq!(mode(MSG_HIT, ME, MOB), Some(20));
         assert_eq!(mode(MSG_MISS, ME, MOB), Some(21));
         assert_eq!(mode(MSG_TIME_LEFT, ME, ME), Some(209));
