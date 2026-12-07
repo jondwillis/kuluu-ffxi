@@ -2765,7 +2765,7 @@
    },
    "feature_id": "world-render.event-scheduler-waits-and-spawns-event-o-9e524b",
    "json:scorecard_rows": "[\"Ru'Lude Gardens zone event 104 holds at the stairs with Nuria beside the player\"]",
-   "blocker_note": "0xAD (survey-131d-w269 2026-12-07, docs/event-opcode-witness-paired-survey-131d-w269-20261207.json): Witness A zone 230 event 32712 actor is not spawned in either client even at 30 s after !pos. Witness B event 3549 Ephemeral Moogle (index 716) loaded in both; talk, crystal and explanation branches show no divergence, but the 0xAD ops were not confirmed to run (they sit behind the crystal trade branch, which needs crystals). Next: carry crystals to the Moogle and take the element branch, or the packet fixture plan. Reference actor slots need about 30 s to load after !pos."
+   "blocker_note": "survey-131d-w274: 0xA2 has no duration operand; it waits for the scheduler started by the preceding 0x9f (zone 11 event 55 ops 16-17) to finish. Isolate with 30 fps burst frames of the next text page, T1-T0 over 3 runs per client (runsheet w274); 3 s sampling cannot see a gap under 3 s."
   },
   {
    "family": "world-render",

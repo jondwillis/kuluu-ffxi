@@ -229,3 +229,59 @@ For zone 231 event 32741 (no server actor), place the actor by packet.
 - Required field changes: the NPC unique id `0x10e7188` (`17722760`), ActIndex 392 (`0x188`), and a model that real NPCs use (`--set 50:u16=<model>`, for example 82 as the Moogle). Offsets follow `scripts/ak76_00e_packets.py`.
 - Run in zone 231 only: `inject-command actor-0xad-392`, wait 3 s, then `!cs 32741`. The event block is `0x10e7188` in zone 231, so the actor must exist in both clients.
 - Cost: this is a synthetic provider row. Score it as "synthetic provider (not LSB-produced behaviour)".
+
+## 0xA8 map-present and 0xA2 wait isolation (w274)
+
+Author: survey-131d-w274, 2026-12-06. File reading only. No client was launched.
+Scanner: the w245 scratch tools in `build/survey-131d-w245/` (`dump.py`, not committed) and `scripts/event_dat_blocks.py`. The reference recomp was read as evidence only.
+
+### 0xA8: why no map opened
+
+The w269 and w272 readings were correct. `0xA8` does not draw a map window. It edits a player mark slot.
+
+- Operand layout: `a8 sub [map word] [slot word]`, 6 bytes. A word with bit 15 set is entry `n & 0x7fff` of the block reference table.
+- Handler reading (reference `f_100b9780`, see `docs/chocobo-hot-and-cold-research-20261203.md`): it resets mark slot `slot` on map `map` and writes an empty name. Sub 0 opens and closes the map data around the change.
+- The visible effect is only a mark that is gone from that map: the slot icon dims and the name is empty.
+- A mark that was never placed has nothing to reset, so a bare `!cs` shows no change. The "no map line" of event 210 (La Theine) appears only when the map is not owned.
+- No branch or condition guards the ops, no key item beyond map ownership is needed, and talk is not needed.
+
+Decoded operands:
+
+| Zone, event | Ops | Map | Slots reset | Source of the values |
+| --- | --- | --- | --- | --- |
+| 111, 516 (Ethereal Junction `0x106f1aa`) | 6 of 6, straight line, no IF | ref 25 = 111 | refs 3, 2, 7, 8, 9, 10 = slots 0, 1, 2, 3, 4, 5 | All literals from the block table. Bare `!cs 516` runs all six |
+| 102, 7012 (Nickael `0x10662b8`) | op 9 of 12, after an IF on `0x1000` (menu choice) and a `0x1c`-style wait | ref 8 = 102 | slot word 0 = work local 0 | Local 0 is set by the earlier choice branch. Bare `!cs 7012` leaves it 0, so it resets slot 0 only |
+
+### 0xA8 witness plan (ready to run)
+
+The pair differs only if the earlier marks exist. Use map 111, slots 0 to 5 (event 516).
+
+1. Both clients, fresh login: `!addallmaps`, `!zone 111`, wait 30 s.
+2. Place marks in slots 0, 1 and 2 of the zone 111 map. Open the map, choose Markers, place, accept a name, for example "A", "B", "C". Reference: key-drive. Kuluu: agent `action` or keys. Close the map.
+3. Capture the map marker list (slots 0 to 5) on both: frames and `state --path menu`. Expected: slots 0 to 2 named, 3 to 5 empty.
+4. `!cs 516`. Wait for the event to end (about 2 s, no text).
+5. Reopen the map and capture the list again.
+   - Reference expectation: slots 0 to 2 dim (icon dimmed), names cleared (per `docs/sandoria-map-marker-interaction-observations.md` the client keeps a deleted name in the slot, so check whether `0xA8` clears it: that is the discriminating reading).
+   - Kuluu expectation: Kuluu steps over the opcode, so the marks stay. Result `different`, `needs-fix`, owner `kuluu-next-f6s0.67.4`.
+6. Control: repeat steps 4 and 5 without placing marks. Both clients should show no change (this is the w269 reading).
+7. Cleanup: `!delmaps` is not needed. Delete any slot left over. Record the added maps on the Bead.
+- Second witness (optional): zone 102, `!addallmaps`, place a mark in slot 0 of the zone 102 map, talk to Nickael (LSB `npcs/Nickael.lua`), take the branch that reaches op 9. Slot 0 is reset.
+- If marks cannot be placed on Kuluu (the window shows no placement UI), record that as the first row of the Bead and score the placement UI separately.
+
+### 0xA2: wait isolation
+
+Event 55, zone 11, Twinkbrix `0x100b107` (ops listed with `dump.py 11 55 full`).
+
+- Op 16 is `0x9f` with scheduler key "main", own actor `0x7ffffff8` twice, and ref 26. Op 17 is `0xa2` with the same actor pair and key "main". Nothing sits between them. Op 18 is the next `0x1d` text page.
+- `0xA2` carries no duration operand. It blocks until the scheduler "main" started by the `0x9f` finishes. The wait equals the run time of the actor's "main" scheduler script (an animation or move list in the DAT), not a number in the event.
+- Expected wait: the sum of the waits inside that scheduler script, measured in reference frames at 30 fps. Read it from the scheduler block of actor `0x100b107` in `ROM3/0/77.DAT` (ref 26 selects the entry). Until read, treat the wait as unknown but bounded: the w266 3 s sampling saw no difference, so it is shorter than 3 s or equal on both.
+
+Measurement:
+
+1. Launch both with `run-client.py --fps-cap 60` and a visible window, as in the `verify` skill burst section. Fresh login, `!zone 11`, `!gotoname Twinkbrix` (Kuluu: `!pos` next to the NPC), wait 30 s for the actor.
+2. Start `scripts/capture_keydrive.py --burst` at 30 fps, 300 frames, on each client. Stamp each Enter press with `time.monotonic()` (reference key-drive, Kuluu agent `key`). Press through the dialogue to the choice that leads to op 16, then stamp the last press `T0`.
+3. From the burst frames use `scripts/frame_scan.py` to find the first frame where the next text page box appears. `T1` is that frame's `client_elapsed_s` (Kuluu) or its burst stamp (reference). Wait = `T1 - T0`.
+4. Cross-check on Kuluu with the agent socket `chat_line` event `t_mono` if the page text is logged. The reference has no `t_mono`, so use the frame stamps for it.
+5. Also record the own actor's entity row at 100 ms steps between `T0` and `T1` (reference `--actor-flags` plus entity readback; Kuluu `state --scene`). The wait should hold until the actor's motion ends in both.
+6. Repeat 3 times per client. A divergence needs a mean gap over 0.3 s (9 frames at 30 fps) and a spread under 0.1 s.
+- Alternate bare-`!cs` witness (no menu choice): zone 144 event 32000 (master block). Use `!cs 32000` and measure from the command stamp to the first text page.

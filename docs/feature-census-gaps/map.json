@@ -313,7 +313,7 @@
    },
    "feature_id": "map.event-map-marker-edits-event-opcodes-0xa-f76c48",
    "json:scorecard_rows": "[\"map: Event map open (opcode 0xA8): La Theine Plateau event 210 prints the no-map line without the zone map\"]",
-   "blocker_note": "survey-131d-w148: !cs fixture works (zone 102 ev 210/0/227/19, zone 103 ev 44); scoring needs Kuluu chat_log/state readback"
+   "blocker_note": "survey-131d-w148: !cs fixture works (zone 102 ev 210/0/227/19, zone 103 ev 44); scoring needs Kuluu chat_log/state readback | survey-131d-w274: 0xA8 draws no map window; it resets a mark slot (event 516: map 111 slots 0-5, no condition). The effect shows only if marks exist. Run runsheet w274: place marks in slots 0-2, !cs 516, compare the map marker list."
   }
  ]
 }
