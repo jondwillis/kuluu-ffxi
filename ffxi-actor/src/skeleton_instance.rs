@@ -554,6 +554,25 @@ pub fn nameplate_locator_offset(skeleton: &Skeleton, dat_axis_scale: Vec3) -> Op
     offset.is_finite().then_some(offset)
 }
 
+/// Bind-pose position of joint `joint`, in DAT axes, scaled by `dat_axis_scale`.
+///
+/// Used where a model files its nameplate on a joint instead of the above-head reference:
+/// the reference for the Mhaura sign (kuluu-next-fk50.110) puts the label on a joint of the
+/// prop's Galka chain. Animation does not move it, as with [`nameplate_locator_offset`].
+pub fn nameplate_joint_offset(
+    skeleton: &Skeleton,
+    joint: usize,
+    dat_axis_scale: Vec3,
+) -> Option<Vec3> {
+    let root = RootTransform {
+        scale: dat_axis_scale,
+        ..RootTransform::identity()
+    };
+    let world = pose_world(skeleton, |_| None, root, &[]);
+    let p = world.get(joint)?.w_axis.truncate();
+    p.is_finite().then_some(p)
+}
+
 pub fn standard_joint_world_position(
     world: &[Mat4],
     skeleton: &Skeleton,
@@ -1343,6 +1362,20 @@ mod tests {
         }
         skeleton.references[ABOVE_HEAD].index = usize::MAX;
         assert_eq!(nameplate_locator_offset(&skeleton, scale), Some(expected));
+    }
+
+    #[test]
+    fn nameplate_joint_offset_is_the_bind_position_of_the_joint() {
+        let s = skel(vec![
+            joint(None, [0.0, 0.0, 0.0]),
+            joint(Some(0), [0.0, -1.0, 0.5]),
+            joint(Some(1), [0.25, -0.5, 0.0]),
+        ]);
+        let p = nameplate_joint_offset(&s, 2, Vec3::ONE).unwrap();
+        assert!(approx(p, Vec3::new(0.25, -1.5, 0.5), 1e-4));
+        let p = nameplate_joint_offset(&s, 2, Vec3::splat(2.0)).unwrap();
+        assert!(approx(p, Vec3::new(0.5, -3.0, 1.0), 1e-4));
+        assert_eq!(nameplate_joint_offset(&s, 3, Vec3::ONE), None);
     }
 
     #[test]

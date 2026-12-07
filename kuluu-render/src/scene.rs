@@ -68,6 +68,22 @@ impl StandingCameraLocator {
     }
 }
 
+/// Skeletons whose nameplate hangs on a joint, not on the above-head reference.
+///
+/// Observed once, on the Mhaura Laughing Bison sign (NPC DAT 2615, kuluu-next-fk50.110): the
+/// reference draws the label over the Galka head, joint 28, while the above-head reference
+/// (joint 0, 2.6 up and 1.4 aside) lands on the board centre. The general rule is unrecorded.
+/// Joint 28 is inferred from the anchor bytes the model's init scheduler sets; no other
+/// skeleton is known to differ.
+const NAMEPLATE_ANCHOR_JOINTS: &[(&str, usize)] = &[("kan-", 28)];
+
+fn nameplate_anchor_joint(id: &ffxi_dat::datid::DatId) -> Option<usize> {
+    let name = id.as_str();
+    NAMEPLATE_ANCHOR_JOINTS
+        .iter()
+        .find_map(|&(skeleton, joint)| (skeleton == name).then_some(joint))
+}
+
 #[derive(Component, Clone, Copy, Debug)]
 pub struct NameplateLocator {
     pub offset: Option<Vec3>,
@@ -77,11 +93,13 @@ pub struct NameplateLocator {
 
 impl NameplateLocator {
     pub fn from_skeleton(skeleton: &ffxi_dat::skel::Skeleton, model_scale: f32) -> Self {
-        let offset = ffxi_actor::skeleton_instance::nameplate_locator_offset(
-            skeleton,
-            Vec3::splat(model_scale),
-        )
-        .map(|p| Vec3::new(p.x, -p.y, -p.z));
+        let scale = Vec3::splat(model_scale);
+        let offset = nameplate_anchor_joint(&skeleton.id)
+            .and_then(|joint| {
+                ffxi_actor::skeleton_instance::nameplate_joint_offset(skeleton, joint, scale)
+            })
+            .or_else(|| ffxi_actor::skeleton_instance::nameplate_locator_offset(skeleton, scale))
+            .map(|p| Vec3::new(p.x, -p.y, -p.z));
         Self {
             offset,
             root_attached: skeleton

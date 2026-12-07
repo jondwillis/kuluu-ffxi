@@ -9533,6 +9533,26 @@ mod pose_resolution_tests {
     }
 
     #[test]
+    fn mhaura_sign_nameplate_anchors_at_the_galka_head_joint() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loaded = load_npc(&root, 2615).unwrap();
+        assert_eq!(loaded.skeleton.id.as_str(), "kan-");
+        let locator = crate::scene::NameplateLocator::from_skeleton(&loaded.skeleton, 1.0);
+        let offset = locator.offset.unwrap();
+        // The above-head reference sits 2.6 above the root, over the board; joint 28 is the
+        // Galka head, about 1.1 above the root.
+        assert!((0.9..1.3).contains(&offset.y), "{offset:?}");
+        let above_head = ffxi_actor::skeleton_instance::nameplate_locator_offset(
+            &loaded.skeleton,
+            Vec3::ONE,
+        )
+        .unwrap();
+        assert!((above_head.y + 2.6).abs() < 1e-5);
+    }
+
+    #[test]
     fn bind_pose_bounds_are_feet_origin_and_race_specific() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
