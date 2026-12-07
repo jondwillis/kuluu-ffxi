@@ -834,11 +834,9 @@
   {
    "family": "content",
    "scenario": "Mog Bonanza Moogle event 467: 'Select my own number.' opens the 'Enter number:' bar (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.7",
-   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frame artifacts/survey-485f/w12/pairs/p_b5.png",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'What number would you like?' and shows the Enter number: bar. Kuluu logs 'Cutscene error: event 467 in zone 236 stalled at 0x71 (offset 389, unsupported opcode); cancelled.' The typed number and the result were not observed in either client.",
+   "evidence": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline (launch baseline-o3m1nq78), 1280x720, control port 54371; Kuluu target/debug/kuluu sha256 a626c1082e2b6448d95ea3a9ae076db9849e545d65d7f209438434f25b136c08 (built 2026-12-01 17:13, not rebuilt), --graphics-profile saved, --menu-profile baseline; lock server xi-survey (synthetic provider, not LSB-produced behaviour), accounts sv2ref1114/sv2nat1114 chars Surveytwor/Surveytwon, host MacBookPro, 2026-12-01 survey-485f-w12; frame artifacts/survey-485f/w12/pairs/p_b5.png; re-trial survey-131d-w278 2026-12-07: Kuluu prints 'What number would you like?' and opens the Enter number: bar with no 0x71 stall; the typed number result was not observed in either client; Kuluu target/debug/kuluu built from main 3bf594465 (includes 76a9ca445), --menu-profile baseline; local server slot 2 (synthetic provider, not LSB-produced behaviour); char Shadenative; 2026-12-07 survey-131d-w278; frames build/survey-131d-w278/cap (git-ignored)",
    "identity": "november"
   },
   {

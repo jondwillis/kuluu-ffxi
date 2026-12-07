@@ -2791,11 +2791,9 @@
   {
    "family": "npc",
    "scenario": "Pilgrim Moogle exchange row asks for a quantity with the Enter number prompt",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.7",
-   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w55.json (survey-4ce9-w55, 96a7002e; synthetic provider, reference pin 4cb22de baseline, game 30261102_0)",
-   "reason_class": "needs-fix",
-   "reason": "Reference opens 'Enter number:' and returns to the item list; Kuluu prints 'Cutscene error: event 2001 in zone 247 stalled at 0x71 (offset 6407, unsupported opcode); cancelled.'",
+   "evidence": "docs/lock-bundle-mixed2-paired-observations-20261203-w55.json (survey-4ce9-w55, 96a7002e; synthetic provider, reference pin 4cb22de baseline, game 30261102_0); re-trial survey-131d-w278 2026-12-07: Kuluu picks a Mog Segment row, prints 'You may purchase up to 3.', opens the Enter number: bar, Enter returns to the item list, no cutscene error; Kuluu target/debug/kuluu built from main 3bf594465 (includes 76a9ca445), --menu-profile baseline; local server slot 2 (synthetic provider, not LSB-produced behaviour); char Shadenative; 2026-12-07 survey-131d-w278; frames build/survey-131d-w278/cap (git-ignored)",
    "identity": "november"
   },
   {

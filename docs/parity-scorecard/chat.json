@@ -1348,22 +1348,18 @@
   {
    "family": "chat",
    "scenario": "Server raw text s2c 0x012 prints one chat line in mode 201 (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.66.1",
-   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
-   "reason": "Reference prints mode 201; Kuluu has no handler and prints nothing.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240; re-trial survey-131d-w278 2026-12-07: Kuluu chat[mode=201].text 'Raw text 0x012 probe line' + newline matches the golden (pair_drive golden, match true); Kuluu target/debug/kuluu built from main 3bf594465 (includes 76a9ca445), --menu-profile baseline; local server slot 2 (synthetic provider, not LSB-produced behaviour); char Shadenative; 2026-12-07 survey-131d-w278; frames build/survey-131d-w278/cap (git-ignored)",
+   "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Server raw text s2c 0x014 and 0x016 print mode-191 lines (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.66.1",
-   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
-   "reason": "Reference prints both as mode 191; Kuluu prints nothing.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240; re-trial survey-131d-w278 2026-12-07: Kuluu prints mode-191 'Raw text 0x014 probe line' (golden match true) and 'Raw text 0x016 probe line' (mode 191; 0x016 text is not in the golden); Kuluu target/debug/kuluu built from main 3bf594465 (includes 76a9ca445), --menu-profile baseline; local server slot 2 (synthetic provider, not LSB-produced behaviour); char Shadenative; 2026-12-07 survey-131d-w278; frames build/survey-131d-w278/cap (git-ignored)",
+   "identity": "november"
   }
  ]
 }
