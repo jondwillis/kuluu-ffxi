@@ -625,12 +625,10 @@
   {
    "family": "input",
    "scenario": "Gamepad: left thumb press toggles Heal (resting) and no other button does",
-   "status": "different",
-   "evidence": "docs/input-bindings-paired-observations-survey-131d-w271-20261206.json",
+   "status": "matched",
+   "evidence": "docs/settings-bindings-paired-observations-survey-8d0c-w5-20261207.json; xi-trial shared server, pair jwref1102/jwnat1102, ref xi-ref-vpad pin baseline game 30261102_0, Kuluu target/debug/kuluu sha256 39e2a9ad, survey-8d0c-w5 2026-12-07; golden docs/trial-goldens/pad-left-thumb-heal-resting.json",
    "identity": "november",
-   "reason": "Reference player.status toggled to 33 and back on left_thumb only. Kuluu has no status readback and the Kuluu rest effect was not observed, so the row is unpaired, not matched.",
-   "reason_class": "undecided",
-   "question": "Needs a Kuluu rest readback (pose or status) to pair.",
+   "reason": "Both resting; 14 presses (right_thumb x2, south, east, west, north, both shoulders, both triggers, select x2, mode, start) left player.status at 33 on both; left_thumb gave 0 on both. From standing, left_thumb gave 33 then 0 on both.",
    "bead": "kuluu-next-f6s0.68.9"
   },
   {
@@ -768,7 +766,7 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.68.4",
    "reason_class": "needs-fix",
-   "reason": "All 13 virtual pad buttons pressed on both. Reference wrote no image file and no chat line (its pad Take Screenshot function opens the soft keyboard and no default button reaches it). Kuluu right_trigger wrote screenshot-N.png on each press. Heal readback still waits on kuluu-next-f6s0.68.9.",
+   "reason": "All 13 virtual pad buttons pressed on both. Reference wrote no image file and no chat line (its pad Take Screenshot function opens the soft keyboard and no default button reaches it). Kuluu right_trigger wrote screenshot-N.png on each press. The Heal row is paired (survey-8d0c-w5).",
    "family": "input",
    "identity": "november",
    "evidence": "docs/settings-bindings-paired-observations-survey-131d-w293-20261207.json"
@@ -789,7 +787,7 @@
    "bead": "kuluu-next-f6s0.68",
    "evidence": "docs/settings-bindings-paired-observations-survey-131d-w298-20261207.json",
    "identity": "november",
-   "reason": "Reference shows [=] after Enter then = on Items; Kuluu shows [=] on Attack through the key-drive name equal. Semicolon, backslash, apostrophe, backtick and Insert: reference assigns the first three of those and ignores backtick and Insert; Kuluu cannot be driven (kuluu-next-f6s0.68.11)."
+   "reason": "Reference shows [=] after Enter then = on Items; Kuluu shows [=] on Attack (w298) and on Open Main Menu (survey-8d0c-w5)."
   },
   {
    "family": "input",
@@ -799,6 +797,34 @@
    "evidence": "docs/settings-bindings-paired-observations-survey-131d-w298-20261207.json",
    "identity": "november",
    "reason": "Kuluu Attack bound to B stays [B] after a relaunch on the same config directory and character. The reference keeps a binding across logout for the same character (w277). Second-character scope differs (kuluu-next-f6s0.68.10)."
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment: semicolon, backslash and apostrophe are assignable on a Commands row",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.68",
+   "evidence": "docs/settings-bindings-paired-observations-survey-8d0c-w5-20261207.json; xi-trial shared server, pair jwref1102/jwnat1102, ref xi-ref-vpad pin baseline game 30261102_0, Kuluu target/debug/kuluu sha256 39e2a9ad, survey-8d0c-w5 2026-12-07",
+   "identity": "november",
+   "reason": "Compact 2, Commands row Open Main Menu, one press each, frame crops after each. Both clients replace the row key with [;], [\\] and [']."
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment: Insert is not assignable on a Commands row",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.68",
+   "evidence": "docs/settings-bindings-paired-observations-survey-8d0c-w5-20261207.json; xi-trial shared server, pair jwref1102/jwnat1102, ref xi-ref-vpad pin baseline game 30261102_0, Kuluu target/debug/kuluu sha256 39e2a9ad, survey-8d0c-w5 2026-12-07",
+   "identity": "november",
+   "reason": "Compact 2, Commands row Open Main Menu. Insert leaves the row unchanged on both clients."
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment: backtick is not assignable on a Commands row",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.68.12",
+   "evidence": "docs/settings-bindings-paired-observations-survey-8d0c-w5-20261207.json; xi-trial shared server, pair jwref1102/jwnat1102, ref xi-ref-vpad pin baseline game 30261102_0, Kuluu target/debug/kuluu sha256 39e2a9ad, survey-8d0c-w5 2026-12-07",
+   "identity": "november",
+   "reason": "Compact 2, Commands row Open Main Menu, one press. The reference leaves the row unchanged; Kuluu assigns [`] (kuluu-render assign_label lists Backquote). Delivery to the reference: grave is in its key table and the neighbouring punctuation keys assigned in the same session.",
+   "reason_class": "needs-fix"
   }
  ]
 }

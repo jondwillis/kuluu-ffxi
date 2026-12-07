@@ -60,6 +60,13 @@ Steps:
 
 Expected: the reference wind pair differs during the event and returns after it. The reference weather tag moves to the event weather and the server tag stays. Kuluu reads `not_modelled`, which scores different and needs-fix with a new defect Bead.
 
+Live result (implement-cc5-p39, 2026-12-07, evidence [readback pair](event-vm-opcodes-readback-paired-implement-cc5-p39-20261207.json)):
+- Zone 231 `!cs 9`, three reference runs, one paired. Rest `a=4 b=10`, `saved.active` false. The pair stays at rest for about 5 s after the line (the scene must reach the opcode). From 5 to 6 s it reads `a=0 b=1`, `saved.active` true, saved pair `4,10`. It holds while the scene waits at its dialog. When the dialog ends it returns to `a=4 b=10` and `saved.active` false at once. It is unchanged 10 s later. Same result every run.
+- The weather leg did not isolate. Event 9 does not touch the weather list. Zone 231 server weather moved from suny to clod during run 1 on its own (`server.pending` true, then applied, offset 10), so `tag` and `server.tag` moved together.
+- Zone 17 event 32001 (40 s of reads, then Enter taps) and zone 210 event 191 (26 s) show no change: tag suny, one object, server fields unchanged. Either the event does not reach `0xAE` sub 0 from this start state, or its weather operand equals the current weather. The weather half stays unpaired.
+- Kuluu: every wind and weather field reads `not_modelled`, and the server weather fields read `not_exposed`. Wind scores different, needs-fix (`kuluu-next-f6s0.67.12`).
+- Reference `!cs 9` waits at a dialog; the Kuluu scene needed Enter too. Press Enter on both sides before the 10 s read.
+
 ## 2. Actor render flags 0x33 (and 0x2F to 0xC0 set)
 
 Gap: "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference".
@@ -105,6 +112,14 @@ Steps:
 6. To confirm the floor effect, toggle bit 0x200000 live with a write-capable probe while a placement opcode runs. That needs a separate probe; the readout is read-only.
 
 Expected: the reference word changes and may restore. Kuluu reads `not_modelled`. A visible leg scores presentation; the flag leg scores the state.
+
+Live result (implement-cc5-p39, 2026-12-07, same evidence file):
+- Zone 102 `!cs 205`: the event loads actor index 644. At load its `+0x120` word is `0x40d74380` (bit `0x100000` set, `0x200000` clear, `floor_snap_hold` true). Then `0x40774380` (`event_bit` true, `0x100000` still set), then `0x40744380`. In the paired run it reads `0x40774380` at +2 s and `0x40744380` from +6 s, unchanged 10 s after the scene. So op `0x33` sets bit `0x200000` and the event never clears it. `floor_snap_hold` was already true through `0x100000`, so no floor effect shows on this actor. The second reference run began with the actors already loaded, so it shows no change; hop zones between runs.
+- At +6 s every other loaded NPC gains bit `0x800000` in `+0x120` and loses bits in `+0x124` (for example `0x40400200/0x800` to `0x40c00000/0x0`). That is cutscene-wide state, not `0x33`.
+- Zone 143 `!cs 60`: two runs. Event actors 6, 8 and 17 appear. No slot shows `event_bit` true at any time. The clear leaves the bit clear. The actor that `0x33` addresses was not identified.
+- Zone 87 `!cs 164`: actor 465 loads about 2 s after the line (`+0x120` = `0x40400381`). Its `+0x12C` word gains `0x10000` (op `0x92`) and `0x20000` (op `0x94`) between +2 s and +6 s. `+0x12C` bit `0x200000` differs between runs, so it is not event-owned. The scene waits at a dialog.
+- The reference frames show no visible actor change for any of these bits. The floor effect is still static only.
+- Kuluu: every flag field reads `not_modelled`. Score different, needs-fix for the flag word. A Kuluu defect Bead for the flag state is filed with this pair.
 
 ## 3. Motion queue clear 0xD3
 

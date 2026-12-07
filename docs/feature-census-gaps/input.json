@@ -271,7 +271,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired (audit survey-131d-a297). 12 of 13 functions paired (West, Start/Logout, L2, R2, North, Autorun, View, Hide, Screenshot). Unpaired: Heal lock (left thumb). Reference toggles player.status 33 and back on left_thumb only; pair needs a Kuluu rest readback (pose or status) after pressing left_thumb while standing, expect status/pose rest then stand (f6s0.68.9).",
+   "state": "scored 2026-12-07 (survey-8d0c-w5): all 13 functions paired. Heal lock (left thumb) matched: player.status 33 then 0 on both, no other button toggles it (golden pad-left-thumb-heal-resting). Differences carry f6s0.68.4 and the screenshot row.",
    "basis": "Stick, D-pad, dead-zone and vibration rows exist; button-to-function assignment has one different mapping row and no gap. Remapping lives in FFXiPadConfig.exe (scope exclusion) and hotplug is platform behaviour (scope exclusion).",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
@@ -284,13 +284,12 @@
     "input: Gamepad: no pad button writes a screenshot file in the reference; Kuluu right trigger writes screenshot-N.png"
    ],
    "related_rows": [],
-   "evidence": "docs/census/settings-and-bindings.md; docs/input-bindings-paired-observations-survey-131d-w286-20261206.json",
+   "evidence": "docs/census/settings-and-bindings.md; docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; docs/settings-bindings-paired-observations-survey-8d0c-w5-20261207.json",
    "triage": {
     "fixture_group": "settings-bindings",
     "provider": "client-local"
    },
-   "feature_id": "input.gamepad-default-button-assignment-of-the-0aa03f",
-   "needs": "kuluu-next-f6s0.68.9"
+   "feature_id": "input.gamepad-default-button-assignment-of-the-0aa03f"
   },
   {
    "family": "input",
@@ -298,7 +297,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: mostly paired (survey-131d-w298). Newly scored: arrows Up/Down/Left/Right are not assignable and Up/Down move the cursor (matched), equals key assignable (matched), Kuluu relaunch retention (matched; second character sees the first binding, needs-fix kuluu-next-f6s0.68.10). Reference half done for semicolon, backslash, apostrophe (assign) and backtick, Insert (ignored). Unpaired: Kuluu half for semicolon, backslash, apostrophe, backtick and Insert, blocked on key-drive key names (kuluu-next-f6s0.68.11); Space, Tab, Backspace, function keys and numpad were scored earlier.",
+   "state": "scored 2026-12-07 (survey-8d0c-w5): semicolon, equals, backslash, apostrophe and Insert matched; backtick differs (needs-fix f6s0.68.12); arrows, relaunch retention matched earlier; per-character storage differs (f6s0.68.10).",
    "basis": "Observed Key Assignment rows cover letters, digits, period and comma; Space, Tab, Backspace, function keys, numpad, modifiers and storage scope were not observed.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
@@ -306,16 +305,21 @@
     "input: Key Assignment: slash key is not assignable",
     "input: Key Assignment: the digit 7 is not assignable",
     "input: Key Assignment: Right and Left page the Commands list",
-    "input: Key Assignment: an assignment is stored per character"
+    "input: Key Assignment: an assignment is stored per character",
+    "input: Key Assignment: semicolon, backslash and apostrophe are assignable on a Commands row",
+    "input: Key Assignment: Insert is not assignable on a Commands row",
+    "input: Key Assignment: backtick is not assignable on a Commands row",
+    "input: Key Assignment: the equals key is assignable on a Commands row",
+    "input: Key Assignment: Up, Down, Left and Right are not assignable on a Commands row; Up and Down move the list cursor",
+    "input: Key Assignment: a Commands binding survives a client relaunch with the same configuration"
    ],
    "related_rows": [],
-   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json; docs/input-bindings-paired-observations-survey-131d-w286-20261206.json",
+   "evidence": "docs/readback-and-menu-gated-paired-observations-survey-67d9-p20-20261205.json; docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; docs/settings-bindings-paired-observations-survey-131d-w298-20261207.json; docs/settings-bindings-paired-observations-survey-8d0c-w5-20261207.json",
    "triage": {
     "fixture_group": "settings-bindings",
     "provider": "client-local"
    },
-   "feature_id": "input.key-assignment-assignable-keys-beyond-le-ab8100",
-   "needs": "kuluu-next-f6s0.68.11"
+   "feature_id": "input.key-assignment-assignable-keys-beyond-le-ab8100"
   },
   {
    "family": "input",

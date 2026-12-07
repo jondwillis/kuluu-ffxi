@@ -1,0 +1,14 @@
+{
+ "name": "pad-left-thumb-heal-resting",
+ "specs": [
+  "player.status"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796680974,
+ "ref": {
+  "player.status": 33
+ },
+ "ref_missing": []
+}

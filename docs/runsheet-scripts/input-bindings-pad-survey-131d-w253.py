@@ -23,7 +23,7 @@ SETTLE = {"menu": 1.5, "autorun": 3.0, "view": 1.5, "heal": 2.0, "hide": 1.0, "l
 
 
 REFMAP = {"south":"south","east":"east","west":"west","north":"north","left_trigger":"left_shoulder","right_trigger":"right_shoulder",
-          "select":"back","start":"start","mode":"guide","left_thumb":"left_stick","right_thumb":"right_stick"}
+          "select":"back","start":"start","mode":"guide","left_thumb":"left_thumb","right_thumb":"right_thumb"}
 AXISMAP = {"left_trigger2":"left_trigger","right_trigger2":"right_trigger"}
 
 

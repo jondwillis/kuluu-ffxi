@@ -1,0 +1,62 @@
+{
+ "id": "event-vm-opcodes-readback-paired-implement-cc5-p39-20261207",
+ "author": "implement-cc5-p39",
+ "date": "2026-12-07",
+ "host": "JonathaMini8044 (MacBook-class host; load 16 to 24 on 8 CPUs)",
+ "provenance": "synthetic provider (not LSB-produced behaviour): GM !cs on leased characters on the shared xi-trial server",
+ "identity": {
+  "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "game": "30261102_0",
+  "reference_profile": "baseline",
+  "reference_readback": "scripts/reference_readback.py at main (ed79a82e), signature guard passed on every read",
+  "kuluu": "target/debug/kuluu built 2026-12-07 12:37 (native-window), copied to build/implement-cc5-p39/kuluu; menu profile baseline, minimal-ui, 15 fps cap. A rebuild from main (6887a6b9) never got a build slot (host load 24), so the binary predates two key-drive/log commits. They do not touch the env or actors paths: those read not_modelled in pair_state.py."
+ },
+ "characters": {
+  "reference": "Surveyref (charid 9, svref1111)",
+  "kuluu": "Surveynat (charid 10, svnat1111)",
+  "cleanup": "Both clients stopped. Kuluu by SIGTERM to its own PID (it sat in an event dialog that blocked /shutdown). The reference wrapper PID by reference_stop.py stop (forced). char_flags.disconnecting reset by UPDATE for charid 9 and 10. An accounts_sessions row for charid 9 was still present 20 s after the stop."
+ },
+ "raw_logs": "build/implement-cc5-p39/*.jsonl (not in Git): z231_run1, z102_pair1, z102_run2, z143_run1, z143_pair1, z87_run1, z87_pair1, run3.jsonl",
+ "legs": {
+  "wind_zone231_cs9": {
+   "reads": "reference_readback.py --wind and --weather, 3 reference runs (2 reference-only, 1 paired with Kuluu pair_state reads)",
+   "result": "At rest a=4 b=10, saved.active false. 2 s after the line: still a=4 b=10 (the scene needs about 5 s to reach opcode 0x97 under load). From 5 to 6 s: a=0 b=1, saved.active true, saved pair 4,10. Held while the scene waited at its dialog (over 120 s in run 1). At scene end (Enter at the dialog): a=4 b=10 and saved.active false at once; unchanged 10 s later. Same in all 3 runs.",
+   "unit": "raw u32 words; f32 views are denormals, so the unit stays unknown",
+   "kuluu": "env.wind.a, env.wind.b and saved.*: not_modelled on every read.",
+   "score": "different, needs-fix (Kuluu defect kuluu-next-f6s0.67.12)"
+  },
+  "weather_zone231_cs9": {
+   "result": "Event 9 does not change the environment weather list or server globals. The server weather moved suny to clod during run 1 (0x057 pending flag true, then applied, offset 10); tag and server.tag moved together, so it is natural server weather, not the event.",
+   "kuluu": "env.weather.*: not_modelled; server.*: not_exposed.",
+   "score": "not scored: no event-caused change"
+  },
+  "weather_zone17_cs32001": {
+   "result": "One reference run, 40 s of reads plus 3 Enter taps over 12 s: tag suny, weather 1, one object, server unchanged. The screen went black (scene waits). No weather change seen.",
+   "score": "unpaired: event does not reach opcode 0xAE sub 0 with this start state, or its weather operand equals the current weather 1"
+  },
+  "weather_zone210_cs191": {
+   "result": "One reference run, 26 s of reads: no change (suny).",
+   "score": "unpaired"
+  },
+  "actor_flags_zone102_cs205": {
+   "reads": "reference_readback.py --actor-flags (all loaded slots), 2 reference runs plus 1 paired (the second reference-only run began with the actors already loaded and showed no change)",
+   "result": "The event loads actor index 644. Run 1: at load 0x120 = 0x40d74380 (bit 0x100000 set, 0x200000 clear, floor_snap_hold true, event_bit false); a few seconds later 0x40774380 (event_bit true, 0x100000 still set, hold true), then 0x40744380. Paired run: 644 shows 0x40774380 at +2 s, then 0x40744380 from +6 s, unchanged 10 s after the scene. So op 0x33 sets bit 0x200000 and nothing clears it at event end. floor_snap_hold was already true through 0x100000, so the bit has no floor effect on this actor.",
+   "other_words": "At +6 s the 0x120 word of every other loaded NPC gains bit 0x800000 and the 0x124 word loses bits 0x800 (for example 0x40400200/0x800 to 0x40c00000/0x0). Cutscene-wide actor state, not 0x33.",
+   "kuluu": "actors[index=N].*: not_modelled on every row, rows indexed from the entity list.",
+   "score": "different, needs-fix (flag word). Visible effect of bit 0x200000 not shown: no placement opcode ran on the actor during the scene."
+  },
+  "actor_flags_zone143_cs60": {
+   "result": "Two runs (one reference-only, one paired). Event actors 6, 8 and 17 appear (flags 0x402200 or 0x406000). No slot ever shows event_bit true. The 0x33 clear (operand 0) leaves the bit clear, so no flag change shows. The actor index that op 0x33 addresses was not identified.",
+   "score": "no flag change; the opcode leg is not distinguishable here"
+  },
+  "actor_flags_zone87_cs164": {
+   "result": "Actor 465 loads about 2 s after the line (0x120 = 0x40400381). Its +0x12C word gains 0x10000 (op 0x92) and 0x20000 (op 0x94) between +2 s and +6 s: 0x20000000 or 0x20200000 to 0x20030000 or 0x20230000. Both runs. Bit 0x200000 of +0x12C differs between runs, so it is not event-owned. +0x128 reads 0xa0020001 at +6 s. The same 0x800000 and 0x124 change on other NPCs as in zone 102. The scene stays at a dialog; the Kuluu client sat in input_mode dialog and ignored /shutdown.",
+   "kuluu": "not_modelled.",
+   "score": "different, needs-fix (flag word); visible effects of 0x92 and 0x94 not identified"
+  }
+ },
+ "acceptance_notes": {
+  "f6s0.67.6": "(1) fail-closed on a wrong pin was checked by the signature unit tests in the worktree commit; a live wrong-pin run was not made. (2) done in zone 231 event 9 instead of zone 237 event 857 (no 0x97 in 857). (3) pair_state env.wind reads the pair on the reference and not_modelled on Kuluu. (4) section 1 of the runsheet is updated.",
+  "f6s0.67.7": "(1) printed on the running pin; fail-closed covered by unit tests. (2) zone 143: no event_bit change, indexes read. (3) bit 0x200000 effect named by static reading, floor effect not confirmed live; candidate events whose flags change in a live read: zone 87 ev 164 bits 0x10000 and 0x20000 of +0x12C. Frames showed no actor change. (4) pair_state path works."
+ }
+}

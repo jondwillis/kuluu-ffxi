@@ -1,0 +1,41 @@
+{
+ "worker": "survey-8d0c-w5",
+ "date": "2026-12-07",
+ "bead": "kuluu-next-f6s0.68",
+ "identity": {
+  "reference": "xi-on-anything pin game 30261102_0 from /Volumes/Kuluu/src/xi-ref-vpad (virtual-gamepad patch, --controller-trial-seed), control port 54805, Shadecheck charid 7, Compact 2",
+  "kuluu": "target/debug/kuluu built 2026-12-07 12:37 (contains 1bd41382 key names and 10ab53bd player.status), key-drive 59805, Shadenative charid 8, Compact 2, saved graphics profile, repo HEAD 06fe3320",
+  "server": "xi-trial shared server, leased pair jwref1102/jwnat1102, both in South Gustaberg at one spot",
+  "scratch": "build/survey-8d0c-w5/ (not committed): heal.py, h.py, cap/"
+ },
+ "cases": [
+  {
+   "id": "pad-heal-left-thumb",
+   "gap": "input: Gamepad: default button assignment of the 13 pad functions in play",
+   "row": "input: Gamepad: left thumb press toggles Heal (resting) and no other button does",
+   "inputs": "Virtual pad on both (reference gamepad_button, Kuluu key-drive gamepad). Both resting via /heal first. Then 14 presses of 0.4 s with 5 s of readback each: right_thumb x2, south, east, west, north, left_trigger, right_trigger, left_trigger2, right_trigger2, select x2, mode, start, then left_thumb. Separate run from standing: left_thumb to 33 and back to 0.",
+   "reference": "player.status stays 33 through every press except left_thumb, which gives 0. From standing, left_thumb gives 33 then 0.",
+   "kuluu": "world_input player.status and status_presentation stay 33 through every press except left_thumb, which gives 0. From standing, left_thumb gives 33 then 0. right_thumb and south/east/west changed no status.",
+   "outcome": "matched",
+   "golden": "docs/trial-goldens/pad-left-thumb-heal-resting.json (player.status 33 after left_thumb; Kuluu checked equal by pair_drive golden)",
+   "harness_note": "The checked-in pad driver maps left_thumb to the SDL name left_stick, which this patched build ignores (gamepad_state shows left_thumb false). Send the Bevy names (left_thumb) to the reference. With the old mapping the reference never toggled and the first run looked like a difference."
+  },
+  {
+   "id": "key-assignment-punctuation",
+   "gap": "input: Key Assignment: assignable keys beyond letters, digits, period and comma, and the storage scope of an assignment",
+   "inputs": "Config > Misc. 2 > Key Assignment > Commands, row 8 Open Main Menu, one press per key with the cursor moved off the row before each capture: ; = backslash apostrophe backtick Insert. Then Default, Yes on both.",
+   "reference": "; = backslash and apostrophe each replace the row key ([;] [=] [\\] [']). Backtick and Insert leave the row unchanged (the previous apostrophe stayed).",
+   "kuluu": "; = backslash and apostrophe each replace the row key. Backtick also replaces it ([`]). Insert leaves the row unchanged.",
+   "outcome": "semicolon, equals, backslash, apostrophe and Insert matched; backtick different (Kuluu accepts it, the reference ignores it)",
+   "captures": "build/survey-8d0c-w5/cap/k-semi_*.png k-equal k-bslash k-quote k-btick k-insert, crop_all.png",
+   "note": "Delivery to the reference is shown by its key table (host/addons/keys.c lists grave 0x29 and insert 0xD2) and by the other four keys assigning in the same session. A bound Commands key has no world effect on either client in Compact 2 (the bound ; opened no menu and - still did), so the row text is the only observable; no state path exists for it and no golden was recorded for these rows."
+  },
+  {
+   "id": "default-restore",
+   "inputs": "Default, left to Yes, Enter on both",
+   "result": "Row 8 shows [-] on both afterwards. Note: the prompt cursor starts on No and Yes is to its left (Left, not Up); Enter on No cancels."
+  }
+ ],
+ "navigation_notes": "Compact 2 main menu pages with minus. Both clients remember the Config category and the Misc. 2 and Commands cursors; the reference reopens page 1 and keeps the page 2 row. Reference cursor.row in the Config category list is not an index (stuck at 9 or 5); count presses and confirm by capture. A blind Down x6 on a remembered Config row reached Shut Down and its prompt (cancelled with Escape).",
+ "cleanup": "Both clients logged out via /shutdown; account and port leases released; reservation released."
+}
