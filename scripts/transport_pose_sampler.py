@@ -21,10 +21,10 @@ Entity Movement.LocalPosition holds the server position. It does not follow rout
 show the spline pose. `hook` adds a read-only `frame` listener that records, every game frame, the
 entity position and the actor words that the point-list motion task writes (PINS below). The guest
 offsets live only in PINS, keyed by reference commit and game build, and code signatures guard them.
-Kuluu: the key-drive `entities` query (id, name, pos, anim; no actor index or heading yet) is sent
-at --hz on one TCP connection. Rows use the reference shape (index, id, name, x, y, z, yaw) and
-`pair` joins both files by nearest t_mono. The entity position is the wire position, not the
-rendered spline pose; that needs kuluu-next-f6s0.30.15. With no match the output holds only a
+Kuluu: the key-drive `transport_pose` query (rendered pose of each kind 0x3E entity: id,
+act_index, name, pos, yaw in radians, host_s) is sent at --hz on one TCP connection. Rows use the
+reference shape (index, id, name, x, y, z, yaw) and `pair` joins both files by nearest t_mono.
+`--query entities` polls the wire position instead. With no match the output holds only a
 `no_ship` row.
 """
 import argparse
@@ -330,18 +330,23 @@ def reference(args):
 
 
 def kuluu_rows(reply, wanted, rx):
-    """Shared-shape rows (index, id, name, x, y, z, yaw) from one `entities` reply.
+    """Shared-shape rows (index, id, name, x, y, z, yaw) from one `transport_pose` or `entities` reply.
 
-    `act_index` and `heading` (u8, 256 per turn) appear only when the build reports them;
-    yaw stays null; `heading` is kept raw.
+    `transport_pose` rows carry the rendered pose and its yaw in radians. `entities` rows carry
+    the wire position; there `yaw` stays null and `heading` (u8, 256 per turn) is kept raw.
+    With no `--id` or `--name-re`, every `transport_pose` row is kept.
     """
     out = []
-    for ent in reply.get("entities") or []:
+    posed = reply.get("query") == "transport_pose"
+    for ent in reply.get("transports" if posed else "entities") or []:
         name = ent.get("name") or ""
-        if ent.get("id") in wanted or (rx and rx.search(name)):
+        if ent.get("id") in wanted or (rx and rx.search(name)) or (posed and not wanted and not rx):
             pos = ent.get("pos") or {}
             row = {"index": ent.get("act_index"), "id": ent.get("id"), "name": name,
-                   "x": pos.get("x"), "y": pos.get("y"), "z": pos.get("z"), "yaw": None}
+                   "x": pos.get("x"), "y": pos.get("y"), "z": pos.get("z"),
+                   "yaw": ent.get("yaw") if posed else None}
+            if posed:
+                row["host_s"] = ent.get("host_s")
             if "heading" in ent:
                 row["heading"] = ent["heading"]
             out.append(row)
@@ -380,17 +385,18 @@ def pair(args):
 
 
 def kuluu(args):
-    """Poll the key-drive `entities` query over one persistent TCP connection."""
+    """Poll the key-drive `transport_pose` (or `entities`) query over one persistent TCP connection."""
     sock = socket.create_connection((args.host, args.port))
     sock.settimeout(0.05)
     rx = re.compile(args.name_re, re.I) if args.name_re else None
     wanted = set(args.id)
     state = {"buf": b"", "seen": 0, "sent": 0}
     with open(args.out, "w", buffering=1) as fh:
-        emit(fh, {"meta": "kuluu", "name_re": args.name_re, "ids": sorted(wanted), "hz": args.hz})
+        emit(fh, {"meta": "kuluu", "query": args.query, "name_re": args.name_re, "ids": sorted(wanted), "hz": args.hz})
+        request = json.dumps({"query": args.query}).encode() + b"\n"
 
         def step(now):
-            sock.sendall(b'{"query":"entities"}\n')
+            sock.sendall(request)
             state["sent"] += 1
             try:
                 data = sock.recv(1 << 22)
@@ -407,7 +413,7 @@ def kuluu(args):
                     reply = json.loads(line)
                 except ValueError:
                     continue
-                if reply.get("query") != "entities":
+                if reply.get("query") != args.query:
                     continue
                 rows = kuluu_rows(reply, wanted, rx)
                 if rows:
@@ -417,7 +423,7 @@ def kuluu(args):
         run_loop(args.hz, args.seconds, step)
         if not state["seen"]:
             emit(fh, {"t_mono": time.monotonic(), "no_ship": True, "queries": state["sent"],
-                      "note": "no entities row matched; the transport may be absent from the snapshot table"})
+                      "note": f"no {args.query} row matched; the transport may be absent"})
     return 0
 
 
@@ -445,6 +451,8 @@ def parser():
     k.add_argument("op", choices=("sample",))
     k.add_argument("--name-re")
     k.add_argument("--id", type=int, action="append", default=[])
+    k.add_argument("--query", choices=("transport_pose", "entities"), default="transport_pose",
+                   help="transport_pose: rendered pose (default); entities: wire position")
     k.add_argument("--out", default="kuluu-transport.jsonl")
     k.add_argument("--hz", type=float, default=10.0)
     k.add_argument("--seconds", type=float, default=240.0)

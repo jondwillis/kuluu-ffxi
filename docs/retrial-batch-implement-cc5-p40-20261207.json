@@ -1,0 +1,93 @@
+{
+ "worker": "implement-cc5-p40",
+ "date": "2026-12-07",
+ "kuluu": {
+  "build": "main e95fba53 working tree (cargo.py build -p kuluu --features native-window; the build reported 'Sources changed during Cargo' because other sessions edited docs mid-build, binary target/debug/kuluu 14:04)",
+  "launch": "scripts/run-client.py, minimal-ui baseline profile, 30 FPS, KULUU_WINDOW_HIDDEN=1, RUST_LOG=kuluu_render::particle_sim=debug",
+  "account": "svnat1111 Surveynat (charid 10), shared xi-trial server, key-drive 9640, agent socket /tmp/kuluu-p40.sock, scratch build/implement-cc5-p40/",
+  "reference": "not launched; stored observations reused (pin 4cb22de1, game 30261102_0, baseline)"
+ },
+ "beads": {
+  "kuluu-next-yxn4.78": {
+   "commands_ran": "!zone 280 then !messagespecial 7592 N",
+   "kuluu_only_check": {
+    "1500": "GIL:1,500 gil",
+    "1": "GIL:1 gil",
+    "1234567": "GIL:1,234,567 gil",
+    "log_mode": 142
+   },
+   "recorded_scenario": "!messagebasic 565 N 0 then !messagespecial 7592 77 (docs/message-codes-item-help-paired-observations-20261202.json E1; reference 'GIL:N gil' from the basic-message parameter)",
+   "kuluu_recorded_scenario": {
+    "1500": [
+     "Surveynat obtains 1,500 gil. (mode 131)",
+     "GIL:77 gil (mode 142)"
+    ],
+    "1": [
+     "Surveynat obtains 1 gil.",
+     "GIL:77 gil"
+    ],
+    "1234567": [
+     "Surveynat obtains 1,234,567 gil.",
+     "GIL:77 gil"
+    ]
+   },
+   "verdict": "The 7F B4 formatter exists and prints the event parameter. The reference prints the basic-message parameter, so the recorded scenario still differs ('GIL:77 gil' against 'GIL:1,500 gil'). Acceptance 1 fails. Rows stay different/needs-fix; Bead left open.",
+   "scorecard": "4 chat rows updated (reason text only), none matched"
+  },
+  "kuluu-next-fk50.95": {
+   "readout": "{\"query\":\"fog_range\"} on the new build; no WGSL or shader errors in the client log",
+   "clipping_plane": "13 (Config > Misc. 2, Left x12 from 25; config readback 13; clipping_world 0.76, clipping_actors 0.76)",
+   "northern_san_doria_231": {
+    "clock_18_16": {
+     "landscape": 229.52,
+     "entity": 229.52,
+     "landscape_by_area": [
+      229.52,
+      144.57,
+      150.72
+     ]
+    },
+    "clock_19_31": {
+     "landscape": 229.52,
+     "entity": 229.52,
+     "landscape_by_area": [
+      229.52,
+      143.37,
+      168.13
+     ]
+    },
+    "note": "Vana clock read with !time; the server labelled it Evening, not Night. Weather was not read. Daytime 10:07 gave 229.52, 149.32, 81.55 at the same slider.",
+    "reference": "300.96 / 229.52 / 172.72 at 19:27 night (docs/survey-485f-w22-fog-lights-lock-observations-20261201.json per_area_fog_classes)"
+   },
+   "west_ronfaure_100": {
+    "clock": "19:48",
+    "landscape_by_area": [
+     229.52
+    ],
+    "entity": 229.52,
+    "reference": "one shared end; fog end 229.52 at Clipping Plane 13 at 18:5x (same file, clipping_plane_fog_end)"
+   },
+   "verdict": "West Ronfaure matches (one shared end, 229.52). Northern San d'Oria does not: Kuluu has three distinct ends but values 229.52/143.37/168.13 against 300.96/229.52/172.72, and its entity end is 229.52 against 300.96 for actors. Acceptance fails; Bead left open.",
+   "scorecard": "new rows: West Ronfaure matched (clock and weather not pinned: 18:5x against 19:48), Northern San d'Oria different/undecided (weather and night band not pinned)"
+  },
+  "kuluu-next-wuti": {
+   "setup": "!changejob BLM 99, !addspell 159, West Ronfaure !pos 147 -49.7 116 100, !mobhere 17187261 (first mob 17187262 had despawned), synthetic pad connected, camera pitch 0.2 yaw 1.5 distance 4.0, ring cleared",
+   "cast": "Stone (159) on Forest Funguar: 'starts casting', 'casts Stone', 'takes 200 points of damage', 'defeats'",
+   "rumble_source_armed": "1 line: envelope=9 pts near=2.0 far=10.0 life=2.5s (particle_sim debug)",
+   "rumble_query": "ring held events: kind stop, then add strong 0.717 weak 0.717 duration 100 ms; rumble_count 143 at read; the ring cleared on pad disconnect",
+   "verdict": "Acceptance 3 holds on a live effect (no gate failed). Beads wuti closed."
+  },
+  "kuluu-next-f6s0.30.15": {
+   "setup": "Selbina 248, transport_pose polled over one persistent key-drive connection about every 70 ms, two runs of 290 and 295 s (build/implement-cc5-p40/t4-rows-a.jsonl, t4-rows-b.jsonl, git-ignored)",
+   "run_a": {
+    "rows": 4012,
+    "arrival": "ship at x 1983 then x -401 to dock y -69.77 from t 257 s, 13.4 changed-pose rows per second, host_s advances per frame"
+   },
+   "run_b": "dock at (9.29,-69.77) for about 172 s, then departure from t 183.6 to 223.5 s: 491 rows in 40.0 s = 12.3 Hz, each row a distinct frame, largest gap 0.225 s, host_s steps match; ends at x 1983.45 y -123.87",
+   "rate_limit": "polling interval, the client ran at its 30 FPS cap",
+   "verdict": "The transport_pose query returns pose rows above 10 Hz during arrival and departure. The Bead acceptance names the sampler 'kuluu' mode, which still polls the entities query (scripts/transport_pose_sampler.py kuluu()), so the Bead stays open for that switch."
+  }
+ },
+ "cleanup": "client stopped by /shutdown via slash_line.py (PID 14218 exited); charid 10 restored by UPDATE to zone 87 (-177,-8,-28.538) rot 128; job stays BLM 99 with spell 159 (the original main job was not read before !changejob); account lease and host reservation released; the stale-session note did not apply (0 accounts_sessions rows)",
+ "slip": "One 'lease.py release --all' ran without BEADS_ACTOR and released session:implement-462a; I re-acquired it with --ttl 8h as that actor."
+}

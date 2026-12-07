@@ -616,7 +616,7 @@
     "provider": "client-local"
    },
    "needs": "kuluu-next-yxn4.78",
-   "blocker_note": "Re-trial 2026-12-06 (survey-131d-w207, 99cd87b9) still differs: index shift (yxn4.83) and 7F B4 formatter (yxn4.78) must land before re-pairing."
+   "blocker_note": "Re-trial 2026-12-07 (implement-cc5-p40): formatter prints the zone-message event parameter; the reference reads the basic-message parameter, so yxn4.78 still needs that source fixed before re-pairing."
   },
   {
    "family": "chat",
