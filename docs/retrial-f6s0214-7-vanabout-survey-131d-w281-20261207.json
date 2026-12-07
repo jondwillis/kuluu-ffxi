@@ -1,0 +1,19 @@
+{
+ "worker": "survey-131d-w281",
+ "date": "2026-12-07",
+ "bead": "kuluu-next-f6s0.21.4.7",
+ "identity": "Kuluu main d03dc890a (contains d2087929e) target/debug/kuluu sha256 425b238e4e9607e9003da0b3a532da26421fea17dc2db383161d2973d9f146fc, baseline menu profile; reference half reused from docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json (pin 4cb22de1, baseline, game 30261102_0); synthetic provider local slot 3 (not LSB-produced behaviour), survey-131d-w281 2026-12-07",
+ "fixtures": "roe-plaudits-0x110 then roe-activelog-0x111-slots-43-62 by !inject on local slot 3; account svnat1111 Surveynat; Commands page 2 > Quests > Vana'Bout",
+ "kuluu_walk": {
+  "slot44_enter": "Enter on Here We Go Again (VB): detail pane in the list panel, header 'Remove objective?', text 'Emerge victorious from <star>Return to Delkfutt's Tower the requisite number of times. Special Reward: 30 plaudits.', Number Required 2/1, Rewards (Not Repeatable) 1000 Spa. 5000 EXP, Yes/No with cursor Yes (menu depth 4). Matches reference text; star glyph draws as two boxes (reference draws a star).",
+  "yes": "Enter on Yes opens the hold prompt, cursor No (depth 4).",
+  "hold_no": "Enter on No returns to Remove objective? with cursor Yes, detail kept (depth 4); Escape returns to the list (depth 3). Reference: same.",
+  "vbd_row": "Enter on Domain Invasion (VBD): prompt-less detail (Participate in Domain Invasion ... 20 plaudits, 1/80, (Not Repeatable) 500 Spa. 2500 EXP), depth 4 with no Yes/No. Reference: same content, no prompt. Enter on this detail closes it in Kuluu; the reference Enter response was not recorded.",
+  "hold_taps": "On the hold prompt with cursor Yes: 0.3 s and 1.0 s Enter holds leave the prompt open; a 3.2 s hold closes the prompt to the list (slot 44 is 2/1, count >= required; reference closes with no packet). c2s 0x10D and gauge were not observed on this run (encoder is kuluu-next-f6s0.21.4.8)."
+ },
+ "goldens": {
+  "kuluu-vanabout-slot44-holdno-returns": "match",
+  "kuluu-vanabout-vbd-detail-noprompt": "match",
+  "note": "Kuluu-only goldens (values were Kuluu-observed); reference goldens vanabout-*-ref-7bb2-p2 name menu levels differently and cannot gate."
+ }
+}

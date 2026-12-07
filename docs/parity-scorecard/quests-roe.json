@@ -276,12 +276,11 @@
   {
    "family": "quests-roe",
    "scenario": "Vana'Bout: fixed VBD row (Domain Invasion) opens no removal prompt (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.21.4.4",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json vanabout-detail-removal (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a) | docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json | docs/pair-batch-impl-pair-w240-paired-observations-20261206.json",
+   "evidence": "docs/retrial-f6s0214-7-vanabout-survey-131d-w281-20261207.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Paired 2026-12-06 (impl-pair-w240, main tree through 1e20a9c46): Kuluu Enter on Domain Invasion (VBD) opens nothing; reference opens a detail (1/80, 20 plaudits, 500 Spa. 2500 EXP) with no prompt and Escape returns."
+   "reason": "Re-trial 2026-12-07 after d2087929e: Enter on the VBD row opens a prompt-less detail with the reference text (20 plaudits, 1/80, 500 Spa. 2500 EXP, Not Repeatable) and no Yes/No. Reference Enter-on-detail response not recorded. Kuluu main d03dc890a (contains d2087929e) target/debug/kuluu sha256 425b238e4e9607e9003da0b3a532da26421fea17dc2db383161d2973d9f146fc, baseline menu profile; reference half reused from docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json (pin 4cb22de1, baseline, game 30261102_0); synthetic provider local slot 3 (not LSB-produced behaviour), survey-131d-w281 2026-12-07"
   },
   {
    "family": "quests-roe",
@@ -334,8 +333,8 @@
    "family": "quests-roe",
    "scenario": "Vana'Bout slot 44 detail: completable row 2/1, Special Reward 30 plaudits, Remove objective Yes/No with cursor on Yes (synthetic provider (not LSB-produced behaviour))",
    "status": "different",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed); docs/survey-131d-w107-landed-checks-20261205.json#vanabout | docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json | docs/pair-batch-impl-pair-w240-paired-observations-20261206.json",
-   "reason": "Paired 2026-12-06 (impl-pair-w240): detail text, Number Required 2/1, rewards line and Remove objective? Yes/No with cursor on Yes match the recorded reference. One difference: the inline star icon in the description prints as two empty glyph boxes in Kuluu.",
+   "evidence": "docs/retrial-f6s0214-7-vanabout-survey-131d-w281-20261207.json; docs/lock-bundle-ak76-paired-observations-20261204-w46.json (survey-a0a0-w46, local lock server slot 2, synthetic provider (not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu sha256 b08c9aad4e8c2707); frames artifacts/ak76-w46 (local, not committed); docs/survey-131d-w107-landed-checks-20261205.json#vanabout | docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json | docs/pair-batch-impl-pair-w240-paired-observations-20261206.json",
+   "reason": "Re-trial 2026-12-07 after d2087929e: detail text, 2/1, rewards and Yes/No with cursor Yes now match the reference. Still different: the star icon in 'Emerge victorious from <star>Return to...' draws as two boxes (reference draws a star); fix is WIP commit 4f0910b38 (ffxi-dat roe_objective rejoin of Shift-JIS 0x81 0x9A), not on main. Kuluu main d03dc890a (contains d2087929e) target/debug/kuluu sha256 425b238e4e9607e9003da0b3a532da26421fea17dc2db383161d2973d9f146fc, baseline menu profile; reference half reused from docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json (pin 4cb22de1, baseline, game 30261102_0); synthetic provider local slot 3 (not LSB-produced behaviour), survey-131d-w281 2026-12-07",
    "identity": "november",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.21.4.4"
@@ -343,11 +342,10 @@
   {
    "family": "quests-roe",
    "scenario": "Vana'Bout hold prompt: No returns to the Remove objective? Yes/No prompt with the detail kept (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.21.4.7",
-   "evidence": "docs/pair-batch-impl-pair-w240-paired-observations-20261206.json; docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Enter on No in the hold prompt returns to Remove objective? with cursor Yes and the detail kept. Kuluu closes the detail and returns to the objective list (paired 2026-12-06).",
+   "evidence": "docs/retrial-f6s0214-7-vanabout-survey-131d-w281-20261207.json; docs/pair-batch-impl-pair-w240-paired-observations-20261206.json; docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json",
+   "reason": "Re-trial 2026-12-07 after d2087929e: Enter on No in the hold prompt returns to Remove objective? with cursor Yes and the detail kept (depth 4), as in the reference. Kuluu main d03dc890a (contains d2087929e) target/debug/kuluu sha256 425b238e4e9607e9003da0b3a532da26421fea17dc2db383161d2973d9f146fc, baseline menu profile; reference half reused from docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json (pin 4cb22de1, baseline, game 30261102_0); synthetic provider local slot 3 (not LSB-produced behaviour), survey-131d-w281 2026-12-07",
    "identity": "november"
   },
   {
