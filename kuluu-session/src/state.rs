@@ -5862,6 +5862,11 @@ pub enum AgentCommand {
     },
     RequestConquest,
 
+    /// Remove the active Vana'Bout objective `id` (c2s 0x10D).
+    RemoveObjective {
+        id: u16,
+    },
+
     /// Name the unnamed linkshell at main-inventory `index` (c2s 0x0C4).
     /// `name` holds 1 to 20 letters; `rgb` holds three levels from 0 to 15.
     LinkshellName {
