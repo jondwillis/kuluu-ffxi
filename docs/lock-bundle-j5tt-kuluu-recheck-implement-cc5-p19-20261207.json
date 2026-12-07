@@ -1,0 +1,16 @@
+{
+ "bead": "kuluu-next-f6s0.27.19.3",
+ "actor": "implement-cc5-p19",
+ "date": "2026-12-07",
+ "kind": "Kuluu-only recheck; the reference result is in docs/lock-bundle-j5tt-paired-observations-survey-131d-w267-20261206.json",
+ "build": "main at cb7e8712 (includes the floorless-hold fix), debug profile",
+ "server": "synthetic provider michaela-talk-404-405 on local slot 1, character Surveynat placed at zone 70, x -319.419, wire z -527, height 0",
+ "steps": [
+  "npc_trade to Michaela 17064140 index 204 with one gold cup (slot 19): event 404 greeting dialog, nums 303, 304, 305",
+  "end_event; player height sampled 8 times over 20 s and 4 times over 9 s: stayed 0.0 every sample (earlier build rose about 30 per second)",
+  "second npc_trade without a rezone, one mythril cup (slot 20): event 405 dialog and say line: 'You have come for the trophy stand engraving, yes? Very well. We will see to it immediately that all of your Crystal Stakes mythril cup details are inscribed onto your pile of chocobo bedding.' (item span Crystal Stakes mythril cup)",
+  "end_event; height stayed 0.0"
+ ],
+ "result": "both expectations hold",
+ "notes": "Fixture setup: inventory was full, two item 16448 removed with !delitem to make room for !additem 303 and 304."
+}

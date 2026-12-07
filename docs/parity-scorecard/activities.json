@@ -321,12 +321,10 @@
   {
    "family": "activities",
    "scenario": "Chocobo Racing: second Trade to Michaela starts event 405 engraving text with the traded cup name (synthetic provider)",
-   "status": "different",
-   "evidence": "synthetic provider (not LSB-produced behaviour), local slot 0 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu build/w35/kuluu baseline; 2026-12-04 survey-a0a0-w35; docs/lock-bundle-9mxi-legJ-paired-observations-20261204.json",
-   "reason": "Reference shows event 405 engraving text on the second Trade without leaving the pose. Kuluu shows the 404 greeting on the first Trade, then falls after the event and gets no reply to a second Trade (kuluu-next-f6s0.27.19.3, open; 27.19.1 is closed). No Michaela fix landed since the 2026-12-06 trial.",
-   "reason_class": "needs-fix",
+   "status": "matched",
+   "evidence": "synthetic provider (not LSB-produced behaviour), local slot 1; reference result docs/lock-bundle-j5tt-paired-observations-survey-131d-w267-20261206.json (event 405 text on second Trade at the pose); Kuluu main cb7e8712 with floorless hold fix: height 0 for 29 s after event 404, second Trade shows event 405 text with the mythril cup name; 2026-12-07 implement-cc5-p19; docs/lock-bundle-j5tt-kuluu-recheck-implement-cc5-p19-20261207.json",
    "identity": "november",
-   "bead": "kuluu-next-f6s0.27.19.3"
+   "bead": null
   },
   {
    "family": "activities",
