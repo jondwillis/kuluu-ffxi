@@ -996,7 +996,8 @@ fn format_tenths(tenths: i64) -> String {
     )
 }
 
-fn format_gil(amount: i64) -> String {
+/// A gil amount with thousands separators and the unit, "1,234 gil".
+pub fn format_gil(amount: i64) -> String {
     let mut grouped = String::new();
     let digits = amount.abs().to_string();
     for (i, c) in digits.chars().enumerate() {
