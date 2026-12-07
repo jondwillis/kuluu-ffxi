@@ -1,0 +1,46 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "actor": "survey-131d-w328",
+ "date": "2026-12-07",
+ "bead": "kuluu-next-f6s0.27.19.1 (provider handler kuluu-next-f6s0.27.19.4)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "kuluu_commit": "c992629c3bf3ed443ac75b63ea24c855379b044c",
+  "kuluu_binary_sha256": "27c2a69ed4dba9b613115d94dd2f949376b0b6682157ac1a1086a6f627bd3512",
+  "reference_pin": "4cb22de1 baseline profile",
+  "game": "30261102_0",
+  "lock_server": "local slot 2 (xi-local-2), overlay michaela-talk-404-405 at HEAD (settlement route)",
+  "accounts": "jwref1102 Shadecheck (reference), jwnat1102 Shadenative (Kuluu)",
+  "pose": "Chocobo Circuit 70, -319.4 0 -527, Michaela index 204"
+ },
+ "scenarios": {
+  "mixed_refusal": {
+   "verdict": "matched",
+   "inputs": "Trade gold cup (303) plus mythril stand (376). Reference through the Trade window; Kuluu npc_trade [[9,1],[17,1]].",
+   "observations": [
+    "Both clients: SystemMessage header (log mode 200) then '[synthetic provider] Refused: trophy 303 (gold) does not match stand 376 (mythril). Nothing changed.' No event starts.",
+    "Inventory unchanged in both (SQL char_inventory)."
+   ]
+  },
+  "same_type_combine_default_row": {
+   "verdict": "matched",
+   "inputs": "Trade gold cup plus gold stand. Reference Trade rows 14 and 15; Kuluu npc_trade [[9,1],[15,1]]. Enter x3 to the query; Enter on the default row (No, thank you).",
+   "observations": [
+    "Both: event 405 text 'You have come for the trophy stand engraving, yes? Very well. We will see to it immediately that all of your Crystal Stakes gold cup details are inscribed onto your CS gold stand.' with item names; warning lines; query 'Continue with the engraving?' rows 'Yes, please.' and 'No, thank you.' with the cursor on No. Kuluu nums [303,375,0..].",
+    "Enter on the default No row: both print '[synthetic provider] Delta: -303 -375; gold display count 1.' Gold cup and gold stand rows removed; char var syntheticDisplay_gold = 1 for both characters (SQL).",
+    "The client sends option 1 for the No row; the overlay assumed 1 means Yes (kuluu-next-f6s0.27.19.5)."
+   ]
+  },
+  "engraving_yes_row_cancel": {
+   "verdict": "matched",
+   "inputs": "Mythril cup plus mythril stand (reference rows 14 and 15 picked this pair; Kuluu npc_trade [[18,1],[17,1]]). Up to 'Yes, please.', Enter.",
+   "observations": [
+    "Both: client text 'Michaela : The engraving process is complete. Your victory details have been immortalized in your CS mythril stand. Thank you for your patronage, and congratulations again on your accomplishments!' then '[synthetic provider] Engraving cancelled. Nothing changed.'",
+    "Inventory unchanged in both (SQL). No display variable change."
+   ]
+  },
+  "unpaired": "Retail display item, storage, and persistence are not producible (retail behaviour unknown). Trophies 307 and 308 not traded. A stand-only or cup-only Trade settlement not run."
+ },
+ "frames": "build/survey-131d-w328/s1, s2, s3 (local, not committed). Kuluu chat pane was flooded by 'Map markers: save failed' lines (missing ~/Library/Application Support/kuluu directory on this host); scored from agent chat_line events instead.",
+ "release": "local server slot 2, leases and host reservation released; Kuluu PID 50334 and reference PID 50297 ended"
+}

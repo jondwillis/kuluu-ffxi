@@ -719,6 +719,33 @@
    "status": "matched",
    "evidence": "docs/fishing-gate-menu-paired-observations-survey-131d-w301-20261207.json; docs/trial-goldens/fish-no-rod-refusal-w301.json",
    "reason": "Both cast, both reach the bite ('Your keen angler's senses tell you that this is the pull of a moat carp!' or 'You have a bad feeling about this one.' by random catch), 'You don't know how much longer...' and 'You lost your catch.' with no input; Kuluu bait count fell 12->7 on the lost catch. The earlier single run in which Kuluu stayed at 'Waiting for a bite' (survey-131d-w297) did not reproduce in two casts (bite after about 15 s). (private local lock copy (xi-local slot 1, MacBookPro), survey-131d-w301)"
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: mixed-type trophy and stand Trade to Michaela is refused with a chat line (synthetic provider)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "synthetic provider (not LSB-produced behaviour), local slot 2 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu main c992629c3 baseline binary 27c2a69e; 2026-12-07 survey-131d-w328; docs/lock-bundle-j5tt-paired-observations-survey-131d-w328-20261207.json",
+   "identity": "november",
+   "reason": "Both clients print the SystemMessage header and the refusal line for gold cup 303 with mythril stand 376; no event starts; inventory unchanged."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: same-type cup and stand Trade to Michaela engraving query default row settles with item removal (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.19.5",
+   "evidence": "synthetic provider (not LSB-produced behaviour), local slot 2 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu main c992629c3 baseline binary 27c2a69e; 2026-12-07 survey-131d-w328; docs/lock-bundle-j5tt-paired-observations-survey-131d-w328-20261207.json",
+   "identity": "november",
+   "reason": "Both: event 405 text with cup and stand names, warning, query rows Yes/No with cursor on No; Enter on the default row prints the Delta line, removes cup and stand, raises syntheticDisplay_gold (SQL). Client sends option 1 for the No row, so the overlay Yes assumption is wrong (kuluu-next-f6s0.27.19.5). Retail display item and persistence unknown."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: engraving query Yes row shows the completion text then the synthetic cancel line, inventory unchanged (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.19.5",
+   "evidence": "synthetic provider (not LSB-produced behaviour), local slot 2 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu main c992629c3 baseline binary 27c2a69e; 2026-12-07 survey-131d-w328; docs/lock-bundle-j5tt-paired-observations-survey-131d-w328-20261207.json",
+   "identity": "november",
+   "reason": "Both: 'The engraving process is complete...' text then 'Engraving cancelled. Nothing changed.'; inventory unchanged (SQL)."
   }
  ]
 }
