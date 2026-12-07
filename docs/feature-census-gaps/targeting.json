@@ -243,7 +243,7 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: paired by survey-131d-w277 2026-12-06 under Compact 2 with /ma \"Dia\" <st> and three pinned Hares. Reference starts on the caster; Kuluu on a Hare (needs-fix f6s0.68.2). Arrows move neither cursor (matched). Tab moves both (matched). Bound T/G/B/M move the reference cursor, Kuluu ignores them (needs-fix f6s0.68.2). Enter casts on the cursor target on both (matched). Unpaired: Cure with two valid players, candidate order.",
+   "state": "open: paired by survey-131d-w277 2026-12-06 under Compact 2 with /ma \"Dia\" <st> and three pinned Hares. Reference starts on the caster; Kuluu on a Hare (needs-fix f6s0.68.2). Arrows move neither cursor (matched). Tab moves both (matched). Bound T/G/B/M move the reference cursor, Kuluu ignores them (needs-fix f6s0.68.2). Enter casts on the cursor target on both (matched). Unpaired: Cure with two valid players, candidate order. | survey-131d-w286: Cure <st> starts on the caster on both and Enter casts on the cursor (matched). Tab candidate set and order differ (reference Wild Sheep then Scarab Beetle, Kuluu other player, Forest Hare, Orcish Fodder, caster); rule not isolated.",
    "basis": "Menu-cursor keys are matched; no row or gap names the Target cursor keys.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
@@ -252,10 +252,11 @@
     "targeting: Sub-target cursor: Left, Right, Up and Down arrows do not move the cursor",
     "targeting: Sub-target cursor: Tab and Shift+Tab move the cursor between candidates",
     "targeting: Sub-target cursor with Target Cursor keys bound to T (up), G (down), B (left) and M (right)",
-    "targeting: Sub-target cursor: Enter casts the spell on the cursor target"
+    "targeting: Sub-target cursor: Enter casts the spell on the cursor target",
+    "targeting: Sub-target cursor: Cure <st> starts on the caster and Tab candidate order"
    ],
    "related_rows": [],
-   "evidence": "docs/input-bindings-paired-observations-survey-131d-w277-20261206.json",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w277-20261206.json; docs/input-bindings-paired-observations-survey-131d-w286-20261206.json",
    "triage": {
     "fixture_group": "settings-bindings",
     "provider": "client-local"

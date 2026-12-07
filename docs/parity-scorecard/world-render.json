@@ -10354,20 +10354,19 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family empt (model 2461) (group 610): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both draw the same very large teal-black clawed body, mostly above the frame; the Kuluu camera is pitched down so only a claw shows. The reference plays wlk0 only (37 s), Kuluu idl0 only; the pose cannot be compared.",
-   "reason_class": "undecided"
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json undecided_rows 610",
+   "reason": "survey-131d-w279 recapture: mob held with NO_MOVE, players 12 yalms away at matched zone-in camera; both draw the same clawed body."
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7",
+   "bead": "kuluu-next-w7r7.12",
    "identity": "november",
    "scenario": "Monster family empt (model 2461) (group 610): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-tier3-paired-observations-20261206-survey-131d-w273.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w273 2026-12-06, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Both bodies are gone by about 6 s; the Kuluu frames show too little body to compare the collapse.",
-   "reason_class": "undecided"
+   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json undecided_rows 610",
+   "reason": "survey-131d-w279 recapture: the reference still draws the body at about 20 s; Kuluu has removed it by about 10 s.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",

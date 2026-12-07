@@ -649,6 +649,17 @@
    "evidence": "docs/input-bindings-paired-observations-survey-131d-w277-20261206.json; local slot 0, pair xssv6ref1114/xssv6nat1114, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu at 8c64b74da, Compact 2 on both, survey-131d-w277 2026-12-06",
    "identity": "november",
    "reason": "Both cast Dia on the Forest Hare under the cursor ('starts casting Dia on the Forest Hare', hare HP drops)."
+  },
+  {
+   "family": "targeting",
+   "scenario": "Sub-target cursor: Cure <st> starts on the caster and Tab candidate order",
+   "status": "different",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
+   "identity": "november",
+   "reason": "Both start on the caster and Enter casts on the cursor (matched). Tab candidate set and order differ: reference Wild Sheep then Scarab Beetle with the other player first only at distance 0; Kuluu other player, Forest Hare, Orcish Fodder, caster. Rule not isolated. Decided needs-fix (survey-131d coordinator): the candidate set differs (Kuluu offers monsters and never reaches the other player in the first test); same sub-target mechanism as f6s0.68.2. Rule not isolated; next trial isolates it.",
+   "bead": "kuluu-next-f6s0.68.2",
+   "reason_class": "needs-fix",
+   "question": "Which candidates the reference lists for Cure <st> and in what order (distance, index or facing) is not isolated."
   }
  ]
 }

@@ -540,11 +540,11 @@
    "family": "input",
    "scenario": "Tab with a monster 3 yalms away and a second player at the same spot selects the target",
    "status": "different",
-   "bead": "kuluu-next-f6s0.68",
+   "bead": "kuluu-next-f6s0.68.8",
    "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json; docs/input-bindings-paired-observations-survey-131d-w264-20261206.json",
    "identity": "november-virtual-gamepad",
-   "reason": "Reference selected the Forest Hare; Kuluu selected the other player. Fixture overlap leaves the candidate rule unclear; rerun with the player 10 yalms away. survey-131d-w264 2026-12-06: the Hare could not be pinned, so the 10 yalm geometry was not reached. At the shared spot the reference picked the other player first (w239: the Hare), then Hare 17186879 and Hare 17186880; Kuluu picked the other player, Hare 17186880 (skipping the Hare 2.3 yalms away), then the player. Neither client picked the nearest candidate first when none overlapped. Rule unresolved.",
-   "reason_class": "undecided"
+   "reason": "Reference selected the Forest Hare; Kuluu selected the other player. Fixture overlap leaves the candidate rule unclear; rerun with the player 10 yalms away. survey-131d-w264 2026-12-06: the Hare could not be pinned, so the 10 yalm geometry was not reached. At the shared spot the reference picked the other player first (w239: the Hare), then Hare 17186879 and Hare 17186880; Kuluu picked the other player, Hare 17186880 (skipping the Hare 2.3 yalms away), then the player. Neither client picked the nearest candidate first when none overlapped. Rule unresolved. Decided needs-fix (survey-131d coordinator): Kuluu skips the Hare 2.3 yalms away and its cycle order differs; same Tab candidate mechanism as f6s0.68.8.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "input",
@@ -648,6 +648,65 @@
    "evidence": "docs/input-bindings-paired-observations-survey-131d-w277-20261206.json; local slot 0, pair xssv6ref1114/xssv6nat1114, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu at 8c64b74da, Compact 2 on both, survey-131d-w277 2026-12-06",
    "identity": "november",
    "reason": "13 pad buttons on a focused reference, each pressed 1 s after a 0.7 s W walk: neither client moved more than 0.0 yalm in the next 3 s. Only the keyboard walk gave movement input, no stick."
+  },
+  {
+   "family": "input",
+   "scenario": "Compact 2: Ctrl+A with an untouched attackable monster targeted engages",
+   "status": "different",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
+   "identity": "november",
+   "reason": "Forest Funguar 3 yalms away, untouched: reference status 1, engaged command menu, help line 'Select a target to auto-attack.'. Kuluu: no engage, no menu, no line.",
+   "bead": "kuluu-next-f6s0.68.3",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "input",
+   "scenario": "Compact 2: Ctrl+C Check with a monster targeted prints the check lines",
+   "status": "different",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
+   "identity": "november",
+   "reason": "Reference printed 'The Forest Funguar seems too weak to be worthwhile.' and the evasion line. Kuluu printed nothing.",
+   "bead": "kuluu-next-f6s0.68.3",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "input",
+   "scenario": "Compact 2: Ctrl+C Check with another player targeted prints the title line and opens the equipment view",
+   "status": "different",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
+   "identity": "november",
+   "reason": "Reference printed \"Shadenative's title: New Adventurer\" and opened the equipment grid with View Wares. Kuluu printed no title line and opened nothing (the check only reached the other player as \"examines you\").",
+   "bead": "kuluu-next-f6s0.68.3",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: right stick press toggles first-person and chase camera views",
+   "status": "matched",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
+   "identity": "november",
+   "reason": "Reference R Stick (Config Gamepad: Change View) and Kuluu right_thumb both switch between first person and the close chase view.",
+   "bead": "kuluu-next-f6s0.68"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: Back toggles the HUD windows",
+   "status": "matched",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
+   "identity": "november",
+   "reason": "Reference Back hid compass, clock, self window and network indicator on one press and restored them on the next. Kuluu select did the same.",
+   "bead": "kuluu-next-f6s0.68"
+  },
+  {
+   "family": "input",
+   "scenario": "Key Assignment: an assignment is stored per character",
+   "status": "different",
+   "evidence": "docs/input-bindings-paired-observations-survey-131d-w286-20261206.json; local slot 2, pair jwref1102 Shadecheck / jwnat1102 Shadenative, ref build/reference-vpad-p3ap game 30261102_0, Kuluu target/debug/kuluu, Compact 2 on both, survey-131d-w286 2026-12-06",
+   "identity": "november",
+   "reason": "Reference: Ranged Attack [U] and Call For Help [O] bound on charid 7 were blank on charid 8 (config in USER/<hex charid>/cnf.dat, written at logout). Kuluu keeps one keybinds.json per config directory, shared by every character. Decided needs-fix (survey-131d coordinator): per-character storage is observable behavior, not presentation.",
+   "bead": "kuluu-next-f6s0.68.10",
+   "reason_class": "needs-fix",
+   "question": "Which candidates the reference lists for Cure <st> and in what order (distance, index or facing) is not isolated."
   }
  ]
 }
