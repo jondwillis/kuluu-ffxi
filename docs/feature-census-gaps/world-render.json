@@ -2260,22 +2260,24 @@
   },
   {
    "family": "world-render",
-   "owner_bead": "kuluu-next-dwfc.5.1",
+   "owner_bead": "kuluu-next-dwfc.5.1.4",
    "priority": 2,
    "confidence": "exists",
    "scenario": "Camera route attach mode 6 shot framing (e094, e098, e161) in zone 80 event 175",
    "basis": "Residual of 'Camera route attach mode 6 shots (e094, e098, e161) after the third Mayakov line of zone 80 event 175' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
    "existing_row": null,
    "residual_of": "world-render: Camera route attach mode 6 shots (e094, e098, e161) after the third Mayakov line of zone 80 event 175",
-   "state": "scored 2026-12-06 (survey-67d9-p157): stall fixed by fc7b292f, framing still different; row 'scene camera shots and dialog timing' needs-fix under kuluu-next-dwfc.5.1; Kuluu never cues e098 or e161",
+   "state": "scored survey-131d-w261 2026-12-06 (docs/event-175-scene-framing-paired-observations-survey-131d-w261-20261206.json): paired on build at HEAD; the scene plays 22 rows to a normal end in both (stall fixed). Shot framing differs: Kuluu draws no interior (needs-fix kuluu-next-dwfc.5.1.4); end state differs: player left about 3190 yalms up in a blank sky (needs-fix kuluu-next-dwfc.5.1.3). Cue-level mode 6 framing for e094/e098/e161 split to a residual; reference cue names are not observable and Kuluu never cues e098/e161 (p157) | Earlier: scored 2026-12-06 (survey-67d9-p157): stall fixed by fc7b292f, framing still different; row 'scene camera shots and dialog timing' needs-fix under kuluu-next-dwfc.5.1; Kuluu never cues e098 or e161 | Cue-level framing folded here: waits on kuluu-next-dwfc.5.1.4; needs a Kuluu cue log and a way to read reference cue names.",
    "reachability": "Zone 80 !cs 175 80 72; Kuluu event stalls after the e040 line, so the mode-6 camera chunks never run in Kuluu. Needs: the Kuluu stall after e040 fixed first",
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial"
    },
    "scorecard_rows": [
-    "world-render: Southern San d'Oria [S] !cs 175 80 72: scene camera shots and dialog timing"
-   ]
+    "world-render: Southern San d'Oria [S] !cs 175 80 72: scene camera shots and dialog timing",
+    "world-render: Southern San d'Oria [S] !cs 175 80 72: scene end state (player pose and view restored)"
+   ],
+   "evidence": "docs/event-175-scene-framing-paired-observations-survey-131d-w261-20261206.json"
   },
   {
    "family": "world-render",

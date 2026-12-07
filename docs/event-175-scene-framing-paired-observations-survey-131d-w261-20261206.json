@@ -1,0 +1,18 @@
+{
+ "id": "event-175-scene-framing",
+ "actor": "survey-131d-w261",
+ "date": "2026-12-06",
+ "beads": ["kuluu-next-dwfc.5.1.1", "kuluu-next-dwfc.5.1", "kuluu-next-dwfc.5.1.3", "kuluu-next-dwfc.5.1.4"],
+ "setup": "xi-trial, pair jwref1102 (Shadecheck, reference pin 4cb22de, baseline, game 30261102_0) and jwnat1102 (Shadenative, Kuluu debug build rebuilt at HEAD 8edd4f58 plus the working tree, KULUU_MENU_PROFILE=baseline, hidden window, 60 fps cap). Both alive in zone 231; !zone 80 on both.",
+ "inputs": "pair_drive.py script: !cs 175 80 72 on both, then 45 rounds of capture (key-drive screenshot for Kuluu, game_screenshot for the reference), Enter, sleep 1.2 s (about 3.2 s a round). Script docs/ not kept; scratch build/survey-131d-w261/ (run.jsonl, f/sNN_ref.png and sNN_kuluu.png, sheet_*.jpg, untracked).",
+ "kuluu": "cutscene session opened 02:59:48Z, closed 03:01:34Z exit ScriptEnded (about 106 s with the capture overhead). 22 dialog rows, same text as the reference. Shots: s01 to s02 flat green sky with one armoured actor, s03 to s06 exterior shots of the plaza and building roofs, s07 to s13 exterior plaza with a tent, s14 to s24 close-ups of Mayakov and the player in front of a green sky or the plaza. No interior geometry in any frame. After the end: flat green frame with only the player name label. world_input published_self_pose x 87.88 y 115.98 z 3191.5 (start x 149.96 y 116 z -2); the DB row for charid 8 held pos_y 3504.8 (height).",
+ "reference": "s00 plaza, s02 to s27 the Mayakov inn interior (doorway with barrel and stair, table with lamp, bar, close-ups of Mayakov, the player and the Hume guard), s28 plaza fade, s29 on the start position with the plaza drawn and chat 'Target out of range.' from the later Enter presses. State after: position back at the start, status 0, no menu.",
+ "cues": "Kuluu cue names are not logged in this build; the p157 doc (docs/retrial-dwfc511-zone80-cs175-survey-67d9-p157-20261206.json) lists e094 twice and no e098, e161, e093 or e099. The reference cue names are not observable, so the missing cues stay unscored. The camera cuts line up one to one with dialog rows in both clients.",
+ "scores": {
+  "scene camera shots and dialog timing": "different, needs-fix, kuluu-next-dwfc.5.1.4 (no interior in any shot)",
+  "scene end state": "different, needs-fix, kuluu-next-dwfc.5.1.3 (player left at about 3190 yalms height, blank sky, position saved by the server)",
+  "stall after e040": "matched (unchanged, 22 rows to a normal end in both)",
+  "mode 6 framing e094/e098/e161 as named cues": "undecided: the same shots frame the wrong space; cue-level framing waits for the interior fix"
+ },
+ "cleanup": "Both clients /shutdown, ports 59261 and 54361 closed, processes exited. Characters 7 and 8 reset by UPDATE to zone 231 pos -164.476 4 206.148 rot 128 (they were alive at that spot at login); char_flags disconnecting 0. Account and port leases and the host reservation released."
+}
