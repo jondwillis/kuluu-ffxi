@@ -21,7 +21,7 @@ use crate::state::{FishParams, FishingArrow, FishingInput, FishingMode};
 use std::time::Duration;
 
 /// Resolution delay before requesting release, for results with no recorded difference
-/// (status 59, 61, 62). Kuluu adds about 0.35 s of server turnaround, so the observed
+/// (status 61, 62). Kuluu adds about 0.35 s of server turnaround, so the observed
 /// result-to-idle time is about 3.6 s, matching the reference no-bite, give-up and
 /// timeout releases (`docs/fishing-paired-observations-survey-fish-w16-20261204.json`).
 const FINISH_SECS: f32 = 3.25;
@@ -31,17 +31,22 @@ const FINISH_SECS: f32 = 3.25;
 /// applies, so this is 5.0 s minus that turnaround.
 const LINE_BREAK_FINISH_SECS: f32 = 4.65;
 
+/// Delay after a rod break (status 59, phase 3). The reference goes idle 5.07-5.19 s after
+/// the result (Hume M n=1 and Galka M n=1, natural breaks), so this is about 4.85 s after the
+/// same 0.35 s turnaround (`docs/fishing-release-delay-paired-survey-67d9-p115-20261206.json`).
+const ROD_BREAK_FINISH_SECS: f32 = 4.85;
+
 /// Delay after a caught fish (status 58, phase 2). The reference goes idle 5.1-6.2 s after
 /// the result, mean 5.83 s (n=13, Hume M,
 /// `docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w16.json`).
 const CAUGHT_FINISH_SECS: f32 = 5.5;
 
-/// Resolution delay for a result animation phase. Rod break (3), monster (5), and stop (6)
-/// keep the shared value: the reference has no matching natural-result sample for rod break,
-/// and the monster sample (3.5-3.6 s) is not paired with a comparable Kuluu release.
+/// Resolution delay for a result animation phase. Monster (5) and stop (6) keep the
+/// shared value: the monster sample (3.5-3.6 s) is not paired with a comparable Kuluu release.
 fn finish_delay(phase: u8) -> f32 {
     match phase {
         2 => CAUGHT_FINISH_SECS,
+        3 => ROD_BREAK_FINISH_SECS,
         4 => LINE_BREAK_FINISH_SECS,
         _ => FINISH_SECS,
     }
@@ -1512,7 +1517,7 @@ mod tests {
 
     #[test]
     fn release_delay_follows_the_result_phase() {
-        for (phase, expected) in [(2, 5.5), (3, 3.25), (4, 4.65), (5, 3.25), (6, 3.25)] {
+        for (phase, expected) in [(2, 5.5), (3, 4.85), (4, 4.65), (5, 3.25), (6, 3.25)] {
             let got = release_after(phase);
             assert!(
                 (got - expected).abs() < 0.05,
