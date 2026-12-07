@@ -9,7 +9,7 @@
 //! docs/lock-bundle-ak76-paired-observations-20261204-w46.json, and the w103
 //! observation).
 //!
-//! The prompt is a menu level; the detail text is not. No on the hold prompt
+//! The prompt is a menu level; the detail text is not. No on either prompt
 //! and Escape on either prompt close only the prompt. The detail stays drawn
 //! and the list level has focus with its cursor frozen. Enter then reopens
 //! the prompt, and a second Escape closes the detail and leaves the list open
@@ -208,14 +208,10 @@ fn apply_actions(
                         }
                     }
                     (YES, Stage::Hold) => removal.held = Some(Duration::ZERO),
-                    (NO, Stage::Hold) => {
+                    (NO, Stage::Hold | Stage::Confirm) => {
                         removal.stage = Stage::Detail;
                         removal.held = None;
                         stack.pop();
-                    }
-                    (NO, Stage::Confirm) => {
-                        stack.pop();
-                        removal.clear();
                     }
                     _ => {}
                 }
@@ -683,13 +679,17 @@ mod tests {
     }
 
     #[test]
-    fn no_on_the_remove_prompt_closes_the_detail_without_a_request() {
+    fn no_on_the_remove_prompt_closes_only_the_prompt_and_enter_reopens_it() {
         let mut app = app();
         enter_list_row(&mut app, 44);
+        let list_depth = depth(&app) - 1;
         answer(&mut app, NO);
-        assert_eq!(top(&app).0, LIST_LEVEL);
-        assert!(app.world().resource::<VanaboutDetailView>().0.is_none());
+        assert_eq!((top(&app).0, depth(&app)), (LIST_LEVEL, list_depth));
+        let view = app.world().resource::<VanaboutDetailView>().0.clone().unwrap();
+        assert!(!view.prompt);
         assert!(requests(&mut app).is_empty());
+        enter_list_row(&mut app, 44);
+        assert_eq!(top(&app), (DETAIL_LEVEL, YES_CURSOR));
     }
 
     #[test]
