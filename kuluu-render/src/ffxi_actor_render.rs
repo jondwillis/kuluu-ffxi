@@ -3432,7 +3432,8 @@ pub fn track_joint_nameplate_offsets(
             continue;
         };
         let p = pose.w_axis.truncate();
-        let offset = Vec3::new(p.x, -p.y, -p.z);
+        let offset = Vec3::new(p.x, -p.y, -p.z)
+            + Vec3::Y * crate::scene::JOINT_NAMEPLATE_RISE * locator.model_scale;
         if offset.is_finite() && locator.offset != Some(offset) {
             locator.offset = Some(offset);
         }
@@ -9588,10 +9589,11 @@ mod pose_resolution_tests {
             .id();
         app.update();
         let locator = *app.world().get::<crate::scene::NameplateLocator>(wire).unwrap();
-        // The Galka head top is about 2.1 up and stands about 1.4 off the board axis. The
-        // above-head reference (2.6, on the axis) and joint 28 (1.07 up) are both wrong.
+        // The Galka head top is about 2.1 up and stands about 1.4 off the board axis; the
+        // label rides 0.5 above it. The above-head reference (2.6, on the axis) and joint 28
+        // (1.07 up) are both wrong.
         let offset = locator.offset.unwrap();
-        assert!((2.0..2.3).contains(&offset.y), "{offset:?}");
+        assert!((2.6..2.8).contains(&offset.y), "{offset:?}");
         assert!(offset.z > 1.0, "{offset:?}");
         // The anchor turns with the heading: a quarter turn moves the Galka to the side.
         let model = Transform {

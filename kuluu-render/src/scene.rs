@@ -77,6 +77,13 @@ impl StandingCameraLocator {
 /// The general rule is unrecorded and no other skeleton is known to differ.
 const NAMEPLATE_ANCHOR_JOINTS: &[(&str, usize)] = &[("kan-", 41)];
 
+/// Rise of a joint-anchored nameplate above its joint, in yalms at model scale 1.
+///
+/// The paired re-trial (docs/retrial-fk50110-nameplate-anchor-implement-cc5-p18-20261207.json)
+/// put the label centre 46 px under the Galka head top, where the reference centre sits about
+/// 0.15 Galka heights over it. The gap is about 0.23 Galka heights, about 0.5 yalm.
+pub const JOINT_NAMEPLATE_RISE: f32 = 0.5;
+
 fn nameplate_anchor_joint(id: &ffxi_dat::datid::DatId) -> Option<usize> {
     let name = id.as_str();
     NAMEPLATE_ANCHOR_JOINTS
@@ -106,6 +113,10 @@ impl NameplateLocator {
         let offset = joint_offset
             .or_else(|| ffxi_actor::skeleton_instance::nameplate_locator_offset(skeleton, scale))
             .map(|p| Vec3::new(p.x, -p.y, -p.z));
+        let offset = match anchor_joint.and(joint_offset) {
+            Some(_) => offset.map(|o| o + Vec3::Y * JOINT_NAMEPLATE_RISE * model_scale),
+            None => offset,
+        };
         Self {
             offset,
             anchor_joint: joint_offset.and(anchor_joint),
