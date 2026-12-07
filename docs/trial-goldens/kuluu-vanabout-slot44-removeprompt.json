@@ -1,0 +1,22 @@
+{
+ "name": "kuluu-vanabout-slot44-removeprompt",
+ "specs": [
+  "menu_stack.depth",
+  "menu_stack.top.title",
+  "menu_stack.top.row",
+  "menu_stack.top.label",
+  "menu_stack.top.length"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Kuluu-observed (not reference) values, f6s0.21.4.7 implement-cc5-p9, local slot 0, fixtures roe-plaudits-0x110 and roe-activelog-0x111-slots-43-62; the ref key holds Kuluu values for Kuluu-only checks; reference observation in docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json",
+ "recorded_at": 1796624162,
+ "ref": {
+  "menu_stack.depth": 4,
+  "menu_stack.top.title": "Quests",
+  "menu_stack.top.row": 0,
+  "menu_stack.top.label": "Yes",
+  "menu_stack.top.length": 2
+ },
+ "ref_missing": []
+}
