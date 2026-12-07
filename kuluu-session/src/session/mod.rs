@@ -1832,6 +1832,13 @@ fn handle_sub_packet(
                     _ => Some(0),
                 }
                 .unwrap_or(0);
+                if op == s2c::CHAR_NPC {
+                    chat_receipts.level_ups_mut().note_status(
+                        std::time::Instant::now(),
+                        head.unique_no,
+                        status,
+                    );
+                }
 
                 // Special-pose wire probe (RUST_LOG=special=debug): raw status/sub for every update
                 // that could drive a transition: sub set while visible, buried ticks (status
@@ -2254,6 +2261,11 @@ fn handle_sub_packet(
                     let _ = event_tx.send(AgentEvent::FishingServerPhase {
                         phase: decode::animation::fishing_phase(cs.server_status),
                     });
+                    chat_receipts.level_ups_mut().note_status(
+                        std::time::Instant::now(),
+                        cs.unique_no,
+                        cs.server_status,
+                    );
                     let _ = event_tx.send(AgentEvent::SelfServerStatus {
                         status: cs.server_status,
                         mount_id: cs.mount_id,
