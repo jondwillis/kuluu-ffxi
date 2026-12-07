@@ -39,8 +39,9 @@ const GAUGE_HEIGHT: Length = Length::points(7.0);
 const GAUGE_TRACK: Color = theme::CELL_EDGE;
 const SECTION_GAP: Length = space::GUTTER.times(3.0);
 
-/// What the pane shows. `question_hold` selects the hold question; `hold`
-/// is the filled part of its gauge, from 0 to 1.
+/// What the pane shows. `prompt` is false for a fixed Vana'Bout Domain row,
+/// whose detail has no question or answers. `question_hold` selects the hold
+/// question; `hold` is the filled part of its gauge, from 0 to 1.
 #[derive(Debug, Clone, PartialEq)]
 pub struct VanaboutDetail {
     pub title: String,
@@ -49,6 +50,7 @@ pub struct VanaboutDetail {
     pub required: u32,
     pub rewards: String,
     pub repeatable: bool,
+    pub prompt: bool,
     pub question_hold: bool,
     pub hold: f32,
 }
@@ -175,6 +177,9 @@ fn spawn_surface(commands: &mut Commands, key: DrawKey) {
             }
             pane.spawn(line(detail.required_line(), theme::TEXT));
             pane.spawn(line(detail.rewards_line(), theme::TEXT));
+            if !detail.prompt {
+                return;
+            }
             pane.spawn(line(detail.question(), theme::TEXT));
             if detail.question_hold {
                 spawn_gauge(pane, detail.hold);
@@ -232,6 +237,7 @@ mod tests {
             required: 1,
             rewards: "1000 Spa. 5000 EXP".into(),
             repeatable: false,
+            prompt: true,
             question_hold,
             hold: 0.0,
         }
@@ -247,6 +253,23 @@ mod tests {
         );
         assert_eq!(detail.question(), "Remove objective?");
         assert!(sample(true).question().ends_with("hold Yes to proceed."));
+    }
+
+    #[test]
+    fn a_promptless_detail_draws_no_question_or_answers() {
+        let mut app = app(VANABOUT_DETAIL_PAGE, 0);
+        let mut detail = sample(false);
+        detail.prompt = false;
+        app.world_mut().resource_mut::<VanaboutDetailView>().0 = Some(detail);
+        app.update();
+        let texts: Vec<String> = app
+            .world_mut()
+            .query::<&Text>()
+            .iter(app.world())
+            .map(|text| text.0.clone())
+            .collect();
+        assert!(texts.iter().any(|text| text.starts_with("Number Required")));
+        assert!(texts.iter().all(|text| text != "Yes" && text != "No" && text != REMOVE_QUESTION));
     }
 
     #[test]
