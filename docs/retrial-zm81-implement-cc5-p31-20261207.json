@@ -1,0 +1,57 @@
+{
+ "schema_version": 1,
+ "actor": "implement-cc5-p31",
+ "date": "2026-12-07",
+ "beads": ["kuluu-next-zm81.6", "kuluu-next-zm81.23"],
+ "identity": {
+  "kuluu_main": "c0671f04 (level-up hold, cherry-pick of 61cd8d44)",
+  "kuluu_exe_sha256": "b413113e110466ffa3ee701a7dcafd493cd8d4365e3f8b4e7cd37741fc606c3e (target/debug/kuluu, built 09:47 local, features native-window)",
+  "kuluu_launch": "run-client.py --sound --graphics-profile saved, private HOME with audio.json {bgm false, sfx false, master 0.01, music 1.0, effects 1.0}, Reference Minimum graphics.json at 30 FPS, default FOV 57.50 deg (focal 350); RUST_LOG=info,audio=info,map_packet=trace, KULUU_TRACE_IN_IDS=0x02D, KULUU_WINDOW_HIDDEN=1, 1280x720",
+  "reference": "pin 4cb22de, game 30261102_0, instrumented root /Volumes/Kuluu/src/xi-ref-audio, --silent-audio --skip-agreement, baseline profile, FFXI_SOUND_LOG=1, control port 54870, 1280x720",
+  "server": "local slot 0 (xi-local, lock-server baseline), accounts xssv5ref1114 (reference, Surveyfivr char 17) and xssv5nat1114 (Kuluu, Surveyfivn char 18); Southern San d'Oria 230",
+  "host": "Mac mini, load about 30 during the trial (reference frames 135-205 ms)",
+  "fixture": "Both characters set by UPDATE to WAR 30, exp 0 (char_stats mjob 1 mlvl 30, char_jobs war 30, char_exp war 0), zone 230. The local database was removed at release, so no restore was needed."
+ },
+ "camera_match": {
+  "reference_focal": "read from d3d8_get_transform(3) through the control port lua command: m22 1.82292, vertical FOV 57.4957 deg, focal 350.0006. The character is fresh, so no saved zoom (cnf.dat slot 0x49) applies. This is not the focal 395 the w22 pans implied.",
+  "kuluu_focal": "default ViewFov 350 (GraphicsSettings fov_deg 57.50 deg); no change was needed",
+  "eye": "heading 0 on both sides; eye 4 yalms due west (Kuluu chase_distance 4.0, view_translation x 155.5; reference view matrix read back). Reference char at (159.5, 163.5), Kuluu char at (159.5, 161.021), so the other character is 2.479 yalms south of the reference listener and 2.479 north of the Kuluu listener: a mirror pair."
+ },
+ "trigger": "One server command per run, !exec for _,i in ipairs({17,18})do local p=GetPlayerByID(i)if p then p:addExp(3000)end end (90 bytes), sent from the reference chat line or the Kuluu agent socket. Level 30 to 31 took 4000 plus 3000; later levels took 6000 each.",
+ "runs": {
+  "run_1": "first level-up of the session (WAR 30 to 31). Reference cue 15.2 s after the Kuluu 0x02D receipt and 11.0 s after the reference packet-tap time, which was itself 4 s after the Kuluu receipt (first-use load stall in the reference). Excluded from the onset comparison.",
+  "run_2": "31 to 32: Kuluu 0x02D receipt 1796666049.765, Kuluu cues 059.968 (+10.20 s); reference packet tap 049.748, reference cues 060.375 (+10.63 s).",
+  "run_3": "32 to 33: Kuluu receipt 1796666193.838, Kuluu cues 203.973 (+10.13 s); reference tap 193.845, reference cues 204.454 (+10.61 s). Chat lines (poll 0.1 s): Kuluu 'attains level 33' at 204.02, reference at 204.51, the same instants as their cues."
+ },
+ "audio": {
+  "reference_other_actor_se012094": "-257 mB, pan +3968 (pan byte 89, offset +25), played first, runs 1, 2, 3 and the K.O. run identical",
+  "kuluu_other_actor_se012094": "volume index 118, pan byte 39 (pan -3809 mB, -262 mB level), runs 1, 2, 3 identical. Byte 39 is within one byte of the exact mirror of 89 (38). Level difference 5 mB.",
+  "own_se012094": "reference -367 pan 0; Kuluu index 119 pan 64 (-367, centre): match",
+  "se000007": "reference -547 pan 0; Kuluu index 99 pan 64 (-547): match",
+  "order": "reference plays the other-character cue first, then own, then se000007, within 2 to 22 ms; Kuluu plays own, other, se000007 in one frame (4 ms)",
+  "prediction_check": "The w22 doc expected bytes 92 and 35 and -242 at focal 395. At the measured focal 350 the formula gives offset about 0.39, bytes 89 and 39, and the reference shows 89. The Kuluu pan is therefore the mirror within one byte, and the earlier -242/4444 difference came from the saved zoom of the earlier reference character."
+ },
+ "onset": {
+  "reference_after_packet": "10.61 and 10.63 s (w22: 10.40 to 10.48 under lighter load)",
+  "kuluu_after_packet": "10.13 and 10.20 s (run 1 trace 10.26 s)",
+  "difference": "0.43 and 0.48 s, Kuluu earlier. Inside the 0.5 s lead tolerance, close to its edge. The reference holds about 0.4 to 0.6 s over 600 ticks; the cause stays unreconciled."
+ },
+ "ko_during_hold": {
+  "method": "level up both characters with the Kuluu agent exec, then !hp 0 Surveyfivr (the reference character) from the Kuluu agent about 4 s after the packet (GM latency; the packet arrived 1796666515.28, the reference K.O. voice played at 519.213)",
+  "reference": "The reference character's own level-up cues played 1.02 s after its K.O. voice (se012094 -381 pan 0 and se000007 -547 at 520.237), which is 4.96 s after the packet. So a K.O. leveller shortens the wait to 60 ticks counted from the state change, as the static research says. The other character's cue (-257 pan 3968) still played at 526.285, 11.0 s after the packet.",
+  "kuluu": "Kuluu has no early release. Its chat line 'Surveyfivr attains level 34!' for the K.O. leveller appeared at 525.46, 10.18 s after the packet, and it requested the cues at 525.494 (own, the K.O. actor as the other character at index 113 pan 42, se000007).",
+  "server_note": "LSB did not level a K.O. character: addExp while K.O. gave only the experience line, and typed GM lines from a K.O. reference are refused ('You cannot use that command while unconscious'). The K.O. had to follow the 0x02D burst.",
+  "status": "different, needs-fix: implement the early release (kuluu-next-zm81.6 follow-up)"
+ },
+ "not_done": [
+  "engaged leveller",
+  "slider sweep and a second listener pose",
+  "the banner and chat start on the reference were read from the chat log poll (0.1 s), not from a frame capture",
+  "no golden recorded: chat text differs by reference control bytes (leading y, trailing 1), so pair_drive golden paths over chat would not compare"
+ ],
+ "rows": [
+  {"family": "audio", "scenario": "Level-up sound: mixer gain and positional cue", "from": "different/needs-fix", "to": "matched", "tolerance": "level within 10 mB, pan within 1 byte step of the mirror, onset within 0.5 s of the reference"},
+  {"family": "audio", "scenario": "Defeat (K.O.) sound cue presence", "status": "matched, unchanged"}
+ ],
+ "cleanup": "Kuluu exited by /shutdown (pid 38536 gone). The reference ignored the K.O. shutdown path and reference_stop.py ended pid 35829 by SIGTERM after 90 s; char_flags.disconnecting was reset by UPDATE and the local database was removed at release. Released: local server slot 0, reference-port:54870, build lease on target, host reservation."
+}
