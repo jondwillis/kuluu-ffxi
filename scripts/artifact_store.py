@@ -6,10 +6,14 @@ The entry lists the tiers that hold a verified copy. artifacts/<name> becomes a 
 to the first available tier, so existing paths keep working. `relink` fails over
 between tiers when a volume comes or goes.
 
-Commands: status, plan, init, offload, archive, replicate, adopt, relink, fetch.
+Commands: status, plan, init, offload, archive, replicate, adopt, relink, fetch, publish, share-index.
 
 `archive` packs a directory into one name.tar.zst on a tier. One large sequential write
 beats many small SMB writes, and the link points at the archive file. `fetch` unpacks it.
+
+The kuluu tier also holds a shared index in <tier root>/.index, which every host reads. `publish` archives
+a directory there and keeps the local copy. `fetch NAME` on a host without NAME unpacks it from the shared
+index and verifies the archive hash and the manifest. `share-index` copies existing local entries into it.
 """
 import argparse
 import contextlib
@@ -20,6 +24,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import socket
 import stat
 import subprocess
 import sys
@@ -41,6 +46,8 @@ DEFAULT_TIERS = [
     {'name': 'kuluu', 'mount': '/Volumes/Kuluu', 'root': '/Volumes/Kuluu/src/kuluu/artifacts/.store'},
     {'name': 'sidecar', 'mount': '/Volumes/Sidecar', 'root': '/Volumes/Sidecar/kuluu-artifacts'},
 ]
+SHARED_TIER = 'kuluu'
+PUBLISH_REFUSED = {'network'}  # holds login credentials
 IDLE_HOURS = 48
 MIN_BYTES = 64 << 20
 
@@ -463,8 +470,11 @@ def archive(name, tier_name='kuluu', *, idle_hours=IDLE_HOURS):
     os.rename(partial, destination)
     entry = {'name': name, 'bytes': total_bytes(before), 'files': len(before), 'format': 'tar.zst',
              'archive_bytes': destination.stat().st_size, 'archive_sha256': hash_file(destination),
-             'tiers': {tier_name: str(destination)}, 'created': time.time()}
+             'archive': destination.name, 'tiers': {tier_name: str(destination)}, 'created': time.time(),
+             **origin_stamp()}
     save_entry(entry, before)
+    if tier_name == SHARED_TIER:
+        share_entry(entry, before)
     retire_local(source, destination)
     return entry
 
@@ -519,13 +529,15 @@ def adopt(name):
 
 def fetch(name):
     """Bring a copy back to local disk and verify it, then replace the link."""
+    link = ARTIFACTS / name
+    if not link.exists() and not link.is_symlink():
+        return fetch_shared(name)
+    if not link.is_symlink():
+        fail(f'{name} is already a local directory')
     config = load_config()
     entry = load_entry(name)
     if not entry:
         fail(f'{name} is not in the index')
-    link = ARTIFACTS / name
-    if not link.is_symlink():
-        fail(f'{name} is already a local directory')
     source = best_path(entry, config)
     if source is None:
         fail(f'{name}: no tier with a copy is available')
@@ -545,6 +557,184 @@ def fetch(name):
             os.chmod(staged / relative, item['mode'])
     link.unlink()
     os.rename(staged, link)
+    return entry
+
+
+def shared_root():
+    """Return the directory of the kuluu tier, where the shared index lives.
+
+    On the Mac mini the tier is a plain local directory, not a mount. Set KULUU_ARTIFACT_SHARED_ROOT to that
+    directory there. The override still needs the tier marker, so a wrong path cannot receive archives.
+    """
+    override = os.environ.get('KULUU_ARTIFACT_SHARED_ROOT')
+    if override:
+        root = Path(override)
+        if not (root / MARKER).is_file():
+            fail(f'{root} has no tier marker')
+        return root
+    config = load_config()
+    tier = tier_named(config, SHARED_TIER)
+    reason = tier_available(tier, config)
+    if reason:
+        fail(reason)
+    return Path(tier['root'])
+
+
+def shared_index(root=None):
+    return (root or shared_root()) / INDEX_NAME
+
+
+def shared_entry(name, root=None):
+    path = shared_index(root) / f'{name}.json'
+    return json.loads(path.read_text()) if path.is_file() else None
+
+
+def shared_has(name):
+    """True when the shared index lists NAME. False when the tier is unreachable or has no such entry."""
+    try:
+        return shared_entry(name) is not None
+    except (RuntimeError, OSError, ValueError):
+        return False
+
+
+@contextlib.contextmanager
+def tier_lock(root):
+    """Serialise index writes from every host that reaches the tier."""
+    directory = shared_index(root)
+    directory.mkdir(exist_ok=True)
+    with (directory / 'share.lock').open('a') as handle:
+        deadline = time.monotonic() + 60
+        while True:
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() > deadline:
+                    fail('another host holds the shared index lock')
+                time.sleep(1)
+        yield
+
+
+def save_shared(root, entry, manifest):
+    directory = shared_index(root)
+    directory.mkdir(exist_ok=True)
+    fd, temporary = tempfile.mkstemp(dir=directory, prefix='.tmp-')
+    with os.fdopen(fd, 'wb') as raw, gzip.GzipFile(fileobj=raw, mode='wb') as zipped:
+        zipped.write(json.dumps(manifest, sort_keys=True).encode())
+    os.replace(temporary, directory / f"{entry['name']}.manifest.json.gz")
+    write_json(directory / f"{entry['name']}.json", entry)
+    for path in directory.glob(f"{entry['name']}.*json*"):
+        path.chmod(0o644)  # mkstemp makes them 0600, which another host's account may not read
+
+
+def shared_manifest(name, root=None):
+    with gzip.open(shared_index(root) / f'{name}.manifest.json.gz', 'rt') as handle:
+        return json.load(handle)
+
+
+def origin_stamp():
+    return {'origin_host': socket.gethostname(), 'published': time.time()}
+
+
+def publish(name, *, replace=False):
+    """Archive artifacts/NAME to the kuluu tier now and list it in the shared index. The local copy stays."""
+    if name in PUBLISH_REFUSED or name.startswith('.') or '/' in name:
+        fail(f'{name}: not publishable (credentials or hidden)')
+    source = ARTIFACTS / name
+    if source.is_symlink() or not source.is_dir():
+        fail(f'{name}: not a local directory (a link already points into a tier; run share-index)')
+    leased = lease_conflict(name)
+    if leased:
+        fail(f'{name}: live lease: {leased}')
+    root = shared_root()
+    destination = root / (name + ARCHIVE)
+    with tier_lock(root):
+        if (destination.exists() or shared_entry(name, root)) and not replace:
+            fail(f'{name}: already published; use --replace')
+        started = time.time_ns()
+        before = manifest_of(source)
+        if shutil.disk_usage(root).free < total_bytes(before) * 1.05:
+            fail(f'the kuluu tier has too little free space for {name}')
+        partial = destination.with_name(destination.name + PARTIAL)
+        partial.unlink(missing_ok=True)
+        try:
+            pack(source, partial)
+            if comparable(manifest_from_archive(partial, name)) != comparable(before):
+                fail(f'{name}: the archive does not match its manifest')
+            if touched_since(source, started):
+                fail(f'{name} changed while it was packed; publish again when the run ends')
+        except BaseException:
+            partial.unlink(missing_ok=True)
+            raise
+        os.replace(partial, destination)
+        entry = {'name': name, 'bytes': total_bytes(before), 'files': len(before), 'format': 'tar.zst',
+                 'archive': destination.name, 'archive_bytes': destination.stat().st_size,
+                 'archive_sha256': hash_file(destination), 'tiers': {SHARED_TIER: str(destination)},
+                 'created': time.time(), **origin_stamp()}
+        save_shared(root, entry, before)
+    return entry
+
+
+def share_entry(entry, manifest):
+    """List a fresh kuluu-tier archive in the shared index, so other hosts can fetch it."""
+    root = Path(tier_named(load_config(), SHARED_TIER)['root'])
+    with tier_lock(root):
+        save_shared(root, entry, manifest)
+
+
+def share_index():
+    """Copy local index entries that sit on the kuluu tier into the shared index. Archives are not moved."""
+    root = shared_root()
+    report = {'shared': [], 'present': [], 'skipped': {}}
+    with tier_lock(root):
+        for path in sorted(index_dir().glob('*.json')):
+            if path.name == 'config.json':
+                continue
+            entry = json.loads(path.read_text())
+            name = entry['name']
+            location = entry['tiers'].get(SHARED_TIER)
+            if not location or not (root / Path(location).name).exists():
+                report['skipped'][name] = 'no copy on the kuluu tier'
+            elif shared_entry(name, root):
+                report['present'].append(name)
+            else:
+                shared = {**entry, 'archive': Path(location).name, **origin_stamp()}
+                shared['tiers'] = {SHARED_TIER: str(root / Path(location).name)}
+                save_shared(root, shared, load_manifest(name))
+                report['shared'].append(name)
+    return report
+
+
+def fetch_shared(name):
+    """Unpack NAME from the shared index into local artifacts/NAME after checking archive hash and manifest."""
+    root = shared_root()
+    entry = shared_entry(name, root)
+    if not entry:
+        fail(f'{name} is not in the shared index')
+    local = ARTIFACTS / name
+    if local.exists() or local.is_symlink():
+        fail(f'{name} already exists locally')
+    source = root / entry.get('archive', Path(next(iter(entry['tiers'].values()))).name)
+    if not source.exists():
+        fail(f'{name}: the tier has no {source.name}')
+    manifest = shared_manifest(name, root)
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    if shutil.disk_usage(ARTIFACTS).free < entry['bytes'] * 1.05:
+        fail('not enough local free space')
+    staged = ARTIFACTS / (name + '.fetching')
+    shutil.rmtree(staged, ignore_errors=True)
+    if entry.get('format') == 'tar.zst':
+        if hash_file(source) != entry['archive_sha256']:
+            fail(f'{name}: the archive does not match its recorded hash')
+        unpack(source, staged)
+        if comparable(manifest_of(staged, workers=8)) != comparable(manifest):
+            fail(f'{name}: the unpacked directory does not match its manifest; kept for inspection: {staged}')
+    else:
+        copy_verified(source, staged, manifest)
+    for relative, item in manifest.items():
+        if 'mode' in item:
+            os.chmod(staged / relative, item['mode'])
+    os.rename(staged, local)
     return entry
 
 
@@ -675,6 +865,7 @@ def status():
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--artifacts', type=Path, help='use this artifacts directory instead of the checkout one')
     sub = parser.add_subparsers(dest='command', required=True)
     for name in ('status', 'relink'):
         sub.add_parser(name)
@@ -690,9 +881,16 @@ def main(argv=None):
             command.add_argument('--until-free-gib', type=float, help='offload largest idle directories until this much is free')
             command.add_argument('--jobs', type=int, default=1, help='directories to copy at the same time')
             command.add_argument('--exclude', action='append', default=[], help='directory to leave in place, such as one a live session writes')
+    sub.add_parser('share-index')
+    publisher = sub.add_parser('publish')
+    publisher.add_argument('names', nargs='+')
+    publisher.add_argument('--replace', action='store_true', help='overwrite a name that is already published')
     for name in ('adopt', 'fetch'):
         sub.add_parser(name).add_argument('names', nargs='+')
     args = parser.parse_args(argv)
+    if args.artifacts:
+        global ARTIFACTS
+        ARTIFACTS = args.artifacts.resolve()
     try:
         if args.command == 'status':
             result = status()
@@ -712,6 +910,10 @@ def main(argv=None):
                     result = [move(n, args.tier, idle_hours=args.idle_hours) for n in args.names]
                 elif args.command == 'replicate':
                     result = [replicate(n, args.tier) for n in args.names]
+                elif args.command == 'share-index':
+                    result = share_index()
+                elif args.command == 'publish':
+                    result = [publish(n, replace=args.replace) for n in args.names]
                 elif args.command == 'adopt':
                     result = [adopt(n) for n in args.names]
                 else:

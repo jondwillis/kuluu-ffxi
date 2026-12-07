@@ -235,5 +235,125 @@ class ArtifactStore(unittest.TestCase):
         self.assertEqual(sorted(store.load_entry('case')['tiers']), ['first', 'second'])
 
 
+class SharedIndex(ArtifactStore):
+    """Two hosts share the first tier; each has its own artifacts directory and local index."""
+
+    def setUp(self):
+        super().setUp()
+        self.enterContext(patch.object(store, 'SHARED_TIER', 'first'))
+        self.root = Path(self.tiers[0]['root'])
+        self.other = Path(self.temp.name).resolve() / 'other-artifacts'
+        self.other.mkdir()
+
+    def on_other_host(self):
+        patcher = patch.object(store, 'ARTIFACTS', self.other)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        store.init_tier('first')
+
+    def test_publish_keeps_the_local_copy_and_lists_it_in_the_shared_index(self):
+        directory = self.make()
+        before = store.manifest_of(directory)
+        entry = store.publish('case')
+        self.assertFalse(directory.is_symlink())
+        self.assertTrue((self.root / 'case.tar.zst').is_file())
+        self.assertTrue((self.root / '.index' / 'case.json').is_file())
+        self.assertEqual(entry['origin_host'], store.socket.gethostname())
+        self.assertIn('published', entry)
+        self.assertTrue(store.shared_has('case'))
+        self.assertEqual(store.comparable(store.shared_manifest('case')), store.comparable(before))
+        self.assertIsNone(store.load_entry('case'))
+
+    def test_publish_ignores_idle_age_and_size(self):
+        directory = self.make()
+        (directory / 'sub' / 'data').write_bytes(b'fresh')
+        store.publish('case')
+        self.assertTrue(store.shared_has('case'))
+
+    def test_publish_refuses_credentials_leases_links_and_repeats(self):
+        self.make('network')
+        with self.assertRaisesRegex(RuntimeError, 'not publishable'):
+            store.publish('network')
+        self.make()
+        with patch.object(store, 'lease_conflict', lambda name: 'trial-slot'):
+            with self.assertRaisesRegex(RuntimeError, 'live lease'):
+                store.publish('case')
+        store.publish('case')
+        with self.assertRaisesRegex(RuntimeError, 'already published'):
+            store.publish('case')
+        store.publish('case', replace=True)
+        (self.artifacts / 'gone').symlink_to(self.root)
+        with self.assertRaisesRegex(RuntimeError, 'not a local directory'):
+            store.publish('gone')
+        self.assertFalse((self.root / 'network.tar.zst').exists())
+
+    def test_publish_refuses_a_directory_that_changes_while_packing(self):
+        directory = self.make()
+        real = store.pack
+        def writer(source, target):
+            real(source, target)
+            (directory / 'sub' / 'data').write_bytes(b'changed')
+        with patch.object(store, 'pack', writer):
+            with self.assertRaisesRegex(RuntimeError, 'changed while it was packed'):
+                store.publish('case')
+        self.assertFalse(store.shared_has('case'))
+        self.assertEqual([p.name for p in self.root.iterdir() if p.name.startswith('case')], [])
+
+    def test_second_host_fetches_a_published_directory_with_hash_verification(self):
+        directory = self.make()
+        before = store.manifest_of(directory)
+        store.publish('case')
+        self.on_other_host()
+        self.assertTrue(store.shared_has('case'))
+        store.fetch('case')
+        fetched = self.other / 'case'
+        self.assertFalse(fetched.is_symlink())
+        self.assertEqual(store.comparable(store.manifest_of(fetched)), store.comparable(before))
+        self.assertTrue(os.access(fetched / 'script.sh', os.X_OK))
+        with self.assertRaisesRegex(RuntimeError, 'already a local directory'):
+            store.fetch('case')
+
+    def test_fetch_refuses_a_corrupt_archive(self):
+        self.make()
+        store.publish('case')
+        archive = self.root / 'case.tar.zst'
+        archive.write_bytes(archive.read_bytes() + b'x')
+        self.on_other_host()
+        with self.assertRaisesRegex(RuntimeError, 'recorded hash'):
+            store.fetch('case')
+        self.assertFalse((self.other / 'case').exists())
+
+    def test_fetch_of_an_unknown_name_is_refused(self):
+        self.on_other_host()
+        with self.assertRaisesRegex(RuntimeError, 'not in the shared index'):
+            store.fetch('nothing')
+
+    def test_share_index_copies_local_entries_without_moving_archives(self):
+        self.make()
+        store.archive('case', 'first')
+        (self.root / '.index' / 'case.json').unlink()  # an entry written before the shared index existed
+        report = store.share_index()
+        self.assertEqual(report['shared'], ['case'])
+        self.assertEqual(store.share_index()['present'], ['case'])
+        self.on_other_host()
+        store.fetch('case')
+        self.assertEqual((self.other / 'case' / 'sub' / 'data').read_bytes(), b'x' * 2048)
+
+    def test_archive_lists_the_directory_in_the_shared_index(self):
+        self.make()
+        entry = store.archive('case', 'first')
+        self.assertEqual(store.shared_entry('case')['archive_sha256'], entry['archive_sha256'])
+
+    def test_shared_root_override_serves_a_host_without_a_mount(self):
+        self.make()
+        store.publish('case')
+        self.volumes['first'] = False
+        self.assertFalse(store.shared_has('case'))
+        with patch.dict(os.environ, {'KULUU_ARTIFACT_SHARED_ROOT': str(self.root)}):
+            self.assertTrue(store.shared_has('case'))
+        with patch.dict(os.environ, {'KULUU_ARTIFACT_SHARED_ROOT': str(self.root / 'nowhere')}):
+            self.assertFalse(store.shared_has('case'))
+
+
 if __name__ == '__main__':
     unittest.main()

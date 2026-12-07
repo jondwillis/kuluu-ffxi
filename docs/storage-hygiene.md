@@ -210,6 +210,30 @@ python3 scripts/artifact_store.py fetch NAME       # bring a copy back to local 
 - A measured write to the Kuluu share ran at about 29 MB/s, so `offload --until-free-gib` runs best in the background, largest directories first.
 - `adopt NAME` indexes a directory that `offload_artifacts.py` already linked into Sidecar.
 
+### Shared index and publishing
+
+`artifacts/*` is ignored by Git, so a path a runsheet or Bead cites exists only on the host that made it.
+The kuluu tier therefore holds a shared index in `.store/.index`, next to the archives. It has one `<name>.json` entry and one gzipped manifest per directory.
+Each host reads it through the mount. The Mac mini reads it as a local path.
+The per-host `artifacts/.index` stays as a local record of directories this host replaced with links.
+
+```sh
+python3 scripts/artifact_store.py publish NAME [--replace]   # archive now; keep the local copy
+python3 scripts/artifact_store.py fetch NAME                 # on any host without NAME
+python3 scripts/artifact_store.py share-index                # copy existing local entries to the shared index
+```
+
+- `publish` ignores idle age and size. It refuses a name that a live lease mentions, a link, a hidden name, and `artifacts/network`, which holds `login.cert`.
+  It records `origin_host` and `published` in the entry. A name that is already published needs `--replace`.
+- The archive is verified against the manifest before its rename. The tool refuses a directory that changes while it is packed, so publish after the run ends.
+- `fetch NAME` with no local `artifacts/NAME` unpacks from the shared index. It checks the archive SHA-256 and then the manifest, and restores modes. It refuses an existing local name.
+- `archive --tier kuluu` also lists its result in the shared index. `share-index` covers entries made before this existed.
+- Writes hold the local store lock and `.store/.index/share.lock`, so two hosts cannot interleave index writes.
+- The Mac mini's `.store` is not a mount there. Set `KULUU_ARTIFACT_SHARED_ROOT` to that directory on the mini. The override still needs the tier marker.
+- A new host runs `init kuluu` once, which records the tier marker id. `--artifacts DIR` points any command at another artifacts root.
+- `runsheet_check.py` reports a missing `artifacts/<name>/...` path as `shared` when the shared index holds it. Otherwise it reports it as local-only on no host.
+- A worker publishes every artifact directory that a runsheet or Bead cites, at the end of its run.
+
 This is host tooling with no reference-client counterpart. `python3 -m unittest discover -s scripts -p test_artifact_store.py` covers unmounted tiers, marker mismatch, corrupt copies, failover, and fetch.
 
 ## Sidecar storage and worktree retirement
