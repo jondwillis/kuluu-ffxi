@@ -507,6 +507,63 @@
    "identity": "november",
    "reason": "Reference leaves the row unchanged when slash is pressed on Move Camera Up; Kuluu assigns [/].",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "input",
+   "scenario": "Full: Ctrl+C Check with a Forest Hare targeted prints the two check lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.68",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json",
+   "identity": "november-virtual-gamepad",
+   "reason": "Both clients printed the same two mode 191 lines."
+  },
+  {
+   "family": "input",
+   "scenario": "Full: Ctrl+A with an attackable monster targeted engages",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.68.3",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json",
+   "identity": "november-virtual-gamepad",
+   "reason": "Reference engaged and opened the engaged command menu. Kuluu did nothing; typed /attack <t> engaged. Ctrl+A out of range: reference prints 'too far away', Kuluu nothing.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "input",
+   "scenario": "Fixed keys with no target while solo: F7, F8, F10, F11, F12, Ctrl+Y, Ctrl+arrows, Alt+Up, Home, End, PageUp, Insert and Ctrl+D/G/N/K/O change no menu or input mode; Numpad+ opens the log window",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.68",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json",
+   "identity": "november-virtual-gamepad",
+   "reason": "Menu and input mode only; chat lines and camera not read."
+  },
+  {
+   "family": "input",
+   "scenario": "Tab with a monster 3 yalms away and a second player at the same spot selects the target",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.68",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json",
+   "identity": "november-virtual-gamepad",
+   "reason": "Reference selected the Forest Hare; Kuluu selected the other player. Fixture overlap leaves the candidate rule unclear; rerun with the player 10 yalms away.",
+   "reason_class": "undecided"
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: West opens the main menu",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.68",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json",
+   "identity": "november-virtual-gamepad",
+   "reason": "Both opened the main menu from the virtual pad West button."
+  },
+  {
+   "family": "input",
+   "scenario": "Gamepad: Start, left trigger 2, right trigger 2 and North default functions",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.68.4",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json",
+   "identity": "november-virtual-gamepad",
+   "reason": "Reference: Start opens comyn, L2 the Ctrl macro bar, R2 the Alt macro bar, North nothing. Kuluu: North selects the log window, R2 opens chat, Start and L2 nothing.",
+   "reason_class": "needs-fix"
   }
  ]
 }

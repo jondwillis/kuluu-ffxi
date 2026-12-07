@@ -238,13 +238,15 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: partly paired 2026-12-05 (survey-67d9-p18). Ctrl+W and Ctrl+B open Abilities (matched); Ctrl+A on an NPC target different (n2df.20); Ctrl+C on an NPC target matched. Not paired: Attack and Check on a monster or player, Ranged Attack and Call For Help (unbound by default).",
+   "state": "open: partly paired 2026-12-07 (survey-131d-w239). Ctrl+C Check on a monster matched; Ctrl+A on a monster different (needs-fix f6s0.68.3). Ctrl+W/B matched earlier. Not paired: Ranged Attack and Call For Help (unbound by default), bound-key variants.",
    "basis": "Root-menu Ctrl/Alt rows cover Items, Magic, Abilities, Equipment and chat modes; these six Commands-list actions have no row.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
    "scorecard_rows": [
     "input: Compact 2: Ctrl+W and Ctrl+B open the Abilities window",
     "input: Compact 2: Ctrl+A with a non-attackable NPC target prints a refusal line",
-    "input: Compact 2: Ctrl+C Check with a guard NPC targeted prints no line"
+    "input: Compact 2: Ctrl+C Check with a guard NPC targeted prints no line",
+    "input: Full: Ctrl+C Check with a Forest Hare targeted prints the two check lines",
+    "input: Full: Ctrl+A with an attackable monster targeted engages"
    ],
    "related_rows": [],
    "evidence": "docs/key-assignment-paired-observations-survey-67d9-p18-20261205.json",
@@ -260,10 +262,13 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed 2026-12-04 from census surface kuluu-next-f6s0.68 (docs/census/settings-and-bindings.md); no paired trial yet.",
+   "state": "open: partly paired 2026-12-07 (survey-131d-w239). West matched; Start, L2, R2, North different (needs-fix f6s0.68.4). Not paired: Autorun, View, Heal lock, Hide Windows, Logout, Screenshot functions (no state readback; need screenshots).",
    "basis": "Stick, D-pad, dead-zone and vibration rows exist; button-to-function assignment has one different mapping row and no gap. Remapping lives in FFXiPadConfig.exe (scope exclusion) and hotplug is platform behaviour (scope exclusion).",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "input: Gamepad: West opens the main menu",
+    "input: Gamepad: Start, left trigger 2, right trigger 2 and North default functions"
+   ],
    "related_rows": [],
    "evidence": "docs/census/settings-and-bindings.md",
    "triage": {
@@ -299,12 +304,15 @@
    "owner_bead": "kuluu-next-f6s0.68",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: not paired 2026-12-05 (survey-67d9-p20). Menu readback now works, but the sweep of fixed keys in the world was not run in this batch.",
+   "state": "open: partly paired 2026-12-07 (survey-131d-w239). Solo no-target sweep of 20 keys matched on menu and input mode; Tab target differs (undecided, fixture overlap). Not paired: F7-F12 with a party, Ctrl+arrows ground target, chat and camera effects of the swept keys.",
    "basis": "Known fixed shortcuts (F1-F12, Ctrl/Alt letters, macro chords, reset chord) have rows; no static or observed enumeration of the full set exists.",
    "reachability": "Any town with a test character; change the setting or press the key in both clients.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "input: Fixed keys with no target while solo: F7, F8, F10, F11, F12, Ctrl+Y, Ctrl+arrows, Alt+Up, Home, End, PageUp, Insert and Ctrl+D/G/N/K/O change no menu or input mode; Numpad+ opens the log window",
+    "input: Tab with a monster 3 yalms away and a second player at the same spot selects the target"
+   ],
    "related_rows": [],
-   "evidence": "docs/census/settings-and-bindings.md",
+   "evidence": "docs/settings-bindings-paired-observations-survey-131d-w239-20261207.json",
    "triage": {
     "fixture_group": "settings-bindings",
     "provider": "client-local"

@@ -1,0 +1,58 @@
+{
+ "worker": "survey-131d-w239",
+ "date": "2026-12-07",
+ "bead": "kuluu-next-f6s0.68",
+ "label": "shared xi-trial, leased pair svref1111/svnat1111 only (Surveyref charid 9, Surveynat charid 10); no fixture change; both clients exited by /shutdown",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "xi-on-anything pin 4cb22de baseline via patched clone /Volumes/Kuluu/src/xi-ref-vpad (virtual-gamepad.patch), --controller-trial-seed, control port 54350",
+  "kuluu": "target/debug/kuluu at repo HEAD, minimal-ui 15 FPS, Standard (Full) keyboard, key-drive 54351",
+  "zone": "West Ronfaure, !pos -417 -48 346 (Forest Hare id 17186879 pinned NO_MOVE, 3 yalms)"
+ },
+ "scratch": "build/survey-131d-w239/ (not in git): sweep.py, pad.py, cap/",
+ "cases": [
+  {
+   "id": "commands-check-monster",
+   "gap": "input: Key Assignment Commands list: Attack, Weapon Skills, Pet Commands, Ranged Attack, Call For Help and Check keys",
+   "inputs": "Full, Forest Hare targeted, Ctrl+C",
+   "reference": "chat mode 191: 'The Forest Hare seems too weak to be worthwhile.' / 'It seems to have low evasion and defense.'",
+   "kuluu": "same two lines, mode 191",
+   "outcome": "matched"
+  },
+  {
+   "id": "commands-attack-monster",
+   "gap": "input: Key Assignment Commands list: Attack, Weapon Skills, Pet Commands, Ranged Attack, Call For Help and Check keys",
+   "inputs": "Full, Forest Hare targeted within 3 yalms, Ctrl+A. At 11 yalms the reference printed 'The Forest Hare is too far away.' and Kuluu printed nothing.",
+   "reference": "player status 1, Target window Locked, Commands menu (Switch Target, Magic, Abilities, Trust, Items, Disengage, Check), help 'Select a target to auto-attack.'",
+   "kuluu": "input_mode world, lock_on false; typed '/attack <t>' then engaged (lock_on true, menu)",
+   "outcome": "different, needs-fix",
+   "bead": "kuluu-next-f6s0.68.3"
+  },
+  {
+   "id": "fixed-keys-solo-sweep",
+   "gap": "input: Fixed keyboard shortcuts outside Key Assignment: complete enumeration of chords and outcomes",
+   "inputs": "No target, solo, each key tapped then Escape twice: F7 F8 F10 F11 F12 Shift+Tab Ctrl+Y Ctrl+Up Ctrl+Down Alt+Up Home End PageUp Insert Ctrl+D Ctrl+G Ctrl+N Ctrl+K Ctrl+O; Numpad+",
+   "reference": "no menu, chat line or status change for all except Numpad+ (menu logwindo)",
+   "kuluu": "no input-mode or menu change for all except Numpad+ (passive_cursor, logwindo). Chat lines and camera not read.",
+   "outcome": "matched for menu and input mode only"
+  },
+  {
+   "id": "tab-target",
+   "gap": "input: Fixed keyboard shortcuts outside Key Assignment: complete enumeration of chords and outcomes",
+   "inputs": "No target, Forest Hare 3 yalms away, other leased player at the same spot, Tab",
+   "reference": "target Forest Hare (id 17186879)",
+   "kuluu": "target Surveyref (id 9)",
+   "outcome": "different, undecided: the overlapping player makes the candidate order unclear; rerun with the player 10 yalms off"
+  },
+  {
+   "id": "pad-buttons",
+   "gap": "input: Gamepad: default button assignment of the 13 pad functions in play",
+   "inputs": "virtual pad attached on both; each button pressed 0.4 s, state read after 1.5 s",
+   "reference": "west: menuwind; start: comyn; left_trigger2: mcr1long; right_trigger2: mcr2long; north, select, shoulders, thumbs, mode, east, south: no menu",
+   "kuluu": "west: menu; north: passive_cursor logwindo; right_trigger2: chat; start, left_trigger2 and the rest: nothing",
+   "outcome": "west matched; north, start, left_trigger2, right_trigger2 different, needs-fix",
+   "bead": "kuluu-next-f6s0.68.4",
+   "unpaired": "functions with no state readback: Autorun, View, Heal lock, Hide Windows, Logout, Screenshot; Start prompt comyn content not captured"
+  }
+ ]
+}
