@@ -2077,7 +2077,7 @@ fn north_san_doria_plaza_curb() {
 }
 
 /// Loads the placed collision geometry of a zone from the test install.
-fn zone_collision(root: &ffxi_dat::archive::DatRoot, zone: u16) -> MzbCollisionGeometry {
+pub(crate) fn zone_collision(root: &ffxi_dat::archive::DatRoot, zone: u16) -> MzbCollisionGeometry {
     use kuluu_render::dat_mzb::{build_collision_geometry, load_mzb_placed};
     bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
     let file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(zone), None).unwrap();
@@ -2273,6 +2273,45 @@ fn north_san_doria_idle_platform_seed_falls_to_the_lower_floor() {
         (last - 0.3008).abs() < 0.02,
         "did not settle on the 0.3008 lip: {last}"
     );
+}
+
+/// Recorded placement rows on the zone 231 platform: a stall of about 0.144 s is one update, then
+/// 30 Hz. The reference rows are 2.1992, 1.9532, 2.0, 2.0. They then leave the platform to 0.0 and
+/// the 0.3008 lip on the first update after the elevated frame delta ends; that step is not
+/// replayed here because the solver holds 2.0 at that update.
+#[test]
+fn north_san_doria_platform_placement_stall_replays_the_trial_rows() {
+    use super::terrain_policy::{step as policy_step, TerrainPolicy};
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    let geom = zone_collision(&root, 231);
+    let mut state = Walker::default();
+    let mut at = (31.8, 6.4, -2.0);
+    let mut heights = vec![];
+    for tick in 0..4 {
+        let dt = if tick == 0 { 0.144 } else { 1.0 / 30.0 };
+        let res = policy_step(
+            TerrainPolicy::Reference,
+            &geom,
+            &ObstacleSet::default(),
+            &mut state,
+            at.0,
+            at.1,
+            at.2,
+            0.0,
+            0.0,
+            RUN,
+            dt,
+            false,
+            true,
+        );
+        at = (at.0 + res.dx, at.1 + res.dy, res.feet_z);
+        heights.push(-at.2);
+    }
+    for (got, want) in heights.iter().zip([2.1992, 1.9532, 2.0, 2.0]) {
+        assert!((got - want).abs() < 0.002, "{heights:?}");
+    }
 }
 
 /// Walks +x into the void edges of zone 230 at (7.5, -110.5) (void from x 7.0, floor 1.4 below
