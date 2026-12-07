@@ -1,5 +1,7 @@
 # Lock bundle kuluu-next-obdg.2 run sheet, leg P: families by native spawn, held Funguar, swing timing, foes rows
 
+Hands-off: steps marked (focus) hold `focus:<host>`; the menu bar shows HANDS OFF.
+
 Author: survey-67d9-w6, 2026-12-05. File-only preparation. Nothing here was run. No client, server, lease or lock was used.
 Every result carries the label `synthetic provider (not LSB-produced behaviour)`: mobs are GM-placed, not field spawns.
 Server: one ephemeral local slot (`local any lock acquire`). Never the shared `server:lock`. Pins: reference `4cb22de1` baseline, game `30261102_0`, LSB `73e01519`.
@@ -81,8 +83,8 @@ Engage Kuluu through the agent socket `engage` command, not `/targetnpc` or `/at
 1. `!changejob WAR 10` on both characters, no weapon change. Record the main-hand delay.
 2. Funguar held (hold A, B, auto-attack off line), placed, faced, engaged as in phase 1. Pace: 20 s per client, about five swings.
 3. `python3 scripts/wait_for.py --timeout 1200 --cmd <1-minute load under 6>` before each capture. Record the load.
-4. Reference: `python3 scripts/capture_windows.py --out <dir> ref=pid:<ref> --fps 30 --seconds 20 --scale 0.5`. Proven at 33 fps alone.
-5. Kuluu, in this order, with the window visible, unoccluded and frontmost:
+4. Reference: `python3 scripts/capture_windows.py --out <dir> ref=pid:<ref> --fps 30 --seconds 20 --scale 0.5`. Proven at 33 fps alone. (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
+5. Kuluu, in this order, with the window visible, unoccluded and frontmost: (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
    - A. Same helper: `kul=pid:<kuluu>`. Dark frames for an occluded window (sf1). Reject under 25 fps.
    - B. Relaunch with `FFXI_WINDOW_SIZE=640x360`, then `python3 scripts/capture_keydrive.py --port <PORT> --out <dir> --fps 30 --seconds 20`. Timing only.
    - C. Log cross-check: `COMBAT_ACT` and `CLIP_OK` lines with microsecond stamps.
@@ -113,7 +115,7 @@ Per family, one at a time:
 2. Idle capture on both clients (6 frames over 3 s, same camera distance and bearing).
 3. Locomotion and melee: release and engage line (NO_MOVE 0, `updateEnmity(player)`), 10 s capture at 10 fps covering approach and melee. Record the received model and the swing and hit lines.
 4. One signature action where reachable: `!mobskill <id of the family list> <mob id>`; record the ready and use lines.
-5. Role order: reference character fights while Kuluu stands parked in the same zone, then swap. Frames from `capture_windows.py` (the `pair_drive` capture failed on the reference in p3).
+5. Role order: reference character fights while Kuluu stands parked in the same zone, then swap. Frames from `capture_windows.py` (the `pair_drive` capture failed on the reference in p3). (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
 
 Families already paired in p3 (do not repeat): xzomit Ulxzomit 16912394, wynav Aerns_Wynav 16912407, aern Omaern_smn 16912475, phuabo Omphuabo 16912704, hpemde Omhpemde 16912476.
 Unrun here: ufo variant 1149, Ulhpemde 16912559 (did not spawn), slow-walk samples, signature actions. The yovra difference (Omyovra 16912620, model 1148) has its own Bead, `kuluu-next-w7r7.5`.

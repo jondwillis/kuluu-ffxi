@@ -1,5 +1,7 @@
 # Lock bundle kuluu-next-8nbt run sheet: time-of-day lighting and fog
 
+Hands-off: steps marked (focus) hold `focus:<host>`; the menu bar shows HANDS OFF.
+
 Author: survey-f8a8-w70, 2026-12-02. File-only preparation. Nothing here was run. No client, lease or lock was used.
 Every result from this hold carries the label `synthetic provider (not LSB-produced behaviour)`.
 Pins: reference `4cb22de1` (baseline profile), game `30261102_0`, lock server image `3177d4f6` (LSB `73e01519`).
@@ -62,7 +64,7 @@ The Moon tint gap (G6) is the fifth. The LSB paths above live in the LSB tree `b
 8. The reference camera could not pitch before kuluu-next-xjqd. `scripts/camera_view.py` now exists. Its live check was still pending
    when this sheet was written. Step 3 of section 2 does that check first.
 9. Capture on a lightly loaded host. w15 ran at load 17-25 and got 5-20 s per screenshot. Check `uptime` before the hold.
-   Use `scripts/capture_windows.py` at 30 fps for the swap. It needs Screen Recording permission for the agent host (w15 saw TCC -3801).
+   Use `scripts/capture_windows.py` at 30 fps for the swap. It needs Screen Recording permission for the agent host (w15 saw TCC -3801). (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
    If it returns white Kuluu frames, use `scripts/capture_keydrive.py` for Kuluu (kuluu-next-qjb7).
 10. The fog and light draw-log patch is `scripts/reference-patches/fog-light-drawlog.patch` (kuluu-next-fk50.108).
     The scene-light record is at `[0x1065DCBC] + 0x14C` (`docs/scene-light-record-20261203.json`). Neither blocks a pixel pairing.
@@ -118,7 +120,7 @@ The frame Vana time is read back from `timestamps.json` and the `!addtime` echo.
 3. Live-check `camera_view.py` once at the first pose with a `--pitch 0` run. Record the achieved pitch and yaw. If the reference
    cannot reach 0, use the lowest absolute pitch it reaches for every scenario in this hold.
 4. Burst capture, both clients in one helper process:
-   `python3 scripts/capture_windows.py --out <dir> ref="Final Fantasy XI" kul=kuluu --fps 30 --seconds <S> --scale 0.5`
+   `python3 scripts/capture_windows.py --out <dir> ref="Final Fantasy XI" kul=kuluu --fps 30 --seconds <S> --scale 0.5` (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
    Slow scenarios use `--fps 2` (G2, G4, G5, G6 steps). Keep `timestamps.json`.
 5. Keep HUD clock, chat and menus out of the sample regions. Record crop boxes in the evidence file.
 
@@ -426,7 +428,7 @@ Order (both clients):
    Both must read 2.0. Read `xi.memory.read_uint32(xi.memory.read_uint32(0x10457AAC) + 0x34)` at start and end: expect a rise of about 300 in 10 s.
    A value above 2.0 or a short frame count means the reference fell below 30 FPS. Then repeat the capture on a quieter host.
 5. Wait 5 s. Capture 10 s at 30 fps, both clients in one helper process:
-   `python3 scripts/capture_windows.py --out <dir>/g11-suny ref="Final Fantasy XI" kul=kuluu --fps 30 --seconds 10 --scale 0.5`.
+   `python3 scripts/capture_windows.py --out <dir>/g11-suny ref="Final Fantasy XI" kul=kuluu --fps 30 --seconds 10 --scale 0.5`. (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
 6. `!setweather 2`. Wait 3 s. Both `!pos` lines. Camera step again. Probe again. Wait 5 s. Capture 10 s to `<dir>/g11-clod`.
 7. Restore: `!setweather 0` before G2 sets its own weather.
 

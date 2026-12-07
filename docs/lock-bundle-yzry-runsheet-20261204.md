@@ -1,5 +1,7 @@
 # Lock hold run sheet: combat log mode, Curaga range and self knockback (bundle kuluu-next-yzry)
 
+Hands-off: steps marked (focus) hold `focus:<host>`; the menu bar shows HANDS OFF.
+
 Author: survey-runsheet-w23, 2026-12-04; Y3 corrected by survey-knockback-w28 from the LSB source. File-only preparation. Nothing here was run. No client, lease or lock was used.
 Every result carries the label `synthetic provider (not LSB-produced behaviour)` for packets, and `lock server GM command` for `!mobskill` and `!mobhere`.
 Pins: reference `4cb22de1` (baseline profile), game `30261102_0`, lock server image `3177d4f6` (LSB `73e01519`). Kuluu: any build at or after `a01b7b07`.
@@ -50,7 +52,7 @@ Gap 635 is the only open gap whose `needs` is `kuluu-next-yzry`. Re-derive its i
 | --- | --- | --- |
 | Registry fixtures | none: every leg uses GM commands, no packet fixture | not applicable |
 | `!mobskill`, `!mobhere`, `!spawnmob`, `!hp`, `!immortal` GM commands | Y1, Y3, Y4, Y5 | yes, on the lock server only (not `xi-trial`) |
-| `scripts/capture_windows.py` | Y3 video at 60 fps, Y4 | yes |
+| `scripts/capture_windows.py` | Y3 video at 60 fps, Y4 | yes (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`. |
 | `scripts/capture_keydrive.py` | Kuluu capture fallback (about 10 fps only) | yes |
 | `scripts/burst_capture.py` | Y1, Y2 frames | yes |
 | Knockback watcher that holds Up at the Full-Force Blow ready event (`watch_a.py`, survey-485f-w66) | Y3 optional | no in this checkout; the lock-server `!mobskill` removes the long wait, so key-drive by hand is enough. Owner `kuluu-next-dwfc.7.7` for any rewrite |
@@ -97,7 +99,7 @@ Order: Y1 then Y2 (same zone and party), Y3 (needs level 1 and a move), then opt
 1. Use the section 5a recipe (held Forest Funguar, explicit target). Send `!immortal <name>` first, then Y-1 (level 1) as in 5a.
 2. Place and face the mob as in 5a steps 4 to 9. Do not use the Tunnel Worm: it is not drawn in Kuluu, cannot be engaged, and leaves its spot (w25).
 3. Hold key `w` on the character under test (Kuluu walks on `w`; `numpad8` and `Up` do not move it; the reference walks on `w` or `numpad8`). Send the 5a fire line. Hold through the shove.
-4. Capture at 60 fps with `scripts/capture_windows.py` (saved graphics) and the position per frame (control-port status for the reference, agent `world_input` for Kuluu). Measure input lock duration and displacement.
+4. Capture at 60 fps with `scripts/capture_windows.py` (saved graphics) and the position per frame (control-port status for the reference, agent `world_input` for Kuluu). Measure input lock duration and displacement. (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
 5. Repeat on both clients. Alternative if skill 424 shows no shove: another skill with `knockback` 3 or more (5a fallback).
 6. Restore the saved level in cleanup from `chars-before.txt`.
 
@@ -140,7 +142,7 @@ Readbacks and pass rules.
 
 ### Y4 Swing duration (`kuluu-next-dwfc.4.15`, optional)
 
-Spawn a weak mob with `!mobhere` or `!spawnmob`, engage in both clients at Isolated Minimum 30 FPS, capture 30 fps or more with `capture_windows.py` (Kuluu window visible, not occluded: occluded windows give dark frames). Measure one swing start to end.
+Spawn a weak mob with `!mobhere` or `!spawnmob`, engage in both clients at Isolated Minimum 30 FPS, capture 30 fps or more with `capture_windows.py` (Kuluu window visible, not occluded: occluded windows give dark frames). Measure one swing start to end. (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
 
 ### Y5 K.O. sound (`kuluu-next-zm81.6`, optional)
 

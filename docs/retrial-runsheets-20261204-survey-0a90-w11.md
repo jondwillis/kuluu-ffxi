@@ -1,5 +1,7 @@
 # Re-trial runsheets for landed Beads (survey-0a90-w11, 2026-12-04)
 
+Hands-off: steps marked (focus) hold `focus:<host>`; the menu bar shows HANDS OFF.
+
 ## What the "160" count is
 
 `python3 scripts/parity_scorecard.py --check-census --summary` prints "landed awaiting a Kuluu check".
@@ -132,7 +134,7 @@ Lease `retrial:input`. Pointer and gamepad rows are client-local. A physical pad
 
 | Bead | Rows | Server | Fixture | Ordered inputs | Expected |
 |---|---|---|---|---|---|
-| kuluu-next-lg9.18 | 10 | none | Baseline 30 FPS, outdoor zone with an NPC, Commands menu, lobby screens | Pointer over ground, NPC, menu row; key press; motion; Scroll Lock; drags; window focus loss; Items row drag | Arrow over world, ring over actors and UI. Hidden after keys, shown on motion. Glides to the menu row. Tinted arrow in drags. |
+| kuluu-next-lg9.18 | 10 | none | Baseline 30 FPS, outdoor zone with an NPC, Commands menu, lobby screens | Pointer over ground, NPC, menu row; key press; motion; Scroll Lock; drags; window focus loss; Items row drag | Arrow over world, ring over actors and UI. Hidden after keys, shown on motion. Glides to the menu row. Tinted arrow in drags. (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`. |
 | kuluu-next-lg9.5 | 5 (config 1, input 4) | none | Virtual gamepad pair | Right stick 0.25, 0.30, diagonal, above dead zone; camera keys held with stick | Dead zone matches; linear turn rate with no renormalization; axis Normal/Inverted signs match. |
 | kuluu-next-6fme.1 | 4 | none (physical pad for the live rows) | Pad, Effects Screen shaking OFF/ON | Level 4/10/256 outputs; chat call tags (`<call>`, `<ncallN>`); force feedback OFF | Motor 0/1560/40000; call pulse train 2 s; shaking filter stops rumble; FF off stops all calls. |
 | kuluu-next-dwfc.7.1 | 1 movement | xi-trial | Locked-on target, analog stick | Travel at 30, 60, 120, 150 degrees | Same mvl/mvr/mvb onset angles within tolerance. |
@@ -153,7 +155,7 @@ Lease `retrial:map`. The region-map rows need data packets (0x071) so use `local
 
 ## R9 effects, particles and sky (family world-render)
 
-Lease `retrial:world-render`. Most rows need 30 fps window capture of both clients (`capture_windows.py`) and the census tools `scripts/reference_particle_census.py`.
+Lease `retrial:world-render`. Most rows need 30 fps window capture of both clients (`capture_windows.py`) and the census tools `scripts/reference_particle_census.py`. (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
 
 | Bead | Rows | Server | Fixture | Ordered inputs | Expected |
 |---|---|---|---|---|---|

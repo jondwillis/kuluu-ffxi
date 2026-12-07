@@ -1,5 +1,7 @@
 # Lock bundle kuluu-next-8nbt run sheet, refresh: time-of-day lighting and fog
 
+Hands-off: steps marked (focus) hold `focus:<host>`; the menu bar shows HANDS OFF.
+
 Author: survey-runsheet-w22, 2026-12-04. File-only preparation. Nothing here was run. No client, lease or lock was used.
 Label for every result: `synthetic provider (not LSB-produced behaviour)`.
 Pins: reference `4cb22de1` (baseline profile), game `30261102_0`, lock image `3177d4f6` (LSB `73e01519`).
@@ -27,7 +29,7 @@ Legs 1 to 12 and 14 are Beads or scenarios the bundle tracks. Legs 15 and 16 hav
 | `!addtime`, `!setweather`, `!time`, `!pos`, `!gotoid`, `!exec` GM commands | yes, in the LSB image | base sheet S3 |
 | Local server slot and creds, place, sql | yes | `docs/synthetic-provider.md`, `scripts/synthetic_provider.py` |
 | Camera pitch and yaw driver | yes, live check pending | `scripts/camera_view.py`, Bead `kuluu-next-xjqd` (open). Base sheet S2 step 3 does the check first |
-| Burst capture at 30 fps | yes | `scripts/capture_windows.py`; Kuluu fallback `scripts/capture_keydrive.py` |
+| Burst capture at 30 fps | yes | `scripts/capture_windows.py`; Kuluu fallback `scripts/capture_keydrive.py` (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`. |
 | Paired motion sheet (visual check only) | yes | `scripts/motion_pair.py` |
 | Fog and light draw-log patch for the reference | yes | `scripts/reference-patches/fog-light-drawlog.patch` and `scripts/reference-patches/fog-light-drawlog.json`; Bead `kuluu-next-fk50.108` still open |
 | Scene-light record layout | yes | `docs/scene-light-record-20261203.json` |

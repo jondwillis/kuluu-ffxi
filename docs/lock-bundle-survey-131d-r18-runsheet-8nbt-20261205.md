@@ -1,5 +1,7 @@
 # Lock hold run sheet: kuluu-next-8nbt world-render time-of-day lighting and fog (16 legs, zone and clock ordered)
 
+Hands-off: steps marked (focus) hold `focus:<host>`; the menu bar shows HANDS OFF.
+
 Author: survey-131d-r18, 2026-12-05. File-only preparation. Nothing here was run. No client, server, lease or lock was used.
 Every result carries the label `synthetic provider (not LSB-produced behaviour)`: clock and weather are GM-staged.
 Server: one ephemeral local slot (`local any lock acquire`). Never the shared `server:lock` or `xi-trial`. Pins: reference `4cb22de1` baseline, game `30261102_0`.
@@ -62,7 +64,7 @@ After each zone-in wait for the reference `Area:` chat line (3 to 4 s) plus 12 s
 
 ## Scoring steps in `pair_drive.py`
 
-- `capture --out <abs dir> --name <leg>` takes a matched, freshness-checked frame pair. Burst legs (30 fps) use `python3 scripts/pair_drive.py windows ...` or `motion`, and `keydrive` for the Kuluu fallback. All appearance rows are scored from frames: crop box, mean RGB of the crop, frame time from `timestamps.json`.
+- `capture --out <abs dir> --name <leg>` takes a matched, freshness-checked frame pair. Burst legs (30 fps) use `python3 scripts/pair_drive.py windows ...` or `motion`, and `keydrive` for the Kuluu fallback. All appearance rows are scored from frames: crop box, mean RGB of the crop, frame time from `timestamps.json`. (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
 - `compare --path` scores state: legs 10, 11, 12 use `--path 'entities[id=<npc id>].anim' --require-match` at each boundary; every leg uses `--path config.shadows` once as a settings parity check.
 - `golden NAME --path ...` records the reference value, then checks Kuluu: `golden world-render-lamp-anim-lj --path 'entities[id=17780892].anim'` (leg 10), `golden world-render-mhaura-sub --path 'entities[id=17797183].anim'` (leg 11), `golden world-render-valkurm-qm2 --path 'entities[id=17199727].anim'` (leg 12). Record the reference first (reference attached), then check Kuluu with only Kuluu attached. Goldens hold state only; the frames score the appearance.
 - No time, weather or fog path exists in `pair_state.py`. Clock is checked by `!time` text, fog by the draw log (launch 2). Unscored legs record an `unpaired` verdict with the cause.

@@ -1,5 +1,7 @@
 # Lock hold run sheet: Adoulin Treasure Box open motion and Chacharoon result scenes
 
+Hands-off: steps marked (focus) hold `focus:<host>`; the menu bar shows HANDS OFF.
+
 Author: survey-131d-r6, 2026-12-05. File-only preparation. Nothing here was run. No client, server, lease or lock was used.
 Every result carries the label `synthetic provider (not LSB-produced behaviour)`: the box, the events and the parameters come from overlays.
 Server: one ephemeral local slot (`local any lock acquire`). Never the shared `server:lock` or `xi-trial`. Pins: reference `4cb22de1` baseline, game `30261102_0`.
@@ -42,7 +44,7 @@ Command `synadoulinbox` (permission 4) places box actor 17846757 2.5 yalms in fr
 
 1. Both characters: `!zone 261` (the command refuses elsewhere). Wait for zone-in in both. Move the characters a few yalms apart.
 2. Reference: `!synadoulinbox`. Read the chat reply `Box shown in front of you. Talk to it (event 5005).` Face the box (the command places it at the sender's heading).
-3. Talk to the box in the reference (target it, then key `Enter`). Capture the opening motion with `scripts/capture_windows.py` at 30 fps for 5 s on saved graphics, plus the event start and end packets (`xi.packets.last(false,0x32)` and the event-end line). Record whether text, a menu or a reward appears (expected: no dialogue, event ends).
+3. Talk to the box in the reference (target it, then key `Enter`). Capture the opening motion with `scripts/capture_windows.py` at 30 fps for 5 s on saved graphics, plus the event start and end packets (`xi.packets.last(false,0x32)` and the event-end line). Record whether text, a menu or a reward appears (expected: no dialogue, event ends). (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
 4. Reference: `!synadoulinbox off`. Reply `Box hidden.`
 5. Kuluu: `!synadoulinbox`, face the box, Talk (event 5005). Same capture at 30 fps for 5 s; the agent socket `event_start` log records the event id and end. Then `!synadoulinbox off`.
 6. Compare: open motion present, motion length, event end time, no dialogue. Eligibility, key use, zone re-check, expiry and rewards: record `unpaired (not producible)`.

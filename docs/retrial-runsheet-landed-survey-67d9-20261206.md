@@ -1,5 +1,7 @@
 # Re-trial runsheet for landed Beads (survey-67d9-rt01, 2026-12-06)
 
+Hands-off: steps marked (focus) hold `focus:<host>`; the menu bar shows HANDS OFF.
+
 Checked runsheet. Tick each box when done. Source: `python3 scripts/next_batch.py --mode implement` section "Landed, awaiting a Kuluu check" and `python3 scripts/parity_scorecard.py --check-beads` at HEAD 2b5b8673.
 No game process was started to write this file.
 
@@ -73,7 +75,7 @@ Kuluu build must contain fc7b292f (Start event actor contexts at speed 50 so zon
 - [ ] **kuluu-next-dwfc.5.1.1**, commit fc7b292f, census gap `world-render: Camera route attach mode 6 shot framing (e094, e098, e161) in zone 80 event 175`.
   - Row (world-render, `different`/needs-fix): `Southern San d'Oria [S] !cs 175 80 72: Kuluu stops cue and dialog output after the third Mayakov line (e040)`.
   - Fixture: stock LSB `xi-trial` (shared server), two leased characters, GM `!zone`, `!pos`, `!cs`, `!release`. Zone 80 Southern San d'Oria [S].
-  - Ordered inputs: `!cs 175 80 72`; press Enter to advance each line (poll every 0.1 s, Enter paced, not held) for up to 150 s; read cue names, dialog lines, `cutscene_ended`. Capture with `capture_windows.py` at 30 fps for both clients. Release the event with `!release` at the end.
+  - Ordered inputs: `!cs 175 80 72`; press Enter to advance each line (poll every 0.1 s, Enter paced, not held) for up to 150 s; read cue names, dialog lines, `cutscene_ended`. Capture with `capture_windows.py` at 30 fps for both clients. Release the event with `!release` at the end. (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
   - Expected from the reference observation (`docs/solo-event-scene-paired-observations-20261202.json`, trial camera-175-stall): fade at about 6 s, then the Mayakov inn interior (doorway, stair, table shots), many lines, the scene ends and control returns. Kuluu before the fix: cues fo60, e050, fi60, e020, e030, e040 and three lines, then nothing for 150 s.
   - The stall row moves to matched when Kuluu reaches e094, e098 and e161 and sends `cutscene_ended`. The mode-6 framing gap also needs matching frames: the 2026-12-02 reference record holds only a prose description, so take a fresh timestamped reference capture of the same scene (reference relaunch y, pin 4cb22de1, baseline, game 30261102_0).
   - Open fixture risk: Kuluu framing may still differ (camera-155 and camera-955 are `different` for attach modes). If the stall is fixed but framing differs, score the stall row and file the framing difference under gap owner dwfc.5.1.

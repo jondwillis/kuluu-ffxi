@@ -1,5 +1,7 @@
 # Lock hold run sheet: sun disk and lens flare residual (kuluu-next-fk50.101, group outdoor-daytime-sky)
 
+Hands-off: steps marked (focus) hold `focus:<host>`; the menu bar shows HANDS OFF.
+
 Author: survey-131d-r25, 2026-12-05. File-only preparation. Nothing here was run. No client, server, lease or lock was used.
 Every result carries the label `synthetic provider (not LSB-produced behaviour)`: clock and weather are GM-staged.
 Server: one ephemeral local slot (`local any lock acquire`). Never the shared `server:lock` or `xi-trial`. Pins: reference `4cb22de1` baseline, game `30261102_0`.
@@ -77,7 +79,7 @@ After each zone-in wait for the reference `Area:` chat line plus 12 s, then:
         python3 scripts/pair_drive.py --ref-port <P> --key-drive <KP> windows --help
         python3 scripts/pair_drive.py --ref-port <P> --key-drive <KP> capture --out /abs/dir/b1 --name f<NN> --settle 0
 
-  Use `windows` for the burst (60 s per run, repeat). Use `capture` for single freshness-checked pairs. Frame time comes from `timestamps.json`.
+  Use `windows` for the burst (60 s per run, repeat). Use `capture` for single freshness-checked pairs. Frame time comes from `timestamps.json`. (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
 - Fallback if the sun misses the ridge at the chosen look-rot: yaw by one arrow-key step per frame pair (the sun then moves by 1 box in about 6 steps); keep the clock fixed by working in a 20 s block.
 - Occluder fraction measurement (per frame, same on both sides, run offline on the frame PNGs):
   1. Find the disc centre in the last fully unoccluded frame: centroid of pixels above 240 in all channels in the sky crop. Extrapolate the centre in later frames from the sun's travel: 0.104 degrees per real second, 12.9 px per 10 s at 1280x720, along the arc (down and left of west). Confirm on frames where the disc is still visible.
@@ -120,7 +122,7 @@ After each zone-in wait for the reference `Area:` chat line plus 12 s, then:
 
 - Zone and pose: Selbina 248 `!pos 44.5 1.04 -44.5 248`, look-rot 138, pitch 0.2 (w14 pose, pitch 0.056 saw the disc). Sun at 16.9 to 17.0, elevation about 14 degrees; frame the sun about 5 degrees above the body line.
 - Clock: T=16.9 lead 90, new day. Weather 0 until the camera is set and the disc is on screen in both clients.
-- Step: at frame t0 send `!setweather 2` once to both with `pair_drive.py chat '!setweather 2'` (do not send twice). Record the send time on both sides. Use `windows` for a 2 fps burst for 40 s covering t0 -5 s to t0 +35 s.
+- Step: at frame t0 send `!setweather 2` once to both with `pair_drive.py chat '!setweather 2'` (do not send twice). Record the send time on both sides. Use `windows` for a 2 fps burst for 40 s covering t0 -5 s to t0 +35 s. (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
 - Measure: per frame disc luminance peak (max RGB mean in a 40 px crop), ray length (pixels over 128 on the longest ray) and flare ring luminance, against time since t0. The reference faded the rays over 3 frames and kept a soft glow to 25 s (w14); Kuluu faded in the first frame to a dimmer level.
 - Expected output: fade curves for both clients; 67jg compares the generator fade +0x134 with Kuluu's crossfade. A second pass with `!setweather 6` (rain) after `!setweather 0` repeated on the next day is optional.
 - Record: send times, first frame where the peak falls under 50 percent, end level over start level, both clients.

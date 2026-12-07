@@ -1,5 +1,7 @@
 # Gap 731 run sheet: Target window header icon precedence (kuluu-next-bobe)
 
+Hands-off: steps marked (focus) hold `focus:<host>`; the menu bar shows HANDS OFF.
+
 Prepared 2026-12-03 by survey-4ce9-w8. No client launched, no lease taken, no server change.
 Route: [section 713](open-gap-routes-20261202-w36.md). Precedence table and wire contract: notes of `kuluu-next-bobe` (survey-4ce9-w6).
 Pins: reference `4cb22de1` (baseline profile), game `30261102_0`, LSB `73e01519` (`build/lsb-server`, deployed commit named in [the 8nbt run sheet](lock-bundle-8nbt-runsheet-20261202.md)).
@@ -68,7 +70,7 @@ Every GM line is at most 130 bytes. Send each once, 2 s or more apart. S sends i
 
 Expected glyph is the same for R and K in the reference. K shows `?` only for new adventurer today, so each other row records the Kuluu difference (D1 and D2 in the Bead). After each step wait 2 s, then capture the Target window header (top right, above the name) in R and K.
 
-Capture method: `scripts/capture_windows.py` frame of the Target window in each client, same crop, with the packet-tap record of the last 0x00D (R) and the Kuluu `chat_line`/state readback. Name each frame `bobe-<state>-<R|K>.png`.
+Capture method: `scripts/capture_windows.py` frame of the Target window in each client, same crop, with the packet-tap record of the last 0x00D (R) and the Kuluu `chat_line`/state readback. Name each frame `bobe-<state>-<R|K>.png`. (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
 
 | Step | Commands (S unless stated) | Expected header glyph |
 | --- | --- | --- |

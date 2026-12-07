@@ -1,5 +1,7 @@
 # Lock bundle kuluu-next-obdg.2 run sheet: mob spawn staging for monster-family pairs and the swing timing
 
+Hands-off: steps marked (focus) hold `focus:<host>`; the menu bar shows HANDS OFF.
+
 Author: survey-4ce9-w9, 2026-12-03. File-only preparation. Nothing here was run. No client, lease or lock was used.
 Every result from this hold carries the label `synthetic provider (not LSB-produced behaviour)`: the mobs are GM-spawned, not field spawns.
 Pins: reference `4cb22de1` (baseline profile), game `30261102_0`, lock server image `3177d4f6` (LSB `73e01519`, source `build/lsb-server`).
@@ -158,7 +160,7 @@ Run the reference role first, then the Kuluu role. Waits are real seconds.
 3. Do not use `!mobhere`. Send section 8 hold A, then hold B, then the place line (2.5 yalms ahead), then the face line, 3 s apart.
 4. Camera: `python3 scripts/camera_view.py reference --port <P> --pitch 0 --look-rot 0 --motionlog <file>` and the `kuluu` form with `--port <key-drive port>`. Read both poses back and use the reference value on Kuluu if it clamps.
 5. Record the received model look and skeleton: reference `entities` for the id, Kuluu agent `world_input` or entity query. Compare against the inventory model index. A family is identified by the skeleton symbol in the table, not by the name.
-6. Idle: unengaged, held, 8 s capture. Reference `scripts/capture_windows.py --out <dir> ref="Final Fantasy XI" --fps 30 --seconds 8 --scale 0.5`; Kuluu `scripts/capture_keydrive.py --port <PORT> --out <dir> --fps 10 --seconds 8` or the visible-window route in section 3.
+6. Idle: unengaged, held, 8 s capture. Reference `scripts/capture_windows.py --out <dir> ref="Final Fantasy XI" --fps 30 --seconds 8 --scale 0.5`; Kuluu `scripts/capture_keydrive.py --port <PORT> --out <dir> --fps 10 --seconds 8` or the visible-window route in section 3. (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
 7. Locomotion (walk or run): release the hold, engage (`updateEnmity`), then walk the active character 12 yalms west with the keys for 3 s so the mob chases. Capture 10 s. Re-hold the mob afterwards and replace it with the place line. If the mob refuses to move, record that as the result (mob AI), not as a client difference.
 8. Melee: section 8 steps 4 to 9 (heading readback, place ahead, face, check, `/targetnpc`, `!getid`, `/attack <t>`). Capture 12 s (at least three swings). Auto-attack stays on.
 9. Family action: with the mob engaged, `!mobskill SKILL ID`, or the force skill line with TP 3000. Burst capture 6 s at 30 fps, started 1 s before the line is sent. Read the chat log lines (readies, damage) in both clients.
@@ -180,7 +182,7 @@ weapon change. Reference at the baseline 30 FPS (`fps_divisor 2`), Kuluu `fps_ca
    33 fps alone is proven for the reference (sf1).
 4. Kuluu, dense route, in this order:
    - A. Visible window: bring the Kuluu window on screen, unoccluded and frontmost, and capture both clients in one helper:
-     `python3 scripts/capture_windows.py --out <dir> ref="Final Fantasy XI" kul=kuluu --fps 30 --seconds 20 --scale 0.5`.
+     `python3 scripts/capture_windows.py --out <dir> ref="Final Fantasy XI" kul=kuluu --fps 30 --seconds 20 --scale 0.5`. (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
      sf1 saw dark frames for an occluded saved-profile window; a visible one is the fix to test. Reject a run whose frame stamps show less than 25 fps.
    - B. Smaller capture size: relaunch Kuluu with `FFXI_WINDOW_SIZE=640x360`, then
      `python3 scripts/capture_keydrive.py --port <PORT> --out <dir> --fps 30 --seconds 20 --query-first`. The tool prints achieved fps and the largest gap; accept at 25 fps or better. Only timing is read from this run; record the size change.

@@ -1,5 +1,7 @@
 # Mixed lock hold 2 run sheet: ak76, jo28, 9mxi, 43ya, sgqb, 2xn8, yzry
 
+Hands-off: steps marked (focus) hold `focus:<host>`; the menu bar shows HANDS OFF.
+
 Author: survey-4ce9-w14, 2026-12-03. File-only preparation. Nothing here was run. No client, lease or lock was used.
 Every result carries the label `synthetic provider (not LSB-produced behaviour)`.
 Pins: reference `4cb22de1` (baseline profile), game `30261102_0`, lock server image `3177d4f6` (LSB `73e01519`).
@@ -326,7 +328,7 @@ Zone 234 first, then 237.
 
 | Idx | Fixture and pose | Ordered inputs | Capture | Scores | Cleanup |
 | --- | --- | --- | --- | --- | --- |
-| 523 | `adoulin-nm-box-ceizak-5005`, actor 17846757. `!additem 1065`. G30, then place with `!exec GetNPCByID(17846757):setPos(<x>,<y>,<z>,0)` next to the player | Talk (event 5005). Capture the opening motion with `scripts/capture_windows.py` at 30 fps for 5 s on saved graphics | Burst and screenshot | 523: Adoulin notorious monsters: reward-box opening (eligibility and expiry not producible) | `setStatus(xi.status.DISAPPEAR)` |
+| 523 | `adoulin-nm-box-ceizak-5005`, actor 17846757. `!additem 1065`. G30, then place with `!exec GetNPCByID(17846757):setPos(<x>,<y>,<z>,0)` next to the player | Talk (event 5005). Capture the opening motion with `scripts/capture_windows.py` at 30 fps for 5 s on saved graphics | Burst and screenshot | 523: Adoulin notorious monsters: reward-box opening (eligibility and expiry not producible) | `setStatus(xi.status.DISAPPEAR)` (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`. |
 
 ### B9 Zone 280 Mog Garden (tier A)
 
@@ -361,7 +363,7 @@ Run G16 first. All actors reveal at once.
 
 ### B15 Zone 102 La Theine and B16 Zone 191 Dangruf Wadi (tier B)
 
-Camera method: `scripts/camera_view.py` on both clients, then `scripts/capture_windows.py` at 30 fps, 10 s per pose, saved graphics.
+Camera method: `scripts/camera_view.py` on both clients, then `scripts/capture_windows.py` at 30 fps, 10 s per pose, saved graphics. (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
 Poses are from [emitter positions](emitter-positions-20261202.md). The Kuluu side has no 0x2C parser (`dwfc.5.6`): expect a difference with no geyser drawn.
 
 | Idx | Fixture and pose | Ordered inputs | Capture | Scores | Cleanup |

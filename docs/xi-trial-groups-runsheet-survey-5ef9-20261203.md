@@ -1,5 +1,7 @@
 # Shared-server trial run sheet for reachable census gap groups
 
+Hands-off: steps marked (focus) hold `focus:<host>`; the menu bar shows HANDS OFF.
+
 Author: survey-5ef9-w10, 2026-12-03. File-only preparation. Nothing here was run. No client, lease or account was used.
 Pins: reference `4cb22de1` (baseline profile), game `30261102_0`. Server: `xi-trial` (shared, no `server:lock`) unless a section says otherwise.
 Scorer: the coordinator. This sheet does not edit the gap file or the scorecard.
@@ -82,7 +84,7 @@ Ordered inputs (identical in both clients):
 
 1. Wait 20 s for zone-in streaming. Check Vana time is 07:00 to 17:00 and weather is not rain: read the reference `state` and the Kuluu `world_input` weather. If it rains, wait or retry later; do not use `!setweather` on `xi-trial`.
 2. Aim both cameras with `scripts/camera_view.py` toward the pond with equal yaw and pitch. Hide the player: put the camera so the avatar is out of frame, or use first person. Read pitch from the reference `d3d8_get_transform(2)` view matrix and from Kuluu `world_input camera.chase_pitch`. Match within 0.02 rad.
-3. Capture 10 s at 30 fps in each client (`scripts/capture_windows.py`, same crop). Also capture a still at the start and the end.
+3. Capture 10 s at 30 fps in each client (`scripts/capture_windows.py`, same crop). Also capture a still at the start and the end. (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
 
 Expected reference result: unknown, observe. The gap names surface colour, scroll and opacity. The earlier waterfall rows show animated translucent sheets; no still-pond frame exists.
 Capture: frames, view matrix, Vana time, weather, effective settings (Clipping Plane equal).

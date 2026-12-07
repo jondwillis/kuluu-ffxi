@@ -1,5 +1,7 @@
 # Run sheet: Buburimu Peninsula and Valkurm Dunes monster families, fixture `kuluu-next-6gss`
 
+Hands-off: steps marked (focus) hold `focus:<host>`; the menu bar shows HANDS OFF.
+
 Author: survey-131d-r19, 2026-12-05. File-only preparation. Nothing here was run. No client, server, lease or lock was used.
 Bead: kuluu-next-6gss (fixture). Consumer: kuluu-next-w7r7 (monster family pairs). Failure notes: [w22 evidence](world-zones-paired-observations-20261205-survey-131d-w22.json).
 Method rules: [verify](../.agents/skills/verify/SKILL.md), [bead-cycle](../.agents/skills/bead-cycle/SKILL.md). Staging recipe: `build/survey-131d-w22/fam.py` (fam.py, git-ignored).
@@ -120,6 +122,6 @@ Not in scope: hidden or unreachable families with no model (3 ids in Valkurm, 17
 | 103-57 | 669 | 17199588 | Metaquadav_Black_Mage | 30-33 | C hidden placeholder 1 1 1 | 10 |
 | 103-58 | 670 | 17199589 | Metaquadav_Red_Mage | 30-33 | C hidden placeholder 1 1 1 | 10 |
 
-Order: run the tier A and B legs first for each zone, then tier C. Each leg is idle, approach and melee, as in survey-131d-w20 (idle frames at equal time, 8 fps Kuluu capture, `capture_windows` for the reference).
+Order: run the tier A and B legs first for each zone, then tier C. Each leg is idle, approach and melee, as in survey-131d-w20 (idle frames at equal time, 8 fps Kuluu capture, `capture_windows` for the reference). (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
 Check for a dark rectangle at lower left of Kuluu frames (kuluu-next-w7r7.6 and kuluu-next-w7r7.7). The w22 lead saw one on mandragora 300, skeleton 564 and air elemental.
 Record in the evidence: the spot, the range line, and any leg where a natural mob still appeared. Release leases and end clients by PID.

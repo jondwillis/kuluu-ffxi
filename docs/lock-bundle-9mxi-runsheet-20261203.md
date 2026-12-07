@@ -1,5 +1,7 @@
 # Lock hold run sheet: event-overlay NPC batch (bundle kuluu-next-9mxi)
 
+Hands-off: steps marked (focus) hold `focus:<host>`; the menu bar shows HANDS OFF.
+
 Author: survey-5ef9-w28, 2026-12-03. File-only preparation. Nothing here was run. No client, lease or lock was used.
 Every result carries the label `synthetic provider (not LSB-produced behaviour)`.
 Pins: reference `4cb22de1` (baseline profile), game `30261102_0`, lock server image `3177d4f6` (LSB `73e01519`).
@@ -412,7 +414,7 @@ Kuluu readiness: runs. Restore: `synAward` 0.
 
 ### Z8. Zone 261 Ceizak Battlegrounds, tier B, 10 min
 
-Gap 556. Member `27.27`. Fixture `adoulin-nm-box-ceizak-5005`, actor 17846757 (`adoulin-nm-box`). The box sits at the origin. Pose G55, `!pos`, then `!exec GetNPCByID(17846757):setPos(<x>,<y>,<z>,0)` and `...:setStatus(0)` about 2.5 yalms from the character. Talk (event 5005); capture the opening motion with `scripts/capture_windows.py` at 30 fps for 5 s on saved graphics.
+Gap 556. Member `27.27`. Fixture `adoulin-nm-box-ceizak-5005`, actor 17846757 (`adoulin-nm-box`). The box sits at the origin. Pose G55, `!pos`, then `!exec GetNPCByID(17846757):setPos(<x>,<y>,<z>,0)` and `...:setStatus(0)` about 2.5 yalms from the character. Talk (event 5005); capture the opening motion with `scripts/capture_windows.py` at 30 fps for 5 s on saved graphics. (focus) Window grab or real input: wrap it with `python3 scripts/focus_cue.py hold --note <BEAD> -- <command>`.
 Only the opening motion is producible. Eligibility, key use, zone re-check and expiry need server rules; record `unpaired (not producible)` for them. Reuse rows: `content: Shami's Trove Crate (452) and Chest (453) Talk: chest-open animation, no dialogue, event ends (synthetic provider)` (style reference). Kuluu readiness: runs for the motion. Restore: `setStatus(xi.status.DISAPPEAR)`.
 
 ## 7. Flags: members and legs that cannot run, and recommendations
