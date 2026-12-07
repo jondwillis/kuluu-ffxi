@@ -1,0 +1,13 @@
+{
+ "actor": "implement-cc5-p33",
+ "date": "2026-12-07",
+ "bead": "kuluu-next-fk50.15.1",
+ "label": "synthetic provider local slot 0 (not LSB-produced behaviour)",
+ "result": "setup stopped; nothing scored; gap stays open",
+ "identity": "reference/xi-on-anything via --reference-root (build/reference-november is absent on this host), game 30261102_0, baseline profile; Kuluu target/debug/kuluu sha256 c03f53bc672d61f1..., --graphics-profile saved --menu-profile baseline, 1280x720; characters Surveyfour (ref) and Surveyfoun (Kuluu), accounts xssv4ref1114 and xssv4nat1114",
+ "target": "Remaining branch of the gap: the 05:00 Lower Jeuno lamp turn-off leg (zone 245, lamp _l11 id 17780892 at -9.631 13.43 -1.2). Mhaura sign flip is already matched (fk50.110 closed).",
+ "reached": "Both clients in Lower Jeuno; GM !pos, !gotoid 17780892 and setAnimation(8/9) worked; Kuluu entity table showed anim 8 on lamps 17780890-17780892. The server clock ran naturally with no offset, so the 05:00 hour tick would fire without the backward-jump defect (LSB time_server.cpp keeps a static next-hour time, so a backward !addtime stops later hour ticks until restart; the earlier w170 attempts followed backward jumps on one slot). A forward-only jump from a fresh slot is the retry recipe.",
+ "stopped_because": "Camera framing did not converge. Reference camera_view.py needs FFXI_MOTIONLOG for closed-loop pitch and yaw; open-loop left the reference view down at the plaza and the two characters overlapped at the lamp. In the Kuluu close view (look-rot 192, distance 3) the lamp glass stayed dark with server anim 8 at HUD 4:37 and 5:17, and the reference lit state was not captured, so the lit baseline for the 05:00 leg was never established. The natural 05:00 tick passed unobserved.",
+ "next": "Launch the reference with FFXI_MOTIONLOG, stand 3 yalms south of the lamp on separate points, confirm a lit lamp in both clients at night (check whether Kuluu needs the arrival into routine vs the open routine), then do one forward !addtime to 04:58 and capture 04:58-05:02 at 2 fps in both.",
+ "cleanup": "!addtime 0 sent, Kuluu SIGTERM to own PID, reference_stop to own PID (both exit confirmed), local slot 0 released, leases and host reservation released"
+}
