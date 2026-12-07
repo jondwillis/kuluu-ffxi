@@ -299,10 +299,14 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: survey-131d-w269 2026-12-07 (docs/event-opcode-witness-paired-survey-131d-w269-20261207.json): 0xB9 paired at zone 238 Zelala talk (Mark me up). Reference opens the map window and fills the marker list across two maps; Kuluu shows the same text and dimming but no map window. Different, needs-fix (kuluu-next-f6s0.18.52). 0xA8 with a map present: zone 111 event 516 opens no map in either client, still unobserved. Earlier: 0xA8 no-map case needs-fix (kuluu-next-f6s0.67.4). | survey-131d-w272 2026-12-07: 0xA8 zone 102 event 7012 (Nickael) opens no map in either client; map-present case still unobserved. | survey-131d-w276 2026-12-07 (docs/event-opcode-witness-paired-survey-131d-w276-20261207.json): 0xA8 map-present case paired at zone 111 event 516 with marks A, B, C in slots 0-2: the marker list is unchanged in both clients, name kept. Matched. The w274 reading (event resets map marker slots) does not hold for the player marker list.",
+   "state": "scored 2026-12-07: 0xA8 no-map (f6s0.67.4) and map-present (matched) and 0xB9 Zelala (f6s0.18.52) paired; 0xA8 sub 1 excluded as a split gap",
    "basis": "0xA8 sub 0 opens a map and resets a marker to the empty default; sub 1 resets without opening. 0xB9 edits or renames a marker. Kuluu steps over both. Opcodes: 0xA8 0xB9.",
    "reachability": "Find an event that uses the opcode by scanning the zone event scripts, then run that cutscene in both clients. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md. 2026-12-06 (survey-131d-w262): Opcode 0xA8 sub 1 (reset without opening) has no reachable game-data witness: no decoded event entry uses it (survey-131d-w245 control-flow walk). Proposed, not applied: record it as excluded unreachable once docs/feature-census.md defines that case.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "map: Event map open (opcode 0xA8): La Theine Plateau event 210 prints the no-map line without the zone map",
+    "map: Event map marker reset (opcode 0xA8, zone 111 event 516 after marks A, B, C are placed): the map marker list is unchanged",
+    "map: Event map marker edit (opcode 0xB9, zone 238 Zelala 'Mark me up!'): the map window opens and fills the marker list during the dialogue"
+   ],
    "related_rows": [
     "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names"
    ],
@@ -313,7 +317,19 @@
    },
    "feature_id": "map.event-map-marker-edits-event-opcodes-0xa-f76c48",
    "json:scorecard_rows": "[\"map: Event map marker reset (opcode 0xA8, zone 111 event 516 after marks A, B, C are placed): the map marker list is unchanged\"]",
-   "blocker_note": "0xA8 sub 1 has no use in any shipped event (w245 scan, w280 extension). No synthetic provider or parameter route; only a patched event DAT outside Git could run it (user decision). Sub 0 is reachable at zone 111 event 516 after placing marks (w274). docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md section w280."
+   "blocker_note": "Dead branch split out and excluded 2026-12-07 (user decision): see gap 'Event map opcode 0xA8 sub 1 (no shipped event uses it)'. Remaining branches stay open. Earlier note: 0xA8 sub 1 has no use in any shipped event (w245 scan, w280 extension). No synthetic provider or parameter route; only a patched event DAT outside Git could run it (user decision). Sub 0 is reachable at zone 111 event 516 after placing marks (w274). docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md section w280."
+  },
+  {
+   "family": "map",
+   "scenario": "Event map opcode 0xA8 sub 1 (no shipped event uses it)",
+   "basis": "docs/census/event-vm-opcodes.md",
+   "owner_bead": "kuluu-next-f6s0.67",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "excluded 2026-12-07",
+   "parent": "Event map marker edits (event opcodes 0xA8 open map and reset a marker, 0xB9 edit or rename a marker) change the map as in the reference",
+   "reason": "Excluded 2026-12-07 by user decision (survey-131d session): no shipped event uses this branch. The w245 opcode scan and the survey-131d-w280 extension found no event script in game 30261102_0 that reaches it, and no event parameter or synthetic-provider route selects it; only a patched event DAT outside Git could run it. Kuluu may still implement the handler; this gap no longer blocks --check-census.",
+   "evidence": "Split from the parent gap; scan evidence in the parent blocker_note (survey-131d-w280)."
   }
  ]
 }

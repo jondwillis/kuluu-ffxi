@@ -1297,7 +1297,7 @@
    },
    "feature_id": "npc.event-actor-render-flags-blink-speech-fr-97b7e4",
    "needs": "kuluu-next-f6s0.67.7",
-   "blocker_note": "0x74 has no use in any shipped event (w245 scan, w280 extension with 0x82 miss and 0x9D sub 7 targets). A server cannot supply script bytes, so no synthetic or param-gated witness exists. Only a patched event DAT outside Git could run it; that needs a user decision. docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md section w280."
+   "blocker_note": "Dead branch split out and excluded 2026-12-07 (user decision): see gap 'Event actor flag opcode 0x74 (no shipped event uses it)'. Remaining branches stay open. Earlier note: 0x74 has no use in any shipped event (w245 scan, w280 extension with 0x82 miss and 0x9D sub 7 targets). A server cannot supply script bytes, so no synthetic or param-gated witness exists. Only a patched event DAT outside Git could run it; that needs a user decision. docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md section w280."
   },
   {
    "family": "npc",
@@ -1320,7 +1320,7 @@
    "feature_id": "npc.event-actor-motion-and-orientation-sette-369c52",
    "json:scorecard_rows": "[\"npc: Event actor motion setters (event opcode 0xD3): Ru'Lude Gardens event 10098 after a clean login\"]",
    "needs": "kuluu-next-f6s0.67.1",
-   "blocker_note": "0x91 and 0xAE sub 2 have no use in any shipped event (w245 scan, w280 extension). Event parameters only select existing branches. No synthetic provider route; only a patched event DAT outside Git could run them, which needs a user decision. 0xD3, 0xD8 and 0xAE subs 1, 3 to 8 have real witnesses. docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md section w280."
+   "blocker_note": "Dead branch split out and excluded 2026-12-07 (user decision): see gap 'Event actor setters opcode 0x91 and opcode 0xAE sub 2 (no shipped event uses them)'. Remaining branches stay open. Earlier note: 0x91 and 0xAE sub 2 have no use in any shipped event (w245 scan, w280 extension). Event parameters only select existing branches. No synthetic provider route; only a patched event DAT outside Git could run them, which needs a user decision. 0xD3, 0xD8 and 0xAE subs 1, 3 to 8 have real witnesses. docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md section w280."
   },
   {
    "family": "npc",
@@ -1338,6 +1338,30 @@
     "npc: Bastok Mines event 1 NPC walk height follows the ground (Mydon, Drangord, Gerbaum)",
     "npc: Bastok Mines event 1 NPC walks Detzo and Wyvern Tail"
    ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor flag opcode 0x74 (no shipped event uses it)",
+   "basis": "docs/census/event-vm-opcodes.md",
+   "owner_bead": "kuluu-next-f6s0.67.7",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "excluded 2026-12-07",
+   "parent": "Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
+   "reason": "Excluded 2026-12-07 by user decision (survey-131d session): no shipped event uses this branch. The w245 opcode scan and the survey-131d-w280 extension found no event script in game 30261102_0 that reaches it, and no event parameter or synthetic-provider route selects it; only a patched event DAT outside Git could run it. Kuluu may still implement the handler; this gap no longer blocks --check-census.",
+   "evidence": "Split from the parent gap; scan evidence in the parent blocker_note (survey-131d-w280)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor setters opcode 0x91 and opcode 0xAE sub 2 (no shipped event uses them)",
+   "basis": "docs/census/event-vm-opcodes.md",
+   "owner_bead": "kuluu-next-f6s0.67.1",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "excluded 2026-12-07",
+   "parent": "Event actor motion and orientation setters (event opcodes 0x91, 0xD3, 0xD8 and 0xAE subs 1 to 10) take effect on the actor",
+   "reason": "Excluded 2026-12-07 by user decision (survey-131d session): no shipped event uses this branch. The w245 opcode scan and the survey-131d-w280 extension found no event script in game 30261102_0 that reaches it, and no event parameter or synthetic-provider route selects it; only a patched event DAT outside Git could run it. Kuluu may still implement the handler; this gap no longer blocks --check-census.",
+   "evidence": "Split from the parent gap; scan evidence in the parent blocker_note (survey-131d-w280)."
   }
  ]
 }

@@ -474,6 +474,16 @@
    "evidence": "docs/event-opcode-witness-paired-survey-131d-w276-20261207.json (survey-131d-w276, ref 4cb22de baseline, game 30261102_0, local server zone 111)",
    "reason": "Both clients keep marks A, B, C named and lit after the event.",
    "identity": "november"
+  },
+  {
+   "family": "map",
+   "scenario": "Event map marker edit (opcode 0xB9, zone 238 Zelala 'Mark me up!'): the map window opens and fills the marker list during the dialogue",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.18.52",
+   "evidence": "docs/event-opcode-witness-paired-survey-131d-w269-20261207.json scenario opcode 0xB9",
+   "identity": "november",
+   "reason": "survey-131d-w269 2026-12-07: the reference opens the map on Windurst Waters then Walls and fills the marker list; Kuluu shows the same text and dimming but no map window."
   }
  ]
 }

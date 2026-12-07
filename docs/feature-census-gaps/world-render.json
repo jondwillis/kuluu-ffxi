@@ -2809,7 +2809,7 @@
    },
    "feature_id": "world-render.event-scheduler-waits-and-spawns-event-o-9e524b",
    "json:scorecard_rows": "[\"world-render: Event scheduler wait (opcode 0xA2, zone 11 event 55 Twinkbrix): the next dialog page waits for the scheduler started by the preceding 0x9f\"]",
-   "blocker_note": "0x60 subs 0 and 1 have no use in any shipped event (w245 scan, w280 extension). No synthetic provider or parameter route; only a patched event DAT outside Git could run them (user decision). Sub 2 has a real witness: zone 51 event 518. docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md section w280."
+   "blocker_note": "Dead branch split out and excluded 2026-12-07 (user decision): see gap 'Event scheduler opcode 0x60 subs 0 and 1 (no shipped event uses them)'. Remaining branches stay open. Earlier note: 0x60 subs 0 and 1 have no use in any shipped event (w245 scan, w280 extension). No synthetic provider or parameter route; only a patched event DAT outside Git could run them (user decision). Sub 2 has a real witness: zone 51 event 518. docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md section w280."
   },
   {
    "family": "world-render",
@@ -2928,6 +2928,18 @@
    "scorecard_rows": [
     "world-render: Walk of Echoes (182): stand -200 12 227 after !pos, self height and terrain view"
    ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event scheduler opcode 0x60 subs 0 and 1 (no shipped event uses them)",
+   "basis": "docs/census/event-vm-opcodes.md",
+   "owner_bead": "kuluu-next-f6s0.67",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "excluded 2026-12-07",
+   "parent": "Event scheduler waits and spawns (event opcodes 0xA2, 0x60 subs 0 to 2 and 0xAD) hold the script and start routines as in the reference",
+   "reason": "Excluded 2026-12-07 by user decision (survey-131d session): no shipped event uses this branch. The w245 opcode scan and the survey-131d-w280 extension found no event script in game 30261102_0 that reaches it, and no event parameter or synthetic-provider route selects it; only a patched event DAT outside Git could run it. Kuluu may still implement the handler; this gap no longer blocks --check-census.",
+   "evidence": "Split from the parent gap; scan evidence in the parent blocker_note (survey-131d-w280)."
   }
  ]
 }
