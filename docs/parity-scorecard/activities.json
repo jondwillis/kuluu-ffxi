@@ -322,9 +322,10 @@
    "family": "activities",
    "scenario": "Chocobo Racing: second Trade to Michaela starts event 405 engraving text with the traded cup name (synthetic provider)",
    "status": "matched",
-   "evidence": "synthetic provider (not LSB-produced behaviour), local slot 1; reference result docs/lock-bundle-j5tt-paired-observations-survey-131d-w267-20261206.json (event 405 text on second Trade at the pose); Kuluu main cb7e8712 with floorless hold fix: height 0 for 29 s after event 404, second Trade shows event 405 text with the mythril cup name; 2026-12-07 implement-cc5-p19; docs/lock-bundle-j5tt-kuluu-recheck-implement-cc5-p19-20261207.json",
+   "evidence": "synthetic provider (not LSB-produced behaviour), local slot 1; reference result docs/lock-bundle-j5tt-paired-observations-survey-131d-w267-20261206.json (event 405 text on second Trade at the pose); Kuluu main cb7e8712 with floorless hold fix: height 0 for 29 s after event 404, second Trade shows event 405 text with the mythril cup name; 2026-12-07 implement-cc5-p19; docs/lock-bundle-j5tt-kuluu-recheck-implement-cc5-p19-20261207.json; paired re-trial docs/lock-bundle-j5tt-paired-observations-survey-131d-w326-20261207.json (survey-131d-w326 2026-12-07, local slot 1 MacBookPro, synthetic provider (not LSB-produced behaviour), reference 4cb22de1 baseline, game 30261102_0, Kuluu main 6efd86a7e baseline)",
    "identity": "november",
-   "bead": null
+   "bead": null,
+   "reason": "Both clients: Trade 1 gold cup gives the 404 greeting and menu, Quit, Trade 2 mythril cup without a rezone gives the 405 engraving text with the cup name and warning. Kuluu height stays 0."
   },
   {
    "family": "activities",

@@ -1,0 +1,53 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "actor": "survey-131d-w326",
+ "date": "2026-12-07",
+ "bundle": "kuluu-next-j5tt",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "kuluu_commit": "6efd86a7e64e4625d2536574b9814a6622af0bc1",
+  "kuluu_binary_sha256": "9517a9f25aaa4b345abf337ac9710eb8e11e7c669e2bbe5dbfee63d8de9c319d",
+  "reference_pin": "4cb22de1 baseline profile",
+  "game": "30261102_0",
+  "lock_server": "local slot 1 (xi-local-1), image 3177d4f6 (LSB 73e01519)",
+  "settings": "reference 1280x720 baseline; Kuluu menu-profile baseline, graphics saved, RUST_LOG info,map_packet=trace and KULUU_TRACE_OUT_IDS=0x05B for the L2 byte capture",
+  "accounts": "jwref1102 Shadecheck (reference), jwnat1102 Shadenative (Kuluu)"
+ },
+ "legs": {
+  "L1": {
+   "member": "kuluu-next-f6s0.27.1.1",
+   "verdict": "matched (second paired run; confirms w267)",
+   "observations": [
+    "Baseline in zone 230 at -150 -2 60: reference readback of the six published ids and nameless actors is empty.",
+    "After !synvalentione both clients load the same two of six ids: 17719657 (Valentione Single, index 361, reference Render.Flags0 1077936640) and 17719826 (model 1293, index 530, reference name empty, Kuluu name blank). 17719827, 17719656, 17719658, 17719659 are loaded in neither.",
+    "!synvalentione dyn leaves the two readback rows unchanged in the reference.",
+    "After !synvalentione off the reference keeps both rows with Render.Flags0 raised by 15872 (hidden); Kuluu drops both entities.",
+    "Frames: build/survey-131d-w326/l1/{base,on,dyn,off} (local, not committed)."
+   ]
+  },
+  "L2": {
+   "member": "kuluu-next-f6s0.27.10",
+   "verdict": "quantity step, 0x05B bytes, 150000 and 0 balance headers matched; Pilgrim Moogle model different (kuluu-next-f6s0.27.10.3, open)",
+   "observations": [
+    "Rabao pose 3 8 117.5, synS 1. Talk (event 2001) opens the Inquire about what query in both; Down 4, Return opens Which item?.",
+    "synU 2: header (1500 segments); synU 4: header (150000 segments) in both; synU 1: header (0 segments) in both with the same item rows. Typed 1 and typed 99 at Enter number return to the item list in both. Neither shows message 12211 after the return (the overlay has no purchase reply).",
+    "c2s 0x05B: reference after typed 99 = 5b0a d401 97700f01 0b000000 97000100 f700d107. Kuluu, three sends, typed 1, typed 99 and a list pick = 5b0a ?? 97700f01 0b000000 97000100 f700d107. Bodies are byte-equal; only the sequence bytes differ. The typed quantity is in neither packet.",
+    "Different: Kuluu draws only the sparkle effect, no Pilgrim Moogle model, in every frame; the reference draws the Moogle at the left of the player (kuluu-next-f6s0.27.10.3).",
+    "Kuluu Tab did not select the Moogle while the reference character stood at the same spot: the reference character must stand 6 yalms away during the Kuluu Tab, then return.",
+    "Unrun: L2.7 Currencies 2 balance row (known different, kuluu-next-f6s0.27.10.1); purchase settlement, amplifier inventory, foray (retail-only)."
+   ]
+  },
+  "L3": {
+   "member": "kuluu-next-f6s0.27.19.1",
+   "verdict": "matched",
+   "observations": [
+    "Chocobo Circuit 70 pose -319.4 0 -527. Reference Trade 1 (gold cup, list row 14) gives the 404 greeting and Receive/Hear/Quit menu; Quit; Trade 2 (mythril cup, row 15) without a rezone gives the 405 text naming the Crystal Stakes mythril cup, the pile of chocobo bedding and the warning, then the Continue with the engraving query defaulting to No.",
+    "Kuluu npc_trade [[9,1]] gives event 404 greeting and menu; Quit; npc_trade [[11,1]] without a rezone gives event_para 405 with the same engraving text and warning. Player height stays 0.0 after both events (checked 11 s).",
+    "Inventory slots read from char_inventory: Kuluu gold cup slot 9, mythril cup slot 11; reference slots 14 and 15."
+   ]
+  },
+  "L4": "not run: kuluu-next-f6s0.27.27.1 is closed and the row matched in docs/retrial-f6s027271-adoulin-box-survey-131d-w284-20261206.json after 53b3e0cb",
+  "L5": "not run: kuluu-next-f6s0.32.7.4 is open and kuluu-next-f6s0.32.7.3 has no landed code"
+ },
+ "release": "local-server slot 1, leases and host reservation released; both clients ended (reference PID 73625, Kuluu PID 96754)"
+}
