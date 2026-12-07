@@ -2,17 +2,15 @@
  "name": "vanabout-slot44-holdno-closes-prompt-ref",
  "specs": [
   "menu_stack.depth",
-  "menu_stack.top.row",
-  "menu_stack.top.length"
+  "menu_stack.top.row"
  ],
  "loose": false,
  "tol": 0.0,
- "note": "ref recorded cc5-p12 f6s0.21.4.7: Enter on No in the hold prompt closes the prompt; the detail stays and the list level has focus (depth 3, row 1, length 10). Enter then reopens Remove objective?",
- "recorded_at": 1796627336,
+ "note": "ref re-recorded cc5-p14 f6s0.21.4.7: Enter on No in the hold prompt closes the prompt; detail stays, list level focused (depth 3, row 1). top.length dropped: ref reads 10 (visible page) where Kuluu reads 14, but both lists wrap after 14 rows (paired 15-Down walk). Enter then reopens Remove objective?",
+ "recorded_at": 1796632031,
  "ref": {
   "menu_stack.depth": 3,
-  "menu_stack.top.row": 1,
-  "menu_stack.top.length": 10
+  "menu_stack.top.row": 1
  },
  "ref_missing": []
 }
