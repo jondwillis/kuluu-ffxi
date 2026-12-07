@@ -41,13 +41,18 @@ const ROD_BREAK_FINISH_SECS: f32 = 4.85;
 /// `docs/lock-bundle-survey-131d-r3-paired-observations-20261205-survey-131d-w16.json`).
 const CAUGHT_FINISH_SECS: f32 = 5.5;
 
-/// Resolution delay for a result animation phase. Monster (5) and stop (6) keep the
-/// shared value: the monster sample (3.5-3.6 s) is not paired with a comparable Kuluu release.
+/// Delay after a monster result (status 61, phase 5). The reference result routine lasts
+/// 3.3 s and idles about 0.9 s later; this is that sum minus the Kuluu turnaround of about
+/// 0.45 s, fitted to forced-61 samples (reference idle 4.10-4.21 s, n=2).
+const MONSTER_FINISH_SECS: f32 = 3.75;
+
+/// Resolution delay for a result animation phase. Stop (6) keeps the shared value.
 fn finish_delay(phase: u8) -> f32 {
     match phase {
         2 => CAUGHT_FINISH_SECS,
         3 => ROD_BREAK_FINISH_SECS,
         4 => LINE_BREAK_FINISH_SECS,
+        5 => MONSTER_FINISH_SECS,
         _ => FINISH_SECS,
     }
 }
@@ -352,6 +357,14 @@ impl FishingMachine {
             // Nothing bit (server sent STOP straight after our hook check), or the
             // resolution animation for a completed fight: play it out, then release.
             (Some(p), State::CheckingHook | State::Ending) if (2..=6).contains(&p) => {
+                self.state = State::Finishing {
+                    remaining: finish_delay(p),
+                };
+            }
+            // A server-set result while casting or fighting abandons the fight at once.
+            // The reference sends no EndMiniGame (mode 3) first; it releases after the
+            // result routine. Dropping the fight state also stops further scoring.
+            (Some(p), State::Waiting { .. } | State::Fighting(_)) if (2..=6).contains(&p) => {
                 self.state = State::Finishing {
                     remaining: finish_delay(p),
                 };
@@ -1517,7 +1530,7 @@ mod tests {
 
     #[test]
     fn release_delay_follows_the_result_phase() {
-        for (phase, expected) in [(2, 5.5), (3, 4.85), (4, 4.65), (5, 3.25), (6, 3.25)] {
+        for (phase, expected) in [(2, 5.5), (3, 4.85), (4, 4.65), (5, 3.75), (6, 3.25)] {
             let got = release_after(phase);
             assert!(
                 (got - expected).abs() < 0.05,
@@ -1529,5 +1542,65 @@ mod tests {
     #[test]
     fn line_break_releases_later_than_stop() {
         assert!(release_after(4) - release_after(6) > 1.3);
+    }
+
+    #[test]
+    fn result_during_fight_releases_without_end_mini_game() {
+        for (phase, expected) in [(3, 4.85), (5, 3.75)] {
+            let mut m = FishingMachine::with_seed(false, 0);
+            m.start();
+            m.on_cast(0);
+            m.tick(0.1);
+            m.on_hooked(fish(50, 0));
+            assert_eq!(m.phase(), Some(1));
+            m.on_phase(Some(phase));
+            assert!(matches!(m.state, State::Finishing { .. }));
+            let mut t = 0.0_f32;
+            let mut released = None;
+            while t < 20.0 && released.is_none() {
+                t += 0.01;
+                let reqs = requests(&m.tick(0.01));
+                assert!(!reqs.iter().any(|r| r.0 == FishingMode::EndMiniGame));
+                if reqs.contains(&(FishingMode::Release, 0, 0)) {
+                    released = Some(t);
+                }
+            }
+            let got = released.expect("release after result");
+            assert!((got - expected).abs() < 0.05, "phase {phase}: {got}");
+        }
+    }
+
+    #[test]
+    fn result_while_waiting_releases_after_delay() {
+        let mut m = FishingMachine::with_seed(false, 0);
+        m.start();
+        m.on_cast(100);
+        m.on_phase(Some(5));
+        assert!(matches!(m.state, State::Finishing { .. }));
+        let mut t = 0.0_f32;
+        loop {
+            t += 0.01;
+            let reqs = requests(&m.tick(0.01));
+            assert!(!reqs.iter().any(|r| r.0 == FishingMode::CheckHook));
+            if reqs.contains(&(FishingMode::Release, 0, 0)) {
+                break;
+            }
+            assert!(t < 20.0);
+        }
+        assert!((t - 3.75).abs() < 0.05);
+    }
+
+    #[test]
+    fn natural_clear_before_timer_sends_no_release() {
+        let mut m = FishingMachine::with_seed(false, 0);
+        m.start();
+        m.on_cast(0);
+        m.tick(0.1);
+        m.on_hooked(fish(50, 0));
+        m.on_phase(Some(5));
+        m.tick(2.8);
+        m.on_phase(None);
+        assert!(!m.is_active());
+        assert!(requests(&m.tick(5.0)).is_empty());
     }
 }
