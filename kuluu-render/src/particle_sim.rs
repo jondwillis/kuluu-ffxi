@@ -1986,6 +1986,11 @@ fn arm_rumble_effect(
 ) {
     // sec2 0x82 + sec3 0x5F: a rumble generator never draws — it drives gamepad vibration
     // (kuluu-render/src/rumble.rs).
+    debug!(
+        "rumble source armed: envelope={} pts near={near:.1} far={far:.1} life={:.1}s",
+        envelope.points.len(),
+        life_frames / ROUTINE_FPS,
+    );
     commands.spawn((
         InGameEntity,
         Transform::from_translation(origin),
