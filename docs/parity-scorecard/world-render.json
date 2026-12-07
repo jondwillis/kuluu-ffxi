@@ -10455,6 +10455,16 @@
    "needs": [
     "kuluu-next-w7r7.18"
    ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event 518 in Wajaom Woodlands (opcode 0x60 sub 2 spawn): the Returned Soulflayer shot and its dialog line show as in the reference",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.15",
+   "evidence": "docs/event-opcode-witness-paired-survey-131d-w282-20261207.json (survey-131d-w282, ref 4cb22de baseline)",
+   "reason": "Reference holds a Soulflayer close shot with dialog for over 10 s. Kuluu shows empty scenery and no dialog line.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

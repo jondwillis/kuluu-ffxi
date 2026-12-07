@@ -1,0 +1,28 @@
+{
+ "actor": "survey-131d-w282",
+ "date": "2026-12-07",
+ "label": "LSB-produced behaviour via bare !cs on an isolated local server",
+ "identity": {
+  "reference": "reference pin 4cb22de baseline profile, control port 54382, characters Surveyfour",
+  "kuluu": "target/debug/kuluu baseline minimal-ui, --fps-cap 60, key-drive 58282, character Surveyfoun",
+  "server": "local slot 2 (xi-local-2), private xs accounts made with local creds; released after the run"
+ },
+ "setup_notes": "The leased pair accounts are not valid on a local server: use `synthetic_provider.py local N creds <source> <out>` to make the xs copies. The reference needs --accept-agreement or Enter at the agreement screen.",
+ "scenarios": [
+  {
+   "opcode": "0x60 sub 2",
+   "setup": "Zone 51, bare !cs 518. Frames every about 2 s (4 shots) and every about 1 s (8 shots) on both clients.",
+   "reference": "Close shot of a Returned Soulflayer with the dialog line 'Returned Soulflayer : Do not...interfere...' held for the whole 10 s window.",
+   "kuluu": "Camera on empty scenery. No NPC shown and no dialog line in the chat log or the log box.",
+   "result": "different, needs-fix (kuluu-next-f6s0.67.15). The difference is the whole event, so it is not isolated to the spawn: the 0x60 sub 2 operand width (reference 2 bytes, Kuluu 6) is the leading suspect.",
+   "artifacts": "build/survey-131d-w282/f/s518.png, s518b.png (scratch, not committed)"
+  },
+  {
+   "opcode": "0xAE sub 0",
+   "setup": "Zone 210 bare !cs 191 and zone 17 bare !cs 32001.",
+   "result": "not isolated, not scored. Event 191 is a chocobo race scene: the reference swaps to a race track view with the 'Now what?' menu; Kuluu shows the menu over the GM Home floor with a drifting camera. Event 32001 is a long teleport cutscene: the reference whites out and fades to black within 10 s; Kuluu keeps the teleport pillar scene. Weather change cannot be separated from these larger differences, and neither client has a weather readout.",
+   "artifacts": "build/survey-131d-w282/f/sw2.png, sz.png (scratch, not committed)"
+  }
+ ],
+ "not_run": "Gap 3 (server-triggered scheduler routines, s2c 0x038) was not started."
+}
