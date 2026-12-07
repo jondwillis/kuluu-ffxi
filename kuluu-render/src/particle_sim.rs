@@ -14097,13 +14097,17 @@ mod tests {
             "an expiry child is independent of the dead particle"
         );
         assert_eq!(child.emit_window_frames, 0.0);
-        // One dying element emits exactly one element, and the census names the child by its def.
-        assert_eq!(child.particles.len(), 1);
+        // The child spawns empty; its primed burst emits on the next tick. The child def has
+        // ppe=1, so the burst is ppe+1 = 2 elements. The census names the child by its def.
+        assert!(child.particles.is_empty());
+        tick_world(&mut world, ONE_FRAME_SECS);
+        let sim = world.resource::<ParticleSimulator>();
+        assert_eq!(sim.generators[1].particles.len(), 2);
         let rows = sim.generator_census(Some(*b"tst1"));
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].id, *b"tst1");
         assert_eq!(rows[0].directory, *b"tdir");
-        assert_eq!(rows[0].live_particles, 1);
+        assert_eq!(rows[0].live_particles, 2);
     }
 
     // A distortion child (the ai90 shape: i900 binds it via sec2 0x44) arms the same screen-space
