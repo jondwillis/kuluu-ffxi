@@ -3244,6 +3244,16 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference draws the Moogle at the left of the player through menu, list and prompt; Kuluu draws only the sparkle effect."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: event 823 scene clock hold readback",
+   "status": "different",
+   "bead": "kuluu-next-powd",
+   "evidence": "docs/chocobo-raising-retrial-paired-20261207-survey-8d0c-w6.json (survey-8d0c-w6, local slot 0, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 2a13d95b, main 6efd86a7, baseline menu profile) section clock_hold_event_823",
+   "identity": "november",
+   "reason_class": "undecided",
+   "reason": "During event 823 Kuluu holds a fixed 9:00 (override_ticks 1944000) at a real hour near 7:30; the reference clock_override_ticks stays -1 for the whole event. The reference may hold the scene clock by another route or not at all; the second-hour pair was not read (Kuluu event stalled, kuluu-next-qrjv)."
   }
  ]
 }

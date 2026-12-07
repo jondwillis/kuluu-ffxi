@@ -1,0 +1,38 @@
+{
+ "bead": "kuluu-next-f6s0.27.7.9",
+ "worker": "survey-8d0c-w6",
+ "date": "2026-12-07",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, --reference-root reference/xi-on-anything, 1280x720, control port 54380",
+  "kuluu": "target/debug/kuluu sha256 prefix 2a13d95b19b0cf80, built 2026-12-07 14:04 (after a31a172e clock_hold query), main 6efd86a7 at start, --menu-profile baseline, 15 FPS cap, key-drive 54381",
+  "server": "local lock slot 0 (synthetic provider, baseline restore, not LSB-produced beyond stock scripts). Chars Surveythrr 13 (reference) and Surveythrn 14 (Kuluu). Host load 9 at start, 17 to 22 from the second hour hop (another stack started on slot 1).",
+  "fixture": "!additem 2312 on both; !gotoid 17719570; Kuluu egg trade by agent npc_trade offer [[13,1]]; reference row copied by INSERT SELECT from the Kuluu row, created minus 4 days on both. Clock: !addtime 793 (target 06:00), then !addtime 2075 (target 18:00), absolute offsets, zone hop by !pos with zone id 230 on both after each.",
+  "scratch": "build/survey-8d0c-w6/shots (ignored)"
+ },
+ "clock_hold_event_823": {
+  "H1": {
+   "hud_hour": "about 7:30 to 7:46 (the lead was too short for 06:00)",
+   "path": "talk, Hear a detailed report (egg to chick, report, condition report), trainer menu, Nothing",
+   "kuluu": "clock_hold active true, origin cutscene, hour 9, minute 0, override_ticks 1944000 from the first report line through the trainer menu (sampled at 11 points over about 70 s); inactive after Nothing; HUD clock then read 7:46",
+   "reference": "clock_override_ticks -1 (reference_readback.py --sun and pair_drive clock_hold) at every sample, in the scene and in the menu",
+   "luma_mean": "egg scene frame: reference 29.5, Kuluu 38.2; Kuluu chocobo frames are near black (known adult-size model difference)"
+  },
+  "H2": {
+   "hud_hour": "reference 19:22, Kuluu 19:44 to 20:40",
+   "kuluu": "not read: every event 823 start stalled before a scene (Cutscene error: event 823 in zone 230 stalled at 0x43, server did not answer; offsets 2218, 1989, 12879, 2218)",
+   "reference": "report replay scene after created minus 29 days: clock_override_ticks -1; scene luma 21.8"
+  },
+  "verdict": "different, reason undecided. Kuluu holds a fixed 9:00. The reference env clock override stays -1 during the event, so either the reference holds the scene clock by another route or does not hold it. The H2 Kuluu reading is missing, so whether Kuluu's hold follows the 0xAA hour or is fixed is open (H1 real hour about 7:30 gave 9:00; the authored-hour fail case of the runsheet is likely).",
+  "next": "kuluu-next-powd (reference opcode 0x77 effect, two-hour frame pair); the Kuluu stall needs kuluu-next-qrjv first"
+ },
+ "retire_11273": {
+  "result": "not reached on either side. Server side: retire row (bit 29) shows from stage ADULT_1 (day 29) in constants and event_vm; give up shows below it. Kuluu row 14 reached stage 4 (created minus 29 days plus event catch-up) but every event start stalled at 0x43. The reference row 13 stayed stage 2.",
+  "route_note": "Go forward 1 unit is one day (dayLength). Stage 4 needs day 29: 25 forwards from a chick, or UPDATE char_chocobos SET created = created - interval 26 day then talk (the server replays catch-up and rewrites created and stage). Keys in the trainer menu need a 3 s wait after each page; faster presses desynchronise the two clients and walked into Name your chocobo and Set up a care schedule."
+ },
+ "other_observations": [
+  "Second visit of a day prints 'What brings you here today?' then the trainer menu on both sides (no Hear the report menu). Kuluu then stalled at Enter.",
+  "Escape does nothing in the care schedule plan list or the naming confirm on either side; 'On second thought...' restarts the first-name category list.",
+  "Kuluu printed the name G after naming but the report line prints an empty name (kuluu-next-f6s0.27.7.13)."
+ ],
+ "cleanup": "Kuluu stopped by /shutdown (pid 42240 exited). Reference pid 44073 ignored /shutdown, reference_stop.py sent SIGTERM after 90 s (forced exit: reset char_flags.disconnecting for char 13 before reuse; local slot reset by lock release anyway). Local slot 0 released (database removed), reference-port 54380 and 54381 released, host reservation released."
+}
