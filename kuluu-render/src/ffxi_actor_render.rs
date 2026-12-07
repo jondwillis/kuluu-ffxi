@@ -3413,6 +3413,32 @@ pub fn spawn_live_actor(
     actor_root
 }
 
+/// Moves the nameplate of a joint-anchored actor with its posed joint.
+///
+/// The Mhaura sign's Galka stands off the root only in the animated pose, so the bind offset
+/// [`NameplateLocator::from_skeleton`] starts with lands on the board axis.
+pub fn track_joint_nameplate_offsets(
+    mut locators: Query<(&mut crate::scene::NameplateLocator, &FfxiRenderRoot)>,
+    actors: Query<&FfxiRenderActor>,
+) {
+    for (mut locator, root) in &mut locators {
+        let Some(joint) = locator.anchor_joint else {
+            continue;
+        };
+        let Ok(actor) = actors.get(root.0) else {
+            continue;
+        };
+        let Some(pose) = actor.world_pose().get(joint) else {
+            continue;
+        };
+        let p = pose.w_axis.truncate();
+        let offset = Vec3::new(p.x, -p.y, -p.z);
+        if offset.is_finite() && locator.offset != Some(offset) {
+            locator.offset = Some(offset);
+        }
+    }
+}
+
 /// Rebuilds an actor texture through the zone path's mip/anisotropic builder. Alpha is left
 /// exactly as the decoder produced it (the zone alpha remap does not apply to actors), so only
 /// filtering changes, following the GUI Texture Filtering setting like the zone/MMB paths.
@@ -9537,19 +9563,45 @@ mod pose_resolution_tests {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
-        let loaded = load_npc(&root, 2615).unwrap();
+        // The look-to-model path the live spawn takes for the sign NPC (modelid 1315).
+        let (_, subject) = crate::look_resolver::resolve_npc_appearance(
+            kuluu_snapshot::EntityLook::Standard { modelid: 1315 },
+            0,
+        )
+        .expect("sign look resolves");
+        let ActorSubject::Npc { file_id, .. } = subject else {
+            panic!("sign resolves to a standalone NPC subject");
+        };
+        let loaded = load_npc(&root, file_id).unwrap();
         assert_eq!(loaded.skeleton.id.as_str(), "kan-");
         let locator = crate::scene::NameplateLocator::from_skeleton(&loaded.skeleton, 1.0);
+        assert_eq!(locator.anchor_joint, Some(41), "the joint rule missed the sign");
+        // The live path: the wire entity's locator follows the posed render actor.
+        let mut app = App::new();
+        app.add_systems(Update, track_joint_nameplate_offsets);
+        let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        advance_actor_pose_standalone(&mut actor, 0.0, None);
+        let root = app.world_mut().spawn(actor).id();
+        let wire = app
+            .world_mut()
+            .spawn((locator, FfxiRenderRoot(root)))
+            .id();
+        app.update();
+        let locator = *app.world().get::<crate::scene::NameplateLocator>(wire).unwrap();
+        // The Galka head top is about 2.1 up and stands about 1.4 off the board axis. The
+        // above-head reference (2.6, on the axis) and joint 28 (1.07 up) are both wrong.
         let offset = locator.offset.unwrap();
-        // The above-head reference sits 2.6 above the root, over the board; joint 28 is the
-        // Galka head, about 1.1 above the root.
-        assert!((0.9..1.3).contains(&offset.y), "{offset:?}");
-        let above_head = ffxi_actor::skeleton_instance::nameplate_locator_offset(
-            &loaded.skeleton,
-            Vec3::ONE,
-        )
-        .unwrap();
-        assert!((above_head.y + 2.6).abs() < 1e-5);
+        assert!((2.0..2.3).contains(&offset.y), "{offset:?}");
+        assert!(offset.z > 1.0, "{offset:?}");
+        // The anchor turns with the heading: a quarter turn moves the Galka to the side.
+        let model = Transform {
+            translation: Vec3::new(10.0, 5.0, 20.0),
+            rotation: Quat::from_rotation_y(std::f32::consts::FRAC_PI_2),
+            scale: Vec3::ONE,
+        };
+        let local = crate::camera::nameplate_anchor(&model, Some(&locator), false).unwrap()
+            - model.translation;
+        assert!(local.x.abs() > 1.0 && local.z.abs() < 0.5, "{local:?}");
     }
 
     #[test]

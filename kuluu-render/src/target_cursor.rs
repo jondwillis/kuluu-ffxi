@@ -380,6 +380,7 @@ mod tests {
                 NameplateLocator {
                     offset: Some(Vec3::ZERO),
                     root_attached: false,
+                    anchor_joint: None,
                     model_scale: 1.0,
                 },
             ))

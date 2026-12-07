@@ -728,7 +728,15 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         );
 
         #[cfg(not(target_arch = "wasm32"))]
-        app.add_systems(Update, ffxi_actor_render::update_ffxi_render_actor_lighting);
+        app.add_systems(
+            Update,
+            (
+                ffxi_actor_render::update_ffxi_render_actor_lighting,
+                ffxi_actor_render::track_joint_nameplate_offsets
+                    .in_set(ActorPresentationSet::Attachments)
+                    .before(nameplate_billboard::update_nameplate_billboards_system),
+            ),
+        );
 
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(Update, ffxi_actor_render::apply_character_shadow_cast);

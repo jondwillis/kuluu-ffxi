@@ -71,11 +71,11 @@ impl StandingCameraLocator {
 /// Skeletons whose nameplate hangs on a joint, not on the above-head reference.
 ///
 /// Observed once, on the Mhaura Laughing Bison sign (NPC DAT 2615, kuluu-next-fk50.110): the
-/// reference draws the label over the Galka head, joint 28, while the above-head reference
-/// (joint 0, 2.6 up and 1.4 aside) lands on the board centre. The general rule is unrecorded.
-/// Joint 28 is inferred from the anchor bytes the model's init scheduler sets; no other
-/// skeleton is known to differ.
-const NAMEPLATE_ANCHOR_JOINTS: &[(&str, usize)] = &[("kan-", 28)];
+/// reference draws the label just over the Galka head, while the above-head reference (joint 0,
+/// 2.6 up) lands on the board centre. Joint 41 is the head-top joint of the Galka chain in the
+/// bind pose (2.14 up, behind the board); joint 28, tried before, is a hip-level joint 1.07 up.
+/// The general rule is unrecorded and no other skeleton is known to differ.
+const NAMEPLATE_ANCHOR_JOINTS: &[(&str, usize)] = &[("kan-", 41)];
 
 fn nameplate_anchor_joint(id: &ffxi_dat::datid::DatId) -> Option<usize> {
     let name = id.as_str();
@@ -88,20 +88,27 @@ fn nameplate_anchor_joint(id: &ffxi_dat::datid::DatId) -> Option<usize> {
 pub struct NameplateLocator {
     pub offset: Option<Vec3>,
     pub root_attached: bool,
+    /// Joint the offset follows. Its sub-model stands off the root and is posed by animation,
+    /// so [`track_joint_nameplate_offsets`](crate::ffxi_actor_render::track_joint_nameplate_offsets)
+    /// refreshes the offset from the pose, and the offset turns with the actor's heading. The
+    /// above-head reference sits on the root axis and does not.
+    pub anchor_joint: Option<usize>,
     pub model_scale: f32,
 }
 
 impl NameplateLocator {
     pub fn from_skeleton(skeleton: &ffxi_dat::skel::Skeleton, model_scale: f32) -> Self {
         let scale = Vec3::splat(model_scale);
-        let offset = nameplate_anchor_joint(&skeleton.id)
-            .and_then(|joint| {
-                ffxi_actor::skeleton_instance::nameplate_joint_offset(skeleton, joint, scale)
-            })
+        let anchor_joint = nameplate_anchor_joint(&skeleton.id);
+        let joint_offset = anchor_joint.and_then(|joint| {
+            ffxi_actor::skeleton_instance::nameplate_joint_offset(skeleton, joint, scale)
+        });
+        let offset = joint_offset
             .or_else(|| ffxi_actor::skeleton_instance::nameplate_locator_offset(skeleton, scale))
             .map(|p| Vec3::new(p.x, -p.y, -p.z));
         Self {
             offset,
+            anchor_joint: joint_offset.and(anchor_joint),
             root_attached: skeleton
                 .reference_at(ffxi_dat::skel::standard_position::ABOVE_HEAD)
                 .is_some_and(|r| r.index == 0),

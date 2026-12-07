@@ -212,6 +212,9 @@ pub fn nameplate_anchor(
     if mounted && locator.root_attached {
         offset.y += MOUNTED_ANCHOR_RISE * locator.model_scale;
     }
+    if locator.anchor_joint.is_some() {
+        return Some(model.translation + model.rotation * (offset * model.scale));
+    }
     Some(model.translation + offset * model.scale)
 }
 
@@ -1516,6 +1519,26 @@ mod tests {
         assert_eq!(
             nameplate_anchor(&model, Some(&nonroot), true),
             nameplate_anchor(&model, Some(&nonroot), false)
+        );
+    }
+
+    #[test]
+    fn joint_anchored_nameplate_turns_with_the_actor_heading() {
+        let locator = NameplateLocator {
+            offset: Some(Vec3::new(0.0, 2.0, 1.0)),
+            root_attached: false,
+            anchor_joint: Some(41),
+            model_scale: 1.0,
+        };
+        let model = Transform {
+            translation: Vec3::new(1.0, 0.0, 1.0),
+            rotation: Quat::from_rotation_y(std::f32::consts::FRAC_PI_2),
+            scale: Vec3::ONE,
+        };
+        let anchor = nameplate_anchor(&model, Some(&locator), false).unwrap();
+        assert!(
+            (anchor - Vec3::new(2.0, 2.0, 1.0)).length() < 1e-5,
+            "{anchor:?}"
         );
     }
 

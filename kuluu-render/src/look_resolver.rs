@@ -73,7 +73,7 @@ pub fn npc_dat_id(modelid: u16) -> u32 {
     m + base
 }
 
-fn resolve_npc_appearance(
+pub(crate) fn resolve_npc_appearance(
     look: EntityLook,
     graph_size: u8,
 ) -> Option<(u16, crate::ffxi_actor_render::ActorSubject)> {

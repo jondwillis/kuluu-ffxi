@@ -2143,6 +2143,7 @@ mod tests {
         app.world_mut().entity_mut(actor).insert(NameplateLocator {
             offset: Some(Vec3::Y * 3.5),
             root_attached: true,
+            anchor_joint: None,
             model_scale: 1.0,
         });
         app.update();
@@ -2163,6 +2164,7 @@ mod tests {
         app.world_mut().entity_mut(actor).insert(NameplateLocator {
             offset: Some(Vec3::Y * 2.6),
             root_attached: true,
+            anchor_joint: None,
             model_scale: 1.0,
         });
         app.update();
@@ -2254,6 +2256,7 @@ mod tests {
             NameplateLocator {
                 offset: Some(Vec3::ZERO),
                 root_attached: false,
+                anchor_joint: None,
                 model_scale: 1.0,
             },
         ));
@@ -2977,6 +2980,7 @@ mod tests {
                 NameplateLocator {
                     offset: Some(Vec3::ZERO),
                     root_attached: true,
+                    anchor_joint: None,
                     model_scale: 1.0,
                 },
             ));
