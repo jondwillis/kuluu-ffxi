@@ -13217,15 +13217,6 @@
    "needs": [
     "kuluu-next-utjo"
    ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-fk50.68",
-   "identity": "november",
-   "scenario": "Melee hit effect with blend-0x49 generators (hit9 g090/g093) in daylight, West Ronfaure",
-   "status": "unverified",
-   "evidence": "docs/world-render-attohwa-pit-lighting-and-melee-hit-observations-survey-131d-w303-20261207.json (fk50.68_melee_hit)",
-   "reason": "Ordinary melee hits and a critical hit for about 60 s: Kuluu census shows routine generators g010-g023 and g140-g143, no g090/g093; the reference census shows only damage-number generators (dam0, dam1, mis0, mis1). Neither client used the 0x49 generators for these hits, so visible 0x49 brightening is not established. (private local copy, local slot 1, survey-131d-w303)"
   }
  ]
 }
