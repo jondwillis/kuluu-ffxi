@@ -1,0 +1,30 @@
+{
+ "bead": "kuluu-next-f6s0.66.8",
+ "actor": "survey-131d-w397",
+ "date": "2026-12-08",
+ "label": "synthetic provider (not LSB-produced behaviour); s2c 0x038 and 0x03A injected with !inject on each client",
+ "identity": "ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08 00:02, --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; chars Surveythrr id 13 / Surveythrn id 14 (index 1025/1024) in Valkurm Dunes 103, then Southern San d'Oria 230 for the NPC caster Fulchia (id 17719323, index 27, Elvaan female NPC look)",
+ "method": "scripts/synthetic_provider.py local 0 render magic-sched-0x03a-cast / sched-0x038-routine with --set (0x038 key written as u32 little endian of the four characters); per run: scripts/motion_trace.py on ids in both clients plus particle census polled during the injection (reference scripts/reference_particle_census.py --routines about every 0.4 s; Kuluu agent particle_census every frame-wait). Census ids are counted when absent from, or higher than, the pre-inject sample. Counts are poll-bound and not scored; id presence is scored. Scratch: build/survey-131d-w397 (run.py, out/*.json). Kuluu received the same !inject through the agent chat command. Reference sound log is not available in build/reference-november (FFXI_SOUND_LOG=1 gave no [sound] lines), so sound is unpaired.",
+ "results": {
+  "pc_type0_fileNum1_2_3": "clips mw10/11/12 then mw20/21/22 +1.0 s in both; census ids equal (care/eis generators ge4x, kr1x, prn, kn00/kn01, une, pk00, sh01 ...); matched",
+  "pc_type1_fileNum1_3": "mi20/21/22 then mi30/31/32 in both; census equal; matched",
+  "pc_type1_fileNum2": "clips equal; reference census also holds tm01 (directory it_p, 2 live particles, 0 running) and sh00 5-6 particles; Kuluu has no tm01 and sh00 9-10; repeated 6 of 6; different",
+  "pc_type0_fileNum_4_10": "clips and census equal; matched",
+  "pc_type0_fileNum_100": "clips equal; reference census adds g005 (directory enw1, 10 particles), Kuluu none; repeated 2 of 2; different",
+  "pc_type0_fileNum_500": "clips equal; reference census adds ds00, Kuluu none; repeated 2 of 2; different",
+  "pc_types_2_3_4_5_7_8_10_11_12_13_fileNum1": "clips equal (as in w287) and census generator ids equal (wa00 and g002 count differences are poll jitter or a directory key artifact); matched",
+  "pc_types_6_9_fileNum1": "clips differ (existing rows, kuluu-next-f6s0.66.6). Type 6 census: reference g000-g004, g010-g013, g018, g019, ge10-ge17, ge1s; Kuluu mjn0, mjn1, nam0, nam1, po00, po01, sil2",
+  "npc_caster_Fulchia_0x03A_types_0_1_2": "reference plays slots 0 and 1 only (mw10/mw11 then mw20/mw21; mi20/21 then mi30/31; cm00/cm01) and keeps slot 2 on idl2; Kuluu also plays slot 2 (mw12/mw22, mi22/mi32, cm02); census equal; different",
+  "npc_caster_Fulchia_0x03A_type4": "po00 then po10 +2.0 s in both; matched",
+  "npc_caster_0x038_sswh": "same slot 2 difference as the 0x03A types; different",
+  "pc_0x038_keys_hits_hitl_main_init_zzzz_kan1_efon_efof": "no clip and no new census id in either client; matched (kan1, efon, efof run after a re-zone because dead leaves the reference actor in corpse pose)",
+  "npc_0x038_hits_kan1": "no clip, no census id in either; matched",
+  "pc_and_npc_0x038_dead": "reference plays ded0/ded1/ded2 (NPC ded0/ded1) then cor0/cor1/cor2 about 1.9 s later and holds the corpse pose (frame 0) until the zone changes; Kuluu plays ded0/ded1/ded2 and then returns to idl0/idl1/idl2; different"
+ },
+ "unpaired": [
+  "sound of the routines (reference sound log not available in the baseline root)",
+  "0x038 keys beyond the 14 tried (names present only in other skeleton or zone DATs)",
+  "fileNum values other than 1-4, 10, 100, 500 (effect files differ per number)",
+  "NPC model families other than the Elvaan female town NPC"
+ ]
+}

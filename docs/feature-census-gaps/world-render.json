@@ -4123,13 +4123,41 @@
    "basis": "Residual of the scheduler routines gap: survey-131d-w287 paired the 0x03A action types and 0x038 sswh on a PC; fileNum other than 1, NPC casters, particle and sound effects, and 0x038 keys beyond sswh/hits/efon/efof were not run.",
    "existing_row": null,
    "residual_of": "world-render: Server-triggered scheduler routines (s2c 0x038 actor routine on a target, 0x03A cast or use animation by action type) play on the named actor and target",
-   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "state": "scored 2026-12-08 (survey-131d-w397, docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json): 0x03A fileNum 2, 3, 4, 10 and types 2-13 particles matched; 0x038 keys hits, hitl, main, init, kan1, efon, efof matched; NPC caster type 4 matched. Different needs-fix: NPC third motion layer (kuluu-next-f6s0.66.9), 0x038 dead corpse hold (f6s0.66.10), fileNum 2 type 1 / 100 / 500 particles (f6s0.66.11), type 6 census (f6s0.66.6). Sound, further fileNum, keys and NPC models moved to a residual gap.",
    "reachability": "Reachable now with the existing packet-injection fixtures sched-0x038-routine and magic-sched-0x03a-cast (render with --set).",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "world-render: Server-triggered cast animation (s2c 0x03A types 0 and 1, fileNum 2, 3, 4, 10) plays the same caster clips and effect generators (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A type 1 fileNum 2) starts the same effect generators (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A type 0 fileNum 100 and 500) starts the same effect generators (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A types 2, 3, 4, 5, 7, 8, 10, 11, 12, 13) starts the same effect generators as the reference (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A types 0, 1, 2) on an NPC caster plays the same motion layers (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A type 4) on an NPC caster plays the same clips (synthetic provider)",
+    "world-render: Server-triggered scheduler routine (s2c 0x038 key sswh) on an NPC plays the same motion layers (synthetic provider)",
+    "world-render: Server-triggered scheduler routine (s2c 0x038 keys hits, hitl, main, init, kan1, efon, efof and an unknown key) plays nothing on a PC or NPC (synthetic provider)",
+    "world-render: Server-triggered scheduler routine (s2c 0x038 key dead) ends in the held corpse pose (synthetic provider)"
+   ],
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider",
     "staging": "Local lock server slot; synthetic_provider.py render with --set for UniqueNoCas/Tar and ActIndexCast/Tar; 0x03A fileNum 2 and 3 for types 0 and 1; caster set to a town NPC; record particles and sound per run; 0x038 id FourCC set to other zone routine names; label evidence synthetic."
+   }
+  },
+  {
+   "family": "world-render",
+   "owner_bead": "kuluu-next-f6s0.66.8",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Scheduler routines 0x038/0x03A: sound, further fileNum values, further 0x038 keys and further NPC models",
+   "basis": "Residual of the fileNum/NPC/effects residual (survey-131d-w397): the routines' sound, fileNum values other than 1-4, 10, 100, 500, 0x038 keys beyond the 14 tried, and NPC models other than the Elvaan female town NPC were not paired.",
+   "existing_row": null,
+   "residual_of": "world-render: Scheduler routines 0x038/0x03A: fileNum other than 1, NPC casters, routine effects and other 0x038 keys",
+   "state": "open: filed 2026-12-08 survey-131d-w397; unpaired, reachable now",
+   "reachability": "Sound: launch the reference from the instrumented root /Volumes/Kuluu/src/xi-ref-audio with FFXI_SOUND_LOG=1 (build/reference-november logs no [sound] lines) and Kuluu with --sound, then normalise with scripts/audio-event-log.py. Other branches: render magic-sched-0x03a-cast with --set 16:u16=N and sched-0x038-routine with other key words; NPC models from any town.",
+   "scorecard_rows": [],
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic-provider",
+    "staging": "Local lock server slot; harness build/survey-131d-w397/run.py (render, motion_trace and particle census in both clients); add a sound log on both clients for the sound branch."
    }
   }
  ]

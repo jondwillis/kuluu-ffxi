@@ -8543,6 +8543,92 @@
    "reason_class": null,
    "reason": "survey-131d-w383 2026-12-08 (local slot 0, synthetic provider, Vana 02:12 and 11:46, weather 1): both clients frame the lantern at pitch 0.31 (both clamp). Server anim 9 gives dark glass and 8 lit amber in both (top-30% pixel mean: reference 64.8 / 103.0, Kuluu 72.3 / 100.9). The reference anim path stays idl but its appearance follows the byte, so the pairing is by appearance.",
    "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w383-20261208.json"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A types 0 and 1, fileNum 2, 3, 4, 10) plays the same caster clips and effect generators (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-08 00:02), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; motion_trace plus particle census in both clients; survey-131d-w397 2026-12-08",
+   "reason": "Same mw/mi clips and the same particle generator ids in both clients; type 1 fileNum 2 is a separate row.",
+   "identity": "november",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A type 1 fileNum 2) starts the same effect generators (synthetic provider)",
+   "status": "different",
+   "evidence": "docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-08 00:02), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; motion_trace plus particle census in both clients; survey-131d-w397 2026-12-08",
+   "reason": "Reference census also holds tm01 (it_p) and sh00 5-6 particles; Kuluu has no tm01 and sh00 9-10.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.66.11"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A type 0 fileNum 100 and 500) starts the same effect generators (synthetic provider)",
+   "status": "different",
+   "evidence": "docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-08 00:02), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; motion_trace plus particle census in both clients; survey-131d-w397 2026-12-08",
+   "reason": "Reference starts g005 (enw1) for fileNum 100 and ds00 for fileNum 500; Kuluu starts no generator. Clips equal.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.66.11"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A types 2, 3, 4, 5, 7, 8, 10, 11, 12, 13) starts the same effect generators as the reference (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-08 00:02), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; motion_trace plus particle census in both clients; survey-131d-w397 2026-12-08",
+   "reason": "Same generator ids in both clients (counts are poll-bound); types 6 and 9 stay on kuluu-next-f6s0.66.6.",
+   "identity": "november",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A types 0, 1, 2) on an NPC caster plays the same motion layers (synthetic provider)",
+   "status": "different",
+   "evidence": "docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-08 00:02), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; motion_trace plus particle census in both clients; survey-131d-w397 2026-12-08",
+   "reason": "Reference plays slots 0 and 1 only and keeps slot 2 on idl2; Kuluu also plays slot 2 (mw12/mw22, mi22/mi32, cm02).",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.66.9"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A type 4) on an NPC caster plays the same clips (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-08 00:02), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; motion_trace plus particle census in both clients; survey-131d-w397 2026-12-08",
+   "reason": "po00 then po10 about 2 s later in both.",
+   "identity": "november",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 key sswh) on an NPC plays the same motion layers (synthetic provider)",
+   "status": "different",
+   "evidence": "docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-08 00:02), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; motion_trace plus particle census in both clients; survey-131d-w397 2026-12-08",
+   "reason": "Reference plays mw10/mw11 then mw20/mw21 (slots 0, 1); Kuluu adds slot 2 mw12/mw22.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.66.9"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 keys hits, hitl, main, init, kan1, efon, efof and an unknown key) plays nothing on a PC or NPC (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-08 00:02), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; motion_trace plus particle census in both clients; survey-131d-w397 2026-12-08",
+   "reason": "No clip and no new generator in either client.",
+   "identity": "november",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 key dead) ends in the held corpse pose (synthetic provider)",
+   "status": "different",
+   "evidence": "docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-08 00:02), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; motion_trace plus particle census in both clients; survey-131d-w397 2026-12-08",
+   "reason": "Reference plays ded then cor and holds cor until a zone change; Kuluu plays ded then returns to idl.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.66.10"
   }
  ]
 }
