@@ -1,0 +1,39 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "actor": "survey-131d-w403",
+ "date": "2026-12-08",
+ "gap_owner": "kuluu-next-fk50.101",
+ "identity": {
+  "server": "ephemeral local slot 1 (ports 57441,57440,57011,57012)",
+  "reference": "build/reference-november, baseline profile, 1280x720",
+  "kuluu": "main dd66ed3b2 target/debug/kuluu, saved graphics profile, 1280x720 window (captures 2560x1440)",
+  "pair": "Surveysixr (ref) and Surveysixn (Kuluu), gmlevel 5",
+  "frames": "build/survey-131d-w403/cap (host-local, git-ignored)"
+ },
+ "method": "Selbina 248 !pos 44.5 1.04 -44.5. !addtime N sets an offset (not cumulative) and clients read it after a zone hop through 103. Reference camera by camera_view.py with FFXI_MOTIONLOG (closed loop, standoff 3.0), Kuluu standoff 3 and pitch tuned until the sun_screen readbacks agreed (reference yaw steps in about 65 px jumps; Kuluu yaw is continuous, so only matched-x poses were scored).",
+ "branches": {
+  "disc_above_frame_top_glow": {
+   "pose": "HUD 16:23, look-rot 128, reference pitch -0.4, Kuluu pitch -0.32; sun_screen y: reference -258 of 720 (-516 of 1440), Kuluu -472 of 1440; horizon at 17 percent (reference) and 21 percent (Kuluu) of frame height",
+   "result": "Both skies are pale at the top-left with no white-out. Top strip mean RGB (top 6 percent, left half): reference 216,182,163; Kuluu 137,114,103 (about 35 percent darker). A pose at pitch -0.4 for both put Kuluu disc 190 px higher than the reference (kul y -784 against -594).",
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "owner": "kuluu-next-fk50.94"
+  },
+  "occluder_body_edge": {
+   "pose": "HUD 17:02, look-rot 124, camera_view pitch 0.45 on both, reference sun (697,394) of 1280x720, Kuluu (1405,798) of 2560x1440; sun behind the player torso edge",
+   "result": "Window mean luma at the sun: reference 175, Kuluu 128; fraction of pixels above 200: reference 0.65, Kuluu 0.0. The reference keeps a warm halo around the body edge; Kuluu shows plain sky. At centred pose (look-rot 128, sun behind torso) the same pattern: reference 72, Kuluu 46.",
+   "verdict": "different",
+   "reason_class": "needs-fix",
+   "owner": "kuluu-next-fk50.94"
+  },
+  "occluder_fractions_25_50_100": {
+   "verdict": "unpaired",
+   "reason": "no readback of the depth-tested box fraction for either client, and the sun sits behind the avatar rather than a ridge; the ridge reaches the sun only at altitude under 0.15 rad, where the 6-minute window ends. A ridge pose with matching reference yaw (65 px jumps) is still needed."
+  }
+ },
+ "limits": [
+  "Reference yaw is quantised by arrow frames, so only poses with matching sun x are used.",
+  "Sun altitude falls about 0.1 rad per 40 s, so each pose is at a slightly different time; only readback-matched pairs were compared.",
+  "No golden is recorded: the poses are not reproducible at fixed time."
+ ]
+}

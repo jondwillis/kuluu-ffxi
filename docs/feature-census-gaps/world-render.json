@@ -4103,10 +4103,12 @@
    "basis": "Residual of the centred-sun gap: survey-131d-w31 and survey-131d-w11 left these branches unpaired because camera pitch differed and no clear window or rain window was used.",
    "existing_row": null,
    "residual_of": "world-render: Sun disk and lens flare elements, visibility and occlusion by scenery at a centred sun",
-   "state": "partial: 2026-12-08 survey-131d-w396: rain with the sun up matched (docs/sun-flare-residual2-paired-observations-survey-131d-w396-20261208.json). Unpaired, reachable now: 25/50/100 occluder fractions (fixed-time yaw sweep of the ridge over the box on a new day) and disc above frame top glow (reference standoff 3 against Kuluu 4 left the horizons at different heights; pose with equal horizon needed). Kuluu sun_screen readback puts the disc 708 px above the top at pitch 0.4.",
+   "state": "scored: partial 2026-12-08 survey-131d-w403 (docs/sun-flare-residual3-paired-observations-survey-131d-w403-20261208.json): disc above frame top glow different needs-fix (fk50.94, top strip RGB 216 vs 137); sun behind torso edge at matched sun readback different needs-fix (fk50.94, window luma 175 vs 128). Rain branch matched by survey-131d-w396. Still unpaired: 25/50/100 fractions (no box-fraction readback; needs a ridge pose with matching sun x; reference yaw jumps 65 px, sun reaches the ridge only under 0.15 rad altitude, about 6 min per Vana day).",
    "reachability": "Reachable now on a local lock server: daytime by !addtime, weather by !setweather, camera pitch matched by state readback.",
    "scorecard_rows": [
-    "sun flare: weather change to rain (weather 6) with the sun up at Selbina dock: sun glow and rays stay in both clients at HUD 17:21 and 17:39"
+    "world-render: sun flare: weather change to rain (weather 6) with the sun up at Selbina dock: sun glow and rays stay in both clients at HUD 17:21 and 17:39",
+    "world-render: sun flare: disc above the frame top (pitch -0.32 Kuluu, sun about 515 px above the top at 1440 in both) at Selbina dock HUD 16:23: top-edge glow and sky warmth match",
+    "world-render: sun flare: sun partly behind the player body at matched sun readback (x offset about 60 px, y within 3 percent), Selbina dock HUD 17:02: glow and rays around the occluded disc"
    ],
    "triage": {
     "fixture_group": "outdoor-daytime-sky",

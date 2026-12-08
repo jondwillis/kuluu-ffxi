@@ -8546,6 +8546,15 @@
   },
   {
    "family": "world-render",
+   "scenario": "sun flare: weather change to rain (weather 6) with the sun up at Selbina dock: sun glow and rays stay in both clients at HUD 17:21 and 17:39",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.101",
+   "evidence": "docs/sun-flare-residual2-paired-observations-survey-131d-w396-20261208.json branches.rain_with_sun_up",
+   "reason": "Both clients show the rain icon and keep the sun glow and rays through the pier lamps with no dimming. Cameras differ in standoff; compared by frame pairs at the same HUD time, no flare number.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
    "scenario": "Server-triggered cast animation (s2c 0x03A types 0 and 1, fileNum 2, 3, 4, 10) plays the same caster clips and effect generators (synthetic provider)",
    "status": "matched",
    "evidence": "docs/s2c-sched-residuals-paired-survey-131d-w397-20261208.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-08 00:02), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; motion_trace plus particle census in both clients; survey-131d-w397 2026-12-08",
@@ -8629,6 +8638,26 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.66.10"
+  },
+  {
+   "family": "world-render",
+   "scenario": "sun flare: disc above the frame top (pitch -0.32 Kuluu, sun about 515 px above the top at 1440 in both) at Selbina dock HUD 16:23: top-edge glow and sky warmth match",
+   "status": "different",
+   "bead": "kuluu-next-fk50.94",
+   "reason_class": "needs-fix",
+   "evidence": "docs/sun-flare-residual3-paired-observations-survey-131d-w403-20261208.json branches.disc_above_frame_top_glow",
+   "reason": "Sun readback above the frame in both (reference y -258 of 720, Kuluu y -472 of 1440). Top-left sky strip mean RGB: reference 216,182,163, Kuluu 137,114,103. The reference lights the sun-side sky; Kuluu stays darker. Neither whites out.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "sun flare: sun partly behind the player body at matched sun readback (x offset about 60 px, y within 3 percent), Selbina dock HUD 17:02: glow and rays around the occluded disc",
+   "status": "different",
+   "bead": "kuluu-next-fk50.94",
+   "reason_class": "needs-fix",
+   "evidence": "docs/sun-flare-residual3-paired-observations-survey-131d-w403-20261208.json branches.occluder_body_edge",
+   "reason": "Sun x and y match within 3 percent in both clients. Mean luma in a 32 px window at the sun: reference 175, Kuluu 128, and 65 percent of reference pixels above 200 against none in Kuluu. The reference keeps a bright halo at the body edge; Kuluu shows plain sky. The 25/50/100 percent fractions themselves have no readback and stay unpaired.",
+   "identity": "november"
   }
  ]
 }
