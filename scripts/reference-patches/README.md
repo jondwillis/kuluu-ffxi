@@ -93,6 +93,11 @@ Launch with `scripts/run-reference.py --reference-root <clone> --ffxiuser-dir <f
 The launcher requires the marker `[recomp] ffxiuser -> ` and records the folder and its list hashes in the profile manifest.
 The list format and the paired-trial recipe for census gap 209 are on Bead `kuluu-next-vxne.39`.
 
+Mac mini build: `/Volumes/Kuluu/src/xi-ref-userdir` at `5c2bf16`, built for macOS 15 with `generated/` and `build/venv` from the mini submodule (build 2026-11-02, the same stamp as `build/reference-november`, which the mini lacks). Its `runtime.json` stamps build 2026-11-02.
+Executable `build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI` sha256 `0ef1d23f030d4cdaad26ca743da9c1720e8daa27f6eaf8d5fe17cc4da9a49efa`. It holds the marker `[recomp] ffxiuser -> `.
+Launch line: `python3 scripts/run-reference.py --reference-root /Volumes/Kuluu/src/xi-ref-userdir --ffxiuser-dir <folder>`.
+The launch check (log shows `[recomp] ffxiuser -> <folder>`) is pending (Bead `kuluu-next-vufv`).
+
 ## Idle activity and chat mask
 
 `idle-activity-dic-mask.patch` (sha256 `ccd9e868...dd849604`, see Bead `kuluu-next-udw2`) changes only `runtime/portable/gamecore_files.c`.
