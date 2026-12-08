@@ -18,6 +18,8 @@ MacBook reference builds: `/Users/jon/src/xi-ref-idlemask`, `/Users/jon/src/xi-r
 Launch the last with `python3 scripts/run-reference.py --reference-root /Users/jon/src/xi-ref-vpad --virtual-gamepad --controller-trial-seed`.
 A build on the MacBook requires macOS 27, because the final link sets no deployment target.
 A build on the mini targets macOS 15 and runs there.
+Mac mini reference build with the term filter folder: `/Volumes/Kuluu/src/xi-ref-userdir`, exe sha256 `0ef1d23f...a49efa`.
+Launch with `python3 scripts/run-reference.py --reference-root /Volumes/Kuluu/src/xi-ref-userdir --ffxiuser-dir <folder>`. The launch check is pending (`kuluu-next-vufv`).
 
 ## Shared services
 
