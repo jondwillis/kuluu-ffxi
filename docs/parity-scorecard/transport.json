@@ -1302,21 +1302,38 @@
    "family": "transport",
    "identity": "november",
    "scenario": "transport: cabin window scenery motion over the ride",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
-   "evidence": "docs/transport-airship-ride-and-routes-survey-8d0c-w14-20261208.json",
-   "reason": "Neither client showed motion in the window quad within 18 s views, but no region diff was run, so a slow scroll is not excluded. Next check: fixed-camera frames 10 s apart on both sides and a region diff.",
-   "reason_class": "undecided"
+   "evidence": "docs/transport-airship-cabin-and-departures-survey-8d0c-w16-20261208.json; build/survey-8d0c-w16/seq223 seq224 (untracked)",
+   "reason": "Fixed-camera 30 s sequences at 10 fps in cabin 223 and cabin 224 on both clients, region_motion.py measure and compare: window quad median frame difference below the noise floor, shift 0 px, direction none on every sequence, compare within_tolerance true. The quad is a static texture in both. Window quad framing differs because the clients did not hold a matched camera, which is inside tolerance for a static quad."
   },
   {
    "family": "transport",
    "identity": "november",
    "scenario": "transport: departing airship cutoff after the spline (last drawn pose)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.1.1",
-   "evidence": "docs/transport-airship-ride-and-routes-survey-8d0c-w14-20261208.json",
-   "reason": "Reference rows last 33.9 s after departure start at (-194.7,-261.5), the server hide phase. Kuluu rows end 25 s after start at (-128,-216), about 9 s early. Handoff Bead kuluu-next-f6s0.30.1.1.",
+   "evidence": "docs/transport-airship-cabin-and-departures-survey-8d0c-w16-20261208.json",
+   "reason": "Not reproduced with observers that stay loaded in Port Jeuno. SDO, Windurst and Bastok departures: Kuluu keeps the ship in the entity table through the segment jump (33 to 40 s) to the next berth, as the reference does. The w14 early cutoff was taken while the Kuluu client was mid zone load."
+  },
+  {
+   "family": "transport",
+   "identity": "november",
+   "scenario": "transport: Port Jeuno airship route timing from departure start to jump and to next-berth arrival (SDO, Windurst, Bastok routes)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.16",
+   "evidence": "docs/transport-airship-cabin-and-departures-survey-8d0c-w16-20261208.json",
+   "reason": "Segment jump instant matches within 0.5 s on all three routes (35.5/35.6, 33.4/33.3, 39.7/40.1 s). Arrival at the next berth: SDO route 62.2 ref vs 61.6 Kuluu, Windurst route 62.4 vs 59.2, Bastok route 79.1 vs 84.1 (Kuluu 5 s late, second leg 44.0 vs 39.4 s). Not a uniform 1 s lead; the per-route second-leg duration differs. Recorded on the pacing Bead.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "transport",
+   "identity": "november",
+   "scenario": "transport: Bastok-Jeuno airship ride aboard: boarding at departure, cabin 224",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "docs/transport-airship-cabin-and-departures-survey-8d0c-w16-20261208.json",
+   "reason": "Both clients, staged in the Bastok berth by one !pos and one zone load, boarded at the departure and reached cabin 224 and Port Bastok. The w14 Kuluu miss came from a double !zone."
   }
  ]
 }

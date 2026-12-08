@@ -1,0 +1,36 @@
+{
+ "survey": "survey-8d0c-w16",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.30.1",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, reference/xi-on-anything, control port 54560, Shadecheck charid 7",
+  "kuluu": "target/debug/kuluu, key-drive 59660, Shadenative charid 8",
+  "server": "shared xi-trial, natural clock. Ship 17784936 departs at unix mod 864: Bastok 182.7, Kazham 384.5, San d'Oria 614.7, Windurst 830.7",
+  "host": "load 10 to 20 on 8 CPUs"
+ },
+ "method": "Reference hook follow vs Kuluu transport_pose at 10 Hz, paired on host monotonic time. Cabin: capture_windows.py 10 fps 30 s sequences on both windows, region_motion.py measure and compare. Fixture: key item 8 was already held (chars.keyitems unchanged); rows 7 and 8 restored by UPDATE and read back identical to the dump.",
+ "cabin_window_scenery": {
+  "cabin_223": {"ref_rect_px": [785, 228, 115, 55], "kuluu_rect_px": [515, 330, 80, 70], "result": "both moving: no, median frame difference 0.00 vs noise floor 1.00, shift 0, direction none; compare within_tolerance true. Reference window mean frame difference 0.002 and Kuluu 0.52 (max 4) between frame 10 and frame 340."},
+  "cabin_224": {"ref_rect_px": [485, 370, 70, 28], "kuluu_rect_px": [1060, 200, 170, 150], "result": "both moving: no, direction none; compare within_tolerance true. The reference rect holds part of the other character, so its median difference is 0.58, below the noise floor."},
+  "limit": "Cameras were not matched in angle (window framing differs); motion within the quad is what was measured.",
+  "decision": "matched"
+ },
+ "departures_non_rider": {
+  "note": "Observers stood at (-30,0) in Port Jeuno, outside every berth, so neither client zoned out. Seconds are from departure start.",
+  "san_doria": {"start_diff_s": -0.29, "jump_ref_s": 35.5, "jump_kuluu_s": 35.6, "arrive_windurst_berth_ref_s": 62.2, "arrive_kuluu_s": 61.6},
+  "windurst": {"start_diff_s": 0.22, "jump_ref_s": 33.4, "jump_kuluu_s": 33.3, "arrive_bastok_berth_ref_s": 62.4, "arrive_kuluu_s": 59.2},
+  "bastok": {"start_diff_s": -0.13, "jump_ref_s": 39.7, "jump_kuluu_s": 40.1, "arrive_kazham_berth_ref_s": 79.1, "arrive_kuluu_s": 84.1},
+  "cutoff": "Kuluu kept the ship in the entity table on all three routes through the jump and to the next berth. No early cutoff. The w14 Bastok cutoff (25 s) coincided with the Kuluu client loading a zone after a double !zone and is not a ship drop.",
+  "route_timing": "Jump instants match within 0.5 s. Second-leg arrival differs per route (Kuluu -0.6, -3.2, +5.0 s); Bastok route second leg 44.0 s in Kuluu vs 39.4 s in the reference."
+ },
+ "rider_note": "A rider's reference hook rows go absent 27.8 s after San d'Oria departure start (zone change into the cabin), so a rider run cannot score the hide phase.",
+ "bastok_boarding_retry": "Both clients staged in the Bastok berth with one !pos and one zone load boarded at the departure and reached cabin 224 and Port Bastok (zone 236). San d'Oria boarding also paired again (cabin 223, Port San d'Oria 232).",
+ "scored": [
+  "Cabin window scenery motion: matched.",
+  "Departing airship cutoff: matched (not reproduced); f6s0.30.1.1 should close.",
+  "Bastok boarding: matched.",
+  "Route timing next-berth arrival: new needs-fix row on f6s0.30.16."
+ ],
+ "unpaired": "Ferry ride aboard with per-frame pose (Mhaura/Selbina), Kazham-route ride aboard and Windurst-route ride aboard (cabin only seen on 223 and 224 via San d'Oria and Bastok).",
+ "raw": "build/survey-8d0c-w16/ (ref-*.jsonl, k-*.jsonl, seq223, seq224, rm-*.json, cap/; untracked)"
+}
