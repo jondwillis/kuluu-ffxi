@@ -1,0 +1,596 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.52",
+  "kuluu-next-w7r7.55"
+ ],
+ "actor": "survey-8d0c-w41",
+ "recorded": "2026-12-08",
+ "label": "synthetic provider via synmob (local slot 0, host JonathaMini8044; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, reference/xi-on-anything root, control port 54541",
+  "kuluu": "copy of target/debug/kuluu from survey-8d0c-w30 (sha256 2a13d95b19b0cf802511e14484bc4f68eb4a13e251216ae5052b083be9026834), saved graphics profile, Compact2 keyboard, key-drive 59541",
+  "accounts": "local slot 0 private logins xsjwref1102 (Shadecheck) and xsjwnat1102 (Shadenative), leased jwref1102 and jwnat1102; local server released to baseline, leases released"
+ },
+ "method": "Driver of survey-8d0c-w36 (leg3.py) copied to build/survey-8d0c-w41 with paths, ports and control paths replaced (explicit '' suffix on macOS sed -i, checked with grep). synmob --race R --face F --gear <positional slot words head..sub>, both zones confirmed 270, !pos -180 30 -314 270, mob beside the player, motion_trace.py --max 8192, setHP(0) on the reference only. Weapon legs: race 1 face 1 Hume gear of garrison_data.lua (head 0x1036, body 0x2005, hands 0x3066, legs 0x4066, feet 0x5066) plus one main word 0x6000 | MId, MId from item_equipment joined to item_weapon.skill on the local database: hand to hand 130 (0x6082), dagger 164 (0x60A4), polearm 205 (0x60CD), katana 310 (0x6136), club 108 (0x606C). Locomotion trigger: the player is teleported 8 yalms with '!pos -180 30 -306' WITHOUT a zone argument.",
+ "setup_events": [
+  "First attempt: the reference client lost its server link (FFXI-4001 No response from the server; connection timed out) under host load 45 while the Kuluu client stayed in game. Reference relaunched once (recorded PID only), then in world at hp 1210.",
+  "First chase attempts used '!pos -180 30 -306 270' as the trigger of survey-8d0c-w36. That re-zones both clients (reference Downloading data, Kuluu Area: Cirdas Caverns), the mob entity vanished from both lists and no walk or death clip followed in any of the 6 legs (kept in build/survey-8d0c-w41/old1, git-ignored). Dropping the zone argument fixed it. This explains the reference's missing wlk in the w36 race 6 legs n6 and n6b.",
+  "The reference client again lost its server link after the katana leg; it was relaunched a second time (recorded PIDs) and the club leg was rerun and is the one scored. No Kuluu zone-in failure occurred."
+ ],
+ "legs": {
+  "n6": {
+   "ref": {
+    "clips": [
+     "at20",
+     "at21",
+     "btl0",
+     "btl1",
+     "eye3",
+     "at00",
+     "at01",
+     "at10",
+     "at11",
+     "wlk0",
+     "wlk1",
+     "idl0",
+     "run0",
+     "run1",
+     "ded0",
+     "ded1",
+     "cor0",
+     "cor1"
+    ],
+    "ded": true,
+    "after": 15.3,
+    "loco": [
+     [
+      "wlk0",
+      15.3
+     ],
+     [
+      "wlk1",
+      15.3
+     ],
+     [
+      "wlk0",
+      15.4
+     ]
+    ],
+    "gaps": null
+   },
+   "kul": {
+    "clips": [
+     "at00",
+     "at01",
+     "at02",
+     "btl0",
+     "btl1",
+     "btl2",
+     "at20",
+     "at21",
+     "at22",
+     "at10",
+     "at11",
+     "at12",
+     "run0",
+     "run1",
+     "run2",
+     "wlk0",
+     "wlk1",
+     "wlk2",
+     "ota0",
+     "ota1",
+     "ded0",
+     "ded1",
+     "ded2",
+     "cor2",
+     "cor0",
+     "cor1"
+    ],
+    "ded": true,
+    "after": 15.5,
+    "loco": [
+     [
+      "run0",
+      15.3
+     ],
+     [
+      "run1",
+      15.3
+     ],
+     [
+      "run2",
+      15.3
+     ]
+    ],
+    "gaps": null
+   }
+  },
+  "wh2h": {
+   "ref": {
+    "clips": [
+     "at10",
+     "at11",
+     "eye3",
+     "btl0",
+     "btl1",
+     "at00",
+     "at01",
+     "wlk0",
+     "wlk1",
+     "idl0",
+     "run0",
+     "run1",
+     "ded0",
+     "ded1",
+     "cor0",
+     "cor1"
+    ],
+    "ded": true,
+    "after": 18.1,
+    "loco": [
+     [
+      "wlk0",
+      17.8
+     ],
+     [
+      "wlk1",
+      17.8
+     ],
+     [
+      "wlk0",
+      18.0
+     ]
+    ],
+    "gaps": null
+   },
+   "kul": {
+    "clips": [
+     "at00",
+     "at01",
+     "at02",
+     "btl0",
+     "btl1",
+     "btl2",
+     "at20",
+     "at21",
+     "at10",
+     "at11",
+     "at12",
+     "run0",
+     "run1",
+     "run2",
+     "wlk0",
+     "wlk1",
+     "wlk2",
+     "otk0",
+     "otk1",
+     "otk2",
+     "ded0",
+     "ded1",
+     "ded2",
+     "cor0",
+     "cor1",
+     "cor2"
+    ],
+    "ded": true,
+    "after": 18.3,
+    "loco": [
+     [
+      "run0",
+      19.2
+     ],
+     [
+      "run1",
+      19.2
+     ],
+     [
+      "run2",
+      19.2
+     ]
+    ],
+    "gaps": null
+   }
+  },
+  "wdag": {
+   "ref": {
+    "clips": [
+     "btl0",
+     "btl1",
+     "at00",
+     "at01",
+     "at10",
+     "at11",
+     "eye3",
+     "wlk0",
+     "wlk1",
+     "idl0",
+     "run0",
+     "run1",
+     "ded0",
+     "ded1",
+     "cor0",
+     "cor1"
+    ],
+    "ded": true,
+    "after": 18.3,
+    "loco": [
+     [
+      "wlk0",
+      23.8
+     ],
+     [
+      "wlk1",
+      23.8
+     ],
+     [
+      "wlk0",
+      23.8
+     ]
+    ],
+    "gaps": null
+   },
+   "kul": {
+    "clips": [
+     "btl0",
+     "btl1",
+     "btl2",
+     "at10",
+     "at11",
+     "at12",
+     "at00",
+     "at01",
+     "at02",
+     "at20",
+     "at21",
+     "run0",
+     "run1",
+     "run2",
+     "wlk0",
+     "wlk1",
+     "wlk2",
+     "otk0",
+     "otk1",
+     "otk2",
+     "ded0",
+     "ded1",
+     "ded2",
+     "cor0",
+     "cor1",
+     "cor2"
+    ],
+    "ded": true,
+    "after": 18.7,
+    "loco": [
+     [
+      "run0",
+      23.6
+     ],
+     [
+      "run1",
+      23.6
+     ],
+     [
+      "run2",
+      23.6
+     ]
+    ],
+    "gaps": null
+   }
+  },
+  "wpol": {
+   "ref": {
+    "clips": [
+     "ink0",
+     "ink1",
+     "eye3",
+     "btl0",
+     "btl1",
+     "at00",
+     "at01",
+     "at10",
+     "at11",
+     "wlk0",
+     "wlk1",
+     "idl0",
+     "run0",
+     "run1",
+     "ded0",
+     "ded1",
+     "cor0",
+     "cor1"
+    ],
+    "ded": true,
+    "after": 19.1,
+    "loco": [
+     [
+      "wlk0",
+      28.0
+     ],
+     [
+      "wlk1",
+      28.0
+     ],
+     [
+      "wlk0",
+      28.0
+     ]
+    ],
+    "gaps": null
+   },
+   "kul": {
+    "clips": [
+     "at00",
+     "at01",
+     "at02",
+     "btl0",
+     "btl1",
+     "btl2",
+     "at20",
+     "at21",
+     "at10",
+     "at11",
+     "at12",
+     "run0",
+     "run1",
+     "run2",
+     "wlk0",
+     "wlk1",
+     "wlk2",
+     "otk0",
+     "otk1",
+     "otk2",
+     "ded0",
+     "ded1",
+     "ded2",
+     "cor0",
+     "cor1",
+     "cor2"
+    ],
+    "ded": true,
+    "after": 19.5,
+    "loco": [
+     [
+      "run0",
+      28.3
+     ],
+     [
+      "run1",
+      28.3
+     ],
+     [
+      "run2",
+      28.3
+     ]
+    ],
+    "gaps": null
+   }
+  },
+  "wkat": {
+   "ref": {
+    "clips": [
+     "ink0",
+     "btl0",
+     "ink1",
+     "btl1",
+     "eye3",
+     "at00",
+     "at01",
+     "at10",
+     "at11",
+     "wlk0",
+     "wlk1",
+     "idl0",
+     "run0",
+     "run1",
+     "ded0",
+     "ded1",
+     "cor0",
+     "cor1"
+    ],
+    "ded": true,
+    "after": 22.4,
+    "loco": [
+     [
+      "wlk0",
+      25.5
+     ],
+     [
+      "wlk1",
+      25.5
+     ],
+     [
+      "wlk0",
+      25.6
+     ]
+    ],
+    "gaps": null
+   },
+   "kul": {
+    "clips": [
+     "btl0",
+     "btl1",
+     "btl2",
+     "at00",
+     "at01",
+     "at02",
+     "at20",
+     "at21",
+     "at10",
+     "at11",
+     "at12",
+     "run0",
+     "run1",
+     "run2",
+     "otk0",
+     "otk1",
+     "otk2",
+     "ded0",
+     "ded1",
+     "ded2",
+     "cor0",
+     "cor1",
+     "cor2"
+    ],
+    "ded": true,
+    "after": 23.2,
+    "loco": [
+     [
+      "run0",
+      25.4
+     ],
+     [
+      "run1",
+      25.4
+     ],
+     [
+      "run2",
+      25.4
+     ]
+    ],
+    "gaps": null
+   }
+  },
+  "wclub": {
+   "ref": {
+    "clips": [
+     "ink0",
+     "ink1",
+     "eye3",
+     "btl0",
+     "btl1",
+     "at00",
+     "at01",
+     "at10",
+     "at11",
+     "wlk0",
+     "wlk1",
+     "idl0",
+     "run0",
+     "run1",
+     "ded0",
+     "ded1",
+     "cor0",
+     "cor1"
+    ],
+    "ded": true,
+    "after": 19.6,
+    "loco": [
+     [
+      "wlk0",
+      24.6
+     ],
+     [
+      "wlk1",
+      24.6
+     ],
+     [
+      "wlk0",
+      24.7
+     ]
+    ],
+    "gaps": null
+   },
+   "kul": {
+    "clips": [
+     "at00",
+     "at01",
+     "at02",
+     "btl0",
+     "btl1",
+     "btl2",
+     "at20",
+     "at21",
+     "at10",
+     "at11",
+     "at12",
+     "run0",
+     "run1",
+     "run2",
+     "wlk0",
+     "wlk1",
+     "wlk2",
+     "otk0",
+     "otk1",
+     "otk2",
+     "ded0",
+     "ded1",
+     "ded2",
+     "cor0",
+     "cor1",
+     "cor2"
+    ],
+    "ded": true,
+    "after": 19.9,
+    "loco": [
+     [
+      "run0",
+      24.6
+     ],
+     [
+      "run1",
+      24.6
+     ],
+     [
+      "run2",
+      24.6
+     ]
+    ],
+    "gaps": null
+   }
+  }
+ },
+ "scored": [
+  "5 weapon looks (hand to hand, dagger, polearm, katana, club) and race 6 gear: model and combat clips different (eye3 slot 3 and Kuluu third layer, w7r7.52). Neither client draws any weapon at the fixed standoff.",
+  "Chasing locomotion on race 6 and the five weapon looks: different (reference wlk0 and wlk1 first, then alternating wlk0 and run0 with idl0; Kuluu run0 first and wlk0 last), w7r7.55."
+ ],
+ "findings": [
+  "Run locomotion is reachable: with the 8-yalm teleport that has no zone argument both clients play run0 and run1 (Kuluu also run2) during the chase. This differs from the w34 and w36 attempts (18 yalms, zone argument), which saw no pursuit. The named branch 'run locomotion: synmob does not pursue; needs a fixture that makes the mob chase' stays recorded for the 18-yalm fixture.",
+  "Race 6 walk is observed in both clients: wlk0 and wlk1 present in both; the clip order differs (w7r7.55).",
+  "The reference starts ink0 and ink1 first on the dagger, polearm, katana and club legs only (not hand to hand, not the w34 sword, axe, staff, bow legs). Kuluu never plays ink. Cause unknown, unscored.",
+  "Death rows were played on every leg (ded0, ded1, cor0, cor1 in both; Kuluu adds slot 2) and not scored again: the corpse and plate differences are w7r7.18 and were already recorded."
+ ],
+ "unscored": [
+  "clip start offsets and removal timing (host load 19 to 45)",
+  "ink0 and ink1 cause",
+  "death rows (known w7r7.18)"
+ ],
+ "not_run": "Run locomotion at 18 yalms (mob does not pursue); weapon draw at a closer view; other weapon types (great katana, great sword, scythe); NPC skeleton groups; faces other than those used",
+ "frames": "build/survey-8d0c-w41/f/{n6,wh2h,wdag,wpol,wkat,wclub} (git-ignored)",
+ "locomotion_sequences": {
+  "ref": [
+   [
+    "wlk0",
+    15.3
+   ],
+   [
+    "wlk0",
+    15.4
+   ],
+   [
+    "idl0",
+    15.6
+   ],
+   [
+    "run0",
+    15.6
+   ],
+   [
+    "wlk0",
+    18.0
+   ]
+  ],
+  "kul": [
+   [
+    "run0",
+    15.3
+   ],
+   [
+    "wlk0",
+    16.8
+   ]
+  ]
+ }
+}

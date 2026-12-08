@@ -5721,6 +5721,97 @@
    "status": "matched",
    "scenario": "Monster family buta (model 1358) (group 347): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "reason": "Same collapse (ded0 about 4 s, then cor0) and no body in the last frame of either client; no Synmob nameplate seen in either. The Kuluu motion trace still lists the actor 3 s after the reference drops it (reference last actor sample 44.3 s, Kuluu 47.7 s at trace end); no visible effect, w7r7.18 covers the retained actor."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race look Hume M holding a hand to hand: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w41 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "synmob --race 1 --face 1 --gear head 0x1036, body 0x2005, hands 0x3066, legs 0x4066, feet 0x5066, main 0x6082 (Bronze Knuckles model 130). No clip name depends on the weapon beyond the ink note: both clients play the at0x, at1x and btl families, and both draw no weapon and the same gloved-fist stance in the engaged frames (build/survey-8d0c-w41/f/wh2h, git-ignored). Clips started: ref [at10 at11 eye3 btl0 btl1 at00 at01 wlk0 wlk1 idl0 run0 run1 ded0 ded1 cor0 cor1]; kul [at00 at01 at02 btl0 btl1 btl2 at20 at21 at10 at11 at12 run0 run1 run2 wlk0 wlk1 wlk2 otk0 otk1 otk2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race look Hume M holding a dagger: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w41 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "synmob --race 1 --face 1 --gear head 0x1036, body 0x2005, hands 0x3066, legs 0x4066, feet 0x5066, main 0x60A4 (Bronze Dagger model 164). No clip name depends on the weapon beyond the ink note: both clients play the at0x, at1x and btl families, and both draw no weapon and the same gloved-fist stance in the engaged frames (build/survey-8d0c-w41/f/wdag, git-ignored). Clips started: ref [btl0 btl1 at00 at01 at10 at11 eye3 wlk0 wlk1 idl0 run0 run1 ded0 ded1 cor0 cor1]; kul [btl0 btl1 btl2 at10 at11 at12 at00 at01 at02 at20 at21 run0 run1 run2 wlk0 wlk1 wlk2 otk0 otk1 otk2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored. The reference also starts ink0 and ink1 first on this leg (dagger, polearm, katana, club legs; not hand to hand, and not in the w34 sword, axe, staff, bow legs); Kuluu plays no ink clip. Cause unknown, unscored.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race look Hume M holding a polearm: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w41 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "synmob --race 1 --face 1 --gear head 0x1036, body 0x2005, hands 0x3066, legs 0x4066, feet 0x5066, main 0x60CD (Bronze Spear model 205). No clip name depends on the weapon beyond the ink note: both clients play the at0x, at1x and btl families, and both draw no weapon and the same gloved-fist stance in the engaged frames (build/survey-8d0c-w41/f/wpol, git-ignored). Clips started: ref [ink0 ink1 eye3 btl0 btl1 at00 at01 at10 at11 wlk0 wlk1 idl0 run0 run1 ded0 ded1 cor0 cor1]; kul [at00 at01 at02 btl0 btl1 btl2 at20 at21 at10 at11 at12 run0 run1 run2 wlk0 wlk1 wlk2 otk0 otk1 otk2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored. The reference also starts ink0 and ink1 first on this leg (dagger, polearm, katana, club legs; not hand to hand, and not in the w34 sword, axe, staff, bow legs); Kuluu plays no ink clip. Cause unknown, unscored.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race look Hume M holding a katana: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w41 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "synmob --race 1 --face 1 --gear head 0x1036, body 0x2005, hands 0x3066, legs 0x4066, feet 0x5066, main 0x6136 (Wakizashi model 310). No clip name depends on the weapon beyond the ink note: both clients play the at0x, at1x and btl families, and both draw no weapon and the same gloved-fist stance in the engaged frames (build/survey-8d0c-w41/f/wkat, git-ignored). Clips started: ref [ink0 btl0 ink1 btl1 eye3 at00 at01 at10 at11 wlk0 wlk1 idl0 run0 run1 ded0 ded1 cor0 cor1]; kul [btl0 btl1 btl2 at00 at01 at02 at20 at21 at10 at11 at12 run0 run1 run2 otk0 otk1 otk2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored. The reference also starts ink0 and ink1 first on this leg (dagger, polearm, katana, club legs; not hand to hand, and not in the w34 sword, axe, staff, bow legs); Kuluu plays no ink clip. Cause unknown, unscored.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race look Hume M holding a club: model draw, held weapon and combat clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w41 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "synmob --race 1 --face 1 --gear head 0x1036, body 0x2005, hands 0x3066, legs 0x4066, feet 0x5066, main 0x606C (Ash Club model 108). No clip name depends on the weapon beyond the ink note: both clients play the at0x, at1x and btl families, and both draw no weapon and the same gloved-fist stance in the engaged frames (build/survey-8d0c-w41/f/wclub, git-ignored). Clips started: ref [ink0 ink1 eye3 btl0 btl1 at00 at01 at10 at11 wlk0 wlk1 idl0 run0 run1 ded0 ded1 cor0 cor1]; kul [at00 at01 at02 btl0 btl1 btl2 at20 at21 at10 at11 at12 run0 run1 run2 wlk0 wlk1 wlk2 otk0 otk1 otk2 ded0 ded1 ded2 cor0 cor1 cor2]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored. The reference also starts ink0 and ink1 first on this leg (dagger, polearm, katana, club legs; not hand to hand, and not in the w34 sword, axe, staff, bow legs); Kuluu plays no ink clip. Cause unknown, unscored.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race look Tarutaru F (gear): model draw and combat clips (repeat of race 6) (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w41 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "synmob --race 6 --face 13 --gear head 0x1034, body 0x206D, hands 0x306D, legs 0x406D, feet 0x506D, main 0x611A, sub 0x7023. Clips started: ref [at20 at21 btl0 btl1 eye3 at00 at01 at10 at11 wlk0 wlk1 idl0 run0 run1 ded0 ded1 cor0 cor1]; kul [at00 at01 at02 btl0 btl1 btl2 at20 at21 at22 at10 at11 at12 run0 run1 run2 wlk0 wlk1 wlk2 ota0 ota1 ded0 ded1 ded2 cor2 cor0 cor1]. The reference plays the eye3 blink on slot 3 that Kuluu never starts, and Kuluu runs a third layer (slot 2) the reference lacks, the same fault as race bare looks (w7r7.52). The at clip choice is random and not scored.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race look chasing the player 8 yalms away (race 6 gear and Hume M with hand to hand, dagger, polearm, katana, club): walk and run locomotion (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-race6-weapons-survey-8d0c-w41-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w41 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The player is teleported 8 yalms with '!pos -180 30 -306' (no zone argument; a zone argument re-zones both clients and the mob vanishes). The aggressive mob walks to the player. Reference: wlk0 and wlk1 first, then idl0 with run0 and run1, then wlk0 and run0 alternate about every 0.7 to 3 s. Kuluu: run0, run1 and run2 first, repeated about every 3.5 s, wlk0 only at the last step. Same order on all 6 legs (n6 wh2h wdag wpol wkat wclub), so it is not load noise. Race 6 walk is now observed in both clients: both play wlk0 and wlk1, but the order differs.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.55"
+   ]
   }
  ]
 }
