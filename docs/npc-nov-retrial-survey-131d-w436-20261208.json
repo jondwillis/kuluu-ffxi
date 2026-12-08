@@ -1,0 +1,29 @@
+{
+ "schema_version": 1,
+ "worker": "survey-131d-w436",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.83.6",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, control port 54436, account sv3ref1114 char Surveythrr (WAR 21 after a kill; level 99 base)",
+  "kuluu": "target/debug/kuluu sha256 40ea89e5f691 (built 2026-12-08 09:39), minimal-ui fps cap 15, baseline menu profile, account sv3nat1114 char Surveythrn",
+  "server": "local slot 1 on MacBookPro (LSB lock-server copy); one pair"
+ },
+ "cases": [
+  {
+   "row": "npc: HUD elements hidden during dialogue",
+   "result": "Bastok Markets (zone 235), NPC Nudara on both clients, Tab then Enter at 3 yalms. Before Enter the reference shows the target arrow above the NPC and the Target panel (Nudara); Kuluu shows the Target panel. After Enter both draw no Target panel and no arrow, and both keep the party panel, the NPC name label and the log bar. No ground mark is drawn by either client in the baseline profile. Frames: build/survey-131d-w436/f/n1_ref.png, n2a_*, n4t_ref, n4a_ref (not committed)."
+  },
+  {
+   "row": "npc: One dialogue line shown at a time",
+   "result": "Two-page NPC text (Nudara pages 1 and 2). The reference log bar after Enter shows page 1 wrapped over three rows. After the second Enter it shows page 1 and page 2 together with the continue marker on page 2 (build/survey-131d-w436/f/n4b_ref.png). Kuluu draws the same: page 1 over three rows, then page 2 below it with the continue marker (n3a_kuluu.png, n2a_kuluu.png). The October note (second line replaces the first) does not reproduce on the November pin with this NPC and the baseline menu profile."
+  }
+ ],
+ "side_observations": [
+  "Ardea (one-page text) closes the dialogue on the first Enter in the reference and shows its one paragraph, no second page.",
+  "The state target.index on the reference stays stale (3887118678); the Target panel was read from frames."
+ ],
+ "not_reobserved": [
+  "Zone-in prompt: Start Rhapsodies of Vana'diel? and Maybe later (needs a zone-in with the prompt; not tried)",
+  "Targeting rows: Tab cycle order and /targetnpc (spot recorded in this run: Bastok Markets Home Point #4 at !pos -191 -6 -66; Tab from there on the reference selected Ardea at (-197,-6,-67) while Kuluu at (-182,-6,-66) selected Nudara; the two characters were parked at different NPCs, so the cycle set is not paired)"
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "schema_version": 1,
+ "worker": "survey-131d-w436",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.83.6",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, control port 54436, account sv3ref1114 char Surveythrr (WAR 21 after a kill; level 99 base)",
+  "kuluu": "target/debug/kuluu sha256 40ea89e5f691 (built 2026-12-08 09:39), minimal-ui fps cap 15, baseline menu profile, account sv3nat1114 char Surveythrn",
+  "server": "local slot 1 on MacBookPro (LSB lock-server copy); one pair"
+ },
+ "cases": [
+  {
+   "row": "combat: kill with EXP, level-up and loot lines (reference)",
+   "result": "West Ronfaure, WAR 20 character, Forest Hare set to level 20 and 60 HP with GM lines, Tab then /attack <t>. Reference lines in order: 'X hits the Forest Hare for N points of damage.' (mode 20), 'The Forest Hare misses X.' (29), 'X scores a critical hit!' newline 'The Forest Hare takes N points of damage.' (20), 'The Forest Hare hits X for N points of damage.' (28), 'X defeats the Forest Hare.' (36), 'X gains 200 experience points.' (131), 'X attains level 21!' (121), 'You find a rabbit hide on the Forest Hare.' (121), 'X obtains a rabbit hide.' (127)."
+  },
+  {
+   "row": "combat: kill lines and log colours (Kuluu)",
+   "result": "Kuluu kill of a Forest Hare: 'X hits the Forest Hare for 40 points of damage.' (mode 20, white), 'The Forest Hare hits X for 0 points of damage.' (28, pink), 'X defeats the Forest Hare.' (36, white); system lines such as 'Unable to see the Carrion Worm.' and 'You lose sight of the Carrion Worm.' are yellow. Kuluu printed no experience, level-up, find or obtain line, but that Kuluu hare was an earlier spawn whose level was not confirmed (it took 40 damage per hit and dealt 0), so the fixture is not paired and no row is scored."
+  },
+  {
+   "row": "combat: out-of-sight lines",
+   "result": "With the hare behind a tree, both clients print 'Unable to see the Forest Hare.' then 'You lose sight of the Forest Hare.' in yellow (reference build/survey-131d-w436/f/rk2_ref.png, Kuluu kh_kuluu.png). Text matches."
+  }
+ ],
+ "side_observations": [
+  "Kuluu hare entity appears in the key-drive entities list only after a GM setPos on an already spawned mob; a re-spawned hare stayed absent and /attack then printed Unable to see. The same hare in the reference was visible only when no tree stood between player and camera.",
+  "Reference character level changed to 21 with the kill; Kuluu stayed at 20, so a second paired kill needs both characters reset with !changejob WAR 20.",
+  "Carrion Worm and Ding Bats stand 10 yalms from the Kuluu fixture spot and win Tab; move them with GM setPos first."
+ ],
+ "not_reobserved": [
+  "Engage out of range then auto-attack in range",
+  "Lock-on forward input steers to target",
+  "Level-up line text (reference observed above; Kuluu not paired)",
+  "Too-far-away line text",
+  "First person see-through",
+  "Combat log colours by class: reference frame of a kill not captured"
+ ]
+}

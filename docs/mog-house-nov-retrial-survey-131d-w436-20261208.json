@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "worker": "survey-131d-w436",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.83.6",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, control port 54436, account sv3ref1114 char Surveythrr (WAR 21 after a kill; level 99 base)",
+  "kuluu": "target/debug/kuluu sha256 40ea89e5f691 (built 2026-12-08 09:39), minimal-ui fps cap 15, baseline menu profile, account sv3nat1114 char Surveythrn",
+  "server": "local slot 1 on MacBookPro (LSB lock-server copy); one pair"
+ },
+ "cases": [
+  {
+   "row": "Mog House row refused in another person's house",
+   "result": "Staged offline: chars.moghouse=14 for charid 13 (reference) and 13 for charid 14 (Kuluu), pos_zone 230, pos 0,0,0, clients relaunched. In the foreign house the reference draws the Mog House row in a dim olive tone and, with the cursor on it, the help reads 'You cannot open the Mog House menu while in another person's Mog House.'; Enter opens nothing (menu depth 1). Kuluu draws the row normal, help 'Open the Mog House menu.', and Enter opens the Storage/Delivery Box/Change Jobs/Gardening/Layout/Open Mog/Remodel menu. Still different (kuluu-next-q9fn)."
+  },
+  {
+   "row": "Delivery Box Receive window layout",
+   "result": "Own house (moghouse = own charid). Mog House > Delivery Box > Receive on both: help 'Select an item from the delivery box.', a 2x4 slot grid with a gil bar '0 G' at upper left, Take, Drop and Return buttons, the item list to the right with a scroll bar, and the Current Gil panel below. Same panes, order and placement; item rows differ with each character's stored items (menu depth: reference mogpost then post1)."
+  },
+  {
+   "row": "Layout mode and menu",
+   "result": "Own house, house closed. Mog House > Layout on both: help 'Place a piece of furniture in your Mog House.', top-down room view with the placement marker at the centre, and a three-row menu Layout, Remove All, Back at lower left (reference menu rmlo1). Kuluu also prints 'Moogle : You can place new furnishings by selecting \"Layout,\" kupo!' in the log; the reference frame shows no such line in the visible log."
+  }
+ ],
+ "side_observations": [
+  "With the house open (row reads 'Close Mog') the reference dims the Layout row and Enter does nothing; after Close Mog, Layout is enabled. Kuluu was tested only with the house closed; whether Kuluu dims Layout while open is not observed.",
+  "Reference Commands cursor memory differs per side after Escape chains, so menu_goto on the reference reports unverified; the cursor readback (cursor.row) was used instead.",
+  "A reference forced exit sets char_flags.disconnecting; reset it with reference_stop.py reset-sql before relaunch. /shutdown through pair_drive quit the reference but left the Kuluu process alive; end it by PID."
+ ],
+ "not_reobserved": [
+  "Change Jobs and other rows were re-observed by survey-131d-w429."
+ ]
+}

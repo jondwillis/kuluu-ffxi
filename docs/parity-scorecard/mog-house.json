@@ -15,10 +15,10 @@
    "scenario": "Mog House row refused in another person's house",
    "status": "different",
    "bead": "kuluu-next-q9fn",
-   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
+   "evidence": "docs/mog-house-nov-retrial-survey-131d-w436-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w436 2026-12-08 local slot 1",
    "reason_class": "needs-fix",
-   "reason": "In another person's Mog House the reference dims the Mog House row with help 'You cannot open the Mog House menu while in another person's Mog House.'; Kuluu opens the menu.",
-   "identity": "october"
+   "reason": "In another person's Mog House the reference dims the Mog House row with help 'You cannot open the Mog House menu while in another person's Mog House.' and Enter opens nothing; Kuluu shows 'Open the Mog House menu.' and opens the menu.",
+   "identity": "november"
   },
   {
    "family": "mog-house",
@@ -35,8 +35,9 @@
    "scenario": "Delivery Box Receive window layout",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
-   "identity": "october"
+   "evidence": "docs/mog-house-nov-retrial-survey-131d-w436-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w436 2026-12-08 local slot 1",
+   "identity": "november",
+   "reason": "Both show help 'Select an item from the delivery box.', a 2x4 slot grid with gil bar, Take, Drop and Return buttons, the item list at right and the Current Gil panel below."
   },
   {
    "family": "mog-house",
@@ -81,8 +82,9 @@
    "scenario": "Layout mode and menu",
    "status": "matched",
    "bead": null,
-   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey",
-   "identity": "october"
+   "evidence": "docs/mog-house-nov-retrial-survey-131d-w436-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w436 2026-12-08 local slot 1",
+   "identity": "november",
+   "reason": "Both show the top-down room view with help 'Place a piece of furniture in your Mog House.' and the menu Layout, Remove All, Back."
   },
   {
    "family": "mog-house",

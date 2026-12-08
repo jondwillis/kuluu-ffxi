@@ -39,22 +39,20 @@
   {
    "family": "npc",
    "scenario": "HUD elements hidden during dialogue",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yv5j",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "needs-fix",
-   "reason": "During NPC dialogue the reference hides the target arrow, Target panel and ground mark; Kuluu keeps all three.",
-   "identity": "october"
+   "evidence": "docs/npc-nov-retrial-survey-131d-w436-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w436 2026-12-08 local slot 1",
+   "reason": "During Nudara's dialogue both clients hide the Target panel and the target arrow; the party panel, NPC label and log bar stay. Neither draws a ground mark in the baseline profile.",
+   "identity": "november"
   },
   {
    "family": "npc",
    "scenario": "One dialogue line shown at a time",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yv5j",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason_class": "needs-fix",
-   "reason": "Reference shows one dialogue line at a time, the second replacing the first; Kuluu grows the bar to two lines and keeps the first.",
-   "identity": "october"
+   "evidence": "docs/npc-nov-retrial-survey-131d-w436-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w436 2026-12-08 local slot 1",
+   "reason": "With two-page text both clients show page 1 over three rows, then page 2 below it with the continue marker. The October note (second line replaces the first) did not reproduce.",
+   "identity": "november"
   },
   {
    "family": "npc",
