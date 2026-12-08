@@ -9123,6 +9123,126 @@
    "evidence": "docs/monster-family-npc-sample-b0-survey-8d0c-w52-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w52/kuluu sha256 2a13d95b (copy of the w50 build) saved profile, survey-8d0c-w52 2026-12-08, per-actor clip trace scripts/motion_trace.py",
    "reason": "Both clients draw nothing but a targeted Synmob plate with an arrow. Reference trace {'btl0': 2}; Kuluu trace {'idl0': 3, 'btl0': 2}. Same btl0 hold at start and idl0 rest.",
    "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "NPC skeleton group amu (model 987): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w53)",
+   "status": "matched",
+   "evidence": "docs/monster-family-npc-sample-b1-survey-8d0c-w53-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w53/kuluu sha256 2a13d95b saved profile, survey-8d0c-w53 2026-12-08, per-actor clip trace scripts/motion_trace.py, idle1 frames",
+   "reason": "Neither client draws a body for the new mob; only the Synmob nameplate shows. Reference trace {}. Kuluu trace {'idl0': 1}. The reference logs no layers for the actor; Kuluu holds idl0 with nothing visible. Earlier legs left their mobs in both clients; only the new mob id was traced, and the frames hold other mobs beside the player.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "NPC skeleton group brut (model 2316): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w53)",
+   "status": "different",
+   "evidence": "docs/monster-family-npc-sample-b1-survey-8d0c-w53-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w53/kuluu sha256 2a13d95b saved profile, survey-8d0c-w53 2026-12-08, per-actor clip trace scripts/motion_trace.py, idle1 frames",
+   "reason": "The reference draws no body for the new mob; Kuluu draws a spiked pillar under a large orange flame ring that stays at the top of every later Kuluu frame. Reference trace {}. Kuluu trace {'idl0': 1}. Earlier legs left their mobs in both clients; only the new mob id was traced, and the frames hold other mobs beside the player.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.65"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "NPC skeleton group feni (model 2467): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w53)",
+   "status": "different",
+   "evidence": "docs/monster-family-npc-sample-b1-survey-8d0c-w53-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w53/kuluu sha256 2a13d95b saved profile, survey-8d0c-w53 2026-12-08, per-actor clip trace scripts/motion_trace.py, idle1 frames",
+   "reason": "The reference draws no body for the new mob; Kuluu draws a large red phoenix over the player. Reference trace {}. Kuluu trace {'idl0': 1}. Earlier legs left their mobs in both clients; only the new mob id was traced, and the frames hold other mobs beside the player.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.65"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "NPC skeleton group h_sv (model 2708): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w53)",
+   "status": "different",
+   "evidence": "docs/monster-family-npc-sample-b1-survey-8d0c-w53-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w53/kuluu sha256 2a13d95b saved profile, survey-8d0c-w53 2026-12-08, per-actor clip trace scripts/motion_trace.py, idle1 frames",
+   "reason": "Both clients show a small humanoid beside the player in the idle frames, but other mobs stand there, so the model is judged on clips. Reference starts wlk0 then eye3 blinks about every 1 to 7 s (8 in 18 s). Kuluu holds idl0 with no blink and plays no melee clip. Same eye3 and start-clip gaps as w7r7.52 and w7r7.61. Reference trace {'wlk0': 1, 'eye3': 8}. Kuluu trace {'idl0': 1}. Earlier legs left their mobs in both clients; only the new mob id was traced, and the frames hold other mobs beside the player.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52",
+    "kuluu-next-w7r7.61"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "NPC skeleton group hoso (model 993): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w53)",
+   "status": "matched",
+   "evidence": "docs/monster-family-npc-sample-b1-survey-8d0c-w53-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w53/kuluu sha256 2a13d95b saved profile, survey-8d0c-w53 2026-12-08, per-actor clip trace scripts/motion_trace.py, idle1 frames",
+   "reason": "Neither client draws a visible body for the new mob. Reference trace {}. Kuluu trace {'idl0': 1}. The reference logs no layers; Kuluu holds idl0. Earlier legs left their mobs in both clients; only the new mob id was traced, and the frames hold other mobs beside the player.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "NPC skeleton group komo (model 2343): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w53)",
+   "status": "matched",
+   "evidence": "docs/monster-family-npc-sample-b1-survey-8d0c-w53-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w53/kuluu sha256 2a13d95b saved profile, survey-8d0c-w53 2026-12-08, per-actor clip trace scripts/motion_trace.py, idle1 frames",
+   "reason": "Neither client draws a visible body for the new mob. Reference trace {}. Kuluu trace {'idl0': 1}. The reference logs no layers; Kuluu holds idl0. Earlier legs left their mobs in both clients; only the new mob id was traced, and the frames hold other mobs beside the player.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "NPC skeleton group moke (model 1522): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w53)",
+   "status": "different",
+   "evidence": "docs/monster-family-npc-sample-b1-survey-8d0c-w53-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w53/kuluu sha256 2a13d95b saved profile, survey-8d0c-w53 2026-12-08, per-actor clip trace scripts/motion_trace.py, idle1 frames",
+   "reason": "The reference draws no body for the new mob; Kuluu draws a set of tall tower pillars over the player. Reference trace {}. Kuluu trace {'idl0': 1}. Earlier legs left their mobs in both clients; only the new mob id was traced, and the frames hold other mobs beside the player.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.65"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "NPC skeleton group pri (model 1446): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w53)",
+   "status": "different",
+   "evidence": "docs/monster-family-npc-sample-b1-survey-8d0c-w53-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w53/kuluu sha256 2a13d95b saved profile, survey-8d0c-w53 2026-12-08, per-actor clip trace scripts/motion_trace.py, idle1 frames",
+   "reason": "Both clients show a small humanoid beside the player, judged on clips because other mobs stand there. Reference starts wlk0 then eye3 about every 2 to 7 s. Kuluu holds idl0 with no blink. Same gaps as w7r7.52 and w7r7.61. Reference trace {'wlk0': 1, 'eye3': 5}. Kuluu trace {'idl0': 1}. Earlier legs left their mobs in both clients; only the new mob id was traced, and the frames hold other mobs beside the player.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52",
+    "kuluu-next-w7r7.61"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "NPC skeleton group socc (model 1160): melee clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w53)",
+   "status": "matched",
+   "evidence": "docs/monster-family-npc-sample-b1-survey-8d0c-w53-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w53/kuluu sha256 2a13d95b saved profile, survey-8d0c-w53 2026-12-08, per-actor clip trace scripts/motion_trace.py, idle1 frames",
+   "reason": "Both clients draw the same grey ball over the player and play at-clips with btl0 between them, one swing about every 2 s. Which at clip plays is random and is not scored. Reference trace {'at00': 3, 'btl0': 5, 'at20': 3}. Kuluu trace {'at00': 6, 'btl0': 5, 'idl0': 1}. Kuluu starts at00 where the reference also starts at00; Kuluu adds one idl0 at actor start. Earlier legs left their mobs in both clients; only the new mob id was traced, and the frames hold other mobs beside the player.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "NPC skeleton group toum (model 2404): idle clips and model (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w53)",
+   "status": "different",
+   "evidence": "docs/monster-family-npc-sample-b1-survey-8d0c-w53-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w53/kuluu sha256 2a13d95b saved profile, survey-8d0c-w53 2026-12-08, per-actor clip trace scripts/motion_trace.py, idle1 frames",
+   "reason": "Both clients draw the same large star mandala with two side orbs. The reference draws saturated yellow, red and blue rings; Kuluu draws it washed out to white with a bloom. Reference trace {}. Kuluu trace {'idl0': 1}. Neither client plays a melee clip. Same glow class as w7r7.62. Earlier legs left their mobs in both clients; only the new mob id was traced, and the frames hold other mobs beside the player.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.62"
+   ]
   }
  ]
 }

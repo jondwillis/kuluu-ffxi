@@ -1,0 +1,373 @@
+{
+ "schema": "monster-family-npc-sample-batch/1",
+ "actor": "survey-8d0c-w53",
+ "recorded": "2026-12-08",
+ "bead": "kuluu-next-w7r7",
+ "plan": "docs/monster-family-npc-sample-plan-survey-8d0c-20261208.json batch index 1",
+ "setup": {
+  "server": "local slot 0 (JonathaMini8044), ephemeral, synthetic provider, not LSB-produced behaviour",
+  "zone": "Cirdas Caverns 270; per leg synmob --zone 270 --model N --no-restart; baseline id set; !synmob on the reference; !exec GetMobByID(id):updateEnmity(player); trace 8192 ring on the new id; 10 s fight; setHP(0); 5 death captures (death rows not scored, w7r7.18)",
+  "clients": "accounts xssv3ref1114 and xssv3nat1114 (leased sv3ref1114, sv3nat1114), characters Surveythrr and Surveythrn; clients started in zone 103 and moved with !zone 270 (re-zoned 3 times to reset the camera); no zone-in failure",
+  "scratch": "build/survey-8d0c-w53/f/<leg>/ (git-ignored)"
+ },
+ "groups": [
+  {
+   "group_id": "family-263",
+   "skeleton_name": "amu",
+   "model": 987
+  },
+  {
+   "group_id": "family-548",
+   "skeleton_name": "brut",
+   "model": 2316
+  },
+  {
+   "group_id": "family-615",
+   "skeleton_name": "feni",
+   "model": 2467
+  },
+  {
+   "group_id": "family-660",
+   "skeleton_name": "h_sv",
+   "model": 2708
+  },
+  {
+   "group_id": "family-269",
+   "skeleton_name": "hoso",
+   "model": 993
+  },
+  {
+   "group_id": "family-569",
+   "skeleton_name": "komo",
+   "model": 2343
+  },
+  {
+   "group_id": "family-390",
+   "skeleton_name": "moke",
+   "model": 1522
+  },
+  {
+   "group_id": "family-368",
+   "skeleton_name": "pri",
+   "model": 1446
+  },
+  {
+   "group_id": "family-305",
+   "skeleton_name": "socc",
+   "model": 1160
+  },
+  {
+   "group_id": "family-586",
+   "skeleton_name": "toum",
+   "model": 2404
+  }
+ ],
+ "notes": [
+  "Mobs of earlier legs stay in both clients, so later frames hold stale actors beside the player (two model 90 mobs from a control leg, then each earlier leg); scoring uses the new mob id trace and frames where it is told apart.",
+  "The leg for 2708 was first lost when a trace install on the same port replaced the running trace; the batch was rerun in full.",
+  "The first camera heading hid a mob 2 yalms behind the player; no usable frame, so the batch was rerun after a re-zone.",
+  "Control leg model 90 (w50 matched group) showed layers and the mob in view in the reference, so empty reference traces for 987, 2316, 2467, 993, 2343, 1522 and 2404 are real: no animation layers for the actor."
+ ],
+ "counts": {
+  "matched": 4,
+  "different": 6
+ },
+ "beads_created": {
+  "kuluu-next-w7r7.65": "models 2316, 2467, 1522: Kuluu draws content the reference does not"
+ },
+ "legs": {
+  "n987": {
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n2316": {
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n2467": {
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n2708": {
+   "ref_clip_counts": {
+    "wlk0": 1,
+    "eye3": 8
+   },
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "wlk0"
+    ],
+    [
+     5.0,
+     "eye3"
+    ],
+    [
+     6.6,
+     "eye3"
+    ],
+    [
+     6.7,
+     "eye3"
+    ],
+    [
+     12.8,
+     "eye3"
+    ],
+    [
+     13.1,
+     "eye3"
+    ],
+    [
+     14.2,
+     "eye3"
+    ],
+    [
+     17.9,
+     "eye3"
+    ],
+    [
+     23.8,
+     "eye3"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n993": {
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n2343": {
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n1522": {
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n1446": {
+   "ref_clip_counts": {
+    "wlk0": 1,
+    "eye3": 5
+   },
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "wlk0"
+    ],
+    [
+     1.1,
+     "eye3"
+    ],
+    [
+     3.1,
+     "eye3"
+    ],
+    [
+     7.3,
+     "eye3"
+    ],
+    [
+     14.8,
+     "eye3"
+    ],
+    [
+     16.3,
+     "eye3"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n1160": {
+   "ref_clip_counts": {
+    "at00": 3,
+    "btl0": 5,
+    "at20": 3
+   },
+   "kul_clip_counts": {
+    "at00": 6,
+    "btl0": 5,
+    "idl0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     1.0,
+     "btl0"
+    ],
+    [
+     2.4,
+     "at20"
+    ],
+    [
+     5.4,
+     "btl0"
+    ],
+    [
+     6.5,
+     "at00"
+    ],
+    [
+     8.9,
+     "btl0"
+    ],
+    [
+     10.5,
+     "at20"
+    ],
+    [
+     13.4,
+     "btl0"
+    ],
+    [
+     14.6,
+     "at00"
+    ],
+    [
+     17.0,
+     "btl0"
+    ],
+    [
+     18.5,
+     "at20"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     0.5,
+     "btl0"
+    ],
+    [
+     2.4,
+     "at00"
+    ],
+    [
+     4.6,
+     "btl0"
+    ],
+    [
+     6.4,
+     "at00"
+    ],
+    [
+     8.6,
+     "btl0"
+    ],
+    [
+     10.4,
+     "at00"
+    ],
+    [
+     12.5,
+     "btl0"
+    ],
+    [
+     14.4,
+     "at00"
+    ],
+    [
+     16.6,
+     "btl0"
+    ],
+    [
+     18.4,
+     "at00"
+    ],
+    [
+     20.6,
+     "idl0"
+    ]
+   ]
+  },
+  "n2404": {
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  }
+ }
+}
