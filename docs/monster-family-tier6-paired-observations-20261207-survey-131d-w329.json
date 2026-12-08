@@ -1,0 +1,32 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.33",
+  "kuluu-next-w7r7.47",
+  "kuluu-next-w7r7.49",
+  "kuluu-next-w7r7.50"
+ ],
+ "actor": "survey-131d-w329",
+ "recorded": "2026-12-07",
+ "label": "synthetic provider via synmob (local slot 0; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, build/reference-november, control port 54421",
+  "kuluu": "target/debug/kuluu --graphics-profile saved --keyboard Compact2, key-drive 59421",
+  "accounts": "local slot 0 accounts xssv3ref1114 (Surveythrr) and xssv3nat1114 (Surveythrn)"
+ },
+ "method": "Recipe of survey-131d-w324 (docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json): synmob changed with --no-restart per model, both clients hop to Southern San d'Oria (230) and back to Cirdas Caverns (270), HP mod 30000, !synmob off then !synmob, both players placed with setPos(-180,30,-314,203) (tall bodies: Southern San d'Oria 230 with NO_MOVE and both players 12 yalms west of the mob), motion_trace.py on the mob id installed on both clients before the idle captures, 5 idle captures, setHP(0), 13 death captures to about 25 s. Small bodies ran at 0 yalms. Frames were judged in a crop around the player and the mob plate; a death row was scored only where a Synmob plate was readable in frame. Group numbers are the family index in docs/monster-animation-resource-inventory-20261127.json.",
+ "goldens": "No golden was kept or scored.",
+ "unscored": {
+  "random attack choice": "at* clip choice varies between clients over few samples and is not scored",
+  "idl0 blip": "Kuluu logs a 0.01 to 0.03 s idl0 start between the last btl0 and ded0 on most legs; the reference does not. Clip lengths agree. Reference wlk0 against Kuluu idl0 stride (kuluu-next-w7r7.44) was not seen on any leg.",
+  "framing": "30 legs in 28 groups: small and mid-size bodies ran at 0 yalms in Cirdas Caverns without NO_MOVE, so the mob moves beside the player and its pose and position differ between the clients over time; bodies were compared, poses were not. Tall bodies (kumo 1353, kiri 1365, shad 2940 and 3604, trol 1680 and 1705, baha 1074 and 1307, hydr 1796, chim 1805) ran in Southern San d'Oria (230, hop through 231) with NO_MOVE, both players placed 12 yalms west of the mob after GM setPos 157.47,-2.00,161.06 on the first player; a low wall hides the lower body, so only the visible part was compared. m_po 412 and 413 and beel 516 and 2930 fill the crop at 0 yalms and their plate is above the top edge, so they have model rows only; so do hydr 1796, chim 1805 and baha 1307 (plate above the frame or not readable in the reference). baha 1074 body parts in Kuluu have no counterpart in the reference frame, so its row is a difference without a body-to-body comparison. A small white mandragora-type body beside the player in every Cirdas frame of both clients is the same stale spawn from earlier legs and is not the tested mob. Only one model per group was run; the other models of the groups are listed in not_run."
+ },
+ "notes": [
+  "Every leg with a Synmob plate readable in the reference frame shows the w7r7.18 difference: Kuluu keeps the grey plate after the corpse is gone (mame 300, kaka 430, gob 497, 505, skel 569, ork 627, demo 698, 745, tonb 1177, 1239, saha 1301, kumo 1353, kiri 1365, shad 2940, 3604, imp 1726, blac 1799, skul 1841, and trol 1680 and 1705).",
+  "Known mechanisms seen again: plated troll flat white quad and troll standing at death (kuluu-next-w7r7.33, trol 1680 and the same white quad on trol 1705), effect-class body missing in Kuluu (kuluu-next-w7r7.49, evil 450 where the reference draws a ground speck), baha 1074 clip and body (kuluu-next-w7r7.47). New mechanism: Kuluu draws a rainbow starburst when the gargouille 2147 corpse is removed, kuluu-next-w7r7.50 (child of kuluu-next-w7r7).",
+  "Harness: leg3.py combines the w324 leg with the fixed GM spot of the w322 tall-body legs; !synmob off runs before !synmob on every leg so mobs do not accumulate."
+ ],
+ "not_run": "Tier 6 groups still without a paired variant after this run include (inventory family index, unpaired models): e_de 39, hari 248, dino 344, buta 347, shel 349, and the player-race and NPC skeleton groups; also the other models of the groups run here (one model per group was run: mame 31 and 12 others of group 23, kaka 431, 840, 3107, 3587, evil 453 to 469 and the rest, gob_ 501 to 714, skel 570 to 1750, ork 1011 to 2042, demo 740 to 3657, tonb 1178 to 1251, saha 1303 to 1325, baha 1473, 3156, 3583, 3659, kumo 1354, 2924, kiri 1366, 2241, m_po 414, 415, beel none left, trol 1681, 1682, 1704, 3573, 1706, 1719, 3574, imp 1727 to 3662, blac 1800 to 3661, hydr 1797, 3601, chim 1807, 3597, skul 2069, 2215, 2418, garg 2225, 2934) that are not listed in the w310 to w329 documents."
+}
