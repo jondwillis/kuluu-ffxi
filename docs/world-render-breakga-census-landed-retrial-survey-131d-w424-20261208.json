@@ -1,0 +1,23 @@
+{
+ "bead": "kuluu-next-dwfc.4.19",
+ "worker": "survey-131d-w424",
+ "date": "2026-12-08",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro",
+  "server": "local slot 2 (lock baseline), West Ronfaure zone 100, held Forest Funguar 17187262 5 yalms ahead (NO_MOVE, unkillable), setMobMod(84,1) then castSpell(365,player)",
+  "kuluu": "target/debug/kuluu from main cd556ebe3, baseline menu profile, --fps-cap 60, Surveynat on local account xssvnat1111",
+  "reference": "No new reference run. Reference half reused from docs/world-render-breakga-particle-census-paired-observations-survey-131d-w208-20261206.json (pin 4cb22de1, game 30261102_0, same cast)."
+ },
+ "method": "Kuluu key-drive particle_census polled about 57 times a second for 16 s, cast sent 1 s after the first poll, as in w208. A generator is listed when its live_particles differs from the first poll.",
+ "kuluu_generators_first_last_max": {
+  "gn10": [1.5, 7.5, 3], "gn11": [1.5, 7.5, 3], "gn12": [1.5, 7.4, 3], "gn13": [1.6, 8.6, 5],
+  "ge30": [6.8, 8.2, 7], "ge34": [7.5, 8.9, 2], "ge31": [7.5, 8.5, 3], "ge32": [7.6, 8.5, 24],
+  "dis0": [8.0, 9.4, 2], "ge33": [8.6, 9.1, 3], "st00": [8.6, 11.1, 1], "st01": [8.6, 11.1, 1],
+  "vib0": [8.9, 9.9, 1], "km00": [8.9, 9.8, 3], "gr00": [9.0, 9.5, 1], "km01": [9.4, 11.8, 11]
+ },
+ "gaps_vs_reference_w208": "ge34 first = ge31 first (reference same). ge31 - ge30 0.7 s (0.8). ge33 - ge31 1.1 s (0.9). vib0 - dis0 0.9 s (0.8). ge34 span 1.4 s (1.2), max_live 2 both. ge33 max_live 3 both. ge32 labelled by id, max 24 both. Start order identical to the reference. km01 max 11 against 10, gn10-gn12 max 3 against 2 (counts of the pre-cast sparkles, one off).",
+ "result": "ge34, ge33 and vib0 now start in Kuluu in the reference order and within 0.3 s of the reference gaps. ge32 is listed by id. The census-by-id row is matched.",
+ "open": "Kuluu census still lists one generator with id four NUL bytes (max_live 1) from the first poll in zone 100; the reference census in w208 had no such id. It is a census label defect of a zone generator, not a cast generator. The slab-ring warp draw and the violet sphere and white mass draw (row 'stage timing and sphere phase', owner dwfc.4.7) were not captured here.",
+ "cleanup": "Client shut down with /shutdown, mob despawned, local slot 2, accounts and key-drive port released."
+}
