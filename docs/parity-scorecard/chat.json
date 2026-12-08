@@ -5,8 +5,9 @@
    "scenario": "Say line colour and format",
    "status": "matched",
    "bead": null,
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "identity": "october"
+   "evidence": "docs/chat-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2",
+   "identity": "november",
+   "reason": "Both print '<name> : text' for own Say, Shout, Party and emote lines in the same form and colour class; the log frame shows the same white Say text."
   },
   {
    "family": "chat",
@@ -15,7 +16,7 @@
    "bead": "kuluu-next-iaz9",
    "evidence": "docs/chat-shout-emote-colour-retrial-20261205.json",
    "reason": "Re-trial 2026-12-05 (impl-colour-w1, pair jwref1102/jwnat1102, Kuluu main 5e01d47e build, ref 4cb22de1 game 30261102_0 baseline, Bastok Markets, log pane, /sh /em /s sent on both). Shout is salmon on both (hue 3 vs 9 deg, was orange). Emote is lavender on both (hue 249-257 vs 262-263 deg, was near-white grey). Say, tell and party matched earlier. Residual: Kuluu glyphs are regular weight and about 8 percent dimmer than the bold reference, inside the 0.9 tolerance.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "chat",
@@ -24,7 +25,7 @@
    "bead": "kuluu-next-iaz9",
    "evidence": "docs/chat-tell-ls2-retrial-survey-131d-w305-20261207.json; frames build/survey-131d-w305/s/fs5_ref.png, hud_kuluu.png (not committed); ref 4cb22de game 30261102_0 baseline, Kuluu a38d282ad baseline Compact2, local slot 1",
    "reason": "Re-trial 2026-12-07 (survey-131d-w305, 914db0e1a): reference 'Surveynat>> tell-from-kul', Kuluu 'Surveyref>> tell-from-ref'; same form, pink colour, chat mode 12 on both.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "chat",
@@ -41,26 +42,27 @@
    "scenario": "F opens Log Window mode with title and help line",
    "status": "matched",
    "bead": "kuluu-next-0v2r",
-   "evidence": "docs/unverified-retrial-20261112.json; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observations-20261205.json; docs/retrial-ec11-w21-logwindow-chocobo-naming-paired-observations-20261205.json",
+   "evidence": "docs/chat-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2; earlier: docs/unverified-retrial-20261112.json; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observatio",
    "reason": "Paired 2026-12-05 (Kuluu main 83e93b71 build, ref 4cb22de, zone 230): title Log Window, help line and 10-row log match; no outline; menu name logwindo matches golden log-window-mode-menu.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "Enter in Log Window mode opens the full-screen log with a tab strip",
    "status": "matched",
    "bead": "kuluu-next-0v2r",
-   "evidence": "docs/unverified-retrial-20261112.json; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observations-20261205.json; docs/retrial-ec11-w21-logwindow-chocobo-naming-paired-observations-20261205.json",
+   "evidence": "docs/chat-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2; earlier: docs/unverified-retrial-20261112.json; docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json; docs/log-window-fullscreen-paired-observatio",
    "reason": "Paired 2026-12-05: full log shows lines 11-50 (40 rows) in both; panel top about 8 percent vs 7; compact tab strip above panel; compass and clock hidden; no outline; menu fulllog matches golden. Escape steps back identically.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "chat",
    "scenario": "H toggles healing (kneel) from the world state",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/chat-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2",
+   "identity": "november",
+   "reason": "H toggles player.status 33 then 0 on both clients."
   },
   {
    "family": "chat",

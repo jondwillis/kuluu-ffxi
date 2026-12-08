@@ -1,0 +1,14 @@
+{
+ "name": "chat-nov-h-heal-w429",
+ "specs": [
+  "player.status"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796755215,
+ "ref": {
+  "player.status": 33
+ },
+ "ref_missing": []
+}

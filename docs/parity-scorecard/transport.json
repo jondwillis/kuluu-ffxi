@@ -244,9 +244,9 @@
    "scenario": "/mount Raptor in town produces the area refusal",
    "status": "matched",
    "bead": "kuluu-next-1yjl.11",
-   "identity": "october",
-   "evidence": "docs/action-shorthand-observations.json; November reference corroboration artifacts/survey-c79a/mount/town-refusal.png",
-   "reason": "In the October Bastok Markets pairing with no mount key item, both clients displayed 'That action cannot be used in this area.' A November reference run in Southern San d'Oria reproduced the line. Mounted zone crossing remains open in kuluu-next-f6s0.30.4."
+   "identity": "november",
+   "evidence": "docs/chat-nov-retrial-survey-131d-w429-20261208.json (case mount); ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2, Bastok Markets zone 235",
+   "reason": "Both clients print 'That action cannot be used in this area.' for /mount Raptor in Bastok Markets with no mount key item."
   },
   {
    "family": "transport",
