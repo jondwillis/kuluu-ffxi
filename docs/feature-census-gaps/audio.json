@@ -433,19 +433,37 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: survey-131d-w269 2026-12-07 (docs/event-opcode-witness-paired-survey-131d-w269-20261207.json): 0xD9 paired at zone 102 event 227. Reference concurrency flag goes 0 to 1 with limit 20 within 4 s and holds through the event; Kuluu has no limit state. Different, needs-fix (kuluu-next-f6s0.67.13). Peak concurrent sound count not measured.",
+   "state": "scored 2026-12-08 (survey-131d-w356, docs/audio-sfx-concurrency-0xD9-survey-131d-w356-20261208.json): different, needs-fix (kuluu-next-f6s0.67.13). Reference flag 0 to 1 with limit 20 at +6 s of zone 102 event 227 and held; peak concurrent effects reference 11, Kuluu 4 to 6 (assumed 0.5 to 3 s voices). Cap binding and the d9 01 restore split to a new gap.",
    "basis": "When its operand is 0 the reference raises the sound-effect concurrency limit to 20. Kuluu steps over the opcode. Opcodes: 0xD9.",
-   "reachability": "Fixture event-vm-sfxlimit-ev227-z102; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 4. Waits for the readout kuluu-next-f6s0.67.8. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md.",
-   "scorecard_rows": [],
+   "reachability": "Fixture event-vm-sfxlimit-ev227-z102 (zone 102, bare !cs 227); runsheet section 4 of docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md used event 227 because event 974 in zone 230 holds no 0xD9.",
+   "scorecard_rows": [
+    "audio: Event sound-effect concurrency raise (event opcode 0xD9) lets up to 20 sound effects play at once"
+   ],
    "related_rows": [],
    "evidence": "docs/census/event-vm-opcodes.md; docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md",
    "triage": {
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "feature_id": "audio.event-sound-effect-concurrency-raise-eve-267eca",
-   "needs": "kuluu-next-f6s0.67.8",
-   "blocker_note": "No peak concurrent sound readout exists; it is kuluu-next-f6s0.67.8."
+   "feature_id": "audio.event-sound-effect-concurrency-raise-eve-267eca"
+  },
+  {
+   "family": "audio",
+   "scenario": "Reference limits concurrent sound effects below 20 without opcode 0xD9, and an event can fill the raised limit or release it with the d9 01 form",
+   "owner_bead": "kuluu-next-f6s0.67",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "open: split from the 0xD9 raise gap by survey-131d-w356 2026-12-08. The 0xD9 flag pairs (zone 102 event 227) but the peak there is 11 of 20, so the unraised cap, the effect of the raise at 12 or more voices, and the d9 01 restore at op 915 are unobserved. Next: an event or crowd that plays 20 or more effects at once, with --peak-concurrent on the reference log, before and after the raise.",
+   "basis": "Without the raise the reference limits concurrent sound effects to a default below 20 (value unobserved); opcode 0xD9 operand 1 may restore it. Kuluu has no cap.",
+   "reachability": "Not reached: zone 102 event 227 peaks at 11 voices. Candidates: a crowded zone with many ambient emitters, alternates zone 126 event 66 and zone 153 event 30. Readout: reference_readback.py --se-concurrency and audio-event-log.py --peak-concurrent.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/audio-sfx-concurrency-0xD9-survey-131d-w356-20261208.json",
+   "triage": {
+    "fixture_group": "event-vm-opcodes",
+    "provider": "lsb"
+   },
+   "needs": "kuluu-next-f6s0.67.22"
   }
  ]
 }

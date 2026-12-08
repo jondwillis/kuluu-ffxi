@@ -1,0 +1,34 @@
+{
+ "actor": "survey-131d-w356",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.67.8",
+ "identity": {
+  "reference": "pin 4cb22de1 on instrumented root /Volumes/Kuluu/src/xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline profile), game 30261102_0, readback against build/reference-november",
+  "kuluu": "target/debug/kuluu at main dbf9a195b, run-client.py --sound, private HOME with audio.json master 0.0 bgm false sfx false, RUST_LOG=info,audio=info",
+  "server": "local lock server slot 0 (from trial), characters Surveyref (reference, port 54320) and Surveynat (Kuluu)"
+ },
+ "scenario": "zone 102, bare !cs 227 (lead block, the 0xD9 witness; fixture event-vm-sfxlimit-ev974-z230 holds no 0xD9 so the runsheet section 4 zone 230 event 974 was not used). Reference !cs line at 1796717073784 ms (08:04:33 UTC).",
+ "reference": {
+  "flag_before": "reference_readback.py --se-concurrency: flag 0, raised false, raised_limit 20 (08:03, zone 102 idle, before the line).",
+  "flag_during": "flag 0 at +1 s and +3 s, flag 1 raised true at +6 s, +8 s, +10 s and on 12 later samples to +170 s (the event stayed open; Enter taps every 4 s did not end it).",
+  "peak_concurrent": "audio-event-log.py reference --peak-concurrent --since-ms 1796717073784: peak 11 at 08:05:13.700 to 08:05:14.045 (+39.9 s), 49 voices over the whole log. Pre-event window of the same log (zone-in and login): peak 3.",
+  "limits": "The log holds music opens and 3 unclassified buffers (1, 2, 3). The peak window falls in the Enter-tap phase, so UI or dialogue effects may add to event effects. Peak stays below the limit 20, so the cap was not shown to bind."
+ },
+ "kuluu": {
+  "event": "Event program resolved for zone 102 event 227 (ZoneMasterBlock). 14 'sfx requested' records from line to +10 s (se ids 101006, 28030, 8240 x3 at the same stamp, 223002, 219001, 30028, 109010, 139001), all with volume 0.0 (master 0).",
+  "peak_concurrent": "audio-event-log.py kuluu --peak-concurrent --since-ms 1796717439288 with an assumed voice length: 500 ms peak 4; 1000 ms peak 5; 2000 ms peak 6; 3000 ms peak 6.",
+  "limits": "Kuluu logs no voice end, so the peak depends on the assumed length. Kuluu has no voice cap or concurrency state (kuluu-render/src/audio.rs spawns every request); the peak is the uncapped value. Run 1 with sfx true in audio.json logged every request as muted=true and the tool counted none; the tool reads a request as a voice only when muted is absent, so the private audio.json needs sfx false with master 0.0."
+ },
+ "result": "different: the reference raises its flag to limit 20 at +6 s of the event and holds it; Kuluu has no limit state. Peaks do not tell the cap apart: reference 11, Kuluu 4 to 6 by assumed length, both under 20.",
+ "reason_class": "needs-fix",
+ "bead": "kuluu-next-f6s0.67.13",
+ "unpaired": [
+  "Whether the reference caps concurrent effects below 20 without the raise, and whether an event can drive it over that cap (no event tried reaches 12 or more concurrent effects).",
+  "The d9 01 form at op 915 (restore): the event never reached it; the flag stayed 1 after about 170 s.",
+  "Flag value after the event ends, zone change and disconnect."
+ ],
+ "runsheet_section_4": "Not run as written: event 974 in zone 230 holds no 0xD9 (survey-131d-w245). Alternates zone 126 event 66 and zone 153 event 30 untried.",
+ "tool_notes": "audio-event-log.py kuluu needs ANSI-free input or strips it itself; run-client output carried colour codes and the tool stripped them. reference ran under FFXI_SOUND_LOG with the 3 unclassified buffers listed by the tool.",
+ "artifacts": "build/survey-131d-w356/ (ref.log.keep, kul2.clean.log, ref-peak.json, kul-peak-1000.json; not committed)",
+ "cleanup": "Kuluu stopped by SIGTERM to its PID after /shutdown could not open with the event dialog showing. Reference stopped with reference_stop.py (forced exit; local server released afterwards so no session row remains)."
+}
