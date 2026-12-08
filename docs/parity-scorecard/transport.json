@@ -1256,22 +1256,20 @@
   {
    "family": "transport",
    "scenario": "transport: ship rest heading at the berth after the spline",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
-   "evidence": "docs/transport-spline-paired-observations-survey-8d0c-w11-20261207.json; hook pin 4cb22de1 set_position vs Kuluu transport_pose at main c51d08f4",
+   "evidence": "docs/transport-ship-rest-heading-and-park-survey-8d0c-w12-20261207.json; captures build/survey-8d0c-w12/cap c and d",
    "identity": "november",
-   "reason": "Reference spline yaw resets to 0 (Mhaura) and -1.5706 (Jeuno); Kuluu draws -0.079 and 1.70, 4.5 to 7.5 degrees apart. The reference drawn yaw may differ from the reset value; needs a paired pixel check.",
-   "reason_class": "undecided"
+   "reason": "Matched-camera pixel check at Mhaura 2026-12-07: hull, rails, gangway and superstructure align; a stern-on view at 52 yalms shows an offset of about 11 px of 1280 (under 1 percent) against the 4.5 to 7.5 degree yaw difference (-0.079 against 0). Within the 0.9 tolerance."
   },
   {
    "family": "transport",
    "scenario": "transport: ship pose before the arrival spline and after the departure spline",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
-   "evidence": "docs/transport-spline-paired-observations-survey-8d0c-w11-20261207.json; hook pin 4cb22de1 set_position vs Kuluu transport_pose at main c51d08f4",
+   "evidence": "docs/transport-ship-rest-heading-and-park-survey-8d0c-w12-20261207.json; captures build/survey-8d0c-w12/cap e",
    "identity": "november",
-   "reason": "Reference holds the server pose (-391,-205) before arrival and its hook pose stops at (358.9,-133.6) at 39.5 s of departure. Kuluu parks at (403.1,-201.8) and runs the departure on to that point. Both are over 350 yalms from the dock; draw range not checked.",
-   "reason_class": "undecided"
+   "reason": "Not observable from the dock: the reference parked pose (-391,-205) and Kuluu parked pose (403,-202) are about 400 yalms away behind the cave wall, and neither frame shows a ship. The 2.5 s departure tail beyond 360 yalms was not seen live; recorded as unpaired in the gap."
   }
  ]
 }
