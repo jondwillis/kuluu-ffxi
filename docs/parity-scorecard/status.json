@@ -22,8 +22,8 @@
    "scenario": "Status sidebar while the menu is open",
    "status": "matched",
    "bead": null,
-   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
+   "identity": "november"
   },
   {
    "family": "status",
@@ -38,8 +38,8 @@
    "scenario": "Status > Job Levels page",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
+   "identity": "november"
   },
   {
    "family": "status",

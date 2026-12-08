@@ -1,0 +1,18 @@
+{
+ "name": "menu-nov-l2-abil-r0-w434",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.depth",
+  "menu_stack.top.row"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796755999,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.depth": 3,
+  "menu_stack.top.row": 0
+ },
+ "ref_missing": []
+}

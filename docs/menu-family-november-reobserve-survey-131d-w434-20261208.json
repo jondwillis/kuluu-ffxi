@@ -1,0 +1,34 @@
+{
+ "bead": "kuluu-next-f6s0.83.5",
+ "actor": "survey-131d-w434",
+ "date": "2026-12-08",
+ "identity": {
+  "reference_pin": "4cb22de",
+  "game": "30261102_0",
+  "server": "xi-trial shared, pair sv6ref1114/sv6nat1114 (Surveysixr, Surveysixn), zone Northern San d'Oria"
+ },
+ "method": "pair_drive.py script with both clients logged in; menu_seek for page-2 rows (side kuluu with the Kuluu label, side ref with the reference label); paired capture (reference 1280x720, Kuluu key-drive screenshot) and menu_stack.open golden per row; frames reviewed as side-by-side composites.",
+ "fixture_note": "Both characters are level 10 Warrior / 5 White Mage with the same job list. Both hold a linkshell item.",
+ "menu_seek_first_live_run": "Works for page 2 (Left pages, label readback each key). Defect: the reference reports internal row labels on page 2 (Bazaar is 'Set Bazaar', Macros is 'MacroPalette', page-1 Magic is 'Magic List'), so a single label with side both fails on the reference; use one step per side. menu_seek takes about 12 s a row (26 to 34 presses with readback). The row index of the same row differs between sides (Quests: reference row 1, Kuluu row 13) so compare top.label or title, not row.",
+ "goldens": "docs/trial-goldens/menu-nov-p2-{missions,quests,viewhouse,bazaar,macros,config}-w434.json and menu-nov-l2-abil-{top,r0,r1,r2}-w434.json (menu_stack.open, depth)",
+ "matched": [
+  "Root menu View House: Mog Safe through Mog Wardrobe 8 list and help line, same rows and order (Kuluu lists Mog Wardrobe 6 and 7 as the reference).",
+  "Root menu Bazaar: Set Prices and Edit Comment rows, help 'Select merchandise to put on sale and set its unit price.'",
+  "Root menu Macros: Edit Macro and Edit Equip. Set rows, help 'Edit the user-defined macros in your macro palettes.'",
+  "Config: category list and help 'Adjust in-game settings exclusive to FINAL FANTASY XI.' Kuluu lists a Graphics row after Advanced; the reference has Advanced from the port addon and no Graphics row. The row stays matched as a Kuluu port addition.",
+  "Abilities: Job Traits list (Defense Bonus, Resist Virus), Job Abil. list with Option box and Next timer (Mighty Strikes, Provoke), Weapon Skl. list with Combo and TP box, the six-row root and its help lines.",
+  "Equipment: slot grid, stat block and item list for the Main slot with Storage Options.",
+  "Status: sidebar while the menu is open; Job Levels page with the same twelve job levels."
+ ],
+ "different": [
+  "Missions: the reference opens a category list (Nations, Zilart, Promathia, Aht Urhgan, Altana, Adoulin, Add-ons) with help 'View list of current missions.' Kuluu keeps the row selectable but the help reads 'This command is not available yet.' and no window opens. Row stays missing (kuluu-next-zdd.26).",
+  "Quests: Kuluu now opens a Quests window (Current, Completed, Current, Objective List, Vana'Bout rows) where October it opened none. The reference window groups Current and Completed above a Records of Eminence block with Current 0/30, Objective List, Vana'Bout, and a Sparks, Unity Accolades, Deeds, Number Completed panel. Kuluu has no section headers and no stats panel. Rows move from missing to different (kuluu-next-zdd.26).",
+  "Root menu page memory: closing on page 2 and reopening shows page 1 on the reference and page 2 on Kuluu (kuluu-next-56cb)."
+ ],
+ "not_paired": [
+  "Linkshell empty window: both characters hold a linkshell item. Needs a no-linkshell fixture on both sides.",
+  "Status Craft Skills, Currencies, Currencies 2, Merit Points: the two cursors drifted apart under key mirroring in this run (reference one to three rows ahead), so the pages were not paired. Not scored.",
+  "Magic spell list, Items, Macros editors, Equipment sidebar at level 99, Map, Region Info Besieged, Help Desk rows and the other menus-level-2 rows: not observed in this run.",
+  "Quests-roe rows other than the Quests window root: Current and Completed lists, RoE lists and prompts not observed."
+ ]
+}

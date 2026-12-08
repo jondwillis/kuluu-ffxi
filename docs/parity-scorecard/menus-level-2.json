@@ -23,24 +23,24 @@
    "scenario": "Abilities > Job Traits list",
    "status": "matched",
    "bead": null,
-   "evidence": "Paired frames, survey trials ref-k1 and nat-k1, 2026-11-11 (kuluu-next-zdd.29 comment)",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
    "scenario": "Abilities > Job Abilities list and recast box",
    "status": "matched",
    "bead": null,
-   "evidence": "Paired frames, survey trials ref-k1 and nat-k1, 2026-11-11 (kuluu-next-zdd.29 comment)",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
    "scenario": "Abilities > Weapon Skills list, empty and with Combo",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-n1 and nat-n1, 2026-11-11 (kuluu-next-f6s0.19 comment)",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
@@ -90,8 +90,8 @@
    "scenario": "Equipment: slot item list for an equipped slot",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
@@ -312,8 +312,8 @@
    "scenario": "Abilities: six rows and the Job Traits list with help",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",

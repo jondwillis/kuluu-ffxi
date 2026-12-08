@@ -107,20 +107,20 @@
    "scenario": "Root menu row Missions",
    "status": "missing",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-zdd.26)",
-   "identity": "october",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
+   "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Missions opens the reference category and progress journal. Kuluu displays the root row dimmed and cannot enter the journal."
+   "reason": "Missions opens the reference category list (Nations, Zilart, Promathia, Aht Urhgan, Altana, Adoulin, Add-ons). Kuluu selects the row but shows 'This command is not available yet.' and opens no window."
   },
   {
    "family": "root-menu",
    "scenario": "Root menu row Quests",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-zdd.26",
-   "evidence": "Reference trial ref-aa1, 2026-11-12, with the native dim row seen in nat-z1 (comments on kuluu-next-zdd.26)",
-   "identity": "october",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
+   "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Quests opens the reference Current, Completed and Records of Eminence sections. Kuluu displays the root row dimmed."
+   "reason": "Kuluu now opens a Quests window with Current, Completed, Current, Objective List and Vana'Bout rows. The reference groups Current and Completed above a Records of Eminence block with Current 0/30 and a Sparks, Unity Accolades, Deeds panel. Kuluu has no section headers and no stats panel."
   },
   {
    "family": "root-menu",
@@ -135,16 +135,16 @@
    "scenario": "Root menu row View House: first-level window",
    "status": "matched",
    "bead": null,
-   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
+   "identity": "november"
   },
   {
    "family": "root-menu",
    "scenario": "Root menu row Bazaar",
    "status": "matched",
    "bead": "kuluu-next-rutj",
-   "evidence": "artifacts/parity-survey-e366/g8/n1/p2.png bz1.png; docs/bazaar-observations.md",
-   "identity": "october",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
+   "identity": "november",
    "reason": "Root page 2 Bazaar row is enabled and opens the Bazaar side menu Set Prices / Edit Comment with the observed help text."
   },
   {
@@ -152,8 +152,8 @@
    "scenario": "Root menu row Macros",
    "status": "matched",
    "bead": null,
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
+   "identity": "november"
   },
   {
    "family": "root-menu",
@@ -211,10 +211,12 @@
   {
    "family": "root-menu",
    "scenario": "Commands cursor memory across close, reopen and page change",
-   "status": "matched",
-   "bead": null,
-   "evidence": "Implementer paired trial reference-v86-status and native-v218-status (kuluu-next-9fba close record, commit 734cb88); not re-run by the survey",
-   "identity": "october"
+   "status": "different",
+   "bead": "kuluu-next-56cb",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Closing the menu on page 2 and reopening shows page 1 on the reference and page 2 on Kuluu."
   },
   {
    "family": "root-menu",
