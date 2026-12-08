@@ -58,7 +58,7 @@
    "owner_bead": "kuluu-next-tbel",
    "priority": 3,
    "confidence": "exists",
-   "state": "paired 2026-12-08 survey-131d-w350 on local slot 1 seeded from trial: injected s2c 0x109 (ItemIndex = seller inventory slot 25). Reference prints mode 138 \"Wavebuyer bought a fire crystal.\" (item name blank when index points at an empty slot); Kuluu prints mode null \"Wavebuyer purchased 1x Fire Crystal.\" Row count is not shown in either list. Status different, reason class undecided. Golden docs/trial-goldens/bazaar-other-buyer-0x109-w350.json.",
+   "state": "partial: line paired 2026-12-08 survey-131d-w350 (different, needs-fix kuluu-next-tbel.19; row 'Bazaar: seller sees the other-buyer sale notice (s2c 0x109) in chat'). Unpaired: row lowers or is removed; neither list shows quantity, so stage a 1-unit ware and check the row disappears on both buyers.",
    "basis": "When a different player buys from the bazaar being browsed, the reference prints '<name> bought <item> x<n>.' and lowers the row count or removes the row. Packets: s2c 0x109.",
    "reachability": "Three characters: one seller with an open bazaar and two buyers browsing it.",
    "scorecard_rows": [],
