@@ -2950,10 +2950,10 @@
    "scenario": "Escha Dremi temporary-item menu item rows: item-name colour and item help window above the menu (0xD4 case 3, synthetic provider)",
    "status": "different",
    "reason_class": "needs-fix",
-   "bead": "kuluu-next-yxn4.66",
-   "evidence": "docs/event-item-row-descriptors-dremi-survey-131d-w340-20261208.json (survey-131d-w340, local slot 2, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 b9a8d01ec59b at 183df2f8a; frames build/survey-131d-w340/cap git-ignored). Reference: green item names, icon/name/description help window above the menu on item rows, absent on Nothing/Next/Previous page. Kuluu: same rows, order, prices and paging, plain text, no help window.",
+   "bead": "kuluu-next-yxn4.107",
+   "evidence": "Re-trial survey-131d-w464 2026-12-08 on main d303eee11 (Kuluu sha256 87cbf59630a3, local slot 0, fixture dremi-talk-9700-9704, Surveyref/Surveynat, synthetic provider): item names in item green, help window with icon, name, two description lines and flags above the query on item rows, no help window on Nothing, no wrap at the top, all match the reference. Remaining: help-window item name is white in the reference and pale blue in Kuluu; the three-flag order is Alt, Rare, Ex (overlapping) in the reference and Rare, Alt, Ex (spaced) in Kuluu. Frames build/survey-131d-w464/cap t2_ref and k1_kuluu (git-ignored). Earlier observation: docs/event-item-row-descriptors-dremi-survey-131d-w340-20261208.json (survey-131d-w340, local slot 2, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 b9a8d01ec59b at 183df2f8a; frames build/survey-131d-w340/cap git-ignored). Reference: green item names, icon/name/description help window above the menu on item rows, absent on Nothing/Next/Previous page. Kuluu: same rows, order, prices and paging, plain text, no help window.",
    "identity": "november",
-   "reason": "The reference shows the item preview (colour and help window) for each item row; Kuluu drops it."
+   "reason": "Two small help-window differences remain (name colour, flag order); the rest of the item preview matches."
   }
  ]
 }
