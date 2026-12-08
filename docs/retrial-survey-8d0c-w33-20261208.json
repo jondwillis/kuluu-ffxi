@@ -1,0 +1,31 @@
+{
+ "survey": "survey-8d0c-w33",
+ "date": "2026-12-08",
+ "fixture_group": "config-client-local",
+ "beads": [
+  "kuluu-next-vxne.49",
+  "kuluu-next-vxne.9.5"
+ ],
+ "identity": {
+  "kuluu": "target/debug/kuluu sha256 b5efa4bd6ddae560b0bb38d3354b8d29154b0c043850c4740a6500e23ed92fd6 built 20:26 PST from HEAD 74205f4e, run-client.py --graphics-profile saved, HOME build/survey-8d0c-w33/khome (char 18 auto_disconnect 0 = 10 min), key-drive 59633, agent socket /tmp/kuluu-w33.sock, xi-trial, account sv5nat1114 char 18 Surveyfivn",
+  "reference": "Stored halves reused, none re-run: pin 4cb22de1, game 30261102_0, baseline, Auto-Disconnect 10 min. Event 70: docs/config-client-local-paired-observations-survey-5ef9-w47-20261203.json (patched build, warning at event end + 540 s; a restart that works the same way on the unpatched build is confirmed by docs/config-auto-disconnect-cutscene-survey-8d0c-w31-20261208.json, event 73). Event 615 held open: docs/config-client-local-paired-observations-survey-5ef9-w6-20261203.json scoring[1] (no warning 7.5 min past the unpaused time)."
+ },
+ "trials": [
+  {
+   "id": "event70-restart",
+   "inputs": "Login 04:26 in Port Bastok (236); one chat !exec player:startEvent(70) at 04:27:23Z. No key, click or pad input.",
+   "kuluu": "cutscene session opened 04:27:23.356Z, closed 04:27:26.623Z (ScriptEnded); idle_disconnect warning 04:36:26.671Z = event end + 540.05 s; executing 04:37:26.659Z (+59.99 s); client exited on its own. Without a restart the warning would have come about 04:35:30Z (login-based).",
+   "reference": "warning at event end + 540 s (w47, T0+788.7 s)",
+   "result": "matched"
+  },
+  {
+   "id": "event615-dialog-held",
+   "inputs": "Relaunch 04:38:45Z, !pos -52 -2.5 -9 230 at 04:40:20Z (zoning restarts the period), !exec player:startEvent(615) at 04:41:00Z, then no input.",
+   "kuluu": "input_mode dialog from 04:41:00Z, still dialog at 04:58:30Z (+17.5 min). No idle_disconnect warning or executing line in the log. The unpaused warning time was about 04:49:30Z; the check ran 9 min past it (reference 7.5 min).",
+   "reference": "no warning 7.5 min past the unpaused time (w6 scoring[1])",
+   "result": "matched"
+  }
+ ],
+ "cleanup": "Event 70 client exited itself (auto-disconnect); event 615 client ended with SIGTERM to its recorded PID 83615, confirmed gone. accounts_sessions empty. Char 18 restored by UPDATE to zone 236 prev 100 61.616/8.5/-239 rot 192; char_flags.disconnecting reset to 0 (set by the first run). Char 17 untouched.",
+ "artifacts": "build/survey-8d0c-w33/ (kuluu-event70.log, kuluu-event615.log, before-chars.txt)"
+}

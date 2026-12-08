@@ -1960,12 +1960,11 @@
   {
    "family": "config",
    "scenario": "Auto-Disconnect: an NPC event dialog pauses the idle expiry",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.49",
-   "evidence": "docs/config-client-local-paired-observations-survey-5ef9-w6-20261203.json scoring[1]; event 615 held open: reference no warning 7.5 min past unpaused time, Kuluu warned at T0+540",
+   "evidence": "docs/config-client-local-paired-observations-survey-5ef9-w6-20261203.json scoring[1]; event 615 held open: reference no warning 7.5 min past unpaused time, Kuluu warned at T0+540 | Kuluu re-trial 2026-12-08 (survey-8d0c-w33, HEAD 74205f4e, target/debug/kuluu sha256 b5efa4bd..2fd6, xi-trial char 18, baseline saved profile): event 615 held open 17.5 min, input_mode dialog throughout, no warning 9 min past the unpaused time (04:49:30Z); docs/retrial-survey-8d0c-w33-20261208.json.",
    "identity": "november",
-   "reason": "Kuluu idle_disconnect gates only on stage != InZone, so an open event dialog does not pause the timer.",
-   "reason_class": "needs-fix"
+   "reason": "Both clients give no warning while the event dialog is open: reference 7.5 min past the unpaused time, Kuluu 9 min."
   },
   {
    "family": "config",
@@ -2000,12 +1999,11 @@
   {
    "family": "config",
    "scenario": "Auto-Disconnect: the idle period restarts in full when an event ends without input",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.49",
-   "evidence": "Live paired trial 2026-12-03 (survey-5ef9-w47), reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e868..dd849604; build /Users/jon/src/xi-ref-idlemask commit 74bae67, executable sha256 ac1a9ef7..1c3f), baseline profile, game 30261102_0 in the private namespace artifacts/survey-unch94-filter/namespace (Viewer 1.18.00n vulgar2.dic d0f945de..4e69), xi-trial, reference char Surveyfivr (17, acc 1014), Kuluu char Surveyfivn (18, acc 1015). Config > Global set in the reference UI (Chat Language Filter ON, Auto-Disconnect 10, red underline read back); Kuluu auto_disconnect 0 (10 min) in an isolated HOME client-config.json, saved graphics profile. Kuluu binary: target/debug/kuluu was rebuilt at 15:50 PST (sha256 2a6aab7e..ef73) after the trial client started, so the run-time binary hash is unrecorded. Artifacts artifacts/survey-5ef9-w47/ (trialA.log, trialB.log, agent.events, agentA.events, kuluu.log, kuluu2.log, ref.log) and docs/config-client-local-paired-observations-survey-5ef9-w47-20261203.json. Event 70 in Port Bastok at T0+240 s: reference warning at T0+788.7 s (event end plus 540 s); Kuluu warning at T0+541.5 s and execute at T0+601 s.",
+   "evidence": "Live paired trial 2026-12-03 (survey-5ef9-w47), reference pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 with scripts/reference-patches/idle-activity-dic-mask.patch (sha256 ccd9e868..dd849604; build /Users/jon/src/xi-ref-idlemask commit 74bae67, executable sha256 ac1a9ef7..1c3f), baseline profile, game 30261102_0 in the private namespace artifacts/survey-unch94-filter/namespace (Viewer 1.18.00n vulgar2.dic d0f945de..4e69), xi-trial, reference char Surveyfivr (17, acc 1014), Kuluu char Surveyfivn (18, acc 1015). Config > Global set in the reference UI (Chat Language Filter ON, Auto-Disconnect 10, red underline read back); Kuluu auto_disconnect 0 (10 min) in an isolated HOME client-config.json, saved graphics profile. Kuluu binary: target/debug/kuluu was rebuilt at 15:50 PST (sha256 2a6aab7e..ef73) after the trial client started, so the run-time binary hash is unrecorded. Artifacts artifacts/survey-5ef9-w47/ (trialA.log, trialB.log, agent.events, agentA.events, kuluu.log, kuluu2.log, ref.log) and docs/config-client-local-paired-observations-survey-5ef9-w47-20261203.json. Event 70 in Port Bastok at T0+240 s: reference warning at T0+788.7 s (event end plus 540 s); Kuluu warning at T0+541.5 s and execute at T0+601 s. | Kuluu re-trial 2026-12-08 (survey-8d0c-w33, HEAD 74205f4e, target/debug/kuluu sha256 b5efa4bd..2fd6, xi-trial char 18, baseline saved profile): event 70 ended 04:27:26.62Z, warning 04:36:26.67Z (+540.05 s), executing +59.99 s later; docs/retrial-survey-8d0c-w33-20261208.json.",
    "identity": "november",
-   "reason": "Kuluu keeps counting through the event and never restarts the period; the reference pauses and restarts the full period at event end.",
-   "reason_class": "needs-fix"
+   "reason": "Both clients restart the full 10 min period at event end: reference warning at event end + 540 s (w47), Kuluu +540.05 s."
   },
   {
    "family": "config",
