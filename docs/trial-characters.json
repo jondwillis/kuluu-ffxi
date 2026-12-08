@@ -62,7 +62,9 @@
     {"account": "tp18ref1207", "accid": 1058, "characters": [{"name": "Trialrr", "charid": 74}], "credentials": "tp18-ref-login.json", "side": "reference", "pair": "tp18nat1207", "fixture": "template char 10"},
     {"account": "tp18nat1207", "accid": 1059, "characters": [{"name": "Trialrk", "charid": 75}], "credentials": "tp18-nat-login.json", "side": "kuluu", "pair": "tp18ref1207", "fixture": "template char 10"},
     {"account": "tp19ref1207", "accid": 1060, "characters": [{"name": "Trialsr", "charid": 76}], "credentials": "tp19-ref-login.json", "side": "reference", "pair": "tp19nat1207", "fixture": "template char 10"},
-    {"account": "tp19nat1207", "accid": 1061, "characters": [{"name": "Trialsk", "charid": 77}], "credentials": "tp19-nat-login.json", "side": "kuluu", "pair": "tp19ref1207", "fixture": "template char 10"}
+    {"account": "tp19nat1207", "accid": 1061, "characters": [{"name": "Trialsk", "charid": 77}], "credentials": "tp19-nat-login.json", "side": "kuluu", "pair": "tp19ref1207", "fixture": "template char 10"},
+    {"account": "tp21ref1207", "accid": 1064, "characters": [{"name": "Trialur", "charid": 80}], "credentials": "tp21-ref-login.json", "side": "reference", "pair": "tp21nat1207", "fixture": "template char 10"},
+    {"account": "tp21nat1207", "accid": 1065, "characters": [{"name": "Trialuk", "charid": 81}], "credentials": "tp21-nat-login.json", "side": "kuluu", "pair": "tp21ref1207", "fixture": "template char 10"}
   ],
   "excluded": [
     {"account": "verilight", "accid": 1000, "reason": "No agent credential file; treat as owned by the user."}

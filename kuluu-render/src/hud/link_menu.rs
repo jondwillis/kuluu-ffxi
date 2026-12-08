@@ -83,6 +83,16 @@ pub const ROW_TELL: usize = 0;
 /// Row index of Target.
 pub const ROW_TARGET: usize = 5;
 
+/// The row under the cursor while the Link menu is open.
+pub fn open_row(mode: &InputMode) -> Option<usize> {
+    match mode {
+        InputMode::PassiveCursor(s) if s.chat_expanded => {
+            s.link_menu.map(|cursor| cursor.min(LINK_ROWS.len() - 1))
+        }
+        _ => None,
+    }
+}
+
 /// Whether a line comes from a player who can be the subject of the menu.
 fn is_player_line(line: &ChatLine) -> bool {
     !line.sender.is_empty()
@@ -146,8 +156,6 @@ struct LinkPanel;
 struct LinkSpeaker;
 #[derive(Component)]
 struct LinkRowText(usize);
-#[derive(Component)]
-struct LinkHelp;
 
 /// Draws the Link menu and carries out the Target row. Omitting it leaves
 /// the menu invisible and the Target row without effect.
@@ -175,7 +183,7 @@ fn spawn_link_panel(mut commands: Commands) {
     node.position_type = PositionType::Absolute;
     node.top = space::BELOW_TOP_ROW.val();
     node.right = space::MARGIN.val();
-    node.width = Val::Rem(18.0);
+    node.width = Val::Rem(12.0);
     node.row_gap = Val::Rem(0.3);
     node.display = Display::None;
     commands
@@ -190,11 +198,6 @@ fn spawn_link_panel(mut commands: Commands) {
         ))
         .with_children(|p| {
             p.spawn((
-                Text::new(LINK_TITLE),
-                style::text_font(text_size::BODY.pt()),
-                TextColor(theme::TITLE),
-            ));
-            p.spawn((
                 LinkSpeaker,
                 Text::new(""),
                 style::text_font(text_size::BODY.pt()),
@@ -208,12 +211,6 @@ fn spawn_link_panel(mut commands: Commands) {
                     TextColor(theme::TEXT),
                 ));
             }
-            p.spawn((
-                LinkHelp,
-                Text::new(""),
-                style::text_font(text_size::BODY.pt()),
-                TextColor(theme::MUTED),
-            ));
         });
 }
 
@@ -234,8 +231,7 @@ fn update_link_panel(
         Res<GraphicsSettings>,
     ),
     mut panel: Query<&mut Node, With<LinkPanel>>,
-    mut speaker: Query<&mut Text, (With<LinkSpeaker>, Without<LinkHelp>)>,
-    mut help: Query<&mut Text, (With<LinkHelp>, Without<LinkSpeaker>)>,
+    mut speaker: Query<&mut Text, With<LinkSpeaker>>,
     mut rows: Query<(&LinkRowText, &mut TextColor)>,
 ) {
     let open = match &*mode {
@@ -269,11 +265,6 @@ fn update_link_panel(
     if let Ok(mut text) = speaker.single_mut() {
         if text.0 != name {
             text.0 = name;
-        }
-    }
-    if let Ok(mut text) = help.single_mut() {
-        if text.0 != LINK_ROWS[cursor].help {
-            text.0 = LINK_ROWS[cursor].help.to_string();
         }
     }
     for (row, mut colour) in &mut rows {
