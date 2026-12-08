@@ -62,3 +62,25 @@ Seven pairs have an open census gap owned by the pair Bead. Branches that an exi
 | kuluu-next-f6s0.72.6 | Not filed. The scored gap "items: Full inventory: Treasure Pool result for a winning recipient with no free slot" and its rows cover the pair. |
 
 The [discovery audit](../feature-census-discovery-audit.json) surface `interaction-pairs` lists the 13 later candidates as unresolved with owner kuluu-next-f6s0.72. Disconnect or lag is excluded as platform behaviour.
+
+## Later pairs filed (2026-12-08)
+
+The 13 later candidates each have an open census gap (fixture_group `interaction-pairs`, provider `lsb`). All are reachable on a local LSB server. No pair is trialled, and no scorecard row is added.
+The zone-line branches of the mount and fishing pairs stay with the scored rows named in each gap.
+The lost-job prompt has no known local trigger and stays an unpaired branch of the level-up gap.
+
+| Owner | Census gap |
+|---|---|
+| kuluu-next-56mk.6 | auction: Interaction pair: auction bid result arriving after the screen closes by range or zone |
+| kuluu-next-f6s0.72.16 | equipment: equipment changed during Casting Time or while engaged |
+| kuluu-next-f6s0.72.16 | config: Config menu opened and a setting changed while engaged |
+| kuluu-next-f6s0.72.16 | movement: first-person camera with the main menu open |
+| kuluu-next-f6s0.72.16 | combat: level-up arriving while the main menu or Item list is open |
+| kuluu-next-f6s0.72.17 | world-render: server-pushed weather change while a playable event runs |
+| kuluu-next-f6s0.72.17 | party: party invite prompt arriving during a playable event or a synthesis |
+| kuluu-next-f6s0.72.17 | combat: K.O. arriving at the start of a playable event |
+| kuluu-next-f6s0.72.18 | chat: tell received while the chat line holds a draft or the full-screen log is open |
+| kuluu-next-f6s0.72.18 | quests-roe: party or linkshell line arriving while the Records of Eminence menu is open |
+| kuluu-next-f6s0.72.19 | bazaar: bazaar sale while the seller views their own bazaar and while the seller zones |
+| kuluu-next-f6s0.72.20 | transport: mounted player attacked by a mob |
+| kuluu-next-f6s0.72.20 | craft: main menu or Item list opened while the fishing rod is cast |

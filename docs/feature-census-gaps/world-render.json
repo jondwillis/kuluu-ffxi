@@ -4017,6 +4017,25 @@
    },
    "needs": "kuluu-next-f6s0.66.7",
    "blocker_note": "Recipes for the three unsent ids do not exist yet; Bead kuluu-next-f6s0.66.7 adds them and runs the paired trial."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Interaction pair: server-pushed weather change while a playable event runs (sky timing and restore at event end)",
+   "owner_bead": "kuluu-next-f6s0.72.17",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "basis": "Rows cover event-opcode weather overrides (0x77, 0x78, 0xAE sub 0), not a server weather packet that arrives mid-event.",
+   "reachability": "Reachable now: !cs event on a local LSB slot and a GM weather command during a page.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard"
+   ],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   }
   }
  ]
 }

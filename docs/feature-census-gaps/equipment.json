@@ -88,6 +88,23 @@
    "feature_id": "equipment.lockstyle-or-lockstyleset-with-an-item-t-ca6a62",
    "needs": "kuluu-next-1yjl.79",
    "blocker_note": "Row differs (route B fixture only; route A real refusal not run); fix Bead kuluu-next-1yjl.79 filed."
+  },
+  {
+   "family": "equipment",
+   "scenario": "Interaction pair: equipment changed during Casting Time or while engaged (interrupt, gauge, lines and swap result)",
+   "owner_bead": "kuluu-next-f6s0.72.16",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "basis": "Equipment rows cover swaps at idle; casting and engaged swaps are unobserved.",
+   "reachability": "Reachable now: local LSB slot with a spell and a weak mob.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   }
   }
  ]
 }

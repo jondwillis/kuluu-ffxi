@@ -318,6 +318,23 @@
     "movement: Collision push direction from a wall corner: !pos -1.2 -8.0 -1.3 47 (reference x -0.70)"
    ],
    "evidence": "docs/zone47-fade-push-survey-131d-w127-20261206.json; goldens docs/trial-goldens/zone47-arrival-push-wall-1.7.json and -1.2.json"
+  },
+  {
+   "family": "movement",
+   "scenario": "Interaction pair: first-person camera with the main menu open (camera mode, turn input and mode after the menu closes)",
+   "owner_bead": "kuluu-next-f6s0.72.16",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "basis": "First-person camera rows cover turning and camera motion with no menu open.",
+   "reachability": "Reachable now: local LSB slot; first-person then the menu key.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   }
   }
  ]
 }

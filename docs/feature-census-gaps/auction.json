@@ -108,6 +108,23 @@
     "auction: Auction Sell with only unsellable items: row brightness",
     "auction: Auction Sell and Sales Status: detail card grouping"
    ]
+  },
+  {
+   "family": "auction",
+   "scenario": "Interaction pair: auction bid result arriving after the screen closes by range or zone (chat line count and no reopened screen)",
+   "owner_bead": "kuluu-next-56mk.6",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "basis": "Kuluu prints AuctionBidResult whatever the screen state and resets the auction screen on close; the reference result line after a close is unobserved.",
+   "reachability": "Reachable now on a local LSB slot: send a bid (Yes on the bid question), then walk out of range or zone with a GM command before the result arrives.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   }
   }
  ]
 }

@@ -75,6 +75,25 @@
     "provider": "lsb"
    },
    "feature_id": "bazaar.two-buyers-browse-one-bazaar-the-other-b-74f369"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Interaction pair: bazaar sale while the seller views their own bazaar and while the seller zones (list refresh, gil and sale line)",
+   "owner_bead": "kuluu-next-f6s0.72.19",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "basis": "The sale notice row is scored with the seller idle; viewing and zoning branches are not.",
+   "reachability": "Reachable now: two slots on the local LSB server.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "bazaar: Bazaar: seller sees the other-buyer sale notice (s2c 0x109) in chat"
+   ],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   }
   }
  ]
 }
