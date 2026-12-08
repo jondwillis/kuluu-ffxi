@@ -100,6 +100,14 @@ class Levels(unittest.TestCase):
         level = rm.menu_levels(reply(window("menuwind", cursor=2, list=lst)), PIN)[0]
         self.assertEqual(level["row"], 1)
 
+    def test_link_menu_reads_title_row_and_length_over_the_full_log(self):
+        # Observed live 2026-12-08 (kuluu-next-0v2r.5): window charlnk above fulllog, cursor 1 on 9 rows.
+        full = window("fulllog", cursor=1, length=1, flags=131074)
+        link = window("charlnk", cursor=4, length=9, flags=524290)
+        levels = rm.menu_levels(reply(full, link), PIN)
+        self.assertEqual([lv["title"] for lv in levels], ["fulllog", "charlnk"])
+        self.assertEqual((levels[1]["row"], levels[1]["length"]), (3, 9))
+
     def test_empty_lua_table_is_no_window(self):
         self.assertEqual(rm.menu_levels({"sig": SIG, "windows": {}}, PIN), [])
 

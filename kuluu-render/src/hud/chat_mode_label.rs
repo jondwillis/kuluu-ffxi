@@ -12,9 +12,9 @@ use kuluu_snapshot::ChatChannel;
 use crate::graphics_settings::{ChatLayout, GraphicsSettings};
 use crate::hud::chat_log_settings::{is_multi_window, LogWindow};
 use crate::hud::chat_panel::{ChatKind, ChatPanel};
+use crate::hud::chrome::PanelChrome;
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::menu_navigation::MenuRoute;
-use crate::hud::chrome::PanelChrome;
 use crate::hud::style;
 use crate::hud::typography::CatalogueItalic;
 use crate::hud::world_commands::{WorldChatMode, CHAT_MODES};
@@ -252,6 +252,7 @@ fn label_target(
 fn update_chat_mode_label(
     mode: Option<Res<DefaultChatMode>>,
     graphics: Option<Res<GraphicsSettings>>,
+    view: Option<Res<crate::hud::log_view::LogViewMode>>,
     panels: Query<(
         &ChatPanel,
         &Node,
@@ -285,9 +286,13 @@ fn update_chat_mode_label(
                 )
             })
     };
+    // The reference full-screen log carries no mode label (r2-fulllog).
+    let full_screen =
+        view.is_some_and(|view| *view == crate::hud::log_view::LogViewMode::FullScreen);
     for (holder, mut node, mut visibility) in &mut holders {
-        let Some((left, top)) =
-            label_target(holder.0, layout, mode).and_then(|(kind, _)| origin(kind))
+        let Some((left, top)) = label_target(holder.0, layout, mode)
+            .and_then(|(kind, _)| origin(kind))
+            .filter(|_| !full_screen)
         else {
             visibility.set_if_neq(Visibility::Hidden);
             continue;

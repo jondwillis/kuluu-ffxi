@@ -1015,6 +1015,9 @@ pub struct PassiveCursorState {
     /// `full_log_cursor`. Escape closes it and keeps the line cursor.
     pub link_menu: Option<usize>,
 
+    /// The Link menu's last cursor row. The reference reopens the menu on it.
+    pub link_row: usize,
+
     /// A Link row the key handler chose that the Link menu owner carries out.
     pub link_action: Option<LinkAction>,
 }
@@ -1034,6 +1037,7 @@ impl PassiveCursorState {
             full_log_tab: 0,
             full_log_cursor: 0,
             link_menu: None,
+            link_row: 0,
             link_action: None,
         }
     }
@@ -1046,6 +1050,7 @@ impl PassiveCursorState {
             full_log_tab: 0,
             full_log_cursor: 0,
             link_menu: None,
+            link_row: 0,
             link_action: None,
         }
     }

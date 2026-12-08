@@ -1,0 +1,24 @@
+{
+ "name": "link-menu-open",
+ "specs": [
+  "menu_stack.depth",
+  "menu_stack.top.title",
+  "menu_stack.top.row",
+  "menu_stack.top.length",
+  "menu_stack.levels[0].title",
+  "menu_stack.levels[0].length"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "kuluu-next-0v2r.5 g9: F Enter Up Enter on a partner Say line; ref cursor realigned to row 0 by readback loop",
+ "recorded_at": 1796698365,
+ "ref": {
+  "menu_stack.depth": 2,
+  "menu_stack.top.title": "charlnk",
+  "menu_stack.top.row": 0,
+  "menu_stack.top.length": 9,
+  "menu_stack.levels[0].title": "fulllog",
+  "menu_stack.levels[0].length": 1
+ },
+ "ref_missing": []
+}
