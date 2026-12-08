@@ -1,0 +1,128 @@
+{
+ "bead": "kuluu-next-f6s0.85",
+ "worker": "survey-8d0c-w62",
+ "bucket": 0,
+ "date": "2026-12-08",
+ "account_pair": "sv5ref1114/sv5nat1114",
+ "done": [
+  {
+   "alias": "macro",
+   "result": "repro",
+   "note": "Macro menu, book list (20 books) and book Options paired 2026-12-08: rows and order match; Options box overlaps the Book list in Kuluu (reference: left of it). Reproduces needs-fix kuluu-next-ucg3.21."
+  },
+  {
+   "alias": "mcrbedit",
+   "result": "repro",
+   "note": "Book Options (Confirm, Change Name, Copy, Paste dim, Delete) paired: rows match; placement over the list reproduces kuluu-next-ucg3.21."
+  },
+  {
+   "alias": "mcr1edit",
+   "result": "pass",
+   "note": "Edit grid paired: two rows of ten slots, title Macro Set Book01 (#1), Options box Button Edit, Copy, Paste, Delete: rows, order and placement match."
+  },
+  {
+   "alias": "mcr2edit",
+   "result": "pass",
+   "note": "Edit grid second row (Alt 1-0) paired with mcr1edit: matches."
+  },
+  {
+   "alias": "mcres20",
+   "result": "pass",
+   "note": "Edit Equip. Set list paired: Set001-Set020, same order and placement."
+  },
+  {
+   "alias": "mcresmn",
+   "result": "repro",
+   "note": "Set Options (Edit, Change Name, Copy, Paste dim, Delete, Use Current, Equip, Style Lock) paired: rows match; Kuluu box overlaps the Set list (reference: left of it). Reproduces kuluu-next-ucg3.21."
+  },
+  {
+   "alias": "iteminfo",
+   "result": "pass",
+   "note": "Items list and 4-line armor card (Hume M boots) paired: rows, order and placement match."
+  },
+  {
+   "alias": "item4inf",
+   "result": "pass",
+   "note": "4-line card (Hume M boots) paired: matches."
+  },
+  {
+   "alias": "netstat",
+   "result": "repro",
+   "note": "Network indicator in the HUD paired: both show the S/R readout and percentage; Kuluu has no Network title and uses green arrows. Reproduces the recorded different row."
+  },
+  {
+   "alias": "netbar",
+   "result": "repro",
+   "note": "Same observation as netstat."
+  }
+ ],
+ "not_yet_run": [
+  "mcr1pall",
+  "mcr2pall",
+  "item8inf",
+  "item7inf",
+  "item6inf",
+  "item9inf",
+  "item10in",
+  "item11in",
+  "item12in",
+  "mcr1long",
+  "mcr2long",
+  "mcr1edlo",
+  "mcr2edlo",
+  "mcresed",
+  "itemxinf",
+  "itemx4in",
+  "itemx5in",
+  "itemx6in",
+  "itemx7in",
+  "itemx8in",
+  "itemx9in",
+  "itemx10i",
+  "itemx11i",
+  "itemx12i",
+  "itemyinf",
+  "rmlo2",
+  "rmlo1",
+  "plnt1",
+  "plnt2",
+  "plnt3",
+  "plnt4",
+  "plnt5",
+  "plnt6",
+  "mogdoor",
+  "mogext",
+  "rmlo4",
+  "bankmenu",
+  "itmstora",
+  "searchra",
+  "searchle",
+  "searchna",
+  "arealist",
+  "scsibori",
+  "scoption",
+  "sccompar",
+  "sccomite",
+  "sccomls",
+  "scmlev",
+  "gaugewin",
+  "netwait",
+  "cnttime",
+  "alarm",
+  "holdtime"
+ ],
+ "summary": {
+  "done": 10,
+  "pass": 5,
+  "repro": 5,
+  "fail": 0,
+  "unreachable": 0
+ },
+ "notes": [
+  "Reference menu: page 2 holds Macros (press Left from the first page, then Down 5); menu-seek and menu-goto do not reach it on the reference side.",
+  "Reference needs --reference-root reference/xi-on-anything on this host.",
+  "Item inventory of chars 17/18 is full (30/30); item cards of 7-12 lines need char_storage inventory raised offline then !additem of Mpaca or Inyanga items (itemId 23758, 25806).",
+  "Incidental: Kuluu Config menu lists a Graphics row below Advanced that the reference page lacks (14 rows against 15).",
+  "Fixture: no DB change made; chars 17 and 18 verified equal to prior state (build/survey-8d0c-w62/prior_summary.txt)."
+ ]
+}
