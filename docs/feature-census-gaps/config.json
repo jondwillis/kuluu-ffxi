@@ -2445,7 +2445,8 @@
     "fixture_group": "mouse-pointer",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes"
-   }
+   },
+   "needs": "kuluu-next-vxne.57"
   },
   {
    "family": "config",
