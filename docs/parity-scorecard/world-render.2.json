@@ -8470,6 +8470,46 @@
    "reason": "Twice, the reference ended within 4 s of the inject with SIGBUS at a 0x5a-filled pointer: the handler writes the chunk through a buffer that only the unreachable c2s 0x08C request path sets. Kuluu ignores the packet and keeps running. A crash on an unsolicited packet LSB and the original request path never send is a defect Kuluu should not copy.",
    "reason_class": "intentional",
    "intent": "reference-defect"
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster closer view: camera eye standoff (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M great sword 0x6042, w51)",
+   "status": "matched",
+   "evidence": "docs/monster-family-closer-view-survey-8d0c-w51-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 launched with FFXI_MOTIONLOG, Kuluu build/survey-8d0c-w51/kuluu sha256 2a13d95b (copy of the w49 build) saved profile, survey-8d0c-w51 2026-12-08, frames scripts/pair_drive.py capture",
+   "reason": "Motion log (reference): player (-180,30.03,-314), eye (-184,27.39,-314), standoff 4.00 yalms horizontal, eye 2.64 above and look point 1.14 above the player. Kuluu chase_distance 4.0 (clamp 3..6). The standoff already matches at zone-in, so no standoff difference exists to score. Wheel changes only focal length in the reference (eye stayed at 4.00 through 18 notches in and 30 out)."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster closer view: framing at zone-in zoom (mob 3 yalms ahead, 2 yalms off axis) (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M great sword 0x6042, w51)",
+   "status": "different",
+   "evidence": "docs/monster-family-closer-view-survey-8d0c-w51-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 launched with FFXI_MOTIONLOG, Kuluu build/survey-8d0c-w51/kuluu sha256 2a13d95b (copy of the w49 build) saved profile, survey-8d0c-w51 2026-12-08, frames scripts/pair_drive.py capture",
+   "reason": "Same view, same standoff, mob and player placed alike (!pos -178 30 -311). Reference player is about 173 px tall on a 720 px frame and the mob 150 px; Kuluu player about 243 px and mob 210 px, a ratio near 1.40, close to focal 350 over 242. With the reference zoom at its far limit (30 notches out on both clients) the two frames agree (player 175 px vs 175 px, mob same side and spacing). The reference zone-in zoom on this launch is not 350 while Kuluu always resets to 350 (kuluu-next-ray3, kuluu-next-f7rd). Focal in the reference was inferred from frame proportions, not read from the projection.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-ray3"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster closer view: great sword visibility at the far-limit zoom (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M great sword 0x6042, w51)",
+   "status": "matched",
+   "evidence": "docs/monster-family-closer-view-survey-8d0c-w51-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 launched with FFXI_MOTIONLOG, Kuluu build/survey-8d0c-w51/kuluu sha256 2a13d95b (copy of the w49 build) saved profile, survey-8d0c-w51 2026-12-08, frames scripts/pair_drive.py capture",
+   "reason": "With both clients at the far zoom and the same view, the mob shows white gloved hands, dark body and no blade, hilt or sheath in the reference and in Kuluu. Framing, mob position, nameplate placement and player spacing match within tolerance. Neither client draws a weapon."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster closer view: great sword visibility after 18 wheel notches in (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M great sword 0x6042, w51)",
+   "status": "matched",
+   "evidence": "docs/monster-family-closer-view-survey-8d0c-w51-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 launched with FFXI_MOTIONLOG, Kuluu build/survey-8d0c-w51/kuluu sha256 2a13d95b (copy of the w49 build) saved profile, survey-8d0c-w51 2026-12-08, frames scripts/pair_drive.py capture",
+   "reason": "After 18 notches in on both clients (eye standoff unchanged at 4.00) the mob is at the frame edge or partly overlapped by the other client's character; the visible hands of the mob are white gloves in both and no blade is drawn. At the nearer offset (!pos -177 30 -313) the Kuluu frame shows one small white wedge at the mob hip (about 700,480) that the reference frame does not show at that spot; it is a sliver of the white hand gear or a cuff and is not read as a weapon. Matched on weapon absence; the framing difference at the zoom itself is covered by the zone-in zoom row."
   }
  ]
 }
