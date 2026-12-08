@@ -1,0 +1,40 @@
+{
+ "worker": "survey-131d-w340",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-yxn4.106",
+ "host": "MacBookPro, local lock server slot 2 (ports 57451,57450,57021,57022), fixture dremi-talk-9700-9704 (synthetic provider overlay, not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pinned baseline via run-reference.py, game 30261102_0, control port 54733",
+  "kuluu": "build/survey-131d-w340/kuluu-bin copy of target/debug/kuluu (sha256 b9a8d01ec59b, main 183df2f8a), --menu-profile baseline, key-drive 54734",
+  "pair": "Surveyfour (reference, charid 15) and Surveyfoun (Kuluu, charid 16), staged at zone 289 (-10,-34,-457) by synthetic_provider place"
+ },
+ "route": "The Zurim 9512 vendor is not reachable: the local image sends the busy event 9510 (p36). The Escha temporary-item menu (Dremi, vsScen 11, QUERY 7604) is an item-aware 0xD4 case 2 menu whose rows get item ids from 0xD4 case 3 (docs/escha-vorseal-research-20261202.md row 9). It is the same row mechanism, so it is the observation route.",
+ "inputs": "!exec player:setLocalVar('vsScen', 11) on each client; target Dremi (reference: reference_target.py --name Dremi; Kuluu: /targetnpc facing Dremi from the far side of Register of Deeds); Enter through the intro (about 8 Enter), Enter on the greeting; Down x7 to 'Receive temporary items.'; Enter; Down through the rows, Enter on 'Next page.', Down to the end of page 2.",
+ "reference_observation": {
+  "menu": "Bottom-left query window 'Which would you like? (200000 silt)' shows three rows at a time with a scrollbar. Row 0 is 'Nothing.' in white. Each item row reads '<item name>: <price> silt.' with the item name in green (item link colour) and the price in white. Cursor stops at the ends (no wrap): Up x18 from the page-2 end returns to 'Nothing.'.",
+  "item_help_window": "While the cursor rests on an item row, a second window sits directly above the query window with the item icon, the item name, a two-line item description (for example 'Bottle of gnostic's drink / This medicine temporarily grants the effect of Pax.', 'Scroll of Instant Raise / The white magic spell Raise is inscribed on this parchment.', 'Lucid potion I / This potion instantly restores a moderate amount of HP.') and two small flag badges at the right (for example Rare and Ex). The help window is absent on 'Nothing.', 'Next page.' and 'Previous page.'. This is the visible effect of the 0xD4 case 3 item id on a row.",
+  "paging": "Page 1: Nothing, items 1 to 16 (Scroll of Instant Raise 30, Daedalus wing 150, ... Bottle of champion's drink 90, monarch's 90, gnostic's 90, cleric's 900, sprinter's 90), then 'Next page.' with no 'Previous page.'. Page 2 (after Enter on 'Next page.'): Nothing, Lucid potion I 30, Lucid potion II 180, ... Bottle of Moneta's tonic 600, steadfast tonic 600, 'Previous page.', 'Next page.'. The cursor starts on 'Nothing.' after a page change.",
+  "frames": "build/survey-131d-w340/cap r14_ref.png (help window), r16, r17, p2a, p2b, p2end, p2end1, rf_ref.png, montage1 to montage3 (git-ignored)"
+ },
+ "kuluu_observation": {
+  "menu": "Same query title, same rows, same order, same prices, same 'Next page.' row and same page 2 start (Nothing, Lucid potion I 30, Lucid potion II 180). Item names are drawn in plain white text like the rest of the row.",
+  "item_help_window": "None. No icon, name, description or badges appear above the menu on any item row.",
+  "frames": "build/survey-131d-w340/cap kt4_kuluu.png, kt5, kr14, kr17, kp2, montage4.png (git-ignored)"
+ },
+ "difference": "Kuluu lacks the item-name colour and the item help window for item-carrying 0xD4 case 3 rows. Row text, order, prices and paging match.",
+ "golden": "docs/trial-goldens/menu-event-item-rows-dremi-temp-w340.json (reference menu_stack.depth 1 and top.title query; Kuluu menu_stack is not exposed for event queries, so the golden's deciding evidence is the frames above)",
+ "raw_event_bytes": "Not captured. The reference menu reader (reference_menu.py) fails on this build (runtime.json missing), so the case 3 descriptor bytes were not read. Static spec stays docs/domain-invasion-research-20261202.md and docs/escha-vorseal-research-20261202.md (case 3 is a 6-byte instruction that loads the row item id).",
+ "reason_class": "needs-fix",
+ "reason": "Item colour and the item description window are information the reference shows for each item row; the rows lose the item preview without them.",
+ "not_observed": [
+  "Zurim 9512 vendor, tier menu and 16-row item paging with the Spend N pt. confirm: the gate is unidentified (p36); unpaired.",
+  "Hover help for rows on page 3 (47 items); only pages 1 and 2 were stepped.",
+  "Raw 0xD4 case 3 bytes."
+ ],
+ "incidents": [
+  "!pos with a fourth argument takes a zone id, not a heading; the Kuluu character was sent to zones 192 and 64 for a moment and returned with !pos -10 -34 -457 289.",
+  "A zone reload clears vsScen; the setLocalVar was re-sent.",
+  "Reference ignored /shutdown (socket closed, wrapper process left); ended with kill of PID 55425 only."
+ ],
+ "cleanup": "Both clients gone, local slot 2 released with database reset, account, reference-port and host reservation leases released."
+}
