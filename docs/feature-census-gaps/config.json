@@ -2435,7 +2435,7 @@
    "existing_row": null,
    "residual_of": "config: Screen Edge Panning eye-unit pitch rates and focus-return resume",
    "reachability": "Client-local; injected pointer motion at the window edges with the camera in first-person view, as in kuluu-next-vxne.33.",
-   "state": "open: census audit survey-131d-w413 2026-12-08 filed this branch from the parent state.",
+   "state": "open: blocked 2026-12-08 (survey-131d-w414) by kuluu-next-vxne.57. A stuck screencaptureui overlay (pid 48914, layer 24, full screen) makes pointer_window refuse every move on MacBookPro. CGEventPostToPid and Kuluu key-drive cursor input do not pan either client. Needs the overlay dismissed, then four edges in first person on both clients.",
    "evidence": "Parent gap state.",
    "triage": {
     "fixture_group": "mouse-pointer",
@@ -2453,13 +2453,35 @@
    "existing_row": "root-menu: Commands cursor memory across close, reopen and page change",
    "residual_of": "config: Screen Edge Panning eye-unit pitch rates and focus-return resume",
    "reachability": "Client-local; any character next to a zone line, or a GM !zone.",
-   "state": "open: census audit survey-131d-w413 2026-12-08 filed this branch from the parent state; neither client has a recorded reopen after zoning.",
-   "evidence": "Parent gap state.",
+   "state": "scored 2026-12-08 (survey-131d-w414): GM !zone 234 to 109, page 2 row 3 and page 2 row 0 before close. Reference reopens on page 1 with the same row index; Kuluu keeps the last page and row. Different, needs-fix kuluu-next-vxne.56. Zone-line crossing on foot filed as a residual.",
+   "evidence": "build/survey-131d-w414/cap/z1_ref.png; docs/trial-goldens/commands-cursor-after-zone-page2-row3-w414.json; docs/trial-goldens/commands-cursor-after-zone-page2-row0-w414.json",
    "triage": {
     "fixture_group": "solo-gm-menus",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes",
     "staging": "Open Commands, move to page 2 row 3, close, zone, reopen; read menu_stack in both clients."
+   },
+   "scorecard_rows": [
+    "root-menu: Commands menu cursor page and row after a zone change"
+   ]
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.55",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Commands menu cursor page and row after crossing a zone line on foot",
+   "basis": "Residual of 'Commands menu cursor page and row after a zone change' (scored survey-131d-w414 2026-12-08, GM !zone only): the reference resets Commands to page 1 and keeps the row index; Kuluu keeps the page. A walked zone line is a different event path.",
+   "existing_row": "root-menu: Commands menu cursor page and row after a zone change",
+   "residual_of": "config: Commands menu cursor page and row after a zone change",
+   "reachability": "Client-local; a character next to a zone line, for example Bastok Mines to Pashhow or another line on a local server.",
+   "state": "open: filed by survey-131d-w414 2026-12-08; only GM !zone is paired.",
+   "evidence": "Parent gap state.",
+   "triage": {
+    "fixture_group": "solo-gm-menus",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Place both characters beside a zone line, open Commands on page 2 row 3, close, walk across, reopen; read menu_stack in both clients."
    }
   }
  ]

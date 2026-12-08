@@ -1,0 +1,16 @@
+{
+ "name": "commands-cursor-after-zone-page2-row3-w414",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.top.label"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796750084,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.top.label": "Items"
+ },
+ "ref_missing": []
+}

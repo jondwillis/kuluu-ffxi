@@ -265,6 +265,16 @@
    "reason_class": "needs-fix",
    "reason": "All 17 tested Alt chords reached the same reference menu, draft, healing or camera state as the corresponding Ctrl chord. Kuluu showed none of those destinations.",
    "identity": "november"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Commands menu cursor page and row after a zone change",
+   "status": "different",
+   "bead": "kuluu-next-vxne.56",
+   "evidence": "Paired GM !zone 234 to 109 on local server slot 1, survey-131d-w414 2026-12-08: page 2 row 3 and page 2 row 0 before close; menu_stack compare and goldens docs/trial-goldens/commands-cursor-after-zone-page2-row3-w414.json and commands-cursor-after-zone-page2-row0-w414.json; frame build/survey-131d-w414/cap/z1_ref.png. Reference pin 4cb22de, game 30261102_0, baseline; Kuluu binary sha256 6f205f77ef3faf1617f140f06b7eac87eb23f8f92af8b3561767abc22a138131.",
+   "reason_class": "needs-fix",
+   "reason": "The reference reopens Commands on page 1 with the same row index (Items after row 3, Status after row 0). Kuluu reopens on the last page and row (View House, Missions). Zone-line crossing on foot is not paired.",
+   "identity": "november"
   }
  ]
 }
