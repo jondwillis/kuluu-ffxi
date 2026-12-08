@@ -48,6 +48,9 @@ pub struct DialogFrame {
     /// For a map query, the map marker of each shown row, `None` for a row
     /// without one. Empty for other frames.
     pub map_rows: Vec<Option<crate::vm::MapMarkerRef>>,
+    /// For an item-aware query, the item of each shown row, `None` for a row
+    /// without one. Empty when no shown row has an item.
+    pub item_rows: Vec<Option<u16>>,
     /// Counts the selections this event has opened, from 1. A script can
     /// open the same question again; the count tells the two apart. Zero for
     /// a frame with no choices.
@@ -490,6 +493,7 @@ impl DialogRunner {
                     default_choice: 0,
                     choice_ids: Vec::new(),
                     map_rows: Vec::new(),
+                    item_rows: Vec::new(),
                     query_serial: 0,
                     string_slots: string_slots.clone(),
                 }
@@ -519,6 +523,7 @@ impl DialogRunner {
                         default_choice: 0,
                         choice_ids: Vec::new(),
                         map_rows: Vec::new(),
+                        item_rows: Vec::new(),
                         query_serial: 0,
                         string_slots,
                     });
@@ -550,6 +555,17 @@ impl DialogRunner {
                     } else {
                         Vec::new()
                     };
+                    let item_of = |id: &u32| {
+                        c.item_rows
+                            .iter()
+                            .find(|(row, _)| u32::from(*row) == *id)
+                            .map(|(_, item)| *item)
+                    };
+                    let item_rows = if shown.iter().any(|(id, _)| item_of(id).is_some()) {
+                        shown.iter().map(|(id, _)| item_of(id)).collect()
+                    } else {
+                        Vec::new()
+                    };
                     let (choice_ids, choices) = shown.into_iter().unzip();
                     // A selection that is still open reports itself again
                     // on each run; only a newly opened one counts.
@@ -569,6 +585,7 @@ impl DialogRunner {
                         default_choice,
                         choice_ids,
                         map_rows,
+                        item_rows,
                         query_serial,
                         string_slots,
                     };
@@ -1050,6 +1067,25 @@ mod tests {
         assert!(frame.map_rows.is_empty());
         r.advance(Some(1), &strings);
         assert_eq!(r.vm.work_zone(0), 2);
+    }
+
+    /// 0xD4 case 3 gives option C its item. The item-aware query (case 2)
+    /// hides B, and the item follows C to the second shown row.
+    #[test]
+    fn an_item_row_keeps_its_item_on_the_shown_row() {
+        let strings = strings_with(&[b"Choose?\x0bA\x07B\x07C\x00"]);
+        let data = vec![
+            0xD4, 0x03, 0x02, 0x80, 0x03, 0x80, // slot #2 gets item #3
+            0xD4, 0x02, 0x00, 0x80, 0x01, 0x80, 0x04, 0x80, OP_END,
+        ];
+        let block = one_event_block(data, vec![0, 0, 2, 4181, 0b010]);
+        let mut r = DialogRunner::start(&block, 1, 0, vec![]).unwrap();
+        let DialogStep::Frame(frame) = r.advance(None, &strings) else {
+            panic!("the query should be a frame");
+        };
+        assert_eq!(frame.choices, ["A", "C"]);
+        assert_eq!(frame.item_rows, [None, Some(4181)]);
+        assert!(frame.map_rows.is_empty());
     }
 
     /// Entry zero runs before the selected event on the same actor context.

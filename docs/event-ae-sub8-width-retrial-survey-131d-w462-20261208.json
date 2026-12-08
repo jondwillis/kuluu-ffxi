@@ -1,0 +1,14 @@
+{
+ "name": "event-ae-sub8-width-retrial-survey-131d-w462-20261208",
+ "bead": "kuluu-next-f6s0.67.27",
+ "scope": "Empyreal Paradox (zone 290) event 100 via !cs 100 on local lock server slot 0; reference pin 4cb22de1 baseline; Kuluu target/debug/kuluu built from main 7c8945e03, baseline menu profile; survey-131d-w462 2026-12-08 (synthetic provider baseline database, not LSB-produced behaviour)",
+ "kuluu": {
+  "log": "cutscene session opened 22:35:52.285; closed exit=ScriptEnded 22:35:57.592 (5.3 s); no 'ran past end' line; waiting pointers 404,371,404,229,232,253,255,286 (229 is the first waiting step after offset 226, so 214, 220 and 226 were passed in one VM tick; the old build landed at 224); player.status 0 after the event"
+ },
+ "reference": {
+  "status_poll_after_cs_100": "status 0 for 5 s, 4 at about +6 s, 0 from +7 s to +14 s (event ended)",
+  "note": "w452 reference status 0 at +83 s"
+ },
+ "compare": "pair_drive compare --path player.status: match (ref 0, Kuluu 0), golden docs/trial-goldens/npc-event-ae-sub8-z290-ev100-end-w452.json",
+ "result": "matched"
+}

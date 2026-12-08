@@ -31,8 +31,8 @@
    "scenario": "Lock-on forward input steers to target",
    "status": "matched",
    "bead": null,
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "identity": "october"
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w460-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w460 2026-12-08 local slot 1 (October evidence superseded)",
+   "identity": "november"
   },
   {
    "family": "combat",
@@ -292,12 +292,10 @@
   {
    "family": "combat",
    "scenario": "First person: an actor standing at the camera is drawn see-through",
-   "status": "different",
-   "bead": "kuluu-next-uz2z",
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "reason_class": "needs-fix",
-   "reason": "In first person the reference draws another actor at the camera see-through; Kuluu draws the head solid and hides the scene.",
-   "identity": "october"
+   "status": "matched",
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w460-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w460 2026-12-08 local slot 1 (October evidence superseded)",
+   "identity": "november",
+   "note": "At the same-spot pose (other player at the camera) both clients draw the head solid. See-through fade is scored in camera.json near-camera rows; kuluu-next-uz2z stays open for the closer-range case."
   },
   {
    "family": "combat",

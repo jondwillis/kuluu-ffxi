@@ -1374,6 +1374,11 @@ pub struct DialogState {
     /// for other frames.
     #[serde(default)]
     pub map_rows: Vec<Option<EventMapMarker>>,
+    /// For an item-aware event query, the item of each choice row; `None`
+    /// for a row without one. The viewer describes the item under the cursor.
+    /// Empty when no row has an item.
+    #[serde(default)]
+    pub item_rows: Vec<Option<u16>>,
     /// Counts the selections the event script has opened. A script can open
     /// the same question again, and the viewer then starts on the authored
     /// row. Zero for frames no event script authored.

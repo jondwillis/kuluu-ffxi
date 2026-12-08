@@ -1,0 +1,23 @@
+{
+ "schema_version": 1,
+ "worker": "survey-131d-w460",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.83.6",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, control port 54460, account jwref1102 char Shadecheck",
+  "kuluu": "target/debug/kuluu sha256 40ea89e5f691, minimal-ui fps cap 15, baseline menu profile, Standard keybinds (h locks), account jwnat1102 char Shadenative",
+  "server": "ephemeral local slot 1 on MacBookPro; Bastok Mines, both players at x 100..104 y -77.4, Proud Beard NPC (17735795) at x 94.2"
+ },
+ "cases": [
+  {
+   "row": "combat: Lock-on forward input steers to target",
+   "result": "Both clients targeted Proud Beard (Kuluu Tab, reference control target) and locked (Kuluu h: world_input lock_on.locked true, target_id 17735795; reference /lockon: Target window shows the red Locked label). Both were then set to face away from the NPC (heading 0, x 104) and numpad8 was held 1.5 s. Locked: reference ended x 97.620 heading -3.140, Kuluu x 97.616 heading 128, so both turned 180 degrees to the NPC and walked 6.4 yalms toward it. Unlocked baseline (heading 0, x 104): reference x 111.835, Kuluu x 111.699, both walked straight away. Reference has no lock-state readback on the control port (target.index reads a stale value), so the reference lock was read from the Target window frame and the movement outcome. The Up arrow key moved neither client in the locked case; numpad8 is the working forward key in both. Matched.",
+   "frames": "build/survey-131d-w460/f/lock1_ref.png, lock1_kuluu.png (scratch, not committed)"
+  },
+  {
+   "row": "combat: First person: an actor standing at the camera is drawn see-through",
+   "result": "Each client's player stood at the same spot (x 100, y -77.4, heading 128) so the other player character stood at the camera. First person via V (Kuluu, chase_distance 0.0) and Ctrl+V (reference). Both frames show the other character head drawn solid, about 20 percent of the frame width, hiding the wall behind it; neither is see-through, and Kuluu near_camera_fade lists no actor. The October difference does not reproduce at this pose; the reference fade needs a closer horizontal eye distance and passes a vertical gate that this pose fails in both. See-through itself remains covered by the camera.json near-camera fade rows. Scored matched for this pose.",
+   "frames": "build/survey-131d-w460/f/fp2_ref.png, fp1_kuluu.png (scratch, not committed)"
+  }
+ ]
+}

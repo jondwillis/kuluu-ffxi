@@ -1628,13 +1628,14 @@ pub fn sub_size(op: u8, sub: u8) -> Option<u8> {
         // 0x00AE.md: the weather / name-color / entity-link family. Every case
         // advances by a fixed amount on both its failure and success paths:
         // the weather set (0) and the pointer clear (6) by 6, the name-color
-        // (1, 2) and Mou4 (3, 4) cases by 8, and the pointer copy (5) and
-        // EnvironmentAreaId (7, 8) cases by 10. Retail spins on any other sub,
-        // so no width is encoded for it.
+        // (1, 2) and Mou4 (3, 4) cases by 8, the pointer copy (5) and
+        // EnvironmentAreaId read (7) by 10, and the actor operand (8) by 6
+        // (trial survey-131d-w452). Retail spins on any other sub.
         OP_AE => match sub {
             0x00 | 0x06 => Some(6),
             0x01..=0x04 => Some(8),
-            0x05 | 0x07 | 0x08 => Some(10),
+            0x05 | 0x07 => Some(10),
+            0x08 => Some(6),
             _ => None,
         },
         // 0x009D.md: the string/indirect-work family. The cases that consult
@@ -1725,6 +1726,18 @@ mod tests {
     // these opcodes has a single `OpMeta::size` holding its WIDEST case, so a
     // regression that drops sub_size would silently advance too far and start
     // executing operand bytes as opcodes.
+    #[test]
+    fn op_ae_sub_8_steps_six_bytes() {
+        // 0x00AE sub 8: opcode, sub, 4-byte actor operand. Zone 290 event 100
+        // holds two back to back at DAT offsets 214 and 220; the next opcode
+        // is at 226.
+        assert_eq!(sub_size(0xAE, 8), Some(6));
+        assert_eq!(214 + sub_size(0xAE, 8).unwrap() as usize, 220);
+        assert_eq!(220 + sub_size(0xAE, 8).unwrap() as usize, 226);
+        assert_eq!(sub_size(0xAE, 5), Some(10));
+        assert_eq!(sub_size(0xAE, 7), Some(10));
+    }
+
     #[test]
     fn variable_width_opcodes_pick_their_width_from_the_sub_byte() {
         // 0x0046.md — sub 2 is the 4-byte work-offset form; sub 3 carries a

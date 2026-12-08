@@ -2436,6 +2436,7 @@ fn frame_to_dialog(
         default_choice,
         choice_ids: _,
         map_rows,
+        item_rows,
         query_serial,
         string_slots,
     } = frame;
@@ -2488,6 +2489,7 @@ fn frame_to_dialog(
                 })
             })
             .collect(),
+        item_rows,
     }
 }
 
@@ -6211,6 +6213,7 @@ pub(crate) mod tests {
             default_choice: 1,
             choice_ids: vec![0, 1],
             map_rows: Vec::new(),
+            item_rows: Vec::new(),
             query_serial: 1,
             string_slots: Default::default(),
         };
@@ -6226,6 +6229,40 @@ pub(crate) mod tests {
         assert_eq!(dialog.prompt.as_deref(), Some("Trion: 250 gil, Zeid."));
         assert_eq!(dialog.choices, vec!["Pay 250.", "Decline."]);
         assert!(dialog.cancel_armed, "the VM's cancel flag rides the frame");
+    }
+
+    /// An item-aware query keeps the item of each shown row for the viewer's
+    /// item help window.
+    #[test]
+    fn frame_item_rows_reach_the_dialog() {
+        let active = ActiveEvent {
+            unique_no: 0x0102,
+            act_index: 4,
+            event_id: 9,
+            agent_event_id: (0x0102u32 << 16) | 9,
+            npc_name: Some("Dremi".to_string()),
+        };
+        let frame = ffxi_event::DialogFrame {
+            speaker_index: Some(4),
+            text: "Which would you like?".to_string(),
+            choices: vec!["Nothing.".to_string(), "Potion: 30 silt.".to_string()],
+            params: Vec::new(),
+            prompt: ffxi_dat::dmsg::DialogPrompt::Manual,
+            default_choice: 0,
+            choice_ids: vec![0, 1],
+            map_rows: Vec::new(),
+            item_rows: vec![None, Some(4112)],
+            query_serial: 1,
+            string_slots: Default::default(),
+        };
+        let dialog = frame_to_dialog(
+            &active,
+            frame,
+            &DialogPlayer::named("Zeid"),
+            &ItemWording::default(),
+            true,
+        );
+        assert_eq!(dialog.item_rows, vec![None, Some(4112)]);
     }
 
     /// The live frame shape of the naming word list: the header holds only
@@ -6249,6 +6286,7 @@ pub(crate) mod tests {
             default_choice: 0,
             choice_ids: vec![0, 1],
             map_rows: Vec::new(),
+            item_rows: Vec::new(),
             query_serial: 1,
             string_slots: [
                 "???".to_string(),
@@ -6397,6 +6435,7 @@ pub(crate) mod tests {
             default_choice: 0,
             choice_ids: Vec::new(),
             map_rows: Vec::new(),
+            item_rows: Vec::new(),
             query_serial: 1,
             string_slots: Default::default(),
         };
@@ -6460,6 +6499,7 @@ pub(crate) mod tests {
             default_choice: 0,
             choice_ids: vec![0, 1],
             map_rows: Vec::new(),
+            item_rows: Vec::new(),
             query_serial: 1,
             string_slots: Default::default(),
         };
