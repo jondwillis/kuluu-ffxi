@@ -1648,8 +1648,27 @@ SYNMOB_DEFAULT_POOL = 2385  # Leech: a plain, passive, level-agnostic base pool
 SYNMOB_ID_BASE = 990000  # group and pool id are this plus the zone id; synmob.lua uses the same base
 
 
-def synmob_statements(zone, model, pool=SYNMOB_DEFAULT_POOL):
+def synmob_race_look(race, face=1, gear=()):
+    """Return the 20-byte player-race look: size 1, face, race, then head..ranged as u16 little endian.
+
+    `gear` holds up to eight u16 slot words (head, body, hands, legs, feet, main, sub, ranged); each word
+    carries its slot tag in the top nibble, as in scripts/globals/garrison_data.lua. Missing slots are empty.
+    Race 1..8 is Hume M/F, Elvaan M/F, Tarutaru M/F, Mithra, Galka.
+    """
+    if not (isinstance(race, int) and 1 <= race <= 8):
+        raise ValueError(f'race {race!r} is not 1..8')
+    if not (isinstance(face, int) and 0 <= face <= 0xFF):
+        raise ValueError(f'face {face!r} is not a byte')
+    if len(gear) > 8 or not all(isinstance(g, int) and 0 <= g <= 0xFFFF for g in gear):
+        raise ValueError('gear is at most eight 16-bit slot words')
+    words = list(gear) + [0] * (8 - len(gear))
+    return (1).to_bytes(2, 'little') + bytes([face, race]) + b''.join(w.to_bytes(2, 'little') for w in words)
+
+
+def synmob_statements(zone, model, pool=SYNMOB_DEFAULT_POOL, look=None):
     """Return the SQL that gives `zone` one mob group whose pool copies `pool` with model id `model`.
+
+    A 20-byte `look` replaces the model-id blob, so the mob carries a player-race look.
 
     Existing rows from an earlier run are replaced. The pool copy keeps the stock pool unchanged.
     """
@@ -1661,7 +1680,11 @@ def synmob_statements(zone, model, pool=SYNMOB_DEFAULT_POOL):
         raise ValueError(f'pool {pool!r} is not a stock mob_pools id')
     row_id = SYNMOB_ID_BASE + zone
     # modelid is binary(20): two zero bytes, the model id little endian, then sixteen zero bytes.
-    blob = (b'\0\0' + model.to_bytes(2, 'little') + bytes(16)).hex().upper()
+    if look is None:
+        look = b'\0\0' + model.to_bytes(2, 'little') + bytes(16)
+    elif len(look) != 20:
+        raise ValueError('look is 20 bytes')
+    blob = bytes(look).hex().upper()
     return [
         f'DELETE FROM mob_groups WHERE groupid={row_id};',
         f'DELETE FROM mob_pools WHERE poolid={row_id};',
@@ -1687,7 +1710,14 @@ def cmd_synmob(args):
     """Seed a mob group with a chosen model on a local slot, restart the map, and print the GM lines."""
     if not LOCAL and not args.dry_run:
         sys.exit('synmob runs only on a local slot: use `local N synmob ...`')
-    statements = synmob_statements(args.zone, args.model, args.pool)
+    race = getattr(args, 'race', None)
+    look = None
+    if race is not None:
+        gear = [int(w, 0) for w in (getattr(args, 'gear', None) or '').split(',') if w]
+        look = synmob_race_look(race, getattr(args, 'face', 1), gear)
+    elif args.model is None:
+        sys.exit('synmob needs --model or --race')
+    statements = synmob_statements(args.zone, args.model or 0, args.pool, look)
     lines = ['!synmob']
     if args.pos:
         x, y, z = parse_synmob_pos(args.pos)
@@ -1854,7 +1884,10 @@ def main():
     encode.set_defaults(func=cmd_encode)
     synmob = sub.add_parser('synmob', help='seed a killable dynamic mob with a chosen model on a local slot')
     synmob.add_argument('--zone', type=int, required=True)
-    synmob.add_argument('--model', type=int, required=True)
+    synmob.add_argument('--model', type=int, help='monster model id; use --race for a player-race look')
+    synmob.add_argument('--race', type=int, help='player race 1..8: Hume M/F, Elvaan M/F, Taru M/F, Mithra, Galka')
+    synmob.add_argument('--face', type=int, default=1, help='face byte for --race')
+    synmob.add_argument('--gear', help='up to eight comma separated slot words head..ranged for --race')
     synmob.add_argument('--pool', type=int, default=SYNMOB_DEFAULT_POOL, help='stock mob_pools id to copy')
     synmob.add_argument('--pos', help='x,y,z for the !pos line the tool prints')
     synmob.add_argument('--dry-run', action='store_true', help='print the SQL and restart command only')
