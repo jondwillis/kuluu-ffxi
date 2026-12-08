@@ -1,0 +1,2575 @@
+{
+ "schema": "monster-family-siblings-batch1/1",
+ "actor": "survey-8d0c-w48",
+ "recorded": "2026-12-08",
+ "bead": "kuluu-next-w7r7",
+ "setup": {
+  "server": "local slot 0 (JonathaMini8044), ephemeral, synthetic provider, not LSB-produced behaviour; slot 1 was held by survey-8d0c-w46",
+  "zone": "Cirdas Caverns 270; per model: synmob --zone 270 --model N --no-restart (no client restart), baseline set of synmob ids, !synmob on the reference client, new id = id absent from the baseline, !exec GetMobByID(id):updateEnmity(player) to engage, 12 s later !exec setHP(0), 7 death captures at 2.5 s; !pos used 3 numbers only",
+  "clients": "both stayed logged in for all 28 models (build/survey-8d0c-w48/leg.py); Kuluu build copied from build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43); reference baseline pin 4cb22de1 game 30261102_0; accounts sv3ref1114 and sv3nat1114",
+  "login_gate": "load wait below 10 passed once (load 9.5); both clients launched at load 14 to 17. The first Kuluu zone-in failed with \"no CHAR_PC for self before deadline\" (current_zone_id=0, character in zone 103, launcher state); I stopped that recorded PID (54627) and relaunched once (56461); the second zone-in worked. Both clients then moved to zone 270 with !zone 270.",
+  "cleanup": "/shutdown on both; both PIDs exited; local lock released, leases released, host reservation released",
+  "scratch": "build/survey-8d0c-w48/f/<symbol><model>/ (git-ignored)"
+ },
+ "notes": [
+  "28 groups, one representative model each, no alias used. Every spawn succeeded; no fallback model was needed.",
+  "Scores rest on per-actor clip traces and idle and death6 frames. Kuluu starts idl0 for 0 s at the instant of ded0 on every model with ded0; not scored. motion_trace extents differ between clients (kuluu-next-4kep); not scored.",
+  "Models whose mob never engaged (no battle clip in either client) have no death clip in either; the death rows still differ on the Kuluu grey Synmob label that outlasts the corpse.",
+  "The reference actors for clea 299 and 996 and saku 725 to 734 have no clip layers. For clea 299 neither client draws a body (matched); for saku the Kuluu client draws a scenery object the reference does not.",
+  "All 28 death rows are different (needs-fix, kuluu-next-w7r7.18). For clea 996, orks 1057 and yags 1061 Kuluu also draws a white burst at the corpse spot (kuluu-next-w7r7.26)."
+ ],
+ "counts": {
+  "different": 47,
+  "matched": 9
+ },
+ "beads_created": {},
+ "unpaired": [],
+ "buckets": [
+  {
+   "group_index": 57,
+   "symbol": "rouj",
+   "model": 95,
+   "dir": "build/survey-8d0c-w48/f/rouj95",
+   "ref_clip_counts": {
+    "eye3": 6,
+    "wlk0": 2,
+    "idl0": 1
+   },
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.7,
+     "eye3"
+    ],
+    [
+     1.7,
+     "wlk0"
+    ],
+    [
+     1.8,
+     "wlk0"
+    ],
+    [
+     2.0,
+     "idl0"
+    ],
+    [
+     7.9,
+     "eye3"
+    ],
+    [
+     10.6,
+     "eye3"
+    ],
+    [
+     17.3,
+     "eye3"
+    ],
+    [
+     25.7,
+     "eye3"
+    ],
+    [
+     29.7,
+     "eye3"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 56,
+     "status": "matched",
+     "scenario": "Monster family rouj (model 90) (group 56): model, idle, melee and motion clips (Cirdas Cav"
+    }
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.51"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw the same small figure in a brown jacket beside the player. The mob does not engage. The reference starts eye3 x6, wlk0 x2 and idl0 x1; Kuluu starts only idl0 x1. Same clip gap as rouj 1454 (group 372), no attack clip in either.",
+   "death_reason": "Neither client plays a death clip (the mob never engaged, so the server kill is not confirmed by a clip); no body is drawn in either by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 60,
+   "symbol": "oba",
+   "model": 103,
+   "dir": "build/survey-8d0c-w48/f/oba103",
+   "ref_clip_counts": {
+    "eye3": 7,
+    "wlk0": 2,
+    "idl0": 1
+   },
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.6,
+     "eye3"
+    ],
+    [
+     1.7,
+     "wlk0"
+    ],
+    [
+     1.7,
+     "wlk0"
+    ],
+    [
+     1.9,
+     "idl0"
+    ],
+    [
+     4.4,
+     "eye3"
+    ],
+    [
+     12.0,
+     "eye3"
+    ],
+    [
+     17.5,
+     "eye3"
+    ],
+    [
+     19.7,
+     "eye3"
+    ],
+    [
+     22.4,
+     "eye3"
+    ],
+    [
+     30.6,
+     "eye3"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 59,
+     "status": "matched",
+     "scenario": "Monster family oba (model 102) (group 59): model, idle, melee and motion clips (Cirdas Cav"
+    }
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.51"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw the same small figure with a brown cap beside the player. The mob does not engage. The reference starts eye3 x7, wlk0 x2 and idl0; Kuluu starts only idl0. Sibling group 59 (model 102) was matched, so this model has a different motion set.",
+   "death_reason": "Neither client plays a death clip (the mob never engaged, so the server kill is not confirmed by a clip); no body is drawn in either by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 95,
+   "symbol": "mit",
+   "model": 249,
+   "dir": "build/survey-8d0c-w48/f/mit249",
+   "ref_clip_counts": {
+    "eye3": 6,
+    "wlk0": 3,
+    "wlk1": 3,
+    "wlk2": 3,
+    "idl0": 1,
+    "idl1": 1,
+    "idl2": 1,
+    "run0": 1,
+    "run1": 1,
+    "run2": 1
+   },
+   "kul_clip_counts": {
+    "idl0": 2,
+    "idl1": 2,
+    "idl2": 2,
+    "run0": 1,
+    "run1": 1,
+    "run2": 1
+   },
+   "ref_clip_starts": [
+    [
+     2.9,
+     "eye3"
+    ],
+    [
+     4.3,
+     "wlk0"
+    ],
+    [
+     4.3,
+     "wlk1"
+    ],
+    [
+     4.3,
+     "wlk2"
+    ],
+    [
+     4.4,
+     "wlk0"
+    ],
+    [
+     4.4,
+     "wlk1"
+    ],
+    [
+     4.4,
+     "wlk2"
+    ],
+    [
+     4.6,
+     "idl0"
+    ],
+    [
+     4.6,
+     "idl1"
+    ],
+    [
+     4.6,
+     "idl2"
+    ],
+    [
+     4.7,
+     "run0"
+    ],
+    [
+     4.7,
+     "run1"
+    ],
+    [
+     4.7,
+     "run2"
+    ],
+    [
+     5.3,
+     "wlk0"
+    ],
+    [
+     5.3,
+     "wlk1"
+    ],
+    [
+     5.3,
+     "wlk2"
+    ],
+    [
+     5.7,
+     "eye3"
+    ],
+    [
+     13.5,
+     "eye3"
+    ],
+    [
+     22.0,
+     "eye3"
+    ],
+    [
+     27.2,
+     "eye3"
+    ],
+    [
+     29.6,
+     "eye3"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ],
+    [
+     0.0,
+     "idl1"
+    ],
+    [
+     0.0,
+     "idl2"
+    ],
+    [
+     4.2,
+     "run0"
+    ],
+    [
+     4.2,
+     "run1"
+    ],
+    [
+     4.2,
+     "run2"
+    ],
+    [
+     4.7,
+     "idl0"
+    ],
+    [
+     4.7,
+     "idl1"
+    ],
+    [
+     4.7,
+     "idl2"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 91,
+     "status": "different",
+     "scenario": "Monster family mit (model 233) (group 91): model, idle, melee and motion clips (Cirdas Cav"
+    },
+    {
+     "group": 94,
+     "status": "different",
+     "scenario": "Monster family mit (model 248) (group 94): model, idle, melee and motion clips (Cirdas Cav"
+    },
+    {
+     "group": 245,
+     "status": "different",
+     "scenario": "Monster family mit (model 824) (group 245): model, idle, melee and motion clips (Cirdas Ca"
+    },
+    {
+     "group": 246,
+     "status": "matched",
+     "scenario": "Monster family mit (model 825) (group 246): model, idle, melee and motion clips (Cirdas Ca"
+    },
+    {
+     "group": 247,
+     "status": "matched",
+     "scenario": "Monster family mit (model 826) (group 247): model, idle, melee and motion clips (Cirdas Ca"
+    }
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.51",
+     "kuluu-next-w7r7.55"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw the same small brown figure at the player. The mob does not engage. The reference starts eye3 x6, wlk0/wlk1/wlk2 x3 each, idl0/idl1/idl2 and run0/run1/run2; Kuluu starts idl0/idl1/idl2 x2 each and run0/run1/run2 once, no eye3 and no wlk. Sibling groups 91, 94 and 245 are different on the same ground.",
+   "death_reason": "Neither client plays a death clip (the mob never engaged, so the server kill is not confirmed by a clip); no body is drawn in either by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 96,
+   "symbol": "kaka",
+   "model": 252,
+   "dir": "build/survey-8d0c-w48/f/kaka252",
+   "ref_clip_counts": {
+    "wlk0": 1
+   },
+   "kul_clip_counts": {
+    "idl0": 2,
+    "run0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.3,
+     "wlk0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ],
+    [
+     0.2,
+     "run0"
+    ],
+    [
+     0.6,
+     "idl0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 49,
+     "status": "matched",
+     "scenario": "Monster family kaka (model 77) (group 49): model, idle, melee and motion clips (Cirdas Cav"
+    },
+    {
+     "group": 172,
+     "status": "matched",
+     "scenario": "Monster family kaka (model 430) (group 172): model, idle, melee and motion clips (synmob s"
+    }
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.44"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw the same small figure with a staff behind the player. The reference starts only wlk0 x1; Kuluu starts idl0 x2 and run0 x1. No battle or attack clip in either (the mob does not engage).",
+   "death_reason": "Neither client plays a death clip (the mob never engaged, so the server kill is not confirmed by a clip); no body is drawn in either by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 97,
+   "symbol": "kaka",
+   "model": 253,
+   "dir": "build/survey-8d0c-w48/f/kaka253",
+   "ref_clip_counts": {
+    "wlk0": 1
+   },
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "wlk0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 49,
+     "status": "matched",
+     "scenario": "Monster family kaka (model 77) (group 49): model, idle, melee and motion clips (Cirdas Cav"
+    },
+    {
+     "group": 172,
+     "status": "matched",
+     "scenario": "Monster family kaka (model 430) (group 172): model, idle, melee and motion clips (synmob s"
+    }
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.44"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw the same small figure with a staff behind the player. The reference starts only wlk0 x1; Kuluu starts only idl0 x1. No battle or attack clip in either.",
+   "death_reason": "Neither client plays a death clip (the mob never engaged, so the server kill is not confirmed by a clip); no body is drawn in either by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 123,
+   "symbol": "clea",
+   "model": 299,
+   "dir": "build/survey-8d0c-w48/f/clea299",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 122,
+     "status": "matched",
+     "scenario": "Monster family clea (model 298) (group 122): model, idle, melee and motion clips (Cirdas C"
+    }
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "The reference actor has no clip layers and draws no body; Kuluu starts one idl0 layer and draws no body I can see at the player. Sibling group 122 (model 298) was matched the same way.",
+   "death_reason": "Neither client plays a death clip (the mob never engaged, so the server kill is not confirmed by a clip); no body is drawn in either by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 126,
+   "symbol": "kumo",
+   "model": 310,
+   "dir": "build/survey-8d0c-w48/f/kumo310",
+   "ref_clip_counts": {
+    "btl0": 6,
+    "at10": 2,
+    "at20": 2,
+    "at00": 2,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "at10": 2,
+    "btl0": 5,
+    "at00": 2,
+    "at20": 2,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     0.3,
+     "at10"
+    ],
+    [
+     1.9,
+     "btl0"
+    ],
+    [
+     3.9,
+     "at20"
+    ],
+    [
+     5.3,
+     "btl0"
+    ],
+    [
+     8.2,
+     "at10"
+    ],
+    [
+     9.8,
+     "btl0"
+    ],
+    [
+     11.9,
+     "at00"
+    ],
+    [
+     13.3,
+     "btl0"
+    ],
+    [
+     16.0,
+     "at20"
+    ],
+    [
+     17.3,
+     "btl0"
+    ],
+    [
+     20.0,
+     "at00"
+    ],
+    [
+     21.0,
+     "ded0"
+    ],
+    [
+     22.7,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at10"
+    ],
+    [
+     1.4,
+     "btl0"
+    ],
+    [
+     3.8,
+     "at00"
+    ],
+    [
+     5.2,
+     "btl0"
+    ],
+    [
+     7.8,
+     "at20"
+    ],
+    [
+     9.1,
+     "btl0"
+    ],
+    [
+     11.8,
+     "at10"
+    ],
+    [
+     13.3,
+     "btl0"
+    ],
+    [
+     15.8,
+     "at00"
+    ],
+    [
+     17.1,
+     "btl0"
+    ],
+    [
+     19.9,
+     "at20"
+    ],
+    [
+     20.8,
+     "ded0"
+    ],
+    [
+     22.6,
+     "cor0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 345,
+     "status": "matched",
+     "scenario": "Monster family kumo (model 1353) (group 345): model, idle, melee and motion clips (synmob "
+    }
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw the same pale egg-shaped body with black legs beside the player. Both start btl0, at00, at10, at20, then ded0 and cor0; counts are within sampling (reference btl0 x6, Kuluu x5).",
+   "death_reason": "Both play ded0 then cor0 and the body is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 131,
+   "symbol": "ogre",
+   "model": 320,
+   "dir": "build/survey-8d0c-w48/f/ogre320",
+   "ref_clip_counts": {
+    "at10": 3,
+    "btl0": 6,
+    "at20": 1,
+    "at00": 2,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "at00": 2,
+    "btl0": 6,
+    "at20": 2,
+    "at10": 2,
+    "idl0": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "at10"
+    ],
+    [
+     0.7,
+     "btl0"
+    ],
+    [
+     2.4,
+     "at20"
+    ],
+    [
+     4.5,
+     "btl0"
+    ],
+    [
+     6.6,
+     "at00"
+    ],
+    [
+     8.3,
+     "btl0"
+    ],
+    [
+     10.5,
+     "at10"
+    ],
+    [
+     12.5,
+     "btl0"
+    ],
+    [
+     14.6,
+     "at00"
+    ],
+    [
+     16.4,
+     "btl0"
+    ],
+    [
+     18.7,
+     "at10"
+    ],
+    [
+     20.8,
+     "btl0"
+    ],
+    [
+     20.8,
+     "ded0"
+    ],
+    [
+     24.8,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     2.4,
+     "at20"
+    ],
+    [
+     4.4,
+     "btl0"
+    ],
+    [
+     6.5,
+     "at10"
+    ],
+    [
+     8.5,
+     "btl0"
+    ],
+    [
+     10.4,
+     "at00"
+    ],
+    [
+     12.1,
+     "btl0"
+    ],
+    [
+     14.6,
+     "at20"
+    ],
+    [
+     16.5,
+     "btl0"
+    ],
+    [
+     18.5,
+     "at10"
+    ],
+    [
+     20.5,
+     "btl0"
+    ],
+    [
+     20.5,
+     "idl0"
+    ],
+    [
+     20.5,
+     "ded0"
+    ],
+    [
+     24.5,
+     "cor0"
+    ]
+   ],
+   "paired_siblings": [],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw the same large pink-grey toothed maw with red tendrils over the player. Both start btl0, at00, at10, at20, then ded0 and cor0; counts are within sampling (reference at10 x3, at20 x1; Kuluu at10 x2, at20 x2). Kuluu also starts idl0 for a moment (the transient at ded0, not scored).",
+   "death_reason": "Both play ded0 then cor0 and the body is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 137,
+   "symbol": "came",
+   "model": 334,
+   "dir": "build/survey-8d0c-w48/f/came334",
+   "ref_clip_counts": {
+    "at00": 3,
+    "btl0": 6,
+    "at10": 3,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "btl0": 6,
+    "at00": 5,
+    "idl0": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     0.2,
+     "btl0"
+    ],
+    [
+     2.4,
+     "at10"
+    ],
+    [
+     4.1,
+     "btl0"
+    ],
+    [
+     6.4,
+     "at00"
+    ],
+    [
+     8.1,
+     "btl0"
+    ],
+    [
+     10.2,
+     "at10"
+    ],
+    [
+     11.9,
+     "btl0"
+    ],
+    [
+     14.7,
+     "at00"
+    ],
+    [
+     16.3,
+     "btl0"
+    ],
+    [
+     18.4,
+     "at10"
+    ],
+    [
+     20.0,
+     "btl0"
+    ],
+    [
+     21.6,
+     "ded0"
+    ],
+    [
+     24.2,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     2.3,
+     "at00"
+    ],
+    [
+     3.9,
+     "btl0"
+    ],
+    [
+     6.3,
+     "at00"
+    ],
+    [
+     7.9,
+     "btl0"
+    ],
+    [
+     10.2,
+     "at00"
+    ],
+    [
+     11.8,
+     "btl0"
+    ],
+    [
+     14.5,
+     "at00"
+    ],
+    [
+     16.1,
+     "btl0"
+    ],
+    [
+     18.3,
+     "at00"
+    ],
+    [
+     19.9,
+     "btl0"
+    ],
+    [
+     21.5,
+     "idl0"
+    ],
+    [
+     21.5,
+     "ded0"
+    ],
+    [
+     24.2,
+     "cor0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 136,
+     "status": "matched",
+     "scenario": "Monster family came (model 333) (group 136): model, idle, melee and motion clips (Cirdas C"
+    }
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.58"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw the same tall pale-brown figure at the player. Both start btl0, then ded0 and cor0. The reference starts at00 x3 and at10 x3 in 6 swings; Kuluu starts at00 x5 and never at10. Sibling group 136 (model 333) was matched.",
+   "death_reason": "Both play ded0 then cor0 and the body is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 158,
+   "symbol": "adam",
+   "model": 400,
+   "dir": "build/survey-8d0c-w48/f/adam400",
+   "ref_clip_counts": {
+    "at00": 6,
+    "btl0": 6,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "at40": 2,
+    "btl0": 6,
+    "at00": 2,
+    "at20": 2,
+    "idl0": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     0.9,
+     "btl0"
+    ],
+    [
+     2.6,
+     "at00"
+    ],
+    [
+     4.9,
+     "btl0"
+    ],
+    [
+     6.7,
+     "at00"
+    ],
+    [
+     9.1,
+     "btl0"
+    ],
+    [
+     10.5,
+     "at00"
+    ],
+    [
+     12.9,
+     "btl0"
+    ],
+    [
+     14.6,
+     "at00"
+    ],
+    [
+     16.9,
+     "btl0"
+    ],
+    [
+     18.6,
+     "at00"
+    ],
+    [
+     20.9,
+     "btl0"
+    ],
+    [
+     21.5,
+     "ded0"
+    ],
+    [
+     25.6,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at40"
+    ],
+    [
+     0.8,
+     "btl0"
+    ],
+    [
+     2.5,
+     "at00"
+    ],
+    [
+     4.7,
+     "btl0"
+    ],
+    [
+     6.7,
+     "at20"
+    ],
+    [
+     9.1,
+     "btl0"
+    ],
+    [
+     10.5,
+     "at40"
+    ],
+    [
+     12.9,
+     "btl0"
+    ],
+    [
+     14.5,
+     "at00"
+    ],
+    [
+     16.8,
+     "btl0"
+    ],
+    [
+     18.5,
+     "at20"
+    ],
+    [
+     20.9,
+     "btl0"
+    ],
+    [
+     21.3,
+     "idl0"
+    ],
+    [
+     21.3,
+     "ded0"
+    ],
+    [
+     25.3,
+     "cor0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 746,
+     "status": "different",
+     "scenario": "Monster family adam (model 2925) (group 746): model, idle, melee and motion clips (Cirdas "
+    }
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.56"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw the same very large green-black shelled body over the player. Both start btl0, then ded0 and cor0. The reference starts only at00 (x6); Kuluu starts at00 x2, at20 x2 and at40 x2. Same ground as the at30 to at60 gap in kuluu-next-w7r7.56. Sibling group 746 (model 2925) is different.",
+   "death_reason": "Both play ded0 then cor0 and the body is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 162,
+   "symbol": "beet",
+   "model": 409,
+   "dir": "build/survey-8d0c-w48/f/beet409",
+   "ref_clip_counts": {
+    "at00": 2,
+    "btl0": 6,
+    "at10": 2,
+    "at20": 2,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "btl0": 6,
+    "at20": 2,
+    "at10": 2,
+    "at00": 1,
+    "idl0": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     2.5,
+     "at10"
+    ],
+    [
+     3.9,
+     "btl0"
+    ],
+    [
+     6.3,
+     "at20"
+    ],
+    [
+     7.9,
+     "btl0"
+    ],
+    [
+     10.4,
+     "at10"
+    ],
+    [
+     11.8,
+     "btl0"
+    ],
+    [
+     14.4,
+     "at20"
+    ],
+    [
+     16.0,
+     "btl0"
+    ],
+    [
+     18.5,
+     "at00"
+    ],
+    [
+     19.8,
+     "btl0"
+    ],
+    [
+     21.2,
+     "ded0"
+    ],
+    [
+     22.8,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     2.3,
+     "at20"
+    ],
+    [
+     3.9,
+     "btl0"
+    ],
+    [
+     6.3,
+     "at10"
+    ],
+    [
+     7.7,
+     "btl0"
+    ],
+    [
+     10.3,
+     "at00"
+    ],
+    [
+     11.6,
+     "btl0"
+    ],
+    [
+     14.3,
+     "at20"
+    ],
+    [
+     15.9,
+     "btl0"
+    ],
+    [
+     18.4,
+     "at10"
+    ],
+    [
+     19.7,
+     "btl0"
+    ],
+    [
+     20.7,
+     "idl0"
+    ],
+    [
+     20.7,
+     "ded0"
+    ],
+    [
+     22.4,
+     "cor0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 161,
+     "status": "matched",
+     "scenario": "Monster family beet (model 408) (group 161): model, idle, melee and motion clips (Cirdas C"
+    }
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw the same small dark beetle beside the player. Both start btl0, at00, at10, at20, then ded0 and cor0; counts are within sampling (reference at00 x2; Kuluu at00 x1).",
+   "death_reason": "Both play ded0 then cor0 and the body is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 165,
+   "symbol": "mand",
+   "model": 416,
+   "dir": "build/survey-8d0c-w48/f/mand416",
+   "ref_clip_counts": {
+    "at00": 3,
+    "btl0": 6,
+    "at10": 2,
+    "at20": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "btl0": 6,
+    "at10": 2,
+    "at00": 2,
+    "at20": 1,
+    "idl0": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     0.1,
+     "btl0"
+    ],
+    [
+     2.3,
+     "at10"
+    ],
+    [
+     3.9,
+     "btl0"
+    ],
+    [
+     6.4,
+     "at00"
+    ],
+    [
+     8.0,
+     "btl0"
+    ],
+    [
+     10.3,
+     "at10"
+    ],
+    [
+     11.9,
+     "btl0"
+    ],
+    [
+     14.3,
+     "at20"
+    ],
+    [
+     15.8,
+     "btl0"
+    ],
+    [
+     18.4,
+     "at00"
+    ],
+    [
+     20.0,
+     "btl0"
+    ],
+    [
+     21.1,
+     "ded0"
+    ],
+    [
+     22.3,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     2.2,
+     "at10"
+    ],
+    [
+     3.7,
+     "btl0"
+    ],
+    [
+     6.3,
+     "at00"
+    ],
+    [
+     7.8,
+     "btl0"
+    ],
+    [
+     10.2,
+     "at20"
+    ],
+    [
+     11.6,
+     "btl0"
+    ],
+    [
+     14.2,
+     "at10"
+    ],
+    [
+     15.7,
+     "btl0"
+    ],
+    [
+     18.2,
+     "at00"
+    ],
+    [
+     19.8,
+     "btl0"
+    ],
+    [
+     20.7,
+     "idl0"
+    ],
+    [
+     20.7,
+     "ded0"
+    ],
+    [
+     21.9,
+     "cor0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 166,
+     "status": "matched",
+     "scenario": "Monster family mand (model 417) (group 166): model, idle, melee and motion clips (Cirdas C"
+    }
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw no body I can see (hidden behind the player). Both start btl0, at00, at10, at20, then ded0 and cor0 with counts within sampling. Sibling group 166 (model 417) was matched.",
+   "death_reason": "Both play ded0 then cor0 and the body is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 170,
+   "symbol": "owm",
+   "model": 428,
+   "dir": "build/survey-8d0c-w48/f/owm428",
+   "ref_clip_counts": {
+    "at10": 2,
+    "btl0": 6,
+    "at20": 2,
+    "at00": 2,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "btl0": 6,
+    "at00": 2,
+    "at20": 2,
+    "at10": 1,
+    "idl0": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "at10"
+    ],
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     2.2,
+     "at20"
+    ],
+    [
+     4.3,
+     "btl0"
+    ],
+    [
+     6.3,
+     "at00"
+    ],
+    [
+     7.6,
+     "btl0"
+    ],
+    [
+     10.4,
+     "at20"
+    ],
+    [
+     12.4,
+     "btl0"
+    ],
+    [
+     14.2,
+     "at00"
+    ],
+    [
+     15.6,
+     "btl0"
+    ],
+    [
+     18.3,
+     "at10"
+    ],
+    [
+     19.7,
+     "btl0"
+    ],
+    [
+     21.4,
+     "ded0"
+    ],
+    [
+     23.7,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     2.1,
+     "at00"
+    ],
+    [
+     3.4,
+     "btl0"
+    ],
+    [
+     6.2,
+     "at20"
+    ],
+    [
+     8.1,
+     "btl0"
+    ],
+    [
+     10.1,
+     "at10"
+    ],
+    [
+     11.4,
+     "btl0"
+    ],
+    [
+     14.1,
+     "at00"
+    ],
+    [
+     15.4,
+     "btl0"
+    ],
+    [
+     18.1,
+     "at20"
+    ],
+    [
+     20.1,
+     "btl0"
+    ],
+    [
+     21.4,
+     "idl0"
+    ],
+    [
+     21.4,
+     "ded0"
+    ],
+    [
+     23.7,
+     "cor0"
+    ]
+   ],
+   "paired_siblings": [],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw the same round barrel-like body with horns at the player. Both start btl0, at00, at10, at20, then ded0 and cor0; counts within sampling (reference at10 x2; Kuluu at10 x1).",
+   "death_reason": "Both play ded0 then cor0 and the body is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 199,
+   "symbol": "giga",
+   "model": 642,
+   "dir": "build/survey-8d0c-w48/f/giga642",
+   "ref_clip_counts": {
+    "at00": 3,
+    "btl0": 5,
+    "at10": 2,
+    "at20": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "at00": 2,
+    "btl0": 6,
+    "at20": 2,
+    "at10": 2,
+    "idl0": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     1.3,
+     "btl0"
+    ],
+    [
+     2.6,
+     "at10"
+    ],
+    [
+     5.0,
+     "btl0"
+    ],
+    [
+     6.6,
+     "at00"
+    ],
+    [
+     9.0,
+     "btl0"
+    ],
+    [
+     10.8,
+     "at10"
+    ],
+    [
+     13.2,
+     "btl0"
+    ],
+    [
+     15.1,
+     "at20"
+    ],
+    [
+     17.2,
+     "btl0"
+    ],
+    [
+     18.9,
+     "at00"
+    ],
+    [
+     21.2,
+     "ded0"
+    ],
+    [
+     23.5,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     1.1,
+     "btl0"
+    ],
+    [
+     2.5,
+     "at20"
+    ],
+    [
+     4.5,
+     "btl0"
+    ],
+    [
+     6.6,
+     "at10"
+    ],
+    [
+     8.9,
+     "btl0"
+    ],
+    [
+     10.7,
+     "at00"
+    ],
+    [
+     13.1,
+     "btl0"
+    ],
+    [
+     15.1,
+     "at20"
+    ],
+    [
+     17.0,
+     "btl0"
+    ],
+    [
+     18.7,
+     "at10"
+    ],
+    [
+     21.0,
+     "btl0"
+    ],
+    [
+     21.1,
+     "idl0"
+    ],
+    [
+     21.1,
+     "ded0"
+    ],
+    [
+     23.5,
+     "cor0"
+    ]
+   ],
+   "paired_siblings": [],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw the same large pale blue-grey giant over the player. Both start btl0, at00, at10, at20, then ded0 and cor0; counts within sampling (reference btl0 x5, at00 x3, at10 x2, at20 x1; Kuluu btl0 x6, at00 x2, at10 x2, at20 x2).",
+   "death_reason": "Both play ded0 then cor0 and the body is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 203,
+   "symbol": "saku",
+   "model": 725,
+   "dir": "build/survey-8d0c-w48/f/saku725",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 202,
+     "status": "different",
+     "scenario": "Monster family saku (model 724) (group 202): model, idle, melee and motion clips (Cirdas C"
+    }
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.34"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "The reference draws no body and the actor has no clip layers. Kuluu draws a scenery object (a pair of white-edged stone planter walls) at the player and starts idl0 x1. Same class as saku 724 (group 202).",
+   "death_reason": "Neither client plays a death clip (the mob never engaged, so the server kill is not confirmed by a clip); no body is drawn in either by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 204,
+   "symbol": "saku",
+   "model": 726,
+   "dir": "build/survey-8d0c-w48/f/saku726",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 202,
+     "status": "different",
+     "scenario": "Monster family saku (model 724) (group 202): model, idle, melee and motion clips (Cirdas C"
+    }
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.34"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "The reference draws no body and the actor has no clip layers. Kuluu draws a scenery object (a white octagonal stone ring around a trunk) at the player and starts idl0 x1. Same class as saku 724 (group 202).",
+   "death_reason": "Neither client plays a death clip (the mob never engaged, so the server kill is not confirmed by a clip); no body is drawn in either by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 205,
+   "symbol": "saku",
+   "model": 727,
+   "dir": "build/survey-8d0c-w48/f/saku727",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 202,
+     "status": "different",
+     "scenario": "Monster family saku (model 724) (group 202): model, idle, melee and motion clips (Cirdas C"
+    }
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.34"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "The reference draws no body and the actor has no clip layers. Kuluu draws a scenery object (a mossy green stone basin) at the player and starts idl0 x1. Same class as saku 724 (group 202).",
+   "death_reason": "Neither client plays a death clip (the mob never engaged, so the server kill is not confirmed by a clip); no body is drawn in either by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 206,
+   "symbol": "saku",
+   "model": 728,
+   "dir": "build/survey-8d0c-w48/f/saku728",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 202,
+     "status": "different",
+     "scenario": "Monster family saku (model 724) (group 202): model, idle, melee and motion clips (Cirdas C"
+    }
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.34"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "The reference draws no body and the actor has no clip layers. Kuluu draws a scenery object (a dark grey stone block that fills the view) at the player and starts idl0 x1. Same class as saku 724 (group 202).",
+   "death_reason": "Neither client plays a death clip (the mob never engaged, so the server kill is not confirmed by a clip); no body is drawn in either by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 207,
+   "symbol": "saku",
+   "model": 731,
+   "dir": "build/survey-8d0c-w48/f/saku731",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 202,
+     "status": "different",
+     "scenario": "Monster family saku (model 724) (group 202): model, idle, melee and motion clips (Cirdas C"
+    }
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.34"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "The reference draws no body and the actor has no clip layers. Kuluu draws a scenery object (a green square frame around a tree stump) at the player and starts idl0 x1. Same class as saku 724 (group 202).",
+   "death_reason": "Neither client plays a death clip (the mob never engaged, so the server kill is not confirmed by a clip); no body is drawn in either by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 208,
+   "symbol": "saku",
+   "model": 732,
+   "dir": "build/survey-8d0c-w48/f/saku732",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 202,
+     "status": "different",
+     "scenario": "Monster family saku (model 724) (group 202): model, idle, melee and motion clips (Cirdas C"
+    }
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.34"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "The reference draws no body and the actor has no clip layers. Kuluu draws a scenery object (a dark tree trunk that fills the view) at the player and starts idl0 x1. Same class as saku 724 (group 202).",
+   "death_reason": "Neither client plays a death clip (the mob never engaged, so the server kill is not confirmed by a clip); no body is drawn in either by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 209,
+   "symbol": "saku",
+   "model": 733,
+   "dir": "build/survey-8d0c-w48/f/saku733",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 202,
+     "status": "different",
+     "scenario": "Monster family saku (model 724) (group 202): model, idle, melee and motion clips (Cirdas C"
+    }
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.34"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "The reference draws no body and the actor has no clip layers. Kuluu draws a scenery object (a dark stone arch) at the player and starts idl0 x1. Same class as saku 724 (group 202).",
+   "death_reason": "Neither client plays a death clip (the mob never engaged, so the server kill is not confirmed by a clip); no body is drawn in either by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 210,
+   "symbol": "saku",
+   "model": 734,
+   "dir": "build/survey-8d0c-w48/f/saku734",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 202,
+     "status": "different",
+     "scenario": "Monster family saku (model 724) (group 202): model, idle, melee and motion clips (Cirdas C"
+    }
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.34"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "The reference draws no body and the actor has no clip layers. Kuluu draws a scenery object (a stone foot or pillar base and a white blade shape) at the player and starts idl0 x1. Same class as saku 724 (group 202).",
+   "death_reason": "Neither client plays a death clip (the mob never engaged, so the server kill is not confirmed by a clip); no body is drawn in either by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 227,
+   "symbol": "eld2",
+   "model": 776,
+   "dir": "build/survey-8d0c-w48/f/eld2776",
+   "ref_clip_counts": {
+    "btl0": 1
+   },
+   "kul_clip_counts": {
+    "btl0": 1,
+    "idl0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     22.0,
+     "idl0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 334,
+     "status": "matched",
+     "scenario": "Monster family eld2 (model 1308) (group 334): model, idle, melee and motion clips (Cirdas "
+    }
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw the same dark blue armoured helm-and-cross figure above the player. Both start btl0; Kuluu also starts idl0. Siblings group 229 and 334 (model 1308, matched) behave the same.",
+   "death_reason": "Neither client plays a death clip (the mob never engaged, so the server kill is not confirmed by a clip); no body is drawn in either by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 241,
+   "symbol": "kaka",
+   "model": 819,
+   "dir": "build/survey-8d0c-w48/f/kaka819",
+   "ref_clip_counts": {
+    "idl0": 1
+   },
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 49,
+     "status": "matched",
+     "scenario": "Monster family kaka (model 77) (group 49): model, idle, melee and motion clips (Cirdas Cav"
+    },
+    {
+     "group": 172,
+     "status": "matched",
+     "scenario": "Monster family kaka (model 430) (group 172): model, idle, melee and motion clips (synmob s"
+    }
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw the same small figure with a pack behind the player. Both start idl0 x1 and no other clip. Sibling groups 49 and 172 were matched.",
+   "death_reason": "Neither client plays a death clip (the mob never engaged, so the server kill is not confirmed by a clip); no body is drawn in either by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 242,
+   "symbol": "kaka",
+   "model": 821,
+   "dir": "build/survey-8d0c-w48/f/kaka821",
+   "ref_clip_counts": {
+    "wlk0": 1
+   },
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "wlk0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 49,
+     "status": "matched",
+     "scenario": "Monster family kaka (model 77) (group 49): model, idle, melee and motion clips (Cirdas Cav"
+    },
+    {
+     "group": 172,
+     "status": "matched",
+     "scenario": "Monster family kaka (model 430) (group 172): model, idle, melee and motion clips (synmob s"
+    }
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.44"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw no body I can see at the player. The reference starts only wlk0 x1; Kuluu starts only idl0 x1. No battle or attack clip in either.",
+   "death_reason": "Neither client plays a death clip (the mob never engaged, so the server kill is not confirmed by a clip); no body is drawn in either by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame."
+  },
+  {
+   "group_index": 271,
+   "symbol": "clea",
+   "model": 996,
+   "dir": "build/survey-8d0c-w48/f/clea996",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "paired_siblings": [
+    {
+     "group": 122,
+     "status": "matched",
+     "scenario": "Monster family clea (model 298) (group 122): model, idle, melee and motion clips (Cirdas C"
+    }
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.41"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18",
+     "kuluu-next-w7r7.26"
+    ]
+   ],
+   "model_reason": "The reference actor has no clip layers and draws a purple and white sparkle cloud at the player. Kuluu starts idl0 and draws a purple and white cloud with grey-white plate shapes at the feet. Effect-class model, same class as the models in kuluu-next-w7r7.41.",
+   "death_reason": "Neither client plays a death clip (the mob never engaged, so the server kill is not confirmed by a clip); no body is drawn in either by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame. Kuluu also draws a white burst at the corpse spot at death6; the reference draws none (kuluu-next-w7r7.26 class)."
+  },
+  {
+   "group_index": 275,
+   "symbol": "orks",
+   "model": 1057,
+   "dir": "build/survey-8d0c-w48/f/orks1057",
+   "ref_clip_counts": {
+    "at00": 3,
+    "btl0": 6,
+    "at10": 3,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "btl0": 6,
+    "at00": 5,
+    "idl0": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     2.2,
+     "at10"
+    ],
+    [
+     4.2,
+     "btl0"
+    ],
+    [
+     6.2,
+     "at00"
+    ],
+    [
+     8.2,
+     "btl0"
+    ],
+    [
+     10.2,
+     "at10"
+    ],
+    [
+     12.3,
+     "btl0"
+    ],
+    [
+     14.5,
+     "at00"
+    ],
+    [
+     16.5,
+     "btl0"
+    ],
+    [
+     17.8,
+     "at10"
+    ],
+    [
+     19.8,
+     "btl0"
+    ],
+    [
+     21.9,
+     "ded0"
+    ],
+    [
+     24.1,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     1.7,
+     "at00"
+    ],
+    [
+     3.6,
+     "btl0"
+    ],
+    [
+     5.7,
+     "at00"
+    ],
+    [
+     7.6,
+     "btl0"
+    ],
+    [
+     9.8,
+     "at00"
+    ],
+    [
+     11.8,
+     "btl0"
+    ],
+    [
+     14.1,
+     "at00"
+    ],
+    [
+     16.0,
+     "btl0"
+    ],
+    [
+     17.7,
+     "at00"
+    ],
+    [
+     19.7,
+     "btl0"
+    ],
+    [
+     21.8,
+     "idl0"
+    ],
+    [
+     21.8,
+     "ded0"
+    ],
+    [
+     24.0,
+     "cor0"
+    ]
+   ],
+   "paired_siblings": [],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.29",
+     "kuluu-next-w7r7.58"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18",
+     "kuluu-next-w7r7.26"
+    ]
+   ],
+   "model_reason": "Both draw the same large dark body behind the player. Kuluu also draws a flat black quad at the player where the reference draws none. Both start btl0, then ded0 and cor0. The reference starts at00 x3 and at10 x3 in 6 swings; Kuluu starts at00 x5 and never at10.",
+   "death_reason": "Both play ded0 then cor0 and the body is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame. Kuluu also draws a white burst at the corpse spot at death6; the reference draws none (kuluu-next-w7r7.26 class)."
+  },
+  {
+   "group_index": 279,
+   "symbol": "yags",
+   "model": 1061,
+   "dir": "build/survey-8d0c-w48/f/yags1061",
+   "ref_clip_counts": {
+    "at10": 3,
+    "btl0": 6,
+    "at00": 3,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "at00": 6,
+    "btl0": 6,
+    "idl0": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "at10"
+    ],
+    [
+     0.7,
+     "btl0"
+    ],
+    [
+     2.5,
+     "at00"
+    ],
+    [
+     4.7,
+     "btl0"
+    ],
+    [
+     6.4,
+     "at10"
+    ],
+    [
+     8.6,
+     "btl0"
+    ],
+    [
+     10.2,
+     "at00"
+    ],
+    [
+     12.4,
+     "btl0"
+    ],
+    [
+     14.4,
+     "at10"
+    ],
+    [
+     16.6,
+     "btl0"
+    ],
+    [
+     18.7,
+     "at00"
+    ],
+    [
+     20.9,
+     "btl0"
+    ],
+    [
+     22.2,
+     "ded0"
+    ],
+    [
+     24.6,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     0.5,
+     "btl0"
+    ],
+    [
+     2.4,
+     "at00"
+    ],
+    [
+     4.5,
+     "btl0"
+    ],
+    [
+     6.4,
+     "at00"
+    ],
+    [
+     8.4,
+     "btl0"
+    ],
+    [
+     10.1,
+     "at00"
+    ],
+    [
+     12.2,
+     "btl0"
+    ],
+    [
+     14.4,
+     "at00"
+    ],
+    [
+     16.4,
+     "btl0"
+    ],
+    [
+     18.4,
+     "at00"
+    ],
+    [
+     20.4,
+     "btl0"
+    ],
+    [
+     22.0,
+     "idl0"
+    ],
+    [
+     22.2,
+     "ded0"
+    ],
+    [
+     24.5,
+     "cor0"
+    ]
+   ],
+   "paired_siblings": [],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.29",
+     "kuluu-next-w7r7.58"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18",
+     "kuluu-next-w7r7.26"
+    ]
+   ],
+   "model_reason": "Both draw the same large dark body behind the player. Kuluu also draws a flat black quad at the player where the reference draws none. Both start btl0, then ded0 and cor0. The reference starts at00 x3 and at10 x3 in 6 swings; Kuluu starts at00 x6 and never at10.",
+   "death_reason": "Both play ded0 then cor0 and the body is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot (kuluu-next-w7r7.18); labels of this mob cannot be told from earlier corpses, but the stack grows with each leg and is absent from the reference death6 frame. Kuluu also draws a white burst at the corpse spot at death6; the reference draws none (kuluu-next-w7r7.26 class)."
+  }
+ ]
+}
