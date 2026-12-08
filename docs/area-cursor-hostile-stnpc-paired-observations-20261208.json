@@ -1,0 +1,26 @@
+{
+ "title": "Hostile area spell cursor (Banishga <stnpc>) on natural spawn-row mobs, paired (survey-131d-w428)",
+ "date": "2026-12-08",
+ "identities": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline, 1280x720, build/reference-november",
+  "kuluu": "target/debug/kuluu --menu-profile baseline --graphics-profile saved, 2560x1440 captures",
+  "server": "local synthetic slot 0, accounts sv6ref1114 (Surveysixr, reference) and sv6nat1114 (Surveysixn, Kuluu)"
+ },
+ "fixture": "West Ronfaure at about x -463 z 188 (!exec setPos beside natural spawn Forest Hare 17186892), both characters WHM 99 (!changejob WHM 99). The map was restarted once; no seeded rows are used. Natural mobs come from the server's mob data (the local mob_spawn_points table has rows only for instance zones, so SQL seeding in zone 100 had no effect). Actors near: Forest Hare 0.8 to 8 yalms, Orcish Fodder 4 to 10, Carrion Worm 11.7.",
+ "method": "/targetcharaeffect on|off, then /ma \"Banishga\" <stnpc> on both sides by scripts/slash_line.py (the line takes about 3.9 s per side), then pair_drive capture frames; scripts build/survey-131d-w428/cur.py.",
+ "results": {
+  "acceptance": "Reference opens the area cursor on natural monsters (target panel Carrion Worm or Orcish Fodder). Earlier refusal for dynamic !synmob entities (survey-131d-w427) does not apply to spawn-row mobs. Kuluu input_mode becomes sub_target on the same hostile cursor.",
+  "ring": "Reference draws a translucent blue-violet ground disc and a brighter ring in both Target Expressions states (frames on1 ON, off2 OFF). Ring line colour mean RGB (82, 85, 205) over 3373 pixels of off2_0_ref; disc interior RGB about (48-71, 48-68, 69-101). The disc spans about 20 yalms across and the ring lapses about 6 s after the cast. Kuluu draws no ring in either state.",
+  "first_subtarget": "Reference first sub-target Carrion Worm in 3 runs with a Forest Hare 0.8 to 6 yalms from the player and a Fodder 4 to 10 yalms; Kuluu picked the Forest Hare each time. With a Fodder 4.1 yalms away (run on2) both picked it. Filed kuluu-next-vxne.23.3.",
+  "self_pulse_hostile_cursor": "Player crop mean red, 8 frames: reference ON range 2.0, OFF 1.4; Kuluu ON 2.1, OFF 1.0. No pulse on the player in the hostile cursor in either client. The player stood inside the drawn disc in run on2.",
+  "not_observed": [
+   "pulse of a monster inside the radius under ON and of a monster beyond the radius (the cast latency leaves 2 to 3 frames before the ring lapses, and the monsters move)",
+   "numeric ring radius in yalms"
+  ]
+ },
+ "beads": [
+  "kuluu-next-vxne.23.2",
+  "kuluu-next-vxne.23.3"
+ ],
+ "frames": "build/survey-131d-w428/f (scratch, not in Git)"
+}

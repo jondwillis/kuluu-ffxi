@@ -3,10 +3,12 @@
   {
    "family": "mog-house",
    "scenario": "Mog House menu: rows and help text",
-   "status": "matched",
-   "bead": null,
-   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
-   "identity": "october"
+   "status": "different",
+   "bead": "kuluu-next-smjg.3",
+   "evidence": "docs/mog-house-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments))",
+   "identity": "november",
+   "reason": "Rows and order match (Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, Remodel). The reference shows a per-row help line (for example 'Check all items in your Mog Safe and other storage systems.'); Kuluu shows a Moogle dialog and no per-row help line.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "mog-house",
@@ -23,10 +25,10 @@
    "scenario": "Delivery Box chooser rows",
    "status": "different",
    "bead": "kuluu-next-smjg.3",
-   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
+   "evidence": "docs/mog-house-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments))",
    "reason_class": "needs-fix",
-   "reason": "Reference Delivery Box is a two-row menu (Receive, Send) with help 'Delivery Box | Receive items.'; Kuluu shows a dialog 'Use the delivery system.' with an extra Cancel row and an empty help bar.",
-   "identity": "october"
+   "reason": "Reference Delivery Box is a two-row menu (Receive, Send) with help 'Delivery Box | Use the delivery system.' and 'Receive items.'; Kuluu shows a dialog 'Use the delivery system.' with Receive, Send and Cancel rows.",
+   "identity": "november"
   },
   {
    "family": "mog-house",
@@ -41,36 +43,38 @@
    "scenario": "Change Jobs chooser and job grid",
    "status": "different",
    "bead": "kuluu-next-smjg.4",
-   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
+   "evidence": "docs/mog-house-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments))",
    "reason_class": "needs-fix",
-   "reason": "Reference Change Jobs is a Main Job / Support Job menu and a two-column grid of 22 slots with 'L.n' and '???'; Kuluu shows a dialog with Main Job and Cancel, then a three-row list ('Monk Lv.2 (main)').",
-   "identity": "october"
+   "reason": "Reference Change Jobs is a Main Job / Support Job menu and a two-column grid of 22 slots with 'L.n' and '???'; Kuluu shows a dialog with Main Job, Support Job and Cancel, then a one-column list of 15 jobs with levels.",
+   "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Job change result: job, equipment, HP",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
-   "identity": "october"
+   "evidence": "docs/mog-house-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments))",
+   "identity": "november",
+   "reason": "Monk selected as main job: both clients show the monk gear set and HP 148, and both print 'Obtained key item: Moghancement: Experience.'"
   },
   {
    "family": "mog-house",
    "scenario": "Job change effect and Moogle line",
    "status": "different",
    "bead": "kuluu-next-smjg.4",
-   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
+   "evidence": "docs/mog-house-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments))",
    "reason_class": "needs-fix",
-   "reason": "Reference prints the Moogle greeting when the chooser opens. After an accepted job change it shows a light pillar and returns to the chooser. Kuluu omitted the greeting and returned to Commands; the effect was absent in the sampled frame. Timing needs measurement.",
-   "identity": "october"
+   "reason": "Reference prints the Moogle greeting 'Chaaange...job! Kupopopooo!' when the chooser opens; after an accepted job change it shows a light pillar and returns to the chooser. Kuluu prints no greeting, shows no pillar and closes to Commands.",
+   "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Gardening chooser",
    "status": "matched",
    "bead": null,
-   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey",
-   "identity": "october"
+   "evidence": "docs/mog-house-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the)",
+   "identity": "november",
+   "reason": "Both show a two-row Mog Safe / Mog Safe 2 chooser."
   },
   {
    "family": "mog-house",
@@ -85,38 +89,37 @@
    "scenario": "Open Mog and Close Mog toggle",
    "status": "matched",
    "bead": null,
-   "evidence": "Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the survey",
-   "identity": "october"
+   "evidence": "docs/mog-house-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: Implementer paired trials (kuluu-next-smjg.5 close record, docs/mog-house-services-observations.json); not re-run by the)",
+   "identity": "november",
+   "reason": "Open Mog becomes Close Mog after Enter on both, with the visitor help text in the reference."
   },
   {
    "family": "mog-house",
    "scenario": "Escape returns one level in Mog House windows",
-   "status": "different",
-   "bead": "kuluu-next-smjg.6",
-   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Escape returns one level (Mog Safe to Storage chooser to Mog House menu); Kuluu's first Escape returns to Commands and the second to the world.",
-   "identity": "october"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/mog-house-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments))",
+   "reason": "Escape returns one level on both: Delivery chooser to Mog menu to Commands to the world.",
+   "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Log, compass and clock visible with Mog House menus",
    "status": "different",
    "bead": "kuluu-next-smjg.6",
-   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
+   "evidence": "docs/mog-house-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded)",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps the chat log, compass and clock visible with Mog House menus open; Kuluu hides all three and the log is empty after the menu closes.",
-   "identity": "october"
+   "reason": "Reference keeps the chat log visible with Mog House menus and its menu covers the compass and clock; Kuluu keeps log, compass and clock all drawn (November: no longer hides them).",
+   "identity": "november"
   },
   {
    "family": "mog-house",
    "scenario": "Mog House 1F area line on login to owner-staged room",
-   "status": "missing",
-   "bead": "kuluu-next-smjg.6",
-   "evidence": "Survey trials ref-q2 and nat-q1, 2026-11-11 (kuluu-next-f6s0.24 comments)",
-   "reason_class": "needs-fix",
-   "reason": "On login to the owner-staged Northern San d’Oria Mog House, the reference printed '=== Area: Mog House 1F ===' and Kuluu did not. This is distinct from the later matched Southern San d’Oria town-door entry.",
-   "identity": "october"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/mog-house-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded)",
+   "reason": "Both print '=== Area: Mog House 1F ===' as the first log line on login into the owner-staged house.",
+   "identity": "november"
   },
   {
    "family": "mog-house",

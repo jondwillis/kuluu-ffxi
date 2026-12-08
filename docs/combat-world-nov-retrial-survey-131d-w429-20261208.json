@@ -1,0 +1,28 @@
+{
+ "schema_version": 1,
+ "worker": "survey-131d-w429",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.83.6",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, control port 54429, account sv8ref1128 char Lobbyrone",
+  "kuluu": "target/debug/kuluu sha256 40ea89e5f691 (built 2026-12-08 09:39), minimal-ui fps cap 15, account sv8nat1128 char Lobbykone",
+  "server": "local slot 2 on MacBookPro (LSB lock-server copy, GM-staged West Ronfaure zone 100 at -429,-50.2,368, Forest Hare mobs 17186877 reference and 17186879/17186881 Kuluu, NO_MOVE)"
+ },
+ "cases": [
+  {"row": "combat: Tab selects the nearest actor", "result": "Both clients selected the lone Forest Hare 2.5 yalms away after one Tab (reference target panel shows Forest Hare; Kuluu target.id 17186881). With a second hare 12 yalms away the reference Tab chose the farther hare in view, so nearest-versus-view order is not settled; the row is scored on the single-actor fixture."},
+  {"row": "combat: /attack <t> with a selected target", "result": "Both engage and print own-hit lines 'X hits the Forest Hare for N points of damage.' (mode 20) and 'X defeats the Forest Hare.' (mode 36)."},
+  {"row": "combat: Critical hit line text", "result": "Reference mob critical: 'The Forest Hare scores a critical hit!' then 'Lobbyrone takes 6 points of damage.' (one entry with a newline, mode 28). Kuluu: the same two sentences as two entries, mode 28; player critical 'Lobbykone scores a critical hit!' then 'The Forest Hare takes 34 points of damage.' The reference prints the same pair for another player's critical (modes 40)."},
+  {"row": "combat: /heal rests and stands", "result": "player.status 33 after the first /heal and 0 after the second on both clients."},
+  {"row": "combat: Job ability by command: use line and effect", "result": "/ja \"Convert\" <me> prints 'Lobbyrone uses Convert.' (reference mode 101) and 'Lobbykone uses Convert.' (Kuluu, mode null)."},
+  {"row": "combat: Mob action menu presentation and rows", "result": "With the hare targeted, Enter opens a 6-row menu on both (reference menu playermo length 6; Kuluu Commands length 6, top row Attack)."},
+  {"row": "combat: Skill-name case in skill-rise lines", "result": "!setskill 3 150 and !setskill 2 200: reference \"Lobbyrone's sword skill reaches level 150.\" and \"dagger skill\"; Kuluu \"Lobbykone's Sword skill reaches level 150.\" and \"Dagger skill\". Still different."},
+  {"row": "combat: /targetbnpc near a Tunnel Worm: initial selection", "result": "With a Forest Hare at 2.5 yalms the reference /targetbnpc left the target unchanged (no selection); Kuluu selected the hare (target.id 17186879). Still different (hare, not Tunnel Worm)."}
+ ],
+ "side_observations": [
+  "Reference with an Orcish Fodder 17 yalms away: Tab then /attack prints 'The Orcish Fodder is too far away.' (mode 122, with the article). Kuluu did not reproduce a too-far line: at 15 yalms it printed 'Unable to see the Forest Hare.' and later 'You cannot attack that target.'",
+  "Reference loot: 'You find a rabbit hide on the Forest Hare.' (mode 121) twice; Kuluu printed no find line in two kills (one drop was a Treasure Casket).",
+  "Reference prints other players' melee (modes 40, 41, 44); Kuluu did not print the other player's lines in the same window.",
+  "A KO'd reference client opens Revival 'Allow yourself to be revived?' after '!raise <name>' from the other client."
+ ],
+ "not_reobserved": ["Engage out of range then auto-attack in range", "Hit, miss, skill-rise, defeat and EXP line text (no Kuluu miss, skill-rise or EXP line seen)", "Lock-on forward input steers to target", "Combat log colours by message class", "Solo loot lines", "Level-up line text", "Too-far-away line text", "First person see-through", "Status effect icon row position and size"]
+}
