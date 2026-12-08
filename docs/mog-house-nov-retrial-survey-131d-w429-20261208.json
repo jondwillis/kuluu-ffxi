@@ -1,0 +1,25 @@
+{
+ "schema_version": 1,
+ "worker": "survey-131d-w429",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.83.6",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, control port 54429, account sv8ref1128 char Lobbyrone (RDM99/WAR49, WHM/WAR after job change)",
+  "kuluu": "target/debug/kuluu sha256 40ea89e5f691 (built 2026-12-08 09:39), minimal-ui fps cap 15, account sv8nat1128 char Lobbykone",
+  "server": "local slot 2 on MacBookPro (LSB lock-server copy). Staged offline: UPDATE chars SET moghouse=charid, pos_zone=230, pos 0,0,0 for charids 26 and 28; clients relaunched after the update. Both in their own Mog House 1F."
+ },
+ "cases": [
+  {"row": "Mog House 1F area line on login to owner-staged room", "result": "Both print '=== Area: Mog House 1F ===' as the first log line after login (reference mode 0; Kuluu mode null)."},
+  {"row": "Mog House menu: rows and help text", "result": "Commands > Mog House opens Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, Remodel on both, same order. The reference shows the small myroom menu with a per-row help line ('Check all items in your Mog Safe and other storage systems.'); Kuluu draws a Moogle / Mog Menu dialog and its top help line stays on the Commands row text, with no per-row help."},
+  {"row": "Delivery Box chooser rows", "result": "Reference mogpost menu has two rows (Receive, Send), help 'Delivery Box | Use the delivery system.' then 'Receive items.'. Kuluu dialog 'Use the delivery system.' with Receive, Send, Cancel."},
+  {"row": "Change Jobs chooser and job grid", "result": "Reference jobchang menu Main Job / Support Job, then a jobcselu grid of 22 slots with L.n and ???. Kuluu dialog Main Job / Support Job / Cancel, then a one-column list of 15 jobs with levels."},
+  {"row": "Job change result: job, equipment, HP", "result": "Selecting Monk as main job changed the displayed gear to the monk set and HP to 148 on both; both print 'Obtained key item: Moghancement: Experience.'"},
+  {"row": "Job change effect and Moogle line", "result": "Reference prints 'Moogle : Chaaange...job! Kupopopooo!' when the chooser opens, shows a light pillar on the player and returns to the Main Job menu after a change. Kuluu prints no such greeting, shows no pillar, applies the change and closes to the Commands menu."},
+  {"row": "Gardening chooser", "result": "Reference bankmenu 'Mog Safe' / 'Mog Safe 2' two rows, help 'Select furnishing from your Mog Safe.' Kuluu dialog 'Mog Gardening Safe' with Mog Safe, Mog Safe 2."},
+  {"row": "Open Mog and Close Mog toggle", "result": "Open Mog row (reference help 'Open your Mog House to party and alliance members.') becomes Close Mog (help 'Close your Mog House to visitors.') after Enter on both."},
+  {"row": "Escape returns one level in Mog House windows", "result": "Delivery chooser -> Mog menu -> Commands (cursor on Mog House) -> closed, one level per Escape, on both (menu depth 3,2,1,0 in the reference; Kuluu dialog then Commands then closed)."},
+  {"row": "Log, compass and clock visible with Mog House menus", "result": "With Mog House menus open the reference keeps the chat log visible and its compass and clock are covered by the bottom-left menu. Kuluu keeps the log (when it has lines), compass and clock all visible. The October note (Kuluu hides all three) no longer holds; the difference is now that Kuluu draws compass and clock where the reference menu sits."},
+  {"row": "Layout mode and menu", "result": "Not scored. Reference Layout enters a top-down layout mode with a Rearrange / Remove / Layout / Remove All menu and help lines. Kuluu goes Mog Layout dialog (Layout, Remove All, Back), then a Mog Layout Safe chooser, then Mog Layout Place with an empty list; the extra steps were not resolved against the reference in this run."}
+ ],
+ "not_reobserved": ["Mog House row refused in another person's house (needs a relaunch into a foreign house)", "Delivery Box Receive window layout", "Layout mode and menu"]
+}

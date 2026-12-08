@@ -5,8 +5,9 @@
    "scenario": "Tab selects the nearest actor",
    "status": "matched",
    "bead": null,
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "identity": "october"
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: kuluu-next-27cp notes and comments, 2026-11-11)",
+   "identity": "november",
+   "reason": "Both clients select the lone Forest Hare after one Tab (single-actor fixture; reference prefers the in-view hare when two are present)."
   },
   {
    "family": "combat",
@@ -37,17 +38,18 @@
    "scenario": "/heal rests and stands",
    "status": "matched",
    "bead": null,
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "identity": "october"
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: kuluu-next-27cp notes and comments, 2026-11-11)",
+   "identity": "november",
+   "reason": "Both clients report status 33 after the first /heal and 0 after the second."
   },
   {
    "family": "combat",
    "scenario": "/attack <t> with a selected target",
    "status": "matched",
    "bead": "kuluu-next-f6s0.22.17",
-   "evidence": "Kuluu half 2026-12-05 (implement-ec11-w39, main fe2f6abe, debug build sha256 f2b33d32a066, local slot 1, West Ronfaure Bomb 17187061 held at 2.4 yalms): typed /targetnpc gave SetTarget and target.id 17187061; typed /attack <t> gave AttackOnCurrentTarget, goal engaged attack_issued true, server status 1, player hit and bomb swing lines. Reference half stored: survey-a0a0-w14 (docs/lock-bundle-obdg2-paired-observations-20261204-w14.json) and 27cp, where /attack <t> engaged with melee lines. Paired re-run 2026-12-06 (impl-tgt-w82): docs/targetnpc-attack-paired-20261206.json; same target, engage, Commands menu and lock-on in both; melee lines not reproduced (Unable to see, target off facing arc, both clients).",
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: Kuluu half 2026-12-05 (implement-ec11-w39, main fe2f6abe, debug build sha256 f2b33d32a066, local slot 1, West Ronfaure B)",
    "reason": "Both engage on the typed /attack <t> with the selected target and print melee lines. The 2026-12-04 Kuluu failure predates the target-token fix and does not reproduce on main fe2f6abe.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "combat",
@@ -64,10 +66,10 @@
    "scenario": "Skill-name case in skill-rise lines",
    "status": "different",
    "bead": "kuluu-next-ynvc",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: kuluu-next-27cp notes and comments, 2026-11-11)",
    "reason_class": "needs-fix",
-   "reason": "Reference prints \"guard skill rises 0.1 points.\" in lower case; Kuluu prints 'Guard skill', 'Evasion skill', 'Hand-to-Hand skill'.",
-   "identity": "october"
+   "reason": "Reference prints \"sword skill reaches level 150.\" in lower case; Kuluu prints 'Sword skill'. Re-observed on the November pin (survey-131d-w429).",
+   "identity": "november"
   },
   {
    "family": "combat",
@@ -82,9 +84,9 @@
    "family": "combat",
    "scenario": "Mob action menu presentation and rows",
    "status": "matched",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "reason": "Within tolerance: window shape differs; rows, order and screen place are the same (user decision 2026-11-14, Bead kuluu-next-eww3.4 comment).",
-   "identity": "october"
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: kuluu-next-27cp notes and comments, 2026-11-11)",
+   "reason": "Within tolerance: both open a 6-row menu on the targeted hare; window shape differs, rows and place are the same (user decision 2026-11-14).",
+   "identity": "november"
   },
   {
    "family": "combat",
@@ -189,8 +191,9 @@
    "scenario": "Critical hit line text",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-n1 and nat-n1, 2026-11-11 (kuluu-next-f6s0.19 comment)",
-   "identity": "october"
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: Survey trials ref-n1 and nat-n1, 2026-11-11 (kuluu-next-f6s0.19 comment))",
+   "identity": "november",
+   "reason": "Both print 'scores a critical hit!' followed by 'takes N points of damage.' in melee class modes; the reference keeps the pair in one entry with a newline."
   },
   {
    "family": "combat",
@@ -317,8 +320,9 @@
    "scenario": "Job ability by command: use line and effect",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: docs/unverified-retrial-20261112.json)",
+   "identity": "november",
+   "reason": "Both print '<name> uses Convert.' for /ja \"Convert\" <me>."
   },
   {
    "family": "combat",
@@ -354,10 +358,10 @@
    "scenario": "/targetbnpc near a Tunnel Worm: initial selection",
    "status": "different",
    "bead": "kuluu-next-nhp9",
-   "evidence": "docs/unverified-retrial-20261112.json",
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2 (October evidence superseded: docs/unverified-retrial-20261112.json)",
    "reason_class": "needs-fix",
-   "reason": "Reference /targetbnpc selected nothing at 18 and at 2 yalms from a Tunnel Worm; Kuluu selected the worm both times.",
-   "identity": "october"
+   "reason": "Reference /targetbnpc selected nothing with a Forest Hare at 2.5 yalms and at 18 yalms from a Tunnel Worm in October; Kuluu selected the nearby actor each time (November: Forest Hare 17186879).",
+   "identity": "november"
   },
   {
    "family": "combat",
