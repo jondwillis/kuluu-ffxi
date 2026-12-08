@@ -9243,6 +9243,98 @@
    "needs": [
     "kuluu-next-w7r7.62"
    ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster weapon death sequence great sword (Hume M, 0x6042): ded and cor clips, corpse removal (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w49 captured legs rescored by w55)",
+   "status": "different",
+   "evidence": "docs/monster-family-death-rows-survey-8d0c-w55-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w55/kuluu (copy of the w49 build, sha256 2a13d95b), saved profile, survey-8d0c-w55 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Rescored from the w49 trace and death frames. Both clients start ded0 and ded1 at the death line and cor0 and cor1 about 2 s later (reference ded 27.0, cor 28.9; Kuluu ded 26.9, cor 28.9). In the 5 death captures both show the body in the first frame, no body from about 5 s, and the grey Synmob plate through the last frame (about 10 s; the plate outlasting the corpse is w7r7.18 and shows past that). Remaining difference: Kuluu plays a third layer (ded2, cor2) that the reference does not (w7r7.52).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52",
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster weapon death sequence great katana (Hume M, 0x609A): ded and cor clips, corpse removal (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w49 captured legs rescored by w55)",
+   "status": "different",
+   "evidence": "docs/monster-family-death-rows-survey-8d0c-w55-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w55/kuluu (copy of the w49 build, sha256 2a13d95b), saved profile, survey-8d0c-w55 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Rescored from the w49 trace and death frames. Both clients start ded0 and ded1 at the death line and cor0 and cor1 about 2 s later (reference ded 27.1, cor 29.1; Kuluu ded 27.0, cor 29.0). In the 5 death captures both show the body in the first frame, no body from about 5 s, and the grey Synmob plate through the last frame (about 10 s; the plate outlasting the corpse is w7r7.18 and shows past that). Remaining difference: Kuluu plays a third layer (ded2, cor2) that the reference does not (w7r7.52).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52",
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster weapon death sequence scythe (Hume M, 0x60C3): ded and cor clips, corpse removal (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w49 captured legs rescored by w55)",
+   "status": "different",
+   "evidence": "docs/monster-family-death-rows-survey-8d0c-w55-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w55/kuluu (copy of the w49 build, sha256 2a13d95b), saved profile, survey-8d0c-w55 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Rescored from the w49 trace and death frames. Both clients start ded0 and ded1 at the death line and cor0 and cor1 about 2 s later (reference ded 27.1, cor 29.1; Kuluu ded 27.1, cor 29.0). In the 5 death captures both show the body in the first frame, no body from about 5 s, and the grey Synmob plate through the last frame (about 10 s; the plate outlasting the corpse is w7r7.18 and shows past that). Remaining difference: Kuluu plays a third layer (ded2, cor2) that the reference does not (w7r7.52).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52",
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gras (model 2677): death clips and corpse (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w54 leg rescored by w55)",
+   "status": "different",
+   "evidence": "docs/monster-family-death-rows-survey-8d0c-w55-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w55/kuluu (copy of the w49 build, sha256 2a13d95b), saved profile, survey-8d0c-w55 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Both clients play ded0 then cor0 (reference ded0 46.2 s, cor0 50.7 s; Kuluu ded0 47.3 s, cor0 51.5 s from the same death line). In the frames the reference drops the Synmob plate by the second capture; Kuluu keeps it through the fifth (w7r7.18). Kuluu also starts cor0 at 0.0 s of the trace, before the fight (spawn pose, unscored).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family baha (model 1074): death clips and corpse (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w54 leg rescored by w55)",
+   "status": "different",
+   "evidence": "docs/monster-family-death-rows-survey-8d0c-w55-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w55/kuluu (copy of the w49 build, sha256 2a13d95b), saved profile, survey-8d0c-w55 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Reference plays gh00 and gh10 at spawn and nothing at death; Kuluu plays idl0, then gh00 and gh10 at 38.3 s and draws a blue spiked effect over the player through the first four death frames that the reference never draws. Same as the existing baha and geometry rows (w7r7.47, w7r7.63).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.47",
+    "kuluu-next-w7r7.63"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family socc (model 1160): death state (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w53 leg rescored by w55)",
+   "status": "matched",
+   "evidence": "docs/monster-family-death-rows-survey-8d0c-w55-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w55/kuluu (copy of the w49 build, sha256 2a13d95b), saved profile, survey-8d0c-w55 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Neither client plays a death clip. The pale ball prop stays in both through the 5 death captures (10 s) and the grey Synmob plate stays in both. Within the 0.9 tolerance.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player race 7 gear and bare look: slot 2 layer at death and idle (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w34 single occurrence retried by w55)",
+   "status": "different",
+   "evidence": "docs/monster-family-death-rows-survey-8d0c-w55-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w55/kuluu (copy of the w49 build, sha256 2a13d95b), saved profile, survey-8d0c-w55 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The w34 leg s7 showed idl2, ded2 and cor2 on a reference slot 2 layer once. Six new race 7 legs did not reproduce it: Mithra gear fight twice (s7a, s7b), unengaged death (i7), chase (c7) and bare look (r7), plus Hume gear unengaged (i1). In all of them the reference plays ded0, ded1, cor0 and cor1 only (slots 0 and 1, eye3 on slot 3), while Kuluu plays ded2 and cor2 on a third layer in every leg. So the w34 reference slot 2 layer is a non-reproducible single occurrence, not a reference feature; the standing difference is the Kuluu third layer (w7r7.52).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52"
+   ]
   }
  ]
 }
