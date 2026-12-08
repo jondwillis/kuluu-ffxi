@@ -82,10 +82,14 @@
    "owner_bead": "kuluu-next-f6s0.72.19",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "state": "scored 2026-12-08 (survey-131d-w373): local slot 2 three-client pair with a Kuluu buyer. Seller on Set Prices and seller zoning both paired. No sale completes on either client in both branches; the Set Prices entry closes the bazaar (c2s 0x10B).",
    "basis": "The sale notice row is scored with the seller idle; viewing and zoning branches are not.",
    "reachability": "Reachable now: two slots on the local LSB server.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "bazaar: Seller on the Set Prices list when a buyer confirms a purchase: no sale, stock and gil unchanged, seller log unchanged",
+    "bazaar: Seller zones while a buyer confirms a purchase: no sale, stock and gil unchanged, seller arrives in the new zone",
+    "bazaar: Seller log line 'X leaves your bazaar.' when a browsing buyer leaves"
+   ],
    "related_rows": [
     "bazaar: Bazaar: seller sees the other-buyer sale notice (s2c 0x109) in chat"
    ],

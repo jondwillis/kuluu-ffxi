@@ -1,0 +1,18 @@
+{
+ "name": "bazaar-sale-seller-zoning-w373",
+ "specs": [
+  "zone.id=session.zone_id",
+  "chat[mode=121].text",
+  "chat[mode=208].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Local slot 2, 2026-12-08. Seller sends !zone 230 and the buyer confirms the purchase about 0.5 s later. Ref and Kuluu sellers both arrive in zone 230, SQL stock (12 / 11) and gil unchanged, no sale line. Buyer outcome differs by race only (ref run buyer saw 'The purchase failed.', Kuluu run buyer saw its list close silently). Frames build/survey-131d-w373/cap/z_arrived_ref.png, z_arrived_kuluu.png. The mode 208 text differs in the ref glyph prefix only (known).",
+ "recorded_at": 1796729359,
+ "ref": {
+  "zone.id": 230,
+  "chat[mode=121].text": "Trialuk begins to browse the merchandise in your bazaar.",
+  "chat[mode=208].text": "ﾐrialukexamines you.1"
+ },
+ "ref_missing": []
+}

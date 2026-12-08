@@ -1,0 +1,20 @@
+{
+ "name": "bazaar-sale-seller-in-set-prices-w373",
+ "specs": [
+  "chat[-1].text",
+  "chat[-1].mode",
+  "chat[-2].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Local slot 2 (--from trial), 2026-12-08, host MacBookPro. Seller on Set Prices (bazaar closed by c2s 0x10B), buyer Trialuk at the purchase confirm, then Enter. Ref seller Surveyref (Fire Crystal x12 at 50 G) and Kuluu seller Surveynat (x11) both: SQL stock and gil unchanged, no sale line, seller log last line is the browse line (mode 121); buyer returns to Check with no chat line. Kuluu seller also prints no 'leaves your bazaar.' line that ref prints. Paired frames build/survey-131d-w373/cap/v_sellers_ref.png, v_sellers_kuluu.png.",
+ "recorded_at": 1796729129,
+ "ref": {
+  "chat[-1].text": "Trialuk begins to browse the merchandise in your bazaar.",
+  "chat[-1].mode": 121,
+  "chat[-2].text": null
+ },
+ "ref_missing": [
+  "chat[-2].text"
+ ]
+}
