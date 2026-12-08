@@ -11828,7 +11828,13 @@
       "caller"
      ],
      "feature_group": "mhlayout",
-     "caller": "opened by 101d74c0"
+     "caller": "opened by 101d74c0",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "Own staged Mog House (DB moghouse set, furniture in Mog Safe): reference Layout row is dim and Enter keeps the menu open; Kuluu Enter on Layout also opens nothing. Route: reach Layout through the event-opened menu after the dim cause is found (f6s0.67 reached rmlo1 that way). Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.rmpost",
@@ -11878,7 +11884,13 @@
       "caller"
      ],
      "feature_group": "mhlayout",
-     "caller": "opened by 101d4950, 101d74c0, 101d76e0; entry: event opcode 0x85 handler 100b9120"
+     "caller": "opened by 101d4950, 101d74c0, 101d76e0; entry: event opcode 0x85 handler 100b9120",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "Own staged Mog House (DB moghouse set, furniture in Mog Safe): reference Layout row is dim and Enter keeps the menu open; Kuluu Enter on Layout also opens nothing. Route: reach Layout through the event-opened menu after the dim cause is found (f6s0.67 reached rmlo1 that way). Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.rmlo3",
@@ -12781,7 +12793,13 @@
       "caller"
      ],
      "feature_group": "search",
-     "caller": "opened by 1020e570, 1020e950; entry: scsibori window handler (vtable 0x1033ca00 slot 6, 1020e570); same call or class graph as witnessed scname via 1020e950"
+     "caller": "opened by 1020e570, 1020e950; entry: scsibori window handler (vtable 0x1033ca00 slot 6, 1020e570); same call or class graph as witnessed scname via 1020e950",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Search > Race: reference opens Hume, Elvaan, Tarutaru, Mithra, Galka; Kuluu opens nothing. Same new row (kuluu-next-zdd.7). Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.searchle",
@@ -12807,7 +12825,13 @@
       "caller"
      ],
      "feature_group": "search",
-     "caller": "opened by 1020e570, 1020e950; entry: scsibori window handler (vtable 0x1033ca00 slot 6, 1020e570); same call or class graph as witnessed scname via 1020e950"
+     "caller": "opened by 1020e570, 1020e950; entry: scsibori window handler (vtable 0x1033ca00 slot 6, 1020e570); same call or class graph as witnessed scname via 1020e950",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Search > Rank: reference opens Rank 1 to Rank 10 list; Kuluu opens nothing. Same new row (kuluu-next-zdd.7). Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.searchma",
@@ -12857,7 +12881,13 @@
       "caller"
      ],
      "feature_group": "search",
-     "caller": "opened by 1020e570, 1020e950; entry: scsibori window handler (vtable 0x1033ca00 slot 6, 1020e570); same call or class graph as witnessed scname via 1020e950"
+     "caller": "opened by 1020e570, 1020e950; entry: scsibori window handler (vtable 0x1033ca00 slot 6, 1020e570); same call or class graph as witnessed scname via 1020e950",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Search > Country: reference opens San d'Oria, Bastok, Windurst list; Kuluu opens nothing. New row communication: Search: Job, Country, Race, Level, Master Level and Rank rows open their criteria windows (kuluu-next-zdd.7). Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.gaugewin",
@@ -13354,7 +13384,13 @@
       "caller"
      ],
      "feature_group": "search",
-     "caller": "opened by 10210430, 102109b0; entry: scsibori window handler (vtable 0x1033ca00 slot 6, 1020e570); same call or class graph as witnessed scname via 102109b0 caller:1020e950"
+     "caller": "opened by 10210430, 102109b0; entry: scsibori window handler (vtable 0x1033ca00 slot 6, 1020e570); same call or class graph as witnessed scname via 102109b0 caller:1020e950",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Search > Area: five-row list (Current Area, Current Region, All Areas, San d'Oria, Bastok) with [4] counts, same rows, order and bottom-left placement in both. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.scsibori",
@@ -13500,7 +13536,13 @@
       "caller"
      ],
      "feature_group": "macropal",
-     "caller": "opened by 101a4430"
+     "caller": "opened by 101a4430",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Held Alt bar paired by w65 (same slot names Yes, No, Wave... and Alt1..Alt0 labels, title and placement); no new observation needed. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.prty6",
@@ -14110,7 +14152,13 @@
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 5 by 1013bec0 (vtable 0x10334f20 slot 18)"
+     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 5 by 1013bec0 (vtable 0x10334f20 slot 18)",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "paired Menu > Items card after !additem; Adamas (8 lines): rows, order and placement match. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.item7inf",
@@ -14135,7 +14183,13 @@
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 4 by 1013bec0 (vtable 0x10334f20 slot 18)"
+     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 4 by 1013bec0 (vtable 0x10334f20 slot 18)",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "paired Menu > Items card after !additem; Carnwenhan 75 (7 lines): rows and order match, card placement within tolerance. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.item6inf",
@@ -14160,7 +14214,13 @@
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 3 by 1013bec0 (vtable 0x10334f20 slot 18)"
+     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 3 by 1013bec0 (vtable 0x10334f20 slot 18)",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "paired Menu > Items card after !additem; Morrigan's coronal (6 lines after the name, no item level): rows, order, wrap and placement match. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.item5inf",
@@ -14911,7 +14971,13 @@
       "caller"
      ],
      "feature_group": "netwait",
-     "caller": "opened by 1023cb60, 1023d220, 102460b0"
+     "caller": "opened by 1023cb60, 1023d220, 102460b0",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Zone streaming (!zone 235): both clients show a Downloading data banner bottom right on the black screen; the reference draws it with ornaments and ellipsis, Kuluu as plain text. Rows differ only in presentation. The login-time banner row (kuluu-next-faa5) was not retested. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.ptc5ok",
@@ -15673,7 +15739,13 @@
       "caller"
      ],
      "feature_group": "garden",
-     "caller": "referenced by 101cf030, 10208260, 10208880"
+     "caller": "referenced by 101cf030, 10208260, 10208880",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Gardening > Mog Safe: reference lists the Brass Flowerpot (STG:1) with the Moogle's lines; Kuluu stays on the chooser and opens no pot list, so no pot menu or later step is reachable. Reproduces kuluu-next-f6s0.24.4 and f6s0.24.4.1 rows. Label-to-step mapping for plnt2 to plnt6 inferred from the blocked first step. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.plnt2",
@@ -15698,7 +15770,13 @@
       "caller"
      ],
      "feature_group": "garden",
-     "caller": "referenced by 101cf030, 10208330, 10208880"
+     "caller": "referenced by 101cf030, 10208330, 10208880",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Gardening > Mog Safe: reference lists the Brass Flowerpot (STG:1) with the Moogle's lines; Kuluu stays on the chooser and opens no pot list, so no pot menu or later step is reachable. Reproduces kuluu-next-f6s0.24.4 and f6s0.24.4.1 rows. Label-to-step mapping for plnt2 to plnt6 inferred from the blocked first step. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.plnt3",
@@ -15723,7 +15801,13 @@
       "caller"
      ],
      "feature_group": "garden",
-     "caller": "referenced by 101cf030, 102083e0, 10208880"
+     "caller": "referenced by 101cf030, 102083e0, 10208880",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Gardening > Mog Safe: reference lists the Brass Flowerpot (STG:1) with the Moogle's lines; Kuluu stays on the chooser and opens no pot list, so no pot menu or later step is reachable. Reproduces kuluu-next-f6s0.24.4 and f6s0.24.4.1 rows. Label-to-step mapping for plnt2 to plnt6 inferred from the blocked first step. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.plnt4",
@@ -15748,7 +15832,13 @@
       "caller"
      ],
      "feature_group": "garden",
-     "caller": "referenced by 101cf030, 10208500, 10208880"
+     "caller": "referenced by 101cf030, 10208500, 10208880",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Gardening > Mog Safe: reference lists the Brass Flowerpot (STG:1) with the Moogle's lines; Kuluu stays on the chooser and opens no pot list, so no pot menu or later step is reachable. Reproduces kuluu-next-f6s0.24.4 and f6s0.24.4.1 rows. Label-to-step mapping for plnt2 to plnt6 inferred from the blocked first step. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.plnt5",
@@ -15773,7 +15863,13 @@
       "caller"
      ],
      "feature_group": "garden",
-     "caller": "referenced by 101cf030, 102085d0, 10208880"
+     "caller": "referenced by 101cf030, 102085d0, 10208880",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Gardening > Mog Safe: reference lists the Brass Flowerpot (STG:1) with the Moogle's lines; Kuluu stays on the chooser and opens no pot list, so no pot menu or later step is reachable. Reproduces kuluu-next-f6s0.24.4 and f6s0.24.4.1 rows. Label-to-step mapping for plnt2 to plnt6 inferred from the blocked first step. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.auc1",
@@ -16148,7 +16244,13 @@
       "caller"
      ],
      "feature_group": "garden",
-     "caller": "opened by 10208b20"
+     "caller": "opened by 10208b20",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Gardening > Mog Safe: reference lists the Brass Flowerpot (STG:1) with the Moogle's lines; Kuluu stays on the chooser and opens no pot list, so no pot menu or later step is reachable. Reproduces kuluu-next-f6s0.24.4 and f6s0.24.4.1 rows. Label-to-step mapping for plnt2 to plnt6 inferred from the blocked first step. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.comment",
@@ -16738,7 +16840,13 @@
       "caller"
      ],
      "feature_group": "mogexit",
-     "caller": "opened by 10146dd0, 101d76e0; entry: jobchang window handler (vtable 0x10335528 slot 6, 10146dd0)"
+     "caller": "opened by 10146dd0, 101d76e0; entry: jobchang window handler (vtable 0x10335528 slot 6, 10146dd0)",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "Same as mogdoor (w65): the four-row 'Which area do you want to exit to?' menu needs exit quests done. Route: set exit quest flags offline, then Tab to the door. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.conf1us",
@@ -16819,7 +16927,13 @@
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 6 by 1013bec0 (vtable 0x10334f20 slot 18)"
+     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 6 by 1013bec0 (vtable 0x10334f20 slot 18)",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "No 9-line card without an item-level row was found among 30 items. Inyanga dastanas (9 lines plus <Item Level:119>) lacks the item-level row in Kuluu. Reproduces menus-level-2: Items: armor card with a long description (kuluu-next-ucg3.17). Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.prty5us",
@@ -17135,7 +17249,13 @@
       "caller"
      ],
      "feature_group": "mhlayout",
-     "caller": "opened by 101d74c0"
+     "caller": "opened by 101d74c0",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "Own staged Mog House (DB moghouse set, furniture in Mog Safe): reference Layout row is dim and Enter keeps the menu open; Kuluu Enter on Layout also opens nothing. Route: reach Layout through the event-opened menu after the dim cause is found (f6s0.67 reached rmlo1 that way). Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.meritcat",
@@ -17425,7 +17545,13 @@
       "caller"
      ],
      "feature_group": "search",
-     "caller": "opened by 1020ef20; entry: scoption window handler (vtable 0x1033ca90 slot 23, 1020d860); same call or class graph as witnessed scname via 1020ef20 caller:1020d860 class@1033ca90:101171b0 class@1033c850:1020f9b0"
+     "caller": "opened by 1020ef20; entry: scoption window handler (vtable 0x1033ca90 slot 23, 1020d860); same call or class graph as witnessed scname via 1020ef20 caller:1020d860 class@1033ca90:101171b0 class@1033c850:1020f9b0",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Search > Edit Comment: reference opens the comment genre list (EXP Party, Battle Content, Missions & Quests, Item, Linkshell, Looking for Friends, Others); Kuluu opens nothing, so no subtype list can open. Mapping of this label to a subtype window is inferred. Reproduces communication: Search > Edit Comment (kuluu-next-zdd.62). Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.sccomite",
@@ -17450,7 +17576,13 @@
       "caller"
      ],
      "feature_group": "search",
-     "caller": "opened by 1020eff0; entry: scoption window handler (vtable 0x1033ca90 slot 23, 1020d860); same call or class graph as witnessed scname via 1020eff0 caller:1020d860 class@1033ca90:101171b0 class@1033c850:1020f9b0"
+     "caller": "opened by 1020eff0; entry: scoption window handler (vtable 0x1033ca90 slot 23, 1020d860); same call or class graph as witnessed scname via 1020eff0 caller:1020d860 class@1033ca90:101171b0 class@1033c850:1020f9b0",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "As sccompar: Kuluu has no Edit Comment window (kuluu-next-zdd.62). Label-to-window mapping inferred. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.fellow",
@@ -18204,7 +18336,13 @@
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 7 by 1013bec0 (vtable 0x10334f20 slot 18)"
+     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 7 by 1013bec0 (vtable 0x10334f20 slot 18)",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Mpaca's cap (10 lines plus item level and page arrow) in w65 and Mochizuki tekko here: Kuluu drops the <Item Level:N> row. Reproduces kuluu-next-ucg3.17 row. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.item11in",
@@ -18229,7 +18367,13 @@
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 8 by 1013bec0 (vtable 0x10334f20 slot 18)"
+     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 8 by 1013bec0 (vtable 0x10334f20 slot 18)",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Assimilator's bazubands +4 (11 lines, item level and arrow in the reference): Kuluu has no item-level row or arrow and wraps the Set line to a 12th row. Reproduces kuluu-next-ucg3.17 row. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.item12in",
@@ -18254,7 +18398,13 @@
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 9 by 1013bec0 (vtable 0x10334f20 slot 18)"
+     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 9 by 1013bec0 (vtable 0x10334f20 slot 18)",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "No 12-line card among 30 tested items (ids 10000-27000 sampled). Route: find an item with more than 11 description lines, then !additem and Menu > Items. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.mcr1long",
@@ -19172,7 +19322,13 @@
       "caller"
      ],
      "feature_group": "search",
-     "caller": "opened by 1020f0c0; entry: scoption window handler (vtable 0x1033ca90 slot 23, 1020d860); same call or class graph as witnessed scname via 1020f0c0 caller:1020d860 class@1033ca90:101171b0 class@1033c850:1020f9b0"
+     "caller": "opened by 1020f0c0; entry: scoption window handler (vtable 0x1033ca90 slot 23, 1020d860); same call or class graph as witnessed scname via 1020f0c0 caller:1020d860 class@1033ca90:101171b0 class@1033c850:1020f9b0",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "As sccompar: Kuluu has no Edit Comment window (kuluu-next-zdd.62). Label-to-window mapping inferred. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.mcrmenu",
@@ -19252,7 +19408,13 @@
       "caller"
      ],
      "feature_group": "equipset",
-     "caller": "opened by 101371e0"
+     "caller": "opened by 101371e0",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Macros > Edit Equip. Set > Set001 > Edit: reference opens the 16-slot grid with Storage Options and the item list (title 'Sets Equipment'); Kuluu Enter on Edit opens nothing (pressed twice, 3 s apart). Reproduces menus-level-2 'Edit slot editor' (kuluu-next-kdo9). Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.mcres20",
@@ -19972,7 +20134,13 @@
       "caller"
      ],
      "feature_group": "storage",
-     "caller": "opened by 101d8220; same call or class graph as witnessed mogcont via 101d8220 class@10339610:101171b0 class@10337520:1014fd80"
+     "caller": "opened by 101d8220; same call or class graph as witnessed mogcont via 101d8220 class@10339610:101171b0 class@10337520:1014fd80",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Gardening and Layout storage chooser: both list Mog Safe and Mog Safe 2. Reference draws a top-right box with help 'Select furnishing from your Mog Safe.'; Kuluu draws a centered Moogle dialog 'Mog Gardening Safe'. Reproduces the Moogle-dialog needs-fix (kuluu-next-smjg.12). Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.alarm",
@@ -19992,7 +20160,13 @@
       "caller"
      ],
      "feature_group": "alarm",
-     "caller": "opened by 10206fb0; entry: prty5/prty5us/prty5fr/prty5de window handler (vtable 0x1033bff0 slot 37, 10206fb0); same call or class graph as witnessed prty1 via 10202cf0"
+     "caller": "opened by 10206fb0; entry: prty5/prty5us/prty5fr/prty5de window handler (vtable 0x1033bff0 slot 37, 10206fb0); same call or class graph as witnessed prty1 via 10202cf0",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Party > Alarm Type: reference Enter opens the OFF, 1 to 7 list; Kuluu Enter opens nothing. Reproduces communication/party row 'Party > Alarm Type: Enter opens a list' (kuluu-next-8s0). The seven Party rows match. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.actiom10",
@@ -20123,7 +20297,13 @@
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 3 by 1013bf90 (vtable 0x10334f70 slot 18)"
+     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 3 by 1013bf90 (vtable 0x10334f70 slot 18)",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Magorokuhocho and Lorg Mor (6 lines plus <Item Level:109/119>): Kuluu has no item-level row. Reproduces kuluu-next-ucg3.17 (weapon form). Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.itemx7in",
@@ -20173,7 +20353,13 @@
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 5 by 1013bf90 (vtable 0x10334f70 slot 18)"
+     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 5 by 1013bf90 (vtable 0x10334f70 slot 18)",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Mochizuki tekko (8 lines plus <Item Level:109>): Kuluu has no item-level row. Reproduces kuluu-next-ucg3.17. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.itemx9in",
@@ -20198,7 +20384,13 @@
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 6 by 1013bf90 (vtable 0x10334f70 slot 18)"
+     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 6 by 1013bf90 (vtable 0x10334f70 slot 18)",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Inyanga dastanas (9 lines plus <Item Level:119>): Kuluu has no item-level row. Reproduces kuluu-next-ucg3.17. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.itemx10i",
@@ -20254,7 +20446,13 @@
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 8 by 1013bf90 (vtable 0x10334f70 slot 18)"
+     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 8 by 1013bf90 (vtable 0x10334f70 slot 18)",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Assimilator's bazubands +4: same as item11in. Reproduces kuluu-next-ucg3.17. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.itemx12i",
@@ -20438,7 +20636,13 @@
       "caller"
      ],
      "feature_group": "search",
-     "caller": "opened by 1020e570, 1020e950; entry: scsibori window handler (vtable 0x1033ca00 slot 6, 1020e570); same call or class graph as witnessed scname via 1020e950"
+     "caller": "opened by 1020e570, 1020e950; entry: scsibori window handler (vtable 0x1033ca00 slot 6, 1020e570); same call or class graph as witnessed scname via 1020e950",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Search > Master Level: reference opens Min/Max fields (0 to 0) with OK and Cancel; Kuluu opens nothing. Same new row (kuluu-next-zdd.7). Level (Min/Max 99, OK, Cancel) is the same. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.storage",
@@ -20515,7 +20719,13 @@
       "caller"
      ],
      "feature_group": "storage",
-     "caller": "opened by 101f5210; entry: itmsort2 window handler (vtable 0x1033b690 slot 6, 101f5020); same call or class graph as witnessed mogcont via 10146a80 class@10335450:101171b0 class@10337520:1014fd80"
+     "caller": "opened by 101f5210; entry: itmsort2 window handler (vtable 0x1033b690 slot 6, 101f5020); same call or class graph as witnessed mogcont via 10146a80 class@10335450:101171b0 class@10337520:1014fd80",
+     "reaudit": {
+      "worker": "survey-8d0c-w66",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Mog House > Storage: reference and Kuluu list the same 15 containers in the same order (Mog Safe, Mog Safe 2, Storage, Mog Locker, Mog Satchel dim, Mog Sack, Mog Case, Mog Wardrobe 1 to 8), left-hand placement. The scorecard Storage row text (Kuluu three-row dialog) looks stale for this build; re-check its status. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
+     }
     },
     {
      "id": "layout.itmsort2",
