@@ -655,6 +655,87 @@ KULUU_REPLIES = {
 }
 
 
+class ScriptedChat:
+    """A side whose chat_log grows `delay` polls after a send; `stale` lines exist before the send."""
+
+    def __init__(self, name, stale=3, delay=2, reply=("a", "b"), menus=0):
+        self.name, self.delay, self.reply, self.menus = name, delay, list(reply), menus
+        self.pending, self.sent, self.escapes = None, [], 0
+        self.lines = [{"seq": i + 1, "mode": 1, "text": f"old{i}"} for i in range(stale)]
+
+    def menu_open(self):
+        return self.menus > 0
+
+    def keys(self, names, *args, **kw):
+        self.escapes += 1
+        self.menus -= 1
+
+    def chat_mark(self):
+        return len(self.lines)
+
+    def chat(self, line, route="auto", sleep=None):
+        self.sent.append(line)
+        self.pending = self.delay
+        return "send"
+
+    def chat_after(self, mark, limit=100):
+        if self.pending is not None:
+            self.pending -= 1
+            if self.pending < 0:
+                self.lines += [{"seq": len(self.lines) + 1, "mode": 20, "text": t} for t in self.reply]
+                self.pending = None
+        return self.lines[mark:], len(self.lines)
+
+
+class SlashTest(unittest.TestCase):
+    def pair(self, ref, kuluu, clock):
+        pair = pd.Pair(ref, kuluu, clock=clock, sleep=clock.sleep)
+        pair._require = lambda *a, **k: None
+        return pair
+
+    def test_records_only_new_lines_on_both_sides(self):
+        clock = FakeClock()
+        ref, kul = ScriptedChat("ref", delay=5), ScriptedChat("kuluu", stale=0, delay=1, reply=("x",))
+        out = self.pair(ref, kul, clock).slash("/help")
+        self.assertEqual([l["text"] for l in out["ref"]["lines"]], ["a", "b"])
+        self.assertEqual([l["text"] for l in out["kuluu"]["lines"]], ["x"])
+        self.assertFalse(out["ref"]["timeout"] or out["kuluu"]["timeout"])
+
+    def test_timeout_records_no_stale_lines(self):
+        clock = FakeClock()
+        ref = ScriptedChat("ref", delay=10 ** 6)
+        out = self.pair(ref, None, clock).slash("/help", timeout=3.0)
+        self.assertEqual(out["ref"], {"lines": [], "timeout": True, "route": "send"})
+        self.assertGreaterEqual(clock.now - 100.0, 3.0)
+
+    def test_guard_presses_escape_until_menu_closed(self):
+        clock = FakeClock()
+        kul = ScriptedChat("kuluu", menus=2, delay=0)
+        out = self.pair(None, kul, clock).slash("/help")
+        self.assertEqual(kul.escapes, 2)
+        self.assertEqual(kul.sent, ["/help"])
+        self.assertTrue(out["kuluu"]["lines"])
+
+    def test_stuck_menu_raises_before_sending(self):
+        clock = FakeClock()
+        kul = ScriptedChat("kuluu", menus=99)
+        with self.assertRaises(pd.DriveError):
+            self.pair(None, kul, clock).close_menus("kuluu", tries=3)
+        self.assertEqual(kul.sent, [])
+
+    def test_reference_mark_and_after_use_chat_log_seq(self):
+        ref = FakeCallReference({"chat_log": {"last": 7, "lines": [{"seq": 8, "mode": 1, "text": "t"}]}})
+        self.assertEqual(ref.chat_mark(), 7)
+        self.assertEqual(ref.chat_after(7), ([{"seq": 8, "mode": 1, "text": "t"}], 7))
+
+    def test_kuluu_mark_is_first_unseen_seq(self):
+        k = FakeQueryKuluu({"chat_log": {"status": "ok", "last": 4, "lines": [{"seq": 5, "mode": 20, "text": "t"}]}})
+        self.assertEqual(k.chat_mark(), 5)
+        self.assertEqual(k.chat_after(5)[1], 5)
+        k = FakeQueryKuluu({"chat_log": {"status": "ok", "last": None, "lines": []}})
+        self.assertEqual(k.chat_mark(), 0)
+
+
 class MigratedMenuGoldenTest(unittest.TestCase):
     """The roe and fishing goldens check menu_stack.open, which Kuluu publishes without the reference."""
 

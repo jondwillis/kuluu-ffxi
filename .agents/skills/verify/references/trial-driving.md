@@ -28,6 +28,14 @@ pair_drive.py wait 'input_mode==chat' --timeout 20 --side kuluu
 printf '%s\n' '{"do":"key","keys":["down","enter"]}' '{"do":"sleep","s":1}' | pair_drive.py script -
 ```
 
+### Slash sweeps
+
+`pair_drive.py slash '/help' --timeout 8 --settle 1` (script step `{"do":"slash","line":"/help"}`) sends one slash line to each side and returns only the chat lines it caused.
+- It presses Escape until no menu is open (Kuluu `input_mode` world, reference state with no menu), so a stray menu does not block the chat line.
+- It marks each side's `chat_log` `seq` first, sends, then polls until the seq grows and stays quiet for `settle` seconds. Reference chat state lags a send by seconds, so do not read `chat` right after `chat`.
+- A side whose seq never grows within `timeout` returns `"timeout": true` and no lines. Record that, not an older line.
+- Kuluu local command feedback shows only in the chat panel, which no query reads (queue item `kuluu-next-xv2f`). Take a screenshot when a row depends on it.
+
 ### Golden steps and scene state
 
 `compare` and `golden` read state paths on both sides. `golden NAME --path P...` with the reference attached writes `docs/trial-goldens/NAME.json`. With only Kuluu attached it checks Kuluu against that file, so a landed check needs no reference.
