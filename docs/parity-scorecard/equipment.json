@@ -167,6 +167,15 @@
    "identity": "november",
    "reason": "Engaged on both (status 1). Reference opens the Commands list with Equipment beside the engaged list; Kuluu shows only the engaged list, so Equipment and Config are unreachable while engaged. Defect kuluu-next-f6s0.72.26.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "equipment",
+   "scenario": "Interaction pair: equipment swap during Casting Time completes the cast with no interrupt and the same swap result",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.16",
+   "evidence": "Local slot 1 (synthetic provider), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w380 2026-12-08; two scripted pair_drive runs with identical WHM99 fixtures and one Robe. docs/interaction-pairs-paired-observations-survey-131d-w380-20261208.json block cast_equipment_swap; frames build/survey-131d-w380/cap (scratch)",
+   "identity": "november",
+   "reason": "Both clients open Equipment during the gauge, pick the Robe, and finish the Stoneskin cast with no interrupt line. The swap result agreed on both clients in each run. The result depended on keystroke timing, not on the client."
   }
  ]
 }

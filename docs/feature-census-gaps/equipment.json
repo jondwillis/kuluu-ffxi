@@ -95,11 +95,12 @@
    "owner_bead": "kuluu-next-f6s0.72.16",
    "priority": 2,
    "confidence": "exists",
-   "state": "partial 2026-12-08 survey-131d-w369: engaged branch scored different (menu key while engaged shows no Commands list in Kuluu, kuluu-next-f6s0.72.26). Cast branch: reference swapped a body item at about 74 percent of the Stoneskin gauge with no interrupt; the Kuluu swap was not made (session lost), so the cast branch stays open. Owner kuluu-next-f6s0.72.16.",
+   "state": "scored 2026-12-08 survey-131d-w380: cast branch paired on local LSB (identical WHM99 fixture with one Robe; swap during Casting Time, no interrupt, same swap result on both, matched). Engaged branch scored different 2026-12-08 survey-131d-w369 (kuluu-next-f6s0.72.26). Owner kuluu-next-f6s0.72.16.",
    "basis": "Equipment rows cover swaps at idle; casting and engaged swaps are unobserved.",
    "reachability": "Reachable now: local LSB slot with a spell and a weak mob.",
    "scorecard_rows": [
-    "equipment: Interaction pair: menu key while engaged opens the full Commands list with Equipment"
+    "equipment: Interaction pair: menu key while engaged opens the full Commands list with Equipment",
+    "equipment: Interaction pair: equipment swap during Casting Time completes the cast with no interrupt and the same swap result"
    ],
    "related_rows": [],
    "evidence": "docs/census/interaction-pairs.md",

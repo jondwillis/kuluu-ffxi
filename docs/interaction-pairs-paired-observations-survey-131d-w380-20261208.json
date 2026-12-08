@@ -1,0 +1,15 @@
+{
+  "bead": "kuluu-next-f6s0.72.16",
+  "actor": "survey-131d-w380",
+  "date": "2026-12-08",
+  "setup": "Local LSB slot 1 (synthetic provider, MacBookPro.lan), La Theine Plateau 102, pair Shadecheck (reference, pin 4cb22de1 baseline, game 30261102_0) and Shadenative (Kuluu baseline profile target/debug/kuluu). Fixture made identical by SQL on the offline slot: both WHM99/RDM49, inventory cleared to one Robe (item 12600, wearable by WHM, all races), no equipment, Stoneskin known (the reference character needed !addspell 54). Both Commands menus remembered Equipment, both Equipment grids remembered Body, and the item list opened on Storage Options row 0 on both (read with reference_menu levels[-1].row). One pair_drive script per trial, clients kept logged in.",
+  "cast_equipment_swap": {
+    "result": "matched",
+    "baseline": "Outside a cast, menu, Enter, Enter, Down, Enter equips the Robe on both clients (grid Body icon, Defense 254 to 257, model changes); selecting the worn Robe again removes it on both.",
+    "trial_script": "/ma \"Stoneskin\" <me> on both, then menu, Enter, Enter (grid at Body), Down (list row 1, Robe), Enter, all inside Casting Time (gauge 51 percent on the reference and 40 percent on Kuluu at the capture after the Enter, Equipment window open on both).",
+    "run_a": "Robe not worn on either client at the end of the cast; reference help bar showed 'Downloading data ...' at the capture, Kuluu kept the slot help text. Both cast completed (Stoneskin has no effect lines because the earlier cast left the buff on). No interrupt line on either.",
+    "run_b": "Robe worn on both clients at the end of the cast (grid Body icon, Defense 257, new body model). Both cast completed with no interrupt line.",
+    "note": "The two runs differ in swap result on both clients alike, so the swap result depends on the keystroke timing against the gauge, not on the client. Within each run the two clients agreed on cast outcome, absence of interrupt, and equipment result. The reference 'Downloading data ...' help text during the pending swap was seen once and is not scored. No golden: neither client publishes an equipment path to pair_drive.",
+    "frames": "build/survey-131d-w380/cap/t2_swap_*.png, t2_end_*.png, t3_end_*.png, b1_*.png, u2_*.png (scratch)"
+  }
+}
