@@ -4090,7 +4090,8 @@
    "scorecard_rows": [
     "world-render: Night sky: moon phase shape, lit side and tint at 7-day steps N=1,3,5,7,9,10,11 (Selbina dock, west, 03:20)",
     "world-render: Night sky: moon screen position at equal Vana time and camera pitch (Selbina dock, west, 03:20, steps N=1 to 11)",
-    "world-render: Night sky: apparent moon disc diameter at equal Vana time and camera pitch (Selbina dock, west, 03:20, steps N=8 to 11)"
+    "world-render: Night sky: apparent moon disc diameter at equal Vana time and camera pitch (Selbina dock, west, 03:20, steps N=8 to 11)",
+    "world-render: Night sky: moon at the full step differs in tint and elevation (Selbina dock, west, 03:00, N=8)"
    ],
    "triage": {
     "fixture_group": "vana-time-gm",

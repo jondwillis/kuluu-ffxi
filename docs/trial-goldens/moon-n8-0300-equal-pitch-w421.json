@@ -1,0 +1,16 @@
+{
+ "name": "moon-n8-0300-equal-pitch-w421",
+ "specs": [
+  "zone.id",
+  "player.position.x"
+ ],
+ "loose": false,
+ "tol": 0.5,
+ "note": "survey-131d-w421 N=8 Selbina 03:00 equal pitch fixture identity (zone, stand x); moon pixel positions are in docs/moon-n8-0300-equal-pitch-observations-20261208.json",
+ "recorded_at": 1796751015,
+ "ref": {
+  "zone.id": 248,
+  "player.position.x": 46
+ },
+ "ref_missing": []
+}

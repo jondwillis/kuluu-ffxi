@@ -1,0 +1,34 @@
+{
+ "actor": "survey-131d-w421",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.39.4",
+ "label": "local LSB lock server slot 2 (image 3177d4f6), !addtime and !setweather 1 GM commands; not retail server behaviour",
+ "pins": {
+  "reference": "4cb22de1 baseline, game 30261102_0, build/reference-november",
+  "kuluu": "binary target/debug/kuluu sha256 6f205f77ef3faf1617f140f06b7eac87eb23f8f92af8b3561767abc22a138131 (built 2026-12-08 00:02), --menu-profile baseline --graphics-profile saved",
+  "window": "1280x720 reference; Kuluu 2560x1440 downscaled to 1280x720"
+ },
+ "setup": {
+  "zone": "Selbina 248 dock, !exec player:setPos(46,1.04,-47.5,128,248) from the reference character, then !pos hops 249 and 248 after !addtime",
+  "camera": "scripts/camera_view.py pitch 0.3128 look-rot 128 both. Reference readback pitch 0.31276 yaw -3.1275; Kuluu chase pitch -0.31332 yaw 1.5708. Equal pitch.",
+  "clock": "!addtime 195639 (n8a) and 195380 (n8b), target 03:00. Reference scene clock read through reference_readback clock_of: n8b 02:58, 03:01, 03:04 at the three frames; Kuluu HUD 2:56 at n8a f0. Clocks agree within 2 vmin.",
+  "phase": "N=8, waxing gibbous (same as w401's N=8 control)",
+  "weather": "!setweather 1 before !addtime"
+ },
+ "measurements_px_1280x720": {
+  "method": "scripts-free local luminance-ridge blob in build/survey-131d-w401/meas2.py, box x500-800 y0-200, threshold 7-9",
+  "n8a": {"ref": [{"cent": [654.5, 72.7]}, {"cent": [652.3, 72.9]}, {"cent": [652.6, 88.0]}], "kuluu": [{"cent": [652.7, 37.0]}, {"cent": [651.5, 47.6]}, {"cent": [647.8, 58.7]}]},
+  "n8b": {
+   "ref": [{"cent": [653.3, 65.5], "h": 49, "w": 33}, {"cent": [652.5, 72.8], "h": 49, "w": 32}, {"cent": [652.0, 83.3], "h": 48, "w": 33}],
+   "kuluu": [{"cent": [661.2, 27.2], "h": 43, "w": 35, "note": "top of disc cut by the frame edge"}, {"cent": [660.3, 37.2], "h": 43, "w": 36}, {"cent": [659.5, 40.2], "h": 53, "w": 38}]
+  }
+ },
+ "findings": {
+  "position": "At equal pitch and equal logical clock (about 03:00) the reference moon disc is fully visible, centre y 65-83, while the Kuluu disc sits 35-40 px higher and is clipped by the frame top. Horizontal centres within 9 px. Both discs move down about 1.1 px per real second. Repeated in two runs.",
+  "shape": "Same lit side and tint family (grey-violet gibbous); the Kuluu disc is partly off screen so its lit area cannot be sized.",
+  "sign": "Opposite to survey-131d-w401's 03:20 result (reference 32-40 px higher). A focal ratio of 768.7 to 657 alone would put the reference moon higher at 03:00, not lower. Cause open; bead kuluu-next-r9ef.",
+  "prior_row": "The 2026-12-02 row that matched at (639.7,25.2) and (639.5,24.6) used different camera pitches (Arrow-up hold). At equal pitch the 03:00 moon does not coincide."
+ },
+ "golden": "docs/trial-goldens/moon-n8-0300-equal-pitch-w421.json (reference zone and stand state only; pixel positions are above)",
+ "frames": "build/survey-131d-w421/n8a, n8b f0..f2_{ref,kuluu}.png (scratch, not in Git)"
+}
