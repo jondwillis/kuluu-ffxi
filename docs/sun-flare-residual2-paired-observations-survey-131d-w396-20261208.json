@@ -1,0 +1,33 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "actor": "survey-131d-w396",
+ "date": "2026-12-08",
+ "gap_owner": "kuluu-next-fk50.101",
+ "identity": {
+  "server": "ephemeral local slot 0 (ports 57431,57430,57001,57002)",
+  "reference": "build/reference-november, baseline profile, 1280x720 window and UI",
+  "kuluu": "main 43c908009, target/debug/kuluu built 2026-12-08 00:02, saved graphics profile, 1280x720 window (captures 2560x1440)",
+  "pair": "Shadecheck (ref) and Shadenative (Kuluu), gmlevel 5",
+  "frames": "build/survey-131d-w396/cap (host-local, git-ignored)"
+ },
+ "branches": {
+  "rain_with_sun_up": {
+   "pose": "Selbina 248 !pos 44.5 1.04 -44.5, look-rot 128, weather 0 at HUD 17:01, then !setweather 6 sent once; frames at HUD 17:21 and 17:39 (sun elevation about 8 to 3 degrees, above horizon)",
+   "result": "Both HUDs show the rain icon. In both clients the sky is not dimmed, the sun glow and rays stay through the pier lamps and horizon, and no flare is lost against the weather 0 frame. Reference and Kuluu camera standoff and zoom differ (ref 3.0, Kuluu 4.0), so glow positions differ by framing only.",
+   "verdict": "matched",
+   "limit": "no flare-level number was measured; verdict is from matched frame pairs at the same HUD time"
+  },
+  "disc_above_frame_top_glow": {
+   "pose": "Selbina 248 same pose, look-rot 128, camera pitch -0.403 (ref) and 0.399 (Kuluu, same magnitude, opposite sign convention), weather 0, HUD 16:23; Kuluu sun_screen reports the disc 708 px (of 1440) above the frame top, sun altitude 0.65 rad",
+   "result": "Reference shows a pale warm band along the top edge behind the pier; Kuluu shows a similar pale band at the top left. Neither shows a screen-wide white-out. The two horizons sit at different heights (standoff 3 against 4), so the glow is not compared at identical framing.",
+   "verdict": "unpaired",
+   "reason": "reference standoff cannot be set to 4 (fixed at 3 after pitch change), no glow number measured; a pose with the horizon level in both is needed"
+  },
+  "occluder_fractions_25_50_100": {
+   "verdict": "unpaired",
+   "reason": "the 17:00 to 17:40 window was spent on rain; the fractions need a fixed-time yaw sweep of the ridge across the box on a new day, and the host has no image tooling for per-frame box fractions (no numpy)"
+  }
+ },
+ "clock": "!addtime 2826 (D=0, HUD 16:44 at first capture), !addtime 6035 (D=1, HUD 16:23 at top glow capture)",
+ "cleanup": "see owner Bead note"
+}

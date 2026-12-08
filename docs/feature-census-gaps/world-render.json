@@ -4103,9 +4103,11 @@
    "basis": "Residual of the centred-sun gap: survey-131d-w31 and survey-131d-w11 left these branches unpaired because camera pitch differed and no clear window or rain window was used.",
    "existing_row": null,
    "residual_of": "world-render: Sun disk and lens flare elements, visibility and occlusion by scenery at a centred sun",
-   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "state": "partial: 2026-12-08 survey-131d-w396: rain with the sun up matched (docs/sun-flare-residual2-paired-observations-survey-131d-w396-20261208.json). Unpaired, reachable now: 25/50/100 occluder fractions (fixed-time yaw sweep of the ridge over the box on a new day) and disc above frame top glow (reference standoff 3 against Kuluu 4 left the horizons at different heights; pose with equal horizon needed). Kuluu sun_screen readback puts the disc 708 px above the top at pitch 0.4.",
    "reachability": "Reachable now on a local lock server: daytime by !addtime, weather by !setweather, camera pitch matched by state readback.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "sun flare: weather change to rain (weather 6) with the sun up at Selbina dock: sun glow and rays stay in both clients at HUD 17:21 and 17:39"
+   ],
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
     "provider": "lock-server",
