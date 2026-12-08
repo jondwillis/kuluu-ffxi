@@ -11214,7 +11214,13 @@
       "caller"
      ],
      "feature_group": "net",
-     "caller": "registry entry flag 0x80 opened by sweep 101609b0 mode 4 from 10160530; class vtable 0x103394b0"
+     "caller": "registry entry flag 0x80 opened by sweep 101609b0 mode 4 from 10160530; class vtable 0x103394b0",
+     "reaudit": {
+      "worker": "survey-8d0c-w62",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Network indicator in the HUD paired: both show the S/R readout and percentage; Kuluu has no Network title and uses green arrows. Reproduces the recorded different row."
+     }
     },
     {
      "id": "layout.polwindo",
@@ -11444,7 +11450,13 @@
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "referenced by 10134ad0, 10135b60, 1013be80"
+     "caller": "referenced by 10134ad0, 10135b60, 1013be80",
+     "reaudit": {
+      "worker": "survey-8d0c-w62",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Items list and 4-line armor card (Hume M boots) paired: rows, order and placement match."
+     }
     },
     {
      "id": "layout.attackmo",
@@ -13039,7 +13051,13 @@
       "caller"
      ],
      "feature_group": "macro",
-     "caller": "opened by 101a5b90; same call or class graph as witnessed mcrmenu via 101a7430 class@103385a8:101171b0 class@10337520:1014fd80"
+     "caller": "opened by 101a5b90; same call or class graph as witnessed mcrmenu via 101a7430 class@103385a8:101171b0 class@10337520:1014fd80",
+     "reaudit": {
+      "worker": "survey-8d0c-w62",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Macro menu, book list (20 books) and book Options paired 2026-12-08: rows and order match; Options box overlaps the Book list in Kuluu (reference: left of it). Reproduces needs-fix kuluu-next-ucg3.21."
+     }
     },
     {
      "id": "layout.inspect",
@@ -14054,7 +14072,13 @@
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 1 by 1013bec0 (vtable 0x10334f20 slot 18)"
+     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 1 by 1013bec0 (vtable 0x10334f20 slot 18)",
+     "reaudit": {
+      "worker": "survey-8d0c-w62",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "4-line card (Hume M boots) paired: matches."
+     }
     },
     {
      "id": "layout.abiselec",
@@ -14676,7 +14700,13 @@
       "caller"
      ],
      "feature_group": "net",
-     "caller": "opened by 1023cb60, 1023d220, 102460b0"
+     "caller": "opened by 1023cb60, 1023d220, 102460b0",
+     "reaudit": {
+      "worker": "survey-8d0c-w62",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Same observation as netstat."
+     }
     },
     {
      "id": "layout.netwait",
@@ -14751,7 +14781,13 @@
       "caller"
      ],
      "feature_group": "macro",
-     "caller": "opened by 101a5aa0, 101a5b10, 101a5c00; entry: mcrselop window handler (vtable 0x10338928 slot 6, 101a80e0); same call or class graph as witnessed mcrmenu via 10161d30 caller:1015f920 caller:1014fd80"
+     "caller": "opened by 101a5aa0, 101a5b10, 101a5c00; entry: mcrselop window handler (vtable 0x10338928 slot 6, 101a80e0); same call or class graph as witnessed mcrmenu via 10161d30 caller:1015f920 caller:1014fd80",
+     "reaudit": {
+      "worker": "survey-8d0c-w62",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Edit grid paired: two rows of ten slots, title Macro Set Book01 (#1), Options box Button Edit, Copy, Paste, Delete: rows, order and placement match."
+     }
     },
     {
      "id": "layout.mcr2edit",
@@ -14776,7 +14812,13 @@
       "caller"
      ],
      "feature_group": "macro",
-     "caller": "opened by 101a5aa0, 101a5b10, 101a5c00; entry: mcrselop window handler (vtable 0x10338928 slot 6, 101a80e0); same call or class graph as witnessed mcrmenu via 10161d30 caller:1015f920 caller:1014fd80"
+     "caller": "opened by 101a5aa0, 101a5b10, 101a5c00; entry: mcrselop window handler (vtable 0x10338928 slot 6, 101a80e0); same call or class graph as witnessed mcrmenu via 10161d30 caller:1015f920 caller:1014fd80",
+     "reaudit": {
+      "worker": "survey-8d0c-w62",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Edit grid second row (Alt 1-0) paired with mcr1edit: matches."
+     }
     },
     {
      "id": "layout.inlink",
@@ -16400,7 +16442,13 @@
       "caller"
      ],
      "feature_group": "macro",
-     "caller": "opened by 101a5aa0, 101a5c00; entry: mcrselop window handler (vtable 0x10338928 slot 6, 101a80e0); same call or class graph as witnessed mcrmenu via 101a5aa0 caller:101a80e0 class@10338928:1012c040 class@10337520:1014fd80"
+     "caller": "opened by 101a5aa0, 101a5c00; entry: mcrselop window handler (vtable 0x10338928 slot 6, 101a80e0); same call or class graph as witnessed mcrmenu via 101a5aa0 caller:101a80e0 class@10338928:1012c040 class@10337520:1014fd80",
+     "reaudit": {
+      "worker": "survey-8d0c-w62",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Book Options (Confirm, Change Name, Copy, Paste dim, Delete) paired: rows match; placement over the list reproduces kuluu-next-ucg3.21."
+     }
     },
     {
      "id": "layout.mcrledit",
@@ -17047,7 +17095,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "items: Contest fish item description shows size and weight '<80[Im]/60[Pz]>' and the '(Ranking:\u00d7)' mark",
+       "ref": "items: Contest fish item description shows size and weight '<80[Im]/60[Pz]>' and the '(Ranking:×)' mark",
        "status": "missing"
       },
       {
@@ -18927,7 +18975,13 @@
       "caller"
      ],
      "feature_group": "equipset",
-     "caller": "opened by 101a8480"
+     "caller": "opened by 101a8480",
+     "reaudit": {
+      "worker": "survey-8d0c-w62",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Set Options (Edit, Change Name, Copy, Paste dim, Delete, Use Current, Equip, Style Lock) paired: rows match; Kuluu box overlaps the Set list (reference: left of it). Reproduces kuluu-next-ucg3.21."
+     }
     },
     {
      "id": "layout.mcresed",
@@ -18978,7 +19032,13 @@
       "caller"
      ],
      "feature_group": "equipset",
-     "caller": "opened by 101a7a80"
+     "caller": "opened by 101a7a80",
+     "reaudit": {
+      "worker": "survey-8d0c-w62",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Edit Equip. Set list paired: Set001-Set020, same order and placement."
+     }
     },
     {
      "id": "layout.mcrmogc",
@@ -26742,7 +26802,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.lockstyle, command.lockstyleset, command.displayhead, command.sitchair, command.jobemote, command.emote \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.lockstyle, command.lockstyleset, command.displayhead, command.sitchair, command.jobemote, command.emote — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.lockstyle",
       "command.lockstyleset",
@@ -26793,7 +26853,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.pet, command.bstpet, command.returnfaith, command.returntrust, command.hidefaith, command.hidetrust, command.ignorepet \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.pet, command.bstpet, command.returnfaith, command.returntrust, command.hidefaith, command.hidetrust, command.ignorepet — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.pet",
       "command.bstpet",
@@ -26835,7 +26895,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.layout, command.layoutctrl, command.remodel, command.garden, command.furcc \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.layout, command.layoutctrl, command.remodel, command.garden, command.furcc — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.layout",
       "command.layoutctrl",
@@ -26905,7 +26965,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.befriend, command.friendlist, command.blacklist, command.mutelist, command.seacom, command.seacomup, command.nominate, command.vote, command.volunteer, command.mentor, command.blockaid \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.befriend, command.friendlist, command.blacklist, command.mutelist, command.seacom, command.seacomup, command.nominate, command.vote, command.volunteer, command.mentor, command.blockaid — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.befriend",
       "command.friendlist",
@@ -26951,7 +27011,7 @@
        "status": "missing"
       }
      ],
-     "evidence": "Binary command groups command.makelinkshell, command.breaklinkshell, command.makelinkshell2, command.linkshellmes, command.linkshell2mes \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.makelinkshell, command.breaklinkshell, command.makelinkshell2, command.linkshellmes, command.linkshell2mes — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.makelinkshell",
       "command.breaklinkshell",
@@ -26991,7 +27051,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.dig, command.quarry, command.scout, command.sprint, command.bell \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.dig, command.quarry, command.scout, command.sprint, command.bell — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.dig",
       "command.quarry",
@@ -28650,7 +28710,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "npc: Ambleon\u2019s Gold World Pass price quote and purchase confirmation",
+       "ref": "npc: Ambleon’s Gold World Pass price quote and purchase confirmation",
        "status": "missing"
       },
       {
@@ -28675,7 +28735,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "npc: Ambleon\u2019s Gold World Pass benefits require the inviter and invitee in a two-person party",
+       "ref": "npc: Ambleon’s Gold World Pass benefits require the inviter and invitee in a two-person party",
        "status": "matched"
       },
       {
@@ -28769,7 +28829,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "hud: Region Info: eligible Southern San d\u2019Oria Conquest control",
+       "ref": "hud: Region Info: eligible Southern San d’Oria Conquest control",
        "status": "matched"
       },
       {
@@ -30598,7 +30658,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana\u2019Bout: active objectives, Plaudits, objective detail and removal prompt",
+       "ref": "quests-roe: Vana’Bout: active objectives, Plaudits, objective detail and removal prompt",
        "owner_bead": "kuluu-next-f6s0.21.4"
       },
       {
@@ -31159,7 +31219,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "npc: Ambleon\u2019s Gold World Pass price quote and purchase confirmation",
+       "ref": "npc: Ambleon’s Gold World Pass price quote and purchase confirmation",
        "status": "missing"
       },
       {
@@ -31872,7 +31932,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "hud: Region Info: eligible Southern San d\u2019Oria Conquest control",
+       "ref": "hud: Region Info: eligible Southern San d’Oria Conquest control",
        "status": "matched"
       }
      ],
@@ -33843,7 +33903,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana\u2019Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
+       "ref": "quests-roe: Vana’Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
        "owner_bead": "kuluu-next-f6s0.21.4"
       }
      ],
@@ -33868,7 +33928,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana\u2019Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
+       "ref": "quests-roe: Vana’Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
        "owner_bead": "kuluu-next-f6s0.21.4"
       },
       {
@@ -36255,12 +36315,12 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       },
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour keeps the event marker list read-only while confirming dialogue",
+       "ref": "map: Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
        "status": "different"
       },
       {
@@ -36300,7 +36360,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       }
      ],
@@ -36315,12 +36375,12 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       },
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour keeps the event marker list read-only while confirming dialogue",
+       "ref": "map: Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
        "status": "different"
       },
       {
@@ -36380,7 +36440,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       }
      ],
@@ -36813,7 +36873,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       }
      ],
@@ -37149,7 +37209,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       }
      ],
@@ -37445,7 +37505,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       }
      ],
@@ -37620,7 +37680,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
+       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
        "status": "matched"
       }
      ],
