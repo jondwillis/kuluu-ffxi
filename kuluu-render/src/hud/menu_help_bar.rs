@@ -657,6 +657,15 @@ pub fn update_menu_help_bar(
             }),
             false,
         ),
+        // The Link menu titles the bar "Link" and helps the row under its cursor.
+        mode if crate::hud::link_menu::open_row(mode).is_some() => (
+            crate::hud::link_menu::open_row(mode).map(|row| BarContent {
+                title: crate::hud::link_menu::LINK_TITLE.to_string(),
+                counter: None,
+                hint: crate::hud::link_menu::LINK_ROWS[row].help.to_string(),
+            }),
+            false,
+        ),
         InputMode::Menu(stack) => (
             stack.active_level().map(|l| {
                 let items = l.kind == MenuKind::Items;

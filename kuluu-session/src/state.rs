@@ -3537,6 +3537,18 @@ impl SessionState {
                 entity.heading = *heading;
                 true
             }
+            AgentEvent::EventActorModel { id, modelid } => {
+                let Some(&index) = self.entity_index.get(id) else {
+                    return false;
+                };
+                let entity = &mut self.entities[index];
+                let look = Some(ffxi_proto::decode::LookData::Standard { modelid: *modelid });
+                if entity.look == look {
+                    return false;
+                }
+                entity.look = look;
+                true
+            }
             AgentEvent::CutsceneEnded => {
                 let changed = self.cs_mount_armed;
                 self.cs_mount_armed = false;
@@ -4376,6 +4388,13 @@ pub enum AgentEvent {
         id: u32,
         position: Vec3,
         heading: u8,
+    },
+
+    /// An event script set an NPC's model id (0xB6 case 0). The model stays until
+    /// the server sends a look for the entity again.
+    EventActorModel {
+        id: u32,
+        modelid: u16,
     },
 
     ShopUpdated {

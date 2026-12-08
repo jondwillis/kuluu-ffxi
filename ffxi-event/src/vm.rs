@@ -3486,6 +3486,15 @@ impl EventVm {
                         return StepResult::Unimplemented(op);
                     };
                     match (op, sub) {
+                        // 0xB6 case 0: the work operand at +2 becomes the event
+                        // entity's NPC model id. Cases 1 to 0x0A write other
+                        // Look words and are unobserved.
+                        (OP_LOOKSET, 0x00) => {
+                            self.cues.push(EventCue::ActorModel {
+                                actor: ActorLookup::EVENT_ENTITY,
+                                model: self.getworkofs(2, 0) as u16,
+                            });
+                        }
                         (OP_STATUSSET, 2..=4) => self.update_actor_retention(sub),
                         (OP_MENU, TEXT_INPUT_OPEN | TEXT_INPUT_OPEN_LIMITED) => {
                             let kind = self.getworkofs(TEXT_INPUT_WORK_OFS, 0).wrapping_add(1);
@@ -9106,6 +9115,25 @@ mod tests {
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.exec_pointer(), 20);
         assert_eq!(e.work_local_str[3], literal);
+    }
+
+    /// 0xB6 case 0 sets the event entity's NPC model id from its work operand.
+    /// Rabao event 2001 runs it on the Pilgrim Moogle with the value 82.
+    #[test]
+    fn lookset_case_zero_sets_the_event_entity_model() {
+        let mut data = vec![OP_LOOKSET, 0x00];
+        data.extend_from_slice(&0x8003u16.to_le_bytes());
+        data.push(OP_END);
+        let mut e = vm(data, vec![0, 0, 0, 82]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer(), 4);
+        assert_eq!(
+            e.take_cues(),
+            vec![EventCue::ActorModel {
+                actor: ActorLookup::EVENT_ENTITY,
+                model: 82,
+            }]
+        );
     }
 
     /// 0xB4 case 0 keeps at most 15 visible bytes: byte 15 of the literal is
