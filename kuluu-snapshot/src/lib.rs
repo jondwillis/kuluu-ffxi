@@ -198,7 +198,9 @@ pub use self_chat::*;
 // v113: ViewerEvent::ActorMagicCast - a server-started cast animation (s2c 0x03A).
 // v114: DialogState.item_rows - the item of each row of an item-aware event query.
 // v115: SceneSnapshot.event_scene_zone and CutsceneCue::SceneMapLoad/SceneMapRestore (0x34/0x35).
-pub const PROTOCOL_VERSION: u32 = 115;
+// v116: SceneSnapshot.event_actor_scales (0xB6 0x0F/0x17) and CutsceneCue::CameraOffset
+// (0x46 case 3).
+pub const PROTOCOL_VERSION: u32 = 116;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1428,6 +1430,12 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub event_scene_zone: Option<u16>,
 
+    /// Model scales a running event gave its actors (opcode 0xB6 cases 0x0F
+    /// and 0x17). Each replaces the scale the actor's look selects until the
+    /// event ends. An actor's event look rides its [`Entity::look`].
+    #[serde(default)]
+    pub event_actor_scales: Vec<EventActorScale>,
+
     /// Self actor expansion bit0 from CharSync, used for Safe2 selection.
     /// Unknown after context loss until a fresh local actor update.
     #[serde(default)]
@@ -1970,6 +1978,13 @@ pub fn city_nation(zone_id: u16) -> Option<u8> {
 /// not home.
 pub fn mog_house_is_home(zone_id: Option<u16>, nation: Option<u8>) -> bool {
     nation.is_some() && zone_id.and_then(city_nation) == nation
+}
+
+/// One actor's event model scale: `percent` / 100 of its model size.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EventActorScale {
+    pub id: u32,
+    pub percent: u16,
 }
 
 /// s2c 0x00A myroom cluster; `model` is an interior model id, not a zone id —
@@ -2807,6 +2822,15 @@ pub enum CutsceneCue {
     },
     /// Take camera control away from the player, or give it back.
     CameraLock { lock: bool },
+    /// 0x46 case 3: the free camera's offset from the player, in thousandths
+    /// of a yalm, in the script's operand order. The Ancestry Moogle camera row
+    /// releases the camera and then writes (4000, -1200, 0)
+    /// (docs/ancestry-moogle-event832-operand-trace-survey-131d-w259-20261206.md).
+    CameraOffset {
+        x_milli: i32,
+        y_milli: i32,
+        z_milli: i32,
+    },
     /// The decoded 0x38 mode word; visibility policy is unresolved.
     LocalMode { mode: u16 },
     /// 0x20: write retail's `CliEventUcFlag`; while it holds, the player's
@@ -3597,6 +3621,10 @@ mod tests {
                 sub_map: 0,
             }),
             event_scene_zone: None,
+            event_actor_scales: vec![EventActorScale {
+                id: 0x0100_1234,
+                percent: 93,
+            }],
             mh_2f_unlocked: None,
             mh_guest: None,
             sub_area: None,
@@ -3864,7 +3892,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 114;
+        const VERSION: u32 = 116;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -4192,6 +4220,11 @@ mod tests {
                 duration: 0,
             },
             CutsceneCue::CameraLock { lock: true },
+            CutsceneCue::CameraOffset {
+                x_milli: 4000,
+                y_milli: -1200,
+                z_milli: 0,
+            },
             CutsceneCue::PlayerControl { locked: true },
             CutsceneCue::ActorHide {
                 target: CutsceneActor::Entity {
@@ -4302,6 +4335,7 @@ mod tests {
             "self_casting",
             "myroom",
             "event_scene_zone",
+            "event_actor_scales",
             "mh_2f_unlocked",
             "mh_guest",
             "sub_area",
@@ -4495,7 +4529,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

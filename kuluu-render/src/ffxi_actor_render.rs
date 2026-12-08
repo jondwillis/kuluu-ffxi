@@ -74,6 +74,10 @@ pub enum ActorSubject {
         /// Ranged slot, kept apart from `equipment` because its Info range byte names the
         /// ranged charge and release routines ([`crate::ranged_motion`]).
         ranged_weapon: Option<u32>,
+        /// A model scale percent set by a running event (opcode 0xB6 cases 0x0F and 0x17). It
+        /// replaces the size scale from the race CIB; the event takes it from a race and size
+        /// table that holds the same percents.
+        scale_percent: Option<u16>,
     },
 
     Npc {
@@ -578,6 +582,7 @@ pub enum ActorPrepKey {
         sub_weapon: Option<u32>,
         sub_model: Option<u16>,
         ranged_weapon: Option<u32>,
+        scale_percent: Option<u16>,
         mipmaps: bool,
         anisotropy: u16,
     },
@@ -597,6 +602,7 @@ impl ActorPrepKey {
                 equipment,
                 body,
                 sub_model,
+                scale_percent,
                 mipmaps,
                 anisotropy,
                 main_weapon: _,
@@ -611,6 +617,7 @@ impl ActorPrepKey {
                 equipment: other_equipment,
                 body: other_body,
                 sub_model: other_sub_model,
+                scale_percent: other_scale_percent,
                 mipmaps: other_mipmaps,
                 anisotropy: other_anisotropy,
                 main_weapon: _,
@@ -628,6 +635,7 @@ impl ActorPrepKey {
         };
         mounted != other_mounted
             && standing.starts_with(seated)
+            && scale_percent == other_scale_percent
             && (race, graph_size, npc_motion, body, sub_model, mipmaps, anisotropy)
                 == (
                     other_race,
@@ -642,6 +650,14 @@ impl ActorPrepKey {
 }
 
 fn actor_model_scale(subject: &ActorSubject, cib: Option<Cib>) -> f32 {
+    if let ActorSubject::Pc {
+        scale_percent: Some(percent),
+        mounted: false,
+        ..
+    } = subject
+    {
+        return f32::from(*percent) / 100.0;
+    }
     let graph_size = match subject {
         ActorSubject::Npc { graph_size, .. }
         | ActorSubject::InitializedNpc { graph_size, .. }
@@ -691,6 +707,7 @@ fn prep_key(subject: &ActorSubject, q: crate::zone_texture::TextureQuality) -> A
             sub_weapon,
             sub_model,
             ranged_weapon,
+            scale_percent,
         } => ActorPrepKey::Pc {
             race: *race,
             graph_size: *graph_size,
@@ -702,6 +719,7 @@ fn prep_key(subject: &ActorSubject, q: crate::zone_texture::TextureQuality) -> A
             sub_weapon: *sub_weapon,
             sub_model: *sub_model,
             ranged_weapon: *ranged_weapon,
+            scale_percent: *scale_percent,
             mipmaps: q.mipmaps,
             anisotropy: q.anisotropy,
         },
@@ -5434,75 +5452,54 @@ mod cutscene_transpar_tests {
     fn transpar_app() -> App {
         let mut app = App::new();
         app.init_resource::<Time>()
-            .init_resource::<FfxiSkinRegistry>()
             .add_systems(Update, tick_cutscene_transpar);
         app
     }
 
-    fn spawn_faded_actor(app: &mut App, opacity: f32, end: f32, total_secs: f32) -> (Entity, u32) {
-        let slot = app
-            .world_mut()
-            .resource_mut::<FfxiSkinRegistry>()
-            .alloc_instance(FfxiInstance {
-                opacity,
-                ..default()
-            });
-        let skeleton = Skeleton {
-            id: DatId::from_str("test"),
-            joints: Vec::new(),
-            references: Vec::new(),
-            bounding_boxes: Vec::new(),
-            look_at_limits: Vec::new(),
-        };
-        let mut actor = render_actor_for_test(skeleton, Vec::new());
-        actor.instance_slots.push(slot);
-        let root = app.world_mut().spawn(actor).id();
-        let wire = app
-            .world_mut()
-            .spawn((FfxiRenderRoot(root), CutsceneTranspar::new(end, total_secs)))
-            .id();
-        (wire, slot)
-    }
-
-    /// The fade starts from the actor's first-tick opacity, interpolates to the
-    /// end value, and removes itself on completion.
-    #[test]
-    fn the_transpar_fade_drives_opacity_and_releases() {
-        let mut app = transpar_app();
-        let (wire, slot) = spawn_faded_actor(&mut app, 0.8, 0.4, 2.0);
-
+    fn advance(app: &mut App, secs: f32) {
         app.world_mut()
             .resource_mut::<Time>()
-            .advance_by(std::time::Duration::from_secs_f32(0.5));
+            .advance_by(std::time::Duration::from_secs_f32(secs));
         app.update();
-        assert!(
-            (app.world()
-                .resource::<FfxiSkinRegistry>()
-                .instance_opacity(slot)
-                - 0.7)
-                .abs()
-                < 1e-5
-        );
+    }
+
+    fn opacity(app: &App, wire: Entity) -> f32 {
+        app.world().get::<CutsceneOpacity>(wire).expect("event opacity").0
+    }
+
+    /// A first fade starts opaque, interpolates to the end value, keeps that
+    /// value as the entity's event opacity, and removes its driver.
+    #[test]
+    fn the_transpar_fade_drives_the_event_opacity_and_releases() {
+        let mut app = transpar_app();
+        let wire = app.world_mut().spawn(CutsceneTranspar::new(0.4, 2.0)).id();
+
+        advance(&mut app, 0.5);
+        assert!((opacity(&app, wire) - 0.85).abs() < 1e-5);
         assert!(app.world().get::<CutsceneTranspar>(wire).is_some());
 
         for _ in 0..4 {
-            app.world_mut()
-                .resource_mut::<Time>()
-                .advance_by(std::time::Duration::from_secs_f32(0.5));
-            app.update();
+            advance(&mut app, 0.5);
         }
-        assert!(
-            (app.world()
-                .resource::<FfxiSkinRegistry>()
-                .instance_opacity(slot)
-                - 0.4)
-                .abs()
-                < 1e-5
-        );
+        assert!((opacity(&app, wire) - 0.4).abs() < 1e-5);
         assert!(
             app.world().get::<CutsceneTranspar>(wire).is_none(),
             "the fade must remove itself on completion"
         );
+    }
+
+    /// A second fade starts from the opacity the first one left, so the
+    /// Ancestry Moogle "Display edits" row fades a translucent actor back up.
+    #[test]
+    fn a_later_fade_starts_from_the_current_event_opacity() {
+        let mut app = transpar_app();
+        let wire = app
+            .world_mut()
+            .spawn((CutsceneOpacity(0.375), CutsceneTranspar::new(1.0, 1.0)))
+            .id();
+
+        advance(&mut app, 0.5);
+        assert!((opacity(&app, wire) - 0.6875).abs() < 1e-5);
     }
 }
 
@@ -6204,10 +6201,15 @@ pub fn poll_load_actor_tasks(
     }
 }
 
-/// A 0x6C TRANSPAR fade running on a wire entity (ffxi-event/src/cue.rs):
-/// drives every instance slot's opacity to `end` over `total_secs`, capturing
-/// the start value on the first tick the actor's slots exist, so a model that
-/// lands mid-fade fades from whatever it arrives at. Removed on completion.
+/// The opacity a running event set on a wire entity with 0x6C TRANSPAR
+/// (ffxi-event/src/cue.rs Transpar). [`apply_self_body_fade`] multiplies it into
+/// every part, so it also covers a model that reloads while it is set.
+#[derive(Component, Debug, Clone, Copy, PartialEq)]
+pub struct CutsceneOpacity(pub f32);
+
+/// A 0x6C TRANSPAR fade running on a wire entity: drives its
+/// [`CutsceneOpacity`] to `end` over `total_secs`. The fade starts from the
+/// entity's current event opacity, or opaque when it has none. Removed on completion.
 #[derive(Component)]
 pub struct CutsceneTranspar {
     pub end: f32,
@@ -6228,48 +6230,33 @@ impl CutsceneTranspar {
 }
 
 /// Drives the 0x6C TRANSPAR fades queued by a running cutscene:
-/// ffxi-event/src/cue.rs Transpar. The query waits on the render root, so a
-/// model still loading starts its fade once it lands.
+/// ffxi-event/src/cue.rs Transpar.
 pub fn tick_cutscene_transpar(
     time: Res<Time>,
     mut commands: Commands,
-    mut q_fade: Query<(Entity, &mut CutsceneTranspar, &FfxiRenderRoot)>,
-    q_actor: Query<&FfxiRenderActor>,
-    mut registry: ResMut<FfxiSkinRegistry>,
+    mut q_fade: Query<(Entity, &mut CutsceneTranspar, Option<&CutsceneOpacity>)>,
 ) {
-    for (wire_entity, mut fade, root) in &mut q_fade {
+    for (wire_entity, mut fade, current) in &mut q_fade {
+        let start = *fade
+            .start
+            .get_or_insert(current.map_or(1.0, |opacity| opacity.0));
         fade.elapsed += time.delta_secs();
-        let Ok(actor) = q_actor.get(root.0) else {
-            continue;
-        };
-        let slots = actor.instance_slots();
-        if slots.is_empty() {
-            continue;
-        }
-        let start = match fade.start {
-            Some(start) => start,
-            None => {
-                let start = registry.instance_opacity(slots[0]);
-                fade.start = Some(start);
-                start
-            }
-        };
         let progress = (fade.elapsed / fade.total_secs).clamp(0.0, 1.0);
         let opacity = start + (fade.end - start) * progress;
-        for &slot in slots {
-            registry.set_instance_opacity(slot, opacity);
-        }
+        let mut entity = commands.entity(wire_entity);
+        entity.insert(CutsceneOpacity(opacity));
         if progress >= 1.0 {
-            commands.entity(wire_entity).remove::<CutsceneTranspar>();
+            entity.remove::<CutsceneTranspar>();
         }
     }
 }
 
 /// Draws the self body, its ridden mount and any actor near the camera eye at a partial opacity.
 /// The self body and mount follow the camera's [`crate::camera::SelfBodyFade`]; every actor also
-/// multiplies its [`crate::near_camera_fade::NearCameraFade`]. Parts blend while the opacity is
-/// partial and return to the alpha-tested materials once it is opaque. A partial fade draws each
-/// part after a depth-only sibling, so the far side of the body stays hidden behind the near side.
+/// multiplies its [`crate::near_camera_fade::NearCameraFade`] and its event [`CutsceneOpacity`].
+/// Parts blend while the opacity is partial and return to the alpha-tested materials once it is
+/// opaque. A partial fade draws each part after a depth-only sibling, so the far side of the body
+/// stays hidden behind the near side.
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub fn apply_self_body_fade(
     mut commands: Commands,
@@ -6279,6 +6266,7 @@ pub fn apply_self_body_fade(
         &FfxiRenderRoot,
         Option<&crate::components::WorldEntity>,
         Option<&crate::near_camera_fade::NearCameraFade>,
+        Option<&CutsceneOpacity>,
         Has<crate::components::IsSelf>,
     )>,
     q_children: Query<&Children>,
@@ -6300,15 +6288,17 @@ pub fn apply_self_body_fade(
 ) {
     let self_id = q_actors
         .iter()
-        .find_map(|(_, world, _, is_self)| world.filter(|_| is_self).map(|world| world.id));
+        .find_map(|(_, world, _, _, is_self)| world.filter(|_| is_self).map(|world| world.id));
     applied.retain(|root, _| q_children.contains(*root));
-    for (root, world, near, is_self) in &q_actors {
+    for (root, world, near, event, is_self) in &q_actors {
         let rides_self = !is_self
             && world
                 .and_then(|world| crate::scene::mount_actor_rider(world.id))
                 .is_some_and(|rider| Some(rider) == self_id);
         let camera = if is_self || rides_self { fade.opacity } else { 1.0 };
-        let opacity = camera * near.map_or(1.0, |near| near.0);
+        let opacity = camera
+            * near.map_or(1.0, |near| near.0)
+            * event.map_or(1.0, |event| event.0.clamp(0.0, 1.0));
         // Opaque parts already match their spawn state, so only the frame that ends a fade writes.
         let last = applied.get(&root.0).copied().unwrap_or(1.0);
         if opacity >= 1.0 && last >= 1.0 {
@@ -6508,7 +6498,7 @@ mod self_body_fade_tests {
                 &mut world.resource_mut::<Assets<FfxiSkinnedMaterial>>(),
             )
         });
-        let mut actor = |world: &mut World, is_self: bool, near: f32| {
+        let actor = |world: &mut World, is_self: bool, near: f32| {
             let root = world.spawn_empty().id();
             let slot = world
                 .resource_mut::<FfxiSkinRegistry>()
@@ -6530,11 +6520,13 @@ mod self_body_fade_tests {
             if is_self {
                 wire.insert(crate::components::IsSelf);
             }
-            slot
+            (slot, wire.id())
         };
-        let self_slot = actor(world, true, 0.5);
-        let npc_slot = actor(world, false, 0.25);
-        let far_slot = actor(world, false, 1.0);
+        let (self_slot, _) = actor(world, true, 0.5);
+        let (npc_slot, _) = actor(world, false, 0.25);
+        let (far_slot, _) = actor(world, false, 1.0);
+        let (event_slot, event_wire) = actor(world, false, 1.0);
+        world.entity_mut(event_wire).insert(CutsceneOpacity(0.375));
         world
             .resource_mut::<crate::camera::SelfBodyFade>()
             .opacity = 0.5;
@@ -6543,6 +6535,11 @@ mod self_body_fade_tests {
         assert_eq!(registry.instance_opacity(self_slot), 0.25);
         assert_eq!(registry.instance_opacity(npc_slot), 0.25);
         assert_eq!(registry.instance_opacity(far_slot), 1.0);
+        assert_eq!(
+            registry.instance_opacity(event_slot),
+            0.375,
+            "a 0x6C event opacity draws through the same blended path"
+        );
     }
 }
 
@@ -8400,6 +8397,7 @@ mod actor_texture_tests {
             sub_weapon: None,
             sub_model: None,
             ranged_weapon: None,
+            scale_percent: None,
         };
         let mut bytes = [0xff; ffxi_dat::cib::CIB_LEN];
         bytes[0x0a..0x0e].copy_from_slice(&[92, 96, 100, 1]);
@@ -8417,6 +8415,19 @@ mod actor_texture_tests {
                 );
             }
         }
+        let event_sized = |mounted| {
+            let mut subject = pc(0, mounted);
+            if let ActorSubject::Pc { scale_percent, .. } = &mut subject {
+                *scale_percent = Some(87);
+            }
+            subject
+        };
+        assert!((actor_model_scale(&event_sized(false), Some(cib)) - 0.87).abs() < 1e-6);
+        assert_eq!(actor_model_scale(&event_sized(true), Some(cib)), 1.0);
+        assert!(
+            prep_key(&event_sized(false), quality) != prep_key(&pc(0, false), quality),
+            "an event scale is a separate prepared appearance"
+        );
         assert_eq!(
             actor_model_scale(&ActorSubject::Mount { race: 1 }, Some(cib)),
             1.0
@@ -16410,6 +16421,7 @@ mod look_key_tests {
             sub_weapon: None,
             sub_model: None,
             ranged_weapon: None,
+            scale_percent: None,
             mipmaps: true,
             anisotropy: 1,
         }
@@ -16515,6 +16527,7 @@ mod actor_dat_root_tests {
                 sub_weapon: None,
                 sub_model: None,
                 ranged_weapon: None,
+                scale_percent: None,
             },
         });
         app.update();

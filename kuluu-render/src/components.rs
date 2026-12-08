@@ -79,6 +79,9 @@ pub struct EntityModel {
     /// CIB scales the prepared mesh is built at, so a server-side size change
     /// has to re-dispatch the load the way a look change does.
     pub graph_size: u8,
+    /// A running event's model scale percent, which replaces the
+    /// `graph_size` scale on a PC model.
+    pub scale_percent: Option<u16>,
 }
 
 /// The mount whose model is currently loaded onto a mount actor entity. Memoises

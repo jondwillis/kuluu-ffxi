@@ -304,6 +304,14 @@ pub fn dispatch_look_driven_models(
         .iter()
         .map(|e| (e.id, (e.char_flags.graph_size, e.char_flags.npc_motion)))
         .collect();
+    // Only the PC load path reads an event scale; the Ancestry Moogle sets it
+    // on the local player, whose look the same event makes a PC look.
+    let event_scale_by_id: std::collections::HashMap<u32, u16> = state
+        .snapshot
+        .event_actor_scales
+        .iter()
+        .map(|scale| (scale.id, scale.percent))
+        .collect();
     for (we, look, current_model) in q_changed.iter() {
         let mounted = mounted_riders.contains(&we.id);
         let (graph_size, npc_motion) = appearance_by_id.get(&we.id).copied().unwrap_or_default();
@@ -312,6 +320,7 @@ pub fn dispatch_look_driven_models(
             look: look.0,
             mounted,
             graph_size,
+            scale_percent: event_scale_by_id.get(&we.id).copied(),
         };
         if current_model == Some(&signature) {
             continue;
@@ -391,6 +400,7 @@ pub fn dispatch_look_driven_models(
                     sub_weapon: equipment_dat_id(dll, EQUIP_SLOT_SUB, sub, race),
                     sub_model: Some(sub),
                     ranged_weapon: equipment_dat_id(dll, EQUIP_SLOT_RANGED, ranged, race),
+                    scale_percent: signature.scale_percent,
                 },
             });
             info!(
