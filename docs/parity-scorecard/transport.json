@@ -1200,12 +1200,12 @@
   {
    "family": "transport",
    "scenario": "Port San d'Oria Louis: hours field of the departure forecast at the one-hour boundary",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.6.3",
-   "evidence": "docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w8.json; reference pin 4cb22de baseline game 30261102_0; Kuluu bbe0c3cb exe sha 1240a944, local server slot 1 (synthetic provider (not LSB-produced behaviour)); survey-131d-r10 2026-12-04",
+   "evidence": "docs/transport-airship-hours-boundary-paired-survey-131d-w412-20261208.json; goldens docs/trial-goldens/transport-louis-airship-hours-boundary-w412.json and transport-majjih-airship-hours-boundary-w412.json; local lock slot 0 MacBookPro.lan (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de baseline game 30261102_0, Kuluu main 3951b0da5, survey-131d-w412 2026-12-08; earlier reading docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w8.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference at t=464 (D-t=143) says 'depart in less than an hour (2 min)'; Kuluu at t=463 (param0 463, D-t=144) says 'depart in about 1 hour (2 min)'. The hours word is information the player reads, so the boundary must follow the reference rounding. Sample skew is 1 s, so the fix is confirmed by the unit test at 143/144."
+   "reason_class": null,
+   "reason": "Re-paired 2026-12-08 at 1 s or finer sampling with the Kuluu clock lag fixed. Departure forecast 1 to 0 hours: reference event clock 462 reads 'about 1 hour', 463 or 464 reads 'less than an hour'; Kuluu 463 reads 'about 1 hour', 464 reads 'less than an hour'. Both flip at clock 464 (remaining 143), so the 2026-12-04 difference (Kuluu at D-t=144, reference at D-t=143) was a 1 s sample skew and not a rounding difference."
   },
   {
    "family": "transport",
@@ -1399,6 +1399,26 @@
    "reason_class": null,
    "reason": "H hit and missed each mounted victim (hit 12 and 13, then miss). Both clients print the same lines in the same modes (28 and 29 own victim, 40 and 41 other), keep status 5 and the chocobo model, and show no dismount or pose change in 30 fps frames. The on-foot control prints the same lines on both. Damage popups were not compared (Damage Display default, none drawn on either). One run per side.",
    "identity": "november"
+  },
+  {
+   "family": "transport",
+   "identity": "november",
+   "scenario": "Port San d'Oria Louis: hours field of the arrival forecast at the 4 to 3, 3 to 2, 2 to 1 and 1 to 0 hour boundaries",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.6.1",
+   "evidence": "docs/transport-airship-hours-boundary-paired-survey-131d-w412-20261208.json; goldens docs/trial-goldens/transport-louis-airship-hours-boundary-w412.json and transport-majjih-airship-hours-boundary-w412.json; local lock slot 0 MacBookPro.lan (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de baseline game 30261102_0, Kuluu main 3951b0da5, survey-131d-w412 2026-12-08",
+   "reason_class": null,
+   "reason": "Natural clock, both clients sampled from b-6 to b+6 s at each boundary b (745, 889, 1033, 1177). Both flip the hours word at clock b+1: 4 to 3 at 746 (reference 745|746 four, 746|747 three; Kuluu 745 four, 746 three), 3 to 2 at 26 to 27 (reference 24|25 three, 26|27 two; Kuluu 25 three, 28 two), 2 to 1 at 170 (reference 169 two, 170|171 one; Kuluu 169 two, 170 one), 1 to 0 at 314 (reference 311|312 one, 314 less; Kuluu 313 one, 314 less). Remaining 144k still reads k."
+  },
+  {
+   "family": "transport",
+   "identity": "november",
+   "scenario": "Kazham Majjih Bakrhamab: hours field of the arrival forecast at the 5 to 4, 4 to 3, 3 to 2, 2 to 1 and 1 to 0 hour boundaries",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.6.1",
+   "evidence": "docs/transport-airship-hours-boundary-paired-survey-131d-w412-20261208.json; goldens docs/trial-goldens/transport-louis-airship-hours-boundary-w412.json and transport-majjih-airship-hours-boundary-w412.json; local lock slot 0 MacBookPro.lan (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de baseline game 30261102_0, Kuluu main 3951b0da5, survey-131d-w412 2026-12-08",
+   "reason_class": null,
+   "reason": "Natural clock, both clients sampled from b-6 to b+6 s at each boundary b (401, 545, 689, 833, 977). Both flip at clock b+1: 5 to 4 at 402 (reference 400|401 five, 401|402 four; Kuluu 401 five, 402 four), 4 to 3 at 546 or 547, 3 to 2 at 690 (reference 689 three, 690|691 two; Kuluu 689 three, 690 two), 2 to 1 at 834 (reference 831|832 two, 833|834 one; Kuluu 833 two, 834 one), 1 to 0 at 114 (reference 112|113 one, 114 less; Kuluu 113 one, 114 less)."
   }
  ]
 }

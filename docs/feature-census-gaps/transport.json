@@ -716,9 +716,13 @@
    "basis": "Residual of the airship 0x83 gap: survey-131d-w11 saw the hours field change inside the Kuluu clock lag, so the rounding rule could not be separated. The lag Bead kuluu-next-f6s0.30.6.2 is closed now.",
    "existing_row": null,
    "residual_of": "transport: Airship timetable attendants: reference clock offset and exact edge second at the 0x83 terminals",
-   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "state": "scored: 2026-12-08 survey-131d-w412 paired ten hour boundaries (Louis 5, Majjih 5) on local slot 0; both clients flip at clock b+1; the earlier Louis 143/144 difference was sample skew. Evidence docs/transport-airship-hours-boundary-paired-survey-131d-w412-20261208.json",
    "reachability": "Reachable now on a local lock server at Port San d'Oria Louis with !addtime.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "transport: Port San d'Oria Louis: hours field of the departure forecast at the one-hour boundary",
+    "transport: Port San d'Oria Louis: hours field of the arrival forecast at the 4 to 3, 3 to 2, 2 to 1 and 1 to 0 hour boundaries",
+    "transport: Kazham Majjih Bakrhamab: hours field of the arrival forecast at the 5 to 4, 4 to 3, 3 to 2, 2 to 1 and 1 to 0 hour boundaries"
+   ],
    "triage": {
     "fixture_group": "transport-schedules",
     "provider": "lock-server",

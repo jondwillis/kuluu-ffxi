@@ -1,0 +1,18 @@
+{
+ "name": "transport-louis-airship-hours-boundary-w412",
+ "specs": [
+  "entities[name=Louis].id",
+  "entities[name=Louis].pos.x",
+  "entities[name=Louis].pos.y"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796748500,
+ "ref": {
+  "entities[name=Louis].id": 17727597,
+  "entities[name=Louis].pos.x": -37.297,
+  "entities[name=Louis].pos.y": 30.338
+ },
+ "ref_missing": []
+}

@@ -1,0 +1,18 @@
+{
+ "name": "transport-majjih-airship-hours-boundary-w412",
+ "specs": [
+  "entities[name=Majjih Bakrhamab].id",
+  "entities[name=Majjih Bakrhamab].pos.x",
+  "entities[name=Majjih Bakrhamab].pos.y"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796748471,
+ "ref": {
+  "entities[name=Majjih Bakrhamab].id": 17801250,
+  "entities[name=Majjih Bakrhamab].pos.x": -6.129,
+  "entities[name=Majjih Bakrhamab].pos.y": 15.308
+ },
+ "ref_missing": []
+}
