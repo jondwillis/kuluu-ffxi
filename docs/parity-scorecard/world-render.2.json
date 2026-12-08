@@ -8658,6 +8658,24 @@
    "evidence": "docs/sun-flare-residual3-paired-observations-survey-131d-w403-20261208.json branches.occluder_body_edge",
    "reason": "Sun x and y match within 3 percent in both clients. Mean luma in a 32 px window at the sun: reference 175, Kuluu 128, and 65 percent of reference pixels above 200 against none in Kuluu. The reference keeps a bright halo at the body edge; Kuluu shows plain sky. The 25/50/100 percent fractions themselves have no readback and stay unpaired.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.101",
+   "identity": "november",
+   "scenario": "sun flare: sun behind a ridge, box about 30 percent hidden (reference 0.33, Kuluu 0.30 by colour-class fraction) at Selbina dock Vana 17:15, look-rot 120: flare and glow attenuation",
+   "evidence": "docs/sun-flare-residual4-occluder-fractions-survey-131d-w407-20261208.json pairs.fraction_0.3",
+   "reason": "Box window luma over sky 0.99 against 1.00; sun x within 9 px, box y within 6 px. Only lamp starbursts and the ridge rim show in either frame."
+  },
+  {
+   "family": "world-render",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.101",
+   "identity": "november",
+   "scenario": "sun flare: sun behind a ridge, box about 50 percent hidden (reference 0.49, Kuluu 0.53 by colour-class fraction) at Selbina dock Vana 17:20, look-rot 120: flare and glow attenuation",
+   "evidence": "docs/sun-flare-residual4-occluder-fractions-survey-131d-w407-20261208.json pairs.fraction_0.5",
+   "reason": "Box window luma over sky 0.91 against 0.88; sun x within 9 px, box y within 3 px."
   }
  ]
 }

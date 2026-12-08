@@ -1,0 +1,62 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "actor": "survey-131d-w407",
+ "date": "2026-12-08",
+ "gap_owner": "kuluu-next-fk50.101",
+ "tool": "scripts/sun_box_occlusion.py via scripts/sun_glare_box.py read, run per runsheet docs/runsheets/sun-flare-occluder-fractions-fk50.132.md",
+ "identity": {
+  "server": "ephemeral local slot 0 (ports 57431,57430,57001,57002), host MacBookPro",
+  "reference": "build/reference-november, baseline profile, pin 4cb22de, game 30261102_0, 1280x720, FFXI_MOTIONLOG set",
+  "kuluu": "target/debug/kuluu main 220e44fb2 (saved graphics profile, 1280x720 window, captures 2560x1440)",
+  "pair": "Shadecheck (ref) and Shadenative (Kuluu), gmlevel 5",
+  "frames": "build/survey-131d-w407/r2_NN (50 paired captures with sun_box.json; host-local, git-ignored)"
+ },
+ "pose": "Selbina 248 !pos 44.5 1.04 -44.5; !addtime 4232 then hop through 103 gave Vana 17:05 at the start of the run; look-rot 120 on both, pitch -0.05, standoff 3. Sun x 781 (ref) and 772 (Kuluu) of 1280. The sun sets behind the island ridge right of the avatar: the box slides down through the ridge as the sun falls, 50 captures at about 2.5 s over Vana 17:05 to 18:05.",
+ "tool_findings": [
+  "sun_glare_box.py read hard-codes reference/xi-on-anything for the runtime stamp; with the November pin it fails (missing runtime.json). Worked around by a wrapper that patches reference_readback.read_stamp_commit to build/reference-november. Needs a --reference-root option.",
+  "sun_box_occlusion.py load_frame returns Image.getpixel, which takes one (x,y) tuple; the code calls get(x, y). Every live run raised TypeError. Wrapped locally.",
+  "The fixed luma margin (40 below sky) fails on Kuluu: its sky is about 35 percent darker (sky 70 to 120 against 112 to 190) and the ridge face is not 40 below it, so Kuluu read 0.0 hidden while the ridge covered half the box. Used a per-frame threshold midway between a sky patch above the box and a ridge-face patch. Sea reads as not hidden on Kuluu under a luma threshold (teal sea is brighter than that midpoint), so the final analysis classifies each box pixel to the nearest of mean sky, ridge and sea colours.",
+  "Keep box and sky patches per side in the 1280x720 frame of reference: the tool takes one patch in frame pixels, which is wrong for the 2560x1440 Kuluu frame."
+ ],
+ "pairs": {
+  "fraction_0.3": {
+   "frames": "r2_20 reference and r2_20 Kuluu",
+   "hidden_fraction": {"reference": 0.326, "kuluu": 0.296},
+   "sun_x": {"reference": 781, "kuluu": 772},
+   "box_y": {"reference": 250, "kuluu": 244},
+   "box_window_luma_over_sky": {"reference": 0.99, "kuluu": 1.0},
+   "verdict": "matched"
+  },
+  "fraction_0.5": {
+   "frames": "r2_22 reference and r2_23 Kuluu",
+   "hidden_fraction": {"reference": 0.493, "kuluu": 0.529},
+   "sun_x": {"reference": 781, "kuluu": 772},
+   "box_y": {"reference": 256, "kuluu": 253},
+   "box_window_luma_over_sky": {"reference": 0.91, "kuluu": 0.88},
+   "verdict": "matched"
+  },
+  "fraction_1.0": {
+   "frames": "r2_42 reference, r2_50 Kuluu (best Kuluu value)",
+   "hidden_fraction": {"reference": 0.999, "kuluu": 0.942},
+   "box_y": {"reference": 332, "kuluu": 342},
+   "box_window_luma_over_sky": {"reference": 0.58, "kuluu": 0.71},
+   "verdict": "unpaired: fractions differ by 0.057 (limit 0.05), Kuluu stays near 0.94 at alt -0.04 to the end of the run; sun-below-horizon gate and the Kuluu sea luma confound the window ratio. Stays in the parent gap state."
+  },
+  "fraction_0_control": {
+   "frames": "r2_01",
+   "hidden_fraction": {"reference": 0.092, "kuluu": 0.099},
+   "box_window_luma_over_sky": {"reference": 1.01, "kuluu": 1.09},
+   "note": "not 0 on either side: the sun is already at the ridge top skyline."
+  }
+ },
+ "observations": [
+  "The brightest glow in all frames is the dock lamp starburst beside the box (lamps at fixed screen position), not the sun. Only the ridge-rim glow above the hill top tracks the sun, and the reference rim is brighter than Kuluu (the known halo difference of kuluu-next-fk50.94).",
+  "Kuluu sun screen y falls slower than the reference: over 17:05 to 18:05 reference y 178 to 358 (180 px), Kuluu 176 to 342 (166 px), so the two boxes differ by up to 16 px (about 13 percent less vertical travel per radian of altitude: 485 against 423 px per rad). Reference box x is quantised to 65 px yaw steps; x differs by 9 px.",
+  "Both clients show no sun flare ring at 0.5 and 1.0; only lamps and the ridge rim remain."
+ ],
+ "limits": [
+  "Poses are not reproducible at a fixed time (the Vana clock runs); no golden recorded.",
+  "The player avatar is not behind the sun in this pose, so the occluder is ridge and sea only.",
+  "Fraction values come from my own colour-class analysis (build/survey-131d-w407/an3.py, host-local), not the committed tool, which failed live."
+ ]
+}

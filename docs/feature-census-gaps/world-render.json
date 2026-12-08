@@ -4103,12 +4103,14 @@
    "basis": "Residual of the centred-sun gap: survey-131d-w31 and survey-131d-w11 left these branches unpaired because camera pitch differed and no clear window or rain window was used.",
    "existing_row": null,
    "residual_of": "world-render: Sun disk and lens flare elements, visibility and occlusion by scenery at a centred sun",
-   "state": "scored: partial 2026-12-08 survey-131d-w403 (docs/sun-flare-residual3-paired-observations-survey-131d-w403-20261208.json): disc above frame top glow different needs-fix (fk50.94, top strip RGB 216 vs 137); sun behind torso edge at matched sun readback different needs-fix (fk50.94, window luma 175 vs 128). Rain branch matched by survey-131d-w396. Still unpaired: 25/50/100 fractions (no box-fraction readback; needs a ridge pose with matching sun x; reference yaw jumps 65 px, sun reaches the ridge only under 0.15 rad altitude, about 6 min per Vana day).",
+   "state": "scored: partial 2026-12-08 survey-131d-w407 (docs/sun-flare-residual4-occluder-fractions-survey-131d-w407-20261208.json): ridge occluder fractions 0.3 and 0.5 matched (box window luma over sky 0.99/1.00 and 0.91/0.88). Earlier partial scores unchanged (rain matched; top glow and body-edge halo different needs-fix fk50.94). Still unpaired: the 1.0 fraction (reference 0.999, Kuluu stops at 0.94, limit 0.05; Kuluu sun is below the horizon gate, see fk50.101.1; retry with matched pitch so the Kuluu box reaches the sea line, and fix the tool first, see fk50.101 notes).",
    "reachability": "Reachable now on a local lock server: daytime by !addtime, weather by !setweather, camera pitch matched by state readback.",
    "scorecard_rows": [
     "world-render: sun flare: weather change to rain (weather 6) with the sun up at Selbina dock: sun glow and rays stay in both clients at HUD 17:21 and 17:39",
     "world-render: sun flare: disc above the frame top (pitch -0.32 Kuluu, sun about 515 px above the top at 1440 in both) at Selbina dock HUD 16:23: top-edge glow and sky warmth match",
-    "world-render: sun flare: sun partly behind the player body at matched sun readback (x offset about 60 px, y within 3 percent), Selbina dock HUD 17:02: glow and rays around the occluded disc"
+    "world-render: sun flare: sun partly behind the player body at matched sun readback (x offset about 60 px, y within 3 percent), Selbina dock HUD 17:02: glow and rays around the occluded disc",
+    "world-render: sun flare: sun behind a ridge, box about 30 percent hidden (reference 0.33, Kuluu 0.30 by colour-class fraction) at Selbina dock Vana 17:15, look-rot 120: flare and glow attenuation",
+    "world-render: sun flare: sun behind a ridge, box about 50 percent hidden (reference 0.49, Kuluu 0.53 by colour-class fraction) at Selbina dock Vana 17:20, look-rot 120: flare and glow attenuation"
    ],
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
