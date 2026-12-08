@@ -263,5 +263,30 @@ class EventReadbackTest(unittest.TestCase):
         self.assertEqual(pd.lookup({"actors": [{"index": 4, "words": {"0x12c": 8}}]}, "actors[index=4].words.0x12c"), 8)
 
 
+class EventAeSectionTest(unittest.TestCase):
+    def test_path_selects_section(self):
+        self.assertEqual(ps.sections_for(["event_actors[index=5].name_colour"]), ["event_actors"])
+
+    def test_reference_goes_through_the_readback_adapter_and_fails_closed(self):
+        from test_reference_readback import ae_reply, ae_slot
+        out = ps.ref_event_actors(lambda name, args: ae_reply([ae_slot(4, colour=9, link=7)]), pin=PIN)
+        self.assertEqual((out[0]["index"], out[0]["name_colour"], out[0]["link_index"]), (4, 9, 7))
+        with self.assertRaises(ps.SceneUnavailable):
+            ps.ref_event_actors(lambda name, args: ae_reply([], sig=[0] * 3), pin=PIN)
+
+    def test_kuluu_rows_read_not_modelled(self):
+        reply = {"status": "ok", "entities": [{"id": 0x1000000 + 0x1A5}, {"id": 0x20}]}
+        rows = ps.kuluu_event_actors(lambda name, **kw: reply)
+        self.assertEqual([(r["index"], r["server_id"]) for r in rows], [(0x20, 0x20), (0x1A5, 0x10001A5)])
+        self.assertTrue(all(r[f] == "not_modelled" for r in rows for f in ps.EVENT_AE_FIELDS))
+
+    def test_pair_drive_resolves_the_paths_on_both_sides(self):
+        import pair_drive as pd
+        ref = {"event_actors": [{"index": 4, "name_colour": 23, "field_20c": 0, "link_index": None}]}
+        kul = {"event_actors": [{"index": 4, "name_colour": "not_modelled", "link_index": "not_modelled"}]}
+        self.assertEqual(pd.lookup(ref, "event_actors[index=4].name_colour"), 23)
+        self.assertEqual(pd.lookup(kul, "event_actors[index=4].link_index"), "not_modelled")
+
+
 if __name__ == "__main__":
     unittest.main()

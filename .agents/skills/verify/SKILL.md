@@ -47,6 +47,11 @@ For per-actor motion playback (clip, frame, completed loops, loop limit, clip mo
 - Both files share one shape. `t_mono` matches `burst_capture.py` stamps. `transitions` lists start, loop, finish and end per layer.
 - Both are read-only. The reference offsets come from static reading only; the first paired run checks them (kuluu-next-4kep).
 
+For event opcode 0xAE sub effects, run `reference_readback.py --port P --event-ae [--index N]`.
+- It reads name colour (subs 1-2), motion tag (3-4), leader `link_index` (5-6) and `field_20c` (7-8) per slot.
+- pair_drive paths: `event_actors[index=N].name_colour|field_20c|link_index`. Kuluu reads `not_modelled`.
+- Offsets are static-read-only; a live check is pending (kuluu-next-f6s0.67.18).
+
 For controller output, send `{"query":"rumble"}` on the persistent key-drive connection.
 Each event contains monotonic `time_ms`, `gamepad`, `kind`, `strong`, `weak`, and `duration_ms`.
 The buffer retains the last 256 Bevy motor requests. Disconnecting or resetting clears it.

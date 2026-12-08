@@ -13,6 +13,9 @@ Both sides map into one schema, so one path reads the same on each:
             and "not_exposed" in the server fields (it applies 0x057 but no query reports it)
   actors    [{"index", "flags", "event_bit", "words", "floor_snap_hold"}]  reference, loaded slots;
             Kuluu rows carry "not_modelled" in every flag field
+  event_actors [{"index", "server_id", "name_colour", "name_colour_default", "motion_tag", "field_20c",
+            "drawn", "link_index"}]  reference, loaded slots: the fields event opcode 0xAE subs 1-8 write;
+            Kuluu rows carry its server id and "not_modelled" in every 0xAE field
   clock_hold {"active", "override_ticks", "hour", "minute"}  held scene clock; override_ticks is 1/60 Vana-second
             since midnight, -1 when the clock runs; Kuluu adds "origin" (cutscene, debug_row, ...)
   recasts   {"spells": [{"id","remaining_seconds"}], "abilities": [...]}  running timers, sorted by id
@@ -31,7 +34,8 @@ reference_readback.py, which owns the guest addresses and the code-signature che
 A query the client lacks raises SceneUnavailable, which pair_drive reports as a drive error.
 """
 
-SECTIONS = ("entities", "chat", "config", "menu_stack", "cursor", "recasts", "effect_draws", "sun_screen", "clock_hold", "env", "actors")
+SECTIONS = ("entities", "chat", "config", "menu_stack", "cursor", "recasts", "effect_draws", "sun_screen", "clock_hold", "env", "actors",
+            "event_actors")
 CHAT_LINES = 50
 ENTITY_RADIUS = 50
 ENTITY_LIMIT = 200
@@ -392,10 +396,25 @@ def ref_actors(call, pin=None):
         raise SceneUnavailable(f"reference actor flags readback failed: {err}") from err
 
 
+def ref_event_actors(call, pin=None):
+    """The event 0xAE sub-effect fields of every loaded actor slot, read through reference_readback.
+
+    Select a slot with event_actors[index=N].name_colour, .field_20c or .link_index. Same fail-closed
+    rules as ref_env.
+    """
+    import reference_readback as rb
+    try:
+        pin = pin or _default_pin()
+        return rb.event_ae_of(call("lua", {"code": rb.build_event_ae_code(pin)}), pin)
+    except (rb.ReadbackError, OSError, KeyError, ValueError, TypeError) as err:
+        raise SceneUnavailable(f"reference event 0xAE readback failed: {err}") from err
+
+
 REF_READERS = {"entities": ref_entities, "chat": ref_chat, "config": ref_config,
                "menu_stack": ref_menu_stack, "cursor": ref_cursor, "recasts": ref_recasts,
                "effect_draws": ref_effect_draws, "sun_screen": ref_sun_screen, "clock_hold": ref_clock_hold,
-               "env": ref_env, "actors": ref_actors}
+               "env": ref_env, "actors": ref_actors,
+               "event_actors": ref_event_actors}
 
 
 # --- Kuluu adapter --------------------------------------------------------------------------------
@@ -541,10 +560,29 @@ def kuluu_actors(query):
     return sorted(rows, key=lambda r: (r["index"] is None, r["index"] or 0))
 
 
+EVENT_AE_FIELDS = ("name_colour", "name_colour_default", "motion_tag", "field_20c", "drawn", "link_index")
+
+
+def kuluu_event_actors(query):
+    """One row per Kuluu entity with its server id and not_modelled in every event 0xAE field.
+
+    The Kuluu event VM steps over opcode 0xAE subs 1 to 8 by width and keeps none of their state.
+    """
+    rows = []
+    for e in kuluu_entities(query):
+        eid = e.get("id")
+        known = isinstance(eid, int) and not isinstance(eid, bool)
+        row = {"index": eid & TARGET_INDEX_MASK if known else None, "server_id": eid if known else None}
+        row.update({field: NOT_MODELLED for field in EVENT_AE_FIELDS})
+        rows.append(row)
+    return sorted(rows, key=lambda r: (r["index"] is None, r["index"] or 0))
+
+
 KULUU_READERS = {"entities": kuluu_entities, "chat": kuluu_chat, "config": kuluu_config,
                  "menu_stack": kuluu_menu_stack, "cursor": kuluu_cursor, "recasts": kuluu_recasts,
                  "effect_draws": kuluu_effect_draws, "sun_screen": kuluu_sun_screen, "clock_hold": kuluu_clock_hold,
-                 "env": kuluu_env, "actors": kuluu_actors}
+                 "env": kuluu_env, "actors": kuluu_actors,
+                 "event_actors": kuluu_event_actors}
 
 
 def read_sections(readers, transport, sections, degrade=False):
