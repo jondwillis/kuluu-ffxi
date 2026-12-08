@@ -110,6 +110,15 @@ PINS = {
                 ),
             },
         },
+        "clock": {
+            # Scene lighting clock and its auto-sync flag, from a static reading of the pinned
+            # unpacked image; unchecked live. Contract: CLOCK_RULE below.
+            "sync_flag": 0x10378D34,  # low byte of the word: 1 = follows server time, 0 = held
+            "scene_clock": 0x1065DCD0,  # u32 ticks, 1/60 Vana second since the day start
+            "logical_clock": 0x1065DCD4,  # u32 ticks; the clock a hold writes
+            "environment": 0x1065DCBC,  # pointer to the root environment
+            "clock_override": 0x1C8,  # i32 on the environment, -1 = none
+        },
         "wind": {
             # Scene wind pair of the root environment and the event-VM save slot, from a static
             # reading of the pinned unpacked image; unchecked live. Contract: WIND_RULE below.
@@ -511,6 +520,70 @@ def read_sun_box(ctl, pin, samples=1, interval=0.5, centre_tol_px=4.0, sleep=tim
         reading["t"] = round(time.time(), 3)
         out.append(reading)
     return out
+
+
+CLOCK_TEMPLATE = """
+local m = xi.memory
+local out = { sig = { m.read_uint32(@SIG_ADDR@), m.read_uint32(@SIG_ADDR@ + 4) } }
+out.sync = m.read_uint32(@SYNC@) % 256
+out.scene = m.read_uint32(@SCENE@)
+out.logical = m.read_uint32(@LOGICAL@)
+local env = m.read_uint32(@ENV@)
+if env ~= 0 then out.override = m.read_int32(env + @OVERRIDE@) end
+return out
+"""
+
+# CLOCK_RULE, in our words, from the event opcode that holds the scene hour and the per-frame clock update:
+# - The auto-sync flag is 1 while the logical clock follows server Vana time and 0 while an event holds it.
+# - The scene clock is a copy of the logical clock made every frame. Lighting reads it.
+# - Ticks are 1/60 Vana second: 3600 per minute, 216000 per hour, 5184000 per day.
+# - The environment override slot is a separate path set only by one zone effect stage. An event hold
+#   leaves it at -1, so it is reported apart and never decides the hold.
+CLOCK_TICKS_PER_DAY = 5184000
+
+
+def build_clock_code(pin):
+    clock = pin.get("clock")
+    if not clock:
+        raise ReadbackError("this reference pin has no clock layout")
+    subs = {
+        "@SIG_ADDR@": pin["signature"][0], "@SYNC@": clock["sync_flag"], "@SCENE@": clock["scene_clock"],
+        "@LOGICAL@": clock["logical_clock"], "@ENV@": clock["environment"], "@OVERRIDE@": clock["clock_override"],
+    }
+    code = CLOCK_TEMPLATE
+    for key, value in subs.items():
+        code = code.replace(key, str(value))
+    return guard(code)
+
+
+def clock_of(reply, pin):
+    """The scene clock hold from one CLOCK_TEMPLATE reply, in the pair_state clock_hold schema.
+
+    `active` follows the sync flag; hour, minute and ticks come from the scene clock. The env
+    override slot is returned as `env_override_ticks` (-1 = none, None when no environment).
+    Fails closed on a code-signature mismatch.
+    """
+    if isinstance(reply, str):
+        reply = json.loads(reply)
+    if not isinstance(reply, dict) or "sig" not in reply:
+        raise ReadbackError(f"unexpected clock reply: {reply!r}"[:200])
+    check_signature(pin, reply["sig"])
+    values = {k: reply.get(k) for k in ("sync", "scene", "logical")}
+    if any(not isinstance(v, int) or isinstance(v, bool) for v in values.values()):
+        raise ReadbackError(f"clock reply fields unreadable: {values!r}")
+    if values["sync"] not in (0, 1):
+        raise ReadbackError(f"clock sync flag is not 0 or 1: {values['sync']!r}")
+    scene = values["scene"] & 0xFFFFFFFF
+    if scene >= CLOCK_TICKS_PER_DAY:
+        raise ReadbackError(f"scene clock ticks out of range: {scene}")
+    minutes = scene // 3600
+    override = reply.get("override")
+    return {"active": values["sync"] == 0, "ticks": scene, "hour": minutes // 60, "minute": minutes % 60,
+            "env_override_ticks": override if isinstance(override, int) and not isinstance(override, bool) else None}
+
+
+def read_clock(ctl, pin):
+    return clock_of(ctl.lua(build_clock_code(pin)), pin)
 
 
 WIND_TEMPLATE = """
