@@ -453,12 +453,12 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: split from the 0xD9 raise gap by survey-131d-w356 2026-12-08. The 0xD9 flag pairs (zone 102 event 227) but the peak there is 11 of 20, so the unraised cap, the effect of the raise at 12 or more voices, and the d9 01 restore at op 915 are unobserved. Next: an event or crowd that plays 20 or more effects at once, with --peak-concurrent on the reference log, before and after the raise.",
+   "state": "open: survey-131d-w358 2026-12-08 (docs/audio-sfx-cap-load-survey-131d-w358-20261208.json): unraised cap word reads 12 live (flag 0, busy 1). Load fixture failed: 16 fake-PC Breakga 0x028 casts play 32 effects in Kuluu and none in the reference (peak_busy 1), so refusal over 12, the raised count and the d9 01 restore are unobserved. Row scored different, needs-fix (kuluu-next-f6s0.67.13). Next: a load the reference plays (kuluu-next-f6s0.67.22 notes).",
    "basis": "Static (survey-131d-w357, docs/se-mixer-reference-observations-20261201.md 'Voice limit'): without the raise the reference refuses a new sound effect when 12 pool voices are busy (config 0029, default 12). Opcode 0xD9 operand 0 raises the limit to 20 while predicate 0x10087060 holds; operand 1 restores it. Kuluu has no cap.",
    "reachability": "Not yet paired: zone 102 event 227 peaks at 11 voices. Runsheet in kuluu-next-f6s0.67.22 notes: a synthetic crowd of 16 fake PCs self-casting Breakga as the load; zone 68 event 40 (alternates 291/50, 291/53, 126/66) for the d9 01 restore. Readout: reference_readback.py --se-concurrency --samples (cap, busy_voices, peak_busy) and audio-event-log.py --peak-concurrent.",
-   "scorecard_rows": [],
+   "scorecard_rows": "[\"audio: Reference limits concurrent sound effects to 12 without opcode 0xD9; Kuluu starts every requested effect\"]",
    "related_rows": [],
-   "evidence": "docs/audio-sfx-concurrency-0xD9-survey-131d-w356-20261208.json",
+   "evidence": "docs/audio-sfx-concurrency-0xD9-survey-131d-w356-20261208.json; docs/audio-sfx-cap-load-survey-131d-w358-20261208.json",
    "triage": {
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"

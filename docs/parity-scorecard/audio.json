@@ -418,6 +418,16 @@
    "evidence": "docs/audio-sfx-concurrency-0xD9-survey-131d-w356-20261208.json (survey-131d-w356; local lock slot 0, synthetic provider; pin 4cb22de1 baseline on xi-ref-audio, game 30261102_0; Kuluu main dbf9a195b) zone 102 event 227",
    "identity": "november",
    "reason": "Reference flag 0 before the event, 1 with limit 20 from +6 s and held; peak concurrent effects 11 in the event window. Kuluu has no concurrency state; its peak is 4 to 6 by assumed voice length. Both peaks stay under 20, so the cap itself is unpaired."
+  },
+  {
+   "family": "audio",
+   "scenario": "Reference limits concurrent sound effects to 12 without opcode 0xD9; Kuluu starts every requested effect",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.67.13",
+   "evidence": "docs/audio-sfx-cap-load-survey-131d-w358-20261208.json (survey-131d-w358; local lock slot 0, synthetic provider; pin 4cb22de1 baseline on xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu of 2026-12-08 00:02) zone 102 steps A and B",
+   "identity": "november",
+   "reason": "Reference reads cap 12 with flag 0 live; 16 fake-PC Breakga casts played no sound in the reference (peak_busy 1, log peak 0), so refusal over 12 is unobserved. Kuluu played 37 effects, peak 32 at an assumed 2 s, with no cap. The cap word differs; the load that fills the cap is unpaired (kuluu-next-f6s0.67.22)."
   }
  ]
 }

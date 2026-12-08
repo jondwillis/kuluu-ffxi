@@ -1,0 +1,28 @@
+{
+ "actor": "survey-131d-w358",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.67.22",
+ "identity": {
+  "reference": "pin 4cb22de1 on /Volumes/Kuluu/src/xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline profile), game 30261102_0, readback against build/reference-november",
+  "kuluu": "target/debug/kuluu built 2026-12-08 00:02 (main at 621dc7655 source, binary not rebuilt), run-client.py --sound --graphics-profile saved, private HOME with audio.json sfx false master 0.0, RUST_LOG=info,audio=info",
+  "server": "local lock server slot 0 from trial (synthetic provider, not LSB-produced behaviour); private accounts xssv7ref1114 (Surveysevr) and xssv7nat1114 (Surveysevn), both in zone 102 at x -559, z 680 (world axes -559 0 680)"
+ },
+ "steps": {
+  "A_idle": "reference_readback.py --se-concurrency in zone 102 before any load: flag 0, raised false, raised_limit 20, cap 12, busy_voices 1. The unraised cap word reads 12 live. Music offset m = 1 busy slot, but the log shows no music open in zone 102 after the zone-in, so the busy slot is unexplained (a music voice the log does not show, or another start).",
+  "fixture": "synthetic_provider.py local 0 crowd --count 16 --center -559 0 680, then 16 renders of breakga-0x028-mob-cast with fields 40:32 and 150:32 set to 899999+i (names crowd/bk1 to bk16). Spawn line typed in both clients: 16 Crowd001 to Crowd016 present in both (Kuluu entities query; reference xi.game.entity 0x600 to 0x60F names).",
+  "B_burst_reference": "Readback --samples 40 --interval 0.25 started 1.5 s before the burst line !exec for i=1,16 do player:injectPacket(\"synthetic/crowd/bk\"..i..\".bin\")end (typed at about 1796718991 s). All 40 samples: flag 0, cap 12, busy_voices 1; peak_busy 1. audio-event-log.py reference --peak-concurrent --since-ms 1796718989000: peak 0, 8 voices in the whole log (zone-in music). No sound open, play or stop after the burst.",
+  "B_burst_kuluu": "Same burst line in Kuluu: 37 'sfx requested' records in about 1 s, 16 x se 5009 and 16 x se 14032 (two effects per cast) plus 5 earlier ones. audio-event-log.py kuluu --peak-concurrent --assumed-duration-ms 2000: peak 32, 37 voices, window 1796719036483 to 1796719037367. Kuluu spawns every request, so 32 is the uncapped value.",
+  "C_D": "Not run: the stop rule ended the survey at the first fixture failure."
+ },
+ "result": "fixture failure: the 16 fake-PC Breakga 0x028 casts play 32 effects in Kuluu and none in the reference (no sound-log record, busy_voices stays 1). The reference does not play sound for this injected cast, so the crowd load cannot fill the 12-voice cap. The unraised cap word is 12 live (config 0x1D); Kuluu has no cap.",
+ "reason_class": "needs-fix",
+ "bead": "kuluu-next-f6s0.67.13",
+ "unpaired": [
+  "Refusal of starts over 12 busy voices without the 0xD9 raise (needs a load that plays 13 or more effects in the reference).",
+  "Busy count 13 to 20 under the same load inside a d9 00 event.",
+  "Flag before, during and after a d9 01 restore (steps C and D not run; step D needs no load and can run alone)."
+ ],
+ "fix_needs": "A load the reference plays. Candidates: (1) the fallback in the runsheet, injectActionPacket on 13 or more spawned mobs within 20 yalms (m:injectActionPacket(m:getID(),4,271,0,0,236,365,7)), needs a populated zone; (2) fake PCs cast through a path the reference's cast-start handler plays, for example a 0x028 whose actor carries a loaded model for its race and look (the crowd members use bare heads and no weapon) or cmd type 7 start of a spell with a known SE; (3) read in the reference whether its 0x028 handler plays SE on cast start or on a later phase, and what blocks it for an actor with no model loaded. The first step of a fix is a single-cast check: one fake PC cast with --samples readback, and one real-mob cast, to see which plays.",
+ "artifacts": "build/survey-131d-w358/ (ref.log, kul.log, B-ref-readback.json; not committed)",
+ "cleanup": "Kuluu: /shutdown then SIGTERM to its PID after it stayed up. Reference: /shutdown through the control port. Local server slot 0 released after the run."
+}
