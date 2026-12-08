@@ -1,0 +1,16 @@
+{
+ "name": "interaction-pairs-fishing-menu-blocked-w372",
+ "specs": [
+  "menu",
+  "player.status"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796728692,
+ "ref": {
+  "menu": "",
+  "player.status": 56
+ },
+ "ref_missing": []
+}

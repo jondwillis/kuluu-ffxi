@@ -691,10 +691,12 @@
    "owner_bead": "kuluu-next-f6s0.72.20",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "state": "scored 2026-12-08 survey-131d-w372: mounted chocobo with a level 1 Synmob engaged paired on local LSB slot 0. The server stops the attack on a mounted player: no hit lands, both clients keep status 5 and the icon, no dismount and no attack lines; the on-foot control attacks on both. A server-landed hit on a mounted player is unreachable on LSB without a provider.",
    "basis": "Zone-line dismount and mounted crossing are scored; the aggro branch is not covered by any row.",
    "reachability": "Reachable now: mount by GM, aggressive mob in West Ronfaure on the local LSB server.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "transport: Interaction pair: a mounted player with an aggressive mob engaged keeps the mount, icon and pose, with no dismount and no attack lines"
+   ],
    "related_rows": [
     "transport: Chocobo: mounted pose, status icon and /dismount",
     "transport: Raptor: dismount automatically when entering Southern San d’Oria from West Ronfaure"

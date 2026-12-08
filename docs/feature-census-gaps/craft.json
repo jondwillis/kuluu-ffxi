@@ -1006,10 +1006,12 @@
    "owner_bead": "kuluu-next-f6s0.72.20",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "state": "scored 2026-12-08 survey-131d-w372: main menu key during the fishing wait and fight paired on local LSB slot 0. Status codes and bite timing match; the reference opens no menu while fishing (Esc at the fight gives up) and Kuluu opens Commands (kuluu-next-f6s0.72.24, needs-fix). The Items row is unreachable in the reference.",
    "basis": "Fishing cleanup at zone change during wait and fight is scored; a menu opened during the wait is not.",
    "reachability": "Reachable now: rod and bait on a local LSB slot near water.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "craft: Interaction pair: the main menu key opens no menu while the fishing rod is cast (wait and fight); Esc at the fight gives up"
+   ],
    "related_rows": [
     "craft: Fishing cleanup: GM zone change during the wait leaves no message, idle arrival and a working recast"
    ],

@@ -1,0 +1,33 @@
+{
+ "title": "Interaction pairs: mounted player with an aggressive mob; main menu while the fishing rod is cast (paired)",
+ "date": "2026-12-08",
+ "actor": "survey-131d-w372",
+ "bead": "kuluu-next-f6s0.72.20",
+ "identity": {
+  "host": "MacBookPro.lan (Darwin 27.0.0)",
+  "reference": "xi-on-anything pin 4cb22de1 baseline profile, runtime build/reference-november",
+  "kuluu": "target/debug/kuluu baseline menu profile, key drive and agent socket",
+  "server": "ephemeral local LSB slot 0 (xi-local), baseline database, no shared-server writes",
+  "fixture": "Surveyfour (ref, char 15) and Surveyfoun (Kuluu, char 16), level 99, gmlevel 5. West Ronfaure: !synmob group seeded with synthetic_provider.py local 0 synmob --zone 100 --model 408 --no-restart (mob_spawn_points has no zone 100 rows). Selbina bank (44.5, 1.04142, -44.5) rot 64 with Willow rod 17391 and Little Worm 17396 equipped by !exec player:equipItem."
+ },
+ "cases": [
+  {
+   "id": "M1",
+   "gap": "transport: Interaction pair: mounted player attacked by a mob (dismount, pose, status icon and lines)",
+   "method": "!chocobo on both (status 5), !pos 147 -49.7 116 or 150 100, !synmob (level 1 dynamic mob 4 yalms east, one per client), then !exec GetMobByID(id):updateEnmity(player) per side (plain !synmob adds enmity that does not start an attack). Control: !exec player:delStatusEffect(xi.effect.MOUNTED) then updateEnmity. Then !chocobo again while the mob fights, 45 s watch.",
+   "reference": "Mounted with the mob beside it for 12 s after updateEnmity: no attack line, status stays 5, mount icon and 43 m label stay. Dismounted control: 'The Synmob misses/hits Surveyfour', 'Mounted effect wears off'. Mounted again during the fight: one trailing miss line, then no attack lines for 45 s, status 5, no dismount.",
+   "kuluu": "Same: no attack line while mounted, status 5 and icon kept; control on foot prints misses and hits; after the second !chocobo no new attack lines for 45 s, status 5.",
+   "frames": "build/survey-131d-w372/cap/l1c_t12_*.png, l1d_*.png, l1f_*.png (scratch)",
+   "verdict": "matched: the server stops the mob attacking a mounted player, so no hit lands and neither client dismounts. A server-landed hit on a mounted player (dismount-on-damage) is unreachable on LSB without a provider."
+  },
+  {
+   "id": "F1",
+   "gap": "craft: Interaction pair: main menu or Item list opened while the fishing rod is cast (wait continues, bite, menu state)",
+   "method": "/fish, then numpad minus within 0.5 s (wait phase, status 56) and during the fight (status 57); Esc at the fight; control: the same key at idle.",
+   "reference": "No menu opens at status 56 or 57 (frames l3_menu_ref.png, l2_menu_ref.png). Status goes 56, 57 as normal. The first Esc at 57 gives up (62), then 0. At idle the key opens Commands (l3_idle_menu_ref.png). The Items row is unreachable.",
+   "kuluu": "Commands 1/2 opens over the wait panel and over the fight panel (l3_menu_kuluu.png, l2_menu_kuluu.png). Status codes and bite timing match. The first Esc closes the menu and the fight continues (57); the second Esc gives up (62).",
+   "goldens": ["docs/trial-goldens/interaction-pairs-fishing-menu-wait-w372.json", "docs/trial-goldens/interaction-pairs-fishing-menu-blocked-w372.json"],
+   "verdict": "different, needs-fix: kuluu-next-f6s0.72.24"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "name": "interaction-pairs-fishing-menu-wait-w372",
+ "specs": [
+  "player.status"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796728659,
+ "ref": {
+  "player.status": 57
+ },
+ "ref_missing": []
+}

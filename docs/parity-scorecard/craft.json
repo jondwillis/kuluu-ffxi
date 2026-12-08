@@ -1126,6 +1126,16 @@
    "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240",
    "reason": "Neither client prints a line for result 2.",
    "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Interaction pair: the main menu key opens no menu while the fishing rod is cast (wait and fight); Esc at the fight gives up",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.24",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w372-20261208.json; docs/trial-goldens/interaction-pairs-*-w372.json",
+   "reason_class": "needs-fix",
+   "reason": "Paired 2026-12-08 (survey-131d-w372, local LSB slot 0, Selbina bank): the reference ignores the menu key at status 56 and 57 and the first Esc at 57 gives up (62); the same key opens Commands at idle. Kuluu opens Commands over the wait and fight panels and the first Esc closes it with the fight continuing. Status codes and bite timing match. Items row unreachable in the reference.",
+   "identity": "november"
   }
  ]
 }

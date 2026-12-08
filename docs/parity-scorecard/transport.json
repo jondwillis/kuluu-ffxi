@@ -1379,6 +1379,16 @@
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-ferry-and-rest-checks-survey-8d0c-w28-20261208.json; captures build/survey-8d0c-w28/cap k226a to k226f",
    "reason": "Oslam height -6.481 reference against -7.46 Kuluu, both 7.5 to 8.5 yalms below the cabin floor (players at 1.063). Matched-camera frames toward his bearing and a walk through his x and y show no NPC in either client, only floor, so the 0.98 yalm difference is not on screen. Scored matched as not observable in play; no route to the lower deck was found."
+  },
+  {
+   "family": "transport",
+   "scenario": "Interaction pair: a mounted player with an aggressive mob engaged keeps the mount, icon and pose, with no dismount and no attack lines",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.20",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w372-20261208.json; docs/trial-goldens/interaction-pairs-*-w372.json",
+   "reason_class": null,
+   "reason": "Paired 2026-12-08 (survey-131d-w372, local LSB slot 0, chocobo by !chocobo, level 1 Synmob made to attack by updateEnmity). Both clients: mounted status 5 and the icon stay, no attack line appears while mounted, and mounting during the fight stops further attack lines for 45 s. The on-foot control prints misses and hits on both. A server-landed hit on a mounted player is unreachable on LSB.",
+   "identity": "november"
   }
  ]
 }
