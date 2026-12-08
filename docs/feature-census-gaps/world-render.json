@@ -4114,7 +4114,9 @@
     "fixture_group": "outdoor-daytime-sky",
     "provider": "lock-server",
     "staging": "Local lock server, server:lock lease; outdoor pose of the w31 record; match camera pitch and yaw by readback; (a) step the camera so a ridge covers about 25, 50 and 100 percent of the disc; (b) pitch down until the disc is just above the frame top; (c) !setweather rain with the sun up; one reference then one Kuluu frame each; 6-minute clear window per Vana day."
-   }
+   },
+   "needs": "kuluu-next-fk50.132",
+   "blocker_note": "occluder-fraction branch needs a box-fraction readback or fixed-time pose recipe (survey-131d-w403)"
   },
   {
    "family": "world-render",
