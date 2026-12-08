@@ -3746,6 +3746,7 @@ async fn keepalive_loop(
 
     let mut tick = tokio::time::interval(SESSION_TICK_PERIOD);
     tick.tick().await;
+    let mut last_tick_at: Option<std::time::Instant> = None;
     let mut event_tick = tokio::time::interval(EVENT_TICK_PERIOD);
     let mut reconnect_addr: Option<std::net::SocketAddr> = None;
 
@@ -6020,6 +6021,15 @@ async fn keepalive_loop(
                 }
             }
             _ = tick.tick() => {
+                // A tick that fires long after its slot means this task was not
+                // scheduled: OS starvation or a blocked worker, not a quiet link.
+                let now = std::time::Instant::now();
+                if let Some(prev) = last_tick_at.replace(now) {
+                    let late = now.saturating_duration_since(prev).saturating_sub(SESSION_TICK_PERIOD);
+                    if late > std::time::Duration::from_secs(1) {
+                        tracing::warn!(late_ms = late.as_millis() as u64, "keepalive tick fired late");
+                    }
+                }
                 spell_recasts.publish(std::time::Instant::now());
                 chat_receipts.level_ups_mut().release(
                     std::time::Instant::now(),
