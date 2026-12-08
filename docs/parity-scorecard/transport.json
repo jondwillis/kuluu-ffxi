@@ -1236,7 +1236,7 @@
   },
   {
    "family": "transport",
-   "scenario": "transport: Mhaura and Port Jeuno ship spline (kind 0x3E): path, endpoints, duration and dock interval seen from the dock",
+   "scenario": "Mhaura and Port Jeuno ship spline (kind 0x3E): path, endpoints, duration and dock interval seen from the dock",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-spline-paired-observations-survey-8d0c-w11-20261207.json; hook pin 4cb22de1 set_position vs Kuluu transport_pose at main c51d08f4",
@@ -1245,7 +1245,7 @@
   },
   {
    "family": "transport",
-   "scenario": "transport: ship spline pacing along the route (rendered pose against time)",
+   "scenario": "ship spline pacing along the route (rendered pose against time)",
    "status": "different",
    "bead": "kuluu-next-f6s0.30.16",
    "evidence": "docs/transport-spline-paired-observations-survey-8d0c-w11-20261207.json; hook pin 4cb22de1 set_position vs Kuluu transport_pose at main c51d08f4; docs/transport-airship-ride-and-routes-survey-8d0c-w14-20261208.json",
@@ -1255,7 +1255,7 @@
   },
   {
    "family": "transport",
-   "scenario": "transport: ship rest heading at the berth after the spline",
+   "scenario": "ship rest heading at the berth after the spline",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-ship-rest-heading-and-park-survey-8d0c-w12-20261207.json; captures build/survey-8d0c-w12/cap c and d",
@@ -1264,7 +1264,7 @@
   },
   {
    "family": "transport",
-   "scenario": "transport: ship pose before the arrival spline and after the departure spline",
+   "scenario": "ship pose before the arrival spline and after the departure spline",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-ship-rest-heading-and-park-survey-8d0c-w12-20261207.json; captures build/survey-8d0c-w12/cap e",
@@ -1274,7 +1274,7 @@
   {
    "family": "transport",
    "identity": "november",
-   "scenario": "transport: Port Jeuno Bastok and San d'Oria berth departure spline (kind 0x3E): path and endpoints",
+   "scenario": "Port Jeuno Bastok and San d'Oria berth departure spline (kind 0x3E): path and endpoints",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-airship-ride-and-routes-survey-8d0c-w14-20261208.json; hook pin 4cb22de1 set_position vs Kuluu transport_pose",
@@ -1283,7 +1283,7 @@
   {
    "family": "transport",
    "identity": "november",
-   "scenario": "transport: San d'Oria-Jeuno airship ride aboard: boarding at departure, cabin 223, arrival docked pose at Port San d'Oria",
+   "scenario": "San d'Oria-Jeuno airship ride aboard: boarding at departure, cabin 223, arrival docked pose at Port San d'Oria",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-airship-ride-and-routes-survey-8d0c-w14-20261208.json; Kuluu zone log 01:22:57 to 01:26:59 UTC",
@@ -1292,7 +1292,7 @@
   {
    "family": "transport",
    "identity": "november",
-   "scenario": "transport: cabin zones draw no 0x3E ship entity",
+   "scenario": "cabin zones draw no 0x3E ship entity",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-airship-ride-and-routes-survey-8d0c-w14-20261208.json; build/survey-8d0c-w14/cap s223 pair",
@@ -1301,7 +1301,7 @@
   {
    "family": "transport",
    "identity": "november",
-   "scenario": "transport: cabin window scenery motion over the ride",
+   "scenario": "cabin window scenery motion over the ride",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-airship-cabin-and-departures-survey-8d0c-w16-20261208.json; build/survey-8d0c-w16/seq223 seq224 (untracked)",
@@ -1310,7 +1310,7 @@
   {
    "family": "transport",
    "identity": "november",
-   "scenario": "transport: departing airship cutoff after the spline (last drawn pose)",
+   "scenario": "departing airship cutoff after the spline (last drawn pose)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1.1",
    "evidence": "docs/transport-airship-cabin-and-departures-survey-8d0c-w16-20261208.json",
@@ -1319,7 +1319,7 @@
   {
    "family": "transport",
    "identity": "november",
-   "scenario": "transport: Port Jeuno airship route timing from departure start to jump and to next-berth arrival (SDO, Windurst, Bastok routes)",
+   "scenario": "Port Jeuno airship route timing from departure start to jump and to next-berth arrival (SDO, Windurst, Bastok routes)",
    "status": "different",
    "bead": "kuluu-next-f6s0.30.16",
    "evidence": "docs/transport-airship-cabin-and-departures-survey-8d0c-w16-20261208.json",
@@ -1329,7 +1329,7 @@
   {
    "family": "transport",
    "identity": "november",
-   "scenario": "transport: Bastok-Jeuno airship ride aboard: boarding at departure, cabin 224",
+   "scenario": "Bastok-Jeuno airship ride aboard: boarding at departure, cabin 224",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-airship-cabin-and-departures-survey-8d0c-w16-20261208.json",
@@ -1338,7 +1338,7 @@
   {
    "family": "transport",
    "identity": "november",
-   "scenario": "transport: Windurst-Jeuno airship ride aboard: boarding at departure, cabin 225, arrival at Port Windurst",
+   "scenario": "Windurst-Jeuno airship ride aboard: boarding at departure, cabin 225, arrival at Port Windurst",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-rides-aboard-survey-8d0c-w24-20261208.json",
@@ -1347,7 +1347,7 @@
   {
    "family": "transport",
    "identity": "november",
-   "scenario": "transport: Kazham-Jeuno airship ride aboard with Airship Pass for Kazham: boarding at departure, cabin 226, arrival at Kazham",
+   "scenario": "Kazham-Jeuno airship ride aboard with Airship Pass for Kazham: boarding at departure, cabin 226, arrival at Kazham",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-rides-aboard-survey-8d0c-w24-20261208.json",
@@ -1356,7 +1356,7 @@
   {
    "family": "transport",
    "identity": "november",
-   "scenario": "transport: Kazham berth without Airship Pass for Kazham: ashore event at departure",
+   "scenario": "Kazham berth without Airship Pass for Kazham: ashore event at departure",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-rides-aboard-survey-8d0c-w24-20261208.json",
@@ -1365,7 +1365,7 @@
   {
    "family": "transport",
    "identity": "november",
-   "scenario": "transport: ship rest heading when docked at Port Windurst (arrival side)",
+   "scenario": "ship rest heading when docked at Port Windurst (arrival side)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-ferry-and-rest-checks-survey-8d0c-w28-20261208.json; captures build/survey-8d0c-w28/cap wd_kuluu.png, we_ref.png",
@@ -1374,7 +1374,7 @@
   {
    "family": "transport",
    "identity": "november",
-   "scenario": "transport: cabin crew NPC height in the Kazham cabin 226",
+   "scenario": "cabin crew NPC height in the Kazham cabin 226",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-ferry-and-rest-checks-survey-8d0c-w28-20261208.json; captures build/survey-8d0c-w28/cap k226a to k226f",
