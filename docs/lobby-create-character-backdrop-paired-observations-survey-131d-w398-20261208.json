@@ -1,0 +1,11 @@
+{
+ "worker": "survey-131d-w398",
+ "date": "2026-12-08",
+ "gap": "lobby: PlayOnline handle association: hnbackwi world-entry backdrop after Create Character",
+ "label": "local lock server slot 1 with the real LSB lobby (no lobby_provider); reference baseline pin 4cb22de game 30261102_0 in a private namespace with PlayOnlineViewer entryz.dic and vulgar2.dic beside it (sha256 c8074018...d3edf5, d0f945de...4e69); Kuluu baseline menu profile; accounts xssvref1111 and xssvnat1111; slot database resets at release",
+ "method": "Hume male, Warrior, Medium, San d'Oria; names Zqwvab and Zqwvac (reference), Zqwvbb (Kuluu). Register prompt Yes (cursor starts on No), then Enter on 'Player data registered.' OK, then frames at about 0.4 to 1 s steps (30 and 24 captures).",
+ "reference": "First attempt through a symlinked game directory showed FFXI-3322 (dictionary not found). A directory of per-entry symlinks fixed it. After OK there is no roster step: the scene changes to a dim title backdrop (sky, beach, palms, FINAL FANTASY XI logo at upper left, a thin progress bar at the bottom), then the world with 'Downloading data..' at the top. menu states seen: ok, empty, netbar, empty, then login_status 2. Frames build/survey-131d-w398/f/rc1..rc30_ref.png, sheet_rc.png.",
+ "kuluu": "Create character form (tab stops per button; Name first), Create opens Register prompt (cursor on No), Yes shows 'Player data registered.' OK over rotating create scenes. After OK the next frame is already the world (zone 230, self_char_id 38), chat shows the welcome lines; no backdrop, no progress bar. Frames kb1..kb25, kc1..kc24 under build/survey-131d-w398/f/, sheets sheet_kb.png, sheet_kc.png.",
+ "result": {"status":"different","reason_class":"needs-fix","bead":"kuluu-next-f6s0.32.19","summary":"Create Character branch shows the same backdrop gap as the login-Yes branch; the reference backdrop here is the logo and beach scene with a progress bar, with no 'Resolving...' netwait text sampled."},
+ "limits": "Capture cadence 0.4 to 1 s: the exact fade timings and the netbar text were not resolved; the login-Yes timeline in the p47 file stands for timing. Escape during the wait and error replies were not run."
+}

@@ -1014,6 +1014,16 @@
   },
   {
    "family": "lobby",
+   "scenario": "world entry after Create Character Register Yes and OK shows the title backdrop with progress bar, then the world",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.19",
+   "evidence": "docs/lobby-create-character-backdrop-paired-observations-survey-131d-w398-20261208.json (local lock server slot 1, real LSB lobby, reference baseline pin 4cb22de game 30261102_0 with Viewer dictionaries, Kuluu baseline menu profile)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Enter on the 'Player data registered.' OK cuts to a dim title backdrop (beach, palms, FINAL FANTASY XI logo, thin progress bar), then the world with a 'Downloading data..' banner; no roster step. Kuluu: the OK goes straight to the world with no backdrop and no progress bar. Same gap as the login-Yes branch."
+  },
+  {
+   "family": "lobby",
    "scenario": "Create Character on a second world: the chosen world name travels in 0x22 and the new roster row shows that world, Level 1 and Area unknown",
    "status": "different",
    "bead": "kuluu-next-7m8.27.1.1",
