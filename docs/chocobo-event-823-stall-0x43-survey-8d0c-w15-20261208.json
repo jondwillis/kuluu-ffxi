@@ -1,0 +1,29 @@
+{
+ "bead": "kuluu-next-qrjv",
+ "worker": "survey-8d0c-w15",
+ "date": "2026-12-08",
+ "identity": {
+  "kuluu": "target/debug/kuluu from run-client.py, baseline menu profile, 15 FPS cap, key-drive 54391, agent socket",
+  "server": "local lock slot 0 (synthetic provider, stock scripts), char Surveynat charid 10 (leased kuluu pool), zone 230 Hantileon id 17719570 index 274",
+  "reference": "not launched",
+  "fixture": "freed 2 inventory slots with delItem, !additem 2312, agent npc_trade offer [[1,1]], UPDATE char_chocobos created minus 4 day (stage 2), later minus 26 day twice (stage 4, then 5)"
+ },
+ "host_load": "The host was never quiet. Other workers held 2 to 3 Kuluu and 2 to 3 reference clients; load read 20 to 30 for most of the run and 44 to 55 during one leg. Lowest reading 19.6. A load under 6 was not available.",
+ "attempts": [
+  {"id": "first visit", "path": "egg trade, tend prompt, talk, Skip the report, Yes, trainer menu", "load": "20-22", "result": "ran to the trainer menu, no stall"},
+  {"id": "second visit 1", "path": "Nothing, talk, 'What brings you here today?', Enter (stage 2)", "load": "25-27", "result": "no stall; scene black about 30 s, then trainer menu"},
+  {"id": "second visit 2", "path": "same", "load": "24-26", "result": "no stall; trainer menu about 75 s after Enter"},
+  {"id": "second visit 3", "path": "same", "load": "27-30", "result": "no stall; trainer menu"},
+  {"id": "catch-up A", "path": "created minus 26 day, talk, three Hear the report menus answered Skip then Yes, ends in world", "load": "27, 29, then 53-55 at the last two steps", "result": "STALL at the last Skip confirm: event 823 zone 230 op 0x43 ep 2218 'server did not answer', exit=Cancelled, 01:30:22 (session opened 01:24:53)"},
+  {"id": "second visit at stage 4", "path": "talk, Enter right after catch-up A", "load": "44", "result": "no stall; trainer menu"},
+  {"id": "catch-up B", "path": "created minus 26 day again (stage 5), same Skip and Yes steps, then Enter into the condition report", "load": "20-26", "result": "no stall; reached the condition report scene"}
+ ],
+ "verdict": "Not reproduced on the second visit proper in 3 of 3 tries at load 24-30. One stall in 8 event runs, at load 53 in the multi-stage catch-up path, at the same ep 2218 as survey-8d0c-w6. The same catch-up path at load 20-26 ran clean. Host load is the likely cause, not proven: no load under 6 was reachable, and no packet trace of the 0x43 wait was taken.",
+ "mechanism_as_observed": [
+  "Client: kuluu-session event_dialog parks the VM on ServerAck and cancels after TAG_ACK_GRACE (5 s wall clock) with 'server did not answer'. The stall check runs on the client frame loop, which spiked to 100-160 ms frames at the stall (perf WARN lines).",
+  "Server: the map log has no error and no Lua error. The only event line near the stall is 'Setting Raising Chocobo Info (Surveynat)' at 01:30:23.061, 0.66 s after the cancel, consistent with the cancel's 0x05B end running onEventFinish. The server map log has no line for the ack that was awaited, so whether it was sent late or never cannot be told from this log.",
+  "The Kuluu client logs received packets (map_client recv lines) but not event sends, so the 0x43 request and its answer are not in the trace. A trace needs a c2s/s2c capture on a quiet host."
+ ],
+ "next": "Re-run the catch-up and second-visit legs on a host with load under 6 with a c2s/s2c capture if the stall must be split from load for good. If a stall shows at low load, it is a Kuluu defect (design owner: event_dialog ServerAck wait, TAG_ACK_GRACE as wall clock under frame spikes).",
+ "cleanup": "Kuluu pid 4810 stopped by SIGTERM (the event menu blocks /shutdown), exit confirmed. Local slot 0 released. Account lease released. Host reservation released at hand-back."
+}
