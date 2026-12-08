@@ -1,0 +1,14 @@
+{
+ "bead": "kuluu-next-f6s0.67.24",
+ "actor": "survey-131d-w364",
+ "date": "2026-12-08",
+ "setup": "ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november); Kuluu main c3272d785 baseline menus; local lock server slot 0 (--from trial); accounts svref1111/svnat1111 (Hume M); one launch per client; MacBookPro",
+ "d8": {
+  "route": "!pos -44 8 94 244, !cs 10235; prompts filled with reference_text.py text N + keys enter on the reference and pair_drive text N + key enter on Kuluu",
+  "reference": "slot 260 (server id 0x10f4104, model 2477) is absent before the event and loaded at once after !cs; rotation [0,0,0,1] before. (1,1024,1): echo x=1 y=1024 z=1, rotation [0.0015339,1.5707500,0.0015339,1.0], operand [1,1024,1]. (1024,1024,1) (y carried from the prior loop): rotation [1.57075,1.57075,0.00153]. (1,1,1024): rotation [0.00153,0.00153,1.57075], operand [1,1,1024]. Operand/4096 of a turn per axis x,y,z. The event loops its three prompts, so a second !cs mid-loop shifted later sets.",
+  "kuluu": "echo lines match the inputs (x=1 y=1024 z=1, x=1 y=1 z=1024). Entity 'blank' id 17776900 model 2477 at (-46.63,96.34,8.0) exists; no rotation state or readout; ffxi-event/src/opcode_meta.rs only decodes 0xD8 width.",
+  "frames": "model 2477 is blank; no NPC drawn in either client. build/survey-131d-w364/f (untracked)",
+  "score": "different, needs-fix kuluu-next-f6s0.67.25"
+ },
+ "subs7_8": "lldb -b -p <own reference pid> hung 2.5 min with no output (reference not stopped); killed my lldb PID. Not worked around. Undecided, no row."
+}

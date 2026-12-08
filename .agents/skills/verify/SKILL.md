@@ -51,6 +51,11 @@ For event opcode 0xAE sub effects, run `reference_readback.py --port P --event-a
 - It reads name colour (subs 1-2), motion tag (3-4), leader `link_index` (5-6) and `field_20c` (7-8) per slot.
 - pair_drive paths: `event_actors[index=N].name_colour|field_20c|link_index`. Kuluu reads `not_modelled`.
 - Offsets are static-read-only; a live check is pending (kuluu-next-f6s0.67.18).
+- Subs 7 and 8 write and clear `field_20c` in one VM tick. No read-only hook sees it (kuluu-next-f6s0.67.24).
+
+For event opcode 0xD8, run `reference_readback.py --port P --event-d8 [--index N]`.
+- It reads `model_id`, the model `rotation` floats and `operand` (4096 per turn) per slot, and `prompt`.
+- Answer its number prompt with SDL text: `reference_text.py --port P text 1024`, then `keys enter`. `pair_drive chat N` sends `/say N` and the prompt reads 0.
 
 For controller output, send `{"query":"rumble"}` on the persistent key-drive connection.
 Each event contains monotonic `time_ms`, `gamepad`, `kind`, `strong`, `weak`, and `duration_ms`.

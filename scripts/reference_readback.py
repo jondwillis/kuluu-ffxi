@@ -13,6 +13,7 @@ The wind reading (--wind) returns the scene wind pair and the event save slot (W
 The weather reading (--weather) returns the environment weather list and the server weather (WEATHER_RULE below).
 The actor flag reading (--actor-flags) returns the flag words of loaded actor slots (ACTOR_FLAGS_RULE below).
 The event 0xAE reading (--event-ae) returns name colour, motion tag, word +0x20C and leader link per slot (EVENT_AE_RULE).
+The event 0xD8 reading (--event-d8) returns model id and model rotation per slot and the number prompt state (EVENT_D8_RULE).
 
 The sun box reading (--sun-box) adds the occlusion box rectangle of the last
 occlusion query, read from its vertex buffer. See SUN_BOX_RULE below.
@@ -26,10 +27,12 @@ Usage:
   python3 scripts/reference_readback.py --port PORT --actor-flags --index 0x1a
   python3 scripts/reference_readback.py --port PORT --se-concurrency [--samples 40 --interval 0.25]
   python3 scripts/reference_readback.py --port PORT --event-ae --index 0x1a
+  python3 scripts/reference_readback.py --port PORT --event-d8 --index 0x104
 """
 import argparse
 import json
 import math
+import struct
 import sys
 import time
 from pathlib import Path
@@ -264,6 +267,58 @@ PINS = {
                 (0x100BB8B6, 0x00000798),  # sub 6: clears actor +0x798
                 (0x100BB91D, 0x0000020C),  # sub 7: writes the operand at +0x20C
                 (0x100BB977, 0x0000020C),  # sub 8: clears +0x20C
+            ),
+        },
+        "event_d8": {
+            # Per-actor rotation fields that event opcode 0xD8 writes, and the number prompt that
+            # feeds its operands, from a static reading of the 0xD8 handler (0x100BC060) and the
+            # opcode 0x71 subs 0x12 and 0x13 in the pinned November tree. Static-read-only: unchecked
+            # live. Contract: EVENT_D8_RULE below.
+            "table": 0x10481CA0,  # array of entity record pointers, 4 bytes per slot index
+            "slots": 0x900,
+            "server_id": 0x78,  # u32 on the record
+            "model_id": 0xFC,  # u16 on the record, set by the 0x00E model update
+            "source": 0x34,  # four u32 words on the record that sub 0 copies
+            "actor": 0xD4,  # record: pointer to the object that 0xD8 edits, zero while absent
+            "model": 0x260,  # that object: pointer to the sub-object that holds the rotation
+            "rotation": 0x150,  # four float words on the sub-object: subs 1 to 3 write the first three
+            "turn": 0x40C90E56,  # float bits of the full-turn constant (6.283)
+            "units": 4096,  # operand units per full turn
+            "prompt_pending": 0x1048AAE0,  # u8: set while the number prompt waits for its answer
+            "prompt_text": 0x10489890,  # 16 bytes: the text the prompt returned; 0x71 sub 0x13 reads it
+            "prompt_text_size": 16,
+            "signature": (
+                (0x100BCCC0, 0x100BC93F),  # event dispatcher table slot 0xD8
+                (0x100BC940, 0xFFFFF71C),  # ... its stub calls the 0xD8 handler 0x100BC060
+                (0x100BC09D, 0x10481CA0),  # handler: entity table
+                (0x100BC0AB, 0x000000D4),  # ... object pointer at record +0xD4
+                (0x100BC0DF, 0x100BC24C),  # ... sub-selector jump table
+                (0x100BC24C, 0x100BC0E3),  # ... sub 0 entry (copy)
+                (0x100BC250, 0x100BC12D),  # ... sub 1 entry
+                (0x100BC254, 0x100BC169),  # ... sub 2 entry
+                (0x100BC258, 0x100BC1A5),  # ... sub 3 entry
+                (0x100BC25C, 0x100BC1BD),  # ... sub 4 entry (all three)
+                (0x100BC0E5, 0x00000260),  # sub 0: sub-object at object +0x260
+                (0x100BC0E9, 0x8934508B),  # ... reads record +0x34
+                (0x100BC0EE, 0x00000150),  # ... writes sub-object +0x150
+                (0x100BC11C, 0x0000015C),  # ... through +0x15C
+                (0x100BC14C, 0x1032AD2C),  # sub 1: operand times the full-turn constant
+                (0x100BC152, 0x10331250),  # ... times 1/4096
+                (0x100BC158, 0x00000150),  # ... stored at +0x150
+                (0x100BC194, 0x00000154),  # sub 2: stored at +0x154
+                (0x100BC239, 0x00000158),  # sub 3: stored at +0x158
+                (0x1032AD2C, 0x40C90E56),  # the full-turn constant, 6.283
+                (0x10331250, 0x39800000),  # 1/4096
+                (0x10098183, 0x000000FC),  # model-id predicate: reads record +0xFC
+                (0x1009CA38, 0x000000FC),  # 0x00E model update: writes record +0xFC
+                (0x100BCB24, 0x100BC617),  # event dispatcher table slot 0x71
+                (0x100B7E45, 0x100B8320),  # 0x71 handler: sub jump table
+                (0x100B8338, 0x100B7F69),  # ... sub 0x12 entry (open the prompt)
+                (0x100B8334, 0x100B7F90),  # ... sub 0x13 entry (read the answer)
+                (0x100B7F91, 0x1048AAE0),  # sub 0x13: waits on the pending byte
+                (0x100B7F9E, 0x10489890),  # ... converts the text buffer to a number
+                (0x100B83DE, 0x10489890),  # prompt callback: copies the answer to the buffer
+                (0x100B83FE, 0x1048AAE0),  # ... and clears the pending byte
             ),
         },
     },
@@ -1091,6 +1146,124 @@ def read_event_ae(ctl, pin, indexes=None):
     return event_ae_of(ctl.lua(build_event_ae_code(pin, indexes)), pin)
 
 
+EVENT_D8_TEMPLATE = """
+local m = xi.memory
+local out = { sig = {}, slots = {}, prompt = {} }
+for _, a in ipairs({ @SIGADDRS@ }) do out.sig[#out.sig + 1] = m.read_uint32(a) end
+local ok, err = pcall(function()
+  out.prompt[1] = m.read_uint8(@PENDING@)
+  for k = 0, @TEXTSIZE@ - 1 do out.prompt[k + 2] = m.read_uint8(@TEXT@ + k) end
+  for _, i in ipairs({ @INDEXES@ }) do
+    local e = m.read_uint32(@TABLE@ + 4 * i)
+    if e ~= 0 then
+      local row = { i, m.read_uint32(e + @SID@), m.read_uint16(e + @MODELID@), 0, 0 }
+      for k = 0, 3 do row[#row + 1] = m.read_uint32(e + @SOURCE@ + 4 * k) end
+      local a = m.read_uint32(e + @ACTOR@)
+      if a ~= 0 then
+        row[4] = 1
+        local s = m.read_uint32(a + @MODEL@)
+        if s ~= 0 then
+          row[5] = 1
+          for k = 0, 3 do row[#row + 1] = m.read_uint32(s + @ROTATION@ + 4 * k) end
+        end
+      end
+      out.slots[#out.slots + 1] = row
+    end
+  end
+end)
+if not ok then out.error = tostring(err) end
+return out
+"""
+
+# EVENT_D8_RULE, in our words, from the event opcode 0xD8 handler and the opcode 0x71 number prompt:
+# - A sub byte follows the opcode, then a 32-bit actor operand at +2. The handler acts only when the
+#   slot holds a record with an object at record +0xD4 and a sub-object at object +0x260.
+# - Subs 1, 2 and 3 resolve a 16-bit operand at +6 and store operand * 6.283 / 4096 as a float at
+#   sub-object +0x150, +0x154 and +0x158. So 4096 units are one turn and 1024 is about 1.5707.
+#   Sub 4 takes three operands at +6, +8 and +10 and stores all three. Sub 0 copies the four words
+#   at record +0x34 to sub-object +0x150 ... +0x15C. No sub writes the entity heading.
+# - The model id (record +0xFC) identifies the target, for example model 2477 at slot 260.
+# - The event 10235 prompt is opcode 0x71 sub 0x12. It opens the "passinpu" menu, a text field, and
+#   sets the pending byte. When the field closes, a callback copies its text (16 bytes) to the
+#   prompt buffer and clears the byte. An empty or cancelled answer leaves the buffer empty.
+# - Sub 0x13 waits for the byte to clear, then converts the buffer text to a number into the
+#   operand variable. Empty or non-digit text gives 0, and event 10235 keeps the old value for 0.
+# - The reading returns the floats as exact bits and as radians, and `operand`, the nearest whole
+#   operand that gives each of the first three floats.
+
+
+def build_event_d8_code(pin, indexes=None):
+    d8 = pin.get("event_d8")
+    if not d8:
+        raise ReadbackError("this reference pin has no event 0xD8 layout")
+    indexes = list(range(d8["slots"])) if indexes is None else list(indexes)
+    for i in indexes:
+        if not isinstance(i, int) or isinstance(i, bool) or not 0 <= i < d8["slots"]:
+            raise ReadbackError(f"actor slot index out of range: {i!r}")
+    subs = {
+        "@SIGADDRS@": ", ".join(str(a) for a, _ in d8["signature"]),
+        "@INDEXES@": ", ".join(str(i) for i in indexes),
+        "@TABLE@": d8["table"], "@SID@": d8["server_id"], "@MODELID@": d8["model_id"],
+        "@SOURCE@": d8["source"], "@ACTOR@": d8["actor"], "@MODEL@": d8["model"],
+        "@ROTATION@": d8["rotation"], "@PENDING@": d8["prompt_pending"], "@TEXT@": d8["prompt_text"],
+        "@TEXTSIZE@": d8["prompt_text_size"],
+    }
+    code = EVENT_D8_TEMPLATE
+    for key, value in subs.items():
+        code = code.replace(key, str(value))
+    return guard(code)
+
+
+def _float_of(bits):
+    return struct.unpack("<f", struct.pack("<I", int(bits) & 0xFFFFFFFF))[0]
+
+
+def event_d8_of(reply, pin):
+    """Per-actor 0xD8 rotation fields and the number prompt state from one EVENT_D8_TEMPLATE reply.
+
+    Returns {"prompt": {"pending", "text"}, "actors": [...]}. Each actor row has "index",
+    "server_id", "model_id", "source" (the four record floats sub 0 copies), "object" and
+    "model" (whether the pointers are present), and when "model" is true, "rotation" (four floats in
+    radians), "rotation_bits" and "operand" (three whole operands). Rows are sorted by index. Fails
+    closed on a code-signature mismatch or a read error.
+    """
+    if isinstance(reply, str):
+        reply = json.loads(reply)
+    if not isinstance(reply, dict) or "sig" not in reply:
+        raise ReadbackError(f"unexpected event 0xD8 reply: {reply!r}"[:200])
+    d8 = pin["event_d8"]
+    _check_words(d8["signature"], reply["sig"], "event 0xD8")
+    if reply.get("error"):
+        raise ReadbackError(f"event 0xD8 readback failed: {reply['error']}")
+    prompt = [int(v) & 0xFF for v in _lua_list(reply.get("prompt", []))]
+    if len(prompt) != 1 + d8["prompt_text_size"]:
+        raise ReadbackError("event 0xD8 reply holds a malformed prompt")
+    raw = bytes(prompt[1:]).split(b"\0", 1)[0]
+    per_unit = _float_of(d8["turn"]) / d8["units"]
+    rows = []
+    for slot in _lua_list(reply.get("slots", [])):
+        slot = [int(v) for v in _lua_list(slot)]
+        if len(slot) not in (9, 13):
+            raise ReadbackError("event 0xD8 reply holds a malformed slot")
+        index, sid, model_id, has_object, has_model = slot[:5]
+        row = {"index": index, "server_id": sid & 0xFFFFFFFF, "model_id": model_id & 0xFFFF,
+               "source": [_float_of(b) for b in slot[5:9]], "object": has_object == 1, "model": has_model == 1}
+        if (len(slot) == 13) != row["model"]:
+            raise ReadbackError("event 0xD8 reply holds a malformed slot")
+        if row["model"]:
+            bits = [b & 0xFFFFFFFF for b in slot[9:13]]
+            row["rotation"] = [_float_of(b) for b in bits]
+            row["rotation_bits"] = [f"{b:#010x}" for b in bits]
+            row["operand"] = [round(v / per_unit) if math.isfinite(v) else None for v in row["rotation"][:3]]
+        rows.append(row)
+    return {"prompt": {"pending": prompt[0] != 0, "text": raw.decode("latin-1")},
+            "actors": sorted(rows, key=lambda r: r["index"])}
+
+
+def read_event_d8(ctl, pin, indexes=None):
+    return event_d8_of(ctl.lua(build_event_d8_code(pin, indexes)), pin)
+
+
 def read_stamp_commit(reference_root):
     stamp = Path(reference_root) / "build/Final Fantasy XI.app/Contents/Resources/runtime.json"
     return json.loads(stamp.read_text())["commit"]
@@ -1121,8 +1294,10 @@ def main(argv=None):
     ap.add_argument("--se-concurrency", action="store_true",
                     help="print the sound-effect concurrency flag, unraised cap and busy voice slots")
     ap.add_argument("--event-ae", action="store_true", help="print the event 0xAE sub-effect fields of loaded actor slots")
+    ap.add_argument("--event-d8", action="store_true",
+                    help="print the event 0xD8 model rotation of loaded actor slots and the number prompt state")
     ap.add_argument("--index", action="append", default=[],
-                    help="actor slot index for --actor-flags or --event-ae, for example 0x1a")
+                    help="actor slot index for --actor-flags, --event-ae or --event-d8, for example 0x1a")
     ap.add_argument("--samples", type=int, default=1, help="--sun-box or --se-concurrency readings to take")
     ap.add_argument("--interval", type=float, default=0.5, help="seconds between those readings")
     ap.add_argument("--centre-tol", type=float, default=4.0, help="box centre tolerance to the sun, px")
@@ -1138,6 +1313,9 @@ def main(argv=None):
             result = read_weather(Control(args.port), pin)
         elif args.se_concurrency:
             result = read_se_concurrency(Control(args.port), pin, args.samples, args.interval)
+        elif args.event_d8:
+            indexes = [int(x, 0) for x in args.index] or None
+            result = read_event_d8(Control(args.port), pin, indexes)
         elif args.event_ae:
             indexes = [int(x, 0) for x in args.index] or None
             result = {"actors": read_event_ae(Control(args.port), pin, indexes)}
