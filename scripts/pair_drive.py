@@ -12,6 +12,7 @@ Connections (flags, or the environment variable in brackets):
 Verbs (--side ref|kuluu|both, default both):
   key KEY...           tap keys; --hold S holds each one
   chat LINE            send a chat or GM line by the route that works on that side
+  slash LINE           close menus, send LINE, print only the chat lines it caused per side (--timeout, --settle)
   text TEXT            type literal text into an open text field
   state [--path P]     print the side state as JSON; --scene adds entities, chat and config
   wait EXPR            wait until a state predicate holds, with a required --timeout
@@ -59,6 +60,8 @@ Script steps are JSON lines. A line starting with # is a comment. Each step has 
 optional "side". Fields by verb:
   {"do":"key","keys":["down","enter"],"hold":0.08,"gap":0.12}
   {"do":"chat","line":"!pos 0 0 0 230","ref_line":"...","kuluu_line":"...","route":"auto"}
+  {"do":"slash","line":"/help","timeout":8,"settle":1.0}   (Escape until no menu is open, send, then return only the new chat_log lines
+     per side; a side whose chat_log seq never grows records "timeout":true and no lines)
   {"do":"text","text":"abc"}   {"do":"reset"}   {"do":"sleep","s":1.5}
   {"do":"state","path":"menu"}   {"do":"wait","expr":"menu==handover","timeout":20}
   {"do":"capture","name":"a1","out":"DIR","expect_change":true,"max_skew":0.5}
@@ -555,6 +558,18 @@ class Reference:
             raise DriveError(f"unknown reference chat route {route!r}")
         return route
 
+    def chat_mark(self):
+        """The newest chat_log seq; `chat_after` returns lines with a greater seq (0 when the log is empty)."""
+        return int((self.call("chat_log", {"since": 0, "limit": 1}) or {}).get("last") or 0)
+
+    def chat_after(self, mark, limit=100):
+        reply = self.call("chat_log", {"since": mark, "limit": limit}) or {}
+        lines = [{"seq": l.get("seq"), "mode": l.get("mode"), "text": l.get("text")} for l in reply.get("lines", [])]
+        return lines, int(reply.get("last") or mark)
+
+    def menu_open(self):
+        return bool((self.state() or {}).get("menu"))
+
     def text(self, text):
         for i in range(0, len(text), reference_text.MAX_TEXT):
             self._push("text", text[i:i + reference_text.MAX_TEXT])
@@ -706,6 +721,22 @@ class Kuluu:
             raise DriveError(f"unknown Kuluu chat route {route!r}")
         return route
 
+    def chat_mark(self):
+        """The first chat_log seq not yet published; `chat_after` returns lines from it on (Kuluu `since` is inclusive)."""
+        last = self.query("chat_log", since=0, limit=1).get("last")
+        return 0 if last is None else int(last) + 1
+
+    def chat_after(self, mark, limit=100):
+        reply = self.query("chat_log", since=mark, limit=limit)
+        if reply.get("status", "ok") != "ok":
+            raise DriveError(f"Kuluu chat_log query status {reply.get('status')!r}")
+        lines = [{"seq": l.get("seq"), "mode": l.get("mode"), "text": l.get("text")} for l in reply.get("lines", [])]
+        last = reply.get("last")
+        return lines, mark if last is None else int(last) + 1
+
+    def menu_open(self):
+        return self.query("world_input").get("input_mode") != "world"
+
     def text(self, text, sleep=time.sleep):
         self.drive([{"text": text}])
         sleep(max(0.2, 0.06 * len(text)))
@@ -837,6 +868,56 @@ class Pair:
             used[name] = client.chat((ref_line if name == "ref" else kuluu_line) or line, route, sleep=self.sleep)
         self.last_send = self.clock()
         return used
+
+    def close_menus(self, side="both", tries=8):
+        """Press Escape until the side is back in the world: a Kuluu input_mode of world, a reference state with no menu."""
+        for name, client in self.sides(side):
+            for _ in range(tries):
+                if not client.menu_open():
+                    break
+                if name == "ref":
+                    client.keys(["escape"], 0.08, 0.3)
+                else:
+                    client.keys(["escape"], 0.0, 0.3, sleep=self.sleep)
+                self.sleep(0.3)
+            else:
+                if client.menu_open():
+                    raise DriveError(f"{name} still has a menu or input mode open after {tries} Escape presses")
+
+    def slash(self, line, side="both", ref_line=None, kuluu_line=None, route="auto", timeout=8.0, settle=1.0, interval=0.25):
+        """Send one line per side and return only the chat lines it caused.
+
+        Each side's chat_log sequence is marked first, after the menu-close guard. The step then waits until
+        the sequence grows, and `settle` seconds after the last new line. A side whose count never grows by
+        `timeout` records timeout true and no lines; it never returns a line from before the send.
+        """
+        self._require(side, "chat", kuluu_line or line, route)
+        self._require(side, "slash")
+        picked = self.sides(side)
+        self.close_menus(side)
+        marks = {name: client.chat_mark() for name, client in picked}
+        out = {name: {"lines": [], "timeout": False} for name, _ in picked}
+        for name, client in picked:
+            out[name]["route"] = client.chat((ref_line if name == "ref" else kuluu_line) or line, route, sleep=self.sleep)
+        self.last_send = self.clock()
+        start, quiet_since, done = self.clock(), {}, set()
+        while len(done) < len(picked):
+            self.sleep(interval)
+            now = self.clock()
+            for name, client in picked:
+                if name in done:
+                    continue
+                new, marks[name] = client.chat_after(marks[name])
+                if new:
+                    out[name]["lines"] += new
+                    quiet_since[name] = now
+                elif name in quiet_since and now - quiet_since[name] >= settle:
+                    done.add(name)
+                elif name not in quiet_since and now - start >= timeout:
+                    out[name]["timeout"] = True
+                    done.add(name)
+        self.last_send = self.clock()
+        return out
 
     def text(self, text, side="both"):
         self.sides(side)
@@ -1170,6 +1251,9 @@ def run_step(pair, step):
         pair.key(step["keys"], side, step.get("hold", 0.0), step.get("gap", 0.12))
     elif verb == "chat":
         return {"routes": pair.chat(step["line"], side, step.get("ref_line"), step.get("kuluu_line"), step.get("route", "auto"))}
+    elif verb == "slash":
+        return {"slash": pair.slash(step["line"], side, step.get("ref_line"), step.get("kuluu_line"), step.get("route", "auto"),
+                                    float(step.get("timeout", 8)), float(step.get("settle", 1.0)))}
     elif verb == "text":
         pair.text(step["text"], side)
     elif verb == "reset":
@@ -1277,6 +1361,13 @@ def build_parser():
     c.add_argument("--ref-line")
     c.add_argument("--kuluu-line")
     c.add_argument("--route", default="auto")
+    sl = sub.add_parser("slash", parents=[common])
+    sl.add_argument("line")
+    sl.add_argument("--ref-line")
+    sl.add_argument("--kuluu-line")
+    sl.add_argument("--route", default="auto")
+    sl.add_argument("--timeout", type=float, default=8.0)
+    sl.add_argument("--settle", type=float, default=1.0)
     sub.add_parser("text", parents=[common]).add_argument("text")
     s = sub.add_parser("state", parents=[common])
     s.add_argument("--path")
@@ -1342,6 +1433,8 @@ def main(argv=None):
             pair.key(args.keys, args.side, args.hold, args.gap)
         elif args.verb == "chat":
             print(json.dumps(pair.chat(args.line, args.side, args.ref_line, args.kuluu_line, args.route)))
+        elif args.verb == "slash":
+            print(json.dumps(pair.slash(args.line, args.side, args.ref_line, args.kuluu_line, args.route, args.timeout, args.settle)))
         elif args.verb == "text":
             pair.text(args.text, args.side)
         elif args.verb == "state":
