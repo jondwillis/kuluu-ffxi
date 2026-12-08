@@ -5,7 +5,7 @@ Both sides map into one schema, so one path reads the same on each:
   entities  [{"id", "name", "model", "pos": {"x","y","z"}, "anim", "anim_set"}]  nearest first on the reference
   chat      [{"mode", "text"}]                                      oldest first, last CHAT_LINES lines
   config    {"option name": value}                                  selected option values
-  menu_stack {"depth", "levels": [{"title","row","label","length"}], "top": level|None}  bottom to top
+  menu_stack {"open", "depth", "levels": [{"title","row","label","length"}], "top": level|None}  bottom to top
   cursor    {"title", "row", "label"}  the top level, or the all-None row when no menu is open
   env       {"wind": {"a", "b", "a_f", "b_f", "saved": {"active", "a", "b"}},
              "weather": {"tag", "weather", "weight", "objects", "server": {"weather", "tag", "offset", "pending", "pending_weather"}}}
@@ -135,7 +135,7 @@ def _level(title, row=None, label=None, length=None):
 
 def menu_stack_of(levels):
     """The normalised menu_stack section for a list of levels, bottom to top."""
-    return {"depth": len(levels), "levels": levels, "top": levels[-1] if levels else None}
+    return {"open": bool(levels), "depth": len(levels), "levels": levels, "top": levels[-1] if levels else None}
 
 
 def cursor_of(stack):

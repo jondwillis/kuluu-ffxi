@@ -38,7 +38,7 @@ Keys use one set of names. Case does not matter. Aliases resolve per side:
 
 Scene paths (read on both sides through scripts/pair_state.py, only when a path names them):
   entities[i].name|id|model|pos.x|anim   chat[i].mode|text   config.OPTION
-  menu_stack.depth|top.title|top.row|top.label|levels[i].title   cursor.title|row|label
+  menu_stack.open|depth|top.title|top.row|top.label|levels[i].title   cursor.title|row|label
   recasts.spells[id=N].remaining_seconds   recasts.abilities[id=N].remaining_seconds   (reference_recast.py, unchecked live)
   effect_draws.elements[class=screen-copy].rect_px.x   Kuluu only (harness query); the reference side raises a drive error
   sun_screen.x|y|u|v|on_screen   both sides; Kuluu physical px (harness query), reference viewport px (reference_readback.py, unchecked live)

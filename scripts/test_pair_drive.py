@@ -634,6 +634,29 @@ KULUU_REPLIES = {
 }
 
 
+class MigratedMenuGoldenTest(unittest.TestCase):
+    """The roe and fishing goldens check menu_stack.open, which Kuluu publishes without the reference."""
+
+    GOLDENS = ("interaction-pairs-roe-menu-after-party-line-w371", "interaction-pairs-roe-menu-after-linkshell-line-w377",
+               "interaction-pairs-fishing-menu-blocked-w372")
+
+    def check(self, name, reply):
+        k = FakeQueryKuluu({"menu_stack": reply}, {"player": {"status": 56}})
+        return pd.Pair(None, k).golden(name, directory=pd.GOLDEN_DIR)
+
+    def test_open_menu_matches_roe_goldens_and_closed_fails(self):
+        open_reply = {"status": "ok", "levels": [{"title": "Quests", "cursor": 0, "label": "x", "length": 3}]}
+        for name in self.GOLDENS[:2]:
+            self.assertTrue(self.check(name, open_reply)["match"])
+            self.assertFalse(self.check(name, {"status": "no_menu", "levels": []})["match"])
+
+    def test_closed_menu_matches_fishing_blocked_and_open_fails(self):
+        name = self.GOLDENS[2]
+        self.assertTrue(self.check(name, {"status": "no_menu", "levels": []})["match"])
+        out = self.check(name, {"status": "ok", "levels": [{"title": "t"}]})
+        self.assertEqual([d["path"] for d in out["diffs"]], ["menu_stack.open"])
+
+
 class MenuFakeKuluu(pd.Kuluu):
     """A Kuluu with one menu level; down moves the row (wrapping) and menu_cursor_reset homes it."""
 
@@ -684,7 +707,7 @@ class MenuStackTest(unittest.TestCase):
         self.ref.base, self.kuluu.open = {"menu": ""}, False
         state = self.pair.state(sections=("menu_stack", "cursor"))
         for side in ("ref", "kuluu"):
-            self.assertEqual(state[side]["menu_stack"], {"depth": 0, "levels": [], "top": None})
+            self.assertEqual(state[side]["menu_stack"], {"open": False, "depth": 0, "levels": [], "top": None})
             self.assertEqual(state[side]["cursor"], {"title": None, "row": None, "label": None})
 
     def test_unavailable_status_is_a_drive_error(self):
