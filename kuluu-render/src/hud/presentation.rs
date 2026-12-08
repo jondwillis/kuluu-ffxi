@@ -72,7 +72,8 @@ impl PluginGroup for HudPresentationPlugins {
             .add(treasure_roll::TreasureRollPlugin)
             .add(status_ribbon::StatusRibbonPlugin::new(s))
             .add(chat_panel::ChatPanelPlugin::new(s))
-            .add(crate::hud::log_view::LogViewPlugin);
+            .add(crate::hud::log_view::LogViewPlugin)
+            .add(crate::hud::link_menu::LinkMenuPlugin::new(s));
         #[cfg(not(target_arch = "wasm32"))]
         let group = group.add(crate::hud::map_screen::MapScreenPresentationPlugin::new(s));
         #[cfg(feature = "enhanced-buff-tooltips")]

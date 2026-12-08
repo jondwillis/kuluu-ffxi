@@ -2533,6 +2533,20 @@ fn handle_passive_cursor_key(
 
     let icons = &scene_state.snapshot.status_icons;
 
+    if state.focus == PassiveCursorFocus::Chat && state.chat_expanded {
+        if let Some(cursor) = state.link_menu {
+            return handle_link_menu_key(
+                key,
+                bindings,
+                state,
+                cursor,
+                (active_chat_tab.0, layout, debug_chat),
+                chat_log,
+                scene_state,
+            );
+        }
+    }
+
     // In the full log the numpad plus key advances the channel tab, and the
     // reference also puts the line cursor back at the newest line.
     if state.focus == PassiveCursorFocus::Chat
@@ -2656,6 +2670,17 @@ fn handle_passive_cursor_key(
                     state.full_log_tab = 0;
                     state.full_log_cursor = 0;
                     *scroll_rows = 0;
+                } else if kuluu_render::hud::link_menu::speaker_for(
+                    state,
+                    scene_state,
+                    chat_log,
+                    active_chat_tab.0,
+                    layout,
+                    debug_chat,
+                )
+                .is_some()
+                {
+                    state.link_menu = Some(0);
                 }
                 return None;
             }
@@ -2674,6 +2699,57 @@ fn handle_passive_cursor_key(
             .matches_logical(Action::NavCancel, key)
             .then_some(InputMode::World),
     }
+}
+
+/// Keys of the Link character menu opened on a full-log line. Up and Down
+/// move the row cursor, Escape returns to the log with its line cursor kept,
+/// and confirm acts on the row. Tell leaves the menu for a `/tell` draft and
+/// Target is carried out by the menu owner; the other rows have no effect yet.
+fn handle_link_menu_key(
+    key: &Key,
+    bindings: &Bindings,
+    state: &mut kuluu_render::input_mode::PassiveCursorState,
+    cursor: usize,
+    (kind, layout, debug_chat): (
+        kuluu_render::hud::chat_panel::ChatKind,
+        kuluu_render::graphics_settings::ChatLayout,
+        bool,
+    ),
+    chat_log: &kuluu_render::hud::chat_log_settings::ChatLogSettings,
+    scene_state: &SceneState,
+) -> Option<InputMode> {
+    use kuluu_render::hud::link_menu::{LINK_ROWS, ROW_TARGET, ROW_TELL};
+    use kuluu_render::input_mode::LinkAction;
+
+    if bindings.matches_logical(Action::NavUp, key) {
+        state.link_menu = Some(cursor.saturating_sub(1));
+    } else if bindings.matches_logical(Action::NavDown, key) {
+        state.link_menu = Some((cursor + 1).min(LINK_ROWS.len() - 1));
+    } else if bindings.matches_logical(Action::NavCancel, key) {
+        state.link_menu = None;
+    } else if bindings.matches_logical(Action::NavConfirm, key) {
+        match cursor {
+            ROW_TELL => {
+                let speaker = kuluu_render::hud::link_menu::speaker_for(
+                    state,
+                    scene_state,
+                    chat_log,
+                    kind,
+                    layout,
+                    debug_chat,
+                )?;
+                state.link_menu = None;
+                return Some(InputMode::Chat(
+                    kuluu_render::input_mode::ChatBuffer::with_prefix(&format!(
+                        "/tell {speaker} "
+                    )),
+                ));
+            }
+            ROW_TARGET => state.link_action = Some(LinkAction::Target),
+            _ => {}
+        }
+    }
+    None
 }
 
 #[cfg(test)]
@@ -2875,6 +2951,74 @@ mod chat_window_tests {
             press(&mut state, Key::Escape),
             Some(InputMode::World)
         ));
+    }
+
+    #[test]
+    fn enter_on_a_player_line_opens_the_link_menu_and_tell_drafts_a_tell() {
+        let bindings = kuluu_render::keybinds::presets::compact1();
+        let mut scene = SceneState::default();
+        scene.snapshot.chat = vec![kuluu_snapshot::ChatLine {
+            channel: kuluu_snapshot::ChatChannel::Say,
+            sender: "Surveynat".into(),
+            text: "hello".into(),
+            ..Default::default()
+        }];
+        let mut state = PassiveCursorState {
+            chat_expanded: true,
+            ..PassiveCursorState::fresh_chat()
+        };
+        let mut active = ActiveChatTab(ChatKind::Social);
+        let mut rows = 0;
+        let mut send = |state: &mut PassiveCursorState, key: Key| {
+            handle_passive_cursor_key(
+                &key,
+                &bindings,
+                state,
+                &mut rows,
+                &mut active,
+                ChatLayout::Unified,
+                &Default::default(),
+                false,
+                &scene,
+            )
+        };
+        assert!(send(&mut state, Key::Enter).is_none());
+        assert_eq!(state.link_menu, Some(0));
+        send(&mut state, Key::ArrowDown);
+        send(&mut state, Key::ArrowUp);
+        send(&mut state, Key::ArrowUp);
+        assert_eq!(state.link_menu, Some(0));
+        send(&mut state, Key::ArrowDown);
+        send(&mut state, Key::Escape);
+        assert_eq!(state.link_menu, None);
+        assert!(state.chat_expanded);
+        send(&mut state, Key::Enter);
+        for _ in 0..5 {
+            send(&mut state, Key::ArrowDown);
+        }
+        send(&mut state, Key::Enter);
+        assert_eq!(
+            state.link_action,
+            Some(kuluu_render::input_mode::LinkAction::Target)
+        );
+        assert_eq!(state.link_menu, Some(5));
+        for _ in 0..5 {
+            send(&mut state, Key::ArrowUp);
+        }
+        match send(&mut state, Key::Enter) {
+            Some(InputMode::Chat(buffer)) => assert_eq!(buffer.text, "/tell Surveynat "),
+            other => panic!("expected a tell draft, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn enter_on_a_line_without_a_speaker_opens_no_menu() {
+        let mut state = PassiveCursorState {
+            chat_expanded: true,
+            ..PassiveCursorState::fresh_chat()
+        };
+        assert!(press(&mut state, Key::Enter).is_none());
+        assert_eq!(state.link_menu, None);
     }
 
     #[test]
