@@ -615,7 +615,6 @@
     "fixture_group": "solo-town",
     "provider": "client-local"
    },
-   "needs": "kuluu-next-yxn4.78",
    "blocker_note": "Re-trial 2026-12-07 (implement-cc5-p40): formatter prints the zone-message event parameter; the reference reads the basic-message parameter, so yxn4.78 still needs that source fixed before re-pairing."
   },
   {
