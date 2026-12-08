@@ -1,0 +1,201 @@
+{
+ "bead": "kuluu-next-f6s0.70",
+ "worker": "survey-8d0c-w58",
+ "date": "2026-12-08",
+ "population": {
+  "source": "docs/feature-census-discovery-audit.json surfaces.layout-names.candidates",
+  "definition": "disposition alias and binding without 'witness' (static: dll-literal, caller, close-group)",
+  "count": 254,
+  "note": "The Bead text says 252. 275 layout aliases exist; 21 carry a witness binding and are excluded. These aliases are layout names in the discovery audit, not entries in docs/feature-census-gaps, so census_gaps_store.py has nothing to reopen."
+ },
+ "sampling": {
+  "seed": "survey-8d0c-w58-f6s0.70-20261208",
+  "method": "python random.Random(seed).sample(pool, n), prefix-stable",
+  "pool_excluded_groups": [
+   "lobby-*",
+   "monstrosity",
+   "besieged",
+   "campaign",
+   "colonization",
+   "conquest"
+  ],
+  "pool_excluded_reason": "not reachable on xi-trial with leased accounts (login or character-creation stages, content-only windows)",
+  "pool_size": 196,
+  "draw_order": [
+   "jbpcat",
+   "meritcat",
+   "mcrselop",
+   "inspect",
+   "delivery",
+   "mogdoor",
+   "prty5us",
+   "itemx10i",
+   "mcrmogc",
+   "mcrledit",
+   "mcr1pall",
+   "mes2frnd",
+   "item5inf",
+   "levmeri2",
+   "ptw1"
+  ],
+  "replacement_draws_after_15": [
+   "ptw5",
+   "itemx8in",
+   "raid2"
+  ]
+ },
+ "setup": {
+  "reference": "reference/xi-on-anything pin 4cb22de baseline, game 30261102_0, port 54358, char Surveyfivr (id 17, COR99)",
+  "kuluu": "target/debug/kuluu (built 2026-12-08 09:56), char Surveyfivn (id 18), GM !changejob COR 99 applied before the trials",
+  "accounts": "sv5ref1114 / sv5nat1114 leased pair",
+  "fixture_changes": [
+   "Kuluu char 18: !changejob COR 99, !pos to West Ronfaure for the party trial",
+   "Both chars staged to a Mog House with UPDATE chars (moghouse=charid, pos_zone=230) while logged out; restored afterwards: char 17 zone 100 pos 56.21,8.5,-239 rot 192 moghouse 0; char 18 zone 236 pos 61.616,-239,8.5 rot 192 moghouse 0 (zone and position approximate the pre-trial state)"
+  ],
+  "limits": "The reference renders no terrain in West Ronfaure and no other PCs; Kuluu char level and equipment differ from the reference char."
+ },
+ "criteria": "alias holds when the window opens in the reference, Kuluu matches its rows, order, grouping and rough placement (0.9), and the linked scorecard row's recorded status agrees. A linked 'matched' row contradicted by the pair is a failure. A pair that reproduces a recorded needs-fix row confirms the binding.",
+ "results": [
+  {
+   "alias": "jbpcat",
+   "linked_row": "status: Job Points: job list with dim state, capacity and job point panel",
+   "result": "binding-confirmed-known-diff",
+   "observation": "Reference Status > Job Points opens the job list (Warrior ... Ranger) with Capacity Points and Job Points panel. Kuluu Job Points row stays dim and opens nothing. Matches the recorded missing row (kuluu-next-f6s0.23.1).",
+   "evidence": "build/survey-8d0c-w58/shots/jobpoints_{ref,kuluu}.png"
+  },
+  {
+   "alias": "meritcat",
+   "linked_row": "status: Merit Points: Categories / Mode Switch menu and sidebar readouts",
+   "result": "binding-confirmed-known-diff",
+   "observation": "Reference opens Categories and Mode Switch with Limit and Merit Points panel. Kuluu Enter on Merit Points opens nothing (pressed twice). Matches the recorded missing row (kuluu-next-f6s0.23.1).",
+   "evidence": "build/survey-8d0c-w58/shots/merit_{ref,kuluu}.png, merit_b_*"
+  },
+  {
+   "alias": "levmeri2",
+   "linked_row": "status: Merit Points: Categories / Mode Switch menu and sidebar readouts",
+   "result": "binding-confirmed-known-diff",
+   "observation": "Merit window family is absent in Kuluu; same observation as meritcat. The level-merit sub-window itself is behind the absent Categories list and was not reached in the reference.",
+   "evidence": "as meritcat"
+  },
+  {
+   "alias": "mcrselop",
+   "linked_row": "menus-level-2: Macros: menu rows and help",
+   "result": "fail-placement",
+   "observation": "Macro > Edit Macro > Book01 Confirm: 5 rows, order and dim Paste match. Reference Options box sits left of the Book list. Kuluu draws it over the list's top rows. The linked row is matched.",
+   "evidence": "build/survey-8d0c-w58/shots/macro_edit2_{ref,kuluu}.png",
+   "reopened": "scorecard row menus-level-2: Macros: Options box beside the Book and Equip. Set lists (needs-fix), kuluu-next-ucg3.21"
+  },
+  {
+   "alias": "inspect",
+   "linked_row": "bazaar: Check window: rows and View Wares",
+   "result": "inconclusive",
+   "observation": "The reference world renders no other PC, so F2 and slash targeting select nothing and /check by name fails ('A command error occurred'). No Check window opened on either side.",
+   "retry": "local server slot with a visible second PC, or reference_readback target"
+  },
+  {
+   "alias": "delivery",
+   "linked_row": "mog-house: Delivery Box chooser rows",
+   "result": "binding-confirmed-known-diff",
+   "observation": "Reference: two-row Delivery Box menu (Receive, Send), help 'Receive items.'. Kuluu: centred Moogle dialog 'Use the delivery system.' with Receive, Send, Cancel. Matches the recorded needs-fix row (kuluu-next-smjg.3).",
+   "evidence": "build/survey-8d0c-w58/shots/delivery_{ref,kuluu}.png"
+  },
+  {
+   "alias": "mogdoor",
+   "linked_row": "mog-house: Mog House exit menu",
+   "result": "inconclusive",
+   "observation": "Walking with the Down key did not reach the exit trigger on either side. The recorded needs-fix row stands.",
+   "retry": "waypoint_walk to the door"
+  },
+  {
+   "alias": "prty5us",
+   "linked_row": "party-menu: Party submenu rows",
+   "result": "pass",
+   "observation": "Two-member party. Leader menu: 12 rows, same order, Alliance dim, in both clients. Member menu: 7 rows (Member List ... Disband) in both. Solo menu: 7 rows in both.",
+   "evidence": "build/survey-8d0c-w58/shots/party_in_*, party_in2_*, party_solo_*"
+  },
+  {
+   "alias": "itemx10i",
+   "linked_row": "menus-level-2: Items: list, detail card and help text",
+   "result": "inconclusive",
+   "observation": "No card with 10 or more lines exists in the fixture inventory (the longest was 6 lines).",
+   "retry": "stage an item with a long description or augments"
+  },
+  {
+   "alias": "mcrmogc",
+   "linked_row": "menus-level-2: Macros: Edit Equip. Set list, titles and Options rows",
+   "result": "fail-placement",
+   "observation": "Edit Equip. Set > Set001 Options: 8 rows in order, Paste dim, in both. The reference Options box sits left of the Set list. Kuluu draws it over the list. The linked row is matched. The reference reports 9 entries for mcresmn; one is hidden and was not named.",
+   "evidence": "build/survey-8d0c-w58/shots/equipset2_{ref,kuluu}.png",
+   "reopened": "same scorecard row and Bead as mcrselop"
+  },
+  {
+   "alias": "mcrledit",
+   "linked_row": "menus-level-2: Macros: menu rows and help",
+   "result": "pass",
+   "observation": "Edit grid: two rows of ten slots (Ctrl 1-0, Alt 1-0), title 'Macro Set Book01 (#1)', Options box with Button Edit hint, Copy, Paste, Delete. Slot labels differ because the characters hold different macros.",
+   "evidence": "build/survey-8d0c-w58/shots/macro_edit3_{ref,kuluu}.png"
+  },
+  {
+   "alias": "mcr1pall",
+   "linked_row": "macros: Macro palette: holding Ctrl or Alt shows the ten-slot bar",
+   "result": "inconclusive",
+   "observation": "pair_drive has no modifier key; the reference key table rejects ctrl. The held-key palette was not raised on either side.",
+   "retry": "capture_keydrive hold route for Kuluu and an SDL modifier hold for the reference"
+  },
+  {
+   "alias": "mes2frnd",
+   "linked_row": "communication: Friend List > Messages list header",
+   "result": "pass",
+   "observation": "Communication > Friend List > Messages: From, To, Type, Date header over an empty list, handle header 'FFXI ID:00-0'. Rows and order of the Friend List menu (To List, Messages, Online Stat.) match. Kuluu pane is wider and its help bar text differs ('Select an option.' on the Communication menu); both are within the recorded row's tolerance.",
+   "evidence": "build/survey-8d0c-w58/shots/comm_*, friend_*, msgs_*"
+  },
+  {
+   "alias": "item5inf",
+   "linked_row": "menus-level-2: Items: list, detail card and help text",
+   "result": "fail-content",
+   "observation": "Items cards for armor, weapon, food, crystal and scroll items match in rows and order. Linkshell and Linkpearl cards end with a right-aligned <name> line in the reference (5 lines) and have none in Kuluu (4 lines). The Hatchling shield footer is right-aligned cyan with a different timer text in the reference, left-aligned white in Kuluu. The linked row is matched.",
+   "evidence": "build/survey-8d0c-w58/items/montage_*.png, montage2_*.png",
+   "reopened": "scorecard row menus-level-2: Items: item card footer line (needs-fix), kuluu-next-ucg3.22"
+  },
+  {
+   "alias": "ptw1",
+   "linked_row": "party: Party panel rows: name text, leader mark, row height",
+   "result": "binding-confirmed-known-diff",
+   "observation": "Two-member party in both leader and member views: row order, name truncation and leader mark match. Kuluu panel is taller (about 68 px against 54 px at 1280x720). Matches the recorded different row (kuluu-next-8nu9).",
+   "evidence": "build/survey-8d0c-w58/shots/party2_*, party3_*"
+  }
+ ],
+ "replacement_draws_attempted": [
+  {
+   "alias": "ptw5",
+   "result": "not-reached",
+   "reason": "needs a six-member party; only two leased characters"
+  },
+  {
+   "alias": "itemx8in",
+   "result": "not-reached",
+   "reason": "same as itemx10i"
+  },
+  {
+   "alias": "raid2",
+   "result": "not-reached",
+   "reason": "needs an alliance; only two leased characters"
+  }
+ ],
+ "summary": {
+  "sampled": 15,
+  "paired": 11,
+  "pass": 3,
+  "binding_confirmed_known_diff": 5,
+  "fail": 3,
+  "inconclusive": 4,
+  "fail_root_causes": 2,
+  "notes": "The 3 failures contradict a linked 'matched' row. mcrselop and mcrmogc share one defect. The 3-of-15 rule is met."
+ },
+ "decision": "Re-audit: filed kuluu-next-f6s0.85 (P2, child of kuluu-next-f6s0).",
+ "incidental": [
+  "Mog House main menu (roomlist): rows match the matched row, but Kuluu draws a centred Moogle dialog; the reference draws a bottom-left list with help 'Check all items in your Mog Safe...'. Not sampled; the linked row is matched. Include it in the re-audit.",
+  "Communication menu: Kuluu box is wider and its help text reads 'Select an option.' where the reference reads \"Use the PlayOnline viewer's Friend List functions.\" for the Friend List row."
+ ],
+ "acceptance_status": "Not fully met: 11 of 15 sampled aliases paired, 4 recorded as inconclusive with a retry route. Bead left open for those retries."
+}
