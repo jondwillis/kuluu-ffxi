@@ -925,6 +925,34 @@ class MenuSeekTest(unittest.TestCase):
             pair.menu_seek("Shut Down")
         self.assertEqual(st["keys"], [])
 
+    def test_alias_table_maps_known_renames_per_side(self):
+        self.assertEqual(pd.Pair.menu_side_labels("Bazaar"), ("Bazaar", "Set Bazaar"))
+        self.assertEqual(pd.Pair.menu_side_labels("Set Bazaar"), ("Bazaar", "Set Bazaar"))
+        self.assertEqual(pd.Pair.menu_side_labels("Macros"), ("Macros", "MacroPalette"))
+        self.assertEqual(pd.Pair.menu_side_labels("Magic List"), ("Magic", "Magic List"))
+        self.assertEqual(pd.Pair.menu_side_labels("Quests"), ("Quests", "Quests"))
+
+    def test_explicit_side_labels_override_label_and_alias(self):
+        self.assertEqual(pd.Pair.menu_side_labels("Quests", "Q1", "Q2"), ("Q1", "Q2"))
+        self.assertEqual(pd.Pair.menu_side_labels("Bazaar", reference_label="Other"), ("Bazaar", "Other"))
+
+    def test_guard_applies_to_side_overrides(self):
+        for kw in ({"kuluu_label": "Log Out"}, {"reference_label": "Shut Down"}):
+            with self.assertRaises(pd.DriveError):
+                pd.Pair.menu_side_labels("Quests", **kw)
+
+    def test_each_side_seeks_its_own_label(self):
+        pair, st, top = self.pair()
+        with mock.patch.object(pd.pair_state, "kuluu_menu_stack", lambda q: {"top": top()}):
+            out = pair.menu_seek("Quests", kuluu_label="E")
+        self.assertEqual(out["kuluu"]["label"], "E")
+
+    def test_step_passes_side_labels_through(self):
+        pair, st, top = self.pair()
+        with mock.patch.object(pd.pair_state, "kuluu_menu_stack", lambda q: {"top": top()}):
+            out = pd.run_step(pair, {"do": "menu_seek", "label": "Quests", "kuluu_label": "E"})
+        self.assertEqual(out["menu_seek"]["kuluu"]["label"], "E")
+
 
 class EditorSim:
     """The Font Colors editor rules as observed: bars R G B, then OK and Cancel; Enter grabs a bar."""
