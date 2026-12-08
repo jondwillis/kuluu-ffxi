@@ -15,6 +15,9 @@ The actor flag reading (--actor-flags) returns the flag words of loaded actor sl
 The event 0xAE reading (--event-ae) returns name colour, motion tag, word +0x20C and leader link per slot (EVENT_AE_RULE).
 The event 0xD8 reading (--event-d8) returns model id and model rotation per slot and the number prompt state (EVENT_D8_RULE).
 
+The moon reading (--moon) returns the moon direction, scene clock and projected anchor (MOON_RULE below).
+The moon table (--moon-table) prints the MOON_RULE elevation and screen y per hour without a reference.
+
 The sun box reading (--sun-box) adds the occlusion box rectangle of the last
 occlusion query, read from its vertex buffer. See SUN_BOX_RULE below.
 
@@ -23,6 +26,8 @@ Usage:
   python3 scripts/reference_readback.py --port PORT --sun
   python3 scripts/reference_readback.py --port PORT --sun-box --samples 5 --interval 0.5
   python3 scripts/reference_readback.py --port PORT --wind
+  python3 scripts/reference_readback.py --port PORT --moon --samples 3 --interval 1
+  python3 scripts/reference_readback.py --moon-table --pitch 0.3128 --focal ref=768.7 --focal kuluu=657
   python3 scripts/reference_readback.py --port PORT --weather
   python3 scripts/reference_readback.py --port PORT --actor-flags --index 0x1a
   python3 scripts/reference_readback.py --port PORT --se-concurrency [--samples 40 --interval 0.25]
@@ -123,6 +128,39 @@ PINS = {
             "logical_clock": 0x1065DCD4,  # u32 ticks; the clock a hold writes
             "environment": 0x1065DCBC,  # pointer to the root environment
             "clock_override": 0x1C8,  # i32 on the environment, -1 = none
+        },
+        "moon": {
+            # Moon direction and generator anchor on the root environment, from a static reading
+            # of the pinned unpacked image (celestial update 0x10188CF0); unchecked live. The
+            # camera, view, projection and viewport come from the "sun" layout. Contract: MOON_RULE.
+            "environment": 0x1065DCBC,  # pointer to the root environment
+            "vector": 0xC4,  # 3 f32 v; the moon is at -v
+            "anchor": 0xD4,  # 3 f32 camera eye - 900 v; the Moon-attached generator anchor
+            "vector_copy": 0x44,  # 3 f32 copy of v made in the same update
+            "anchor_copy": 0x54,  # 3 f32 copy of the anchor
+            "record": 0x18,  # pointer; bit 0 of its first byte skips the update (preset vectors)
+            "clock_override": 0x1C8,  # i32 ticks, -1 = none
+            "tilt": 0x1CC,  # i16 whole degrees
+            "scene_clock": 0x1065DCD0,  # u32 ticks the update receives
+            # Code and constant words that must match before any read: (address, little-endian word).
+            "signature": (
+                (0x10188CE5, 0x1065DCD0),  # update caller: pushes the scene clock
+                (0x10188CFB, 0x01C8808B),  # update: clock override at +0x1C8
+                (0x10188D1B, 0xD8184E8B),  # ... environment record at +0x18
+                (0x10188D24, 0xD80101F6),  # ... skip when bit 0 of its first byte is set
+                (0x10188D20, 0x10337918),  # ... angle = ticks x [0x10337918] x [0x1032AD2C]
+                (0x10337918, 0x344F204A),  # ... f32 1 / 5184000
+                (0x1032AD2C, 0x40C90E56),  # ... f32 6.283
+                (0x10188E72, 0xCC88BF0F),  # ... tilt word at +0x1CC
+                (0x10188E9D, 0x00C4AE8D),  # ... moon vector at +0xC4 = (sin a, cos a, 0)
+                (0x10188EE1, 0x1032B3D8),  # ... anchor = eye - [0x1032B3D8] v
+                (0x1032B3D8, 0x44610000),  # ... f32 900
+                (0x10188EE8, 0x00D49ED9),  # ... anchor x to +0xD4
+                (0x10188F28, 0x8B545689),  # ... anchor copy to +0x54
+                (0x10188F68, 0xD8445689),  # ... vector copy to +0x44
+                (0x10188480, 0x00D4818D),  # moon anchor getter: environment + 0xD4
+                (0x1003C58A, 0x0014BEF2),  # generator placement calls that getter
+            ),
         },
         "wind": {
             # Scene wind pair of the root environment and the event-VM save slot, from a static
@@ -687,6 +725,237 @@ def clock_of(reply, pin):
 
 def read_clock(ctl, pin):
     return clock_of(ctl.lua(build_clock_code(pin)), pin)
+
+
+MOON_TEMPLATE = """
+local m = xi.memory
+local out = { sig = {}, moonsig = {} }
+for _, a in ipairs({ @SIGADDRS@ }) do out.sig[#out.sig + 1] = m.read_uint32(a) end
+for _, a in ipairs({ @MOONSIGADDRS@ }) do out.moonsig[#out.moonsig + 1] = m.read_uint32(a) end
+local function floats(a, n)
+  local t = {}
+  for i = 0, n - 1 do t[i + 1] = m.read_float(a + 4 * i) end
+  return t
+end
+local ok, err = pcall(function()
+  out.scene = m.read_uint32(@SCENE@)
+  local env = m.read_uint32(@ENV@)
+  local rnd = m.read_uint32(@RENDERER@)
+  local holder = m.read_uint32(@HOLDER@)
+  if env == 0 or rnd == 0 or holder == 0 then error('scene objects not created') end
+  out.vector = floats(env + @VECTOR@, 3)
+  out.anchor = floats(env + @ANCHOR@, 3)
+  out.vector_copy = floats(env + @VCOPY@, 3)
+  out.anchor_copy = floats(env + @ACOPY@, 3)
+  out.override = m.read_int32(env + @OVERRIDE@)
+  out.tilt = m.read_int16(env + @TILT@)
+  local rec = m.read_uint32(env + @RECORD@)
+  if rec ~= 0 then out.record_flag = m.read_uint8(rec) % 2 end
+  local cam = m.read_uint32(m.read_uint32(@GAME@) + @CAMSLOT@)
+  if cam ~= 0 then out.eye = floats(cam + @EYE@, 3) end
+  out.view = floats(holder + @VIEW@, 16)
+  out.proj = floats(rnd + @PROJ@, 16)
+  out.half = floats(rnd + @HALF@, 2)
+  local dev = m.read_uint32(rnd + @DEVICE@)
+  local vp = dev + @VPTABLE@ + @VPSTRIDE@ * m.read_uint8(dev + @VPINDEX@)
+  out.viewport = { m.read_int32(vp + 8), m.read_int32(vp + 12) }
+end)
+if not ok then out.error = tostring(err) end
+return out
+"""
+
+# MOON_RULE, in our words, from the celestial update (0x10188CF0), its caller (0x10188CE4), the
+# moon anchor getter (0x10188480) and the attached-generator placement (0x1003BE10):
+# - Each frame the update receives the scene clock in ticks of 1/60 Vana second. A clock override
+#   of 0 or more on the environment replaces it.
+# - The angle a = ticks x (1 / 5184000) x 6.283, stored as f32. 6.283 stands for 2 pi, so a is 0 at
+#   00:00 and about pi at 12:00.
+# - The moon vector v = (sin a, cos a, 0), in FFXI axes with Y down. A non-zero tilt word rotates
+#   it about the world X axis by tilt x 0.0174528 radians, as for the sun.
+# - The moon is at -v: overhead at 00:00, toward -X at 06:00 on the horizon, below 06:00 to 18:00.
+#   Its elevation is asin(cos a) with no tilt, so 03:00 gives 45 degrees.
+# - The anchor = camera eye - 900 v. The Moon-attached generators take the anchor through the view
+#   matrix and draw in view space, so the eye cancels and only the view rotation moves the moon.
+# - The sun is computed after the moon from a + 3.1415, so the moon is opposite the sun.
+# - When bit 0 of the first byte of the environment record is set, the update keeps preset vectors
+#   and writes no moon fields. The reading reports that flag; the vectors are then stale.
+# - The generator's own DAT offsets are not part of the anchor. A drawn disc centre that differs
+#   from the projected anchor points to such an offset.
+MOON_DISTANCE = 900.0
+MOON_TICK_SCALE = struct.unpack("<f", struct.pack("<I", 0x344F204A))[0]
+MOON_TWO_PI = struct.unpack("<f", struct.pack("<I", 0x40C90E56))[0]
+MOON_DEG_TO_RAD = 0.017452778294682503
+
+
+def _f32(value):
+    return struct.unpack("<f", struct.pack("<f", value))[0]
+
+
+def predicted_moon_ffxi(ticks, tilt_deg=0):
+    """The unit direction to the moon in FFXI axes (Y down) for `ticks` and a tilt, by MOON_RULE."""
+    angle = _f32(ticks * MOON_TICK_SCALE * MOON_TWO_PI)
+    phi = _f32(tilt_deg * MOON_DEG_TO_RAD)
+    s, c = _f32(math.sin(angle)), _f32(math.cos(angle))
+    return [-s, -c * math.cos(phi), -c * math.sin(phi)]
+
+
+def elevation_deg(to_body_ffxi):
+    """Degrees above the horizon of an FFXI-axis direction (Y down)."""
+    return math.degrees(math.asin(max(-1.0, min(1.0, -to_body_ffxi[1]))))
+
+
+def azimuth_deg(to_body_ffxi):
+    """Horizontal bearing in degrees: 0 toward +X, 90 toward +Z, 180 toward -X (Selbina 'due west')."""
+    return math.degrees(math.atan2(to_body_ffxi[2], to_body_ffxi[0])) % 360.0
+
+
+def build_moon_code(pin):
+    sun, moon = pin.get("sun"), pin.get("moon")
+    if not sun or not moon:
+        raise ReadbackError("this reference pin has no moon layout")
+    subs = {
+        "@SIGADDRS@": ", ".join(str(a) for a, _ in sun["signature"]),
+        "@MOONSIGADDRS@": ", ".join(str(a) for a, _ in moon["signature"]),
+        "@SCENE@": moon["scene_clock"], "@ENV@": moon["environment"],
+        "@RENDERER@": sun["renderer"], "@HOLDER@": sun["view_holder"],
+        "@VECTOR@": moon["vector"], "@ANCHOR@": moon["anchor"],
+        "@VCOPY@": moon["vector_copy"], "@ACOPY@": moon["anchor_copy"],
+        "@OVERRIDE@": moon["clock_override"], "@TILT@": moon["tilt"], "@RECORD@": moon["record"],
+        "@GAME@": sun["game"], "@CAMSLOT@": sun["camera_slot"], "@EYE@": sun["eye"],
+        "@VIEW@": sun["view"], "@PROJ@": sun["projection"], "@HALF@": sun["half_size"],
+        "@DEVICE@": sun["device"], "@VPTABLE@": sun["viewport_table"],
+        "@VPSTRIDE@": sun["viewport_stride"], "@VPINDEX@": sun["viewport_index"],
+    }
+    code = MOON_TEMPLATE
+    for key, value in subs.items():
+        code = code.replace(key, str(value))
+    return guard(code)
+
+
+def check_moon_signature(pin, sig):
+    expected = [word for _, word in pin["moon"]["signature"]]
+    got = [int(x) & 0xFFFFFFFF for x in sig or []]
+    if got != expected:
+        bad = next((i for i, (g, e) in enumerate(zip(got, expected)) if g != e), min(len(got), len(expected)))
+        table = pin["moon"]["signature"]
+        where = table[bad][0] if bad < len(expected) else table[-1][0]
+        raise ReadbackError(f"moon code signature mismatch at {where:#x}; this is not the recorded build")
+
+
+def _angle_deg(a, b):
+    """Angle between two directions; atan2 keeps precision for near-equal vectors."""
+    cross = (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+    return math.degrees(math.atan2(math.hypot(*cross), sum(x * y for x, y in zip(a, b))))
+
+
+def moon_screen_of(reply, pin):
+    """The moon direction, clock and screen anchor from one MOON_TEMPLATE reply.
+
+    Screen fields are viewport pixels with y down, as in sun_screen_of. `screen_px` projects
+    900 x the moon direction through the view rotation; `anchor_px` projects the stored anchor
+    through the full view as a cross-check. `focal_px` is the vertical focal length in pixels,
+    projection m22 x height / 2. `predicted_*` apply MOON_RULE to the effective clock and tilt;
+    `direction_error_deg` compares that with the stored vector. Fails closed on any signature
+    mismatch, a reported error, or malformed fields.
+    """
+    if isinstance(reply, str):
+        reply = json.loads(reply)
+    if not isinstance(reply, dict) or "sig" not in reply or "moonsig" not in reply:
+        raise ReadbackError(f"unexpected moon reply: {reply!r}"[:200])
+    check_sun_signature(pin, reply["sig"])
+    check_moon_signature(pin, reply["moonsig"])
+    if reply.get("error"):
+        raise ReadbackError(f"moon readback failed: {reply['error']}")
+    scene = reply.get("scene")
+    if not isinstance(scene, int) or isinstance(scene, bool) or not 0 <= scene < CLOCK_TICKS_PER_DAY:
+        raise ReadbackError(f"moon reply scene clock unreadable: {scene!r}")
+    vector = _finite(reply.get("vector"), 3, "vector")
+    anchor = _finite(reply.get("anchor"), 3, "anchor")
+    view = _finite(reply.get("view"), 16, "view")
+    proj = _finite(reply.get("proj"), 16, "proj")
+    half = _finite(reply.get("half"), 2, "half")
+    width, height = (int(v) for v in _finite(reply.get("viewport"), 2, "viewport"))
+    length = math.sqrt(sum(v * v for v in vector))
+    if length < 1e-6 or half[0] <= 0 or half[1] <= 0:
+        raise ReadbackError("moon vector or viewport is empty")
+    to_moon = [-v / length for v in vector]
+    override = reply.get("override")
+    override = override if isinstance(override, int) and not isinstance(override, bool) else None
+    tilt = reply.get("tilt")
+    tilt = tilt if isinstance(tilt, int) and not isinstance(tilt, bool) else 0
+    ticks = override if override is not None and override >= 0 else scene
+    predicted = predicted_moon_ffxi(ticks, tilt)
+    x, y, w = project([MOON_DISTANCE * c for c in to_moon], view, proj, half, translate=False)
+    ax, ay, aw = project(anchor, view, proj, half)
+    in_front = w >= 0
+    eye = reply.get("eye")
+    eye = _finite(eye, 3, "eye") if eye is not None else None
+    copies = (reply.get("vector_copy"), reply.get("anchor_copy"))
+    minutes = scene // 3600
+    record_flag = reply.get("record_flag")
+    return {
+        "hour": minutes // 60, "minute": minutes % 60, "ticks": scene, "effective_ticks": ticks,
+        "x": round(x, 2) if in_front else None,
+        "y": round(y, 2) if in_front else None,
+        "u": round(x / width, 5) if in_front and width else None,
+        "v": round(y / height, 5) if in_front and height else None,
+        "screen_px": [round(x, 2), round(y, 2)] if in_front else None,
+        "in_front": in_front,
+        "on_screen": in_front and 0 <= x <= width and 0 <= y <= height,
+        "target_size_px": [width, height],
+        "focal_px": round(proj[5] * half[1], 2),
+        "moon_direction": [round(to_moon[0], 5), round(-to_moon[1], 5), round(-to_moon[2], 5)],
+        "moon_direction_ffxi": [round(c, 5) for c in to_moon],
+        "elevation_deg": round(elevation_deg(to_moon), 3),
+        "azimuth_deg": round(azimuth_deg(to_moon), 3),
+        "moon_above_horizon": to_moon[1] < 0,
+        "predicted_direction_ffxi": [round(c, 5) for c in predicted],
+        "predicted_elevation_deg": round(elevation_deg(predicted), 3),
+        "direction_error_deg": round(_angle_deg(to_moon, predicted), 4),
+        "anchor_px": [round(ax, 2), round(ay, 2)] if aw >= 0 else None,
+        "anchor_distance": round(math.dist(anchor, eye), 3) if eye else None,
+        "copies_match": copies == (reply.get("vector"), reply.get("anchor")),
+        "update_skipped": bool(record_flag) if record_flag is not None else None,
+        "tilt_deg": tilt,
+        "clock_override_ticks": override,
+        "eye": [round(e, 3) for e in eye] if eye else None,
+    }
+
+
+def read_moon_screen(ctl, pin, samples=1, interval=0.5, sleep=time.sleep):
+    """`samples` moon readings `interval` seconds apart, each with a host time `t`."""
+    code = build_moon_code(pin)
+    out = []
+    for i in range(max(1, int(samples))):
+        if i:
+            sleep(interval)
+        reading = moon_screen_of(ctl.lua(code), pin)
+        reading["t"] = round(time.time(), 3)
+        out.append(reading)
+    return out
+
+
+def moon_hour_table(hours, pitch_rad, focals_px, height=720, tilt_deg=0):
+    """Predicted moon elevation and screen y per hour, from MOON_RULE alone (unobserved).
+
+    The camera is assumed to face the moon's bearing with no roll, pitched up by `pitch_rad`.
+    Screen y is height / 2 - focal x tan(elevation - pitch), y down; None when the moon is
+    90 degrees or more from the view axis. `focals_px` maps a label to a vertical focal in pixels.
+    """
+    rows = []
+    for hour in hours:
+        ticks = int(round(float(hour) * 216000)) % CLOCK_TICKS_PER_DAY
+        to_moon = predicted_moon_ffxi(ticks, tilt_deg)
+        elev = elevation_deg(to_moon)
+        off = math.radians(elev) - pitch_rad
+        minute = round(ticks / 3600) % 1440
+        row = {"hour": float(hour), "hhmm": f"{minute // 60:02d}:{minute % 60:02d}",
+               "elevation_deg": round(elev, 2), "azimuth_deg": round(azimuth_deg(to_moon), 1),
+               "above_horizon": elev > 0, "y_px": {}}
+        for label, focal in focals_px.items():
+            row["y_px"][label] = round(height / 2 - focal * math.tan(off), 1) if abs(off) < math.pi / 2 else None
+        rows.append(row)
+    return rows
 
 
 WIND_TEMPLATE = """
@@ -1281,13 +1550,37 @@ def readback(ctl, pin, options, models=True):
     return out
 
 
+def parse_focals(items):
+    """{label: pixels} from LABEL=PIXELS strings; the default compares the recorded focals."""
+    if not items:
+        return {"reference_768.7": 768.7, "kuluu_657": 657.0}
+    out = {}
+    for item in items:
+        label, sep, value = item.partition("=")
+        if not sep or not label:
+            raise ValueError(f"focal {item!r} is not LABEL=PIXELS")
+        focal = float(value)
+        if not math.isfinite(focal) or focal <= 0:
+            raise ValueError(f"focal {item!r} is not a positive number")
+        out[label] = focal
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--port", type=int, required=True, help="control port of a reference you own")
+    ap.add_argument("--port", type=int, help="control port of a reference you own; not needed for --moon-table")
     ap.add_argument("--option", action="append", default=[], help="option number, for example 0x3c")
     ap.add_argument("--models", action="store_true", help="also print the model-pass counter and limit")
     ap.add_argument("--sun", action="store_true", help="print the sun screen anchor instead of options")
     ap.add_argument("--sun-box", action="store_true", help="print sun anchor and occlusion box readings")
+    ap.add_argument("--moon", action="store_true", help="print moon direction, scene clock and screen anchor readings")
+    ap.add_argument("--moon-table", action="store_true",
+                    help="print the predicted moon elevation and screen y per hour; reads no reference")
+    ap.add_argument("--hours", default="0,1,2,3,3.3333,4,5,6", help="comma-separated hours for --moon-table")
+    ap.add_argument("--pitch", type=float, default=0.3128, help="camera pitch up in radians for --moon-table")
+    ap.add_argument("--focal", action="append", default=[],
+                    help="LABEL=PIXELS vertical focal for --moon-table, for example ref=768.7")
+    ap.add_argument("--height", type=int, default=720, help="viewport height for --moon-table")
     ap.add_argument("--wind", action="store_true", help="print the scene wind pair and the event save slot")
     ap.add_argument("--weather", action="store_true", help="print the environment weather list and server weather")
     ap.add_argument("--actor-flags", action="store_true", help="print the flag words of loaded actor slots")
@@ -1298,12 +1591,23 @@ def main(argv=None):
                     help="print the event 0xD8 model rotation of loaded actor slots and the number prompt state")
     ap.add_argument("--index", action="append", default=[],
                     help="actor slot index for --actor-flags, --event-ae or --event-d8, for example 0x1a")
-    ap.add_argument("--samples", type=int, default=1, help="--sun-box or --se-concurrency readings to take")
+    ap.add_argument("--samples", type=int, default=1, help="--sun-box, --moon or --se-concurrency readings to take")
     ap.add_argument("--interval", type=float, default=0.5, help="seconds between those readings")
     ap.add_argument("--centre-tol", type=float, default=4.0, help="box centre tolerance to the sun, px")
     ap.add_argument("--reference-root", default=str(REPO / "reference/xi-on-anything"))
     ap.add_argument("--game-build", default="30261102_0", help="game build name of the launch")
     args = ap.parse_args(argv)
+    if args.moon_table:
+        try:
+            focals = parse_focals(args.focal)
+            hours = [float(h) for h in args.hours.split(",") if h.strip()]
+        except ValueError as err:
+            ap.error(str(err))
+        rows = moon_hour_table(hours, args.pitch, focals, args.height)
+        print(json.dumps({"observed": False, "pitch_rad": args.pitch, "focal_px": focals, "rows": rows}))
+        return 0
+    if args.port is None:
+        ap.error("--port is required for live readings")
     try:
         commit = read_stamp_commit(args.reference_root)
         pin = lookup_pin(commit, args.game_build)
@@ -1311,6 +1615,8 @@ def main(argv=None):
             result = read_wind(Control(args.port), pin)
         elif args.weather:
             result = read_weather(Control(args.port), pin)
+        elif args.moon:
+            result = {"samples": read_moon_screen(Control(args.port), pin, args.samples, args.interval)}
         elif args.se_concurrency:
             result = read_se_concurrency(Control(args.port), pin, args.samples, args.interval)
         elif args.event_d8:

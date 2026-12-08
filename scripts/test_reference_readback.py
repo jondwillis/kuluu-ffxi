@@ -1,4 +1,4 @@
-import json, sys, unittest
+import json, math, sys, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -455,6 +455,156 @@ def se_reply(flag, sig=None, cap=12, busy=0):
     if busy is not None:
         reply["busy"] = busy
     return reply
+
+
+def moon_reply(to_moon_view, scene=648000, view=IDENTITY, eye=(0.0, 0.0, 0.0), m22=2.13528, **kw):
+    """A MOON_TEMPLATE reply: the moon toward `to_moon_view` through an identity view unless given."""
+    reply = sun_reply([0, 0, 1], view=view, eye=eye, m22=m22)
+    n = sum(c * c for c in to_moon_view) ** 0.5
+    v = [-c / n for c in to_moon_view]
+    anchor = [e - 900.0 * c for e, c in zip(eye, v)]
+    reply.update({"moonsig": [w for _, w in PIN["moon"]["signature"]], "scene": scene, "vector": v,
+                  "anchor": anchor, "vector_copy": list(v), "anchor_copy": list(anchor), "tilt": 0,
+                  "record_flag": 0})
+    for key in ("travel",):
+        reply.pop(key)
+    reply.update(kw)
+    return reply
+
+
+class MoonScreen(unittest.TestCase):
+    def test_template_reads_only_and_names_every_signature_word(self):
+        code = rb.build_moon_code(PIN)
+        self.assertNotIn("@", code)
+        for addr, _ in PIN["sun"]["signature"] + PIN["moon"]["signature"]:
+            self.assertIn(str(addr), code)
+        for word in ("write_", "alloc", "ffi."):
+            self.assertNotIn(word, code)
+
+    def test_pin_without_moon_layout_refused(self):
+        with self.assertRaises(rb.ReadbackError):
+            rb.build_moon_code({k: v for k, v in PIN.items() if k != "moon"})
+
+    def test_rule_puts_the_moon_overhead_at_midnight_and_west_at_dawn(self):
+        self.assertAlmostEqual(rb.elevation_deg(rb.predicted_moon_ffxi(0)), 90.0, places=3)
+        dawn = rb.predicted_moon_ffxi(6 * 216000)
+        self.assertAlmostEqual(rb.elevation_deg(dawn), 0.0, places=2)
+        self.assertAlmostEqual(rb.azimuth_deg(dawn), 180.0, places=2)
+        self.assertLess(rb.elevation_deg(rb.predicted_moon_ffxi(12 * 216000)), -89.9)
+
+    def test_rule_is_opposite_the_recorded_sun_vectors(self):
+        # docs/sun-direction-observations-20261129.json unit vectors, to_sun in FFXI axes.
+        for ticks, to_sun in ((8 * 216000, (0.866025, -0.5, 0.0)), (16 * 216000, (-0.866025, -0.5, 0.0))):
+            for got, want in zip(rb.predicted_moon_ffxi(ticks), to_sun):
+                self.assertAlmostEqual(got, -want, places=3)
+        tilted = rb.predicted_moon_ffxi(8 * 216000, tilt_deg=36)
+        for got, want in zip(tilted, (0.866025, -0.404508, -0.293893)):
+            self.assertAlmostEqual(got, -want, places=3)
+
+    def test_three_oclock_is_45_degrees(self):
+        self.assertAlmostEqual(rb.elevation_deg(rb.predicted_moon_ffxi(3 * 216000)), 45.0, places=2)
+        self.assertAlmostEqual(rb.elevation_deg(rb.predicted_moon_ffxi(720000)), 40.0, places=2)
+
+    def test_reading_projects_direction_and_anchor_and_reports_clock(self):
+        eye = (46.0, -1.04, -47.5)
+        view = IDENTITY[:12] + [-eye[0], -eye[1], -eye[2], 1]
+        out = rb.moon_screen_of(moon_reply([0, 0.1, 1], scene=651600, view=view, eye=eye), PIN)
+        self.assertEqual((out["hour"], out["minute"], out["effective_ticks"]), (3, 1, 651600))
+        self.assertAlmostEqual(out["x"], 640.0, places=1)
+        self.assertAlmostEqual(out["y"], 360 - 0.1 * 2.13528 * 360, places=1)
+        self.assertAlmostEqual(out["anchor_px"][1], out["y"], places=1)
+        self.assertAlmostEqual(out["anchor_distance"], 900.0, places=2)
+        self.assertEqual(out["focal_px"], round(2.13528 * 360, 2))
+        self.assertTrue(out["copies_match"])
+        self.assertFalse(out["update_skipped"])
+        self.assertEqual(out["target_size_px"], [1280, 720])
+
+    def test_stored_vector_compared_with_the_rule(self):
+        to_moon = rb.predicted_moon_ffxi(648000)
+        out = rb.moon_screen_of(moon_reply(to_moon), PIN)
+        self.assertLess(out["direction_error_deg"], 0.01)
+        self.assertAlmostEqual(out["elevation_deg"], 45.0, places=2)
+        self.assertAlmostEqual(out["azimuth_deg"], 180.0, places=2)
+        self.assertTrue(out["moon_above_horizon"])
+        self.assertEqual(out["moon_direction"][1], -out["moon_direction_ffxi"][1])
+        later = rb.moon_screen_of(moon_reply(to_moon, scene=720000), PIN)
+        self.assertAlmostEqual(later["direction_error_deg"], 5.0, places=1)
+
+    def test_override_replaces_the_scene_clock(self):
+        out = rb.moon_screen_of(moon_reply([0, 0, 1], override=2160000), PIN)
+        self.assertEqual((out["effective_ticks"], out["clock_override_ticks"]), (2160000, 2160000))
+        self.assertEqual(out["hour"], 3)
+
+    def test_behind_the_eye_and_skipped_update(self):
+        out = rb.moon_screen_of(moon_reply([0, 0, -1], record_flag=1, vector_copy=[0, 0, 0]), PIN)
+        self.assertFalse(out["in_front"])
+        self.assertIsNone(out["screen_px"])
+        self.assertTrue(out["update_skipped"])
+        self.assertFalse(out["copies_match"])
+
+    def test_bad_replies_fail_closed(self):
+        bad = moon_reply([0, 0, 1])
+        bad["moonsig"][4] ^= 1
+        with self.assertRaises(rb.ReadbackError):
+            rb.moon_screen_of(bad, PIN)
+        bad = moon_reply([0, 0, 1])
+        bad["sig"][0] ^= 1
+        with self.assertRaises(rb.ReadbackError):
+            rb.moon_screen_of(bad, PIN)
+        for change in ({"error": "scene objects not created"}, {"scene": 5184000}, {"scene": None},
+                       {"vector": [0, 0, 0]}, {"anchor": [0, 0]}, {"proj": [float("nan")] * 16}):
+            with self.assertRaises(rb.ReadbackError, msg=str(change)):
+                rb.moon_screen_of(dict(moon_reply([0, 0, 1]), **change), PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.moon_screen_of({"sig": []}, PIN)
+
+    def test_moon_signature_words_match_the_pinned_image(self):
+        word = image_word_reader()
+        if word is None:
+            self.skipTest("pinned unpacked image not generated")
+        for addr, expected in PIN["moon"]["signature"]:
+            self.assertEqual(word(addr), expected, f"{addr:#x}")
+
+    def test_repeat_readings_over_control_port(self):
+        port, seen = serve(lambda code: json.dumps(moon_reply([0, 0, 1])))
+        out = rb.read_moon_screen(rb.Control(port), PIN, samples=2, interval=0, sleep=lambda s: None)
+        self.assertEqual([(r["x"], r["y"]) for r in out], [(640.0, 360.0)] * 2)
+        self.assertEqual(len(seen), 2)
+
+
+class MoonTable(unittest.TestCase):
+    def test_hour_rows_and_screen_y(self):
+        rows = rb.moon_hour_table([3, 10 / 3], 0.3128, {"ref": 768.7, "kul": 657.0})
+        self.assertEqual([r["hhmm"] for r in rows], ["03:00", "03:20"])
+        self.assertEqual([r["elevation_deg"] for r in rows], [45.0, 40.0])
+        self.assertAlmostEqual(rows[0]["y_px"]["kul"], 360 - 657 * math.tan(math.radians(45) - 0.3128), places=0)
+        self.assertLess(rows[0]["y_px"]["ref"], 0)
+        self.assertGreater(rows[1]["y_px"]["kul"], rows[1]["y_px"]["ref"])
+
+    def test_body_far_off_axis_has_no_y(self):
+        rows = rb.moon_hour_table([12], 0.0, {"f": 700.0})
+        self.assertFalse(rows[0]["above_horizon"])
+        self.assertIsNone(rows[0]["y_px"]["f"])
+
+    def test_focal_arguments(self):
+        self.assertEqual(rb.parse_focals(["ref=768.7", "k=657"]), {"ref": 768.7, "k": 657.0})
+        self.assertEqual(set(rb.parse_focals([])), {"reference_768.7", "kuluu_657"})
+        for bad in (["768.7"], ["=1"], ["a=x"], ["a=-1"], ["a=inf"]):
+            with self.assertRaises(ValueError, msg=str(bad)):
+                rb.parse_focals(bad)
+
+    def test_cli_table_needs_no_port_and_live_reading_does(self):
+        import contextlib, io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            self.assertEqual(rb.main(["--moon-table", "--hours", "3", "--focal", "k=657"]), 0)
+        out = json.loads(buf.getvalue())
+        self.assertFalse(out["observed"])
+        self.assertEqual(out["rows"][0]["hhmm"], "03:00")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            rb.main(["--moon"])
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            rb.main(["--moon-table", "--focal", "bad"])
 
 
 class SeConcurrencyTest(unittest.TestCase):
