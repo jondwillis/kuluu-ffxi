@@ -1317,7 +1317,6 @@
     "provider": "lsb"
    },
    "feature_id": "npc.event-actor-motion-and-orientation-sette-369c52",
-   "json:scorecard_rows": "[\"npc: Event actor motion setters (event opcode 0xD3): Ru'Lude Gardens event 10098 after a clean login\",\"npc: Event own actor pose is restored when a cutscene ends (zone 273 event 7)\",\"npc: Event actor link set and cleared (event opcode 0xAE subs 5 and 6): Celennia Memorial Library event 7\",\"npc: Event actor rotation setter (event opcode 0xD8): Celestial Nexus event 3 with a number entered\"]",
    "needs": "kuluu-next-f6s0.67.1",
    "blocker_note": "Dead branch split out and excluded 2026-12-07 (user decision): see gap 'Event actor setters opcode 0x91 and opcode 0xAE sub 2 (no shipped event uses them)'. Remaining branches stay open. Earlier note: 0x91 and 0xAE sub 2 have no use in any shipped event (w245 scan, w280 extension). Event parameters only select existing branches. No synthetic provider route; only a patched event DAT outside Git could run them, which needs a user decision. 0xD3, 0xD8 and 0xAE subs 1, 3 to 8 have real witnesses. docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md section w280."
   },
