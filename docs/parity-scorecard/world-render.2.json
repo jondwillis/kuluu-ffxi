@@ -5033,6 +5033,214 @@
    "needs": [
     "kuluu-next-w7r7.18"
    ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race skeleton race 1 (Hume M): idle, engage and melee clips (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Race 1 Hume M (face 1, bare gear) read back as model.race 1 in both clients (game.entity), at 0 yalms in Cirdas Caverns. The mob stands behind the player in the frames, so the comparison rests on the clip trace plus the entity read-back; the Elvaan M body draws alike in both clients. The reference plays the eye3 blink clip on slot 3 (every 2 to 4 s); Kuluu starts no eye3 and runs a third layer on slot 2 (btl2, at*2) that the reference does not. Clips started: at10, at11, btl0, btl1, at00, at01, eye3, ded0, ded1, cor0, cor1 in the reference; at20, at21, btl2, btl0, btl1, at10, at11, at12, at00, at01, at02, otk0, otk1, otk2, ded0, ded1, ded2, cor0, cor1, cor2 in Kuluu. The at clip choice is random and not scored.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race skeleton race 1 (Hume M): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 18.0 s after the death clip starts; Kuluu still samples it 32.7 s after, when the trace stopped at 32.7 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Both play ded0 then cor0. Kuluu also starts a short hit clip (ot*) 0.1 s before ded on some legs (unscored). Offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race skeleton race 2 (Hume F): idle, engage and melee clips (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Race 2 Hume F (face 1, bare gear) read back as model.race 2 in both clients (game.entity), at 0 yalms in Cirdas Caverns. The mob stands behind the player in the frames, so the comparison rests on the clip trace plus the entity read-back; the Elvaan M body draws alike in both clients. The reference plays the eye3 blink clip on slot 3 (every 2 to 4 s); Kuluu starts no eye3 and runs a third layer on slot 2 (btl2, at*2) that the reference does not. Clips started: at00, at01, btl0, btl1, eye3, at10, at11, ded0, ded1, cor0, cor1 in the reference; at20, at21, btl2, btl0, btl1, at10, at11, at12, at00, at01, at02, otk0, otk1, otk2, ded0, ded1, ded2, cor0, cor1, cor2 in Kuluu. The at clip choice is random and not scored.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race skeleton race 2 (Hume F): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 18.1 s after the death clip starts; Kuluu still samples it 36.8 s after, when the trace stopped at 36.8 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Both play ded0 then cor0. Kuluu also starts a short hit clip (ot*) 0.1 s before ded on some legs (unscored). Offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race skeleton race 3 (Elvaan M): idle, engage and melee clips (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Race 3 Elvaan M (face 12, bare gear) read back as model.race 3 in both clients (game.entity), at 0 yalms in Cirdas Caverns. The mob stands behind the player in the frames, so the comparison rests on the clip trace plus the entity read-back; the Elvaan M body draws alike in both clients. The reference plays the eye3 blink clip on slot 3 (every 2 to 4 s); Kuluu starts no eye3 and runs a third layer on slot 2 (btl2, at*2) that the reference does not. Clips started: at20, at21, btl0, btl1, eye3, at10, at11, at00, at01, ded0, ded1, cor0, cor1 in the reference; at10, at11, at12, btl0, btl1, btl2, at00, at01, at02, at20, at21, at22, otk0, otk1, otk2, ded0, ded1, ded2, cor0, cor1, cor2 in Kuluu. The at clip choice is random and not scored.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race skeleton race 3 (Elvaan M): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 18.9 s after the death clip starts; Kuluu still samples it 38.3 s after, when the trace stopped at 38.3 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Both play ded0 then cor0. Kuluu also starts a short hit clip (ot*) 0.1 s before ded on some legs (unscored). Offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race skeleton race 4 (Elvaan F): idle, engage and melee clips (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Race 4 Elvaan F (face 1, bare gear) read back as model.race 4 in both clients (game.entity), at 0 yalms in Cirdas Caverns. The mob stands behind the player in the frames, so the comparison rests on the clip trace plus the entity read-back; the Elvaan M body draws alike in both clients. The reference plays the eye3 blink clip on slot 3 (every 2 to 4 s); Kuluu starts no eye3 and runs a third layer on slot 2 (btl2, at*2) that the reference does not. Clips started: at00, at01, btl0, btl1, eye3, at10, at11, ded0, ded1, cor0, cor1 in the reference; at20, at21, btl2, btl0, btl1, at10, at11, at12, at00, at01, at02, ded0, ded1, ded2, cor0, cor1, cor2 in Kuluu. The at clip choice is random and not scored.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race skeleton race 4 (Elvaan F): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 19.0 s after the death clip starts; Kuluu still samples it 43.6 s after, when the trace stopped at 43.6 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Both play ded0 then cor0. Kuluu also starts a short hit clip (ot*) 0.1 s before ded on some legs (unscored). Offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race skeleton race 5 (Tarutaru M): idle, engage and melee clips (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Race 5 Tarutaru M (face 1, bare gear) read back as model.race 5 in both clients (game.entity), at 0 yalms in Cirdas Caverns. The mob stands behind the player in the frames, so the comparison rests on the clip trace plus the entity read-back; the Elvaan M body draws alike in both clients. The reference plays the eye3 blink clip on slot 3 (every 2 to 4 s); Kuluu starts no eye3 and runs a third layer on slot 2 (btl2, at*2) that the reference does not. Clips started: eye3, btl0, btl1, at00, at01, at10, at11, at20, at21, ded0, ded1, cor0, cor1 in the reference; btl0, btl1, btl2, at20, at21, at22, at10, at11, at12, at00, at01, at02, ota0, ota1, ded0, ded1, ded2, cor2, cor0, cor1 in Kuluu. The at clip choice is random and not scored.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race skeleton race 5 (Tarutaru M): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 21.2 s after the death clip starts; Kuluu still samples it 42.2 s after, when the trace stopped at 42.2 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Both play ded0 then cor0. Kuluu also starts a short hit clip (ot*) 0.1 s before ded on some legs (unscored). Offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race skeleton race 6 (Tarutaru F): idle, engage and melee clips (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Race 6 Tarutaru F (face 1, bare gear) read back as model.race 6 in both clients (game.entity), at 0 yalms in Cirdas Caverns. The mob stands behind the player in the frames, so the comparison rests on the clip trace plus the entity read-back; the Elvaan M body draws alike in both clients. The reference plays the eye3 blink clip on slot 3 (every 2 to 4 s); Kuluu starts no eye3 and runs a third layer on slot 2 (btl2, at*2) that the reference does not. Clips started: at20, at21, btl0, btl1, eye3, at00, at01, ded0, ded1, cor0, cor1 in the reference; at00, at01, at02, btl0, btl1, btl2, at20, at21, at22, at10, at11, at12, ota0, ota1, ded0, ded1, ded2, cor2, cor0, cor1 in Kuluu. The at clip choice is random and not scored.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race skeleton race 6 (Tarutaru F): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 18.4 s after the death clip starts; Kuluu still samples it 38.9 s after, when the trace stopped at 38.9 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Both play ded0 then cor0. Kuluu also starts a short hit clip (ot*) 0.1 s before ded on some legs (unscored). Offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race skeleton race 7 (Mithra): idle, engage and melee clips (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Race 7 Mithra (face 1, bare gear) read back as model.race 7 in both clients (game.entity), at 0 yalms in Cirdas Caverns. The mob stands behind the player in the frames, so the comparison rests on the clip trace plus the entity read-back; the Elvaan M body draws alike in both clients. The reference plays the eye3 blink clip on slot 3 (every 2 to 4 s); Kuluu starts no eye3 and runs a third layer on slot 2 (btl2, at*2) that the reference does not. Clips started: btl0, btl1, at10, at11, eye3, at00, at01, ded0, ded1, cor0, cor1 in the reference; btl0, btl1, btl2, at10, at11, at12, at00, at01, at02, at20, at21, ot00, ot01, ot02, ded0, ded1, ded2, cor0, cor1, cor2 in Kuluu. The at clip choice is random and not scored.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race skeleton race 7 (Mithra): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 18.5 s after the death clip starts; Kuluu still samples it 39.7 s after, when the trace stopped at 39.7 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Both play ded0 then cor0. Kuluu also starts a short hit clip (ot*) 0.1 s before ded on some legs (unscored). Offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race skeleton race 8 (Galka): idle, engage and melee clips (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Race 8 Galka (face 1, bare gear) read back as model.race 8 in both clients (game.entity), at 0 yalms in Cirdas Caverns. The mob stands behind the player in the frames, so the comparison rests on the clip trace plus the entity read-back; the Elvaan M body draws alike in both clients. The reference plays the eye3 blink clip on slot 3 (every 2 to 4 s); Kuluu starts no eye3 and runs a third layer on slot 2 (btl2, at*2) that the reference does not. Clips started: btl0, btl1, at10, at11, at00, at01, eye3, ded0, ded1, cor0, cor1 in the reference; btl0, btl1, btl2, at00, at01, at02, at40, at41, at10, at11, at12, ded0, ded1, ded2, cor0, cor1, cor2 in Kuluu. The at clip choice is random and not scored.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race skeleton race 8 (Galka): death reaction, body removal and nameplate (synmob race look, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/race-skeleton-paired-observations-survey-8d0c-w27-20261208.json | local slot 0 (synthetic provider via synmob --race R, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w27 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 18.2 s after the death clip starts; Kuluu still samples it 39.9 s after, when the trace stopped at 39.9 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Both play ded0 then cor0. Kuluu also starts a short hit clip (ot*) 0.1 s before ded on some legs (unscored). Offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
   }
  ]
 }
