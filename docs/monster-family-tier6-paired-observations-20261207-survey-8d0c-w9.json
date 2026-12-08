@@ -1,0 +1,34 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2",
+  "kuluu-next-w7r7.12"
+ ],
+ "actor": "survey-8d0c-w9",
+ "recorded": "2026-12-07",
+ "label": "synthetic provider via synmob (local slot 1, host JonathaMini8044; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, reference/xi-on-anything root, control port 54479",
+  "kuluu": "copy of target/debug/kuluu (sha256 2a13d95b19b0cf802511e14484bc4f68eb4a13e251216ae5052b083be9026834), saved graphics profile, Compact2 keyboard, key-drive 59479",
+  "accounts": "local slot 1 private logins xsjwref1102 (Shadecheck) and xsjwnat1102 (Shadenative), leased jwref1102 and jwnat1102; trial characters unchanged, local database released to baseline"
+ },
+ "method": "Recipe of survey-131d-w322: synmob --zone 270 --model M --no-restart per model, both clients hop 230 then 270 (a wait of 16 s after !pos before spawn; a shorter wait lost the mob to a late zone reload), !synmob sent on the reference client only (a line sent on both clients spawns two mobs), motion_trace.py on the mob id on both clients, 5 idle captures, setHP(0) by !exec GetMobByID, 13 death captures about 3.5 s apart (pair_drive capture, skew under 0.6 s). Both players at !pos -180 30 -314 270, mob at 0 yalms.",
+ "models": {
+  "wyve 316": "matched model; death differs on body-removal timing (w7r7.12)",
+  "wyve 317": "same",
+  "wyve 319": "same",
+  "bat2 260": "matched, no body drawn in either client"
+ },
+ "unscored": [
+  "Kuluu idl0 0.01 to 0.03 s blip before ded0 (not in the reference)",
+  "random at clip choice",
+  "corpse dissolve not resolved at 3.5 s spacing"
+ ],
+ "notes": [
+  "The reference entity list never held the Synmob in this run (kuluu list did); the mob id came from the Kuluu list and the reference trace read it.",
+  "pair_drive chat sends a GM line on both clients; world commands must use --side ref."
+ ],
+ "frames": "build/survey-8d0c-w9/f/{wyve316,wyve317,wyve319,bat2260} (not committed)",
+ "not_run": "other tier 6 groups outside the w310 to w322 documents; Kuluu Auto-target OFF targeting case; locomotion not captured"
+}

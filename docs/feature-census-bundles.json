@@ -204,7 +204,7 @@
     "kuluu-next-ktv1",
     "kuluu-next-w7r7"
    ],
-   "acceptance_met": null
+   "acceptance_met": "survey-8d0c-w9 2026-12-07: unsampled families paired across idle, locomotion and melee in one local-slot hold by survey-0a90-w21 (docs/world-zones-paired-observations-20261204-survey-0a90-w21.json: 11 families chase-run and arrival melee matched) and survey-0a90-w6 (yagudo); owner Bead kuluu-next-w7r7 commented; the local slot restores its database with a verified checksum at acquire and removes the volume at release (no release checksum step exists for local slots). This hold added wyve 316, 317, 319 and bat2 260 (docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w9.json). Bead stays open."
   },
   "kuluu-next-sgqb": {
    "acceptance": "See the bundle Bead acceptance field.",
