@@ -549,11 +549,11 @@
    "scenario": "Odyssey: purchase and use a Moogle Amplifier and observe reinforcement points from one Gaol foray",
    "basis": "Square Enix May 10, 2021 update, https://forum.square-enix.com/ffxi/threads/58129. Original Rabao zone text fid 6667 identifies the segment exchange and Gaol menus.",
    "existing_row": null,
-   "reachability": "LSB upstream: no Rabao exchange or Gaol provider.",
+   "reachability": "LSB upstream: no Rabao exchange or Gaol provider. The synthetic provider (qm5 overlay) drives the menus, quantity step, status 629 and line 7259; the server-owned purchase reply and foray award are in the residual gap.",
    "owner_bead": "kuluu-next-f6s0.27.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-131d-w326 2026-12-07 j5tt L2 re-run (synthetic provider, local slot 1, qm5 overlay; docs/lock-bundle-j5tt-paired-observations-survey-131d-w326-20261207.json): item-list headers for 1500, 150000 and 0 segments, Enter number with typed 1 and 99, and c2s 0x05B bytes (byte-equal to the reference, quantity in neither) matched. Different: Kuluu draws no Pilgrim Moogle model (needs-fix kuluu-next-f6s0.27.10.3). Earlier: partial: survey-67d9-p37 2026-12-05: Pilgrim Moogle menus (4ce9-w55), Amplifier item help, Use refusal and status 629 icon via !addeffect 629 1 3600 (p37; resolves the w46 addStatusEffectEx setup failure), and Gaol line 7259 (jo28-w35, different) paired; exchange purchase quantity step and a real foray unrun | survey-131d-w244 2026-12-06 record audit: closed bundle kuluu-next-9mxi removed; needs yxn4.7 dropped: opcode 0x71 landed and paired (casket, 45323124) so the Pilgrim Moogle quantity step can run; rerun it on a local server with the 4ce9-w55 overlay. Real foray and Gaol points stay retail-only. | survey-131d-w267 2026-12-06 j5tt L2 (synthetic provider, local slot, qm5 overlay): quantity step paired. Menu, Which item (segments 1500 and 150000), Enter number prompt, typing 1 or 99, Escape cancel and return to the list match. Reference c2s 0x05B bytes captured (one at the list pick); . Unrun: Currencies 2 balance row (kuluu-next-f6s0.27.10.1), purchase settlement, real foray (retail-only). | survey-8d0c-w25 2026-12-08 static audit (docs/odyssey-amplifier-paired-survey-8d0c-w25-20261208.json): no new branch stageable; purchase settlement, amplifier grant and Gaol points need a recorded retail reply; 27.10.3 row matched, 27.10.1 open.",
+   "state": "scored 2026-12-07 survey-131d-w351 (census reconcile): every branch a provider can drive is paired or its row is matched: Pilgrim Moogle menus, item list headers and quantity step (j5tt w267, w326; 4ce9-w55), Pilgrim Moogle model (kuluu-next-f6s0.27.10.3, matched e23aa6be8), Currencies 2 Mog Segment balance (kuluu-next-f6s0.27.10.1 closed; row matched w52), item 6608 help and Use refusal and status 629 icon (p37), Gaol line 7259 (jo28-w35). Purchase settlement and the real Gaol foray reinforcement-point award split to the retail-only residual gap 'Odyssey: Pilgrim Moogle purchase settlement and Gaol foray reinforcement points'. Earlier history: partial: survey-131d-w326 2026-12-07 j5tt L2 re-run (synthetic provider, local slot 1, qm5 overlay; docs/lock-bundle-j5tt-paired-observations-survey-131d-w326-20261207.json): item-list headers for 1500, 150000 and 0 segments, Enter number with typed 1 and 99, and c2s 0x05B bytes (byte-equal to the reference, quantity in neither) matched. Different: Kuluu draws no Pilgrim Moogle model (needs-fix kuluu-next-f6s0.27.10.3). Earlier: partial: survey-67d9-p37 2026-12-05: Pilgrim Moogle menus (4ce9-w55), Amplifier item help, Use refusal and status 629 icon via !addeffect 629 1 3600 (p37; resolves the w46 addStatusEffectEx setup failure), and Gaol line 7259 (jo28-w35, different) paired; exchange purchase quantity step and a real foray unrun | survey-131d-w244 2026-12-06 record audit: closed bundle kuluu-next-9mxi removed; needs yxn4.7 dropped: opcode 0x71 landed and paired (casket, 45323124) so the Pilgrim Moogle quantity step can run; rerun it on a local server with the 4ce9-w55 overlay. Real foray and Gaol points stay retail-only. | survey-131d-w267 2026-12-06 j5tt L2 (synthetic provider, local slot, qm5 overlay): quantity step paired. Menu, Which item (segments 1500 and 150000), Enter number prompt, typing 1 or 99, Escape cancel and return to the list match. Reference c2s 0x05B bytes captured (one at the list pick); . Unrun: Currencies 2 balance row (kuluu-next-f6s0.27.10.1), purchase settlement, real foray (retail-only). | survey-8d0c-w25 2026-12-08 static audit (docs/odyssey-amplifier-paired-survey-8d0c-w25-20261208.json): no new branch stageable; purchase settlement, amplifier grant and Gaol points need a recorded retail reply; 27.10.3 row matched, 27.10.1 open.",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "reachable_on_xi_trial": "no: no Otherworldly Vortex or Pilgrim Moogle actor or script on the trial server (Swirling_Vortex.lua files are Al'Taieu/CoP vortexes, unrelated).",
@@ -575,9 +575,21 @@
     "content: Moogle Amplifier status effect 629: gain line and status icon with countdown",
     "content: Gaol 7259 amplifier line text selected by ZoneSubNo overlay in instance 12900"
    ],
-   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Moogle Amplifier is status effect 629; Rabao event menus fid 6667 12176-12280; RP lines are Sheol zone text (fid 68536/68537), which LSB cannot serve.",
-   "blocker_note": "survey-8d0c 2026-12-08: Currencies 2 row waits on f6s0.27.10.1. Purchase reply (msg 12211) and Gaol reinforcement award need retail server input (LSB lacks item 6608 use, Gaol points): retail-only split candidates.",
-   "needs": "kuluu-next-f6s0.27.10.1"
+   "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Moogle Amplifier is status effect 629; Rabao event menus fid 6667 12176-12280; RP lines are Sheol zone text (fid 68536/68537), which LSB cannot serve."
+  },
+  {
+   "family": "content",
+   "scenario": "Odyssey: Pilgrim Moogle purchase settlement and Gaol foray reinforcement points",
+   "owner_bead": "kuluu-next-f6s0.27.10",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "retail-only",
+   "residual_of": "content: Odyssey: purchase and use a Moogle Amplifier and observe reinforcement points from one Gaol foray",
+   "basis": "Square Enix May 10, 2021 update, https://forum.square-enix.com/ffxi/threads/58129. Original Rabao zone text fid 6667 identifies the segment exchange and Gaol menus.",
+   "evidence": "docs/odyssey-amplifier-paired-survey-8d0c-w25-20261208.json: c2s 0x05B bytes are byte-equal and carry no quantity; the qm5 overlay has no purchase reply. LSB item_usable has item 6608 as a TODO and no script awards Gaol points.",
+   "scorecard_rows": [],
+   "reason": "Unknown input: the server reply to the Pilgrim Moogle exchange (Mog Segment balance change, Moogle Amplifier grant, system message 12211 or the success line) and the Gaol foray reinforcement-point award sequence with Amplifier doubling. A synthetic packet would invent unobserved bytes, so no synthetic provider can stand in. A retail capture of one amplifier purchase and one Gaol foray end would supply it. Reopen when the capture exists.",
+   "reachability": "retail-only: LSB has no Rabao exchange, Amplifier use or Gaol points."
   },
   {
    "family": "content",

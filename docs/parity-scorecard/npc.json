@@ -3293,6 +3293,16 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "With the server's reply to each event 823 update late by 8 s, the reference waited through eight consecutive updates (options 244, 208, 504, 246 and repeats) and played the scene to the trainer menu. Kuluu cancels the event after the 5 s wall-clock TAG_ACK_GRACE ('Cutscene error: event 823 ... stalled at 0x43 ... server did not answer; cancelled') at the first delayed update with 8 s, and also with a 3 s server delay at host load 21 (client wait about 5 s with queueing). Earlier stalls under load (w6, w15) fit this cause. Same wait owns kuluu-next-yxn4.58 (Shami's Coffer 451, droplet 9100)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event dialogue message lines (event VM text ops, bare !cs): chat log mode and 'Speaker : ' prefix (zone 284 event 7 Andreine, zone 237 event 923 Ferghus) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.19",
+   "evidence": "docs/event-dialogue-speaker-prefix-paired-survey-131d-w347-20261208.json; docs/trial-goldens/event-dialogue-speaker-prefix-ferghus-w347.json; ref pin 4cb22de1 baseline, game 30261102_0 (build/reference-november); Kuluu target/debug/kuluu --menu-profile baseline; local lock server slot 1 (synthetic provider, not LSB-produced behaviour); Surveyfour/Surveyfoun; survey-131d-w347 2026-12-08",
+   "reason_class": "needs-fix",
+   "reason": "Zone 284 event 7: reference prints each of the 9 lines as 'Andreine : <text>' in modes 150 (once, with a trailing '1' terminator char) and 152 (twice); Kuluu prints the bare text once in mode 9 (Say). Text, order and player-name substitution match. Zone 237 event 923 shows the same on 'Ferghus : ...', so the prefix applies to event lines in general. Fix: prefix the speaker name and use the reference event message modes. Owner: kuluu-session event_dialog.rs speaker_name path.",
+   "identity": "november"
   }
  ]
 }

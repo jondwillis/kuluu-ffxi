@@ -1,0 +1,30 @@
+{
+ "schema": "kuluu.paired-observation/1",
+ "actor": "survey-131d-w347",
+ "date": "2026-12-08",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de1, baseline profile, game 30261102_0 (build/reference-november)",
+  "kuluu": "target/debug/kuluu, --menu-profile baseline",
+  "server": "local ephemeral slot 1; Surveyfour (reference), Surveyfoun (Kuluu)"
+ },
+ "method": "!zone Z, settle 15 s, bare !cs EV, Enter about every 2.5 s. Reference chat read through pair_drive state --scene (control chat_log). Kuluu read through key-drive chat_log (chat_sources holds linkshell data only and has no event lines).",
+ "scenarios": [
+  {
+   "zone_event": "284 event 7 (Andreine)",
+   "reference": "Nine lines, each 'Andreine : <text>': mode 150 once (text ends in a '1' terminator char) then mode 152 twice. Player name substituted (Surveyfour).",
+   "kuluu": "Same nine texts, same order, no prefix, mode 9 (Say), one line each.",
+   "result": "different"
+  },
+  {
+   "zone_event": "237 event 923 (Ferghus)",
+   "reference": "'Ferghus : I heard a thief was caught. ...': mode 150 then 152 twice.",
+   "kuluu": "Same text without 'Ferghus : ', mode 9, one line.",
+   "result": "different"
+  }
+ ],
+ "conclusion": "The speaker prefix applies to every event message line checked, not only zone 284. Kuluu also differs in mode (9 against 150/152) and line count (1 against 3). The reference name is drawn in the chat log; the dialogue box itself was not captured.",
+ "golden": "docs/trial-goldens/event-dialogue-speaker-prefix-ferghus-w347.json (indices are positions in the last-50 window at record time: ref chat[45]/[46], Kuluu chat[-1])",
+ "caveat": "Enter after the scene produced '/tell' and 'Target out of range.' noise in the reference log; ignore those lines.",
+ "scratch": "build/survey-131d-w347/ (not committed)"
+}

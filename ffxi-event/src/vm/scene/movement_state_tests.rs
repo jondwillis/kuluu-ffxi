@@ -112,7 +112,9 @@ fn resumed_player_goal_uses_the_latest_actor_transform_and_speed() {
         .take_scene_actions()
         .into_iter()
         .filter_map(|action| match action {
-            SceneAction::PlayerPosition(position) => Some(position.x),
+            SceneAction::PlayerPosition(position) | SceneAction::PlayerSnap(position) => {
+                Some(position.x)
+            }
             _ => None,
         })
         .collect();
