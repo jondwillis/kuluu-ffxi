@@ -1,0 +1,749 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.33",
+  "kuluu-next-w7r7.34",
+  "kuluu-next-w7r7.39"
+ ],
+ "actor": "survey-8d0c-w10",
+ "recorded": "2026-12-07",
+ "label": "synthetic provider via synmob (local slot 1, host JonathaMini8044; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, reference/xi-on-anything root, control port 54480",
+  "kuluu": "copy of target/debug/kuluu (sha256 2a13d95b19b0cf802511e14484bc4f68eb4a13e251216ae5052b083be9026834), saved graphics profile, Compact2 keyboard, key-drive 59481",
+  "accounts": "local slot 1 private logins xsjwref1102 (Shadecheck) and xsjwnat1102 (Shadenative), leased jwref1102 and jwnat1102; local database released to baseline"
+ },
+ "method": "Recipe of survey-8d0c-w9: synmob --zone 270 --model M --no-restart per model, both clients hop 230 then 270, !pos -180 30 -314 270, a 16 s wait, then !synmob on the reference client only; the mob id is the newest Synmob id on the Kuluu entity list (the reference list was empty); motion_trace.py on that id on both clients; 5 idle captures, setHP(0) by !exec GetMobByID, 13 death captures about 3.5 s apart. Locomotion legs predicted the next dynamic id (it increments by one per !synmob) and installed both traces before !synmob. Lessons: a !synmob off leaves ghost mob entities on both clients, and an earlier mob id fails GetMobByID; hop zones before every spawn, never send !synmob off, and take the newest id.",
+ "models": {
+  "evil 450": {
+   "group": 177,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "ded5"
+   ],
+   "kuluu_clips": [
+    "idl0",
+    "btl0",
+    "ded5",
+    "cor5"
+   ],
+   "ref_actor_last_present_s_after_death": 21.7,
+   "kuluu_actor_present_s_after_death": 39.8,
+   "kuluu_trace_span_s": 39.8
+  },
+  "evil 459": {
+   "group": 177,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "ded5"
+   ],
+   "kuluu_clips": [
+    "idl0",
+    "btl0",
+    "ded5",
+    "cor5"
+   ],
+   "ref_actor_last_present_s_after_death": 20.8,
+   "kuluu_actor_present_s_after_death": 43.6,
+   "kuluu_trace_span_s": 43.6
+  },
+  "buta 1357": {
+   "group": 347,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "at10",
+    "at00",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at10",
+    "btl0",
+    "at00",
+    "at20",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 22.2,
+   "kuluu_actor_present_s_after_death": 43.9,
+   "kuluu_trace_span_s": 43.9
+  },
+  "gob_ 497": {
+   "group": 180,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "at10",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at20",
+    "btl0",
+    "at10",
+    "at00",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 21.8,
+   "kuluu_actor_present_s_after_death": 43.7,
+   "kuluu_trace_span_s": 43.7
+  },
+  "gob_ 505": {
+   "group": 181,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "at00",
+    "at20",
+    "at10",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "btl0",
+    "at20",
+    "at10",
+    "at00",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 21.0,
+   "kuluu_actor_present_s_after_death": 45.4,
+   "kuluu_trace_span_s": 45.4
+  },
+  "kaka 430": {
+   "group": 172,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "at20",
+    "at10",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at10",
+    "btl0",
+    "at00",
+    "at20",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 18.4,
+   "kuluu_actor_present_s_after_death": 40.9,
+   "kuluu_trace_span_s": 40.9
+  },
+  "mame 301": {
+   "group": 23,
+   "model_row": "matched",
+   "ref_clips": [
+    "at00",
+    "btl0",
+    "at20",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at10",
+    "btl0",
+    "at00",
+    "at20",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 18.3,
+   "kuluu_actor_present_s_after_death": 31.9,
+   "kuluu_trace_span_s": 31.9
+  },
+  "skel 569": {
+   "group": 188,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "at10",
+    "at20",
+    "at00",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at10",
+    "btl0",
+    "at00",
+    "at20",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 22.6,
+   "kuluu_actor_present_s_after_death": 44.5,
+   "kuluu_trace_span_s": 44.5
+  },
+  "demo 698": {
+   "group": 201,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "at00",
+    "at20",
+    "at10",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at20",
+    "btl0",
+    "at10",
+    "at00",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 19.5,
+   "kuluu_actor_present_s_after_death": 45.5,
+   "kuluu_trace_span_s": 45.5
+  },
+  "demo 745": {
+   "group": 212,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "at10",
+    "at20",
+    "at00",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "btl0",
+    "at10",
+    "at00",
+    "at20",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 22.9,
+   "kuluu_actor_present_s_after_death": 45.8,
+   "kuluu_trace_span_s": 45.8
+  },
+  "tonb 1177": {
+   "group": 306,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "at10",
+    "at20",
+    "at00",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at00",
+    "btl0",
+    "at20",
+    "at10",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 22.1,
+   "kuluu_actor_present_s_after_death": 43.8,
+   "kuluu_trace_span_s": 43.8
+  },
+  "tonb 1239": {
+   "group": 310,
+   "model_row": "matched",
+   "ref_clips": [
+    "at10",
+    "btl0",
+    "at20",
+    "at00",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at10",
+    "btl0",
+    "at00",
+    "at20",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 19.4,
+   "kuluu_actor_present_s_after_death": 40.9,
+   "kuluu_trace_span_s": 40.9
+  },
+  "saha 1301": {
+   "group": 332,
+   "model_row": "matched",
+   "ref_clips": [
+    "at20",
+    "btl0",
+    "at00",
+    "at10",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at20",
+    "btl0",
+    "at10",
+    "at00",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 18.1,
+   "kuluu_actor_present_s_after_death": 38.9,
+   "kuluu_trace_span_s": 38.9
+  },
+  "kumo 1353": {
+   "group": 345,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "at20",
+    "at10",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "btl0",
+    "at10",
+    "at00",
+    "at20",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 19.3,
+   "kuluu_actor_present_s_after_death": 40.2,
+   "kuluu_trace_span_s": 40.2
+  },
+  "kiri 1365": {
+   "group": 351,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "at00",
+    "at20",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at00",
+    "btl0",
+    "at20",
+    "at10",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 18.6,
+   "kuluu_actor_present_s_after_death": 32.5,
+   "kuluu_trace_span_s": 32.5
+  },
+  "baha 1074": {
+   "group": 286,
+   "model_row": "different",
+   "ref_clips": [
+    "gh00",
+    "gh10"
+   ],
+   "kuluu_clips": [
+    "idl0",
+    "gh00",
+    "gh10"
+   ],
+   "ref_actor_last_present_s_after_death": 30.1,
+   "kuluu_actor_present_s_after_death": 42.9,
+   "kuluu_trace_span_s": 42.9
+  },
+  "baha 1307": {
+   "group": 333,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "at10",
+    "at00",
+    "idl0"
+   ],
+   "kuluu_clips": [
+    "at10",
+    "btl0",
+    "at30",
+    "at50",
+    "idl0"
+   ],
+   "ref_actor_last_present_s_after_death": 28.9,
+   "kuluu_actor_present_s_after_death": 42.8,
+   "kuluu_trace_span_s": 42.8
+  },
+  "ork 1011": {
+   "group": 197,
+   "model_row": "matched",
+   "ref_clips": [
+    "at00",
+    "btl0",
+    "at10",
+    "at20",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at00",
+    "btl0",
+    "at20",
+    "at10",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 18.8,
+   "kuluu_actor_present_s_after_death": 34.1,
+   "kuluu_trace_span_s": 34.1
+  },
+  "trol 1680": {
+   "group": 416,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0"
+   ],
+   "kuluu_clips": [
+    "btl0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 30.5,
+   "kuluu_actor_present_s_after_death": 51.1,
+   "kuluu_trace_span_s": 51.1
+  },
+  "trol 1705": {
+   "group": 417,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "at20",
+    "at00",
+    "at10",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "btl0",
+    "at00",
+    "at20",
+    "at10",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 18.2,
+   "kuluu_actor_present_s_after_death": 36.0,
+   "kuluu_trace_span_s": 36.0
+  },
+  "imp 1726": {
+   "group": 422,
+   "model_row": "matched",
+   "ref_clips": [
+    "at10",
+    "btl0",
+    "at00",
+    "at20",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at00",
+    "btl0",
+    "at20",
+    "at10",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 18.5,
+   "kuluu_actor_present_s_after_death": 36.7,
+   "kuluu_trace_span_s": 36.7
+  },
+  "blac 1799": {
+   "group": 436,
+   "model_row": "matched",
+   "ref_clips": [
+    "at00",
+    "btl0",
+    "at10",
+    "de00",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at10",
+    "btl0",
+    "idl0",
+    "de00",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 18.8,
+   "kuluu_actor_present_s_after_death": 35.2,
+   "kuluu_trace_span_s": 35.2
+  },
+  "hydr 1796": {
+   "group": 435,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "at10",
+    "at00",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at60",
+    "btl0",
+    "at10",
+    "at30",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 18.6,
+   "kuluu_actor_present_s_after_death": 31.8,
+   "kuluu_trace_span_s": 31.8
+  },
+  "chim 1805": {
+   "group": 438,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "at10",
+    "btl1",
+    "ded0",
+    "ded1",
+    "cor0",
+    "cor1"
+   ],
+   "kuluu_clips": [
+    "at40",
+    "btl1",
+    "btl0",
+    "at60",
+    "at10",
+    "idl0",
+    "idl1",
+    "ded0",
+    "ded1",
+    "cor0",
+    "cor1"
+   ],
+   "ref_actor_last_present_s_after_death": 18.4,
+   "kuluu_actor_present_s_after_death": 31.6,
+   "kuluu_trace_span_s": 31.6
+  },
+  "skul 1841": {
+   "group": 451,
+   "model_row": "matched",
+   "ref_clips": [
+    "at10",
+    "btl0",
+    "at00",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at00",
+    "btl0",
+    "at20",
+    "at10",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 18.3,
+   "kuluu_actor_present_s_after_death": 32.1,
+   "kuluu_trace_span_s": 32.1
+  },
+  "garg 2147": {
+   "group": 491,
+   "model_row": "different",
+   "ref_clips": [
+    "btl0",
+    "at10",
+    "at20",
+    "dd00",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "btl0",
+    "at00",
+    "at20",
+    "at10",
+    "dd00",
+    "cor0"
+   ],
+   "ref_actor_last_present_s_after_death": 18.2,
+   "kuluu_actor_present_s_after_death": 32.1,
+   "kuluu_trace_span_s": 32.1
+  },
+  "buta 1357 locomotion": {
+   "ref": [
+    [
+     "wlk0",
+     0.0
+    ],
+    [
+     "wlk0",
+     0.03
+    ],
+    [
+     "run0",
+     0.07
+    ],
+    [
+     "wlk0",
+     0.37
+    ],
+    [
+     "btl0",
+     0.54
+    ],
+    [
+     "at10",
+     1.85
+    ],
+    [
+     "btl0",
+     5.28
+    ],
+    [
+     "at20",
+     5.97
+    ]
+   ],
+   "kul": [
+    [
+     "btl0",
+     0.0
+    ],
+    [
+     "idl0",
+     0.4
+    ],
+    [
+     "run0",
+     0.47
+    ],
+    [
+     "wlk0",
+     0.79
+    ],
+    [
+     "btl0",
+     0.9
+    ],
+    [
+     "at10",
+     2.8
+    ],
+    [
+     "btl0",
+     6.13
+    ],
+    [
+     "at00",
+     6.78
+    ]
+   ]
+  },
+  "ork 1011 locomotion": {
+   "ref": [
+    [
+     "wlk0",
+     0.0
+    ],
+    [
+     "wlk0",
+     0.03
+    ],
+    [
+     "run0",
+     0.07
+    ],
+    [
+     "wlk0",
+     0.38
+    ],
+    [
+     "btl0",
+     0.55
+    ],
+    [
+     "at10",
+     1.92
+    ],
+    [
+     "btl0",
+     3.3
+    ],
+    [
+     "at20",
+     5.99
+    ]
+   ],
+   "kul": [
+    [
+     "cor0",
+     0.0
+    ],
+    [
+     "btl0",
+     0.33
+    ],
+    [
+     "idl0",
+     0.74
+    ],
+    [
+     "run0",
+     0.81
+    ],
+    [
+     "wlk0",
+     1.16
+    ],
+    [
+     "btl0",
+     1.68
+    ],
+    [
+     "at00",
+     3.15
+    ],
+    [
+     "btl0",
+     4.46
+    ]
+   ]
+  }
+ },
+ "rows_added": 53,
+ "unscored": [
+  "Kuluu idl0 0.01 to 0.7 s before the first clip or ded0 (not in the reference)",
+  "random at clip choice",
+  "small mobs (evil, gob_, kaka, mame, tonb, imp, skul) sit behind the player in both views so those rows rest on visible fragments and clip sets",
+  "Kuluu camera sits closer than the reference camera in every frame (presentation)",
+  "blac 1799 red particle burst in one Kuluu idle frame; gargouille 2147 starburst is scored"
+ ],
+ "not_run": "tier 6 groups e_de 39 (67, 833), m_po 163 and 164 (412 to 415), beel 182 (516, 2930), hari 248 (828, 829), dino 344 (1352, 2927), shel 349 (1361, 1362), shad 167 (2940, 3604), the player-race and NPC skeleton groups, the unlisted models of the groups run here (for example evil 450 siblings, gob_ 181, ork, tonb, saha, skel, mame), and locomotion beyond buta 1357 and ork 1011",
+ "frames": "build/survey-8d0c-w10/f/<symbol><model> (not committed)"
+}

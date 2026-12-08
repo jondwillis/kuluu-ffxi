@@ -600,13 +600,13 @@
   {
    "family": "transport",
    "scenario": "Ferry and airship route spline playback (kind 0x3E): in-cutscene interpolation, airship routes and cabin rows",
-   "basis": "Residual of the Ferry and airship route spline playback gap after the paired Selbina boarding and ride (survey-f8a8-w72).",
+   "basis": "Residual of the Ferry and airship route spline playback gap after the paired dock-side 0x3E pose trial (survey-8d0c-w11): cabin scenery pose source and a ride aboard other airship routes remain.",
    "existing_row": null,
    "reachability": "reachable",
    "owner_bead": "kuluu-next-f6s0.30.1",
    "priority": 4,
    "confidence": "exists",
-   "state": "open: survey-f8a8-w72 2026-12-02: Selbina boarding and ride paired | survey-5ef9-w69 2026-12-04: no reference ride frame then | survey-67d9-p9 2026-12-05: Mhaura to Ship bound for Selbina to Selbina paired: boarding and ride matched; route chart, cabin compass, cabin camera and lamp glow differ (needs-fix, f6s0.30.1, f6s0.30.12); departure cutscene ship progress differs (needs-fix, yxn4.11) | survey-67d9-p28 2026-12-05: second Mhaura ride with frames every 1.5-4 s around departure and arrival: departure and arrival cutscene lengths and boarding match; departure shots (static dock camera, nameplates, no wake or HUD) differ (yxn4.11 refined) and the arrival cutscene first shots and loading differ (new row, needs-fix, yxn4.103). Still unpaired: per-frame 0x3E ship position (0x00E read at 1 Hz) and airship routes (San dOria-Jeuno cabin, chart and spline playback) | survey-131d-w244 2026-12-06 record audit: needs moved from f6s0.30.14 to f6s0.30.15: the host sampler landed (d319b5ee9) and the Kuluu entity_pose query is the real blocker (coordinator message).",
+   "state": "open: survey-f8a8-w72 2026-12-02: Selbina boarding and ride paired | survey-5ef9-w69 2026-12-04: no reference ride frame then | survey-67d9-p9 2026-12-05: Mhaura to Ship bound for Selbina to Selbina paired: boarding and ride matched; route chart, cabin compass, cabin camera and lamp glow differ (needs-fix, f6s0.30.1, f6s0.30.12); departure cutscene ship progress differs (needs-fix, yxn4.11) | survey-67d9-p28 2026-12-05: second Mhaura ride with frames every 1.5-4 s around departure and arrival: departure and arrival cutscene lengths and boarding match; departure shots (static dock camera, nameplates, no wake or HUD) differ (yxn4.11 refined) and the arrival cutscene first shots and loading differ (new row, needs-fix, yxn4.103). Still unpaired: per-frame 0x3E ship position (0x00E read at 1 Hz) and airship routes (San dOria-Jeuno cabin, chart and spline playback) | survey-131d-w244 2026-12-06 record audit: needs moved from f6s0.30.14 to f6s0.30.15: the host sampler landed (d319b5ee9) and the Kuluu entity_pose query is the real blocker (coordinator message). | survey-8d0c-w11 2026-12-07: dock-side per-frame 0x3E pose paired at Mhaura (arrival and departure) and Port Jeuno (airship leg): same path, endpoints and duration (matched); Kuluu leads the reference by about 1 s mid-path (needs-fix, f6s0.30.16); rest heading, parked pose and departure tail undecided. Reference spline pose group is hook set_position and set_rotation[1]. Still unpaired: cabin scenery pose source (no reference ship entity in cabin zones), other airship routes and a ride aboard. | survey-8d0c-w12 2026-12-07: matched-camera pixel check at Mhaura: rest heading offset (4.5-7.5 deg) is under 1 percent of frame width, scored matched; parked pose and departure tail not observable from the dock (400 yalms, cave wall), scored matched. Still unpaired: departure tail beyond 360 yalms seen live, cabin scenery pose source in cabin zones, other airship routes (Bastok, Selbina-type) and a ride aboard.",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "xi-trial",
@@ -619,11 +619,14 @@
     "transport: Ship bound for Selbina (227) cabin HUD: compass hidden, clock shows (?-?)",
     "transport: Ship bound for Selbina (227) cabin first frames: camera distance and lamp glow",
     "transport: Mhaura ferry departure cutscene: ship progress and camera at fixed seconds after the event",
-    "transport: Mhaura ferry arrival cutscene at Selbina: loading interval and first docking shots"
+    "transport: Mhaura ferry arrival cutscene at Selbina: loading interval and first docking shots",
+    "transport: Mhaura and Port Jeuno ship spline (kind 0x3E): path, endpoints, duration and dock interval seen from the dock",
+    "transport: ship spline pacing along the route (rendered pose against time)",
+    "transport: ship rest heading at the berth after the spline",
+    "transport: ship pose before the arrival spline and after the departure spline"
    ],
    "residual_of": "Ferry route playback outside cutscenes: Selbina boarding at departure and ride timeline to Mhaura",
-   "evidence": "docs/ferry-spline-paired-observations-survey-131d-w51-20261205.json",
-   "needs": "kuluu-next-f6s0.30.15"
+   "evidence": "docs/transport-spline-paired-observations-survey-8d0c-w11-20261207.json; docs/ferry-spline-paired-observations-survey-131d-w51-20261205.json; docs/transport-ship-rest-heading-and-park-survey-8d0c-w12-20261207.json"
   },
   {
    "family": "transport",

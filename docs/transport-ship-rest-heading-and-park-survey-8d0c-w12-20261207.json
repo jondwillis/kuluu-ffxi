@@ -1,0 +1,22 @@
+{
+ "survey": "survey-8d0c-w12",
+ "date": "2026-12-07",
+ "bead": "kuluu-next-f6s0.30.1",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, control port 54530, Surveyfour charid 15",
+  "kuluu": "target/debug/kuluu at main c16ab5c5, key-drive 59630, Surveyfoun charid 16",
+  "server": "shared xi-trial, natural clock, dock-side only, no state change",
+  "host": "load 10 to 14 on 8 CPUs"
+ },
+ "method": "Both characters at Mhaura (249) via !pos. camera_view.py set matching pitch and look rotation on both clients; pair_drive capture for paired frames. Raw frames in build/survey-8d0c-w12/cap (untracked).",
+ "rest_heading": {
+  "setup": "Ship docked at (-0.5,-8.4). Frame c: player at (0,-30), look-rot 192 (toward the hull), pitch -0.08 reference, -0.10 Kuluu. Frame d: player at (-60,-8.4), look-rot 0, stern-on view down the hull axis, 52 yalms from the ship.",
+  "result": "Same hull, same deck rails, grilles, gangway and superstructure order in both. Frame c horizontal features sit within the global scale difference of the two cameras (about 0.91 horizontally, the same for background cliffs). Frame d: mast centre x 690 (reference) and 688 (Kuluu), superstructure base centre 698 and 707, so the relative offset is about 11 px of 1280, under 1 percent of frame width, no visible gap or clipping against the dock. A 4.5 degree yaw at 52 yalms predicts up to about 18 px for a feature 10 yalms along the hull.",
+  "decision": "matched: the rendered 4.5 to 7.5 degree rest-yaw offset is not distinguishable at normal viewing distance; layout and orientation within the 0.9 tolerance."
+ },
+ "parked_pose": {
+  "result": "Reference holds the server pose (-391,-205) before arrival; Kuluu parks at (403.1,-201.8) after departure. At that point both are 400 yalms from the dock. Kuluu frame e (player (0,-30), look toward the parked bearing, pitch 0): only cliff and cave wall, no ship; the reference frame toward its parked bearing shows the cave wall too. The departure tail (reference hook pose ends at (358.9,-133.6) at 39.5 s, Kuluu runs on 2.5 s to (403.1,-201.8)) is the last 80 yalms at 360 to 440 yalms range, a ship about 5 degrees wide.",
+  "decision": "matched as not observable from the dock: neither parked pose is on screen. The departure tail beyond 360 yalms was not seen through the cave mouth in a live departure; still unpaired."
+ },
+ "note": "A Kuluu key-drive query client (transport_pose_sampler) held on the port blocks camera_view and capture; kill the sampler first."
+}
