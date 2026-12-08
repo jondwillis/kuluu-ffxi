@@ -1,0 +1,35 @@
+{
+ "schema": "kuluu.paired-observation/1",
+ "actor": "survey-131d-w341",
+ "date": "2026-12-08",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "pin 4cb22de, baseline profile, game 30261102_0, --accept-agreement",
+  "kuluu": "target/debug/kuluu (workspace build 2026-12-07 18:51), baseline menu profile",
+  "server": "local ephemeral lock-server slot 1 (released afterwards)",
+  "characters": "Surveythrr (reference, control port 54341) and Surveythrn (Kuluu)"
+ },
+ "scenarios": [
+  {
+   "opcodes": "0xD3, 0x2F (gap npc: event actor motion and orientation setters)",
+   "zone_event": "zone 273 Woh Gates, bare !cs 7 after a fresh login and a 12 s settle",
+   "reference": "Starts. Arciela and Darrcuiln dialogue to 'Quickly, before we lose him!'; Arciela visible at +3 s, tiger close-up at about +10 s, camera returns. Actor slots do not appear in the reference entity list.",
+   "kuluu": "Starts and prints the same lines, about 20 s behind. Camera never cuts. Entities Dummy, Arciela, Darrcuiln and one unnamed actor are listed at (0,0); none is drawn.",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.67.17",
+   "note": "Neither 0xD3 nor 0x2F is isolated by the frames. No golden recorded: the reference entity list omits event actors, so no shared path holds the difference."
+  },
+  {
+   "opcodes": "0xD8",
+   "zone_event": "zone 244 Upper Jeuno, bare !cs 10235 (sole 0x10f4104), run right after the 273 event in the same session",
+   "reference": "Prints 'x=0 y=0 z=0' and opens an 'Enter number:' prompt (menu passinpu). Digits, Enter and Escape do not close it.",
+   "kuluu": "Same chat line and an 'Enter number:' prompt that digits, Enter and Escape do not close.",
+   "result": "unverified",
+   "note": "Fixture failure: bare !cs 10235 stops at a number prompt before ops 18-20, so 0xD8 is never reached. The event needs a valid number or the event parameters from the runsheet (!cs 10235 0 0 0 64 128 192). Both clients agree on the prompt. Run stopped here per the worker brief."
+  }
+ ],
+ "not_run": "0xAE subs 1, 3 to 8 (zones 237, 50, 284, 290). The run stopped at the 0xD8 fixture failure.",
+ "cleanup": "Reference needed a forced stop (reference_stop.py SIGTERM after 90 s; local server slot reset on release). Kuluu stopped by PID."
+}
