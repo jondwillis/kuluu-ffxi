@@ -1,0 +1,14 @@
+{
+ "name": "w370-invite-during-event-ref",
+ "specs": [
+  "menu"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "menu value observed at step 69 of the same run; step 85 overwrote it with the post-event value",
+ "recorded_at": 1796727635,
+ "ref": {
+  "menu": "rem4li2"
+ },
+ "ref_missing": []
+}

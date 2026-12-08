@@ -31026,6 +31026,102 @@
       },
       "limits": "Window dates and the campaign setting are bypassed. Prize lists come from the image data table, not retail.",
       "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "unsent-s2c-0x054-timer-slot1",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "world-render: Unsent s2c 0x054, 0x064 and 0x10F (synthetic provider) change nothing visible in the reference"
+      ],
+      "owner_bead": "kuluu-next-f6s0.66.7",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x054",
+        "name": "unidentified (0x054)",
+        "size": 12,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u32",
+            "name": "timer_value",
+            "value": 600
+          },
+          {
+            "offset": 8,
+            "type": "u8",
+            "name": "slot (low 3 bits select a table slot)",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "Field layout: static read of the pinned reference build (evidence only) recorded in docs/census/packet-handlers.json and kuluu-next-f6s0.66.7. LSB never sends this id.",
+      "values_note": "u32 at +4 is stored in the table slot named by byte +8 & 7 and sets a timer; the value 600 is arbitrary.",
+      "limits": "No reader of the stored value was found; the trial only observes visible effects and crashes.",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "unsent-s2c-0x064-chunk",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "world-render: Unsent s2c 0x054, 0x064 and 0x10F (synthetic provider) change nothing visible in the reference"
+      ],
+      "owner_bead": "kuluu-next-f6s0.66.7",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x064",
+        "name": "unidentified (0x064)",
+        "size": 64,
+        "fields": [
+          {
+            "offset": 8,
+            "type": "bytes",
+            "name": "chunk (50 bytes copied to a player buffer)",
+            "value": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+          },
+          {
+            "offset": 62,
+            "type": "u8",
+            "name": "stored byte (+0x3e)",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "Field layout: static read of the pinned reference build (evidence only) recorded in docs/census/packet-handlers.json and kuluu-next-f6s0.66.7. LSB never sends this id.",
+      "values_note": "The 50-byte chunk at +8 is a repeated 0xA5 marker so a copy is recognisable; byte +0x3e is 1.",
+      "limits": "Its request path (c2s 0x08C) has no callers; the trial observes visible effects and crashes only.",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
+    },
+    {
+      "id": "unsent-s2c-0x10f-callback-arg",
+      "kind": "packet-injection",
+      "census_gaps": [
+        "world-render: Unsent s2c 0x054, 0x064 and 0x10F (synthetic provider) change nothing visible in the reference"
+      ],
+      "owner_bead": "kuluu-next-f6s0.66.7",
+      "packet": {
+        "direction": "s2c",
+        "opcode": "0x10F",
+        "name": "unidentified (0x10F)",
+        "size": 8,
+        "fields": [
+          {
+            "offset": 4,
+            "type": "u8",
+            "name": "callback argument",
+            "value": 1
+          }
+        ]
+      },
+      "layout_source": "Field layout: static read of the pinned reference build (evidence only) recorded in docs/census/packet-handlers.json and kuluu-next-f6s0.66.7. LSB never sends this id.",
+      "values_note": "Byte +4 is passed to a stored callback only when a pending flag is set; the value 1 is arbitrary.",
+      "limits": "The arming path has no callers, so the pending flag is expected to be clear and the packet to do nothing.",
+      "trials": [],
+      "lock_bundle": "",
+      "provenance": "synthetic provider (not LSB-produced behaviour)"
     }
   ],
   "gaps": [

@@ -937,11 +937,17 @@
    "owner_bead": "kuluu-next-f6s0.72.18",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "state": "scored 2026-12-08 survey-131d-w371: tell over a half-typed draft and tell or party lines in the full-screen log paired on local LSB slot 0 (peer lines from printToPlayer, roles crossed); draft kept, lines placed above the entry or appended at the bottom, cursor kept, all matched. Ctrl+R pre-fill after the tell stays with the existing missing rows (kuluu-next-6vlq).",
    "basis": "Tell rows cover sending, Ctrl+R and the held-line panel with the chat line closed.",
    "reachability": "Reachable now: two slots on the local LSB server.",
-   "scorecard_rows": [],
-   "related_rows": [],
+   "scorecard_rows": [
+    "chat: Interaction pair: a tell received while the chat line holds a draft keeps the draft and prints the line above the entry (printToPlayer 0x017, not a real peer)",
+    "chat: Interaction pair: tell and party lines arriving while the full-screen log is open keep the log open, append at the bottom and keep the line cursor (printToPlayer 0x017, not a real peer)"
+   ],
+   "related_rows": [
+    "chat: Ctrl+R pre-fills a Tell draft with the last incoming sender",
+    "chat: Ctrl+R Tell draft sends to the last sender"
+   ],
    "evidence": "docs/census/interaction-pairs.md",
    "triage": {
     "fixture_group": "interaction-pairs",

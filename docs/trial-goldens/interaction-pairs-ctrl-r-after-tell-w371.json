@@ -1,0 +1,14 @@
+{
+ "name": "interaction-pairs-ctrl-r-after-tell-w371",
+ "specs": [
+  "chat_input"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796727574,
+ "ref": {
+  "chat_input": "/tell Bsender "
+ },
+ "ref_missing": []
+}

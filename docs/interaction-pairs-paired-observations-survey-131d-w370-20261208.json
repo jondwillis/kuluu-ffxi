@@ -1,0 +1,57 @@
+{
+ "run": "survey-131d-w370",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.72.17",
+ "label": "synthetic provider (not LSB-produced behaviour): GM lines (!cs 862, !exec player:setHP(0), !setweather, !raise, /pcmd add) staged state",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "ephemeral local server slot 2, released",
+  "pair": "Surveyref charid 9 (reference), Surveynat charid 10 (Kuluu), local logins xssvref1111 and xssvnat1111",
+  "reference": "4cb22de1 baseline, game 30261102_0, 1280x720",
+  "kuluu": "baseline menu profile, saved graphics profile, 1280x720 requested",
+  "timing": "indicative; one run per side",
+  "scratch": "build/survey-131d-w370/ (s.jsonl script, run.out, frames/)"
+ },
+ "script": "build/survey-131d-w370/s.jsonl, 91 steps, one pair_drive.py script run, exit 0",
+ "fixture": "Zone 231, !cs 862 Explorer Moogle: one dialogue page then the choice 'Teleport to where?'. No teleport row was picked. Level 99 characters.",
+ "ko": {
+  "reference": "setHP(0) on the first page: menu stays rem4li2, player.status stays 0, the character stands, log prints 'falls to the ground.'; the choice menu appears after Enter and the event runs on. After the last Enter status becomes 3, the character lies down and the K.O. help bar and 'Back to Home Point' window open. K.O. window timing: after event end.",
+  "kuluu": "setHP(0): input_mode stays dialog, player.status 3 and the fallen pose show at once and the 'Back to Home Point' window is drawn over the dialogue page; the event pages still advance and the K.O. help bar shows after the event.",
+  "frames": [
+   "build/survey-131d-w370/frames/KOr1-during_ref.png",
+   "build/survey-131d-w370/frames/KOk1-during_kuluu.png",
+   "build/survey-131d-w370/frames/KOr2-after_ref.png",
+   "build/survey-131d-w370/frames/KOk2-after_kuluu.png"
+  ],
+  "golden": "docs/trial-goldens/w370-ko-during-event-ref.json",
+  "verdict": "different, needs-fix, kuluu-next-f6s0.72.21"
+ },
+ "weather": {
+  "reference": "!setweather 13 mid-event: log 'Set weather to BLIZZARDS.' prints, event stays on the page (menu rem4li2), no clock or weather HUD chip during the event; after the event the clock and a weather icon (no text) appear. Sky change not visible (night, walled garden).",
+  "kuluu": "Same: SystemMessage line 'Set weather to BLIZZARDS.' during the event, event continues, chip hidden until the event ends, then a chip with the label 'Blizzards' shows beside the clock.",
+  "frames": [
+   "build/survey-131d-w370/frames/W2-mid-event_ref.png",
+   "build/survey-131d-w370/frames/W2-mid-event_kuluu.png",
+   "build/survey-131d-w370/frames/W3-after-event_ref.png",
+   "build/survey-131d-w370/frames/W3-after-event_kuluu.png"
+  ],
+  "golden": "docs/trial-goldens/w370-weather-mid-event-ref.json",
+  "verdict": "matched for event outcome, log line and chip timing. Sky appearance and restore unpaired: residual kuluu-next-f6s0.72.23. The text label next to the chip is a presentation difference inside the tolerance (information the same)."
+ },
+ "invite": {
+  "reference": "Partner /pcmd add during the event: log line 'Surveynat invites you to join a party.' and a green party flag beside the HP bar, no window, event menu unchanged (rem4li2), no prompt after the event.",
+  "kuluu": "Same with the roles swapped: line 'Surveyref invites you to join a party.' and the party flag, input_mode stays dialog, no prompt after the event.",
+  "frames": [
+   "build/survey-131d-w370/frames/I1-ref-invited_ref.png",
+   "build/survey-131d-w370/frames/I3-kuluu-invited_kuluu.png",
+   "build/survey-131d-w370/frames/I2-ref-after_ref.png",
+   "build/survey-131d-w370/frames/I4-kuluu-after_kuluu.png"
+  ],
+  "golden": "docs/trial-goldens/w370-invite-during-event-ref.json",
+  "verdict": "matched. Inviter differs per side (one pair); synthesis branch unpaired: residual kuluu-next-f6s0.72.22."
+ },
+ "notes": [
+  "The reference control readback env.weather needs a missing runtime.json, so weather was scored from frames and log lines.",
+  "The golden step at script step 85 overwrote the invite golden with the post-event menu value; the file was corrected by hand to the step 69 value rem4li2. The ko golden gained player.status 0 from step 11."
+ ]
+}

@@ -2006,6 +2006,16 @@
    "evidence": "docs/targetnpc-attack-paired-20261206.json; golden docs/trial-goldens/targetnpc-attack-engage-hare.json (reference side)",
    "reason": "Paired trial 2026-12-06: both clients agree.",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: K.O. arriving at the start of a playable event (K.O. presentation deferred to event end)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.21",
+   "evidence": "Local slot 2 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w370 2026-12-08; one run per side, timings indicative. docs/interaction-pairs-paired-observations-survey-131d-w370-20261208.json block ko; golden docs/trial-goldens/w370-ko-during-event-ref.json.",
+   "identity": "november",
+   "reason": "Explorer Moogle event, HP set to 0 on the first page. Reference: event continues, status 0 and the standing pose until the event ends, then status 3 and the K.O. window. Kuluu: status 3, fallen pose and the Back to Home Point window at once over the dialogue. Defect kuluu-next-f6s0.72.21.",
+   "reason_class": "needs-fix"
   }
  ]
 }

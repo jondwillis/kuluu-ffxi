@@ -1,0 +1,56 @@
+{
+ "bead": "kuluu-next-f6s0.66.7",
+ "actor": "survey-131d-w368",
+ "date": "2026-12-08",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "setup": "local slot 3 (synthetic provider, image 3177d4f6, baseline), zone 230 Southern San d'Oria, idle; reference baseline pin 4cb22de1 game 30261102_0 as Surveyfivr; Kuluu target/debug/kuluu (main 7eb30db97) as Surveyfivn; pair_drive script; same !inject line typed in both clients.",
+ "fixtures": [
+  "unsent-s2c-0x054-timer-slot1",
+  "unsent-s2c-0x064-chunk",
+  "unsent-s2c-0x10f-callback-arg"
+ ],
+ "packets": {
+  "0x054": "540600005802000001000000 (u32 600 at +4, byte 1 at +8)",
+  "0x064": "64 20 header, size 64, 50 bytes 0xA5 at +8, byte 1 at +0x3e",
+  "0x10F": "0f05000001000000 (byte 1 at +4)"
+ },
+ "reference_delivery_tap": {
+  "method": "scripts/reference_packet_tap.py install --ids 0x054,0x064,0x10F --payload; read",
+  "0x054": [
+   {
+    "seq": 1,
+    "hex": "540612005802000001000000",
+    "size": 12,
+    "dir": "s2c",
+    "t": 381474.594688,
+    "id": 84,
+    "frame": 232,
+    "t_mono": 381481.51183237444
+   }
+  ],
+  "0x10F": [
+   {
+    "seq": 2,
+    "hex": "0f05310001000000",
+    "size": 8,
+    "dir": "s2c",
+    "t": 381487.021235,
+    "id": 271,
+    "frame": 595,
+    "t_mono": 381493.9385742705
+   }
+  ],
+  "0x064": "tap ring lost: the reference process ended within 4 s of the inject, twice (see crash)"
+ },
+ "kuluu_delivery": "kuluu log map_client recv sub_opcodes 0x054 and 0x064 (0x10F delivered in the same run, no log line kept); client stayed in_game zone 230 after all three",
+ "0x054_and_0x10F": {
+  "reference": "no visible change: before/after frames show the same scene; chat log gains only the typed !inject echo line; zone and menu state unchanged; no crash",
+  "kuluu": "no visible change; HUD, chat and scene unchanged; no crash",
+  "frames": "build/survey-131d-w368/frames2/{before,after}-0x054|0x10f_{ref,kuluu}.png (not in Git)"
+ },
+ "0x064": {
+  "reference": "process ended (EXC_BAD_ACCESS SIGBUS, KERN_PROTECTION_FAILURE at 0x705a5a5a3a) in a recompiled write (wr32) called from f_10103fc0 via f_100f89b0, the handler path census-listed as f_100f8870; reproduced twice (03:07 and 03:09 PST, reports Final Fantasy XI-2026-12-08-030705.ips and -030902.ips). The address is a 0x5a-filled uninitialised pointer, not the 0xA5 payload.",
+  "kuluu": "packet received and ignored, client kept running",
+  "explanation": "matches the static read in docs/census/packet-handlers.json: the 50-byte chunk is written through a buffer pointer that only the unreachable c2s 0x08C request path sets. An unsolicited packet writes through an unset pointer. Original-binary parity of the crash was not separated from a translation defect."
+ }
+}

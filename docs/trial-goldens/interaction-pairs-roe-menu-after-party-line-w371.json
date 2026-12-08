@@ -1,0 +1,14 @@
+{
+ "name": "interaction-pairs-roe-menu-after-party-line-w371",
+ "specs": [
+  "menu"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796727726,
+ "ref": {
+  "menu": "quest00"
+ },
+ "ref_missing": []
+}

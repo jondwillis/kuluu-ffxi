@@ -847,16 +847,19 @@
    "owner_bead": "kuluu-next-f6s0.72.17",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "state": "scored 2026-12-08 (survey-131d-w370)",
    "basis": "Defeat rows cover K.O. in the field; none start from an event.",
    "reachability": "Reachable now: !cs event on a local LSB slot, GM HP command on the first page.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "combat: Interaction pair: K.O. arriving at the start of a playable event (K.O. presentation deferred to event end)"
+   ],
    "related_rows": [],
-   "evidence": "docs/census/interaction-pairs.md",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w370-20261208.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
-   }
+   },
+   "blocker_note": "K.O. presentation row differs; fix Bead kuluu-next-f6s0.72.21 open, re-trial after it lands."
   }
  ]
 }

@@ -561,6 +561,15 @@
    "evidence": "docs/alliance-paired-observations-survey-5ef9-w65-20261204.json case party-own-member-effect-icons; reference pin 4cb22de, game 30261102_0, baseline profile; Kuluu target/debug/kuluu minimal-ui 15 FPS; Bastok Mines, xi-trial, 2026-12-04 (survey-5ef9-w65)",
    "reason": "A same-party member with Protect and Shell shows no icons in the Party rows on either client with Party Icon Display ON (default on both) and OFF.",
    "identity": "november"
+  },
+  {
+   "family": "party",
+   "scenario": "Interaction pair: party invite arriving during a playable event shows a log line and party flag with no prompt window",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.17",
+   "evidence": "Local slot 2 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w370 2026-12-08; one run per side, timings indicative. docs/interaction-pairs-paired-observations-survey-131d-w370-20261208.json block invite; golden docs/trial-goldens/w370-invite-during-event-ref.json.",
+   "identity": "november",
+   "reason": "Both clients print '<name> invites you to join a party.' during the event, show the party flag, keep the event input, and open no prompt window during or after the event."
   }
  ]
 }

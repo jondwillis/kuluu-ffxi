@@ -8263,6 +8263,15 @@
   },
   {
    "family": "world-render",
+   "scenario": "Interaction pair: server weather change mid-event keeps the event running, logs the change and shows the weather chip after event end",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.17",
+   "evidence": "Local slot 2 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w370 2026-12-08; one run per side, timings indicative. docs/interaction-pairs-paired-observations-survey-131d-w370-20261208.json block weather; golden docs/trial-goldens/w370-weather-mid-event-ref.json.",
+   "identity": "november",
+   "reason": "Both clients print 'Set weather to BLIZZARDS.' during the event, keep the dialogue page and choice, hide the clock and weather chip until the event ends, then show the chip. Kuluu adds the text 'Blizzards' beside the icon, inside the tolerance. Sky appearance was not visible at night and is the residual."
+  },
+  {
+   "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster pursuit locomotion at 18 yalms (gob_ model 498): wlk and run clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour, w50)",
@@ -8440,6 +8449,27 @@
    "needs": [
     "kuluu-next-w7r7.62"
    ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-f6s0.66.7",
+   "identity": "november",
+   "evidence": "docs/unsent-s2c-0x054-0x064-0x10f-paired-observations-20261208.json | local slot 3 (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu main 7eb30db97, survey-131d-w368 2026-12-08, reference packet tap confirms delivery",
+   "scenario": "Unsent s2c 0x054 and 0x10F injected while idle (synthetic provider, not LSB-produced behaviour): no visible change and no crash",
+   "status": "matched",
+   "reason": "The reference tap shows both packets delivered (0x054 size 12, 0x10F size 8). Both clients show the same scene, HUD and menu state before and after; the reference chat log gains only the typed !inject echo. Neither client crashes.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-f6s0.66.7",
+   "identity": "november",
+   "evidence": "docs/unsent-s2c-0x054-0x064-0x10f-paired-observations-20261208.json | local slot 3 (synthetic provider, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu main 7eb30db97, survey-131d-w368 2026-12-08, reference packet tap confirms delivery",
+   "scenario": "Unsent s2c 0x064 injected while idle (synthetic provider, not LSB-produced behaviour): the reference process ends with a memory fault, Kuluu ignores the packet",
+   "status": "different",
+   "reason": "Twice, the reference ended within 4 s of the inject with SIGBUS at a 0x5a-filled pointer: the handler writes the chunk through a buffer that only the unreachable c2s 0x08C request path sets. Kuluu ignores the packet and keeps running. A crash on an unsolicited packet LSB and the original request path never send is a defect Kuluu should not copy.",
+   "reason_class": "intentional",
+   "intent": "reference-defect"
   },
   {
    "family": "world-render",
