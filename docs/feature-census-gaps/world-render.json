@@ -4161,9 +4161,21 @@
    "basis": "Residual of the fileNum/NPC/effects residual (survey-131d-w397): the routines' sound, fileNum values other than 1-4, 10, 100, 500, 0x038 keys beyond the 14 tried, and NPC models other than the Elvaan female town NPC were not paired.",
    "existing_row": null,
    "residual_of": "world-render: Scheduler routines 0x038/0x03A: fileNum other than 1, NPC casters, routine effects and other 0x038 keys",
-   "state": "open: filed 2026-12-08 survey-131d-w397; unpaired, reachable now",
+   "state": "scored 2026-12-08 (survey-131d-w410, docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json): sound ids matched for 0x03A types 0-4, 9, 10 (fileNum 1-12, 20, 50, 100, 200, 500, 1000), silent types, 45 0x038 keys and NPC casters Fulchia, Rumoie, Home Point. Different needs-fix: effect sound start 1.1 s late in Kuluu (kuluu-next-f6s0.66.12), keys lc00 and shge silent (f6s0.66.13), NPC models A.M.A.N. Liaison and look 1245 (f6s0.66.14), dead second sound (f6s0.66.15), type 6 sounds (f6s0.66.6). Still unpaired, reachable now, no residual gap (chain limit 2): 0x038 keys outside the 45 tried, NPC families Galka, Tarutaru, monsters and doors, real field mob casters.",
    "reachability": "Sound: launch the reference from the instrumented root /Volumes/Kuluu/src/xi-ref-audio with FFXI_SOUND_LOG=1 (build/reference-november logs no [sound] lines) and Kuluu with --sound, then normalise with scripts/audio-event-log.py. Other branches: render magic-sched-0x03a-cast with --set 16:u16=N and sched-0x038-routine with other key words; NPC models from any town.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "world-render: Server-triggered cast animation (s2c 0x03A type 0, fileNum 1 to 12, 20, 50, 100, 200, 500, 1000) plays the same sound effects (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A type 1, fileNum 1, 2, 3, 4, 10, 100) plays the same sound effect (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A types 2, 3, 4, 9, 10) plays the same sound effects and gaps, and types 5, 7, 8, 11, 12 are silent in both (synthetic provider)",
+    "world-render: Server-triggered scheduler routine (s2c 0x038 keys sswh, hits, hitl, main, init, zzzz, kan1, efon, efof, cast, pop0, pop1, hit1, res0, res1, stnd, ei11) is silent in both clients (synthetic provider)",
+    "world-render: Server-triggered scheduler routine (s2c 0x038 keys casm, cawh, chit, damg, eis3, gur1, hi10, hit5, ldam, nrm0, rifu, shwh, sway) plays the same sound effects on a PC (synthetic provider)",
+    "world-render: Server-triggered casts and routines by NPC casters Fulchia, Rumoie and a Home Point (0x03A types 0, 1, 4; 0x038 gur1) play the same sound ids as a PC caster (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A types 0 and 1) starts the effect sounds about 1.1 s after the cast voice (synthetic provider)",
+    "world-render: Server-triggered scheduler routine (s2c 0x038 keys lc00 and shge) plays the reference sound effects (synthetic provider)",
+    "world-render: Server-triggered cast and routine by NPC casters A.M.A.N. Liaison (Elvaan male) and look 1245 play only the sounds the reference plays (synthetic provider)",
+    "world-render: Server-triggered scheduler routine (s2c 0x038 key dead) plays the second sound of the corpse stage 1.5 s after the first (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A type 6) plays the same sound effects (synthetic provider)"
+   ],
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider",

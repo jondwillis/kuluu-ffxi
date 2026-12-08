@@ -8724,6 +8724,110 @@
    "scenario": "sun flare: sun below the sea line, box fully hidden in both (reference 1.00, Kuluu 1.00) at Selbina dock Vana 18:08 to 18:18, look-rot 120: reference keeps rim glow, Kuluu none",
    "evidence": "docs/sun-flare-residual5-occluder-fraction-1p0-survey-131d-w409-20261208.json pairs.fraction_1.0_sun_below_horizon",
    "reason": "Both boxes are fully covered. The reference keeps a warm glow at the ridge rim and behind the pier; Kuluu draws none once the sun altitude is 0 or below. Same altitude gate as the w31 sea-horizon row."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A type 0, fileNum 1 to 12, 20, 50, 100, 200, 500, 1000) plays the same sound effects (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json | ref 4cb22de1 on xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08 00:02, --sound master 0.0, RUST_LOG audio=info; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; sound identity from the log lines on both sides; survey-131d-w410 2026-12-08",
+   "reason": "Same se ids and counts in both clients: cast voice plus the effect ids; start offsets are a separate row.",
+   "identity": "november-instrumented-audio",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A type 1, fileNum 1, 2, 3, 4, 10, 100) plays the same sound effect (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json | ref 4cb22de1 on xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08 00:02, --sound master 0.0, RUST_LOG audio=info; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; sound identity from the log lines on both sides; survey-131d-w410 2026-12-08",
+   "reason": "One se id per fileNum, equal in both clients; start offset is a separate row.",
+   "identity": "november-instrumented-audio",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A types 2, 3, 4, 9, 10) plays the same sound effects and gaps, and types 5, 7, 8, 11, 12 are silent in both (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json | ref 4cb22de1 on xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08 00:02, --sound master 0.0, RUST_LOG audio=info; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; sound identity from the log lines on both sides; survey-131d-w410 2026-12-08",
+   "reason": "Same ids (7022, 16001, 16094+101001 x2, 10001, 4009+4010) and gaps; silent types silent on both.",
+   "identity": "november-instrumented-audio",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 keys sswh, hits, hitl, main, init, zzzz, kan1, efon, efof, cast, pop0, pop1, hit1, res0, res1, stnd, ei11) is silent in both clients (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json | ref 4cb22de1 on xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08 00:02, --sound master 0.0, RUST_LOG audio=info; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; sound identity from the log lines on both sides; survey-131d-w410 2026-12-08",
+   "reason": "No sound in either client for any key.",
+   "identity": "november-instrumented-audio",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 keys casm, cawh, chit, damg, eis3, gur1, hi10, hit5, ldam, nrm0, rifu, shwh, sway) plays the same sound effects on a PC (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json | ref 4cb22de1 on xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08 00:02, --sound master 0.0, RUST_LOG audio=info; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; sound identity from the log lines on both sides; survey-131d-w410 2026-12-08",
+   "reason": "Same se ids; the damage voice se5010xx is a random variant on both sides.",
+   "identity": "november-instrumented-audio",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered casts and routines by NPC casters Fulchia, Rumoie and a Home Point (0x03A types 0, 1, 4; 0x038 gur1) play the same sound ids as a PC caster (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json | ref 4cb22de1 on xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08 00:02, --sound master 0.0, RUST_LOG audio=info; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; sound identity from the log lines on both sides; survey-131d-w410 2026-12-08",
+   "reason": "Same ids in both clients (se5017, 3037, 11009, 16094, 101001, 6011, 6029, 529009, 6008); start offsets are a separate row.",
+   "identity": "november-instrumented-audio",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A types 0 and 1) starts the effect sounds about 1.1 s after the cast voice (synthetic provider)",
+   "status": "different",
+   "evidence": "docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json | ref 4cb22de1 on xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08 00:02, --sound master 0.0, RUST_LOG audio=info; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; sound identity from the log lines on both sides; survey-131d-w410 2026-12-08",
+   "reason": "Reference gap se5017 to se3037 is 1.13 to 1.14 s in 4 of 4 runs and the type 1 sound is at 1.4 to 1.7 s; Kuluu starts them in the same frame (0.0 to 0.04 s, type 1 at 0.24 to 0.47 s). A Home Point caster shows no delay.",
+   "identity": "november-instrumented-audio",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.66.12"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 keys lc00 and shge) plays the reference sound effects (synthetic provider)",
+   "status": "different",
+   "evidence": "docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json | ref 4cb22de1 on xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08 00:02, --sound master 0.0, RUST_LOG audio=info; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; sound identity from the log lines on both sides; survey-131d-w410 2026-12-08",
+   "reason": "Reference plays se21005 (PC) or se21006 (NPC) for lc00 and se5054 for shge in 4 of 4 runs; Kuluu plays nothing.",
+   "identity": "november-instrumented-audio",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.66.13"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast and routine by NPC casters A.M.A.N. Liaison (Elvaan male) and look 1245 play only the sounds the reference plays (synthetic provider)",
+   "status": "different",
+   "evidence": "docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json | ref 4cb22de1 on xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08 00:02, --sound master 0.0, RUST_LOG audio=info; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; sound identity from the log lines on both sides; survey-131d-w410 2026-12-08",
+   "reason": "A.M.A.N. Liaison: reference has no se5017 (type 0) and no se6002 (gur1) in 3 of 3 runs, Kuluu plays both; look 1245: reference silent for types 0, 1, 4, Kuluu plays se3037, se11009, se16094 and se101001.",
+   "identity": "november-instrumented-audio",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.66.14"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 key dead) plays the second sound of the corpse stage 1.5 s after the first (synthetic provider)",
+   "status": "different",
+   "evidence": "docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json | ref 4cb22de1 on xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08 00:02, --sound master 0.0, RUST_LOG audio=info; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; sound identity from the log lines on both sides; survey-131d-w410 2026-12-08",
+   "reason": "Reference plays se101010 (PC) or se107010 (NPC) 1.5 s after the first dead sound; Kuluu plays only the first.",
+   "identity": "november-instrumented-audio",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.66.15"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A type 6) plays the same sound effects (synthetic provider)",
+   "status": "different",
+   "evidence": "docs/s2c-sched-sound-paired-survey-131d-w410-20261208.json | ref 4cb22de1 on xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08 00:02, --sound master 0.0, RUST_LOG audio=info; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; sound identity from the log lines on both sides; survey-131d-w410 2026-12-08",
+   "reason": "Reference se5010 then se18050 and se18051 +0.7 s; Kuluu se32001 then se8331 +1.2 s.",
+   "identity": "november-instrumented-audio",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.66.6"
   }
  ]
 }
