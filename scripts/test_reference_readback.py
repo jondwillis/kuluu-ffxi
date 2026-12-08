@@ -586,5 +586,98 @@ class EventAeTest(unittest.TestCase):
             self.assertEqual(word(addr), expected, f"{addr:#x}")
 
 
+def bits(value):
+    import struct
+    return struct.unpack("<I", struct.pack("<f", value))[0]
+
+
+def d8_slot(index, sid=0x010F4104, model_id=2477, rotation=None, has_object=1):
+    """One EVENT_D8_TEMPLATE row: index, server id, model id, object and model flags, four source
+    words, then four rotation words when the model sub-object is present."""
+    row = [index, sid, model_id, has_object, 1 if rotation is not None else 0] + [bits(0.0)] * 4
+    return row + ([bits(v) for v in rotation] if rotation is not None else [])
+
+
+def d8_reply(slots, text=b"", pending=0, sig=None, error=None):
+    padded = list(text[:16]) + [0] * (16 - len(text[:16]))
+    reply = {"sig": sig or [w for _, w in PIN["event_d8"]["signature"]], "slots": slots,
+             "prompt": [pending] + padded}
+    if error:
+        reply["error"] = error
+    return reply
+
+
+class EventD8Test(unittest.TestCase):
+    def test_template_reads_only_and_lists_requested_slots(self):
+        code = rb.build_event_d8_code(PIN, [0x104, 7])
+        self.assertNotIn("@", code)
+        self.assertIn("260, 7", code)
+        for key in ("table", "server_id", "model_id", "actor", "model", "rotation", "prompt_pending", "prompt_text"):
+            self.assertIn(str(PIN["event_d8"][key]), code)
+        for word in ("write_", "alloc", "ffi."):
+            self.assertNotIn(word, code)
+
+    def test_all_slots_by_default_and_range_refused(self):
+        self.assertIn(str(PIN["event_d8"]["slots"] - 1), rb.build_event_d8_code(PIN))
+        for bad in ([-1], [PIN["event_d8"]["slots"]], ["1; os.exit()"], [False]):
+            with self.assertRaises(rb.ReadbackError):
+                rb.build_event_d8_code(PIN, bad)
+        with self.assertRaises(rb.ReadbackError):
+            rb.build_event_d8_code({})
+
+    def test_rotation_converts_to_operands(self):
+        turn = rb._float_of(PIN["event_d8"]["turn"])
+        rot = [1024 * turn / 4096, 1 * turn / 4096, 0.0, 0.0]
+        out = rb.event_d8_of(d8_reply([d8_slot(0x104, rotation=rot), d8_slot(3, model_id=5)]), PIN)
+        self.assertEqual([r["index"] for r in out["actors"]], [3, 0x104])
+        row = out["actors"][1]
+        self.assertEqual((row["model_id"], row["server_id"], row["model"]), (2477, 0x010F4104, True))
+        self.assertEqual(row["operand"], [1024, 1, 0])
+        self.assertAlmostEqual(row["rotation"][0], 1.5707, places=3)
+        self.assertEqual(row["rotation_bits"][2], "0x00000000")
+        self.assertNotIn("rotation", out["actors"][0])
+
+    def test_prompt_text_and_pending(self):
+        out = rb.event_d8_of(json.dumps(d8_reply([], text=b"1024", pending=0)), PIN)
+        self.assertEqual(out["prompt"], {"pending": False, "text": "1024"})
+        out = rb.event_d8_of(d8_reply([], pending=1), PIN)
+        self.assertEqual(out["prompt"], {"pending": True, "text": ""})
+
+    def test_dict_form_lists(self):
+        reply = d8_reply({"1": {str(n + 1): v for n, v in enumerate(d8_slot(9, rotation=[0, 0, 0, 0]))}})
+        reply["prompt"] = {str(n + 1): v for n, v in enumerate(reply["prompt"])}
+        self.assertEqual(rb.event_d8_of(reply, PIN)["actors"][0]["operand"], [0, 0, 0])
+        self.assertEqual(rb.event_d8_of(d8_reply({}), PIN)["actors"], [])
+
+    def test_signature_mismatch_error_and_bad_shape_fail_closed(self):
+        with self.assertRaises(rb.ReadbackError):
+            rb.event_d8_of(d8_reply([], sig=[1, 2, 3]), PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.event_d8_of(d8_reply([], error="bad read"), PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.event_d8_of(d8_reply([[1, 2, 3]]), PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.event_d8_of(d8_reply([d8_slot(4)[:5] + [0] * 4 + [0] * 4]), PIN)
+        bad_prompt = d8_reply([])
+        bad_prompt["prompt"] = [0]
+        with self.assertRaises(rb.ReadbackError):
+            rb.event_d8_of(bad_prompt, PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.event_d8_of({"slots": []}, PIN)
+
+    def test_over_control_port(self):
+        port, seen = serve(lambda code: json.dumps(d8_reply([d8_slot(0x104, rotation=[0, 0, 0, 0])], text=b"7")))
+        out = rb.read_event_d8(rb.Control(port), PIN, [0x104])
+        self.assertEqual((out["actors"][0]["model_id"], out["prompt"]["text"]), (2477, "7"))
+        self.assertEqual(len(seen), 1)
+
+    def test_signature_words_match_the_pinned_image(self):
+        word = image_word_reader()
+        if word is None:
+            self.skipTest("pinned unpacked image not generated")
+        for addr, expected in PIN["event_d8"]["signature"]:
+            self.assertEqual(word(addr), expected, f"{addr:#x}")
+
+
 if __name__ == "__main__":
     unittest.main()
