@@ -662,6 +662,26 @@
    "evidence": "docs/party-scheduler-timing-paired-observations-20261202.json case e/d_cast_gauge_rate; artifacts/survey-485f/w63/ref/c2_r_solo, kuluu/c2_k_solo",
    "reason": "Both fill about 36%/s (byte 8 x 20 ticks, full 2.7 s) and close near full at the server finish.",
    "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Macros: Options box beside the Book and Equip. Set lists (Edit Macro Options, Edit Equip. Set Options)",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.21",
+   "evidence": "docs/static-alias-sample-survey-8d0c-w58-20261208.json (mcrselop, mcrmogc); build/survey-8d0c-w58/shots/macro_edit2_{ref,kuluu}.png, equipset2_{ref,kuluu}.png; reference 4cb22de, game 30261102_0, Kuluu target/debug build 2026-12-08, sv5 pair",
+   "reason_class": "needs-fix",
+   "reason": "Rows and order match (Confirm, Change Name, Copy, Paste dim, Delete; Edit through Style Lock). The reference places the Options box left of the list so both show. Kuluu draws it over the top of the list and hides its first rows.",
+   "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Items: item card footer line (linkshell name and charge timer)",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.22",
+   "evidence": "docs/static-alias-sample-survey-8d0c-w58-20261208.json (item5inf); build/survey-8d0c-w58/items/montage_{ref,kuluu}.png, montage2_{ref,kuluu}.png; reference 4cb22de, game 30261102_0, Kuluu target/debug build 2026-12-08, sv5 pair",
+   "reason_class": "needs-fix",
+   "reason": "Plain item cards match in rows and order. Linkshell and Linkpearl cards end with a right-aligned <name> line in the reference; Kuluu omits it. The Hatchling shield timer line is right-aligned cyan in the reference and left-aligned white in Kuluu, with a different timer text.",
+   "identity": "november"
   }
  ]
 }
