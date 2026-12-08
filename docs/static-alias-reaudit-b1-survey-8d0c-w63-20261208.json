@@ -1,0 +1,214 @@
+{
+ "bead": "kuluu-next-f6s0.85",
+ "worker": "survey-8d0c-w63",
+ "bucket": 1,
+ "date": "2026-12-08",
+ "setup": "leased pair tp13ref1206 (Trialmr, char 64, reference port 54363) and tp13nat1206 (Trialmk, char 65, Kuluu), both WHM99/49 in Bastok Mines on xi-trial. No GM or SQL staging. Side effects: Cure V casts raised healing skill (char 64 22, char 65 19), playtime and last_logout. Restore not needed; chars rows diff only in playtime, last_logout, lastupdate (build/survey-8d0c-w63/prior.txt, after.txt).",
+ "scripts": "build/survey-8d0c-w63/{pd,snap,step,sbs}.sh; use `pair_drive menu-seek LABEL` after the `menu` key",
+ "counts": {
+  "pass": 23,
+  "repro": 5,
+  "unreachable": 13,
+  "inconclusive": 2
+ },
+ "results": {
+  "actionm1": {
+   "result": "pass",
+   "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+  },
+  "actionm2": {
+   "result": "pass",
+   "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+  },
+  "actionm3": {
+   "result": "pass",
+   "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+  },
+  "actionm4": {
+   "result": "pass",
+   "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+  },
+  "actionm5": {
+   "result": "pass",
+   "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+  },
+  "actionm6": {
+   "result": "pass",
+   "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+  },
+  "actionm7": {
+   "result": "pass",
+   "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+  },
+  "actionm8": {
+   "result": "pass",
+   "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+  },
+  "actionm9": {
+   "result": "pass",
+   "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+  },
+  "actiom10": {
+   "result": "pass",
+   "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+  },
+  "subwindo": {
+   "result": "pass",
+   "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+  },
+  "targetwi": {
+   "result": "pass",
+   "note": "Target box paired with a PC target: name, HP bar, Target title and red unclaimed mark match in layout; Kuluu box is slightly wider. Lock-on 'Locked' state not re-exercised."
+  },
+  "prtyjoin": {
+   "result": "pass",
+   "note": "Solo Party menu paired: 7 rows (Seek Party, Find Member, Request, View Request, Autogroup, Languages, Alarm Type) in the same order. Two-member party: reference member menu has 7 rows, Kuluu leader menu 12 rows (roles differ); the member and leader row sets were already paired in w58 prty5us. Per-label mapping not established; family-level."
+  },
+  "prty4": {
+   "result": "pass",
+   "note": "Solo Party menu paired: 7 rows (Seek Party, Find Member, Request, View Request, Autogroup, Languages, Alarm Type) in the same order. Two-member party: reference member menu has 7 rows, Kuluu leader menu 12 rows (roles differ); the member and leader row sets were already paired in w58 prty5us. Per-label mapping not established; family-level."
+  },
+  "prty7": {
+   "result": "pass",
+   "note": "Solo Party menu paired: 7 rows (Seek Party, Find Member, Request, View Request, Autogroup, Languages, Alarm Type) in the same order. Two-member party: reference member menu has 7 rows, Kuluu leader menu 12 rows (roles differ); the member and leader row sets were already paired in w58 prty5us. Per-label mapping not established; family-level."
+  },
+  "prty8": {
+   "result": "pass",
+   "note": "Solo Party menu paired: 7 rows (Seek Party, Find Member, Request, View Request, Autogroup, Languages, Alarm Type) in the same order. Two-member party: reference member menu has 7 rows, Kuluu leader menu 12 rows (roles differ); the member and leader row sets were already paired in w58 prty5us. Per-label mapping not established; family-level."
+  },
+  "partywin": {
+   "result": "repro",
+   "note": "Two-member party panel paired: both draw a Party title with self first and a leader mark; Kuluu name text and row height differ in the way the recorded needs-fix row describes (party: Party panel rows: name text, leader mark, row height). Reproduces it."
+  },
+  "ptw0": {
+   "result": "repro",
+   "note": "Two-member party panel paired: both draw a Party title with self first and a leader mark; Kuluu name text and row height differ in the way the recorded needs-fix row describes (party: Party panel rows: name text, leader mark, row height). Reproduces it."
+  },
+  "ptw2": {
+   "result": "repro",
+   "note": "Two-member party panel paired: both draw a Party title with self first and a leader mark; Kuluu name text and row height differ in the way the recorded needs-fix row describes (party: Party panel rows: name text, leader mark, row height). Reproduces it."
+  },
+  "ptw3": {
+   "result": "unreachable",
+   "note": "Needs a 4 to 6 member party. Only two leased characters exist. Route: provision more pairs (scripts/provision_trial_pair.py) and form a party with several characters in one reference session."
+  },
+  "ptw4": {
+   "result": "unreachable",
+   "note": "Needs a 4 to 6 member party. Only two leased characters exist. Route: provision more pairs (scripts/provision_trial_pair.py) and form a party with several characters in one reference session."
+  },
+  "ptw5": {
+   "result": "unreachable",
+   "note": "Needs a 4 to 6 member party. Only two leased characters exist. Route: provision more pairs (scripts/provision_trial_pair.py) and form a party with several characters in one reference session."
+  },
+  "ptw6": {
+   "result": "unreachable",
+   "note": "Needs a 4 to 6 member party. Only two leased characters exist. Route: provision more pairs (scripts/provision_trial_pair.py) and form a party with several characters in one reference session."
+  },
+  "link3": {
+   "result": "unreachable",
+   "note": "Needs a character holding a linked Linkshell or Linkpearl. The pair has none. Observed the Linkshell row and empty-state window (link5: 'No linkshell items equipped.' / 'No linkshell items in inventory.') matching in both clients. Route: INSERT char_inventory rows for items 513/515 with extra 05000000000077F701B55496159313FC (shell Surveyls id 5) into the pair's inventory while logged out, equip in both, open Link List."
+  },
+  "link4": {
+   "result": "unreachable",
+   "note": "Needs a character holding a linked Linkshell or Linkpearl. The pair has none. Observed the Linkshell row and empty-state window (link5: 'No linkshell items equipped.' / 'No linkshell items in inventory.') matching in both clients. Route: INSERT char_inventory rows for items 513/515 with extra 05000000000077F701B55496159313FC (shell Surveyls id 5) into the pair's inventory while logged out, equip in both, open Link List."
+  },
+  "link6": {
+   "result": "unreachable",
+   "note": "Needs a character holding a linked Linkshell or Linkpearl. The pair has none. Observed the Linkshell row and empty-state window (link5: 'No linkshell items equipped.' / 'No linkshell items in inventory.') matching in both clients. Route: INSERT char_inventory rows for items 513/515 with extra 05000000000077F701B55496159313FC (shell Surveyls id 5) into the pair's inventory while logged out, equip in both, open Link List."
+  },
+  "link9": {
+   "result": "unreachable",
+   "note": "Needs a character holding a linked Linkshell or Linkpearl. The pair has none. Observed the Linkshell row and empty-state window (link5: 'No linkshell items equipped.' / 'No linkshell items in inventory.') matching in both clients. Route: INSERT char_inventory rows for items 513/515 with extra 05000000000077F701B55496159313FC (shell Surveyls id 5) into the pair's inventory while logged out, equip in both, open Link List."
+  },
+  "link10": {
+   "result": "unreachable",
+   "note": "Needs a character holding a linked Linkshell or Linkpearl. The pair has none. Observed the Linkshell row and empty-state window (link5: 'No linkshell items equipped.' / 'No linkshell items in inventory.') matching in both clients. Route: INSERT char_inventory rows for items 513/515 with extra 05000000000077F701B55496159313FC (shell Surveyls id 5) into the pair's inventory while logged out, equip in both, open Link List."
+  },
+  "lscswin": {
+   "result": "unreachable",
+   "note": "Needs a character holding a linked Linkshell or Linkpearl. The pair has none. Observed the Linkshell row and empty-state window (link5: 'No linkshell items equipped.' / 'No linkshell items in inventory.') matching in both clients. Route: INSERT char_inventory rows for items 513/515 with extra 05000000000077F701B55496159313FC (shell Surveyls id 5) into the pair's inventory while logged out, equip in both, open Link List."
+  },
+  "flistmai": {
+   "result": "pass",
+   "note": "Friend List menu paired: To List, Messages, Online Stat. in the same order and placement. Reference draws row icons."
+  },
+  "olstat": {
+   "result": "pass",
+   "note": "Online Stat. chooser paired: Online, Away, Invisible with help 'Online'. Kuluu draws circle placeholders where the reference draws glyph icons (Kuluu-owned art)."
+  },
+  "msglist": {
+   "result": "pass",
+   "note": "Messages list paired: From, To, Type, Date header over an empty list, handle 'FFXI ID:00-0'. Kuluu pane is wider."
+  },
+  "flmes": {
+   "result": "unreachable",
+   "note": "Message viewer and compose lines need a received message. No LSB route fills accounts_messages (docs/trial-server-gm-notes.md). Route: a local server patched with a message source, or a retail-like service."
+  },
+  "mes1rcv": {
+   "result": "unreachable",
+   "note": "Message viewer and compose lines need a received message. No LSB route fills accounts_messages (docs/trial-server-gm-notes.md). Route: a local server patched with a message source, or a retail-like service."
+  },
+  "msgline": {
+   "result": "unreachable",
+   "note": "Message viewer and compose lines need a received message. No LSB route fills accounts_messages (docs/trial-server-gm-notes.md). Route: a local server patched with a message source, or a retail-like service."
+  },
+  "commenu": {
+   "result": "pass",
+   "note": "Communication submenu paired: Friend List, Emote List in order. Kuluu help bar reads 'Select an option.' where the reference reads \"Use the PlayOnline viewer's Friend List functions.\" for the Friend List row (incidental text difference)."
+  },
+  "emote": {
+   "result": "repro",
+   "note": "Emote List paired: reference draws a lower-left alphabetical scrolling list with icons, Manual Sort and per-emote help; Kuluu draws a right-side list in a different order with 'Select an emote.'. Reproduces the recorded needs-fix row (kuluu-next-9c7g)."
+  },
+  "mapv2": {
+   "result": "pass",
+   "note": "Map paired (no-map state): title Map, zone name Bastok Mines, grid cell (I-7), side menu Markers, Wide Scan, Change Map, 'You do not possess a map of Bastok Mines.' all match."
+  },
+  "mapscan": {
+   "result": "pass",
+   "note": "Wide Scan list paired in Bastok Mines: Deidogg, Gumbah, Echo Hawk, Rashid, Crying Wind I.M., Deadly Spider, Wyvern Tail, Parraggoh, Gerbaum, Nangst in the same order, crosshair and dots drawn. Dot density and exact placement not measured."
+  },
+  "faqmain": {
+   "result": "pass",
+   "note": "Help Desk paired: Q&A with 'Please enter a keyword.' and Adventuring Primer, Mentor Search, Help Desk, Config, Back in the same order with matching help."
+  },
+  "mgcskill": {
+   "result": "repro",
+   "note": "Status > Magic Skl. paired: reference draws a Magic Skills panel (Divine, Healing, Enhancing, Enfeebling with values); Kuluu draws no panel. Reproduces the recorded missing row status: Status > Magic Skills page (kuluu-next-2mo6). The Combat Skills labels row was not opened."
+  },
+  "casttime": {
+   "result": "inconclusive",
+   "note": "Cure V cast on the other PC finished before the 2 s capture, so no gauge was seen. Route: burst_capture around the cast, or a spell with a longer cast time."
+  },
+  "buff": {
+   "result": "inconclusive",
+   "note": "GM '!exec player:addStatusEffect(...)' failed with 'stack index 3, expected anything, received number'. No status icon was staged. Route: find a working addStatusEffect form or cast Protect from the Magic list."
+  }
+ },
+ "not_yet_run": [
+  "blkmain",
+  "gmtell",
+  "roomlist",
+  "armsort",
+  "wepsort",
+  "aucmagic",
+  "resynus",
+  "pupequip",
+  "blusortw",
+  "automato",
+  "bluepoin",
+  "bluehelp",
+  "bluinven",
+  "bluequip",
+  "bluesibo",
+  "pupsibor"
+ ],
+ "notes": {
+  "scorecard": "No new rows. Friend List rows (To List empty state, Messages header, Online Stat.) are already matched in the store; census link statuses showing 'missing' are stale. The Linkshell root row now opens its empty-state window in Kuluu, which the Linkshell row (kuluu-next-mwmc.6, needs-fix) says is greyed; the held-shell case needs the staging route above before that row can be re-trialled.",
+  "incidental": [
+   "Root menu page 2: Missions row is dim in Kuluu and enabled in the reference.",
+   "Root menu help text for Status differs ('Check current status.' vs 'View status.').",
+   "Check window on self (Commands > Check): reference places it at top left, Kuluu near top centre; reproduces bazaar row 'Check window: placement and cursor start row' (kuluu-next-3bnz)."
+  ]
+ }
+}
