@@ -1,0 +1,1515 @@
+{
+ "schema": "monster-family-remaining-groups/1",
+ "actor": "survey-8d0c-w42",
+ "recorded": "2026-12-08",
+ "label": "file-only census cross-check; nothing scored; no client run",
+ "sources": [
+  "docs/monster-animation-resource-inventory-20261127.json",
+  "docs/monster-family-nofixture-classification-survey-67d9-w47-20261206.json",
+  "docs/parity-scorecard/world-render*.json",
+  "docs/feature-census-gaps/history/world-render.jsonl"
+ ],
+ "method": "Group index is the position in inventory families (770). A group counts as paired when a world-render scorecard row names its group number or one of its model ids (any status; different rows are paired). Heuristic from scenario text; a lower bound on pairing. A bucket counts as paired when any of its groups is paired.",
+ "counts": {
+  "skeleton_groups": 770,
+  "groups_paired": 666,
+  "groups_unpaired": 104,
+  "symbol_buckets": 406,
+  "buckets_paired": 387,
+  "buckets_unpaired": 19,
+  "unpaired_by_w47_class": {
+   "unknown": 68,
+   "has-fixture": 36
+  },
+  "alias_candidates": 82,
+  "need_paired_sample_no_sibling": 22
+ },
+ "named_in_gap": {
+  "ahriman": "rows exist (model 264, matched)",
+  "yagudo": "16 rows (matched)",
+  "evil weapon": "5 rows (matched)",
+  "antlion": "5 rows (matched)",
+  "note": "the four named families are already paired; the open item is the 104 groups and 19 buckets below"
+ },
+ "alias_rule": "docs/feature-census.md: alias needs alias_sample, a row from a paired trial of the feature own content. A sibling group in the same skeleton symbol that has a paired row is only a candidate. Alias needs a trial showing the unpaired group motion set is the same (clip names and counts), then one alias_sample row. Groups with no paired sibling in the symbol need their own paired sample.",
+ "spawn": "python3 scripts/synthetic_provider.py local N synmob --model <representative_model> in any open zone (Cirdas Caverns 270 used before).",
+ "unpaired_buckets_need_own_sample": [
+  {
+   "skeleton_name": "tita",
+   "representative_model": 19,
+   "groups": [
+    11
+   ]
+  },
+  {
+   "skeleton_name": "buff",
+   "representative_model": 344,
+   "groups": [
+    140
+   ]
+  },
+  {
+   "skeleton_name": "behe",
+   "representative_model": 404,
+   "groups": [
+    160,
+    751
+   ]
+  },
+  {
+   "skeleton_name": "ryu_",
+   "representative_model": 608,
+   "groups": [
+    196,
+    755
+   ]
+  },
+  {
+   "skeleton_name": "eld",
+   "representative_model": 976,
+   "groups": [
+    258
+   ]
+  },
+  {
+   "skeleton_name": "antm",
+   "representative_model": 1254,
+   "groups": [
+    320
+   ]
+  },
+  {
+   "skeleton_name": "damo",
+   "representative_model": 1359,
+   "groups": [
+    348
+   ]
+  },
+  {
+   "skeleton_name": "lich",
+   "representative_model": 1363,
+   "groups": [
+    350
+   ]
+  },
+  {
+   "skeleton_name": "rouj",
+   "representative_model": 1454,
+   "groups": [
+    372
+   ]
+  },
+  {
+   "skeleton_name": "cori",
+   "representative_model": 1720,
+   "groups": [
+    418
+   ]
+  },
+  {
+   "skeleton_name": "angl",
+   "representative_model": 1729,
+   "groups": [
+    423
+   ]
+  },
+  {
+   "skeleton_name": "corp",
+   "representative_model": 1732,
+   "groups": [
+    424
+   ]
+  },
+  {
+   "skeleton_name": "min",
+   "representative_model": 1775,
+   "groups": [
+    428
+   ]
+  },
+  {
+   "skeleton_name": "toad",
+   "representative_model": 1811,
+   "groups": [
+    441,
+    442
+   ]
+  },
+  {
+   "skeleton_name": "vamp",
+   "representative_model": 1845,
+   "groups": [
+    452
+   ]
+  },
+  {
+   "skeleton_name": "basi",
+   "representative_model": 2015,
+   "groups": [
+    467
+   ]
+  },
+  {
+   "skeleton_name": "sand",
+   "representative_model": 2027,
+   "groups": [
+    471
+   ]
+  },
+  {
+   "skeleton_name": "ware",
+   "representative_model": 2033,
+   "groups": [
+    473
+   ]
+  },
+  {
+   "skeleton_name": "kiki",
+   "representative_model": 2911,
+   "groups": [
+    738
+   ]
+  }
+ ],
+ "unpaired_groups": [
+  {
+   "group_index": 11,
+   "skeleton_name": "tita",
+   "representative_model": 19,
+   "model_count": 2,
+   "class": "has-fixture",
+   "fixture_species": [
+    "carbuncle",
+    "titan"
+   ],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 57,
+   "skeleton_name": "rouj",
+   "representative_model": 95,
+   "model_count": 4,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    56,
+    216,
+    503
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 60,
+   "skeleton_name": "oba",
+   "representative_model": 103,
+   "model_count": 6,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    59
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 95,
+   "skeleton_name": "mit",
+   "representative_model": 249,
+   "model_count": 4,
+   "class": "has-fixture",
+   "fixture_species": [
+    "mithra"
+   ],
+   "paired_sibling_groups_same_symbol": [
+    91,
+    94,
+    232,
+    245,
+    246,
+    247
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 96,
+   "skeleton_name": "kaka",
+   "representative_model": 252,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    49,
+    172
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 97,
+   "skeleton_name": "kaka",
+   "representative_model": 253,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    49,
+    172
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 123,
+   "skeleton_name": "clea",
+   "representative_model": 299,
+   "model_count": 272,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    122
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 126,
+   "skeleton_name": "kumo",
+   "representative_model": 310,
+   "model_count": 3,
+   "class": "has-fixture",
+   "fixture_species": [
+    "arachne",
+    "attercop",
+    "spider"
+   ],
+   "paired_sibling_groups_same_symbol": [
+    127,
+    345
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 131,
+   "skeleton_name": "ogre",
+   "representative_model": 320,
+   "model_count": 1,
+   "class": "has-fixture",
+   "fixture_species": [
+    "doomed"
+   ],
+   "paired_sibling_groups_same_symbol": [
+    132
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 137,
+   "skeleton_name": "came",
+   "representative_model": 334,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    135,
+    136
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 140,
+   "skeleton_name": "buff",
+   "representative_model": 344,
+   "model_count": 5,
+   "class": "has-fixture",
+   "fixture_species": [
+    "mosshorn",
+    "ovim",
+    "ram"
+   ],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 158,
+   "skeleton_name": "adam",
+   "representative_model": 400,
+   "model_count": 6,
+   "class": "has-fixture",
+   "fixture_species": [
+    "adamantoise",
+    "ferromantoise",
+    "legendary_adamantoise"
+   ],
+   "paired_sibling_groups_same_symbol": [
+    746,
+    747
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 160,
+   "skeleton_name": "behe",
+   "representative_model": 404,
+   "model_count": 4,
+   "class": "has-fixture",
+   "fixture_species": [
+    "behemoth",
+    "elasmoth",
+    "skormoth"
+   ],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 162,
+   "skeleton_name": "beet",
+   "representative_model": 409,
+   "model_count": 1,
+   "class": "has-fixture",
+   "fixture_species": [
+    "beetle"
+   ],
+   "paired_sibling_groups_same_symbol": [
+    161
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 165,
+   "skeleton_name": "mand",
+   "representative_model": 416,
+   "model_count": 3,
+   "class": "has-fixture",
+   "fixture_species": [
+    "opo_opo"
+   ],
+   "paired_sibling_groups_same_symbol": [
+    166
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 170,
+   "skeleton_name": "owm",
+   "representative_model": 428,
+   "model_count": 1,
+   "class": "has-fixture",
+   "fixture_species": [
+    "orcish_warmachine"
+   ],
+   "paired_sibling_groups_same_symbol": [
+    171
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 196,
+   "skeleton_name": "ryu_",
+   "representative_model": 608,
+   "model_count": 6,
+   "class": "has-fixture",
+   "fixture_species": [
+    "black_feathered",
+    "black_wyrm",
+    "blue_wyrm",
+    "dark_wyrm",
+    "earth_wyrm",
+    "orange_wyrm",
+    "zilant"
+   ],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 199,
+   "skeleton_name": "giga",
+   "representative_model": 642,
+   "model_count": 1,
+   "class": "has-fixture",
+   "fixture_species": [
+    "gigas",
+    "jotunn"
+   ],
+   "paired_sibling_groups_same_symbol": [
+    106,
+    108
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 203,
+   "skeleton_name": "saku",
+   "representative_model": 725,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    202
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 204,
+   "skeleton_name": "saku",
+   "representative_model": 726,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    202
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 205,
+   "skeleton_name": "saku",
+   "representative_model": 727,
+   "model_count": 2,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    202
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 206,
+   "skeleton_name": "saku",
+   "representative_model": 728,
+   "model_count": 2,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    202
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 207,
+   "skeleton_name": "saku",
+   "representative_model": 731,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    202
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 208,
+   "skeleton_name": "saku",
+   "representative_model": 732,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    202
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 209,
+   "skeleton_name": "saku",
+   "representative_model": 733,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    202
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 210,
+   "skeleton_name": "saku",
+   "representative_model": 734,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    202
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 227,
+   "skeleton_name": "eld2",
+   "representative_model": 776,
+   "model_count": 1,
+   "class": "has-fixture",
+   "fixture_species": [
+    "humes"
+   ],
+   "paired_sibling_groups_same_symbol": [
+    229,
+    334
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 241,
+   "skeleton_name": "kaka",
+   "representative_model": 819,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    49,
+    172
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 242,
+   "skeleton_name": "kaka",
+   "representative_model": 821,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    49,
+    172
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 258,
+   "skeleton_name": "eld",
+   "representative_model": 976,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 271,
+   "skeleton_name": "clea",
+   "representative_model": 996,
+   "model_count": 2,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    122
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 275,
+   "skeleton_name": "orks",
+   "representative_model": 1057,
+   "model_count": 1,
+   "class": "has-fixture",
+   "fixture_species": [
+    "orc_statue"
+   ],
+   "paired_sibling_groups_same_symbol": [
+    274
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 279,
+   "skeleton_name": "yags",
+   "representative_model": 1061,
+   "model_count": 1,
+   "class": "has-fixture",
+   "fixture_species": [
+    "yagudo_statue"
+   ],
+   "paired_sibling_groups_same_symbol": [
+    278
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 281,
+   "skeleton_name": "gbst",
+   "representative_model": 1063,
+   "model_count": 1,
+   "class": "has-fixture",
+   "fixture_species": [
+    "goblin_statue"
+   ],
+   "paired_sibling_groups_same_symbol": [
+    280
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 293,
+   "skeleton_name": "utur",
+   "representative_model": 1112,
+   "model_count": 10,
+   "class": "has-fixture",
+   "fixture_species": [
+    "weeper"
+   ],
+   "paired_sibling_groups_same_symbol": [
+    296,
+    297
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 300,
+   "skeleton_name": "hebi",
+   "representative_model": 1151,
+   "model_count": 1,
+   "class": "has-fixture",
+   "fixture_species": [
+    "hpemde"
+   ],
+   "paired_sibling_groups_same_symbol": [
+    301
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 302,
+   "skeleton_name": "ei",
+   "representative_model": 1154,
+   "model_count": 1,
+   "class": "has-fixture",
+   "fixture_species": [
+    "phuabo"
+   ],
+   "paired_sibling_groups_same_symbol": [
+    303
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 320,
+   "skeleton_name": "antm",
+   "representative_model": 1254,
+   "model_count": 27,
+   "class": "has-fixture",
+   "fixture_species": [
+    "antica"
+   ],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 335,
+   "skeleton_name": "rook",
+   "representative_model": 1314,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    133
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 348,
+   "skeleton_name": "damo",
+   "representative_model": 1359,
+   "model_count": 3,
+   "class": "has-fixture",
+   "fixture_species": [
+    "red_taurus",
+    "taurus"
+   ],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 350,
+   "skeleton_name": "lich",
+   "representative_model": 1363,
+   "model_count": 5,
+   "class": "has-fixture",
+   "fixture_species": [
+    "corse",
+    "kumakatok"
+   ],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 372,
+   "skeleton_name": "rouj",
+   "representative_model": 1454,
+   "model_count": 2,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 376,
+   "skeleton_name": "chai",
+   "representative_model": 1477,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    267
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 389,
+   "skeleton_name": "map2",
+   "representative_model": 1521,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    388
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 400,
+   "skeleton_name": "hen-",
+   "representative_model": 1554,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    399
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 401,
+   "skeleton_name": "hen-",
+   "representative_model": 1555,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    399
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 409,
+   "skeleton_name": "auto",
+   "representative_model": 1591,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    272,
+    407
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 412,
+   "skeleton_name": "riz",
+   "representative_model": 1620,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    411
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 418,
+   "skeleton_name": "cori",
+   "representative_model": 1720,
+   "model_count": 3,
+   "class": "has-fixture",
+   "fixture_species": [
+    "colibri",
+    "toucalibri"
+   ],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 419,
+   "skeleton_name": "peng",
+   "representative_model": 1723,
+   "model_count": 2,
+   "class": "has-fixture",
+   "fixture_species": [
+    "apkallu"
+   ],
+   "paired_sibling_groups_same_symbol": [
+    420
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 421,
+   "skeleton_name": "peng",
+   "representative_model": 1725,
+   "model_count": 2,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    420
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 423,
+   "skeleton_name": "angl",
+   "representative_model": 1729,
+   "model_count": 4,
+   "class": "has-fixture",
+   "fixture_species": [
+    "ogrebon",
+    "orobon"
+   ],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 424,
+   "skeleton_name": "corp",
+   "representative_model": 1732,
+   "model_count": 6,
+   "class": "has-fixture",
+   "fixture_species": [
+    "qutrub"
+   ],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 428,
+   "skeleton_name": "min",
+   "representative_model": 1775,
+   "model_count": 4,
+   "class": "has-fixture",
+   "fixture_species": [
+    "ephramadian",
+    "soulflayer"
+   ],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 441,
+   "skeleton_name": "toad",
+   "representative_model": 1811,
+   "model_count": 8,
+   "class": "has-fixture",
+   "fixture_species": [
+    "blue_poroggo",
+    "green_poroggo",
+    "red_poroggo"
+   ],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 442,
+   "skeleton_name": "toad",
+   "representative_model": 1812,
+   "model_count": 6,
+   "class": "has-fixture",
+   "fixture_species": [
+    "blue_poroggo",
+    "toad"
+   ],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 452,
+   "skeleton_name": "vamp",
+   "representative_model": 1845,
+   "model_count": 3,
+   "class": "has-fixture",
+   "fixture_species": [
+    "strigoi",
+    "vampyr"
+   ],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 464,
+   "skeleton_name": "hina",
+   "representative_model": 1997,
+   "model_count": 2,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    215
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 467,
+   "skeleton_name": "basi",
+   "representative_model": 2015,
+   "model_count": 4,
+   "class": "has-fixture",
+   "fixture_species": [
+    "peiste",
+    "sibilus"
+   ],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 471,
+   "skeleton_name": "sand",
+   "representative_model": 2027,
+   "model_count": 4,
+   "class": "has-fixture",
+   "fixture_species": [
+    "sandworm"
+   ],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 473,
+   "skeleton_name": "ware",
+   "representative_model": 2033,
+   "model_count": 3,
+   "class": "has-fixture",
+   "fixture_species": [
+    "gnole"
+   ],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 486,
+   "skeleton_name": "kame",
+   "representative_model": 2116,
+   "model_count": 15,
+   "class": "has-fixture",
+   "fixture_species": [
+    "horned_quadav_s",
+    "quadav",
+    "quadav_s"
+   ],
+   "paired_sibling_groups_same_symbol": [
+    200,
+    276,
+    277,
+    487,
+    496,
+    499
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 515,
+   "skeleton_name": "uni",
+   "representative_model": 2205,
+   "model_count": 3,
+   "class": "has-fixture",
+   "fixture_species": [
+    "monoceros"
+   ],
+   "paired_sibling_groups_same_symbol": [
+    519,
+    555
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 551,
+   "skeleton_name": "atmo",
+   "representative_model": 2321,
+   "model_count": 2,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    21,
+    554
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 552,
+   "skeleton_name": "atmo",
+   "representative_model": 2322,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    21,
+    554
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 598,
+   "skeleton_name": "ston",
+   "representative_model": 2437,
+   "model_count": 2,
+   "class": "has-fixture",
+   "fixture_species": [
+    "marolith"
+   ],
+   "paired_sibling_groups_same_symbol": [
+    461
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 600,
+   "skeleton_name": "atmo",
+   "representative_model": 2445,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    21,
+    554
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 607,
+   "skeleton_name": "h_ho",
+   "representative_model": 2458,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    602
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 611,
+   "skeleton_name": "empt",
+   "representative_model": 2462,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    610,
+    753
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 612,
+   "skeleton_name": "empt",
+   "representative_model": 2463,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    610,
+    753
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 613,
+   "skeleton_name": "empt",
+   "representative_model": 2464,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    610,
+    753
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 614,
+   "skeleton_name": "empt",
+   "representative_model": 2465,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    610,
+    753
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 617,
+   "skeleton_name": "komo",
+   "representative_model": 2470,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    569
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 618,
+   "skeleton_name": "eld2",
+   "representative_model": 2477,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    229,
+    334
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 658,
+   "skeleton_name": "e_me",
+   "representative_model": 2703,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    652
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 668,
+   "skeleton_name": "seka",
+   "representative_model": 2729,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    626,
+    642
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 672,
+   "skeleton_name": "seka",
+   "representative_model": 2734,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    626,
+    642
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 673,
+   "skeleton_name": "blil",
+   "representative_model": 2735,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    637
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 678,
+   "skeleton_name": "e_me",
+   "representative_model": 2745,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    652
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 685,
+   "skeleton_name": "saku",
+   "representative_model": 2779,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    202
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 694,
+   "skeleton_name": "komo",
+   "representative_model": 2790,
+   "model_count": 2,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    569
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 695,
+   "skeleton_name": "komo",
+   "representative_model": 2792,
+   "model_count": 2,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    569
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 700,
+   "skeleton_name": "komo",
+   "representative_model": 2801,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    569
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 701,
+   "skeleton_name": "kasa",
+   "representative_model": 2802,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    214
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 707,
+   "skeleton_name": "komo",
+   "representative_model": 2808,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    569
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 708,
+   "skeleton_name": "komo",
+   "representative_model": 2810,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    569
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 717,
+   "skeleton_name": "gglo",
+   "representative_model": 2819,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    716
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 718,
+   "skeleton_name": "gglo",
+   "representative_model": 2820,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    716
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 719,
+   "skeleton_name": "gglo",
+   "representative_model": 2821,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    716
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 720,
+   "skeleton_name": "gglo",
+   "representative_model": 2822,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    716
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 727,
+   "skeleton_name": "komo",
+   "representative_model": 2829,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    569
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 733,
+   "skeleton_name": "komo",
+   "representative_model": 2837,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    569
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 736,
+   "skeleton_name": "zuu",
+   "representative_model": 2884,
+   "model_count": 2,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    518
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 737,
+   "skeleton_name": "mame",
+   "representative_model": 2888,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    23
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 738,
+   "skeleton_name": "kiki",
+   "representative_model": 2911,
+   "model_count": 3,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 739,
+   "skeleton_name": "mimi",
+   "representative_model": 2912,
+   "model_count": 2,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    99,
+    169
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 740,
+   "skeleton_name": "shee",
+   "representative_model": 2914,
+   "model_count": 3,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    139
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 741,
+   "skeleton_name": "coka",
+   "representative_model": 2916,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    116
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 742,
+   "skeleton_name": "moru",
+   "representative_model": 2917,
+   "model_count": 2,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    153
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 745,
+   "skeleton_name": "car",
+   "representative_model": 2921,
+   "model_count": 2,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    8
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 749,
+   "skeleton_name": "h_ho",
+   "representative_model": 2932,
+   "model_count": 2,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    602
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  },
+  {
+   "group_index": 751,
+   "skeleton_name": "behe",
+   "representative_model": 2937,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 755,
+   "skeleton_name": "ryu_",
+   "representative_model": 2944,
+   "model_count": 1,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [],
+   "disposition": "needs-paired-sample"
+  },
+  {
+   "group_index": 767,
+   "skeleton_name": "h_ho",
+   "representative_model": 3111,
+   "model_count": 2,
+   "class": "unknown",
+   "fixture_species": [],
+   "paired_sibling_groups_same_symbol": [
+    602
+   ],
+   "disposition": "alias-candidate-needs-motion-check"
+  }
+ ]
+}
