@@ -1,0 +1,2053 @@
+{
+ "purpose": "November re-observation of the 189 October slash-command rows (kuluu-next-f6s0.83.4), no-argument variant, solo outdoors.",
+ "actor": "survey-131d-w432",
+ "date": "2026-12-08",
+ "reference": {
+  "pin": "4cb22de",
+  "game": "30261102_0",
+  "FFXiMain": "d809ebe33301",
+  "character": "Surveythrr",
+  "zone": "Valkurm Dunes",
+  "server": "local slot 3"
+ },
+ "kuluu": {
+  "character": "Surveythrn",
+  "client": "retail-2026-11 ffximain=d809ebe33301 patch=30261102_0",
+  "executable_sha256_prefix": "40ea89e5f691c8cc",
+  "note": "Kuluu local feedback shows only in the chat panel except some commands; verdicts come from chat-panel crops after each send (kept under build/, not in Git)."
+ },
+ "method": "pair_drive.py script, one slash step per side per command (reference chat_log seq wait, timeout 5 s), then a Kuluu capture. 'ref_silent' means no chat line within 5 s.",
+ "rows": [
+  {
+   "command": "/assistj",
+   "scenario": "/assistj with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/assiste",
+   "scenario": "/assiste with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/nominate",
+   "scenario": "/nominate with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     9,
+     "1[0] 2[0] 3[0] 4[0] 5[0] 6[0] 7[0] 8[0] "
+    ],
+    [
+     9,
+     "\turveythrrs proposal - Final poll results:"
+    ]
+   ],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/vote",
+   "scenario": "/vote with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     123,
+     "{Surveythrr has not proposed anything."
+    ]
+   ],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/volunteer",
+   "scenario": "/volunteer with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/translate",
+   "scenario": "/translate with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/macro",
+   "scenario": "/macro with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/befriend",
+   "scenario": "/befriend with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/attackoff",
+   "scenario": "/attackoff with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/target",
+   "scenario": "/target with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/targetnpc",
+   "scenario": "/targetnpc with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/assist",
+   "scenario": "/assist with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/item",
+   "scenario": "/item with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/itemsearch",
+   "scenario": "/itemsearch with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/equip",
+   "scenario": "/equip with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/magic",
+   "scenario": "/magic with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/weaponskill",
+   "scenario": "/weaponskill with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     123,
+     "You can only use that command during battle."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/monsterskill",
+   "scenario": "/monsterskill with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/ninjutsu",
+   "scenario": "/ninjutsu with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/song",
+   "scenario": "/song with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/jobability",
+   "scenario": "/jobability with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/pet",
+   "scenario": "/pet with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/bstpet",
+   "scenario": "/bstpet with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/returnfaith",
+   "scenario": "/returnfaith with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/dig",
+   "scenario": "/dig with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/shoot",
+   "scenario": "/shoot with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/check",
+   "scenario": "/check with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/checkname",
+   "scenario": "/checkname with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/checkparam",
+   "scenario": "/checkparam with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "different"
+  },
+  {
+   "command": "/map",
+   "scenario": "/map with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/supportdesk",
+   "scenario": "/supportdesk with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/alliancecmd",
+   "scenario": "/alliancecmd with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/join",
+   "scenario": "/join with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/decline",
+   "scenario": "/decline with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/follow",
+   "scenario": "/follow with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/invite",
+   "scenario": "/invite with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/autogroup",
+   "scenario": "/autogroup with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/recruit",
+   "scenario": "/recruit with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/partyrequestcmd",
+   "scenario": "/partyrequestcmd with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/anonymous",
+   "scenario": "/anonymous with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "yYour character information is now shown."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/displayhead",
+   "scenario": "/displayhead with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "yYour headgear is now visible."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/hidefaith",
+   "scenario": "/hidefaith with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Display of other players' alter egos is currently enabled."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/hidetrust",
+   "scenario": "/hidetrust with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Display of other players' alter egos is currently enabled."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/emotefaith",
+   "scenario": "/emotefaith with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Alter ego emotions: linked."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/emotetrust",
+   "scenario": "/emotetrust with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Alter ego emotions: linked."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/autotarget",
+   "scenario": "/autotarget with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "yAuto-target: ON. "
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/online",
+   "scenario": "/online with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "yYour Friend List online status has been changed to \"Online.\"1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/away",
+   "scenario": "/away with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "yYour Friend List online status has been changed to \"Away.\"1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/hide",
+   "scenario": "/hide with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "yYour Friend List online status has been changed to \"Invisible.\"1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/names",
+   "scenario": "/names with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/ignorepet",
+   "scenario": "/ignorepet with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Currently able to target others' pets."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/ignorefaith",
+   "scenario": "/ignorefaith with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Targeting of other players' alter egos is currently enabled."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/ignoretrust",
+   "scenario": "/ignoretrust with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Targeting of other players' alter egos is currently enabled."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/areaeffect",
+   "scenario": "/areaeffect with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Area of effect display off"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/locker",
+   "scenario": "/locker with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/storage",
+   "scenario": "/storage with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/satchel",
+   "scenario": "/satchel with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/sack",
+   "scenario": "/sack with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/case",
+   "scenario": "/case with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/wardrobe",
+   "scenario": "/wardrobe with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/wardrobe2",
+   "scenario": "/wardrobe2 with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/wardrobe3",
+   "scenario": "/wardrobe3 with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/wardrobe4",
+   "scenario": "/wardrobe4 with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/wardrobe5",
+   "scenario": "/wardrobe5 with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/wardrobe6",
+   "scenario": "/wardrobe6 with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/wardrobe7",
+   "scenario": "/wardrobe7 with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/wardrobe8",
+   "scenario": "/wardrobe8 with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/recycle",
+   "scenario": "/recycle with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/bank2",
+   "scenario": "/bank2 with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/mailbox",
+   "scenario": "/mailbox with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/layout",
+   "scenario": "/layout with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/remodel",
+   "scenario": "/remodel with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/garden",
+   "scenario": "/garden with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/furcc",
+   "scenario": "/furcc with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Furnishing camera collision is currently on."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/layoutctrl",
+   "scenario": "/layoutctrl with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Layout control style is currently set to type 1."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/statusparty",
+   "scenario": "/statusparty with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Party member status icons are disabled."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/statustimer",
+   "scenario": "/statustimer with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Status icon timers are disabled."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/groundtargetst",
+   "scenario": "/groundtargetst with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Current subtarget movement increment: 100."
+    ]
+   ],
+   "pair_result": "different"
+  },
+  {
+   "command": "/targetcharaeffect",
+   "scenario": "/targetcharaeffect with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Visual effects are disabled."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/jobmasterdisp",
+   "scenario": "/jobmasterdisp with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Job mastery display (★) is disabled."
+    ]
+   ],
+   "pair_result": "different"
+  },
+  {
+   "command": "/seacom",
+   "scenario": "/seacom with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/seacomup",
+   "scenario": "/seacomup with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Registration successful."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/yellsw",
+   "scenario": "/yellsw with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "The /yell chat filter is currently disabled."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/assistjsw",
+   "scenario": "/assistjsw with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "The /AssistJ chat filter is currently disabled."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/assistesw",
+   "scenario": "/assistesw with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "The /AssistE chat filter is currently disabled."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/mentor",
+   "scenario": "/mentor with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/blockaid",
+   "scenario": "/blockaid with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "yBlockaid is currently active.\n(\"/blockaid off\" to cancel.)1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/blockhelp",
+   "scenario": "/blockhelp with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "The \"Call for Help\" command is currently being blocked."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/battlebgm",
+   "scenario": "/battlebgm with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Battle music will now play only when you yourself enter battle mode."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/bellsw",
+   "scenario": "/bellsw with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Bell sounds have been enabled."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/mutebgm",
+   "scenario": "/mutebgm with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Background music: muted."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/mutese",
+   "scenario": "/mutese with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Sound effects: muted."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/equipset",
+   "scenario": "/equipset with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/timestamp",
+   "scenario": "/timestamp with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Timestamp on (minutes)"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/bell",
+   "scenario": "/bell with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/point",
+   "scenario": "/point with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrpoints north.1"
+    ]
+   ],
+   "pair_result": "different"
+  },
+  {
+   "command": "/bow",
+   "scenario": "/bow with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrbows.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/salute",
+   "scenario": "/salute with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrsalutes.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/kneel",
+   "scenario": "/kneel with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrkneels respectfully.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/laugh",
+   "scenario": "/laugh with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrshakes with laughter!1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/cry",
+   "scenario": "/cry with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrs eyes brim over with tears.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/no",
+   "scenario": "/no with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrshakes his head.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/nod",
+   "scenario": "/nod with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrnods.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/wave",
+   "scenario": "/wave with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrwaves.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/goodbye",
+   "scenario": "/goodbye with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrwaves goodbye.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/welcome",
+   "scenario": "/welcome with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrmotions in welcome.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/joy",
+   "scenario": "/joy with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrmotions joyfully.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/cheer",
+   "scenario": "/cheer with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrcheers!1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/clap",
+   "scenario": "/clap with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrclaps his hands.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/praise",
+   "scenario": "/praise with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrapplauds.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/smile",
+   "scenario": "/smile with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrsmiles warmly.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/poke",
+   "scenario": "/poke with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrpokes.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/slap",
+   "scenario": "/slap with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrslaps his own face.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/stagger",
+   "scenario": "/stagger with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrcan't help himself and staggers.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/sigh",
+   "scenario": "/sigh with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrsighs dejectedly.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/comfort",
+   "scenario": "/comfort with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrseems to want to cheer someone up, badly!1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/surprised",
+   "scenario": "/surprised with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrlooks surprised!1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/amazed",
+   "scenario": "/amazed with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrlooks amazed but curious.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/stare",
+   "scenario": "/stare with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrstares blankly.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/blush",
+   "scenario": "/blush with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrblushes in embarrassment.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/angry",
+   "scenario": "/angry with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrlooks angry.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/disgusted",
+   "scenario": "/disgusted with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrlooks disgusted.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/muted",
+   "scenario": "/muted with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrris as quiet as if he had a Silence spell cast on him.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/doze",
+   "scenario": "/doze with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrdozes off quietly.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/panic",
+   "scenario": "/panic with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrpanics!1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/grin",
+   "scenario": "/grin with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrris grinning to himself...1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/dance",
+   "scenario": "/dance with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrdances happily.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/dance1",
+   "scenario": "/dance1 with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrperforms a passionate samba.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/dance2",
+   "scenario": "/dance2 with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrperforms an elegant waltz.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/dance3",
+   "scenario": "/dance3 with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrperforms an intricate jig.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/dance4",
+   "scenario": "/dance4 with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrperforms a lively jig.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/think",
+   "scenario": "/think with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrseems lost in thought.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/fume",
+   "scenario": "/fume with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrfumes.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/doubt",
+   "scenario": "/doubt with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrlooks doubtful.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/sulk",
+   "scenario": "/sulk with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrsulks.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/psych",
+   "scenario": "/psych with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrpsychs up!1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/huh",
+   "scenario": "/huh with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrgives up, confused.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/shocked",
+   "scenario": "/shocked with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrlooks shocked!1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/hurray",
+   "scenario": "/hurray with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrgives a triumphant cry!1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/toss",
+   "scenario": "/toss with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "urveythrrtosses something.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/jobemote",
+   "scenario": "/jobemote with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/ae",
+   "scenario": "/ae, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/aj",
+   "scenario": "/aj, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/aoe",
+   "scenario": "/aoe, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Area of effect display on"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/breakli",
+   "scenario": "/breakli, outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/breaklinkpearl",
+   "scenario": "/breaklinkpearl, outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/breaklinkshell",
+   "scenario": "/breaklinkshell, outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/deliverybox",
+   "scenario": "/deliverybox, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/echo survey line",
+   "scenario": "/echo survey line, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     206,
+     "survey line"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/em tests the list.",
+   "scenario": "/em tests the list., outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "Surveythrr tests the list."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/emote tests the list.",
+   "scenario": "/emote tests the list., outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     7,
+     "Surveythrr tests the list."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/helpdesk",
+   "scenario": "/helpdesk, outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/inv",
+   "scenario": "/inv, outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/invisible",
+   "scenario": "/invisible, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "yYour Friend List online status has been changed to \"Invisible.\"1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/l2 hello",
+   "scenario": "/l2 hello, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     213,
+     "[2]<Surveythrr> hello"
+    ],
+    [
+     123,
+     "{You do not have a linkshell item equipped.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status different"
+  },
+  {
+   "command": "/linkshell hello",
+   "scenario": "/linkshell hello, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     6,
+     "[1]<Surveythrr> hello"
+    ]
+   ],
+   "pair_result": "consistent with recorded status different"
+  },
+  {
+   "command": "/linkshell2 hello",
+   "scenario": "/linkshell2 hello, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     213,
+     "[2]<Surveythrr> hello"
+    ],
+    [
+     123,
+     "{You do not have a linkshell item equipped.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status different"
+  },
+  {
+   "command": "/linkshell2mes",
+   "scenario": "/linkshell2mes, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     123,
+     "No linkshell items equipped."
+    ]
+   ],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/linkshellmes",
+   "scenario": "/linkshellmes, outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/localsettings",
+   "scenario": "/localsettings, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/lsmes",
+   "scenario": "/lsmes, outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/makeli",
+   "scenario": "/makeli, outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/makeli2",
+   "scenario": "/makeli2, outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/makelinkpearl",
+   "scenario": "/makelinkpearl, outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/makelinkpearl2",
+   "scenario": "/makelinkpearl2, outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/makelinkshell",
+   "scenario": "/makelinkshell, outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/makelinkshell2",
+   "scenario": "/makelinkshell2, outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/me tests the list.",
+   "scenario": "/me tests the list., outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/message",
+   "scenario": "/message, outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/party hello",
+   "scenario": "/party hello, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     5,
+     "(Surveythrr) hello"
+    ],
+    [
+     123,
+     "{There are no party members.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/pcmd",
+   "scenario": "/pcmd, outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/prcmd",
+   "scenario": "/prcmd, outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/propose",
+   "scenario": "/propose, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     9,
+     ""
+    ],
+    [
+     9,
+     "\turveythrrs proposal to all (cast vote with command: \"/vote ?\"): "
+    ]
+   ],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/rec",
+   "scenario": "/rec, outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/rmap",
+   "scenario": "/rmap, outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/say hello",
+   "scenario": "/say hello, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     1,
+     "Surveythrr : hello"
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/sc",
+   "scenario": "/sc, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/scu",
+   "scenario": "/scu, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     121,
+     "Registration successful."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/sendpost",
+   "scenario": "/sendpost, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/sh hello",
+   "scenario": "/sh hello, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     2,
+     "Surveythrr : hello"
+    ]
+   ],
+   "pair_result": "consistent with recorded status different"
+  },
+  {
+   "command": "/shout hello",
+   "scenario": "/shout hello, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     2,
+     "Surveythrr : hello"
+    ]
+   ],
+   "pair_result": "consistent with recorded status different"
+  },
+  {
+   "command": "/unity hello",
+   "scenario": "/unity hello, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     211,
+     "{Surveythrr} hello"
+    ],
+    [
+     123,
+     "{You are not participating in Unity chat."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/vol",
+   "scenario": "/vol, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/yell hello",
+   "scenario": "/yell hello, outdoors, no party or linkshell",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     3,
+     "Surveythrr[Valkurm]: hello"
+    ],
+    [
+     123,
+     "{You cannot use that command in this area.1"
+    ]
+   ],
+   "pair_result": "consistent with recorded status missing"
+  },
+  {
+   "command": "/yl hello",
+   "scenario": "/yl hello, outdoors, no party or linkshell",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/mount",
+   "scenario": "/mount with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     157,
+     "...A command error occurred."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/heal",
+   "scenario": "/heal with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/sit",
+   "scenario": "/sit with no argument, outdoors",
+   "ref_silent": false,
+   "ref_lines": [
+    [
+     123,
+     "You cannot use that command while healing."
+    ]
+   ],
+   "pair_result": "consistent with recorded status matched"
+  },
+  {
+   "command": "/dismount",
+   "scenario": "/dismount with no argument, outdoors",
+   "ref_silent": true,
+   "ref_lines": [],
+   "pair_result": "consistent with recorded status matched"
+  }
+ ]
+}
