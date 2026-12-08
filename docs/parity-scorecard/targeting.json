@@ -85,28 +85,28 @@
    "scenario": "Tab cycle set and order after the first press",
    "status": "different",
    "bead": "kuluu-next-nhp9",
-   "evidence": "docs/unverified-retrial-20261112.json",
+   "evidence": "docs/targeting-nov-retrial-survey-131d-w463-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w463 2026-12-08 local slot 1",
    "reason_class": "needs-fix",
-   "reason": "From no target the reference Tab cycle visits seven different actors in seven presses; Kuluu returns to the first actor on the third press, so the set and order differ.",
-   "identity": "october"
+   "reason": "From no target the reference Tab cycles seven actors in Bastok Mines (Bountibox, Proud Beard, Phara, Conrad, Trail Markings, Explorer Moogle, Home Point #2) and repeats; Kuluu alternates between the other player character and Trail Markings only, so the set and order differ.",
+   "identity": "november"
   },
   {
    "family": "targeting",
    "scenario": "/targetnpc selects the same NPC",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-nhp9",
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "reason_class": "needs-fix",
-   "reason": "Reference /targetnpc selected Trisvain; Kuluu selected Home Point #2 from the same spot.",
-   "identity": "october"
+   "evidence": "docs/targeting-nov-retrial-survey-131d-w463-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w463 2026-12-08 local slot 1",
+   "reason": "Both select Trail Markings from the same spot in Bastok Mines. The October difference (Trisvain vs Home Point #2) did not reproduce.",
+   "identity": "november"
   },
   {
    "family": "targeting",
    "scenario": "/targetnpc selects a nearby gathering point",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-sh24 and nat-sh24, 2026-11-13, November build; sheet p13; Kuluu target box shows Mining Point",
-   "identity": "november"
+   "evidence": "docs/targeting-nov-retrial-survey-131d-w463-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w463 2026-12-08 local slot 1",
+   "identity": "november",
+   "reason": "Both select Trail Markings from the same spot in Bastok Mines. The October difference (Trisvain vs Home Point #2) did not reproduce."
   },
   {
    "family": "targeting",
@@ -204,11 +204,10 @@
   {
    "family": "targeting",
    "scenario": "/targetnpc first choice",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.37.1",
-   "evidence": "ref-sh80, ref-sh99 scenes",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu picks the nearest creature; the reference picked a farther one near the view centre in two scenes.",
+   "evidence": "docs/targeting-nov-retrial-survey-131d-w463-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w463 2026-12-08 local slot 1",
+   "reason": "Both select Trail Markings from the same spot in Bastok Mines. The October difference (Trisvain vs Home Point #2) did not reproduce.",
    "identity": "november"
   },
   {
