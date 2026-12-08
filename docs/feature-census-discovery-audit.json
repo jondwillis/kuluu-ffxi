@@ -12385,10 +12385,10 @@
      "feature_group": "linkshell",
      "caller": "opened by 101e5e90; same call or class graph as witnessed link5 via 101e5b40",
      "reaudit": {
-      "worker": "survey-8d0c-w63",
+      "worker": "survey-8d0c-w68",
       "date": "2026-12-08",
       "result": "unreachable",
-      "note": "Needs a character holding a linked Linkshell or Linkpearl. The pair has none. Observed the Linkshell row and empty-state window (link5: 'No linkshell items equipped.' / 'No linkshell items in inventory.') matching in both clients. Route: INSERT char_inventory rows for items 513/515 with extra 05000000000077F701B55496159313FC (shell Surveyls id 5) into the pair's inventory while logged out, equip in both, open Link List."
+      "note": "Linkshell windows identified by the reference stack: link2 (item menu), link5 (held items list), link12 (Link List), link13 (Set as No.1/No.2/Drop), link10 (member Tell menu). link3, link4, link6 and link9 never appeared. Route: a New Linkshell item (512) for the naming form, a pearlsack/linkpearl pair for Create Pearl, Unequip help and Kick prompts; the pair's inventory has one free slot."
      }
     },
     {
@@ -12416,10 +12416,10 @@
      "feature_group": "linkshell",
      "caller": "opened by 101e5e90; same call or class graph as witnessed link5 via 101e5b40",
      "reaudit": {
-      "worker": "survey-8d0c-w63",
+      "worker": "survey-8d0c-w68",
       "date": "2026-12-08",
       "result": "unreachable",
-      "note": "Needs a character holding a linked Linkshell or Linkpearl. The pair has none. Observed the Linkshell row and empty-state window (link5: 'No linkshell items equipped.' / 'No linkshell items in inventory.') matching in both clients. Route: INSERT char_inventory rows for items 513/515 with extra 05000000000077F701B55496159313FC (shell Surveyls id 5) into the pair's inventory while logged out, equip in both, open Link List."
+      "note": "Linkshell windows identified by the reference stack: link2 (item menu), link5 (held items list), link12 (Link List), link13 (Set as No.1/No.2/Drop), link10 (member Tell menu). link3, link4, link6 and link9 never appeared. Route: a New Linkshell item (512) for the naming form, a pearlsack/linkpearl pair for Create Pearl, Unequip help and Kick prompts; the pair's inventory has one free slot."
      }
     },
     {
@@ -12498,10 +12498,10 @@
      "feature_group": "linkshell",
      "caller": "opened by 101e6560, 101e6a60, 101e7120; entry: link7 window handler (vtable 0x1033a7e0 slot 28, 101e6560); same call or class graph as witnessed link5 via 101e5b40",
      "reaudit": {
-      "worker": "survey-8d0c-w63",
+      "worker": "survey-8d0c-w68",
       "date": "2026-12-08",
       "result": "unreachable",
-      "note": "Needs a character holding a linked Linkshell or Linkpearl. The pair has none. Observed the Linkshell row and empty-state window (link5: 'No linkshell items equipped.' / 'No linkshell items in inventory.') matching in both clients. Route: INSERT char_inventory rows for items 513/515 with extra 05000000000077F701B55496159313FC (shell Surveyls id 5) into the pair's inventory while logged out, equip in both, open Link List."
+      "note": "Linkshell windows identified by the reference stack: link2 (item menu), link5 (held items list), link12 (Link List), link13 (Set as No.1/No.2/Drop), link10 (member Tell menu). link3, link4, link6 and link9 never appeared. Route: a New Linkshell item (512) for the naming form, a pearlsack/linkpearl pair for Create Pearl, Unequip help and Kick prompts; the pair's inventory has one free slot."
      }
     },
     {
@@ -12579,10 +12579,10 @@
      "feature_group": "linkshell",
      "caller": "opened by 101e8100; entry: link7 window handler (vtable 0x1033a7e0 slot 23, 101e62e0)",
      "reaudit": {
-      "worker": "survey-8d0c-w63",
+      "worker": "survey-8d0c-w68",
       "date": "2026-12-08",
       "result": "unreachable",
-      "note": "Needs a character holding a linked Linkshell or Linkpearl. The pair has none. Observed the Linkshell row and empty-state window (link5: 'No linkshell items equipped.' / 'No linkshell items in inventory.') matching in both clients. Route: INSERT char_inventory rows for items 513/515 with extra 05000000000077F701B55496159313FC (shell Surveyls id 5) into the pair's inventory while logged out, equip in both, open Link List."
+      "note": "Linkshell windows identified by the reference stack: link2 (item menu), link5 (held items list), link12 (Link List), link13 (Set as No.1/No.2/Drop), link10 (member Tell menu). link3, link4, link6 and link9 never appeared. Route: a New Linkshell item (512) for the naming form, a pearlsack/linkpearl pair for Create Pearl, Unequip help and Kick prompts; the pair's inventory has one free slot."
      }
     },
     {
@@ -12636,10 +12636,10 @@
      "feature_group": "linkshell",
      "caller": "opened by 101e62e0; entry: link7 window handler (vtable 0x1033a7e0 slot 23, 101e62e0)",
      "reaudit": {
-      "worker": "survey-8d0c-w63",
+      "worker": "survey-8d0c-w68",
       "date": "2026-12-08",
-      "result": "unreachable",
-      "note": "Needs a character holding a linked Linkshell or Linkpearl. The pair has none. Observed the Linkshell row and empty-state window (link5: 'No linkshell items equipped.' / 'No linkshell items in inventory.') matching in both clients. Route: INSERT char_inventory rows for items 513/515 with extra 05000000000077F701B55496159313FC (shell Surveyls id 5) into the pair's inventory while logged out, equip in both, open Link List."
+      "result": "pass",
+      "note": "Link List member row, Enter: one-row menu 'Tell' in both with the same help text; Tell puts '/tell <name> ' in the input line in both (reference tab label 'Tell', Kuluu 'Say>' covered by the composer label row)."
      }
     },
     {
@@ -12660,7 +12660,13 @@
       "caller"
      ],
      "feature_group": "sortweap",
-     "caller": "opened by 101da900; entry: auc3 window handler (vtable 0x10339a18 slot 17, 101da900)"
+     "caller": "opened by 101da900; entry: auc3 window handler (vtable 0x10339a18 slot 17, 101da900)",
+     "reaudit": {
+      "worker": "survey-8d0c-w68",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Bastok Markets AH counter, Bid > Armor > Head > item > Sort: Reset List, By Defense, By Resistance, By Level, Job, Race in the same order and top-right placement in both."
+     }
     },
     {
      "id": "layout.wepsort",
@@ -12680,7 +12686,13 @@
       "caller"
      ],
      "feature_group": "sortweap",
-     "caller": "opened by 101da900; entry: auc3 window handler (vtable 0x10339a18 slot 17, 101da900)"
+     "caller": "opened by 101da900; entry: auc3 window handler (vtable 0x10339a18 slot 17, 101da900)",
+     "reaudit": {
+      "worker": "survey-8d0c-w68",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Bid > Weapons > Hand-to-Hand > item > Sort: Reset List, By Damage, By Delay, By Level, Job, Race, same order and placement in both."
+     }
     },
     {
      "id": "layout.link11",
@@ -13163,10 +13175,10 @@
      "feature_group": "casttime",
      "caller": "opened by 1012d5d0; entry: event opcode 0xB4 handler 100b0a00",
      "reaudit": {
-      "worker": "survey-8d0c-w63",
+      "worker": "survey-8d0c-w68",
       "date": "2026-12-08",
-      "result": "inconclusive",
-      "note": "Cure V cast on the other PC finished before the 2 s capture, so no gauge was seen. Route: burst_capture around the cast, or a spell with a longer cast time."
+      "result": "pass",
+      "note": "/ma \"Curaga V\" <me> (5.5 s cast), captured mid-cast: 'Casting Time' gauge with percent at top left in both (reference 30 %, Kuluu 6 %), same label, bar and placement. Cure V ends too fast; the char knows only Cure, Curaga, Raise and -na spells."
      }
     },
     {
@@ -13835,7 +13847,13 @@
       "caller"
      ],
      "feature_group": "blacklist",
-     "caller": "opened by 101e0410; same call or class graph as witnessed blklist via 101e0540"
+     "caller": "opened by 101e0410; same call or class graph as witnessed blklist via 101e0540",
+     "reaudit": {
+      "worker": "survey-8d0c-w68",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "/blist with no argument: reference opens a 'Blacklist' window with 'No entries in blacklist.' at top left; Kuluu opens nothing. Reproduces the recorded rows communication 'Blacklist: /blist add <name> ...; Blacklist window list' and slash-commands '/blist with no argument' (needs-fix)."
+     }
     },
     {
      "id": "layout.faqmain",
@@ -14594,10 +14612,10 @@
      "feature_group": "buff",
      "caller": "registry entry flag 0x80 opened by sweep 101609b0 mode 4 from 10160530",
      "reaudit": {
-      "worker": "survey-8d0c-w63",
+      "worker": "survey-8d0c-w68",
       "date": "2026-12-08",
-      "result": "inconclusive",
-      "note": "GM '!exec player:addStatusEffect(...)' failed with 'stack index 3, expected anything, received number'. No status icon was staged. Route: find a working addStatusEffect form or cast Protect from the Magic list."
+      "result": "pass",
+      "note": "Status effect staged by using a Prism Powder from the inventory (!additem 4164, /item): a status icon with a minutes countdown appears at the top left in both, same placement. !exec addStatusEffect still fails on Kuluu with 'stack index 3, expected anything, received number' (xi.effect.PROTECT and numeric forms); Protect and Shell are not learned by the pair."
      }
     },
     {
@@ -16170,7 +16188,13 @@
       "caller"
      ],
      "feature_group": "auction",
-     "caller": "opened by 101dbd40; entry: auc3 window handler (vtable 0x10339a18 slot 179, 101dbd40)"
+     "caller": "opened by 101dbd40; entry: auc3 window handler (vtable 0x10339a18 slot 179, 101dbd40)",
+     "reaudit": {
+      "worker": "survey-8d0c-w68",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Bid > Scrolls type list: White Magic, Black Magic, Songs, Ninjutsu, Summoning, Dice, Geomancy in the same order and placement. Kuluu help bar line empty in the view captured; the reference shows 'Magic Scrolls. Display white magic scrolls.' (frame/help text is covered by the auction title row kuluu-next-56mk.12)."
+     }
     },
     {
      "id": "layout.aucitem",
@@ -16577,7 +16601,13 @@
      "binding": [
       "dll-literal"
      ],
-     "feature_group": "gmtell"
+     "feature_group": "gmtell",
+     "reaudit": {
+      "worker": "survey-8d0c-w68",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Not re-observed: no LSB route raises the GM tell window on demand. The existing paired rows in help-desk.json already record the window as different (placement, kind-12 prompt, reply tell, four-slot queue; needs-fix)."
+     }
     },
     {
      "id": "layout.guildsho",
@@ -17205,7 +17235,13 @@
       "caller"
      ],
      "feature_group": "synth",
-     "caller": "registry handler 0x106656dc referenced by 10096c90, 101d2790 and 101d3460"
+     "caller": "registry handler 0x106656dc referenced by 10096c90, 101d2790 and 101d3460",
+     "reaudit": {
+      "worker": "survey-8d0c-w68",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Menu > Synthesis: Crystal Synthesis and History rows match. History opens the grid with OK/Cancel, list column, bottom bar and Options box (+ : Synthesis Options, Favorite, Unfavorite) in the same arrangement. Presentation only: Kuluu adds a 'Synthesis' frame title on the two-row menu and draws no icon in the bottom bar."
+     }
     },
     {
      "id": "layout.comgenre",
@@ -17926,7 +17962,13 @@
       "caller"
      ],
      "feature_group": "pup",
-     "caller": "opened by 10141800; entry: Commands menu row dispatcher 10141800"
+     "caller": "opened by 10141800; entry: Commands menu row dispatcher 10141800",
+     "reaudit": {
+      "worker": "survey-8d0c-w68",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "PUP99: Equipment shows Master and Automaton in both. Automaton screen opens in both with status column, slot grid, element capacity counters, head/frame list and a bottom card. Reference list also has 'Element' and '(Remove All)' rows that Kuluu lacks, and Kuluu draws an extra empty 'Equipment' frame title. Reproduces kuluu-next-zdd.103 row."
+     }
     },
     {
      "id": "layout.blusortw",
@@ -17952,7 +17994,13 @@
       "caller"
      ],
      "feature_group": "blue",
-     "caller": "opened by 1022d990; entry: mgcsortw window handler (vtable 0x1033d610 slot 18, 1022d990)"
+     "caller": "opened by 1022d990; entry: mgcsortw window handler (vtable 0x1033d610 slot 18, 1022d990)",
+     "reaudit": {
+      "worker": "survey-8d0c-w68",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "BLU99 Magic > Blue Magic: the reference Options box (+ : Sort) lists Auto, Manual, Set Spells; Kuluu lists Auto and Manual only. Reproduces the recorded rows 'Blue Mage: Set Spells row in Options' and 'Set Spells editor' (needs-fix)."
+     }
     },
     {
      "id": "layout.region",
@@ -17996,7 +18044,13 @@
       "caller"
      ],
      "feature_group": "pup",
-     "caller": "opened by 10208c80; entry: pupequip window handler (vtable 0x10337688 slot 6, 10141b50)"
+     "caller": "opened by 10208c80; entry: pupequip window handler (vtable 0x10337688 slot 6, 10141b50)",
+     "reaudit": {
+      "worker": "survey-8d0c-w68",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Same Automaton attachment screen as pupequip (reference window id automato in the menu stack). Reproduces zdd.103."
+     }
     },
     {
      "id": "layout.beseige2",
@@ -18083,7 +18137,13 @@
       "caller"
      ],
      "feature_group": "blue",
-     "caller": "opened by 101e05f0; entry: mgcsortw window handler (vtable 0x1033d610 slot 6, 1022d8a0)"
+     "caller": "opened by 101e05f0; entry: mgcsortw window handler (vtable 0x1033d610 slot 6, 1022d8a0)",
+     "reaudit": {
+      "worker": "survey-8d0c-w68",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "The Set Spells editor did not open in the reference: with the Blue Magic list open (no spells learned), + did not move focus to the Options box in the driver (tried numpad+, +, held +). Kuluu has no Set Spells entry, so no pair exists either way. Route: give the BLU a learned spell (!addspell on a lock server) so the list takes focus, or step focus to Options with the real key, then pick Set Spells. Missing row kuluu-next-xfr0 covers the editor."
+     }
     },
     {
      "id": "layout.statpup",
@@ -18146,7 +18206,13 @@
       "caller"
      ],
      "feature_group": "blue",
-     "caller": "opened by 101ed7f0, 101ed840; entry: mgcsortw window handler (vtable 0x1033d610 slot 6, 1022d8a0)"
+     "caller": "opened by 101ed7f0, 101ed840; entry: mgcsortw window handler (vtable 0x1033d610 slot 6, 1022d8a0)",
+     "reaudit": {
+      "worker": "survey-8d0c-w68",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "The Set Spells editor did not open in the reference: with the Blue Magic list open (no spells learned), + did not move focus to the Options box in the driver (tried numpad+, +, held +). Kuluu has no Set Spells entry, so no pair exists either way. Route: give the BLU a learned spell (!addspell on a lock server) so the list takes focus, or step focus to Options with the real key, then pick Set Spells. Missing row kuluu-next-xfr0 covers the editor."
+     }
     },
     {
      "id": "layout.bluinven",
@@ -18171,7 +18237,13 @@
       "caller"
      ],
      "feature_group": "blue",
-     "caller": "opened by 101ed4e0; entry: pupequip window handler (vtable 0x10337688 slot 6, 10141b50)"
+     "caller": "opened by 101ed4e0; entry: pupequip window handler (vtable 0x10337688 slot 6, 10141b50)",
+     "reaudit": {
+      "worker": "survey-8d0c-w68",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "The reference window id bluinven is the head/frame item list inside the PUP Automaton attachment screen (stack: pupequip > bluinven > automato). Kuluu lacks the Element and (Remove All) rows. Reproduces zdd.103. Not seen in a BLU flow."
+     }
     },
     {
      "id": "layout.bluequip",
@@ -18196,7 +18268,13 @@
       "caller"
      ],
      "feature_group": "blue",
-     "caller": "opened by 101e05f0; entry: mgcsortw window handler (vtable 0x1033d610 slot 6, 1022d8a0)"
+     "caller": "opened by 101e05f0; entry: mgcsortw window handler (vtable 0x1033d610 slot 6, 1022d8a0)",
+     "reaudit": {
+      "worker": "survey-8d0c-w68",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "The Set Spells editor did not open in the reference: with the Blue Magic list open (no spells learned), + did not move focus to the Options box in the driver (tried numpad+, +, held +). Kuluu has no Set Spells entry, so no pair exists either way. Route: give the BLU a learned spell (!addspell on a lock server) so the list takes focus, or step focus to Options with the real key, then pick Set Spells. Missing row kuluu-next-xfr0 covers the editor."
+     }
     },
     {
      "id": "layout.bluesibo",
@@ -18221,7 +18299,13 @@
       "caller"
      ],
      "feature_group": "blue",
-     "caller": "opened by 101e1910; entry: bluequip window handler (vtable 0x1033a13c slot 10, 101e1910)"
+     "caller": "opened by 101e1910; entry: bluequip window handler (vtable 0x1033a13c slot 10, 101e1910)",
+     "reaudit": {
+      "worker": "survey-8d0c-w68",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "The Set Spells editor did not open in the reference: with the Blue Magic list open (no spells learned), + did not move focus to the Options box in the driver (tried numpad+, +, held +). Kuluu has no Set Spells entry, so no pair exists either way. Route: give the BLU a learned spell (!addspell on a lock server) so the list takes focus, or step focus to Options with the real key, then pick Set Spells. Missing row kuluu-next-xfr0 covers the editor."
+     }
     },
     {
      "id": "layout.pupsibor",
@@ -18246,7 +18330,13 @@
       "caller"
      ],
      "feature_group": "pup",
-     "caller": "opened by 1020a610"
+     "caller": "opened by 1020a610",
+     "reaudit": {
+      "worker": "survey-8d0c-w68",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Inferred from the Automaton attachment family: the head/frame list differs (reference adds Element and (Remove All) rows). Label-to-window mapping not established. Reproduces zdd.103."
+     }
     },
     {
      "id": "layout.eventtim",
@@ -19828,10 +19918,10 @@
      "feature_group": "linkshell",
      "caller": "opened by 101e5a40; entry: link7 window handler (vtable 0x1033a7e0 slot 42, 101e6a60); same call or class graph as witnessed link5 via 101e5a40",
      "reaudit": {
-      "worker": "survey-8d0c-w63",
+      "worker": "survey-8d0c-w68",
       "date": "2026-12-08",
-      "result": "unreachable",
-      "note": "Needs a character holding a linked Linkshell or Linkpearl. The pair has none. Observed the Linkshell row and empty-state window (link5: 'No linkshell items equipped.' / 'No linkshell items in inventory.') matching in both clients. Route: INSERT char_inventory rows for items 513/515 with extra 05000000000077F701B55496159313FC (shell Surveyls id 5) into the pair's inventory while logged out, equip in both, open Link List."
+      "result": "pass",
+      "note": "Menu > Linkshell with a held shell (item 513 inserted offline): the row is enabled and opens the held-items window with the shell row, Enter gives Set as No.1/Set as No.2/Drop, setting No.1 returns to the list, Enter gives Link List/Unequip/Create Pearl, Link List shows six members with the '[ / ]' header row. Same rows, order and placement in both. Mapping of this label to link7 is by family."
      }
     },
     {
