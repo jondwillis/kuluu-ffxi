@@ -6,18 +6,18 @@
   "evidence_boundary": "This desk review validates source snapshots and tracker state. Native implementation leads are documented source or historical runtime snapshots, not a new current-build paired trial.",
   "coverage_units": {
     "root_context_entries": 25,
-    "command_groups_with_family_lead": 208,
-    "command_groups_without_family_lead": 1,
+    "command_groups_with_family_lead": 209,
+    "command_groups_without_family_lead": 0,
     "input_rows_tied_to_specific_root": 32,
     "other_input_rows": 13,
     "discovery_audit": {
       "register": "docs/feature-census-discovery-audit.json",
-      "candidates": 1833,
+      "candidates": 1836,
       "by_disposition": {
         "alias": 317,
-        "excluded": 300,
-        "gap": 171,
-        "observed": 790,
+        "excluded": 301,
+        "gap": 79,
+        "observed": 884,
         "shared-mechanism": 255
       },
       "by_surface": {
@@ -29,13 +29,27 @@
         "system-messages": 56,
         "battle-feedback": 80,
         "native-composition": 67,
-        "packet-handlers": 322,
+        "packet-handlers": 325,
         "event-vm-opcodes": 216,
         "settings-and-bindings": 112,
         "interaction-pairs": 26
       },
       "unresolved_owner_beads": [],
-      "command_group_rule": "A command group has a family lead when a scorecard row exercises one of its spellings; /? is the one group without one (open census gap)."
+      "command_group_rule": "A command group has a family lead when a scorecard row exercises one of its spellings; every group has one since /? was scored and promoted to observed (2026-12-08).",
+      "completion_steps": {
+        "date": "2026-12-08",
+        "source": "docs/feature-census.md Completion audit steps 1-6",
+        "done": {
+          "1": "Every surface records its source build, language and enumeration method.",
+          "2": "Every candidate has one disposition; none remain unresolved. 92 gap candidates whose linked gaps are scored with no unpaired branch became observed (survey-131d-w388).",
+          "5": "Two-direction reconciliation of menu, command, settings, input, data and event entry points (survey-131d-w388); see the audit `reconciliation` record."
+        },
+        "remaining": {
+          "3": "Paired trials for the 13 open census gaps and the unpaired branches named in scored gap states.",
+          "4": "Retail-only residuals (17 retail-only gaps) need retail captures; historical captures still need current-build replay.",
+          "6": "79 audit candidates stay gap until their linked gaps score with no unpaired branch; the c2s 0x0C6 gap filed by the reconciliation has no row yet."
+        }
+      }
     }
   },
   "layouts": {
@@ -255,7 +269,7 @@
   ],
   "completion_gates": [
     "Declare source and language boundaries: 17 families are an index, not an exhaustive game taxonomy. Document unscanned entry points, gated server drives, expansions, gamepad layouts and locale scope.",
-    "Disposition every candidate with source, stable feature ID, alias/exclusion or reason unresolved. docs/feature-census-discovery-audit.json covers twelve surfaces (1,833 candidates); none remain unresolved (2026-12-08). Absence of a root-menu link is not absence of a feature.",
+    "Disposition every candidate with source, stable feature ID, alias/exclusion or reason unresolved. docs/feature-census-discovery-audit.json covers twelve surfaces (1,836 candidates); none remain unresolved (2026-12-08). 79 candidates stay gap: each links an open, alias or retail-only census gap, or a scored gap whose state names an unpaired branch. Absence of a root-menu link is not absence of a feature.",
     "Record longitudinal branch outcomes, especially role, prior quest, target, refusal, cancellation and transitions. Journal triggers, travel gates and external service eligibility cannot be inferred from labels.",
     "Link each feature to exact-build evidence and independent native/paired status; dirty/source-only implementation cannot substitute for runtime. Prior September captures need dependency reconciliation or replay.",
     "Maintain separate totals for observed semantics versus matched implementation. A spec can be complete for a declared scenario while paired implementation remains open.",
