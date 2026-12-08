@@ -15,8 +15,8 @@
    "scenario": "Items: list, detail card and help text",
    "status": "matched",
    "bead": null,
-   "evidence": "Paired frames, survey trials ref-k1 and nat-k1, 2026-11-11",
-   "identity": "october"
+   "evidence": "Paired frames, survey trials ref-k1 and nat-k1, 2026-11-11; November pair 2026-12-08 (reference 4cb22de, game 30261102_0), docs/menu-family-november-reobserve-survey-131d-w426-20261208.json (kuluu-next-f6s0.83.5)",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
@@ -82,8 +82,8 @@
    "scenario": "Equipment: slot grid, stats column, Attack and Defense",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)",
-   "identity": "october"
+   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s); November pair 2026-12-08 (reference 4cb22de, game 30261102_0), docs/menu-family-november-reobserve-survey-131d-w426-20261208.json (kuluu-next-f6s0.83.5)",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
@@ -114,8 +114,8 @@
    "scenario": "Equipment: Storage Options list",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)",
-   "identity": "october"
+   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s); November pair 2026-12-08 (reference 4cb22de, game 30261102_0), docs/menu-family-november-reobserve-survey-131d-w426-20261208.json (kuluu-next-f6s0.83.5)",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
@@ -206,8 +206,8 @@
    "scenario": "Magic: school menu rows, dim state and help",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)",
-   "identity": "october"
+   "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe); November pair 2026-12-08 (reference 4cb22de, game 30261102_0), docs/menu-family-november-reobserve-survey-131d-w426-20261208.json (kuluu-next-f6s0.83.5)",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",

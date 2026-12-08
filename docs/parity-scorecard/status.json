@@ -14,8 +14,8 @@
    "scenario": "Status: 13 row labels, dim state and help lines",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68)",
-   "identity": "october"
+   "evidence": "Survey trials ref-s1 and nat-s1, 2026-11-11 (kuluu-next-9fba, kuluu-next-0a68); November pair 2026-12-08 (reference 4cb22de, game 30261102_0), docs/menu-family-november-reobserve-survey-131d-w426-20261208.json (kuluu-next-f6s0.83.5)",
+   "identity": "november"
   },
   {
    "family": "status",

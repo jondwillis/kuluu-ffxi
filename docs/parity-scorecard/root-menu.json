@@ -14,24 +14,24 @@
    "scenario": "Root menu row Equipment: first-level window",
    "status": "matched",
    "bead": null,
-   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
-   "identity": "october"
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes); November pair 2026-12-08 (reference 4cb22de, game 30261102_0), docs/menu-family-november-reobserve-survey-131d-w426-20261208.json (kuluu-next-f6s0.83.5)",
+   "identity": "november"
   },
   {
    "family": "root-menu",
    "scenario": "Root menu row Magic: first-level window",
    "status": "matched",
    "bead": null,
-   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
-   "identity": "october"
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes); November pair 2026-12-08 (reference 4cb22de, game 30261102_0), docs/menu-family-november-reobserve-survey-131d-w426-20261208.json (kuluu-next-f6s0.83.5)",
+   "identity": "november"
   },
   {
    "family": "root-menu",
    "scenario": "Root menu row Items: first-level window",
    "status": "matched",
-   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes); November pair 2026-12-08 (reference 4cb22de, game 30261102_0), docs/menu-family-november-reobserve-survey-131d-w426-20261208.json (kuluu-next-f6s0.83.5)",
    "reason": "Within tolerance: window shape differs; rows, order and screen place are the same (user decision 2026-11-14, Bead kuluu-next-eww3.4 comment).",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "root-menu",
@@ -46,8 +46,8 @@
    "scenario": "Root menu row Abilities: first-level window",
    "status": "matched",
    "bead": null,
-   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
-   "identity": "october"
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes); November pair 2026-12-08 (reference 4cb22de, game 30261102_0), docs/menu-family-november-reobserve-survey-131d-w426-20261208.json (kuluu-next-f6s0.83.5)",
+   "identity": "november"
   },
   {
    "family": "root-menu",
@@ -63,18 +63,18 @@
    "scenario": "Root menu row Trade: first-level window",
    "status": "different",
    "bead": "kuluu-next-1fs",
-   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes); November pair 2026-12-08 (reference 4cb22de, game 30261102_0), docs/menu-family-november-reobserve-survey-131d-w426-20261208.json (kuluu-next-f6s0.83.5)",
    "reason_class": "needs-fix",
    "reason": "In the October trial Kuluu lacked the Trust row and printed unknown command for /trade <name>. Later typed-command trials distinguish the bare selected-target route from argument forms.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "root-menu",
    "scenario": "Root menu row Search: first-level window",
    "status": "matched",
-   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes); November pair 2026-12-08 (reference 4cb22de, game 30261102_0), docs/menu-family-november-reobserve-survey-131d-w426-20261208.json (kuluu-next-f6s0.83.5)",
    "reason": "Within tolerance: window shape differs; rows, order and screen place are the same (user decision 2026-11-14, Bead kuluu-next-eww3.4 comment).",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "root-menu",
@@ -90,17 +90,17 @@
    "scenario": "Root menu row Region Info: four-row list",
    "status": "matched",
    "bead": "kuluu-next-zdd.23.6",
-   "evidence": "artifacts/parity-survey-e366/g8/n1/ri1.png; docs/conquest-region-november-observations.json",
-   "identity": "october",
+   "evidence": "artifacts/parity-survey-e366/g8/n1/ri1.png; docs/conquest-region-november-observations.json; November pair 2026-12-08 (reference 4cb22de, game 30261102_0), docs/menu-family-november-reobserve-survey-131d-w426-20261208.json (kuluu-next-f6s0.83.5)",
+   "identity": "november",
    "reason": "Region Info opens the four-row list Conquest, Besieged, Campaign, Colonization with help View the balance of power for each region."
   },
   {
    "family": "root-menu",
    "scenario": "Root menu row Map: first-level window",
    "status": "matched",
-   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes); November pair 2026-12-08 (reference 4cb22de, game 30261102_0), docs/menu-family-november-reobserve-survey-131d-w426-20261208.json (kuluu-next-f6s0.83.5)",
    "reason": "Within tolerance: window shape differs; rows, order and screen place are the same (user decision 2026-11-14, Bead kuluu-next-eww3.4 comment).",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "root-menu",
@@ -169,8 +169,8 @@
    "scenario": "Root menu row Help Desk: first-level window",
    "status": "matched",
    "bead": null,
-   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes)",
-   "identity": "october"
+   "evidence": "Paired first-level frames, survey trials ref-e1 and nat-e1, 2026-11-11 (kuluu-next-27cp notes); November pair 2026-12-08 (reference 4cb22de, game 30261102_0), docs/menu-family-november-reobserve-survey-131d-w426-20261208.json (kuluu-next-f6s0.83.5)",
+   "identity": "november"
   },
   {
    "family": "root-menu",

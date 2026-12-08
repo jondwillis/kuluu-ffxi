@@ -1,0 +1,14 @@
+{
+ "name": "menu-nov-root-map-w426",
+ "specs": [
+  "menu_stack.open"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796752710,
+ "ref": {
+  "menu_stack.open": true
+ },
+ "ref_missing": []
+}

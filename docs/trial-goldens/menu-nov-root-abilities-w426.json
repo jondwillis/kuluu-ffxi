@@ -1,0 +1,14 @@
+{
+ "name": "menu-nov-root-abilities-w426",
+ "specs": [
+  "menu_stack.open"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796752570,
+ "ref": {
+  "menu_stack.open": true
+ },
+ "ref_missing": []
+}

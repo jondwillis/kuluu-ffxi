@@ -1,0 +1,20 @@
+{
+ "bead": "kuluu-next-f6s0.83.5",
+ "actor": "survey-131d-w426",
+ "date": "2026-12-08",
+ "identity": {"reference_pin": "4cb22de", "game": "30261102_0", "server": "xi-trial shared, pair svref1111/svnat1111 (Surveyref, Surveynat), zone Northern San d'Oria"},
+ "method": "pair_drive.py script, both clients kept logged in; menu_goto for Kuluu with mirrored reference presses; paired capture (reference 1280x720, Kuluu key-drive screenshot) and menu_stack.open golden per row. Frames reviewed as side-by-side composites.",
+ "fixture_note": "The two characters differ (reference WHM 99/49, Kuluu BLM 99/WHM 49; gil and gear differ). Only rows, order, placement and help text are compared.",
+ "goldens": "docs/trial-goldens/menu-nov-root-{map,status,equipment,magic,items,synth,abilities,party,trade,search,linkshell,region}-w426.json (menu_stack.open)",
+ "observed_same": [
+  "Root menu page 1 order: Status, Equipment, Magic, Items, Synthesis, Abilities, Party, Trade, Search, Linkshell, Region Info, Map; the wrap and the cursor rows match. Reference label text 'Magic List' versus Kuluu 'Magic' is the reference internal title.",
+  "Root menu page 2 (Left key): Missions, Quests, Key Items, View House, Bazaar, Macros, Config, Help Desk, Current Time, Communication, Shut Down, Log Out in the same order on both sides.",
+  "First-level windows with matching rows, help line and placement: Status (13 rows), Equipment (slot grid, stats, Storage Options list), Magic (7 school rows, help 'View list of white magic.'), Items (list, detail card, Options box), Abilities (six rows), Search (Area through Edit Comment), Region Info (Conquest, Besieged, Campaign, Colonization), Map (Markers, Wide Scan, Change Map), Help Desk (Q&A row with 'Please enter a keyword.', Adventuring Primer, Mentor Search, Help Desk, Config, Back).",
+  "Trade: both sides show only the help line 'Select target to trade with.' and a target bar; the standing needs-fix difference is not re-decided here."
+ ],
+ "not_paired": [
+  "Linkshell: the reference character holds a linkshell item and Kuluu does not, so the empty-window row has no paired state.",
+  "Page 2 windows (Missions, Quests, View House, Bazaar, Macros, Config): menu_goto cannot reach page 2 (it wraps at row 12); a manual Left-key route landed on varying rows, one run reached the Shut Down prompt (both sides, answered with Escape, no shutdown). Not observed.",
+  "Menus-level-2 sub-lists (Job Traits, Weapon Skills, Macros editor, Equipment sidebar), quests-roe rows, Help Desk browser and Mentor rows, Config help text, Status sub-pages: not observed in this batch."
+ ]
+}

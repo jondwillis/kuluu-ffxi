@@ -13,8 +13,8 @@
    "scenario": "Help Desk: Q&A row with no keyword",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)",
-   "identity": "october"
+   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments); November pair 2026-12-08 (reference 4cb22de, game 30261102_0), docs/menu-family-november-reobserve-survey-131d-w426-20261208.json (kuluu-next-f6s0.83.5)",
+   "identity": "november"
   },
   {
    "family": "help-desk",

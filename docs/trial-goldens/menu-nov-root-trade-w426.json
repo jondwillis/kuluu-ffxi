@@ -1,0 +1,14 @@
+{
+ "name": "menu-nov-root-trade-w426",
+ "specs": [
+  "menu_stack.open"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796752664,
+ "ref": {
+  "menu_stack.open": false
+ },
+ "ref_missing": []
+}
