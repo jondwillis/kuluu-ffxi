@@ -2487,6 +2487,25 @@
     "reachable_on_xi_trial": "yes",
     "staging": "Place both characters beside a zone line, open Commands on page 2 row 3, close, walk across, reopen; read menu_stack in both clients."
    }
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.23.2",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Misc. 3: Target Expressions ON on the area spell cursor: actor beyond the radius, hostile area cursor, and ring radius and colour",
+   "basis": "Residual of the area-cursor pulse gap after survey-131d-w415 paired Curaga <stpc> ON/OFF (2026-12-08); these branches were not observed (evidence not_observed).",
+   "existing_row": null,
+   "residual_of": "config: Config > Misc. 3: Target Expressions ON/OFF on the area spell cursor: actors inside the radius pulse",
+   "reachability": "Client-local; WHM 99 with Banishga <stnpc> and Curaga near a group with one actor beyond the radius.",
+   "state": "open",
+   "evidence": "docs/area-cursor-target-expressions-paired-observations-20261208.json not_observed",
+   "triage": {
+    "fixture_group": "solo-gm-targeting",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes: any group of mobs or party members",
+    "staging": "Target Expressions ON, then OFF; select an area spell, hold the area cursor over a group with one actor beyond the radius; same camera in both clients."
+   }
   }
  ]
 }
