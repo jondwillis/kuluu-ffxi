@@ -1,0 +1,120 @@
+{
+ "schema": "paired observation",
+ "worker": "implement-131d-g19",
+ "date": "2026-12-08",
+ "beads": [
+  "kuluu-next-vxne.6",
+  "kuluu-next-vxne.6.13",
+  "kuluu-next-vxne.6.14"
+ ],
+ "scene": "Lower Jeuno zone 245 x -76.524 z -113.286, default chase camera, reference xi-ref-modeldraw 4b0789e baseline, game 30261102_0, xi-trial, Clipping 25",
+ "before_radius_change_main_binary": {
+  "m50": {
+   "ref_submitted": 24,
+   "kuluu_submitted": 33,
+   "only_ref": [
+    21,
+    22
+   ],
+   "only_kuluu": [
+    44,
+    45,
+    47,
+    48,
+    58,
+    62,
+    71,
+    125,
+    126,
+    127,
+    195
+   ],
+   "ref_limit": 50
+  },
+  "m37": {
+   "ref_submitted": 24,
+   "kuluu_submitted": 32,
+   "only_ref": [
+    21,
+    22
+   ],
+   "only_kuluu": [
+    44,
+    45,
+    47,
+    48,
+    62,
+    71,
+    125,
+    126,
+    127,
+    195
+   ],
+   "ref_limit": 37
+  },
+  "m25": {
+   "ref_submitted": 24,
+   "kuluu_submitted": 24,
+   "only_ref": [
+    21,
+    22,
+    26,
+    123
+   ],
+   "only_kuluu": [
+    44,
+    45,
+    47,
+    71
+   ],
+   "ref_limit": 25
+  }
+ },
+ "after_radius_change": {
+  "n50": {
+   "ref_submitted": 24,
+   "kuluu_submitted": 25,
+   "only_ref": [
+    21,
+    22
+   ],
+   "only_kuluu": [
+    45,
+    47,
+    58
+   ],
+   "ref_limit": 50
+  },
+  "n37": {
+   "ref_submitted": 24,
+   "kuluu_submitted": 24,
+   "only_ref": [
+    21,
+    22
+   ],
+   "only_kuluu": [
+    45,
+    47
+   ],
+   "ref_limit": 37
+  },
+  "n25": {
+   "ref_submitted": 24,
+   "kuluu_submitted": 24,
+   "only_ref": [
+    21,
+    22
+   ],
+   "only_kuluu": [
+    45,
+    47
+   ],
+   "ref_limit": 25
+  }
+ },
+ "clipping_0_vs_25": {
+  "reference": "draw set identical (24 calls both); frames differ only in small far detail",
+  "kuluu_before_change": "clipping_factors 0.5 at Clipping 0, submitted set unchanged (24 at Models 25)"
+ },
+ "result": "Reference submits the same 24 actors at Models 25, 37 and 50 in this view (its counter never reaches 25). Before the change Kuluu submitted 33, 32 and 24 with a different set at 25; after, 25, 24 and 24 with actors 21 and 22 missing and 45, 47 (58 at Models 50) extra. Models row stays different, needs-fix."
+}

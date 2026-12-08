@@ -6,6 +6,10 @@
 //! beyond the limit are left out of the camera's mesh list. Only the body
 //! meshes are filtered. Entity Transforms, name plates and shadow casters keep
 //! their own owners.
+//!
+//! The reference creates an actor for an NPC only while it is within 35 yalms
+//! of the local player. A farther NPC keeps its entity record, name plate and
+//! target data but has no body, so it takes no budget position and no mesh.
 
 use std::any::TypeId;
 use std::collections::{HashMap, HashSet};
@@ -20,10 +24,14 @@ use crate::components::{IsSelf, WorldEntity};
 use crate::ffxi_actor_render::FfxiActorMeshChild;
 use crate::scheduler_runtime::CutsceneActorState;
 use crate::snapshot::EventLog;
+use kuluu_snapshot::EntityKind;
 
 /// Slider range of the Config > Misc. field.
 pub const MIN_LIMIT: u16 = 25;
 pub const MAX_LIMIT: u16 = 50;
+
+/// Distance from the local player beyond which an NPC has no body.
+pub const NPC_ACTOR_RADIUS: f32 = 35.0;
 
 /// Orders the budget pass after Bevy classifies camera visibility.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -158,7 +166,15 @@ struct BodyQueries<'w, 's> {
         With<FfxiActorMeshChild>,
     >,
     parents: Query<'w, 's, &'static ChildOf>,
-    owners: Query<'w, 's, (&'static WorldEntity, Has<IsSelf>)>,
+    owners: Query<
+        'w,
+        's,
+        (
+            &'static WorldEntity,
+            Has<IsSelf>,
+            Option<&'static GlobalTransform>,
+        ),
+    >,
 }
 
 fn apply_actor_draw_budget(
@@ -201,6 +217,10 @@ fn apply_actor_draw_budget(
     };
     let eye = cam.translation();
     let forward = cam.forward().as_vec3();
+    let player = owners
+        .iter()
+        .find(|(_, is_self, _)| *is_self)
+        .and_then(|(_, _, t)| t.map(GlobalTransform::translation));
 
     let mut bodies: HashMap<Entity, Body> = HashMap::new();
     for (part, aabb, world, inherited) in &parts {
@@ -219,6 +239,23 @@ fn apply_actor_draw_budget(
         body.in_frustum |= frustum.intersects_obb(aabb, &world.affine(), true, true);
     }
 
+    let beyond: HashSet<Entity> = bodies
+        .keys()
+        .copied()
+        .filter(|e| {
+            let Ok((entity, _, at)) = owners.get(*e) else {
+                return false;
+            };
+            entity.kind == EntityKind::Npc
+                && player.zip(at).is_some_and(|(p, at)| {
+                    at.translation().distance_squared(p) > NPC_ACTOR_RADIUS * NPC_ACTOR_RADIUS
+                })
+        })
+        .collect();
+    for e in &beyond {
+        bodies.get_mut(e).unwrap().visible = false;
+    }
+
     let keys: HashMap<Entity, f32> = bodies.iter().map(|(e, b)| (*e, b.key)).collect();
     order.advance(&keys);
     let culled = order.walk(
@@ -228,7 +265,7 @@ fn apply_actor_draw_budget(
             b.visible && b.in_frustum && b.key >= 0.0
         },
         |e| {
-            let Ok((entity, is_self)) = owners.get(e) else {
+            let Ok((entity, is_self, _)) = owners.get(e) else {
                 return false;
             };
             is_self || cutscene.as_deref().is_some_and(|c| c.is_touched(entity.id))
@@ -237,6 +274,7 @@ fn apply_actor_draw_budget(
 
     let hidden_parts: HashSet<Entity> = culled
         .iter()
+        .chain(beyond.iter())
         .flat_map(|e| bodies[e].parts.iter().copied())
         .collect();
     if !hidden_parts.is_empty() {
@@ -483,5 +521,67 @@ mod tests {
             w.get::<Transform>(s.actors[29]).unwrap().translation,
             Vec3::new(1.0, 2.0, 3.0)
         );
+    }
+
+    #[test]
+    fn npc_beyond_the_radius_has_no_body_and_takes_no_position() {
+        let mut s = scene(30);
+        s.limit(25);
+        let me = s
+            .app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: 900,
+                    act_index: 900,
+                    kind: EntityKind::Pc,
+                },
+                IsSelf,
+                GlobalTransform::IDENTITY,
+            ))
+            .id();
+        let _ = me;
+        let near = Vec3::new(0.0, 0.0, -34.0);
+        let far = Vec3::new(0.0, 0.0, -36.0);
+        for (i, at) in [(0, near), (1, far)] {
+            s.app
+                .world_mut()
+                .entity_mut(s.actors[i])
+                .insert(GlobalTransform::from_translation(at));
+        }
+        for i in 2..30 {
+            s.app
+                .world_mut()
+                .entity_mut(s.actors[i])
+                .insert(GlobalTransform::from_translation(Vec3::new(0.0, 0.0, -5.0)));
+        }
+        let left_out = s.settle();
+        assert!(left_out.contains(&1), "36 yalms: no body");
+        assert!(!left_out.contains(&0), "34 yalms: body kept");
+        // 29 counted bodies at limit 25: the budget still culls its own share.
+        assert_eq!(left_out.len(), 1 + 29 - 24);
+    }
+
+    #[test]
+    fn non_npc_actor_is_not_radius_limited() {
+        let mut s = scene(2);
+        s.app.world_mut().spawn((
+            WorldEntity {
+                id: 900,
+                act_index: 900,
+                kind: EntityKind::Pc,
+            },
+            IsSelf,
+            GlobalTransform::IDENTITY,
+        ));
+        s.app.world_mut().entity_mut(s.actors[0]).insert((
+            WorldEntity {
+                id: 1,
+                act_index: 1,
+                kind: EntityKind::Mob,
+            },
+            GlobalTransform::from_translation(Vec3::new(0.0, 0.0, -40.0)),
+        ));
+        assert!(s.settle().is_empty());
     }
 }
