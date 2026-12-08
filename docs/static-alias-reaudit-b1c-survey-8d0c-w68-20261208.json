@@ -1,0 +1,134 @@
+{
+ "bead": "kuluu-next-f6s0.85",
+ "worker": "survey-8d0c-w68",
+ "bucket": "1c (not_yet_run remainder, inconclusive, root menu, linkshell)",
+ "date": "2026-12-08",
+ "setup": "Leased pair tp13ref1206/tp13nat1206 (Trialmr char 64 reference port 54368, Trialmk char 65 Kuluu), WHM99/49 gmlevel 5 on xi-trial, reference/xi-on-anything pin 4cb22de baseline. Staging: !changejob PUP then BLU then WHM, !gotoid 17739865 to Bastok Markets, !additem 4164, one INSERT of item 513 with the Surveyls extra into char_inventory slot 30 (clients stopped for it).",
+ "fixture": "Prior state build/survey-8d0c-w68/prior.txt and prior.sql. Restored by UPDATE and verified by SELECT: chars pos/zone/gmlevel, char_stats job and levels, char_storage, char_jobs pup=75 (changejob had raised it to 99); the added char_inventory row deleted (30 rows location 0, 4 location 1, as before). Not restored: playtime, last_logout, lastupdate, Magic skill-ups. Prism Powder used up.",
+ "results": {
+  "roomlist": {
+   "result": "skipped",
+   "note": "Skipped as instructed: already paired by survey-8d0c-w64 (repro of kuluu-next-smjg.12)."
+  },
+  "blkmain": {
+   "result": "repro",
+   "note": "/blist with no argument: reference opens a 'Blacklist' window with 'No entries in blacklist.' at top left; Kuluu opens nothing. Reproduces the recorded rows communication 'Blacklist: /blist add <name> ...; Blacklist window list' and slash-commands '/blist with no argument' (needs-fix).",
+   "bead": "kuluu-next-1yjl.7"
+  },
+  "gmtell": {
+   "result": "repro",
+   "note": "Not re-observed: no LSB route raises the GM tell window on demand. The existing paired rows in help-desk.json already record the window as different (placement, kind-12 prompt, reply tell, four-slot queue; needs-fix).",
+   "bead": "kuluu-next-f6s0.32.11"
+  },
+  "armsort": {
+   "result": "pass",
+   "note": "Bastok Markets AH counter, Bid > Armor > Head > item > Sort: Reset List, By Defense, By Resistance, By Level, Job, Race in the same order and top-right placement in both."
+  },
+  "wepsort": {
+   "result": "pass",
+   "note": "Bid > Weapons > Hand-to-Hand > item > Sort: Reset List, By Damage, By Delay, By Level, Job, Race, same order and placement in both."
+  },
+  "aucmagic": {
+   "result": "pass",
+   "note": "Bid > Scrolls type list: White Magic, Black Magic, Songs, Ninjutsu, Summoning, Dice, Geomancy in the same order and placement. Kuluu help bar line empty in the view captured; the reference shows 'Magic Scrolls. Display white magic scrolls.' (frame/help text is covered by the auction title row kuluu-next-56mk.12)."
+  },
+  "resynus": {
+   "result": "pass",
+   "note": "Menu > Synthesis: Crystal Synthesis and History rows match. History opens the grid with OK/Cancel, list column, bottom bar and Options box (+ : Synthesis Options, Favorite, Unfavorite) in the same arrangement. Presentation only: Kuluu adds a 'Synthesis' frame title on the two-row menu and draws no icon in the bottom bar."
+  },
+  "pupequip": {
+   "result": "repro",
+   "note": "PUP99: Equipment shows Master and Automaton in both. Automaton screen opens in both with status column, slot grid, element capacity counters, head/frame list and a bottom card. Reference list also has 'Element' and '(Remove All)' rows that Kuluu lacks, and Kuluu draws an extra empty 'Equipment' frame title. Reproduces kuluu-next-zdd.103 row.",
+   "bead": "kuluu-next-zdd.103"
+  },
+  "automato": {
+   "result": "repro",
+   "note": "Same Automaton attachment screen as pupequip (reference window id automato in the menu stack). Reproduces zdd.103.",
+   "bead": "kuluu-next-zdd.103"
+  },
+  "pupsibor": {
+   "result": "repro",
+   "note": "Inferred from the Automaton attachment family: the head/frame list differs (reference adds Element and (Remove All) rows). Label-to-window mapping not established. Reproduces zdd.103.",
+   "bead": "kuluu-next-zdd.103"
+  },
+  "bluinven": {
+   "result": "repro",
+   "note": "The reference window id bluinven is the head/frame item list inside the PUP Automaton attachment screen (stack: pupequip > bluinven > automato). Kuluu lacks the Element and (Remove All) rows. Reproduces zdd.103. Not seen in a BLU flow.",
+   "bead": "kuluu-next-zdd.103"
+  },
+  "blusortw": {
+   "result": "repro",
+   "note": "BLU99 Magic > Blue Magic: the reference Options box (+ : Sort) lists Auto, Manual, Set Spells; Kuluu lists Auto and Manual only. Reproduces the recorded rows 'Blue Mage: Set Spells row in Options' and 'Set Spells editor' (needs-fix).",
+   "bead": "kuluu-next-xfr0"
+  },
+  "bluepoin": {
+   "result": "unreachable",
+   "note": "The Set Spells editor did not open in the reference: with the Blue Magic list open (no spells learned), + did not move focus to the Options box in the driver (tried numpad+, +, held +). Kuluu has no Set Spells entry, so no pair exists either way. Route: give the BLU a learned spell (!addspell on a lock server) so the list takes focus, or step focus to Options with the real key, then pick Set Spells. Missing row kuluu-next-xfr0 covers the editor.",
+   "bead": "kuluu-next-xfr0"
+  },
+  "bluehelp": {
+   "result": "unreachable",
+   "note": "The Set Spells editor did not open in the reference: with the Blue Magic list open (no spells learned), + did not move focus to the Options box in the driver (tried numpad+, +, held +). Kuluu has no Set Spells entry, so no pair exists either way. Route: give the BLU a learned spell (!addspell on a lock server) so the list takes focus, or step focus to Options with the real key, then pick Set Spells. Missing row kuluu-next-xfr0 covers the editor.",
+   "bead": "kuluu-next-xfr0"
+  },
+  "bluequip": {
+   "result": "unreachable",
+   "note": "The Set Spells editor did not open in the reference: with the Blue Magic list open (no spells learned), + did not move focus to the Options box in the driver (tried numpad+, +, held +). Kuluu has no Set Spells entry, so no pair exists either way. Route: give the BLU a learned spell (!addspell on a lock server) so the list takes focus, or step focus to Options with the real key, then pick Set Spells. Missing row kuluu-next-xfr0 covers the editor.",
+   "bead": "kuluu-next-xfr0"
+  },
+  "bluesibo": {
+   "result": "unreachable",
+   "note": "The Set Spells editor did not open in the reference: with the Blue Magic list open (no spells learned), + did not move focus to the Options box in the driver (tried numpad+, +, held +). Kuluu has no Set Spells entry, so no pair exists either way. Route: give the BLU a learned spell (!addspell on a lock server) so the list takes focus, or step focus to Options with the real key, then pick Set Spells. Missing row kuluu-next-xfr0 covers the editor.",
+   "bead": "kuluu-next-xfr0"
+  },
+  "casttime": {
+   "result": "pass",
+   "note": "/ma \"Curaga V\" <me> (5.5 s cast), captured mid-cast: 'Casting Time' gauge with percent at top left in both (reference 30 %, Kuluu 6 %), same label, bar and placement. Cure V ends too fast; the char knows only Cure, Curaga, Raise and -na spells."
+  },
+  "buff": {
+   "result": "pass",
+   "note": "Status effect staged by using a Prism Powder from the inventory (!additem 4164, /item): a status icon with a minutes countdown appears at the top left in both, same placement. !exec addStatusEffect still fails on Kuluu with 'stack index 3, expected anything, received number' (xi.effect.PROTECT and numeric forms); Protect and Shell are not learned by the pair."
+  },
+  "link3": {
+   "result": "unreachable",
+   "note": "Linkshell windows identified by the reference stack: link2 (item menu), link5 (held items list), link12 (Link List), link13 (Set as No.1/No.2/Drop), link10 (member Tell menu). link3, link4, link6 and link9 never appeared. Route: a New Linkshell item (512) for the naming form, a pearlsack/linkpearl pair for Create Pearl, Unequip help and Kick prompts; the pair's inventory has one free slot."
+  },
+  "link4": {
+   "result": "unreachable",
+   "note": "Linkshell windows identified by the reference stack: link2 (item menu), link5 (held items list), link12 (Link List), link13 (Set as No.1/No.2/Drop), link10 (member Tell menu). link3, link4, link6 and link9 never appeared. Route: a New Linkshell item (512) for the naming form, a pearlsack/linkpearl pair for Create Pearl, Unequip help and Kick prompts; the pair's inventory has one free slot."
+  },
+  "link6": {
+   "result": "unreachable",
+   "note": "Linkshell windows identified by the reference stack: link2 (item menu), link5 (held items list), link12 (Link List), link13 (Set as No.1/No.2/Drop), link10 (member Tell menu). link3, link4, link6 and link9 never appeared. Route: a New Linkshell item (512) for the naming form, a pearlsack/linkpearl pair for Create Pearl, Unequip help and Kick prompts; the pair's inventory has one free slot."
+  },
+  "link9": {
+   "result": "unreachable",
+   "note": "Linkshell windows identified by the reference stack: link2 (item menu), link5 (held items list), link12 (Link List), link13 (Set as No.1/No.2/Drop), link10 (member Tell menu). link3, link4, link6 and link9 never appeared. Route: a New Linkshell item (512) for the naming form, a pearlsack/linkpearl pair for Create Pearl, Unequip help and Kick prompts; the pair's inventory has one free slot."
+  },
+  "link10": {
+   "result": "pass",
+   "note": "Link List member row, Enter: one-row menu 'Tell' in both with the same help text; Tell puts '/tell <name> ' in the input line in both (reference tab label 'Tell', Kuluu 'Say>' covered by the composer label row)."
+  },
+  "lscswin": {
+   "result": "pass",
+   "note": "Menu > Linkshell with a held shell (item 513 inserted offline): the row is enabled and opens the held-items window with the shell row, Enter gives Set as No.1/Set as No.2/Drop, setting No.1 returns to the list, Enter gives Link List/Unequip/Create Pearl, Link List shows six members with the '[ / ]' header row. Same rows, order and placement in both. Mapping of this label to link7 is by family."
+  }
+ },
+ "counts": {
+  "pass": 8,
+  "repro": 7,
+  "unreachable": 8,
+  "skipped": 1
+ },
+ "root_menu": {
+  "status_help_text": "confirmed: reference 'View status.', Kuluu 'Check current status.' Already recorded: menus.json 'Main menu help line text for each root row' (kuluu-next-zdd.90).",
+  "page2_missions": "confirmed: page 2 Missions is dim in Kuluu and enabled (bright) in the reference. Already recorded in the quests-roe Missions row (kuluu-next-zdd.26). No new row."
+ },
+ "incidental": [
+  "Equipping the shell prints '[1]< Surveyls: Surveyref >' plus the dated message in the reference and nothing in Kuluu: reproduces zdd.60.",
+  "Link List: six member rows and header match; reference tints names by state and draws empty cells below the rows. Reproduces mwmc.3.6.",
+  "Commands > Linkshell is now enabled in Kuluu with a held shell and lists it, with the same side menus. The row 'Linkshell row enabled and window listing a held shell' (mwmc.6, different) looks stale for the shell case; re-trial with a held linkpearl and after a rezone before moving it.",
+  "/ma on a spell the character has not learned prints 'A command error occurred.' in both clients."
+ ],
+ "scorecard": "No new rows."
+}
