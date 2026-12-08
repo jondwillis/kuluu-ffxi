@@ -1500,6 +1500,9 @@ pub enum ResolvedCue {
     },
     /// Crosses the wire boundary as a [`CutsceneCue`].
     Scene(CutsceneCue),
+    /// 0xB6 case 0 rides [`AgentEvent::EventActorModel`]: the model is entity
+    /// state the snapshot carries, not staging the renderer plays.
+    ActorModel { actor: CutsceneActor, model: u16 },
     /// 0x5D rides the existing [`AgentEvent::MusicVolumeChanged`] instead of
     /// the cue stream.
     MusicVolume { volume: u8, fade_frames: u16 },
@@ -1717,6 +1720,15 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             actor: actor(target),
             key,
         },
+        EventCue::ActorModel {
+            actor: target,
+            model,
+        } => {
+            return ResolvedCue::ActorModel {
+                actor: actor(target),
+                model,
+            }
+        }
         EventCue::MusicVolume {
             volume,
             fade_frames,
@@ -1920,6 +1932,17 @@ impl CutsceneScope {
                 }
                 let _ = event_tx.send(AgentEvent::CutsceneCue { cue });
             }
+            ResolvedCue::ActorModel {
+                actor: CutsceneActor::Entity { server_id },
+                model,
+            } => {
+                let _ = event_tx.send(AgentEvent::EventActorModel {
+                    id: server_id,
+                    modelid: model,
+                });
+            }
+            // Only an NPC's model word is observed; the local player's look has its own opcode.
+            ResolvedCue::ActorModel { .. } => {}
             ResolvedCue::MusicVolume {
                 volume,
                 fade_frames,
@@ -6828,6 +6851,29 @@ pub(crate) mod tests {
                 ResolvedCue::Scene(CutsceneCue::PlayerControl { locked })
             );
         }
+    }
+
+    /// 0xB6 case 0 on an entity actor reaches the session state as an
+    /// entity-model event, not a renderer cue.
+    #[test]
+    fn actor_model_rides_the_entity_model_event() {
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+        let mut scope = CutsceneScope::default();
+        scope.start(1, &tx);
+        scope.push(
+            ResolvedCue::ActorModel {
+                actor: CutsceneActor::Entity { server_id: 17789080 },
+                model: 82,
+            },
+            &tx,
+        );
+        assert!(drain(&mut rx).into_iter().any(|ev| matches!(
+            ev,
+            AgentEvent::EventActorModel {
+                id: 17789080,
+                modelid: 82
+            }
+        )));
     }
 
     /// 0x5D is a master volume, so it rides the existing music-volume event on

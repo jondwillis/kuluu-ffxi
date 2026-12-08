@@ -1,0 +1,14 @@
+{
+ "name": "event-2001-rabao-pilgrim-moogle-model-w131d-g5",
+ "specs": [
+  "entities[id=17789080].model.look[0]"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Rabao (zone 247) Talk to actor 17789079 (event 2001) on a local synthetic-provider server with fixture rabao-segment-exchange-2001. The server publishes Pilgrimage Moogle 17789080 with model 52. Event 2001 runs opcode 0xB6 case 0 on it with work value 82, and the reference reads Look.Hair 82 (control g.entity(152,'Look.Hair')) from the event start; the value stays after the event. Reference value entered by hand: the pair_drive entities path does not list index 152. Check: with Kuluu attached, Talk to 17789079, then run golden with --require-match. Kuluu before the fix kept look 52, a one-mesh model that was never drawn.",
+ "recorded_at": 1796694000,
+ "ref": {
+  "entities[id=17789080].model.look[0]": 82
+ },
+ "ref_missing": []
+}

@@ -491,6 +491,11 @@ pub enum EventCue {
     /// string is filled by 0xB4 case 0 (an inline literal) or case 1 (the
     /// s2c 0x005D PENDINGSTR table entry its work operand selects).
     EntityName { actor: ActorLookup, name: [u8; 16] },
+    /// 0xB6 case 0: set the event entity's NPC model id (the Look word an NPC
+    /// spawn carries its model in) to the work value its operand selects. An
+    /// event actor the server published with a placeholder model gets its real
+    /// one this way. Pilgrim Moogle (Rabao, event 2001) goes from 52 to 82.
+    ActorModel { actor: ActorLookup, model: u16 },
     /// The tutorial opener requests a signed submap. The zone-only opener leaves it unspecified.
     MapOpen {
         map_id: i32,
@@ -634,6 +639,10 @@ impl EventCue {
             Self::EntityName { actor, name } => Self::EntityName {
                 actor: resolve(actor),
                 name,
+            },
+            Self::ActorModel { actor, model } => Self::ActorModel {
+                actor: resolve(actor),
+                model,
             },
             other => other,
         }
