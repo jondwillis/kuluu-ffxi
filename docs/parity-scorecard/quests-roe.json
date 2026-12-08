@@ -15,40 +15,40 @@
       "scenario": "Quests > Current list for the home area",
       "status": "missing",
       "bead": "kuluu-next-zdd.26",
-      "evidence": "docs/roe-observations.json",
+      "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
       "reason_class": "needs-fix",
       "reason": "Current opens the home-region quest list in the reference. Kuluu's disabled Quests entry prevents access to the list.",
-      "identity": "october"
+      "identity": "november"
     },
     {
       "family": "quests-roe",
       "scenario": "Quests > Completed list for the home area",
       "status": "missing",
       "bead": "kuluu-next-zdd.26",
-      "evidence": "docs/roe-observations.json",
+      "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
       "reason_class": "needs-fix",
       "reason": "Completed opens the home-region completed quest list in the reference. Kuluu's disabled Quests entry prevents access to that history.",
-      "identity": "october"
+      "identity": "november"
     },
     {
       "family": "quests-roe",
       "scenario": "Records of Eminence > Current list with count",
       "status": "missing",
       "bead": "kuluu-next-f6s0.21.1",
-      "evidence": "docs/roe-observations.json",
+      "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
       "reason_class": "needs-fix",
       "reason": "The reference showed Current 0/30 and No current objectives, then 1/30 after acceptance. The Kuluu Quests entry was disabled in this trial.",
-      "identity": "october"
+      "identity": "november"
     },
     {
       "family": "quests-roe",
       "scenario": "Records of Eminence > Objective List categories down to objectives",
       "status": "missing",
       "bead": "kuluu-next-f6s0.21.1",
-      "evidence": "docs/roe-observations.json",
+      "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
       "reason_class": "needs-fix",
       "reason": "The reference opened Tutorial > Basics > First Step Forward. The Kuluu Quests entry was disabled.",
-      "identity": "october"
+      "identity": "november"
     },
     {
       "family": "quests-roe",

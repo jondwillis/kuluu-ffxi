@@ -1,0 +1,16 @@
+{
+ "name": "menu-nov-l2-map-top-w439",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.depth"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796758196,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.depth": 3
+ },
+ "ref_missing": []
+}

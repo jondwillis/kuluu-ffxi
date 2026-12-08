@@ -5,8 +5,8 @@
    "scenario": "Help Desk: per-row help lines",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments)",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
+   "identity": "november"
   },
   {
    "family": "help-desk",
@@ -21,9 +21,9 @@
    "scenario": "Help Desk: Adventuring Primer browser",
    "status": "different",
    "bead": "kuluu-next-zdd.105",
-   "evidence": "docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1) reference r11-r42, Kuluu k10-k25",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
    "reason": "Reference: Enter on an entry opens a full-screen illustrated parchment page; Enter steps through its screens and wraps; Escape backs out. Left/Right on the title step topics with wrap and reset the cursor to row 1. Eight rows show; scrolling holds the cursor on the bottom row. Help bar empty on both lists, as in Kuluu. Kuluu: Enter on an entry and both arrows do nothing; the bottom row sits at the panel edge.",
-   "identity": "october",
+   "identity": "november",
    "reason_class": "needs-fix"
   },
   {

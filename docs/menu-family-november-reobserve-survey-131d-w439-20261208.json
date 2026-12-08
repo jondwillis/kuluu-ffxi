@@ -1,0 +1,39 @@
+{
+ "bead": "kuluu-next-f6s0.83.5",
+ "actor": "survey-131d-w439",
+ "date": "2026-12-08",
+ "identity": {
+  "reference_pin": "4cb22de",
+  "game": "30261102_0",
+  "server": "xi-trial shared, pair sv5ref1114/sv5nat1114 (Surveyfivr, Surveyfivn), Southern San d'Oria"
+ },
+ "fixture_note": "Both characters were changed to WHM 99 / RDM 49 with !changejob 3 99 and !changesjob 5 49 (they were COR/RUN). Both hold 30 merits. Kuluu char 18 also holds char_effects 42 and 43 at power 99. The Kuluu client reads own HP 9999, MP 0 or 9999 and Attack 2571 on this fixture (kuluu-next-f6s0.83.5.1). Both characters stood in the same spot, so each client also shows the other character's cast lines.",
+ "method": "pair_drive script with both clients logged in; menu_seek per side (Kuluu label, reference label); compare steps on menu_stack depth and open; reference 1280x720 frames and Kuluu key-drive frames as side-by-side composites; menu_stack.open goldens menu-nov-*-w439. The reference reports internal window titles and no labels in sub-lists, so titles and row ids were not compared across sides; row order was compared in frames.",
+ "status_cursor_finding": "The earlier 'cursor drift under mirroring' on Status was a reading error. Reference top.row values are internal ids (Master Levels 11, Currencies 2 9, Unity 10, Play Time 8, Merit 6, Job Points 7). The visit order of both cursors is identical.",
+ "matched": [
+  "Status > Craft Skills, Currencies, Currencies 2: same rows, order and help lines; Escape returns to the Status list on both (depth equal).",
+  "Items: list window, header Items 30/30, Options Sort/Auto/Manual/Recycle Bin and detail card match. Enter on an equipment piece now opens an Item box with Use and Drop on Kuluu as on the reference (October: Use only). Item contents differ by fixture inventory.",
+  "Magic: root, White Magic list (Cure to Curaga V, Raise), help lines and Options Auto/Manual; target step 'Select target of spell.'; chat lines 'starts casting Cure IV', 'casts Cure IV', 'recovers 0 HP'.",
+  "Macros: Edit Macro / Edit Equip. Set root and help, Book01 to Book20 list, book Options (Confirm, Change Name, Copy, Paste, Delete), macro set grid with default names (Find, Pos, Help, Link, NameSW, InviteSW, AnonSW, NoMP, TP, Yes, No, Wave, PartyAdd, JoinPT, SoloPlay, Nominate, LeftAns, RightAns, Entice), hovered name in the title, line editor with /yes.",
+  "Macros: Edit Equip. Set list Set001 to Set020 and the Options rows Edit, Change Name, Copy, Paste, Delete, Use Current, Equip, Style Lock.",
+  "Map: title Southern San d'Oria, Options Markers, Wide Scan, Change Map.",
+  "Help Desk: per-row help lines for Q&A, Adventuring Primer, Mentor Search, Help Desk, Config, Back."
+ ],
+ "different": [
+  "Magic MP Cost box: Kuluu reads 0 and Next 0:00 for every spell; the reference reads 8 (Cure) and 135 (Cure V). Kuluu own stats are also wrong on this fixture (kuluu-next-f6s0.83.5.1).",
+  "Macros: the reference keeps the book list drawn beside the book Options box; Kuluu draws Options alone.",
+  "Macros: Enter on Edit in the equipment set Options opens the slot grid editor in the reference; Kuluu stays on the Options box.",
+  "Region Info > Besieged: the reference shows Orders, Battle Status entries and a territory label; Kuluu shows empty Orders and Battle Status headings and no help line.",
+  "Equipment sidebar: the reference writes 'Lv99 White Mage' and 'Lv49 Red Mage'; Kuluu writes 'WHM99 / RDM49'.",
+  "Help Desk > Adventuring Primer: Kuluu opens an in-window Basics browser; the reference showed no in-window list.",
+  "Quests: Enter on Current and Completed opens no list on Kuluu; the reference opens 'San d'Oria: Current Quests' with Father and Son and a detail page. Records of Eminence: Enter on Current and Objective List opens nothing on Kuluu; the reference opens 'No current objectives.' with 0/30 and an Objective List of Tutorial and Other.",
+  "Map opens zoomed in on Kuluu; the reference opens the whole zone map."
+ ],
+ "not_paired": [
+  "Dim Merit Points row at level 99 without unlocks: this pair holds 30 merits, so the reference row is active and opens Categories and Mode Switch. Kuluu keeps it dim (kuluu-next-f6s0.23.1). The no-unlock case needs a character without merits. October identity kept.",
+  "Magic: Casting Time gauge: the reference showed 27 percent at 0.7 s; Kuluu showed none in one frame; the cast frames were not tightly paired. October identity kept.",
+  "Equipment at level 99, unequip and re-equip, dim items, detail card, chat log with Equipment, Map > Markers: Kuluu Attack and Defense are inflated on this fixture, other rows not run.",
+  "Linkshell empty window: both characters hold a linkshell item; no no-linkshell fixture was staged.",
+  "Magic spell refused inside the Mog House, Mentor Search, support request list, mentor settings, RoE objective detail, Set and Remove objective prompts: not run."
+ ]
+}

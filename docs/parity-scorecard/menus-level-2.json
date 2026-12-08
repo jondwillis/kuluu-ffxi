@@ -3,12 +3,9 @@
   {
    "family": "menus-level-2",
    "scenario": "Items: action rows for an equipment piece",
-   "status": "different",
-   "bead": "kuluu-next-ziwc",
-   "evidence": "Paired frames, survey trials ref-k1 and nat-k1, 2026-11-11 (kuluu-next-ziwc)",
-   "reason_class": "needs-fix",
-   "reason": "Reference Item menu for an equipment piece is a styled menu with Use and Drop; Kuluu shows a plain list with Use only, so the item cannot be dropped from the menu.",
-   "identity": "october"
+   "status": "matched",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
@@ -66,8 +63,8 @@
    "scenario": "Map title text",
    "status": "matched",
    "bead": "kuluu-next-z9kp",
-   "evidence": "Separately driven frames, survey trials ref-l1 and nat-l1, 2026-11-11 (kuluu-next-z9kp) ; Kuluu re-trial 2026-11-24 artifacts/maptitle-c7a1/map-nsdo.png at 4f1f3119 (Surveynat, zone 231, minimal-ui): help bar reads 'Northern San d'Oria' with the apostrophe, as the reference (kuluu-next-z9kp, fix from kuluu-next-ne5l)",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
@@ -142,64 +139,58 @@
    "scenario": "Macros: menu rows and help",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
    "scenario": "Macros: book list and book Options rows",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
    "scenario": "Macros: set Options and editor structure",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
    "scenario": "Macros: default macro names and bodies",
-   "status": "missing",
-   "bead": "kuluu-next-w53c",
-   "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)",
-   "reason_class": "needs-fix",
-   "reason": "With no saved macro file the reference fills both rows of Book01, including Find with '/party <t> sighted!'. Kuluu opens twenty empty buttons.",
-   "identity": "october"
+   "status": "matched",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
    "scenario": "Macros: help title shows the hovered macro name",
-   "status": "different",
-   "bead": "kuluu-next-w53c",
-   "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)",
-   "reason_class": "needs-fix",
-   "reason": "Reference help title shows the hovered macro name ('Find | Macro Set Book01 (#1)'); Kuluu shows 'Edit Macros'.",
-   "identity": "october"
+   "status": "matched",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
    "scenario": "Macros: book list stays drawn beside Options",
    "status": "different",
    "bead": "kuluu-next-w53c",
-   "evidence": "Survey trials ref-u1 and nat-u1, 2026-11-11 (kuluu-next-w53c)",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
    "reason_class": "needs-fix",
    "reason": "Reference keeps the book list drawn beside the book Options box; Kuluu replaces the list with the Options box.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
    "scenario": "Macros: Edit Equip. Set > Edit slot editor",
    "status": "missing",
    "bead": "kuluu-next-kdo9",
-   "evidence": "docs/unverified-retrial-20261112.json",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
    "reason_class": "needs-fix",
    "reason": "Edit opens a 16-slot equipment grid and a slot-specific item list in the reference. Kuluu prints an unimplemented Edit message.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
@@ -212,10 +203,12 @@
   {
    "family": "menus-level-2",
    "scenario": "Magic: spell list, help line, MP Cost and Next boxes, Options",
-   "status": "matched",
-   "bead": null,
-   "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)",
-   "identity": "october"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.83.5.1",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "List, help line and Options rows match. The MP Cost box reads 0 and Next 0:00 for every spell where the reference reads 8 for Cure and 135 for Cure V. Kuluu also shows own HP 9999 and MP 0 or 9999 on this fixture."
   },
   {
    "family": "menus-level-2",
@@ -250,8 +243,8 @@
    "scenario": "Region Info > Besieged map and status panel",
    "status": "different",
    "bead": "kuluu-next-zdd.23.13",
-   "evidence": "docs/slash-command-november-followup-observations.json; artifacts/zdd.23.8-c7a1/t1 and t3; reference and Kuluu outdoor zones differ; historical menu: ref-z1/nat-z1, 2026-11-12",
-   "identity": "october",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Kuluu now opens the titled Besieged page. Markers and status values remain unqualified or absent; the retained menu-route reference is October and needs a current same-route comparison."
   },
@@ -277,27 +270,27 @@
    "scenario": "Action menu Items opens the usable-items list",
    "status": "matched",
    "bead": "kuluu-next-zdd.32.29",
-   "evidence": "artifacts/parity-survey-e366/g8/n1/am2.png; docs/unverified-retrial-20261112.json",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
    "reason": "Action menu Items opens the usable list with counter (0/8 for a character with no usable items), no Options panel, as the stored reference observation.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
    "scenario": "Macros: Edit Equip. Set list, titles and Options rows",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
    "scenario": "Equipment sidebar: job, level and item level lines",
    "status": "different",
    "bead": "kuluu-next-xfej",
-   "evidence": "docs/unverified-retrial-20261112.json",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
    "reason_class": "needs-fix",
    "reason": "Reference Equipment sidebar reads 'Lv99 White Mage' and 'ILv ---/ Su 0'; Kuluu reads 'Lv 0 None' and 'ILv —'.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
@@ -328,16 +321,16 @@
    "scenario": "Magic: White Magic list with learned spells and help line",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
    "scenario": "Magic: target step and cast, result lines for Cure on self",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
