@@ -425,9 +425,19 @@
    "status": "different",
    "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.67.13",
-   "evidence": "docs/audio-sfx-cap-load-survey-131d-w358-20261208.json (survey-131d-w358; local lock slot 0, synthetic provider; pin 4cb22de1 baseline on xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu of 2026-12-08 00:02) zone 102 steps A and B",
+   "evidence": "docs/audio-sfx-cap-load-survey-131d-w359-20261208.json (survey-131d-w359; local lock slot 0, synthetic provider; pin 4cb22de1 baseline on xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu of 2026-12-08 00:02) zone 102 step B",
    "identity": "november",
-   "reason": "Reference reads cap 12 with flag 0 live; 16 fake-PC Breakga casts played no sound in the reference (peak_busy 1, log peak 0), so refusal over 12 is unobserved. Kuluu played 37 effects, peak 32 at an assumed 2 s, with no cap. The cap word differs; the load that fills the cap is unpaired (kuluu-next-f6s0.67.22)."
+   "reason": "Real-mob Breakga casts (injectActionPacket, 6 mobs x 3 loops = 36 effect starts) play in the reference: with flag 0 and cap 12 the log peak is 12 and 3 starts are absent; busy_voices peaks at 19 because it counts fading slots. Kuluu starts all 36 (peak 36 at an assumed 2 s) with no cap."
+  },
+  {
+   "family": "audio",
+   "scenario": "Reference raises the effect limit with opcode 0xD9 operand 0 and restores it with operand 1; Kuluu keeps no limit state",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.67.13",
+   "evidence": "docs/audio-sfx-cap-load-survey-131d-w359-20261208.json (survey-131d-w359; local lock slot 0, synthetic provider; pin 4cb22de1 baseline on xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu of 2026-12-08 00:02) zone 68 event 40 and zone 102 event 227",
+   "identity": "november",
+   "reason": "Reference flag reads 0, then 1 (limit 20) at +5 s and +6 s, then 0 at +79 s (event 40) and +266 s (event 227). Event 40 reaches busy 20 and log peak 16, above the unraised 12. Kuluu has no flag or cap state; its event 40 log peak is 6. The same load inside an event is unpaired: injected casts play in neither client during an event."
   }
  ]
 }

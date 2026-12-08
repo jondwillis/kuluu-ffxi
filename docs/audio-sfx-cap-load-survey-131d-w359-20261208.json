@@ -1,0 +1,26 @@
+{
+ "actor": "survey-131d-w359",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.67.13",
+ "identity": {
+  "reference": "pin 4cb22de1 on /Volumes/Kuluu/src/xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline profile), game 30261102_0, readback against build/reference-november",
+  "kuluu": "target/debug/kuluu built 2026-12-08 00:02, run-client.py --sound --graphics-profile saved, private HOME with audio.json sfx false master 0.0, RUST_LOG=info,audio=info",
+  "server": "local lock server slot 0 from trial (synthetic provider, not LSB-produced behaviour); leased pair jwref1102 (Shadecheck) and jwnat1102 (Shadenative), reference port 54359, host MacBookPro"
+ },
+ "steps": {
+  "D_restore_zone68_ev40": "Reference readback every 2 s, Enter every 2 s, no load. Before !cs 40: flag 0, cap 12, busy 1. Flag 1 (raised, limit 20) from +5 s of the line (epoch 1796719468) and held to 1796719540; flag 0 again at 1796719542 (+79 s) with busy 1 and raised false, held for three later reads. Flag 0 to 1 to 0 observed on the reference. The event itself drives busy_voices to 14, 17, 20, 20, 19, 18, 19 (1796719496 to 1796719507) with the flag at 1, so the raised limit 20 is reached by the event's own sounds. audio-event-log.py reference --peak-concurrent over the event window: peak 16, 208 voices. Kuluu in the same event (Enter taps at the same pace): the event ended about 40 s in and the Kuluu log peak is 6 (assumed 2 s, 54 requests). Kuluu has no flag or cap readout. Durations differ, so the Kuluu side is an unmatched timing sample.",
+  "single_cast_probe": "Zone 102, both characters at x -13.15 y 16.32 z 46.82. One real-mob cast (m:injectActionPacket(id,4,271,0,0,236,365,7) on a Mad Sheep, chat shows 'The Mad Sheep casts Breakga') plays in the reference: se005009 at once and se014032 1.1 s later, busy_voices 1 to 3, and chat confirms the cast. The fake-PC cast (w358) played nothing. A real-mob cast occupies two voices; a fake-PC cast occupies none.",
+  "B_no_event_burst": "6 real mobs within 28 yalms, three injectActionPacket loops in one line (6 mobs x 3 loops x 2 effects = 36 effect starts). Reference: flag 0, cap 12 on all 60 samples; busy_voices 4 before, then 13, 12, 11, 10, 19, 19, then 0; peak_busy 19. audio-event-log.py reference --peak-concurrent from the burst: peak 12, 33 play records (3 of 36 starts absent from the log), buffer indices up to 18. Kuluu, same line: peak 36 at an assumed 2 s, all 36 starts requested. The log peak 12 equals the cap while the busy slot count reached 19: busy_voices counts busy pool slots including voices fading out (volume -10000 records), so it does not equal playing voices. The cap binds the playing voices (log peak 12, 3 starts refused) and Kuluu has no cap.",
+  "C_in_event_burst": "Not reached. Zone 102 !cs 227 with player:timer(15000, function(p)G()end), G injecting the same 36 casts: flag 0 to 1 at +6 s and back to 0 at about +266 s (second restore witness). The burst at +15 s played nothing in the reference (log peak 7 in the event window, busy 2 at +15 to +18 s) and nothing in Kuluu (peak 6), while the same timer line outside an event played the burst. The event peak 11 at +35 s matches the w356 value. The injected casts do not play during the event on either client, so peak above 12 under the same load inside a d9 00 event stays unpaired. Event 40 reaches busy 20 and log peak 16 on its own.",
+  "predicate_test": "Not run."
+ },
+ "result": "Fixture: real-mob injectActionPacket plays in the reference (fake-PC does not). Unraised cap: with flag 0 the reference log peak is 12 under a 36-start burst, 3 starts absent; Kuluu starts all 36 (peak 36). Raise and restore: flag 0 to 1 to 0 seen on zone 68 event 40 (+5 s, +79 s) and zone 102 event 227 (+6 s, +266 s). Event 40 reaches busy 20 and log peak 16, above 12. The same load inside an event is unpaired because injected casts do not play in an event.",
+ "reason_class": "needs-fix",
+ "fix_needs": "Kuluu needs a concurrent sound-effect cap of 12 busy voices, refuse-new, raised to 20 while a d9 00 raise is active, and restored by d9 01 or the event end. Count playing voices (starts minus ends), not fading ones.",
+ "unpaired": [
+  "Same 36-start load inside a d9 00 event (injected casts do not play during an event; needs another in-event load, for example an event whose own sounds exceed 12, such as zone 68 event 40, paired with Kuluu event timing).",
+  "Predicate 0x10087060 test (release during the event)."
+ ],
+ "artifacts": "build/survey-131d-w359/ (ref.log, kul.log, stepd.log, B-rb and C2-rb readbacks; not committed)",
+ "cleanup": "Reference shut down with /shutdown, Kuluu stopped by PID 70023 SIGTERM; processes confirmed gone with ps. Local server slot 0, leases and host reservation released. One command in the run included a stray pkill -f (my error); the permission classifier denied it and it did not run."
+}
