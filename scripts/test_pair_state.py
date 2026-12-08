@@ -175,13 +175,28 @@ class ClockHoldTest(unittest.TestCase):
             ps.kuluu_clock_hold(lambda name: {"status": "resources_unavailable"})
         self.assertEqual(ps.sections_for(["clock_hold.hour"]), ["clock_hold"])
 
-    def test_reference_reader_derives_hour_from_ticks(self):
-        import unittest.mock as mock
-        with mock.patch.object(ps, "ref_sun_screen", return_value={"clock_override_ticks": 3888000}):
-            self.assertEqual(ps.ref_clock_hold(None), {"active": True, "override_ticks": 3888000, "hour": 18, "minute": 0})
-        with mock.patch.object(ps, "ref_sun_screen", return_value={"clock_override_ticks": -1}):
-            out = ps.ref_clock_hold(None)
-        self.assertEqual((out["active"], out["hour"]), (False, None))
+    def test_reference_reader_reads_the_sync_flag_and_scene_clock(self):
+        import reference_readback as rb
+        pin = next(iter(rb.PINS.values()))
+        _, w0, w1 = pin["signature"]
+
+        def call_with(**fields):
+            reply = {"sig": [w0, w1], "sync": 0, "scene": 3888000, "logical": 3888000, "override": -1}
+            reply.update(fields)
+            return lambda name, args: reply
+        out = ps.ref_clock_hold(call_with(), pin=pin)
+        self.assertEqual(out, {"active": True, "override_ticks": 3888000, "hour": 18, "minute": 0,
+                               "env_override_ticks": -1})
+        self.assertEqual(ps.ref_clock_hold(call_with(scene=7 * 216000 + 3600 * 30), pin=pin)["minute"], 30)
+        free = ps.ref_clock_hold(call_with(sync=1), pin=pin)
+        self.assertEqual((free["active"], free["hour"], free["override_ticks"]), (False, None, None))
+        self.assertEqual(free["env_override_ticks"], -1)
+        with self.assertRaises(ps.SceneUnavailable):
+            ps.ref_clock_hold(call_with(sig=[0, 0]), pin=pin)
+        with self.assertRaises(ps.SceneUnavailable):
+            ps.ref_clock_hold(call_with(sync=2), pin=pin)
+        with self.assertRaises(ps.SceneUnavailable):
+            ps.ref_clock_hold(call_with(), pin={"signature": pin["signature"]})
 
 
 class EventReadbackTest(unittest.TestCase):

@@ -345,17 +345,22 @@ def ref_sun_screen(call, pin=None):
 
 
 def ref_clock_hold(call, pin=None):
-    """The scene clock hold from the sun readback's clock_override_ticks (-1 = none).
+    """The scene clock hold read through reference_readback (the adapter that owns guest addresses).
 
-    The reference stores ticks only, so hour and minute derive from them: 1/60 Vana-second since midnight.
+    `active` is the clock auto-sync flag being off. hour, minute and override_ticks come from the scene
+    clock that lighting reads, and are None when no hold is active. The env override slot is reported
+    apart as env_override_ticks. Fails closed like ref_sun_screen.
     """
-    ticks = ref_sun_screen(call, pin).get("clock_override_ticks")
-    if not isinstance(ticks, int) or isinstance(ticks, bool):
-        raise SceneUnavailable(f"reference clock_override_ticks unreadable: {ticks!r}")
-    held = ticks >= 0
-    minutes = ticks // 3600
-    return {"active": held, "override_ticks": ticks,
-            "hour": minutes // 60 % 24 if held else None, "minute": minutes % 60 if held else None}
+    import reference_readback as rb
+    try:
+        pin = pin or _default_pin()
+        clock = rb.clock_of(call("lua", {"code": rb.build_clock_code(pin)}), pin)
+    except (rb.ReadbackError, OSError, KeyError, ValueError, TypeError) as err:
+        raise SceneUnavailable(f"reference clock readback failed: {err}") from err
+    held = clock["active"]
+    return {"active": held, "override_ticks": clock["ticks"] if held else None,
+            "hour": clock["hour"] if held else None, "minute": clock["minute"] if held else None,
+            "env_override_ticks": clock["env_override_ticks"]}
 
 
 def ref_env(call, pin=None):
