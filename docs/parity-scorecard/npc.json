@@ -3323,16 +3323,6 @@
    "reason_class": "needs-fix",
    "reason": "Reference actor 32 reads link_index 15 from +21 s to +31 s of the scene, then null. Kuluu does not model the link (reference-only observation).",
    "identity": "november"
-  },
-  {
-   "family": "npc",
-   "scenario": "Event actor rotation setter (event opcode 0xD8): Celestial Nexus event 3 with a number entered",
-   "status": "unverified",
-   "bead": "kuluu-next-f6s0.67.1",
-   "evidence": "docs/event-opcode-witness-paired-survey-131d-w360-20261208.json; ref pin 4cb22de1 baseline; Kuluu main 07392add8 baseline menus; local lock server slot 0 (synthetic provider, not LSB-produced behaviour); survey-131d-w360 2026-12-08",
-   "reason_class": "undecided",
-   "reason": "Both clients show the 'Enter number:' prompt and echo 'x=64 y=64 z=64'. Own heading stays 0 on both, so the rotation effect is not isolated.",
-   "identity": "november"
   }
  ]
 }
