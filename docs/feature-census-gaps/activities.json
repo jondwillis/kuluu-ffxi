@@ -163,7 +163,8 @@
     "npc: Chocobo raising: hatch intro and report",
     "npc: Chocobo raising: egg and chick scene model",
     "npc: Chocobo raising: naming flow word lists and completion",
-    "npc: Chocobo raising: VCS debug chocobo growth-stage control (event 0x9D 07)"
+    "npc: Chocobo raising: VCS debug chocobo growth-stage control (event 0x9D 07)",
+    "npc: Chocobo raising: multi-stage catch-up report menu (created minus 30 days)"
    ]
   },
   {
@@ -944,15 +945,16 @@
    "existing_row": null,
    "residual_of": "activities: Chocobo raising: give-up and retire choices",
    "reachability": "Local slot: Go forward 1 unit repeatedly from the chick stage until the trainer menu shows a retire row; the stage-1 menu has none.",
-   "state": "open: not reached 2026-12-07 (survey-8d0c-w6): retire row shows from stage ADULT_1 (day 29); Kuluu row reached stage 4 but event 823 stalls at 0x43 on later visits (kuluu-next-qrjv), reference row stayed stage 2. Route and desync notes in docs/chocobo-raising-retrial-paired-20261207-survey-8d0c-w6.json.",
+   "state": "scored 2026-12-07 (survey-131d-w331): retire row, both prompts, decline and accept paired at stage 4 (created minus 30 days); matched structure, name slot needs-fix (f6s0.27.7.13). Earlier: open: not reached 2026-12-07 (survey-8d0c-w6)",
    "triage": {
     "fixture_group": "chocobo-raising",
     "provider": "reachable",
     "reachable_on_xi_trial": "yes",
     "staging": "Disposable raised chocobo; restore char_chocobos after the run."
    },
-   "needs": "kuluu-next-qrjv",
-   "blocker_note": "Kuluu event 823 stalls at 0x43 after the first visit; confirm on an idle host (survey-8d0c-w6 2026-12-07)"
+   "scorecard_rows": [
+    "npc: Chocobo raising: retire choice flow (11273 prompts, unnamed refusal, accept)"
+   ]
   }
  ]
 }

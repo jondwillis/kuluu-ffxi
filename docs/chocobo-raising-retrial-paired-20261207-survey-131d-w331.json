@@ -1,0 +1,29 @@
+{
+ "bead": "kuluu-next-f6s0.27.7.9",
+ "worker": "survey-131d-w331",
+ "date": "2026-12-07",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, 1280x720, control port 54431",
+  "kuluu": "target/debug/kuluu sha256 prefix 27c2a69ed4dba9b6, main aad614543 at start, baseline menu profile, key-drive 54441, agent socket",
+  "server": "local lock slot 2 (synthetic provider, baseline restore, not LSB-produced beyond stock scripts). Chars Surveythrr 13 (reference) and Surveythrn 14 (Kuluu). Host load about 10 (other sessions) throughout; no event 823 stall at 0x43 occurred in this run.",
+  "scratch": "build/survey-131d-w331/shots (ignored)"
+ },
+ "fixture": "!additem 2312 (Kuluu: free slot 13 via !additem, an egg row at DB slot 41 is outside the 40-slot bag and the offer is ignored); !gotoid 17719570; reference trade scripts/reference_trade.py --index 274 --slot 30; Kuluu agent npc_trade offer [[13,1]]; UPDATE char_chocobos SET created = created - interval 30 day for both rows; talk by agent action talk (Kuluu) and reference_target --index 274 plus Enter. Both rows reached stage 4. Rows differ in personality (13: 1, 14: 0, set by the server at creation), so the personality line is a fixture difference, not scored.",
+ "retire_11273": {
+  "unnamed": "Trainer menu rows scrolled with Down x9 then Up: 'Retire your chocobo.' is present on both at stage 4. Enter on an unnamed chocobo prints 'You cannot retire a chocobo that has not been named.' on both; menu returns with the cursor on row 1 on both.",
+  "named": "After the naming flow (G G): 'Are you sure you want to retire G?' (reference) against 'Are you sure you want to retire ?' (Kuluu); 'Retire G?' / 'Retire ?' with rows 'Yes.' and 'Not yet!' with the cursor on 'Not yet!' on both; 'Once you retire G, you will become unable to meet it whenever you want. You have no qualms with this?' (Kuluu: empty name); second prompt 'Really retire your chocobo?' rows 'Yes, really!' and 'No, I've changed my mind!' with the cursor on the second row on both.",
+  "decline": "Yes then default No: 'I see. May you always continue to care for your chocobo!' and the trainer menu on both.",
+  "accept": "Yes, really!: 'Understood. Then the chocobo will be transferred to one of the Vana'diel Chocobo Society's stables. Now is the time to say your goodbyes.' on both; scene differs in camera and actor poses (rider and chocobo in both). Kuluu then prints 'Parting with your chocobo is difficult, is it not? But have no fear...you can see it again. Keep your chin up.', ' will come to you whenever you call.' and Obtained: VCS registration card, Yellow VCS plaque. Reference frame after the scene shows Obtained: VCS registration card and Yellow VCS plaque. The same server rows kept first_name Chocobo and location 1 in both after the event (the retire write was not read back after the event ended).",
+  "verdict": "Structure, row order, defaults and retire result items equal. Name slot empty in Kuluu (needs-fix, kuluu-next-f6s0.27.7.13). The retire-time name in the reference is the chosen name G."
+ },
+ "report_menu_catchup": {
+  "reference": "talk after created minus 30 days: 'Hello, Surveythrr. I have some information to relay to you regarding your egg.' then 'Hear the report?' (detailed, brief, Skip). Skip then Are you sure? Yes returns to a black scene with the menu again, three times, then the egg-to-chick scenes and the detailed condition text, then the trainer menu after 'Chocobos are delicate creatures ... plenty of care.'",
+  "kuluu": "same intro line then straight to the trainer menu 'What would you like to do?'. No report menu, no scene.",
+  "verdict": "different, needs-fix, kuluu-next-f6s0.27.7.14 (multi-stage catch-up). With created minus 4 days the menu matched (impl-pair-w240)."
+ },
+ "name_slot": "After naming G G, the reference condition report prints 'Let us analyze G's current condition...' and 'is...a male!'; Kuluu prints 'Let us analyze 's' and 'a [male/female]!'. Same as kuluu-next-f6s0.27.7.13.",
+ "personality_line": "Reference 'It is rather ill-tempered, making it ideal for military use.' for personality 1; Kuluu 'It has a very easygoing personality, making it easy to care for.' for personality 0. Not comparable: the server rows differ.",
+ "cursor_after_go_forward": "Already matched in docs/chocobo-raising-retrial-paired-20261206-w260.json (no cursor memory); not re-run.",
+ "not_run": ["report clock (kuluu-next-powd, scored by survey-8d0c-w6)", "monster rearing"],
+ "cleanup": "Kuluu pid 41524 SIGTERM, reference pid 41522 reference_stop.py (SIGTERM after wait). Local slot 2 released (database removed), reference-port 54431 and keydrive 54441 and host reservation released."
+}
