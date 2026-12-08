@@ -1364,7 +1364,9 @@ fn ferry_and_bootstrap_contracts_hold() {
 /// `Work_Zone[1]`, the end parameter. The request publishes a text-entry
 /// frame, the reply resumes the script, and an empty reply cancels as 0.
 async fn text_input_contract() {
-    let program = vec![0x71, 0x12, 0x00, 0x80, 0x01, 0x80, 0x71, 0x11, 0x01, 0x10, OP_EXECEND];
+    let program = vec![
+        0x71, 0x12, 0x00, 0x80, 0x01, 0x80, 0x71, 0x11, 0x01, 0x10, OP_EXECEND,
+    ];
     for (reply, end_para) in [("47", 47), ("", 0), ("12ab", 12)] {
         let dat = EventDat {
             blocks: vec![block(program.clone(), vec![1, 3])],

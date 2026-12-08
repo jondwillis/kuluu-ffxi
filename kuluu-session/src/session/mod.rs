@@ -47,10 +47,10 @@ pub use codec::{
     build_subpacket_item_use, build_subpacket_job_mastery_display, build_subpacket_layout_end,
     build_subpacket_motion, build_subpacket_myroom_job, build_subpacket_pbx,
     build_subpacket_remove_objective, build_subpacket_reqlogout, build_subpacket_reqsubmapnum,
-    build_subpacket_search_comment,
-    build_subpacket_shop_buy, build_subpacket_shop_sell_req, build_subpacket_shop_sell_set,
-    build_subpacket_sit, build_subpacket_style_lock, build_subpacket_tracking_end,
-    build_subpacket_tracking_list, build_subpacket_tracking_start, log_action_sent,
+    build_subpacket_search_comment, build_subpacket_shop_buy, build_subpacket_shop_sell_req,
+    build_subpacket_shop_sell_set, build_subpacket_sit, build_subpacket_style_lock,
+    build_subpacket_tracking_end, build_subpacket_tracking_list, build_subpacket_tracking_start,
+    log_action_sent,
 };
 
 struct NpcNameResolver {
@@ -562,6 +562,11 @@ pub async fn run(
     }
 }
 
+/// Retail resends the login about every 2 s for about 60 s when the map
+/// server has not answered (server-side observation, kuluu-next-lg9.18.10).
+const LOGIN_RETRY_PERIOD: std::time::Duration = std::time::Duration::from_secs(2);
+const LOGIN_RETRY_WINDOW: std::time::Duration = std::time::Duration::from_secs(60);
+
 #[allow(clippy::too_many_arguments)]
 async fn run_map_session(
     cfg: &Config,
@@ -583,6 +588,7 @@ async fn run_map_session(
     map.send_bootstrap(bootstrap).await?;
     tokio::time::sleep(std::time::Duration::from_millis(300)).await;
     map.send_bootstrap(bootstrap).await?;
+    map.start_login_retry(bootstrap, LOGIN_RETRY_PERIOD, LOGIN_RETRY_WINDOW)?;
 
     if iteration == 1 {
         let _ = event_tx.send(AgentEvent::Connected {
@@ -3740,6 +3746,7 @@ async fn keepalive_loop(
 
     let mut tick = tokio::time::interval(SESSION_TICK_PERIOD);
     tick.tick().await;
+    let mut last_tick_at: Option<std::time::Instant> = None;
     let mut event_tick = tokio::time::interval(EVENT_TICK_PERIOD);
     let mut reconnect_addr: Option<std::net::SocketAddr> = None;
 
@@ -6014,6 +6021,15 @@ async fn keepalive_loop(
                 }
             }
             _ = tick.tick() => {
+                // A tick that fires long after its slot means this task was not
+                // scheduled: OS starvation or a blocked worker, not a quiet link.
+                let now = std::time::Instant::now();
+                if let Some(prev) = last_tick_at.replace(now) {
+                    let late = now.saturating_duration_since(prev).saturating_sub(SESSION_TICK_PERIOD);
+                    if late > std::time::Duration::from_secs(1) {
+                        tracing::warn!(late_ms = late.as_millis() as u64, "keepalive tick fired late");
+                    }
+                }
                 spell_recasts.publish(std::time::Instant::now());
                 chat_receipts.level_ups_mut().release(
                     std::time::Instant::now(),
@@ -7131,8 +7147,13 @@ async fn keepalive_loop(
         }
 
         if last_recv.elapsed() > crate::net_health::MAP_SILENCE_TIMEOUT {
+            let reason = if map.login_answered() {
+                "no server packets for 60s"
+            } else {
+                "no login reply from the map server for 60s"
+            };
             let _ = event_tx.send(AgentEvent::Disconnected {
-                reason: "no server packets for 60s".into(),
+                reason: reason.into(),
             });
             break;
         }
@@ -9360,8 +9381,7 @@ fn event_trigger(sub: &framing::SubPacket<'_>) -> Option<EventTrigger> {
 fn event_start_strings(sub: &framing::SubPacket<'_>) -> Option<[[u8; 16]; 4]> {
     const STRINGS_AT: usize = 12;
     const STRING_LEN: usize = 16;
-    if sub.opcode != ffxi_proto::map::s2c::EVENTSTR
-        || sub.data.len() < STRINGS_AT + 4 * STRING_LEN
+    if sub.opcode != ffxi_proto::map::s2c::EVENTSTR || sub.data.len() < STRINGS_AT + 4 * STRING_LEN
     {
         return None;
     }

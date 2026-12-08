@@ -1,0 +1,27 @@
+{
+ "name": "monster-tier6-w329-skul1841-death",
+ "specs": [
+  "entities[id=17885202].anim_set",
+  "entities[id=17885202].name"
+ ],
+ "loose": true,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796692229,
+ "ref": {
+  "entities[id=17885202].anim_set": [
+   "idl",
+   "si1",
+   "wlk",
+   "run",
+   "ci1",
+   "idl",
+   "idl",
+   "idl",
+   "wlk",
+   "run"
+  ],
+  "entities[id=17885202].name": "Synmob"
+ },
+ "ref_missing": []
+}

@@ -1010,6 +1010,19 @@ pub struct PassiveCursorState {
     /// Line cursor of the full-screen log, counted back from the newest line
     /// (0 is the newest). The view stays fixed while the cursor moves.
     pub full_log_cursor: usize,
+
+    /// Cursor row of the Link character menu while it is open on the line at
+    /// `full_log_cursor`. Escape closes it and keeps the line cursor.
+    pub link_menu: Option<usize>,
+
+    /// A Link row the key handler chose that the Link menu owner carries out.
+    pub link_action: Option<LinkAction>,
+}
+
+/// A Link menu row whose effect needs resources the key handler lacks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LinkAction {
+    Target,
 }
 
 impl PassiveCursorState {
@@ -1020,6 +1033,8 @@ impl PassiveCursorState {
             chat_expanded: false,
             full_log_tab: 0,
             full_log_cursor: 0,
+            link_menu: None,
+            link_action: None,
         }
     }
 
@@ -1030,6 +1045,8 @@ impl PassiveCursorState {
             chat_expanded: false,
             full_log_tab: 0,
             full_log_cursor: 0,
+            link_menu: None,
+            link_action: None,
         }
     }
 }
