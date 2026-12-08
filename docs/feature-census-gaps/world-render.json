@@ -152,7 +152,7 @@
    "owner_bead": "kuluu-next-fk50.15.2",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-03 (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): every hour 00-23 plus half hours paired at matched focal; upper sky and sea matched except 18:30-21:00 (kuluu-next-rq2o); horizon band brighter in Kuluu (kuluu-next-fk50.109). Earlier: partial: Selbina 17:20, 17:50, 19:50, 23:4x and 05:2x scored 2026-12-02 (implement-9367-wg, bundle kuluu-next-3uul); 00, 03, 06, 09, 12, 19, 21 Vana scored 2026-12-02 (survey-485f-w30): day hours matched, night hours darker in Kuluu (kuluu-next-rq2o); 15:00 withheld (sun glare and camera confound); odd hours open",
+   "state": "scored 2026-12-03 (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): every hour 00-23 plus half hours paired at matched focal; upper sky and sea matched except 18:30-21:00 (kuluu-next-rq2o); horizon band brighter in Kuluu (kuluu-next-fk50.109). Earlier: partial: Selbina 17:20, 17:50, 19:50, 23:4x and 05:2x scored 2026-12-02 (implement-9367-wg, bundle kuluu-next-3uul); 00, 03, 06, 09, 12, 19, 21 Vana scored 2026-12-02 (survey-485f-w30): day hours matched, night hours darker in Kuluu (kuluu-next-rq2o); 15:00 withheld (sun glare and camera confound); odd hours open | re-trial survey-131d-w327 2026-12-07 (synthetic provider, not LSB-produced behaviour, docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json): twelve hours at pitch 0.45: Kuluu centre sky 0.69 to 0.84 and sea 0.73 to 0.88 of the reference at every hour (different, new exposure Bead kuluu-next-fk50.131, capture path not calibrated).",
    "triage": {
     "fixture_group": "vana-time-gm",
     "reachable_on_xi_trial": "yes: !time",
@@ -165,7 +165,8 @@
     "world-render: Scene light at 18:00 Vana: sun-to-moon swap is smooth in the reference, a step in Kuluu",
     "world-render: Selbina upper sky and sea colour at every Vana hour 00-17 and 21-23 (clear weather, matched east view)",
     "world-render: Selbina sky and sea at 18:30-21:00 Vana are darker in Kuluu",
-    "world-render: Selbina sky band near the horizon is brighter in Kuluu at most Vana hours"
+    "world-render: Selbina sky band near the horizon is brighter in Kuluu at most Vana hours",
+    "world-render: Selbina sky and sea brightness at twelve Vana hours 18.5 to 17.5 (weather 0, pitch 0.45 raw, look-rot 0): Kuluu 0.69 to 0.84 sky and 0.73 to 0.88 sea of the reference"
    ]
   },
   {
@@ -302,7 +303,7 @@
    "owner_bead": "kuluu-next-45l.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-03 (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): North San d'Oria lamp framed at !pos 152.1 -0.2 -12.9 231; dawn fade and dusk switch-on matched; 05:20-06:00 glass and wall pool differ (kuluu-next-45l.7). Earlier: partial: South San d'Oria lamp dusk and dawn fade timing scored 2026-12-02 (survey-485f-w30); lit-glass brightness differs (kuluu-next-ycuz); North San d'Oria lamp not framed, not observed. Earlier: w22 logged zone 231 and 100 lamp-lit chunk lights at night but no lamp-switch time series | survey-vt1 2026-12-02: !pos -207.5 -7.2 102.4 231 puts the camera in a wall nook beside the other character, no lamp in view in either client; pick a lamp from the zone DAT before the next dusk trial (Vana 18:00 is about every 57.6 real minutes).",
+   "state": "scored 2026-12-03 (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): North San d'Oria lamp framed at !pos 152.1 -0.2 -12.9 231; dawn fade and dusk switch-on matched; 05:20-06:00 glass and wall pool differ (kuluu-next-45l.7). Earlier: partial: South San d'Oria lamp dusk and dawn fade timing scored 2026-12-02 (survey-485f-w30); lit-glass brightness differs (kuluu-next-ycuz); North San d'Oria lamp not framed, not observed. Earlier: w22 logged zone 231 and 100 lamp-lit chunk lights at night but no lamp-switch time series | survey-vt1 2026-12-02: !pos -207.5 -7.2 102.4 231 puts the camera in a wall nook beside the other character, no lamp in view in either client; pick a lamp from the zone DAT before the next dusk trial (Vana 18:00 is about every 57.6 real minutes). | leg 9 survey-131d-w327 2026-12-07 (synthetic provider, not LSB-produced behaviour, docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json): unpaired, no lamp in frame at !pos 152.1 -0.2 -16.9 or -12.9 with pitch 0.25 look-rot 64 (w90 framing used another look-rot).",
    "triage": {
     "fixture_group": "vana-time-gm",
     "reachable_on_xi_trial": "yes: !time",
@@ -2013,7 +2014,7 @@
    "owner_bead": "kuluu-next-fk50.15.5",
    "priority": 2,
    "confidence": "exists",
-   "state": "scored 2026-12-03 and re-trialed 2026-12-04 (survey-8nbt-w45: both swaps at 9.9 fps with the reference scene-light record sampled; rows stay different, needs-fix fk50.15.5) (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): 30 fps Selbina capture; actor light steps in the reference and eases in Kuluu (different); sky and sea no step (matched). Earlier: open | survey-f8a8-w15 2026-12-02: two La Theine runs gave no usable series (screenshots 5-20 s apart on a saturated host, capture_windows.py TCC -3801); needs 30 fps window capture.",
+   "state": "scored 2026-12-03 and re-trialed 2026-12-04 (survey-8nbt-w45: both swaps at 9.9 fps with the reference scene-light record sampled; rows stay different, needs-fix fk50.15.5) (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): 30 fps Selbina capture; actor light steps in the reference and eases in Kuluu (different); sky and sea no step (matched). Earlier: open | survey-f8a8-w15 2026-12-02: two La Theine runs gave no usable series (screenshots 5-20 s apart on a saturated host, capture_windows.py TCC -3801); needs 30 fps window capture. | re-trial survey-131d-w327 2026-12-07 (synthetic provider, not LSB-produced behaviour, docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json): Selbina 06:00 step 30 percent in 1.4 s against Kuluu ease (different, fk50.15.5); 18:00 swap now smooth in both with a 5 percent Kuluu bump (matched); Mount Zhayolm terrain goes dark in Kuluu across the swap (different, fk50.15.5).",
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "lock-server"
@@ -2021,7 +2022,10 @@
    "scorecard_rows": [
     "world-render: Scene light at 06:00 Vana: actor light steps within 1 s in the reference, eases over about 10 s in Kuluu (Selbina)",
     "world-render: Selbina sky and sea show no step at the 06:00 and 18:00 light swap",
-    "world-render: Mount Zhayolm cliff light at the 06:00 and 18:00 swap"
+    "world-render: Mount Zhayolm cliff light at the 06:00 and 18:00 swap",
+    "world-render: Scene light at 06:00 Vana re-trial: Selbina actor light steps by about 30 percent within 1.4 s in the reference, eases in Kuluu (weather 1, 40 s)",
+    "world-render: Scene light at 18:00 Vana re-trial: Selbina actor and frame level fall smoothly in both clients, Kuluu bump of 5 percent (weather 1, 40 s)",
+    "world-render: Mount Zhayolm terrain light across the 06:00 swap and at dusk: Kuluu 0.84, 0.55, 0.39, 0.41 of the reference at 04:56, 05:41, 06:29, 06:53"
    ],
    "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json"
   },
@@ -2110,14 +2114,16 @@
    "owner_bead": "kuluu-next-fk50.15.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-04 (survey-8nbt-w45), synthetic provider (not LSB-produced behaviour): all eight weekdays paired at Selbina 03:50 (Waning Gibbous 93 to 76 percent), hue order agrees and every channel is within 0.88 to 1.08. The phase drifted 2.5 percent a day, so each day compares both clients at one phase; the 84-day exact-phase step was not run and adds no new table. | Earlier: partial: survey-f8a8-w90 2026-12-03: Lightningday, Lightsday and Darksday at Waxing Crescent 31-36 percent matched",
+   "state": "scored 2026-12-04 (survey-8nbt-w45), synthetic provider (not LSB-produced behaviour): all eight weekdays paired at Selbina 03:50 (Waning Gibbous 93 to 76 percent), hue order agrees and every channel is within 0.88 to 1.08. The phase drifted 2.5 percent a day, so each day compares both clients at one phase; the 84-day exact-phase step was not run and adds no new table. | Earlier: partial: survey-f8a8-w90 2026-12-03: Lightningday, Lightsday and Darksday at Waxing Crescent 31-36 percent matched | re-trial survey-131d-w327 2026-12-07 (synthetic provider, not LSB-produced behaviour, docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json): Iceday, Lightningday and Lightsday at Full Moon 95 percent: hue order matched, brightness 0.66 to 0.78 of the reference (reference disc clips); Darksday not scored. Brightness row needs-fix kuluu-next-fk50.131.",
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "lock-server"
    },
    "scorecard_rows": [
     "world-render: Moon disc tint at Selbina 03:10 on Lightningday, Lightsday and Darksday (Waxing Crescent 31-36 percent)",
-    "world-render: Moon disc tint at Selbina 03:50 across all eight weekdays (Waning Gibbous 93 to 76 percent)"
+    "world-render: Moon disc tint at Selbina 03:50 across all eight weekdays (Waning Gibbous 93 to 76 percent)",
+    "world-render: Moon disc tint order across Iceday, Lightningday and Lightsday at Selbina 03:47 (Full Moon 95 percent): cyan, violet, white in both clients",
+    "world-render: Moon disc brightness at Selbina 03:47 on Iceday and Lightningday (Full Moon 95 percent): Kuluu channels 0.66 to 0.78 of the reference"
    ],
    "evidence": "docs/lock-bundle-8nbt-paired-observations-w45-20261204.json"
   },
@@ -2206,7 +2212,7 @@
    "owner_bead": "kuluu-next-dwfc.8.6",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-02 (survey-f8a8-w3): matched-camera paired capture shows the reference sky decorrelates faster than Kuluu (nc 0.10 versus 0.36 at 4.0 s); needs-fix dwfc.8.6. Residual gap: per-layer UV rate/direction and cld1/cld2 identity. | Earlier: partial (survey-485f-w58)",
+   "state": "scored 2026-12-02 (survey-f8a8-w3): matched-camera paired capture shows the reference sky decorrelates faster than Kuluu (nc 0.10 versus 0.36 at 4.0 s); needs-fix dwfc.8.6. Residual gap: per-layer UV rate/direction and cld1/cld2 identity. | Earlier: partial (survey-485f-w58) | leg 2 survey-131d-w327 2026-12-07 (synthetic provider, not LSB-produced behaviour, docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json): unpaired, La Theine pitch 0.6: shift under one pixel at 4 s lag, Kuluu pitch readback empty, Kuluu capture 1.9 fps under load.",
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
     "provider": "client-local"
@@ -2224,14 +2230,16 @@
    "owner_bead": "kuluu-next-fk50.95",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-03 (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): far-cliff fog delta matched; overcast sky darker in Kuluu (kuluu-next-y6mp). Earlier: open | survey-f8a8-w15 2026-12-02: La Theine weather 1 vs 2 captured, but the reference camera is top-down (no pitch control) so no matched horizon; unpaired.",
+   "state": "scored 2026-12-03 (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): far-cliff fog delta matched; overcast sky darker in Kuluu (kuluu-next-y6mp). Earlier: open | survey-f8a8-w15 2026-12-02: La Theine weather 1 vs 2 captured, but the reference camera is top-down (no pitch control) so no matched horizon; unpaired. | re-trial survey-131d-w327 2026-12-07 (synthetic provider, not LSB-produced behaviour, docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json): far-cliff delta clouds over sunshine 1.03 reference, 1.00 Kuluu (matched); overcast frame 0.88 of the reference (fk50.131).",
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "lock-server"
    },
    "scorecard_rows": [
     "world-render: Distant fog under overcast weather 2 versus clear weather 1 (La Theine far cliff, matched camera)",
-    "world-render: La Theine overcast (weather 2) sky brightness at matched camera"
+    "world-render: La Theine overcast (weather 2) sky brightness at matched camera",
+    "world-render: Fog end difference between clouds and sunshine on the far cliff (La Theine, 11:00, pitch 0, matched camera, re-trial): reference 1.03, Kuluu 1.00",
+    "world-render: La Theine whole frame brightness at 11:00 with sunshine and with clouds at matched camera: Kuluu 0.93 and 0.88 of the reference"
    ],
    "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json"
   },
@@ -2754,7 +2762,7 @@
    "owner_bead": "kuluu-next-dwfc.5.7",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored survey-131d-w145 2026-12-06 (synthetic provider, not LSB-produced): mos1..mos8 are a ground gnat swarm. Pose mos6 !pos 306.55 0.6 300.05 260, Vana 10:30, weather 1: Kuluu draws about 10 specks, reference none (different, needs-fix kuluu-next-eaxi, medium confidence). Controls weather 0 and Vana 07:11 show none in both (matched).",
+   "state": "scored survey-131d-w145 2026-12-06 (synthetic provider, not LSB-produced): mos1..mos8 are a ground gnat swarm. Pose mos6 !pos 306.55 0.6 300.05 260, Vana 10:30, weather 1: Kuluu draws about 10 specks, reference none (different, needs-fix kuluu-next-eaxi, medium confidence). Controls weather 0 and Vana 07:11 show none in both (matched). | leg 8 survey-131d-w327 2026-12-07 (synthetic provider, not LSB-produced behaviour, docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json): reference dropped (FFXI-4001) on the Yahse zone-in; w145 pair stands.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
@@ -2780,14 +2788,16 @@
    "owner_bead": "kuluu-next-dwfc.5.12",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-03 (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): Mount Zhayolm dusk curve shape differs (kuluu-next-dwfc.5.12); sky level brighter in Kuluu (kuluu-next-fk50.109).",
+   "state": "scored 2026-12-03 (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): Mount Zhayolm dusk curve shape differs (kuluu-next-dwfc.5.12); sky level brighter in Kuluu (kuluu-next-fk50.109). | re-trial survey-131d-w327 2026-12-07 (synthetic provider, not LSB-produced behaviour, docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json): Mount Zhayolm dawn sky matched at four points; dusk sky falls faster in Kuluu (different, dwfc.5.12), four samples.",
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "xi-survey"
    },
    "scorecard_rows": [
     "world-render: Mount Zhayolm dusk sky curve shape (16:43-18:43)",
-    "world-render: Mount Zhayolm sky brightness at dawn and dusk (weather 1)"
+    "world-render: Mount Zhayolm sky brightness at dawn and dusk (weather 1)",
+    "world-render: Mount Zhayolm sky at 04:56 to 06:53 Vana (weather 1, pitch 0.238, look-rot 0): Kuluu 0.995 to 1.022 of the reference",
+    "world-render: Mount Zhayolm dusk sky fall 16:51 to 18:57 Vana (weather 1, look-rot 128): reference falls to 0.48, Kuluu to 0.28 of the 16:51 level"
    ],
    "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json"
   },
@@ -2877,13 +2887,15 @@
    "owner_bead": "kuluu-next-7m8.22",
    "priority": 4,
    "confidence": "exists",
-   "state": "scored partial survey-131d-w325 2026-12-07 (reference readback of the weather list after each !setweather, synthetic provider (not LSB-produced behaviour)): the selected record is per zone and an id with no record falls back to suny. La Theine 0 fine, 1 suny, 2 clod, 3 mist, 6 rain, 10 wind; West Ronfaure and North Gustaberg 0 to 3 only (6 and 10 fall to suny); Eastern Altepa 4 dryw, 5 heat, 8 dust, 9 sand; Konschtat 2 clod, 3 mist, 8 dust, 14 thdr. Kuluu frame luma in La Theine relative to sunshine: clouds .929 (ref .929), fog .878 (.855), rain .819 (.837), so the selection by luminance matches for ids 2, 3 and 6; Kuluu exposes no weather tag, so the record name stays unpaired. Caller trace open. | partial: survey-8nbt-w45 2026-12-04 (draw log clone, synthetic provider (not LSB-produced behaviour)): La Theine fog end by weather id: 1 sunshine 396, 2 clouds 302, 3 fog 151.4, 6 rain 153.5, 10 wind, 12 snow, 14 thunder and 18 gloom all 396. Fog and rain use records other than suny and clod; the Kuluu fog distance for these weathers and the id-to-record caller stay open (no Kuluu fog log; pixels framed differently). | Earlier: partial: survey-a0a0-w18 2026-12-03 (draw log, synthetic provider (not LSB-produced behaviour)): La Theine weather 1 and 2 drew fog from the suny and clod records only (end 396 and 302); no second table seen | survey-485f-w58 framed La Theine and West Ronfaure in both clients; no table 2 selection visible; caller untraced | Earlier: open",
+   "state": "scored partial survey-131d-w325 2026-12-07 (reference readback of the weather list after each !setweather, synthetic provider (not LSB-produced behaviour)): the selected record is per zone and an id with no record falls back to suny. La Theine 0 fine, 1 suny, 2 clod, 3 mist, 6 rain, 10 wind; West Ronfaure and North Gustaberg 0 to 3 only (6 and 10 fall to suny); Eastern Altepa 4 dryw, 5 heat, 8 dust, 9 sand; Konschtat 2 clod, 3 mist, 8 dust, 14 thdr. Kuluu frame luma in La Theine relative to sunshine: clouds .929 (ref .929), fog .878 (.855), rain .819 (.837), so the selection by luminance matches for ids 2, 3 and 6; Kuluu exposes no weather tag, so the record name stays unpaired. Caller trace open. | partial: survey-8nbt-w45 2026-12-04 (draw log clone, synthetic provider (not LSB-produced behaviour)): La Theine fog end by weather id: 1 sunshine 396, 2 clouds 302, 3 fog 151.4, 6 rain 153.5, 10 wind, 12 snow, 14 thunder and 18 gloom all 396. Fog and rain use records other than suny and clod; the Kuluu fog distance for these weathers and the id-to-record caller stay open (no Kuluu fog log; pixels framed differently). | Earlier: partial: survey-a0a0-w18 2026-12-03 (draw log, synthetic provider (not LSB-produced behaviour)): La Theine weather 1 and 2 drew fog from the suny and clod records only (end 396 and 302); no second table seen | survey-485f-w58 framed La Theine and West Ronfaure in both clients; no table 2 selection visible; caller untraced | Earlier: open | scored partial survey-131d-w327 2026-12-07 (synthetic provider, not LSB-produced behaviour, docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json): luma trend by weather id matched in La Theine (row named); record name per id and the suny fallback stay unpaired (Kuluu has no weather tag); caller trace 7m8.22 open.",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "xi-trial",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Clock NPCs, sky hours, lamps, 06:00 swap, moon tint, fog, weather table 2' (survey-f8a8-w26)"
    },
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "world-render: La Theine luma trend by weather id relative to sunshine (clouds 2, fog 3, rain 6): Kuluu 0.929, 0.878, 0.819 against reference 0.929, 0.855, 0.837"
+   ],
    "needs": "kuluu-next-fk50.95",
    "bundle": "kuluu-next-8nbt",
    "blocker_note": "Kuluu fogs every mesh with one range; the per-weather Kuluu fog distance needs kuluu-next-fk50.95 | survey-131d-w256: fk50.95 per-area fog code landed (df7d75d3, 5a6d2b84), not live-checked. Kuluu has no fog log, so its half is a haze pixel comparison. The id-to-record caller trace is 7m8.22. | survey-131d-w325: reference per-zone tables read for 5 zones; Kuluu half paired by luminance for ids 2, 3, 6 in La Theine (docs/lock-bundle-8nbt-paired-observations-survey-131d-w325-20261207.json)."
@@ -3379,14 +3391,15 @@
    "owner_bead": "kuluu-next-fk50.53",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-03 (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): within-client hour ratios matched; split absolute brightness to a residual. Earlier: open (split 2026-12-02 survey-f8a8-w67): both clients vary with the hour, but Kuluu had Rain and the reference showed no rain icon, and the reference camera clamped at pitch -0.30 against Kuluu +0.05, so frames are not comparable",
+   "state": "scored 2026-12-03 (survey-f8a8-w90 2026-12-03, synthetic provider (not LSB-produced behaviour)): within-client hour ratios matched; split absolute brightness to a residual. Earlier: open (split 2026-12-02 survey-f8a8-w67): both clients vary with the hour, but Kuluu had Rain and the reference showed no rain icon, and the reference camera clamped at pitch -0.30 against Kuluu +0.05, so frames are not comparable | re-score survey-131d-w325 2026-12-07 (docs/lock-bundle-8nbt-paired-observations-survey-131d-w325-20261207.json): sky crop Kuluu 0.87 to 0.93 of the reference at 12, 18, 00 and 06, a global offset decided needs-fix kuluu-next-fk50.131.",
    "triage": {
     "fixture_group": "solo-field",
     "provider": "client-local"
    },
    "residual_of": "Indoor lighting when the zone environment record sets the indoor bit",
    "scorecard_rows": [
-    "world-render: La Theine outdoor lighting changes with the Vana hour in the same direction and proportion (12:00, 00:00, 06:00, 18:00, weather 1)"
+    "world-render: La Theine outdoor lighting changes with the Vana hour in the same direction and proportion (12:00, 00:00, 06:00, 18:00, weather 1)",
+    "world-render: La Theine sky brightness by Vana hour at 12, 18, 00 and 06 (weather 1): Kuluu 0.90, 0.93, 0.89 and 0.87 of the reference"
    ],
    "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json"
   },

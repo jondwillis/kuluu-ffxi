@@ -2521,10 +2521,10 @@
    "scenario": "Fog ends per area in Northern San d'Oria at night, Clipping Plane 13 (three area ends and the actor end)",
    "status": "different",
    "bead": "kuluu-next-fk50.95",
-   "evidence": "Reference docs/survey-485f-w22-fog-lights-lock-observations-20261201.json per_area_fog_classes: 300.96, 229.52 and 172.72 at 19:27, actors 300.96. Kuluu docs/retrial-batch-implement-cc5-p40-20261207.json fog_range readback in zone 231: 229.52, 144.57, 150.72 at 18:16 and 229.52, 143.37, 168.13 at 19:31 (Evening band), entity 229.52. Same build, account and profile as the West Ronfaure row.",
+   "evidence": "Reference docs/survey-485f-w22-fog-lights-lock-observations-20261201.json per_area_fog_classes: 300.96, 229.52 and 172.72 at 19:27, actors 300.96. Kuluu docs/retrial-batch-implement-cc5-p40-20261207.json fog_range readback in zone 231: 229.52, 144.57, 150.72 at 18:16 and 229.52, 143.37, 168.13 at 19:31 (Evening band), entity 229.52. Same build, account and profile as the West Ronfaure row. | survey-131d-w327 2026-12-07: Kuluu fog_range in zone 231 at Vana 19:20 to 19:25 with weather pinned (docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json fog_zone_231_kuluu_readback).",
    "identity": "november",
-   "reason_class": "undecided",
-   "reason": "Kuluu splits the zone into three area ends, as the reference does, but the values differ (one end 229.52 and 168.13 against 300.96 and 172.72 for the largest and smallest) and the actor end is 229.52 against 300.96. Weather was not read on either side, the server clock labelled the reading Evening, and the 0.5 factor, the clamp and the per-area weather record choice are unmodelled. Re-read with the weather pinned on a lock server before assigning needs-fix."
+   "reason_class": "needs-fix",
+   "reason": "Decided needs-fix. With weather 1 pinned Kuluu base ends are 302, 188.7 and 220.3 with actors 312.8 (readback divided by draw scale 2.0), against reference 396, 302 and 227.3 with actors 396. Weather 2 gives 302 for actors and the largest area. The values differ with the weather pinned, so the cause is not the unpinned weather. Clipping Plane 0.5 factor, the clamp and the per-area record choice stay unmodelled (kuluu-next-fk50.95)."
   },
   {
    "family": "world-render",
@@ -2604,6 +2604,121 @@
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w9.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w9 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Neither client draws a body for model 260 at 0 yalms in Cirdas Caverns (only the Synmob plate is read near the player), from idle through death. Clips started: btl0, at10, at00, ded0, cor0 in the reference; btl0, at10, at00, at20, ded0, cor0 in Kuluu; ded0 starts within 0.1 s. No body or readable plate at the corpse spot, so there is no death row.",
    "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-fk50.15.5",
+   "identity": "november",
+   "scenario": "Scene light at 06:00 Vana re-trial: Selbina actor light steps by about 30 percent within 1.4 s in the reference, eases in Kuluu (weather 1, 40 s)",
+   "status": "different",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w327 2026-12-07",
+   "reason_class": "needs-fix",
+   "reason": "Reference actor crop luma rises 30.2 percent inside 1.4 s at the swap. Kuluu rises 15 percent over the run and 8.8 percent at most inside 1.2 s. Both change at about 35 s into the run. Capture: reference window grab 8.7 fps, Kuluu render-target readback 5.0 fps."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-fk50.15.5",
+   "identity": "november",
+   "scenario": "Scene light at 18:00 Vana re-trial: Selbina actor and frame level fall smoothly in both clients, Kuluu bump of 5 percent (weather 1, 40 s)",
+   "status": "matched",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w327 2026-12-07",
+   "reason": "Reference actor luma falls 6 percent with no rise above 3.8 percent. Kuluu falls to 56.5, bumps 5.4 percent at 36.4 s and ends at 59.8. The 25 percent step of the 2026-12-02 trial is gone. The bump is inside the 0.9 tolerance."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-fk50.131",
+   "identity": "november",
+   "scenario": "Selbina sky and sea brightness at twelve Vana hours 18.5 to 17.5 (weather 0, pitch 0.45 raw, look-rot 0): Kuluu 0.69 to 0.84 sky and 0.73 to 0.88 sea of the reference",
+   "status": "different",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w327 2026-12-07",
+   "reason_class": "needs-fix",
+   "reason": "Centre sky Kuluu over reference 0.69 to 0.84, sea 0.73 to 0.88, horizon band 0.83 to 0.98, at every hour sampled. Hue order unchanged. The reference frame is a window grab and the Kuluu frame a render-target readback, so the capture path is part of the uncertainty. Exposure Bead fk50.131 starts with a capture calibration."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-fk50.15.5",
+   "identity": "november",
+   "scenario": "Moon disc tint order across Iceday, Lightningday and Lightsday at Selbina 03:47 (Full Moon 95 percent): cyan, violet, white in both clients",
+   "status": "matched",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w327 2026-12-07",
+   "reason": "Disc hue agrees on three weekdays. Darksday disc is dark in both and the brightest-point search found different blobs, so it is not scored here."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-fk50.131",
+   "identity": "november",
+   "scenario": "Moon disc brightness at Selbina 03:47 on Iceday and Lightningday (Full Moon 95 percent): Kuluu channels 0.66 to 0.78 of the reference",
+   "status": "different",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w327 2026-12-07",
+   "reason_class": "needs-fix",
+   "reason": "Iceday reference 163,251,255 against Kuluu 108,175,200. Lightningday reference 220,163,255 against Kuluu 144,108,201. The reference disc clips at 251 to 255, so the true gap is larger. The 2026-12-04 trial at Waning Gibbous found 0.88 to 1.08 with another capture route."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-fk50.95",
+   "identity": "november",
+   "scenario": "Fog end difference between clouds and sunshine on the far cliff (La Theine, 11:00, pitch 0, matched camera, re-trial): reference 1.03, Kuluu 1.00",
+   "status": "matched",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w327 2026-12-07",
+   "reason": "Cliff crop mean luma weather 2 over weather 1: reference 1.03, Kuluu 1.00. The delta agrees within 3 percent."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-fk50.131",
+   "identity": "november",
+   "scenario": "La Theine whole frame brightness at 11:00 with sunshine and with clouds at matched camera: Kuluu 0.93 and 0.88 of the reference",
+   "status": "different",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w327 2026-12-07",
+   "reason_class": "needs-fix",
+   "reason": "Frame crop Kuluu over reference 0.928 (weather 1) and 0.877 (weather 2). The clouds value is below the 0.9 tolerance. The older overcast sky row stays with kuluu-next-y6mp."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-7m8.22",
+   "identity": "november",
+   "scenario": "La Theine luma trend by weather id relative to sunshine (clouds 2, fog 3, rain 6): Kuluu 0.929, 0.878, 0.819 against reference 0.929, 0.855, 0.837",
+   "status": "matched",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w325-20261207.json | survey-131d-w325 2026-12-07, synthetic provider (not LSB-produced behaviour), reference baseline pin 4cb22de1, Kuluu saved profile",
+   "reason": "Whole-frame mean luma 40 s after each !setweather, ratios within 0.03 of the reference at every id. Kuluu shows no weather tag, so the record name selected per id and the suny fallback stay unpaired. Reference per-zone tables for five zones are in the w325 record. Evidence docs/lock-bundle-8nbt-paired-observations-survey-131d-w325-20261207.json."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-fk50.131",
+   "identity": "november",
+   "scenario": "La Theine sky brightness by Vana hour at 12, 18, 00 and 06 (weather 1): Kuluu 0.90, 0.93, 0.89 and 0.87 of the reference",
+   "status": "different",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w325-20261207.json | survey-131d-w325 2026-12-07, synthetic provider (not LSB-produced behaviour), reference baseline pin 4cb22de1, Kuluu saved profile",
+   "reason_class": "needs-fix",
+   "reason": "Sky crop RGB ratios 0.86 to 0.93 at every hour. The offset is the same at each hour and weather, so it is a global exposure difference, not an hour defect. Decided needs-fix, Bead fk50.131. Evidence docs/lock-bundle-8nbt-paired-observations-survey-131d-w325-20261207.json."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-dwfc.5.12",
+   "identity": "november",
+   "scenario": "Mount Zhayolm sky at 04:56 to 06:53 Vana (weather 1, pitch 0.238, look-rot 0): Kuluu 0.995 to 1.022 of the reference",
+   "status": "matched",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w327 2026-12-07",
+   "reason": "Sky box x 0.1-0.9 y 0.01-0.10, four frames. Level agrees at dawn. The 2026-12-03 trial found Kuluu 1.1 to 1.3 with a different box."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-dwfc.5.12",
+   "identity": "november",
+   "scenario": "Mount Zhayolm dusk sky fall 16:51 to 18:57 Vana (weather 1, look-rot 128): reference falls to 0.48, Kuluu to 0.28 of the 16:51 level",
+   "status": "different",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w327 2026-12-07",
+   "reason_class": "needs-fix",
+   "reason": "Levels reference 63.5, 46.9, 36.5, 30.4 and Kuluu 68.2, 34.0, 30.4, 19.4. Kuluu falls faster early. Four samples only."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-fk50.15.5",
+   "identity": "november",
+   "scenario": "Mount Zhayolm terrain light across the 06:00 swap and at dusk: Kuluu 0.84, 0.55, 0.39, 0.41 of the reference at 04:56, 05:41, 06:29, 06:53",
+   "status": "different",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w327 2026-12-07",
+   "reason_class": "needs-fix",
+   "reason": "Terrain box x 0.1-0.45 y 0.30-0.60. The reference terrain stays lit through the swap. Kuluu darkens from 05:41 and stays dark. Dusk 16:51 to 18:57 ratios 0.53 to 0.70."
   }
  ]
 }
