@@ -3235,8 +3235,29 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::AuctionCancelResult { .. } => (),
         AgentEvent::MapOpen { .. } => (),
         AgentEvent::MapMarkerPlaced { .. } => (),
-        AgentEvent::MapClosed | AgentEvent::EventActorPlaced { .. } => (),
+        AgentEvent::MapClosed
+        | AgentEvent::EventActorPlaced { .. }
+        | AgentEvent::EventActorModel { .. } => (),
     }
+}
+
+/// An event script's model write replaces the NPC's look and reports a change
+/// only when the model differs.
+#[test]
+fn event_actor_model_replaces_the_npc_look() {
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&AgentEvent::EntityUpserted {
+        entity: make_test_entity(7, Some("Pilgrimage Moogle"), EntityKind::Npc),
+        pos_present: true,
+    }));
+    let set = AgentEvent::EventActorModel { id: 7, modelid: 82 };
+    assert!(s.apply_event(&set));
+    assert_eq!(
+        s.entities[s.entity_index[&7]].look,
+        Some(ffxi_proto::decode::LookData::Standard { modelid: 82 })
+    );
+    assert!(!s.apply_event(&set));
+    assert!(!s.apply_event(&AgentEvent::EventActorModel { id: 8, modelid: 82 }));
 }
 
 /// The wire-id index stays in lockstep with the entities Vec across every
