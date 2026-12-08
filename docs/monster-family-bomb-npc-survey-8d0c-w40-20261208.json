@@ -1,0 +1,58 @@
+{
+ "worker": "survey-8d0c-w40",
+ "date": "2026-12-08",
+ "owner_bead": "kuluu-next-w7r7",
+ "setup": "local slot 1 synthetic provider, synmob --model N --no-restart in Cirdas Caverns 270, accounts sv3ref1114/sv3nat1114 (chars 13, 14); reference pin 4cb22de1 baseline game 30261102_0; Kuluu binary copy of survey-8d0c-w37 build (sha256 prefix 2a13d95b19b0cf80); one logged-in pair for the leg; zone gate: both clients in zone 270 before the mob spawned (kuluu-next-pw0f did not occur)",
+ "skipped_existing_rows": {
+  "bomb": [
+   2244,
+   2964
+  ],
+  "npc_object": [
+   1456,
+   1501,
+   1503,
+   1523,
+   2269,
+   2271,
+   2274,
+   2330,
+   2409,
+   2420,
+   2826,
+   2736
+  ],
+  "note": "each already has a world-render model row (several also a death row); not re-paired"
+ },
+ "paired": [
+  {
+   "model": 1358,
+   "family": "buta",
+   "group": 347,
+   "clips_reference": [
+    "btl0",
+    "at00",
+    "at10",
+    "at20",
+    "ded0",
+    "cor0"
+   ],
+   "clips_kuluu": [
+    "btl0",
+    "at00",
+    "at10",
+    "at20",
+    "ded0",
+    "idl0 blip 0.1 s before ded0",
+    "cor0"
+   ],
+   "death": "ded0 starts 24.2 s (reference) and 23.8 s (Kuluu) trace time; cor0 at 28.0 and 27.7; reference drops the actor at 44.3 s, Kuluu still lists it at trace end 47.7 s; last frame of both shows no body",
+   "frames": "build/survey-8d0c-w40/f/m1358 (idle0-2, death0-6, ref and kuluu, scratch, git-ignored); traces ref_trace.json and kul_trace.json there",
+   "rows": [
+    "Monster family buta (model 1358) (group 347): model, idle, melee and motion clips: matched",
+    "Monster family buta (model 1358) (group 347): death reaction, body removal and nameplate: matched"
+   ]
+  }
+ ],
+ "cleanup": "Kuluu client exited on /shutdown; reference client stopped with reference_stop.py (forced SIGTERM of launcher pid 11308 after /shutdown, local DB discarded with the slot, so no char_flags reset needed); local slot 1 released"
+}
