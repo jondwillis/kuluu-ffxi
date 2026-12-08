@@ -1,0 +1,37 @@
+{
+ "schema_version": 1,
+ "worker": "survey-131d-w429",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.83.6",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, port 54429, sv8ref1128 Lobbyrone",
+  "kuluu": "target/debug/kuluu sha256 40ea89e5f691, minimal-ui fps cap 15, sv8nat1128 Lobbykone",
+  "server": "local slot 2, both clients in their own Mog House 1F (zone 230)"
+ },
+ "cases": [
+  {
+   "row": "chat: Say line colour and format",
+   "result": "/s hello say prints 'Lobbyrone : hello say' (reference mode 1) and 'Lobbykone : hello say' in Kuluu, same form and white in the log frame (build/survey-131d-w429/f/lw1_*.png, not committed). /sh and /p lines print the same form on both: '<name> : hello shout' and '(<name>) hello party'; /em prints '<name> waves hello' on both."
+  },
+  {
+   "row": "chat: F opens Log Window mode with title and help line",
+   "result": "F opens a Log Window menu on both: title 'Log Window', help 'Press the confirm button to display full-screen log window.' (reference menu logwindo)."
+  },
+  {
+   "row": "chat: Enter in Log Window mode opens the full-screen log with a tab strip",
+   "result": "Enter opens a fulllog menu on both (menu_stack title fulllog, depth 1) with a tab strip above the panel; reference tabs Window1, Say, Tell, Party, Lock/Look/Assist, Shout; Kuluu tabs Say, Tell, Party, Linkshell, Linkshell 2, Assist 6, Assist 2, Unity, Shout. Same panel placement and line order; compass and clock hidden on both."
+  },
+  {
+   "row": "chat: H toggles healing (kneel) from the world state",
+   "result": "H gives player.status 33 and then 0 on both (golden docs/trial-goldens/chat-nov-h-heal-w429.json)."
+  },
+  {
+   "row": "transport: /mount Raptor in town produces the area refusal",
+   "result": "/mount Raptor in Bastok Markets (zone 235): reference 'That action cannot be used in this area.' (mode 123); Kuluu 'That action cannot be used in this area.'"
+  }
+ ],
+ "not_reobserved": [
+  "Incoming tell format and tell colour (needs a second client per side; existing November evidence kept)",
+  "Chat log rows drawn after a sequence of refused commands"
+ ]
+}

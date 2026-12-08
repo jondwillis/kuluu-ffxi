@@ -46,7 +46,7 @@
         },
         "remaining": {
           "3": "Measured 2026-12-08 (python3 scripts/census_audit_gates.py --gate 3): 15 open census gaps, 68 residual_of links that resolve to no gap (kuluu-next-f6s0.83.1) and 62 scored states that name a branch with no linked residual gap (f6s0.83.2).",
-          "4": "Measured 2026-12-08 (python3 scripts/census_audit_gates.py --gate 4): 271 scorecard rows have no identity; 265 of them cite game 30261102_0 (f6s0.83.3). 315 rows are October-only (f6s0.83.4-6, kuluu-next-g7j8.3). 14 layout names have only September witnesses (f6s0.83.7 rebound 6). The 17 retail-only gaps need retail captures.",
+          "4": "Measured 2026-12-08 (python3 scripts/census_audit_gates.py --gate 4): 271 scorecard rows have no identity; 265 of them cite game 30261102_0 (f6s0.83.3). 315 rows are October-only (f6s0.83.4-6, kuluu-next-g7j8.3). 4 layout names have only September witnesses (f6s0.83.7 rebound 6, f6s0.83.9 rebound 10). The 17 retail-only gaps need retail captures.",
           "6": "Measured 2026-12-08 (python3 scripts/census_audit_gates.py --gate 6): 73 audit candidates stay gap; 50 of them link only resolved gaps and need a re-read (f6s0.83.10). The c2s 0x0C6 gap is now scored. The closure argument is f6s0.83.11."
         }
       }
@@ -54,11 +54,11 @@
   },
   "layouts": {
     "distinct": 502,
-    "current_selected_witnesses": 103,
-    "historical_only": 14,
-    "no_witness_in_bounded_sources": 385,
+    "current_selected_witnesses": 152,
+    "historical_only": 4,
+    "no_witness_in_bounded_sources": 346,
     "startup_archive_names": 463,
-    "limit": "Names can identify shared rendering, unrelated state or unused resources. No name-to-feature bijection. Witnesses come from menu identifiers in recorded reference states (October and November) and September telemetry; 14 names have only September witnesses (27 names rebound to local November or October states in feature-census-layout-witnesses-t3.json). 30261102_0 adds fe_main, fe_inven and fe_equip to the English menu archive (463 startup names). Aliases bind by name family and FFXiMain.dll literal neighbourhood, not by a captured layout id.",
+    "limit": "Names can identify shared rendering, unrelated state or unused resources. No name-to-feature bijection. Witnesses come from menu identifiers in recorded reference states (October and November) and September telemetry; 4 names have only September witnesses (27 names rebound to local November or October states in feature-census-layout-witnesses-t3.json; 49 names witnessed from the windows list of one logged-in November session in feature-census-layout-witnesses-t4.json). 30261102_0 adds fe_main, fe_inven and fe_equip to the English menu archive (463 startup names). Aliases bind by name family and FFXiMain.dll literal neighbourhood, not by a captured layout id.",
     "ffximain_descriptor_literals": 407,
     "dispositions": {
       "alias": 253,
@@ -271,7 +271,7 @@
     "Declare source and language boundaries: 17 families are an index, not an exhaustive game taxonomy. Document unscanned entry points, gated server drives, expansions, gamepad layouts and locale scope.",
     "Disposition every candidate with source, stable feature ID, alias/exclusion or reason unresolved. docs/feature-census-discovery-audit.json covers twelve surfaces (1,836 candidates); none remain unresolved (2026-12-08). 73 candidates stay gap: each links an open, alias or retail-only census gap, or a scored gap whose state names an unpaired branch. Absence of a root-menu link is not absence of a feature.",
     "Record longitudinal branch outcomes, especially role, prior quest, target, refusal, cancellation and transitions. Journal triggers, travel gates and external service eligibility cannot be inferred from labels. Open on 2026-12-08: python3 scripts/census_audit_gates.py --gate 3 counts 15 open gaps, 68 dangling residual_of links and 62 scored states with an unlinked branch (kuluu-next-f6s0.83).",
-    "Link each feature to exact-build evidence and independent native/paired status; dirty/source-only implementation cannot substitute for runtime. Prior September captures need dependency reconciliation or replay. Open on 2026-12-08: python3 scripts/census_audit_gates.py --gate 4 counts 271 rows with no identity, 315 October-only rows and 14 September-only layout witnesses (kuluu-next-f6s0.83).",
+    "Link each feature to exact-build evidence and independent native/paired status; dirty/source-only implementation cannot substitute for runtime. Prior September captures need dependency reconciliation or replay. Open on 2026-12-08: python3 scripts/census_audit_gates.py --gate 4 counts 271 rows with no identity, 315 October-only rows and 4 September-only layout witnesses (kuluu-next-f6s0.83).",
     "Maintain separate totals for observed semantics versus matched implementation. A spec can be complete for a declared scenario while paired implementation remains open.",
     "Only close an explicitly bounded scope once every candidate has an evidenced disposition and each outstanding gated branch has a named fixture/owner. Global all-features closure needs a justified completeness argument covering non-menu, server and event triggers. Open on 2026-12-08: python3 scripts/census_audit_gates.py --gate 6 counts 73 gap candidates, 50 of them due a re-read; no closure argument exists yet (kuluu-next-f6s0.83.11)."
   ],

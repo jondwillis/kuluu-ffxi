@@ -15,16 +15,16 @@
    "scenario": "/assistj with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/epic-command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/assiste with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/epic-command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -41,28 +41,28 @@
    "scenario": "/nominate with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111.json (October pair)",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "From idle, the bare command opened an empty proposal through 0x0A0 and displayed the /vote instruction. Kuluu reported that the command was unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/vote with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111.json (October pair)",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "The reference submitted one 0x0A1. With no poll it reported no proposal. During an empty poll it refused the choice. Kuluu reported that the command was unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/volunteer with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -78,24 +78,24 @@
    "scenario": "/translate with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/macro with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/befriend with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/epic-command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -111,16 +111,16 @@
    "scenario": "/attackoff with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/target with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -137,8 +137,8 @@
    "scenario": "/targetnpc with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -164,104 +164,104 @@
    "scenario": "/assist with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/item with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/itemsearch with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/equip with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/magic with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/weaponskill with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/monsterskill with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/mount with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/ninjutsu with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/song with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/jobability with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/pet with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/bstpet with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -277,8 +277,8 @@
    "scenario": "/returnfaith with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -294,16 +294,16 @@
    "scenario": "/heal with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/sit with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -340,8 +340,8 @@
    "scenario": "/dig with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "Standing-state re-run, survey trials ref-h1 and nat-h1, 2026-11-11; artifacts sheet sweep-c (kuluu-next-27cp notes)",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -358,40 +358,42 @@
    "scenario": "/dismount with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "Standing-state re-run, survey trials ref-h1 and nat-h1, 2026-11-11; artifacts sheet sweep-c (kuluu-next-27cp notes)",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/shoot with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/check with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/checkname with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/checkparam with no argument, outdoors",
-   "status": "matched",
-   "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.83.14",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "November pair: the reference prints '...A command error occurred.'; Kuluu prints an Evasion/Defense stat block."
   },
   {
    "family": "slash-commands",
@@ -485,8 +487,8 @@
    "scenario": "/map with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -533,8 +535,8 @@
    "scenario": "/supportdesk with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -550,26 +552,26 @@
    "scenario": "/alliancecmd with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "The reference executes the bare command silently in the solo outdoor fixture. Kuluu reports /alliancecmd as unsupported. Argument-bearing alliance actions need their own fixture.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/join with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/decline with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -586,8 +588,8 @@
    "scenario": "/follow with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -604,30 +606,30 @@
    "scenario": "/invite with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "Bare /invite in the solo outdoor fixture returns silently in the reference. Kuluu reports /invite as unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/autogroup with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "Bare /autogroup in the solo outdoor fixture returns silently in the reference. Kuluu reports /autogroup as unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/recruit with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "Bare /recruit in the solo outdoor fixture returns silently in the reference. Kuluu reports /recruit as unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -644,130 +646,130 @@
    "scenario": "/partyrequestcmd with no argument, outdoors",
    "status": "missing",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/command-sweep-20261111.json",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "Bare /partyrequestcmd in the solo outdoor fixture returns silently in the reference. Kuluu reports /partyrequestcmd as unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/anonymous with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/displayhead with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/hidefaith with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/hidetrust with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/emotefaith with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/emotetrust with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/autotarget with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/online with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/away with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/hide with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/names with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/ignorepet with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/ignorefaith with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/ignoretrust with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/areaeffect with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -792,176 +794,176 @@
    "scenario": "/locker with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/storage-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/storage with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/storage-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/satchel with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/storage-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/sack with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/storage-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/case with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/storage-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/wardrobe with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/storage-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/wardrobe2 with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/epic-command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/wardrobe3 with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/epic-command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/wardrobe4 with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/epic-command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/wardrobe5 with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/epic-command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/wardrobe6 with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/epic-command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/wardrobe7 with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/epic-command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/wardrobe8 with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/storage-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/recycle with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/storage-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/bank2 with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/storage-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/mailbox with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/storage-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/layout with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/epic-command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/remodel with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/epic-command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/garden with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/epic-command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/furcc with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/layoutctrl with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/statusparty with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -977,32 +979,36 @@
    "scenario": "/statustimer with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/groundtargetst with no argument, outdoors",
-   "status": "matched",
-   "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.83.14",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "November pair: the reference prints 'Current subtarget movement increment: 100.'; Kuluu prints '...increment: 10.'"
   },
   {
    "family": "slash-commands",
    "scenario": "/targetcharaeffect with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/jobmasterdisp with no argument, outdoors",
-   "status": "matched",
-   "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.83.14",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "November pair: the reference prints 'Job mastery display (star) is enabled.'; Kuluu prints nothing."
   },
   {
    "family": "slash-commands",
@@ -1039,96 +1045,96 @@
    "scenario": "/seacom with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/seacomup with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/yellsw with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/assistjsw with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/assistesw with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/mentor with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/blockaid with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/blockhelp with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/battlebgm with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/bellsw with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/mutebgm with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/mutese with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -1163,16 +1169,16 @@
    "scenario": "/equipset with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/timestamp with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -1199,368 +1205,370 @@
    "scenario": "/bell with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/point with no argument, outdoors",
-   "status": "matched",
-   "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.83.14",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "November pair: the reference prints 'Surveythrr points north.'; Kuluu prints 'Surveythrn points.'"
   },
   {
    "family": "slash-commands",
    "scenario": "/bow with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/salute with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/kneel with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/laugh with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/cry with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/no with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/nod with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/wave with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/goodbye with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/welcome with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/joy with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/cheer with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/clap with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/praise with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/smile with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/poke with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/slap with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/stagger with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/sigh with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/comfort with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/surprised with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/amazed with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/stare with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/blush with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/angry with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/disgusted with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/muted with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/doze with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/panic with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/grin with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/dance with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/dance1 with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/dance2 with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/dance3 with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/dance4 with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/think with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/fume with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/doubt with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/sulk with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/psych with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/huh with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/shocked with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/hurray with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/toss with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -1577,8 +1585,8 @@
    "scenario": "/jobemote with no argument, outdoors",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -1595,8 +1603,8 @@
    "scenario": "/ae, outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/epic-command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -1613,16 +1621,16 @@
    "scenario": "/aj, outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/epic-command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/aoe, outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -1649,30 +1657,30 @@
    "scenario": "/breakli, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference returned silently without sending a break request. Kuluu displayed an unsupported-command line.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/breaklinkpearl, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference returned silently without sending a break request. Kuluu displayed an unsupported-command line.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/breaklinkshell, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference returned silently without sending a break request. Kuluu displayed an unsupported-command line.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -1709,32 +1717,32 @@
    "scenario": "/deliverybox, outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/storage-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/echo survey line, outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111-b.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/em tests the list., outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111-b.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/emote tests the list., outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111-b.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -1751,84 +1759,84 @@
    "scenario": "/helpdesk, outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111-b.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/inv, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "The bare invite alias returns silently when alone in the reference. Kuluu reports the aliased command as unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/invisible, outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/l2 hello, outdoors, no party or linkshell",
    "status": "different",
    "bead": "kuluu-next-1yjl.17",
-   "evidence": "docs/command-sweep-20261111-b.json (October pair); docs/slash-command-empty-fixture-observations.json (November reference dispatch)",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "The November reference echoed the slot 2 message and refused it locally. The October Kuluu trial left the command in the Say input. The November draft probe did not establish composer lifetime.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/linkshell hello, outdoors, no party or linkshell",
    "status": "different",
    "bead": "kuluu-next-1yjl.17",
-   "evidence": "docs/command-sweep-20261111-b.json (October pair); docs/slash-command-empty-fixture-observations.json (November reference dispatch)",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "The November reference echoed the slot 1 message and refused it locally. The October Kuluu trial left the command in the Say input. The November draft probe did not establish composer lifetime.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/linkshell2 hello, outdoors, no party or linkshell",
    "status": "different",
    "bead": "kuluu-next-1yjl.17",
-   "evidence": "docs/command-sweep-20261111-b.json (October pair); docs/slash-command-empty-fixture-observations.json (November reference dispatch)",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "The November reference echoed the slot 2 message and refused it locally. The October Kuluu trial left the command in the Say input. The November draft probe did not establish composer lifetime.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/linkshell2mes, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/linkshellmes, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/localsettings, outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -1845,86 +1853,86 @@
    "scenario": "/lsmes, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference reported that no linkshell item was equipped. It sent no command request. Kuluu displayed an unsupported-command line.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/makeli, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/makeli2, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/makelinkpearl, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/makelinkpearl2, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/makelinkshell, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the bare command produced a two-line command error in the reference and sent no command packet. Kuluu reported the command as unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/makelinkshell2, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.23",
-   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "With both slots empty, the reference sent one 0x0C3 and returned silently. Kuluu displayed an unsupported-command line.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/me tests the list., outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/message, outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -1941,16 +1949,16 @@
    "scenario": "/party hello, outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/pcmd, outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -1967,30 +1975,30 @@
    "scenario": "/prcmd, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "The bare party-request alias returns silently when alone in the reference. Kuluu reports the aliased command as unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/propose, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/slash-command-empty-fixture-observations.json (November reference); docs/command-sweep-20261111-b.json (October pair)",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "The bare alias shares the proposal request. From idle it opens a poll. During the empty poll it closed voting and reported eight zero counts. Kuluu reported that /nominate was unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/rec, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.12",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "The bare recruiting alias returns silently when alone in the reference. Kuluu reports the aliased command as unsupported.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -2007,33 +2015,33 @@
    "scenario": "/rmap, outdoors, no party or linkshell",
    "status": "matched",
    "bead": "kuluu-next-zdd.23.6",
-   "evidence": "artifacts/parity-survey-e366/g11/n1/f1.png; docs/conquest-region-november-observations.json",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason": "/rmap outdoors in West Ronfaure opens the Conquest map: help line 'This region is under the control of the beastmen.', Regional Control and Influence boxes, Conquest Points box, Ronfaure highlighted; matches docs/conquest-region-november-observations.json. Escape return and refresh not re-driven.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/say hello, outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-sweep-20261111-b.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/sc, outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/scu, outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -2049,8 +2057,8 @@
    "scenario": "/sendpost, outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/storage-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -2067,20 +2075,20 @@
    "scenario": "/sh hello, outdoors, no party or linkshell",
    "status": "different",
    "bead": "kuluu-next-iaz9",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "Reference draws the shout line in pale pink (248,200,200); Kuluu draws it orange (248,160,112).",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/shout hello, outdoors, no party or linkshell",
    "status": "different",
    "bead": "kuluu-next-iaz9",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "Reference draws the shout line in pale pink (248,200,200); Kuluu draws it orange (248,160,112).",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
@@ -2097,34 +2105,34 @@
    "scenario": "/unity hello, outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/slash-retrial-b-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/vol, outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/yell hello, outdoors, no party or linkshell",
    "status": "missing",
    "bead": "kuluu-next-1yjl.19",
-   "evidence": "docs/command-sweep-20261111-b.json",
+   "evidence": "docs/slash-command-november-gate4-observations.json",
    "reason_class": "needs-fix",
    "reason": "The October reference shows the local area-qualified line 'Surveyref[NSandOria]: hello'. Kuluu reports /yell as unsupported. The November South Gustaberg run reproduced the local echo and added an area refusal, so it does not establish delivery.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "slash-commands",
    "scenario": "/yl hello, outdoors, no party or linkshell",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/command-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/slash-command-november-gate4-observations.json",
+   "identity": "november"
   },
   {
    "family": "slash-commands",

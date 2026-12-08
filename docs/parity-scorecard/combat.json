@@ -329,10 +329,10 @@
    "scenario": "Status effect icon row position and size",
    "status": "different",
    "bead": "kuluu-next-6iaa",
-   "evidence": "docs/unverified-retrial-20261112.json",
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w429-20261208.json (case status icons); ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2; earlier: docs/unverified-retrial-20261112.json",
    "reason_class": "needs-fix",
-   "reason": "Reference draws the status icon right of the menu-name box, about 1.4 times larger, with an italic count; Kuluu draws it at the left edge under the box. The place differs, not only the size.",
-   "identity": "october"
+   "reason": "With Protect and Haste added, the reference draws the two icons at the top left about 12 percent of the width from the left edge, right of its menu-name box position; Kuluu draws them at the left edge about 2 percent in. Icon size looks similar in the half-scale frames, so the earlier 1.4 times size claim is not confirmed.",
+   "identity": "november"
   },
   {
    "family": "combat",
