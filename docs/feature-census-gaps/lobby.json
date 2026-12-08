@@ -227,7 +227,7 @@
    "owner_bead": "kuluu-next-f6s0.32.1",
    "priority": 4,
    "confidence": "exists",
-   "state": "scored 2026-12-05 (survey-67d9-p47, repeated by survey-131d-w65): the hnbackwi world-entry backdrop differs (needs-fix, kuluu-next-f6s0.32.19). The Create Character branch of it is unrun (it creates a character). Proposal: classify the unreachable hn* handle screens and help lines 27-30 as intentional/reference-defect (dormant code, never opened on this pin; see docs/lobby-hnbackwi-survey-131d-w65-20261205.json).",
+   "state": "scored 2026-12-05 (survey-67d9-p47, repeated by survey-131d-w65): the hnbackwi world-entry backdrop differs (needs-fix, kuluu-next-f6s0.32.19). The Create Character branch of it is unrun (it creates a character). Proposal: classify the unreachable hn* handle screens and help lines 27-30 as intentional/reference-defect (dormant code, never opened on this pin; see docs/lobby-hnbackwi-survey-131d-w65-20261205.json). 2026-12-08 survey-131d-w391: Create Character branch moved to residual gap 'lobby: PlayOnline handle association: hnbackwi world-entry backdrop after Create Character'.",
    "triage": {
     "fixture_group": "lobby-roster",
     "reachable_on_xi_trial": "yes for the hnbackwi world-entry backdrop (every login Yes); the handle UI is unreachable, so LSB having no handle data does not block anything",
@@ -346,6 +346,24 @@
     "lobby: Select Character at mask 0x3FFF: 0xD7 expansion-not-installed box",
     "lobby: Title feature-mask icons (Secured bit0, Mog Wardrobe 3-8 lit or dim)"
    ]
+  },
+  {
+   "family": "lobby",
+   "owner_bead": "kuluu-next-f6s0.32.1",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "PlayOnline handle association: hnbackwi world-entry backdrop after Create Character",
+   "basis": "Residual of the PlayOnline handle association gap: survey-67d9-p47 and survey-131d-w65 paired the hnbackwi backdrop after login Yes; the Create Character branch was not run because it creates a character.",
+   "existing_row": null,
+   "residual_of": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
+   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "reachability": "Reachable now on a local lock server slot: the slot database resets at release, so a created character costs nothing. Create Character was already driven to Register on a local slot by survey-67d9-p90.",
+   "scorecard_rows": [],
+   "triage": {
+    "fixture_group": "lobby-roster",
+    "provider": "lock-server",
+    "staging": "Local lock server slot with real LSB lobby (not lobby_provider); reference and Kuluu on separate fresh accounts; Create Character (Hume male Warrior, San d'Oria), Register, then frame the screen between Register and the first zone at 1 s steps; compare backdrop and progress text; release the slot (database reset) or delete the created characters by SQL."
+   }
   }
  ]
 }

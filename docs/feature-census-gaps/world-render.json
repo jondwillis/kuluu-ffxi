@@ -198,7 +198,7 @@
    "owner_bead": "kuluu-next-f6s0.39.4",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-01 | w30 2026-12-02: Selbina 03:00 steps N=0,2,4,6,8 paired 2026-12-02 (survey-485f-w30): crescent and quarter steps matched, full step differs (kuluu-next-fk50.96); N=10 withheld; other phases not run",
+   "state": "scored 2026-12-01 | w30 2026-12-02: Selbina 03:00 steps N=0,2,4,6,8 paired 2026-12-02 (survey-485f-w30): crescent and quarter steps matched, full step differs (kuluu-next-fk50.96); N=10 withheld; other phases not run. 2026-12-08 survey-131d-w391: N=10, odd steps, N=11 and apparent size moved to residual gap 'world-render: Moon phase in the night sky: remaining 7-day steps (N=1,3,5,7,9,10,11) and apparent moon size'.",
    "triage": {
     "fixture_group": "vana-time-gm",
     "reachable_on_xi_trial": "yes: !time across moon phases",
@@ -2121,7 +2121,7 @@
    "existing_row": null,
    "residual_of": "world-render: Sun disk and lens flare: elements, visibility and occlusion by scenery",
    "reachability": "Lock server (xi-survey) with !addtime and !setweather: Selbina dock suny noon, sun centred, near an edge, 25/50/100% occluded (docs/sun-lens-flare-research-20261202.md).",
-   "state": "scored 2026-12-05 (survey-131d-w31): scenery glare at lamp and ridge different needs-fix fk50.94; sea-horizon gate different needs-fix kuluu-next-fk50.101.1; clear to clouds fade different needs-fix 67jg. Residual split into the 1024x768 and zone 291 gaps. Unpaired: 25/50/100 occluder fractions per frame, rain with the sun up. | Earlier: open: scenarios 2-8 partly scored 2026-12-04 (survey-131d-w11): near-edge matched, below horizon/off-frame/night matched, scenery occlusion present in both but strength under partial occlusion undecided (cameras not at identical pitch). Remaining: 25/50/100 percent occluder fractions at identical pitch, disc half above the sea horizon, disc above frame (top glow), rain with the sun up, 1024x768, zone 291, weather change fade. Each needs a 6-minute clear window per Vana'diel day.",
+   "state": "scored 2026-12-05 (survey-131d-w31): scenery glare at lamp and ridge different needs-fix fk50.94; sea-horizon gate different needs-fix kuluu-next-fk50.101.1; clear to clouds fade different needs-fix 67jg. Residual split into the 1024x768 and zone 291 gaps. Unpaired: 25/50/100 occluder fractions per frame, rain with the sun up. 2026-12-08 survey-131d-w391: 25/50/100 occluder fractions, rain with the sun up and the earlier disc-above-frame branch moved to residual gap 'world-render: Sun lens flare at a centred sun: 25/50/100 percent occluder fractions at identical pitch, disc above frame (top glow) and rain with the sun up'. | Earlier: open: scenarios 2-8 partly scored 2026-12-04 (survey-131d-w11): near-edge matched, below horizon/off-frame/night matched, scenery occlusion present in both but strength under partial occlusion undecided (cameras not at identical pitch). Remaining: 25/50/100 percent occluder fractions at identical pitch, disc half above the sea horizon, disc above frame (top glow), rain with the sun up, 1024x768, zone 291, weather change fade. Each needs a 6-minute clear window per Vana'diel day.",
    "triage": {
     "fixture_group": "outdoor-daytime-sky",
     "provider": "lock-server",
@@ -3793,7 +3793,7 @@
    "owner_bead": "kuluu-next-f6s0.66",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-07 (survey-131d-w287, docs/s2c-03a-paired-retrial-survey-131d-w287-20261207.json): 0x03A types 0, 1, 2, 4 matched; types 3, 5, 7, 8, 10, 11, 12 no motion clip in either (motion only); wrong caster id and type 13 dropped in both; 0x038 key sswh on a PC matched. Types 6 and 9 differ (needs-fix kuluu-next-f6s0.66.6). Unpaired: fileNum other than 1, NPC casters, particle and sound effects of the routines, 0x038 names beyond sswh/hits/efon/efof.",
+   "state": "scored 2026-12-07 (survey-131d-w287, docs/s2c-03a-paired-retrial-survey-131d-w287-20261207.json): 0x03A types 0, 1, 2, 4 matched; types 3, 5, 7, 8, 10, 11, 12 no motion clip in either (motion only); wrong caster id and type 13 dropped in both; 0x038 key sswh on a PC matched. Types 6 and 9 differ (needs-fix kuluu-next-f6s0.66.6). Unpaired: fileNum other than 1, NPC casters, particle and sound effects of the routines, 0x038 names beyond sswh/hits/efon/efof. 2026-12-08 survey-131d-w391: fileNum, NPC casters, routine effects and other 0x038 keys moved to residual gap 'world-render: Scheduler routines 0x038/0x03A: fileNum other than 1, NPC casters, routine effects and other 0x038 keys' (kuluu-next-f6s0.66.8).",
    "basis": "The reference makes one actor play a named four-character scheduler routine aimed at a second actor (0x038, for example the fishing hits/hitl routines during a fight) and plays a cast or use animation by action type (0x03A). Event-driven scheduler links are scored separately. Packets: s2c 0x038, s2c 0x03A.",
    "reachability": "0x038 during a fishing fight on LSB; 0x03A needs a trigger trace or a synthetic-provider recipe.",
    "scorecard_rows": [
@@ -3930,9 +3930,9 @@
    "scenario": "Sun position and flare in zone 291 Reisenjima (zone tilt 36 degrees)",
    "basis": "Branch B4 of the residual run sheet; the tried pose (-502 -19.4 -484) is under a bamboo canopy and shows no sky in either client (survey-131d-w31 2026-12-05).",
    "reachability": "Lock server clock; find an open-sky pose with emitter_sightlines.py 291 --prefer-sky, then look-rot 121 pitch 0.232 at Vana 16.9.",
-   "state": "scored 2026-12-05 (survey-67d9-p43, kuluu-next-fk50.101.4): state readback pair at equal sun direction in zone 291 -250 -85 430. Sun direction matched (1.2e-5, tilt applied in both; the w42 6 deg right and 3 deg higher is a camera difference, not a direction). Sun screen position different needs-fix kuluu-next-fk50.90 (aspect 1.0546) with kuluu-next-ray3 (reference zoom focal 410 against 350). Flare presence and disc pixels still unpaired (white-out). Residual: re-read screen position after fk50.90 and ray3 land. | Earlier: partial: scored 2026-12-05 (survey-131d-w42) sun beside the body: tilt position different needs-fix kuluu-next-fk50.101.2 (Kuluu sun about 6 deg right and 3 deg higher); flare presence unpaired (reference glow saturated). | Earlier: open: open-sky pose -250 -85 430 framed 2026-12-05 (survey-67d9-p35), HUD 16:46 weather 0 and 16:47 weather 1, camera pitch matched within 0.006 (slope-clamped to 0.13). Reference sky white-clips around the sun, Kuluu does not (row different needs-fix fk50.94). Disc position and 36 degree tilt unpaired: no disc separable in either frame, and Kuluu draws the character larger so the horizon sits 40 px higher. Next: a weather id or hour that dims the sky (try 2 clouds at 15:00 to 16:00), or the reference sun projection readback.",
+   "state": "scored 2026-12-05 (survey-67d9-p43, kuluu-next-fk50.101.4): state readback pair at equal sun direction in zone 291 -250 -85 430. Sun direction matched (1.2e-5, tilt applied in both; the w42 6 deg right and 3 deg higher is a camera difference, not a direction). Sun screen position different needs-fix kuluu-next-fk50.90 (aspect 1.0546) with kuluu-next-ray3 (reference zoom focal 410 against 350). Flare presence and disc pixels still unpaired (white-out). Residual: re-read screen position after fk50.90 and ray3 land. 2026-12-08 survey-131d-w391: needs moved from kuluu-next-fk50.101.4 (closed harness) to kuluu-next-fk50.90, the open FOV Bead the screen-position re-read waits on (kuluu-next-ray3 also applies). | Earlier: partial: scored 2026-12-05 (survey-131d-w42) sun beside the body: tilt position different needs-fix kuluu-next-fk50.101.2 (Kuluu sun about 6 deg right and 3 deg higher); flare presence unpaired (reference glow saturated). | Earlier: open: open-sky pose -250 -85 430 framed 2026-12-05 (survey-67d9-p35), HUD 16:46 weather 0 and 16:47 weather 1, camera pitch matched within 0.006 (slope-clamped to 0.13). Reference sky white-clips around the sun, Kuluu does not (row different needs-fix fk50.94). Disc position and 36 degree tilt unpaired: no disc separable in either frame, and Kuluu draws the character larger so the horizon sits 40 px higher. Next: a weather id or hour that dims the sky (try 2 clouds at 15:00 to 16:00), or the reference sun projection readback.",
    "evidence": "docs/sun-flare-residual-paired-observations-survey-67d9-p35-20261205.json | docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json; docs/sun-residual-paired-observations-survey-131d-w42-20261205.json | docs/sun-screen-readback-paired-observations-survey-67d9-p43-20261205.json",
-   "needs": "kuluu-next-fk50.101.4",
+   "needs": "kuluu-next-fk50.90",
    "blocker_note": "Sun screen position waits on kuluu-next-fk50.90 (aspect) and kuluu-next-ray3 (saved zoom focal); flare and disc pixels stay unpaired behind the reference white-out"
   },
   {
@@ -4074,6 +4074,60 @@
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
+   }
+  },
+  {
+   "family": "world-render",
+   "owner_bead": "kuluu-next-f6s0.39.4",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Moon phase in the night sky: remaining 7-day steps (N=1,3,5,7,9,10,11) and apparent moon size",
+   "basis": "Residual of the Moon phase gap: survey-485f-w30 paired Selbina 03:00 at N=0,2,4,6,8 seven-day steps; N=10 was withheld (Kuluu inconsistent), odd steps and N=11 were not run, and apparent size was not measured.",
+   "existing_row": null,
+   "residual_of": "world-render: Moon phase and moon size in the night sky",
+   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "reachability": "Reachable now with !addtime on a local lock server under a server:lock lease; client-local rendering.",
+   "scorecard_rows": [],
+   "triage": {
+    "fixture_group": "vana-time-gm",
+    "provider": "lock-server",
+    "staging": "Local lock server; !exec player:setPos(46,1.04,-47.5,128,248) (Selbina); !addtime is absolute: offset = (T*144 - (now+lead-1009810800)) mod 3456, plus 24192*N for step N, T = 03:00; same camera pitch; frame the moon at each N; size as disc diameter over frame height, noting the FOV difference kuluu-next-fk50.90; restore !addtime 0."
+   }
+  },
+  {
+   "family": "world-render",
+   "owner_bead": "kuluu-next-fk50.101",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Sun lens flare at a centred sun: 25/50/100 percent occluder fractions at identical pitch, disc above frame (top glow) and rain with the sun up",
+   "basis": "Residual of the centred-sun gap: survey-131d-w31 and survey-131d-w11 left these branches unpaired because camera pitch differed and no clear window or rain window was used.",
+   "existing_row": null,
+   "residual_of": "world-render: Sun disk and lens flare elements, visibility and occlusion by scenery at a centred sun",
+   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "reachability": "Reachable now on a local lock server: daytime by !addtime, weather by !setweather, camera pitch matched by state readback.",
+   "scorecard_rows": [],
+   "triage": {
+    "fixture_group": "outdoor-daytime-sky",
+    "provider": "lock-server",
+    "staging": "Local lock server, server:lock lease; outdoor pose of the w31 record; match camera pitch and yaw by readback; (a) step the camera so a ridge covers about 25, 50 and 100 percent of the disc; (b) pitch down until the disc is just above the frame top; (c) !setweather rain with the sun up; one reference then one Kuluu frame each; 6-minute clear window per Vana day."
+   }
+  },
+  {
+   "family": "world-render",
+   "owner_bead": "kuluu-next-f6s0.66.8",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Scheduler routines 0x038/0x03A: fileNum other than 1, NPC casters, routine effects and other 0x038 keys",
+   "basis": "Residual of the scheduler routines gap: survey-131d-w287 paired the 0x03A action types and 0x038 sswh on a PC; fileNum other than 1, NPC casters, particle and sound effects, and 0x038 keys beyond sswh/hits/efon/efof were not run.",
+   "existing_row": null,
+   "residual_of": "world-render: Server-triggered scheduler routines (s2c 0x038 actor routine on a target, 0x03A cast or use animation by action type) play on the named actor and target",
+   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "reachability": "Reachable now with the existing packet-injection fixtures sched-0x038-routine and magic-sched-0x03a-cast (render with --set).",
+   "scorecard_rows": [],
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic-provider",
+    "staging": "Local lock server slot; synthetic_provider.py render with --set for UniqueNoCas/Tar and ActIndexCast/Tar; 0x03A fileNum 2 and 3 for types 0 and 1; caster set to a town NPC; record particles and sound per run; 0x038 id FourCC set to other zone routine names; label evidence synthetic."
    }
   }
  ]

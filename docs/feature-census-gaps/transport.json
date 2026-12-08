@@ -670,7 +670,7 @@
    "owner_bead": "kuluu-next-f6s0.30.6.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-04 (survey-131d-w11): reference switches at the integer clock second (all four 0x83 edges fit one -1.18 to -1.41 s send offset); Kuluu 0 to about 2.4 s later (different needs-fix kuluu-next-f6s0.30.6.2); Kazham Majjih edges and Bodaway control paired (Bodaway matched); hours field boundary within the same lag, rounding rule unseparated (kuluu-next-f6s0.30.6.3).",
+   "state": "scored 2026-12-04 (survey-131d-w11): reference switches at the integer clock second (all four 0x83 edges fit one -1.18 to -1.41 s send offset); Kuluu 0 to about 2.4 s later (different needs-fix kuluu-next-f6s0.30.6.2); Kazham Majjih edges and Bodaway control paired (Bodaway matched); hours field boundary within the same lag, rounding rule unseparated (kuluu-next-f6s0.30.6.3). 2026-12-08 survey-131d-w391: hours field rounding rule moved to residual gap 'transport: Airship timetable attendants: hours field rounding at the hour boundary after the clock-lag fix' now that kuluu-next-f6s0.30.6.2 is closed.",
    "scorecard_rows": [
     "transport: Port San d'Oria Louis: attendant clock equals server game seconds and the arrival and departure edges bracket alike",
     "transport: Port San d'Oria Louis: hours field of the departure forecast at the one-hour boundary",
@@ -691,7 +691,7 @@
    "owner_bead": "kuluu-next-f6s0.72.20",
    "priority": 2,
    "confidence": "exists",
-   "state": "scored 2026-12-08 survey-131d-w372: mounted chocobo with a level 1 Synmob engaged paired on local LSB slot 0. The server stops the attack on a mounted player: no hit lands, both clients keep status 5 and the icon, no dismount and no attack lines; the on-foot control attacks on both. A server-landed hit on a mounted player is unreachable on LSB without a provider.",
+   "state": "scored 2026-12-08 survey-131d-w372: mounted chocobo with a level 1 Synmob engaged paired on local LSB slot 0. The server stops the attack on a mounted player: no hit lands, both clients keep status 5 and the icon, no dismount and no attack lines; the on-foot control attacks on both. A server-landed hit on a mounted player is unreachable on LSB without a provider. 2026-12-08 survey-131d-w391: a landed hit on a mounted player moved to residual gap 'transport: Interaction pair: synthetic melee hit landed on a mounted player' (kuluu-next-f6s0.72.30) via synpvp-battle-action.",
    "basis": "Zone-line dismount and mounted crossing are scored; the aggro branch is not covered by any row.",
    "reachability": "Reachable now: mount by GM, aggressive mob in West Ronfaure on the local LSB server.",
    "scorecard_rows": [
@@ -705,6 +705,42 @@
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
+   }
+  },
+  {
+   "family": "transport",
+   "owner_bead": "kuluu-next-f6s0.30.6.1",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Airship timetable attendants: hours field rounding at the hour boundary after the clock-lag fix",
+   "basis": "Residual of the airship 0x83 gap: survey-131d-w11 saw the hours field change inside the Kuluu clock lag, so the rounding rule could not be separated. The lag Bead kuluu-next-f6s0.30.6.2 is closed now.",
+   "existing_row": null,
+   "residual_of": "transport: Airship timetable attendants: reference clock offset and exact edge second at the 0x83 terminals",
+   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "reachability": "Reachable now on a local lock server at Port San d'Oria Louis with !addtime.",
+   "scorecard_rows": [],
+   "triage": {
+    "fixture_group": "transport-schedules",
+    "provider": "lock-server",
+    "staging": "Local lock server, server:lock lease; Louis in Port San d'Oria; set !addtime so 1-4 hours remain before departure; talk at 1 s steps across each hour boundary on both clients; record the clock second and the hours value; compare rounding (Kuluu bug kuluu-next-f6s0.30.6.3 may differ)."
+   }
+  },
+  {
+   "family": "transport",
+   "owner_bead": "kuluu-next-f6s0.72.30",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Interaction pair: synthetic melee hit landed on a mounted player",
+   "basis": "Residual of the mounted-attack pair: survey-131d-w372 found that LSB stops the attack on a mounted player, so the client response to a landed hit is unpaired. The synpvp-battle-action fixture sends a 0x028 melee hit to any victim.",
+   "existing_row": null,
+   "residual_of": "transport: Interaction pair: mounted player attacked by a mob (dismount, pose, status icon and lines)",
+   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "reachability": "Reachable now with the command-overlay fixture synpvp-battle-action on a local lock server (synthetic evidence; attacker is a PC).",
+   "scorecard_rows": [],
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "synthetic-provider",
+    "staging": "Local lock server slot with synpvp staged and a map restart; third PC as attacker; victim mounted by !chocobo at West Ronfaure 147 -49.7 116; !synpvp <attacker> <victim> hit 12 then miss; on-foot control; record pose, mount, icon, lines; label synthetic."
    }
   }
  ]

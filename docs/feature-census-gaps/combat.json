@@ -734,7 +734,7 @@
    "owner_bead": "kuluu-next-f6s0.72.1",
    "priority": 2,
    "confidence": "exists",
-   "state": "scored 2026-12-05 (survey-67d9-p12): main menu, Magic list and cast-from-list branches paired on local slot 1; all matched. Not paired: 3-repeat gauge timing and a second-spell selection while casting (moved to the G2 branch).",
+   "state": "scored 2026-12-05 (survey-67d9-p12): main menu, Magic list and cast-from-list branches paired on local slot 1; all matched. Not paired: 3-repeat gauge timing and a second-spell selection while casting (moved to the G2 branch). 2026-12-08 survey-131d-w391: 3-repeat gauge timing moved to residual gap 'combat: Interaction pair: Casting Time gauge timing over three repeats with a menu opened mid-cast' (kuluu-next-f6s0.72.29); the second-spell branch stays with G2.",
    "basis": "No gap covers opening menus during a cast; the Casting Time gauge rows cover a cast with no menu input.",
    "reachability": "Paired trial owned by kuluu-next-f6s0.72.1 on one fixture.",
    "scorecard_rows": [
@@ -830,7 +830,7 @@
    "owner_bead": "kuluu-next-f6s0.72.16",
    "priority": 2,
    "confidence": "exists",
-   "state": "scored 2026-12-08 survey-131d-w369: Items list open, GM exp level-up on local slot 1; menu stays open on both, Kuluu prints no 'attains level' line (kuluu-next-f6s0.72.25, needs-fix). Menu-closed Kuluu control and the lost-job prompt (no local trigger) stay unpaired.",
+   "state": "scored 2026-12-08 survey-131d-w369: Items list open, GM exp level-up on local slot 1; menu stays open on both, Kuluu prints no 'attains level' line (kuluu-next-f6s0.72.25, needs-fix). Menu-closed Kuluu control and the lost-job prompt (no local trigger) stay unpaired. 2026-12-08 survey-131d-w391: menu-closed Kuluu control and level-down with the menu open moved to residual gap 'combat: Interaction pair: level-up with the menu closed (Kuluu control) and level-down arriving with the Items list open'. If a distinct lost-job prompt exists, its identity is still unknown here.",
    "basis": "Level-up fanfare and lines are scored with no menu open.",
    "reachability": "Reachable now: a GM exp command on a local LSB slot with the menu open. The lost-job prompt has no known local trigger and stays with this gap as an unpaired branch.",
    "scorecard_rows": [
@@ -862,6 +862,42 @@
     "provider": "lsb"
    },
    "blocker_note": "K.O. presentation row differs; fix Bead kuluu-next-f6s0.72.21 open, re-trial after it lands."
+  },
+  {
+   "family": "combat",
+   "owner_bead": "kuluu-next-f6s0.72.29",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Interaction pair: Casting Time gauge timing over three repeats with a menu opened mid-cast",
+   "basis": "Residual of the Casting Time menu pair: survey-67d9-p12 matched the menu branches; the 3-repeat gauge timing was not paired. The owner kuluu-next-f6s0.72.1 is closed.",
+   "existing_row": null,
+   "residual_of": "combat: Interaction pair: main menu or Magic list opened during Casting Time (gauge, cast outcome and menu stack)",
+   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "reachability": "Reachable now on a local LSB slot with a WHM and a long-cast spell.",
+   "scorecard_rows": [],
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb",
+    "staging": "Local LSB slot as in the p12 record; three casts per client with the main menu opened at about half gauge; poll gauge fill and complete time at 100 ms or less; same spell and gear on both."
+   }
+  },
+  {
+   "family": "combat",
+   "owner_bead": "kuluu-next-f6s0.72.16",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Interaction pair: level-up with the menu closed (Kuluu control) and level-down arriving with the Items list open",
+   "basis": "Residual of the level-up pair: survey-131d-w369 ran no menu-closed Kuluu control. The census 'Lost-job prompt' branch is read here as the level-down notice, the only level-loss message the census records; GM and natural level-down lines are matched with no menu open.",
+   "existing_row": null,
+   "residual_of": "combat: Interaction pair: level-up arriving while the main menu or Item list is open (menu state, level-up line and stat refresh)",
+   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "reachability": "Reachable now on a local LSB slot with GM exp commands.",
+   "scorecard_rows": [],
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb",
+    "staging": "Local LSB slot 1, WHM20; (a) menu closed, !givexp 3000 on Kuluu, read for the 'attains level' line; (b) Items list open, reduce exp below the level threshold (GM delExp by !exec, or a natural defeat as in the matched 'falls to level' row); record menu state and lines on both clients."
+   }
   }
  ]
 }

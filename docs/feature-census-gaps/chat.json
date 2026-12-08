@@ -245,7 +245,7 @@
    "owner_bead": "kuluu-next-1yjl.35",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored: 2026-12-03 survey-4ce9-w28 (docs/two-client-social-paired-observations-20261203-w28.json case b): delivery paired (reference sender to Kuluu receiver; Kuluu has no send path); warnings stay in the residual gap Assist warnings and blocks (needs kuluu-next-1yjl.69) | earlier: open (2026-12-03 survey-19ec: the survey-19ec-as1 moderation observations belong to the Assist moderation gap and are scored there; Assist line delivery to a Kuluu receiver and the Assist chat warnings are still unpaired) | Earlier: partial: 2026-12-02 survey-19ec-as1 observed reference F-G (line menu gates, Warn and Thumbs Up replies 306/307/314/315, repeat limits 309/310, Mute answered by an error on xi-trial) in docs/assist-moderation-paired-observations-20261202.json, five rows on kuluu-next-1yjl.68; residual: Mute success and Mute List need mastery rank 6, notices 316-318, Kuluu send path and rank icon (1yjl.66/.67/.69) | partial: 2026-12-02 survey-social3 paired cases C (ineligible sender), D (filters OFF/ON/Hold, real delivery) and E (Assist J default blue) in docs/two-client-social-assist-cde-20261202.json; open branches: F-H moderation (charlnk gates, Warn/Thumbs Up/Mute, 306-318 warnings) and Kuluu send path. | partial: observed 2026-12-02 (survey-485f-w54): xi-trial delivers reference Assist text to Kuluu, muted sender still delivered with no warning; Kuluu sender missing; reference receiver and server warning lines not observed | Earlier: partial: sender echo and receiver line style observed (rows on 1yjl.46); reference observer Assist J/E filter effect and moderation warnings open",
+   "state": "scored: 2026-12-03 survey-4ce9-w28 (docs/two-client-social-paired-observations-20261203-w28.json case b): delivery paired (reference sender to Kuluu receiver; Kuluu has no send path); warnings stay in the residual gap Assist warnings and blocks (needs kuluu-next-1yjl.69). 2026-12-08 survey-131d-w391: muted Kuluu sender own echo filed as residual gap 'chat: Assist muted Kuluu sender: own /assistj and /assiste echo'; error 199 as 'chat: Assist Mute List empty: error 199 on /mutelist with no muted character'; notices 335-338 wait on kuluu-next-1yjl.81 on the Mute gap. | earlier: open (2026-12-03 survey-19ec: the survey-19ec-as1 moderation observations belong to the Assist moderation gap and are scored there; Assist line delivery to a Kuluu receiver and the Assist chat warnings are still unpaired) | Earlier: partial: 2026-12-02 survey-19ec-as1 observed reference F-G (line menu gates, Warn and Thumbs Up replies 306/307/314/315, repeat limits 309/310, Mute answered by an error on xi-trial) in docs/assist-moderation-paired-observations-20261202.json, five rows on kuluu-next-1yjl.68; residual: Mute success and Mute List need mastery rank 6, notices 316-318, Kuluu send path and rank icon (1yjl.66/.67/.69) | partial: 2026-12-02 survey-social3 paired cases C (ineligible sender), D (filters OFF/ON/Hold, real delivery) and E (Assist J default blue) in docs/two-client-social-assist-cde-20261202.json; open branches: F-H moderation (charlnk gates, Warn/Thumbs Up/Mute, 306-318 warnings) and Kuluu send path. | partial: observed 2026-12-02 (survey-485f-w54): xi-trial delivers reference Assist text to Kuluu, muted sender still delivered with no warning; Kuluu sender missing; reference receiver and server warning lines not observed | Earlier: partial: sender echo and receiver line style observed (rows on 1yjl.46); reference observer Assist J/E filter effect and moderation warnings open",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "likely: ASSIST_CHANNEL_ENABLED=true in /server/settings/default/main.lua; xi_map handles GP_CLI_COMMAND_ASSIST_CHANNEL; membership needs a new or returnee character (ASSIST_CHANNEL_MEMBERSHIP_LENGTH 240 h)",
@@ -774,7 +774,7 @@
    "owner_bead": "kuluu-next-1yjl.35",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-04 survey-0a90-w29 (docs/assist-mute-paired-observations-20261204.json): notices 311/313/316 matched; rank-6 Mute gate, Mute confirm, Mute List window and removal 0x0B7 kind 0x27 different needs-fix (kuluu-next-1yjl.68, .69). Notices 335/337 carrier and error 199 unobserved. | Earlier: open",
+   "state": "scored 2026-12-04 survey-0a90-w29 (docs/assist-mute-paired-observations-20261204.json): notices 311/313/316 matched; rank-6 Mute gate, Mute confirm, Mute List window and removal 0x0B7 kind 0x27 different needs-fix (kuluu-next-1yjl.68, .69). Notices 335/337 carrier and error 199 unobserved. 2026-12-08 survey-131d-w391: error 199 (empty Mute List) moved to residual gap 'chat: Assist Mute List empty: error 199 on /mutelist with no muted character' (kuluu-next-1yjl.80); notices 335/337 carrier wait on the route trace kuluu-next-1yjl.81. | Earlier: open",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
@@ -789,7 +789,9 @@
     "chat: Assist reply 316 via s2c 0x009: 'Only mentors may chat in this channel.' (mode 123)",
     "chat: Mute List window (/mutelist, title Mute List): search-server query for FLAGS2 bit 29 lists muted online characters",
     "chat: Mute List row Delete: confirm 'Remove from the Mute list?' sends c2s 0x0B7 kind 0x27 with the row name"
-   ]
+   ],
+   "needs": "kuluu-next-1yjl.81",
+   "blocker_note": "Notices 335-338 live in ROM/165/72.DAT past table 6; neither 0x009 nor 0x053 prints them and no trigger is known (docs/assist-channel-research-20261202.md). Error 199 is reachable and filed as a residual."
   },
   {
    "family": "chat",
@@ -834,8 +836,7 @@
    "owner_bead": "kuluu-next-1yjl.35",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored: paired 2026-12-05 survey-131d-w78 (docs/assist-muted-survey-131d-w78-20261205.json): both directions silent, no refusal line; Kuluu own-send echo not observed",
-   "needs": "kuluu-next-1yjl.46",
+   "state": "scored: paired 2026-12-05 survey-131d-w78 (docs/assist-muted-survey-131d-w78-20261205.json): both directions silent, no refusal line; Kuluu own-send echo not observed. 2026-12-08 survey-131d-w391: needs kuluu-next-1yjl.46 dropped (closed, Kuluu send path exists); Kuluu own-send echo moved to residual gap 'chat: Assist muted Kuluu sender: own /assistj and /assiste echo' (kuluu-next-1yjl.80).",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
@@ -951,6 +952,42 @@
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
+   }
+  },
+  {
+   "family": "chat",
+   "owner_bead": "kuluu-next-1yjl.80",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Assist Mute List empty: error 199 on /mutelist with no muted character",
+   "basis": "Residual of the Assist Mute gap: survey-0a90-w29 did not run error 199 'No characters are currently muted.' (ROM/165/70.DAT) because removal never emptied the list on LSB.",
+   "existing_row": null,
+   "residual_of": "chat: Assist Mute: success notices and Mute List entry/removal after a confirmed Mute (residual of the Assist moderation pairing)",
+   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "reachability": "Reachable now on a local LSB lock server slot: restore every muted flag, then open the Mute List with no entry.",
+   "scorecard_rows": [],
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable-with-staging",
+    "staging": "Local lock server slot; stage zone 235, mentor=1, [ASSIST]Eligible 864000 and RoE 1448 as docs/assist-muted-survey-131d-w78-20261205.json; python3 scripts/assist_mute_sql.py restore; open the Mute List (or /mutelist) on the reference then Kuluu; capture the log line and window; release the slot."
+   }
+  },
+  {
+   "family": "chat",
+   "owner_bead": "kuluu-next-1yjl.80",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Assist muted Kuluu sender: own /assistj and /assiste echo",
+   "basis": "Residual of the Assist channel gap from the muted-sender gap (depth 2 there): survey-131d-w78 saw the reference muted sender echo its own lines but could not read the Kuluu echo, because the Kuluu send path (kuluu-next-1yjl.46) was open. It is closed now.",
+   "existing_row": null,
+   "residual_of": "chat: Assist channel (/assistj, /assiste) delivery and Assist chat warnings",
+   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "reachability": "Reachable now on a local LSB lock server slot with the w78 staging; Kuluu sends Assist text since kuluu-next-1yjl.46 closed.",
+   "scorecard_rows": [],
+   "triage": {
+    "fixture_group": "two-client-social",
+    "provider": "reachable-with-staging",
+    "staging": "Local lock server slot, w78 staging; assist_mute_sql.py stage on the Kuluu character; relaunch both; Kuluu sends /assistj then /assiste; read the Kuluu log window by frame; reference muted sender as control (mode 219/221 echo); restore by SQL and release."
    }
   }
  ]
