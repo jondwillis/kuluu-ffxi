@@ -182,13 +182,13 @@ def format_report(rep):
 
 
 def read(out_dir, ref_port=None, key_drive=None, samples=5, interval=0.5, centre_tol=4.0, label=None,
-         game_build=GAME_BUILD):
+         game_build=GAME_BUILD, reference_root=None):
     """Take repeat readings on the attached sides and write OUT/sun_box.json. Never launches a client."""
     import time
     data = {"label": label or Path(out_dir).name}
     if ref_port:
         import reference_readback as rb
-        commit = rb.read_stamp_commit(rb.REPO / "reference/xi-on-anything")
+        commit = rb.read_stamp_commit(Path(reference_root) if reference_root else rb.REPO / "reference/xi-on-anything")
         pin = rb.lookup_pin(commit, game_build)
         data["ref"] = {"identity": {"reference": commit, "game": game_build},
                        "samples": rb.read_sun_box(rb.Control(ref_port), pin, samples, interval, centre_tol)}
@@ -222,6 +222,7 @@ def main(argv=None):
     r.add_argument("--interval", type=float, default=0.5)
     r.add_argument("--centre-tol", type=float, default=4.0, help="box centre tolerance to the sun, px")
     r.add_argument("--label")
+    r.add_argument("--reference-root", help="reference build root holding the runtime stamp (default reference/xi-on-anything)")
     r.add_argument("--game-build", default=GAME_BUILD, help="game build name of the reference launch")
     p = sub.add_parser("report", help="print the box per frame set and the ratios to the first set")
     p.add_argument("dirs", nargs="+")
@@ -231,7 +232,7 @@ def main(argv=None):
     try:
         if args.verb == "read":
             print(read(args.out, args.ref_port, args.key_drive, args.samples, args.interval, args.centre_tol,
-                       args.label, args.game_build))
+                       args.label, args.game_build, args.reference_root))
             return 0
         rep = report(args.dirs, args.tolerance)
     except Exception as err:  # noqa: BLE001 - every read or parse failure is a usage-level error here

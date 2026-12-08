@@ -10,10 +10,10 @@ Neither client reports the depth-tested box fraction, and a fixed-time pose is n
 So pair on the measured fraction, not on the time:
 
 1. Read the box and sun from state at the moment of each capture (`sun_glare_box.py read`). Both clients expose it: reference `reference_readback.py --sun-box`, Kuluu `sun_screen` field `box_px`.
-2. Measure the hidden share from the captured frame with `scripts/sun_box_occlusion.py capture DIR`. It counts box pixels darker than open sky by a luma margin. Off-frame box area counts as hidden.
+2. Measure the hidden share from the captured frame with `scripts/sun_box_occlusion.py capture DIR`. With sky, ridge and sea patches it counts box pixels nearer to a ridge or sea colour than to the sky colour, using colours sampled per frame. Without occluder patches it falls back to a luma margin. Off-frame box area counts as hidden.
 3. Keep frames whose fraction lies within 0.05 of 0.25, 0.5 and 1.0 on each side. Compare those frames on flare and glare brightness (row c, d, l of the research table).
 
-The tool is unit tested (`python3 scripts/test_sun_box_occlusion.py`). It has not run on a live frame.
+The tool is unit tested (`python3 scripts/test_sun_box_occlusion.py`). It reproduced the w407 live fractions (survey-131d-w407, frames r2_20/22/23/42/50) within 0.03.
 
 ## 1. Why a horizontal edge
 
@@ -40,11 +40,11 @@ Script the loop in the shell (as `build/survey-131d-w403/sweep.sh` did); keep it
 
 ```
 python3 scripts/pair_drive.py capture --out build/survey-131d-w406/stepNN
-python3 scripts/sun_glare_box.py read --out build/survey-131d-w406/stepNN --ref-port P --key-drive K
-python3 scripts/sun_box_occlusion.py capture build/survey-131d-w406/stepNN --sky-patch X Y W H
+python3 scripts/sun_glare_box.py read --out build/survey-131d-w406/stepNN --ref-port P --key-drive K [--reference-root build/reference-november]
+python3 scripts/sun_box_occlusion.py capture build/survey-131d-w406/stepNN --sky-patch X Y W H --ridge-patch X Y W H --sea-patch X Y W H
 ```
 
-- Give `--sky-patch` a clear patch of upper sky in the frame (about 40x40 px, same x as the sun, well above the box). The ring fallback fails once most of the ring is hidden.
+- Patches are normalized (0 to 1 of the frame) so one setting fits both frame sizes. `--patch-frame 1280 720` reads them as pixels of that frame instead. Take a clear sky patch well above the box, a ridge-face patch and a sea patch below the horizon; omit the ones the pose does not show. The ring fallback fails once most of the ring is hidden.
 - Exit 3 means a side had no box reading on the sun. Retake that step.
 - Both sides use their own readback box. The tool scales it from `target_size_px` to the frame size, so 2560x1440 Kuluu captures are fine.
 

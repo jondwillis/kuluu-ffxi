@@ -132,6 +132,28 @@ class Report(unittest.TestCase):
             with self.assertRaises(sgb.BoxError):
                 sgb.read(root)
 
+    def test_read_uses_reference_root_for_stamp(self):
+        import types
+        seen = []
+        rb = types.ModuleType("reference_readback")
+        rb.REPO = Path("/repo")
+        rb.read_stamp_commit = lambda root: seen.append(Path(root)) or "abc"
+        rb.lookup_pin = lambda commit, build: {}
+        rb.read_sun_box = lambda *a: []
+        rb.Control = lambda port: None
+        old = sys.modules.get("reference_readback")
+        sys.modules["reference_readback"] = rb
+        try:
+            with tempfile.TemporaryDirectory() as root:
+                sgb.read(root, ref_port=1, reference_root="/custom/ref")
+                sgb.read(root, ref_port=1)
+        finally:
+            if old is None:
+                del sys.modules["reference_readback"]
+            else:
+                sys.modules["reference_readback"] = old
+        self.assertEqual(seen, [Path("/custom/ref"), Path("/repo/reference/xi-on-anything")])
+
 
 if __name__ == "__main__":
     unittest.main()
