@@ -576,7 +576,7 @@
     "content: Gaol 7259 amplifier line text selected by ZoneSubNo overlay in instance 12900"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wk (eb86f3aa, pin 4cb22de, game 30261102_0): the client has no dedicated path; Moogle Amplifier is status effect 629; Rabao event menus fid 6667 12176-12280; RP lines are Sheol zone text (fid 68536/68537), which LSB cannot serve.",
-   "blocker_note": "Pilgrim Moogle model not drawn in Kuluu: kuluu-next-f6s0.27.10.3; Mog Segment balance row needs kuluu-next-f6s0.27.10.1; foray and counter stay retail-only",
+   "blocker_note": "survey-8d0c 2026-12-08: Currencies 2 row waits on f6s0.27.10.1. Purchase reply (msg 12211) and Gaol reinforcement award need retail server input (LSB lacks item 6608 use, Gaol points): retail-only split candidates.",
    "needs": "kuluu-next-f6s0.27.10.1"
   },
   {
