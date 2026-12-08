@@ -1,0 +1,36 @@
+{
+  "run": "survey-131d-w379",
+  "date": "2026-12-08",
+  "host": "MacBookPro.lan",
+  "server": "local slot 0 (synthetic provider, not LSB-produced behaviour); GM inviter Lobbyrone (charid 26) via headless_partner",
+  "pins": "reference 4cb22de1 baseline, game 30261102_0, Kuluu baseline menu profile, commit 5cc2b0e32",
+  "fixture": "Surveyref (9) and Surveynat (10) in zone 102 at 480 69 235, inventory capacity 60, Cooking skill 100 by !setskill 56 100, Fire crystal and Ear of millioncorn by !additem. Clock set to Vana hour 10 by !addtime from the inviter before either client launched. Kuluu capture is 2560x1440, reference 1280x720.",
+  "runsheet_corrections": [
+    "pair_drive.py --key-drive takes the bare port (59379), not host:port; FFXI_KEY_DRIVE=127.0.0.1:port raises ValueError.",
+    "run-reference.py needs --reference-root build/reference-november (reference/xi-on-anything has no built app) and exactly three --server-ports; headless_partner and run-client take four.",
+    "reference_menu.py needs --reference-root or the same root; pair_drive state --path menu_stack reads the reference menu without it.",
+    "'/pcmd add' sent by headless_partner --chat is plain say text. Use --json '{\"cmd\":\"party_invite\",\"name\":\"...\"}'.",
+    "!cs 227 is a long moogle and Duke Alloces scene (about 100 s with Enter taps every 2 s, about 55 pages). It ends; the reference scene cuts to a cave, so no sky is visible during the event on the reference.",
+    "env.weather on the reference exposes server.pending and server.pending_weather; Kuluu has no weather state path (not_modelled), so the sky is compared by frame.",
+    "Kuluu reaches synthesis through Commands > Synthesis > Crystal Synthesis; Items > Fire Crystal > Use gave 'Unable to use item.' once and no response on three later Enter presses.",
+    "The reference picker list ends with Ear of millioncorn; the Kuluu picker needs about 32 Down presses (no wrap)."
+  ],
+  "trial_b_weather_mid_event": {
+    "event": "!cs 227, zone 102, daytime (Vana 10:00 to 13:30)",
+    "reference": "Weather changes sent from the inviter during the event (!setweather 1, 2, 13, 3 s apart): env.weather.server.pending stayed true with pending_weather updating to the last value (1, then 2, then 13). The active weather list did not change (tag suny, weight 1.0) for the whole event, about 100 s of Enter taps. At the event end pending cleared to false and server.weather became 13 (bliz, offset 27) with the weather list blending to the new value. No weather chat line was printed.",
+    "kuluu": "The first !setweather during the event changed the visible sky at once: frames b-kul-during1 (blue sky with cloud), b-kul-w13 (dark grey overcast) show the sky changing while the event lines ran. The event ran in the world with no scene cut and no dialogue window until the last page; lines went to chat (mode 9) and the dialogue window drew at the last page.",
+    "frames": "artifacts/survey-131d-w379/b-ref-*.png, b-kul-*.png",
+    "result": "different: the reference defers a server weather packet that arrives during an event until the event ends; Kuluu applies it at once."
+  },
+  "trial_a_invite_during_synthesis": {
+    "reference": "Cooking, millioncorn in slot 1, OK then the inviter sent party_invite 1.5 s later. Chat order: 'Lobbyrone invites you to join a party.' (mode 135) before 'Synthesis failed. You lost the crystal you were using.' and the lost-material line (mode 121). No prompt window opened (menu stack showed only the trade-animation dummy level, then Commands). Party flag visible beside the HP bar. A first run with plain chat text sent no invite and gave 'You synthesized an ear of grilled corn.'",
+    "kuluu": "Same input with the inviter 1.5 s after OK: 'Lobbyrone invites you to join a party.' printed before 'You synthesized an ear of grilled corn.' (mode 121). No prompt window; the party flag drew beside the HP bar; menu returned to Commands with Synthesis highlighted (the reference returned to Commands with Items highlighted, the entry it was opened from).",
+    "result": "matched: log line first, party flag, no prompt window, no input capture. Synthesis outcome differs by chance (reference break, Kuluu success). The answer step (/join) was not run.",
+    "frames": "artifacts/survey-131d-w379/a2-ref-mid_ref.png, a3-k-mid_kuluu.png"
+  },
+  "items_use_crystal": {
+    "reference": "Items > Fire Crystal > Use opens the Synthesis grid (title tskill1) with the crystal in the Heat slot (frame a-grid_ref.png).",
+    "kuluu": "Items > Fire Crystal > Use printed 'Unable to use item.' and opened no grid (frame a-grid_kuluu.png); a second attempt left the Use submenu open and ignored Enter.",
+    "result": "different"
+  }
+}

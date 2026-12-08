@@ -140,3 +140,14 @@ Daytime hour 8 to 15 (section 2.3). Start with `!setweather 0` from H. Both clie
 - Different rows get a reason class (`needs-fix`, `intentional`, `undecided`). Only a paired trial moves a row to matched.
 - Defects go to separate BUG Beads. Keep frames, state dumps and logs under `artifacts/<run>/`, not in Git.
 - Draft JSONL for `pair_drive.py script`: `build/survey-131d-w378/` (not committed; adjust ports, then run `pair_drive.py script FILE`).
+
+## 8. Corrections from the run (survey-131d-w379, 2026-12-08)
+
+Result file: `docs/interaction-pairs-paired-observations-survey-131d-w379-20261208.json`.
+- `pair_drive.py` takes `FFXI_KEY_DRIVE` as the bare port, not `127.0.0.1:port`.
+- `run-reference.py` needs `--reference-root build/reference-november` and three `--server-ports`. `headless_partner.py` and `run-client.py` take four.
+- `!cs 227` is a long scene (about 55 pages, about 100 s at one Enter every 2 s). It ends. The reference cuts to a cave, so no sky shows. Compare `env.weather.server.pending` on the reference.
+- `inventory=60` in `char_storage` survives login. `!setskill 56 100`, `!additem 4096 1` and `!additem 629 1` work on both clients.
+- The inviter sends `--json '{"cmd":"party_invite","name":"<name>"}'`. `--chat '/pcmd add'` is plain say text.
+- Kuluu opens the grid through Commands > Synthesis > Crystal Synthesis. Items > crystal > Use does not (`kuluu-next-f6s0.72.28`).
+- The picker lists end with Ear of millioncorn on both sides. Kuluu does not wrap, so send about 32 Down presses and read the frame.

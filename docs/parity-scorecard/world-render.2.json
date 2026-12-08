@@ -8510,6 +8510,16 @@
    "status": "matched",
    "evidence": "docs/monster-family-closer-view-survey-8d0c-w51-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 launched with FFXI_MOTIONLOG, Kuluu build/survey-8d0c-w51/kuluu sha256 2a13d95b (copy of the w49 build) saved profile, survey-8d0c-w51 2026-12-08, frames scripts/pair_drive.py capture",
    "reason": "After 18 notches in on both clients (eye standoff unchanged at 4.00) the mob is at the frame edge or partly overlapped by the other client's character; the visible hands of the mob are white gloves in both and no blade is drawn. At the nearer offset (!pos -177 30 -313) the Kuluu frame shows one small white wedge at the mob hip (about 700,480) that the reference frame does not show at that spot; it is a sliver of the white hand gear or a cuff and is not read as a weapon. Matched on weapon absence; the framing difference at the zoom itself is covered by the zone-in zoom row."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Interaction pair: server weather change during an event is queued until the event ends in the reference and applied at once in Kuluu",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.27",
+   "evidence": "Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w379 2026-12-08; one run per side, timings indicative. docs/interaction-pairs-paired-observations-survey-131d-w379-20261208.json block trial_b_weather_mid_event; frames artifacts/survey-131d-w379.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: env.weather.server.pending stays true with pending_weather following !setweather 1, 2, 13 and the active weather does not change for the whole event (about 100 s); at the end it clears and weather 13 blends in. Kuluu: the sky changes at the first !setweather during the event."
   }
  ]
 }

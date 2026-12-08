@@ -4062,13 +4062,15 @@
    "owner_bead": "kuluu-next-f6s0.72.23",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: 2026-12-08 (survey-131d-w370) residual of the parent gap; not yet trialled.",
+   "state": "scored 2026-12-08 (survey-131d-w379): paired on local slot 0, different needs-fix kuluu-next-f6s0.72.27",
    "basis": "Event outcome, log line and chip timing are paired; the sky was not visible at night in a walled garden.",
    "reachability": "Reachable now: local LSB slot in a daylight outdoor zone with !setweather mid-event.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "world-render: Interaction pair: server weather change during an event is queued until the event ends in the reference and applied at once in Kuluu"
+   ],
    "related_rows": [],
    "residual_of": "world-render: Interaction pair: server-pushed weather change while a playable event runs (sky timing and restore at event end)",
-   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w370-20261208.json",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w379-20261208.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"

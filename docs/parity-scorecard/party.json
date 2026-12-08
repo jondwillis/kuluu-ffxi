@@ -570,6 +570,15 @@
    "evidence": "Local slot 2 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w370 2026-12-08; one run per side, timings indicative. docs/interaction-pairs-paired-observations-survey-131d-w370-20261208.json block invite; golden docs/trial-goldens/w370-invite-during-event-ref.json.",
    "identity": "november",
    "reason": "Both clients print '<name> invites you to join a party.' during the event, show the party flag, keep the event input, and open no prompt window during or after the event."
+  },
+  {
+   "family": "party",
+   "scenario": "Interaction pair: party invite arriving during a synthesis shows a log line before the result and the party flag with no prompt window",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.22",
+   "evidence": "Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w379 2026-12-08; one run per side, timings indicative. docs/interaction-pairs-paired-observations-survey-131d-w379-20261208.json block trial_a_invite_during_synthesis.",
+   "identity": "november",
+   "reason": "Both clients print '<name> invites you to join a party.' during the synthesis animation, before the result line, draw the party flag and open no prompt window. Synthesis outcome differs by chance (reference break, Kuluu success). The /join answer was not run."
   }
  ]
 }

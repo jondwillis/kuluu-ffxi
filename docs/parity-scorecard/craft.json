@@ -1136,6 +1136,16 @@
    "reason_class": "needs-fix",
    "reason": "Paired 2026-12-08 (survey-131d-w372, local LSB slot 0, Selbina bank): the reference ignores the menu key at status 56 and 57 and the first Esc at 57 gives up (62); the same key opens Commands at idle. Kuluu opens Commands over the wait and fight panels and the first Esc closes it with the fight continuing. Status codes and bite timing match. Items row unreachable in the reference.",
    "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Interaction pair: Items > crystal > Use opens the Synthesis grid with the crystal in the Heat slot",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.28",
+   "evidence": "Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w379 2026-12-08; one run per side, timings indicative. docs/interaction-pairs-paired-observations-survey-131d-w379-20261208.json block items_use_crystal.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference opens the Synthesis grid (tskill1) from Items > Fire Crystal > Use. Kuluu printed 'Unable to use item.' once and opened no grid; a second attempt ignored Enter at the Use submenu. Kuluu opens the grid through Commands > Synthesis > Crystal Synthesis."
   }
  ]
 }
