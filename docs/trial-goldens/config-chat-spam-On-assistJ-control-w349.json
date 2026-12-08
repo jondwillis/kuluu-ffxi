@@ -1,0 +1,16 @@
+{
+ "name": "config-chat-spam-On-assistJ-control-w349",
+ "specs": [
+  "chat[-1].mode",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796714540,
+ "ref": {
+  "chat[-1].mode": 220,
+  "chat[-1].text": "�pamsenderJ) : Synthetic assist J control.\n"
+ },
+ "ref_missing": []
+}

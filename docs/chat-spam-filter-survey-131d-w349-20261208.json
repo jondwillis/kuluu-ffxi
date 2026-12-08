@@ -1,0 +1,43 @@
+{
+ "worker": "survey-131d-w349",
+ "date": "2026-12-07",
+ "beads": {
+  "gap_owner": "kuluu-next-1yjl.20",
+  "kuluu_fix_owner": "kuluu-next-vxne.42",
+  "prior_trial": "docs/chat-spam-filter-survey-8d0c-w39-20261208.json"
+ },
+ "gap": "config: Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages",
+ "identities": {
+  "reference": "patched build /Volumes/Kuluu/src/xi-ref-userdir (SMB mount of the Mac mini clone; commit 5c2bf16, pin 4cb22de1, exe sha256 0ef1d23f030d4cdaad26ca743da9c1720e8daa27f6eaf8d5fe17cc4da9a49efa checked on the mount) run on the MacBook (macOS 27) with run-reference.py --reference-profile baseline --ffxiuser-dir build/survey-131d-w349/ffxiuser; log '[recomp] ffxiuser -> <folder>'; control port 54611; character Surveyref (9); game 30261102_0. The MacBook root /Users/jon/src/xi-ref-userdir has no .app bundle, so the mini build was used.",
+  "kuluu": "target/debug/kuluu (mtime 2026-12-07 18:51), run-client.py default minimal-ui profile, key-drive 55611, character Surveynat (10); lists copied to the isolated profile folder Library/Application Support/kuluu/ffxiuser/.",
+  "server": "ephemeral local server slot 3 (ports 57461,57460,57031); both clients in Bastok Mines (234); accounts svref1111 and svnat1111.",
+  "host": "MacBookPro.lan macOS 27"
+ },
+ "lists": {
+  "prohibited.txt": "kuluuspamprobe",
+  "allowed.txt": "kuluuspamprobe ok"
+ },
+ "fixtures": "Registry fixtures chat-shout-control, chat-shout-spam-rule-match, chat-tell-control, chat-tell-spam-rule-match, plus variants made with synthetic_provider.py local 3 render --set 4:u8=KIND --set 23:cstr=TEXT: yell-control and yell-flagged (kind 0x1A), assistj-control and assistj-flagged (0x22), assiste-control and assiste-flagged (0x23). The variants are one-field patches of the shout fixtures and are not in the registry. chat-*-attr-fe were not sent (reference SIGBUS, kuluu-next-axig).",
+ "method": "Both clients stayed logged in and were driven with scripts/pair_drive.py. The reference process exited on its own once; it was relaunched and its Term Filter had reset to Off. Term Filter was set in Config > Misc. 4 on each side for On, Display Name Only and Off (menu underline screenshots; Kuluu key term_filter read 0 On, 1 DNO, 2 Off). reference_readback.py cannot read option 0xCE on commit 5c2bf16 (no address table), so the reference setting is shown by the menu and by behavior. Ten injects per setting, 3 s apart; chat read through state --scene chat; one golden per row at docs/trial-goldens/config-chat-spam-<setting>-<kind>-<variant>-w349.json. Flagged-row goldens hold the GM echo line as chat[-1] because the reference prints nothing new; judge those rows from the table. Control-line text differs only by the sender prefix that the Kuluu chat path omits.",
+ "table": {
+  "On": {
+   "shout": "ref flagged dropped; kuluu shown",
+   "tell": "both shown (mode 12)",
+   "yell": "ref flagged dropped; kuluu shown",
+   "assistJ": "ref flagged dropped; kuluu shown",
+   "assistE": "ref flagged dropped; kuluu shown"
+  },
+  "DisplayNameOnly": {
+   "shout": "ref flagged replaced by mode 10 '***This message has been deleted.***'; kuluu shown",
+   "tell": "both shown",
+   "yell": "ref flagged replaced (mode 11); kuluu shown",
+   "assistJ": "ref flagged replaced (mode 220); kuluu shown",
+   "assistE": "ref flagged replaced (mode 222); kuluu shown"
+  },
+  "Off": {
+   "all": "every control and flagged line printed in both clients"
+  }
+ },
+ "mode_findings": "Controls: shout 10 and tell 12 match. Yell: reference mode 11, Kuluu mode 3. Assist J: reference 220, assist E: reference 222, Kuluu records no mode (null).",
+ "restoration": "Local slot 3 released and its database discarded. Reference stopped with /shutdown (confirmed by ps). Kuluu stopped by PID. Leases and host reservation released."
+}

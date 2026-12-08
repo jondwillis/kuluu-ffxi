@@ -1,0 +1,16 @@
+{
+ "name": "config-chat-spam-Off-assistJ-flagged-w349",
+ "specs": [
+  "chat[-1].mode",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796714861,
+ "ref": {
+  "chat[-1].mode": 220,
+  "chat[-1].text": "�pamsenderJ) : kuluuspamprobe synthetic assist J line\n"
+ },
+ "ref_missing": []
+}

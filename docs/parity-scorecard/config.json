@@ -3131,6 +3131,93 @@
    "evidence": "docs/chat-spam-filter-survey-8d0c-w39-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0, Kuluu target/debug/kuluu sha256 b5efa4bd minimal-ui, local server slot 1, Valkurm Dunes, 2026-12-07",
    "identity": "november",
    "reason": "Reference and Kuluu both printed the control shout (mode 10) and control tell (mode 12) under both states."
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters spam candidates: with Term Filter On, an injected yell that holds a listed term is dropped",
+   "status": "different",
+   "bead": "kuluu-next-vxne.42",
+   "evidence": "docs/chat-spam-filter-survey-131d-w349-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0 (mini build run on MacBook), Kuluu target/debug/kuluu minimal-ui, local server slot 3, Bastok Mines, 2026-12-07",
+   "identity": "november",
+   "reason": "Reference printed no line for the flagged yell (kind 0x1A); Kuluu showed it (mode 3). Owner kuluu-next-vxne.42.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters spam candidates: with Term Filter Display Name Only, an injected yell that holds a listed term prints 'Name :  ***This message has been deleted.***'",
+   "status": "different",
+   "bead": "kuluu-next-vxne.42",
+   "evidence": "docs/chat-spam-filter-survey-131d-w349-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0 (mini build run on MacBook), Kuluu target/debug/kuluu minimal-ui, local server slot 3, Bastok Mines, 2026-12-07",
+   "identity": "november",
+   "reason": "Reference replaced the flagged yell (mode 11); Kuluu showed it unchanged. Owner kuluu-next-vxne.42.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters spam candidates: with Term Filter On, an injected assist J or assist E line that holds a listed term is dropped",
+   "status": "different",
+   "bead": "kuluu-next-vxne.42",
+   "evidence": "docs/chat-spam-filter-survey-131d-w349-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0 (mini build run on MacBook), Kuluu target/debug/kuluu minimal-ui, local server slot 3, Bastok Mines, 2026-12-07",
+   "identity": "november",
+   "reason": "Reference printed no line for either flagged assist line (kinds 0x22, 0x23); Kuluu showed both. Owner kuluu-next-vxne.42.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters spam candidates: with Term Filter Display Name Only, an injected assist J or assist E line that holds a listed term is replaced by the deleted-message text",
+   "status": "different",
+   "bead": "kuluu-next-vxne.42",
+   "evidence": "docs/chat-spam-filter-survey-131d-w349-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0 (mini build run on MacBook), Kuluu target/debug/kuluu minimal-ui, local server slot 3, Bastok Mines, 2026-12-07",
+   "identity": "november",
+   "reason": "Reference replaced both flagged assist lines (modes 220 and 222); Kuluu showed them unchanged. Owner kuluu-next-vxne.42.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters spam candidates: an injected ordinary yell prints unchanged with Term Filter On and Display Name Only",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/chat-spam-filter-survey-131d-w349-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0 (mini build run on MacBook), Kuluu target/debug/kuluu minimal-ui, local server slot 3, Bastok Mines, 2026-12-07",
+   "identity": "november",
+   "reason": "Reference and Kuluu both printed the control yell under both states. The chat-log mode differs; see the yell mode row."
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters spam candidates: an injected ordinary assist J and assist E line print unchanged with Term Filter On and Display Name Only",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/chat-spam-filter-survey-131d-w349-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0 (mini build run on MacBook), Kuluu target/debug/kuluu minimal-ui, local server slot 3, Bastok Mines, 2026-12-07",
+   "identity": "november",
+   "reason": "Reference and Kuluu both printed both control assist lines under both states. The chat-log mode differs; see the assist mode row."
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters spam candidates: with Term Filter Off, injected shout, tell, yell, assist J and assist E lines that hold a listed term all print unchanged",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/chat-spam-filter-survey-131d-w349-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0 (mini build run on MacBook), Kuluu target/debug/kuluu minimal-ui, local server slot 3, Bastok Mines, 2026-12-07",
+   "identity": "november",
+   "reason": "Reference and Kuluu printed every control and flagged line when Term Filter was Off (presence only; modes: see the yell and assist mode rows)."
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters spam candidates: an injected yell is logged in chat mode 11",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/chat-spam-filter-survey-131d-w349-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0 (mini build run on MacBook), Kuluu target/debug/kuluu minimal-ui, local server slot 3, Bastok Mines, 2026-12-07",
+   "identity": "november",
+   "reason": "Reference logs the yell control and flagged lines in mode 11; Kuluu logs them in mode 3. Kuluu mode table may be wrong for yell.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters spam candidates: an injected assist J and assist E line are logged in chat modes 220 and 222",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/chat-spam-filter-survey-131d-w349-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0 (mini build run on MacBook), Kuluu target/debug/kuluu minimal-ui, local server slot 3, Bastok Mines, 2026-12-07",
+   "identity": "november",
+   "reason": "Reference logs assist J in mode 220 and assist E in mode 222; the Kuluu chat query records no mode (null) for either.",
+   "reason_class": "needs-fix"
   }
  ]
 }

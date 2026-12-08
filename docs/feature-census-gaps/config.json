@@ -306,11 +306,11 @@
    "scenario": "Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages",
    "basis": "docs/feature-census-october-config-chat.json (messages deemed spam)",
    "existing_row": "config: Config page Chat Filters opens with reference fields",
-   "reachability": "synthetic-provider (packet-injection): fixtures chat-shout-control, chat-shout-attr-fe, chat-tell-control, chat-tell-attr-fe",
+   "reachability": "synthetic-provider (packet-injection): fixtures chat-shout-control, chat-shout-spam-rule-match, chat-tell-control, chat-tell-spam-rule-match plus yell and assist kind variants rendered with local N render (kinds 0x1A, 0x22, 0x23)",
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: paired trial 2026-12-07 (survey-8d0c-w39, docs/chat-spam-filter-survey-8d0c-w39-20261208.json). The reference suppresses nothing by the spam rows; the Term Filter drops (On) or replaces (Display Name Only) a shout holding a prohibited.txt term and never filters tell. Kuluu shows every line: Term Filter matcher owner kuluu-next-vxne.42 (rows needs-fix). Tell and control lines match. Yell and assist lines not injected; Off not re-run.",
+   "state": "scored 2026-12-07 (survey-131d-w349, docs/chat-spam-filter-survey-131d-w349-20261208.json): all branches paired on the patched reference with Term Filter On, Display Name Only and Off. Shout, yell and assist J/E lines that hold a listed term are dropped (On) or replaced (Display Name Only) by the reference and shown by Kuluu (different, needs-fix, kuluu-next-vxne.42); tell is never filtered and Off shows every line (matched). Chat-log modes differ for yell (ref 11, Kuluu 3) and assist (ref 220/222, Kuluu none), needs-fix kuluu-next-1yjl.20. | Earlier: partial: paired trial 2026-12-07 (survey-8d0c-w39, docs/chat-spam-filter-survey-8d0c-w39-20261208.json). The reference suppresses nothing by the spam rows; the Term Filter drops (On) or replaces (Display Name Only) a shout holding a prohibited.txt term and never filters tell. Kuluu shows every line: Term Filter matcher owner kuluu-next-vxne.42 (rows needs-fix). Tell and control lines match. Yell and assist lines not injected; Off not re-run.",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "unknown: spam flags are server-set",
@@ -327,7 +327,16 @@
     "config: Chat Filters spam candidates: with Term Filter Display Name Only, an injected shout that holds a listed term prints 'Name :  ***This message has been deleted.***'",
     "config: Chat Filters spam candidates: with Term Filter On, an injected shout that holds a listed term is dropped",
     "config: Chat Filters spam candidates: an injected tell that holds a listed term prints unchanged with Term Filter On and Display Name Only",
-    "config: Chat Filters spam candidates: an injected ordinary shout and tell print unchanged with Term Filter On and Display Name Only"
+    "config: Chat Filters spam candidates: an injected ordinary shout and tell print unchanged with Term Filter On and Display Name Only",
+    "config: Chat Filters spam candidates: with Term Filter On, an injected yell that holds a listed term is dropped",
+    "config: Chat Filters spam candidates: with Term Filter Display Name Only, an injected yell that holds a listed term prints 'Name :  ***This message has been deleted.***'",
+    "config: Chat Filters spam candidates: with Term Filter On, an injected assist J or assist E line that holds a listed term is dropped",
+    "config: Chat Filters spam candidates: with Term Filter Display Name Only, an injected assist J or assist E line that holds a listed term is replaced by the deleted-message text",
+    "config: Chat Filters spam candidates: an injected ordinary yell prints unchanged with Term Filter On and Display Name Only",
+    "config: Chat Filters spam candidates: an injected ordinary assist J and assist E line print unchanged with Term Filter On and Display Name Only",
+    "config: Chat Filters spam candidates: with Term Filter Off, injected shout, tell, yell, assist J and assist E lines that hold a listed term all print unchanged",
+    "config: Chat Filters spam candidates: an injected yell is logged in chat mode 11",
+    "config: Chat Filters spam candidates: an injected assist J and assist E line are logged in chat modes 220 and 222"
    ],
    "resolution_reason": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): spam rows 48/49 (labels 192/193, DAT 55650) are filter bits 41/42 in config slot 0x33 (word bits 11/12), sent in c2s 0x0DB byte 0x11 bits 3/4 and restored by s2c 0x0B4 (handler 0x100e4f90). The client never tests bits 41/42; the 0x017 chat handler does not read the word, so deciding 'flagged' and suppressing spam is server data. The client part is the generic config-to-server path the two rows show. Optional check: toggle each spam row and capture 0x0DB byte 0x11."
   },

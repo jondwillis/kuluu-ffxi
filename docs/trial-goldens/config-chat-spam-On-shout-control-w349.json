@@ -1,0 +1,16 @@
+{
+ "name": "config-chat-spam-On-shout-control-w349",
+ "specs": [
+  "chat[-1].mode",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796714515,
+ "ref": {
+  "chat[-1].mode": 10,
+  "chat[-1].text": "pamsender: Synthetic control line, not spam.\n"
+ },
+ "ref_missing": []
+}
