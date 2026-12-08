@@ -4,9 +4,9 @@
    "family": "targeting",
    "scenario": "Target highlight on selection",
    "status": "matched",
-   "evidence": "docs/target-highlight-retrial-20261130.json",
-   "reason": "Baseline shows the arrow with ordinary shading and no ring, as the reference does; ring and pulse stay in the enhanced profile.",
-   "identity": "october"
+   "evidence": "docs/targeting-rhapsodies-moghouse-nov-retrial-survey-131d-w465-20261208.json; ref 4cb22de1 game 30261102_0 baseline, Kuluu sha256 87cbf596 repo 0bb003a67, local slot 1 (synthetic provider), survey-131d-w465 2026-12-08",
+   "reason": "Target in view ahead of both cameras: both Target windows read the crystal and both draw the targeted crystal lighter with no ring; a target behind a wall draws the same small arrow on both. Ring and pulse stay in the enhanced profile.",
+   "identity": "november"
   },
   {
    "family": "targeting",

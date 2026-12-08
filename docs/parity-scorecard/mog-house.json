@@ -376,10 +376,12 @@
   {
    "family": "mog-house",
    "scenario": "Mog House > Open Mog / Close Mog toggle: row text, help and dim Layout row",
-   "status": "matched",
-   "bead": null,
-   "evidence": "artifacts/parity-survey-20261111 2026-11-13 ref-sh46/ref-sh48 vs nat-sh46/nat-sh47, Kuluu build ca7b284b099aa9c5; pairs/m45-c",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-smjg.13",
+   "evidence": "docs/targeting-rhapsodies-moghouse-nov-retrial-survey-131d-w465-20261208.json; ref 4cb22de1 game 30261102_0 baseline, Kuluu sha256 87cbf596 repo 0bb003a67, local slot 1 (synthetic provider), survey-131d-w465 2026-12-08",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Both flip Open Mog to Close Mog. Reference dims Layout and shows help 'Close your Mog House to visitors.'; Kuluu keeps Layout white (same as Storage) with no help line (kuluu-next-smjg.12) when the menu is opened from Commands > Mog House."
   },
   {
    "family": "mog-house",

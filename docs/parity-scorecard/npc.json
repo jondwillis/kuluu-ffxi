@@ -120,8 +120,9 @@
    "scenario": "Zone-in prompt: Start Rhapsodies of Vana'diel? and Maybe later",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/targeting-rhapsodies-moghouse-nov-retrial-survey-131d-w465-20261208.json; ref 4cb22de1 game 30261102_0 baseline, Kuluu sha256 87cbf596 repo 0bb003a67, local slot 1 (synthetic provider), survey-131d-w465 2026-12-08",
+   "identity": "november",
+   "reason": "Same prompt, rows and cursor on Maybe later; same two follow-up log lines. Kuluu centres the query with a speaker name row, the reference draws it lower left (known event-query placement, kuluu-next-yxn4.10)."
   },
   {
    "family": "npc",

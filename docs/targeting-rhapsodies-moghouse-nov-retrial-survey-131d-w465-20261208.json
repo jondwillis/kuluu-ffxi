@@ -1,0 +1,28 @@
+{
+ "schema_version": 1,
+ "worker": "survey-131d-w465",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.83.6",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, control port 54475, account sv3ref1114 char Surveythrr",
+  "kuluu": "target/debug/kuluu copy sha256 87cbf596, repo 0bb003a67, minimal-ui fps cap 15, baseline menus, account sv3nat1114 char Surveythrn",
+  "server": "ephemeral local slot 1 on MacBookPro (synthetic provider, not LSB-produced behaviour); Bastok Mines (234), Bastok Markets (235), then Southern San d'Oria (230) own Mog House"
+ },
+ "cases": [
+  {
+   "row": "targeting: Target highlight on selection",
+   "result": "Both players set with !exec player:setPos(x,height,z,rot). Pose 118,1,-72 rot 192 (facing north) in Bastok Mines with Home Point #2 crystal ahead in view of both cameras. Reference target read by reference_target.py --read, Kuluu by world_input target id; both Target windows read Home Point #2. Targeted crystal draws the same lighter, sparkling look on both against the untargeted crystal (b1 vs b3); no ring is drawn on either. Second pose 104,1,-77.4 rot 128 with Proud Beard behind a wall: both draw the same small arrow above the player head toward the hidden target, ordinary shading, no ring (c1). Matched.",
+   "frames": "build/survey-131d-w465/cap b1, b3, c1 (scratch, not committed)"
+  },
+  {
+   "row": "npc: Zone-in prompt: Start Rhapsodies of Vana'diel? and Maybe later",
+   "result": "Both level 99 characters, !addmission 13 0, then !zone 235 (event 30035 on zone-in). Reference draws the query at lower left; Kuluu draws it centred with a speaker name row (known event-query placement difference, kuluu-next-yxn4.10). Same prompt 'Start Rhapsodies of Vana'diel?', same rows 'Yes (View cutscene).' and 'Maybe later.', cursor on Maybe later. Enter on Maybe later prints the same two log lines on both: 'You are now able to enjoy a new storyline, Rhapsodies of Vana'diel.' and 'Examine the Tales' Beginning in the three nations when you wish to start Rhapsodies of Vana'diel.', both in the default white. Chat-log mode differs (ref 151/190, Kuluu 9) with no visible colour difference. Matched.",
+   "frames": "build/survey-131d-w465/cap r1, r2 (scratch)"
+  },
+  {
+   "row": "mog-house: Mog House > Open Mog / Close Mog toggle: row text, help and dim Layout row",
+   "result": "Own Mog House (UPDATE chars SET moghouse=charid, pos_zone=230 offline; restored to 0/235/234 after). Commands > Mog House opens the Mog menu. Open Mog flips to Close Mog on both. Reference: help 'Close your Mog House to visitors.' and Layout dim; Enter on Layout keeps the menu and the reference menu reads myroom. Kuluu: centred Moogle panel with no help line (kuluu-next-smjg.12) and Layout in the same white as Storage (232,235,242), still so after Escape and reopen; Enter does nothing. Layout dim differs. Different, needs-fix kuluu-next-smjg.13.",
+   "frames": "build/survey-131d-w465/cap m2..m6 (scratch)"
+  }
+ ]
+}
