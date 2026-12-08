@@ -57,6 +57,10 @@ pub struct EventChoice {
     pub map_preview: bool,
     /// The map marker of each option that has one, by original option index.
     pub map_rows: Vec<(u8, MapMarkerRef)>,
+    /// The item of each option that has one, by original option index. Only
+    /// an item-aware query (0xD4 case 2) carries them: the host shows the
+    /// item under the cursor in a help window above the menu.
+    pub item_rows: Vec<(u8, u16)>,
 }
 
 /// An open event text-input window (0x71 cases 0x10 and 0x12). The host
@@ -82,6 +86,22 @@ pub struct MapMarkerRef {
     pub category: u16,
     pub id: u16,
 }
+
+/// What a 0xD4 row-slot instruction wrote for one option row. Each write
+/// replaces the slot's whole descriptor (docs/event-map-query-observations.md
+/// R3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum QuerySlot {
+    /// Case 1: a map marker for the map query's preview.
+    Marker(MapMarkerRef),
+    /// Case 3: an item for the item-aware query's help window.
+    Item(u16),
+    /// Cases 4 and 5: a descriptor whose window is not modeled.
+    Other,
+}
+
+/// The item word that hides the item-aware query's help window.
+const NO_ITEM: u16 = 0xFFFF;
 
 /// Native request metadata retained until acknowledgement.
 /// Submission belongs to the scene-action transport bridge.
@@ -840,9 +860,9 @@ pub struct EventVm {
     /// Qualified MESSAGE publishes independently; other message families retain their existing bridge.
     message_uses_outbox: bool,
     pending_choice: Option<EventChoice>,
-    /// Row markers written by 0xD4 case 1 for the next map query. The answer
-    /// to that query clears them.
-    query_rows: Vec<(u8, MapMarkerRef)>,
+    /// Row descriptors written by 0xD4 cases 1, 3, 4 and 5 for the next
+    /// query, by slot. The answer to that query clears them.
+    query_rows: Vec<(u8, QuerySlot)>,
     selection_made: bool,
     /// Choreography cues emitted since the host last drained them — see
     /// [`Self::take_cues`].
@@ -1817,11 +1837,40 @@ impl EventVm {
         Some(u16::from_le_bytes([bytes[0], bytes[1]]) as usize)
     }
 
+    /// Store a 0xD4 row descriptor in the slot named by the +2 operand. A
+    /// slot of 32 or above is ignored.
+    fn write_query_slot(&mut self, row: QuerySlot) {
+        let slot = self.getworkofs(2, 0) as u32;
+        if slot < QUERY_ROW_SLOTS {
+            self.query_rows.retain(|(held, _)| u32::from(*held) != slot);
+            self.query_rows.push((slot as u8, row));
+        }
+    }
+
     /// Arm the 0x24-style choice the 0xD4 cases 0/2 open. The embedded 0x24
     /// helper is entered one byte past the opcode start, so its message and
     /// default-cursor selectors sit at +2 and +4 here, not +1 and +3 as on a
     /// standalone 0x24 (research/XiEvents/OpCodes/0x00D4.md, 0x0024.md).
     fn arm_map_query_choice(&mut self, map_preview: bool) {
+        let map_rows = self
+            .query_rows
+            .iter()
+            .filter_map(|&(slot, row)| match row {
+                QuerySlot::Marker(marker) => Some((slot, marker)),
+                _ => None,
+            })
+            .collect();
+        // Only case 2's row-hover callback reads the item word; case 0's
+        // callback reads the slot as a map marker (R6, R7).
+        let item_rows = self
+            .query_rows
+            .iter()
+            .filter(|_| !map_preview)
+            .filter_map(|&(slot, row)| match row {
+                QuerySlot::Item(item) if item != NO_ITEM => Some((slot, item)),
+                _ => None,
+            })
+            .collect();
         self.pending_choice = Some(EventChoice {
             message_id: self.getworkofs(2, 0) as u32,
             speaker_index: self.speaker_index,
@@ -1829,7 +1878,8 @@ impl EventVm {
             params: self.params(),
             hide_mask: self.getworkofs(6, 0) as u32,
             map_preview,
-            map_rows: self.query_rows.clone(),
+            map_rows,
+            item_rows,
         });
         self.selection_made = false;
     }
@@ -2692,6 +2742,7 @@ impl EventVm {
                         hide_mask: self.getworkofs(5, 0) as u32,
                         map_preview: false,
                         map_rows: Vec::new(),
+                        item_rows: Vec::new(),
                     });
                     self.selection_made = false;
                     self.exec_pointer += 7;
@@ -3204,10 +3255,10 @@ impl EventVm {
                 }
                 // 0xD4 MAP_QUERY: cases 0 and 2 run the 0x24 query and park on
                 // the answer; case 0 also asks for the map preview. Case 1
-                // gives an option row its map marker. Cases 3/4/5 describe
-                // rows for a window that is not modeled, so they advance by
-                // their width; an unknown case parks
-                // (docs/event-map-query-observations.md).
+                // gives an option row its map marker and case 3 its item.
+                // Cases 4/5 describe rows for a window that is not modeled.
+                // Each row case replaces the slot's descriptor; an unknown
+                // case parks (docs/event-map-query-observations.md).
                 OP_MAP_QUERY => {
                     let sub = self.byte_at(1);
                     match sub {
@@ -3230,21 +3281,20 @@ impl EventVm {
                             }
                         }
                         1 => {
-                            let slot = self.getworkofs(2, 0) as u32;
-                            if slot < QUERY_ROW_SLOTS {
-                                let marker = MapMarkerRef {
-                                    category: self.getworkofs(4, 0) as u16,
-                                    id: self.getworkofs(6, 0) as u16,
-                                };
-                                self.query_rows.retain(|(row, _)| *row != slot as u8);
-                                self.query_rows.push((slot as u8, marker));
-                            }
+                            let marker = MapMarkerRef {
+                                category: self.getworkofs(4, 0) as u16,
+                                id: self.getworkofs(6, 0) as u16,
+                            };
+                            self.write_query_slot(QuerySlot::Marker(marker));
                             self.exec_pointer += 8;
                         }
                         3 => {
+                            let item = self.getworkofs(4, 0) as u16;
+                            self.write_query_slot(QuerySlot::Item(item));
                             self.exec_pointer += 6;
                         }
                         4 | 5 => {
+                            self.write_query_slot(QuerySlot::Other);
                             self.exec_pointer += 12;
                         }
                         _ => return StepResult::Unimplemented(op),
@@ -5501,6 +5551,7 @@ mod tests {
                 hide_mask: 0,
                 map_preview: false,
                 map_rows: vec![],
+                item_rows: vec![],
             })
         );
     }
@@ -5968,6 +6019,7 @@ mod tests {
             hide_mask: 0,
             map_preview: false,
             map_rows: vec![],
+            item_rows: vec![],
         });
         let mut e = vm(data, vec![500, 0]);
         assert_eq!(e.step(), expected);
@@ -6228,6 +6280,7 @@ mod tests {
             hide_mask: 0,
             map_preview: false,
             map_rows: vec![],
+            item_rows: vec![],
         });
         let mut e = vm(data, vec![500, 0]);
         assert_eq!(e.step(), expected);
@@ -7234,6 +7287,7 @@ mod tests {
                 hide_mask: 0b101,
                 map_preview: true,
                 map_rows: vec![],
+                item_rows: vec![],
             })
         );
         assert!(
@@ -7625,6 +7679,7 @@ mod tests {
                 hide_mask: 0,
                 map_preview: false,
                 map_rows: vec![],
+                item_rows: vec![],
             })
         );
         assert!(e.take_cues().is_empty(), "case 2 opens no map");
@@ -7633,9 +7688,79 @@ mod tests {
         assert_eq!(e.exec_pointer(), 8);
     }
 
-    /// 0xD4 cases 1/3/4/5 copy into the client's query window, which has no
-    /// kuluu counterpart, so they advance by their width and emit no cue
-    /// (research/XiEvents/OpCodes/0x00D4.md).
+    /// 0xD4 case 3 gives an option row its item: `D4 03 <slot> <item>`, two
+    /// work operands (docs/event-map-query-observations.md R1, R3). The
+    /// item-aware query (case 2) carries the items, and its answer clears
+    /// them, as on the Dremi temporary-item menu
+    /// (docs/event-item-row-descriptors-dremi-survey-131d-w340-20261208.json).
+    #[test]
+    fn map_query_case3_gives_a_row_its_item() {
+        let imm = |index: u8| [index, 0x80];
+        // References: 0 = message 7604, 1 = row 0, 2 = row 1, 3 = row 2,
+        // 4 and 5 = items, 6 = slot 40, 7 = the hidden-help word.
+        let refs = vec![7604, 0, 1, 2, 4181, 4202, 40, 0xFFFF];
+        let mut data = Vec::new();
+        for (slot, item) in [(2, 4), (3, 5), (6, 4), (1, 7)] {
+            data.extend_from_slice(&[OP_MAP_QUERY, 0x03]);
+            data.extend_from_slice(&imm(slot));
+            data.extend_from_slice(&imm(item));
+        }
+        assert_eq!(data.len(), 4 * 6, "case 3 is six bytes wide");
+        for _ in 0..2 {
+            data.extend_from_slice(&[OP_MAP_QUERY, 0x02]);
+            data.extend_from_slice(&imm(0));
+            data.extend_from_slice(&imm(1));
+            data.extend_from_slice(&imm(1));
+        }
+        data.push(OP_END);
+        let mut e = vm(data, refs);
+        let items = |step| match step {
+            StepResult::AwaitChoice(choice) => choice.item_rows,
+            other => panic!("not a query: {other:?}"),
+        };
+        // Slot 40 is past the window's 32 slots; the 0xFFFF word hides the
+        // help window, so row 0 has no item.
+        assert_eq!(items(e.step()), [(1, 4181), (2, 4202)]);
+        e.select_choice(Some(1));
+        assert!(items(e.step()).is_empty(), "the answer cleared the rows");
+    }
+
+    /// Each row case replaces the slot's descriptor. Only the item-aware
+    /// query reads items; the map query reads markers.
+    #[test]
+    fn map_query_row_cases_replace_the_slot() {
+        let imm = |index: u8| [index, 0x80];
+        // References: 0 = message, 1 = row 0 / category 0, 2 = row 1, 3 = id 11,
+        // 4 = item.
+        let refs = vec![500, 0, 1, 11, 4181];
+        let mut data = vec![OP_MAP_QUERY, 0x01];
+        data.extend_from_slice(&imm(1));
+        data.extend_from_slice(&imm(1));
+        data.extend_from_slice(&imm(3));
+        data.extend_from_slice(&[OP_MAP_QUERY, 0x03]);
+        data.extend_from_slice(&imm(1));
+        data.extend_from_slice(&imm(4));
+        data.extend_from_slice(&[OP_MAP_QUERY, 0x03]);
+        data.extend_from_slice(&imm(2));
+        data.extend_from_slice(&imm(4));
+        data.extend_from_slice(&[OP_MAP_QUERY, 0x04]);
+        data.extend_from_slice(&imm(2));
+        data.extend_from_slice(&[0; 8]);
+        data.extend_from_slice(&[OP_MAP_QUERY, 0x00]);
+        data.extend_from_slice(&imm(0));
+        data.extend_from_slice(&imm(1));
+        data.extend_from_slice(&imm(1));
+        data.push(OP_END);
+        let mut e = vm(data, refs);
+        let StepResult::AwaitChoice(choice) = e.step() else {
+            panic!("not a query");
+        };
+        assert!(choice.map_rows.is_empty(), "case 3 replaced the marker");
+        assert!(choice.item_rows.is_empty(), "a map query shows no item");
+    }
+
+    /// 0xD4 cases 1/3/4/5 write a row descriptor, advance by their width and
+    /// emit no cue (research/XiEvents/OpCodes/0x00D4.md).
     #[test]
     fn map_query_data_cases_advance_by_their_width() {
         for (sub, width) in [(1u8, 8usize), (3, 6), (5, 12)] {

@@ -727,6 +727,7 @@ mod tests {
             auto_advance: None,
             default_choice: None,
             map_rows: Vec::new(),
+            item_rows: Vec::new(),
             query_serial: 0,
         }
     }
