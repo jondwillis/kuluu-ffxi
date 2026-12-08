@@ -12385,10 +12385,11 @@
      "feature_group": "linkshell",
      "caller": "opened by 101e5e90; same call or class graph as witnessed link5 via 101e5b40",
      "reaudit": {
-      "worker": "survey-8d0c-w68",
+      "worker": "survey-8d0c-w73",
       "date": "2026-12-08",
-      "result": "unreachable",
-      "note": "Linkshell windows identified by the reference stack: link2 (item menu), link5 (held items list), link12 (Link List), link13 (Set as No.1/No.2/Drop), link10 (member Tell menu). link3, link4, link6 and link9 never appeared. Route: a New Linkshell item (512) for the naming form, a pearlsack/linkpearl pair for Create Pearl, Unequip help and Kick prompts; the pair's inventory has one free slot."
+      "result": "pass",
+      "note": "Item menu of an equipped Pearlsack: Link List, Unequip, Create Pearl (reference window link3, opened from link5 row 4). Same three rows in the same order and top-right placement in both. Help line 'Display members currently linked to this group.' matches. Frames build/survey-8d0c-w73/shots/p2.",
+      "evidence": "docs/linkshell-windows-survey-8d0c-w73-20261208.json"
      }
     },
     {
@@ -12416,10 +12417,11 @@
      "feature_group": "linkshell",
      "caller": "opened by 101e5e90; same call or class graph as witnessed link5 via 101e5b40",
      "reaudit": {
-      "worker": "survey-8d0c-w68",
+      "worker": "survey-8d0c-w73",
       "date": "2026-12-08",
-      "result": "unreachable",
-      "note": "Linkshell windows identified by the reference stack: link2 (item menu), link5 (held items list), link12 (Link List), link13 (Set as No.1/No.2/Drop), link10 (member Tell menu). link3, link4, link6 and link9 never appeared. Route: a New Linkshell item (512) for the naming form, a pearlsack/linkpearl pair for Create Pearl, Unequip help and Kick prompts; the pair's inventory has one free slot."
+      "result": "pass",
+      "note": "Item menu of an equipped Linkpearl: Link List, Unequip (reference window link4). Same two rows, order, placement and help line in both (shots l4). The reference window reports length 3 with two drawn rows.",
+      "evidence": "docs/linkshell-windows-survey-8d0c-w73-20261208.json"
      }
     },
     {
@@ -12498,10 +12500,11 @@
      "feature_group": "linkshell",
      "caller": "opened by 101e6560, 101e6a60, 101e7120; entry: link7 window handler (vtable 0x1033a7e0 slot 28, 101e6560); same call or class graph as witnessed link5 via 101e5b40",
      "reaudit": {
-      "worker": "survey-8d0c-w68",
+      "worker": "survey-8d0c-w73",
       "date": "2026-12-08",
-      "result": "unreachable",
-      "note": "Linkshell windows identified by the reference stack: link2 (item menu), link5 (held items list), link12 (Link List), link13 (Set as No.1/No.2/Drop), link10 (member Tell menu). link3, link4, link6 and link9 never appeared. Route: a New Linkshell item (512) for the naming form, a pearlsack/linkpearl pair for Create Pearl, Unequip help and Kick prompts; the pair's inventory has one free slot."
+      "result": "pass",
+      "note": "Linkshell item header panel above the held list: item icon and group name (reference window link6, resident with link5 and link12; read by reference_menu.py window list). Both clients draw the icon and the shell name above the held list and above the Link List; for an unequipped pearl the icon shows with an empty name in both (shots r1, p1, l24). Presentation only: Kuluu draws round icons.",
+      "evidence": "docs/linkshell-windows-survey-8d0c-w73-20261208.json"
      }
     },
     {
@@ -12579,10 +12582,11 @@
      "feature_group": "linkshell",
      "caller": "opened by 101e8100; entry: link7 window handler (vtable 0x1033a7e0 slot 23, 101e62e0)",
      "reaudit": {
-      "worker": "survey-8d0c-w68",
+      "worker": "survey-8d0c-w73",
       "date": "2026-12-08",
-      "result": "unreachable",
-      "note": "Linkshell windows identified by the reference stack: link2 (item menu), link5 (held items list), link12 (Link List), link13 (Set as No.1/No.2/Drop), link10 (member Tell menu). link3, link4, link6 and link9 never appeared. Route: a New Linkshell item (512) for the naming form, a pearlsack/linkpearl pair for Create Pearl, Unequip help and Kick prompts; the pair's inventory has one free slot."
+      "result": "fail",
+      "note": "Link List member menu when the list belongs to a Pearlsack (reference window link9, length 3). Reference shows Tell and a dim Kick. Kuluu shows Tell only (menu length 1) on both self and owner rows. New row 'Link List member menu for a Pearlsack holder: Tell and a dim Kick row' (different, needs-fix, kuluu-next-mwmc.3.6). Shots p4, p5, p6.",
+      "evidence": "docs/linkshell-windows-survey-8d0c-w73-20261208.json"
      }
     },
     {

@@ -59,10 +59,19 @@
   {
    "family": "communication",
    "scenario": "Linkshell row enabled and window listing a held shell",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-mwmc.6",
-   "evidence": "docs/two-client-social-paired-observations-20261128.json case linkshell_pearl_give; frames artifacts/survey-8409-e/k1/ls-k-lsrow.png, artifacts/survey-8409-e/k2/kls-1.png, artifacts/survey-8409-e/cases/ls-r-equip (ref 4cb22de baseline, Kuluu be28b1e6 / 2d765263, 2026-11-28)",
-   "reason": "2026-11-28 re-trial: Kuluu 2d765263 draws Commands > Linkshell grey with the Surveyls shell equipped and with a held linkpearl ('This command is not available yet.'), also after a rezone. The reference enables the row and lists the held item. The 2026-11-17 match on 505a8fd2 no longer holds.",
+   "evidence": "docs/linkshell-windows-survey-8d0c-w73-20261208.json; build/survey-8d0c-w73/shots (r1, r3, r4, p1) not committed; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0, Kuluu native-window baseline menu profile, chars Trialmr/Trialmk, xi-trial, survey-8d0c-w73 2026-12-08",
+   "reason": "2026-12-08 re-trial (survey-8d0c-w73): with only a held unequipped Linkpearl (Linkshell items otherwise removed) both clients show Commands > Linkshell enabled and a window with the help line 'Select a Linkshell, Pearlsack, or Linkpearl.' and one Linkpearl row. After a !pos rezone to Bastok Markets the Kuluu row stays enabled with the same one-row list, and Enter opens Set as No.1, Set as No.2, Drop in both. With a shell, pearl and Pearlsack held and equipped across zone-in the Kuluu row is also enabled and lists them in the reference order. The 2026-11-28 grey row no longer reproduces.",
+   "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Link List member menu for a Pearlsack holder: Tell and a dim Kick row",
+   "status": "different",
+   "bead": "kuluu-next-mwmc.3.6",
+   "evidence": "docs/linkshell-windows-survey-8d0c-w73-20261208.json; build/survey-8d0c-w73/shots (r1, r3, r4, p1) not committed; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, game 30261102_0, Kuluu native-window baseline menu profile, chars Trialmr/Trialmk, xi-trial, survey-8d0c-w73 2026-12-08",
+   "reason": "2026-12-08 survey-8d0c-w73: a Pearlsack holder opens Link List and selects a member row (self or owner). The reference menu has Tell and a dim Kick (two rows, help 'Send a chat message directly to this member.'). Kuluu shows only Tell. This differs from the 2026-12-01 matrix row, which recorded dim Kick in Kuluu; Kuluu now omits the row.",
    "identity": "november",
    "reason_class": "needs-fix"
   },

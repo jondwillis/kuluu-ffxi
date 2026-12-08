@@ -1,0 +1,46 @@
+{
+ "session": "survey-8d0c-w73",
+ "bead": "kuluu-next-f6s0.85",
+ "second_bead": "kuluu-next-mwmc.6",
+ "date": "2026-12-08",
+ "identity": "ref 4cb22de1 baseline, game 30261102_0; Kuluu native-window baseline menu profile; xi-trial; tp13 pair Trialmr (char 64, reference port 54368) and Trialmk (char 65); WHM99/49 gmlevel 5; Bastok Mines (234), later Bastok Markets (235)",
+ "fixture": "Prior state build/survey-8d0c-w73/prior.sql. Raised char_storage.inventory 30 to 80 offline for the run. Items: !additem 512 (New Linkshell); Linkshell naming by the game (reference 'wlswlsx' linkshell 22, Kuluu 'wlk' linkshell 23); linkpearls, pearlsacks by SQL insert/update of char_inventory slots 31-33 and char_equip rows; later all slots >=30 removed and one Linkpearl (slot 31) kept for the held-pearl-only trial. Restored by UPDATE/DELETE and verified by SELECT: char_inventory 30 rows location 0 and 4 location 1 as before; char_equip back to the one slot-30 row per char that w68 left; linkshells 22 and 23 deleted (5 and 7 untouched); char_storage inventory 30; chars pos 234 14.435 -3 -29.198 gmlevel 5. Not restored: playtime, lastupdate.",
+ "results": {
+  "link3": {
+   "result": "pass",
+   "window": "Item menu of an equipped Pearlsack: Link List, Unequip, Create Pearl (reference window link3, opened from link5 row 4).",
+   "note": "Same three rows in the same order and top-right placement in both. Help line 'Display members currently linked to this group.' matches. Frames build/survey-8d0c-w73/shots/p2."
+  },
+  "link4": {
+   "result": "pass",
+   "window": "Item menu of an equipped Linkpearl: Link List, Unequip (reference window link4).",
+   "note": "Same two rows, order, placement and help line in both (shots l4). The reference window reports length 3 with two drawn rows."
+  },
+  "link6": {
+   "result": "pass",
+   "window": "Linkshell item header panel above the held list: item icon and group name (reference window link6, resident with link5 and link12; read by reference_menu.py window list).",
+   "note": "Both clients draw the icon and the shell name above the held list and above the Link List; for an unequipped pearl the icon shows with an empty name in both (shots r1, p1, l24). Presentation only: Kuluu draws round icons."
+  },
+  "link9": {
+   "result": "fail",
+   "window": "Link List member menu when the list belongs to a Pearlsack (reference window link9, length 3).",
+   "note": "Reference shows Tell and a dim Kick. Kuluu shows Tell only (menu length 1) on both self and owner rows. New row 'Link List member menu for a Pearlsack holder: Tell and a dim Kick row' (different, needs-fix, kuluu-next-mwmc.3.6). Shots p4, p5, p6.",
+   "bead": "kuluu-next-mwmc.3.6"
+  }
+ },
+ "other_observations": {
+  "naming_form": "New Linkshell (item 512) > Use opened the naming form in the item list in both clients; reference field is entered with SDL text and Enter then Right to OK; Kuluu Enter on Name > text > Right Right > OK. Both created a linkshell and turned the item into a Linkshell (513) with the new group; Link List, Unequip, Create Pearl and Set as No.1/No.2/Drop menus match (existing matched rows).",
+  "link_list_empty_cells": "Reference Link List fills the page with empty member slot squares; Kuluu draws none. Reproduces kuluu-next-mwmc.3.6 row 'Link List with several members' (different, needs-fix).",
+  "kick_prompt": "Kick on a Linkpearl member: both ask 'Remove Trialmk from your linkshell group?' with Yes/No; Yes made the member's pearl Broken with 'You have been kicked out of the linkshell group.' in both. Same rows, order and placement.",
+  "to_sack": "To Sack from the Link List returned both to the held list with the member's item turned into a Pearlsack (DB 514).",
+  "tell": "Tell from a member menu opens '/tell <name> ' in both."
+ },
+ "retrial": {
+  "scenario": "Linkshell row enabled and window listing a held shell",
+  "bead": "kuluu-next-mwmc.6",
+  "result": "matched",
+  "note": "Held Linkpearl only (unequipped): both enabled, help 'Select a Linkshell, Pearlsack, or Linkpearl.', one Linkpearl row (shots r1). After !pos rezone to Bastok Markets Kuluu stays enabled with the same row (r3) and Enter opens Set as No.1, Set as No.2, Drop in both (r4). With a shell, pearls and Pearlsack held and equipped in both, enabled and listed in reference order (shots l24, k1, p1). The 2026-11-28 grey row no longer reproduces; row set to matched."
+ },
+ "goldens": "None added: clients were stopped before the scorecard edit and the Kuluu agent socket cannot record the reference menu id (see survey-131d-w377 drive note).",
+ "frames": "build/survey-8d0c-w73/shots, not committed"
+}
