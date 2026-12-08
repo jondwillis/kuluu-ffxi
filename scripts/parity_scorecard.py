@@ -74,6 +74,9 @@ def validate(doc):
             errors.append(f'{where}: excluded without a reason')
         if 'identity' in row and row['identity'] not in identities:
             errors.append(f"{where}: unknown evidence identity {row['identity']!r}")
+        if 'identity' not in row and not row.get('identity_pending'):
+            errors.append(f'{where}: no evidence identity; set identity from the cited reference commit and game, '
+                          'or name the re-trial Bead in identity_pending')
     return errors
 
 

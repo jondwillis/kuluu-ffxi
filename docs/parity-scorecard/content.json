@@ -781,7 +781,8 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.28.19",
    "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref mw-ev-1061-1_1.png; kuluu nat-mw-1061_1_1.png",
-   "reason": "Both clients print the greeting 'Take a look and see if there's anything you like, kupo! No gil necessary, just a quick little item in exchange!', then 'I require that you trade me the following all at once in exchange for the shadescale talon.' with '1 Tukuku whiteshell.' and '1 scorpion claw.' in the same order and item highlight. Only the all-ones and all-zero params were tried; other item tables are not covered."
+   "reason": "Both clients print the greeting 'Take a look and see if there's anything you like, kupo! No gil necessary, just a quick little item in exchange!', then 'I require that you trade me the following all at once in exchange for the shadescale talon.' with '1 Tukuku whiteshell.' and '1 scorpion claw.' in the same order and item highlight. Only the all-ones and all-zero params were tried; other item tables are not covered.",
+   "identity": "november"
   },
   {
    "family": "content",
@@ -789,7 +790,8 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.26",
    "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref ab-362_1_1.png, ab-363_1_1.png, ab-364_1_1.png, pj-ready.png; kuluu nat-ab-362-5.png, nat-ab-363-3.png, nat-ab-364-3.png",
-   "reason": "Both clients print the same text and order: 'Anyway, do you want your gifts or not?', Gift 2 (lunar abyssite, cruor note), Gift 3 (100,000 cruor), Gift 4 (store 100 more traverser stones, Joachim note), 'Now that you have all the gifts...', and the 363/364 chest and Joachim lines. First claim versus repeat refusal is server state and was not exercised."
+   "reason": "Both clients print the same text and order: 'Anyway, do you want your gifts or not?', Gift 2 (lunar abyssite, cruor note), Gift 3 (100,000 cruor), Gift 4 (store 100 more traverser stones, Joachim note), 'Now that you have all the gifts...', and the 363/364 chest and Joachim lines. First claim versus repeat refusal is server state and was not exercised.",
+   "identity": "november"
   },
   {
    "family": "content",

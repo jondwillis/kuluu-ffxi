@@ -1476,7 +1476,8 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.31",
    "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref mw-1057-p1c.png; kuluu nat-mw-1057_1_1.png",
-   "reason": "Both clients print 'The blacksmiths' guild here is huge, kupo! There's so much to learn!' for event 1057 with every parameter tried (0, 1 at each of five positions, 100). The reference never showed a reforge menu with startEvent alone, so the reforge branch is still unobserved and stays open."
+   "reason": "Both clients print 'The blacksmiths' guild here is huge, kupo! There's so much to learn!' for event 1057 with every parameter tried (0, 1 at each of five positions, 100). The reference never showed a reforge menu with startEvent alone, so the reforge branch is still unobserved and stays open.",
+   "identity": "november"
   },
   {
    "family": "npc",
@@ -1485,7 +1486,8 @@
    "bead": "kuluu-next-59jn",
    "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref rl-10111-111.png, rl-10111-s1..s6.png; kuluu nat-rl-s3.png, nat-rl-s6.png",
    "reason": "Line order and text match (discovery, signing, thanks, reward), but Kuluu prints '[Mister/Miss]...Surveysevn' where the reference prints 'Mister...Surveysevr' for the same male Hume. The reward item is server-side and was not observed. needs-fix: resolve the gender choice markup.",
-   "reason_class": "needs-fix"
+   "reason_class": "needs-fix",
+   "identity": "november"
   },
   {
    "family": "npc",

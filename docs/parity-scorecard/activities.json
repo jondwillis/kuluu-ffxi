@@ -80,7 +80,8 @@
    "bead": "kuluu-next-1p9h",
    "evidence": "docs/synthetic-overlay-paired-observations-20261201.json: artifacts/survey-c8a2/xg (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline, game 30261102_0; Kuluu main 22d82199 build (kuluu-503c-t1 debug binary), --menu-profile baseline; server xi-survey image 73e01519; 2026-12-01 survey-c8a2-xg run 4 (capacity admitted, both clients up); ref mi2-404-a.png, mi2-404-c.png, mi-405_*.png; kuluu nat-mi-404-2.png, nat-mi-405-5.png",
    "reason": "Text of event 405 (stand explanation, CS gold/mythril/bronze list, lost-stand warning) matches. Event 404 menu 'What will you do? Receive a trophy stand / Hear the details / Quit' matches with default on 'Hear the details'. Kuluu adds a '~Current Standings~ Team San d'Oria/Bastok/Windurst: ???' block after the greeting that the reference omits. needs-fix. The gap 'combine same-type race trophies into one display' is not reachable with Talk or startEvent and stays open.",
-   "reason_class": "needs-fix"
+   "reason_class": "needs-fix",
+   "identity": "november"
   },
   {
    "family": "activities",

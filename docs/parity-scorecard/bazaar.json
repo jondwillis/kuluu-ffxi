@@ -200,7 +200,8 @@
    "bead": "kuluu-next-tbel.19",
    "reason_class": "needs-fix",
    "evidence": "docs/trial-goldens/bazaar-other-buyer-0x109-w350.json; build/survey-131d-w350/cap/inj25",
-   "reason": "Paired 2026-12-08 survey-131d-w350, three clients, local server seeded from trial. Reference: mode 138 'Wavebuyer bought a fire crystal.'; Kuluu: mode null 'Wavebuyer purchased 1x Fire Crystal.'. Text and chat mode differ; Kuluu wording is not the reference message string, so needs-fix."
+   "reason": "Paired 2026-12-08 survey-131d-w350, three clients, local server seeded from trial. Reference: mode 138 'Wavebuyer bought a fire crystal.'; Kuluu: mode null 'Wavebuyer purchased 1x Fire Crystal.'. Text and chat mode differ; Kuluu wording is not the reference message string, so needs-fix.",
+   "identity_pending": "kuluu-next-tbel.19"
   },
   {
    "family": "bazaar",
@@ -208,7 +209,8 @@
    "status": "matched",
    "bead": "kuluu-next-tbel.20",
    "evidence": "docs/trial-goldens/bazaar-last-unit-other-buyer-w352.json; build/survey-131d-w352/cap/r2buy_kuluu.png, r3buy_ref.png",
-   "reason": "Paired 2026-12-08 survey-131d-w352 with a 1-unit ware and real purchases. Reference and Kuluu viewers both leave the wares list and return to the Check window. An injected 0x109 alone removes no row on either client."
+   "reason": "Paired 2026-12-08 survey-131d-w352 with a 1-unit ware and real purchases. Reference and Kuluu viewers both leave the wares list and return to the Check window. An injected 0x109 alone removes no row on either client.",
+   "identity_pending": "kuluu-next-tbel.20"
   },
   {
    "family": "bazaar",
@@ -217,7 +219,8 @@
    "bead": "kuluu-next-tbel.20",
    "reason_class": "needs-fix",
    "evidence": "docs/trial-goldens/bazaar-last-unit-other-buyer-w352.json; build/survey-131d-w352/cap/r2buy_kuluu.png, r3buy_ref.png",
-   "reason": "Reference viewer prints mode 121 \"Bazaark's bazaar was closed midway through your transaction.\" then mode 138 the sale line. Kuluu viewer prints only the sale line."
+   "reason": "Reference viewer prints mode 121 \"Bazaark's bazaar was closed midway through your transaction.\" then mode 138 the sale line. Kuluu viewer prints only the sale line.",
+   "identity_pending": "kuluu-next-tbel.20"
   },
   {
    "family": "bazaar",
@@ -225,7 +228,8 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.72.19",
    "evidence": "docs/trial-goldens/bazaar-sale-seller-in-set-prices-w373.json; build/survey-131d-w373/cap/v_sellers_ref.png, v_sellers_kuluu.png (local slot 2, ref baseline, Kuluu main 7eb30db97, 2026-12-08)",
-   "reason": "Reference and Kuluu sellers both sat on Set Prices (c2s 0x10B closes the bazaar). The buyer confirmed 1 Fire Crystal at 50 G. Server stock and gil stayed unchanged on both, neither seller log gained a sale line, and the buyer returned to Check without a chat line. A control sale to an idle Kuluu seller did go through, but no idle reference sale completed after the sellers re-entered Set Prices, so the idle control is Kuluu only."
+   "reason": "Reference and Kuluu sellers both sat on Set Prices (c2s 0x10B closes the bazaar). The buyer confirmed 1 Fire Crystal at 50 G. Server stock and gil stayed unchanged on both, neither seller log gained a sale line, and the buyer returned to Check without a chat line. A control sale to an idle Kuluu seller did go through, but no idle reference sale completed after the sellers re-entered Set Prices, so the idle control is Kuluu only.",
+   "identity_pending": "kuluu-next-f6s0.72.19"
   },
   {
    "family": "bazaar",
@@ -233,7 +237,8 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.72.19",
    "evidence": "docs/trial-goldens/bazaar-sale-seller-zoning-w373.json; build/survey-131d-w373/cap/z_arrived_ref.png, z_arrived_kuluu.png (local slot 2, 2026-12-08)",
-   "reason": "Seller ran !zone 230 and the buyer confirmed about 0.5 s later. Both sellers arrived in zone 230, server stock and gil stayed unchanged and no sale line printed. The buyer saw 'The purchase failed.' in the reference run and a silent list close in the Kuluu run; that is a timing race on the same buyer client, not a seller difference. A seller that returns to the zone shows 'Nothing for sale.' to a buyer until it reopens its bazaar; that reopen path was not paired."
+   "reason": "Seller ran !zone 230 and the buyer confirmed about 0.5 s later. Both sellers arrived in zone 230, server stock and gil stayed unchanged and no sale line printed. The buyer saw 'The purchase failed.' in the reference run and a silent list close in the Kuluu run; that is a timing race on the same buyer client, not a seller difference. A seller that returns to the zone shows 'Nothing for sale.' to a buyer until it reopens its bazaar; that reopen path was not paired.",
+   "identity_pending": "kuluu-next-f6s0.72.19"
   },
   {
    "family": "bazaar",
@@ -242,7 +247,8 @@
    "bead": "kuluu-next-tbel.21",
    "reason_class": "needs-fix",
    "evidence": "docs/trial-goldens/bazaar-sale-seller-in-set-prices-w373.json (note); build/survey-131d-w373/cap/ (seller chat read with pair_drive state chat, 2026-12-08)",
-   "reason": "Over 6 browse-and-leave cycles per seller, the reference seller log printed 'Trialuk leaves your bazaar.' (mode 121) after each begins-to-browse line. The Kuluu seller log printed the begins-to-browse line each time and never the leaves line."
+   "reason": "Over 6 browse-and-leave cycles per seller, the reference seller log printed 'Trialuk leaves your bazaar.' (mode 121) after each begins-to-browse line. The Kuluu seller log printed the begins-to-browse line each time and never the leaves line.",
+   "identity_pending": "kuluu-next-tbel.21"
   }
  ]
 }

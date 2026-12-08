@@ -7,7 +7,7 @@ SCORECARD = runpy.run_path(str(Path(__file__).with_name('parity_scorecard.py')))
 
 
 def row(**extra):
-    return {'family': 'f', 'scenario': 's', 'status': 'matched', 'evidence': 'e', **extra}
+    return {'family': 'f', 'scenario': 's', 'status': 'matched', 'evidence': 'e', 'identity_pending': 'b', **extra}
 
 
 class IdentityTests(unittest.TestCase):
@@ -15,6 +15,12 @@ class IdentityTests(unittest.TestCase):
         doc = {'identities': {'november': {}}, 'rows': [row(identity='november'), row()]}
         self.assertEqual(SCORECARD['identity_mix'](doc), {'november': 1, 'unrecorded': 1})
         self.assertEqual(SCORECARD['validate'](doc), [])
+
+    def test_a_row_needs_an_identity_or_a_named_retrial(self):
+        doc = {'identities': {'november': {}}, 'rows': [row(identity_pending=None), row(identity='november')]}
+        errors = SCORECARD['validate'](doc)
+        self.assertEqual(len(errors), 1)
+        self.assertIn('no evidence identity', errors[0])
 
     def test_an_identity_must_be_declared(self):
         doc = {'identities': {'november': {}}, 'rows': [row(identity='december')]}

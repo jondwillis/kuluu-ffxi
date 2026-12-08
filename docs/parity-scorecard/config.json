@@ -812,7 +812,8 @@
    "status": "matched",
    "bead": "kuluu-next-1yjl.20",
    "evidence": "docs/two-client-social-paired-observations-20261201b.json: ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline, no addons/texture/font pack; Kuluu exe commit 22d821991c9d062eb7188c25bffe0327b5cc8cff (main HEAD 26f26aca differs), minimal-ui 30 FPS, menu-profile baseline; host JonathaMini8044; 2026-12-01; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16) zone 230; scenario: two-client Say lines with Say ON then Hold on the receiver, both directions",
-   "reason": "Both clients show the line under ON and Hold and cycle the chooser in the same order."
+   "reason": "Both clients show the line under ON and Hold and cycle the chooser in the same order.",
+   "identity": "november"
   },
   {
    "family": "config",
@@ -820,7 +821,8 @@
    "status": "matched",
    "bead": "kuluu-next-1yjl.20",
    "evidence": "docs/two-client-social-paired-observations-20261201b.json: ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 FFXiMain.dll d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb, --reference-profile baseline, no addons/texture/font pack; Kuluu exe commit 22d821991c9d062eb7188c25bffe0327b5cc8cff (main HEAD 26f26aca differs), minimal-ui 30 FPS, menu-profile baseline; host JonathaMini8044; 2026-12-01; accounts sv4ref1114/sv4nat1114 chars Surveyfour(15)/Surveyfoun(16) zone 230; scenario: two-client Say lines with Say ON then Hold on the receiver, both directions",
-   "reason": "Both clients cycle the chooser in the same order. Say non-suppression is not scored: chat_log is the pre-filter hook buffer and the reference log window is not drawn, so a reference line could not be confirmed as shown."
+   "reason": "Both clients cycle the chooser in the same order. Say non-suppression is not scored: chat_log is the pre-filter hook buffer and the reference log window is not drawn, so a reference line could not be confirmed as shown.",
+   "identity": "november"
   },
   {
    "family": "config",
