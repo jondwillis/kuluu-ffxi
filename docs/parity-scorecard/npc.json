@@ -3345,6 +3345,35 @@
    "scenario": "Event actor motion tag set (event opcode 0xAE subs 3 and 4): Arrapago Reef event 13",
    "evidence": "docs/event-opcode-witness-paired-survey-131d-w362-20261208.json; ref pin 4cb22de1 baseline; Kuluu main 1f6c6ceab baseline menus; local lock server slot 0 (synthetic provider, not LSB-produced behaviour); survey-131d-w362 2026-12-08",
    "reason": "Reference actor 638 reads motion_tag mou4, kut4 at +16 s, mou4 at +63 s, kut4 at +84 s, mou4 at +85 s. Kuluu does not model the motion tag (reference-only observation)."
+  },
+  {
+   "family": "npc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.26",
+   "identity": "november",
+   "scenario": "Event actor word +0x20C set and cleared (event opcode 0xAE subs 7 and 8): Empyreal Paradox event 100",
+   "evidence": "docs/event-opcode-witness-paired-survey-131d-w452-20261208.json; ref pin 4cb22de1 baseline; Kuluu target/debug/kuluu on main f4e85855c baseline menus; local lock server slot 2 (synthetic provider baseline database, not LSB-produced behaviour); lldb read-only hardware watchpoints on the reference; survey-131d-w452 2026-12-08",
+   "reason": "Reference (lldb watch, two runs): sub 7 writes 'evc1' to +0x20C on the own actor and slot 27, sub 8 clears both in the same VM tick, and the event-end writer stores 0 again. Its readers (0x100A4ED0) only ever read 0, and no read falls between sub 7 and sub 8. Kuluu holds no such word, so its value is 0 throughout: the observable state is the same at every frame."
+  },
+  {
+   "family": "npc",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.27",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "scenario": "Event script continues after event opcode 0xAE sub 8 and the cutscene ends: Empyreal Paradox event 100",
+   "evidence": "docs/event-opcode-witness-paired-survey-131d-w452-20261208.json; ref pin 4cb22de1 baseline; Kuluu target/debug/kuluu on main f4e85855c baseline menus; local lock server slot 2 (synthetic provider baseline database, not LSB-produced behaviour); lldb read-only hardware watchpoints on the reference; survey-131d-w452 2026-12-08; golden docs/trial-goldens/npc-event-ae-sub8-z290-ev100-end-w452.json",
+   "reason": "Reference runs both 0xAE sub 8 (offsets 214 and 220, 6 bytes each) and the event ends: player status 0 at +83 s. Kuluu steps sub 8 by 10, runs operand bytes from 224, runs past the end of the 945-byte program (exec_pointer 8220) and parks for good: status stays 4 and the player is pinned until the process is killed."
+  },
+  {
+   "family": "npc",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.25",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "scenario": "Event actor rotation by axis (event opcode 0xD8): Upper Jeuno event 10235",
+   "evidence": "docs/event-opcode-witness-paired-survey-131d-w364-20261208.json; ref pin 4cb22de1 baseline; Kuluu main c3272d785 baseline menus; local lock server slot 0 (--from trial, not LSB-produced behaviour); survey-131d-w364 2026-12-08 (row added by survey-131d-w452: the w364 commit 5b2c4f1d3 linked it from the gap but did not write it)",
+   "reason": "Reference slot 260 (server id 0x10f4104, model 2477) turns by operand/4096 of a turn per axis x, y, z: inputs (1,1024,1) give rotation [0.0015, 1.5707, 0.0015]. Kuluu echoes the same inputs but holds no actor rotation state. Model 2477 is blank in both clients, so frames do not show the turn."
   }
  ]
 }

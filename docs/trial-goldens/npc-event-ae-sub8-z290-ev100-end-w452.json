@@ -1,0 +1,14 @@
+{
+ "name": "npc-event-ae-sub8-z290-ev100-end-w452",
+ "specs": [
+  "player.status"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "reference zone 290 after !cs 100 (+83 s): event ended, status 0; Kuluu stays 4 (event VM ran past end at 8220 after 0xAE sub 8 width 10)",
+ "recorded_at": 1796766057,
+ "ref": {
+  "player.status": 0
+ },
+ "ref_missing": []
+}
