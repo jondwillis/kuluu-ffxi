@@ -163,7 +163,7 @@
    "scenario": "Interaction pair: menu key while engaged opens the full Commands list with Equipment",
    "status": "different",
    "bead": "kuluu-next-f6s0.72.26",
-   "evidence": "Local slot 1 (synthetic provider), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w369 2026-12-08; one run per side. docs/interaction-pairs-paired-observations-survey-131d-w369-20261208.json block engaged_menu; frames build/survey-131d-w369/cap/e3_ref.png, e4_kuluu.png (scratch)",
+   "evidence": "Local slot 1 (synthetic provider), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w369 2026-12-08; one run per side. docs/interaction-pairs-paired-observations-survey-131d-w369-20261208.json block engaged_menu; frames build/survey-131d-w369/cap/e3_ref.png, e4_kuluu.png (scratch). Re-trial survey-131d-w376 2026-12-08 (scripted, Valkurm Dunes, model mob, Attack through the menu on both): the difference reproduced. docs/interaction-pairs-paired-observations-survey-131d-w376-20261208.json block engaged_menu; golden docs/trial-goldens/engaged-menu-key-commands-w376.json",
    "identity": "november",
    "reason": "Engaged on both (status 1). Reference opens the Commands list with Equipment beside the engaged list; Kuluu shows only the engaged list, so Equipment and Config are unreachable while engaged. Defect kuluu-next-f6s0.72.26.",
    "reason_class": "needs-fix"

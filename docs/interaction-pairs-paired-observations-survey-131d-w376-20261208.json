@@ -1,0 +1,22 @@
+{
+ "bead": "kuluu-next-f6s0.72.16",
+ "actor": "survey-131d-w376",
+ "date": "2026-12-08",
+ "setup": "Local LSB slot 1 (synthetic provider, MacBookPro.lan), Valkurm Dunes zone 103, pair Surveythrr (reference, pin 4cb22de1 baseline, game 30261102_0) and Surveythrn (Kuluu baseline profile target/debug/kuluu), both WHM99, one run per side with pair_drive script and key-drive/control captures. Mob from synmob --zone 103 --model 1358 (a --race look made Kuluu treat the mob as a non-attackable target: Enter opened nothing).",
+ "engaged_menu": {
+  "result": "different",
+  "steps": "Tab to the Synmob on Kuluu, Enter opens the Attack list, Enter sends Attack; reference: Enter, Enter. Both reach status 1 with the engaged list at the bottom left (Switch Target, Magic, Abilities, Trust, Items, Disengage, Check). Then the menu key.",
+  "reference": "Menu key opens the full Commands list at the right (Status, Equipment ... Map) with the engaged list kept; Escape closes only the Commands list and leaves the engaged list.",
+  "kuluu": "Menu key and numpad minus leave only the engaged list (menu_stack Commands row 0 'Switch Target', length 7, help 'Select a target to auto-attack.'). No full Commands list, so Equipment and Config are unreachable.",
+  "golden": "docs/trial-goldens/engaged-menu-key-commands-w376.json (player.status 1 on both; the menu difference is in the frames)",
+  "frames": "build/survey-131d-w376/cap/b1_menu_ref.png, b1_menu_kuluu.png (scratch)",
+  "side_observation": "Engaging Kuluu with a typed '/attack <t>' (no menu) shows no engaged list, and the menu key then opens the full Commands list (1/2, 24 rows). Only the Attack-menu path hides it. The reference typed-attack path was not paired.",
+  "bead": "kuluu-next-f6s0.72.26"
+ },
+ "cast_with_equipment_menu": {
+  "result": "not scored",
+  "note": "Both clients open the Equipment menu during Casting Time and the cast completes with no interrupt on both (Stoneskin cast and effect lines, gauge 32 to 90 percent while the menu is open). The swap itself was not paired. The two characters differ in inventory and in remembered menu cursors (the reference Commands, slot grid and Storage Options rows persist between runs), and the Kuluu item list for a slot stayed empty when the item was job-restricted (Bronze Cap, WHM) while the reference list showed it. Timed runs ended with the cast before the Enter. A repeat needs an item both characters own and can equip, and a fixed cursor start.",
+  "frames": "build/survey-131d-w376/cap/c1_equip_*.png, c8_after_*.png (scratch)"
+ },
+ "config_while_engaged": "Not paired: Kuluu opens no Commands list while engaged by the menu path, so Config is unreachable (see engaged_menu)."
+}
