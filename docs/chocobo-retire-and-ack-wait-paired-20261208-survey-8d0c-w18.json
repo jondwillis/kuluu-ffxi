@@ -1,0 +1,39 @@
+{
+ "bead": "kuluu-next-f6s0.27.7.9",
+ "also": "kuluu-next-qrjv",
+ "worker": "survey-8d0c-w18",
+ "date": "2026-12-08",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, --reference-root reference/xi-on-anything, 1280x720, control port 54480, app pid 26212",
+  "kuluu": "target/debug/kuluu from run-client.py (main 58db77eb plus other sessions' uncommitted work), baseline menu profile, 15 FPS cap, key-drive 54481, agent socket, pid 26299",
+  "server": "local lock slot 0 (synthetic provider, baseline restore, stock scripts; the delay below is a Lua wrapper loaded by !exec on this slot only). Chars Surveythrr 13 (reference) and Surveythrn 14 (Kuluu), zone 230, Hantileon id 17719570 index 274.",
+  "host_load": "load average 7 at start, 19 to 22 for the whole run (other workers held 2 to 3 pairs). Map server SQL warnings of 100 to 200 ms were routine.",
+  "scratch": "build/survey-8d0c-w18 (ignored)"
+ },
+ "fixture": "!additem 2312 on both and !gotoid 17719570. Kuluu egg trade by agent npc_trade offer [[13,1]], tend prompt Enter twice. The reference egg trade through scripts/reference_trade.py did not open an event twice (slot 15 picked a Warp ring, slot 16 returned without an event), so the reference row was copied from the Kuluu row by INSERT through a temporary table with charid 13. Both rows then UPDATE created minus 30 days (stage 1 to 4 on the first talk). Personality 0 on both.",
+ "part1_retire_11273": {
+  "stage": "4 (ADULT_1, day 30) on both. Catch-up on the first talk rewrote stage 1 to 4 on both rows.",
+  "unnamed": "Trainer rows scrolled Down x9 then Up: 'User work print (debug).', 'Retire your chocobo.', 'Nothing.' on both, cursor on Retire. Enter: 'You cannot retire a chocobo that has not been named.' on both; menu returns on row 1.",
+  "naming_via_trainer_menu": "Name your chocobo row (4th). Intro line 'The time has come to name your chocobo! I wonder what kind of name you will choose...', first-name category list (1-letter first), 1-letter list G/I/Q, last-name category list, 'Is this name okay?' rows 'G G? Yes!' / 'On second thought...' (cursor on the second row) on both. After Yes the reference prints 'Your chocobo seems to like its new name!' and Kuluu prints 'Your chocobo should grow accustomed to its name in no time.' (different line, same server row and personality).",
+  "retire_named": "'Are you sure you want to retire G?' (Kuluu: 'retire ?'); 'Retire G?' / 'Retire ?' rows Yes. and Not yet! with cursor on Not yet!; 'Once you retire G, you will become unable to meet it whenever you want. You have no qualms with this?' (Kuluu: 'Once you retire , ...'); 'Really retire your chocobo?' rows 'Yes, really!' and 'No, I've changed my mind!' with cursor on the second row. Yes then Yes, really! taken on both.",
+  "accept": "'Understood. Then the chocobo will be transferred to one of the Vana'diel Chocobo Society's stables. Now is the time to say your goodbyes.' then a scene (reference white fade then stable loft; Kuluu goodbye scene with chocobo and rider) then 'Parting with your chocobo is difficult, is it not? But have no fear...you can see it again. Keep your chin up.' then 'G will come to you whenever you call.' (Kuluu: ' will come to you whenever you call.') then Obtained: VCS registration card and Obtained: Yellow VCS plaque on both.",
+  "db_readback": "After the event ended char_chocobos had no row for chars 13 and 14 (both deleted), both gained item 309 (VCS registration card), char_vars [ChocoboRaising]Handkerchief 4 on both. The server log line 'Deleting Raising Chocobo' appears for the reference char.",
+  "verdict": "Row presence, order, cursor defaults, both prompts, option rows, accept chain and server outcome equal. Kuluu prints an empty chocobo name in four lines (name slot, kuluu-next-f6s0.27.7.13, unchanged since w331). New difference: the naming accepted line differs (reference 'seems to like its new name', Kuluu 'should grow accustomed to its name in no time') when naming from the trainer menu at stage 4; earlier first-time naming at the report matched on both."
+ },
+ "part2_slow_ack": {
+  "method": "Lua wrapper xi.chocoboRaising.onEventUpdateVCSTrainer (loaded by !exec dofile of a file in the synthetic packet mount) busy-waits w18delay seconds before every event 823 update, for either char, and logs begin and end. w18delay was set by !exec between runs. The server replies to the client's 0x05B update only after the delay, so the s2c EVENTUCOFF reply is late by w18delay. Kuluu op 0x43 (SENDTAG) waits for that reply; its grace is TAG_ACK_GRACE, 5 s of wall clock.",
+  "reference_delay_8s": "Catch-up from created minus 30 days, delay 8 s on every update. The server log shows eight delayed updates, each begin to end 7 to 8 s: csid 823 options 244, 208, 504 (Skip confirm), 246, 504, 246, 504, 246. The reference never cancelled; each reply arrived after the delay (s2c tap: bursts of 0x5C and 0x52 packets arriving about 8 s after each request; no gap longer than the delay) and the scene advanced to the next menu or black scene each time. The path ended at the trainer menu after the last Skip and the fade to the stable scene. The reference waited at every step, including option 504 (the Skip confirm that stalled in w6 and w15).",
+  "kuluu_delay_8s": "Same catch-up path, delay 8 s. The first update (option 244, delayed 02:28:09 to 02:28:17) ended with chat 'Cutscene error: event 823 in zone 230 stalled at 0x43 (offset 12879, server did not answer); cancelled.' and the client returned to the world; the server ran the cancel end (Setting Raising Chocobo Info) right after. Stage 4 was already written by the talk.",
+  "kuluu_delay_3s": "Second visit ('What brings you here today?'), delay 3 s. Updates option 208 (about 2 s) and 248 (3.0 s, begin 02:30:11.3) ran; the client then printed the same Cutscene error at offset 2218 and the server ran the cancel end 12 ms after the 3 s delay ended. The server began update 248 about 2 s after the client's request left (load 21), so the client's wait for the ack was about 5 s: the 5 s wall-clock grace counts the whole path, not only the server's own processing.",
+  "kuluu_delay_0": "Second visits and the retire flow with delay 0 ran to the end on the same build at load 19 to 22 (no stall), so the cancel follows slowness, not a fixed defect in the path.",
+  "answer": "The reference waits for a slow server ack (8 s on eight consecutive updates, no cancel). Kuluu cancels the event after 5 s of wall clock with a Cutscene error. The earlier stalls on a loaded host (w6, w15) fit the same cause: a late reply under host load crosses TAG_ACK_GRACE.",
+  "reference_opcode_note": "The reference side was observed at the network level (server delay, s2c tap, scene advance), not by VM opcode. The same updates stall at 0x43 on Kuluu, offsets 12879 (first update) and 2218.",
+  "not_measured": "No Kuluu c2s send time (the client logs no event sends at the default level), so the exact seconds between the 0x05B send and the cancel are inferred from the 3 s and 8 s runs; no reference wait longer than 8 s; no c2s tap on the reference."
+ },
+ "other": [
+  "scripts/reference_trade.py row numbers: the Trade list row for a bag item equals its DB slot (slot 15 Warp ring, slot 16 egg); it did not open an event for the egg on the first attempt after a Warp ring pick. Kuluu agent npc_trade worked at once.",
+  "run-reference.py printed 'this launch needs host WindowServer access' in the sandbox yet the client started (pid 26212); the second launcher waited for capacity and was ended by its PID 26888.",
+  "Reference trainer menu shows a 'User work print (debug).' row above Retire; Kuluu shows the same row (matched)."
+ ],
+ "cleanup": "Delay set to 0. Clients stopped by recorded PID after /shutdown attempts. Local slot 0 released (database removed), account leases, reference-port 54480, keydrive 54481 and host reservation released."
+}
