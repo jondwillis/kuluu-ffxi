@@ -2405,6 +2405,62 @@
     "provider": "client-local",
     "staging": "Set Window 2 Max 15, Min 3; Reactive OFF on both (read config.log2_reactive on Kuluu); send 6 '!pos' lines; frame Window 2 height after idle and compare with the Max rows. Known: reference holds 0.34 of screen height. Restore ON."
    }
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.23",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Misc. 3: Target Expressions ON/OFF on the area spell cursor: actors inside the radius pulse",
+   "basis": "Residual of 'Config > Misc. 3: Target Expressions ON/OFF changes target marker presentation' after its sub-target pulse was paired (survey-485f-w37 2026-12-02); its state names the area cursor as not observed.",
+   "existing_row": null,
+   "residual_of": "config: Config > Misc. 3: Target Expressions ON/OFF changes target marker presentation",
+   "reachability": "Client-local. Static triage survey-e1c4-xb (pin 4cb22de, game 30261102_0): with option 0x99 bit 7 clear (ON) the area cursor pulses every actor within the spell radius (cap 40) and 8 vertically; OFF stops it. Needs an area spell on a job with one (for example Diaga or Curaga on WHM) and a group of actors.",
+   "state": "open: census audit survey-131d-w413 2026-12-08 filed this branch; no client has observed the area cursor under either setting.",
+   "evidence": "Parent gap state and static_triage_2026_12_01 history field; kuluu-next-vxne.23.",
+   "triage": {
+    "fixture_group": "solo-gm-targeting",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes: any group of mobs or party members",
+    "staging": "Target Expressions ON, then OFF; select an area spell, hold the area cursor over a group with one actor beyond the radius; same camera in both clients."
+   }
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.55",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Mouse/Cam.: Screen Edge Panning in first-person view and the rendered turn direction",
+   "basis": "Residual of 'Screen Edge Panning eye-unit pitch rates and focus-return resume' (scored survey-67d9-p56 2026-12-05); its state names first-person routing and visual turn direction as unpaired.",
+   "existing_row": null,
+   "residual_of": "config: Screen Edge Panning eye-unit pitch rates and focus-return resume",
+   "reachability": "Client-local; injected pointer motion at the window edges with the camera in first-person view, as in kuluu-next-vxne.33.",
+   "state": "open: census audit survey-131d-w413 2026-12-08 filed this branch from the parent state.",
+   "evidence": "Parent gap state.",
+   "triage": {
+    "fixture_group": "mouse-pointer",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes"
+   }
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.55",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Commands menu cursor page and row after a zone change",
+   "basis": "Residual of 'Screen Edge Panning eye-unit pitch rates and focus-return resume' (scored survey-67d9-p56 2026-12-05): Kuluu keeps the last Commands page and row across zoning; a reference note says Missions. The matched row 'root-menu: Commands cursor memory across close, reopen and page change' does not cross a zone.",
+   "existing_row": "root-menu: Commands cursor memory across close, reopen and page change",
+   "residual_of": "config: Screen Edge Panning eye-unit pitch rates and focus-return resume",
+   "reachability": "Client-local; any character next to a zone line, or a GM !zone.",
+   "state": "open: census audit survey-131d-w413 2026-12-08 filed this branch from the parent state; neither client has a recorded reopen after zoning.",
+   "evidence": "Parent gap state.",
+   "triage": {
+    "fixture_group": "solo-gm-menus",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes",
+    "staging": "Open Commands, move to page 2 row 3, close, zone, reopen; read menu_stack in both clients."
+   }
   }
  ]
 }

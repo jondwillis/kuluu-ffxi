@@ -155,4 +155,5 @@ Status on 2026-12-08 (also in `coverage_units.discovery_audit.completion_steps` 
 - Done: steps 1, 2 and 5. Every surface records its build and method. Every candidate has a disposition. The two-direction reconciliation is recorded in the audit.
 - Remaining, step 3: the open census gaps and the unpaired branches that scored gap states name.
 - Remaining, step 4: retail-only gaps need retail captures. Historical captures need current-build replay.
-- Remaining, step 6: 79 audit candidates stay `gap` until their linked gaps score with no unpaired branch.
+- Remaining, step 6: 73 audit candidates stay `gap`. 50 of them link only resolved gaps and need a re-read.
+- `python3 scripts/census_audit_gates.py` measures steps 3, 4 and 6 and the layout witnesses. Bead `kuluu-next-f6s0.83` holds the follow-up tasks.
