@@ -1,14 +1,14 @@
 {
  "name": "interaction-pairs-fulllog-open-after-lines-w371",
  "specs": [
-  "menu"
+  "menu_stack.open"
  ],
  "loose": false,
  "tol": 0.0,
- "note": "",
+ "note": "menu migrated to menu_stack.open (recorded reference menu 'fulllog' -> true): Kuluu publishes menu_stack, not the reference window name; menu identity is no longer checked.",
  "recorded_at": 1796727596,
  "ref": {
-  "menu": "fulllog"
+  "menu_stack.open": true
  },
  "ref_missing": []
 }

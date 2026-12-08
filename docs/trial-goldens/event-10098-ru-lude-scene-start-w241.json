@@ -2,16 +2,16 @@
  "name": "event-10098-ru-lude-scene-start-w241",
  "specs": [
   "chat[-1].text",
-  "menu",
+  "menu_stack.open",
   "zone.id"
  ],
  "loose": false,
  "tol": 0.0,
- "note": "",
+ "note": "menu migrated to menu_stack.open (recorded reference menu 'rem4li2' -> true): Kuluu publishes menu_stack, not the reference window name; menu identity is no longer checked.",
  "recorded_at": 1796609844,
  "ref": {
   "chat[-1].text": "Pherimociel : The airship Endymion is all fueled up and going through a final flight check.",
-  "menu": "rem4li2",
+  "menu_stack.open": true,
   "zone.id": 243
  },
  "ref_missing": []

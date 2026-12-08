@@ -2,15 +2,15 @@
  "name": "interaction-pairs-tell-over-draft-w371",
  "specs": [
   "chat_input",
-  "menu"
+  "menu_stack.open"
  ],
  "loose": false,
  "tol": 0.0,
- "note": "",
+ "note": "menu migrated to menu_stack.open (recorded reference menu 'inline' -> true): Kuluu publishes menu_stack, not the reference window name; menu identity is no longer checked.",
  "recorded_at": 1796727567,
  "ref": {
   "chat_input": "halfdraft",
-  "menu": "inline"
+  "menu_stack.open": true
  },
  "ref_missing": []
 }

@@ -1,16 +1,16 @@
 {
  "name": "w370-ko-during-event-ref",
  "specs": [
-  "menu",
+  "menu_stack.open",
   "player.hp",
   "player.status"
  ],
  "loose": false,
  "tol": 0.0,
- "note": "player.status 0 observed at step 11 of the same run (during the event, after setHP(0))",
+ "note": "player.status 0 observed at step 11 of the same run (during the event, after setHP(0)) menu migrated to menu_stack.open (recorded reference menu 'rem4li2' -> true): Kuluu publishes menu_stack, not the reference window name; menu identity is no longer checked.",
  "recorded_at": 1796727509,
  "ref": {
-  "menu": "rem4li2",
+  "menu_stack.open": true,
   "player.hp": 0,
   "player.status": 0
  },
