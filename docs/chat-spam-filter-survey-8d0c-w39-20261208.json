@@ -1,0 +1,74 @@
+{
+ "worker": "survey-8d0c-w39",
+ "date": "2026-12-07",
+ "beads": {"gap_owner": "kuluu-next-1yjl.20", "patched_reference_check": "kuluu-next-vufv", "kuluu_fix_owner": "kuluu-next-vxne.42"},
+ "gap": "config: Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages",
+ "identities": {
+  "reference": "patched build /Volumes/Kuluu/src/xi-ref-userdir (pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 plus ffxiuser-dir.patch, commit 5c2bf16), exe sha256 0ef1d23f030d4cdaad26ca743da9c1720e8daa27f6eaf8d5fe17cc4da9a49efa, game 30261102_0, baseline profile, 1280x720, control port 54539, run-reference.py --ffxiuser-dir build/survey-8d0c-w39/ffxiuser; log shows '[recomp] ffxiuser -> <folder>'. Account xssv3ref1114, character Surveythrr (13).",
+  "kuluu": "target/debug/kuluu sha256 b5efa4bd6ddae560b0bb38d3354b8d29154b0c043850c4740a6500e23ed92fd6 (built 2026-12-07 20:26; no client-source commit after it on main 05261a9e), run-client.py minimal-ui profile (Reference Minimum, 30 FPS), key-drive 59539. Account xssv3nat1114, character Surveythrn (14). Term lists copied to the isolated profile folder Library/Application Support/kuluu/ffxiuser/.",
+  "server": "ephemeral local server slot 1 on the Mac mini (synthetic_provider.py local 1), ports 57441,57440,57011; both clients entered zone 103 Valkurm Dunes (login gate passed, no zone-in failure).",
+  "host": "JonathaMini8044.lan macOS 15"
+ },
+ "lists": {
+  "prohibited.txt": "kuluuspamprobe (UTF-8, no BOM, LF)",
+  "allowed.txt": "kuluuspamprobe ok (needed: the reference requires allowed.txt as well, as docs/term-filter-paired-observations-20261203.json recorded)"
+ },
+ "method": "Both clients drove with scripts/pair_drive.py. Config > Misc. 4 > Term Filter set through the Config menu on each side (reference option 0xCE read back with reference_readback.py: 2 Display Name Only, 1 On; Kuluu key term_filter read from the key-drive config query: 1 Display Name Only, 0 On). Then four s2c 0x017 fixtures were injected by !inject in each client, 2 s apart, in this order: chat-shout-control, chat-shout-spam-rule-match, chat-tell-control, chat-tell-spam-rule-match. The attr-fe fixtures were not sent (reference SIGBUS, kuluu-next-axig). The Off state was not re-run; kuluu-next-vxne.39 evidence already shows the reference prints all lines when Off.",
+ "cases": [
+  {
+   "id": "dno-shout-control",
+   "input": "shout 'Synthetic control line, not spam.' from Spamsender",
+   "reference": "shown, chat mode 10",
+   "kuluu": "shown, mode 10",
+   "verdict": "matched"
+  },
+  {
+   "id": "dno-shout-flagged",
+   "input": "shout 'kuluuspamprobe synthetic shout line'",
+   "reference": "replaced by mode 10 line 'Spamsender:  ***This message has been deleted.***' (sender first byte reads as pamsender in the log for every line of this fixture)",
+   "kuluu": "shown unchanged, mode 10",
+   "verdict": "different"
+  },
+  {
+   "id": "dno-tell-control",
+   "input": "tell 'Synthetic control line, not spam.'",
+   "reference": "shown, mode 12",
+   "kuluu": "shown, mode 12",
+   "verdict": "matched"
+  },
+  {
+   "id": "dno-tell-flagged",
+   "input": "tell 'kuluuspamprobe synthetic tell line'",
+   "reference": "shown unchanged, mode 12 (kind 3 never reaches the term matcher)",
+   "kuluu": "shown unchanged, mode 12",
+   "verdict": "matched"
+  },
+  {
+   "id": "on-shout-control",
+   "reference": "shown, mode 10",
+   "kuluu": "shown, mode 10",
+   "verdict": "matched"
+  },
+  {
+   "id": "on-shout-flagged",
+   "reference": "dropped: no chat line at all",
+   "kuluu": "shown unchanged, mode 10",
+   "verdict": "different"
+  },
+  {
+   "id": "on-tell-control",
+   "reference": "shown, mode 12",
+   "kuluu": "shown, mode 12",
+   "verdict": "matched"
+  },
+  {
+   "id": "on-tell-flagged",
+   "reference": "shown unchanged, mode 12",
+   "kuluu": "shown unchanged, mode 12",
+   "verdict": "matched"
+  }
+ ],
+ "conclusion": "The Config > Chat Filters Tell spam and Shout/Yell spam rows only travel as chatfilters_2 bits (rows already matched). The suppression the census gap names is the Term Filter: the reference drops (On) or replaces (Display Name Only) a shout whose text holds a prohibited.txt term and never filters tell. Kuluu reads prohibited.txt bytes only and shows every line. Owner kuluu-next-vxne.42. Yell (kind 0x1A) and assist (0x22/0x23) lines were not injected.",
+ "frames": "build/survey-8d0c-w39/shots/dno_ref.png, dno_kuluu.png, on_ref.png, on_kuluu.png (ignored scratch)",
+ "restoration": "No fixture rows were changed on the server. Local slot 1 is released and its database discarded. The reference Config Term Filter and the Kuluu isolated profile were left at On and are discarded with the launch directories."
+}

@@ -3093,6 +3093,44 @@
    "bead": "kuluu-next-vxne.26",
    "evidence": "docs/damage-display-pc-vs-pc-effects-survey-131d-w226-20261206.json (survey-131d-w226; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu target/debug/kuluu minimal-ui; local LSB slot 0, headless third PC, !synpvp 0x028 actions are synthetic provider)",
    "reason": "With the four PC-vs-PC relation rows ON on both clients, every hit and miss line and every popup (own-victim and other-victim) is unchanged in party states A, D and E; the rows gate neither popups nor lines. Kuluu removes the hit spark on the toggled relations. The other-victim number gap is ts5s and the line-channel split is unchanged."
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters spam candidates: with Term Filter Display Name Only, an injected shout that holds a listed term prints 'Name :  ***This message has been deleted.***'",
+   "status": "different",
+   "bead": "kuluu-next-vxne.42",
+   "evidence": "docs/chat-spam-filter-survey-8d0c-w39-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0, Kuluu target/debug/kuluu sha256 b5efa4bd minimal-ui, local server slot 1, Valkurm Dunes, 2026-12-07",
+   "identity": "november",
+   "reason": "Reference replaced the flagged shout (mode 10); Kuluu showed it unchanged. Owner kuluu-next-vxne.42.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters spam candidates: with Term Filter On, an injected shout that holds a listed term is dropped",
+   "status": "different",
+   "bead": "kuluu-next-vxne.42",
+   "evidence": "docs/chat-spam-filter-survey-8d0c-w39-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0, Kuluu target/debug/kuluu sha256 b5efa4bd minimal-ui, local server slot 1, Valkurm Dunes, 2026-12-07",
+   "identity": "november",
+   "reason": "Reference printed no line for the flagged shout; Kuluu showed it. Owner kuluu-next-vxne.42.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters spam candidates: an injected tell that holds a listed term prints unchanged with Term Filter On and Display Name Only",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/chat-spam-filter-survey-8d0c-w39-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0, Kuluu target/debug/kuluu sha256 b5efa4bd minimal-ui, local server slot 1, Valkurm Dunes, 2026-12-07",
+   "identity": "november",
+   "reason": "Reference and Kuluu both printed the flagged tell (mode 12) under both states; kind 3 never reaches the term matcher."
+  },
+  {
+   "family": "config",
+   "scenario": "Chat Filters spam candidates: an injected ordinary shout and tell print unchanged with Term Filter On and Display Name Only",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/chat-spam-filter-survey-8d0c-w39-20261208.json; ref patched build 5c2bf16 exe 0ef1d23f baseline profile pin 4cb22de game 30261102_0, Kuluu target/debug/kuluu sha256 b5efa4bd minimal-ui, local server slot 1, Valkurm Dunes, 2026-12-07",
+   "identity": "november",
+   "reason": "Reference and Kuluu both printed the control shout (mode 10) and control tell (mode 12) under both states."
   }
  ]
 }
