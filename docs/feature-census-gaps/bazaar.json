@@ -62,9 +62,9 @@
    "basis": "When a different player buys from the bazaar being browsed, the reference prints '<name> bought <item> x<n>.' and lowers the row count or removes the row. Packets: s2c 0x109.",
    "reachability": "Three characters: one seller with an open bazaar and two buyers browsing it.",
    "scorecard_rows": [
-    "Bazaar: seller sees the other-buyer sale notice (s2c 0x109) in chat",
-    "Other buyer takes the last unit of a ware while this buyer views wares: the wares list closes and returns to Check",
-    "Other buyer takes the last unit: closed-midway notice before the sale line"
+    "bazaar: Bazaar: seller sees the other-buyer sale notice (s2c 0x109) in chat",
+    "bazaar: Other buyer takes the last unit of a ware while this buyer views wares: the wares list closes and returns to Check",
+    "bazaar: Other buyer takes the last unit: closed-midway notice before the sale line"
    ],
    "related_rows": [
     "bazaar: Browse another player's Bazaar via Check > View Wares"
