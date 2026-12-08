@@ -1,0 +1,25 @@
+{
+ "bead": "kuluu-next-powd",
+ "worker": "survey-8d0c-w22",
+ "date": "2026-12-08",
+ "result": "blocked before any reading: the Kuluu client never left the launcher on a fresh local slot (twice)",
+ "identity": {
+  "kuluu": "target/debug/kuluu from run-client.py, baseline menu profile, agent socket, key-drive 54501",
+  "server": "local lock slot 1 (stock scripts), ports 57441,57440,57011,57012, leased pair jwref1102/jwnat1102, Kuluu char Shadenative charid 8",
+  "reference": "not launched",
+  "fixture_done": "UPDATE chars pos_zone=230 for charids 7,8; INSERT char_inventory slot 17 item 2312 for charid 8. Nothing else"
+ },
+ "attempts": [
+  {"launch": 1, "when": "02:23 UTC, 98 s after slot start, host load about 20", "result": "lobby ok, handoff ok, client sent 0x00A twice, map logged 'ignored, no session or pending session' and created the pending session 42 ms later; client logged 'zone-in flood ended without a self-position seed' and 'bootstrap completed without a self position seed', stayed at app_phase launcher, pending session expired after 64 s"},
+  {"launch": 2, "when": "02:25 UTC, same slot, after a 90 s wait", "result": "identical: 0x00A ignored x2, pending session created 2 ms later, no CHAR_PC, app_phase launcher, session expired"}
+ ],
+ "diagnosis": "Matches open bug kuluu-next-pw0f (Kuluu zone-in never retries 0x00A when the map has no pending session yet). Not a zone 121 stall and not a !zone failure: the client never reached world. Per the worker brief the run stopped after the one allowed relaunch.",
+ "not_reached": [
+  "pair_state clock_hold readback live check (reference or Kuluu): still unchecked",
+  "event 823 flag/scene-clock readings and Kuluu clock_hold",
+  "two-hour frame pair (hours about 6 and 18)"
+ ],
+ "scoring": "No census gap or scorecard row changed. kuluu-next-powd stays open and unclaimed. No needs-fix child filed.",
+ "next": "Retry after kuluu-next-pw0f lands, or on a host with lower load, or relaunch the Kuluu client until it reaches zone (the race is probabilistic; two of two failed here). Fixture for the retry is in docs/chocobo-raising-retrial-paired-20261207-survey-8d0c-w6.json and the w250 runsheet section 4.",
+ "cleanup": "Kuluu pid 34253 and earlier pid 33346 stopped by SIGTERM at the launcher (no session), exit confirmed. Local slot 1 released. Account and port leases released. Host reservation released."
+}
