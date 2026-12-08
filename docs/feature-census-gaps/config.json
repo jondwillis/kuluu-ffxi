@@ -2521,7 +2521,7 @@
    "reachability": "Client-local; WHM 99 with Banishga <stnpc> and Curaga near a group with one actor beyond the radius.",
    "scenario": "Config > Misc. 3: Target Expressions ON on the hostile area cursor: monsters inside and beyond the radius pulse, and numeric ring radius",
    "basis": "Residual of the hostile area-cursor gap after survey-131d-w428 paired the ring and acceptance on natural mobs (2026-12-08); pulse of monsters and the radius in yalms were not measured.",
-   "residual_of": "config: Config > Misc. 3: Target Expressions ON on the area spell cursor: actor beyond the radius, hostile area cursor, and ring radius and colour",
+   "residual_of": "config: Config > Misc. 3: Target Expressions ON/OFF on the area spell cursor: actors inside the radius pulse",
    "state": "open: reference accepts /ma \"Banishga\" <stnpc> on natural West Ronfaure mobs (go there with !exec m=GetMobByID(17186892) player:setPos(m:getXPos()+8,m:getYPos(),m:getZPos(),0); Forest Hare, Carrion Worm and Orcish Fodder stand at about x -463 z 188). The ring lapses about 6 s after the cast and slash_line takes about 3.9 s per side, so cast one side at a time or use a faster cast route to keep more frames. Measure red mean on the monster crop inside the disc and on one beyond about 10 yalms; read the ring radius from two actor distances at the ring edge.",
    "evidence": "docs/area-cursor-hostile-stnpc-paired-observations-20261208.json not_observed",
    "triage": {
