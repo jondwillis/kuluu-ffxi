@@ -1,0 +1,16 @@
+{
+ "name": "event-d3-z273-ev7-end-pose-w360",
+ "specs": [
+  "player.position.x=published_self_pose.pos.x",
+  "player.position.y=published_self_pose.pos.y"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "survey-131d-w360 zone 273 ev7 end-of-event own pose; reference restores start pose, Kuluu keeps cutscene end pose",
+ "recorded_at": 1796721639,
+ "ref": {
+  "player.position.x": 479,
+  "player.position.y": 139
+ },
+ "ref_missing": []
+}

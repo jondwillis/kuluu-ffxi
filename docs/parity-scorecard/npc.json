@@ -3303,6 +3303,36 @@
    "reason_class": "needs-fix",
    "reason": "Zone 284 event 7: reference prints each of the 9 lines as 'Andreine : <text>' in modes 150 (once, with a trailing '1' terminator char) and 152 (twice); Kuluu prints the bare text once in mode 9 (Say). Text, order and player-name substitution match. Zone 237 event 923 shows the same on 'Ferghus : ...', so the prefix applies to event lines in general. Fix: prefix the speaker name and use the reference event message modes. Owner: kuluu-session event_dialog.rs speaker_name path.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event own actor pose is restored when a cutscene ends (zone 273 event 7)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.23",
+   "evidence": "docs/event-opcode-witness-paired-survey-131d-w360-20261208.json; ref pin 4cb22de1 baseline; Kuluu main 07392add8 baseline menus; local lock server slot 0 (synthetic provider, not LSB-produced behaviour); survey-131d-w360 2026-12-08; golden docs/trial-goldens/event-d3-z273-ev7-end-pose-w360.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference returns the own actor to the pre-event pose (x 479 y 139, heading -2.85) at scene end. Kuluu keeps the scene end pose (x 460.3 y 166.8, heading 169).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor link set and cleared (event opcode 0xAE subs 5 and 6): Celennia Memorial Library event 7",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.20",
+   "evidence": "docs/event-opcode-witness-paired-survey-131d-w360-20261208.json; ref pin 4cb22de1 baseline; Kuluu main 07392add8 baseline menus; local lock server slot 0 (synthetic provider, not LSB-produced behaviour); survey-131d-w360 2026-12-08",
+   "reason_class": "needs-fix",
+   "reason": "Reference actor 32 reads link_index 15 from +21 s to +31 s of the scene, then null. Kuluu does not model the link (reference-only observation).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor rotation setter (event opcode 0xD8): Celestial Nexus event 3 with a number entered",
+   "status": "unverified",
+   "bead": "kuluu-next-f6s0.67.1",
+   "evidence": "docs/event-opcode-witness-paired-survey-131d-w360-20261208.json; ref pin 4cb22de1 baseline; Kuluu main 07392add8 baseline menus; local lock server slot 0 (synthetic provider, not LSB-produced behaviour); survey-131d-w360 2026-12-08",
+   "reason_class": "undecided",
+   "reason": "Both clients show the 'Enter number:' prompt and echo 'x=64 y=64 z=64'. Own heading stays 0 on both, so the rotation effect is not isolated.",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,51 @@
+{
+ "schema": "kuluu.paired-observation/1",
+ "actor": "survey-131d-w360",
+ "date": "2026-12-08",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de, baseline profile, game 30261102_0 (build/reference-november root)",
+  "kuluu": "target/debug/kuluu, baseline menu profile",
+  "server": "local ephemeral slot 0 from trial; Surveyfour (reference, port 54360), Surveyfoun (Kuluu)"
+ },
+ "method": "One launch, clients kept logged in, !zone Z then bare !cs EV. Reference fields polled through control lua (xi.game.entity) and reference_readback.py --event-ae; Kuluu published_self_pose polled through pair_drive. motion_trace on both for the own actor (build/survey-131d-w360/d8_*_trace.json, d3_*_trace.json, not committed). The 'Enter number:' prompt is filled with pair_drive chat NUMBER (the text and key routes do not reach the reference prompt), then Enter.",
+ "scenarios": [
+  {
+   "opcodes": "0xD8 (rotation)",
+   "zone_event": "181 event 3",
+   "reference": "Event stops at 'Enter number:'. After chat 64 and Enter it prints 'x=64 y=64 z=64'. Own heading stays 0 and position unchanged for 40 s.",
+   "kuluu": "Same prompt, same number echo 'x=64 y=64 z=64'. published_self_pose heading stays 0 for 40 s. Frames: model faces away from camera before and after on both sides.",
+   "result": "unverified",
+   "note": "Prompt and echo match. Whether the event reaches 0xD8 is not shown, since neither heading moved. A second !cs 3 in the same login did not open the prompt again on either side (the number went to chat). Zone 244 event 10235 not run."
+  },
+  {
+   "opcodes": "0xD3 (motion queue clear), with 0x2F",
+   "zone_event": "273 event 7",
+   "reference": "Event actors 459 and 460 load at +1.8 s; heading 0 to 4.77 and 4.90, MovementSpeed stays 5. Own actor heading -2.85 to -1.58 to -1.37 during the scene, then back to -2.85 at x 479 y 139 at +40 s.",
+   "kuluu": "Own pose heading 140 to 168 and a moving position through the scene, ending at heading 169, x 460.3 y 166.8 and never returning. Dummy and Arciela stay at the origin (kuluu-next-f6s0.67.17).",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "note": "Own pose after the scene differs (kuluu-next-f6s0.67.23). 0xD3 itself is not isolated (no speed change observable). Golden docs/trial-goldens/event-d3-z273-ev7-end-pose-w360.json."
+  },
+  {
+   "opcodes": "0xAE subs 5, 6 (link)",
+   "zone_event": "284 event 7",
+   "reference": "reference_readback --event-ae: actor 32 link_index null at rest, 15 from +21.3 s to +31.3 s, then null; actor 32 drawn false from +31.7 s. Actor 15 link_index stays null.",
+   "kuluu": "Not modelled; no link field (kuluu-next-f6s0.67.20).",
+   "result": "different",
+   "reason_class": "needs-fix",
+   "note": "Reference-only branch. Sub 5 links actor 32 to 15, sub 6 unlinks it."
+  },
+  {
+   "opcodes": "0xAE subs 9, 10",
+   "zone_event": "none",
+   "result": "unpaired",
+   "note": "The reference sub table has subs 0 to 8 only (widths 6,8,8,8,8,10,6,10,6), so no game-data witness exists for subs 9 and 10. The gap text 'subs 1 to 10' is probably a miscount."
+  },
+  {
+   "opcodes": "0x91, 0xAE sub 2",
+   "result": "not run",
+   "note": "Already split into the excluded gap 'Event actor setters opcode 0x91 and opcode 0xAE sub 2 (no shipped event uses them)'. State unchanged."
+  }
+ ]
+}
