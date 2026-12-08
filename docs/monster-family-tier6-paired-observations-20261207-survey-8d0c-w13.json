@@ -1,0 +1,642 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-obdg.2",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.44",
+  "kuluu-next-w7r7.51"
+ ],
+ "actor": "survey-8d0c-w13",
+ "recorded": "2026-12-07",
+ "label": "synthetic provider via synmob (local slot 1, host JonathaMini8044; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, reference/xi-on-anything root, control port 54481",
+  "kuluu": "copy of target/debug/kuluu (sha256 2a13d95b19b0cf802511e14484bc4f68eb4a13e251216ae5052b083be9026834), saved graphics profile, Compact2 keyboard, key-drive 59482",
+  "accounts": "local slot 1 private logins xssv3ref1114 (Surveythrr) and xssv3nat1114 (Surveythrn), leased sv3ref1114 and sv3nat1114; local database released to baseline"
+ },
+ "method": "Recipe of survey-8d0c-w10 (synmob --zone 270 --model M --no-restart, both clients hop 230 then 270, !pos, 16 s wait, !synmob on the reference client only, newest Synmob id on the Kuluu list, motion_trace.py on both, 5 idle captures, setHP(0), 13 death captures). Locomotion legs predicted the next dynamic id and installed both traces before !synmob. The first Kuluu login failed (Login failed, disconnected) and the two legs run meanwhile found no mob; Kuluu was relaunched and all legs rerun. Ghost mobs of earlier legs (an urn of model 412) stay in frame in both clients.",
+ "models": {
+  "e_de 67": {
+   "group": 39,
+   "model_row": "different",
+   "ref_clips": [
+    "eye3"
+   ],
+   "kuluu_clips": [
+    "idl0"
+   ],
+   "ref_actor_last_present_s": 28.1,
+   "kuluu_actor_present_s": 86.6,
+   "kuluu_trace_span_s": 86.6
+  },
+  "e_de 833": {
+   "group": 39,
+   "model_row": "different",
+   "ref_clips": [
+    "eye3"
+   ],
+   "kuluu_clips": [
+    "idl0"
+   ],
+   "ref_actor_last_present_s": 35.8,
+   "kuluu_actor_present_s": 87.3,
+   "kuluu_trace_span_s": 87.3
+  },
+  "m_po 412": {
+   "group": 163,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "at10",
+    "at00",
+    "at20",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at10",
+    "btl0",
+    "at00",
+    "at20",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s": 20.8,
+   "kuluu_actor_present_s": 57.1,
+   "kuluu_trace_span_s": 57.1
+  },
+  "m_po 413": {
+   "group": 163,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "at00",
+    "at20",
+    "at10",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at20",
+    "btl0",
+    "at10",
+    "at00",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s": 24.1,
+   "kuluu_actor_present_s": 59.6,
+   "kuluu_trace_span_s": 59.6
+  },
+  "m_po 414": {
+   "group": 164,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "at10",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at00",
+    "btl0",
+    "at20",
+    "at10",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s": 22.1,
+   "kuluu_actor_present_s": 54.4,
+   "kuluu_trace_span_s": 54.4
+  },
+  "m_po 415": {
+   "group": 164,
+   "model_row": "matched",
+   "ref_clips": [
+    "at20",
+    "btl0",
+    "at10",
+    "at00",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "btl0",
+    "at00",
+    "at20",
+    "at10",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s": 21.2,
+   "kuluu_actor_present_s": 51.4,
+   "kuluu_trace_span_s": 51.4
+  },
+  "beel 516": {
+   "group": 182,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "btl1",
+    "at00",
+    "at20",
+    "at21",
+    "at10",
+    "ded0",
+    "ded1",
+    "cor0",
+    "cor1"
+   ],
+   "kuluu_clips": [
+    "btl0",
+    "btl1",
+    "at20",
+    "at21",
+    "at10",
+    "at00",
+    "ded0",
+    "ded1",
+    "cor0",
+    "cor1"
+   ],
+   "ref_actor_last_present_s": 16.2,
+   "kuluu_actor_present_s": 37.4,
+   "kuluu_trace_span_s": 37.4
+  },
+  "beel 2930": {
+   "group": 182,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "btl1",
+    "at10",
+    "at00",
+    "at20",
+    "at21",
+    "ded0",
+    "ded1",
+    "cor0",
+    "cor1"
+   ],
+   "kuluu_clips": [
+    "btl0",
+    "btl1",
+    "at20",
+    "at21",
+    "at10",
+    "at00",
+    "idl0",
+    "idl1",
+    "ded0",
+    "ded1",
+    "cor0",
+    "cor1"
+   ],
+   "ref_actor_last_present_s": 18.7,
+   "kuluu_actor_present_s": 49.7,
+   "kuluu_trace_span_s": 49.7
+  },
+  "hari 828": {
+   "group": 248,
+   "model_row": "matched",
+   "ref_clips": [],
+   "kuluu_clips": [
+    "idl0"
+   ],
+   "ref_actor_last_present_s": 29.3,
+   "kuluu_actor_present_s": 43.8,
+   "kuluu_trace_span_s": 43.8
+  },
+  "hari 829": {
+   "group": 248,
+   "model_row": "matched",
+   "ref_clips": [],
+   "kuluu_clips": [
+    "idl0"
+   ],
+   "ref_actor_last_present_s": 28.7,
+   "kuluu_actor_present_s": 42.0,
+   "kuluu_trace_span_s": 42.0
+  },
+  "dino 1352": {
+   "group": 344,
+   "model_row": "matched",
+   "ref_clips": [
+    "btl0",
+    "at20",
+    "at00",
+    "at10",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "btl0",
+    "at00",
+    "at20",
+    "at10",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s": 17.5,
+   "kuluu_actor_present_s": 36.0,
+   "kuluu_trace_span_s": 36.0
+  },
+  "dino 2927": {
+   "group": 344,
+   "model_row": "different",
+   "ref_clips": [
+    "wlk0"
+   ],
+   "kuluu_clips": [
+    "idl0"
+   ],
+   "ref_actor_last_present_s": 34.7,
+   "kuluu_actor_present_s": 55.3,
+   "kuluu_trace_span_s": 55.3
+  },
+  "shel 1361": {
+   "group": 349,
+   "model_row": "matched",
+   "ref_clips": [
+    "at00",
+    "btl0",
+    "at20",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at10",
+    "btl0",
+    "at00",
+    "at20",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s": 17.6,
+   "kuluu_actor_present_s": 39.8,
+   "kuluu_trace_span_s": 39.8
+  },
+  "shel 1362": {
+   "group": 349,
+   "model_row": "matched",
+   "ref_clips": [
+    "at00",
+    "btl0",
+    "at20",
+    "at10",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at10",
+    "btl0",
+    "at00",
+    "at20",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s": 17.9,
+   "kuluu_actor_present_s": 36.8,
+   "kuluu_trace_span_s": 36.8
+  },
+  "shad 2940": {
+   "group": 167,
+   "model_row": "matched",
+   "ref_clips": [
+    "at00",
+    "btl0",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at00",
+    "btl0",
+    "at20",
+    "at40",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s": 18.7,
+   "kuluu_actor_present_s": 41.5,
+   "kuluu_trace_span_s": 41.5
+  },
+  "shad 3604": {
+   "group": 167,
+   "model_row": "matched",
+   "ref_clips": [
+    "at00",
+    "btl0",
+    "ded0",
+    "cor0"
+   ],
+   "kuluu_clips": [
+    "at20",
+    "btl0",
+    "at40",
+    "at00",
+    "idl0",
+    "ded0",
+    "cor0"
+   ],
+   "ref_actor_last_present_s": 18.8,
+   "kuluu_actor_present_s": 39.8,
+   "kuluu_trace_span_s": 39.8
+  },
+  "m_po 413 locomotion": {
+   "ref": [
+    [
+     "wlk0",
+     0.0
+    ],
+    [
+     "wlk0",
+     0.04
+    ],
+    [
+     "run0",
+     0.17
+    ],
+    [
+     "wlk0",
+     0.65
+    ],
+    [
+     "btl0",
+     0.83
+    ],
+    [
+     "at20",
+     2.27
+    ],
+    [
+     "btl0",
+     4.56
+    ],
+    [
+     "at10",
+     5.98
+    ]
+   ],
+   "kul": [
+    [
+     "cor0",
+     0.0
+    ],
+    [
+     "btl0",
+     0.67
+    ],
+    [
+     "idl0",
+     1.2
+    ],
+    [
+     "run0",
+     1.26
+    ],
+    [
+     "wlk0",
+     1.78
+    ],
+    [
+     "btl0",
+     2.42
+    ],
+    [
+     "at10",
+     3.48
+    ],
+    [
+     "btl0",
+     6.19
+    ]
+   ]
+  },
+  "dino 1352 locomotion": {
+   "ref": [
+    [
+     "btl0",
+     0.0
+    ],
+    [
+     "btl0",
+     0.04
+    ],
+    [
+     "wlk0",
+     0.25
+    ],
+    [
+     "run0",
+     0.55
+    ],
+    [
+     "atm5",
+     1.04
+    ],
+    [
+     "btl0",
+     2.6
+    ],
+    [
+     "at00",
+     5.35
+    ],
+    [
+     "btl0",
+     7.76
+    ]
+   ],
+   "kul": [
+    [
+     "cor0",
+     0.0
+    ],
+    [
+     "btl0",
+     1.25
+    ],
+    [
+     "idl0",
+     2.23
+    ],
+    [
+     "run0",
+     2.3
+    ],
+    [
+     "btl0",
+     2.72
+    ],
+    [
+     "at10",
+     3.03
+    ],
+    [
+     "btl0",
+     5.42
+    ],
+    [
+     "at00",
+     7.41
+    ]
+   ]
+  },
+  "shad 2940 locomotion": {
+   "ref": [
+    [
+     "wlk0",
+     0.0
+    ],
+    [
+     "wlk0",
+     0.03
+    ],
+    [
+     "run0",
+     0.17
+    ],
+    [
+     "wlk0",
+     0.52
+    ],
+    [
+     "btl0",
+     0.66
+    ],
+    [
+     "at00",
+     1.96
+    ],
+    [
+     "btl0",
+     3.62
+    ],
+    [
+     "at00",
+     5.82
+    ]
+   ],
+   "kul": [
+    [
+     "btl0",
+     0.0
+    ],
+    [
+     "idl0",
+     0.52
+    ],
+    [
+     "run0",
+     0.59
+    ],
+    [
+     "wlk0",
+     0.96
+    ],
+    [
+     "btl0",
+     1.2
+    ],
+    [
+     "at00",
+     2.77
+    ],
+    [
+     "btl0",
+     4.34
+    ],
+    [
+     "at20",
+     6.65
+    ]
+   ]
+  },
+  "shel 1361 locomotion": {
+   "ref": [
+    [
+     "wlk0",
+     0.0
+    ],
+    [
+     "idl0",
+     0.0
+    ],
+    [
+     "wlk0",
+     0.03
+    ],
+    [
+     "run0",
+     0.17
+    ],
+    [
+     "wlk0",
+     0.55
+    ],
+    [
+     "btl0",
+     0.69
+    ],
+    [
+     "at20",
+     2.1
+    ],
+    [
+     "btl0",
+     4.18
+    ]
+   ],
+   "kul": [
+    [
+     "btl0",
+     0.0
+    ],
+    [
+     "idl0",
+     0.59
+    ],
+    [
+     "run0",
+     0.66
+    ],
+    [
+     "wlk0",
+     0.99
+    ],
+    [
+     "btl0",
+     1.32
+    ],
+    [
+     "at20",
+     2.94
+    ],
+    [
+     "btl0",
+     4.89
+    ],
+    [
+     "at10",
+     6.57
+    ]
+   ]
+  }
+ },
+ "rows_added": 33,
+ "unscored": [
+  "Kuluu idl0 or spawn-pose clip (btl0, idl0, cor0) 0.01 to 2 s before the first clip (not in the reference)",
+  "random at clip choice",
+  "Kuluu camera sits closer than the reference camera in every frame (presentation)",
+  "hari 828 and 829 draw no body in either client",
+  "shad 3604 heading differs between the clients"
+ ],
+ "not_run": "player-race and NPC skeleton groups; the unlisted models of groups already run (evil 450 siblings, gob_ 181 others, ork, tonb, saha, skel, mame other models); locomotion beyond buta 1357, ork 1011, m_po 413, dino 1352, shad 2940 and shel 1361",
+ "frames": "build/survey-8d0c-w13/f/<symbol><model> (not committed)"
+}
