@@ -1,0 +1,26 @@
+{
+ "bead": "kuluu-next-f6s0.67.26",
+ "related": ["kuluu-next-f6s0.67.24", "kuluu-next-f6s0.67.20", "kuluu-next-f6s0.67.2"],
+ "actor": "survey-131d-w452",
+ "date": "2026-12-08",
+ "setup": "ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november, ad hoc signed, symbol _rt_guest_base); Kuluu target/debug/kuluu built 2026-12-08 12:25 on main f4e85855c (ffxi-event/src/opcode_meta.rs last changed 8e8f425a3), baseline menus, fps cap 15; ephemeral local lock server slot 2 (synthetic provider baseline database, not LSB-produced behaviour); accounts xssv3ref1114/xssv3nat1114 (Surveythrr, Surveythrn, GM 5); MacBookPro with macOS Developer mode enabled",
+ "route": "!zone 290 on both clients, then !cs 100 on both. The reference loads slot 27 (server id 0x112201b) only after the event starts.",
+ "method": "lldb read-only attach to the own reference PID through the LLDB Python API (Xcode /usr/bin/python3). Hardware watchpoints at rt_guest_base (0x7000000000) + guest address: the entity table entry 0x10481CA0 + 4 * slot, then the record word +0x20C when the table entry gives a record. Slots 27 and 1025 (own actor, server id 0xd). Run 1: write-only watches. Run 2: read and write watches on +0x20C. Each stop logs wall time, value and backtrace, then continues. No guest memory or register writes. Both runs detached cleanly; the reference kept running.",
+ "event_bytes": "Zone event DAT file id 85025 (ROM/342/78.DAT), block 0x112201a, event 100 at offset 1, bytecode 945 bytes. Offsets 194 and 204: 0xAE sub 7 on 0x7ffffff0 and 0x112201b, operand 'evc1'. Offsets 214 and 220: 0xAE sub 8 on the same two actors, 6 bytes each. The next opcode starts at 226.",
+ "reference": {
+  "run1": "cs at t0. +6.6 s: slot 27 table entry set (record 0xe8b9b30). +11.4 s: own record +0x20C = 0x31637665 ('evc1'), then slot 27 +0x20C = 'evc1', then own = 0, then slot 27 = 0. All four writes come from the 0xAE handler 0x100BB620 (sub 7 site +4804, sub 8 site +1924) in one call of the event dispatcher (same return address 0x100BC280+5676), with no other code between them. +14.1 s: a second writer (0x100AE3F0, called from 0x100AE960) stores 0 again on the own record. Player status 0 after the event.",
+  "run2": "Same order at +4.8 s after cs; the event-end writer 0x100AE3F0 stores 0 on both records at +6.4 s. Readers of +0x20C: 0x100A4ED0 at two sites (through the guest load helper, called from 0x100C63D0): 22 + 4 reads on slot 27 and 2 on the own record in about 95 s, all while the word was 0. No read happened between sub 7 and sub 8.",
+  "result": "Subs 7 and 8 set and clear the word inside one VM tick. No frame boundary and no reader sees a value other than 0. The event ends normally (status 0 at +83 s)."
+ },
+ "kuluu": {
+  "result": "Kuluu holds no +0x20C word (field_20c not_modelled), so its value is 0 throughout, the same as every observable reference value. Kuluu steps 0xAE sub 8 by 10 bytes: from 214 it lands on 224, inside the second sub 8, and runs operand bytes as opcodes. RUST_LOG event_trace: Yield at exec_pointer 238, then 'event VM ran past end of bytecode without END opcode exec_pointer=8220 bytecode_len=945', then park EventCompletion for good. The cutscene never ends: player status 4 at +83 s and beyond, chat input closed, Esc and Enter do nothing. Both runs needed a SIGTERM to the own Kuluu PID; the local server was released after.",
+  "logs": "build/survey-131d-w452/nat2.log (untracked)"
+ },
+ "rows": {
+  "npc: Event actor word +0x20C set and cleared (event opcode 0xAE subs 7 and 8): Empyreal Paradox event 100": "matched",
+  "npc: Event script continues after event opcode 0xAE sub 8 and the cutscene ends: Empyreal Paradox event 100": "different needs-fix kuluu-next-f6s0.67.27"
+ },
+ "golden": "docs/trial-goldens/npc-event-ae-sub8-z290-ev100-end-w452.json",
+ "frames": "build/survey-131d-w452/f (untracked)",
+ "watch_logs": "build/survey-131d-w452/watch-run1.jsonl and watch.jsonl (untracked)"
+}
