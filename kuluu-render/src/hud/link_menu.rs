@@ -11,6 +11,7 @@ use kuluu_snapshot::{ChatChannel, ChatLine};
 use crate::graphics_settings::{ChatLayout, GraphicsSettings};
 use crate::hud::chat_log_settings::ChatLogSettings;
 use crate::hud::chat_panel::{ActiveChatTab, ChatKind};
+use crate::hud::menu_list::{self, MenuList, MenuListRow};
 use crate::hud::style::{self, space, text_size, theme};
 use crate::input_mode::{InputMode, LinkAction, PassiveCursorState};
 use crate::scene::Target;
@@ -155,7 +156,7 @@ struct LinkPanel;
 #[derive(Component)]
 struct LinkSpeaker;
 #[derive(Component)]
-struct LinkRowText(usize);
+struct LinkList;
 
 /// Draws the Link menu and carries out the Target row. Omitting it leaves
 /// the menu invisible and the Target row without effect.
@@ -173,27 +174,38 @@ impl LinkMenuPlugin {
 
 impl Plugin for LinkMenuPlugin {
     fn build(&self, app: &mut App) {
+        if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
+            app.add_plugins(menu_list::MenuListPlugin);
+        }
         app.add_systems(self.spawn_schedule, spawn_link_panel)
-            .add_systems(Update, (update_link_panel, run_link_action));
+            .add_systems(
+                Update,
+                (
+                    update_link_panel.before(menu_list::MenuListSet),
+                    run_link_action,
+                ),
+            );
     }
 }
 
+/// The speaker name stands above a column of pill buttons at the right of the
+/// frame, as in the reference frame r3-linemenu.
 fn spawn_link_panel(mut commands: Commands) {
-    let (mut node, bg, border) = style::window_frame();
-    node.position_type = PositionType::Absolute;
-    node.top = space::BELOW_TOP_ROW.val();
-    node.right = space::MARGIN.val();
-    node.width = Val::Rem(12.0);
-    node.row_gap = Val::Rem(0.3);
-    node.display = Display::None;
+    let (list, mut body, fill, border) = menu_list::frame();
+    body.width = Val::Percent(100.0);
     commands
         .spawn((
             crate::components::InGameEntity,
             LinkPanel,
-            crate::hud::chrome::PanelChrome::PLAIN,
-            node,
-            bg,
-            border,
+            Node {
+                position_type: PositionType::Absolute,
+                top: space::BELOW_TOP_ROW.val(),
+                right: space::MARGIN.val(),
+                width: space::PANEL_WIDTH.val(),
+                flex_direction: FlexDirection::Column,
+                display: Display::None,
+                ..default()
+            },
             GlobalZIndex(style::WINDOW_Z + 1),
         ))
         .with_children(|p| {
@@ -201,25 +213,14 @@ fn spawn_link_panel(mut commands: Commands) {
                 LinkSpeaker,
                 Text::new(""),
                 style::text_font(text_size::BODY.pt()),
-                TextColor(theme::MUTED),
+                style::text_outline(),
+                TextColor(theme::TEXT),
             ));
-            for (i, row) in LINK_ROWS.iter().enumerate() {
-                p.spawn((
-                    LinkRowText(i),
-                    Text::new(row.label),
-                    style::text_font(text_size::BODY.pt()),
-                    TextColor(theme::TEXT),
-                ));
-            }
+            p.spawn((LinkList, list, body, fill, border))
+                .with_children(|list| {
+                    menu_list::spawn_slots(list, LINK_ROWS.len(), |_, _| {});
+                });
         });
-}
-
-fn row_colour(row: usize, cursor: usize) -> Color {
-    match (row == cursor, LINK_ROWS[row].dimmed) {
-        (true, _) => theme::CURSOR,
-        (false, true) => theme::MUTED,
-        (false, false) => theme::TEXT,
-    }
 }
 
 fn update_link_panel(
@@ -230,9 +231,9 @@ fn update_link_panel(
         Res<ActiveChatTab>,
         Res<GraphicsSettings>,
     ),
-    mut panel: Query<&mut Node, With<LinkPanel>>,
+    mut panel: Query<&mut Node, (With<LinkPanel>, Without<LinkList>)>,
     mut speaker: Query<&mut Text, With<LinkSpeaker>>,
-    mut rows: Query<(&LinkRowText, &mut TextColor)>,
+    mut lists: Query<(&mut MenuList, &mut Node), (With<LinkList>, Without<LinkPanel>)>,
 ) {
     let open = match &*mode {
         InputMode::PassiveCursor(s) if s.chat_expanded => s
@@ -250,7 +251,22 @@ fn update_link_panel(
             node.display = want;
         }
     }
-    let Some((cursor, s)) = open else {
+    let want = open.map(|(cursor, _)| MenuList {
+        question: None,
+        rows: LINK_ROWS
+            .iter()
+            .map(|row| MenuListRow {
+                enabled: !row.dimmed,
+                ..MenuListRow::pill(row.label)
+            })
+            .collect(),
+        cursor: Some(cursor),
+        focused: true,
+    });
+    for (mut list, mut node) in &mut lists {
+        menu_list::present(&mut node, &mut list, want.clone());
+    }
+    let Some((_, s)) = open else {
         return;
     };
     let name = speaker_for(
@@ -265,12 +281,6 @@ fn update_link_panel(
     if let Ok(mut text) = speaker.single_mut() {
         if text.0 != name {
             text.0 = name;
-        }
-    }
-    for (row, mut colour) in &mut rows {
-        let want = row_colour(row.0, cursor);
-        if colour.0 != want {
-            colour.0 = want;
         }
     }
 }

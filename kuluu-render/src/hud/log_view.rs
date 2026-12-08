@@ -92,7 +92,7 @@ pub struct FullLogTabStrip;
 #[derive(Component)]
 struct FullLogTabCell(usize);
 
-const STRIP_HEIGHT_PX: f32 = 20.0;
+const STRIP_HEIGHT_PX: f32 = 12.0;
 
 /// Height that the strip takes from a full-screen log.
 pub const FULL_LOG_STRIP_PX: f32 = STRIP_HEIGHT_PX;
@@ -146,7 +146,7 @@ pub fn spawn_tab_strip(p: &mut ChildSpawnerCommands) {
                         linebreak: bevy::text::LineBreak::NoWrap,
                         ..default()
                     },
-                    style::text_font(style::text_size::BODY),
+                    style::text_font(style::text_size::SMALL),
                     TextColor(theme::TEXT),
                 ));
         }

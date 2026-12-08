@@ -1819,9 +1819,12 @@ fn line_cursor_colour(
 /// The chat region of the full-screen log. It covers the HUD: the panel top sits
 /// at a fixed fraction of the frame and the tab strip stands above it.
 fn full_log_region(region: Rect, viewport_height: f32) -> Rect {
+    // The strip stands at the help bar's lower rule, as in the reference, and never higher.
+    let below_bar = style::space::MARGIN.pt() + style::space::TOP_ROW.pt() - 4.0;
     let top = (viewport_height * FULL_LOG_TOP_FRACTION
         - super::log_view::FULL_LOG_STRIP_PX
         - CHAT_WINDOW_GAP_PX)
+        .max(below_bar)
         .clamp(0.0, region.max.y);
     Rect::from_corners(Vec2::new(region.min.x, top), region.max)
 }
@@ -2166,12 +2169,7 @@ mod tests {
             Rect::from_corners(Vec2::new(16.0, 300.0), Vec2::new(900.0, 703.0)),
             720.0,
         );
-        assert!(
-            (region.min.y + super::super::log_view::FULL_LOG_STRIP_PX + CHAT_WINDOW_GAP_PX
-                - 720.0 * FULL_LOG_TOP_FRACTION)
-                .abs()
-                < 0.01
-        );
+        assert!(region.min.y >= style::space::MARGIN.pt() + style::space::TOP_ROW.pt() - 4.0 - 0.01);
         let room = region.height() - super::super::log_view::FULL_LOG_STRIP_PX - CHAT_WINDOW_GAP_PX;
         assert!(room >= PANEL_EXPANDED_HEIGHT_PX, "room {room}");
     }

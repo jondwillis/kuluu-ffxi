@@ -2680,7 +2680,7 @@ fn handle_passive_cursor_key(
                 )
                 .is_some()
                 {
-                    state.link_menu = Some(0);
+                    state.link_menu = Some(state.link_row);
                 }
                 return None;
             }
@@ -2722,9 +2722,11 @@ fn handle_link_menu_key(
     use kuluu_render::input_mode::LinkAction;
 
     if bindings.matches_logical(Action::NavUp, key) {
-        state.link_menu = Some(cursor.saturating_sub(1));
+        state.link_row = cursor.saturating_sub(1);
+        state.link_menu = Some(state.link_row);
     } else if bindings.matches_logical(Action::NavDown, key) {
-        state.link_menu = Some((cursor + 1).min(LINK_ROWS.len() - 1));
+        state.link_row = (cursor + 1).min(LINK_ROWS.len() - 1);
+        state.link_menu = Some(state.link_row);
     } else if bindings.matches_logical(Action::NavCancel, key) {
         state.link_menu = None;
     } else if bindings.matches_logical(Action::NavConfirm, key) {
@@ -2993,7 +2995,9 @@ mod chat_window_tests {
         assert_eq!(state.link_menu, None);
         assert!(state.chat_expanded);
         send(&mut state, Key::Enter);
-        for _ in 0..5 {
+        // The reference reopens the menu on its last row.
+        assert_eq!(state.link_menu, Some(1));
+        for _ in 0..4 {
             send(&mut state, Key::ArrowDown);
         }
         send(&mut state, Key::Enter);

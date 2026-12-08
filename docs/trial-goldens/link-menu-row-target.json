@@ -1,0 +1,16 @@
+{
+ "name": "link-menu-row-target",
+ "specs": [
+  "menu_stack.top.title",
+  "menu_stack.top.row"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796698394,
+ "ref": {
+  "menu_stack.top.title": "charlnk",
+  "menu_stack.top.row": 5
+ },
+ "ref_missing": []
+}

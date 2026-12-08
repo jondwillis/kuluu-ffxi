@@ -1,7 +1,9 @@
 //! The `menu_stack` read-only query and the `menu_cursor_reset` command: the open menu levels with
 //! their cursors, and a way to put the top cursor back on row 0 before a paired navigation trial.
 
-use kuluu_render::hud::config_submenu::{ColorEditor, ConfigListCursors, ConfigListId, EditorFocus};
+use kuluu_render::hud::config_submenu::{
+    ColorEditor, ConfigListCursors, ConfigListId, EditorFocus,
+};
 use kuluu_render::hud::menu::{self, DynamicMenu};
 use kuluu_render::input_mode::{InputMode, MenuKind, MenuLevel};
 
@@ -50,10 +52,7 @@ fn level_json(
 
 /// The Font Colors editor of the top level: the focused control, whether a bar is grabbed, and the
 /// working R/G/B levels. `null` when the level is not a Font Colors list or no editor is open.
-fn editor_json(
-    top: Option<&MenuLevel>,
-    cursors: Option<&ConfigListCursors>,
-) -> serde_json::Value {
+fn editor_json(top: Option<&MenuLevel>, cursors: Option<&ConfigListCursors>) -> serde_json::Value {
     let (Some(level), Some(cursors)) = (top, cursors) else {
         return serde_json::Value::Null;
     };
@@ -78,6 +77,29 @@ fn editor_json(
     serde_json::json!({ "focus": focus, "grabbed": grabbed, "rgb": working })
 }
 
+/// The full-screen log and the Link menu over it as reference-named levels, so a paired trial can
+/// read the same `fulllog` and `charlnk` titles, rows and lengths the reference windows give.
+fn full_log_levels(mode: &InputMode) -> Vec<serde_json::Value> {
+    use kuluu_render::hud::link_menu::LINK_ROWS;
+    let InputMode::PassiveCursor(state) = mode else {
+        return Vec::new();
+    };
+    if !state.chat_expanded {
+        return Vec::new();
+    }
+    let mut levels = vec![serde_json::json!({
+        "depth": 0, "kind": "FullLog", "title": "fulllog", "cursor": 0, "label": null, "length": 1,
+    })];
+    if let Some(row) = state.link_menu {
+        let row = row.min(LINK_ROWS.len() - 1);
+        levels.push(serde_json::json!({
+            "depth": 1, "kind": "LinkMenu", "title": "charlnk", "cursor": row,
+            "label": LINK_ROWS[row].label, "length": LINK_ROWS.len(),
+        }));
+    }
+    levels
+}
+
 /// Levels run bottom to top. `top` repeats the last level; `levels` is empty and `top` is null
 /// when no menu stack owns input. Bespoke screens that keep their own cursor, such as Map, report
 /// the stack level only.
@@ -97,6 +119,7 @@ pub(super) fn response(
         InputMode::Menu(stack) => Some(stack),
         _ => None,
     };
+    let log_levels = full_log_levels(mode);
     let levels: Vec<_> = stack
         .into_iter()
         .flat_map(|stack| {
@@ -108,12 +131,13 @@ pub(super) fn response(
                 .map(move |(depth, level)| (depth, level, depth == last))
         })
         .map(|(depth, level, top)| level_json(depth, level, top, dynamic, dlss_supported))
+        .chain(log_levels.iter().cloned())
         .collect();
     let editor = editor_json(stack.and_then(|stack| stack.levels.last()), cursors);
     serde_json::json!({
         "query": "menu_stack",
         "editor": editor,
-        "status": if stack.is_some() { "ok" } else { "no_menu" },
+        "status": if stack.is_some() || !log_levels.is_empty() { "ok" } else { "no_menu" },
         "source": "ecs_input_mode",
         "input_mode": input_mode_name(mode),
         "top": levels.last().cloned(),
@@ -214,6 +238,28 @@ mod tests {
         assert_eq!(reading["top"], levels[1]);
         assert_eq!(reading["top"]["title"], menu::menu_title(MenuKind::Status));
         assert_eq!(reading["top"]["cursor"], 0);
+    }
+
+    #[test]
+    fn link_menu_reports_fulllog_and_charlnk_levels() {
+        let dynamic = DynamicMenu::default();
+        let mut state = kuluu_render::input_mode::PassiveCursorState::fresh_chat();
+        state.chat_expanded = true;
+        let mode = InputMode::PassiveCursor(state);
+        let reading = response(Some(&mode), Some(&dynamic), false, None);
+        assert_eq!(reading["top"]["title"], "fulllog");
+        let mut open = state;
+        open.link_menu = Some(5);
+        let reading = response(
+            Some(&InputMode::PassiveCursor(open)),
+            Some(&dynamic),
+            false,
+            None,
+        );
+        assert_eq!(reading["levels"].as_array().unwrap().len(), 2);
+        assert_eq!(reading["top"]["title"], "charlnk");
+        assert_eq!(reading["top"]["cursor"], 5);
+        assert_eq!(reading["top"]["length"], 9);
     }
 
     #[test]
