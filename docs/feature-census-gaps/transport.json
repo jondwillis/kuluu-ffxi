@@ -734,9 +734,11 @@
    "basis": "Residual of the mounted-attack pair: survey-131d-w372 found that LSB stops the attack on a mounted player, so the client response to a landed hit is unpaired. The synpvp-battle-action fixture sends a 0x028 melee hit to any victim.",
    "existing_row": null,
    "residual_of": "transport: Interaction pair: mounted player attacked by a mob (dismount, pose, status icon and lines)",
-   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "state": "scored 2026-12-08 survey-131d-w394: matched on local slot 4 (synthetic 0x028, one run per side); damage popups and the mob-attacker variant not compared",
    "reachability": "Reachable now with the command-overlay fixture synpvp-battle-action on a local lock server (synthetic evidence; attacker is a PC).",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "transport: Interaction pair: synthetic melee hit landed on a mounted player (lines, status, mount and pose unchanged)"
+   ],
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "synthetic-provider",

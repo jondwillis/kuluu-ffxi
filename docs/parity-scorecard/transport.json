@@ -1389,6 +1389,16 @@
    "reason_class": null,
    "reason": "Paired 2026-12-08 (survey-131d-w372, local LSB slot 0, chocobo by !chocobo, level 1 Synmob made to attack by updateEnmity). Both clients: mounted status 5 and the icon stay, no attack line appears while mounted, and mounting during the fight stops further attack lines for 45 s. The on-foot control prints misses and hits on both. A server-landed hit on a mounted player is unreachable on LSB.",
    "identity": "november"
+  },
+  {
+   "family": "transport",
+   "scenario": "Interaction pair: synthetic melee hit landed on a mounted player (lines, status, mount and pose unchanged)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.30",
+   "evidence": "Local lock slot 4, MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w394 2026-12-08. Synthetic !synpvp 0x028 (not LSB-produced behaviour). docs/interaction-pairs-paired-observations-survey-131d-w394-20261208.json block mounted_hit; golden docs/trial-goldens/interaction-mounted-melee-hit-landed-w394.json",
+   "reason_class": null,
+   "reason": "H hit and missed each mounted victim (hit 12 and 13, then miss). Both clients print the same lines in the same modes (28 and 29 own victim, 40 and 41 other), keep status 5 and the chocobo model, and show no dismount or pose change in 30 fps frames. The on-foot control prints the same lines on both. Damage popups were not compared (Damage Display default, none drawn on either). One run per side.",
+   "identity": "november"
   }
  ]
 }

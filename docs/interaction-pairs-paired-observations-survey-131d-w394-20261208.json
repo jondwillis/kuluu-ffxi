@@ -1,0 +1,72 @@
+{
+ "title": "Interaction pairs residuals: synthetic melee hit on a mounted player, Casting Time gauge over repeats, level-up menu closed and level-down (paired)",
+ "actor": "survey-131d-w394",
+ "date": "2026-12-08",
+ "beads": ["kuluu-next-f6s0.72.30", "kuluu-next-f6s0.72.29", "kuluu-next-f6s0.72.16"],
+ "identity": {
+  "host": "MacBookPro.lan, load 12 to 18 during the run (every wall-clock figure is indicative; the reference client held 29.2 fps with its clock at real time, measured with a lua frame counter)",
+  "server": "ephemeral local LSB slot 4 (synthetic_provider.py local any lock acquire), released at the end",
+  "reference": "xi-on-anything pin 4cb22de1 baseline profile, game 30261102_0, control port 54394, window 1280x720",
+  "kuluu": "target/debug/kuluu baseline menu profile, key-drive 59394, agent socket /tmp/k394.sock",
+  "fixture": "Surveythrr (char 13, reference) and Surveythrn (char 14, Kuluu), gmlevel 5, West Ronfaure 147 -49.7 116. Third PC Lobbyrone (char 26) through headless_partner.py as the synthetic attacker. WHM99 with spells 1, 4 and 54 for the cast block, WHM20 for the level block."
+ },
+ "label": "synthetic provider (not LSB-produced behaviour) for the mounted hit block (!synpvp 0x028 melee action) and GM commands elsewhere (!chocobo, !givexp, player:delExp)",
+ "mounted_hit": {
+  "gap": "transport: Interaction pair: synthetic melee hit landed on a mounted player",
+  "method": "Both characters mounted by !chocobo (status 5). H sent !synpvp Lobbyrone <victim> hit 12 or 13, then miss, 4 s apart, for each victim. Control: Mounted effect removed with !exec player:delStatusEffect(xi.effect.MOUNTED), same four actions.",
+  "mounted": {
+   "reference": "Victim line modes: own victim 28 (hit) and 29 (miss), other mounted PC 40 and 41. Status stays 5 after every action. Rider stays on the chocobo model; no dismount, no pose change in 30 fps frames around the hit (build/survey-131d-w394/b_hitR).",
+   "kuluu": "Own victim 28 and 29, other mounted PC 40 and 41, the same lines. Status stays 5 and the entity animation stays 5. Same frames, no dismount, no pose change.",
+   "note": "The reference control chat text carries a trailing '1' on every line (also 'Mounted effect wears off.1'); not a difference."
+  },
+  "on_foot_control": {
+   "reference": "Same line modes 28, 29, 40, 41. Status 0.",
+   "kuluu": "Same modes and text. Status 0."
+  },
+  "damage_popups": "Not compared. Damage Display stayed at the default on both clients and no popup number showed over the victim in either (frames b_hitR). w224 compared popups with Damage Display set to Both.",
+  "golden": "docs/trial-goldens/interaction-mounted-melee-hit-landed-w394.json (player.status 5 after both hits)",
+  "verdict": "matched",
+  "limits": "One run per side; synthetic packet (LSB never lands a hit on a mounted player); the mob-attacker variant was not run."
+ },
+ "cast_gauge": {
+  "gap": "combat: Interaction pair: Casting Time gauge timing over three repeats with a menu opened mid-cast",
+  "method": "Stoneskin (spell 54) cast on self, WHM99, main menu key sent when the gauge reached about 45 to 57 percent (reference: bar pixel fill from screenshots; Kuluu: self_cast_progress). Cast on one client at a time. Reference gauge fill measured as pink pixels of the Casting Time bar in 4 to 6 screenshots per second; Kuluu from agent events self_cast_started, self_cast_progress, self_cast_ended with monotonic stamps. Stoneskin recast is about 30 s, so casts were spaced; two casts inside the recast were refused ('Unable to cast spells at this time.') and are not counted.",
+  "reference": {
+   "stoneskin_clean_casts": 4,
+   "gauge_duration_s": [9.59, 9.58, 9.6, 9.6],
+   "fill": "linear, slope 0.0953 to 0.0955 of the bar per second",
+   "casts_line_after_gauge_start_s": [11.08, 10.68, 11.01, 11.03],
+   "cure_iv": "one cast, gauge about 3.4 s"
+  },
+  "kuluu": {
+   "stoneskin_clean_casts": 3,
+   "self_cast_started_total_ms": 7000,
+   "gauge_duration_s": [7.066, 7.062, 7.049],
+   "casts_line_after_start_s": [7.42, 7.45, 7.70],
+   "cure_iv": "one cast, total_ms 2500, gauge 2.60 s from first progress to ended"
+  },
+  "server_cross_check": "The Kuluu client observed the reference character's cast from the 'starts casting' line to the 'casts' line in 7.5 s and 8.2 s (two casts), against 7.4 to 7.7 s for its own character. The server resolves both casts at about 7.4 s, so character gear does not explain the gap.",
+  "menu": "The menu opened mid-cast on every cast; neither client interrupted the cast.",
+  "verdict": "different, needs-fix: the reference gauge lasts 1.36 times as long as Kuluu's on both spells and the reference holds the completion line until after the gauge ends.",
+  "bead": "kuluu-next-f6s0.72.31",
+  "limits": "One interrupted Kuluu cast (menu key not pressed, interrupted 1.2 s in, no cause line) was dropped and repeated. Screenshot-derived fill has about 0.2 s latency per sample; the slope is stable to 0.2 percent across four casts."
+ },
+ "levelup": {
+  "gap": "combat: Interaction pair: level-up with the menu closed (Kuluu control) and level-down arriving with the Items list open",
+  "method": "WHM20 on both (!changejob WHM 20). (a) menu closed: !givexp 3000. (b) Commands then Items list open: !exec player:delExp(3000). (c) Items list open: !givexp 3000, with line arrival times polled at 0.15 s.",
+  "menu_closed_levelup": {
+   "reference": "'Gave 3000 exp to Surveythrr. They are now level 21.' (mode 200), 'Surveythrr gains 3000 experience points.' (131), then about 10.8 s later 'Surveythrn attains level 21!' and 'Surveythrr attains level 21!' (both mode 121, yellow).",
+   "kuluu": "The same lines. 'Surveythrn attains level 21!' (own, mode 121, drawn white) at 10.56 s, 'Surveythrr attains level 21!' (other player, mode null, yellow) at 10.84 s.",
+   "result": "different: text, order and delay match; the line mode and colour differ."
+  },
+  "items_levelup": "With the Items list open both clients print the same 'attains level' lines about 10.6 s after the exp line and the list stays open (menu_stack depth 1 on the reference and 2 on Kuluu for the same open list, as in w369). The w369 report of a missing Kuluu line came from a 5 s read; see kuluu-next-f6s0.72.25.",
+  "leveldown_items_open": {
+   "reference": "Items list stays open. 'Surveythrn falls to level 20.' and 'Surveythrr falls to level 20.' (mode 133, yellow) about 7 to 8 s after the command.",
+   "kuluu": "Items list stays open. The same two lines with no mode (null), yellow.",
+   "result": "different: only the line mode; text, colour and menu state match."
+  },
+  "goldens": ["docs/trial-goldens/interaction-levelup-menu-closed-w394.json", "docs/trial-goldens/interaction-leveldown-menu-w394.json"],
+  "bead": "kuluu-next-f6s0.72.32",
+  "lost_job_prompt": "no local trigger known; stays unpaired"
+ }
+}

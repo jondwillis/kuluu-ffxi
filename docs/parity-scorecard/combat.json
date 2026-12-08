@@ -2026,6 +2026,36 @@
    "identity": "november",
    "reason": "Both keep the Items list open and print the exp line. Reference also prints 'attains level 21!' (mode 121); Kuluu prints no level-up line. No menu-closed Kuluu control yet. Defect kuluu-next-f6s0.72.25.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: Casting Time gauge duration over repeats with a menu opened mid-cast (Stoneskin, Cure IV)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.31",
+   "evidence": "Local lock slot 4, MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w394 2026-12-08. docs/interaction-pairs-paired-observations-survey-131d-w394-20261208.json block cast_gauge",
+   "reason_class": "needs-fix",
+   "reason": "Menu key at about half gauge interrupts neither client. Reference gauge lasts 9.6 s (four casts, linear) for Stoneskin and about 3.4 s for Cure IV; Kuluu 7.05 s (three casts, total_ms 7000) and 2.5 s. The server resolves both at about 7.4 s. Defect kuluu-next-f6s0.72.31.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: level-up with the menu closed (own and other player attains-level lines, delay and colour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.32",
+   "evidence": "Local lock slot 4, MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w394 2026-12-08. GM !givexp. docs/interaction-pairs-paired-observations-survey-131d-w394-20261208.json block levelup; golden docs/trial-goldens/interaction-levelup-menu-closed-w394.json",
+   "reason_class": "needs-fix",
+   "reason": "Text, order and the 10.6 s delay of the attains-level line match on both clients. Reference draws both lines yellow (mode 121). Kuluu draws its own line white (mode 121) and the other player line yellow with no mode. Defect kuluu-next-f6s0.72.32.",
+   "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: level-down arriving with the Items list open (menu stays open, falls-to-level line)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.32",
+   "evidence": "Local lock slot 4, MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w394 2026-12-08. GM player:delExp. docs/interaction-pairs-paired-observations-survey-131d-w394-20261208.json block levelup; golden docs/trial-goldens/interaction-leveldown-menu-w394.json",
+   "reason_class": "needs-fix",
+   "reason": "The Items list stays open on both and both print the two falls-to-level-20 lines in yellow. Reference lines are mode 133; Kuluu lines have no mode. Defect kuluu-next-f6s0.72.32.",
+   "identity": "november"
   }
  ]
 }

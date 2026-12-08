@@ -872,9 +872,11 @@
    "basis": "Residual of the Casting Time menu pair: survey-67d9-p12 matched the menu branches; the 3-repeat gauge timing was not paired. The owner kuluu-next-f6s0.72.1 is closed.",
    "existing_row": null,
    "residual_of": "combat: Interaction pair: main menu or Magic list opened during Casting Time (gauge, cast outcome and menu stack)",
-   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "state": "scored 2026-12-08 survey-131d-w394: different, needs-fix (kuluu-next-f6s0.72.31); reference gauge 9.6 s vs Kuluu 7.05 s for Stoneskin",
    "reachability": "Reachable now on a local LSB slot with a WHM and a long-cast spell.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "combat: Interaction pair: Casting Time gauge duration over repeats with a menu opened mid-cast (Stoneskin, Cure IV)"
+   ],
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb",
@@ -890,9 +892,12 @@
    "basis": "Residual of the level-up pair: survey-131d-w369 ran no menu-closed Kuluu control. The census 'Lost-job prompt' branch is read here as the level-down notice, the only level-loss message the census records; GM and natural level-down lines are matched with no menu open.",
    "existing_row": null,
    "residual_of": "combat: Interaction pair: level-up arriving while the main menu or Item list is open (menu state, level-up line and stat refresh)",
-   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "state": "scored 2026-12-08 survey-131d-w394: both branches different, needs-fix (kuluu-next-f6s0.72.32); the lost-job prompt has no local trigger and stays unpaired",
    "reachability": "Reachable now on a local LSB slot with GM exp commands.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "combat: Interaction pair: level-up with the menu closed (own and other player attains-level lines, delay and colour)",
+    "combat: Interaction pair: level-down arriving with the Items list open (menu stays open, falls-to-level line)"
+   ],
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb",

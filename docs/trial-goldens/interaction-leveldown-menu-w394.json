@@ -1,0 +1,14 @@
+{
+ "name": "interaction-leveldown-menu-w394",
+ "specs": [
+  "menu_stack.depth"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796739688,
+ "ref": {
+  "menu_stack.depth": 2
+ },
+ "ref_missing": []
+}
