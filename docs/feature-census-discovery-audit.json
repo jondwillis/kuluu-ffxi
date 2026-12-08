@@ -22,9 +22,9 @@
  "totals": {
   "candidates": 1836,
   "by_disposition": {
-   "alias": 317,
+   "alias": 323,
    "excluded": 301,
-   "gap": 79,
+   "gap": 73,
    "observed": 884,
    "shared-mechanism": 255
   }
@@ -15653,7 +15653,7 @@
     {
      "id": "layout.gmtell",
      "label": "gmtell",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
        "kind": "census_gap",
@@ -15661,7 +15661,7 @@
        "owner_bead": "kuluu-next-f6s0.32.3"
       }
      ],
-     "evidence": "No scorecard row covers this feature; the linked census gap owns it.",
+     "evidence": "No scorecard row covers this feature; the linked census gap owns it. Alias: linked census gap 'help-desk: GM tell: incoming GM message window' is an alias (alias 2026-12-01, docs/feature-census-gaps/help-desk.json); disposition changed from gap to alias (survey-131d-w390).",
      "category": "communication-and-social",
      "binding": [
       "dll-literal"
@@ -20549,9 +20549,9 @@
     }
    ],
    "counts_by_disposition": {
-    "alias": 252,
+    "alias": 253,
     "excluded": 109,
-    "gap": 26,
+    "gap": 25,
     "observed": 106,
     "shared-mechanism": 9
    },
@@ -22306,7 +22306,7 @@
     {
      "id": "sysmsg.system.20",
      "label": "Your call has been placed in the queue.1",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
        "kind": "census_gap",
@@ -22314,7 +22314,7 @@
        "owner_bead": "kuluu-next-f6s0.32.3"
       }
      ],
-     "evidence": "\"Your call has been placed in the queue.\" is the GM call (Help Desk support request) acknowledgement; the support request flow is the linked open gap (owner kuluu-next-f6s0.32.3) and row help-desk: Help Desk: support request list.",
+     "evidence": "\"Your call has been placed in the queue.\" is the GM call (Help Desk support request) acknowledgement; the support request flow is the linked open gap (owner kuluu-next-f6s0.32.3) and row help-desk: Help Desk: support request list. Alias: linked census gap 'help-desk: GM tell: incoming GM message window' is an alias (alias 2026-12-01, docs/feature-census-gaps/help-desk.json); disposition changed from gap to alias (survey-131d-w390).",
      "position": {
       "table": "system",
       "index": 20
@@ -22491,9 +22491,9 @@
     }
    ],
    "counts_by_disposition": {
-    "alias": 3,
+    "alias": 4,
     "excluded": 16,
-    "gap": 2,
+    "gap": 1,
     "observed": 23,
     "shared-mechanism": 12
    },
@@ -24236,7 +24236,7 @@
     {
      "id": "battle-message.seasonal",
      "label": "Late records contain flower-viewing text after a long region of control-only slo",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
        "kind": "census_gap",
@@ -24244,7 +24244,7 @@
        "owner_bead": "kuluu-next-f6s0.27.1"
       }
      ],
-     "evidence": "No scorecard row exercises this family; the linked census gap owns its trigger. Probe: Find the original consumer and active event before inferring availability or gameplay effect.",
+     "evidence": "No scorecard row exercises this family; the linked census gap owns its trigger. Probe: Find the original consumer and active event before inferring availability or gameplay effect. Alias: linked census gap 'content: Other seasonal events (Harvest Festival, Sunbreeze, Doll Festival, flower viewing)' is an alias (alias 2026-12-01, docs/feature-census-gaps/content.json); disposition changed from gap to alias (survey-131d-w390).",
      "positions": 2,
      "indices": [
       [
@@ -24979,9 +24979,9 @@
     }
    ],
    "counts_by_disposition": {
-    "alias": 1,
+    "alias": 2,
     "excluded": 26,
-    "gap": 3,
+    "gap": 2,
     "observed": 27,
     "shared-mechanism": 23
    },
@@ -29006,7 +29006,7 @@
     {
      "id": "packet.s2c.0x0b6",
      "label": "s2c 0x0B6 SET_GMMSG: GM notice message",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
        "kind": "census_gap",
@@ -29014,7 +29014,7 @@
        "owner_bead": "kuluu-next-f6s0.32.3"
       }
      ],
-     "evidence": "Assembles a multi-part GM notice (up to 0x400 chars) and saves it to gmNotice.fdt/gmNotice.siz for display as a GM message. Reference: f_101132b0: copies parts by sequence into 0x104e1742; save code 0x10115020-0x101151a9 (strings gmNotice.fdt, gmNotice.siz, GMREPORT.NOTICE, GMREPORT.GMCALL).",
+     "evidence": "Assembles a multi-part GM notice (up to 0x400 chars) and saves it to gmNotice.fdt/gmNotice.siz for display as a GM message. Reference: f_101132b0: copies parts by sequence into 0x104e1742; save code 0x10115020-0x101151a9 (strings gmNotice.fdt, gmNotice.siz, GMREPORT.NOTICE, GMREPORT.GMCALL). Alias: linked census gap 'help-desk: GM tell: incoming GM message window' is an alias (alias 2026-12-01, docs/feature-census-gaps/help-desk.json); disposition changed from gap to alias (survey-131d-w390).",
      "category": "s2c",
      "confidence": "medium"
     },
@@ -32717,7 +32717,7 @@
     {
      "id": "packet.c2s.0x0fe",
      "label": "c2s 0x0FE MYROOM_PLANT_CROP: Gardening: pot action on a grown plant (harvest or uproot)",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
        "kind": "census_gap",
@@ -32725,14 +32725,14 @@
        "owner_bead": "kuluu-next-f6s0.24.4.1"
       }
      ],
-     "evidence": "A confirm in the growth-stage pot menus sends a pot action. Reference: sender f_100f0e70 <- f_10206930/f_10206990 <- confirm callbacks f_10206ad0 (plnt2-4) and f_10206a50 (plnt4).",
+     "evidence": "A confirm in the growth-stage pot menus sends a pot action. Reference: sender f_100f0e70 <- f_10206930/f_10206990 <- confirm callbacks f_10206ad0 (plnt2-4) and f_10206a50 (plnt4). Alias: linked census gap 'mog-house: Gardening: feed a crystal, growth stage examine, harvest and dry/abandon' is an alias (alias 2026-11-30, docs/feature-census-gaps/mog-house.json); disposition changed from gap to alias (survey-131d-w390).",
      "category": "c2s",
      "confidence": "low"
     },
     {
      "id": "packet.c2s.0x0ff",
      "label": "c2s 0x0FF MYROOM_PLANT_STOP: Gardening: pot action on a grown plant (dry or abandon)",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
        "kind": "census_gap",
@@ -32740,7 +32740,7 @@
        "owner_bead": "kuluu-next-f6s0.24.4.1"
       }
      ],
-     "evidence": "A confirm in the growth-stage pot menus sends a second pot action. Reference: sender f_100f0ed0 <- f_102069f0 <- confirm callback f_10206a90 (plnt2-4).",
+     "evidence": "A confirm in the growth-stage pot menus sends a second pot action. Reference: sender f_100f0ed0 <- f_102069f0 <- confirm callback f_10206a90 (plnt2-4). Alias: linked census gap 'mog-house: Gardening: feed a crystal, growth stage examine, harvest and dry/abandon' is an alias (alias 2026-11-30, docs/feature-census-gaps/mog-house.json); disposition changed from gap to alias (survey-131d-w390).",
      "category": "c2s",
      "confidence": "low"
     },
@@ -33283,9 +33283,9 @@
     }
    ],
    "counts_by_disposition": {
-    "alias": 8,
+    "alias": 11,
     "excluded": 47,
-    "gap": 11,
+    "gap": 8,
     "observed": 232,
     "shared-mechanism": 27
    },
