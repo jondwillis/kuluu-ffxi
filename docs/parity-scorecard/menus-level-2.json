@@ -682,6 +682,16 @@
    "reason_class": "needs-fix",
    "reason": "Plain item cards match in rows and order. Linkshell and Linkpearl cards end with a right-aligned <name> line in the reference; Kuluu omits it. The Hatchling shield timer line is right-aligned cyan in the reference and left-aligned white in Kuluu, with a different timer text.",
    "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Items: armor card with a long description (Mpaca's cap, Inyanga dastanas): Lv./jobs row, <Item Level:N> row and page arrow",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.17",
+   "evidence": "docs/static-alias-retry-survey-8d0c-w65-20261208.json (itemx10i); build/survey-8d0c-w65/shots/it2_{ref,kuluu}.png, it3_{ref,kuluu}.png; reference 4cb22de baseline, game 30261102_0, Kuluu target/debug build 2026-12-08, chars Cleanup (ref) and Launchone (Kuluu) on xi-trial, survey-8d0c-w65",
+   "reason_class": "needs-fix",
+   "reason": "Reference armor cards fill a 10-line page: name, [Slot]race, stat lines, then the 'Lv.99 JOBS' row, and an extra right-aligned '<Item Level:119>' row (Mpaca's cap also shows a down arrow, the rest on page 2). Kuluu drops the Lv./jobs row and the item-level row, and fills the page with further description rows (Killer effects +2, Magic skills) with no arrow. Same defect as the recorded weapon row (Naegling), now seen on armor.",
+   "identity": "november"
   }
  ]
 }

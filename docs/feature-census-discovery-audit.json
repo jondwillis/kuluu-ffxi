@@ -13172,7 +13172,13 @@
       "caller"
      ],
      "feature_group": "inspect",
-     "caller": "opened by 10135a70; entry: rmlo4 window handler (vtable 0x10339390 slot 6, 101f5eb0)"
+     "caller": "opened by 10135a70; entry: rmlo4 window handler (vtable 0x10339390 slot 6, 101f5eb0)",
+     "reaudit": {
+      "worker": "survey-8d0c-w65",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Retry: both clients open the Check window on a second PC (S. San d'Oria). Rows, order and View Wares match; Kuluu centres the grid and fills a lower 'Main: -' panel where the reference draws it upper-left with no panel. Reproduces recorded needs-fix rows kuluu-next-3bnz (Check window placement; lower panel contents). Doc docs/static-alias-retry-survey-8d0c-w65-20261208.json."
+     }
     },
     {
      "id": "layout.link12",
@@ -13468,7 +13474,13 @@
       "caller"
      ],
      "feature_group": "macropal",
-     "caller": "opened by 101a4430"
+     "caller": "opened by 101a4430",
+     "reaudit": {
+      "worker": "survey-8d0c-w65",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Retry: held Ctrl and held Alt paired (reference key-down command, Kuluu key-drive chord hold). Both show the ten-slot bar with title 'Macro Set Book01 (#1)', same slot names, key labels and placement. Doc docs/static-alias-retry-survey-8d0c-w65-20261208.json."
+     }
     },
     {
      "id": "layout.mcr2pall",
@@ -16639,7 +16651,13 @@
       "caller"
      ],
      "feature_group": "mogexit",
-     "caller": "opened by 101d7610"
+     "caller": "opened by 101d7610",
+     "reaudit": {
+      "worker": "survey-8d0c-w65",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Retry: reached the Mog House door in both clients (Tab, Enter). Reference opens 'Heading outside, kupo?' Yes/No then zones; Kuluu opens a 'Where to?' list. Reproduces recorded needs-fix rows kuluu-next-f6s0.24.5 (exit confirm, door name lines). The four-row exit menu needs exit quests done and was not reached. Doc docs/static-alias-retry-survey-8d0c-w65-20261208.json."
+     }
     },
     {
      "id": "layout.mcrbedit",
@@ -20205,7 +20223,13 @@
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 7 by 1013bf90 (vtable 0x10334f70 slot 18)"
+     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 7 by 1013bf90 (vtable 0x10334f70 slot 18)",
+     "reaudit": {
+      "worker": "survey-8d0c-w65",
+      "date": "2026-12-08",
+      "result": "fail",
+      "note": "Retry: Mpaca's cap and Inyanga dastanas paired. Reference 10-line card ends with the Lv./jobs row plus '<Item Level:119>' and a page arrow; Kuluu drops both and shows more description rows. New needs-fix row 'menus-level-2: Items: armor card with a long description', Bead kuluu-next-ucg3.17. Doc docs/static-alias-retry-survey-8d0c-w65-20261208.json."
+     }
     },
     {
      "id": "layout.itemx11i",
