@@ -345,12 +345,23 @@ def list_row(w):
     return sel if base + sel - top == w.get("cursor") else None
 
 
+# Window cursor values (counted from 0) of a menu, listed in the order the rows are drawn. The
+# cursor value follows the resource's item order, which can differ from the drawn order.
+# charlnk observed live 2026-12-08 (kuluu-next-0v2r.5): the drawn rows Tell, Request, Cancel
+# Request, Copy to Clipboard, Search, Target, Warn Player, Thumbs Up, Mute Player read 0, 3, 4, 8,
+# 1, 2, 5, 7, 6.
+DRAWN_ORDER = {"charlnk": (0, 3, 4, 8, 1, 2, 5, 7, 6)}
+
+
 def level_of(w):
-    """One normalised level: the row counts from 0 like the Kuluu menu_stack cursor."""
+    """One normalised level: the row counts from 0 in drawn order, like the Kuluu menu_stack cursor."""
     cursor, length = w.get("cursor"), w.get("length")
     row = list_row(w)
     if row is None and cursor is not None and length and 1 <= cursor <= length:
         row = cursor - 1
+    order = DRAWN_ORDER.get(short_name(w.get("name")))
+    if order and row in order and length == len(order):
+        row = order.index(row)
     return {"title": short_name(w.get("name")), "row": row, "label": w.get("title") or None,
             "length": length if length and length > 0 else None}
 

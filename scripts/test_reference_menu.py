@@ -106,7 +106,13 @@ class Levels(unittest.TestCase):
         link = window("charlnk", cursor=4, length=9, flags=524290)
         levels = rm.menu_levels(reply(full, link), PIN)
         self.assertEqual([lv["title"] for lv in levels], ["fulllog", "charlnk"])
-        self.assertEqual((levels[1]["row"], levels[1]["length"]), (3, 9))
+        self.assertEqual((levels[1]["row"], levels[1]["length"]), (1, 9))
+
+    def test_link_menu_rows_read_in_drawn_order(self):
+        # Cursor value 3 is the drawn Target row (index 5); value 6 is Warn Player (index 6).
+        for cursor, drawn in ((1, 0), (4, 1), (5, 2), (9, 3), (2, 4), (3, 5), (6, 6), (8, 7), (7, 8)):
+            link = window("charlnk", cursor=cursor, length=9, flags=524290)
+            self.assertEqual(rm.menu_levels(reply(link), PIN)[0]["row"], drawn)
 
     def test_empty_lua_table_is_no_window(self):
         self.assertEqual(rm.menu_levels({"sig": SIG, "windows": {}}, PIN), [])
