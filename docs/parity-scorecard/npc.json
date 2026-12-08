@@ -3249,12 +3249,10 @@
   {
    "family": "npc",
    "scenario": "Chocobo raising: event 823 scene clock hold readback",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.27.7.4",
-   "evidence": "docs/chocobo-raising-retrial-paired-20261207-survey-8d0c-w6.json (survey-8d0c-w6, local slot 0, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 2a13d95b, main 6efd86a7, baseline menu profile) section clock_hold_event_823",
+   "status": "matched",
+   "evidence": "docs/chocobo-report-clock-hold-survey-131d-w453-20261208.json (survey-131d-w453, local slot 3 on MacBookPro.lan, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 849d5a90 built 2026-12-08 12:25 from main at or before 21a3a6a2a, baseline menu profile) legs H1 and H2; golden docs/trial-goldens/chocobo-report-clock-hold-h2-w453.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "During event 823 Kuluu holds a fixed 9:00 (override_ticks 1944000) at a real hour near 7:30; the reference clock_override_ticks stays -1 for the whole event. The reference may hold the scene clock by another route or not at all; the second-hour pair was not read (Kuluu event stalled, kuluu-next-qrjv). Decided needs-fix (survey-8d0c 2026-12-08): static research on kuluu-next-powd (w19) shows reference op 0x77 holds the logical Vana clock (sync flag 0x10378d34, scene clock 0x1065dcd0), not env +0x1C8; event 823 runs 0x83, 0xAA, 0x77 L79, holding the entry hour at minute 0 (7:00 at 7:30). Kuluu's 9:00 differs. Owner: 0xAA calendar split (f6s0.27.7.4); paired confirmation is powd step 2 (blocked by pw0f)."
+   "reason": "Paired at entry hours 00:45 and 15:35: the reference stops server-time sync and holds the scene and logical clock at 09:00 (seconds kept) through the report, env override -1, re-holds after scene-change gaps and resumes live time when 'Nothing.' ends the event. Kuluu clock_hold reports active, cutscene, 9:00, 1944000 with the same release points. The earlier static prediction (entry hour) was wrong; the -1 readback was the wrong field."
   },
   {
    "family": "npc",
@@ -3374,6 +3372,16 @@
    "scenario": "Event actor rotation by axis (event opcode 0xD8): Upper Jeuno event 10235",
    "evidence": "docs/event-opcode-witness-paired-survey-131d-w364-20261208.json; ref pin 4cb22de1 baseline; Kuluu main c3272d785 baseline menus; local lock server slot 0 (--from trial, not LSB-produced behaviour); survey-131d-w364 2026-12-08 (row added by survey-131d-w452: the w364 commit 5b2c4f1d3 linked it from the gap but did not write it)",
    "reason": "Reference slot 260 (server id 0x10f4104, model 2477) turns by operand/4096 of a turn per axis x, y, z: inputs (1,1024,1) give rotation [0.0015, 1.5707, 0.0015]. Kuluu echoes the same inputs but holds no actor rotation state. Model 2477 is blank in both clients, so frames do not show the turn."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: report scene straw bed, stable backdrop and camera (event 823)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.7.15",
+   "evidence": "docs/chocobo-report-clock-hold-survey-131d-w453-20261208.json (survey-131d-w453, local slot 3 on MacBookPro.lan, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 849d5a90 built 2026-12-08 12:25 from main at or before 21a3a6a2a, baseline menu profile) legs H1 and H2; golden docs/trial-goldens/chocobo-report-clock-hold-h2-w453.json; frames build/survey-131d-w453/shots h1-f, h2-f2, h2-menu",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference shows the egg or chick on a straw bed inside a dim stable; Kuluu draws the same models with no straw bed, nearly black surroundings and a lower, closer camera."
   }
  ]
 }

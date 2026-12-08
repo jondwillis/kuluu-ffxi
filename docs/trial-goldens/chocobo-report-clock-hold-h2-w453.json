@@ -1,0 +1,18 @@
+{
+ "name": "chocobo-report-clock-hold-h2-w453",
+ "specs": [
+  "clock_hold.active",
+  "clock_hold.hour",
+  "clock_hold.minute"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Recorded on the Kuluu side in event 823 detailed report (zone 230, entry Vana 15:35). Values equal the reference raw clock read at the same moment: sync flag 0, scene clock 09:00:21, env override -1 (survey-131d-w453, docs/chocobo-report-clock-hold-survey-131d-w453-20261208.json).",
+ "recorded_at": 1796766783,
+ "ref": {
+  "clock_hold.active": true,
+  "clock_hold.hour": 9,
+  "clock_hold.minute": 0
+ },
+ "ref_missing": []
+}

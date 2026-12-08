@@ -241,9 +241,9 @@
    "confidence": "exists",
    "scenario": "Chocobo raising: report scene clock hour (event 823)",
    "basis": "Residual of 'Chocobo raising: report clock and menu cursor memory' after its paired part was scored (survey-5ef9-w21 2026-12-03).",
-   "existing_row": null,
+   "existing_row": "npc: Chocobo raising: event 823 scene clock hold readback",
    "residual_of": "activities: Chocobo raising: stable, care plan and chick growth",
-   "state": "open: paired 2026-12-07 (survey-8d0c-w6, docs/chocobo-raising-retrial-paired-20261207-survey-8d0c-w6.json): Kuluu holds a fixed 9:00 (clock_hold origin cutscene, override_ticks 1944000) through event 823 at a real hour near 7:30 and releases it at event end; the reference clock_override_ticks stays -1 for the whole event. Second-hour Kuluu reading missing: event 823 stalls at 0x43 (kuluu-next-qrjv). Reference mechanism of opcode 0x77 unknown (kuluu-next-powd).",
+   "state": "scored: paired 2026-12-08 (survey-131d-w453, local slot 3, docs/chocobo-report-clock-hold-survey-131d-w453-20261208.json) at entry hours 00:45 and 15:35. Both clients hold the scene clock at a fixed 09:00 minute 0 through event 823, re-hold after scene-change gaps and resume live time when Nothing ends the event: matched. New needs-fix row for the missing straw bed and stable backdrop (kuluu-next-f6s0.27.7.15).",
    "reachability": "xi-trial: open the report from the trainer menu, compare the clock text and the cursor row when the menu reopens.",
    "triage": {
     "fixture_group": "chocobo-raising",
@@ -252,8 +252,10 @@
     "staging": "Raised chocobo; reopen the trainer menu twice per client."
    },
    "bundle": "kuluu-next-8nbt",
-   "needs": "kuluu-next-powd",
-   "blocker_note": "reference 0x77 clock effect unobserved (powd); Kuluu event 823 stalls on later visits (qrjv); survey-8d0c-w6 2026-12-07"
+   "scorecard_rows": [
+    "npc: Chocobo raising: event 823 scene clock hold readback",
+    "npc: Chocobo raising: report scene straw bed, stable backdrop and camera (event 823)"
+   ]
   },
   {
    "family": "activities",

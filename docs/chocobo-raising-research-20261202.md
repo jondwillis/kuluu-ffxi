@@ -208,7 +208,7 @@ Reference behaviour, written as our own description:
 | --- | --- | --- | --- |
 | `0x13` | 5 | Work A = random integer in 0..B | 823 picks scene variants (`13 4b00 0c80`: L75 = random 0..1) |
 | `0x83` | 3 | Work A = current game clock in Earth seconds from the Vana'diel epoch | 823 reads the clock before each scene |
-| `0xAA` | 17 | Splits work A (seconds) into year, month, day, weekday, hour, minute and moon fields; writes them to seven work operands | 823 keeps only the hour (L79), then runs `0x77 L79 ...` to hold the scene clock at the current hour |
+| `0xAA` | 17 | Splits work A (seconds) into year, month, day, weekday, hour, minute and moon fields; writes them to seven work operands | 823 keeps only the hour (L79), then runs `0x77 L79 ...`. Static reading only: the live reference holds 09:00 at any entry hour (2026-12-08, survey-131d-w453) |
 | `0xC3` | 7 | Slot A (0-7) = string operand B and integer C. The formatter reads these slots | 823 fills slot 0 before message 11189 (`c3 0180 3f10 4310`) and slot 1 elsewhere |
 | `0x2F` | 6 | Sets or clears an actor flag (entity `+0x120` bit 19) | Cutscene actors |
 | `0x92` | 6 | Sets or clears an actor flag (entity `+0x12C` bit 16) | Cutscene actors |
@@ -259,7 +259,7 @@ Four single sites (`59 81`, `72 83`, `AC 83`, `B6 83`) are in 827 desync regions
 | Care menu 10685, confirm 10686, walk pace 12013 (commands 243 and 242) | open until paired | - |
 | Naming: word category 10696, word list 10699 (kind `0x86`), confirm 10697 (`<1c>` slots) | different | needs-fix |
 | Retire prompt 11273 names the chocobo | different | needs-fix |
-| Cutscene clock holds at the current Vana'diel hour (`0x83`, `0xAA`, `0x77`) | different | needs-fix |
+| Cutscene clock hold in event 823 (`0x77`). Paired 2026-12-08: the reference holds a fixed 09:00 at entry hours 00:45 and 15:35, not the current hour; Kuluu matches (docs/chocobo-report-clock-hold-survey-131d-w453-20261208.json) | matched | - |
 | Scene variant choice uses `0x13` random | different | needs-fix |
 | Hatch and growth scenes 33-38 through 246 playout | open until paired | - |
 | Chick and adolescent appearance from command 244 | open until paired | - |
@@ -273,7 +273,7 @@ Mechanisms, one per independent piece:
 1. Event name slots: implement `0xC3` and formatter kinds `0x84` and `0x85` in `ffxi-event` and `ffxi-dat`. Feed slot strings from the event string operands.
 2. Event string slots `<1c>`: resolve them from the s2c `0x033` strings instead of clearing them. Remove `clear_event_chocobo_names` for events that carry strings.
 3. Naming word list: implement kind `0x86`. Derive the word table from the game data that the reference reads (source not yet found).
-4. Game clock in the VM: implement `0x83` and `0xAA` from the Vana'diel calendar. The hour feeds `0x77`.
+4. Game clock in the VM: implement `0x83` and `0xAA` from the Vana'diel calendar. The 823 report hold does not depend on it: the live reference holds 09:00 at any entry hour (2026-12-08).
 5. VM random: implement `0x13` with a seedable source so tests stay deterministic.
 6. Computed jump: implement `0x9D 07` with its table width.
 7. Actor ops: decide `0x2F`, `0x92`, `0x7C`, `0xAD`, `0x6B` after a paired trial shows their visible effect.

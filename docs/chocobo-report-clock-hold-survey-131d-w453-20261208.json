@@ -1,0 +1,45 @@
+{
+ "title": "Chocobo raising event 823: report scene clock hold, paired at two entry hours",
+ "actor": "survey-131d-w453",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-powd",
+ "gap": "activities: Chocobo raising: report scene clock hour (event 823)",
+ "identity": {
+  "host": "MacBookPro.lan (Apple M1 Max)",
+  "server": "ephemeral local server slot 3 (synthetic_provider.py local 3), ports 57461,57460,57031",
+  "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, tree build/reference-november, game 30261102_0, launcher baseline profile, window and UI 1280x720, character Surveyfour (charid 15)",
+  "kuluu": "target/debug/kuluu sha256 849d5a9059b2dc31..., built 2026-12-08 12:25 from main at or before 21a3a6a2a, baseline menu profile, saved graphics profile, 1280x720, character Surveyfoun (charid 16)"
+ },
+ "fixture": "Both chocobo rows (char_chocobos charid 15 and 16) at stage 1 (egg), last_update_age 1, created 2026-12-04 21:38:10, care plan Basic Care, so talking to Hantileon (id 17719570, index 274, Southern San d'Oria zone 230) plays event 823 with the Day 1-Day 4 egg-to-chick report. Server clock set with !addtime absolute offsets, then !pos in zone 230 to re-read the clock at zone-in.",
+ "method": "Reference: read-only memory sampling through the control port every 1-1.5 s of the clock sync flag, the scene clock (ticks of 1/60 Vana second, read by the sun, moon and keyframe-light code) and the logical clock, plus the env override slot. Kuluu: pair_drive state --path clock_hold at the same sample. Scratch sampler build/survey-131d-w453/clk.py; logs clk-H1.jsonl, clk-H1-end.jsonl, clk-H2.jsonl, clk-H2-end.jsonl. Frames build/survey-131d-w453/shots h1-*, h2-* (_ref, _kuluu).",
+ "inputs": "Target Hantileon and Enter (reference), agent talk action (Kuluu); Enter through the greeting and report lines; at the end the trainer menu 'What would you like to do?', Down x10 to 'Nothing.', Enter.",
+ "legs": {
+  "H1": {
+   "entry_vana": "day 187 about 00:45 (night)",
+   "reference": "sync flag 1 -> 0 at the first report scene; scene clock and logical clock held at 09:00 (seconds kept, e.g. 09:00:29, 09:00:24, 09:00:17); env override -1 throughout; short releases to the live clock (00:50, 01:00, 01:03) of 1.5-5 s at scene changes, then held at 09:00 again; released to live time when 'Nothing.' is chosen.",
+   "kuluu": "clock_hold active, origin cutscene, hour 9, minute 0, override_ticks 1944000; released and re-held at the same scene changes within one or two samples; released at the same sample as the reference at event end."
+  },
+  "H2": {
+   "entry_vana": "day 187 about 15:35 (day)",
+   "reference": "sync flag 0 at the first report scene; scene and logical clock held at 09:00 (09:00:16, 09:00:21, 09:00:24) on the same Vana day, i.e. set back from 15:45; env override -1; one 1.4 s release at 16:10 at a scene change; released to live 18:09 when 'Nothing.' is chosen.",
+   "kuluu": "clock_hold active, cutscene, hour 9, minute 0, override_ticks 1944000 for the whole report; released at the same sample as the reference (18:09). Golden docs/trial-goldens/chocobo-report-clock-hold-h2-w453.json."
+  }
+ },
+ "specification": [
+  "Event 823 (detailed report) holds the Vana clock that drives scene lighting at a fixed 09:00, minute 0, on the current Vana day. The entry hour does not change the held hour (00:45 and 15:35 both hold 09:00).",
+  "The hold stops the client following server time (sync flag 0) and writes both the logical clock and the scene clock; lighting reads the scene clock. The env clock-override slot is not used and stays -1.",
+  "Seconds are not forced to zero: the held value keeps the seconds of the clock at the moment of the hold.",
+  "The event releases the hold at some scene changes for 1.5-5 s and re-applies 09:00 when the next scene starts.",
+  "When the event ends ('Nothing.' at the trainer menu) the clock resumes the live server time at once; time kept advancing on the server during the hold (15:35 -> 18:09).",
+  "Scene lighting is therefore the same at both entry hours: reference egg and chick report frames show the same dim stable interior at H1 and H2 (mean luma 30.4 and 27.9 on the chick page)."
+ ],
+ "correction": "The static note on kuluu-next-powd (survey-8d0c-w19) predicted that event 823 holds the current entry hour at minute 0 through 0x83/0xAA/0x77 L79. The live reference holds 09:00 at both entry hours, so the 0x77 hour operand in this event resolves to 9 at runtime on this fixture. Why it is 9 (constant operand or a variable set to 9 elsewhere) was not decoded.",
+ "comparison": {
+  "clock_hold": "matched: Kuluu holds 9:00 minute 0 at both entry hours, releases at the same moment at event end, and re-holds at scene changes. Gap timing differs by at most one or two 1.5 s samples.",
+  "other_differences_seen": [
+   "Report scene backdrop: the reference shows the egg or chick on a straw bed inside a dim stable; Kuluu draws no straw bed and nearly black surroundings, and frames the camera lower and closer (h1-f, h2-f2, h2-menu). Filed as a new needs-fix Bead.",
+   "Name and sex slots: Kuluu prints 'Let us analyze 's current condition...' and 'a [male/female]!' (reference 'Chocobo's', 'a female!'). Already kuluu-next-f6s0.27.7.13.",
+   "Hatch flash: the reference shows a white fade at the hatch line (h2-f ref luma 100); the Kuluu frame was one line ahead, so the flash was not compared."
+  ]
+ }
+}
