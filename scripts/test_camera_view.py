@@ -91,6 +91,16 @@ class CameraView(unittest.TestCase):
         self.assertEqual(fake.held, None)
         self.assertFalse(fake.drag)
 
+    def test_open_loop_repeat_from_reported_pitch_is_idempotent(self):
+        fake = FakeReference()
+        ctl = cv.Reference(fake.port)
+        first = cv.set_reference(ctl, -1.0, 0, start_rot=0)
+        self.assertEqual(first["start_pitch"], cv.RESET_PITCH)
+        pitch_after = fake.pitch
+        second = cv.set_reference(ctl, -1.0, 0, start_rot=0, start_pitch=first["estimated_pitch"])
+        self.assertEqual(second["passes"][0]["dpitch"], 0)
+        self.assertAlmostEqual(fake.pitch, pitch_after, delta=0.01)
+
     def test_closed_loop_flips_a_wrong_arrow_key(self):
         with tempfile.TemporaryDirectory() as d:
             log = str(Path(d) / "m.log")
