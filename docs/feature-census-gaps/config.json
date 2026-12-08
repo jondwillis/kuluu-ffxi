@@ -304,14 +304,13 @@
   {
    "family": "config",
    "scenario": "Config > Chat Filters: Shout/Yell and Tell spam filters suppress flagged messages",
-   "needs": "kuluu-next-vufv",
    "basis": "docs/feature-census-october-config-chat.json (messages deemed spam)",
    "existing_row": "config: Config page Chat Filters opens with reference fields",
    "reachability": "synthetic-provider (packet-injection): fixtures chat-shout-control, chat-shout-attr-fe, chat-tell-control, chat-tell-attr-fe",
    "owner_bead": "kuluu-next-1yjl.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: the alias claim rests on static research; one paired sample of this feature is needed (alias rule 2026-12-02). Name alias_sample when a linked row already is that sample. Earlier: alias 2026-12-01",
+   "state": "partial: paired trial 2026-12-07 (survey-8d0c-w39, docs/chat-spam-filter-survey-8d0c-w39-20261208.json). The reference suppresses nothing by the spam rows; the Term Filter drops (On) or replaces (Display Name Only) a shout holding a prohibited.txt term and never filters tell. Kuluu shows every line: Term Filter matcher owner kuluu-next-vxne.42 (rows needs-fix). Tell and control lines match. Yell and assist lines not injected; Off not re-run.",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "unknown: spam flags are server-set",
@@ -324,7 +323,11 @@
    "scorecard_rows": [
     "config: Config > Chat Filters: Say ON/Hold sends the chat filter state to the server",
     "config: Config page Chat Filters opens with reference fields",
-    "config: Config > Chat Filters: Tell spam and Shout/Yell spam rows open OFF on a fresh profile and both ON changes chatfilters_2 by +6144 with chatfilters_1 unchanged"
+    "config: Config > Chat Filters: Tell spam and Shout/Yell spam rows open OFF on a fresh profile and both ON changes chatfilters_2 by +6144 with chatfilters_1 unchanged",
+    "config: Chat Filters spam candidates: with Term Filter Display Name Only, an injected shout that holds a listed term prints 'Name :  ***This message has been deleted.***'",
+    "config: Chat Filters spam candidates: with Term Filter On, an injected shout that holds a listed term is dropped",
+    "config: Chat Filters spam candidates: an injected tell that holds a listed term prints unchanged with Term Filter On and Display Name Only",
+    "config: Chat Filters spam candidates: an injected ordinary shout and tell print unchanged with Term Filter On and Display Name Only"
    ],
    "resolution_reason": "survey-e1c4-wt static recomp research (pin 4cb22de, game 30261102_0, image sha256 9ffe724c): spam rows 48/49 (labels 192/193, DAT 55650) are filter bits 41/42 in config slot 0x33 (word bits 11/12), sent in c2s 0x0DB byte 0x11 bits 3/4 and restored by s2c 0x0B4 (handler 0x100e4f90). The client never tests bits 41/42; the 0x017 chat handler does not read the word, so deciding 'flagged' and suppressing spam is server data. The client part is the generic config-to-server path the two rows show. Optional check: toggle each spam row and capture 0x0DB byte 0x11."
   },
