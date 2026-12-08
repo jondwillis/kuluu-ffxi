@@ -4085,9 +4085,13 @@
    "basis": "Residual of the Moon phase gap: survey-485f-w30 paired Selbina 03:00 at N=0,2,4,6,8 seven-day steps; N=10 was withheld (Kuluu inconsistent), odd steps and N=11 were not run, and apparent size was not measured.",
    "existing_row": null,
    "residual_of": "world-render: Moon phase and moon size in the night sky",
-   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "state": "scored: 2026-12-08 survey-131d-w401 paired all seven steps (plus N=8 control); phase shape/side/tint matched, position and size different needs-fix under kuluu-next-ray3 (reference focal 1.17x). See docs/moon-phase-odd-steps-paired-observations-20261208.json",
    "reachability": "Reachable now with !addtime on a local lock server under a server:lock lease; client-local rendering.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "world-render: Night sky: moon phase shape, lit side and tint at 7-day steps N=1,3,5,7,9,10,11 (Selbina dock, west, 03:20)",
+    "world-render: Night sky: moon screen position at equal Vana time and camera pitch (Selbina dock, west, 03:20, steps N=1 to 11)",
+    "world-render: Night sky: apparent moon disc diameter at equal Vana time and camera pitch (Selbina dock, west, 03:20, steps N=8 to 11)"
+   ],
    "triage": {
     "fixture_group": "vana-time-gm",
     "provider": "lock-server",
@@ -4103,14 +4107,16 @@
    "basis": "Residual of the centred-sun gap: survey-131d-w31 and survey-131d-w11 left these branches unpaired because camera pitch differed and no clear window or rain window was used.",
    "existing_row": null,
    "residual_of": "world-render: Sun disk and lens flare elements, visibility and occlusion by scenery at a centred sun",
-   "state": "scored: partial 2026-12-08 survey-131d-w407 (docs/sun-flare-residual4-occluder-fractions-survey-131d-w407-20261208.json): ridge occluder fractions 0.3 and 0.5 matched (box window luma over sky 0.99/1.00 and 0.91/0.88). Earlier partial scores unchanged (rain matched; top glow and body-edge halo different needs-fix fk50.94). Still unpaired: the 1.0 fraction (reference 0.999, Kuluu stops at 0.94, limit 0.05; Kuluu sun is below the horizon gate, see fk50.101.1; retry with matched pitch so the Kuluu box reaches the sea line, and fix the tool first, see fk50.101 notes).",
+   "state": "scored: partial 2026-12-08 survey-131d-w407 (docs/sun-flare-residual4-occluder-fractions-survey-131d-w407-20261208.json): ridge occluder fractions 0.3 and 0.5 matched (box window luma over sky 0.99/1.00 and 0.91/0.88). Earlier partial scores unchanged (rain matched; top glow and body-edge halo different needs-fix fk50.94).  2026-12-08 survey-131d-w409 (docs/sun-flare-residual5-occluder-fraction-1p0-survey-131d-w409-20261208.json): 1.0 fraction paired with the committed tool: sun above the horizon (alt +0.02) ref 1.00, Kuluu 0.97 matched; below the sea line both 1.00, reference keeps rim glow and Kuluu none, different needs-fix kuluu-next-fk50.101.1. All three fractions scored.",
    "reachability": "Reachable now on a local lock server: daytime by !addtime, weather by !setweather, camera pitch matched by state readback.",
    "scorecard_rows": [
     "world-render: sun flare: weather change to rain (weather 6) with the sun up at Selbina dock: sun glow and rays stay in both clients at HUD 17:21 and 17:39",
     "world-render: sun flare: disc above the frame top (pitch -0.32 Kuluu, sun about 515 px above the top at 1440 in both) at Selbina dock HUD 16:23: top-edge glow and sky warmth match",
     "world-render: sun flare: sun partly behind the player body at matched sun readback (x offset about 60 px, y within 3 percent), Selbina dock HUD 17:02: glow and rays around the occluded disc",
     "world-render: sun flare: sun behind a ridge, box about 30 percent hidden (reference 0.33, Kuluu 0.30 by colour-class fraction) at Selbina dock Vana 17:15, look-rot 120: flare and glow attenuation",
-    "world-render: sun flare: sun behind a ridge, box about 50 percent hidden (reference 0.49, Kuluu 0.53 by colour-class fraction) at Selbina dock Vana 17:20, look-rot 120: flare and glow attenuation"
+    "world-render: sun flare: sun behind a ridge, box about 50 percent hidden (reference 0.49, Kuluu 0.53 by colour-class fraction) at Selbina dock Vana 17:20, look-rot 120: flare and glow attenuation",
+    "world-render: sun flare: sun behind the ridge foot and sea, box fully hidden above the sea line (reference 1.00, Kuluu 0.97 by colour-class fraction, sun altitude +0.02) at Selbina dock Vana 17:57, look-rot 120: flare and glow vanish",
+    "world-render: sun flare: sun below the sea line, box fully hidden in both (reference 1.00, Kuluu 1.00) at Selbina dock Vana 18:08 to 18:18, look-rot 120: reference keeps rim glow, Kuluu none"
    ],
    "triage": {
     "fixture_group": "outdoor-daytime-sky",

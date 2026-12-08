@@ -1,0 +1,37 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "actor": "survey-131d-w409",
+ "date": "2026-12-08",
+ "gap_owner": "kuluu-next-fk50.101",
+ "tool": "scripts/sun_box_occlusion.py capture (commit 24697e1ca) with normalized --sky-patch 0.44 0.03 0.03 0.06 --ridge-patch 0.6 0.40 0.06 0.05 --sea-patch 0.3 0.75 0.1 0.08, run per docs/runsheets/sun-flare-occluder-fractions-fk50.132.md; sun_glare_box.py read through a wrapper that points the runtime stamp at build/reference-november",
+ "identity": {
+  "server": "ephemeral local slot 0 (ports 57431,57430,57001,57002), host MacBookPro",
+  "reference": "build/reference-november, baseline profile, pin 4cb22de, game 30261102_0, 1280x720",
+  "kuluu": "target/debug/kuluu, saved graphics profile, 1280x720 window, captures 2560x1440",
+  "pair": "Shadecheck (ref) and Shadenative (Kuluu)",
+  "frames": "build/survey-131d-w409/s01..s60 (host-local, git-ignored)"
+ },
+ "pose": "Selbina 248 !pos 44.5 1.04 -44.5, look-rot 120 on both, pitch -0.05 (Kuluu readback 0.05), standoff 3. No time change: the natural Vana clock ran from 17:14 to 18:30 over 60 captures at about 3 s. The sun x was 780 (ref) and 771 (Kuluu); the sun sets behind the island ridge, then past the sea line.",
+ "pitch_note": "Camera pitch does not change the sun-to-sea-line offset, so Kuluu's box reached full cover by time, not pitch: the Kuluu sea line sits 20 px higher than the reference (330 against 350 of 720), so Kuluu needs sun altitude about -0.05 where the reference needs about -0.01.",
+ "series": "hidden fraction reference/Kuluu: s12 0.698/0.711, s16 0.834/0.835, s19 0.969/0.910, s22 1.000/0.974, s25 1.000/0.970, s28 1.000/0.978, s29 to s53 1.000/1.000 (colour-class fraction, 1.000 means box fully on ridge or sea).",
+ "pairs": {
+  "fraction_1.0_sun_above_horizon": {
+   "frames": "s22",
+   "hidden_fraction": {"reference": 1.0, "kuluu": 0.974},
+   "sun_altitude": 0.019,
+   "sun_screen": {"reference": [780, 337], "kuluu": [771, 319]},
+   "observation": "Box on ridge foot and sea in both. Only the lamp starbursts and a ridge-rim glow remain; no flare ring in either.",
+   "verdict": "matched (fraction within 0.05, sun x within 9 px)"
+  },
+  "fraction_1.0_sun_below_horizon": {
+   "frames": "s29 (alt -0.053), s35 (alt -0.12)",
+   "hidden_fraction": {"reference": 1.0, "kuluu": 1.0},
+   "observation": "Both boxes fully covered by the sea. The reference keeps a warm glow at the ridge rim and behind the pier (s29, s35); Kuluu draws none from alt 0 on (s29) and nothing at s35. This is the known sun-altitude gate difference.",
+   "verdict": "different needs-fix kuluu-next-fk50.101.1"
+  }
+ },
+ "limits": [
+  "Poses are not reproducible at a fixed time (the Vana clock runs); no golden recorded.",
+  "Flare and glare brightness were judged on crops, not by a luma metric (numpy is not installed on this host)."
+ ]
+}
