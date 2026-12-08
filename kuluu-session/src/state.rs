@@ -2020,7 +2020,8 @@ impl SessionState {
             p.container == container && p.slot == slot
         };
         match update {
-            InventoryUpdate::Capacities { .. } | InventoryUpdate::EquipmentDetailChanged { .. } => {}
+            InventoryUpdate::Capacities { .. } | InventoryUpdate::EquipmentDetailChanged { .. } => {
+            }
             InventoryUpdate::SlotChanged { slot } => {
                 let kept = slot.quantity != 0;
                 self.furnishings
@@ -2888,7 +2889,8 @@ impl SessionState {
                 changed
             }
             AgentEvent::Disconnected { .. } => {
-                let cleared = self.clear_zone_scoped_interactions() | self.chat_filter_words.take().is_some();
+                let cleared =
+                    self.clear_zone_scoped_interactions() | self.chat_filter_words.take().is_some();
                 let learned_cleared = self.clear_learned_receipts();
                 let mode_receipts_cleared = self.clear_magic_mode_receipts();
                 let recasts_cleared = self.clear_spell_recasts();
@@ -4947,7 +4949,9 @@ pub enum AgentEvent {
         items: Vec<(u8, u16)>,
     },
 
-    ChatFilterWordsReceived { words: [u32; 2] },
+    ChatFilterWordsReceived {
+        words: [u32; 2],
+    },
 
     /// s2c 0x0C9 EQUIP_INSPECT GENERAL (OptionFlag 0x01): the checked PC's jobs
     /// and levels (zeroed while the target is /anon) plus their linkshell.

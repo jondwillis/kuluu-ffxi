@@ -3504,7 +3504,9 @@ fn a_zone_change_clears_the_event_text_entry_frame() {
         myroom: None,
         mog_zone_flag: false,
     }));
-    assert!(crate::wire_translate::state_to_snapshot(&s).dialog.is_none());
+    assert!(crate::wire_translate::state_to_snapshot(&s)
+        .dialog
+        .is_none());
 }
 
 /// A 0x067 master index reaches the snapshot; a zero index or the pet's

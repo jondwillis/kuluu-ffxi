@@ -69,7 +69,11 @@ impl LevelUpHold {
         if status != STATUS_KO {
             return;
         }
-        for held in self.held.iter_mut().filter(|held| held.actor_id == actor_id) {
+        for held in self
+            .held
+            .iter_mut()
+            .filter(|held| held.actor_id == actor_id)
+        {
             held.release_at = held.release_at.min(now + ABSENT_HOLD);
         }
     }

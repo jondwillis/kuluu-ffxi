@@ -6,7 +6,6 @@ pub mod agent_io;
 #[cfg(unix)]
 pub mod agent_socket;
 mod area_line;
-mod raw_text;
 pub mod auction;
 pub mod auth_binary;
 pub mod auth_client;
@@ -22,6 +21,7 @@ pub mod furnishing;
 pub mod goal_store;
 pub mod inbound_injection;
 pub mod local_menu;
+mod raw_text;
 
 pub mod lobby_client;
 pub mod lobby_wire;

@@ -947,13 +947,13 @@ fn an_event_text_entry_prompt_is_not_logged_as_speech() {
         ..Default::default()
     };
     emit_event_speech_to_chat(&tx, &dialog, &items);
-    assert!(rx.try_recv().is_err(), "the prompt is the input bar's label");
+    assert!(
+        rx.try_recv().is_err(),
+        "the prompt is the input bar's label"
+    );
     dialog.text_entry = false;
     emit_event_speech_to_chat(&tx, &dialog, &items);
-    assert!(matches!(
-        rx.try_recv(),
-        Ok(AgentEvent::ChatLine { .. })
-    ));
+    assert!(matches!(rx.try_recv(), Ok(AgentEvent::ChatLine { .. })));
 }
 
 #[test]
@@ -2345,14 +2345,7 @@ fn every_zone_message_opcode_emits_a_chat_line() {
         let (tx, mut rx) = crate::event_bus::EventSender::channel(4);
         let mut body = vec![0u8; size];
         body[mes_num_off..mes_num_off + 2].copy_from_slice(&MES_NUM.to_le_bytes());
-        emit_zone_message_chat(
-            opcode,
-            &body,
-            &mut ds,
-            230,
-            &Default::default(),
-            &tx,
-        );
+        emit_zone_message_chat(opcode, &body, &mut ds, 230, &Default::default(), &tx);
 
         let AgentEvent::ChatLine { line } = rx
             .try_recv()
@@ -5962,6 +5955,14 @@ const FIXTURE_PLAYER_PINNED: u32 = 17_455_719;
 const FIXTURE_SEED: [u8; 20] = [0; 20];
 const FIXTURE_POSITION: [f32; 3] = [2.15, -2.1, 3.25];
 const BOOTSTRAP_DATAGRAMS: usize = 2;
+
+/// The login resend task (retry word 1) may add datagrams to the two
+/// bootstraps while a fake server stays silent; fixtures count only the
+/// bootstraps and post-bootstrap traffic.
+fn is_login_resend(datagram: &[u8]) -> bool {
+    let word = framing::FFXI_HEADER_SIZE + 6;
+    datagram.len() == map_client::BOOTSTRAP_DATAGRAM_SIZE && datagram[word..word + 2] == [1, 0]
+}
 const FIXTURE_CASE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(20);
 
 fn fixture_packet(opcode: u16, body: &[u8]) -> Vec<u8> {
@@ -6099,6 +6100,9 @@ async fn bootstrap_scenario(scenario: BootstrapReply) {
         let mut peer = None;
         loop {
             let (size, client) = server.recv_from(&mut bytes).await.unwrap();
+            if is_login_resend(&bytes[..size]) {
+                continue;
+            }
             let count = observed.fetch_add(1, Ordering::SeqCst) + 1;
             if count <= EXPECTED_BOOTSTRAPS {
                 assert_eq!(size, map_client::BOOTSTRAP_DATAGRAM_SIZE);
@@ -6259,6 +6263,9 @@ async fn enterzone_in_gameok_reply() {
         let mut released = false;
         loop {
             let (size, client) = server.recv_from(&mut bytes).await.unwrap();
+            if is_login_resend(&bytes[..size]) {
+                continue;
+            }
             count += 1;
             if count == 1 {
                 let connected = MapClient::connect_with_local(client, FIXTURE_SEED, "0.0.0.0:0")
@@ -6406,6 +6413,9 @@ async fn slow_zone_load(delay: std::time::Duration) {
         let mut released = false;
         loop {
             let (size, client) = server.recv_from(&mut bytes).await.unwrap();
+            if is_login_resend(&bytes[..size]) {
+                continue;
+            }
             count += 1;
             if count == 1 {
                 let previous_zone = MapClient::connect_with_local(client, OLD_SEED, "0.0.0.0:0")
@@ -7379,6 +7389,9 @@ async fn key_item_late_table_scenario() {
         let mut finished = false;
         loop {
             let (size, client) = server.recv_from(&mut bytes).await.unwrap();
+            if is_login_resend(&bytes[..size]) {
+                continue;
+            }
             count += 1;
             if count == 1 {
                 let connected = MapClient::connect_with_local(client, FIXTURE_SEED, "0.0.0.0:0")
@@ -8734,9 +8747,15 @@ fn event_load_waits_for_the_answer_and_retries_after_two_seconds() {
 fn event_load_starts_with_nothing_requested() {
     let start = std::time::Instant::now();
     let mut first = EventActorLoad::new(load_trigger(), vec![Some(5)], start);
-    assert_eq!(first.step(start, 0x400, |_| false), EventLoadStep::Request(5));
+    assert_eq!(
+        first.step(start, 0x400, |_| false),
+        EventLoadStep::Request(5)
+    );
     let mut second = EventActorLoad::new(load_trigger(), vec![Some(5)], start);
-    assert_eq!(second.step(start, 0x400, |_| false), EventLoadStep::Request(5));
+    assert_eq!(
+        second.step(start, 0x400, |_| false),
+        EventLoadStep::Request(5)
+    );
 }
 
 #[test]
@@ -8777,7 +8796,6 @@ fn mog_garden_event_2047_load_ends_on_index_142() {
     assert_eq!(requests[0], 0x400);
     assert_eq!(requests.last(), Some(&142));
 }
-
 
 #[test]
 fn server_message_request_starts_at_zero_and_continues_from_an_offset() {

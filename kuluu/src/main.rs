@@ -225,10 +225,18 @@ fn main() -> Result<()> {
         auth.config = kuluu_session::pinned_tls::make_client_config(pin, spki);
     }
 
-    let rt = tokio::runtime::Builder::new_multi_thread()
-        .enable_all()
-        .build()
-        .context("building tokio runtime")?;
+    let mut rt_builder = tokio::runtime::Builder::new_multi_thread();
+    rt_builder.enable_all();
+    // A busy main thread must not starve the session network loop: at the
+    // default class macOS parks these workers on E-cores under host load, and
+    // a stalled keepalive lets the map server drop the session after 60 s.
+    #[cfg(feature = "native-window")]
+    rt_builder.on_thread_start(|| {
+        kuluu::view_native::qos::classify_current_thread(
+            kuluu::view_native::qos::ThreadClass::AsyncCompute,
+        );
+    });
+    let rt = rt_builder.build().context("building tokio runtime")?;
 
     #[cfg(feature = "native-window")]
     if matches!(
