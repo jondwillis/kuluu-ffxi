@@ -5656,6 +5656,51 @@
    "evidence": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w34 2026-12-08, per-actor clip trace scripts/motion_trace.py",
    "reason": "synmob --race 3 --face 12 --gear head 0x1000, body 0x2026, hands 0x3000, legs 0x403A, feet 0x503A, main 0x6108, sub 0x701B; the player teleports 8 yalms away with !pos. Reference [wlk0 wlk1 wlk0] at 26.0 s, Kuluu [wlk0 wlk1 wlk2] at 24.8 s: both walk and return to idl0. Kuluu adds the third layer (w7r7.52, scored on the model row).",
    "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race look with gear, race 2 Hume F: locomotion walk toward a player 8 yalms away (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-race-locomotion-survey-8d0c-w36-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w36 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load above 100 during the run, so only clip presence is scored",
+   "reason": "Gear rows of garrison_data.lua via synmob. Both clients start the walk clip (wlk0 and wlk1; Kuluu adds the wlk2 layer, scored on w7r7.52) and return to idl0 before death (leg n2b). Presence only: clip start offsets are load-suspect."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race look with gear, race 4 Elvaan F: locomotion walk toward a player 8 yalms away (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-race-locomotion-survey-8d0c-w36-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w36 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load above 100 during the run, so only clip presence is scored",
+   "reason": "Gear rows of garrison_data.lua via synmob. Both clients start the walk clip (wlk0 and wlk1; Kuluu adds the wlk2 layer, scored on w7r7.52) and return to idl0 before death (leg n4b). Presence only: clip start offsets are load-suspect."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race look with gear, race 5 Tarutaru M: locomotion walk toward a player 8 yalms away (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-race-locomotion-survey-8d0c-w36-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w36 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load above 100 during the run, so only clip presence is scored",
+   "reason": "Gear rows of garrison_data.lua via synmob. Both clients start the walk clip (wlk0 and wlk1; Kuluu adds the wlk2 layer, scored on w7r7.52) and return to idl0 before death (leg n5). Presence only: clip start offsets are load-suspect."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race look with gear, race 7 Mithra: locomotion walk toward a player 8 yalms away (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-race-locomotion-survey-8d0c-w36-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w36 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load above 100 during the run, so only clip presence is scored",
+   "reason": "Gear rows of garrison_data.lua via synmob. Both clients start the walk clip (wlk0 and wlk1; Kuluu adds the wlk2 layer, scored on w7r7.52) and return to idl0 before death (leg n7b). Presence only: clip start offsets are load-suspect."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Player-race look with gear, race 6 Tarutaru F: death reaction and corpse hold (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-race-locomotion-survey-8d0c-w36-20261208.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w36 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load above 100 during the run, so only clip presence is scored",
+   "reason": "Legs n6 and n6b: both clients play ded0, ded1 and then cor0, cor1 after setHP(0) on the reference, the actor drawn as the same Tarutaru F body beside the player in the frames. Kuluu adds the third layer (w7r7.52). Presence only: removal timing is load-suspect."
   }
  ]
 }

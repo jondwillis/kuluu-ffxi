@@ -1,0 +1,832 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.52"
+ ],
+ "actor": "survey-8d0c-w36",
+ "recorded": "2026-12-08",
+ "label": "synthetic provider via synmob (local slot 0, host JonathaMini8044; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, reference/xi-on-anything root, control port 54536",
+  "kuluu": "copy of target/debug/kuluu from survey-8d0c-w30 (sha256 2a13d95b19b0cf802511e14484bc4f68eb4a13e251216ae5052b083be9026834), saved graphics profile, Compact2 keyboard, key-drive 59536",
+  "accounts": "local slot 0 private logins xsjwref1102 (Shadecheck) and xsjwnat1102 (Shadenative), leased jwref1102 and jwnat1102; local server released to baseline"
+ },
+ "load_caveat": "Host load average was 100 to 170 on 8 CPUs during the legs (parallel reference build and disk sync). Only clip presence and appearance are scored. Clip start offsets, removal timing and missing-clip results are load-suspect and are not scored.",
+ "method": "Recipe of survey-8d0c-w34 (leg3.py): synmob --race R --face F --gear <garrison_data.lua words>, both zones confirmed 270, !pos -180 30 -314 270, mob beside the player, motion_trace.py --max 8192, player teleported with !pos to -180 30 -306 (8 yalms, walk legs n*) or -294 (18 yalms, run legs z1 p1 with mob speed 100), death with setHP(0) on the reference only. The first n6 attempt ran the copied driver against the w34 control paths (macOS sed -i without a suffix left the paths unchanged); it hung without effect and was killed by PID, and the legs were rerun with the corrected paths.",
+ "legs": {
+  "n2": {
+   "ref": {
+    "clips": [
+     "at00",
+     "at01",
+     "btl0",
+     "btl1",
+     "eye3",
+     "at10",
+     "at11",
+     "idl0",
+     "ded0",
+     "idl1",
+     "ded1",
+     "cor0",
+     "cor1"
+    ],
+    "ded": true,
+    "after": 15.3,
+    "loco": [],
+    "gaps": null
+   },
+   "kul": {
+    "clips": [
+     "at00",
+     "at01",
+     "at02",
+     "btl0",
+     "btl1",
+     "btl2",
+     "at20",
+     "at21",
+     "at10",
+     "at11",
+     "at12",
+     "idl0",
+     "idl1",
+     "idl2",
+     "wlk0",
+     "wlk1",
+     "wlk2",
+     "ded0",
+     "ded1",
+     "ded2",
+     "cor0",
+     "cor1",
+     "cor2"
+    ],
+    "ded": true,
+    "after": 16.0,
+    "loco": [
+     [
+      "wlk0",
+      25.0
+     ],
+     [
+      "wlk1",
+      25.0
+     ],
+     [
+      "wlk2",
+      25.0
+     ]
+    ],
+    "gaps": null
+   }
+  },
+  "n2b": {
+   "ref": {
+    "clips": [
+     "at00",
+     "at01",
+     "eye3",
+     "btl0",
+     "btl1",
+     "at10",
+     "at11",
+     "otk0",
+     "otk1",
+     "wlk0",
+     "wlk1",
+     "idl0",
+     "idl1",
+     "ded0",
+     "ded1",
+     "cor0",
+     "cor1"
+    ],
+    "ded": true,
+    "after": 15.8,
+    "loco": [
+     [
+      "wlk0",
+      26.4
+     ],
+     [
+      "wlk1",
+      26.4
+     ],
+     [
+      "wlk0",
+      26.4
+     ]
+    ],
+    "gaps": null
+   },
+   "kul": {
+    "clips": [
+     "at20",
+     "at21",
+     "btl2",
+     "btl0",
+     "btl1",
+     "at10",
+     "at11",
+     "at12",
+     "at00",
+     "at01",
+     "at02",
+     "idl0",
+     "idl1",
+     "idl2",
+     "wlk0",
+     "wlk1",
+     "wlk2",
+     "ded0",
+     "ded1",
+     "ded2",
+     "cor0",
+     "cor1",
+     "cor2"
+    ],
+    "ded": true,
+    "after": 16.2,
+    "loco": [
+     [
+      "wlk0",
+      25.0
+     ],
+     [
+      "wlk1",
+      25.0
+     ],
+     [
+      "wlk2",
+      25.0
+     ]
+    ],
+    "gaps": null
+   }
+  },
+  "n4": {
+   "ref": {
+    "clips": [
+     "at00",
+     "at01",
+     "btl0",
+     "btl1",
+     "at10",
+     "at11",
+     "eye3",
+     "cor0",
+     "cor1"
+    ],
+    "ded": false,
+    "after": null,
+    "loco": [],
+    "gaps": null
+   },
+   "kul": {
+    "clips": [
+     "at10",
+     "at11",
+     "at12",
+     "btl0",
+     "btl1",
+     "btl2",
+     "at00",
+     "at01",
+     "at02",
+     "at20",
+     "at21",
+     "otk0",
+     "otk1",
+     "otk2",
+     "idl0",
+     "idl1",
+     "idl2",
+     "ded0",
+     "ded1",
+     "ded2",
+     "cor0",
+     "cor1",
+     "cor2"
+    ],
+    "ded": true,
+    "after": 15.9,
+    "loco": [],
+    "gaps": null
+   }
+  },
+  "n4b": {
+   "ref": {
+    "clips": [
+     "ink0",
+     "ink1",
+     "eye3",
+     "btl0",
+     "btl1",
+     "at10",
+     "at11",
+     "at00",
+     "at01",
+     "otk0",
+     "otk1",
+     "wlk0",
+     "wlk1",
+     "idl0",
+     "idl1",
+     "ded0",
+     "ded1",
+     "cor0",
+     "cor1"
+    ],
+    "ded": true,
+    "after": 18.0,
+    "loco": [
+     [
+      "wlk0",
+      27.1
+     ],
+     [
+      "wlk1",
+      27.1
+     ],
+     [
+      "wlk0",
+      27.2
+     ]
+    ],
+    "gaps": null
+   },
+   "kul": {
+    "clips": [
+     "btl0",
+     "btl1",
+     "btl2",
+     "at10",
+     "at11",
+     "at12",
+     "at00",
+     "at01",
+     "at02",
+     "at20",
+     "at21",
+     "idl0",
+     "idl1",
+     "idl2",
+     "wlk0",
+     "wlk1",
+     "wlk2",
+     "ded0",
+     "ded1",
+     "ded2",
+     "cor0",
+     "cor1",
+     "cor2"
+    ],
+    "ded": true,
+    "after": 18.1,
+    "loco": [
+     [
+      "wlk0",
+      25.7
+     ],
+     [
+      "wlk1",
+      25.7
+     ],
+     [
+      "wlk2",
+      25.7
+     ]
+    ],
+    "gaps": null
+   }
+  },
+  "n5": {
+   "ref": {
+    "clips": [
+     "at20",
+     "at21",
+     "eye3",
+     "btl0",
+     "btl1",
+     "at10",
+     "at11",
+     "wlk0",
+     "wlk1",
+     "ded0",
+     "ded1",
+     "cor0",
+     "cor1"
+    ],
+    "ded": true,
+    "after": 16.2,
+    "loco": [
+     [
+      "wlk0",
+      25.9
+     ],
+     [
+      "wlk1",
+      25.9
+     ],
+     [
+      "wlk0",
+      25.9
+     ]
+    ],
+    "gaps": null
+   },
+   "kul": {
+    "clips": [
+     "at20",
+     "at21",
+     "at22",
+     "btl0",
+     "btl1",
+     "btl2",
+     "at10",
+     "at11",
+     "at12",
+     "at00",
+     "at01",
+     "at02",
+     "idl0",
+     "idl1",
+     "idl2",
+     "wlk0",
+     "wlk1",
+     "wlk2",
+     "ded0",
+     "ded1",
+     "ded2",
+     "cor0",
+     "cor1",
+     "cor2"
+    ],
+    "ded": true,
+    "after": 16.7,
+    "loco": [
+     [
+      "wlk0",
+      24.6
+     ],
+     [
+      "wlk1",
+      24.6
+     ],
+     [
+      "wlk2",
+      24.6
+     ]
+    ],
+    "gaps": null
+   }
+  },
+  "n6": {
+   "ref": {
+    "clips": [
+     "at20",
+     "at21",
+     "btl0",
+     "btl1",
+     "at10",
+     "at11",
+     "eye3",
+     "idl0",
+     "ded0",
+     "idl1",
+     "ded1",
+     "cor0",
+     "cor1"
+    ],
+    "ded": true,
+    "after": 15.7,
+    "loco": [],
+    "gaps": null
+   },
+   "kul": {
+    "clips": [
+     "at10",
+     "at11",
+     "at12",
+     "btl0",
+     "btl1",
+     "btl2",
+     "at00",
+     "at01",
+     "at02",
+     "at20",
+     "at21",
+     "at22",
+     "idl0",
+     "idl1",
+     "idl2",
+     "ded0",
+     "ded1",
+     "ded2",
+     "cor0",
+     "cor1",
+     "cor2"
+    ],
+    "ded": true,
+    "after": 16.5,
+    "loco": [],
+    "gaps": null
+   }
+  },
+  "n6b": {
+   "ref": {
+    "clips": [
+     "at20",
+     "at21",
+     "eye3",
+     "btl0",
+     "btl1",
+     "at00",
+     "at01",
+     "at10",
+     "at11",
+     "idl0",
+     "idl1",
+     "ded0",
+     "ded1",
+     "cor0",
+     "cor1"
+    ],
+    "ded": true,
+    "after": 16.8,
+    "loco": [],
+    "gaps": null
+   },
+   "kul": {
+    "clips": [
+     "at10",
+     "at11",
+     "at12",
+     "btl0",
+     "btl1",
+     "btl2",
+     "at00",
+     "at01",
+     "at02",
+     "at20",
+     "at21",
+     "at22",
+     "idl0",
+     "idl1",
+     "idl2",
+     "wlk0",
+     "wlk1",
+     "wlk2",
+     "ded0",
+     "ded1",
+     "ded2",
+     "cor0",
+     "cor1",
+     "cor2"
+    ],
+    "ded": true,
+    "after": 17.0,
+    "loco": [
+     [
+      "wlk0",
+      25.0
+     ],
+     [
+      "wlk1",
+      25.0
+     ],
+     [
+      "wlk2",
+      25.0
+     ]
+    ],
+    "gaps": null
+   }
+  },
+  "n7": {
+   "ref": {
+    "clips": [
+     "at10",
+     "at11",
+     "btl0",
+     "btl1",
+     "eye3",
+     "at00",
+     "at01",
+     "ot00",
+     "ot01",
+     "cor0",
+     "cor1"
+    ],
+    "ded": false,
+    "after": null,
+    "loco": [],
+    "gaps": null
+   },
+   "kul": {
+    "clips": [
+     "at20",
+     "at21",
+     "btl2",
+     "btl0",
+     "btl1",
+     "at10",
+     "at11",
+     "at12",
+     "at00",
+     "at01",
+     "at02",
+     "ot00",
+     "ot01",
+     "ot02",
+     "idl0",
+     "idl1",
+     "idl2",
+     "wlk0",
+     "wlk1",
+     "wlk2",
+     "ded0",
+     "ded1",
+     "ded2",
+     "cor0",
+     "cor1",
+     "cor2"
+    ],
+    "ded": true,
+    "after": 16.9,
+    "loco": [
+     [
+      "wlk0",
+      26.1
+     ],
+     [
+      "wlk1",
+      26.1
+     ],
+     [
+      "wlk2",
+      26.1
+     ]
+    ],
+    "gaps": null
+   }
+  },
+  "n7b": {
+   "ref": {
+    "clips": [
+     "at10",
+     "at11",
+     "eye3",
+     "btl0",
+     "btl1",
+     "at00",
+     "at01",
+     "wlk0",
+     "wlk1",
+     "idl0",
+     "idl1",
+     "ded0",
+     "ded1",
+     "cor0",
+     "cor1"
+    ],
+    "ded": true,
+    "after": 16.3,
+    "loco": [
+     [
+      "wlk0",
+      26.5
+     ],
+     [
+      "wlk1",
+      26.5
+     ],
+     [
+      "wlk0",
+      26.6
+     ]
+    ],
+    "gaps": null
+   },
+   "kul": {
+    "clips": [
+     "at00",
+     "at01",
+     "at02",
+     "btl0",
+     "btl1",
+     "btl2",
+     "at20",
+     "at21",
+     "at10",
+     "at11",
+     "at12",
+     "idl0",
+     "idl1",
+     "idl2",
+     "wlk0",
+     "wlk1",
+     "wlk2",
+     "ded0",
+     "ded1",
+     "ded2",
+     "cor0",
+     "cor1",
+     "cor2"
+    ],
+    "ded": true,
+    "after": 16.4,
+    "loco": [
+     [
+      "wlk0",
+      25.6
+     ],
+     [
+      "wlk1",
+      25.6
+     ],
+     [
+      "wlk2",
+      25.6
+     ]
+    ],
+    "gaps": null
+   }
+  },
+  "z1": {
+   "ref": {
+    "clips": [
+     "at10",
+     "at11",
+     "btl0",
+     "btl1",
+     "eye3",
+     "at00",
+     "at01",
+     "idl0",
+     "idl1",
+     "ded0",
+     "ded1",
+     "cor0",
+     "cor1"
+    ],
+    "ded": true,
+    "after": 20.3,
+    "loco": [],
+    "gaps": null
+   },
+   "kul": {
+    "clips": [
+     "at00",
+     "at01",
+     "at02",
+     "btl0",
+     "btl1",
+     "btl2",
+     "at20",
+     "at21",
+     "at10",
+     "at11",
+     "at12",
+     "otk0",
+     "otk1",
+     "otk2",
+     "idl0",
+     "idl1",
+     "idl2",
+     "ded0",
+     "ded1",
+     "ded2",
+     "cor0",
+     "cor1",
+     "cor2"
+    ],
+    "ded": true,
+    "after": 25.2,
+    "loco": [],
+    "gaps": null
+   }
+  },
+  "z4": {
+   "ref": {
+    "clips": [
+     "btl0",
+     "btl1",
+     "at10",
+     "at11",
+     "eye3",
+     "at00",
+     "at01",
+     "otk0",
+     "otk1",
+     "idl0",
+     "idl1"
+    ],
+    "ded": false,
+    "after": null,
+    "loco": [],
+    "gaps": null
+   },
+   "kul": {
+    "clips": [
+     "btl0",
+     "btl1",
+     "btl2",
+     "at00",
+     "at01",
+     "at02",
+     "at20",
+     "at21",
+     "at10",
+     "at11",
+     "at12",
+     "idl0",
+     "idl1",
+     "idl2",
+     "ded0",
+     "ded1",
+     "ded2",
+     "cor0",
+     "cor1",
+     "cor2"
+    ],
+    "ded": true,
+    "after": 26.8,
+    "loco": [],
+    "gaps": null
+   }
+  },
+  "p1": {
+   "ref": {
+    "clips": [
+     "at10",
+     "at11",
+     "btl0",
+     "btl1",
+     "at00",
+     "at01",
+     "eye3",
+     "otk0",
+     "otk1",
+     "idl0",
+     "idl1",
+     "ded0",
+     "ded1",
+     "cor0",
+     "cor1"
+    ],
+    "ded": true,
+    "after": 15.8,
+    "loco": [],
+    "gaps": null
+   },
+   "kul": {
+    "clips": [
+     "at20",
+     "at21",
+     "btl2",
+     "btl0",
+     "btl1",
+     "at10",
+     "at11",
+     "at12",
+     "at00",
+     "at01",
+     "at02",
+     "idl0",
+     "idl1",
+     "idl2",
+     "ded0",
+     "ded1",
+     "ded2",
+     "cor0",
+     "cor1",
+     "cor2"
+    ],
+    "ded": true,
+    "after": 16.4,
+    "loco": [],
+    "gaps": null
+   }
+  }
+ },
+ "scored": [
+  "walk races 2, 4, 5, 7: matched (both clients start wlk0 and wlk1, Kuluu adds wlk2; legs n2b n4b n5 n7b)",
+  "race 6 death: matched on clip presence (ded0 ded1 cor0 cor1 in both, legs n6 n6b)"
+ ],
+ "findings": [
+  "Run locomotion: neither client moves the mob. In leg p1 (race 1, mob speed 100, player 18 yalms away) the mob position stays at its spawn point in both clients for 14.5 s, and z1, z4 log no run clip in either. Cause: the synmob mob does not leave its spawn to pursue a player at 18 yalms; no run clip is reachable. Run locomotion stays an unpaired branch.",
+  "Race 6 walk: the reference logged no wlk clip in two legs (n6, n6b) while Kuluu logged wlk0 to wlk2 in n6b. Load-suspect, unscored.",
+  "Race 2 walk: leg n2 showed a Kuluu-only walk, leg n2b showed both; the first result was load-suspect. Race 4 and 7 first legs (n4, n7) had a gap of about 10 s in the reference trace with no ded clip; the repeats n4b and n7b show ded in both."
+ ],
+ "unscored": [
+  "race 6 walk (reference wlk absent in n6 and n6b, load-suspect)",
+  "reference trace gaps in n4 and n7",
+  "clip start and corpse-removal timings (load-suspect)"
+ ],
+ "not_run": "Run locomotion on race looks (mob does not pursue); race 6 walk; weapon types dagger, polearm, katana, club, hand to hand; NPC skeleton groups; faces other than those used",
+ "frames": "build/survey-8d0c-w36/f/<leg> (not committed)"
+}
