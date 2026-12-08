@@ -600,7 +600,7 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "partial 2026-12-06: Paired 2026-12-06 survey-131d-w159: values 1 and 1,234,567 differ like 1,500 (reference 'GIL:N gil', Kuluu '(F)NextIdx: 77'); only zone 280 entry 7592 is reachable (zone 580 has no stock LSB script). | Re-trial 2026-12-05 survey-67d9-p103 (E1): reference \"GIL:1,500 gil\", Kuluu \"(F)NextIdx: 77\"; still different/needs-fix (index shift kuluu-next-yxn4.83, formatter kuluu-next-yxn4.78). | scored 2026-12-02 (survey-485f-w49): different/needs-fix; Kuluu prints the neighbouring entry for Mog Garden 7592. | Earlier: open",
+   "state": "partial 2026-12-08: Paired 2026-12-08 survey-8d0c-w77 on main a4f9380c (Mog Garden): plain special 7592 N prints GIL:N gil, but after basic 565 N 0 + special 7592 77 reference prints GIL:N gil and Kuluu prints GIL:77 gil (no last-basic-param source on main); different/needs-fix yxn4.78. | partial 2026-12-06: Paired 2026-12-06 survey-131d-w159: values 1 and 1,234,567 differ like 1,500 (reference 'GIL:N gil', Kuluu '(F)NextIdx: 77'); only zone 280 entry 7592 is reachable (zone 580 has no stock LSB script). | Re-trial 2026-12-05 survey-67d9-p103 (E1): reference \"GIL:1,500 gil\", Kuluu \"(F)NextIdx: 77\"; still different/needs-fix (index shift kuluu-next-yxn4.83, formatter kuluu-next-yxn4.78). | scored 2026-12-02 (survey-485f-w49): different/needs-fix; Kuluu prints the neighbouring entry for Mog Garden 7592. | Earlier: open",
    "scorecard_rows": [
     "chat: Zone dialog 7F B4 gil amount from the basic-message parameter (Mog Garden 7592 after basic 565)",
     "chat: Zone dialog 7F B4 gil amount 1 (Mog Garden 7592 after basic 565 with parameter 1)",
