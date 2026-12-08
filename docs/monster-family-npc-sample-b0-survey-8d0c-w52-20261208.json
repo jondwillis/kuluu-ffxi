@@ -1,0 +1,273 @@
+{
+ "schema": "monster-family-npc-sample-batch/1",
+ "actor": "survey-8d0c-w52",
+ "recorded": "2026-12-08",
+ "bead": "kuluu-next-w7r7",
+ "plan": "docs/monster-family-npc-sample-plan-survey-8d0c-20261208.json batch index 0",
+ "setup": {
+  "server": "local slot 1 (JonathaMini8044), ephemeral, synthetic provider, not LSB-produced behaviour",
+  "zone": "Cirdas Caverns 270; per leg synmob --zone 270 --model N --no-restart; baseline id set; !synmob on the reference; updateEnmity; trace ring on the new id; 10 s hold, idle captures, setHP(0), death captures (build/survey-8d0c-w52/leg5.py from w50)",
+  "clients": "accounts xssv4ref1114 and xssv4nat1114 (leased sv4ref1114, sv4nat1114). First Kuluu launch: \"no server packets for 60s\" returned it to the launcher; one relaunch fixed it. Both exited after /shutdown.",
+  "scratch": "build/survey-8d0c-w52/f/n<model>/ (git-ignored)"
+ },
+ "notes": [
+  "Reference reports stage null and no layers for the actor on 8 of 10 legs and draws nothing for 7 of them.",
+  "Dead synmob actors stay in both clients entity lists between legs; Kuluu draws grey Synmob plates for them, the reference none (w7r7.63 comment).",
+  "Kuluu shows a constant egg-shaped sparkle cluster at the frame top on every leg (w50 note); not scored.",
+  "Death rows not scored (w7r7.18)."
+ ],
+ "counts": {
+  "matched": 4,
+  "different": 6
+ },
+ "beads": {
+  "kuluu-next-w7r7.63": "Kuluu draws geometry the reference does not (models 1268, 1388, 1519, 1315, 2785 appended)",
+  "kuluu-next-w7r7.52": "eye3 blink gap (2449)",
+  "kuluu-next-w7r7.61": "start-clip run0 flash (2449)"
+ },
+ "legs": {
+  "n1582": {
+   "skeleton": "2hs8",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n1268": {
+   "skeleton": "bas_",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl ": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl "
+    ]
+   ]
+  },
+  "n1388": {
+   "skeleton": "earb",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n2449": {
+   "skeleton": "h_ho",
+   "ref_clip_counts": {
+    "eye3": 10,
+    "wlk0": 3,
+    "run0": 1,
+    "idl0": 1
+   },
+   "kul_clip_counts": {
+    "idl0": 2,
+    "run0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "eye3"
+    ],
+    [
+     2.8,
+     "wlk0"
+    ],
+    [
+     2.8,
+     "wlk0"
+    ],
+    [
+     3.0,
+     "run0"
+    ],
+    [
+     3.0,
+     "idl0"
+    ],
+    [
+     3.8,
+     "wlk0"
+    ],
+    [
+     6.0,
+     "eye3"
+    ],
+    [
+     8.8,
+     "eye3"
+    ],
+    [
+     12.1,
+     "eye3"
+    ],
+    [
+     16.0,
+     "eye3"
+    ],
+    [
+     16.3,
+     "eye3"
+    ],
+    [
+     24.8,
+     "eye3"
+    ],
+    [
+     25.3,
+     "eye3"
+    ],
+    [
+     26.7,
+     "eye3"
+    ],
+    [
+     33.9,
+     "eye3"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ],
+    [
+     4.1,
+     "run0"
+    ],
+    [
+     4.5,
+     "idl0"
+    ]
+   ]
+  },
+  "n1519": {
+   "skeleton": "head",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n1315": {
+   "skeleton": "kan-",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n2835": {
+   "skeleton": "meik",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n2785": {
+   "skeleton": "part",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n2266": {
+   "skeleton": "sao",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n2293": {
+   "skeleton": "toum",
+   "ref_clip_counts": {
+    "btl0": 2
+   },
+   "kul_clip_counts": {
+    "idl0": 3,
+    "btl0": 2
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     0.0,
+     "btl0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ],
+    [
+     3.5,
+     "btl0"
+    ],
+    [
+     8.9,
+     "idl0"
+    ],
+    [
+     9.3,
+     "btl0"
+    ],
+    [
+     29.1,
+     "idl0"
+    ]
+   ]
+  }
+ }
+}
