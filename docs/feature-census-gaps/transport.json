@@ -684,6 +684,26 @@
     "provider": "lock-server",
     "staging": "Port San d'Oria Louis and Kazham Majjih on a local server"
    }
+  },
+  {
+   "family": "transport",
+   "scenario": "Interaction pair: mounted player attacked by a mob (dismount, pose, status icon and lines)",
+   "owner_bead": "kuluu-next-f6s0.72.20",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "basis": "Zone-line dismount and mounted crossing are scored; the aggro branch is not covered by any row.",
+   "reachability": "Reachable now: mount by GM, aggressive mob in West Ronfaure on the local LSB server.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "transport: Chocobo: mounted pose, status icon and /dismount",
+    "transport: Raptor: dismount automatically when entering Southern San d’Oria from West Ronfaure"
+   ],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   }
   }
  ]
 }

@@ -2305,6 +2305,25 @@
     "config: Config > Misc. 2: Clipping Plane 25 far limit of the mountain ring in yalms (La Theine Plateau)",
     "config: Config > Misc. 2: Clipping Plane Min removes all mountain pieces and shows a pale fog backdrop in daytime"
    ]
+  },
+  {
+   "family": "config",
+   "scenario": "Interaction pair: Config menu opened and a setting changed while engaged in combat (menu stack, combat state and effect scope)",
+   "owner_bead": "kuluu-next-f6s0.72.16",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "basis": "Config rows cover effects gating during battle with the menu closed.",
+   "reachability": "Reachable now: local LSB slot, engaged mob, menu key then Config.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "config: Config > Effects: All effects during battle with You->monster ON keeps a spell target effect idle and removes it while engaged"
+   ],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   }
   }
  ]
 }
