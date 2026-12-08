@@ -2719,6 +2719,34 @@
    "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w327 2026-12-07",
    "reason_class": "needs-fix",
    "reason": "Terrain box x 0.1-0.45 y 0.30-0.60. The reference terrain stays lit through the swap. Kuluu darkens from 05:41 and stays dark. Dusk 16:51 to 18:57 ratios 0.53 to 0.70."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-vxne.6",
+   "identity": "november",
+   "scenario": "Clipping Plane Config slider to fog end factor in Kuluu: 0.98, 0.74 and 0.50 at 24, 12 and 0 (West Ronfaure, Kuluu fog_range readback)",
+   "status": "matched",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w334-20261208.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile sha 27c2a69e, survey-131d-w334 2026-12-08. Reference docs/survey-485f-w22-fog-lights-lock-observations-20261201.json clipping_plane_fog_end: (v+25)/50 on FOGEND, start 0.",
+   "reason": "Equal factors 0.98, 0.74, 0.50 and 1.00 at 25, applied to landscape and entity ends. Base ends differ (Kuluu 302, reference 396) and stay with kuluu-next-fk50.95; Kuluu was read back by key-drive fog_range, the reference by draw log in an earlier hold."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-45l.1",
+   "identity": "november",
+   "scenario": "North San d'Oria lamp glass switch-on across 17:50 to 18:20 Vana with matched look-rot 72 (render-target capture at 4 fps)",
+   "status": "matched",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w334-20261208.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile sha 27c2a69e, survey-131d-w334 2026-12-08. Zone 231 !pos 152.1 -0.2 -12.9, weather 1, HUD 17:47 to 18:21.",
+   "reason": "Glass rise starts in the same second and passes half of its own rise at 44 s (Kuluu) and 45 s (reference). Repeats the w90 switch-on row with a calibrated-by-readback Kuluu capture path."
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-45l.7",
+   "identity": "november",
+   "scenario": "North San d'Oria lamp glass brightness when lit at 18:20 Vana: Kuluu 95th percentile 0.73 of the reference",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w334-20261208.json | local slot 1 (synthetic provider, not LSB-produced behaviour), reference baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile sha 27c2a69e, survey-131d-w334 2026-12-08",
+   "reason": "Glass 95th percentile luma 86 to 109 in Kuluu against 87 to 150 in the reference; Kuluu lights only the centre pane. Part of the gap is the frame exposure offset (kuluu-next-fk50.131, 0.8 to 0.9); the rest is the lit-glass look."
   }
  ]
 }

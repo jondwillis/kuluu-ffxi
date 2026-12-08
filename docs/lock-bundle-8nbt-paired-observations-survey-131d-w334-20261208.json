@@ -1,0 +1,104 @@
+{
+ "actor": "survey-131d-w334",
+ "date": "2026-12-08",
+ "bundle": "kuluu-next-8nbt",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro",
+  "local_slot": 1,
+  "ports": "57441,57440,57011 (Kuluu +57012); reference control 47334, key-drive 47335",
+  "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, root build/reference-november, game 30261102_0, 1280x720",
+  "kuluu": "target/debug/kuluu sha256 27c2a69ed4dba9b613115d94dd2f949376b0b6682157ac1a1086a6f627bd3512 (repo HEAD 1be718063 at the end of the hold), --menu-profile baseline --graphics-profile saved, FFXI_WINDOW_SIZE=1280x720 (2560x1440 render-target capture)",
+  "characters": {
+   "reference": "Surveythrr",
+   "kuluu": "Surveythrn"
+  },
+  "capture_path": "reference: capture_windows.py window grab at scale 0.5 (JPEG). Kuluu: capture_keydrive.py render-target screenshot per request at 4 fps. Not calibrated against each other.",
+  "cleanup": "!setweather 0, !addtime 0, /shutdown on both clients (both PIDs gone), local slot 1 released, leases and reservation released"
+ },
+ "legs_run": {
+  "clipping_plane_kuluu_half": {
+   "zone": 100,
+   "pos": "147 -49.7 116 100",
+   "clock": "!addtime 5888, HUD 11:54 and 12:10, weather 1",
+   "inputs": "menu stack read back: subtract opens Commands, Right, menu-goto Config, Enter, menu-goto 'Misc. 2', Enter, Enter again to enter the fields (Left and Right do nothing until the second Enter, as on the reference); Left x13 from 25 reached position 12, Left x12 more reached 0, Right x25 returned to 25 (0.6 s per key).",
+   "numbers": {
+    "position_24": {
+     "clipping_world": 0.98
+    },
+    "position_12": {
+     "clipping_world": 0.74,
+     "clipping_actors": 0.74,
+     "landscape_end": 446.96,
+     "entity_end": 446.96
+    },
+    "position_0": {
+     "clipping_world": 0.5,
+     "clipping_actors": 0.5,
+     "landscape_end": 302.0,
+     "entity_end": 302.0
+    },
+    "position_25": {
+     "clipping_world": 1.0,
+     "clipping_actors": 1.0,
+     "landscape_end": 604.0,
+     "entity_end": 604.0
+    }
+   },
+   "draw_distance_scale": 2.0,
+   "frames": "build/survey-131d-w334/clip/k0,k12,k25 (scratch)",
+   "reference_stored": "docs/survey-485f-w22-fog-lights-lock-observations-20261201.json: FOGEND scale 1.00, 0.76 (position 13), 0.74 (12), 0.98 (24), 0.50 (0), start 0, colour unchanged",
+   "verdict": "matched: the Kuluu Clipping Plane factor is 0.98, 0.74 and 0.50 at 24, 12 and 0, equal to the reference (v+25)/50, applied to landscape and entity ends alike, start 0. Base ends differ (Kuluu 302 at weather 1 in zone 100 against reference 396 in sunshine): that stays with kuluu-next-fk50.95."
+  },
+  "lamp_count": {
+   "verdict": "unpaired: Kuluu has no per-draw light readback (model_light_count is a config value only). New Bead kuluu-next-5idj. Reference halves stay as stored (actors directional only, chunks up to four lights, at most two point lights on one chunk)."
+  },
+  "leg9_north_sandoria_lamps": {
+   "zone": 231,
+   "pos": "152.1 -0.2 -12.9 231",
+   "camera": "look-rot 72 (the w90 framing); reference achieved pitch -0.329, Kuluu readback pitch -0.149 yaw 2.945 (requested 0.15); a lamp post stands left of the avatar in both clients",
+   "runs": {
+    "first": "!addtime 6431 weather 1, HUD 17:21 to 17:54, glass dark in both throughout (switch-on not reached)",
+    "second": "!addtime 9686 weather 1, HUD 17:47 to 18:21, 77 s, reference 6.3 fps, Kuluu 4.0 fps"
+   },
+   "box": "lamp glass crop, fractions of the frame: reference x 0.402-0.444 y 0.365-0.424, Kuluu x 0.405-0.447 y 0.393-0.444",
+   "numbers": {
+    "second_run": {
+     "reference": "glass 95th percentile luma 87 at 0 s rising to 150 at 76 s (mean 56 to 87); half-way (118) at 45 s",
+     "kuluu": "95th percentile 86 rising to 109 at 71 s (mean 44 to 55); half-way (97.5) at 44 s"
+    },
+    "first_run": {
+     "reference": "p95 82 to 95 (rise starts at 26 s)",
+     "kuluu": "p95 78 to 89 (rise starts at 26 s)"
+    }
+   },
+   "verdict": "Scheduled switch-on timing matched: the glass starts to rise within the same second and passes half of its own rise at 44 to 45 s in both clients, so both lights switch on across 17:36 to 18:21 Vana. Lit glass brightness differs: Kuluu rises 27 percent in p95 (0.73 of the reference at the end), the reference 72 percent, and Kuluu lights only the centre pane. Reason class needs-fix, Bead kuluu-next-45l.7 (exposure share kuluu-next-fk50.131)."
+  },
+  "leg2_cloud_drift_la_theine": {
+   "zone": 102,
+   "pos": "480 69 235 102",
+   "clock": "!addtime 15159 T=11 weather 1",
+   "camera": "look-rot 128 (sky between the hills in both, first pitch 0.6 pose with look-rot 0 showed only a sky corner and was dropped); reference achieved pitch -0.545; Kuluu camera_view readback empty again (key-drive world_input read chase_pitch -0.322 after the run)",
+   "capture": "70 s, reference 6.5 fps, Kuluu 4.0 fps, sky crop x 0.15-0.50 y 0.02-0.20",
+   "numbers": "brute-force shift search at 160 px crop width: lag 10 s, 20 s, 25 s, 30 s and 50 s all give shift 0,0 px (one pair per client at 50 s gave 3,3 on the reference); SAD at 25 s lag reference 17 to 28, Kuluu 15 to 17",
+   "verdict": "unpaired, no rate extracted: both skies show no translation of one pixel or more at 25 to 50 s lag, so the drift is below this method's resolution; the reference SAD is higher at the same lag (agrees in sign with the existing decorrelation row), Kuluu pitch is not matched. Open as a rate pairing."
+  }
+ },
+ "scorecard_rows_added": [
+  "Clipping Plane Config slider to fog end factor in Kuluu: 0.98, 0.74 and 0.50 at 24, 12 and 0 (West Ronfaure, Kuluu fog_range readback)",
+  "North San d'Oria lamp glass switch-on across 17:50 to 18:20 Vana with matched look-rot 72 (render-target capture at 4 fps)",
+  "North San d'Oria lamp glass brightness when lit at 18:20 Vana: Kuluu 95th percentile 0.73 of the reference"
+ ],
+ "beads": {
+  "new": [
+   "kuluu-next-5idj Kuluu per-draw light count readback"
+  ],
+  "reused": [
+   "kuluu-next-45l.7",
+   "kuluu-next-fk50.131",
+   "kuluu-next-fk50.95",
+   "kuluu-next-dwfc.8.6"
+  ]
+ },
+ "scratch": "build/survey-131d-w334/ (frames and scripts, not committed)"
+}
