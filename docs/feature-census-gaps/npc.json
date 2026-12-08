@@ -594,7 +594,7 @@
    "reachability": "Visit Poudoruchant in Southern San d’Oria with one accepted item and sufficient gil. Compare deposit, list, quote, confirmation and balance.",
    "state": "scored 2026-11-28",
    "reason": "The paired evidence begins with a seeded stored item. Compare initial item trade, eligibility/refusal, list state, deposit count, and retrieval quote.",
-   "residual_of": "Poudoruchant: deposit individual event items, list stored items and retrieve one for the quoted fee",
+   "residual_of": "npc: Poudoruchant retrieves a stored event furnishing for the quoted fee and shows its detail card",
    "related_rows": [
     "npc: Poudoruchant retrieves a stored San d’Orian holiday tree for 250 gil",
     "npc: Poudoruchant shows the stored furnishing’s item detail card during the fee quote",

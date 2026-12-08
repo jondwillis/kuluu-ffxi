@@ -319,7 +319,7 @@
    "reachability": "LSB trial/private",
    "state": "scored 2026-11-28",
    "reason": "Whole-stack confirmation and the Recycle Bin are paired. Choose a partial quantity, cancel and confirm in separate trials, then compare counts and log.",
-   "residual_of": "Items: Drop with quantity selection and confirm; item moves to the Recycle Bin",
+   "residual_of": "items: Drop a whole item stack, confirm it, and inspect the Recycle Bin",
    "related_rows": [
     "items: Items: Drop with confirm and log line (whole stack)",
     "items: Items: Recycle Bin view of dropped items"
@@ -343,7 +343,7 @@
    "reachability": "LSB upstream 2026-11-29: Nokkhi_Jinjahl.lua onTrade. Stacks must be multiples of 99 (else NOKKHI_BAD_COUNT); carnations must equal the stack count; unlisted item gives NOKKHI_BAD_ITEM; free slots must cover the sets (else ITEM_CANNOT_BE_OBTAINED). No server seven-set cap (the 8 trade slots bound it) and cancel never reaches the server. Staging by !additem.",
    "state": "scored 2026-11-30",
    "reason": "The paired flow tests one valid set and one missing-carnation offer. Test short stacks, more than one set, and cancel at each prompt.",
-   "residual_of": "Nokkhi Jinjahl: bundle eligible ammunition and refuse an incomplete offer",
+   "residual_of": "items: Nokkhi Jinjahl explains requirements, accepts a valid set and refuses missing carnation",
    "related_rows": [
     "npc: Nokkhi Jinjahl explains the carnation requirement and seven-set limit for identical ammunition",
     "npc: Nokkhi Jinjahl trades 99 beetle arrows and one carnation for a beetle quiver",

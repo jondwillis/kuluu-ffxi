@@ -253,7 +253,7 @@
    "scenario": "Tmp badge on the Shop, Delivery, Check and Equipment detail cards",
    "basis": "Residual after survey-5ef9-w82 paired the Auction part 2026-12-04.",
    "existing_row": null,
-   "residual_of": "Tmp badge on the Shop, Auction, Delivery, Check and Equipment detail cards",
+   "residual_of": "delivery: Aug and Tmp badges on the Shop, Auction, Delivery, Check and Equipment detail cards",
    "reachability": "Paired 2026-12-05: !addtempitem on both clients; Shop at Carautia, Delivery Box > Send in the Mog House (reference_text.py Recipient route), Equipment Main and Hands lists.",
    "state": "scored 2026-12-05 (survey-67d9-p6): Shop sell list, Delivery send list (Mog House) and Equipment lists never list a temporary item in either client, matched. Check cannot show one: a temporary item cannot be equipped. | Earlier: partial survey-solo-w3 2026-12-04.",
    "triage": {

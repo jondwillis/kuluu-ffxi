@@ -451,7 +451,7 @@
    "reachability": "LSB trial/private, two or more characters",
    "state": "scored 2026-11-28",
    "reason": "The evidence covers add/list and window opening only. No paired removal action or restored-chat result is recorded; compare the selected row, later say/tell, and removal feedback using two characters.",
-   "residual_of": "Blacklist: /blist add <name> hides that player's chat; Blacklist window list and removal",
+   "residual_of": "communication: Blacklist: /blist add <name> hides say/tell; /blist opens the Blacklist window list",
    "evidence": "docs/two-client-social-paired-observations-20261128.json case blacklist",
    "triage": {
     "fixture_group": "two-client-social",
@@ -463,7 +463,7 @@
   },
   {
    "family": "communication",
-   "basis": "docs/feature-census-emotes.json; scorecard limit 'emote rows compare chat text, not motion'",
+   "basis": "docs/feature-census-emotes.json; scorecard limit 'emote rows compare chat text, not motion'; residual_of cleared 2026-12-08: its parent 'Emote motions for the 48 gestures, own and seen by another player' no longer exists and no current gap is the same branch",
    "owner_bead": "kuluu-next-1yjl.13",
    "priority": 2,
    "confidence": "exists",
@@ -471,7 +471,6 @@
    "reachability": "reachable: 0x05D",
    "state": "alias 2026-12-02",
    "reason": "Only six gestures have paired motion coverage. Compare remaining emotes, including ambiguous /slap, doze, dance, aim, and job-emote variants.",
-   "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
    "evidence": "artifacts/parity-survey-e366/g17 notes that /slap is ambiguous and doze, dance, dance1-4, aim, and jobemote were not covered. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. Fresh frontal own-view /laugh, /psych and /salute samples match. /smile remains ambiguous and observer views remain open. See artifacts/survey-gesture97. Fresh frontal own-view /stagger, /surprised, /think and /toss samples match. /sulk and /stare remain inconclusive; observer views remain open. See artifacts/survey-gesture100. | w9 2026-12-01: 21 swept (rows added). Remaining: close-ups of stare, smile, doze, grin, muted, dance, bell (no visible change at sampled frames), the unswept emotes, frontal /slap. | h7 2026-12-01: Gap evidence lists many more linked rows; this lists the named frontal ones.",
    "triage": {
     "fixture_group": "two-client-social",
@@ -494,7 +493,7 @@
   },
   {
    "family": "communication",
-   "basis": "docs/feature-census-emotes.json; scorecard limit 'emote rows compare chat text, not motion'",
+   "basis": "docs/feature-census-emotes.json; scorecard limit 'emote rows compare chat text, not motion'; residual_of cleared 2026-12-08: its parent 'Emote motions for the 48 gestures, own and seen by another player' no longer exists and no current gap is the same branch",
    "owner_bead": "kuluu-next-1yjl.13",
    "priority": 2,
    "confidence": "exists",
@@ -502,7 +501,6 @@
    "reachability": "reachable: 0x05A relay",
    "state": "scored 2026-12-03 survey-19ec-em1: the quiet emotes (doubt, shocked, sulk, huh, hurray, slap, jump, jobemote, doze, aim) paired for a reference Galka performer (reference observer and Kuluu observer, 17 to 24 fps reference) and for a Kuluu Galka performer seen by a reference observer; also closes the reference observer of a reference /jump. 3 rows matched (doze, jobemote, Kuluu performer), 5 different needs-fix (beads 1yjl.33, 1yjl.11.1, 1yjl.13). Evidence docs/observer-emotes-em1-paired-observations-20261203.json. Split: isolate the Kuluu observer arm motion seen during a reference no-argument /aim.",
    "reason": "Closed except the split /aim residual.",
-   "residual_of": "Emote motions for the 48 gestures, own and seen by another player",
    "evidence": "The /doubt, /shocked, /huh and /hurray row uses own-view rear-camera captures. Six fresh paired untargeted Hume motion classes (/angry, /blush, /clap, /comfort, /cry, /fume) are linked; remaining gestures, targets, races and timing remain open. See kuluu-next-1yjl.13 and artifacts/survey-gesture94. Five additional paired untargeted Hume motion classes (/dance1–/dance4 and /kneel) are linked. The /doubt Kuluu bursts missed its brief gesture; no conclusion is inferred. Remaining gestures, targets, races and timing stay open. See artifacts/survey-gesture95. Paired /poke and /praise sampled motion classes are linked; /laugh, /smile, /psych and /salute remain inconclusive due to view limits. See artifacts/survey-gesture96. | w9 2026-12-01: same split as the own-view sweep. Remaining: the quiet and unswept emotes. | h7 2026-12-01: Rows cover the observer view. | survey-19ec-em1 2026-12-03: docs/observer-emotes-em1-paired-observations-20261203.json, artifacts/survey-19ec-em1/cap.",
    "triage": {
     "fixture_group": "two-client-social",
@@ -550,7 +548,7 @@
    "reachability": "reachable: LSB xi_search plus 0x06E invite and the normal tell path",
    "state": "alias 2026-11-30",
    "reason": "The menu observation does not test Tell delivery, another player's comment display, or an invitation result. Use a valid second character and record each action's state and feedback.",
-   "residual_of": "Search Results row menu: send tell, view comment, invite",
+   "residual_of": "communication: Search criteria list and Name editor; /sea result line and Search Results window",
    "evidence": "The selected result comment branch has paired evidence and its own scorecard row and owner kuluu-next-zdd.7.4. Tell delivery and invitation outcomes remain open. See artifacts/survey-search94 and kuluu-next-zdd.7.3.",
    "triage": {
     "fixture_group": "two-client-social",

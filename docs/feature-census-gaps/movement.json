@@ -212,7 +212,7 @@
   {
    "family": "movement",
    "scenario": "Convex wall contact: request yaw and slide at the zone 232 stepped rims",
-   "basis": "Residual of the fountain slide trial (survey-f8a8-w31). Rendered facing paired in survey-5ef9-w75.",
+   "basis": "Residual of the fountain slide trial (survey-f8a8-w31). Rendered facing paired in survey-5ef9-w75.; residual_of cleared 2026-12-08: its parent \"movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim\" no longer exists and no current gap is the same branch",
    "existing_row": "movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
    "reachability": "Client-local. Start (109.2, 0, 86.0) heading 0 in zone 230 as in the scored rows; zone 232 stepped rims (stand -4.23,-8,22.36 rot 118) are a second site.",
    "owner_bead": "kuluu-next-0cy.13",
@@ -223,7 +223,6 @@
     "fixture_group": "movement-wall",
     "provider": "client-local"
    },
-   "residual_of": "movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
    "evidence": "docs/movement-wall-paired-observations-survey-solo-w3-20261204.json",
    "scorecard_rows": [
     "movement: Hold W into the Port San d'Oria step rim (zone 232, from 55.58, -93.84, view rotation 64): slide path and end position",
@@ -244,7 +243,7 @@
    "confidence": "exists",
    "state": "scored",
    "reason": "The 150 degree reference speed was collision-limited (1.48 y/s), so only the travel angle trend is known. Re-run in open ground, then re-trial all analog angles after dwfc.7.1 lands.",
-   "residual_of": "movement: Locked-on analog stick travel at 30, 60, 120 and 150 degrees from the facing: travel angle, speed and motion set",
+   "residual_of": "combat: Locked-on analog travel at 30, 60, 120 and 150 degrees selects the reference motion sector",
    "evidence": "docs/lockon-analog-mixed-stick-paired-observations-20261202.json",
    "triage": {
     "fixture_group": "solo-field",
@@ -271,7 +270,7 @@
     "fixture_group": "movement-wall",
     "provider": "client-local"
    },
-   "residual_of": "movement: Convex wall contact: 90-degree tangent, request yaw and seam kick at the zone 230 fountain and zone 232 stepped rims",
+   "residual_of": "movement: Convex wall contact: request yaw and slide at the zone 232 stepped rims",
    "evidence": "docs/movement-wall-paired-observations-survey-a0a0-w64-20261204.json",
    "scorecard_rows": [
     "movement: Convex wall contact: head-on at the zone 230 fountain centre line (109.2, 87.8): stop position",

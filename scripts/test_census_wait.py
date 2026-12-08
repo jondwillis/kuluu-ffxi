@@ -89,6 +89,15 @@ class WarningTests(unittest.TestCase):
         self.assertIn('3 deep', found[0])
 
 
+class DanglingResidualTests(unittest.TestCase):
+    def test_a_residual_naming_no_gap_warns_and_both_link_forms_resolve(self):
+        parent = gap('p')
+        found = census_wait.dangling_residual_warnings(
+            [parent, gap('a', residual_of='f: p'), gap('b', residual_of='p'), gap('c', residual_of='f: gone')])
+        self.assertEqual(len(found), 1)
+        self.assertIn("'f: gone' names no gap", found[0])
+
+
 class PeriodTests(unittest.TestCase):
     def test_period_counts_new_scores_and_new_residuals(self):
         then = [gap('a'), gap('b', state='scored 2026-12-01')]

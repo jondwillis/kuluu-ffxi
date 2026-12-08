@@ -201,7 +201,7 @@
    "reachability": "reachable: three-party alliance on LSB; owner in_progress, so comment only",
    "state": "scored 2026-12-01 (survey-e1c4-wb): reference F11 and F12 select allied-party leaders, F10 selected an NPC, F9 nothing; Kuluu selects nothing. Owner kuluu-next-m3lx stays open.",
    "reason": "The manual documents F9 as nearest PC, F10 as first local-party member, and F11/F12 as first members of the allied parties. The stored pair covers two parties only; a three-party pinned-reference/Kuluu pair is still required.",
-   "residual_of": "F1-F6 select self and party members; F9-F11 alliance members",
+   "residual_of": "targeting: Function keys F1-F6 select self/party; F7/F8/F10 no-target routes and F9/F11 two-party alliance selection",
    "related_rows": [
     "targeting: F1 selects self",
     "targeting: F2-F6 select party members in list order",

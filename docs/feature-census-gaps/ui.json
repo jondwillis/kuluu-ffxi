@@ -13,7 +13,7 @@
    "scenario": "Map: own-party member marker visibility before the Markers list is entered, Kuluu side",
    "owner_bead": "kuluu-next-rvly.5",
    "reason": "The reference shows no own-party marker on open and a blue square after Markers is entered. Observe Kuluu with a same-party member 18 yalms away, open the Map, then enter Markers.",
-   "residual_of": "Map",
+   "residual_of": "map: Map: same-party member position on full Map and minimap",
    "triage": {
     "fixture_group": "alliance-three-client",
     "provider": "reachable"

@@ -195,6 +195,16 @@ def census_warnings(all_gaps, open_gaps, records, bundles=None):
     return lines
 
 
+def dangling_residual_warnings(all_gaps):
+    """Return one line per gap whose `residual_of` names no gap, by `family: scenario` or bare scenario."""
+    keys = {f"{g['family']}: {g['scenario']}" for g in all_gaps if g.get('family') and g.get('scenario')}
+    bare = {g['scenario'] for g in all_gaps if g.get('scenario')}
+    return [f"{g['family']}: {g['scenario']}: residual_of {g['residual_of']!r} names no gap; relink it to the "
+            'renamed parent or clear it' for g in all_gaps
+            if g.get('family') and g.get('scenario') and g.get('residual_of')
+            and g['residual_of'] not in keys and g['residual_of'] not in bare]
+
+
 def period_counts(now, then):
     """Return (scored, split) counts between two gap lists.
 

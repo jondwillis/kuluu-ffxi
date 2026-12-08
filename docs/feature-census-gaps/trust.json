@@ -91,7 +91,7 @@
    "priority": 3,
    "confidence": "exists",
    "state": "retail-only",
-   "residual_of": "trust: trust: Trust dismissal on zoning",
+   "residual_of": "trust: Trust automatic dismissal on zoning",
    "basis": "Residual of census gap 333 'Trust automatic dismissal on zone or when the party grows' (split 2026-12-02 survey-e1c4)",
    "triage": {
     "fixture_group": "job-combat-gm",
@@ -107,7 +107,7 @@
    "priority": 3,
    "confidence": "exists",
    "state": "scored 2026-12-03 survey-19ec-tr1: Trust refusal in Mog House door cities paired (Western Adoulin and Bastok Markets, same line in both clients); dismissal on Mog House entry and on battlefield entry split to residuals",
-   "residual_of": "trust: trust: Trust dismissal on leader pass",
+   "residual_of": "trust: Trust dismissal on leader pass",
    "basis": "Residual of census gap 567 'Trust dismissal on leader pass, battlefield entry and Mog House entry, and the alter-ego-present invite refusal lines' (split 2026-12-02 survey-e1c4)",
    "triage": {
     "fixture_group": "job-combat-gm",
@@ -183,7 +183,7 @@
    "priority": 3,
    "confidence": "exists",
    "state": "scored 2026-12-02",
-   "residual_of": "trust: trust: Trust dismissal on leader pass",
+   "residual_of": "trust: Trust dismissal on leader pass",
    "basis": "Residual of census gap 567 'Trust dismissal on leader pass, battlefield entry and Mog House entry, and the alter-ego-present invite refusal lines' (split 2026-12-02 survey-e1c4)",
    "triage": {
     "fixture_group": "job-combat-gm",

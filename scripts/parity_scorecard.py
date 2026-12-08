@@ -396,7 +396,7 @@ def main(argv):
         queue, unknown = retrial_queue(doc['rows'], states)
         for row in unknown:
             errors.append(f"{row['scenario']!r}: owning Bead {row['bead']} is unknown")
-    gaps, unresolved, warnings = [], [], []
+    gaps, unresolved, warnings, dangling = [], [], [], []
     if check_census:
         census_path = path.with_name('feature-census-gaps')
         try:
@@ -409,6 +409,8 @@ def main(argv):
         unresolved = open_gaps(gaps)
         warnings = census_wait.census_warnings(gaps, unresolved, records, census_wait.load_bundles())
         warnings += unrecognized_warnings(gaps)
+        dangling = census_wait.dangling_residual_warnings(gaps)
+        warnings += dangling
     totals = collections.Counter()
     out = (lambda line: None) if summary_only else print
     for family, counts in summarize(doc):
@@ -466,7 +468,7 @@ def main(argv):
             print('  open by wait: ' + ', '.join(f'{name} {counts[name]}' for name in census_wait.CLASSES)
                   + f'; residual branches {residual}')
             print('  open by family: ' + top_counts(collections.Counter(gap['family'] for gap in unresolved)))
-        print(f'  census warnings: {len(warnings)} (listed without --summary)')
+        print(f'  census warnings: {len(warnings)} (listed without --summary); dangling residual_of {len(dangling)}')
     incomplete = len(unresolved) if check_census else 0
     if errors or incomplete:
         reasons = [f'{len(errors)} ERROR lines'] if errors else []

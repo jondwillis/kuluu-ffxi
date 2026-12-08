@@ -432,7 +432,7 @@
    "reachability": "LSB trial/private",
    "state": "scored 2026-11-28",
    "reason": "No exact paired row covers block or guard message wording. Trigger each defense in both clients and capture the rendered line and actor state.",
-   "residual_of": "Parry, block, guard, counter, evasion and shadow-absorbed lines",
+   "residual_of": "combat: Paired combat lines: parry, counter, evasion and shadow absorption",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "reachable_on_xi_trial": "yes: shield and guard jobs"
@@ -452,7 +452,7 @@
    "reachability": "LSB trial/private",
    "state": "scored 2026-11-28",
    "reason": "The dedicated scorecard row is still unverified. Capture rendered self and party Dodge lines with current source identities before classifying it.",
-   "residual_of": "Parry, block, guard, counter, evasion and shadow-absorbed lines",
+   "residual_of": "combat: Paired combat lines: parry, counter, evasion and shadow absorption",
    "related_rows": [
     "combat: Dodge battle-message wording"
    ],
@@ -476,7 +476,7 @@
    "reachability": "reachable: two held mobs; LSB handles the engage/change-target action packet, so only the client send and lock need a paired trial",
    "state": "scored 2026-12-01 (survey-e1c4-xk 0x01A category row); survey-485f-w28 added rows: Switch Target and Tab to a second mob matched earlier; scored 2026-12-01 typed /attack with a sub-target open (reference refuses with 'You cannot perform that action on the selected sub-target.', Kuluu has no sub-target), bare /attack disengage, the engaged command menu after typed /attack and Tab while Locked; all differ except Tab. A typed /attack on a second mob without a sub-target open was not reachable in the reference ('/target <name>' and '/lockon' then Tab did not retarget) and needs a visible second mob plus a mouse click in Kuluu",
    "reason": "Switch Target and Tab are paired. Type /attack against another live mob and compare target, engagement, and battle feedback.",
-   "residual_of": "Switch battle target while engaged (/attack on a second mob)",
+   "residual_of": "combat: Switch the battle target while engaged with Switch Target and Tab",
    "related_rows": [
     "combat: Switch battle target while engaged (Switch Target and Tab to a second mob)"
    ],
@@ -726,7 +726,7 @@
     "fixture_group": "effects-particle",
     "provider": "client-local"
    },
-   "residual_of": "combat: Melee hit spark (hit1 g010) and critical hit flash (hi14 g140) shape"
+   "residual_of": "combat: Melee critical hit flash (hi14 g140) and mob hit spark on the player"
   },
   {
    "family": "combat",

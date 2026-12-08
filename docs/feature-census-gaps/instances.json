@@ -169,7 +169,7 @@
    "priority": 4,
    "confidence": "exists",
    "state": "scored 2026-12-02 (survey-lock4 B1)",
-   "residual_of": "instances: Brenner: zone texts 7468, 7469 and 7480 under allegiance 5 (synthetic provider)",
+   "residual_of": "instances: Brenner: zone text 7440 and 7470/7484 placeholder and selector expansion under allegiance 5",
    "scorecard_rows": [
     "instances: Brenner: zone texts 7473-7475, 7478, 7479, 7482 and 7483 under allegiance 5 (synthetic provider)",
     "instances: Brenner: zone texts 7471, 7476, 7477 and 7481 keep their leading placeholder spaces (synthetic provider)",

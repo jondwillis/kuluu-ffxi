@@ -210,7 +210,7 @@
    "reachability": "Camera is a client function of actor heading and zone-in; the server only moves the player (0x05E same-zone floor change). Needs a live capture with 2F unlocked and an off-axis camera.",
    "state": "alias 2026-11-30",
    "reason": "The paired difference is visible on arrival while the reference loading overlay remains. Capture unobscured settled frames and measure actor heading and camera yaw.",
-   "residual_of": "Camera framing on return from Mog House 2F to 1F",
+   "residual_of": "mog-house: Mog House 2F-to-1F return arrival framing while the loading overlay is visible",
    "related_rows": [
     "mog-house: Camera framing on return from Mog House 2F to 1F"
    ],

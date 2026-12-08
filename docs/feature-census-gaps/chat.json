@@ -354,7 +354,7 @@
    "reachability": "client-local; real pointer click needed (SDL injection inconclusive)",
    "state": "scored 2026-12-01",
    "reason": "The paired row shows the reference tabs and tests Left/Right/Tab without switching. Test pointer selection and any other displayed channel control.",
-   "residual_of": "Full-screen log: tab strip switches between channel views",
+   "residual_of": "chat: Full-screen log: reference tab strip is present; tested Left/Right/Tab keys do not switch channels",
    "related_rows": [
     "chat: Full-screen log: tab strip switches between channel views"
    ],
@@ -378,7 +378,7 @@
    "reachability": "LSB trial/private, two or more characters",
    "state": "scored 2026-11-28",
    "reason": "The paired row stops at draft prefill. Submit the draft and verify the addressed recipient, delivered line, and reply target.",
-   "residual_of": "Reply to the last tell (Ctrl+R / reply target) sends to the last sender",
+   "residual_of": "chat: Ctrl+R pre-fills a Tell draft with the last incoming sender",
    "related_rows": [
     "chat: Ctrl+R pre-fills a Tell draft with the last incoming sender"
    ],
@@ -734,7 +734,7 @@
    "priority": 3,
    "confidence": "exists",
    "state": "scored 2026-12-06 (survey-131d-w214): all three string-argument rows matched after 105516e4; Mog Tablet 22/23 matched 2026-12-02.",
-   "residual_of": "chat: Zone dialog 7F 93 with an empty string keeps the following comma (Smilebringer 11011, East Ronfaure)",
+   "residual_of": "chat: Zone dialog lines using code 7F 93 keep the following character (e.g. name then comma)",
    "scorecard_rows": [
     "chat: Zone dialog 7F 93 name argument in a second zone: Aht Urhgan Whitegate 9706 'N has entered the hostel.' (0x02A String 'Survey', synthetic provider)",
     "chat: Zone dialog 7F 93 substitutes its string argument (Smilebringer 11011 with 'Survey', synthetic provider)",

@@ -925,7 +925,7 @@
    "reachability": "reachable-with-staging (LSB upstream 76de4fbc, checked 2026-11-29): Unlisted_Qualities.lua with addQuest(3,77) and Quest[3][77]Data=15728640; Akta 10103 height, Kuah 20000 face, Red Ghost 320 personality; remaining rows, rejection and name confirmation unpaired.",
    "state": "scored 2026-12-01",
    "reason": "The existing paired row covers only the Hume male name list. The official update confirms appearance choices, but it does not establish pinned-reference menu order, cancellation, confirmation, or resulting fellow state. Pair those behaviors in the reference and Kuluu.",
-   "residual_of": "Adventuring Fellow: select a race and name through Luto Mewrilah’s recruitment quest",
+   "residual_of": "content: Luto Mewrilah opens the Adventuring Fellow Hume male name list",
    "related_rows": [
     "npc: Luto Mewrilah offers Unlisted Qualities and opens the Hume male name list"
    ],
@@ -1611,7 +1611,7 @@
    "priority": 3,
    "confidence": "exists",
    "state": "scored 2026-12-02",
-   "residual_of": "content: content: Abyssea: per-kill light tier lines (!addlights)",
+   "residual_of": "content: Abyssea: light tier lines and visitant exit countdown lines",
    "basis": "Residual of census gap 218 'Abyssea: visitant time HUD, lights and Atma' (split 2026-12-02 survey-e1c4)",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -1628,7 +1628,7 @@
    "priority": 3,
    "confidence": "exists",
    "state": "scored 2026-12-02",
-   "residual_of": "content: content: Abyssea: per-kill light tier lines (!addlights)",
+   "residual_of": "content: Abyssea: light tier lines and visitant exit countdown lines",
    "basis": "Residual of census gap 218 'Abyssea: visitant time HUD, lights and Atma' (split 2026-12-02 survey-e1c4)",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -1646,7 +1646,7 @@
    "priority": 3,
    "confidence": "exists",
    "state": "scored 2026-12-02",
-   "residual_of": "content: content: Nyzul Isle instance entry (!instance 7704): start lines",
+   "residual_of": "content: Nyzul Isle entry and floor 1 transfer lines, and Salvage instance entry",
    "basis": "Residual of census gap 230 'Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus' (split 2026-12-02 survey-e1c4)",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -1669,7 +1669,7 @@
    "priority": 3,
    "confidence": "exists",
    "state": "scored 2026-12-02 survey-f8a8-w47",
-   "residual_of": "content: content: Nyzul Isle instance entry (!instance 7704): start lines",
+   "residual_of": "content: Nyzul Isle entry and floor 1 transfer lines, and Salvage instance entry",
    "basis": "Residual of census gap 230 'Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus' (split 2026-12-02 survey-e1c4)",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -1749,7 +1749,7 @@
    "priority": 3,
    "confidence": "exists",
    "state": "scored 2026-12-03 survey-4ce9-w32 (4y3c chunk 3 hold, docs/lock-bundle-4y3c-chunk3-paired-observations-20261203.json): entry matched; time-limit box absent in Kuluu (ucg3.20) | Earlier: open | 2026-12-03 survey-4ce9: waits for the Limbus instance entry provider kuluu-next-4bg1 (4y3c runsheet 20261203). | 2026-12-03 survey-4ce9-w12: fixture built (commit 4a252b0c); live run in the kuluu-next-4y3c hold; single-player entry only. Renewed multi-player entry split to a retail-only gap.",
-   "residual_of": "content: content: Nyzul Isle instance entry (!instance 7704): start lines",
+   "residual_of": "content: Nyzul Isle entry and floor 1 transfer lines, and Salvage instance entry",
    "basis": "Residual of census gap 230 'Nyzul Isle / Salvage / Einherjar / Limbus instance HUD and floors, including renewed multi-player Limbus' (split 2026-12-02 survey-e1c4)",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -1942,7 +1942,7 @@
    "priority": 3,
    "confidence": "exists",
    "state": "scored 2026-12-05 survey-131d-w123 (docs/einherjar-survey-131d-w123-20261206.json): combat music slots (track 143 on both), reservation expiry (silent, voided lamp gives 8070), event 3 entry conditions matched; event 3 Yes position request differs (undecided, kuluu-next-nomr). Every branch of this gap is now paired: music (w111), re-entry, battle conditions and cancel value (p95, p100), key item 8059 and chamber expiry through the residual below. Battle music playback on engage was not run; the decode defect kuluu-next-zm81.37 covers all track 143 playback | Earlier: scored 2026-12-05 survey-67d9-p95 (docs/einherjar-conditions-survey-67d9-p95-20261205.json): event 2 re-entry and battle condition lines, event 3 battle conditions with 8115 and cancel value 0x40000000 matched; music branch paired earlier (survey-131d-w111); key item line 8059, event 3 re-entry row and reservation expiry split to a residual",
-   "residual_of": "content: Einherjar: chamber music, re-entry and battle condition text, teleport line channel and reservation expiry after Glowing",
+   "residual_of": "content: Einherjar: chamber music, re-entry and battle condition text, teleport line channel and reservation expiry after Glowing Lamp entry",
    "reachability": "lock-server synthetic provider, Hazhalm (78) einherjar-entry-hazhalm fixture",
    "reason": "Matched or scored: music track id, combat slot track id, condition text, cancel value, reservation expiry. Open differences have Beads: zm81.37 (playback), 0v2r.4 (chat mode), nomr (position request).",
    "bundle": "kuluu-next-4y3c",

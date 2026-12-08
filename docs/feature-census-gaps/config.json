@@ -949,7 +949,7 @@
    "reachability": "reachable",
    "state": "scored 2026-12-02 survey-19ec-un2: Unity fixture (pair tp10 in Unity 1, kuluu-next-1yjl.72) works; Unity chooser is OFF/Hold in both clients; Unity OFF and Hold show the other member's /unity line in both (no suppression); Hold lifetime about 9-10 s vs 5 s OFF in the reference and about 5 s for both in Kuluu (row 1yjl.62); Unity line color differs (undecided) | Earlier: partial: 2026-12-02 survey-485f-w46: Yell lines print with Yell ON and OFF in the reference (no Hold) and with ON, Hold and OFF in Kuluu; Hold lifetime at Resize Time level 2 is about 10 s vs 5 s OFF in the reference and 5 s in Kuluu, at maximum about 60 s vs 30 s in the reference and about 30 s for both in Kuluu; Unity unreached (no leased character in Unity) | Earlier: partial: survey-485f-w41 2026-12-02: Linkshell lines print in OFF, ON/Hold and OFF again on both clients (reference observer sees Kuluu /l in all four presses; Kuluu observer sees the reference /l in OFF, ON, Hold, OFF); Yell not allowed in South Gustaberg ('You cannot use that command in this area'), Unity not joined ('not participating in Unity chat'), Hold seconds per resize level not run | Earlier: partial: Say/Shout/Emotes ON/Hold visibility (survey-485f-w23) and Hold panel and duration (survey-e1c4-xw) scored 2026-12-01; Yell, Linkshell, Unity OFF and Hold seconds per resize level open. survey-485f-w36 2026-12-02: Say ON/Hold/OFF wire 1/0/0 matched on both clients; reference prints the other client's Say line in all three states; per-row choice sets recorded for all 55 rows (Kuluu differs, kuluu-next-1yjl.64); Linkshell, Unity and Yell suppression and Hold seconds still open",
    "reason": "The paired evidence records controls and one Say trial with no visible change in single-window mode. Test the listed channels and each state.",
-   "residual_of": "Config > Chat Filters: Say/Shout/Yell/Tell/Party/Linkshell/Emote/Unity channel filters and Window 1/Window 2 routing",
+   "residual_of": "config: Config > Chat Filters channel rows and Window 1/Window 2 routing lists",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md records fields and one inconclusive Say trial. | h7 2026-12-01: Rows cover the chooser and three channels. | w23 2026-12-01: docs/chat-filter-retry-paired-observations-20261201.json",
    "triage": {
     "fixture_group": "two-client-social",
@@ -978,7 +978,7 @@
    "reachability": "reachable",
    "state": "scored: survey-f8a8-w78 2026-12-03 (docs/config-chat-filters-paired-observations-w78-20261203.json): default Vertical routing of third-party battle lines matched; For Others 'HP/MP others lose' routing different (kuluu-next-vxne.14). Unpaired routes split into a residual gap. | open: reachable with the patched reference xi-ref-chatwin; trial planned in kuluu-next-qqf2. | partial: survey-f8a8-w64 2026-12-02 did not reach Window 1/Window 2 routing (self rows used the session); earlier: partial: 2026-12-02 (survey-485f-w45): default say/emote/echo/error routing, Window 2 Say OFF, Window 2 Emotes OFF and Window 1 Battle OFF matched; examine notice (mode 208) routing different; Window 1 Basic OFF blocked by kuluu-next-1yjl.2; Window 2 Basic ON reference only; see docs/logwindow-homepoint-weaponeffect-paired-observations-20261202.json | Earlier: partial: default Vertical routing (survey-485f-w10) and For Self evade-row routing (survey-e1c4-xw, yd) scored; chat and system custom routing beyond Say/Shout/Tell open | Earlier: partial: survey-f8a8-w71 2026-12-03 did not reach routing (menu cursor memory drift and lost sessions); next: Config > Windows Multi-window then Log lists with Enter from the remembered cursor",
    "reason": "The routing-list trial leaves seven lines and third-party battle categories unobserved. Exercise each uncovered route with named lines.",
-   "residual_of": "Config > Chat Filters: Say/Shout/Yell/Tell/Party/Linkshell/Emote/Unity channel filters and Window 1/Window 2 routing",
+   "residual_of": "config: Config > Chat Filters channel rows and Window 1/Window 2 routing lists",
    "related_rows": [
     "config: Config > Log: Window 1 / Window 2 routing lists"
    ],
@@ -1009,7 +1009,7 @@
    "reachability": "reachable",
    "state": "scored: survey-f8a8-w64 2026-12-02 (docs/config-chat-filters-paired-observations-w64-20261202.json): rows 14-17 toggled one at a time in both clients hide modes 20/21/29/28; matched. Third-party and special rows split into a residual gap. | earlier: partial: survey-f8a8-w64 2026-12-02 (docs/config-chat-filters-paired-observations-w64-20261202.json): own rows 14-17 (Attacks by you, Missed attacks by you, Attacks you evade, Damage you take) toggled alone in both clients; each hides exactly its own log mode in both (two scorecard rows matched); others rows 38-41, foes rows 32-35 and special rows 12, 13, 36, 37 not reached | Earlier: partial: survey-f8a8-w50 2026-12-02 (docs/config-chat-filters-paired-observations-w50-20261202.json): Kuluu observer with Attacks/Missed/Evaded/Damage taken by party ON hides the partner's hits, monster misses and hits on the partner (two rows flipped to matched); own, others, foes, allies, NPC, alter ego, synthesis, lot and spam rows not reached (sessions dropped by the map server mid-run) | Earlier: partial: survey-485f-w47 2026-12-02: reference observer hides the monster's misses on the partner with Attacks evaded by party ON, and Kuluu with rows 21+22 ON still shows them (different, kuluu-next-fljh); Missed attacks by party ON showed no partner miss on the reference, but no paired Kuluu sample had a partner miss; Attacks by foes + Missed attacks by foes ON do not hide monster misses on a party member (reference only); Lot results ON did not hide the party member's lot and obtain lines on the reference, and Kuluu showed no other-player lot line to compare; allies, NPC, synthesis, spam, alter ego and foes rows 30, 31, 34, 35 not reached | Earlier: partial: survey-485f-w41 2026-12-02: reference hides the party member's hit lines with Attacks by party ON and the monster's hit lines on the party with Damage taken by party ON (Attacks evaded by party alone hides nothing seen); Kuluu with the same rows ON still shows partner hits and monster hits (kuluu-next-fljh); Kuluu as observer with Attacks by others and Attacks evaded by others ON still shows the other client's hit and monster lines; party miss, allies, foes, NPC, synthesis, lot and spam rows not reached | Earlier: partial: category list, System Lv. 1, Attacks/Missed by you (survey-485f-w23) and by-others/foes against monster lines (survey-e1c4-xw) scored 2026-12-01; by party miss, partner own miss, allies, NPC, synthesis, lot and spam categories open. survey-485f-w36 2026-12-02: you evade/damage rows and special started/effects rows scored different (Kuluu shows the lines, kuluu-next-fljh); reference hides the other client's hit and dodge lines with Attacks by others and Attacks evaded by others ON (Kuluu not run as observer); bit map confirmed for eight rows; party, allies, foes, NPC, alter ego, synthesis, lot and spam rows still open",
    "reason": "Self rows are paired. The third-party rows (others, foes, special actions) still need a two-character fight toggled one row at a time in both clients.",
-   "residual_of": "Config > Chat Filters: battle-message categories (Attacks/Damage/Missed/Special actions by you, party, allies, others, foes, NPCs) suppress their lines",
+   "residual_of": "config: Config > Chat Filters third-party and special battle rows (others 38-41, foes 32-35, special 12, 13, 36, 37) suppress their matching lines",
    "evidence": "artifacts/parity-survey-61fc/g3/notes.md says suppression was not observed. | h7 2026-12-01: Rows cover the list and one system level. | w23 2026-12-01: docs/chat-filter-retry-paired-observations-20261201.json",
    "triage": {
     "fixture_group": "two-client-social",
@@ -1058,7 +1058,7 @@
    "reachability": "LSB upstream: combat with a party plus an outside player. Option 19 is Log 0 / Both 1 / Screen 2; the consumer 0x100ad8f0 combines with the relation test in 0x100ade80.",
    "state": "scored 2026-12-06 (survey-131d-w226, local slot 0, !synpvp third PC): Effects PC-vs-PC relation rows (Party->you, Party->party, Party->non-party PC, Non-party PC->you) ON under Both gate neither popups nor lines in party states A, D and E, matched (Kuluu removes only the hit spark); Log and Screen in state E match the other states: Log different (vxne.38), Screen different (vxne.9.1); every branch of the matrix is now paired | scored 2026-12-06 (survey-131d-w217, third PC on local slot 3): Monster->non-party PC under Both matched, Screen different (vxne.9.1), Log different (vxne.38); Party->monster and Monster->party under Both matched, Screen different (vxne.9.1), Log different (vxne.38); Both with Non-party PC->monster ON matched again; PC-vs-PC cells (Party->you/party/non-party PC, Non-party PC->you) scored 2026-12-06 (survey-131d-w224, !synpvp): Both lines and own-victim popups matched, other-victim number differs (ts5s), Log differs (vxne.38), Screen differs (vxne.9.1); Effects relation toggles for PC-vs-PC paired by w226 | scored 2026-12-06 (survey-131d-w194): Both with Non-party PC->monster ON matched; Party->monster ON under Screen different (vxne.9.1) and Log different (vxne.38); Effects rows gated neither popups nor lines | scored 2026-12-06 (survey-67d9-p113): Other PC->monster under Both matched, Screen different (vxne.9.1) and Log different (vxne.38); Effects Non-party PC->monster ON under Screen and Log removes only the spark, gates neither popup nor line | scored 2026-12-05 (survey-131d-w116): Monster->party (hare on a Trust, cameras turned) OFF/ON under Both matched; Log different (vxne.38, Kuluu draws popups); Screen different (vxne.9.1, Kuluu prints lines); Monster->you OFF/ON under Both matched (popups kept, bursts removed by ON in both) | scored 2026-12-05 (survey-131d-w101): You->monster OFF under Screen (popups kept in both, matched; Kuluu still prints lines, different vxne.9.1) and Log (reference no popups, Kuluu draws popups, different vxne.38); Monster->party popup not reached (partner never in view, same as p52) | Earlier: scored 2026-12-02 (survey-485f-w47): weapon-skill popup cells under Damage Display Both matched on both clients in both roles: You->monster (performer) and Party->monster (observer) OFF and ON keep the Combo popup, ON removes the Combo animation (two matched rows); with T5 hit sparks (w41, different) and the earlier Log/Both/Screen and T2-T7 rows, every relation cell now has a paired row | Earlier: partial: survey-485f-w41 2026-12-02: T5 (Party->monster ON, All effects OFF, Both) lit scene: partner hit popup shown on both clients; reference draws no hit spark in 16 sampled frames, Kuluu draws a purple burst on the party member when the monster hits it (Monster->party OFF), different; weapon-skill popup cells not reached (weapon skill list unusable on both clients) | Earlier: partial: w40 2026-12-02 (survey-485f-w40): D1 (Both, all rows OFF), D4 (Monster->you ON) and T7 (party member hits, Both) matched in both clients; T5 (Party->monster ON, observer) undecided, lines match but spark and popup gating not resolved in dark frames; WS and per-hit spark gating open. | Earlier: partial: w38 2026-12-02 (survey-485f-w38): cells D2 and D3 run in both clients with readbacks; D2 different (reference hides own battle lines with Screen, Kuluu prints them), D3 probable popup difference (reference no popup in 6 sampled frames); D4 and D1 not scored, T5, T7 party, WS and hit-spark gating open. Earlier: partial: Log, Both, Screen, T2, T3 (via chat filter row), T4 and T6 scored 2026-12-01 (survey-485f-w14, survey-e1c4-xu, xy); T5, T7 party, WS and hit-spark gating open | w35 2026-12-02: unreached. | Residual: Party->you/party/non-party PC, Non-party PC->* and Monster->non-party PC cells need a second PC; Trust members cover only Monster->party.",
    "reason": "No paired row establishes Screen/Both floating-number output by source/target relation or its interaction with the Effects matrix. Add a paired row and compare each output mode and relation.",
-   "residual_of": "Config > Effects: On-screen damage display matrix hides floating damage per relation",
+   "residual_of": "config: Config > Effects: who-to-whom effect matrix (You/Party/Non-party PC/Monster) hides spell and ability effects",
    "related_rows": [
     "config: Config > Misc.: On-screen damage display Log/Both/Screen choice",
     "config: Config > Effects: source and target relation toggles suppress battle effects"
@@ -1111,7 +1111,7 @@
    "reachability": "Client-local. Options 9 (SE) and 10 (Music), 0..100, applied live as linear gain value*0.01. Music is pushed to the stream as trunc(v*0.01*127). Needs an unmuted capture of one client at a time.",
    "state": "scored 2026-12-01",
    "reason": "Both prior captures were silent. Compare audible output at low, middle, and high settings for sound effects and music.",
-   "residual_of": "Config > Gameplay: Sound Effects Volume and Music Volume sliders change playback level and persist",
+   "residual_of": "config: Config > Gameplay: Sound Effects and Music Volume slider controls; retain SFX value and cursor on re-entry",
    "triage": {
     "fixture_group": "audio-silent-log",
     "reachable_on_xi_trial": "yes: client-local",
@@ -1131,7 +1131,7 @@
    "reachability": "client-local (no server dependency)",
    "state": "scored 2026-11-28",
    "reason": "The paired re-entry row covers SFX only. Adjust Music Volume, reopen the page, and compare the retained value.",
-   "residual_of": "Config > Gameplay: Sound Effects Volume and Music Volume sliders change playback level and persist",
+   "residual_of": "config: Config > Gameplay: Sound Effects and Music Volume slider controls; retain SFX value and cursor on re-entry",
    "related_rows": [
     "config: Gameplay Config retains Sound Effects Volume and cursor when closed and reopened"
    ],
@@ -1154,7 +1154,7 @@
    "reachability": "client-local (no server dependency)",
    "state": "scored 2026-11-28",
    "reason": "Minimum has unit-test coverage against measured values but no paired Kuluu frame. Set multiple values and capture the live log in both clients.",
-   "residual_of": "Config > Log: Maximum/Minimum lines displayed and Window Width resize the chat log",
+   "residual_of": "config: Config > Windows > Window 1: Maximum lines and Window Width resize the chat log",
    "related_rows": [
     "config: Config > Windows > Window 1: Maximum/Minimum lines displayed and Window Width resize the chat log"
    ],
@@ -1177,7 +1177,7 @@
    "reachability": "client-local (no server dependency)",
    "state": "excluded 2026-11-28",
    "reason": "Duplicate of the gap \"config: Config > Log Window 1/Window 2 routing effects for chat, battle and system lines\". Category routing lives on Config > Log, not Config > Windows: the Windows page holds Shared/Window 1/Window 2 size, timestamp, type and effect fields.",
-   "residual_of": "Config > Log: Multi-window splits Chat and battle/System lines into two log windows",
+   "residual_of": "config: Config > Log Window 1/Window 2 routing effects for chat, battle and system lines",
    "related_rows": [
     "config: Config > Windows > Shared: Multi-window Vertical/Horizontal/OFF splits the log into two windows",
     "config: Config > Log: Window 1 / Window 2 routing lists"
@@ -1194,7 +1194,7 @@
    "reachability": "Client-local. Implementation owners are kuluu-next-vxne.8 (in_progress, implement-a221) and vxne.8.6 (assignment drives bindings) and vxne.8.7 (accepted keys).",
    "state": "scored 2026-11-30",
    "reason": "The paired page-field row records that Compact 1 preview, assignment windows, and layout effects are absent in Kuluu. Exercise each choice and key map.",
-   "residual_of": "Config > Misc. 2: Keyboard Size (Standard/Compact) and Key Assignment change the active key layout",
+   "residual_of": "config: Config > Misc. 2: Keyboard Size and Key Assignment fields and choices",
    "related_rows": [
     "config: Config > Misc. 2: Keyboard Size (Full/Compact 1/Compact 2) and Key Assignment (Movement/Commands/Default) fields"
    ],
@@ -1220,7 +1220,7 @@
    "reachability": "Both halves map to existing rows. Character Information is the 0x0DC anonymous flag (anon nameplate colour, matched). Area Display is area-of-effect subtarget delineation (reference help 929/930) and has no area-name surface.",
    "state": "alias 2026-11-30",
    "reason": "The linked paired row covers the other client’s white versus anon-blue nameplate colour for Character Information Show/Hide. Other nameplate extras remain unqualified. Area Display evidence covers the Bard self-target circle, not area-name labels; the prior Curaga subtarget trial was inconclusive.",
-   "residual_of": "Config > Misc. 3: Character Information and Area Display toggles change nameplate and area-name display",
+   "residual_of": "config: Config > Misc. 3: Character Information and Area Display fields; Area Display controls the Bard self-target indicator",
    "related_rows": [
     "config: Config > Misc.: Character Information Show/Hide (help: make character data public for party and Friend List searches)",
     "jobs: Bard: Army’s Paeon area indicator during self-target selection"
@@ -1252,7 +1252,7 @@
    "reachability": "LSB trial/private",
    "state": "scored 2026-11-28",
    "reason": "The paired observation confirms the setting field and toggling only. It does not test whether countdown values disappear from timed status icons.",
-   "residual_of": "Config > Misc. 3: Timer Display OFF removes status-icon countdowns",
+   "residual_of": "config: Config > Misc. 3: Timer Display ON/OFF field",
    "related_rows": [
     "config: Config > Misc. 3: Timer Display ON/OFF field"
    ],
@@ -1275,7 +1275,7 @@
    "reachability": "LSB caps the PC spawn list at 32 within 45 yalms (zone_entities.cpp CHARACTER_SYNC_LIMIT_MAX, checked 2026-11-29), and the trial pool has about 15 accounts. A crowd of more than 26 identifiable bodies needs about 6 characters with 5 Trusts each (only if Trusts count) or a synthetic 0x00D spawn replay.",
    "state": "scored 2026-12-05 (survey-131d-w102): all branches paired. 80-body crowd (w77/p77): limit minus 1 actors at Min, mid, Max. 40-body crowd: same hidden bodies at 25, 30, 37, 50. Target and party member ranked last stay hidden (w98); Trust is not exempt, counts a slot (w102). Only the local player is exempt. Lower Jeuno natural-scene row stays different, needs-fix (vxne.6.13, vxne.6.14); NPC and event actors under the budget remain (vxne.6.14).",
    "reason": "The classified row establishes threshold ranges and missing renderer consumers. Compare named crowd inclusion and exclusion at multiple thresholds.",
-   "residual_of": "Config > Misc.: Clipping Plane and Character Models Displayed change draw distance and how many characters are drawn",
+   "residual_of": "config: Config > Misc. 2 Clipping Plane removes distant geometry; Character Models Displayed has no Kuluu consumer (paired part)",
    "related_rows": [
     "config: Config > Misc. 2: Clipping Plane slider; Config > Misc.: Character Models Displayed slider"
    ],
@@ -1313,7 +1313,7 @@
    "reachability": "Client-local. Options 139-142 (third X/Y, first X/Y); mouse handler 0x10126050 reads 139/140/141 plus 143. Pair camera yaw/pitch deltas per setting in an open area.",
    "state": "scored 2026-12-02 (survey-cl2): third-person mouse-drag rate per pixel and mixed X/Y drag scored; keyboard and drag direction 2026-12-01 (survey-485f-w2); stick direction both-axes 2026-12-02 (survey-485f-w64) | Earlier: keyboard and mouse-drag direction scored 2026-12-01 (survey-485f-w2); gamepad stick direction scored 2026-12-02 (survey-485f-w64, both-axes Normal and Inverted in third and first person, mixed X/Y not run); drag rate per pixel open | Earlier: keyboard and mouse-drag direction scored 2026-12-01 (survey-485f-w2); gamepad stick direction and drag rate per pixel open",
    "reason": "Page fields and test consumers are recorded, but no live paired input trial covers inverted axes. Compare each axis in both camera modes at matched input cadence.",
-   "residual_of": "Config > Mouse/Cam.: X Axis and Y Axis inversion for camera and first-person control",
+   "residual_of": "config: Config > Mouse/Cam.: third-person and first-person Y/X Axis fields and Normal/Inverted choices",
    "related_rows": [
     "config: Config > Mouse/Cam.: Third-person and first-person Y/X Axis Normal/Inverted fields",
     "config: Config > Mouse/Cam.: keyboard camera keys follow each third- and first-person X/Y Normal/Inverted setting"
@@ -1507,7 +1507,7 @@
    "priority": 3,
    "confidence": "exists",
    "state": "scored 2026-12-04 (survey-solo-w3): paired on the patched virtual-gamepad reference; see docs/gamepad-first-person-stick-paired-observations-survey-solo-w3-20261204.json",
-   "residual_of": "config: Config > Mouse/Cam.: third-person right-stick camera sign under mixed X/Y Normal/Inverted",
+   "residual_of": "config: Gamepad stick camera under mixed third-person X/Y Normal/Inverted",
    "reason": "Set first-person X Normal with Y Inverted and the opposite in both clients, tilt the right stick, and compare camera deltas. Key-drive cursor drags do not engage in first person, so first-person mouse drag needs another driver. Compare camera rate per second at matched sampling.",
    "evidence": "docs/gamepad-first-person-stick-paired-observations-survey-solo-w3-20261204.json",
    "triage": {
@@ -1751,7 +1751,7 @@
    "scenario": "Config Misc. 3 Party Icon Display default value on a clean baseline profile",
    "owner_bead": "kuluu-next-vxne.20",
    "reason": "Reference defaulted to ON in the al1 launch and OFF in the earlier survey; check a fresh baseline profile and new character.",
-   "residual_of": "Config Party Icon Display",
+   "residual_of": "config: Config > Misc. 3: Party Icon Display ON/OFF effect (own-party peer)",
    "triage": {
     "fixture_group": "config-pages",
     "provider": "reachable"
@@ -1809,7 +1809,7 @@
    "reachability": "reachable",
    "scenario": "Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters",
    "state": "scored 2026-12-05 (survey-67d9-p72, docs/config-chat-filters-lv3-countdown-paired-observations-survey-67d9-p72-20261205.json): Lv. 3 Countdowns paired in the Waughroon Shrine '3, 2, 1...' battlefield (LSB Time Bomb lines 60 to 1, mode 142): row 55 OFF and ON both draw every line in both clients, so Lv. 3 hides no countdown line. Lot results paired earlier (survey-67d9-p23); others' synthesis paired (survey-67d9-p68, survey-131d-w87). Unpaired: the fishing half of others' results (rod, bait, water zone). Side differences: Self-Destruct move name (kuluu-next-0x8c.13). 2026-12-08 survey-131d-w391: fishing half of others' results moved to residual gap 'config: Config > Chat Filters: others' fishing results lines under the others' synthesis/fishing results filter'.",
-   "residual_of": "Config > Chat Filters: System Lv. 1-3 (Bazaar notices, Countdowns), lot results and others' synthesis/fishing results filters",
+   "residual_of": "config: Config > Chat Filters: System Lv. 2 Bazaar notices on the seller",
    "triage": {
     "fixture_group": "two-client-social",
     "reachable_on_xi_trial": "yes: bazaar, treasure lots and synthesis run on LSB; countdown lines come from server battlefield timers (xi_map CLuaBaseEntity::countdown, GP_SERV_COMMAND_BATTLEFIELD::addCountdown)",
@@ -1858,7 +1858,7 @@
    "scenario": "Config > Log Window 1/Window 2 routing of For Others beneficial and detrimental rows and For Self rows other than evade",
    "state": "scored: survey-f8a8-w100 2026-12-03 (docs/chat-routing-damage-party-w100-20261203.json): reference moves For Self and For Others casts, effect and readies lines to Window 2; Kuluu draws both windows (different, kuluu-next-vxne.14). | earlier: open: split 2026-12-03 survey-f8a8-w99; only evade and recover were moved. | 2026-12-03 survey-962a: needs removed; reachable on xi-trial with the w99 fixture (chars 9/10, South Gustaberg party fight), no lock bundle required.",
    "reason": "Move each remaining For Others row (beneficial, detrimental, resist), each For Self row other than evade, and the System rows, and compare which window draws the matching lines.",
-   "residual_of": "Config > Log Window 1/Window 2 routing of the remaining For Others and For Self rows and of System lines",
+   "residual_of": "config: Config > Log Window 1/Window 2 routing of Effects resist rows and System lines",
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging"
@@ -2018,7 +2018,7 @@
    "priority": 3,
    "confidence": "exists",
    "state": "scored: 2026-12-04 survey-obdg2-w42 (docs/lock-bundle-obdg2-paired-observations-20261204-w42.json, synthetic provider (not LSB-produced behaviour)) | earlier: open: rows 30-35 hid nothing in the w2 skill sequence",
-   "residual_of": "config: Config > Chat Filters foes rows 30-35: isolate the line each row hides (party and non-party fights)",
+   "residual_of": "config: Config > Chat Filters foes rows 30-36 with a monster that readies a skill the observer's party fights, and the chatfilters_1 bits 0-1 suppression of others' melee lines",
    "scorecard_rows": [
     "config: Config > Chat Filters: foes rows 30-35 ON do not hide the held mob's skill and melee lines for an unpartied observer"
    ],
@@ -2082,7 +2082,7 @@
    "priority": 3,
    "confidence": "exists",
    "state": "scored 2026-12-04 (survey-solo-w53): mixed first-person X/Y stick and third-person stick rate paired and matched; first-person mouse drag split to a residual gap. See docs/gamepad-first-person-mixed-xy-stick-paired-observations-survey-solo-w53-20261204.json",
-   "residual_of": "config: Gamepad stick camera under mixed first-person X/Y Normal/Inverted, first-person mixed X/Y mouse drag, and stick camera rate per second",
+   "residual_of": "config: Gamepad stick camera under mixed third-person X/Y Normal/Inverted",
    "reason": "Set first-person X Normal with Y Inverted and the opposite in both clients, tilt the right stick, and compare camera deltas. Key-drive cursor drags do not engage in first person, so first-person mouse drag needs another driver. Compare camera rate per second at matched sampling.",
    "evidence": "docs/gamepad-first-person-mixed-xy-stick-paired-observations-survey-solo-w53-20261204.json",
    "triage": {
@@ -2124,7 +2124,7 @@
    "priority": 3,
    "confidence": "exists",
    "state": "scored: survey-67d9-p22 2026-12-05 (docs/chat-filters-two-client-paired-observations-survey-67d9-p22-20261205.json, shared xi-trial, LSB): party state, rows 30-35 ON hide none of readies, uses, paralyzed, no effect, miss, dodge or defeat lines in either client (matched row added). The line each row targets stays unisolated | earlier: partial: survey-67d9-p10 2026-12-05",
-   "residual_of": "config: Config > Chat Filters foes rows 30-35: isolate the line each row hides (party and non-party fights)",
+   "residual_of": "config: Config > Chat Filters foes rows 30-36 with a monster that readies a skill the observer's party fights, and the chatfilters_1 bits 0-1 suppression of others' melee lines",
    "scorecard_rows": [
     "config: Config > Chat Filters: foes rows 30-35 ON in the party state do not hide the foe's readies, status (paralyzed, no effect), miss and defeat lines"
    ],

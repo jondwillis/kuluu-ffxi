@@ -339,7 +339,7 @@
    "scenario": "Party list: own-party member status-effect icons with Party Icon Display ON and OFF",
    "owner_bead": "kuluu-next-vxne.20",
    "reason": "Reference showed no icon for a same-party member with Protect and Shell. Find the display condition (target window, F-key target, Party Icon Display) and observe Kuluu with a same-party member carrying effects.",
-   "residual_of": "Alliance peer status-effect icons in the party/alliance list",
+   "residual_of": "config: Config > Misc. 3: Party Icon Display for an alliance peer",
    "triage": {
     "fixture_group": "alliance-three-client",
     "provider": "reachable"

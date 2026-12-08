@@ -336,7 +336,7 @@
    "reachability": "LSB trial/private",
    "state": "scored 2026-11-28",
    "reason": "The linked refusal rows cover empty/wrong recipe and engaged states. Test a valid recipe below the required skill and record result, materials and synthesis state.",
-   "residual_of": "Synthesis refused: missing materials, wrong recipe, skill too low, in combat",
+   "residual_of": "craft: Crystal Synthesis refuses an empty grid, wrong recipe and engaged state",
    "related_rows": [
     "craft: Synthesis refused: empty grid and wrong recipe lines",
     "craft: Open Crystal Synthesis while engaged"

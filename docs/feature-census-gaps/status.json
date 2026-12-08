@@ -228,7 +228,7 @@
    "reachability": "The Sigil bonus, repeat and cancel branches are reachable at Miliart (zone 80) with KI 924 and Allied Notes. A normal Ionis guard has no LSB provider: Fleuricette 17826164 is registered in western_adoulin npcs.yaml, but her script and Quiri-Aliri's return 404, and only Ruth's quest event 2523 grants effect 512. That branch needs a test-only provider script or a packet replay.",
    "state": "alias 2026-12-02",
    "reason": "The effect-icon row uses GM grants. Compare each guard interaction, eligibility, visible line, effect icon and cleanup.",
-   "residual_of": "Signet / Sanction / Sigil / Ionis: guard NPC grants the effect and icon",
+   "residual_of": "status: Signet: guard NPC grants the effect and icon",
    "related_rows": [
     "status: Sanction, Sigil and Ionis effect icons shown (granted by GM !addeffect 256/268/512)"
    ],
