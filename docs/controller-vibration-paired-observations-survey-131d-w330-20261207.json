@@ -1,0 +1,74 @@
+{
+ "session": "survey-131d-w330",
+ "date": "2026-12-07",
+ "bead": "kuluu-next-6fme",
+ "gap": "config: Controller vibration: force-feedback-off, weapon skill and spell rumble comparison",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "local synthetic slot 2 (private xs accounts, LSB image of xi-trial), no shared character touched",
+  "reference": "xi-on-anything pin 4cb22de, game 30261102_0, patched clone /Volumes/Kuluu/src/xi-ref-vpad (virtual-gamepad.patch plus FFXI_RUMBLELOG, commit e6a08e3), --virtual-gamepad --controller-trial-seed, padmode000 1,1,0,0,0,1 (force feedback on) and 1,0,0,0,0,1 (off), baseline profile",
+  "kuluu": "target/debug/kuluu built 2026-12-07 15:13 from main with other sessions' uncommitted work, minimal-ui 30 FPS, KULUU_WINDOW_HIDDEN=1, key-drive virtual pad connected, {\"query\":\"rumble\"} polled with clear every 100 ms",
+  "characters": "Surveyfour (reference, charid 15) and Surveyfoun (Kuluu, charid 16), West Ronfaure, own mob each (17187262 and 17187263, setUnkillable), GM setup: !changejob WAR/BLM 99, !addallweaponskills, !addallspells, !capallskills, Bronze Sword, !tp 1000 <own name>",
+  "scratch": "build/survey-131d-w330 (not committed): ref-*.jsonl, kul-log*.jsonl, rumble-ref-ff1.log"
+ },
+ "method": "Reference: rumble log of every XI_SetState call (FFXI_RUMBLELOG, game's own sequence) plus chat_log polled every 100 ms. Kuluu: key-drive rumble events plus agent chat and action events. Chat stamps and rumble stamps share one wall clock per side; the clocks of the two sides are separate.",
+ "observations": [
+  {
+   "id": "weapon-skill-fast-blade",
+   "reference": "Fast Blade (/ws). Rumble 40000/40000 (0.61) for about 0.45 s, then 28124 and 6872, about 0.62 s in total. It starts about 1.6 s after 'readies Fast Blade', at the 'uses Fast Blade' hit. No rumble at the ready step. Both motors equal.",
+   "kuluu": "Fast Blade (agent weaponskill 32). Strong=weak 0.917 to 0.93 for about 0.35 s, then a linear ramp to 0.08, about 0.61 to 0.64 s in total. It starts about 1.2 to 1.6 s after 'readies Fast Blade'. Both motors equal.",
+   "result": "Same source, timing and duration. Peak differs: 0.93 against 0.61, 1.5 times the reference; shape differs (Kuluu ramps down, reference drops in two steps).",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-6fme.1"
+  },
+  {
+   "id": "spell-stone",
+   "reference": "Stone (/ma). About 2.4 s of motor 0.10 to 0.31 (6560 to 20312 of 65535) with two humps, starting about 2.45 s after 'starts casting Stone'. Nothing during the cast bar before that.",
+   "kuluu": "Stone (agent cast_magic 159). About 2.5 s at 0.88 with a dip to 0.77 and a short ramp-down, starting about 2.5 s after 'starts casting Stone'. Both motors equal.",
+   "result": "Same source, onset and duration. Level is about 3 times the reference (0.88 against a 0.31 maximum); the reference level wobbles with distance, Kuluu holds a plateau.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-6fme.1"
+  },
+  {
+   "id": "critical-melee-hit",
+   "reference": "A critical hit ('scores a critical hit!') gives 31248 (0.477) for about 0.5 s, then a 6-step decay, about 1.0 s in total, starting with the damage text. Ordinary hits and misses (damage 15 to 175) gave no rumble in 4 runs, as did the mob's attacks that hit for 1 to 2.",
+   "kuluu": "A critical hit gives 0.86 to 0.89 for about 0.45 s, then a ramp to 0, about 1.0 s in total, starting about 0.8 s after the hit action. Ordinary hits (48 to 94 damage), misses and parries gave no rumble.",
+   "result": "Both vibrate on critical hits only. Peak differs: 0.88 against 0.477. This corrects the 2026-12-02 melee row, whose reference run held no critical hit that vibrated; its hits-and-kill scope still stands.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-6fme.1"
+  },
+  {
+   "id": "mob-tp-move-ready",
+   "reference": "A mob 'readies' a TP move (Frogkick, set up with !tp on the mob): a 0.47 peak (30936) burst of about 1 s that decays to 0.",
+   "kuluu": "'The Forest Funguar readies Spore': 0.862 held about 0.5 s, then a ramp to 0, about 1.0 s in total.",
+   "result": "Same source and timing; peak differs as above. Seen by accident, not a scored row.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-6fme.1"
+  },
+  {
+   "id": "force-feedback-off-reference",
+   "reference": "Relaunch with --padmode-force-feedback 0. The same engage, Fast Blade, Stone and critical hits ran ('uses Fast Blade', 'casts Stone', 'scores a critical hit'). The rumble log file was never created, so the game made no XInputSetState call. With force feedback on, the log held a zero value every 5 ticks from the first frame.",
+   "status": "observed"
+  },
+  {
+   "id": "force-feedback-off-kuluu",
+   "kuluu": "No route puts Kuluu in the off state. GraphicsSettings.vibration has no Config or Graphics row. kuluu/src/graphics_store.rs parse_graphics_settings never reads a vibration key. A launch with vibration false in the isolated graphics.json (client rewrote it as true) still gave Fast Blade 0.93, critical hits 0.88 and Stone 0.88.",
+   "result": "Kuluu cannot reproduce the reference's silent state. Filed kuluu-next-6fme.2.",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-6fme.2"
+  }
+ ],
+ "harness_notes": [
+  "Key-drive serves one peer: keep one persistent connection for the pad and the rumble poll, and send GM, engage and action lines on the agent socket. A slash line (/equip) needs that same key-drive connection.",
+  "Both characters stood in one zone but 300 yalms apart; do not put both on one mob. !pos in the same zone reloads the zone and drops spawned mobs; spawn the mob after it.",
+  "Plain '!tp 1000' with a mob targeted gives the mob TP and a mob TP move (rumble source); use '!tp 1000 <own name>'.",
+  "A reference force-exit on a local slot leaves accounts_sessions and the map's in-memory character; a relaunch within 60 s timed out (FFXI-3001). Wait about 2 minutes after the exit.",
+  "setUnkillable keeps the mob alive; addStatusEffectEx STUN did not stop its attacks."
+ ],
+ "cleanup": "Both clients stopped (reference by reference_stop.py on PID, Kuluu by /shutdown); local slot 2 reaped; leases and the host reservation released; isolated verification profiles removed."
+}

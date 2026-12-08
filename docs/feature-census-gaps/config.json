@@ -1383,15 +1383,21 @@
    "basis": "Residual of 'Controller vibration during effects and its on/off setting' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
    "existing_row": null,
    "residual_of": "config: Controller vibration during effects and its on/off setting",
-   "reachability": "Kuluu side has no observable until the key-drive rumble readback lands (kuluu-next-wuti); reference force-feedback-off already observed.",
-   "state": "open: residual split 2026-12-03 (survey-5ef9-w5); waits for the Kuluu rumble readback kuluu-next-wuti.",
-   "needs": "kuluu-next-wuti",
+   "reachability": "Client-local. Reference: vpad build with FFXI_RUMBLELOG, local synthetic server. Kuluu: key-drive rumble query (kuluu-next-wuti, closed).",
+   "state": "scored 2026-12-07 (survey-131d-w330): weapon skill (Fast Blade), spell (Stone) and critical-hit rumble paired with force feedback on (all different needs-fix: same source and timing, Kuluu level 1.5 to 3 times the reference); force feedback off observed in the reference (no XInputSetState call) and unreachable in Kuluu (kuluu-next-6fme.2, different needs-fix). Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); waited for the Kuluu rumble readback kuluu-next-wuti.",
    "triage": {
     "fixture_group": "gamepad",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes once wuti lands",
     "staging": "Weapon skill and spell on a field mob with force feedback on and off; read rumble requests per client."
-   }
+   },
+   "scorecard_rows": [
+    "input: weapon skill (Fast Blade) vibrates the controller with force feedback on",
+    "input: spell (Stone) vibrates the controller with force feedback on",
+    "input: a critical melee hit vibrates the controller",
+    "input: force feedback off stops all controller rumble calls"
+   ],
+   "evidence": "docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json"
   },
   {
    "family": "config",

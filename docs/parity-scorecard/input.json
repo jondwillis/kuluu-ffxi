@@ -188,9 +188,9 @@
    "scenario": "controller vibration output scale and summing",
    "status": "different",
    "bead": "kuluu-next-6fme.1",
-   "evidence": "Static: docs/controller-vibration-research-20261202.md sections 2-4 and Kuluu comparison (survey-e1c4-yh, pin 4cb22de, game 30261102_0; Kuluu kuluu-render/src/rumble.rs at 7744e2d0). Live envelope pending a connected pad.",
+   "evidence": "Static: docs/controller-vibration-research-20261202.md sections 2-4 and Kuluu comparison (survey-e1c4-yh, pin 4cb22de, game 30261102_0; Kuluu kuluu-render/src/rumble.rs at 7744e2d0). Live pair 2026-12-07 (survey-131d-w330, docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json): reference peaks 0.61 (weapon skill), 0.477 (critical hit) and 0.31 (Stone); Kuluu 0.93, 0.88 and 0.88.",
    "reason_class": "needs-fix",
-   "reason": "Reference sums all effect sources, doubles, zeroes below 10, caps at 256, peaks at 61% motor speed and applies channel gain; Kuluu peaks at 100%, caps before distance, uses a 0.01 dead zone, ignores gain and lets the last source win. Strength and feel differ beyond tolerance.",
+   "reason": "Reference sums all effect sources, doubles, zeroes below 10, caps at 256, peaks at 61% motor speed and applies channel gain; Kuluu peaks at 100%, caps before distance, uses a 0.01 dead zone, ignores gain and lets the last source win. Strength and feel differ beyond tolerance. Confirmed live: Kuluu motor level is 1.5 to 3 times the reference's for the same effect.",
    "identity": "november"
   },
   {
@@ -355,7 +355,7 @@
    "status": "matched",
    "bead": "kuluu-next-6fme",
    "evidence": "docs/virtual-gamepad-paired-observations-20261202.json (case vibration-melee)",
-   "reason": "Paired 2026-12-02 (survey-485f-w64), South Gustaberg Huge Hornets. Reference patched build 1651a8a with FFXI_RUMBLELOG: 15500 host rumble calls over a session including auto-attack hits, a critical hit, a hit taken for 1 damage and kills, all 0 0. Kuluu {query:rumble} stayed empty through the same melee. Scope is melee only; weapon skills and spells were not reached.",
+   "reason": "Paired 2026-12-02 (survey-485f-w64), South Gustaberg Huge Hornets. Reference patched build 1651a8a with FFXI_RUMBLELOG: 15500 host rumble calls over a session including auto-attack hits, a critical hit, a hit taken for 1 damage and kills, all 0 0. Kuluu {query:rumble} stayed empty through the same melee. Scope is melee only; weapon skills and spells were not reached. Note 2026-12-07 (survey-131d-w330): critical hits do vibrate in both clients (row 'a critical melee hit vibrates the controller'); ordinary hits and kills stay silent in both.",
    "identity": "november-virtual-gamepad"
   },
   {
@@ -371,11 +371,11 @@
   {
    "family": "input",
    "scenario": "force feedback off stops all controller rumble calls",
-   "status": "missing",
-   "bead": "kuluu-next-6fme.1",
-   "evidence": "docs/virtual-gamepad-software-keyboard-vibration-observations-20261202.json",
+   "status": "different",
+   "bead": "kuluu-next-6fme.2",
+   "evidence": "docs/virtual-gamepad-software-keyboard-vibration-observations-20261202.json ; docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json",
    "reason_class": "needs-fix",
-   "reason": "Reference makes no XInputSetState calls with force feedback off (rumble log empty under the call-tag trial). Kuluu must gate every rumble request on the vibration setting (kuluu-next-6fme.1 setting gate); Kuluu output is not yet readable (kuluu-next-wuti).",
+   "reason": "Reference with force feedback off made no XInputSetState call through weapon skill, spell and critical hit (rumble log never created; observed 2026-12-07, survey-131d-w330). Kuluu cannot be put in the off state: GraphicsSettings.vibration has no row and the graphics store never reads it, so every effect still rumbled (kuluu-next-6fme.2).",
    "identity": "november-virtual-gamepad"
   },
   {
@@ -825,6 +825,36 @@
    "identity": "november",
    "reason": "Compact 2, Commands row Open Main Menu, one press. The reference leaves the row unchanged; Kuluu assigns [`] (kuluu-render assign_label lists Backquote). Delivery to the reference: grave is in its key table and the neighbouring punctuation keys assigned in the same session.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "input",
+   "scenario": "weapon skill (Fast Blade) vibrates the controller with force feedback on",
+   "status": "different",
+   "bead": "kuluu-next-6fme.1",
+   "evidence": "docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json (survey-131d-w330, 2026-12-07, pin 4cb22de, game 30261102_0, patched xi-ref-vpad with FFXI_RUMBLELOG; Kuluu key-drive rumble query, local synthetic slot 2)",
+   "reason_class": "needs-fix",
+   "reason": "Fast Blade on a field mob. Reference: 0.61 for about 0.45 s, 0.62 s in all, at the hit step. Kuluu: same source, onset and duration; peak 0.93 and a ramp-down. Peak strength differs beyond tolerance (see the output scale row).",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "spell (Stone) vibrates the controller with force feedback on",
+   "status": "different",
+   "bead": "kuluu-next-6fme.1",
+   "evidence": "docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json (survey-131d-w330, 2026-12-07, pin 4cb22de, game 30261102_0, patched xi-ref-vpad with FFXI_RUMBLELOG; Kuluu key-drive rumble query, local synthetic slot 2)",
+   "reason_class": "needs-fix",
+   "reason": "Stone on a field mob. Reference: about 2.4 s of motor 0.10 to 0.31 starting 2.45 s after the cast begins. Kuluu: same onset and duration; a plateau at 0.88. Level is about 3 times the reference's (see the output scale row).",
+   "identity": "november-virtual-gamepad"
+  },
+  {
+   "family": "input",
+   "scenario": "a critical melee hit vibrates the controller",
+   "status": "different",
+   "bead": "kuluu-next-6fme.1",
+   "evidence": "docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json (survey-131d-w330, 2026-12-07, pin 4cb22de, game 30261102_0, patched xi-ref-vpad with FFXI_RUMBLELOG; Kuluu key-drive rumble query, local synthetic slot 2)",
+   "reason_class": "needs-fix",
+   "reason": "Critical hit. Reference: 0.477 for about 0.5 s then a decay, 1.0 s in all; ordinary hits silent. Kuluu: same source and length; peak 0.88; ordinary hits silent. Peak strength differs (see the output scale row).",
+   "identity": "november-virtual-gamepad"
   }
  ]
 }
