@@ -14169,7 +14169,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Witnessed: feature-census-layout-witnesses-t2.json#September. Key Items window (evitem witnessed; evitem01 examine prompt Sept).",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t6.json, feature-census-layout-witnesses-t2.json#September. Key Items window (evitem witnessed; evitem01 examine prompt Sept).",
      "category": "items-equipment-and-macros",
      "binding": [
       "witness",
@@ -16814,7 +16814,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Witnessed: feature-census-menu-telemetry.json#September. Items sort windows (itmsortw/itmsort2 witnessed September).",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t6.json, feature-census-menu-telemetry.json#September. Items sort windows (itmsortw/itmsort2 witnessed September).",
      "category": "items-equipment-and-macros",
      "binding": [
       "witness",
@@ -19450,7 +19450,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Witnessed: feature-census-layout-witnesses-t2.json#September. Equipment window and storage choice (equip witnessed Oct/Sept; mnstorag Sept).",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t6.json, feature-census-layout-witnesses-t2.json#September. Equipment window and storage choice (equip witnessed Oct/Sept; mnstorag Sept).",
      "category": "monster-player-candidate",
      "binding": [
       "witness",
@@ -20415,7 +20415,7 @@
        "status": "missing"
       }
      ],
-     "evidence": "Witnessed: feature-census-menu-telemetry.json#September. Adventuring Primer (guide00/guide01 witnessed September primer-open/primer-basics; mapframe witnessed at primer-movement).",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t6.json, feature-census-menu-telemetry.json#September. Adventuring Primer (guide00/guide01 witnessed September primer-open/primer-basics; mapframe witnessed at primer-movement).",
      "category": "journals-and-support",
      "binding": [
       "witness",

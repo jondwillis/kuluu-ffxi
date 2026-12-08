@@ -695,6 +695,16 @@
    "reason_class": "needs-fix",
    "reason": "Reference draws the range separator between the two values in item descriptions. Kuluu draws a box and a stray backtick in its place. Rows, order and card placement otherwise match.",
    "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Equipment > Main > Storage Options (layout mnstorag): help line for Mog Wardrobe 2 to 8",
+   "status": "different",
+   "bead": "kuluu-next-6uyy",
+   "evidence": "docs/feature-census-layout-witnesses-t6.json and build/survey-131d-w442/f/mn-help-all.png (local). Rows and order match (Inventory, Mog Wardrobe, Mog Wardrobe 2 to 8; help for the first two rows matches).",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference help reads 'Display equipment in your second Mog Wardrobe.' through 'eighth Mog Wardrobe.'. Kuluu reads 'Display equipment in your Mog Wardrobe 2.' through 'Mog Wardrobe 8.'."
   }
  ]
 }

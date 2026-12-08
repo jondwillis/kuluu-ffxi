@@ -711,6 +711,24 @@
    "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w235-20261206.json block 72.6 part2. Local slot 0 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu sha256 a503d1e5 baseline profile, survey-131d-w235 2026-12-06; one run per side, timings indicative.",
    "identity": "november",
    "reason": "Forest Funguar with a seeded 100 percent Bronze Cap drop, killed by each client: 'defeats the Forest Funguar.' (mode 36) then 'You find a bronze cap on the Forest Funguar.' (mode 121) and a chest icon on both. Lot refusal not repeated."
+  },
+  {
+   "family": "items",
+   "scenario": "Key Items > Permanent: Examine <job gesture>? prompt with Yes and No (layout evitem01)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/feature-census-layout-witnesses-t6.json (survey-131d-w442 paired November): Down, Down, Enter on Job gesture: white mage opens Examine job gesture: white mage? with Yes and No in both.",
+   "identity": "november"
+  },
+  {
+   "family": "items",
+   "scenario": "Key Items list and Examine prompt: right end of the help bar",
+   "status": "different",
+   "bead": "kuluu-next-mphj",
+   "evidence": "docs/feature-census-layout-witnesses-t6.json (frames ki2_ref.png, k-ki-perm_small.png, ref-evitem01_ref.png, k-evitem01_small.png under build/survey-131d-w442/f, local).",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference leaves the right end of the help bar empty. Kuluu shows '- : page' on the item list and on the Examine prompt."
   }
  ]
 }

@@ -965,6 +965,14 @@
    "evidence": "docs/event-vm-mog-house-menu-states-paired-survey-131d-w164-20261206.json; ref pin 4cb22de1 baseline game 30261102_0; Kuluu target/debug/kuluu sha256 895d5bdb4025 baseline menus 30 FPS; local lock slot 1 chars Shadecheck/Shadenative (synthetic provider, not LSB-produced behaviour); survey-131d-w164 2026-12-06",
    "reason": "Reference menu_stack title is rmlo1 after Layout; Kuluu shows the same overhead Layout menu (p109 frames). Kuluu has no menu_stack readout for it.",
    "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "View House > Mog Case outside the house: Options Sort window (layout itmsortw) with Auto, Manual, Switch over the item pane",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/feature-census-layout-witnesses-t6.json (survey-131d-w442 paired November): Enter, Right, Right, numpad plus opens the Auto-sort window with help Automatically rearrange items. in both. Item rows differ only by character fixture.",
+   "identity": "november"
   }
  ]
 }

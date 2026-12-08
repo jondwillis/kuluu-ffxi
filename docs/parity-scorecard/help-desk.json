@@ -173,6 +173,14 @@
    "reason_class": "needs-fix",
    "reason": "The reference opens queued prompts one at a time and answers prompts 5 and 6 with 'Currently four GMTELL's have been received. This GMTELL was invalidated.'; Kuluu has no queue.",
    "identity": "november"
+  },
+  {
+   "family": "help-desk",
+   "scenario": "Help Desk > Adventuring Primer > Basics topic list (layout guide01): rows and order",
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/feature-census-layout-witnesses-t6.json (survey-131d-w442 paired November, frames pinned there): both clients list Movement, PCs and NPCs, Targeting, Action Commands, Chatting, Camera, Log Windows, Screenshots under the Help Desk title. Primer entry browsing stays under the Primer browser row.",
+   "identity": "november"
   }
  ]
 }
