@@ -1,0 +1,88 @@
+{
+ "actor": "survey-131d-w401",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.39.4",
+ "label": "local LSB lock server image 3177d4f6 (slot 3 then slot 1), !addtime/!setweather GM commands; not retail server behaviour",
+ "pins": {
+  "reference": "4cb22de1 baseline, game 30261102_0, build/reference-november",
+  "kuluu": "commit 5f114a65f source, binary target/debug/kuluu sha256 6f205f77ef3faf1617f140f06b7eac87eb23f8f92af8b3561767abc22a138131 (built 2026-12-08 00:02, no source change since), --menu-profile baseline --graphics-profile saved",
+  "window": "1280x720 reference; Kuluu 2560x1440 downscaled to 1280x720"
+ },
+ "setup": {
+  "zone": "Selbina 248 dock, !exec player:setPos(46,1.04,-47.5,128,248)",
+  "camera": "scripts/camera_view.py both clients pitch 0.3128 look-rot 128 (reference readback pitch 0.3128, yaw -3.1276; Kuluu chase pitch -0.3134, yaw 1.5708). Reference standoff 3.0, Kuluu chase distance 4.0.",
+  "clock": "!addtime absolute offset from Kuluu GM, then !pos 0 0 0 249 and !pos 46 1.04 -47.5 248 on both; lead 48 s; frames at Vana 03:17-03:30",
+  "weather": "!setweather 0 for N=1,3,5,7,8,9 (cloud present, moon visible). After a server restart weather 0 gave dense overcast with no moon at N=10/11; !setweather 1 sent before !addtime showed the moon in both (N=10, N=11 frames use weather 1)."
+ },
+ "open_items": {
+  "exec_from_reference_character": "confirmed: !exec player:setPos(...) from the reference character moved it to zone 248 (and !pos from the reference worked). The runsheet clock-command failure applies to !addtime/!time only; /clock in the reference works (chat mode 140).",
+  "weather_code": "!setweather 0 and 1 both showed the moon when cloud was thin; 1 is the reliable code after a server restart.",
+  "connection_drops": "Both clients lose their session at the moment of an !addtime jump to N>=10 from a fresh server (offset about 243000 s); the reference also dropped at N=5 and N=7 on an earlier client. Kuluu returned to the launcher with bad-packet decrypts on the map server. Relaunching both after the drop and sending the same N again (no further jump) worked. The reference was relaunched before each of N=5,7,8,9."
+ },
+ "steps": [
+  {
+   "N": 1,
+   "vana": "1518/7/8 Windsday 03:06-03:21",
+   "phase": "Last Quarter 50%",
+   "ref": "green half disc, lit limb upper right",
+   "kuluu": "same"
+  },
+  {
+   "N": 3,
+   "vana": "1518/7/22 Earthsday 03:18-03:25",
+   "phase": "Waning Crescent 17%",
+   "ref": "beige crescent open to the left, bbox h51 w51, centre (611,30)",
+   "kuluu": "same shape and tint, bbox h45 w43, centre (623,69)"
+  },
+  {
+   "N": 5,
+   "vana": "1518/8/6 Darksday 03:18-03:25",
+   "phase": "Waxing Crescent 17%",
+   "ref": "grey thin crescent, bbox h47 w45, centre (654,64)",
+   "kuluu": "same, bbox h38 w37, centre (658,102)"
+  },
+  {
+   "N": 7,
+   "vana": "1518/8/21 Lightsday 03:02-03:09",
+   "phase": "First Quarter 52%",
+   "ref": "white half disc",
+   "kuluu": "same, terminator orientation equal"
+  },
+  {
+   "N": 8,
+   "vana": "1518/8/28 Lightningday 03:02-03:16",
+   "phase": "Waxing Gibbous 69% (control; w30 saw Full 95% on a different day of run)",
+   "ref": "violet gibbous, disc about 64 px",
+   "kuluu": "same, disc about 54 px"
+  },
+  {
+   "N": 9,
+   "vana": "1518/9/5 Iceday 03:22-03:27",
+   "phase": "Waxing Gibbous 86%",
+   "ref": "cyan, bbox h62 w66, centre (637,65)",
+   "kuluu": "cyan, bbox h55 w56, centre (644,97)"
+  },
+  {
+   "N": 10,
+   "vana": "1518/9/12 Windsday 03:22-03:29",
+   "phase": "Full 98%",
+   "ref": "green full disc, h68 w72, centre (631,63)",
+   "kuluu": "green full disc, h60 w60, centre (639,96)"
+  },
+  {
+   "N": 11,
+   "vana": "1518/9/19 Watersday 03:22-03:28",
+   "phase": "Waning Gibbous 81%",
+   "ref": "blue-violet gibbous, h62 w67, centre (627,55)",
+   "kuluu": "same tint, h54 w56, centre (637,93)"
+  }
+ ],
+ "findings": {
+  "phase_shape_side_tint": "matched at every step: same lit side and terminator orientation, same tint family (green, beige, grey, white, cyan, green, blue-violet) and same phase percentage text.",
+  "position": "At equal Vana time and equal readback camera pitch the reference disc centre sits 32-40 px higher (about 3 degrees) than Kuluu at every step, constant over 03:02-03:30 (offset 27 px to 20 px over 30 s in one series). Horizontal centres differ by 1-12 px.",
+  "size": "Reference disc is 12-17 percent larger: 62-72 px versus 54-60 px at 1280x720 (ratio Kuluu/reference 0.84-0.88).",
+  "cause": "Fits the known projection difference: reference vertical focal about 768.7 px versus Kuluu 657 px (ratio 1.17; kuluu-next-fk50.90 sun readback note). Moon offset from the camera axis scales by 1.12 and diameter by 1.12-1.18. Not a separate sky fault, so both rows ride on the FOV rows.",
+  "prior_row_note": "The earlier N=8 03:00 row matched at (639.7,25.2) vs (639.5,24.6) from clients at different camera pitches (Arrow-up hold). With the same readback pitch the 03:00 moon does not coincide; re-trial that row after the FOV fix."
+ },
+ "frames": "build/survey-131d-w401/n{1b,3,5r,7r,8c,9r,10w,11w}/f{0..2}_{ref,kuluu}.png (scratch, not in Git); measurement scripts build/survey-131d-w401/meas2.py"
+}
