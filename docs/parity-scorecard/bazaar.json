@@ -192,6 +192,15 @@
    "identity": "november",
    "reason": "Reference buyer's window closes without a line; Kuluu keeps the wares open and the purchase confirm does nothing.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Bazaar: seller sees the other-buyer sale notice (s2c 0x109) in chat",
+   "status": "different",
+   "bead": "kuluu-next-tbel.19",
+   "reason_class": "needs-fix",
+   "evidence": "docs/trial-goldens/bazaar-other-buyer-0x109-w350.json; build/survey-131d-w350/cap/inj25",
+   "reason": "Paired 2026-12-08 survey-131d-w350, three clients, local server seeded from trial. Reference: mode 138 'Wavebuyer bought a fire crystal.'; Kuluu: mode null 'Wavebuyer purchased 1x Fire Crystal.'. Text and chat mode differ; Kuluu wording is not the reference message string, so needs-fix."
   }
  ]
 }
