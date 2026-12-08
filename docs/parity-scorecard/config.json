@@ -3218,6 +3218,26 @@
    "identity": "november",
    "reason": "Reference logs assist J in mode 220 and assist E in mode 222; the Kuluu chat query records no mode (null) for either.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Gameplay: Gamma G and B sliders change the 3D scene colour balance",
+   "status": "different",
+   "bead": "kuluu-next-vxne.10",
+   "evidence": "docs/config-gamma-gb-window2-effect-paired-observations-survey-131d-w393-20261208.json (survey-131d-w393; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug sha256 6f205f77ef3f, HEAD 08ec8597c; local slot 2, Surveysevr/Surveysevn)",
+   "reason_class": "needs-fix",
+   "reason": "Reference scene G/R ratio at G minimum, mid and maximum was 0.75, 0.96 and 1.11, and scene B/G at B minimum, mid and maximum was 1.09, 1.34 and 1.41. Kuluu sliders read back 0 to 100 but the scene ratios stayed at 0.96 to 0.97 and 1.35 to 1.36. Kuluu has no gamma consumer, same as the R slider row.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Windows > Window 2: Reactive ON sizes the Window 2 box to Minimum lines and content",
+   "status": "different",
+   "bead": "kuluu-next-p8cd",
+   "evidence": "docs/config-gamma-gb-window2-effect-paired-observations-survey-131d-w393-20261208.json (survey-131d-w393; reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug sha256 6f205f77ef3f, HEAD 08ec8597c; local slot 2, Surveysevr/Surveysevn)",
+   "reason_class": "needs-fix",
+   "reason": "With Max 15, Min 3 and Reactive ON, the reference Window 2 shrinks after idle to exactly 3 rows (about 0.07 of screen height); Kuluu keeps a 12 to 14 row box (0.27 to 0.29) with no rows. Width agrees. Reactive OFF unpaired.",
+   "identity": "november"
   }
  ]
 }

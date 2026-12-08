@@ -2353,9 +2353,11 @@
    "basis": "Residual of the Gamma gap: survey-67d9-p19 paired the R slider only; G and B were not driven.",
    "existing_row": null,
    "residual_of": "config: Config > Gameplay: Gamma R, G and B sliders change the screen colour balance",
-   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "state": "scored: 2026-12-08 survey-131d-w393 paired; different needs-fix kuluu-next-vxne.10 (no gamma consumer, G and B same as R)",
    "reachability": "Reachable now client-local in any town on a local slot.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "config: Config > Gameplay: Gamma G and B sliders change the 3D scene colour balance"
+   ],
    "triage": {
     "fixture_group": "settings-bindings",
     "provider": "client-local",
@@ -2371,13 +2373,33 @@
    "basis": "Residual of the Window 2 fields gap: survey-67d9-p19 matched the fields and values; their effect on Window 2 content was not observed.",
    "existing_row": null,
    "residual_of": "config: Config > Windows > Window 2: Reactive sizing, Max/Min lines and Width change Window 2",
-   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "state": "scored: 2026-12-08 survey-131d-w393 paired Reactive ON, Max 15, Min 3, width; different needs-fix kuluu-next-p8cd; Reactive OFF branch filed as residual",
    "reachability": "Reachable now client-local: Window 2 routing is paired (Log Window 1/Window 2 routing gaps), so System or battle lines can fill Window 2.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "config: Config > Windows > Window 2: Reactive ON sizes the Window 2 box to Minimum lines and content"
+   ],
    "triage": {
     "fixture_group": "settings-bindings",
     "provider": "client-local",
     "staging": "Local slot, Multi-window Vertical; route System lines to Window 2; generate 20 lines (/echo or a fight); set Max 15, Min 3, Width minus 8 steps, Reactive OFF then ON; frame Window 2 height, width and row count after each change; restore ON/10/0/full."
+   }
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-f6s0.68",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Config > Windows > Window 2: Reactive OFF holds the Window 2 box at Maximum lines",
+   "basis": "Residual of the Window 2 effect gap: survey-131d-w393 paired Reactive ON; the reference held Max 15 rows with Reactive OFF but Kuluu was not set to OFF (cursor memory slip).",
+   "existing_row": null,
+   "residual_of": "config: Config > Windows > Window 2: Reactive sizing, Max/Min lines and Width effect on Window 2 content",
+   "state": "open: filed 2026-12-08 survey-131d-w393 as a residual of the scored parent gap; unpaired, reachable now",
+   "reachability": "Reachable now client-local on a local slot with Multi-window Vertical. Open Windows > Window 2 and verify the cursor row by config.log2_reactive readback before each press (Kuluu menu cursor restarts, reference remembers).",
+   "scorecard_rows": [],
+   "triage": {
+    "fixture_group": "settings-bindings",
+    "provider": "client-local",
+    "staging": "Set Window 2 Max 15, Min 3; Reactive OFF on both (read config.log2_reactive on Kuluu); send 6 '!pos' lines; frame Window 2 height after idle and compare with the Max rows. Known: reference holds 0.34 of screen height. Restore ON."
    }
   }
  ]

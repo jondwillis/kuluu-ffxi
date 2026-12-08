@@ -1,0 +1,34 @@
+{
+ "actor": "survey-131d-w393",
+ "date": "2026-12-08",
+ "host": "MacBookPro.lan, local server slot 2 (private xs accounts), Metalworks (zone 237)",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de, game 30261102_0, baseline profile, control port 54393, --reference-root build/reference-november",
+  "kuluu": "target/debug/kuluu sha256 6f205f77ef3f (built 2026-12-08 00:02), repo HEAD 08ec8597c, run-client.py minimal-ui profile (menu-profile baseline), 2560x1440 frames; reference 1280x720"
+ },
+ "scratch": "build/survey-131d-w393/ (not committed)",
+ "G1_gamma_G_B": {
+  "gap": "config: Config > Gameplay: Gamma G and B sliders change the screen colour balance",
+  "method": "Crop x 40-85 percent, y 55-90 percent of each matched frame pair; mean channel ratios. Kuluu slider values read back with state path config.gamma_green and config.gamma_blue (0 to 100, one step per key). Reference slider moved with the same key counts. Scene lighting drifted slowly with Vana'diel time (both sides drift together; compare the paired ratio).",
+  "G_slider": {
+   "reference G/R": "mid 0.956; minus 10 steps 0.927; minimum 0.752; 70 percent 1.025; maximum 1.106",
+   "kuluu G/R": "mid 0.955; minus 10 steps 0.956; minimum 0.964; 70 percent 0.968; maximum 0.970"
+  },
+  "B_slider": {
+   "reference B/G": "mid 1.343; minus 10 steps 1.315; minimum 1.085; 70 percent 1.382; maximum 1.408",
+   "kuluu B/G": "mid 1.355; minus 10 steps 1.357; minimum 1.361; 70 percent 1.354; maximum 1.349"
+  },
+  "result": "different: the reference scene colour balance follows both sliders (G minimum drops green by about 20 percent, B minimum drops blue by about 20 percent). Kuluu moves the slider and its bar (readback 0, 40, 70, 100) but the scene ratios stay within the time drift. Same cause as the R slider row: no gamma consumer. needs-fix kuluu-next-vxne.10.",
+  "restore": "G, B and R restored to 50 on both; the local server database is reset at release."
+ },
+ "G2_window2_effect": {
+  "gap": "config: Config > Windows > Window 2: Reactive sizing, Max/Min lines and Width effect on Window 2 content",
+  "setup": "Config > Windows > Shared Multi-window Vertical on both; Window 2 set to Max 15 (+5), Min 3 (+3), Width minus 8 steps, Reactive ON. The reference Window 2 holds the typed GM lines ('Surveysevr : !pos'); the Kuluu agent chat route shows no typed-line echo, so Window 2 is empty in Kuluu (routing difference, see the Log routing rows).",
+  "width": "reference Window 2 spans 535 of 1280 px (0.418); Kuluu 785 of 2000 displayed px (0.39 to 0.405). Within tolerance.",
+  "reactive_ON_shrink": "reference Window 2 is 7 lines tall while content arrives and after the idle time shrinks to exactly the Minimum of 3 content rows (about 0.07 of screen height). Kuluu Window 2 stays a 12 to 14 row box (0.27 to 0.29 of screen height) with no rows, before and after idle.",
+  "reactive_OFF": "reference Window 2 held at Max 15 rows (0.34 of screen height). Kuluu OFF was not set (cursor memory error; config log2_reactive stayed 1), so the branch is unpaired.",
+  "result": "different: Kuluu does not size Window 2 to its Minimum/content lines. needs-fix; Kuluu Window 2 height ignores Max/Min lines. Reactive OFF unpaired: residual gap filed.",
+  "restore": "Kuluu multi_window was left at Horizontal by a mis-aimed key; the local server database is reset at release. Reference Window 2 left at Max 15, Min 3, narrow width on a private xs account."
+ },
+ "incidents": "Pair menu cursor memory differs between sides (reference remembers page and row; Kuluu restarts at the first row of page 1 or 2). Several key runs landed on the wrong page: the reference Misc. 2 page and Party Seek flag, and the Kuluu Party list, were touched. Both are throwaway private accounts on a local slot."
+}
