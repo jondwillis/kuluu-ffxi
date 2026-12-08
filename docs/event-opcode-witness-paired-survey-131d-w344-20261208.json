@@ -1,0 +1,47 @@
+{
+ "schema": "kuluu.paired-observation/1",
+ "actor": "survey-131d-w344",
+ "date": "2026-12-08",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de, baseline profile, game 30261102_0 (build/reference-november root)",
+  "kuluu": "target/debug/kuluu, baseline menu profile",
+  "server": "local ephemeral slot 1; Surveyfour (reference, control port 54344), Surveyfoun (Kuluu)"
+ },
+ "method": "Fresh-login session, one !zone Z then bare !cs EV per zone (clients stayed logged in across zones, so the reference lead-block caveat of kuluu-next-f6s0.67.9 applied). Enter tapped about every 2.5 s. Reference NameColor, Render and Mou4 polled through control lua every 0.3 s. Scratch: build/survey-131d-w344/ (not committed).",
+ "scenarios": [
+  {
+   "opcodes": "0xAE sub 1 (name colour)",
+   "zone_event": "237 event 923",
+   "reference": "Slots 185 to 189 load within 3.3 s of the line and NameColor reads 23 from first load to 50 s; 23 is the value of every loaded NPC slot (47 slots read 23). No change observed.",
+   "kuluu": "Runs the Ferghus dialogue; entity rows show no colour field. Name colour not exposed.",
+   "result": "unverified",
+   "note": "Reference value never leaves the default, so either sub 1 is not reached by bare !cs or it writes 23. Kuluu cannot be read."
+  },
+  {
+   "opcodes": "0xAE subs 3, 4",
+   "zone_event": "50 event 3112",
+   "reference": "Mou4 of slot 327 reads 880111469 from first load (5.1 s) and stays unchanged for 150 s while the Gessho dialogue runs. Slot choice from the runsheet is unconfirmed.",
+   "kuluu": "Runs the dialogue (same speaker lines); no Mou4 equivalent.",
+   "result": "unverified",
+   "note": "No change on the guessed slot. The scene is 1451 ops; the op 663/669 point was not shown to be reached."
+  },
+  {
+   "opcodes": "0xAE subs 5, 6",
+   "zone_event": "284 event 7",
+   "reference": "Andreine dialogue runs 10 lines to 'Please give the princess my regards.', menu clears at 60 s. Slots 15 and 32 NameColor 23 throughout; Render values constant.",
+   "kuluu": "Same ten lines in the same order and the same timing to within one Enter step. Kuluu chat text omits the 'Andreine : ' speaker prefix the reference prints.",
+   "result": "unverified",
+   "note": "Dialogue order matches. The actor link set by sub 5 and removed by sub 6 has no readback on either side. No golden recorded: chat[-1] after the scene is polluted by Enter presses ('Target out of range.')."
+  },
+  {
+   "opcodes": "0xAE subs 7, 8",
+   "zone_event": "290 event 100",
+   "reference": "Bare !cs 100 shows no dialogue and no visible scene; menu stays empty. Render of slot 0 reads err.",
+   "kuluu": "No scene, no dialogue.",
+   "result": "unverified",
+   "note": "Neither client visibly runs the event. Both agree. Likely no block resolves for the player actor."
+  }
+ ],
+ "cleanup": "See Bead comment."
+}
