@@ -3996,6 +3996,27 @@
    "parent": "Event scheduler waits and spawns (event opcodes 0xA2, 0x60 subs 0 to 2 and 0xAD) hold the script and start routines as in the reference",
    "reason": "Excluded 2026-12-07 by user decision (survey-131d session): no shipped event uses this branch. The w245 opcode scan and the survey-131d-w280 extension found no event script in game 30261102_0 that reaches it, and no event parameter or synthetic-provider route selects it; only a patched event DAT outside Git could run it. Kuluu may still implement the handler; this gap no longer blocks --check-census.",
    "evidence": "Split from the parent gap; scan evidence in the parent blocker_note (survey-131d-w280)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Unsent s2c 0x054, 0x064 and 0x10F (synthetic provider) change nothing visible in the reference",
+   "owner_bead": "kuluu-next-f6s0.66",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open",
+   "basis": "The reference handles s2c 0x054, 0x064 and 0x10F, and LSB never names them. A static read finds no reader or caller that gives a visible effect, so packet-handlers.json excludes them at medium confidence. Packets: s2c 0x054, s2c 0x064, s2c 0x10F.",
+   "reachability": "Synthetic-provider recipe (!inject) in any zone while idle; no LSB trigger.",
+   "scorecard_rows": [
+    "world-render: Unsent s2c 0x054, 0x064 and 0x10F (synthetic provider) change nothing visible in the reference"
+   ],
+   "related_rows": [],
+   "evidence": "docs/census/packet-handlers.json",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "synthetic-provider"
+   },
+   "needs": "kuluu-next-f6s0.66.7",
+   "blocker_note": "Recipes for the three unsent ids do not exist yet; Bead kuluu-next-f6s0.66.7 adds them and runs the paired trial."
   }
  ]
 }

@@ -45,6 +45,7 @@ Each gap groups the ids of one feature. Gaps are open until a paired trial score
 | slash-commands: /volunteer <text> with and without a target: request (c2s 0x01E) and the reply or refusal line | C2S 0x01E | kuluu-next-1yjl |
 | quests-roe: Records of Eminence: claim a completable objective through its confirmation prompt (c2s 0x10E) | C2S 0x10E | kuluu-next-f6s0.21 |
 | map: Full Map: server location markers requested on map open (c2s 0x112) draw as two points or up to ten numbered labels | C2S 0x112 | kuluu-next-rvly |
+| world-render: Unsent s2c 0x054, 0x064 and 0x10F (synthetic provider) change nothing visible in the reference | S2C 0x054, S2C 0x064, S2C 0x10F | kuluu-next-f6s0.66 (needs kuluu-next-f6s0.66.7) |
 
 Other `gap` ids link an existing gap: S2C 0x039 (position-track MAPSCHEDULOR gap), 0x059 (Gold World Pass issuance), 0x069, 0x073 and 0x074 (Chocobo Circuit and National Chocobo Races), 0x0B6 (GM message window); C2S 0x09B (chocobo race card).
 
@@ -71,7 +72,7 @@ Other `gap` ids link an existing gap: S2C 0x039 (position-track MAPSCHEDULOR gap
 ## Next checks
 
 1. Run each filed gap as a paired trial. Ids LSB cannot send (S2C 0x014, 0x016, 0x040) need a synthetic-provider recipe; record the layout from the handler first.
-2. Confirm the medium-confidence dead-sender exclusions with a call trace in the running reference.
+2. Confirm the medium-confidence exclusions S2C 0x054, 0x064 and 0x10F with injected packets: recipes and paired trial in kuluu-next-f6s0.66.7. Confirm the C2S dead-sender exclusions with a call trace.
 3. Trace the low-confidence C2S ids (0x0D5, 0x0FE, 0x0FF, 0x10E, 0x112, 0x114, 0x117) to the exact action and reply.
 
 ## S2C table
