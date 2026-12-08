@@ -515,6 +515,9 @@ pub(crate) fn text_input_system(
                         *mode = next;
                         continue;
                     }
+                    if owner.open_commands_over(stack, ev.key_code, &bindings) {
+                        continue;
+                    }
                     if bindings.matches_logical(Action::NavCancel, &ev.logical_key)
                         && owner.retains_cancel(stack)
                     {

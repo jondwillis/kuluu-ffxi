@@ -1117,6 +1117,7 @@ pub(super) mod fixture {
             Key::ArrowUp => KeyCode::ArrowUp,
             Key::Character(text) if text == "/" => KeyCode::Slash,
             Key::Character(text) if text == "x" => KeyCode::KeyX,
+            Key::Character(text) if text == "-" => KeyCode::Minus,
             _ => KeyCode::Enter,
         };
         app.world_mut()

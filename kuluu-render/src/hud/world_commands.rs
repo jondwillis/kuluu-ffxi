@@ -504,6 +504,10 @@ pub(super) fn panes(
     };
     match current.kind {
         kind if kind == ROOT => Some([Some(parent(true)?), None]),
+        // The full Commands menu opened over the list leaves the list drawn.
+        MenuKind::Root if stack.levels.first().is_some_and(|level| level.kind == ROOT) => {
+            Some([Some(parent(false)?), None])
+        }
         MenuKind::Provided {
             route: MenuRoute::WorldCommands,
             page: CHAT_MODES,

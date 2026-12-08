@@ -229,6 +229,21 @@ impl EngagedActionMenuOwner {
         Some(InputMode::Chat(buffer))
     }
 
+    /// The menu key opens the full Commands menu over the kept list. Cancel
+    /// at its first page returns to the list.
+    pub(super) fn open_commands_over(
+        &self,
+        stack: &mut MenuStack,
+        key_code: KeyCode,
+        bindings: &Bindings,
+    ) -> bool {
+        if self.owns(stack).is_none() || !bindings.matches_keycode(Action::OpenMenu, key_code) {
+            return false;
+        }
+        stack.push(MenuKind::Root);
+        true
+    }
+
     /// Cancel does not close the list while the fight it was kept for lasts.
     pub(super) fn retains_cancel(&self, stack: &MenuStack) -> bool {
         self.owns(stack).is_some_and(|owned| owned.accepted)
@@ -1262,6 +1277,28 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn menu_key_opens_commands_over_the_engaged_list_and_cancel_returns() {
+        let (mut app, mut rx) = commands_app();
+        open_on(&mut app, Some(MOB));
+        choose(&mut app, C::Attack);
+        assert!(rx.try_recv().is_ok());
+        accept(&mut app);
+        key(&mut app, Key::Character("-".into()));
+        let kinds: Vec<_> = stack(&app)
+            .expect("menu open")
+            .levels
+            .iter()
+            .map(|level| level.kind)
+            .collect();
+        assert_eq!(kinds, [ROOT, MenuKind::Root]);
+        assert!(owner(&app).active.is_some(), "the list stays owned");
+        key(&mut app, Key::Escape);
+        let stack = stack(&app).expect("the list stays open");
+        assert!(at_root(stack));
+        assert!(context(&app).engaged);
     }
 
     #[test]
