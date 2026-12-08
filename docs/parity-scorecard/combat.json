@@ -22,8 +22,9 @@
    "scenario": "Hit, miss, skill-rise, defeat and EXP line text",
    "status": "matched",
    "bead": null,
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "identity": "october"
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w444-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug sha256 40ea89e5f691, survey-131d-w444 2026-12-08 local slot 1",
+   "identity": "november",
+   "reason": "Hit (20), miss (21), damage taken (28), monster miss (29), defeat (36), EXP (131) lines equal in text and mode at WAR 20 vs level 20 hare. Skill-rise text is scored in its own row."
   },
   {
    "family": "combat",
@@ -54,12 +55,12 @@
   {
    "family": "combat",
    "scenario": "Combat log colours by message class",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-ynvc",
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w444-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug sha256 40ea89e5f691, survey-131d-w444 2026-12-08 local slot 1",
    "reason_class": "needs-fix",
-   "reason": "Reference colours combat lines by class (own hits white, damage taken salmon, skill rise cream, defeat yellow); Kuluu draws every line yellow.",
-   "identity": "october"
+   "reason": "Paired kill frames: damage taken pink, own hits white, defeat yellow, EXP and level-up white, loot item names green in both. Skill-rise colour not observed; the skill-case row stays open under kuluu-next-ynvc.",
+   "identity": "november"
   },
   {
    "family": "combat",
@@ -120,8 +121,9 @@
    "scenario": "Solo loot lines: find and obtain",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-n1 and nat-n1, 2026-11-11 (kuluu-next-f6s0.19 comment)",
-   "identity": "october"
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w444-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug sha256 40ea89e5f691, survey-131d-w444 2026-12-08 local slot 1",
+   "identity": "november",
+   "reason": "Both print 'You find a X on the Forest Hare.' (121) and 'obtains a X.' (127) with green item names."
   },
   {
    "family": "combat",
@@ -227,8 +229,9 @@
    "scenario": "Level-up line text",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-n1 and nat-o1, 2026-11-11 (kuluu-next-f6s0.19 comments)",
-   "identity": "october"
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w444-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug sha256 40ea89e5f691, survey-131d-w444 2026-12-08 local slot 1",
+   "identity": "november",
+   "reason": "'<name> attains level 21!' mode 121 in both. Order against loot lines is a separate row."
   },
   {
    "family": "combat",
@@ -2059,6 +2062,26 @@
    "reason_class": "needs-fix",
    "reason": "The Items list stays open on both and both print the two falls-to-level-20 lines in yellow. Reference lines are mode 133; Kuluu lines have no mode. Defect kuluu-next-f6s0.72.32.",
    "identity": "november"
+  },
+  {
+   "family": "combat",
+   "scenario": "Level-up line comes before loot lines",
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w444-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug sha256 40ea89e5f691, survey-131d-w444 2026-12-08 local slot 1",
+   "identity": "november",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f8po",
+   "reason": "Reference: gains EXP, attains level, find, obtains. Kuluu: gains EXP, find, obtains, attains level."
+  },
+  {
+   "family": "combat",
+   "scenario": "EXP chain and parry line modes",
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w444-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug sha256 40ea89e5f691, survey-131d-w444 2026-12-08 local slot 1",
+   "identity": "november",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-ebxq",
+   "reason": "Reference prints the EXP chain pair as one entry in mode 121 and parry in mode 29; Kuluu prints two entries with mode null and parry with mode null."
   }
  ]
 }

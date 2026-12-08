@@ -1,0 +1,57 @@
+{
+ "schema_version": 1,
+ "worker": "survey-131d-w444",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.83.6",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, control port 54444, account sv3ref1114 char Surveythrr, WAR 20 reset with !changejob before each kill",
+  "kuluu": "target/debug/kuluu sha256 40ea89e5f691, minimal-ui fps cap 15, baseline menu profile, account sv3nat1114 char Surveythrn, WAR 20",
+  "server": "ephemeral local slot 1 (synthetic_provider.py local any lock acquire); one pair; West Ronfaure, reference at (-497.5,290), Kuluu at (-497.5,232), Forest Hare 17186877 / 17186879 set to level 20 and 60 HP with GM lines, level confirmed with printToPlayer(m:getMainLvl()) (both printed 20)"
+ },
+ "frames": {
+  "reference_kill": "build/survey-131d-w444/f/killb_ref.png, build/survey-131d-w444/f/l4b_ref.png (kill with loot)",
+  "kuluu_kill": "build/survey-131d-w444/f/k3b_kuluu.png",
+  "note": "Scratch under build/ is not committed; chat modes and text below are the committed record."
+ },
+ "cases": [
+  {
+   "row": "combat: hit, miss, defeat and EXP lines",
+   "result": "Reference (several kills) and Kuluu (kill run6) print the same lines in the same modes: own hit 20, own miss 21, damage taken 28, monster miss 29, defeat 36, 'gains 200 experience points.' 131, 'attains level 21!' 121. Text is equal."
+  },
+  {
+   "row": "combat: log colours",
+   "result": "Reference frame killb_ref.png and Kuluu frame k3b_kuluu.png: damage taken salmon/pink, own hits white, defeat yellow, EXP line white, level-up white, item names in find/obtain lines green in both (l4b_ref.png). Matched for these classes. Skill-rise colour not observed."
+  },
+  {
+   "row": "combat: loot lines",
+   "result": "Both print 'You find a <item> on the Forest Hare.' (121) and '<name> obtains a <item>.' (127). Reference sample: beastmen's seal (l4b); Kuluu sample: rabbit hide."
+  },
+  {
+   "row": "difference: level-up line order",
+   "result": "Reference order after defeat: gains EXP, attains level, find, obtains (three kills incl. w436). Kuluu order in two kills: gains EXP, find, obtains, attains level."
+  },
+  {
+   "row": "difference: EXP chain and parry modes",
+   "result": "Reference 'EXP chain #1!' plus 'gains 240 experience points.' is one entry, mode 121. Kuluu prints two entries with mode null. Reference 'Surveythrr parries the Forest Hare's attack with his weapon.' is mode 29; Kuluu prints it with mode null."
+  },
+  {
+   "row": "too-far text (reference only)",
+   "result": "Reference at 14 yalms: Tab selects the hare; /attack <t> prints 'The Forest Hare is too far away.' (mode 122), status stays 0. Kuluu was not paired: the hare stood behind a tree, Tab selected nothing and /attack printed 'Unable to see the Forest Hare.' Row not rescored."
+  }
+ ],
+ "fixture_lessons": [
+  "Kuluu shows a freshly spawned mob only after a GM setPos about 15 s after spawn; set level after spawn, then updateEnmity(player) makes it come in range and sends position updates.",
+  "setMobMod NO_MOVE before spawn does not survive respawn; mobs wander away.",
+  "A GM line over 115 bytes is refused; getMobs sweeps with setPos did not move mobs.",
+  "Both clients share one server and see each other's mobs; keep the sides 58 yalms apart.",
+  "Level the mob with setMobLevel after spawn, never trust an earlier level."
+ ],
+ "not_reobserved": [
+  "Engage out of range then auto-attack in range",
+  "Lock-on forward input steers to target",
+  "Too-far-away line paired",
+  "First person see-through",
+  "Mog House Layout row dim (fixture not reached)",
+  "golden steps not recorded: the reference exited at shutdown before the golden step"
+ ]
+}
