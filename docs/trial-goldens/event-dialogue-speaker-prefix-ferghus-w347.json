@@ -1,0 +1,18 @@
+{
+ "name": "event-dialogue-speaker-prefix-ferghus-w347",
+ "specs": [
+  "chat[46].text=chat[-1].text",
+  "chat[46].mode=chat[-1].mode",
+  "chat[45].mode=chat[-1].mode"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796713432,
+ "ref": {
+  "chat[46].text": "Ferghus : I heard a thief was caught. I bet the thief's stuck in Salim's cell right about now. That place is locked up so tight, a tunnel worm couldn't burrow itself out.",
+  "chat[46].mode": 152,
+  "chat[45].mode": 150
+ },
+ "ref_missing": []
+}
