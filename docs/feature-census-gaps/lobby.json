@@ -356,7 +356,7 @@
    "basis": "Residual of the PlayOnline handle association gap: survey-67d9-p47 and survey-131d-w65 paired the hnbackwi backdrop after login Yes; the Create Character branch was not run because it creates a character.",
    "existing_row": null,
    "residual_of": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
-   "state": "\"scored 2026-12-08 (survey-131d-w398): Create Character branch paired on a local slot with the real LSB lobby; different needs-fix, kuluu-next-f6s0.32.19. docs/lobby-create-character-backdrop-paired-observations-survey-131d-w398-20261208.json\"",
+   "state": "scored 2026-12-08 (survey-131d-w398): Create Character branch paired on a local slot with the real LSB lobby; different needs-fix, kuluu-next-f6s0.32.19. docs/lobby-create-character-backdrop-paired-observations-survey-131d-w398-20261208.json",
    "reachability": "Reachable now on a local lock server slot: the slot database resets at release, so a created character costs nothing. Create Character was already driven to Register on a local slot by survey-67d9-p90.",
    "scorecard_rows": "[\"world entry after Create Character Register Yes and OK shows the title backdrop with progress bar, then the world\"]",
    "triage": {
