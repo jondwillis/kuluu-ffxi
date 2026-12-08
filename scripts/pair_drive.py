@@ -726,6 +726,27 @@ class Kuluu:
         raise DriveError(f"no screenshot file at {path} after {wait:g}s")
 
 
+def ref_windows(call):
+    """Every open reference window as {"name", "hud"}, from reference_menu's window walk.
+
+    Returns None when the build has no menu layout or the reply cannot be read, so a state dump
+    never fails on this field.
+    """
+    import reference_menu as rm
+    try:
+        pin = pair_state._default_menu_pin()
+        reply = call("lua", {"code": rm.build_code(pin)})
+        if isinstance(reply, str):
+            reply = json.loads(reply)
+        rm.check_signature(pin, reply["sig"])
+        if reply.get("error"):
+            return None
+        return [{"name": rm.short_name(w.get("name")), "hud": bool(w.get("flags", 0) & 1)}
+                for w in reply.get("windows") or [] if rm.short_name(w.get("name"))]
+    except (rm.ReadbackError, OSError, KeyError, ValueError, TypeError, AttributeError):
+        return None
+
+
 def check_line(line, limit=MAX_LINE_BYTES):
     if not isinstance(line, str) or not line:
         raise DriveError("chat line must be a non-empty string")
@@ -840,6 +861,10 @@ class Pair:
     @staticmethod
     def _side_state(client, sections, degrade=False):
         state = client.state()
+        if isinstance(client, Reference):
+            windows = ref_windows(client.call)
+            if windows is not None:
+                state = {**state, "windows": windows}
         if sections:
             state = {**state, **client.scene(sections, degrade)}
         return state

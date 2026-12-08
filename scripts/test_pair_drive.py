@@ -602,6 +602,27 @@ class FakeCallReference(pd.Reference):
         return self.replies[cmd]
 
 
+class RefWindowsTests(unittest.TestCase):
+    def setUp(self):
+        import reference_menu as rm
+        self.pin = next(iter(rm.PINS.values()))
+        self.sig = [self.pin["signature"][1], self.pin["signature"][2]]
+        self.patch = unittest.mock.patch.object(pd.pair_state, "_default_menu_pin", return_value=self.pin)
+        self.patch.start()
+        self.addCleanup(self.patch.stop)
+
+    def test_state_record_lists_every_window_with_hud_flag(self):
+        reply = {"sig": self.sig, "focus": 0, "windows": [
+            {"name": "menuequip", "flags": 0}, {"name": "menu" + "hpbar", "flags": 1}, {"name": ""}]}
+        ref = FakeCallReference({"lua": reply})
+        state = pd.Pair._side_state(ref, ())
+        self.assertEqual(state["windows"], [{"name": "equip", "hud": False}, {"name": "hpbar", "hud": True}])
+
+    def test_unreadable_reply_leaves_the_record_without_windows(self):
+        ref = FakeCallReference({"lua": {"sig": [0, 0], "windows": []}})
+        self.assertNotIn("windows", pd.Pair._side_state(ref, ()))
+
+
 class FakeQueryKuluu(pd.Kuluu):
     """A Kuluu whose key-drive queries are canned replies; no socket."""
 
