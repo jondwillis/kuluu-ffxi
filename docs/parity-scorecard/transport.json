@@ -1233,6 +1233,45 @@
    "scenario": "Port Jeuno berth walk with the ship away: collision stop short of area 474",
    "evidence": "docs/port-jeuno-berth-walk-observations-20261205-w94.json",
    "reason": "With the ship away, both stop on the same collision at x about -85.3 (0.1 to 0.7 yd apart in y), about 4 yd short of area 474."
+  },
+  {
+   "family": "transport",
+   "scenario": "transport: Mhaura and Port Jeuno ship spline (kind 0x3E): path, endpoints, duration and dock interval seen from the dock",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "docs/transport-spline-paired-observations-survey-8d0c-w11-20261207.json; hook pin 4cb22de1 set_position vs Kuluu transport_pose at main c51d08f4",
+   "identity": "november",
+   "reason": "survey-8d0c-w11 2026-12-07: both clients move the ship along the same path from the same start to the same berth point (end within 0.3 yalm), 42 s duration within 0.2 s, same airship segment jump, and the departure starts 230 s after the arrival spline start in both."
+  },
+  {
+   "family": "transport",
+   "scenario": "transport: ship spline pacing along the route (rendered pose against time)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.16",
+   "evidence": "docs/transport-spline-paired-observations-survey-8d0c-w11-20261207.json; hook pin 4cb22de1 set_position vs Kuluu transport_pose at main c51d08f4",
+   "identity": "november",
+   "reason": "Kuluu leads the reference by about 1.0 to 1.2 s mid-path on three splines: up to 25 yalms on the Mhaura arrival, 43 yalms on the airship leg, yaw up to 0.30 rad. Converges at the berth. Handoff Bead kuluu-next-f6s0.30.16.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "transport",
+   "scenario": "transport: ship rest heading at the berth after the spline",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "docs/transport-spline-paired-observations-survey-8d0c-w11-20261207.json; hook pin 4cb22de1 set_position vs Kuluu transport_pose at main c51d08f4",
+   "identity": "november",
+   "reason": "Reference spline yaw resets to 0 (Mhaura) and -1.5706 (Jeuno); Kuluu draws -0.079 and 1.70, 4.5 to 7.5 degrees apart. The reference drawn yaw may differ from the reset value; needs a paired pixel check.",
+   "reason_class": "undecided"
+  },
+  {
+   "family": "transport",
+   "scenario": "transport: ship pose before the arrival spline and after the departure spline",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "docs/transport-spline-paired-observations-survey-8d0c-w11-20261207.json; hook pin 4cb22de1 set_position vs Kuluu transport_pose at main c51d08f4",
+   "identity": "november",
+   "reason": "Reference holds the server pose (-391,-205) before arrival and its hook pose stops at (358.9,-133.6) at 39.5 s of departure. Kuluu parks at (403.1,-201.8) and runs the departure on to that point. Both are over 350 yalms from the dock; draw range not checked.",
+   "reason_class": "undecided"
   }
  ]
 }

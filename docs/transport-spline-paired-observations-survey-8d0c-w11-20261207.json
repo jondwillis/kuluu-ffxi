@@ -1,0 +1,33 @@
+{
+ "survey": "survey-8d0c-w11",
+ "date": "2026-12-07",
+ "bead": "kuluu-next-f6s0.30.1",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, reference/xi-on-anything, control port 54511, Surveyref charid 9",
+  "kuluu": "target/debug/kuluu at main c51d08f4, key-drive 59611, Surveynat charid 10",
+  "server": "shared xi-trial, natural clock, no state change (dock-side only)",
+  "host": "load 14 to 30 on 8 CPUs during the run"
+ },
+ "method": "docs/transport-spline-runsheet-survey-131d-n57-20261205.md dock-side recipe. Reference: transport_pose_sampler.py hook install and follow (--every 2, about 15 rows/s). Kuluu: transport_pose query at 10 Hz. Pairing: reference row at or before each Kuluu t_mono (same host monotonic clock). Reference pose = hook set_position group (x, up, y); it is the group that moves with the spline. actor_position stays at the server position until the spline ends. set_rotation[1] is the spline yaw.",
+ "reference_pin_answer": "set_position and set_rotation[1] follow the spline; actor_position and the entity record hold the server position. Drop the second candidate group.",
+ "cases": {
+  "mhaura_arrival": {"ship": 17797182, "zone": 249, "spline_s": 42, "start_t_mono": 7430757.0, "end_pos_xy": [-0.516, -8.409], "rows_k": 420, "dxy_mean": 10.8, "dxy_max": 25.5, "dyaw_max_rad": 0.30, "best_shift_s": 1.0, "dxy_mean_after_shift": 4.0, "dxy_max_after_shift": 9.7, "final_dxy": 0.0},
+  "mhaura_departure": {"start_t_mono": 7430987.4, "dock_to_depart_s_after_arrival_spline_start": 230, "dxy_mean": 13.3, "best_shift_s": 1.2, "dxy_mean_after_shift": 4.2, "reference_end_pos_xy": [358.874, -133.608], "reference_end_s": 39.5, "kuluu_end_pos_xy": [403.145, -201.755]},
+  "port_jeuno_airship": {"ship": 17784936, "zone": 246, "start_t_mono": 7431311.9, "legs": "leg 1 to (-290,-368) at 34 s, then both clients jump to (238.9,-359.6) at 37 s, leg 2 returns to berth (-4,117) at 82 s", "dxy_mean_leg1": 8.9, "dxy_max_leg1": 32.8, "best_shift_s": 1.0, "dxy_mean_after_shift_leg1": 3.6, "final_dxy": 0.0}
+ },
+ "matched": [
+  "Same path shape, same start, same end point (distance 0.0 to 0.3 yalm), same total duration (within 0.2 s), same segment jump instant (within 1 s) in Mhaura arrival, Mhaura departure first 39 s and Port Jeuno airship cycle.",
+  "Dock interval: arrival spline start to departure spline start 230 s in both clients (departure t_mono 0.1 s apart)."
+ ],
+ "differences": [
+  {"id": "speed-profile", "class": "needs-fix", "text": "Kuluu leads the reference by about 1.0 to 1.2 s through mid-path, up to 25 yalms on the Mhaura arrival, 33 yalms on the airship leg 1 and 43 yalms at the end of airship leg 1. Converges at the berth. Yaw differs up to 0.30 rad mid-path. Consistent in 3 splines, so an easing or pacing difference, not noise."},
+  {"id": "rest-yaw", "class": "undecided", "text": "At rest on the berth reference spline yaw is 0 (Mhaura) and -1.5706 (Jeuno, wire heading 4.712); Kuluu rendered yaw is -0.079 and 1.70 or -1.476. Offset 4.5 to 7.5 degrees. Reference set_rotation resets after the spline, so the drawn yaw may differ; needs a pixel check."},
+  {"id": "parked-pose", "class": "undecided", "text": "Before the arrival spline the reference ship stays at the server pose (-391.0,-205.2, yaw 0). Kuluu holds it at (403.1,-201.8, yaw 0.976), the departure end point. Both are over 350 yalms from the dock, so probably not drawn."},
+  {"id": "departure-tail", "class": "undecided", "text": "The reference hook pose stops at (358.9,-133.6) after 39.5 s of departure (actor beyond range or path end); Kuluu continues to (403.1,-201.8) at 42 s."}
+ ],
+ "unpaired": [
+  "Cabin zones (220, 221, 223-228): the reference has no ship entity; cabin scenery pose source still unfound. Cabin HUD, chart and camera rows stay with f6s0.30.1 existing rows.",
+  "Airship routes other than the Port Jeuno berth cycle (Bastok departure observed) and a ride aboard: not sampled."
+ ],
+ "raw": "build/survey-8d0c-w11/ (ref-frames.jsonl, kuluu.jsonl, ref-airship.jsonl, kuluu-airship.jsonl; untracked)"
+}
