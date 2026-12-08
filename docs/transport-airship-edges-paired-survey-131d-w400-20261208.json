@@ -1,0 +1,1462 @@
+{
+ "schema": "kuluu.airship-attendant-paired-edges/1",
+ "actor": "survey-131d-w400",
+ "date": "2026-12-08",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "local_slot": 2,
+  "ref_control_port": 54831,
+  "key_drive_port": 54832,
+  "pair": "Surveythrr (ref) / Surveythrn (Kuluu), local logins xssv3*",
+  "reference": "build/reference-november baseline",
+  "kuluu": "target/debug/kuluu built 2026-12-08 00:02, main 5f114a65f",
+  "clock": "natural, no !addtime"
+ },
+ "method": "Both clients stand beside the attendant (Louis !pos -35.5 -8 30.3 on 232, Majjih !pos -4.5 -2.5 15.3 on 250). Each sample reads the reference clock, then in parallel the reference talks (target + Enter, chat line mode 150) and Kuluu talks (agent action talk, event_dialog). Interval about 2.2 s, nine samples per edge. tfrac_send = unix time minus 1009810800 mod 864 at the clock read.",
+ "reference_clock": "refclock readback (platform second + offset) kept off=-1009810800 across a relaunch and four zone-ins: the reference clock offset equals the server game-seconds offset exactly.",
+ "runs": {
+  "louisA": [
+   {
+    "ref": {
+     "tfrac_send": 450.90871715545654,
+     "t_before_send": 450,
+     "clock": 786931650,
+     "wall": 1796742450.9087172,
+     "text": "Majjih Bakrhamab : The next flight will depart in less than an hour (2 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 450.7726011276245,
+     "t_before_send": 450,
+     "clock": 786931650,
+     "wall": 1796742450.7726011,
+     "text": "The airship will arrive soon.",
+     "nums": [
+      450,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisA"
+   },
+   {
+    "ref": {
+     "tfrac_send": 453.51003909111023,
+     "t_before_send": 453,
+     "clock": 786931653,
+     "wall": 1796742453.510039,
+     "text": "Louis : The airship will arrive soon.1"
+    },
+    "kuluu": {
+     "tfrac_send": 453.3733859062195,
+     "t_before_send": 453,
+     "clock": 786931653,
+     "wall": 1796742453.373386,
+     "text": "The airship will arrive soon.",
+     "nums": [
+      453,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisA"
+   },
+   {
+    "ref": {
+     "tfrac_send": 455.8419671058655,
+     "t_before_send": 455,
+     "clock": 786931655,
+     "wall": 1796742455.841967,
+     "text": "Louis : The airship will arrive soon.1"
+    },
+    "kuluu": {
+     "tfrac_send": 455.70375394821167,
+     "t_before_send": 455,
+     "clock": 786931655,
+     "wall": 1796742455.703754,
+     "text": "The airship will arrive soon.",
+     "nums": [
+      455,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisA"
+   },
+   {
+    "ref": {
+     "tfrac_send": 458.2377369403839,
+     "t_before_send": 458,
+     "clock": 786931658,
+     "wall": 1796742458.237737,
+     "text": "Louis : The airship will arrive soon.1"
+    },
+    "kuluu": {
+     "tfrac_send": 458.10098099708557,
+     "t_before_send": 457,
+     "clock": 786931657,
+     "wall": 1796742458.100981,
+     "text": "The airship will depart in about 1 hour (2 minutes in Earth time).",
+     "nums": [
+      457,
+      2,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisA"
+   },
+   {
+    "ref": {
+     "tfrac_send": 460.83708000183105,
+     "t_before_send": 460,
+     "clock": 786931660,
+     "wall": 1796742460.83708,
+     "text": "Louis : The airship will depart in about 1 hour (2 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 460.699581861496,
+     "t_before_send": 460,
+     "clock": 786931660,
+     "wall": 1796742460.6995819,
+     "text": null,
+     "nums": null
+    },
+    "label": "louisA"
+   },
+   {
+    "ref": {
+     "tfrac_send": 462.9546298980713,
+     "t_before_send": 462,
+     "clock": 786931662,
+     "wall": 1796742462.95463,
+     "text": "Louis : The airship will depart in about 1 hour (2 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 462.8168771266937,
+     "t_before_send": 462,
+     "clock": 786931662,
+     "wall": 1796742462.8168771,
+     "text": "The airship will depart in about 1 hour (2 minutes in Earth time).",
+     "nums": [
+      462,
+      2,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisA"
+   },
+   {
+    "ref": {
+     "tfrac_send": 465.5239522457123,
+     "t_before_send": 465,
+     "clock": 786931665,
+     "wall": 1796742465.5239522,
+     "text": "Louis : The airship will depart in less than an hour (2 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 465.3859519958496,
+     "t_before_send": 465,
+     "clock": 786931665,
+     "wall": 1796742465.385952,
+     "text": "The airship will depart in less than an hour (2 minutes in Earth time).",
+     "nums": [
+      464,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisA"
+   },
+   {
+    "ref": {
+     "tfrac_send": 467.77990198135376,
+     "t_before_send": 467,
+     "clock": 786931667,
+     "wall": 1796742467.779902,
+     "text": "Louis : The airship will depart in less than an hour (2 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 467.64308190345764,
+     "t_before_send": 467,
+     "clock": 786931667,
+     "wall": 1796742467.643082,
+     "text": "The airship will depart in less than an hour (2 minutes in Earth time).",
+     "nums": [
+      468,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisA"
+   },
+   {
+    "ref": {
+     "tfrac_send": 470.5227289199829,
+     "t_before_send": 470,
+     "clock": 786931670,
+     "wall": 1796742470.522729,
+     "text": "Louis : The airship will depart in less than an hour (2 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 470.38580894470215,
+     "t_before_send": 470,
+     "clock": 786931670,
+     "wall": 1796742470.385809,
+     "text": "The airship will depart in less than an hour (2 minutes in Earth time).",
+     "nums": [
+      470,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisA"
+   }
+  ],
+  "louisA2": [
+   {
+    "ref": {
+     "tfrac_send": 451.38704800605774,
+     "t_before_send": 451,
+     "clock": 786932515,
+     "wall": 1796743315.387048,
+     "text": "Louis : The airship will arrive soon.1"
+    },
+    "kuluu": {
+     "tfrac_send": 451.2485430240631,
+     "t_before_send": 451,
+     "clock": 786932515,
+     "wall": 1796743315.248543,
+     "text": "The airship will arrive soon.",
+     "nums": [
+      450,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisA2"
+   },
+   {
+    "ref": {
+     "tfrac_send": 453.744176864624,
+     "t_before_send": 453,
+     "clock": 786932517,
+     "wall": 1796743317.7441769,
+     "text": "Louis : The airship will arrive soon.1"
+    },
+    "kuluu": {
+     "tfrac_send": 453.606201171875,
+     "t_before_send": 453,
+     "clock": 786932517,
+     "wall": 1796743317.6062012,
+     "text": "The airship will arrive soon.",
+     "nums": [
+      453,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisA2"
+   },
+   {
+    "ref": {
+     "tfrac_send": 455.9657700061798,
+     "t_before_send": 455,
+     "clock": 786932519,
+     "wall": 1796743319.96577,
+     "text": "Louis : The airship will arrive soon.1"
+    },
+    "kuluu": {
+     "tfrac_send": 455.8286290168762,
+     "t_before_send": 455,
+     "clock": 786932519,
+     "wall": 1796743319.828629,
+     "text": "The airship will arrive soon.",
+     "nums": [
+      455,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisA2"
+   },
+   {
+    "ref": {
+     "tfrac_send": 458.3952581882477,
+     "t_before_send": 458,
+     "clock": 786932522,
+     "wall": 1796743322.3952582,
+     "text": "Louis : The airship will depart in about 1 hour (2 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 458.2593810558319,
+     "t_before_send": 458,
+     "clock": 786932522,
+     "wall": 1796743322.259381,
+     "text": "The airship will depart in about 1 hour (2 minutes in Earth time).",
+     "nums": [
+      457,
+      2,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisA2"
+   },
+   {
+    "ref": {
+     "tfrac_send": 460.61658906936646,
+     "t_before_send": 460,
+     "clock": 786932524,
+     "wall": 1796743324.616589,
+     "text": "Louis : The airship will depart in about 1 hour (2 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 460.48075914382935,
+     "t_before_send": 460,
+     "clock": 786932524,
+     "wall": 1796743324.4807591,
+     "text": "The airship will depart in about 1 hour (2 minutes in Earth time).",
+     "nums": [
+      459,
+      2,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisA2"
+   },
+   {
+    "ref": {
+     "tfrac_send": 462.767963886261,
+     "t_before_send": 462,
+     "clock": 786932526,
+     "wall": 1796743326.767964,
+     "text": "Louis : The airship will depart in about 1 hour (2 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 462.6312267780304,
+     "t_before_send": 462,
+     "clock": 786932526,
+     "wall": 1796743326.6312268,
+     "text": "The airship will depart in about 1 hour (2 minutes in Earth time).",
+     "nums": [
+      461,
+      2,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisA2"
+   },
+   {
+    "ref": {
+     "tfrac_send": 465.0257799625397,
+     "t_before_send": 465,
+     "clock": 786932529,
+     "wall": 1796743329.02578,
+     "text": "Louis : The airship will depart in less than an hour (2 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 464.8887538909912,
+     "t_before_send": 464,
+     "clock": 786932528,
+     "wall": 1796743328.888754,
+     "text": "The airship will depart in about 1 hour (2 minutes in Earth time).",
+     "nums": [
+      463,
+      2,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisA2"
+   },
+   {
+    "ref": {
+     "tfrac_send": 467.5958960056305,
+     "t_before_send": 467,
+     "clock": 786932531,
+     "wall": 1796743331.595896,
+     "text": "Louis : The airship will depart in less than an hour (2 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 467.4585690498352,
+     "t_before_send": 467,
+     "clock": 786932531,
+     "wall": 1796743331.458569,
+     "text": "The airship will depart in less than an hour (2 minutes in Earth time).",
+     "nums": [
+      466,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisA2"
+   },
+   {
+    "ref": {
+     "tfrac_send": 469.99843192100525,
+     "t_before_send": 470,
+     "clock": 786932534,
+     "wall": 1796743333.998432,
+     "text": "Louis : The airship will depart in less than an hour (2 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 469.8607339859009,
+     "t_before_send": 469,
+     "clock": 786932533,
+     "wall": 1796743333.860734,
+     "text": "The airship will depart in less than an hour (2 minutes in Earth time).",
+     "nums": [
+      469,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisA2"
+   }
+  ],
+  "louisD": [
+   {
+    "ref": {
+     "tfrac_send": 598.9060170650482,
+     "t_before_send": 599,
+     "clock": 786930071,
+     "wall": 1796740870.906017,
+     "text": null
+    },
+    "kuluu": {
+     "tfrac_send": 598.7696068286896,
+     "t_before_send": 599,
+     "clock": 786930071,
+     "wall": 1796740870.7696068,
+     "text": null,
+     "nums": null
+    },
+    "label": "louisD"
+   },
+   {
+    "ref": {
+     "tfrac_send": 600.9594600200653,
+     "t_before_send": 601,
+     "clock": 786930073,
+     "wall": 1796740872.95946,
+     "text": "Louis : The airship will depart soon.1"
+    },
+    "kuluu": {
+     "tfrac_send": 600.8240420818329,
+     "t_before_send": 601,
+     "clock": 786930073,
+     "wall": 1796740872.824042,
+     "text": null,
+     "nums": null
+    },
+    "label": "louisD"
+   },
+   {
+    "ref": {
+     "tfrac_send": 603.3206419944763,
+     "t_before_send": 603,
+     "clock": 786930075,
+     "wall": 1796740875.320642,
+     "text": "Louis : The airship will depart soon.1"
+    },
+    "kuluu": {
+     "tfrac_send": 603.1833868026733,
+     "t_before_send": 603,
+     "clock": 786930075,
+     "wall": 1796740875.1833868,
+     "text": null,
+     "nums": null
+    },
+    "label": "louisD"
+   },
+   {
+    "ref": {
+     "tfrac_send": 605.6150131225586,
+     "t_before_send": 606,
+     "clock": 786930078,
+     "wall": 1796740877.6150131,
+     "text": "Louis : The airship will depart soon.1"
+    },
+    "kuluu": {
+     "tfrac_send": 605.4780621528625,
+     "t_before_send": 606,
+     "clock": 786930078,
+     "wall": 1796740877.4780622,
+     "text": "The airship will depart soon.",
+     "nums": [
+      606,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisD"
+   },
+   {
+    "ref": {
+     "tfrac_send": 607.801332950592,
+     "t_before_send": 608,
+     "clock": 786930080,
+     "wall": 1796740879.801333,
+     "text": "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 607.6655769348145,
+     "t_before_send": 608,
+     "clock": 786930080,
+     "wall": 1796740879.665577,
+     "text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "nums": [
+      608,
+      11,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisD"
+   },
+   {
+    "ref": {
+     "tfrac_send": 610.4002220630646,
+     "t_before_send": 610,
+     "clock": 786930082,
+     "wall": 1796740882.400222,
+     "text": "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 610.2644510269165,
+     "t_before_send": 610,
+     "clock": 786930082,
+     "wall": 1796740882.264451,
+     "text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "nums": [
+      611,
+      11,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisD"
+   },
+   {
+    "ref": {
+     "tfrac_send": 612.5902478694916,
+     "t_before_send": 613,
+     "clock": 786930085,
+     "wall": 1796740884.5902479,
+     "text": "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 612.48686003685,
+     "t_before_send": 613,
+     "clock": 786930085,
+     "wall": 1796740884.48686,
+     "text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "nums": [
+      612,
+      11,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisD"
+   },
+   {
+    "ref": {
+     "tfrac_send": 614.8113789558411,
+     "t_before_send": 615,
+     "clock": 786930087,
+     "wall": 1796740886.811379,
+     "text": "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 614.6750490665436,
+     "t_before_send": 615,
+     "clock": 786930087,
+     "wall": 1796740886.675049,
+     "text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "nums": [
+      614,
+      11,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisD"
+   },
+   {
+    "ref": {
+     "tfrac_send": 617.5151519775391,
+     "t_before_send": 618,
+     "clock": 786930090,
+     "wall": 1796740889.515152,
+     "text": "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 617.3770189285278,
+     "t_before_send": 617,
+     "clock": 786930089,
+     "wall": 1796740889.377019,
+     "text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "nums": [
+      617,
+      11,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisD"
+   }
+  ],
+  "louisD2": [
+   {
+    "ref": {
+     "tfrac_send": 599.4253690242767,
+     "t_before_send": 599,
+     "clock": 786931799,
+     "wall": 1796742599.425369,
+     "text": "Louis : The airship will depart in less than an hour (2 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 599.2885370254517,
+     "t_before_send": 599,
+     "clock": 786931799,
+     "wall": 1796742599.288537,
+     "text": "The airship will depart soon.",
+     "nums": [
+      598,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisD2"
+   },
+   {
+    "ref": {
+     "tfrac_send": 601.9910569190979,
+     "t_before_send": 601,
+     "clock": 786931801,
+     "wall": 1796742601.991057,
+     "text": "Louis : The airship will depart soon.1"
+    },
+    "kuluu": {
+     "tfrac_send": 601.8545761108398,
+     "t_before_send": 601,
+     "clock": 786931801,
+     "wall": 1796742601.854576,
+     "text": "The airship will depart soon.",
+     "nums": [
+      600,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisD2"
+   },
+   {
+    "ref": {
+     "tfrac_send": 604.3225200176239,
+     "t_before_send": 604,
+     "clock": 786931804,
+     "wall": 1796742604.32252,
+     "text": "Louis : The airship will depart soon.1"
+    },
+    "kuluu": {
+     "tfrac_send": 604.1833741664886,
+     "t_before_send": 604,
+     "clock": 786931804,
+     "wall": 1796742604.1833742,
+     "text": "The airship will depart soon.",
+     "nums": [
+      603,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisD2"
+   },
+   {
+    "ref": {
+     "tfrac_send": 606.8243069648743,
+     "t_before_send": 606,
+     "clock": 786931806,
+     "wall": 1796742606.824307,
+     "text": "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 606.6869790554047,
+     "t_before_send": 606,
+     "clock": 786931806,
+     "wall": 1796742606.686979,
+     "text": "The airship will depart soon.",
+     "nums": [
+      605,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisD2"
+   },
+   {
+    "ref": {
+     "tfrac_send": 608.9132630825043,
+     "t_before_send": 608,
+     "clock": 786931808,
+     "wall": 1796742608.913263,
+     "text": "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 608.7746570110321,
+     "t_before_send": 608,
+     "clock": 786931808,
+     "wall": 1796742608.774657,
+     "text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "nums": [
+      608,
+      11,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisD2"
+   },
+   {
+    "ref": {
+     "tfrac_send": 611.3067021369934,
+     "t_before_send": 611,
+     "clock": 786931811,
+     "wall": 1796742611.3067021,
+     "text": "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 611.169469833374,
+     "t_before_send": 611,
+     "clock": 786931811,
+     "wall": 1796742611.1694698,
+     "text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "nums": [
+      610,
+      11,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisD2"
+   },
+   {
+    "ref": {
+     "tfrac_send": 614.0111200809479,
+     "t_before_send": 614,
+     "clock": 786931814,
+     "wall": 1796742614.01112,
+     "text": "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 613.8741610050201,
+     "t_before_send": 613,
+     "clock": 786931813,
+     "wall": 1796742613.874161,
+     "text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "nums": [
+      613,
+      11,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisD2"
+   },
+   {
+    "ref": {
+     "tfrac_send": 616.3398909568787,
+     "t_before_send": 616,
+     "clock": 786931816,
+     "wall": 1796742616.339891,
+     "text": "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 616.2019319534302,
+     "t_before_send": 616,
+     "clock": 786931816,
+     "wall": 1796742616.201932,
+     "text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "nums": [
+      615,
+      11,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisD2"
+   },
+   {
+    "ref": {
+     "tfrac_send": 618.5601270198822,
+     "t_before_send": 618,
+     "clock": 786931818,
+     "wall": 1796742618.560127,
+     "text": "Louis : The airship will arrive in about 4 hours (11 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 618.4242088794708,
+     "t_before_send": 618,
+     "clock": 786931818,
+     "wall": 1796742618.4242089,
+     "text": "The airship will arrive in about 4 hours (11 minutes in Earth time).",
+     "nums": [
+      617,
+      11,
+      0,
+      4,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "louisD2"
+   }
+  ],
+  "kazhA": [
+   {
+    "ref": {
+     "tfrac_send": 249.13463497161865,
+     "t_before_send": 249,
+     "clock": 786931449,
+     "wall": 1796742249.134635,
+     "text": "Majjih Bakrhamab : The next flight is now arriving.1"
+    },
+    "kuluu": {
+     "tfrac_send": 248.99869394302368,
+     "t_before_send": 249,
+     "clock": 786931449,
+     "wall": 1796742248.998694,
+     "text": "The next flight is now arriving.",
+     "nums": [
+      248,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "kazhA"
+   },
+   {
+    "ref": {
+     "tfrac_send": 251.18466997146606,
+     "t_before_send": 251,
+     "clock": 786931451,
+     "wall": 1796742251.18467,
+     "text": "Majjih Bakrhamab : The next flight is now arriving.1"
+    },
+    "kuluu": {
+     "tfrac_send": 251.04633498191833,
+     "t_before_send": 251,
+     "clock": 786931451,
+     "wall": 1796742251.046335,
+     "text": "The next flight is now arriving.",
+     "nums": [
+      250,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "kazhA"
+   },
+   {
+    "ref": {
+     "tfrac_send": 253.33989596366882,
+     "t_before_send": 253,
+     "clock": 786931453,
+     "wall": 1796742253.339896,
+     "text": "Majjih Bakrhamab : The next flight is now arriving.1"
+    },
+    "kuluu": {
+     "tfrac_send": 253.20466208457947,
+     "t_before_send": 253,
+     "clock": 786931453,
+     "wall": 1796742253.204662,
+     "text": "The next flight is now arriving.",
+     "nums": [
+      252,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "kazhA"
+   },
+   {
+    "ref": {
+     "tfrac_send": 255.69368505477905,
+     "t_before_send": 256,
+     "clock": 786931456,
+     "wall": 1796742255.693685,
+     "text": "Majjih Bakrhamab : The next flight is now arriving.1"
+    },
+    "kuluu": {
+     "tfrac_send": 255.55742597579956,
+     "t_before_send": 255,
+     "clock": 786931455,
+     "wall": 1796742255.557426,
+     "text": "The next flight is now arriving.",
+     "nums": [
+      255,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "kazhA"
+   },
+   {
+    "ref": {
+     "tfrac_send": 257.88139605522156,
+     "t_before_send": 258,
+     "clock": 786931458,
+     "wall": 1796742257.881396,
+     "text": "Majjih Bakrhamab : The next flight will depart in less than an hour (2 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 257.74497985839844,
+     "t_before_send": 258,
+     "clock": 786931458,
+     "wall": 1796742257.7449799,
+     "text": "The next flight will depart in less than an hour (2 minutes in Earth time).",
+     "nums": [
+      257,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "kazhA"
+   },
+   {
+    "ref": {
+     "tfrac_send": 260.106449842453,
+     "t_before_send": 259,
+     "clock": 786931459,
+     "wall": 1796742260.1064498,
+     "text": "Majjih Bakrhamab : The next flight will depart in less than an hour (2 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 259.9680209159851,
+     "t_before_send": 259,
+     "clock": 786931459,
+     "wall": 1796742259.968021,
+     "text": "The next flight will depart in less than an hour (2 minutes in Earth time).",
+     "nums": [
+      259,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "kazhA"
+   },
+   {
+    "ref": {
+     "tfrac_send": 262.29203510284424,
+     "t_before_send": 261,
+     "clock": 786931461,
+     "wall": 1796742262.292035,
+     "text": "Majjih Bakrhamab : The next flight will depart in less than an hour (2 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 262.15403485298157,
+     "t_before_send": 261,
+     "clock": 786931461,
+     "wall": 1796742262.1540349,
+     "text": "The next flight will depart in less than an hour (2 minutes in Earth time).",
+     "nums": [
+      262,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "kazhA"
+   },
+   {
+    "ref": {
+     "tfrac_send": 264.479789018631,
+     "t_before_send": 263,
+     "clock": 786931463,
+     "wall": 1796742264.479789,
+     "text": "Majjih Bakrhamab : The next flight will depart in less than an hour (2 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 264.3443670272827,
+     "t_before_send": 263,
+     "clock": 786931463,
+     "wall": 1796742264.344367,
+     "text": "The next flight will depart in less than an hour (2 minutes in Earth time).",
+     "nums": [
+      264,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "kazhA"
+   },
+   {
+    "ref": {
+     "tfrac_send": 266.5356740951538,
+     "t_before_send": 265,
+     "clock": 786931465,
+     "wall": 1796742266.535674,
+     "text": "Majjih Bakrhamab : The next flight will depart in less than an hour (2 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 266.39798498153687,
+     "t_before_send": 265,
+     "clock": 786931465,
+     "wall": 1796742266.397985,
+     "text": "The next flight will depart in less than an hour (2 minutes in Earth time).",
+     "nums": [
+      266,
+      2,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "kazhA"
+   }
+  ],
+  "kazhD": [
+   {
+    "ref": {
+     "tfrac_send": 379.90932989120483,
+     "t_before_send": 380,
+     "clock": 786930716,
+     "wall": 1796741515.90933,
+     "text": "Majjih Bakrhamab : The next flight is now departing.1"
+    },
+    "kuluu": {
+     "tfrac_send": 379.77138781547546,
+     "t_before_send": 380,
+     "clock": 786930716,
+     "wall": 1796741515.7713878,
+     "text": "The next flight is now departing.",
+     "nums": [
+      379,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "kazhD"
+   },
+   {
+    "ref": {
+     "tfrac_send": 382.3084328174591,
+     "t_before_send": 382,
+     "clock": 786930718,
+     "wall": 1796741518.3084328,
+     "text": "Majjih Bakrhamab : The next flight is now departing.1"
+    },
+    "kuluu": {
+     "tfrac_send": 382.1713321208954,
+     "t_before_send": 382,
+     "clock": 786930718,
+     "wall": 1796741518.1713321,
+     "text": "The next flight is now departing.",
+     "nums": [
+      382,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "kazhD"
+   },
+   {
+    "ref": {
+     "tfrac_send": 384.9769079685211,
+     "t_before_send": 384,
+     "clock": 786930720,
+     "wall": 1796741520.976908,
+     "text": "Majjih Bakrhamab : The next flight is now departing.1"
+    },
+    "kuluu": {
+     "tfrac_send": 384.8388249874115,
+     "t_before_send": 384,
+     "clock": 786930720,
+     "wall": 1796741520.838825,
+     "text": "The next flight is now departing.",
+     "nums": [
+      385,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "kazhD"
+   },
+   {
+    "ref": {
+     "tfrac_send": 387.1703097820282,
+     "t_before_send": 386,
+     "clock": 786930722,
+     "wall": 1796741523.1703098,
+     "text": "Majjih Bakrhamab : The next flight is now departing.1"
+    },
+    "kuluu": {
+     "tfrac_send": 387.0326211452484,
+     "t_before_send": 386,
+     "clock": 786930722,
+     "wall": 1796741523.0326211,
+     "text": "The next flight is now departing.",
+     "nums": [
+      386,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "kazhD"
+   },
+   {
+    "ref": {
+     "tfrac_send": 389.8980379104614,
+     "t_before_send": 389,
+     "clock": 786930725,
+     "wall": 1796741525.898038,
+     "text": "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 389.7624909877777,
+     "t_before_send": 389,
+     "clock": 786930725,
+     "wall": 1796741525.762491,
+     "text": "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "nums": [
+      390,
+      12,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "kazhD"
+   },
+   {
+    "ref": {
+     "tfrac_send": 392.0881447792053,
+     "t_before_send": 391,
+     "clock": 786930727,
+     "wall": 1796741528.0881448,
+     "text": "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 391.9512529373169,
+     "t_before_send": 391,
+     "clock": 786930727,
+     "wall": 1796741527.951253,
+     "text": "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "nums": [
+      391,
+      12,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "kazhD"
+   },
+   {
+    "ref": {
+     "tfrac_send": 394.4758651256561,
+     "t_before_send": 394,
+     "clock": 786930730,
+     "wall": 1796741530.4758651,
+     "text": "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 394.3405029773712,
+     "t_before_send": 393,
+     "clock": 786930729,
+     "wall": 1796741530.340503,
+     "text": "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "nums": [
+      394,
+      12,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "kazhD"
+   },
+   {
+    "ref": {
+     "tfrac_send": 397.0776560306549,
+     "t_before_send": 396,
+     "clock": 786930732,
+     "wall": 1796741533.077656,
+     "text": "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 396.9396080970764,
+     "t_before_send": 396,
+     "clock": 786930732,
+     "wall": 1796741532.939608,
+     "text": "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "nums": [
+      396,
+      12,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "kazhD"
+   },
+   {
+    "ref": {
+     "tfrac_send": 399.47153902053833,
+     "t_before_send": 399,
+     "clock": 786930735,
+     "wall": 1796741535.471539,
+     "text": "Majjih Bakrhamab : The next flight will arrive in about 5 hours (12 minutes in Earth time).1"
+    },
+    "kuluu": {
+     "tfrac_send": 399.3358280658722,
+     "t_before_send": 398,
+     "clock": 786930734,
+     "wall": 1796741535.335828,
+     "text": "The next flight will arrive in about 5 hours (12 minutes in Earth time).",
+     "nums": [
+      399,
+      12,
+      0,
+      5,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "label": "kazhD"
+   }
+  ]
+ },
+ "result": {
+  "Louis A 457": "run1 reference switch send (458.2,460.8], Kuluu (455.7,458.1] (abutting); run2 reference (456.0,458.4], Kuluu (455.8,458.3]",
+  "Louis D 607": "run1 both (605.6,607.8]/(605.5,607.7]; run2 reference (604.3,606.8], Kuluu (606.7,608.8]",
+  "Kazham A 257": "reference (255.7,257.9], Kuluu (255.6,257.7]",
+  "Kazham D 388": "reference (387.2,389.9], Kuluu (387.0,389.8]",
+  "note": "Kuluu event clock (nums[0]) is 0 to 1 s behind the reference clock readback and varies per zone-in; the integer-second sync granularity of the 0x00A GameTime bounds the edge offset between clients at about 1 s. Sample interval 2.2 s limits resolution.",
+  "hours_field": "Louis A2 both clients show 'about 1 hour' then 'less than an hour' near clock 464 to 465 (reference less at 465.0, Kuluu still about at 464.9 / nums 463); boundary belongs to the hours-rounding residual gap.",
+  "reference_quit": "the first reference process exited by itself (recomp quit, no error) about 15 min after login, before the Kazham run; relaunched."
+ }
+}

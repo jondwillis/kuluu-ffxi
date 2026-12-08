@@ -1107,18 +1107,18 @@
    "scenario": "Port San d'Oria Louis: exact arrival and departure edge second",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.6.2",
-   "evidence": "docs/retrial-lobby-survey-131d-w289-20261207.json#transport_louis_edge (survey-131d-w289, Kuluu only, local slot 1, Kuluu build 2026-12-06 22:18 sha 425b238e4e96); reference half docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json (pin 4cb22de, game 30261102_0)",
+   "evidence": "docs/retrial-lobby-survey-131d-w289-20261207.json#transport_louis_edge (survey-131d-w289, Kuluu only, local slot 1, Kuluu build 2026-12-06 22:18 sha 425b238e4e96); reference half docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json (pin 4cb22de, game 30261102_0); paired re-trial docs/transport-airship-edges-paired-survey-131d-w400-20261208.json (survey-131d-w400, both clients live on local slot 2)",
    "identity": "november",
-   "reason": "Re-trial 2026-12-07 after f6s0.30.6.2 (0x83 client clock): Louis text switches at the integer client clock second in both edges over 2 cycles (A 456->457, D 606->607; send brackets A (455.91,457.61], D (605.95,607.71]). Stored reference brackets A (453.60,456.03], D (605.50,607.86] overlap; the A offset matches the reference key-press send-to-read delay (inferred 1.2-1.4 s). The 0 to 2.4 s late switch from param 0 is gone. Kazham Majjih not re-run."
+   "reason": "Re-trial 2026-12-07 after f6s0.30.6.2 (0x83 client clock): Louis text switches at the integer client clock second in both edges over 2 cycles (A 456->457, D 606->607; send brackets A (455.91,457.61], D (605.95,607.71]). Stored reference brackets A (453.60,456.03], D (605.50,607.86] overlap; the A offset matches the reference key-press send-to-read delay (inferred 1.2-1.4 s). The 0 to 2.4 s late switch from param 0 is gone. Kazham Majjih not re-run. Paired 2026-12-08 (reference build/reference-november and Kuluu main 5f114a65f together, 2.2 s sampling, two cycles per edge): A 457 reference (456.0,458.4] vs Kuluu (455.8,458.3], first cycle abutting (458.2,460.8] vs (455.7,458.1]; D 607 (605.6,607.8] vs (605.5,607.7], second cycle reference (604.3,606.8] vs Kuluu (606.7,608.8]. Per zone-in the clients differ by at most about 1 s (0x00A GameTime second granularity). Reference clock offset reads exactly -1009810800 after every zone-in."
   },
   {
    "family": "transport",
    "scenario": "Kazham Majjih: exact arrival and departure edge second",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.6.2",
-   "evidence": "docs/event-opcode-witness-paired-survey-131d-w291-20261207.json task2_majjih_edge (survey-131d-w291, Kuluu at 1.1 s sampling) against the stored reference half docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json",
+   "evidence": "docs/event-opcode-witness-paired-survey-131d-w291-20261207.json task2_majjih_edge (survey-131d-w291, Kuluu at 1.1 s sampling) against the stored reference half docs/lock-bundle-survey-131d-r3-paired-observations-20261204-survey-131d-w11.json; paired re-trial docs/transport-airship-edges-paired-survey-131d-w400-20261208.json (survey-131d-w400, both clients live on local slot 2)",
    "identity": "november",
-   "reason": "Kuluu switches Majjih's text at the integer client clock second 257 (arrive to depart) and 388 (depart to arrive), matching the script constants. The stored reference send brackets, shifted by the inferred 1.3 s harness delay, contain both seconds. Same method and limit as the Louis row (w289)."
+   "reason": "Kuluu switches Majjih's text at the integer client clock second 257 (arrive to depart) and 388 (depart to arrive), matching the script constants. The stored reference send brackets, shifted by the inferred 1.3 s harness delay, contain both seconds. Same method and limit as the Louis row (w289). Paired 2026-12-08: A 257 reference (255.7,257.9] vs Kuluu (255.6,257.7]; D 388 (387.2,389.9] vs (387.0,389.8]. Same text sequence in both clients."
   },
   {
    "family": "transport",
