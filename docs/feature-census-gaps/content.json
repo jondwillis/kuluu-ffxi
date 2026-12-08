@@ -2188,8 +2188,8 @@
     "provider": "synthetic-provider"
    },
    "scorecard_rows": [],
-   "needs": "kuluu-next-yxn4.106",
-   "blocker_note": "The item-list window rows need the 0xD4 sub-case 3 descriptors and the 9512 gate is unidentified. | survey-131d-w258: the reference item-row presentation has never been observed; kuluu-next-yxn4.106 observes it first, then kuluu-next-yxn4.66 models it."
+   "needs": "kuluu-next-yxn4.66",
+   "blocker_note": "Item-row presentation observed (survey-131d-w340); yxn4.66 models item colour and the item help window. The Zurim 9512 vendor gate stays unidentified and unpaired."
   },
   {
    "family": "content",

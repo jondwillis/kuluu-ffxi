@@ -1,0 +1,14 @@
+{
+ "name": "lower-jeuno-g60-fixture",
+ "specs": [
+  "zone.id=session.zone_id"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796712355,
+ "ref": {
+  "zone.id": 245
+ },
+ "ref_missing": []
+}

@@ -608,4 +608,21 @@ mod tests {
             .unwrap();
         assert_eq!(currency_value(&snap, 1, plans), 0);
     }
+
+    /// Fixture `currency-mog-segments-0x118` stages 6789 at packet offset 0x8C,
+    /// which is body offset 136. Gallimaufry follows at 140 and stays zero.
+    #[test]
+    fn mog_segment_row_decodes_the_staged_balance() {
+        let mut snap = kuluu_snapshot::SceneSnapshot::default();
+        snap.currencies_2 = vec![0; 156];
+        snap.currencies_2[136..140].copy_from_slice(&6789i32.to_le_bytes());
+        let row = |label| {
+            *CURRENCIES_2_ROWS
+                .iter()
+                .find(|r| r.label == label)
+                .expect("row present")
+        };
+        assert_eq!(currency_value(&snap, 2, &row(519)), 6789);
+        assert_eq!(currency_value(&snap, 2, &row(518)), 0);
+    }
 }

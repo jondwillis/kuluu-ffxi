@@ -30,6 +30,7 @@ Each admission appends a line to `admissions.jsonl` in the registry directory, w
   python3 scripts/host_capacity.py release --actor survey-x-w12
   python3 scripts/host_capacity.py reservations [--json]
   python3 scripts/host_capacity.py watch --slots 1 --timeout 3600  # exit 0 once a paired slot is free, 75 at timeout
+  python3 scripts/host_capacity.py watch --actor A --pair  # wait, then reserve the pair for A in the same step
   python3 scripts/host_capacity.py watch --stream  # also print a line each time the free slot count changes
   python3 scripts/host_capacity.py hook       # Claude Code PreToolUse hook on Agent (context only)
 
@@ -46,6 +47,7 @@ import contextlib
 import ctypes
 import ctypes.util
 import fcntl
+import io
 import json
 import math
 import os
@@ -646,8 +648,11 @@ QUEUE_OK = "queue-ok"
 
 
 def watch(slots, *, timeout, poll=30.0, stream_changes=False, out=sys.stdout,
-          clock=time.monotonic, sleep=time.sleep, probe=None):
+          clock=time.monotonic, sleep=time.sleep, probe=None, claim=None):
     """Wait until `slots` paired slots are free. Return 0 when they are, EX_TEMPFAIL at the timeout.
+
+    With `claim`, a callable that reserves and returns an exit code, take the slot as soon as it is free.
+    The idle reading can fall between a separate watch and reserve, so a refused claim keeps waiting.
 
     With `stream_changes`, print one summary line each time the free slot count changes.
     Without it, print only the final line, so a background run notifies once.
@@ -661,7 +666,7 @@ def watch(slots, *, timeout, poll=30.0, stream_changes=False, out=sys.stdout,
         if stream_changes and free != last:
             print(summary(state), flush=True, file=out)
         last = free
-        if free >= slots:
+        if free >= slots and (claim is None or claim() == 0):
             if not stream_changes:
                 print(summary(state), flush=True, file=out)
             return 0
@@ -716,7 +721,7 @@ def main():
                         default="status")
     parser.add_argument("kind", nargs="?", choices=tuple(COST), default="kuluu")
     parser.add_argument("--json", action="store_true")
-    parser.add_argument("--actor", help="reserve/release: the worker actor (the worker's BEADS_ACTOR)")
+    parser.add_argument("--actor", help="reserve/release/watch: the worker actor (the worker's BEADS_ACTOR)")
     parser.add_argument("--pair", action="store_true", help="reserve: one Kuluu and one reference client")
     parser.add_argument("--kind", dest="kinds", action="append", choices=tuple(COST),
                         help="reserve: one client kind (repeatable)")
@@ -727,7 +732,13 @@ def main():
     parser.add_argument("--stream", action="store_true", help="watch: print a line each time the slot count changes")
     args = parser.parse_args()
     if args.action == "watch":
-        return watch(args.slots, timeout=args.timeout, poll=args.poll, stream_changes=args.stream)
+        claim = None
+        if args.actor:
+            kinds = list(args.kinds or []) + (list(COST) if args.pair else [])
+            if not kinds:
+                parser.error("watch --actor needs --pair or --kind")
+            claim = lambda: reserve(args.actor, kinds, parse_ttl(args.ttl), stream=io.StringIO())
+        return watch(args.slots, timeout=args.timeout, poll=args.poll, stream_changes=args.stream, claim=claim)
     if args.action in ("reserve", "release"):
         if not args.actor:
             parser.error(f"{args.action} needs --actor")

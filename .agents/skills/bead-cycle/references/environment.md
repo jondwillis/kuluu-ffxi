@@ -88,6 +88,7 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
 
 - `python3 scripts/host_capacity.py` shows clients, load, memory, and free paired-worker slots. The [verify skill](../../verify/SKILL.md#host-capacity) gives the limits.
 - `python3 scripts/host_capacity.py watch [--slots N] [--timeout S] [--stream]` waits for free paired slots. It exits 0 when they free and 75 at the timeout.
+  Add `--actor A --pair` to reserve the slot for A in the same step. A separate reserve can fail when idle cores fall in between.
 - `scripts/run-client.py` and `scripts/run-reference.py` wait for room, by default up to 15 min, then exit 75.
 - Reserve a paired slot for a worker before you dispatch it. See [Host reservations](#host-reservations).
 - `scripts/cargo.py` queues compilations in per-host slots: two by default, `KULUU_BUILD_SLOTS` elsewhere. A `build slots:` line means it waits.

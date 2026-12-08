@@ -319,6 +319,17 @@ class WatchTest(unittest.TestCase):
         self.assertEqual(code, capacity.EX_TEMPFAIL)
         self.assertTrue(lines[-1].startswith("Timeout:"))
 
+    def test_watch_with_claim_keeps_waiting_after_a_refused_reserve(self):
+        free = state(idle_cores=4.0)
+        claims = iter([75, 0])
+        now = [0.0]
+        out = io.StringIO()
+        code = capacity.watch(1, timeout=100.0, poll=10.0, out=out, clock=lambda: now[0],
+                              sleep=lambda s: now.__setitem__(0, now[0] + s), probe=lambda: free,
+                              claim=lambda: next(claims))
+        self.assertEqual(code, 0)
+        self.assertEqual(now[0], 10.0)
+
 
 if __name__ == "__main__":
     unittest.main()
