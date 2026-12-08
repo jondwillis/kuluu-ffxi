@@ -11504,9 +11504,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Event/NPC message window (rem4li2 witnessed in the October first-objective trial).",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Event/NPC message window (rem4li2 witnessed in the October first-objective trial).",
      "category": "heads-up-controls-and-prompts",
      "binding": [
+      "witness",
       "dll-literal"
      ],
      "feature_group": "dialog"
@@ -12004,9 +12005,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Delivery Box (mogpost/post1 witnessed in reference-addon-shutdown and storage-command observations). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Delivery Box (mogpost/post1 witnessed in reference-addon-shutdown and storage-command observations). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "shop-auction-and-exchange",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -13133,9 +13135,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Generic string input dialog (frames/keytops3 skin); used by naming fields.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Generic string input dialog (frames/keytops3 skin); used by naming fields.",
      "category": "unclassified_names",
      "binding": [
+      "witness",
       "dll-literal"
      ],
      "feature_group": "textentry"
@@ -13218,9 +13221,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "items-equipment-and-macros",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -14428,9 +14432,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Change Jobs windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Change Jobs windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "status-jobs-and-progression",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -14483,9 +14488,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Delivery Box (mogpost/post1 witnessed in reference-addon-shutdown and storage-command observations). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Delivery Box (mogpost/post1 witnessed in reference-addon-shutdown and storage-command observations). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "shop-auction-and-exchange",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -15670,9 +15676,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Font Colors pages. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Font Colors pages. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "config-text-and-input",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -16435,9 +16442,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "residence-furnishing-and-planting",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -16514,9 +16522,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Generic Yes/No prompt (comyn witnessed in October first-objective and RoE observations; confyn/sortyn in Config and sort).",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Generic Yes/No prompt (comyn witnessed in October first-objective and RoE observations; confyn/sortyn in Config and sort).",
      "category": "config-text-and-input",
      "binding": [
+      "witness",
       "dll-literal"
      ],
      "feature_group": "yn"
@@ -16981,9 +16990,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "items-equipment-and-macros",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -17012,9 +17022,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "items-equipment-and-macros",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -17080,9 +17091,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Change Jobs windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Change Jobs windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "status-jobs-and-progression",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -17507,9 +17519,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Merit Points windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Merit Points windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "status-jobs-and-progression",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -17532,9 +17545,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Merit Points windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Merit Points windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "status-jobs-and-progression",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -17563,9 +17577,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Merit Points windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Merit Points windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "status-jobs-and-progression",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -17618,9 +17633,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Merit Points windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Merit Points windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "status-jobs-and-progression",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -17661,9 +17677,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Merit Points windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Merit Points windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "status-jobs-and-progression",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -17692,9 +17709,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Merit Points windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Merit Points windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "status-jobs-and-progression",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18120,9 +18138,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Blue Magic set windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Blue Magic set windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "pet-blue-magic-and-companions",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18390,9 +18409,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "items-equipment-and-macros",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18761,9 +18781,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "items-equipment-and-macros",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18786,9 +18807,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "items-equipment-and-macros",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -20370,9 +20392,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Mog House menu (myroom witnessed September and November). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Mog House menu (myroom witnessed September and November). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "communication-and-social",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -20439,9 +20462,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Storage windows (bank/mogcont witnessed September and November). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t5.json. Storage windows (bank/mogcont witnessed September and November). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "residence-furnishing-and-planting",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
