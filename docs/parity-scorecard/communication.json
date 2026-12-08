@@ -1541,6 +1541,16 @@
    "reason_class": "needs-fix",
    "reason": "Reference Enter opens a 19-row job list (Warrior to Rune Fencer), a Country list (San d'Oria, Bastok, Windurst), a Race list (Hume, Elvaan, Tarutaru, Mithra, Galka), Level and Master Level Min/Max fields with OK and Cancel, and a Rank 1 to 10 list. Kuluu opens nothing for these rows, as it does for Name. Area opens the same five-row list in both.",
    "identity": "november"
+  },
+  {
+   "family": "communication",
+   "scenario": "Search: after results, the Search menu refines the search (15 rows, help \"Refine search by area.\")",
+   "status": "different",
+   "bead": "kuluu-next-zdd.7",
+   "evidence": "docs/static-alias-reaudit-b0c-survey-8d0c-w72-20261208.json; build/survey-8d0c-w72/shots/; reference 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08; chars Lobbyrtwo (ref) and Lobbyktwo (Kuluu) on xi-trial, survey-8d0c-w72 (srch3_ref.png, ks3_kuluu.png)",
+   "reason_class": "needs-fix",
+   "reason": "With a result list open, Enter on the reference Search menu opens the refine menu (window scsibori): Area, Name, Job, Country, Race, Level, Master Level, Rank, Request, Unity, Friend, Linkshell, Linkshell 2, Ballista, Comment, with Area help \"Refine search by area.\" Monstrosity and Edit Comment are not in it. Kuluu keeps its 17-row menu with help \"Add condition to search.\" and Enter on Area opens nothing.",
+   "identity": "november"
   }
  ]
 }
