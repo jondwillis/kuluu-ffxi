@@ -1,0 +1,14 @@
+{
+ "name": "interaction-pairs-roe-menu-after-linkshell-line-w377",
+ "specs": [
+  "menu"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796730056,
+ "ref": {
+  "menu": "quest00"
+ },
+ "ref_missing": []
+}

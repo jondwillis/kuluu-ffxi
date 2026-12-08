@@ -1,0 +1,24 @@
+{
+ "session": "survey-131d-w377",
+ "bead": "kuluu-next-f6s0.72.18",
+ "date": "2026-12-08",
+ "reference": "pin 4cb22de1 baseline profile, 1280x720, character Shadecheck",
+ "kuluu": "baseline menu profile, 2560x1440, character Shadenative",
+ "server": "local LSB slot 2 (synthetic_provider.py local any lock acquire), both characters solo in the same zone, no linkshell equipped",
+ "fixture": "Linkshell line is s2c 0x017 from LSB printToPlayer(msg, xi.msg.channel.LINKSHELL, 'Bsender'), sent through the other client's GM line (not a real peer). Roles crossed.",
+ "drive_notes": [
+  "Reopening the main menu leaves different cursor rows on each side (Kuluu row 1, reference page 2). Route: reference stays in quest00; on Kuluu press the menu key, Left (lands on Quests row 13), Enter, Down twice. Verify reference menu id quest00 first.",
+  "The golden records the reference menu id; Kuluu publishes menu_stack rather than a menu path, so the Kuluu-only golden check reports menu null. Kuluu state was read through menu_stack."
+ ],
+ "case": {
+  "roe_linkshell_line": {
+   "reference": "menu quest00 stays; cursor on Records of Eminence Current; log shows [1]<Bsender> ls in roe",
+   "kuluu": "menu_stack Quests depth 2 stays, row 2 label Current; log shows [1]<Bsender> ls in roe",
+   "result": "matched"
+  }
+ },
+ "frames": "build/survey-131d-w377 (ls_before, ls_after), not committed",
+ "goldens": [
+  "docs/trial-goldens/interaction-pairs-roe-menu-after-linkshell-line-w377.json"
+ ]
+}

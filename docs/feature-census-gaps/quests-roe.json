@@ -368,11 +368,12 @@
    "owner_bead": "kuluu-next-f6s0.72.18",
    "priority": 2,
    "confidence": "exists",
-   "state": "partial 2026-12-08 survey-131d-w371: party line paired with the Quests window on its Records of Eminence Current row (matched). Unpaired: the linkshell line while that window is open; the reference route landed on Equipment so only Kuluu showed it ([1]<Bsender> linkshell in roe). Re-run with the menu closed at Quests on both sides; a linkshell is not needed for the packet (printToPlayer LINKSHELL).",
+   "state": "scored 2026-12-08 survey-131d-w377 (party branch survey-131d-w371): party and linkshell lines paired with the Quests window on its Records of Eminence Current row on local LSB (printToPlayer, roles crossed, no linkshell equipped); window and cursor kept, line prints in the one-row log, both matched.",
    "basis": "Records of Eminence rows run with no incoming chat.",
    "reachability": "Reachable now: two slots on the local LSB server; a linkshell needs a set-up linkshell item.",
    "scorecard_rows": [
-    "quests-roe: Interaction pair: a party line arriving while the Quests window is on its Records of Eminence Current row keeps the window and cursor (printToPlayer 0x017, not a real peer)"
+    "quests-roe: Interaction pair: a party line arriving while the Quests window is on its Records of Eminence Current row keeps the window and cursor (printToPlayer 0x017, not a real peer)",
+    "quests-roe: Interaction pair: a linkshell line arriving while the Quests window is on its Records of Eminence Current row keeps the window and cursor (printToPlayer 0x017, not a real peer)"
    ],
    "related_rows": [],
    "evidence": "docs/census/interaction-pairs.md",
