@@ -314,6 +314,8 @@ mod plugin_tests {
             (CommandMenuProfile::Enhanced, None, 0),
         ] {
             let (mut app, _commands) = app(true);
+            // The event windows build their item icons in the image store.
+            app.init_resource::<Assets<Image>>();
             add_event_dialog_presentation(&mut app, profile);
             // Re-enter the game so the selected owner spawns its window.
             for phase in [AppPhase::Launcher, AppPhase::InGame] {
