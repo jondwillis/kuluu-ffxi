@@ -115,10 +115,15 @@
    "owner_bead": "kuluu-next-56mk.6",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "state": "scored 2026-12-08 survey-131d-w374: paired on local LSB slot 3 with the map server paused so the bid result arrived after a range close, and a bid followed at once by !zone. Screen stays closed and the bid completes in both (matched). Differences filed: result-line item name after close (kuluu-next-56mk.10) and result-line count after a zone change (kuluu-next-56mk.11).",
    "basis": "Kuluu prints AuctionBidResult whatever the screen state and resets the auction screen on close; the reference result line after a close is unobserved.",
    "reachability": "Reachable now on a local LSB slot: send a bid (Yes on the bid question), then walk out of range or zone with a GM command before the result arrives.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "auction: Interaction pair: a bid in flight when the screen closes by range completes and the screen stays closed (map server paused, result after the close)",
+    "auction: Interaction pair: bid result line after the screen closed by range uses the log-form item name",
+    "auction: Interaction pair: a bid sent just before a zone change leaves no auction screen in the new zone",
+    "auction: Interaction pair: bid result line count when the zone changes right after the bid"
+   ],
    "related_rows": [],
    "evidence": "docs/census/interaction-pairs.md",
    "triage": {

@@ -1,0 +1,42 @@
+{
+ "session": "survey-131d-w374",
+ "bead": "kuluu-next-56mk.6",
+ "date": "2026-12-08",
+ "reference": "pin 4cb22de1 baseline profile, game 30261102_0, 1280x720, character Shadecheck",
+ "kuluu": "target/debug/kuluu (main 02b19a98f build) --menu-profile baseline, 2560x1440, character Shadenative",
+ "server": "local LSB slot 3 (synthetic_provider.py local any lock acquire; not LSB-produced behaviour), Southern San d'Oria (230) beside an Auction Counter, both characters 5000 gil",
+ "fixture": "auction_house rows for item 2952 (Phial of Miasmal Counteragent) at 100 gil by seller 1, added by SQL. Reference search needs 127.0.0.1:54002 (its lobby handoff port), so a loopback forwarder 54002 to the slot search port ran during the trial. Bid via !ah, Bid, Medicines, item, Bid, price 100, Yes.",
+ "method": "Range case: map container paused, Yes sent, numpad8 held 2 s (10 yalms), both screens closed, container resumed so the 0x04C result arrived after the close. Zone case: Yes then GM !zone 231 at once. Server-side bid state read from auction_house and the gil row.",
+ "cases": {
+  "range_close_bid_completes_screen_stays_closed": {
+   "reference": "menu_stack depth 0 after close and after the result; bid completed (listing sold, gil -100); screen not reopened",
+   "kuluu": "input_mode world before and after the result; bid completed; screen not reopened",
+   "result": "matched"
+  },
+  "range_close_result_line": {
+   "reference": "one line 'You buy the phial of miasmal counteragent for 100 gil.' (lowercase log name, item colour, mode 121) after the close",
+   "kuluu": "one line, same text but 'Phial of Miasmal Counteragent' (capitalised); with the screen open Kuluu prints the lowercase form",
+   "result": "different",
+   "owner": "kuluu-next-56mk.10"
+  },
+  "zone_bid_screen_after_zone": {
+   "reference": "no screen in zone 231; menu_stack depth 0",
+   "kuluu": "no screen; input_mode world",
+   "result": "matched"
+  },
+  "zone_bid_result_line": {
+   "reference": "bid completed server-side; no buy line printed before the new-area line (two runs)",
+   "kuluu": "buy line printed before the new-area line (one run)",
+   "result": "different",
+   "owner": "kuluu-next-56mk.11",
+   "note": "packet order of 0x04C against the zone-out was not captured"
+  }
+ },
+ "probe_note": "Kuluu chat_log (key-drive query) omits the You buy toast line that the on-screen log shows, so line counts were scored from frames.",
+ "other_observation": "Kuluu does not remember the Bid category cursor after reopening (reference keeps Medicines). Not filed here.",
+ "frames": "build/survey-131d-w374/f (A_after, A_closed_inflight, B_after, C_open, A_question), not committed",
+ "goldens": [
+  "docs/trial-goldens/auction-bid-after-range-close-w374.json",
+  "docs/trial-goldens/auction-bid-then-zone-w374.json"
+ ]
+}

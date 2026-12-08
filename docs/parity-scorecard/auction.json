@@ -469,6 +469,46 @@
    "evidence": "ref-sh3 pairs/sh3-59.png, ah-sell-20261028 r09/r24; Kuluu 334ddc38 (HEAD 4dc2b55d, merge cfb23d4f), baseline menu profile, 2026-11-30, artifacts/56mk-3cb8/kuluu-f3/ c6a, c1*",
    "identity": "november",
    "reason": "Re-trial: Sell card at the lower left above the chat, Sales Status card below the list, in both."
+  },
+  {
+   "family": "auction",
+   "scenario": "Interaction pair: a bid in flight when the screen closes by range completes and the screen stays closed (map server paused, result after the close)",
+   "status": "matched",
+   "bead": "kuluu-next-56mk.6",
+   "evidence": "docs/auction-bid-in-flight-paired-observations-survey-131d-w374-20261208.json; docs/trial-goldens/auction-bid-*-w374.json; ref pin 4cb22de1 baseline vs Kuluu target/debug/kuluu baseline menu profile; local LSB slot 3 (synthetic provider, not LSB-produced behaviour); zone 230; 2026-12-08 survey-131d-w374",
+   "reason_class": null,
+   "reason": "Paired 2026-12-08: Yes sent, 10 yalms walked, both screens closed, result arrived after; bid completed in both (gil -100, listing sold), neither reopened the screen.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Interaction pair: bid result line after the screen closed by range uses the log-form item name",
+   "status": "different",
+   "bead": "kuluu-next-56mk.10",
+   "evidence": "docs/auction-bid-in-flight-paired-observations-survey-131d-w374-20261208.json; docs/trial-goldens/auction-bid-*-w374.json; ref pin 4cb22de1 baseline vs Kuluu target/debug/kuluu baseline menu profile; local LSB slot 3 (synthetic provider, not LSB-produced behaviour); zone 230; 2026-12-08 survey-131d-w374",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints 'You buy the phial of miasmal counteragent for 100 gil.'; Kuluu prints 'You buy the Phial of Miasmal Counteragent for 100 gil.' after the close, and the lowercase form with the screen open.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Interaction pair: a bid sent just before a zone change leaves no auction screen in the new zone",
+   "status": "matched",
+   "bead": "kuluu-next-56mk.6",
+   "evidence": "docs/auction-bid-in-flight-paired-observations-survey-131d-w374-20261208.json; docs/trial-goldens/auction-bid-*-w374.json; ref pin 4cb22de1 baseline vs Kuluu target/debug/kuluu baseline menu profile; local LSB slot 3 (synthetic provider, not LSB-produced behaviour); zone 230; 2026-12-08 survey-131d-w374",
+   "reason_class": null,
+   "reason": "Paired 2026-12-08: Yes then !zone 231 at once; bid completed server-side in both; no screen in zone 231 in either.",
+   "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Interaction pair: bid result line count when the zone changes right after the bid",
+   "status": "different",
+   "bead": "kuluu-next-56mk.11",
+   "evidence": "docs/auction-bid-in-flight-paired-observations-survey-131d-w374-20261208.json; docs/trial-goldens/auction-bid-*-w374.json; ref pin 4cb22de1 baseline vs Kuluu target/debug/kuluu baseline menu profile; local LSB slot 3 (synthetic provider, not LSB-produced behaviour); zone 230; 2026-12-08 survey-131d-w374",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints no buy line before the new-area line (two runs); Kuluu prints one. Packet order of 0x04C against zone-out not captured, so timing may contribute.",
+   "identity": "november"
   }
  ]
 }
