@@ -325,10 +325,12 @@
    "owner_bead": "kuluu-next-f6s0.72.16",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "state": "scored 2026-12-08 survey-131d-w369: first person kept, turning continues under the menu and first person persists after Esc on both clients (local slot 1); matched.",
    "basis": "First-person camera rows cover turning and camera motion with no menu open.",
    "reachability": "Reachable now: local LSB slot; first-person then the menu key.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "movement: Interaction pair: first-person camera with the main menu open keeps first person, keeps turning under the menu and stays first person after Esc"
+   ],
    "related_rows": [],
    "evidence": "docs/census/interaction-pairs.md",
    "triage": {

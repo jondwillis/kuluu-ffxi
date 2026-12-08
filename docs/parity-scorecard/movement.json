@@ -698,6 +698,15 @@
    "evidence": "docs/terrain-paired-trials-0cy-20261206.json retrial_20261206b (reference 4cb22de baseline, game 30261102_0, build/reference-november; Kuluu main dev build sha256 b6c9f91a..., includes 5be1efc7f and 6085cb29; sv4ref1114/sv4nat1114 on xi-trial)",
    "identity": "november",
    "note": "3 Kuluu runs against the stored reference stair trace under one window rule: flight eye offset min 0.797 vs 0.808, max 1.35-1.38 vs 1.358, mean 1.006-1.023 vs 1.031, steady 1.647 vs 1.644; all within 0.1. No snap."
+  },
+  {
+   "family": "movement",
+   "scenario": "Interaction pair: first-person camera with the main menu open keeps first person, keeps turning under the menu and stays first person after Esc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.16",
+   "evidence": "Local slot 1 (synthetic provider), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w369 2026-12-08; one run per side. docs/interaction-pairs-paired-observations-survey-131d-w369-20261208.json block first_person_with_menu; golden docs/trial-goldens/interaction-fp-menu-w369.json",
+   "identity": "november",
+   "note": "Menu depth 1 on both, turn key held 0.8 s with the menu open rotates the view on both, first person kept after Esc."
   }
  ]
 }

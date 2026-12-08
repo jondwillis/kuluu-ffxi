@@ -2016,6 +2016,16 @@
    "identity": "november",
    "reason": "Explorer Moogle event, HP set to 0 on the first page. Reference: event continues, status 0 and the standing pose until the event ends, then status 3 and the K.O. window. Kuluu: status 3, fallen pose and the Back to Home Point window at once over the dialogue. Defect kuluu-next-f6s0.72.21.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: level-up arriving with the Items list open (menu stays open, exp and level-up lines)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.72.25",
+   "evidence": "Local slot 1 (synthetic provider, GM !givexp, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w369 2026-12-08; one run per side. docs/interaction-pairs-paired-observations-survey-131d-w369-20261208.json block levelup; golden docs/trial-goldens/interaction-levelup-menu-w369.json",
+   "identity": "november",
+   "reason": "Both keep the Items list open and print the exp line. Reference also prints 'attains level 21!' (mode 121); Kuluu prints no level-up line. No menu-closed Kuluu control yet. Defect kuluu-next-f6s0.72.25.",
+   "reason_class": "needs-fix"
   }
  ]
 }

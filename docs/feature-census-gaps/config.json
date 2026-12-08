@@ -2312,7 +2312,7 @@
    "owner_bead": "kuluu-next-f6s0.72.16",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "state": "open: 2026-12-08 (survey-131d-w369) not paired: Kuluu cannot open the Commands list while engaged (equipment row, kuluu-next-f6s0.72.26), so a Config change while engaged is blocked until that is fixed; the reference Config path (Commands page 2 row 6, Misc. row 5) works idle.",
    "basis": "Config rows cover effects gating during battle with the menu closed.",
    "reachability": "Reachable now: local LSB slot, engaged mob, menu key then Config.",
    "scorecard_rows": [],

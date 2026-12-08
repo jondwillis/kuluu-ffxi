@@ -1,0 +1,14 @@
+{
+ "name": "interaction-levelup-menu-w369",
+ "specs": [
+  "chat[mode=121].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796729179,
+ "ref": {
+  "chat[mode=121].text": "ySurveyfour attains level 21!1"
+ },
+ "ref_missing": []
+}

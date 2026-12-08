@@ -830,10 +830,12 @@
    "owner_bead": "kuluu-next-f6s0.72.16",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "state": "scored 2026-12-08 survey-131d-w369: Items list open, GM exp level-up on local slot 1; menu stays open on both, Kuluu prints no 'attains level' line (kuluu-next-f6s0.72.25, needs-fix). Menu-closed Kuluu control and the lost-job prompt (no local trigger) stay unpaired.",
    "basis": "Level-up fanfare and lines are scored with no menu open.",
    "reachability": "Reachable now: a GM exp command on a local LSB slot with the menu open. The lost-job prompt has no known local trigger and stays with this gap as an unpaired branch.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "combat: Interaction pair: level-up arriving with the Items list open (menu stays open, exp and level-up lines)"
+   ],
    "related_rows": [],
    "evidence": "docs/census/interaction-pairs.md",
    "triage": {

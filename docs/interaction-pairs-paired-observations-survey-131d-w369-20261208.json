@@ -1,0 +1,38 @@
+{
+ "bead": "kuluu-next-f6s0.72.16",
+ "actor": "survey-131d-w369",
+ "date": "2026-12-08",
+ "setup": "Local LSB slot 1 (synthetic provider, MacBookPro.lan), reference 4cb22de1 baseline game 30261102_0 (Surveyfour, zone 231) and Kuluu baseline profile target/debug/kuluu (Surveyfoun, zone 230), one run per side, one pair_drive script run (build/survey-131d-w369/run3.jsonl) plus manual probes. Goblin Digger from the synaggro-mob-231 seed. WHM99 for the cast, WHM20 for the level-up, WHM1 engaged. The Kuluu session was lost at !pos after the script and could not log back in (stale session row), so the Kuluu halves of the cast swap and the engaged swap were not completed.",
+ "first_person_with_menu": {
+  "result": "matched",
+  "steps": "first person (reference Numpad 5, Kuluu V), menu key, hold turn key 0.8 s with the menu open, Esc, hold turn again",
+  "observed": "Both clients enter first person, open Commands (menu_stack depth 1 on both), turn with the menu open (reference compass and scene rotate; Kuluu chase_yaw 2.95 to 1.18 under the menu), stay in first person after Esc (reference has no player model; Kuluu chase_distance 0.0) and keep turning. The menu_stack.depth compare matched at all three checks.",
+  "frames": "build/survey-131d-w369/cap/b3_*_ref.png, b3_*_kuluu.png (scratch)",
+  "golden": "docs/trial-goldens/interaction-fp-menu-w369.json"
+ },
+ "levelup": {
+  "result": "different",
+  "steps": "WHM20, Commands then Items list open on both, one GM !givexp 3000",
+  "reference": "Items list stays open. Lines: 'Surveyfour gains 3000 experience points.' (mode 131), 'Surveyfour attains level 21!' (mode 121). HP shows 326 after the refresh.",
+  "kuluu": "Items list stays open. Lines: 'Surveyfoun gains 3000 experience points.' (mode 131) and the GM line 'They are now level 21.'. No 'attains level' line within 5 s. No menu-closed control was run on Kuluu.",
+  "menu_stack_depth": "reference 1 and Kuluu 2 for the same open Items list on every run (the reference counts only the window); not a difference.",
+  "golden": "docs/trial-goldens/interaction-levelup-menu-w369.json (chat[mode=121].text, reference only)",
+  "bead": "kuluu-next-f6s0.72.25",
+  "lost_job_prompt": "no local trigger known; stays unpaired"
+ },
+ "cast_with_equipment_menu": {
+  "result": "partial, reference half only",
+  "reference": "Stoneskin cast started, menu key then Equipment then Body slot item list opened at about 74 percent of the Casting Time gauge; picking the Decennial Coat equipped it (model changed) and the cast ended with 'casts Stoneskin.' and 'gains the effect of Stoneskin.', no interrupt line.",
+  "kuluu": "Cast and Equipment list opened together (gauge 83 percent with the list open) and the cast completed with no interrupt line; the swap itself was not made (wrong list row picked in the first run; the second run lost the reference menu row). Not scored.",
+  "note": "In the Equipment item list the cursor starts on the Storage Options row on both clients; Down then Enter picks the first item."
+ },
+ "engaged_menu": {
+  "result": "different",
+  "reference": "After Enter then Attack the engaged list shows at the bottom left. The menu key then opens the full Commands list at the right with Equipment selected ('Equip weapons and armor.'). Player status 1.",
+  "kuluu": "Player status 1. The menu key, minus and Escape leave only the engaged list: menu_stack Commands row 0 'Switch Target', length 7. Equipment and Config are unreachable while engaged.",
+  "frames": "build/survey-131d-w369/cap/e3_ref.png, e4_kuluu.png (scratch)",
+  "limits": "One run. The Equipment swap and Config change while engaged were not driven to the end in the reference; the scripted engage failed on both sides after relocating the characters (line of sight).",
+  "bead": "kuluu-next-f6s0.72.26"
+ },
+ "config_while_engaged": "Not paired. Reference Config path (Commands page 2, row 6, Misc. row 5) works idle; Kuluu cannot open it engaged (see engaged_menu)."
+}
