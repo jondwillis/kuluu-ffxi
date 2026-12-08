@@ -15,7 +15,7 @@ the window back every frame, encodes PNGs off the render thread, and writes time
 itself, with request, readback, and written stamps per frame on its own clock (no host polling).
 It needs a visible window; the per-request route above stays the fallback for an occluded one.
 """
-import argparse, json, os, socket, sys, time
+import argparse, json, os, socket, struct, sys, time, zlib
 
 from focus_cue import hold
 
@@ -87,6 +87,56 @@ def run_burst(host, port, out, fps, seconds, wait=15.0, clock=time.monotonic, sl
     return None
 
 
+def png_is_blank(path):
+    """True when every pixel byte of a PNG is zero (the occluded-window burst output). Needs no numpy.
+
+    An all-zero image has all-zero filtered scanlines whatever the filter type, so one inflate of the
+    IDAT data decides it. A file that is not a readable PNG counts as blank.
+    """
+    try:
+        data = open(path, "rb").read()
+        if data[:8] != b"\x89PNG\r\n\x1a\n":
+            return True
+        pos, idat = 8, []
+        while pos + 8 <= len(data):
+            n, kind = struct.unpack(">I4s", data[pos:pos + 8])
+            if kind == b"IDAT":
+                idat.append(data[pos + 8:pos + 8 + n])
+            pos += 12 + n
+        raw = zlib.decompress(b"".join(idat))
+    except (OSError, zlib.error, struct.error):
+        return True
+    return not any(raw)
+
+
+MIN_FPS, MAX_GAP_S = 29.5, 0.050
+
+
+def verdict(doc, out, min_fps=MIN_FPS, max_gap_s=MAX_GAP_S, check_all=False, is_blank=png_is_blank):
+    """Judge a burst document: written == requested, fps, max gap, and non-blank frames.
+
+    By default frame 0, the middle frame and the last frame are checked for blank content; an occluded
+    window blanks the whole burst, so a sample is enough. `check_all` reads every frame. Returns
+    (passed, reasons); max gap is only trusted when the sampled frames are not blank.
+    """
+    s, reasons = doc["summary"], []
+    files = [f["file"] for f in doc.get("frames", [])]
+    if s["written"] != doc["requested_count"]:
+        reasons.append(f'written {s["written"]} of {doc["requested_count"]}')
+    if s["achieved_fps"] < min_fps:
+        reasons.append(f'fps {s["achieved_fps"]:.1f} < {min_fps}')
+    if s["max_gap_s"] > max_gap_s:
+        reasons.append(f'max gap {s["max_gap_s"] * 1000:.0f} ms > {max_gap_s * 1000:.0f} ms')
+    if not files:
+        reasons.append("no frames listed")
+    else:
+        picks = files if check_all else sorted({files[0], files[len(files) // 2], files[-1]})
+        blank = [f for f in picks if is_blank(os.path.join(out, f))]
+        if blank:
+            reasons.append(f"blank frames ({len(blank)} of {len(picks)} checked, first {blank[0]}): window occluded, raise it and rerun")
+    return not reasons, reasons
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--port", type=int, required=True, help="client FFXI_KEY_DRIVE port on loopback")
@@ -94,6 +144,9 @@ def main():
     ap.add_argument("--fps", type=float, default=30)
     ap.add_argument("--seconds", type=float, default=10)
     ap.add_argument("--burst", action="store_true", help="use the client capture_burst request")
+    ap.add_argument("--min-fps", type=float, default=MIN_FPS, help="burst verdict floor (default 29.5)")
+    ap.add_argument("--max-gap-ms", type=float, default=MAX_GAP_S * 1000, help="burst verdict ceiling (default 50)")
+    ap.add_argument("--check-all", action="store_true", help="burst verdict reads every frame for blank content")
     a = ap.parse_args()
     if a.burst:
         # An occluded or unfocused window drops burst frames, so the host must stay hands-off.
@@ -105,7 +158,9 @@ def main():
         s = doc["summary"]
         print(f'complete={doc["complete"]} written={s["written"]}/{doc["requested_count"]} fps={s["achieved_fps"]:.1f} '
               f'max_gap={s["max_gap_s"]*1000:.0f}ms')
-        sys.exit(0 if s["written"] else 1)
+        ok, reasons = verdict(doc, a.out, a.min_fps, a.max_gap_ms / 1000, a.check_all)
+        print("verdict=" + ("PASS" if ok else "FAIL " + "; ".join(reasons)))
+        sys.exit(0 if ok else (2 if s["written"] else 1))
     frames = run("127.0.0.1", a.port, a.out, a.fps, a.seconds)
     doc = {"method": "key-drive screenshot", "target_fps": a.fps, "seconds": a.seconds,
            "host_clock": "t_mono is request time on host uptime seconds; t_file_mono is file first seen",
