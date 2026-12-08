@@ -1,0 +1,1143 @@
+{
+ "schema": "monster-family-more-branches/1",
+ "actor": "survey-8d0c-w50",
+ "recorded": "2026-12-08",
+ "bead": "kuluu-next-w7r7",
+ "setup": {
+  "server": "local slot 0 (JonathaMini8044), ephemeral, synthetic provider, not LSB-produced behaviour",
+  "zone": "Cirdas Caverns 270; per leg: synmob --zone 270 --model N --no-restart; baseline id set; !synmob on the reference; !exec GetMobByID(id):updateEnmity(player); trace 8192 ring on the new id; 10 to 12 s fight (chase legs: !pos -180 30 -296 after engage, 6 captures); setHP(0); 5 death captures (build/survey-8d0c-w50/leg5.py, derived from w49 leg4.py)",
+  "clients": "accounts xsjwref1102 and xsjwnat1102 (leased jwref1102, jwnat1102); no zone-in failure, no relaunch; both exited after /shutdown",
+  "model_choice": "NPC models from docs/monster-family-nofixture-classification-survey-67d9-w47-20261206.json (classes npc, unknown), one model per skeleton group, one spawn each, no aliasing",
+  "scratch": "build/survey-8d0c-w50/f/<leg>/ (git-ignored)"
+ },
+ "notes": [
+  "Death rows were not rescored (w7r7.18).",
+  "Kuluu frames show a constant bloom and sparkle cluster at the top of the frame on every leg after the first NPC legs; not attributed to a model and not scored except on 2673 and 2678 where it grows large.",
+  "Models 763, 764 and 769 are decor props, not people: the group names san_, bas_ and win_ are nation-citizen prefixes in the static classification but the draw is a gazebo set."
+ ],
+ "counts": {
+  "different": 13,
+  "matched": 1
+ },
+ "beads_created": {
+  "kuluu-next-w7r7.60": "decor models 763/764/769 clip timeline",
+  "kuluu-next-w7r7.61": "NPC start clips wlk0 and run0 flash",
+  "kuluu-next-w7r7.62": "models 2673 and 2678 pink blades and glow"
+ },
+ "unpaired": [
+  "closer view with a matched camera standoff: needs a reference launched with FFXI_MOTIONLOG (scripts/camera_view.py); not attempted, only the first two priorities were run",
+  "NPC skeleton groups not listed here: the classification still holds about 250 unknown groups; 12 more groups paired by this worker"
+ ],
+ "legs": {
+  "m498": {
+   "ref_clip_counts": {
+    "btl0": 15,
+    "at10": 2,
+    "wlk0": 21,
+    "at00": 1,
+    "run0": 9,
+    "idl0": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "cor0": 2,
+    "wlk0": 2,
+    "btl0": 14,
+    "at00": 1,
+    "at20": 2,
+    "run0": 8,
+    "idl0": 3,
+    "ded0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     1.7,
+     "at10"
+    ],
+    [
+     2.7,
+     "wlk0"
+    ],
+    [
+     2.8,
+     "btl0"
+    ],
+    [
+     4.3,
+     "at00"
+    ],
+    [
+     5.5,
+     "btl0"
+    ],
+    [
+     9.6,
+     "wlk0"
+    ],
+    [
+     9.9,
+     "run0"
+    ],
+    [
+     10.6,
+     "wlk0"
+    ],
+    [
+     10.7,
+     "btl0"
+    ],
+    [
+     12.3,
+     "at10"
+    ],
+    [
+     13.3,
+     "wlk0"
+    ],
+    [
+     13.5,
+     "btl0"
+    ],
+    [
+     15.0,
+     "wlk0"
+    ],
+    [
+     15.4,
+     "run0"
+    ],
+    [
+     16.1,
+     "wlk0"
+    ],
+    [
+     16.3,
+     "btl0"
+    ],
+    [
+     17.4,
+     "wlk0"
+    ],
+    [
+     17.7,
+     "run0"
+    ],
+    [
+     18.5,
+     "wlk0"
+    ],
+    [
+     18.7,
+     "btl0"
+    ],
+    [
+     20.1,
+     "wlk0"
+    ],
+    [
+     20.4,
+     "run0"
+    ],
+    [
+     21.2,
+     "wlk0"
+    ],
+    [
+     21.4,
+     "btl0"
+    ],
+    [
+     22.7,
+     "wlk0"
+    ],
+    [
+     23.1,
+     "run0"
+    ],
+    [
+     23.9,
+     "wlk0"
+    ],
+    [
+     24.1,
+     "btl0"
+    ],
+    [
+     25.4,
+     "wlk0"
+    ],
+    [
+     25.6,
+     "run0"
+    ],
+    [
+     26.5,
+     "wlk0"
+    ],
+    [
+     26.7,
+     "btl0"
+    ],
+    [
+     28.0,
+     "wlk0"
+    ],
+    [
+     28.3,
+     "run0"
+    ],
+    [
+     29.1,
+     "wlk0"
+    ],
+    [
+     29.3,
+     "btl0"
+    ],
+    [
+     30.6,
+     "wlk0"
+    ],
+    [
+     30.8,
+     "run0"
+    ],
+    [
+     31.5,
+     "wlk0"
+    ],
+    [
+     31.7,
+     "btl0"
+    ],
+    [
+     33.2,
+     "wlk0"
+    ],
+    [
+     33.5,
+     "run0"
+    ],
+    [
+     34.3,
+     "wlk0"
+    ],
+    [
+     34.5,
+     "btl0"
+    ],
+    [
+     35.7,
+     "wlk0"
+    ],
+    [
+     37.0,
+     "btl0"
+    ],
+    [
+     38.4,
+     "idl0"
+    ],
+    [
+     41.2,
+     "ded0"
+    ],
+    [
+     42.9,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "cor0"
+    ],
+    [
+     0.4,
+     "wlk0"
+    ],
+    [
+     0.9,
+     "btl0"
+    ],
+    [
+     2.9,
+     "at00"
+    ],
+    [
+     4.0,
+     "btl0"
+    ],
+    [
+     5.5,
+     "at20"
+    ],
+    [
+     6.7,
+     "btl0"
+    ],
+    [
+     10.8,
+     "run0"
+    ],
+    [
+     11.3,
+     "btl0"
+    ],
+    [
+     13.5,
+     "at20"
+    ],
+    [
+     14.7,
+     "btl0"
+    ],
+    [
+     16.1,
+     "idl0"
+    ],
+    [
+     16.1,
+     "run0"
+    ],
+    [
+     16.6,
+     "btl0"
+    ],
+    [
+     18.5,
+     "run0"
+    ],
+    [
+     19.0,
+     "btl0"
+    ],
+    [
+     21.2,
+     "run0"
+    ],
+    [
+     21.7,
+     "btl0"
+    ],
+    [
+     23.9,
+     "run0"
+    ],
+    [
+     24.4,
+     "btl0"
+    ],
+    [
+     26.6,
+     "run0"
+    ],
+    [
+     27.0,
+     "btl0"
+    ],
+    [
+     29.1,
+     "wlk0"
+    ],
+    [
+     29.6,
+     "btl0"
+    ],
+    [
+     31.8,
+     "run0"
+    ],
+    [
+     32.2,
+     "btl0"
+    ],
+    [
+     34.4,
+     "run0"
+    ],
+    [
+     34.8,
+     "btl0"
+    ],
+    [
+     36.9,
+     "idl0"
+    ],
+    [
+     37.4,
+     "btl0"
+    ],
+    [
+     39.6,
+     "idl0"
+    ],
+    [
+     42.5,
+     "ded0"
+    ],
+    [
+     44.2,
+     "cor0"
+    ]
+   ]
+  },
+  "m1012": {
+   "ref_clip_counts": {
+    "btl0": 21,
+    "idl0": 2,
+    "ma10": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {},
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     2.0,
+     "btl0"
+    ],
+    [
+     2.0,
+     "btl0"
+    ],
+    [
+     4.6,
+     "btl0"
+    ],
+    [
+     4.6,
+     "btl0"
+    ],
+    [
+     7.5,
+     "btl0"
+    ],
+    [
+     7.5,
+     "btl0"
+    ],
+    [
+     10.4,
+     "btl0"
+    ],
+    [
+     10.4,
+     "btl0"
+    ],
+    [
+     13.4,
+     "btl0"
+    ],
+    [
+     13.4,
+     "btl0"
+    ],
+    [
+     17.2,
+     "btl0"
+    ],
+    [
+     20.0,
+     "btl0"
+    ],
+    [
+     22.6,
+     "btl0"
+    ],
+    [
+     25.1,
+     "btl0"
+    ],
+    [
+     26.8,
+     "btl0"
+    ],
+    [
+     29.1,
+     "btl0"
+    ],
+    [
+     30.5,
+     "btl0"
+    ],
+    [
+     31.6,
+     "btl0"
+    ],
+    [
+     34.6,
+     "btl0"
+    ],
+    [
+     37.5,
+     "btl0"
+    ],
+    [
+     38.8,
+     "idl0"
+    ],
+    [
+     38.8,
+     "idl0"
+    ],
+    [
+     41.4,
+     "ma10"
+    ],
+    [
+     44.4,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": []
+  },
+  "n763": {
+   "ref_clip_counts": {
+    "btl0": 1
+   },
+   "kul_clip_counts": {
+    "btl0": 1,
+    "idl0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     26.3,
+     "idl0"
+    ]
+   ]
+  },
+  "n764": {
+   "ref_clip_counts": {
+    "btl0": 2
+   },
+   "kul_clip_counts": {
+    "idl0": 3,
+    "btl0": 2
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     0.0,
+     "btl0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ],
+    [
+     0.4,
+     "btl0"
+    ],
+    [
+     2.7,
+     "idl0"
+    ],
+    [
+     3.2,
+     "btl0"
+    ],
+    [
+     25.7,
+     "idl0"
+    ]
+   ]
+  },
+  "n769": {
+   "ref_clip_counts": {
+    "btl0": 1
+   },
+   "kul_clip_counts": {
+    "btl0": 1,
+    "idl0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     25.1,
+     "idl0"
+    ]
+   ]
+  },
+  "n90": {
+   "ref_clip_counts": {
+    "wlk0": 1,
+    "eye3": 6
+   },
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "wlk0"
+    ],
+    [
+     0.1,
+     "eye3"
+    ],
+    [
+     4.9,
+     "eye3"
+    ],
+    [
+     9.4,
+     "eye3"
+    ],
+    [
+     17.3,
+     "eye3"
+    ],
+    [
+     20.6,
+     "eye3"
+    ],
+    [
+     22.3,
+     "eye3"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n75": {
+   "ref_clip_counts": {
+    "idl0": 1,
+    "eye3": 7
+   },
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ],
+    [
+     6.6,
+     "eye3"
+    ],
+    [
+     8.8,
+     "eye3"
+    ],
+    [
+     11.8,
+     "eye3"
+    ],
+    [
+     16.1,
+     "eye3"
+    ],
+    [
+     18.4,
+     "eye3"
+    ],
+    [
+     20.3,
+     "eye3"
+    ],
+    [
+     23.4,
+     "eye3"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n82": {
+   "ref_clip_counts": {
+    "wlk0": 2,
+    "idl0": 1
+   },
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "wlk0"
+    ],
+    [
+     0.0,
+     "wlk0"
+    ],
+    [
+     0.2,
+     "idl0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n98": {
+   "ref_clip_counts": {
+    "wlk0": 1,
+    "eye3": 7
+   },
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "wlk0"
+    ],
+    [
+     0.6,
+     "eye3"
+    ],
+    [
+     4.3,
+     "eye3"
+    ],
+    [
+     11.7,
+     "eye3"
+    ],
+    [
+     13.8,
+     "eye3"
+    ],
+    [
+     19.2,
+     "eye3"
+    ],
+    [
+     22.4,
+     "eye3"
+    ],
+    [
+     22.7,
+     "eye3"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n102": {
+   "ref_clip_counts": {
+    "idl0": 1,
+    "eye3": 4
+   },
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ],
+    [
+     6.4,
+     "eye3"
+    ],
+    [
+     7.0,
+     "eye3"
+    ],
+    [
+     14.4,
+     "eye3"
+    ],
+    [
+     21.0,
+     "eye3"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n106": {
+   "ref_clip_counts": {
+    "eye3": 8,
+    "wlk0": 1
+   },
+   "kul_clip_counts": {
+    "idl0": 2,
+    "run0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "eye3"
+    ],
+    [
+     0.0,
+     "wlk0"
+    ],
+    [
+     1.4,
+     "eye3"
+    ],
+    [
+     3.0,
+     "eye3"
+    ],
+    [
+     9.3,
+     "eye3"
+    ],
+    [
+     9.5,
+     "eye3"
+    ],
+    [
+     15.3,
+     "eye3"
+    ],
+    [
+     17.6,
+     "eye3"
+    ],
+    [
+     21.4,
+     "eye3"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ],
+    [
+     1.1,
+     "run0"
+    ],
+    [
+     1.5,
+     "idl0"
+    ]
+   ]
+  },
+  "n2359": {
+   "ref_clip_counts": {
+    "wlk0": 1
+   },
+   "kul_clip_counts": {
+    "idl0": 2,
+    "run0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "wlk0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ],
+    [
+     1.3,
+     "run0"
+    ],
+    [
+     1.8,
+     "idl0"
+    ]
+   ]
+  },
+  "n2678": {
+   "ref_clip_counts": {
+    "at20": 2,
+    "at10": 3,
+    "at00": 1,
+    "btl0": 2,
+    "at30": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "at20": 4,
+    "at00": 3,
+    "btl0": 2,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "at20"
+    ],
+    [
+     2.4,
+     "at10"
+    ],
+    [
+     5.5,
+     "at00"
+    ],
+    [
+     9.5,
+     "btl0"
+    ],
+    [
+     11.3,
+     "at10"
+    ],
+    [
+     14.5,
+     "at30"
+    ],
+    [
+     17.7,
+     "at20"
+    ],
+    [
+     21.6,
+     "btl0"
+    ],
+    [
+     24.0,
+     "at10"
+    ],
+    [
+     26.9,
+     "ded0"
+    ],
+    [
+     30.3,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at20"
+    ],
+    [
+     2.3,
+     "at00"
+    ],
+    [
+     5.3,
+     "at20"
+    ],
+    [
+     9.0,
+     "btl0"
+    ],
+    [
+     11.1,
+     "at00"
+    ],
+    [
+     14.4,
+     "at20"
+    ],
+    [
+     17.6,
+     "at00"
+    ],
+    [
+     21.4,
+     "btl0"
+    ],
+    [
+     23.8,
+     "at20"
+    ],
+    [
+     26.9,
+     "ded0"
+    ],
+    [
+     30.2,
+     "cor0"
+    ]
+   ]
+  },
+  "n2673": {
+   "ref_clip_counts": {
+    "at10": 1,
+    "btl0": 3,
+    "at00": 3,
+    "at20": 3,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "at10": 3,
+    "btl0": 6,
+    "at00": 2,
+    "at20": 2,
+    "idl0": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "at10"
+    ],
+    [
+     2.4,
+     "btl0"
+    ],
+    [
+     2.6,
+     "at00"
+    ],
+    [
+     5.4,
+     "at20"
+    ],
+    [
+     8.3,
+     "btl0"
+    ],
+    [
+     11.0,
+     "at00"
+    ],
+    [
+     14.0,
+     "at20"
+    ],
+    [
+     16.9,
+     "btl0"
+    ],
+    [
+     19.8,
+     "at00"
+    ],
+    [
+     22.8,
+     "at20"
+    ],
+    [
+     25.6,
+     "ded0"
+    ],
+    [
+     32.4,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at10"
+    ],
+    [
+     2.2,
+     "btl0"
+    ],
+    [
+     2.4,
+     "at00"
+    ],
+    [
+     5.2,
+     "at20"
+    ],
+    [
+     8.0,
+     "btl0"
+    ],
+    [
+     10.9,
+     "at10"
+    ],
+    [
+     13.6,
+     "btl0"
+    ],
+    [
+     13.9,
+     "at00"
+    ],
+    [
+     17.1,
+     "btl0"
+    ],
+    [
+     19.6,
+     "at20"
+    ],
+    [
+     22.4,
+     "btl0"
+    ],
+    [
+     22.7,
+     "at10"
+    ],
+    [
+     25.5,
+     "btl0"
+    ],
+    [
+     25.5,
+     "idl0"
+    ],
+    [
+     25.5,
+     "ded0"
+    ],
+    [
+     32.2,
+     "cor0"
+    ]
+   ]
+  }
+ }
+}
