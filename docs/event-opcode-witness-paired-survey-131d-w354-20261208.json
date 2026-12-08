@@ -1,0 +1,46 @@
+{
+  "schema": "kuluu.paired-observation/1",
+  "actor": "survey-131d-w354",
+  "date": "2026-12-08",
+  "label": "synthetic provider (not LSB-produced behaviour); reference-only, Kuluu side not modelled (kuluu-next-f6s0.67.20)",
+  "identity": {
+    "reference": "pin 4cb22de, baseline profile, game 30261102_0 (build/reference-november root)",
+    "kuluu": "not run",
+    "server": "local ephemeral slot 1; Shadecheck (reference, control port 54354)",
+    "tool": "scripts/reference_readback.py --event-ae (commit 216defd6f)"
+  },
+  "method": "Fresh login, one !zone Z then bare !cs EV per zone. reference_readback.py --event-ae sampled about every 0.4 s (0.3 s sleep plus readback) for 45 to 60 s per zone; Enter tapped every 2.5 s. Fields per slot: name_colour (+0x1D8), motion_tag (+0x168), field_20c (+0x20C), link_index (leader link). Scratch build/survey-131d-w354/ (not committed).",
+  "scenarios": [
+    {
+      "opcodes": "0xAE sub 1 (name colour)",
+      "zone_event": "237 event 923",
+      "reference": "110 samples in 45 s. Slots 185 to 189 and 196 loaded 1 to 3.4 s after the line; name_colour stays 23 for all slots. No change.",
+      "result": "unverified",
+      "note": "Sub 1 was not shown to fire with bare !cs, or it writes 23. Chat showed only 'Target out of range.' from the Enter taps, so the scene may not have run."
+    },
+    {
+      "opcodes": "0xAE subs 3, 4 (motion tag)",
+      "zone_event": "50 event 3112",
+      "reference": "Gessho and Nadeey dialogue ran. motion_tag stays mou4 on all slots including 327; kut4 never seen. Only slot-load rows changed (link_index null to -1 on slots 239 and 339 at load).",
+      "result": "unverified",
+      "note": "No sub 3/4 effect on any slot. The scene may not reach op 663/669 under bare !cs, or the target actor is not a loaded slot."
+    },
+    {
+      "opcodes": "0xAE subs 5, 6 (actor link set, clear)",
+      "zone_event": "284 event 7",
+      "reference": "Slot 32 link_index null to 15 at t=22.7 s and 15 to null at t=33.9 s, while the Andreine dialogue ran (last line 'Please give the princess my regards.'). Slot 15 unchanged. name_colour, motion_tag and field_20c never changed.",
+      "result": "observed",
+      "note": "First live readback of sub 5 set and sub 6 clear: follower slot 32 links to leader slot 15 for about 11 s. Matches the static inference in w353. No Kuluu counterpart (f6s0.67.20)."
+    },
+    {
+      "opcodes": "0xAE subs 7, 8 (+0x20C word)",
+      "zone_event": "290 event 100",
+      "reference": "60 s, 3 changes, all slot loads (slots 26 to 28). field_20c stays 0 on every slot.",
+      "result": "unverified",
+      "note": "Sub 7 and 8 did not fire or write 0."
+    }
+  ],
+  "rest_readback": "At rest in La Theine Plateau the tool returned 5 slots (599, 649, 659, 674 and own slot 1024) with name_colour 23, mou4, field_20c 0. All defaults. Offsets +0x1D8, +0x168, +0x20C and the link are therefore readable but only the link offset is proved to change.",
+  "fail_closed": "--game-build 30250900_0 gave 'no address table for reference 4cb22de game 30250900_0; known: 4cb22de/30261102_0'. A missing reference root gave a runtime.json error. Unit tests test_pin_mismatch_refused and test_signature_mismatch_refused pass; all 62 test_reference_readback tests pass with REFERENCE_UNPACKED_IMAGE set.",
+  "cleanup": "Reference stopped by PID (control command shutdown does not exist) and confirmed gone with ps. Local server slot 1 released. Leases released."
+}
