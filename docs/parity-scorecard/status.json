@@ -1180,6 +1180,16 @@
    "reason_class": "needs-fix",
    "reason": "Reference: after-spend inject changes Max HP to 4/60 NEXT 5 P and 46/1000 while the dialog (cost 4) stays open. Kuluu opens no window and ignores 0x08E.",
    "identity": "november"
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Trust Ascension type editor opened with no s2c 0x08F received sends c2s 0x0C6 (synthetic provider, not LSB-produced behaviour)",
+   "status": "missing",
+   "bead": "kuluu-next-f6s0.27.2.5.2",
+   "evidence": "survey-131d-w389 2026-12-08 local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour); reference pin 4cb22de1 baseline game 30261102_0 port 54389; Kuluu target/debug/kuluu HEAD 0c19475d2; level 99 WAR, key items 3361 and 3375, Mog House; artifacts/survey-131d-w389/tap1.json, m1_ref.png, m2_ref.png, s1_kuluu.png, k2_kuluu.png",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: Status > Trust Ascension > Tank with no 0x08F opens an empty type editor and sends exactly one 4-byte c2s 0x0C6 (hex c602ff00, header only) and no 0x0C5. Kuluu keeps the Trust Ascension row dim, Enter opens nothing and map_packet logs no opcode 197 or 198. Needs the window and the request."
   }
  ]
 }

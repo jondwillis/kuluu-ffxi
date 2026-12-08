@@ -534,7 +534,7 @@
    "owner_bead": "kuluu-next-f6s0.27.2.5",
    "priority": 3,
    "confidence": "exists",
-   "state": "open: filed survey-131d-w388 2026-12-08 by the discovery audit reconciliation (packet-handlers surface had no c2s 0x0C6 candidate); no scorecard row; the ak76 c2s capture of 0x0C6 was not obtained",
+   "state": "scored",
    "basis": "Static trace: opening a Trust Ascension type editor before any s2c 0x08F has arrived sends a 4-byte header-only c2s 0x0C6 through sender 0x100e5260 (send site 0x100e5269) that requests s2c 0x08F (docs/trust-ascension-research-20261202.md, proposed row 'Trust Ascension type editor sends c2s 0x0C6 when no 0x08F has arrived').",
    "existing_row": null,
    "reachability": "LSB upstream has only stubs: s2c 0x08F and c2s 0x0C5/0x0C6 'Trust equipment is not implemented'; no Faith Points, Celestite, Syndella or slot data.",
@@ -544,7 +544,9 @@
     "fixture_group": "retail-only-content",
     "provider": "packet-injection"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "status: Status > Trust Ascension type editor opened with no s2c 0x08F received sends c2s 0x0C6 (synthetic provider, not LSB-produced behaviour)"
+   ]
   }
  ]
 }
