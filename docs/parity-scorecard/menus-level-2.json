@@ -201,12 +201,11 @@
   {
    "family": "menus-level-2",
    "scenario": "Magic: spell list, help line, MP Cost and Next boxes, Options",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.83.5.1",
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
+   "evidence": "docs/retrial-menus-level-2-magic-mpcost-survey-131d-w449-20261208.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "List, help line and Options rows match. The MP Cost box reads 0 and Next 0:00 for every spell where the reference reads 8 for Cure and 135 for Cure V. Kuluu also shows own HP 9999 and MP 0 or 9999 on this fixture."
+   "reason": "Re-trial survey-131d-w449 on a clean fixture: MP Cost 8 for Cure and 135 for Cure V, Next 0:00, equal to the reference values of w439 and w446; the 9999 stats came from sv5 char_effects 42/43."
   },
   {
    "family": "menus-level-2",

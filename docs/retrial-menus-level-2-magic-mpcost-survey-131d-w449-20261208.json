@@ -1,0 +1,14 @@
+{
+ "bead": "kuluu-next-f6s0.83.5.1",
+ "actor": "survey-131d-w449",
+ "date": "2026-12-08",
+ "identity": {
+  "reference_pin": "4cb22de",
+  "game": "30261102_0",
+  "fixture": "jwref1102 Shadecheck vs jwnat1102 Shadenative, South Gustaberg, level 99, baseline minimal-ui"
+ },
+ "matched": [
+  "Magic list MP Cost box: Kuluu reads 8 for Cure (reference 8, same frame pair) and 135 for Cure V (reference 135 from w439); Next 0:00. Help line and Options box present on both sides."
+ ],
+ "note": "The jw reference character knows only Cure, so the Cure V reference value comes from the stored w439 observation of the same pin. Frames: build/survey-131d-w449/f (not committed)."
+}
