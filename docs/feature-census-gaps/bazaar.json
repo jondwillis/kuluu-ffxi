@@ -58,10 +58,14 @@
    "owner_bead": "kuluu-next-tbel",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: line paired 2026-12-08 survey-131d-w350 (different, needs-fix kuluu-next-tbel.19; row 'Bazaar: seller sees the other-buyer sale notice (s2c 0x109) in chat'). Unpaired: row lowers or is removed; neither list shows quantity, so stage a 1-unit ware and check the row disappears on both buyers.",
+   "state": "scored 2026-12-08 survey-131d-w352: line paired by w350 (needs-fix kuluu-next-tbel.19); row branch paired with a 1-unit ware and real purchases on both routes. Injected 0x109 alone removes no row on either client; a real last-unit sale closes the wares list to Check on both (matched). Reference prints a closed-midway line (mode 121) first, Kuluu does not (needs-fix kuluu-next-tbel.20).",
    "basis": "When a different player buys from the bazaar being browsed, the reference prints '<name> bought <item> x<n>.' and lowers the row count or removes the row. Packets: s2c 0x109.",
    "reachability": "Three characters: one seller with an open bazaar and two buyers browsing it.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "Bazaar: seller sees the other-buyer sale notice (s2c 0x109) in chat",
+    "Other buyer takes the last unit of a ware while this buyer views wares: the wares list closes and returns to Check",
+    "Other buyer takes the last unit: closed-midway notice before the sale line"
+   ],
    "related_rows": [
     "bazaar: Browse another player's Bazaar via Check > View Wares"
    ],

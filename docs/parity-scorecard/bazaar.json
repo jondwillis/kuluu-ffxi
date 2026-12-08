@@ -201,6 +201,23 @@
    "reason_class": "needs-fix",
    "evidence": "docs/trial-goldens/bazaar-other-buyer-0x109-w350.json; build/survey-131d-w350/cap/inj25",
    "reason": "Paired 2026-12-08 survey-131d-w350, three clients, local server seeded from trial. Reference: mode 138 'Wavebuyer bought a fire crystal.'; Kuluu: mode null 'Wavebuyer purchased 1x Fire Crystal.'. Text and chat mode differ; Kuluu wording is not the reference message string, so needs-fix."
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Other buyer takes the last unit of a ware while this buyer views wares: the wares list closes and returns to Check",
+   "status": "matched",
+   "bead": "kuluu-next-tbel.20",
+   "evidence": "docs/trial-goldens/bazaar-last-unit-other-buyer-w352.json; build/survey-131d-w352/cap/r2buy_kuluu.png, r3buy_ref.png",
+   "reason": "Paired 2026-12-08 survey-131d-w352 with a 1-unit ware and real purchases. Reference and Kuluu viewers both leave the wares list and return to the Check window. An injected 0x109 alone removes no row on either client."
+  },
+  {
+   "family": "bazaar",
+   "scenario": "Other buyer takes the last unit: closed-midway notice before the sale line",
+   "status": "different",
+   "bead": "kuluu-next-tbel.20",
+   "reason_class": "needs-fix",
+   "evidence": "docs/trial-goldens/bazaar-last-unit-other-buyer-w352.json; build/survey-131d-w352/cap/r2buy_kuluu.png, r3buy_ref.png",
+   "reason": "Reference viewer prints mode 121 \"Bazaark's bazaar was closed midway through your transaction.\" then mode 138 the sale line. Kuluu viewer prints only the sale line."
   }
  ]
 }
