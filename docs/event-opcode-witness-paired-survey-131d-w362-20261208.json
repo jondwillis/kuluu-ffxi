@@ -1,0 +1,24 @@
+{
+ "bead": "kuluu-next-f6s0.67.21",
+ "actor": "survey-131d-w362",
+ "date": "2026-12-08",
+ "setup": "ref pin 4cb22de1 baseline game 30261102_0; Kuluu main 1f6c6ceab baseline menus; local lock server slot 0 (--from trial); account pair jwref1102/jwnat1102 (Hume M, race 1); fresh login before each witness; MacBookPro",
+ "sub1": {
+  "route": "!zone 237, !cs 930 (no params)",
+  "readback": "reference_readback.py --event-ae",
+  "result": "slots 185/186/187 (0xb9/0xba/0xbb, Hume route) name_colour 23->0 at +2.4 s, +27 s, +49 s after the start (Enter taps advance pages). Slots 188/189 (0xbc/0xbd) stayed 23. Actors then undrawn at scene end, name_colour 0 persisted on the undrawn slots. Kuluu: not_modelled."
+ },
+ "subs3_4": {
+  "route": "!zone 54, !cs 13",
+  "result": "slot 638 (0x27e) motion_tag mou4 -> kut4 (+16 s) -> mou4 (+63 s) -> kut4 (+84 s) -> mou4 (+85 s); name_colour stayed 23. Kuluu: not_modelled."
+ },
+ "subs7_8": {
+  "route": "!zone 290, !cs 100",
+  "result": "slot 27 loaded at +4 s; field_20c 0 on slot 27 and own slot at every ~0.4 s poll for 75 s. Sub 8 clears sub 7 in the same VM tick, so the write is not frame-observable. Not scored."
+ },
+ "d8": {
+  "route": "!pos -44 8 94 244, !cs 10235, inputs (1,1024,1), (1024,1,1), (1,1,1024) via pair_drive chat N then Enter",
+  "result": "Prompt loop ran (menu passinpu -> rem4li2). Message echoed x=0 y=0 z=0 after every loop, so the inputs did not reach the setter operands through this route. Slot 260 stayed loaded (flags unchanged). Ref frames of the three visible NPCs differed from the start frame by under 120 px each (noise). The Kuluu entity list holds an actor with model 2477 at (-46.63, 96.34) that the reference entity list lacks. Inconclusive: stays unpaired.",
+  "frames": "build/survey-131d-w362/f (untracked)"
+ }
+}

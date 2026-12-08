@@ -3323,6 +3323,26 @@
    "reason_class": "needs-fix",
    "reason": "Reference actor 32 reads link_index 15 from +21 s to +31 s of the scene, then null. Kuluu does not model the link (reference-only observation).",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.20",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "scenario": "Event actor name colour set (event opcode 0xAE sub 1): Metalworks event 930",
+   "evidence": "docs/event-opcode-witness-paired-survey-131d-w362-20261208.json; ref pin 4cb22de1 baseline; Kuluu main 1f6c6ceab baseline menus; local lock server slot 0 (synthetic provider, not LSB-produced behaviour); survey-131d-w362 2026-12-08",
+   "reason": "Reference actors 185, 186 and 187 read name_colour 23 then 0 at +2 s, +27 s and +49 s of the scene. Kuluu does not model the name colour (reference-only observation)."
+  },
+  {
+   "family": "npc",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.20",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "scenario": "Event actor motion tag set (event opcode 0xAE subs 3 and 4): Arrapago Reef event 13",
+   "evidence": "docs/event-opcode-witness-paired-survey-131d-w362-20261208.json; ref pin 4cb22de1 baseline; Kuluu main 1f6c6ceab baseline menus; local lock server slot 0 (synthetic provider, not LSB-produced behaviour); survey-131d-w362 2026-12-08",
+   "reason": "Reference actor 638 reads motion_tag mou4, kut4 at +16 s, mou4 at +63 s, kut4 at +84 s, mou4 at +85 s. Kuluu does not model the motion tag (reference-only observation)."
   }
  ]
 }
