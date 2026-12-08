@@ -509,6 +509,16 @@
    "reason_class": "needs-fix",
    "reason": "Reference prints no buy line before the new-area line (two runs); Kuluu prints one. Packet order of 0x04C against zone-out not captured, so timing may contribute.",
    "identity": "november"
+  },
+  {
+   "family": "auction",
+   "scenario": "Auction Bid category lists: frame title for the Scrolls and Others categories",
+   "status": "different",
+   "bead": "kuluu-next-56mk.12",
+   "evidence": "docs/static-alias-reaudit-b2-survey-8d0c-w64-20261208.json; reference 4cb22de, game 30261102_0, Kuluu target/debug build 2026-12-08, sv7 pair; build/survey-8d0c-w64/shots/ad_2_*.png, ad_8_*.png (aucweapo, aucarmor, aucitem bucket)",
+   "reason_class": "needs-fix",
+   "reason": "Rows, order and help text match. Reference titles the lists 'Magic Scrolls' and 'Misc.'; Kuluu titles them 'Scrolls' and 'Others'. Weapons, Armor, Materials and Food titles match.",
+   "identity": "november"
   }
  ]
 }

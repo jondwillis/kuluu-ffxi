@@ -1,0 +1,372 @@
+{
+ "bead": "kuluu-next-f6s0.85",
+ "worker": "survey-8d0c-w64",
+ "date": "2026-12-08",
+ "bucket_index": 2,
+ "plan": "docs/static-alias-reaudit-plan-survey-8d0c-20261208.json",
+ "setup": {
+  "reference": "reference/xi-on-anything pin 4cb22de baseline, game 30261102_0, port 54364 (launched with --reference-root reference/xi-on-anything because build/reference-november is absent on this host), char Surveysevr (id 22, SCH/WHM 99)",
+  "kuluu": "target/debug/kuluu (built 2026-12-08 09:56), char Surveysevn (id 23, SCH/WHM 99)",
+  "accounts": "sv7ref1114 / sv7nat1114 (leased pair; the pair pool first returned cleanup1022/launchb27231, level-1 chars, released unused)",
+  "fixture_changes": [
+   "chars 22 and 23: UPDATE chars moghouse=<charid>, pos_zone=230, pos 0,0,0 while logged out for the Mog House trials; GM !pos/!zone moves; ref Party > Play Solo flag toggled twice; two-member party formed and left by logout. No job or GM-level change.",
+   "Restored by UPDATE and verified by SELECT: char 22 zone 234 pos 117,0.994,-77 rot 0 moghouse 0; char 23 zone 100 pos -319.455,-40,160.056 rot 239 moghouse 0. Prior dump: build/survey-8d0c-w64/prior.sql (untracked)."
+  ],
+  "methods": "Main menu key is '-' on both sides (Enter opens the chat command menu in Kuluu and interacts with a target in the reference). Reference row readback numbers differ from Kuluu's, so reference cursor moves use down-press counts. AH counters ids 17739865-69 in Bastok Markets (!gotoid), vendor Olwyn index 29; reference_target.py --index; Kuluu agent action talk. Peer trade: reference Enter-menu Trade on the Kuluu PC; Kuluu Tab, '-', Down, Enter (docs/trial-server-gm-notes.md). Scratch scripts: build/survey-8d0c-w64/ (untracked)."
+ },
+ "results": [
+  {
+   "alias": "statcom",
+   "result": "pass",
+   "observation": "Status root list: 12 rows, same order, Master Levels dim, Trust Ascension last, sidebar block same lines in both; help bar differs in text only",
+   "ref": null
+  },
+  {
+   "alias": "persona",
+   "result": "pass",
+   "observation": "Status sidebar block (HP/MP/TP, eight stats, Level/EXP/NEXT Level) same rows in both",
+   "ref": null
+  },
+  {
+   "alias": "profile",
+   "result": "repro",
+   "observation": "Ref Profile page: Nation, Race, Home Point, Rank + Rank Points bar, Mastery Rank, Mentor, Monstrosity block (Gladiator Rank, Prestige); title in help bar. Kuluu: Nation and Rank only.",
+   "ref": "kuluu-next-6cdn"
+  },
+  {
+   "alias": "joblevel",
+   "result": "pass",
+   "observation": "Job Levels page: two-column grid, 13 jobs incl Scholar highlighted, same order and levels in both",
+   "ref": null
+  },
+  {
+   "alias": "masterle",
+   "result": "pass",
+   "observation": "Master Levels row dim in both with Enter doing nothing (cursor skips it in the reference)",
+   "ref": null
+  },
+  {
+   "alias": "btlskill",
+   "result": "pass",
+   "observation": "Combat Skills page rows (Dagger, Staff, Evasion, Parrying | Club, Throwing, Shield) and values match in both; capped-value colour is the recorded needs-fix",
+   "ref": "kuluu-next-ucg3.16"
+  },
+  {
+   "alias": "trdskill",
+   "result": "pass",
+   "observation": "Craft Skills page: 9 crafts Fishing..Synergy, Amateur (0) columns, same in both",
+   "ref": null
+  },
+  {
+   "alias": "tskill2",
+   "result": "pass",
+   "observation": "Craft Skills page same as trdskill; the synthesis skill readout itself not opened",
+   "ref": null
+  },
+  {
+   "alias": "ut_menu",
+   "result": "pass",
+   "observation": "Status > Unity: Unity Info, Ranking Info, Unity Lists in both",
+   "ref": null
+  },
+  {
+   "alias": "ut_point",
+   "result": "fail",
+   "observation": "Unity Information window: same rows; Kuluu shows 'No Unity' where ref shows 'None', omits '--' on Ranking and Partial Ranking Results, cursor starts on Inactive vs Active in ref",
+   "ref": "new row 'Status > Unity > Unity Info window: placeholders and initial cursor' (kuluu-next-0a68)"
+  },
+  {
+   "alias": "merit1",
+   "result": "repro",
+   "observation": "Status > Merit Points: ref row enabled and opens Categories / Mode Switch with Limit and Merit Points panel; Kuluu row dim, Enter nothing",
+   "ref": "kuluu-next-f6s0.23.1"
+  },
+  {
+   "alias": "merit2",
+   "result": "repro",
+   "observation": "same Merit Points window family as merit1; the Kuluu Status row is dim and opens nothing, so no sub-window is reachable",
+   "ref": "kuluu-next-f6s0.23.1"
+  },
+  {
+   "alias": "merit3",
+   "result": "repro",
+   "observation": "same Merit Points window family as merit1; the Kuluu Status row is dim and opens nothing, so no sub-window is reachable",
+   "ref": "kuluu-next-f6s0.23.1"
+  },
+  {
+   "alias": "levmerit",
+   "result": "repro",
+   "observation": "same Merit Points window family as merit1; the Kuluu Status row is dim and opens nothing, so no sub-window is reachable",
+   "ref": "kuluu-next-f6s0.23.1"
+  },
+  {
+   "alias": "meritinf",
+   "result": "repro",
+   "observation": "same Merit Points window family as merit1; the Kuluu Status row is dim and opens nothing, so no sub-window is reachable",
+   "ref": "kuluu-next-f6s0.23.1"
+  },
+  {
+   "alias": "merityn",
+   "result": "repro",
+   "observation": "same Merit Points window family as merit1; the Kuluu Status row is dim and opens nothing, so no sub-window is reachable",
+   "ref": "kuluu-next-f6s0.23.1"
+  },
+  {
+   "alias": "merit2ca",
+   "result": "repro",
+   "observation": "same Merit Points window family as merit1; the Kuluu Status row is dim and opens nothing, so no sub-window is reachable",
+   "ref": "kuluu-next-f6s0.23.1"
+  },
+  {
+   "alias": "titlewin",
+   "result": "pass",
+   "observation": "F opens Log Window title bar and help 'Press the confirm button to display full-screen log window.' in both",
+   "ref": null
+  },
+  {
+   "alias": "logwin2",
+   "result": "pass",
+   "observation": "Enter opens full-screen log with tab strip Window 1, Say, Tell, Party, Linkshell, Linkshell 2, Assist E, Assist J, Unity, Shout in both; Kuluu additionally highlights a selected line",
+   "ref": null
+  },
+  {
+   "alias": "textcol2",
+   "result": "pass",
+   "observation": "Font Colors page opens with Chat, For Self, For Others, System, Default in both; colour editor sub-page not opened",
+   "ref": null
+  },
+  {
+   "alias": "textcol3",
+   "result": "pass",
+   "observation": "same as textcol2 (list level only)",
+   "ref": null
+  },
+  {
+   "alias": "conf11s",
+   "result": "pass",
+   "observation": "Config > Log: Window 1, Window 2, Default rows and help text same in both; routing lists not opened (recorded different row stands)",
+   "ref": null
+  },
+  {
+   "alias": "keyselec",
+   "result": "pass",
+   "observation": "Config > Misc. 2 > Key Assignment > Movement opens the Keyboard assign list (Move Up .. Zoom Out, key letters in brackets) in both; Misc.2 field rows same",
+   "ref": null
+  },
+  {
+   "alias": "keylayou",
+   "result": "pass",
+   "observation": "same observation as keyselec",
+   "ref": null
+  },
+  {
+   "alias": "feppalle",
+   "result": "repro",
+   "observation": "Tab in the chat line: reference opens the auto-translate phrase picker (fep: [Greetings], [Questions], [Answers], [Check], [Tactics], [Controller], [Keyboard] ... 44 groups) above the chat line; Kuluu Tab does nothing (chat line stays '/s ')",
+   "ref": "chat: Auto-translate: Tab in the chat line opens the phrase picker (missing)"
+  },
+  {
+   "alias": "keypad2",
+   "result": "repro",
+   "observation": "Tab in the chat line: reference opens the auto-translate phrase picker (fep: [Greetings], [Questions], [Answers], [Check], [Tactics], [Controller], [Keyboard] ... 44 groups) above the chat line; Kuluu Tab does nothing (chat line stays '/s ')",
+   "ref": "chat: Auto-translate: Tab in the chat line opens the phrase picker (missing)"
+  },
+  {
+   "alias": "keypad3",
+   "result": "repro",
+   "observation": "Tab in the chat line: reference opens the auto-translate phrase picker (fep: [Greetings], [Questions], [Answers], [Check], [Tactics], [Controller], [Keyboard] ... 44 groups) above the chat line; Kuluu Tab does nothing (chat line stays '/s ')",
+   "ref": "chat: Auto-translate: Tab in the chat line opens the phrase picker (missing)"
+  },
+  {
+   "alias": "keypadus",
+   "result": "repro",
+   "observation": "Tab in the chat line: reference opens the auto-translate phrase picker (fep: [Greetings], [Questions], [Answers], [Check], [Tactics], [Controller], [Keyboard] ... 44 groups) above the chat line; Kuluu Tab does nothing (chat line stays '/s ')",
+   "ref": "chat: Auto-translate: Tab in the chat line opens the phrase picker (missing)"
+  },
+  {
+   "alias": "auc2",
+   "result": "fail",
+   "observation": "Auction Bid at Bastok Markets counter: category list (9 rows), Weapons/Armor/Scrolls/Materials/Food/Others type lists, Medicines/Furnishings/Crystals item lists with detail card, item menu Price History/Bid/Sort and 'No applicable entries.' history all same rows and order in both; only titles differ | Scrolls and Others lists carry titles 'Scrolls' and 'Others' in Kuluu against 'Magic Scrolls' and 'Misc.' in the reference; contradicts the matched row 'Auction side menu frame titles'. New row filed (kuluu-next-56mk.12).",
+   "ref": "auction: Auction Bid: category list; new row 'Auction Bid category lists: frame title for the Scrolls and Others categories' (kuluu-next-56mk.12)"
+  },
+  {
+   "alias": "aucweapo",
+   "result": "pass",
+   "observation": "Auction Bid at Bastok Markets counter: category list (9 rows), Weapons/Armor/Scrolls/Materials/Food/Others type lists, Medicines/Furnishings/Crystals item lists with detail card, item menu Price History/Bid/Sort and 'No applicable entries.' history all same rows and order in both; only titles differ",
+   "ref": "auction: Auction Bid: nine categories and Weapons type list"
+  },
+  {
+   "alias": "aucarmor",
+   "result": "pass",
+   "observation": "Auction Bid at Bastok Markets counter: category list (9 rows), Weapons/Armor/Scrolls/Materials/Food/Others type lists, Medicines/Furnishings/Crystals item lists with detail card, item menu Price History/Bid/Sort and 'No applicable entries.' history all same rows and order in both; only titles differ",
+   "ref": "auction: Auction Bid: nine categories and Weapons type list"
+  },
+  {
+   "alias": "aucitem",
+   "result": "pass",
+   "observation": "Auction Bid at Bastok Markets counter: category list (9 rows), Weapons/Armor/Scrolls/Materials/Food/Others type lists, Medicines/Furnishings/Crystals item lists with detail card, item menu Price History/Bid/Sort and 'No applicable entries.' history all same rows and order in both; only titles differ",
+   "ref": "auction: Auction Bid: nine categories and Weapons type list"
+  },
+  {
+   "alias": "auclist",
+   "result": "pass",
+   "observation": "Auction Bid at Bastok Markets counter: category list (9 rows), Weapons/Armor/Scrolls/Materials/Food/Others type lists, Medicines/Furnishings/Crystals item lists with detail card, item menu Price History/Bid/Sort and 'No applicable entries.' history all same rows and order in both; only titles differ",
+   "ref": "auction: Auction Bid: nine categories and Weapons type list"
+  },
+  {
+   "alias": "auchisto",
+   "result": "pass",
+   "observation": "Auction Bid at Bastok Markets counter: category list (9 rows), Weapons/Armor/Scrolls/Materials/Food/Others type lists, Medicines/Furnishings/Crystals item lists with detail card, item menu Price History/Bid/Sort and 'No applicable entries.' history all same rows and order in both; only titles differ",
+   "ref": "auction: Auction Bid: nine categories and Weapons type list"
+  },
+  {
+   "alias": "auc3",
+   "result": "pass",
+   "observation": "Auction Bid at Bastok Markets counter: category list (9 rows), Weapons/Armor/Scrolls/Materials/Food/Others type lists, Medicines/Furnishings/Crystals item lists with detail card, item menu Price History/Bid/Sort and 'No applicable entries.' history all same rows and order in both; only titles differ",
+   "ref": "auction: Auction Bid: nine categories and Weapons type list"
+  },
+  {
+   "alias": "aucmater",
+   "result": "pass",
+   "observation": "Materials sub-category list (Smithing .. Alchemy 2) same in both; item lists not opened",
+   "ref": "auction: Auction Bid: nine categories and Weapons type list"
+  },
+  {
+   "alias": "aucammo",
+   "result": "pass",
+   "observation": "Weapons > Ammo&Misc type row present in both; its item list not opened. Other Bid lists same as auc2 (rows, order).",
+   "ref": "auction: Auction Bid: nine categories and Weapons type list"
+  },
+  {
+   "alias": "aucfood",
+   "result": "pass",
+   "observation": "Food sub-category list (Meals, Ingredients, Fish) same in both; item lists not opened",
+   "ref": "auction: Auction Bid: nine categories and Weapons type list"
+  },
+  {
+   "alias": "aucmeals",
+   "result": "pass",
+   "observation": "Food sub-category list (Meals, Ingredients, Fish) same in both; item lists not opened",
+   "ref": "auction: Auction Bid: nine categories and Weapons type list"
+  },
+  {
+   "alias": "auc4",
+   "result": "pass",
+   "observation": "Auction Sell item list and Sales Status ('You have no items up for auction.') open with same layout in both; Kuluu Sales Status detail card reads 'Select an item.' where the reference card is blank; Sell rows differ only by inventory",
+   "ref": "auction: Auction Sales Status: listed rows and price"
+  },
+  {
+   "alias": "shopbuy",
+   "result": "pass",
+   "observation": "Vendor Olwyn (Bastok Markets): Buy/Sell menu, greeting line, Buy list (Eye Drops 2,698 G, Antidote 328 G), Current Gil box and description card same rows/layout in both",
+   "ref": "vendor: Vendor Buy list: item names and prices"
+  },
+  {
+   "alias": "shopsell",
+   "result": "repro",
+   "observation": "Sell list: reference lists only sellable stacks with unsellable rows dim; Kuluu lists the equipped-gear stacks too with dim rows and shows the item card as a stat block. Inventories differ, so the recorded 'Vendor Sell list: rows shown and dim rows' row is the match",
+   "ref": "kuluu-next-5s9k"
+  },
+  {
+   "alias": "money",
+   "result": "pass",
+   "observation": "Current Gil box present under the panes in both; gil entry prompt not opened",
+   "ref": null
+  },
+  {
+   "alias": "trade",
+   "result": "pass",
+   "observation": "Peer trade window (Commands > Trade on both, per docs/trial-server-gm-notes.md): own 8-slot pane with OK/Cancel, partner pane, item list and Current Gil box in the same arrangement in both; item rows differ by inventory",
+   "ref": "trade: Trade window layout"
+  },
+  {
+   "alias": "gift",
+   "result": "pass",
+   "observation": "same window as trade (own and partner panes)",
+   "ref": null
+  },
+  {
+   "alias": "moneyctr",
+   "result": "pass",
+   "observation": "same as money (Current Gil box layout only)",
+   "ref": null
+  },
+  {
+   "alias": "roomlist",
+   "result": "repro",
+   "observation": "Mog House main menu: reference draws a bottom-left list (Storage, Delivery Box, Change Jobs, Gardening, Layout, Open Mog, Remodel) with the help bar 'Check all items in your Mog Safe and other storage systems.'; Kuluu draws a centred 'Moogle / Mog Menu' dialog with the same 7 rows in the same order and no help text",
+   "ref": "kuluu-next-smjg.12"
+  },
+  {
+   "alias": "jobchang",
+   "result": "repro",
+   "observation": "Change Jobs chooser: reference bottom-left Main Job / Support Job list with Moogle line 'Chaaange...job! Kupopopooo!'; Kuluu centred Moogle dialog Main Job / Support Job / Cancel with the line 'Change Jobs' and no Moogle line",
+   "ref": "kuluu-next-f6s0.24.2"
+  },
+  {
+   "alias": "jobcselu",
+   "result": "repro",
+   "observation": "Main job grid: reference two-column grid with level column and ??? cells and help 'Select the job you want to change to.'; Kuluu centred single-column list with '(main)'/'(support)' annotations and Cancel",
+   "ref": "kuluu-next-f6s0.24.2"
+  },
+  {
+   "alias": "rmpost",
+   "result": "repro",
+   "observation": "Delivery Box chooser: reference bottom-left Receive/Send list with help 'Receive items.'; Kuluu centred Moogle dialog 'Use the delivery system.' with Receive, Send, Cancel (recorded needs-fix row)",
+   "ref": "kuluu-next-smjg.3"
+  },
+  {
+   "alias": "post2",
+   "result": "pass",
+   "observation": "Delivery Box Receive window: 8-slot grid, Take/Drop/Return buttons, item list, Current Gil box and help 'Select an item from the delivery box.' same layout in both",
+   "ref": "mog-house: Delivery Box Receive window layout"
+  },
+  {
+   "alias": "loot",
+   "result": "unreachable",
+   "observation": "Two-member party formed (ref /pcmd add via slash_line, Kuluu /join), then !exec player:addTreasure(4096) from each side raised no treasure pool on either client (no window, no chat line). Route: kill a mob in the party, or retry the GM award while both stand in a field zone",
+   "ref": "combat: Treasure pool lot and pass in a party"
+  },
+  {
+   "alias": "lootope",
+   "result": "unreachable",
+   "observation": "Two-member party formed (ref /pcmd add via slash_line, Kuluu /join), then !exec player:addTreasure(4096) from each side raised no treasure pool on either client (no window, no chat line). Route: kill a mob in the party, or retry the GM award while both stand in a field zone",
+   "ref": "combat: Treasure pool lot and pass in a party"
+  },
+  {
+   "alias": "lnowin",
+   "result": "unreachable",
+   "observation": "Two-member party formed (ref /pcmd add via slash_line, Kuluu /join), then !exec player:addTreasure(4096) from each side raised no treasure pool on either client (no window, no chat line). Route: kill a mob in the party, or retry the GM award while both stand in a field zone",
+   "ref": "combat: Treasure pool lot and pass in a party"
+  }
+ ],
+ "summary": {
+  "aliases_in_bucket": 63,
+  "done": 53,
+  "extra_incidental": [
+   "roomlist"
+  ],
+  "pass": 32,
+  "repro_recorded_needs_fix": 16,
+  "fail_new_row": 2,
+  "unreachable": 3,
+  "new_rows": [
+   "auction: Auction Bid category lists: frame title for the Scrolls and Others categories (kuluu-next-56mk.12, new)",
+   "status: Status > Unity > Unity Info window: placeholders and initial cursor (kuluu-next-0a68, reused)"
+  ],
+  "stale_row_note": "status: Unity submenu and points box is recorded missing, but Kuluu now shows Unity Info, Ranking Info and Unity Lists; the row needs a re-trial."
+ },
+ "not_yet_run": {
+  "guildsho": "guild shop: talk to a guild NPC (Teerth, Bastok Markets, index 12 of zone 235) for Buy/Sell with rank column",
+  "titlehan": "Title changer NPC Moozo-Koozo (Windurst); needs !addtitle 5 on both chars",
+  "statpup": "needs PUP main: !changejob PUP 99 on both chars (record prior job first), then Equipment > Automaton",
+  "levelsyn": "Party > Level Sync as leader; a party of two forms with /pcmd add (slash_line) and /join; the leader menu is the reference char",
+  "raid1": "alliance of at least 4 chars; only two leased",
+  "raid2": "same as raid1",
+  "inspect": "w58 inconclusive; both PCs are visible to each other in the reference when co-located: retry Check via the Enter menu Check row on the Kuluu PC",
+  "comgenre": "Search > Edit Comment (Communication menu) and Bazaar Edit Comment",
+  "cmbhwin": "Synthesis > History",
+  "acoption": "/sea all then select the self result in Search Results",
+  "loot, lootope, lnowin": "recorded unreachable: retry by killing a mob in the party"
+ }
+}
