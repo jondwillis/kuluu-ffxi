@@ -4017,20 +4017,19 @@
    "owner_bead": "kuluu-next-f6s0.66",
    "priority": 3,
    "confidence": "exists",
-   "state": "open",
-   "basis": "The reference handles s2c 0x054, 0x064 and 0x10F, and LSB never names them. A static read finds no reader or caller that gives a visible effect, so packet-handlers.json excludes them at medium confidence. Packets: s2c 0x054, s2c 0x064, s2c 0x10F.",
+   "state": "scored 2026-12-08",
+   "basis": "The reference handles s2c 0x054, 0x064 and 0x10F, and LSB never names them. Paired trial 2026-12-08 (synthetic provider): 0x054 and 0x10F change nothing visible in either client; 0x064 ends the reference process with a memory fault (twice) while Kuluu ignores it. Packets: s2c 0x054, s2c 0x064, s2c 0x10F.",
    "reachability": "Synthetic-provider recipe (!inject) in any zone while idle; no LSB trigger.",
    "scorecard_rows": [
-    "world-render: Unsent s2c 0x054, 0x064 and 0x10F (synthetic provider) change nothing visible in the reference"
+    "world-render: Unsent s2c 0x054 and 0x10F injected while idle (synthetic provider, not LSB-produced behaviour): no visible change and no crash",
+    "world-render: Unsent s2c 0x064 injected while idle (synthetic provider, not LSB-produced behaviour): the reference process ends with a memory fault, Kuluu ignores the packet"
    ],
    "related_rows": [],
-   "evidence": "docs/census/packet-handlers.json",
+   "evidence": "docs/unsent-s2c-0x054-0x064-0x10f-paired-observations-20261208.json; docs/census/packet-handlers.json",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider"
-   },
-   "needs": "kuluu-next-f6s0.66.7",
-   "blocker_note": "Recipes for the three unsent ids do not exist yet; Bead kuluu-next-f6s0.66.7 adds them and runs the paired trial."
+   }
   },
   {
    "family": "world-render",
