@@ -3260,6 +3260,26 @@
    "reason_class": null,
    "reason": "Paired 2026-12-08 (survey-131d-w402, local slot 0): with Max 15, Min 3 and Reactive OFF the reference Window 2 box held 0.34 of screen height and Kuluu held 0.337 after 20 s idle. Reactive ON remains a separate needs-fix row.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.23.2",
+   "reason_class": "needs-fix",
+   "status": "different",
+   "evidence": "docs/area-cursor-target-expressions-paired-observations-20261208.json (survey-131d-w415, pin 4cb22de, game 30261102_0 baseline, local server slot 0, 2026-12-08)",
+   "scenario": "Config > Misc. 3: Target Expressions ON pulses actors inside the area spell cursor radius; OFF leaves them unchanged",
+   "reason": "Reference model brightness oscillates with Target Expressions ON (self red mean 61 to 84, other PC 101 to 122) and is flat OFF (sd 0.7 and 1.8). Kuluu opens the cursor but shows no oscillation in either state."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.23.2",
+   "reason_class": "needs-fix",
+   "status": "different",
+   "evidence": "docs/area-cursor-target-expressions-paired-observations-20261208.json (survey-131d-w415, pin 4cb22de, game 30261102_0 baseline, local server slot 0, 2026-12-08)",
+   "scenario": "Area spell cursor draws a blue ground ring at the spell radius around the sub-target (Curaga <stpc>)",
+   "reason": "Reference draws the ring in both Target Expressions states. Kuluu draws no ring."
   }
  ]
 }

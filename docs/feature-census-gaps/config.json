@@ -2416,14 +2416,18 @@
    "existing_row": null,
    "residual_of": "config: Config > Misc. 3: Target Expressions ON/OFF changes target marker presentation",
    "reachability": "Client-local. Static triage survey-e1c4-xb (pin 4cb22de, game 30261102_0): with option 0x99 bit 7 clear (ON) the area cursor pulses every actor within the spell radius (cap 40) and 8 vertically; OFF stops it. Needs an area spell on a job with one (for example Diaga or Curaga on WHM) and a group of actors.",
-   "state": "open: census audit survey-131d-w413 2026-12-08 filed this branch; no client has observed the area cursor under either setting.",
+   "state": "scored",
    "evidence": "Parent gap state and static_triage_2026_12_01 history field; kuluu-next-vxne.23.",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes: any group of mobs or party members",
     "staging": "Target Expressions ON, then OFF; select an area spell, hold the area cursor over a group with one actor beyond the radius; same camera in both clients."
-   }
+   },
+   "scorecard_rows": [
+    "config: Config > Misc. 3: Target Expressions ON pulses actors inside the area spell cursor radius; OFF leaves them unchanged",
+    "config: Area spell cursor draws a blue ground ring at the spell radius around the sub-target (Curaga <stpc>)"
+   ]
   },
   {
    "family": "config",

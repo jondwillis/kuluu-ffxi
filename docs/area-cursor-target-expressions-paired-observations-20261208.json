@@ -1,0 +1,23 @@
+{
+ "title": "Config Target Expressions ON/OFF on the area spell cursor, paired (survey-131d-w415)",
+ "date": "2026-12-08",
+ "identities": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, 1280x720, build/reference-november",
+  "kuluu": "target/debug/kuluu from run-client.py --menu-profile baseline --fps-cap 30, 2560x1440 captures",
+  "server": "local synthetic slot 0 (copy of xi-trial), accounts sv5ref1114 (Surveyfivr, reference) and sv5nat1114 (Surveyfivn, Kuluu)"
+ },
+ "fixture": "West Ronfaure at x -297 / -293, z -242, both characters WHM 99 (!changejob 3 99, !addallspells, !restoremp); each client sees the other PC 4 yalms away and a Wild Sheep about 4 yalms away; other mobs 14 yalms or more away. Cursor opened by chat line /ma \"Curaga\" <stpc> and held 2.5 s; /targetcharaeffect on|off set first.",
+ "method": "Mean red channel of a model crop per capture (24 captures per side and state, about 0.17 s ref, 0.37 s Kuluu); frames under build/survey-131d-w415/f (not committed).",
+ "results": {
+  "reference_ON_self": {"min": 61.0, "max": 83.7, "sd": 6.96},
+  "reference_OFF_self": {"min": 66.3, "max": 68.8, "sd": 0.69, "note": "slow monotone drift only"},
+  "reference_ON_otherPC": {"min": 101.5, "max": 121.9, "sd": 5.25},
+  "reference_OFF_otherPC": {"min": 107.1, "max": 113.9, "sd": 1.79},
+  "kuluu_ON_self": {"min": 73.1, "max": 109.4, "sd": 7.01, "note": "first sample an outlier; samples 2 to 24 drift 73.6 to 76.3, no oscillation"},
+  "kuluu_OFF_self": {"min": 81.0, "max": 86.6, "sd": 1.82, "note": "slow monotone drift only"},
+  "ring": "Reference draws a blue ground ring in both states (frames on_cursor_ref, off_cursor_ref). Kuluu draws none (on_cursor_kuluu)."
+ },
+ "state": "Kuluu input_mode became sub_target on the cursor; Kuluu config.target_expressions read 1 ON and 0 OFF after the toggles. Reference config read is unchecked, so the golden step was not recorded.",
+ "not_observed": ["actor outside the radius under ON (none was visible in the reference frame)", "area cursor on a hostile target such as Banishga <stnpc>", "ring colour and radius scale numerically"],
+ "bead": "kuluu-next-vxne.23.2"
+}
