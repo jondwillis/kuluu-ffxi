@@ -114,7 +114,7 @@
    "bead": null,
    "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
    "identity": "november",
-   "reason": "Kuluu lists an extra Graphics row after Advanced; the reference has Advanced from the port addon. Kuluu port addition."
+   "reason": "Rows 1 to 14 and help text match. Kuluu's extra Graphics row after Advanced is tracked in its own row (kuluu-next-vxne.58)."
   },
   {
    "family": "config",
@@ -3311,6 +3311,16 @@
    "evidence": "docs/area-cursor-hostile-radius-paired-observations-20261208.json (survey-131d-w435, pin 4cb22de, game 30261102_0 baseline, local server slot 0, 2026-12-08)",
    "scenario": "Area spell cursor ring radius on a hostile sub-target (Banishga <stnpc>) is about 9 yalms and the disc grows to the ring",
    "reason": "Reference ring radius lies between 8 and 10.5 yalms (a player 8.0 away is inside, 9.0 on the line, 10.5 outside) and the disc grows to the ring in about 1 s. Kuluu draws no ring or disc at any distance."
+  },
+  {
+   "family": "config",
+   "scenario": "Config category list: Kuluu baseline profile lists an extra Graphics row below Advanced (15 rows against 14)",
+   "status": "different",
+   "bead": "kuluu-next-vxne.58",
+   "evidence": "docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json; build/survey-8d0c-w66/shots/; reference 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08; chars Trialmr (ref) and Trialmk (Kuluu) on xi-trial, survey-8d0c-w66 (cfg_ref.png, cfg_kuluu.png)",
+   "reason_class": "needs-fix",
+   "reason": "Reference lists Gameplay, Chat Filters, Font Colors, Windows, Log, Misc., Misc. 2, Misc. 3, Misc. 4, Effects, Mouse/Cam., Global, Gamepad, Advanced (14 rows). Kuluu adds Graphics after Advanced. The page has no reference counterpart, so the baseline profile must not show it.",
+   "identity": "november"
   }
  ]
 }

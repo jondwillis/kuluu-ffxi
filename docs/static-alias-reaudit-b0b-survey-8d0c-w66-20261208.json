@@ -1,0 +1,227 @@
+{
+ "bead": "kuluu-next-f6s0.85",
+ "worker": "survey-8d0c-w66",
+ "bucket": "0 (second part)",
+ "date": "2026-12-08",
+ "account_pair": "tp13ref1206/tp13nat1206 (chars Trialmr id 64 reference, Trialmk id 65 Kuluu)",
+ "setup": "reference/xi-on-anything pin 4cb22de baseline, game 30261102_0, port 54366; Kuluu target/debug/kuluu; shared xi-trial; both chars WHM 99 in Bastok Mines (item and menu work), then staged into their own Mog House.",
+ "done": [
+  {
+   "alias": "mcr2pall",
+   "result": "pass",
+   "note": "Held Alt bar paired by w65 (same slot names Yes, No, Wave... and Alt1..Alt0 labels, title and placement); no new observation needed."
+  },
+  {
+   "alias": "item6inf",
+   "result": "pass",
+   "note": "paired Menu > Items card after !additem; Morrigan's coronal (6 lines after the name, no item level): rows, order, wrap and placement match."
+  },
+  {
+   "alias": "item7inf",
+   "result": "pass",
+   "note": "paired Menu > Items card after !additem; Carnwenhan 75 (7 lines): rows and order match, card placement within tolerance."
+  },
+  {
+   "alias": "item8inf",
+   "result": "pass",
+   "note": "paired Menu > Items card after !additem; Adamas (8 lines): rows, order and placement match."
+  },
+  {
+   "alias": "item9inf",
+   "result": "repro",
+   "note": "No 9-line card without an item-level row was found among 30 items. Inyanga dastanas (9 lines plus <Item Level:119>) lacks the item-level row in Kuluu. Reproduces menus-level-2: Items: armor card with a long description (kuluu-next-ucg3.17)."
+  },
+  {
+   "alias": "item10in",
+   "result": "repro",
+   "note": "Mpaca's cap (10 lines plus item level and page arrow) in w65 and Mochizuki tekko here: Kuluu drops the <Item Level:N> row. Reproduces kuluu-next-ucg3.17 row."
+  },
+  {
+   "alias": "item11in",
+   "result": "repro",
+   "note": "Assimilator's bazubands +4 (11 lines, item level and arrow in the reference): Kuluu has no item-level row or arrow and wraps the Set line to a 12th row. Reproduces kuluu-next-ucg3.17 row."
+  },
+  {
+   "alias": "item12in",
+   "result": "unreachable",
+   "note": "No 12-line card among 30 tested items (ids 10000-27000 sampled). Route: find an item with more than 11 description lines, then !additem and Menu > Items."
+  },
+  {
+   "alias": "itemx6in",
+   "result": "repro",
+   "note": "Magorokuhocho and Lorg Mor (6 lines plus <Item Level:109/119>): Kuluu has no item-level row. Reproduces kuluu-next-ucg3.17 (weapon form)."
+  },
+  {
+   "alias": "itemx8in",
+   "result": "repro",
+   "note": "Mochizuki tekko (8 lines plus <Item Level:109>): Kuluu has no item-level row. Reproduces kuluu-next-ucg3.17."
+  },
+  {
+   "alias": "itemx9in",
+   "result": "repro",
+   "note": "Inyanga dastanas (9 lines plus <Item Level:119>): Kuluu has no item-level row. Reproduces kuluu-next-ucg3.17."
+  },
+  {
+   "alias": "itemx11i",
+   "result": "repro",
+   "note": "Assimilator's bazubands +4: same as item11in. Reproduces kuluu-next-ucg3.17."
+  },
+  {
+   "alias": "mcresed",
+   "result": "repro",
+   "note": "Macros > Edit Equip. Set > Set001 > Edit: reference opens the 16-slot grid with Storage Options and the item list (title 'Sets Equipment'); Kuluu Enter on Edit opens nothing (pressed twice, 3 s apart). Reproduces menus-level-2 'Edit slot editor' (kuluu-next-kdo9)."
+  },
+  {
+   "alias": "arealist",
+   "result": "pass",
+   "note": "Search > Area: five-row list (Current Area, Current Region, All Areas, San d'Oria, Bastok) with [4] counts, same rows, order and bottom-left placement in both."
+  },
+  {
+   "alias": "searchna",
+   "result": "repro",
+   "note": "Search > Country: reference opens San d'Oria, Bastok, Windurst list; Kuluu opens nothing. New row communication: Search: Job, Country, Race, Level, Master Level and Rank rows open their criteria windows (kuluu-next-zdd.7)."
+  },
+  {
+   "alias": "searchra",
+   "result": "repro",
+   "note": "Search > Race: reference opens Hume, Elvaan, Tarutaru, Mithra, Galka; Kuluu opens nothing. Same new row (kuluu-next-zdd.7)."
+  },
+  {
+   "alias": "searchle",
+   "result": "repro",
+   "note": "Search > Rank: reference opens Rank 1 to Rank 10 list; Kuluu opens nothing. Same new row (kuluu-next-zdd.7)."
+  },
+  {
+   "alias": "scmlev",
+   "result": "repro",
+   "note": "Search > Master Level: reference opens Min/Max fields (0 to 0) with OK and Cancel; Kuluu opens nothing. Same new row (kuluu-next-zdd.7). Level (Min/Max 99, OK, Cancel) is the same."
+  },
+  {
+   "alias": "sccompar",
+   "result": "repro",
+   "note": "Search > Edit Comment: reference opens the comment genre list (EXP Party, Battle Content, Missions & Quests, Item, Linkshell, Looking for Friends, Others); Kuluu opens nothing, so no subtype list can open. Mapping of this label to a subtype window is inferred. Reproduces communication: Search > Edit Comment (kuluu-next-zdd.62)."
+  },
+  {
+   "alias": "sccomite",
+   "result": "repro",
+   "note": "As sccompar: Kuluu has no Edit Comment window (kuluu-next-zdd.62). Label-to-window mapping inferred."
+  },
+  {
+   "alias": "sccomls",
+   "result": "repro",
+   "note": "As sccompar: Kuluu has no Edit Comment window (kuluu-next-zdd.62). Label-to-window mapping inferred."
+  },
+  {
+   "alias": "alarm",
+   "result": "repro",
+   "note": "Party > Alarm Type: reference Enter opens the OFF, 1 to 7 list; Kuluu Enter opens nothing. Reproduces communication/party row 'Party > Alarm Type: Enter opens a list' (kuluu-next-8s0). The seven Party rows match."
+  },
+  {
+   "alias": "netwait",
+   "result": "pass",
+   "note": "Zone streaming (!zone 235): both clients show a Downloading data banner bottom right on the black screen; the reference draws it with ornaments and ellipsis, Kuluu as plain text. Rows differ only in presentation. The login-time banner row (kuluu-next-faa5) was not retested."
+  },
+  {
+   "alias": "bankmenu",
+   "result": "repro",
+   "note": "Gardening and Layout storage chooser: both list Mog Safe and Mog Safe 2. Reference draws a top-right box with help 'Select furnishing from your Mog Safe.'; Kuluu draws a centered Moogle dialog 'Mog Gardening Safe'. Reproduces the Moogle-dialog needs-fix (kuluu-next-smjg.12)."
+  },
+  {
+   "alias": "itmstora",
+   "result": "pass",
+   "note": "Mog House > Storage: reference and Kuluu list the same 15 containers in the same order (Mog Safe, Mog Safe 2, Storage, Mog Locker, Mog Satchel dim, Mog Sack, Mog Case, Mog Wardrobe 1 to 8), left-hand placement. The scorecard Storage row text (Kuluu three-row dialog) looks stale for this build; re-check its status."
+  },
+  {
+   "alias": "plnt1",
+   "result": "repro",
+   "note": "Gardening > Mog Safe: reference lists the Brass Flowerpot (STG:1) with the Moogle's lines; Kuluu stays on the chooser and opens no pot list, so no pot menu or later step is reachable. Reproduces kuluu-next-f6s0.24.4 and f6s0.24.4.1 rows. Label-to-step mapping for plnt2 to plnt6 inferred from the blocked first step."
+  },
+  {
+   "alias": "plnt2",
+   "result": "repro",
+   "note": "Gardening > Mog Safe: reference lists the Brass Flowerpot (STG:1) with the Moogle's lines; Kuluu stays on the chooser and opens no pot list, so no pot menu or later step is reachable. Reproduces kuluu-next-f6s0.24.4 and f6s0.24.4.1 rows. Label-to-step mapping for plnt2 to plnt6 inferred from the blocked first step."
+  },
+  {
+   "alias": "plnt3",
+   "result": "repro",
+   "note": "Gardening > Mog Safe: reference lists the Brass Flowerpot (STG:1) with the Moogle's lines; Kuluu stays on the chooser and opens no pot list, so no pot menu or later step is reachable. Reproduces kuluu-next-f6s0.24.4 and f6s0.24.4.1 rows. Label-to-step mapping for plnt2 to plnt6 inferred from the blocked first step."
+  },
+  {
+   "alias": "plnt4",
+   "result": "repro",
+   "note": "Gardening > Mog Safe: reference lists the Brass Flowerpot (STG:1) with the Moogle's lines; Kuluu stays on the chooser and opens no pot list, so no pot menu or later step is reachable. Reproduces kuluu-next-f6s0.24.4 and f6s0.24.4.1 rows. Label-to-step mapping for plnt2 to plnt6 inferred from the blocked first step."
+  },
+  {
+   "alias": "plnt5",
+   "result": "repro",
+   "note": "Gardening > Mog Safe: reference lists the Brass Flowerpot (STG:1) with the Moogle's lines; Kuluu stays on the chooser and opens no pot list, so no pot menu or later step is reachable. Reproduces kuluu-next-f6s0.24.4 and f6s0.24.4.1 rows. Label-to-step mapping for plnt2 to plnt6 inferred from the blocked first step."
+  },
+  {
+   "alias": "plnt6",
+   "result": "repro",
+   "note": "Gardening > Mog Safe: reference lists the Brass Flowerpot (STG:1) with the Moogle's lines; Kuluu stays on the chooser and opens no pot list, so no pot menu or later step is reachable. Reproduces kuluu-next-f6s0.24.4 and f6s0.24.4.1 rows. Label-to-step mapping for plnt2 to plnt6 inferred from the blocked first step."
+  },
+  {
+   "alias": "rmlo1",
+   "result": "unreachable",
+   "note": "Own staged Mog House (DB moghouse set, furniture in Mog Safe): reference Layout row is dim and Enter keeps the menu open; Kuluu Enter on Layout also opens nothing. Route: reach Layout through the event-opened menu after the dim cause is found (f6s0.67 reached rmlo1 that way)."
+  },
+  {
+   "alias": "rmlo2",
+   "result": "unreachable",
+   "note": "Own staged Mog House (DB moghouse set, furniture in Mog Safe): reference Layout row is dim and Enter keeps the menu open; Kuluu Enter on Layout also opens nothing. Route: reach Layout through the event-opened menu after the dim cause is found (f6s0.67 reached rmlo1 that way)."
+  },
+  {
+   "alias": "rmlo4",
+   "result": "unreachable",
+   "note": "Own staged Mog House (DB moghouse set, furniture in Mog Safe): reference Layout row is dim and Enter keeps the menu open; Kuluu Enter on Layout also opens nothing. Route: reach Layout through the event-opened menu after the dim cause is found (f6s0.67 reached rmlo1 that way)."
+  },
+  {
+   "alias": "mogext",
+   "result": "unreachable",
+   "note": "Same as mogdoor (w65): the four-row 'Which area do you want to exit to?' menu needs exit quests done. Route: set exit quest flags offline, then Tab to the door."
+  }
+ ],
+ "not_yet_run": [
+  "mcr1long",
+  "mcr2long",
+  "mcr1edlo",
+  "mcr2edlo",
+  "itemxinf",
+  "itemx4in",
+  "itemx5in",
+  "itemx7in",
+  "itemx12i",
+  "itemyinf",
+  "scsibori",
+  "scoption",
+  "gaugewin",
+  "cnttime",
+  "holdtime"
+ ],
+ "summary": {
+  "done": 35,
+  "repro": 23,
+  "fail": 0,
+  "unreachable": 5,
+  "remaining": 15,
+  "new_rows": 3,
+  "new_beads": [
+   "kuluu-next-vxne.58",
+   "kuluu-next-ucg3.23"
+  ],
+  "pass": 7
+ },
+ "new_scorecard_rows": [
+  "config: Config category list: Kuluu baseline profile lists an extra Graphics row below Advanced (15 rows against 14) (kuluu-next-vxne.58)",
+  "menus-level-2: Items: item card range separator draws as a box (kuluu-next-ucg3.23)",
+  "communication: Search: Job, Country, Race, Level, Master Level and Rank rows open their criteria windows (kuluu-next-zdd.7)"
+ ],
+ "notes": [
+  "Incidental confirmed: Kuluu Config lists Graphics below Advanced (15 rows); the reference lists 14 ending in Advanced. The existing 'Config category list rows and help text' row was matched with a port-addition note; its reason now points to the new needs-fix row.",
+  "Not attempted: gaugewin needs an engaged mob zone (stage both chars near a mob); cnttime needs a battlefield; holdtime needs a roe objective or a disposable linkshell Yes/No in hold mode; mcr*long and mcr*edlo need macro text that does not fit the default palette; scsibori and scoption were not identified; itemx4in, itemx5in, itemx7in, itemx12i, itemxinf and itemyinf need item-level cards of those line counts. itemx10i was failed by w65.",
+  "Item cards sampled: 27 items via !additem 10000-27000; the reference list remembers the cursor, so drive each side by its own state readback. Kuluu takes about 1.5 s per key at 15 fps; wait before reading menu_stack.",
+  "Reference Macros row is labelled MacroPalette on page 2 (Missions, Quests, Key Items, View House, Set Bazaar, MacroPalette, Config, Help Desk, Current Time, Communication, Shut Down, Log Out); Kuluu page 2 starts at the same Missions row with Bazaar and Macros.",
+  "Fixture: chars 64 and 65: char_storage.inventory 30 -> 80 offline (restored to 30), 27 items added by !additem at slots 30-56 (rows deleted), moghouse set then reset to 0, pos restored to zone 234 prevzone 231 lineid 812805498 rot 0 pos 14.435,-3.0,-29.198. Verified by SELECT after both clients exited. Prior state in build/survey-8d0c-w66/prior.sql."
+ ]
+}

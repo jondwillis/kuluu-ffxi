@@ -685,6 +685,16 @@
    "reason_class": "needs-fix",
    "reason": "Reference armor cards fill a 10-line page: name, [Slot]race, stat lines, then the 'Lv.99 JOBS' row, and an extra right-aligned '<Item Level:119>' row (Mpaca's cap also shows a down arrow, the rest on page 2). Kuluu drops the Lv./jobs row and the item-level row, and fills the page with further description rows (Killer effects +2, Magic skills) with no arrow. Same defect as the recorded weapon row (Naegling), now seen on armor.",
    "identity": "november"
+  },
+  {
+   "family": "menus-level-2",
+   "scenario": "Items: item card range separator (Tamas ring MP+15 to 30, INT+2 to 5) draws as a box",
+   "status": "different",
+   "bead": "kuluu-next-ucg3.23",
+   "evidence": "docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json; build/survey-8d0c-w66/shots/; reference 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu built 2026-12-08; chars Trialmr (ref) and Trialmk (Kuluu) on xi-trial, survey-8d0c-w66 (e34_ref.png, e34_kuluu.png)",
+   "reason_class": "needs-fix",
+   "reason": "Reference draws the range separator between the two values in item descriptions. Kuluu draws a box and a stray backtick in its place. Rows, order and card placement otherwise match.",
+   "identity": "november"
   }
  ]
 }

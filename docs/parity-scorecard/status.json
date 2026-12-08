@@ -1190,6 +1190,16 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference: Status > Trust Ascension > Tank with no 0x08F opens an empty type editor and sends exactly one 4-byte c2s 0x0C6 (hex c602ff00, header only) and no 0x0C5. Kuluu keeps the Trust Ascension row dim, Enter opens nothing and map_packet logs no opcode 197 or 198. Needs the window and the request."
+  },
+  {
+   "family": "status",
+   "scenario": "Status > Unity > Unity Info window: placeholders and initial cursor",
+   "status": "different",
+   "bead": "kuluu-next-0a68",
+   "evidence": "docs/static-alias-reaudit-b2-survey-8d0c-w64-20261208.json; reference 4cb22de, game 30261102_0, Kuluu target/debug build 2026-12-08, sv7 pair; build/survey-8d0c-w64/shots/un1_*.png, un2_*.png (ut_menu, ut_point)",
+   "reason_class": "needs-fix",
+   "reason": "Submenu rows (Unity Info, Ranking Info, Unity Lists) and the information window rows match. Kuluu shows 'No Unity' where the reference shows 'None', omits the '--' value on Ranking Results and Partial Ranking Results, and starts the chat-setting cursor on Inactive where the reference starts on Active.",
+   "identity": "november"
   }
  ]
 }
