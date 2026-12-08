@@ -2018,6 +2018,15 @@
   },
   {
    "family": "config",
+   "scenario": "Auto-Disconnect: a non-dialog cutscene (camera and fade event, no text) restarts the full idle period at its end",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.9.5",
+   "evidence": "Live paired trial 2026-12-08 (survey-8d0c-w31), reference pin 4cb22de1 unpatched submodule build reference/xi-on-anything/build (run-reference.py --reference-root reference/xi-on-anything, baseline profile, game 30261102_0, injected input never resets this build so no input was sent during the wait), xi-trial, reference char Surveyfivr (17, acc 1014), Kuluu char Surveyfivn (18, acc 1015), both in Port Bastok (236). Config > Global Auto-Disconnect 10 set in the reference UI (red underline read back, build/survey-8d0c-w31/m5_ref.png); Kuluu auto_disconnect 0 (10 min) in an isolated HOME client-config.json, saved graphics profile. Kuluu target/debug/kuluu sha256 c6b968a7..22373 built from HEAD c6873566. Event 73 (camera and fade, no text, about 12 s, no zoning) started with !exec player:startEvent(73) on both at 04:04:20Z. Kuluu: cutscene session opened 04:04:20.417Z, closed 04:04:31.090Z (no dialog), warning 04:13:31.159Z = event end + 540.07 s, executing 04:14:31.180Z. Reference: no event chat line, warning 'Auto-disconnect in 60 seconds.' first seen 04:13:34Z (3 s poll, expected 04:13:32Z = event end + 540 s), 'Executing auto-disconnect.' 04:14:33Z, ending dialog 'There was no input within set time...' held until OK. Earlier reference half survey-5ef9-w81 2026-12-03 (warning at event end + 540 s on the patched build) agrees. Artifacts build/survey-8d0c-w31/ (local) and docs/config-auto-disconnect-cutscene-survey-8d0c-w31-20261208.json.",
+   "identity": "november",
+   "reason": "Both clients restart the full 10 min period when the cutscene ends: Kuluu warning 540.07 s after event end, reference warning within the 3 s poll of event end + 540 s."
+  },
+  {
+   "family": "config",
    "scenario": "Log Multi-window Vertical: System Battle Messages and Basic system messages OFF in Window 1 and ON in Window 2 move the 'cannot call for help' line (122) and the option lines (121) to Window 2; echo, command errors and server notices stay in Window 1",
    "status": "different",
    "bead": "kuluu-next-vxne.47",

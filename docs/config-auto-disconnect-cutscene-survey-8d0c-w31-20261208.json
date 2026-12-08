@@ -1,0 +1,18 @@
+{
+ "survey": "survey-8d0c-w31",
+ "date": "2026-12-08",
+ "fixture_group": "config-client-local",
+ "beads": ["kuluu-next-x9pd", "kuluu-next-vxne.9.5", "kuluu-next-vxne.49", "kuluu-next-lg9.18.10"],
+ "identity": {
+  "reference": "pin 4cb22de1 submodule build reference/xi-on-anything/build (no idle-activity patch; the mini has no built xi-ref-idlemask), run-reference.py --reference-root reference/xi-on-anything --accept-agreement, baseline profile, game 30261102_0, control port 54631, PID 70770",
+  "kuluu": "target/debug/kuluu sha256 c6b968a74a1bb59a7408cc48f7abcdbaa4131ed6bc2d7b66614e48e6c8f22373, built at 20:00 PST from HEAD c6873566, run-client.py --graphics-profile saved, HOME build/survey-8d0c-w31/khome (client-config.json char 18 auto_disconnect 0 = 10 min), key-drive 59631, agent socket /tmp/kuluu-w31.sock",
+  "server": "xi-trial; pair sv5ref1114 / sv5nat1114 (char 17 Surveyfivr reference, char 18 Surveyfivn Kuluu), both in Port Bastok (236)"
+ },
+ "inputs": "Reference: Config > Global Auto-Disconnect set to 10 through the Config UI at 04:02:08Z (red underline read back, m5_ref.png); Kuluu logged in 04:01:32Z with auto_disconnect 0. At 04:04:20Z one pair_drive chat sent !exec player:startEvent(73) to both (event 73 is the camera and fade event w81 found). No input of any kind was sent during the wait. The reference build has no idle-activity patch, so injected input never resets it (survey-485f-w4); Kuluu counts only key, click and pad input (vxne.36) and none was sent.",
+ "kuluu": "cutscene session opened 04:04:20.417Z, closed 04:04:31.090Z (ScriptEnded), no event dialog; warning 04:13:31.159Z (event end + 540.07 s, 0 inputs); executing auto-disconnect 04:14:31.180Z (+60.02 s); process exited on its own. Without a restart the warning would have come at 04:10:32Z.",
+ "reference": "No event chat line. Chat log polled every 3 s: last line before the warning was the echoed !exec line; 'Auto-disconnect in 60 seconds.' first seen 04:13:34Z (expected 04:13:32Z = event end about 04:04:32Z + 540 s; the unrestarted warning would have come at 04:11:08Z from the config set); 'Executing auto-disconnect.' 04:14:33Z; ending dialog 'There was no input within set time...' with OK (w4_ref.png).",
+ "result": "matched: both restart the full 10 min period when the non-dialog cutscene ends, within the 3 s poll. Scorecard row 'Auto-Disconnect: a non-dialog cutscene (camera and fade event, no text) restarts the full idle period at its end'. Earlier reference half (survey-5ef9-w81, patched build, warning at event end + 540 s) agrees.",
+ "kuluu_vs_event_70": "vxne.49's earlier needs-fix row (event 70, dialog event) is not re-scored here; vxne.49 closed with its own live check (warning at cutscene end + 540.09 s).",
+ "cleanup": "Reference ended through its OK dialog (the OK key reply was lost but PID 70770 exited, confirmed). Kuluu exited itself after executing auto-disconnect (PID 71975 confirmed gone). accounts_sessions rows for accid 1014 and 1015 cleared on their own within about 60 s. Chars 17 and 18 restored by UPDATE to the before values (build/survey-8d0c-w31/before-chars.txt: char 17 zone 100 prev 234 -436.4/-49.118/352.9 rot 0; char 18 zone 236 prev 100 61.616/8.5/-239 rot 192); char_flags.disconnecting reset to 0. No process was killed.",
+ "artifacts": "build/survey-8d0c-w31/ (ref.log, kuluu.log, ref-chat-times.txt, m1-m5_ref.png, w1-w4_ref.png, before-chars.txt)"
+}
