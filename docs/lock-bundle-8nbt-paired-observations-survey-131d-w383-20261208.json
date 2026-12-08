@@ -1,0 +1,46 @@
+{
+ "actor": "survey-131d-w383",
+ "date": "2026-12-08",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "bead": "kuluu-next-8nbt",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "local slot 0, ports 57431,57430,57001(,57002 Kuluu)",
+  "reference": "build/reference-november baseline, ports 54320 control",
+  "kuluu_exe_sha256_prefix": "6f205f77ef3faf16",
+  "kuluu_commit_head": "74eab6290",
+  "characters": ["Shadecheck (reference)", "Shadenative (Kuluu)"],
+  "frames": "build/survey-131d-w383/a1, a2 (scratch, not committed)"
+ },
+ "blockers_checked": {"fk50.110": "closed", "fk50.98": "closed", "7m8.22": "open", "xjqd": "open"},
+ "legs": {
+  "A1": {
+   "zone": 245,
+   "pose": "!pos -8.76 0 3.0 245, camera look-rot 183 pitch 0.31 (both clamp at 0.313), lamp post and lantern in frame in both clients",
+   "clock": "!addtime 1803 (Vana 1:31, 2:12 night) and !addtime 3119 (11:46 day); zone hop after each; !setweather 1 after zone-in, reference env.weather.server read back suny/1",
+   "finding_1": "Reference entity anim path stays 'idl' for 17780892 in every state, yet the reference lantern appearance follows the server animation byte: setAnimation(9) glass dark (top-30% pixel mean 64.8), setAnimation(8) glass lit amber (103.0).",
+   "finding_2": "Kuluu anim path 9 then 8: glass dark 72.3 then lit 100.9 (lit ratio Kuluu/ref 0.98; lit/dark ratio ref 1.59, Kuluu 1.40). Lit and dark states agree at night 02:12 and at day 11:46 (the server left the lamp at 8 after its 02:00 flip; no 05:00 flip fired through the clock jump).",
+   "verdict": "matched by appearance (lit state follows server animation 8/9 in both clients)",
+   "frames": "a1/day-b-a9_*, day-b-a8_*, night-d_*, lamp-a9-a8.png, lamp-compare-night-day.png"
+  },
+  "A2": {
+   "zone": 249,
+   "note": "!gotoid 17797183, camera look-rot 0 pitch 0.31, sign board visible above the avatar",
+   "boundary_08": "blue-minus-red crop index flips in the reference at capture 12 (t_mid 387315.8) and in Kuluu at capture 11 (387311.5); captures 4.7 s apart; flip windows overlap, within sampling. Matched.",
+   "boundary_12": "reference flips beige knot -> blue tiles at capture 11 (t_mid 387479.3); Kuluu stays on the beige knot through 24 captures (110 s) and after.",
+   "isolation": "!exec setAnimationSub(4/1/0) with captures: reference blue/knot/blue (crop B-R 6.4, -11.8, 6.4); Kuluu knot at all three (-17.4, -17.3, -17.2). Re-zone with server sub 0 and with sub 4: reference blue, Kuluu knot.",
+   "verdict": "different, needs-fix: Kuluu keeps the knot face after the 08:00 flip and never returns to the blue tile face",
+   "frames": "a2/s8/, a2/s12/, a2/sub*_*, a2/rezone*"
+  },
+  "A3": {
+   "zone": 103,
+   "note": "!pos -715 -10.75 63.5 103 at Vana 4:31 then past 05:00; entity 17199727 (qm2) is absent from the entity list of both clients before and after 05:00 (invisible model). Nothing drawn on either side; not scored, no census row to move.",
+   "verdict": "unpaired for appearance, state absent on both sides"
+  },
+  "A4": "skipped: gap 3 needs 7m8.22 (open)",
+  "W2": "skipped: needs 7m8.22",
+  "A5": "skipped: needs 7m8.22",
+  "C1": "skipped: needs kuluu-next-f6s0.27.7.12 (open) and a chocobo fixture",
+  "W3": "skipped: needs 7m8.22"
+ }
+}

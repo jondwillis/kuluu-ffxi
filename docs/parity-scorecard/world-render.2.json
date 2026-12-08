@@ -4,6 +4,19 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
+   "scenario": "Monster family tar (model 1433) (group 365): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w318.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w318 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
+   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
    "scenario": "Monster family m_po (model 412) (group 163): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w329.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w329 2026-12-07, per-actor clip trace scripts/motion_trace.py",
@@ -8520,6 +8533,16 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference: env.weather.server.pending stays true with pending_weather following !setweather 1, 2, 13 and the active weather does not change for the whole event (about 100 s); at the end it clears and weather 13 blends in. Kuluu: the sky changes at the first !setweather during the event."
+  },
+  {
+   "family": "world-render",
+   "identity": "november",
+   "scenario": "Lower Jeuno streetlamp 17780892 lantern lit state follows the server animation 8/9 at night and by day",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.15.1",
+   "reason_class": null,
+   "reason": "survey-131d-w383 2026-12-08 (local slot 0, synthetic provider, Vana 02:12 and 11:46, weather 1): both clients frame the lantern at pitch 0.31 (both clamp). Server anim 9 gives dark glass and 8 lit amber in both (top-30% pixel mean: reference 64.8 / 103.0, Kuluu 72.3 / 100.9). The reference anim path stays idl but its appearance follows the byte, so the pairing is by appearance.",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w383-20261208.json"
   }
  ]
 }

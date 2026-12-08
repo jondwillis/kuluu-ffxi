@@ -2069,11 +2069,12 @@
   {
    "family": "world-render",
    "scenario": "Mhaura Laughing Bison sign face flips at 08:00, 12:00 and 16:00 Vana",
-   "status": "matched",
-   "bead": "kuluu-next-fk50.110",
-   "evidence": "docs/retrial-fk50110-f6s0214-7-implement-cc5-p12-20261207.json; docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g10-mhaura-sign; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
+   "status": "different",
+   "bead": "kuluu-next-vjdu",
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-survey-131d-w383-20261208.json; docs/retrial-fk50110-f6s0214-7-implement-cc5-p12-20261207.json; docs/lock-bundle-8nbt-paired-observations-w90-20261203.json g10-mhaura-sign; artifacts/survey-f8a8-w90/; ref 4cb22de game 30261102_0 baseline, Kuluu sha256 8606244a (tree 2c88a3e4) --graphics-profile saved, lock server xi-survey LSB 73e01519, Shadecheck/Shadenative",
    "identity": "november",
-   "reason": "implement-cc5-p12 2026-12-07: pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 5b8c09bf7451ea73, synthetic provider local slot 1 (not LSB-produced behaviour). Both show the blue tile face at 14:17 and flip to the beige knot face by 16:12, board turned 180 degrees toward the camera with the notch on the same side (joint 83). The reference's 2.6-4 s delay and edge-on frame were not re-timed."
+   "reason": "survey-131d-w383 2026-12-08 (local slot 0, synthetic provider, Kuluu 6f205f77): 08:00 flip blue->knot matched within one 4.7 s sample, but after 12:00 the reference returns to blue tiles and Kuluu stays on the knot (setAnimationSub 4/1/0: reference blue/knot/blue, Kuluu knot/knot/knot). Earlier p12 match was not re-observed. implement-cc5-p12 2026-12-07: pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 5b8c09bf7451ea73, synthetic provider local slot 1 (not LSB-produced behaviour). Both show the blue tile face at 14:17 and flip to the beige knot face by 16:12, board turned 180 degrees toward the camera with the notch on the same side (joint 83). The reference's 2.6-4 s delay and edge-on frame were not re-timed.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "world-render",
@@ -18923,19 +18924,6 @@
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w318.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w318 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
    "reason": "Both draw a small dark Tarutaru figure under a Synmob nameplate at the mob spot (on screen in both) in the same pose; both play idl0. Camera: the reference eye was read each leg and the mob feet projected on screen (in frame, with the target arrow drawn at the mob), logged in cam_pre.json. Class from the runsheet: player-race, not a monster.",
    "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family tar (model 1433) (group 365): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w318.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w318 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
-   "reason": "Kuluu keeps its grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). Body gone by death12 in both.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
   }
  ]
 }
