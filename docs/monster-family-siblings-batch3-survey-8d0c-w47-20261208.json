@@ -1,0 +1,2237 @@
+{
+ "schema": "monster-family-siblings-batch3/1",
+ "actor": "survey-8d0c-w47",
+ "recorded": "2026-12-08",
+ "bead": "kuluu-next-w7r7",
+ "setup": {
+  "server": "local slot 0 (JonathaMini8044), ephemeral, synthetic provider, not LSB-produced behaviour; slot 1 was held by survey-8d0c-w46",
+  "zone": "Cirdas Caverns 270; per model: synmob --zone 270 --model N --no-restart (no client restart), then !synmob on the reference client, !exec GetMobByID(id):updateEnmity(player) to make the mob fight, 12 s later !exec setHP(0), 7 death captures at 2.5 s",
+  "clients": "both stayed logged in for all 27 models (one leg script build/survey-8d0c-w47/leg3.py); Kuluu build copied from build/survey-8d0c-w43/kuluu sha256 2a13d95b (main 297aee43); reference baseline pin 4cb22de1 game 30261102_0; accounts sv3ref1114 and sv3nat1114",
+  "login_gate": "both clients reached zone 270. Host load stayed 11 to 18 on 8 CPUs for the whole run; the load below 10 wait timed out after about 14 minutes and the clients launched under the paired reservation. Kuluu zone-in succeeded on the first launch.",
+  "scratch": "build/survey-8d0c-w47/f/<symbol><model>/ (git-ignored)"
+ },
+ "notes": [
+  "27 groups, one representative model each, no alias used. Every spawn succeeded; no fallback model was needed.",
+  "Harness lessons: (1) !pos with a zone argument is x y z zone rot; sending x y z rot made zone 0 and broke the Kuluu zone load until a zone hop. (2) !synmob off and killed mobs stay in both clients entity lists as ghost entries, so the new mob must be found by an id not in the baseline set; choosing the highest old id traced a dead mob in two early passes (discarded). (3) A fresh synmob does not fight until updateEnmity; setHP(0) kills it only after it is engaged.",
+  "The Kuluu frames show leftover entities from earlier legs: grey Synmob labels at the corpse spot (kuluu-next-w7r7.18), a green plant and pink wing effect. Scores rest on per-actor clip traces; frames were used for appearance.",
+  "Models with the reference actor having no clip layers (komo x7, kasa, gglo 2819 and 2822, seka 2734) are scored matched on appearance (no visible body in either); a small Kuluu body cannot be fully excluded because of the leftover entities.",
+  "motion_trace extents differ between clients (unit difference, kuluu-next-4kep); extents were not scored. Kuluu starts idl0 for 0 s at the instant of ded0 on every model with ded0; not scored.",
+  "All 27 death rows are different (needs-fix, kuluu-next-w7r7.18) because the Kuluu grey label persists; the reference drops it with the corpse."
+ ],
+ "counts": {
+  "different": 38,
+  "matched": 16
+ },
+ "beads_created": {
+  "kuluu-next-w7r7.57": "e_me 2745 wing effect",
+  "kuluu-next-w7r7.58": "shee 2914 and coka 2916 at00 only"
+ },
+ "unpaired": [],
+ "buckets": [
+  {
+   "group_index": 658,
+   "symbol": "e_me",
+   "model": 2703,
+   "dir": "build/survey-8d0c-w47/f/e_me2703",
+   "ref_clip_counts": {
+    "wlk0": 1,
+    "eye3": 6
+   },
+   "kul_clip_counts": {
+    "idl0": 2,
+    "run0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.4,
+     "wlk0"
+    ],
+    [
+     3.0,
+     "eye3"
+    ],
+    [
+     6.2,
+     "eye3"
+    ],
+    [
+     10.4,
+     "eye3"
+    ],
+    [
+     14.7,
+     "eye3"
+    ],
+    [
+     16.4,
+     "eye3"
+    ],
+    [
+     22.5,
+     "eye3"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ],
+    [
+     0.2,
+     "run0"
+    ],
+    [
+     0.7,
+     "idl0"
+    ]
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.44",
+     "kuluu-next-w7r7.51"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw the same armoured figure with pink hair behind the player. The reference plays wlk0 and run0 style locomotion with six eye3 blinks (clips wlk0 x1, eye3 x6) and no attack or battle clip, although the server logs hits. Kuluu plays idl0 x2 and run0 x1."
+  },
+  {
+   "group_index": 668,
+   "symbol": "seka",
+   "model": 2729,
+   "dir": "build/survey-8d0c-w47/f/seka2729",
+   "ref_clip_counts": {
+    "eye3": 5,
+    "wlk0": 2,
+    "run0": 1
+   },
+   "kul_clip_counts": {
+    "idl0": 2,
+    "run0": 1
+   },
+   "ref_clip_starts": [
+    [
+     1.2,
+     "eye3"
+    ],
+    [
+     2.6,
+     "wlk0"
+    ],
+    [
+     2.7,
+     "eye3"
+    ],
+    [
+     2.8,
+     "run0"
+    ],
+    [
+     3.6,
+     "wlk0"
+    ],
+    [
+     8.6,
+     "eye3"
+    ],
+    [
+     15.1,
+     "eye3"
+    ],
+    [
+     23.0,
+     "eye3"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ],
+    [
+     2.5,
+     "run0"
+    ],
+    [
+     3.0,
+     "idl0"
+    ]
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.44",
+     "kuluu-next-w7r7.51"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw the same green leafy plant at the player. The reference starts eye3 x5, wlk0 x2, run0 x1 and no attack clip; Kuluu starts idl0 x2 and run0 x1. Sibling group 642 (model 2615) has at00 and at10; this model has no attack clip in either client."
+  },
+  {
+   "group_index": 672,
+   "symbol": "seka",
+   "model": 2734,
+   "dir": "build/survey-8d0c-w47/f/seka2734",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl_": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl_"
+    ]
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "The reference draws no body and the actor has no clip layers. Kuluu plays one idl_ layer (clip name with a trailing underscore) on an actor whose body I cannot see among the leftover entities in the Kuluu frame. Treated as no visible body in either, as for gglo 2818 (group 716)."
+  },
+  {
+   "group_index": 673,
+   "symbol": "blil",
+   "model": 2735,
+   "dir": "build/survey-8d0c-w47/f/blil2735",
+   "ref_clip_counts": {
+    "wlk0": 2,
+    "run0": 1
+   },
+   "kul_clip_counts": {
+    "idl0": 2,
+    "run0": 1
+   },
+   "ref_clip_starts": [
+    [
+     1.3,
+     "wlk0"
+    ],
+    [
+     1.6,
+     "run0"
+    ],
+    [
+     2.3,
+     "wlk0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ],
+    [
+     1.2,
+     "run0"
+    ],
+    [
+     1.7,
+     "idl0"
+    ]
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.44"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw the same large pale ice lion with blue crystal spikes. The reference starts wlk0 x2 and run0 x1 and no battle or attack clip; Kuluu starts idl0 x2 and run0 x1."
+  },
+  {
+   "group_index": 678,
+   "symbol": "e_me",
+   "model": 2745,
+   "dir": "build/survey-8d0c-w47/f/e_me2745",
+   "ref_clip_counts": {
+    "eye3": 6,
+    "wlk0": 3,
+    "idl0": 1,
+    "run0": 1
+   },
+   "kul_clip_counts": {
+    "idl0": 2,
+    "run0": 1
+   },
+   "ref_clip_starts": [
+    [
+     1.0,
+     "eye3"
+    ],
+    [
+     1.5,
+     "wlk0"
+    ],
+    [
+     1.6,
+     "wlk0"
+    ],
+    [
+     1.8,
+     "idl0"
+    ],
+    [
+     1.8,
+     "run0"
+    ],
+    [
+     2.5,
+     "wlk0"
+    ],
+    [
+     6.4,
+     "eye3"
+    ],
+    [
+     12.2,
+     "eye3"
+    ],
+    [
+     20.0,
+     "eye3"
+    ],
+    [
+     24.5,
+     "eye3"
+    ],
+    [
+     28.9,
+     "eye3"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ],
+    [
+     1.4,
+     "run0"
+    ],
+    [
+     1.9,
+     "idl0"
+    ]
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.57",
+     "kuluu-next-w7r7.44",
+     "kuluu-next-w7r7.51"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18",
+     "kuluu-next-w7r7.57"
+    ]
+   ],
+   "model_reason": "Both draw the armoured figure behind the player. Kuluu also draws large pink wing blades above it at idle; the reference draws none. The reference plays eye3 x6, wlk0 x3, idl0 x1, run0 x1 and no attack clip; Kuluu idl0 x2 and run0 x1."
+  },
+  {
+   "group_index": 685,
+   "symbol": "saku",
+   "model": 2779,
+   "dir": "build/survey-8d0c-w47/f/saku2779",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.34"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "The reference draws no body and no clip layers. Kuluu draws a tan wooden fence panel at the player and plays idl0. Scenery object, the same class as saku 724 (group 202)."
+  },
+  {
+   "group_index": 694,
+   "symbol": "komo",
+   "model": 2790,
+   "dir": "build/survey-8d0c-w47/f/komo2790",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 569 was scored the same way."
+  },
+  {
+   "group_index": 695,
+   "symbol": "komo",
+   "model": 2792,
+   "dir": "build/survey-8d0c-w47/f/komo2792",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 569 was scored the same way."
+  },
+  {
+   "group_index": 700,
+   "symbol": "komo",
+   "model": 2801,
+   "dir": "build/survey-8d0c-w47/f/komo2801",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 569 was scored the same way."
+  },
+  {
+   "group_index": 701,
+   "symbol": "kasa",
+   "model": 2802,
+   "dir": "build/survey-8d0c-w47/f/kasa2802",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 214 was scored the same way."
+  },
+  {
+   "group_index": 707,
+   "symbol": "komo",
+   "model": 2808,
+   "dir": "build/survey-8d0c-w47/f/komo2808",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 569 was scored the same way."
+  },
+  {
+   "group_index": 708,
+   "symbol": "komo",
+   "model": 2810,
+   "dir": "build/survey-8d0c-w47/f/komo2810",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 569 was scored the same way."
+  },
+  {
+   "group_index": 717,
+   "symbol": "gglo",
+   "model": 2819,
+   "dir": "build/survey-8d0c-w47/f/gglo2819",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 716 was scored the same way."
+  },
+  {
+   "group_index": 718,
+   "symbol": "gglo",
+   "model": 2820,
+   "dir": "build/survey-8d0c-w47/f/gglo2820",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.30"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "The reference draws no body and no clip layers. Kuluu draws a large dark winged beast with long claws beside the player and plays idl0. Sibling gglo 2818 (group 716) drew nothing in both clients; this model does in Kuluu."
+  },
+  {
+   "group_index": 719,
+   "symbol": "gglo",
+   "model": 2821,
+   "dir": "build/survey-8d0c-w47/f/gglo2821",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.30"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "The reference draws no body and no clip layers. Kuluu draws two dark winged beasts left and right of the player and plays idl0. Sibling gglo 2818 (group 716) drew nothing in both clients; this model does in Kuluu."
+  },
+  {
+   "group_index": 720,
+   "symbol": "gglo",
+   "model": 2822,
+   "dir": "build/survey-8d0c-w47/f/gglo2822",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 716 was scored the same way."
+  },
+  {
+   "group_index": 727,
+   "symbol": "komo",
+   "model": 2829,
+   "dir": "build/survey-8d0c-w47/f/komo2829",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 569 was scored the same way."
+  },
+  {
+   "group_index": 733,
+   "symbol": "komo",
+   "model": 2837,
+   "dir": "build/survey-8d0c-w47/f/komo2837",
+   "ref_clip_counts": {},
+   "kul_clip_counts": {
+    "idl0": 1
+   },
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 569 was scored the same way."
+  },
+  {
+   "group_index": 736,
+   "symbol": "zuu",
+   "model": 2884,
+   "dir": "build/survey-8d0c-w47/f/zuu2884",
+   "ref_clip_counts": {
+    "btl0": 8,
+    "at60": 1,
+    "at10": 4,
+    "at00": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "btl0": 7,
+    "at50": 1,
+    "at00": 1,
+    "at20": 1,
+    "at40": 1,
+    "at60": 1,
+    "at10": 1,
+    "idl0": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.8,
+     "btl0"
+    ],
+    [
+     0.8,
+     "btl0"
+    ],
+    [
+     4.0,
+     "at60"
+    ],
+    [
+     7.6,
+     "btl0"
+    ],
+    [
+     8.0,
+     "at10"
+    ],
+    [
+     11.2,
+     "btl0"
+    ],
+    [
+     11.5,
+     "at10"
+    ],
+    [
+     14.8,
+     "btl0"
+    ],
+    [
+     16.0,
+     "at10"
+    ],
+    [
+     19.2,
+     "btl0"
+    ],
+    [
+     19.8,
+     "at10"
+    ],
+    [
+     23.2,
+     "btl0"
+    ],
+    [
+     23.7,
+     "at00"
+    ],
+    [
+     27.0,
+     "btl0"
+    ],
+    [
+     28.1,
+     "ded0"
+    ],
+    [
+     35.0,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     3.9,
+     "at50"
+    ],
+    [
+     7.2,
+     "btl0"
+    ],
+    [
+     7.9,
+     "at00"
+    ],
+    [
+     10.9,
+     "btl0"
+    ],
+    [
+     11.4,
+     "at20"
+    ],
+    [
+     14.7,
+     "btl0"
+    ],
+    [
+     15.9,
+     "at40"
+    ],
+    [
+     19.2,
+     "btl0"
+    ],
+    [
+     19.7,
+     "at60"
+    ],
+    [
+     23.1,
+     "btl0"
+    ],
+    [
+     23.5,
+     "at10"
+    ],
+    [
+     26.5,
+     "btl0"
+    ],
+    [
+     28.0,
+     "idl0"
+    ],
+    [
+     28.0,
+     "ded0"
+    ],
+    [
+     34.8,
+     "cor0"
+    ]
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.56"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw the same very large purple dragon with gold glow. Both play btl0 and ded0 then cor0. The reference starts at60 x1, at10 x4, at00 x1 in 6 swings; Kuluu starts one each of at00, at10, at20, at40, at50 and at60."
+  },
+  {
+   "group_index": 737,
+   "symbol": "mame",
+   "model": 2888,
+   "dir": "build/survey-8d0c-w47/f/mame2888",
+   "ref_clip_counts": {
+    "btl0": 9,
+    "at20": 2,
+    "at00": 3,
+    "at10": 2,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "cor0": 2,
+    "wlk0": 1,
+    "btl0": 8,
+    "at00": 3,
+    "at20": 2,
+    "at10": 2,
+    "idl0": 1,
+    "ded0": 1
+   },
+   "ref_clip_starts": [
+    [
+     2.1,
+     "btl0"
+    ],
+    [
+     2.1,
+     "btl0"
+    ],
+    [
+     4.9,
+     "at20"
+    ],
+    [
+     6.7,
+     "btl0"
+    ],
+    [
+     8.7,
+     "at00"
+    ],
+    [
+     10.5,
+     "btl0"
+    ],
+    [
+     12.2,
+     "at20"
+    ],
+    [
+     14.1,
+     "btl0"
+    ],
+    [
+     15.8,
+     "at00"
+    ],
+    [
+     17.6,
+     "btl0"
+    ],
+    [
+     19.6,
+     "at10"
+    ],
+    [
+     21.1,
+     "btl0"
+    ],
+    [
+     23.1,
+     "at00"
+    ],
+    [
+     24.9,
+     "btl0"
+    ],
+    [
+     26.6,
+     "at10"
+    ],
+    [
+     28.1,
+     "btl0"
+    ],
+    [
+     30.1,
+     "ded0"
+    ],
+    [
+     32.0,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "cor0"
+    ],
+    [
+     1.0,
+     "wlk0"
+    ],
+    [
+     1.5,
+     "btl0"
+    ],
+    [
+     4.7,
+     "at00"
+    ],
+    [
+     6.4,
+     "btl0"
+    ],
+    [
+     8.5,
+     "at20"
+    ],
+    [
+     10.2,
+     "btl0"
+    ],
+    [
+     12.0,
+     "at10"
+    ],
+    [
+     13.4,
+     "btl0"
+    ],
+    [
+     15.6,
+     "at00"
+    ],
+    [
+     17.3,
+     "btl0"
+    ],
+    [
+     19.4,
+     "at20"
+    ],
+    [
+     21.1,
+     "btl0"
+    ],
+    [
+     22.9,
+     "at10"
+    ],
+    [
+     24.3,
+     "btl0"
+    ],
+    [
+     26.4,
+     "at00"
+    ],
+    [
+     28.0,
+     "btl0"
+    ],
+    [
+     30.0,
+     "idl0"
+    ],
+    [
+     30.0,
+     "ded0"
+    ],
+    [
+     31.9,
+     "cor0"
+    ]
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Same small mandragora-type body behind the player in both, sibling group 23 (model 300). Both start btl0, at00, at10, at20, then ded0 and cor0; counts are within sampling (reference at00 x3, at10 x2, at20 x2; Kuluu at00 x3, at10 x2, at20 x2). Kuluu also logs a cor0 and wlk0 at the start of the trace, left over from the previous mob."
+  },
+  {
+   "group_index": 739,
+   "symbol": "mimi",
+   "model": 2912,
+   "dir": "build/survey-8d0c-w47/f/mimi2912",
+   "ref_clip_counts": {
+    "btl0": 9,
+    "sp00": 1,
+    "at10": 3,
+    "at20": 3,
+    "at00": 2,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "sp00": 1,
+    "btl0": 9,
+    "at10": 3,
+    "at00": 3,
+    "at20": 2,
+    "idl0": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.6,
+     "btl0"
+    ],
+    [
+     1.2,
+     "sp00"
+    ],
+    [
+     3.4,
+     "at10"
+    ],
+    [
+     4.5,
+     "btl0"
+    ],
+    [
+     6.9,
+     "at20"
+    ],
+    [
+     8.7,
+     "btl0"
+    ],
+    [
+     10.4,
+     "at10"
+    ],
+    [
+     12.1,
+     "btl0"
+    ],
+    [
+     13.9,
+     "at00"
+    ],
+    [
+     15.7,
+     "btl0"
+    ],
+    [
+     17.4,
+     "at20"
+    ],
+    [
+     19.2,
+     "btl0"
+    ],
+    [
+     20.9,
+     "at00"
+    ],
+    [
+     22.7,
+     "btl0"
+    ],
+    [
+     24.6,
+     "at10"
+    ],
+    [
+     26.4,
+     "btl0"
+    ],
+    [
+     28.2,
+     "at20"
+    ],
+    [
+     30.0,
+     "btl0"
+    ],
+    [
+     31.8,
+     "ded0"
+    ],
+    [
+     34.2,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "sp00"
+    ],
+    [
+     2.1,
+     "btl0"
+    ],
+    [
+     3.1,
+     "at10"
+    ],
+    [
+     4.8,
+     "btl0"
+    ],
+    [
+     6.8,
+     "at00"
+    ],
+    [
+     8.3,
+     "btl0"
+    ],
+    [
+     10.2,
+     "at20"
+    ],
+    [
+     11.8,
+     "btl0"
+    ],
+    [
+     13.7,
+     "at10"
+    ],
+    [
+     15.4,
+     "btl0"
+    ],
+    [
+     17.1,
+     "at00"
+    ],
+    [
+     18.9,
+     "btl0"
+    ],
+    [
+     20.7,
+     "at20"
+    ],
+    [
+     22.3,
+     "btl0"
+    ],
+    [
+     24.4,
+     "at10"
+    ],
+    [
+     26.1,
+     "btl0"
+    ],
+    [
+     28.0,
+     "at00"
+    ],
+    [
+     29.6,
+     "btl0"
+    ],
+    [
+     31.6,
+     "idl0"
+    ],
+    [
+     31.6,
+     "ded0"
+    ],
+    [
+     34.0,
+     "cor0"
+    ]
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw the same striped brown and cream caterpillar creature with antennae beside the player. Both start sp00 once, btl0, at00, at10, at20, then ded0 and cor0, with counts within sampling."
+  },
+  {
+   "group_index": 740,
+   "symbol": "shee",
+   "model": 2914,
+   "dir": "build/survey-8d0c-w47/f/shee2914",
+   "ref_clip_counts": {
+    "btl0": 8,
+    "at10": 4,
+    "at00": 3,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "btl0": 8,
+    "at00": 7,
+    "idl0": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     3.7,
+     "at10"
+    ],
+    [
+     6.4,
+     "btl0"
+    ],
+    [
+     7.4,
+     "at00"
+    ],
+    [
+     10.5,
+     "btl0"
+    ],
+    [
+     11.4,
+     "at10"
+    ],
+    [
+     14.2,
+     "btl0"
+    ],
+    [
+     15.1,
+     "at00"
+    ],
+    [
+     18.3,
+     "btl0"
+    ],
+    [
+     19.5,
+     "at10"
+    ],
+    [
+     22.3,
+     "btl0"
+    ],
+    [
+     23.3,
+     "at00"
+    ],
+    [
+     26.5,
+     "btl0"
+    ],
+    [
+     27.1,
+     "at10"
+    ],
+    [
+     29.9,
+     "btl0"
+    ],
+    [
+     31.6,
+     "ded0"
+    ],
+    [
+     35.2,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     3.6,
+     "at00"
+    ],
+    [
+     6.6,
+     "btl0"
+    ],
+    [
+     7.3,
+     "at00"
+    ],
+    [
+     10.2,
+     "btl0"
+    ],
+    [
+     11.3,
+     "at00"
+    ],
+    [
+     14.3,
+     "btl0"
+    ],
+    [
+     15.0,
+     "at00"
+    ],
+    [
+     18.0,
+     "btl0"
+    ],
+    [
+     19.4,
+     "at00"
+    ],
+    [
+     22.4,
+     "btl0"
+    ],
+    [
+     23.1,
+     "at00"
+    ],
+    [
+     26.2,
+     "btl0"
+    ],
+    [
+     27.0,
+     "at00"
+    ],
+    [
+     30.0,
+     "btl0"
+    ],
+    [
+     31.5,
+     "idl0"
+    ],
+    [
+     31.6,
+     "ded0"
+    ],
+    [
+     35.0,
+     "cor0"
+    ]
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.58"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both start btl0, at00, at10, then ded0 and cor0 and draw a small body hidden behind the player. The reference starts at10 x4 and at00 x3 in 7 swings; Kuluu starts at00 x7 and never at10."
+  },
+  {
+   "group_index": 741,
+   "symbol": "coka",
+   "model": 2916,
+   "dir": "build/survey-8d0c-w47/f/coka2916",
+   "ref_clip_counts": {
+    "btl0": 7,
+    "at10": 4,
+    "at00": 3,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "btl0": 7,
+    "at00": 6,
+    "idl0": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     2.7,
+     "at10"
+    ],
+    [
+     5.2,
+     "btl0"
+    ],
+    [
+     7.2,
+     "at00"
+    ],
+    [
+     9.0,
+     "btl0"
+    ],
+    [
+     11.0,
+     "at10"
+    ],
+    [
+     13.4,
+     "btl0"
+    ],
+    [
+     14.2,
+     "at00"
+    ],
+    [
+     15.8,
+     "at10"
+    ],
+    [
+     18.3,
+     "btl0"
+    ],
+    [
+     21.5,
+     "at00"
+    ],
+    [
+     23.3,
+     "btl0"
+    ],
+    [
+     25.6,
+     "at10"
+    ],
+    [
+     28.1,
+     "btl0"
+    ],
+    [
+     29.9,
+     "ded0"
+    ],
+    [
+     32.5,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     2.5,
+     "at00"
+    ],
+    [
+     4.1,
+     "btl0"
+    ],
+    [
+     7.0,
+     "at00"
+    ],
+    [
+     8.5,
+     "btl0"
+    ],
+    [
+     10.7,
+     "at00"
+    ],
+    [
+     12.3,
+     "btl0"
+    ],
+    [
+     14.0,
+     "at00"
+    ],
+    [
+     17.2,
+     "btl0"
+    ],
+    [
+     21.3,
+     "at00"
+    ],
+    [
+     23.0,
+     "btl0"
+    ],
+    [
+     25.4,
+     "at00"
+    ],
+    [
+     27.0,
+     "btl0"
+    ],
+    [
+     29.7,
+     "idl0"
+    ],
+    [
+     29.7,
+     "ded0"
+    ],
+    [
+     32.3,
+     "cor0"
+    ]
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.58"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both start btl0, at00, at10, then ded0 and cor0 and draw a small body hidden behind the player. The reference starts at10 x4 and at00 x3; Kuluu starts at00 x6 and never at10."
+  },
+  {
+   "group_index": 742,
+   "symbol": "moru",
+   "model": 2917,
+   "dir": "build/survey-8d0c-w47/f/moru2917",
+   "ref_clip_counts": {
+    "btl0": 9,
+    "at10": 4,
+    "at20": 3,
+    "at00": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "btl0": 9,
+    "at20": 3,
+    "at10": 3,
+    "at00": 2,
+    "idl0": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     1.9,
+     "at10"
+    ],
+    [
+     3.5,
+     "btl0"
+    ],
+    [
+     5.6,
+     "at20"
+    ],
+    [
+     7.3,
+     "btl0"
+    ],
+    [
+     9.1,
+     "at10"
+    ],
+    [
+     10.7,
+     "btl0"
+    ],
+    [
+     12.8,
+     "at20"
+    ],
+    [
+     14.5,
+     "btl0"
+    ],
+    [
+     16.5,
+     "at10"
+    ],
+    [
+     18.2,
+     "btl0"
+    ],
+    [
+     20.4,
+     "at20"
+    ],
+    [
+     22.2,
+     "btl0"
+    ],
+    [
+     24.0,
+     "at00"
+    ],
+    [
+     25.6,
+     "btl0"
+    ],
+    [
+     27.6,
+     "at10"
+    ],
+    [
+     29.3,
+     "btl0"
+    ],
+    [
+     31.4,
+     "ded0"
+    ],
+    [
+     34.7,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     1.8,
+     "at20"
+    ],
+    [
+     3.3,
+     "btl0"
+    ],
+    [
+     5.4,
+     "at10"
+    ],
+    [
+     7.0,
+     "btl0"
+    ],
+    [
+     8.9,
+     "at00"
+    ],
+    [
+     10.5,
+     "btl0"
+    ],
+    [
+     12.6,
+     "at20"
+    ],
+    [
+     14.2,
+     "btl0"
+    ],
+    [
+     16.4,
+     "at10"
+    ],
+    [
+     17.9,
+     "btl0"
+    ],
+    [
+     20.2,
+     "at00"
+    ],
+    [
+     21.8,
+     "btl0"
+    ],
+    [
+     23.8,
+     "at20"
+    ],
+    [
+     25.4,
+     "btl0"
+    ],
+    [
+     27.5,
+     "at10"
+    ],
+    [
+     29.0,
+     "btl0"
+    ],
+    [
+     31.2,
+     "idl0"
+    ],
+    [
+     31.3,
+     "ded0"
+    ],
+    [
+     34.5,
+     "cor0"
+    ]
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Same small body at the player in both (sibling group 153, model 380). Both start btl0, at00, at10, at20, then ded0 and cor0; counts within sampling (reference at10 x4, at20 x3, at00 x1; Kuluu at20 x3, at10 x3, at00 x2)."
+  },
+  {
+   "group_index": 745,
+   "symbol": "car",
+   "model": 2921,
+   "dir": "build/survey-8d0c-w47/f/car2921",
+   "ref_clip_counts": {
+    "wlk0": 2,
+    "run0": 1
+   },
+   "kul_clip_counts": {
+    "idl0": 2,
+    "run0": 1
+   },
+   "ref_clip_starts": [
+    [
+     4.5,
+     "wlk0"
+    ],
+    [
+     4.8,
+     "run0"
+    ],
+    [
+     5.4,
+     "wlk0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ],
+    [
+     4.4,
+     "run0"
+    ],
+    [
+     4.8,
+     "idl0"
+    ]
+   ],
+   "model_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.44"
+    ]
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Both draw a small body hidden behind the player (sibling car 16 group 8 is the carbuncle with gh00 death). The reference starts wlk0 x2 and run0 x1 and no battle, attack or death clip; Kuluu starts idl0 x2 and run0 x1."
+  },
+  {
+   "group_index": 749,
+   "symbol": "h_ho",
+   "model": 2932,
+   "dir": "build/survey-8d0c-w47/f/h_ho2932",
+   "ref_clip_counts": {
+    "btl0": 7,
+    "at00": 3,
+    "at20": 2,
+    "at10": 1,
+    "btn0": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "cor0": 2,
+    "wlk0": 1,
+    "btl0": 6,
+    "at00": 2,
+    "at20": 2,
+    "at10": 2,
+    "idl0": 1,
+    "ded0": 1
+   },
+   "ref_clip_starts": [
+    [
+     1.6,
+     "btl0"
+    ],
+    [
+     1.6,
+     "btl0"
+    ],
+    [
+     5.3,
+     "at00"
+    ],
+    [
+     7.8,
+     "btl0"
+    ],
+    [
+     10.0,
+     "at20"
+    ],
+    [
+     12.2,
+     "btl0"
+    ],
+    [
+     13.2,
+     "at00"
+    ],
+    [
+     14.6,
+     "at10"
+    ],
+    [
+     16.8,
+     "btl0"
+    ],
+    [
+     21.3,
+     "at00"
+    ],
+    [
+     23.9,
+     "btl0"
+    ],
+    [
+     25.6,
+     "at20"
+    ],
+    [
+     27.9,
+     "btl0"
+    ],
+    [
+     30.2,
+     "btn0"
+    ],
+    [
+     30.2,
+     "ded0"
+    ],
+    [
+     34.0,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "cor0"
+    ],
+    [
+     0.6,
+     "wlk0"
+    ],
+    [
+     1.1,
+     "btl0"
+    ],
+    [
+     5.1,
+     "at00"
+    ],
+    [
+     7.4,
+     "btl0"
+    ],
+    [
+     9.9,
+     "at20"
+    ],
+    [
+     11.9,
+     "btl0"
+    ],
+    [
+     13.1,
+     "at10"
+    ],
+    [
+     14.5,
+     "at00"
+    ],
+    [
+     17.0,
+     "btl0"
+    ],
+    [
+     21.3,
+     "at20"
+    ],
+    [
+     23.4,
+     "btl0"
+    ],
+    [
+     25.5,
+     "at10"
+    ],
+    [
+     27.6,
+     "btl0"
+    ],
+    [
+     30.1,
+     "idl0"
+    ],
+    [
+     30.3,
+     "ded0"
+    ],
+    [
+     33.8,
+     "cor0"
+    ]
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Same small red figure with a staff beside the player in the reference; Kuluu body hidden behind the player and leftover entities. Both start btl0, at00, at10, at20 then ded0 and cor0, counts within sampling; the reference also starts btn0 once at death, Kuluu a wlk0 at the start (left over)."
+  },
+  {
+   "group_index": 767,
+   "symbol": "h_ho",
+   "model": 3111,
+   "dir": "build/survey-8d0c-w47/f/h_ho3111",
+   "ref_clip_counts": {
+    "btl0": 9,
+    "at10": 4,
+    "at00": 2,
+    "at20": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "kul_clip_counts": {
+    "btl0": 8,
+    "at20": 3,
+    "at10": 2,
+    "at00": 2,
+    "idl0": 1,
+    "ded0": 1,
+    "cor0": 1
+   },
+   "ref_clip_starts": [
+    [
+     0.3,
+     "btl0"
+    ],
+    [
+     0.3,
+     "btl0"
+    ],
+    [
+     3.8,
+     "at10"
+    ],
+    [
+     6.1,
+     "btl0"
+    ],
+    [
+     8.2,
+     "at00"
+    ],
+    [
+     10.8,
+     "btl0"
+    ],
+    [
+     12.4,
+     "at10"
+    ],
+    [
+     14.7,
+     "btl0"
+    ],
+    [
+     16.7,
+     "at20"
+    ],
+    [
+     18.9,
+     "btl0"
+    ],
+    [
+     20.6,
+     "at10"
+    ],
+    [
+     22.9,
+     "btl0"
+    ],
+    [
+     24.5,
+     "at00"
+    ],
+    [
+     27.0,
+     "btl0"
+    ],
+    [
+     27.8,
+     "at10"
+    ],
+    [
+     30.1,
+     "btl0"
+    ],
+    [
+     30.3,
+     "ded0"
+    ],
+    [
+     34.0,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     3.7,
+     "at20"
+    ],
+    [
+     5.8,
+     "btl0"
+    ],
+    [
+     8.1,
+     "at10"
+    ],
+    [
+     10.3,
+     "btl0"
+    ],
+    [
+     12.3,
+     "at00"
+    ],
+    [
+     14.6,
+     "btl0"
+    ],
+    [
+     16.6,
+     "at20"
+    ],
+    [
+     18.7,
+     "btl0"
+    ],
+    [
+     20.6,
+     "at10"
+    ],
+    [
+     22.7,
+     "btl0"
+    ],
+    [
+     24.4,
+     "at00"
+    ],
+    [
+     26.7,
+     "btl0"
+    ],
+    [
+     27.7,
+     "at20"
+    ],
+    [
+     30.0,
+     "btl0"
+    ],
+    [
+     30.2,
+     "idl0"
+    ],
+    [
+     30.3,
+     "ded0"
+    ],
+    [
+     33.9,
+     "cor0"
+    ]
+   ],
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    [
+     "kuluu-next-w7r7.18"
+    ]
+   ],
+   "model_reason": "Same small figure with a spear beside the player in the reference; Kuluu body hidden behind the player and leftover entities. Both start btl0, at00, at10, at20 then ded0 and cor0, counts within sampling."
+  }
+ ]
+}
