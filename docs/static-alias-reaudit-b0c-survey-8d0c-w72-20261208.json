@@ -1,0 +1,105 @@
+{
+ "bead": "kuluu-next-f6s0.85",
+ "worker": "survey-8d0c-w72",
+ "bucket": "0 (third part)",
+ "date": "2026-12-08",
+ "account_pair": "sv8ref1128/sv8nat1128 (chars Lobbyrtwo id 27 reference, Lobbyktwo id 29 Kuluu; WHM 99)",
+ "setup": "reference/xi-on-anything pin 4cb22de baseline, game 30261102_0, port 54372; Kuluu target/debug/kuluu at 15 fps; shared xi-trial; both chars in Bastok Mines (menus, Search, macros) then West Ronfaure (Records of Eminence, Items drop prompt). tp13 (w68), sv7 (w69) and sv5 (w71) held; tp17 onward have no credential files on this host; sv3 and sv6 chars are below level 99.",
+ "done": [
+  {
+   "alias": "mcr1long",
+   "result": "pass",
+   "note": "Reference window list shows mcr1long while Ctrl is held with Config > Misc. 2 > Macro Palette Size Full (default) and mcr2long for Alt. Held Ctrl and Alt bars paired: MacroPalette title with 'Macro Set Book01 (#N)', ten slots with Ctrl1..Ctrl0 and Alt 1..Alt 0 labels, same order and top-left placement in both. Slot names depend on the saved macro file; the Kuluu default-name gap is kuluu-next-w53c. Compact size shows window mcr1pall instead, so the earlier mcr1pall pass (w65, default Full) belonged to this long layout."
+  },
+  {
+   "alias": "mcr2long",
+   "result": "pass",
+   "note": "As mcr1long, for held Alt (window mcr2long). Same title, rows, order and placement."
+  },
+  {
+   "alias": "mcr1edlo",
+   "result": "repro",
+   "note": "Macros > Edit Macro > Book01 > Confirm opens the macro set grid (windows mcr2edlo and mcr1edlo in the reference): two rows of ten slots, Ctrl1..Ctrl0 over Alt 1..Alt 0, top-left, with the Options box (Button Edit, Copy, Paste, Delete) top right. Both clients draw the same grid, key labels and Options box. Reference slots carry the default names (Find, Pos, ...) and the title shows the hovered name; Kuluu slots are empty because this character has no saved macros. Reproduces kuluu-next-w53c (default macro set). Long macro text was not needed: the long variants are the Full palette size, not the text length."
+  },
+  {
+   "alias": "mcr2edlo",
+   "result": "repro",
+   "note": "Alt row of the same grid (window mcr2edlo): same layout as mcr1edlo; empty names in Kuluu reproduce kuluu-next-w53c."
+  },
+  {
+   "alias": "itemxinf",
+   "result": "repro",
+   "note": "Ra'Kaznar arrow (3 lines plus <Item Level:115>) in Menu > Items: the reference card shows the Item Level row bottom right; Kuluu shows the same three lines and no Item Level row. Reproduces kuluu-next-ucg3.17. The label to window mapping (base layout of the x series) is inferred from the card with the fewest lines."
+  },
+  {
+   "alias": "itemx4in",
+   "result": "repro",
+   "note": "Raaz arrow (4 lines, Item Level 113) and Vineslash cesti (4 lines, Item Level 100): Kuluu draws the lines in the same order and no Item Level row. Reproduces kuluu-next-ucg3.17."
+  },
+  {
+   "alias": "itemx5in",
+   "result": "repro",
+   "note": "Alhazen hat +1, Imperial wing hairpin +1 and Hauksbok arrow (5 lines, Item Level 119): same rows and order, no Item Level row in Kuluu. The Unity Ranking range separator draws as a box in Kuluu (existing row kuluu-next-ucg3.23). Reproduces kuluu-next-ucg3.17."
+  },
+  {
+   "alias": "itemx7in",
+   "result": "repro",
+   "note": "Pinion cesti (7 lines, Item Level 109): same rows and order, no Item Level row in Kuluu. Reproduces kuluu-next-ucg3.17."
+  },
+  {
+   "alias": "itemx12i",
+   "result": "unreachable",
+   "note": "No card with 12 lines found among about 150 items sampled (ids 11000-28000, ranked by item_mods count). The reference caps a card page at 10 lines and shows a down arrow with Numpad- paging (Runeist coat +3 page 2 shows the remaining lines). Route: find an item whose single card page holds 12 lines, or confirm in the card builder which page height selects the 12-line layout."
+  },
+  {
+   "alias": "itemyinf",
+   "result": "repro",
+   "note": "The card builder opens itemyinf from the same refresh as the x series, so it shows with every item card; no card form distinct from the x series was found. Kuluu lacks the Item Level row on all of them (kuluu-next-ucg3.17). Label mapping inferred."
+  },
+  {
+   "alias": "scsibori",
+   "result": "repro",
+   "note": "Identified as the refine menu: with a result list open the reference Enter on Search opens window scsibori (Area, Name, Job, Country, Race, Level, Master Level, Rank, Request, Unity, Friend, Linkshell, Linkshell 2, Ballista, Comment; help 'Refine search by area.'). Kuluu keeps its 17-row menu (adds Monstrosity, Edit Comment), help 'Add condition to search.', and Enter on Area opens nothing. New row communication: Search: after results, the Search menu refines the search (kuluu-next-zdd.7)."
+  },
+  {
+   "alias": "scoption",
+   "result": "repro",
+   "note": "Identified as the result-row Options window: Enter on a Search Results row opens Options with Tell, Request, Cancel Request, Send Message, Invite (help 'Chat with selected character privately using \"Tell.\"'). Kuluu: Enter on a result row opens nothing (two tries). Reproduces communication rows 'Search Results: selecting the self result opens the row Options menu' and 'Search Results row Options' (kuluu-next-zdd.7.3)."
+  },
+  {
+   "alias": "gaugewin",
+   "result": "unreachable",
+   "note": "Engaged self gauge needs an engaged mob. The shared xi-trial database has mob groups only in instance zones (73, 77, 129, 264, 271 and similar); West Ronfaure and the other open zones have none, and player:setStatus(1) does not update the client. Route: a local lock-server slot with synnpcfight or synmob. Existing matched rows cover the self gauge (combat: HUD panels while engaged: self gauge; Engaged self gauge at 1000 to 3000 TP) from earlier pins; not re-observed here."
+  },
+  {
+   "alias": "cnttime",
+   "result": "unreachable",
+   "note": "The battlefield time-limit box needs a battlefield entry; none can be started on xi-trial from these characters. Route: local lock-server slot with a battlefield entry (earlier survey-61fc w4 and w8 frames). Existing needs-fix rows 'Battlefield: time-limit box in the HUD' and 'Battlefield time-limit box after entry' (kuluu-next-ucg3.4) record the Kuluu gap."
+  },
+  {
+   "alias": "holdtime",
+   "result": "unreachable",
+   "note": "The hold Yes gauge needs a hold-mode prompt. Records of Eminence Remove objective on First Step Forward (0/1) is a plain Yes/No (No default, Left selects Yes, Enter on Yes removes it at once); Items > Drop on a New Linkshell is the plain 'Dispose of item?' Yes/No. The hold form needs a Vana'Bout objective at count >= required or a linkshell throw-away or disband. Route: local synthetic-provider slot (Vana'Bout slot 44, kuluu-next-f6s0.21.4.8) or a linkshell owner session. Existing row: quests-roe 'Remove objective prompt, default No' (kuluu-next-f6s0.21.1)."
+  }
+ ],
+ "summary": {
+  "done": 15,
+  "pass": 2,
+  "repro": 9,
+  "fail": 0,
+  "unreachable": 4,
+  "remaining": 0,
+  "new_rows": 1,
+  "new_beads": []
+ },
+ "new_scorecard_rows": [
+  "communication: Search: after results, the Search menu refines the search (15 rows, help \"Refine search by area.\") (kuluu-next-zdd.7)"
+ ],
+ "notes": [
+  "Item cards: reference card pages cap at 10 text lines with a down arrow; Numpad- shows the next page. All sampled x-series cards (3 to 10 lines) lack the Item Level row in Kuluu; one needs-fix row (kuluu-next-ucg3.17) covers them.",
+  "Reference modifier keys: control command key {key: lctrl|lalt, down: true|false}. down:false is the release; 'up' is ignored and leaves the key held (palette latches, menu keys stop working). release_keys frees every held key.",
+  "Kuluu /shutdown sends ShutdownToggle on each Enter; no countdown line appeared and the process did not end within 10 min on this character. The Kuluu client (pid 89646) was ended with SIGTERM and this is a recorded forced exit. accounts_sessions for accid 1022 cleared after about 90 s; the reset-sql for char 29 was not needed.",
+  "Fixture: chars 27 and 29: char_storage.inventory 30 -> 80 -> 30; about 100 items added by !additem (rows deleted by slot, item id and quantity; inventory diff against prior_inv27.txt and prior_inv29.txt empty); one New linkshell added and deleted; chars restored to zone 234 pos 49.495,0.872,-102.412 (pos_y vertical) rot 0 prevzone 234 lineid 812805498 moghouse 0; char 27 eminence blob back to the prior md5 05572f82de4f01b1e6f280b0b62a8334 after setting and removing First Step Forward; Config > Misc. 2 > Macro Palette Size set to Compact and back to Full. Verified by SELECT. Prior state in build/survey-8d0c-w72/prior.sql and prior_*.txt.",
+  "Account pairing note: tp17 to tp22 credential files are absent on this host; sv3 and sv6 characters are below level 99; sv8 chars 27 and 29 (WHM 99) were used."
+ ]
+}
