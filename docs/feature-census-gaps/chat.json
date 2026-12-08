@@ -963,9 +963,11 @@
    "basis": "Residual of the Assist Mute gap: survey-0a90-w29 did not run error 199 'No characters are currently muted.' (ROM/165/70.DAT) because removal never emptied the list on LSB.",
    "existing_row": null,
    "residual_of": "chat: Assist Mute: success notices and Mute List entry/removal after a confirmed Mute (residual of the Assist moderation pairing)",
-   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "state": "scored 2026-12-08 (survey-131d-w392): reference /mutelist with nobody muted opens an empty Mute List and logs \"Search result: 0 people found in all known areas.\"; error 199 did not appear. Kuluu opens no window (needs-fix kuluu-next-1yjl.69).",
    "reachability": "Reachable now on a local LSB lock server slot: restore every muted flag, then open the Mute List with no entry.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "chat: Assist Mute List empty: /mutelist with no muted character opens the Mute List window with an empty Search Results list and logs 'Search result: 0 people found in all known areas.' (no error 199 line)"
+   ],
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",
@@ -981,9 +983,11 @@
    "basis": "Residual of the Assist channel gap from the muted-sender gap (depth 2 there): survey-131d-w78 saw the reference muted sender echo its own lines but could not read the Kuluu echo, because the Kuluu send path (kuluu-next-1yjl.46) was open. It is closed now.",
    "existing_row": null,
    "residual_of": "chat: Assist channel (/assistj, /assiste) delivery and Assist chat warnings",
-   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "state": "scored 2026-12-08 (survey-131d-w392): muted Kuluu sender echoes Name(J)/Name(E) lines on itself; receiver sees nothing; matches the w78 reference control.",
    "reachability": "Reachable now on a local LSB lock server slot with the w78 staging; Kuluu sends Assist text since kuluu-next-1yjl.46 closed.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "chat: Assist muted Kuluu sender: own /assistj and /assiste lines echo 'Name(J) : text' and 'Name(E) : text' on the sender and the unmuted receiver sees nothing"
+   ],
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable-with-staging",

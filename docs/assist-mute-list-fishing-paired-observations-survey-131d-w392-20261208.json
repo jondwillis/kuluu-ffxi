@@ -1,0 +1,44 @@
+{
+ "schema_version": 1,
+ "actor": "survey-131d-w392",
+ "date": "2026-12-08",
+ "beads": [
+  "kuluu-next-1yjl.20",
+  "kuluu-next-1yjl.80",
+  "kuluu-next-1yjl.69"
+ ],
+ "label": "ephemeral local LSB lock server slot 3 (not xi-trial); no synthetic packets",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline profile, build/reference-november, control port 54401",
+  "kuluu": "target/debug/kuluu via scripts/run-client.py, menu-profile baseline, saved graphics profile, key-drive 54411",
+  "chars": "Surveyfour (char 15, reference, pair sv4ref1114), Surveyfoun (char 16, Kuluu, pair sv4nat1114), gmlevel 5"
+ },
+ "fixture": {
+  "staging": "SQL: pos_zone 235, mentor=1, [ASSIST]Eligible=864000 (expiry 0) on both chars (no !exec raise needed). Search bridge: scratch TCP forwarder 127.0.0.1:54002 to slot search port 57032 (reference only reaches 54002). Fishing: both !pos -367.755 -9.64 -448.463 100, !changejob whm 99, !setskill fishing 200, Willow Rod 17391 and Little Worm 17396 x60 equipped (/equip range, /equip ammo); reference facing by !exec player:setPos(-367.755,-9.64,-448.463,55,100) (heading 1.35); Kuluu casts with agent {\"cmd\":\"fish\"} and scripts/kuluu_fish_bot.py (left/right), the reference with scripts/reference_fishing_arrow_clock.py fight --plan c150.",
+  "restore": "Assist branch 2 staged by assist_mute_sql.py stage on char 16 after both clients logged out; the slot release resets the database. Chat filter row 46 was set ON on both by Config UI and is reset with the database."
+ },
+ "branch_mute_list_empty": {
+  "gap": "chat: Assist Mute List empty: error 199 on /mutelist with no muted character",
+  "state": "no character muted (char_flags.muted 0 on both, no [ASSIST]Muted var), both online in zone 235",
+  "reference": "/mutelist opens the Mute List window (menu title scresult, 'Search Results [0]', help 'Add condition to search.') and logs mode 121 'Search result: 0 people found in all known areas.'. No error 199 'No characters are currently muted.' line appeared. Frame build/survey-131d-w392/cap/b1_ref_ref.png.",
+  "kuluu": "/mutelist (typed through key-drive, input_mode back to world) opened no window and added no chat_log line; the log box showed no new line (frames cap/b1b_kuluu.png, b1c_kuluu.png). Kuluu has no Mute List (kuluu-next-1yjl.69).",
+  "finding": "Error 199 is not the empty-list answer to /mutelist on the reference. It stays unproduced; the empty-list reference behaviour is the empty Search Results window with 'Search result: 0 people found'.",
+  "verdict": "different, needs-fix kuluu-next-1yjl.69"
+ },
+ "branch_muted_kuluu_sender_echo": {
+  "gap": "chat: Assist muted Kuluu sender: own /assistj and /assiste echo",
+  "state": "char 16 (Kuluu) char_flags.muted=1 and [ASSIST]Muted var (assist_mute_sql.py stage), both clients relaunched, reference unmuted",
+  "kuluu": "/assistj 'kmut j one' printed 'Surveyfoun(J) : kmut j one' and /assiste 'kmut e one' printed 'Surveyfoun(E) : kmut e one' on the sender, cyan Say window, 1.2 s after Enter (frames cap/a1_kuluu.png, cap/a2_kuluu.png).",
+  "reference_receiver": "chat_log unchanged after both sends (last lines the login banner), so the muted send was dropped.",
+  "reference_control": "reuses docs/assist-muted-survey-131d-w78-20261205.json (same pin and fixture): muted reference sender echoes 'Surveyref(J) : rmut j two' (mode 219) and '(E)' (221) on the sender and the Kuluu receiver saw no line.",
+  "verdict": "matched on echo text, (J)/(E) tag, and receiver silence. Frame colour not compared pixel-wise; the reference control frame was not re-captured this run."
+ },
+ "branch_others_fishing_line": {
+  "gap": "config: Config > Chat Filters: others' fishing results lines under the others' synthesis/fishing results filter",
+  "reference_observer": "Kuluu fisher. Row 46 OFF: 'Surveyfoun caught a moat carp!' (mode 142) shown twice. Row 46 ON (Config UI, config.chat_filter_46 = 1 read back): three more catches ('caught a crayfish!', 'caught a moat carp!', 'caught an arrowwood log!') still printed; chat_log count rose each time. Non-catch results (62, 60) printed no line to the observer.",
+  "kuluu_observer": "Reference fisher (fight c150). Row 46 OFF (frame cap/k1_kuluu.png): 'Surveyfour caught a moat carp!' and 'caught a monster!' shown (chat_log seq 192, 193). Row 46 ON (frame cap/k2_kuluu.png, menu closed to upload): 'Surveyfour caught a moat carp!' shown twice (seq 224, 225).",
+  "finding": "Unlike the synthesis line (docs/chat-filters-synth-survey-131d-w87-20261205.json), the others' fishing catch line is not hidden by row 46 ON on either client. The server does not apply the bit to the catch line.",
+  "verdict": "matched: line text, mode 142 on the reference, shown with OFF and with ON, same on both clients. No line for line-break, give-up or too-large results.",
+  "not_run": "Gold step not recorded: the reference mode (142) and Kuluu mode (null) differ in chat_log, so a shared golden path is not available."
+ }
+}

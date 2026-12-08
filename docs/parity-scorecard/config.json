@@ -3238,6 +3238,16 @@
    "reason_class": "needs-fix",
    "reason": "With Max 15, Min 3 and Reactive ON, the reference Window 2 shrinks after idle to exactly 3 rows (about 0.07 of screen height); Kuluu keeps a 12 to 14 row box (0.27 to 0.29) with no rows. Width agrees. Reactive OFF unpaired.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Chat Filters Others' synthesis and fishing results: another player's fishing catch line ('Name caught a <fish>!', mode 142) is shown with the row OFF and still shown with the row ON",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.20",
+   "evidence": "docs/assist-mute-list-fishing-paired-observations-survey-131d-w392-20261208.json",
+   "reason_class": null,
+   "reason": "Paired 2026-12-08 (survey-131d-w392, local LSB slot 3, West Ronfaure bank): reference observer saw 2 catch lines with the row OFF and 3 with it ON; Kuluu observer saw 2 with OFF and 2 with ON. Non-catch results print no line to the observer. The row hides the synthesis line but not the fishing line on both clients.",
+   "identity": "november"
   }
  ]
 }

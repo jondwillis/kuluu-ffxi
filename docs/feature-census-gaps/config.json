@@ -2335,9 +2335,11 @@
    "basis": "Residual of the Chat Filters Lv. 3 gap: others' synthesis was paired (survey-67d9-p68, survey-131d-w87); the fishing half (rod, bait, water zone) was not run.",
    "existing_row": null,
    "residual_of": "config: Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters",
-   "state": "open: filed 2026-12-08 survey-131d-w391 as a residual of the scored parent gap; unpaired, reachable now",
+   "state": "scored 2026-12-08 (survey-131d-w392, docs/assist-mute-list-fishing-paired-observations-survey-131d-w392-20261208.json): others catch line \"Name caught a <fish>!\" (mode 142) shown with row 46 OFF and still shown with ON on both clients as observer; non-catch results print no line.",
    "reachability": "Reachable now on a local LSB slot: fishing runs on LSB with a rod, bait and a fishing zone; two leased characters.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "config: Config > Chat Filters Others' synthesis and fishing results: another player's fishing catch line ('Name caught a <fish>!', mode 142) is shown with the row OFF and still shown with the row ON"
+   ],
    "triage": {
     "fixture_group": "two-client-social",
     "provider": "reachable",

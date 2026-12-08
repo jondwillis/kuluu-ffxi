@@ -1374,6 +1374,26 @@
    "reason_class": null,
    "reason": "Paired 2026-12-08 (survey-131d-w371): menu fulllog stays on both, tell and party lines append and the view follows. With the cursor moved 5 lines up, a new line appends, the view stays at the bottom and the cursor stays on its line on both.",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist Mute List empty: /mutelist with no muted character opens the Mute List window with an empty Search Results list and logs 'Search result: 0 people found in all known areas.' (no error 199 line)",
+   "status": "different",
+   "bead": "kuluu-next-1yjl.69",
+   "evidence": "docs/assist-mute-list-fishing-paired-observations-survey-131d-w392-20261208.json; build frames b1_ref_ref.png (reference)",
+   "reason_class": "needs-fix",
+   "reason": "Reference (survey-131d-w392, local LSB slot 3) opens the Mute List with Search Results [0] and logs the 0-people line. Kuluu opens no window and prints no line (no Mute List yet). Error 199 'No characters are currently muted.' did not appear on the reference for /mutelist.",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Assist muted Kuluu sender: own /assistj and /assiste lines echo 'Name(J) : text' and 'Name(E) : text' on the sender and the unmuted receiver sees nothing",
+   "status": "matched",
+   "bead": "kuluu-next-1yjl.80",
+   "evidence": "docs/assist-mute-list-fishing-paired-observations-survey-131d-w392-20261208.json; docs/assist-muted-survey-131d-w78-20261205.json (reference control)",
+   "reason_class": null,
+   "reason": "Paired 2026-12-08 (survey-131d-w392, local LSB slot 3): muted Kuluu sender printed 'Surveyfoun(J) : kmut j one' and '(E)' on its own log; the reference receiver saw no line. Reference muted-sender control from w78 echoed the same format.",
+   "identity": "november"
   }
  ]
 }
