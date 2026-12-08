@@ -9144,7 +9144,7 @@
    "reason": "The reference draws no body for the new mob; Kuluu draws a spiked pillar under a large orange flame ring that stays at the top of every later Kuluu frame. Reference trace {}. Kuluu trace {'idl0': 1}. Earlier legs left their mobs in both clients; only the new mob id was traced, and the frames hold other mobs beside the player.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.65"
+    "kuluu-next-w7r7.34"
    ]
   },
   {
@@ -9157,7 +9157,7 @@
    "reason": "The reference draws no body for the new mob; Kuluu draws a large red phoenix over the player. Reference trace {}. Kuluu trace {'idl0': 1}. Earlier legs left their mobs in both clients; only the new mob id was traced, and the frames hold other mobs beside the player.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.65"
+    "kuluu-next-w7r7.34"
    ]
   },
   {
@@ -9204,7 +9204,7 @@
    "reason": "The reference draws no body for the new mob; Kuluu draws a set of tall tower pillars over the player. Reference trace {}. Kuluu trace {'idl0': 1}. Earlier legs left their mobs in both clients; only the new mob id was traced, and the frames hold other mobs beside the player.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.65"
+    "kuluu-next-w7r7.34"
    ]
   },
   {
