@@ -389,7 +389,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_plugins(plugin_group);
     qos::configure_schedule_executors(&mut app);
     app_icon::install(&mut app);
-    app.add_plugins(app_nap::AppNapPlugin);
+    app_nap::install(&mut app);
     app.add_plugins(world_plugins::WorldPlugins);
     app.add_systems(
         Update,

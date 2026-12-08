@@ -4,16 +4,12 @@ use bevy::prelude::*;
 ///
 /// App Nap coalesces timers and throttles hidden or idle apps. A throttled
 /// session keepalive lets the map server drop the session after 60 s of
-/// silence. Other platforms need no opt-out, so the plugin does nothing there.
-pub struct AppNapPlugin;
-
-impl Plugin for AppNapPlugin {
-    fn build(&self, app: &mut App) {
-        #[cfg(target_os = "macos")]
-        app.insert_non_send(imp::begin());
-        #[cfg(not(target_os = "macos"))]
-        let _ = app;
-    }
+/// silence. Other platforms need no opt-out, so this does nothing there.
+pub fn install(app: &mut App) {
+    #[cfg(target_os = "macos")]
+    app.insert_non_send(imp::begin());
+    #[cfg(not(target_os = "macos"))]
+    let _ = app;
 }
 
 #[cfg(target_os = "macos")]
