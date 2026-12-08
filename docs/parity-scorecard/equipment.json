@@ -161,12 +161,11 @@
   {
    "family": "equipment",
    "scenario": "Interaction pair: menu key while engaged opens the full Commands list with Equipment",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.26",
-   "evidence": "Local slot 1 (synthetic provider), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w369 2026-12-08; one run per side. docs/interaction-pairs-paired-observations-survey-131d-w369-20261208.json block engaged_menu; frames build/survey-131d-w369/cap/e3_ref.png, e4_kuluu.png (scratch). Re-trial survey-131d-w376 2026-12-08 (scripted, Valkurm Dunes, model mob, Attack through the menu on both): the difference reproduced. docs/interaction-pairs-paired-observations-survey-131d-w376-20261208.json block engaged_menu; golden docs/trial-goldens/engaged-menu-key-commands-w376.json",
+   "evidence": "Local slot 1 (synthetic provider), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w369 2026-12-08; one run per side. docs/interaction-pairs-paired-observations-survey-131d-w369-20261208.json block engaged_menu; frames build/survey-131d-w369/cap/e3_ref.png, e4_kuluu.png (scratch). Re-trial survey-131d-w376 2026-12-08 (scripted, Valkurm Dunes, model mob, Attack through the menu on both): the difference reproduced. docs/interaction-pairs-paired-observations-survey-131d-w376-20261208.json block engaged_menu; golden docs/trial-goldens/engaged-menu-key-commands-w376.json; re-trial impl-w72-26 2026-12-08 after commit 3c702bf8d: docs/interaction-pairs-engaged-menu-key-retrial-impl-w72-26-20261208.json; golden docs/trial-goldens/engaged-menu-key-commands-w72-26.json (ref 4cb22de1 baseline, local slot 0, Kuluu baseline build of 3c702bf8d)",
    "identity": "november",
-   "reason": "Engaged on both (status 1). Reference opens the Commands list with Equipment beside the engaged list; Kuluu shows only the engaged list, so Equipment and Config are unreachable while engaged. Defect kuluu-next-f6s0.72.26.",
-   "reason_class": "needs-fix"
+   "reason": "Engaged on both (status 1). The menu key opens the full Commands list beside the engaged list on both; Equipment swap (Sub slot, reverted) and Config change (Auto-target, reverted) complete while engaged on both; Esc returns to the engaged list. Only presentation differences (page title, page hint)."
   },
   {
    "family": "equipment",

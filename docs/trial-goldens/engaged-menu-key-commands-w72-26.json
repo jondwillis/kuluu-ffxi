@@ -1,0 +1,16 @@
+{
+ "name": "engaged-menu-key-commands-w72-26",
+ "specs": [
+  "player.status",
+  "menu_stack.open"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796772732,
+ "ref": {
+  "player.status": 1,
+  "menu_stack.open": true
+ },
+ "ref_missing": []
+}
