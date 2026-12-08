@@ -1971,6 +1971,8 @@ mod tests {
             chat_expanded: false,
             full_log_tab: 0,
             full_log_cursor: 0,
+            link_menu: None,
+            link_action: None,
         }));
 
         app.add_systems(Startup, spawn_menu_help_bar);
