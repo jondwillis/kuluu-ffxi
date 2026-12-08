@@ -86,6 +86,8 @@ pub struct IdleDisconnect {
     phase: Phase,
     /// OK was clicked on the ending dialog.
     acknowledged: bool,
+    /// An event session is open. The count holds until it closes.
+    in_event: bool,
 }
 
 impl IdleDisconnect {
@@ -95,11 +97,15 @@ impl IdleDisconnect {
             warned: false,
             phase: Phase::Counting,
             acknowledged: false,
+            in_event: false,
         }
     }
 
+    /// Starts a fresh period. An open event session stays open.
     fn restart(&mut self, now: f64) {
+        let in_event = self.in_event;
         *self = Self::new(now);
+        self.in_event = in_event;
     }
 
     /// Seconds until the limit, or `None` when the field is OFF.
@@ -131,6 +137,36 @@ fn accept_input(
     }
 }
 
+/// Tracks event sessions from the event log. The reference paused the idle
+/// period while an event ran and restarted the full period when it ended
+/// (kuluu-next-vxne.49), so both ends restart the count.
+fn track_event(
+    events: Option<Res<kuluu_render::EventLog>>,
+    time: Res<Time<Real>>,
+    mut seen: Local<u64>,
+    mut idle: ResMut<IdleDisconnect>,
+) {
+    let Some(events) = events else {
+        return;
+    };
+    let total = events.pushed_total;
+    let first = total.saturating_sub(events.recent.len() as u64);
+    let start = (*seen).max(first);
+    *seen = total;
+    for global in start..total {
+        match events.recent[(global - first) as usize] {
+            kuluu_snapshot::ViewerEvent::CutsceneStarted { .. } => idle.in_event = true,
+            kuluu_snapshot::ViewerEvent::CutsceneEnded => {
+                idle.in_event = false;
+                if idle.phase == Phase::Counting {
+                    idle.restart(time.elapsed_secs_f64());
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
 fn evaluate(
     mut commands: Commands,
     mut activity: MessageReader<IdleActivity>,
@@ -149,7 +185,7 @@ fn evaluate(
     let in_zone = scene
         .as_ref()
         .is_none_or(|s| s.snapshot.stage == WireStage::InZone);
-    if activity.read().count() > 0 || !in_zone {
+    if activity.read().count() > 0 || !in_zone || idle.in_event {
         idle.restart(now);
         return;
     }
@@ -288,6 +324,7 @@ impl Plugin for IdleDisconnectPlugin {
                 Update,
                 (
                     accept_input.in_set(IdleDisconnectSet::Accept),
+                    track_event.in_set(IdleDisconnectSet::Accept),
                     evaluate
                         .in_set(IdleDisconnectSet::Evaluate)
                         .run_if(in_state(AppPhase::InGame)),
@@ -309,6 +346,7 @@ mod tests {
             .init_resource::<Time<Real>>()
             .init_resource::<ButtonInput<KeyCode>>()
             .init_resource::<SceneState>()
+            .init_resource::<kuluu_render::EventLog>()
             .add_message::<CommandFeedbackEmitted>()
             .add_message::<KeyboardInput>()
             .add_message::<MouseButtonInput>()
@@ -434,6 +472,38 @@ mod tests {
             1,
             "the warning follows the new start"
         );
+    }
+
+    fn push(app: &mut App, event: kuluu_snapshot::ViewerEvent) {
+        let mut log = app.world_mut().resource_mut::<kuluu_render::EventLog>();
+        log.recent.push_back(event);
+        log.pushed_total += 1;
+    }
+
+    #[test]
+    fn an_open_event_suppresses_the_warning_and_the_deadline() {
+        let mut app = app(0);
+        step(&mut app, 240);
+        push(&mut app, kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 73 });
+        step(&mut app, 1);
+        step(&mut app, 3600);
+        assert!(lines(&mut app).is_empty());
+        let world = app.world_mut();
+        assert_eq!(world.query::<&EndingDialog>().iter(world).count(), 0);
+    }
+
+    #[test]
+    fn the_full_period_restarts_when_the_event_ends() {
+        let mut app = app(0);
+        step(&mut app, 240);
+        push(&mut app, kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 73 });
+        step(&mut app, 8);
+        push(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        step(&mut app, 1);
+        step(&mut app, 530);
+        assert!(lines(&mut app).is_empty(), "no warning at the old time");
+        step(&mut app, 12);
+        assert_eq!(lines(&mut app).len(), 1, "warning 540 s after the end");
     }
 
     #[test]
