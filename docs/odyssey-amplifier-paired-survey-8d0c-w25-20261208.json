@@ -1,0 +1,15 @@
+{
+ "label": "synthetic provider audit (no client run)",
+ "actor": "survey-8d0c-w25",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.27.10",
+ "verdict": "no new pairing: remaining branches have no stageable provider",
+ "findings": [
+  "Paired already: Pilgrim Moogle menus and quantity step (w267, w326), item 6608 help and Use refusal and status 629 icon (p37), Gaol 7259 line (jo28-w35), Moogle model (kuluu-next-f6s0.27.10.3, row matched at e23aa6be).",
+  "Purchase settlement: c2s 0x05B bytes are byte-equal and carry no quantity; the qm5 overlay has no purchase reply, and the server-owned reply (balance change, amplifier grant, message 12211) is unobserved. Inventing it would be a guess.",
+  "Amplifier use with reinforcement points: item 6608 is a TODO in LSB item_usable; no script grants it or awards points. Gaol foray is retail-only.",
+  "Currencies 2 segment row: kuluu-next-f6s0.27.10.1 is still open (no decode in Kuluu), so a pairing would only repeat a known difference."
+ ],
+ "missing_fixture": "retail-only: a recorded Pilgrim Moogle purchase reply and Gaol RP award sequence",
+ "release": "host reservation released; no leases, servers or clients started"
+}

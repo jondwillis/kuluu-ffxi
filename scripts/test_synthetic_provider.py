@@ -4079,6 +4079,17 @@ class SynmobDynamicMob(unittest.TestCase):
         self.assertNotIn('UPDATE mob_pools', text)
         self.assertIn('poolid=17', '\n'.join(provider.synmob_statements(54, 1, 17)))
 
+    def test_race_look_replaces_the_model_blob(self):
+        look = provider.synmob_race_look(3, 12, [0x1000, 0x2026])
+        self.assertEqual(look.hex().upper(), '01000C0300102620000000000000000000000000')
+        text = '\n'.join(provider.synmob_statements(270, 0, look=look))
+        self.assertIn("modelid=UNHEX('01000C0300102620000000000000000000000000')", text)
+        for args in ((0,), (9,), (1, 256), (1, 1, [0] * 9), (1, 1, [0x10000])):
+            with self.assertRaises(ValueError):
+                provider.synmob_race_look(*args)
+        with self.assertRaises(ValueError):
+            provider.synmob_statements(270, 0, look=b'\0')
+
     def test_rejects_bad_input(self):
         for args in ((0, 1), (5000, 1), (270, 70000), (270, -1), (270, 1, 0), (270, 1, 990000)):
             with self.assertRaises(ValueError):

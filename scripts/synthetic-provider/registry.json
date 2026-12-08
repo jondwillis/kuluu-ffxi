@@ -6820,6 +6820,7 @@
         },
         "commands": [
             "python3 scripts/synthetic_provider.py local N synmob --zone 270 --model 276 [--pool 2385] [--pos x,y,z]    # seeds the rows and restarts the map",
+            "python3 scripts/synthetic_provider.py local N synmob --zone 270 --race 3 --face 12 [--gear 0x1000,0x2026]    # player-race look instead of a model: race 1..8 Hume M/F, Elvaan M/F, Taru M/F, Mithra, Galka",
             "!zone 270 then !synmob    # inserts one aggressive level 1 mob 4 yalms east of the GM",
             "!synmob off    # DespawnMob on every mob this command inserted"
         ],
