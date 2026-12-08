@@ -2506,7 +2506,7 @@
    "existing_row": null,
    "residual_of": "config: Config > Misc. 3: Target Expressions ON/OFF on the area spell cursor: actors inside the radius pulse",
    "reachability": "Client-local; WHM 99 with Banishga <stnpc> and Curaga near a group with one actor beyond the radius.",
-   "state": "\"scored\"",
+   "state": "scored 2026-12-08 (survey-131d-w445: beyond-radius actors flat in both clients, rows in config.json)",
    "evidence": "\"docs/area-cursor-hostile-stnpc-paired-observations-20261208.json (survey-131d-w428 2026-12-08): reference accepts Banishga <stnpc> on natural spawn-row mobs (West Ronfaure) and draws the disc and ring ON and OFF; Kuluu none. Pulse of monsters inside and beyond the radius and numeric radius are in the residual gap.\"",
    "triage": {
     "fixture_group": "solo-gm-targeting",
@@ -2514,7 +2514,12 @@
     "reachable_on_xi_trial": "yes: any group of mobs or party members",
     "staging": "Target Expressions ON, then OFF; select an area spell, hold the area cursor over a group with one actor beyond the radius; same camera in both clients."
    },
-   "scorecard_rows": "[\"config: Area spell cursor on a hostile sub-target (Banishga <stnpc>) draws the blue ground disc and ring in both Target Expressions states\",\"config: Area spell cursor <stnpc> opens on the same first sub-target\"]"
+   "scorecard_rows": [
+    "config: Area spell cursor on a hostile sub-target (Banishga <stnpc>) draws the blue ground disc and ring in both Target Expressions states",
+    "config: Area spell cursor <stnpc> opens on the same first sub-target",
+    "config: Config > Misc. 3: Target Expressions ON leaves actors beyond the area cursor radius unpulsed (hostile Forest Hare at 19 yalms, friendly other PC at 15 yalms)",
+    "config: Config > Misc. 3: Target Expressions ON does not pulse a monster inside the friendly area cursor (Curaga <stpc>, Forest Hare at 6.4 yalms)"
+   ]
   },
   {
    "family": "config",
@@ -2526,14 +2531,18 @@
    "scenario": "Config > Misc. 3: Target Expressions ON on the hostile area cursor: monsters inside and beyond the radius pulse, and numeric ring radius",
    "basis": "Residual of the hostile area-cursor gap after survey-131d-w428 paired the ring and acceptance on natural mobs (2026-12-08); pulse of monsters and the radius in yalms were not measured.",
    "residual_of": "config: Config > Misc. 3: Target Expressions ON/OFF on the area spell cursor: actors inside the radius pulse",
-   "state": "open: survey-131d-w435 2026-12-08 paired the hostile ring radius (8 to 10.5 yalms, about 9; disc grows to the ring in about 1 s; Kuluu no ring; row in config.json). Still open: pulse of monsters inside versus beyond the ring. Recipe that works: !addallspells on both; setPos beside Forest Hare 17186892 so it is the in-range sub-target; reference control capture (0.25 s a frame) after the cast; the ring stays while the cursor is open. Needs a still monster pair (inside and beyond 10 yalms, both in view) and a crop that excludes the disc tint, for example a monster under no disc in the OFF state. Do not use !addtime: it dropped the reference connection.",
+   "state": "scored 2026-12-08 (survey-131d-w445: monster inside pulses in the reference ON only, Kuluu none; beyond flat; ring radius row from w435)",
    "evidence": "docs/area-cursor-hostile-radius-paired-observations-20261208.json not_observed pulse",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes: natural mobs in West Ronfaure",
     "staging": "Target Expressions ON then OFF; Banishga <stnpc> with one monster inside and one beyond the radius; same camera in both clients."
-   }
+   },
+   "scorecard_rows": [
+    "config: Config > Misc. 3: Target Expressions ON pulses a monster inside the hostile area cursor radius (Banishga <stnpc>); OFF leaves it unchanged",
+    "config: Area spell cursor ring radius on a hostile sub-target (Banishga <stnpc>) is about 9 yalms and the disc grows to the ring"
+   ]
   }
  ]
 }

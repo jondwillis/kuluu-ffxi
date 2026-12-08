@@ -3349,6 +3349,34 @@
    "evidence": "docs/screen-edge-first-person-paired-observations-20261208-survey-131d-w440.json (survey-131d-w440, pin 4cb22de game 30261102_0, Full keyboard, Edge ON, axes Normal, real pointer via pointer_window)",
    "reason": "With Normal axes a 0.3 s left-edge hold turns the HUD compass N marker clockwise in both clients (reference lower-right to lower-left, Kuluu upper-right to lower-right), so the visual turn direction agrees. The raw yaw signs differ only by convention (view matrix yaw falls, chase_yaw rises).",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.23.2",
+   "status": "different",
+   "evidence": "docs/area-cursor-monster-pulse-paired-observations-20261208.json (survey-131d-w445, pin 4cb22de, game 30261102_0 baseline, local server slot 3, 2026-12-08)",
+   "scenario": "Config > Misc. 3: Target Expressions ON pulses a monster inside the hostile area cursor radius (Banishga <stnpc>); OFF leaves it unchanged",
+   "reason": "Reference Forest Hare at 6.4 yalms: red range 13.5 ON (periodic, about 4 frames) and 2.7 OFF. Kuluu ON 4.1 and OFF 3.2, a smooth lighting drift with no cycle, and no ring.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.23.2",
+   "status": "matched",
+   "evidence": "docs/area-cursor-monster-pulse-paired-observations-20261208.json (survey-131d-w445, pin 4cb22de, game 30261102_0 baseline, local server slot 3, 2026-12-08)",
+   "scenario": "Config > Misc. 3: Target Expressions ON leaves actors beyond the area cursor radius unpulsed (hostile Forest Hare at 19 yalms, friendly other PC at 15 yalms)",
+   "reason": "Reference beyond-radius crops show only the disc ripple, equal in both states (hare ON 3.0 and OFF 5.6, PC ON 6.3 and OFF 6.9). Kuluu is flat in both states for both actors."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.23.2",
+   "status": "matched",
+   "evidence": "docs/area-cursor-monster-pulse-paired-observations-20261208.json (survey-131d-w445, pin 4cb22de, game 30261102_0 baseline, local server slot 3, 2026-12-08)",
+   "scenario": "Config > Misc. 3: Target Expressions ON does not pulse a monster inside the friendly area cursor (Curaga <stpc>, Forest Hare at 6.4 yalms)",
+   "reason": "Reference red range 2.8 ON and 2.2 OFF; Kuluu 2.6 and 1.9. Only PCs pulse under the friendly cursor in the reference (caster 17.6 ON, 0.4 OFF; see the pulse row for PCs)."
   }
  ]
 }

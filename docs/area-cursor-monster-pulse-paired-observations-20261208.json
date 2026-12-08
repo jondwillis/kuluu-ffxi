@@ -1,0 +1,22 @@
+{
+ "title": "Area spell cursor pulse by distance: monsters inside and beyond the ring, and a PC beyond the radius, Target Expressions ON versus OFF, paired (survey-131d-w445)",
+ "date": "2026-12-08",
+ "identities": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline, 1280x720, build/reference-november",
+  "kuluu": "target/debug/kuluu --menu-profile baseline, 2560x1440 captures",
+  "server": "local synthetic slot 3, accounts svref1111 (Surveyref, reference) and svnat1111 (Surveynat, Kuluu), both WHM 99"
+ },
+ "fixture": "West Ronfaure at x -463, z 188 (!exec player:setPos(-463,-38.25,188,128) on each client). Natural Forest Hares 17186893 and 17186895 held still with !exec GetMobByID(i):setMobMod(xi.mobMod.NO_MOVE,1) (setSpeed does not exist; Bind needs more arguments) and placed with mob:setPos at 6.4 and 19.0 yalms from the player. Each !exec line must be self-contained and at most 129 bytes; Lua globals do not persist between lines. Both clients show the same positions (Kuluu entity y is northing, z is height). Friendly case: the other character stands 15 yalms ahead (the players swap places between the reference and Kuluu runs).",
+ "method": "Per state: /targetcharaeffect on|off, Esc, then /ma \"Banishga\" <stnpc> or \"Curaga\" <stpc> by scripts/slash_line.py. Reference: control screenshots at about 0.18 s a frame (24 frames). Kuluu: pair_drive capture, about 0.4 s a frame (20 frames). Per-actor sprite crops (the same pixel box in every frame, nameplate and ring line excluded); metric is crop mean red. Range is max minus min over the frames. The reference scene clock runs fast, so Kuluu series drift monotonically by 2 to 4 over the run; reference disc ripples also move the crop through its tint, so beyond-radius controls and the OFF run are the baseline. Scratch in build/survey-131d-w445 (not in Git).",
+ "results": {
+  "hostile_monster_inside": "Banishga <stnpc>, Forest Hare at 6.4 yalms. Reference ON red range 13.5 (79.7 to 93.2, periodic about 4 frames); OFF range 2.7 (85.2 to 87.9). The crop blue channel moves the same in both states (disc ripple), so the red swing is the pulse. Kuluu ON range 4.1 and OFF 3.2, both a smooth monotone drift with no cycle; Kuluu draws no ring or disc.",
+  "hostile_monster_beyond": "Same cast, Forest Hare at 19.0 yalms from the player (more than 16 from any candidate sub-target). Reference red range ON 3.0 and OFF 5.6, a cycle of the disc ripple present in both states, not ON-specific. Kuluu ON 4.2 and OFF 7.3 with a single outlier frame; no cycle.",
+ "friendly_monster_inside": "Curaga <stpc> on self, Forest Hare at 6.4 yalms. Reference ON range 2.8, OFF 2.2: the monster does not pulse under the friendly cursor. Kuluu ON 2.6, OFF 1.9.",
+  "friendly_pc_beyond": "Curaga <stpc> on self, other PC 15 yalms ahead. Reference: the caster pulses ON (red range 17.6) and is flat OFF (0.4), the other PC at 15 yalms ON 6.3 and OFF 6.9 (same noise). Kuluu: caster ON 0.9 and OFF 1.5, other PC ON 3.7 and OFF 3.7; Kuluu draws no pulse.",
+  "caveat": "Distance to the ring centre is from server positions; the first reference sub-target (Forest Hare or the despawned Carrion Worm that the reference still lists) was not read back, so the beyond distance is a lower bound of 16 yalms from every candidate. Rows below cover the three branches the gaps listed; the pulse period was not measured to better than the 0.18 s frame step."
+ },
+ "beads": [
+  "kuluu-next-vxne.23.2"
+ ],
+ "frames": "build/survey-131d-w445/f (scratch, not in Git)"
+}
