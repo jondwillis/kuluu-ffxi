@@ -2395,9 +2395,11 @@
    "basis": "Residual of the Window 2 effect gap: survey-131d-w393 paired Reactive ON; the reference held Max 15 rows with Reactive OFF but Kuluu was not set to OFF (cursor memory slip).",
    "existing_row": null,
    "residual_of": "config: Config > Windows > Window 2: Reactive sizing, Max/Min lines and Width effect on Window 2 content",
-   "state": "open: filed 2026-12-08 survey-131d-w393 as a residual of the scored parent gap; unpaired, reachable now",
+   "state": "scored: 2026-12-08 survey-131d-w402 paired Reactive OFF Max 15 Min 3; reference 0.34 and Kuluu 0.337 of screen height after idle; matched",
    "reachability": "Reachable now client-local on a local slot with Multi-window Vertical. Open Windows > Window 2 and verify the cursor row by config.log2_reactive readback before each press (Kuluu menu cursor restarts, reference remembers).",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "config: Config > Windows > Window 2: Reactive OFF holds the Window 2 box at Maximum lines"
+   ],
    "triage": {
     "fixture_group": "settings-bindings",
     "provider": "client-local",

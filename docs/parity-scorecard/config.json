@@ -3248,6 +3248,16 @@
    "reason_class": null,
    "reason": "Paired 2026-12-08 (survey-131d-w392, local LSB slot 3, West Ronfaure bank): reference observer saw 2 catch lines with the row OFF and 3 with it ON; Kuluu observer saw 2 with OFF and 2 with ON. Non-catch results print no line to the observer. The row hides the synthesis line but not the fishing line on both clients.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Windows > Window 2: Reactive OFF holds the Window 2 box at Maximum lines",
+   "status": "matched",
+   "bead": "kuluu-next-p8cd",
+   "evidence": "docs/config-window2-reactive-off-paired-observations-survey-131d-w402-20261208.json",
+   "reason_class": null,
+   "reason": "Paired 2026-12-08 (survey-131d-w402, local slot 0): with Max 15, Min 3 and Reactive OFF the reference Window 2 box held 0.34 of screen height and Kuluu held 0.337 after 20 s idle. Reactive ON remains a separate needs-fix row.",
+   "identity": "november"
   }
  ]
 }

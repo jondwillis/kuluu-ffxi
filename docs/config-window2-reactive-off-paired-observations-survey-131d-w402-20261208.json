@@ -1,0 +1,18 @@
+{
+ "actor": "survey-131d-w402",
+ "date": "2026-12-08",
+ "host": "MacBookPro.lan, local server slot 0 (private xs accounts xssv5ref1114 and xssv5nat1114), Southern San d'Oria reference and Windurst-side zone 231 Kuluu",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de, game 30261102_0, baseline profile, control port 54402, --reference-root build/reference-november",
+  "kuluu": "target/debug/kuluu via run-client.py minimal-ui, --chat-layout Vertical, 2560x1440 frames; reference 1280x720"
+ },
+ "scratch": "build/survey-131d-w402/ (not committed)",
+ "gap": "config: Config > Windows > Window 2: Reactive OFF holds the Window 2 box at Maximum lines",
+ "setup": "Multi-window Vertical on both (reference set through Config > Windows > Shared; Kuluu seeded Vertical, config.multi_window reads 0 although two windows draw). Window 2: Reactive OFF, Maximum lines 15 (Enter grabs the slider, 5 Right, Enter), Minimum lines 3. Kuluu readback config.log2_reactive 0, log2_max_lines 15, log2_min_lines 3. Six '!pos' lines sent to both; frames taken at once and after 20 s idle.",
+ "result_measure": {
+  "reference": "Window 2 box from y 405 to 650 of 720 = 0.34 of screen height, held after idle; typed lines fill the box bottom.",
+  "kuluu": "Window 2 box from y 651 to 1030 of 1125 displayed = 0.337 of screen height, held after 20 s idle. With Reactive ON (w393) the same box was 0.27 to 0.29."
+ },
+ "result": "matched: Reactive OFF holds the Window 2 box at the Maximum lines height on both clients, within the 0.9 tolerance. The Kuluu box is empty because the agent chat route has no typed-line echo (routing, see the Log routing rows).",
+ "restore": "Local server database is reset at release; both clients are on private throwaway accounts."
+}
