@@ -1,0 +1,1604 @@
+{
+ "schema": "monster-family-stratified-sample/1",
+ "actor": "survey-8d0c",
+ "recorded": "2026-12-08",
+ "decision": "user 2026-12-08: pair a stratified sample of the unpaired NPC/unknown skeleton groups, close the rest as aliases of the paired sample",
+ "source": "docs/monster-family-nofixture-classification-survey-67d9-w47-20261206.json",
+ "method": "unknown+npc groups with no model id in a survey-8d0c monster doc, sorted by skeleton name, every 6th",
+ "population": 193,
+ "unpaired_population": [
+  {
+   "group_id": "family-404/sk-586fa78bef28",
+   "skeleton_name": "2hs8",
+   "models": [
+    1582
+   ]
+  },
+  {
+   "group_id": "family-747/sk-b4c70941ea49",
+   "skeleton_name": "adam",
+   "models": [
+    2926
+   ]
+  },
+  {
+   "group_id": "family-265/sk-b05eb2a7ec42",
+   "skeleton_name": "aka",
+   "models": [
+    989
+   ]
+  },
+  {
+   "group_id": "family-50/sk-1c5a2daca004",
+   "skeleton_name": "aldo",
+   "models": [
+    78
+   ]
+  },
+  {
+   "group_id": "family-392/sk-8e976a1842b7",
+   "skeleton_name": "alex",
+   "models": [
+    1524
+   ]
+  },
+  {
+   "group_id": "family-616/sk-8c9578700c40",
+   "skeleton_name": "alta",
+   "models": [
+    2468
+   ]
+  },
+  {
+   "group_id": "family-263/sk-5432775d057f",
+   "skeleton_name": "amu",
+   "models": [
+    987
+   ]
+  },
+  {
+   "group_id": "family-262/sk-e24c50675eb7",
+   "skeleton_name": "amul",
+   "models": [
+    986
+   ]
+  },
+  {
+   "group_id": "family-377/sk-ab24dfb22260",
+   "skeleton_name": "atl",
+   "models": [
+    1500
+   ]
+  },
+  {
+   "group_id": "family-553/sk-dc2269f83f83",
+   "skeleton_name": "atom",
+   "models": [
+    2323,
+    2324
+   ]
+  },
+  {
+   "group_id": "family-407/sk-e83edbe706ce",
+   "skeleton_name": "auto",
+   "models": [
+    1588
+   ]
+  },
+  {
+   "group_id": "family-406/sk-6819d22023fa",
+   "skeleton_name": "b_bo",
+   "models": [
+    1587
+   ]
+  },
+  {
+   "group_id": "family-286/sk-750e1f2fdbe7",
+   "skeleton_name": "baha",
+   "models": [
+    1074,
+    1473,
+    3156
+   ]
+  },
+  {
+   "group_id": "family-219/sk-8b5766a389f4",
+   "skeleton_name": "bas_",
+   "models": [
+    765
+   ]
+  },
+  {
+   "group_id": "family-220/sk-c7dbb0c24641",
+   "skeleton_name": "bas_",
+   "models": [
+    766
+   ]
+  },
+  {
+   "group_id": "family-311/sk-3a1bbeff7d2b",
+   "skeleton_name": "bas_",
+   "models": [
+    1240
+   ]
+  },
+  {
+   "group_id": "family-312/sk-9042319b607c",
+   "skeleton_name": "bas_",
+   "models": [
+    1241
+   ]
+  },
+  {
+   "group_id": "family-313/sk-74cd655c78fb",
+   "skeleton_name": "bas_",
+   "models": [
+    1242
+   ]
+  },
+  {
+   "group_id": "family-321/sk-f132bf13d25f",
+   "skeleton_name": "bas_",
+   "models": [
+    1268
+   ]
+  },
+  {
+   "group_id": "family-322/sk-6654644ef460",
+   "skeleton_name": "bas_",
+   "models": [
+    1271
+   ]
+  },
+  {
+   "group_id": "family-323/sk-63227d488504",
+   "skeleton_name": "bas_",
+   "models": [
+    1273
+   ]
+  },
+  {
+   "group_id": "family-577/sk-7da72f3b05a0",
+   "skeleton_name": "bigm",
+   "models": [
+    2360
+   ]
+  },
+  {
+   "group_id": "family-45/sk-ba859b1f76fb",
+   "skeleton_name": "blac",
+   "models": [
+    73
+   ]
+  },
+  {
+   "group_id": "family-715/sk-7d1dba3690ab",
+   "skeleton_name": "bonn",
+   "models": [
+    2817
+   ]
+  },
+  {
+   "group_id": "family-548/sk-7eaab38e558c",
+   "skeleton_name": "brut",
+   "models": [
+    2316
+   ]
+  },
+  {
+   "group_id": "family-267/sk-335f38474f17",
+   "skeleton_name": "chai",
+   "models": [
+    991
+   ]
+  },
+  {
+   "group_id": "family-379/sk-f46b0b73d861",
+   "skeleton_name": "chos",
+   "models": [
+    1502
+   ]
+  },
+  {
+   "group_id": "family-358/sk-c5f61e3754f4",
+   "skeleton_name": "cum2",
+   "models": [
+    1420
+   ]
+  },
+  {
+   "group_id": "family-567/sk-1c09b8e0cb08",
+   "skeleton_name": "degu",
+   "models": [
+    2340
+   ]
+  },
+  {
+   "group_id": "family-564/sk-0ccae92f2244",
+   "skeleton_name": "douz",
+   "models": [
+    2336,
+    2339
+   ]
+  },
+  {
+   "group_id": "family-605/sk-3e091125b91b",
+   "skeleton_name": "dpie",
+   "models": [
+    2453,
+    2742
+   ]
+  },
+  {
+   "group_id": "family-521/sk-8d8bd39cdd04",
+   "skeleton_name": "e_bo",
+   "models": [
+    2254,
+    2259,
+    2260
+   ]
+  },
+  {
+   "group_id": "family-573/sk-a906908366f5",
+   "skeleton_name": "e_bo",
+   "models": [
+    2350
+   ]
+  },
+  {
+   "group_id": "family-39/sk-c64bbba75f36",
+   "skeleton_name": "e_de",
+   "models": [
+    67,
+    833
+   ]
+  },
+  {
+   "group_id": "family-398/sk-de1ee9972d71",
+   "skeleton_name": "e_lu",
+   "models": [
+    1548,
+    2199
+   ]
+  },
+  {
+   "group_id": "family-652/sk-86ce008e9fb8",
+   "skeleton_name": "e_me",
+   "models": [
+    2674,
+    2679,
+    2694
+   ]
+  },
+  {
+   "group_id": "family-354/sk-929d14f1d689",
+   "skeleton_name": "earb",
+   "models": [
+    1388
+   ]
+  },
+  {
+   "group_id": "family-353/sk-d0f771a12590",
+   "skeleton_name": "eass",
+   "models": [
+    1387,
+    1389
+   ]
+  },
+  {
+   "group_id": "family-697/sk-3304afb5069e",
+   "skeleton_name": "eeze",
+   "models": [
+    2798
+   ]
+  },
+  {
+   "group_id": "family-257/sk-8a6bdc5f8742",
+   "skeleton_name": "eldp",
+   "models": [
+    975
+   ]
+  },
+  {
+   "group_id": "family-610/sk-b74bfab0f0e8",
+   "skeleton_name": "empt",
+   "models": [
+    2461
+   ]
+  },
+  {
+   "group_id": "family-356/sk-c1470a2accf0",
+   "skeleton_name": "eve",
+   "models": [
+    1407,
+    1408,
+    1409
+   ]
+  },
+  {
+   "group_id": "family-615/sk-e04e494ef075",
+   "skeleton_name": "feni",
+   "models": [
+    2467
+   ]
+  },
+  {
+   "group_id": "family-728/sk-e39d63146a9d",
+   "skeleton_name": "fusu",
+   "models": [
+    2831
+   ]
+  },
+  {
+   "group_id": "family-702/sk-2b89965f809e",
+   "skeleton_name": "fuu_",
+   "models": [
+    2803
+   ]
+  },
+  {
+   "group_id": "family-528/sk-f4bdef3d8d68",
+   "skeleton_name": "g_ha",
+   "models": [
+    2273
+   ]
+  },
+  {
+   "group_id": "family-360/sk-eb5ba3438790",
+   "skeleton_name": "gilg",
+   "models": [
+    1423,
+    2198
+   ]
+  },
+  {
+   "group_id": "family-361/sk-4d0ea461098d",
+   "skeleton_name": "gra",
+   "models": [
+    1426,
+    1466
+   ]
+  },
+  {
+   "group_id": "family-654/sk-a3b0ff1826ec",
+   "skeleton_name": "gras",
+   "models": [
+    2677
+   ]
+  },
+  {
+   "group_id": "family-665/sk-805bc4836924",
+   "skeleton_name": "gras",
+   "models": [
+    2724
+   ]
+  },
+  {
+   "group_id": "family-540/sk-003eac7cb9e1",
+   "skeleton_name": "gren",
+   "models": [
+    2294
+   ]
+  },
+  {
+   "group_id": "family-44/sk-bce188906db4",
+   "skeleton_name": "gumb",
+   "models": [
+    72
+   ]
+  },
+  {
+   "group_id": "family-656/sk-732fff61fc87",
+   "skeleton_name": "h_ar",
+   "models": [
+    2700
+   ]
+  },
+  {
+   "group_id": "family-671/sk-ea2fdd7c41a8",
+   "skeleton_name": "h_au",
+   "models": [
+    2733
+   ]
+  },
+  {
+   "group_id": "family-602/sk-b72ade2668a3",
+   "skeleton_name": "h_ho",
+   "models": [
+    2449,
+    2457
+   ]
+  },
+  {
+   "group_id": "family-663/sk-611b4cdf7480",
+   "skeleton_name": "h_ma",
+   "models": [
+    2716,
+    2717,
+    2718
+   ]
+  },
+  {
+   "group_id": "family-676/sk-d87696959c27",
+   "skeleton_name": "h_mo",
+   "models": [
+    2741
+   ]
+  },
+  {
+   "group_id": "family-511/sk-e2d72a1189dd",
+   "skeleton_name": "h_mu",
+   "models": [
+    2196,
+    2201,
+    3104
+   ]
+  },
+  {
+   "group_id": "family-750/sk-3ed7764a295a",
+   "skeleton_name": "h_mu",
+   "models": [
+    2933
+   ]
+  },
+  {
+   "group_id": "family-513/sk-1c83e79f0ff2",
+   "skeleton_name": "h_na",
+   "models": [
+    2202,
+    3027,
+    3083
+   ]
+  },
+  {
+   "group_id": "family-660/sk-3cf39d8a9d5c",
+   "skeleton_name": "h_sv",
+   "models": [
+    2708,
+    2709
+   ]
+  },
+  {
+   "group_id": "family-657/sk-71d9082a4aec",
+   "skeleton_name": "h_te",
+   "models": [
+    2701
+   ]
+  },
+  {
+   "group_id": "family-532/sk-49c6c5709f2f",
+   "skeleton_name": "h_to",
+   "models": [
+    2279,
+    2444
+   ]
+  },
+  {
+   "group_id": "family-659/sk-802ce9e56330",
+   "skeleton_name": "h_vo",
+   "models": [
+    2705
+   ]
+  },
+  {
+   "group_id": "family-730/sk-54f9c95c5608",
+   "skeleton_name": "hahe",
+   "models": [
+    2834
+   ]
+  },
+  {
+   "group_id": "family-248/sk-6dd909f9b855",
+   "skeleton_name": "hari",
+   "models": [
+    828,
+    829
+   ]
+  },
+  {
+   "group_id": "family-560/sk-f88e9d0deeae",
+   "skeleton_name": "hash",
+   "models": [
+    2332
+   ]
+  },
+  {
+   "group_id": "family-561/sk-1daca7a27ed1",
+   "skeleton_name": "hash",
+   "models": [
+    2333
+   ]
+  },
+  {
+   "group_id": "family-587/sk-ce070b8e568f",
+   "skeleton_name": "hato",
+   "models": [
+    2408
+   ]
+  },
+  {
+   "group_id": "family-646/sk-104a6989a798",
+   "skeleton_name": "hd",
+   "models": [
+    2635,
+    2636
+   ]
+  },
+  {
+   "group_id": "family-675/sk-fa81146764ec",
+   "skeleton_name": "hd",
+   "models": [
+    2740
+   ]
+  },
+  {
+   "group_id": "family-711/sk-66faa12c4820",
+   "skeleton_name": "hdkc",
+   "models": [
+    2813
+   ]
+  },
+  {
+   "group_id": "family-387/sk-e6056a77cc48",
+   "skeleton_name": "head",
+   "models": [
+    1519
+   ]
+  },
+  {
+   "group_id": "family-399/sk-b8c375693c67",
+   "skeleton_name": "hen-",
+   "models": [
+    1553
+   ]
+  },
+  {
+   "group_id": "family-397/sk-0a4588f6b282",
+   "skeleton_name": "hige",
+   "models": [
+    1547
+   ]
+  },
+  {
+   "group_id": "family-570/sk-d1ef3c7fdc1c",
+   "skeleton_name": "hika",
+   "models": [
+    2346
+   ]
+  },
+  {
+   "group_id": "family-215/sk-a1fc07ff565f",
+   "skeleton_name": "hina",
+   "models": [
+    759
+   ]
+  },
+  {
+   "group_id": "family-595/sk-2a2fd211fdec",
+   "skeleton_name": "horo",
+   "models": [
+    2430
+   ]
+  },
+  {
+   "group_id": "family-269/sk-f56c1e0b7acc",
+   "skeleton_name": "hoso",
+   "models": [
+    993
+   ]
+  },
+  {
+   "group_id": "family-606/sk-98c716bb0058",
+   "skeleton_name": "houo",
+   "models": [
+    2455
+   ]
+  },
+  {
+   "group_id": "family-562/sk-ef77d2641d35",
+   "skeleton_name": "ido",
+   "models": [
+    2334
+   ]
+  },
+  {
+   "group_id": "family-565/sk-bb14f0c8daee",
+   "skeleton_name": "irig",
+   "models": [
+    2337
+   ]
+  },
+  {
+   "group_id": "family-608/sk-cc8668a1122d",
+   "skeleton_name": "iroh",
+   "models": [
+    2459
+   ]
+  },
+  {
+   "group_id": "family-609/sk-6dfa8529cdf1",
+   "skeleton_name": "iroh",
+   "models": [
+    2460
+   ]
+  },
+  {
+   "group_id": "family-691/sk-81df5c0d6179",
+   "skeleton_name": "isu",
+   "models": [
+    2786
+   ]
+  },
+  {
+   "group_id": "family-357/sk-a28384574d77",
+   "skeleton_name": "jir",
+   "models": [
+    1415,
+    1416,
+    1417
+   ]
+  },
+  {
+   "group_id": "family-371/sk-f851ab1d00dc",
+   "skeleton_name": "juno",
+   "models": [
+    1451
+   ]
+  },
+  {
+   "group_id": "family-410/sk-108507fa0294",
+   "skeleton_name": "kabu",
+   "models": [
+    1593,
+    2263
+   ]
+  },
+  {
+   "group_id": "family-213/sk-53720a495001",
+   "skeleton_name": "kada",
+   "models": [
+    757
+   ]
+  },
+  {
+   "group_id": "family-496/sk-660639017b43",
+   "skeleton_name": "kame",
+   "models": [
+    2152
+   ]
+  },
+  {
+   "group_id": "family-336/sk-83e61ba63b78",
+   "skeleton_name": "kan-",
+   "models": [
+    1315
+   ]
+  },
+  {
+   "group_id": "family-214/sk-b07038919712",
+   "skeleton_name": "kasa",
+   "models": [
+    758
+   ]
+  },
+  {
+   "group_id": "family-264/sk-5604bcfb278a",
+   "skeleton_name": "kire",
+   "models": [
+    988
+   ]
+  },
+  {
+   "group_id": "family-698/sk-3c69f96b1c95",
+   "skeleton_name": "kizu",
+   "models": [
+    2799
+   ]
+  },
+  {
+   "group_id": "family-457/sk-f0edd5959244",
+   "skeleton_name": "knuk",
+   "models": [
+    1870
+   ]
+  },
+  {
+   "group_id": "family-664/sk-c57263e18137",
+   "skeleton_name": "kobo",
+   "models": [
+    2722,
+    2723
+   ]
+  },
+  {
+   "group_id": "family-569/sk-dc9fa19417da",
+   "skeleton_name": "komo",
+   "models": [
+    2343
+   ]
+  },
+  {
+   "group_id": "family-535/sk-22a6c8d65473",
+   "skeleton_name": "l_li",
+   "models": [
+    2289,
+    2400
+   ]
+  },
+  {
+   "group_id": "family-666/sk-0f5701df0d88",
+   "skeleton_name": "m_cl",
+   "models": [
+    2725,
+    2726,
+    2727
+   ]
+  },
+  {
+   "group_id": "family-763/sk-ed1036288547",
+   "skeleton_name": "m_cl",
+   "models": [
+    3055
+   ]
+  },
+  {
+   "group_id": "family-669/sk-dc26acb6b55c",
+   "skeleton_name": "m_ik",
+   "models": [
+    2730,
+    2731
+   ]
+  },
+  {
+   "group_id": "family-507/sk-6e4f2daebc35",
+   "skeleton_name": "m_le",
+   "models": [
+    2187,
+    3026,
+    3650
+   ]
+  },
+  {
+   "group_id": "family-531/sk-d911ea398f0a",
+   "skeleton_name": "m_le",
+   "models": [
+    2276
+   ]
+  },
+  {
+   "group_id": "family-662/sk-905c3a84a384",
+   "skeleton_name": "m_lh",
+   "models": [
+    2714,
+    2715
+   ]
+  },
+  {
+   "group_id": "family-603/sk-6abbf41d54a9",
+   "skeleton_name": "maga",
+   "models": [
+    2450
+   ]
+  },
+  {
+   "group_id": "family-384/sk-a9b1ae596f8f",
+   "skeleton_name": "maho",
+   "models": [
+    1507,
+    1509
+   ]
+  },
+  {
+   "group_id": "family-388/sk-d576c3fc3766",
+   "skeleton_name": "map2",
+   "models": [
+    1520
+   ]
+  },
+  {
+   "group_id": "family-373/sk-05e959345070",
+   "skeleton_name": "mash",
+   "models": [
+    1455
+   ]
+  },
+  {
+   "group_id": "family-731/sk-7bdf32bd6014",
+   "skeleton_name": "meik",
+   "models": [
+    2835
+   ]
+  },
+  {
+   "group_id": "family-732/sk-932028b0ed92",
+   "skeleton_name": "meik",
+   "models": [
+    2836
+   ]
+  },
+  {
+   "group_id": "family-542/sk-ed42237e1aa3",
+   "skeleton_name": "meta",
+   "models": [
+    2305
+   ]
+  },
+  {
+   "group_id": "family-152/sk-7f0dcbfc53c6",
+   "skeleton_name": "mico",
+   "models": [
+    377
+   ]
+  },
+  {
+   "group_id": "family-268/sk-65995bba736f",
+   "skeleton_name": "mido",
+   "models": [
+    992
+   ]
+  },
+  {
+   "group_id": "family-47/sk-188ad265f42a",
+   "skeleton_name": "miko",
+   "models": [
+    75,
+    3039,
+    3141
+   ]
+  },
+  {
+   "group_id": "family-390/sk-cecbcf7c377c",
+   "skeleton_name": "moke",
+   "models": [
+    1522
+   ]
+  },
+  {
+   "group_id": "family-693/sk-7ed6f45d7b00",
+   "skeleton_name": "mons",
+   "models": [
+    2788
+   ]
+  },
+  {
+   "group_id": "family-576/sk-95a34dce7774",
+   "skeleton_name": "moog",
+   "models": [
+    2359,
+    2361,
+    2363
+   ]
+  },
+  {
+   "group_id": "family-578/sk-c480e7fb86ea",
+   "skeleton_name": "moog",
+   "models": [
+    2362
+   ]
+  },
+  {
+   "group_id": "family-114/sk-138de5542d0b",
+   "skeleton_name": "muka",
+   "models": [
+    285,
+    287
+   ]
+  },
+  {
+   "group_id": "family-415/sk-eac8cd608cf4",
+   "skeleton_name": "nymp",
+   "models": [
+    1665,
+    1666,
+    1667
+   ]
+  },
+  {
+   "group_id": "family-729/sk-8085ebfb603a",
+   "skeleton_name": "nyum",
+   "models": [
+    2832
+   ]
+  },
+  {
+   "group_id": "family-644/sk-69721358ae29",
+   "skeleton_name": "oosa",
+   "models": [
+    2625,
+    2627,
+    2628
+   ]
+  },
+  {
+   "group_id": "family-259/sk-770aa2aa7964",
+   "skeleton_name": "ork",
+   "models": [
+    977,
+    3171
+   ]
+  },
+  {
+   "group_id": "family-408/sk-0a6e5dfeacf2",
+   "skeleton_name": "ouka",
+   "models": [
+    1590
+   ]
+  },
+  {
+   "group_id": "family-684/sk-f245f562961d",
+   "skeleton_name": "outp",
+   "models": [
+    2778
+   ]
+  },
+  {
+   "group_id": "family-734/sk-41b6452cac9b",
+   "skeleton_name": "outp",
+   "models": [
+    2838,
+    2839
+   ]
+  },
+  {
+   "group_id": "family-690/sk-b1122e322f66",
+   "skeleton_name": "part",
+   "models": [
+    2785
+   ]
+  },
+  {
+   "group_id": "family-420/sk-6793028af7b5",
+   "skeleton_name": "peng",
+   "models": [
+    1724
+   ]
+  },
+  {
+   "group_id": "family-386/sk-8e06199e3ce0",
+   "skeleton_name": "pict",
+   "models": [
+    1518
+   ]
+  },
+  {
+   "group_id": "family-383/sk-a18eb676b7bb",
+   "skeleton_name": "porl",
+   "models": [
+    1506
+   ]
+  },
+  {
+   "group_id": "family-282/sk-d754cab657bc",
+   "skeleton_name": "ppos",
+   "models": [
+    1070
+   ]
+  },
+  {
+   "group_id": "family-43/sk-f4a7f9954ef2",
+   "skeleton_name": "pre",
+   "models": [
+    71
+   ]
+  },
+  {
+   "group_id": "family-368/sk-c0f382c843ab",
+   "skeleton_name": "pri",
+   "models": [
+    1446,
+    1457,
+    1462
+   ]
+  },
+  {
+   "group_id": "family-283/sk-6429fcb03bf8",
+   "skeleton_name": "prom",
+   "models": [
+    1071
+   ]
+  },
+  {
+   "group_id": "family-405/sk-55da72abcf4b",
+   "skeleton_name": "rib",
+   "models": [
+    1583,
+    2345
+   ]
+  },
+  {
+   "group_id": "family-411/sk-7838d18002c2",
+   "skeleton_name": "riz",
+   "models": [
+    1600,
+    1601,
+    1602
+   ]
+  },
+  {
+   "group_id": "family-133/sk-6a670c022c16",
+   "skeleton_name": "rook",
+   "models": [
+    322,
+    323,
+    324
+   ]
+  },
+  {
+   "group_id": "family-222/sk-cf60bd4e165b",
+   "skeleton_name": "san_",
+   "models": [
+    768
+   ]
+  },
+  {
+   "group_id": "family-314/sk-7a07eb2f79d2",
+   "skeleton_name": "san_",
+   "models": [
+    1243
+   ]
+  },
+  {
+   "group_id": "family-315/sk-6e37d9e0054c",
+   "skeleton_name": "san_",
+   "models": [
+    1244
+   ]
+  },
+  {
+   "group_id": "family-316/sk-d59fb06447f0",
+   "skeleton_name": "san_",
+   "models": [
+    1245
+   ]
+  },
+  {
+   "group_id": "family-324/sk-c975e75bc0b0",
+   "skeleton_name": "san_",
+   "models": [
+    1274
+   ]
+  },
+  {
+   "group_id": "family-325/sk-6260b66688d6",
+   "skeleton_name": "san_",
+   "models": [
+    1275
+   ]
+  },
+  {
+   "group_id": "family-326/sk-7a7d730b4984",
+   "skeleton_name": "san_",
+   "models": [
+    1283
+   ]
+  },
+  {
+   "group_id": "family-523/sk-5096064d71de",
+   "skeleton_name": "sao",
+   "models": [
+    2266
+   ]
+  },
+  {
+   "group_id": "family-355/sk-e0ffa4425d42",
+   "skeleton_name": "sasa",
+   "models": [
+    1390,
+    1391,
+    1392
+   ]
+  },
+  {
+   "group_id": "family-604/sk-8c8789228b1f",
+   "skeleton_name": "seir",
+   "models": [
+    2451,
+    2454
+   ]
+  },
+  {
+   "group_id": "family-766/sk-c2eccbccca4e",
+   "skeleton_name": "shan",
+   "models": [
+    3110
+   ]
+  },
+  {
+   "group_id": "family-35/sk-28dfbebe8a88",
+   "skeleton_name": "sid",
+   "models": [
+    63
+   ]
+  },
+  {
+   "group_id": "family-692/sk-5360727f6d8c",
+   "skeleton_name": "skil",
+   "models": [
+    2787
+   ]
+  },
+  {
+   "group_id": "family-305/sk-6ddd04367f55",
+   "skeleton_name": "socc",
+   "models": [
+    1160
+   ]
+  },
+  {
+   "group_id": "family-710/sk-7e0fd84ff510",
+   "skeleton_name": "soul",
+   "models": [
+    2812
+   ]
+  },
+  {
+   "group_id": "family-597/sk-abfe16561db9",
+   "skeleton_name": "spri",
+   "models": [
+    2432,
+    2440,
+    2441
+   ]
+  },
+  {
+   "group_id": "family-563/sk-a20ef83be20d",
+   "skeleton_name": "swit",
+   "models": [
+    2335
+   ]
+  },
+  {
+   "group_id": "family-661/sk-12025d1e6a02",
+   "skeleton_name": "teo-",
+   "models": [
+    2710
+   ]
+  },
+  {
+   "group_id": "family-337/sk-df16f9151dd6",
+   "skeleton_name": "toum",
+   "models": [
+    1316
+   ]
+  },
+  {
+   "group_id": "family-338/sk-073815506d88",
+   "skeleton_name": "toum",
+   "models": [
+    1336,
+    1382,
+    2447
+   ]
+  },
+  {
+   "group_id": "family-385/sk-9a2b3cf9d40b",
+   "skeleton_name": "toum",
+   "models": [
+    1508,
+    2319
+   ]
+  },
+  {
+   "group_id": "family-393/sk-3dd40d2994a9",
+   "skeleton_name": "toum",
+   "models": [
+    1525,
+    2326,
+    2478
+   ]
+  },
+  {
+   "group_id": "family-458/sk-3bbb3d48558f",
+   "skeleton_name": "toum",
+   "models": [
+    1916,
+    1917,
+    1918
+   ]
+  },
+  {
+   "group_id": "family-537/sk-95f5221852bc",
+   "skeleton_name": "toum",
+   "models": [
+    2291
+   ]
+  },
+  {
+   "group_id": "family-538/sk-98b3ff63b04e",
+   "skeleton_name": "toum",
+   "models": [
+    2292
+   ]
+  },
+  {
+   "group_id": "family-539/sk-6ab341be66e8",
+   "skeleton_name": "toum",
+   "models": [
+    2293
+   ]
+  },
+  {
+   "group_id": "family-541/sk-d758013ffd0b",
+   "skeleton_name": "toum",
+   "models": [
+    2300
+   ]
+  },
+  {
+   "group_id": "family-547/sk-bde4386133f0",
+   "skeleton_name": "toum",
+   "models": [
+    2315,
+    2317
+   ]
+  },
+  {
+   "group_id": "family-549/sk-57f53bf0f804",
+   "skeleton_name": "toum",
+   "models": [
+    2318
+   ]
+  },
+  {
+   "group_id": "family-568/sk-e72a4bb88c51",
+   "skeleton_name": "toum",
+   "models": [
+    2342
+   ]
+  },
+  {
+   "group_id": "family-575/sk-4cde3d610490",
+   "skeleton_name": "toum",
+   "models": [
+    2357
+   ]
+  },
+  {
+   "group_id": "family-586/sk-fd0c5ed1802e",
+   "skeleton_name": "toum",
+   "models": [
+    2404
+   ]
+  },
+  {
+   "group_id": "family-589/sk-6fc7a4c8a006",
+   "skeleton_name": "toum",
+   "models": [
+    2410,
+    2417
+   ]
+  },
+  {
+   "group_id": "family-590/sk-029f85f55c63",
+   "skeleton_name": "toum",
+   "models": [
+    2411
+   ]
+  },
+  {
+   "group_id": "family-591/sk-0d1e438a542a",
+   "skeleton_name": "toum",
+   "models": [
+    2412
+   ]
+  },
+  {
+   "group_id": "family-592/sk-fdd9ab658289",
+   "skeleton_name": "toum",
+   "models": [
+    2413
+   ]
+  },
+  {
+   "group_id": "family-601/sk-5bf1a36ef615",
+   "skeleton_name": "toum",
+   "models": [
+    2448,
+    2473
+   ]
+  },
+  {
+   "group_id": "family-619/sk-ba1fe6ead119",
+   "skeleton_name": "toum",
+   "models": [
+    2490,
+    2493
+   ]
+  },
+  {
+   "group_id": "family-620/sk-a58172fb7c9c",
+   "skeleton_name": "toum",
+   "models": [
+    2491,
+    2492
+   ]
+  },
+  {
+   "group_id": "family-696/sk-f3504834936a",
+   "skeleton_name": "toum",
+   "models": [
+    2796
+   ]
+  },
+  {
+   "group_id": "family-769/sk-c1481d3ce60c",
+   "skeleton_name": "toum",
+   "models": [
+    3500,
+    3501,
+    3502
+   ]
+  },
+  {
+   "group_id": "family-572/sk-bb2f66f38403",
+   "skeleton_name": "tsub",
+   "models": [
+    2348
+   ]
+  },
+  {
+   "group_id": "family-566/sk-1fb21b94ef1b",
+   "skeleton_name": "tuch",
+   "models": [
+    2338
+   ]
+  },
+  {
+   "group_id": "family-571/sk-986099fe8834",
+   "skeleton_name": "tuno",
+   "models": [
+    2347
+   ]
+  },
+  {
+   "group_id": "family-643/sk-d67bf93c9aa1",
+   "skeleton_name": "typh",
+   "models": [
+    2620,
+    2621,
+    2622
+   ]
+  },
+  {
+   "group_id": "family-679/sk-10726064612e",
+   "skeleton_name": "typh",
+   "models": [
+    2748
+   ]
+  },
+  {
+   "group_id": "family-290/sk-47b6ff241473",
+   "skeleton_name": "u_ge",
+   "models": [
+    1097,
+    1098,
+    1099
+   ]
+  },
+  {
+   "group_id": "family-546/sk-22407a54121a",
+   "skeleton_name": "unio",
+   "models": [
+    2314
+   ]
+  },
+  {
+   "group_id": "family-51/sk-36f72d9a858d",
+   "skeleton_name": "vere",
+   "models": [
+    79
+   ]
+  },
+  {
+   "group_id": "family-465/sk-c9fe0d68b74f",
+   "skeleton_name": "waka",
+   "models": [
+    1998,
+    1999,
+    2000
+   ]
+  },
+  {
+   "group_id": "family-317/sk-320d85a3e3a4",
+   "skeleton_name": "win_",
+   "models": [
+    1247
+   ]
+  },
+  {
+   "group_id": "family-318/sk-3126ab2106f7",
+   "skeleton_name": "win_",
+   "models": [
+    1248
+   ]
+  },
+  {
+   "group_id": "family-327/sk-c7222a95da35",
+   "skeleton_name": "win_",
+   "models": [
+    1285,
+    2358
+   ]
+  },
+  {
+   "group_id": "family-328/sk-d9712429e7c8",
+   "skeleton_name": "win_",
+   "models": [
+    1286
+   ]
+  },
+  {
+   "group_id": "family-72/sk-4ebe41e1376f",
+   "skeleton_name": "work",
+   "models": [
+    148,
+    174
+   ]
+  },
+  {
+   "group_id": "family-395/sk-6580167fcdd0",
+   "skeleton_name": "yagu",
+   "models": [
+    1536
+   ]
+  }
+ ],
+ "batches": [
+  [
+   {
+    "group_id": "family-404/sk-586fa78bef28",
+    "skeleton_name": "2hs8",
+    "model": 1582
+   },
+   {
+    "group_id": "family-321/sk-f132bf13d25f",
+    "skeleton_name": "bas_",
+    "model": 1268
+   },
+   {
+    "group_id": "family-354/sk-929d14f1d689",
+    "skeleton_name": "earb",
+    "model": 1388
+   },
+   {
+    "group_id": "family-602/sk-b72ade2668a3",
+    "skeleton_name": "h_ho",
+    "model": 2449
+   },
+   {
+    "group_id": "family-387/sk-e6056a77cc48",
+    "skeleton_name": "head",
+    "model": 1519
+   },
+   {
+    "group_id": "family-336/sk-83e61ba63b78",
+    "skeleton_name": "kan-",
+    "model": 1315
+   },
+   {
+    "group_id": "family-731/sk-7bdf32bd6014",
+    "skeleton_name": "meik",
+    "model": 2835
+   },
+   {
+    "group_id": "family-690/sk-b1122e322f66",
+    "skeleton_name": "part",
+    "model": 2785
+   },
+   {
+    "group_id": "family-523/sk-5096064d71de",
+    "skeleton_name": "sao",
+    "model": 2266
+   },
+   {
+    "group_id": "family-539/sk-6ab341be66e8",
+    "skeleton_name": "toum",
+    "model": 2293
+   }
+  ],
+  [
+   {
+    "group_id": "family-263/sk-5432775d057f",
+    "skeleton_name": "amu",
+    "model": 987
+   },
+   {
+    "group_id": "family-548/sk-7eaab38e558c",
+    "skeleton_name": "brut",
+    "model": 2316
+   },
+   {
+    "group_id": "family-615/sk-e04e494ef075",
+    "skeleton_name": "feni",
+    "model": 2467
+   },
+   {
+    "group_id": "family-660/sk-3cf39d8a9d5c",
+    "skeleton_name": "h_sv",
+    "model": 2708
+   },
+   {
+    "group_id": "family-269/sk-f56c1e0b7acc",
+    "skeleton_name": "hoso",
+    "model": 993
+   },
+   {
+    "group_id": "family-569/sk-dc9fa19417da",
+    "skeleton_name": "komo",
+    "model": 2343
+   },
+   {
+    "group_id": "family-390/sk-cecbcf7c377c",
+    "skeleton_name": "moke",
+    "model": 1522
+   },
+   {
+    "group_id": "family-368/sk-c0f382c843ab",
+    "skeleton_name": "pri",
+    "model": 1446
+   },
+   {
+    "group_id": "family-305/sk-6ddd04367f55",
+    "skeleton_name": "socc",
+    "model": 1160
+   },
+   {
+    "group_id": "family-586/sk-fd0c5ed1802e",
+    "skeleton_name": "toum",
+    "model": 2404
+   }
+  ],
+  [
+   {
+    "group_id": "family-286/sk-750e1f2fdbe7",
+    "skeleton_name": "baha",
+    "model": 1074
+   },
+   {
+    "group_id": "family-605/sk-3e091125b91b",
+    "skeleton_name": "dpie",
+    "model": 2453
+   },
+   {
+    "group_id": "family-654/sk-a3b0ff1826ec",
+    "skeleton_name": "gras",
+    "model": 2677
+   },
+   {
+    "group_id": "family-560/sk-f88e9d0deeae",
+    "skeleton_name": "hash",
+    "model": 2332
+   },
+   {
+    "group_id": "family-691/sk-81df5c0d6179",
+    "skeleton_name": "isu",
+    "model": 2786
+   },
+   {
+    "group_id": "family-531/sk-d911ea398f0a",
+    "skeleton_name": "m_le",
+    "model": 2276
+   },
+   {
+    "group_id": "family-729/sk-8085ebfb603a",
+    "skeleton_name": "nyum",
+    "model": 2832
+   },
+   {
+    "group_id": "family-314/sk-7a07eb2f79d2",
+    "skeleton_name": "san_",
+    "model": 1243
+   },
+   {
+    "group_id": "family-338/sk-073815506d88",
+    "skeleton_name": "toum",
+    "model": 1336
+   },
+   {
+    "group_id": "family-619/sk-ba1fe6ead119",
+    "skeleton_name": "toum",
+    "model": 2490
+   }
+  ]
+ ]
+}
