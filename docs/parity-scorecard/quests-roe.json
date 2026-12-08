@@ -3,12 +3,12 @@
     {
       "family": "quests-roe",
       "scenario": "Quests window root: Current, Completed and the Records of Eminence block",
-      "status": "missing",
+      "status": "different",
       "bead": "kuluu-next-zdd.26",
-      "evidence": "docs/roe-observations.json",
+      "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
       "reason_class": "needs-fix",
-      "reason": "The reference quest window groups Current and Completed above its Records of Eminence block. Kuluu cannot open that window from Quests.",
-      "identity": "october"
+      "reason": "Kuluu now opens a Quests window with Current, Completed, Current, Objective List and Vana'Bout rows. The reference groups Current and Completed above a Records of Eminence block with Current 0/30 and a Sparks, Unity Accolades, Deeds panel. Kuluu has no section headers and no stats panel.",
+      "identity": "november"
     },
     {
       "family": "quests-roe",

@@ -21,6 +21,7 @@ Verbs (--side ref|kuluu|both, default both):
   golden NAME          with the reference attached, record its values for --path into
                        docs/trial-goldens/NAME.json; with only Kuluu attached, check Kuluu against it
   menu-seek LABEL      seek a row label on both sides, paging with Left when it is not on the page
+                       (--kuluu-label / --reference-label override LABEL per side)
   menu-goto LABEL      put the menu cursor on the row named LABEL and verify it by readback
                        (--no-reset keeps the cursor; --mirror-ref sends the same presses to the reference)
   font-color-set CHANNEL R G B   with the Font Colors list open, edit row CHANNEL to R G B (0 to 255)
@@ -1053,26 +1054,50 @@ class Pair:
             if at.get("label") == before and paged >= 2:
                 fail("the page key did not move the cursor", at)
 
-    def menu_seek(self, label, page_key="left", timeout=20.0, settle=0.15, side="both"):
-        """Put each side's top-level menu cursor on the row named `label`, paging when needed.
+    # (Kuluu label, reference label) pairs where the reference shows an internal name.
+    MENU_LABEL_ALIASES = (("Bazaar", "Set Bazaar"), ("Macros", "MacroPalette"), ("Magic", "Magic List"))
+
+    @classmethod
+    def menu_side_labels(cls, label, kuluu_label=None, reference_label=None):
+        """Return the (Kuluu, reference) row labels for one seek, refusing guarded labels.
+
+        Each side uses `label` unless the built-in alias table maps it. An explicit per-side
+        override wins over both. Shut Down and Log Out are refused on every name involved.
+        """
+        kul = ref = label
+        for kuluu_name, ref_name in cls.MENU_LABEL_ALIASES:
+            if label in (kuluu_name, ref_name):
+                kul, ref = kuluu_name, ref_name
+                break
+        kul = kuluu_label if kuluu_label is not None else kul
+        ref = reference_label if reference_label is not None else ref
+        for name in (label, kul, ref):
+            if name in cls.GUARDED_LABELS:
+                raise DriveError(f"menu_seek refuses to target {name!r}")
+        return kul, ref
+
+    def menu_seek(self, label, page_key="left", timeout=20.0, settle=0.15, side="both",
+                  kuluu_label=None, reference_label=None):
+        """Put each side's top-level menu cursor on its row label, paging when needed.
 
         Unlike menu_goto it does not wrap at one page: it reads the row label after each key on
         each side (so the sides need not start on the same row) and presses `page_key` to reach
-        the other root-menu page. Left reaches root-menu page 2 on both clients. It refuses the
-        Shut Down and Log Out labels as targets and never presses Enter.
+        the other root-menu page. Left reaches root-menu page 2 on both clients. The sides may
+        use different labels: `kuluu_label` and `reference_label` override `label` per side, and
+        the alias table covers known renames. It refuses the Shut Down and Log Out labels as
+        targets and never presses Enter.
         """
-        if label in self.GUARDED_LABELS:
-            raise DriveError(f"menu_seek refuses to target {label!r}")
+        kul_label, ref_label = self.menu_side_labels(label, kuluu_label, reference_label)
         out = {}
         if side in ("both", "kuluu") and self.kuluu:
             self.kuluu.require("key")
             out["kuluu"] = self._seek_label(
                 "kuluu", lambda: pair_state.kuluu_menu_stack(self.kuluu.query).get("top"),
-                lambda names: self.kuluu.keys(names, 0.0, 0.12, sleep=self.sleep), label, page_key, timeout, settle)
+                lambda names: self.kuluu.keys(names, 0.0, 0.12, sleep=self.sleep), kul_label, page_key, timeout, settle)
         if side in ("both", "ref") and self.ref:
             out["ref"] = self._seek_label(
                 "ref", lambda: pair_state.ref_menu_stack(self.ref.call).get("top"),
-                lambda names: self.ref.keys(names), label, page_key, timeout, settle)
+                lambda names: self.ref.keys(names), ref_label, page_key, timeout, settle)
         if not out:
             raise DriveError("menu_seek needs an attached side")
         self.last_send = self.clock()
@@ -1358,7 +1383,8 @@ def run_step(pair, step):
     elif verb == "menu_goto":
         return {"menu_goto": pair.menu_goto(step["label"], step.get("reset", True), step.get("max_steps", 40), step.get("mirror_ref", False))}
     elif verb == "menu_seek":
-        return {"menu_seek": pair.menu_seek(step["label"], step.get("page_key", "left"), step.get("timeout", 20.0), side=step.get("side", "both"))}
+        return {"menu_seek": pair.menu_seek(step["label"], step.get("page_key", "left"), step.get("timeout", 20.0), side=step.get("side", "both"),
+                                            kuluu_label=step.get("kuluu_label"), reference_label=step.get("reference_label"))}
     elif verb == "font_color_set":
         return {"font_color_set": pair.font_color_set(step["row"], step["rgb"], step.get("apply", False), step.get("reset", True))}
     elif verb == "walk":
@@ -1479,6 +1505,8 @@ def build_parser():
     ms.add_argument("label")
     ms.add_argument("--page-key", default="left")
     ms.add_argument("--timeout", type=float, default=20.0)
+    ms.add_argument("--kuluu-label", help="Kuluu row label, overriding LABEL on the Kuluu side")
+    ms.add_argument("--reference-label", help="reference row label, overriding LABEL on the reference side")
     mg = sub.add_parser("menu-goto", parents=[common], help="move the Kuluu menu cursor to a row label and verify it")
     mg.add_argument("label")
     mg.add_argument("--no-reset", action="store_true", help="start from the current row")
@@ -1540,7 +1568,8 @@ def main(argv=None):
         elif args.verb == "menu-goto":
             print(json.dumps(pair.menu_goto(args.label, not args.no_reset, args.max_steps, args.mirror_ref)))
         elif args.verb == "menu-seek":
-            print(json.dumps(pair.menu_seek(args.label, args.page_key, args.timeout, side=getattr(args, "side", "both"))))
+            print(json.dumps(pair.menu_seek(args.label, args.page_key, args.timeout, side=getattr(args, "side", "both"),
+                                            kuluu_label=args.kuluu_label, reference_label=args.reference_label)))
         elif args.verb == "font-color-set":
             print(json.dumps(pair.font_color_set(args.row, args.rgb, args.apply, not args.no_reset)))
         elif args.verb == "reset":

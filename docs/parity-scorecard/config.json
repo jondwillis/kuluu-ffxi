@@ -112,8 +112,9 @@
    "scenario": "Config category list rows and help text",
    "status": "matched",
    "bead": null,
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w434-20261208.json",
+   "identity": "november",
+   "reason": "Kuluu lists an extra Graphics row after Advanced; the reference has Advanced from the port addon. Kuluu port addition."
   },
   {
    "family": "config",
