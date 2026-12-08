@@ -1,0 +1,29 @@
+{
+ "bead": "kuluu-next-f6s0.24.1.2",
+ "worker": "survey-8d0c-w76",
+ "date": "2026-12-08",
+ "setup": "Leased pair sv7ref1114/sv7nat1114 (Surveysevr char 22 reference port 54376, Surveysevn char 23 Kuluu), level 99, xi-trial. Reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu baseline menu profile, Minimum graphics. Own Mog House staged by UPDATE of chars moghouse/pos_zone/pos. Route: Menu key, Mog House row, Storage, Mog Safe. Shots untracked in build/survey-8d0c-w76/shots.",
+ "fixture": "Inventory 30/30 (Fire Crystal 4096 x12 slot 8 and x1 slot 29, equipped Linkshell slot 9, equipped Troll Gun slot 17, equipped Bronze Bullet x95 slot 22); Mog Safe 5/50 (572 x2, 4096 x6 slot 6). Prior state in build/survey-8d0c-w75/prior_dump.txt, copied to build/survey-8d0c-w76/.",
+ "stacks": {
+  "quantity_prompt": {
+   "reference": "Enter on a stack of 2 or more in either pane opens 'No. of Items', help 'Set the number of items.', spinner 'All < n /max > 1' under the panes. Up raises n (two presses from 1 gave 3), Left selects All (n = max), Enter moves n. Enter on a single item moves it with no step.",
+   "kuluu": "Enter moves the whole stack at once; no step.",
+   "result": "different, needs-fix, kuluu-next-f6s0.24.1.4"
+  },
+  "partial_move": "Reference: Fire Crystal x12 inventory to safe, n = 3: inventory x9 (slot 8), safe new row x3 (slot 7). Kuluu cannot move a part.",
+  "full_move": "Reference: All on x9 moved the stack, safe row x9 (slot 8), inventory row freed. Kuluu: x12 to safe slot 7 in one Enter. End state of a whole-stack move matches.",
+  "merge": "Both clients: safe x6 to an inventory holding Fire Crystal x1 made a new inventory row (reference slot 8, Kuluu slot 7), x1 left alone; inventory stacks to a safe with x6 made a new safe row. No merge in either. Matched."
+ },
+ "full_inventory_destination": "Inventory 30/30, Enter on safe Fire Crystal stack and on single items: nothing moved, no step, no message, DB unchanged, both clients. Matched. The full-safe case was skipped (needs about 45 filler rows). Remaining route: fill the Mog Safe to 50/50 by in-game moves from a level 99 character with spare filler items, or a staging plan without DELETE or INSERT, then press Enter on an inventory item in both clients.",
+ "equipped_items": "Inventory pane: equipped Linkshell and equipped Bronze Bullet x95 draw dim in both; Enter opens no step and moves nothing in either. Matched. Troll Gun (slot 17) not pressed.",
+ "new_difference": "Inventory pane row order differs: Kuluu lists server slot order; reference opens at Linkshell and ends with the items moved back. Rule not established; scorecard row undecided.",
+ "not_observed": ["Escape inside the quantity step", "full Mog Safe destination", "storage-pane scrollbar with more than 10 items past the first screen (both panes show a scrollbar thumb at 10+ rows)"],
+ "restore": {
+  "chars": "UPDATE restored pos_zone, pos, pos_prevzone, moghouse for chars 22 and 23; verified equal to prior_dump.txt.",
+  "inventory_residual": [
+   "char 22 (reference): Fire Crystal 4096 inventory slot 8 is x9 (was x12); a x3 row sits in safe slot 7; the original safe x6 row is safe slot 1 (was slot 6). Stacks cannot be re-merged in game and no DELETE or INSERT was used.",
+   "char 23 (Kuluu): quantities identical; Rabbit Hide 856 inventory slot 8 (was 7) and Fire Crystal x12 inventory slot 7 (was 8); safe Fire Crystal x6 slot 1 (was slot 6)."
+  ]
+ },
+ "scorecard": "docs/parity-scorecard/mog-house.json: 5 rows added (1 different needs-fix, 3 matched, 1 different undecided); Nomad stack-of-two row re-pointed to kuluu-next-f6s0.24.1.4."
+}
