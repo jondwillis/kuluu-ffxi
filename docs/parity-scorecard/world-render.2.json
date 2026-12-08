@@ -6231,6 +6231,665 @@
    "evidence": "docs/monster-family-19-buckets-survey-8d0c-w43-20261208.json | local slot 1 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w43/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w43 2026-12-08, per-actor clip trace scripts/motion_trace.py",
    "reason": "Both play ded0 then cor0; body gone and grey nameplate present in both at death6.",
    "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family e_me (model 2703) (group 658): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 658, model 2703)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both draw the same armoured figure with pink hair behind the player. The reference plays wlk0 and run0 style locomotion with six eye3 blinks (clips wlk0 x1, eye3 x6) and no attack or battle clip, although the server logs hits. Kuluu plays idl0 x2 and run0 x1.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44",
+    "kuluu-next-w7r7.51"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family e_me (model 2703) (group 658): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 658, model 2703)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family seka (model 2729) (group 668): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 668, model 2729)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both draw the same green leafy plant at the player. The reference starts eye3 x5, wlk0 x2, run0 x1 and no attack clip; Kuluu starts idl0 x2 and run0 x1. Sibling group 642 (model 2615) has at00 and at10; this model has no attack clip in either client.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44",
+    "kuluu-next-w7r7.51"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family seka (model 2729) (group 668): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 668, model 2729)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family seka (model 2734) (group 672): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 672, model 2734)",
+   "status": "matched",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "The reference draws no body and the actor has no clip layers. Kuluu plays one idl_ layer (clip name with a trailing underscore) on an actor whose body I cannot see among the leftover entities in the Kuluu frame. Treated as no visible body in either, as for gglo 2818 (group 716).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family seka (model 2734) (group 672): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 672, model 2734)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family blil (model 2735) (group 673): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 673, model 2735)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both draw the same large pale ice lion with blue crystal spikes. The reference starts wlk0 x2 and run0 x1 and no battle or attack clip; Kuluu starts idl0 x2 and run0 x1.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family blil (model 2735) (group 673): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 673, model 2735)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family e_me (model 2745) (group 678): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 678, model 2745)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both draw the armoured figure behind the player. Kuluu also draws large pink wing blades above it at idle; the reference draws none. The reference plays eye3 x6, wlk0 x3, idl0 x1, run0 x1 and no attack clip; Kuluu idl0 x2 and run0 x1.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.57",
+    "kuluu-next-w7r7.44",
+    "kuluu-next-w7r7.51"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family e_me (model 2745) (group 678): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 678, model 2745)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame. Kuluu also keeps the pink wing blades drawn at death6 and in the following legs.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18",
+    "kuluu-next-w7r7.57"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family saku (model 2779) (group 685): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 685, model 2779)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "The reference draws no body and no clip layers. Kuluu draws a tan wooden fence panel at the player and plays idl0. Scenery object, the same class as saku 724 (group 202).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family saku (model 2779) (group 685): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 685, model 2779)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family komo (model 2790) (group 694): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 694, model 2790)",
+   "status": "matched",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 569 was scored the same way.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family komo (model 2790) (group 694): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 694, model 2790)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family komo (model 2792) (group 695): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 695, model 2792)",
+   "status": "matched",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 569 was scored the same way.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family komo (model 2792) (group 695): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 695, model 2792)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family komo (model 2801) (group 700): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 700, model 2801)",
+   "status": "matched",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 569 was scored the same way.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family komo (model 2801) (group 700): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 700, model 2801)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family kasa (model 2802) (group 701): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 701, model 2802)",
+   "status": "matched",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 214 was scored the same way.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family kasa (model 2802) (group 701): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 701, model 2802)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family komo (model 2808) (group 707): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 707, model 2808)",
+   "status": "matched",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 569 was scored the same way.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family komo (model 2808) (group 707): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 707, model 2808)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family komo (model 2810) (group 708): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 708, model 2810)",
+   "status": "matched",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 569 was scored the same way.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family komo (model 2810) (group 708): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 708, model 2810)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gglo (model 2819) (group 717): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 717, model 2819)",
+   "status": "matched",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 716 was scored the same way.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gglo (model 2819) (group 717): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 717, model 2819)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gglo (model 2820) (group 718): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 718, model 2820)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "The reference draws no body and no clip layers. Kuluu draws a large dark winged beast with long claws beside the player and plays idl0. Sibling gglo 2818 (group 716) drew nothing in both clients; this model does in Kuluu.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.30"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gglo (model 2820) (group 718): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 718, model 2820)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gglo (model 2821) (group 719): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 719, model 2821)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "The reference draws no body and no clip layers. Kuluu draws two dark winged beasts left and right of the player and plays idl0. Sibling gglo 2818 (group 716) drew nothing in both clients; this model does in Kuluu.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.30"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gglo (model 2821) (group 719): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 719, model 2821)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gglo (model 2822) (group 720): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 720, model 2822)",
+   "status": "matched",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 716 was scored the same way.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gglo (model 2822) (group 720): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 720, model 2822)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family komo (model 2829) (group 727): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 727, model 2829)",
+   "status": "matched",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 569 was scored the same way.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family komo (model 2829) (group 727): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 727, model 2829)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family komo (model 2837) (group 733): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 733, model 2837)",
+   "status": "matched",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both clients draw no body I can see; the reference actor has no clip layers and Kuluu plays one idl0 layer. The Kuluu frames carry leftover entities from earlier legs (grey Synmob labels, a green plant, pink wing), so a small Kuluu body cannot be fully excluded. Sibling group 569 was scored the same way.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family komo (model 2837) (group 733): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 733, model 2837)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family zuu (model 2884) (group 736): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 736, model 2884)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both draw the same very large purple dragon with gold glow. Both play btl0 and ded0 then cor0. The reference starts at60 x1, at10 x4, at00 x1 in 6 swings; Kuluu starts one each of at00, at10, at20, at40, at50 and at60.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.56"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family zuu (model 2884) (group 736): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 736, model 2884)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both play ded0 then cor0 and the body is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family mame (model 2888) (group 737): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 737, model 2888)",
+   "status": "matched",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Same small mandragora-type body behind the player in both, sibling group 23 (model 300). Both start btl0, at00, at10, at20, then ded0 and cor0; counts are within sampling (reference at00 x3, at10 x2, at20 x2; Kuluu at00 x3, at10 x2, at20 x2). Kuluu also logs a cor0 and wlk0 at the start of the trace, left over from the previous mob.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family mame (model 2888) (group 737): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 737, model 2888)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both play ded0 then cor0 and the body is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family mimi (model 2912) (group 739): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 739, model 2912)",
+   "status": "matched",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both draw the same striped brown and cream caterpillar creature with antennae beside the player. Both start sp00 once, btl0, at00, at10, at20, then ded0 and cor0, with counts within sampling.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family mimi (model 2912) (group 739): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 739, model 2912)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both play ded0 then cor0 and the body is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family shee (model 2914) (group 740): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 740, model 2914)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both start btl0, at00, at10, then ded0 and cor0 and draw a small body hidden behind the player. The reference starts at10 x4 and at00 x3 in 7 swings; Kuluu starts at00 x7 and never at10.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.58"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family shee (model 2914) (group 740): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 740, model 2914)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both play ded0 then cor0 and the body is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family coka (model 2916) (group 741): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 741, model 2916)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both start btl0, at00, at10, then ded0 and cor0 and draw a small body hidden behind the player. The reference starts at10 x4 and at00 x3; Kuluu starts at00 x6 and never at10.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.58"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family coka (model 2916) (group 741): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 741, model 2916)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both play ded0 then cor0 and the body is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family moru (model 2917) (group 742): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 742, model 2917)",
+   "status": "matched",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Same small body at the player in both (sibling group 153, model 380). Both start btl0, at00, at10, at20, then ded0 and cor0; counts within sampling (reference at10 x4, at20 x3, at00 x1; Kuluu at20 x3, at10 x3, at00 x2).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family moru (model 2917) (group 742): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 742, model 2917)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both play ded0 then cor0 and the body is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family car (model 2921) (group 745): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 745, model 2921)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both draw a small body hidden behind the player (sibling car 16 group 8 is the carbuncle with gh00 death). The reference starts wlk0 x2 and run0 x1 and no battle, attack or death clip; Kuluu starts idl0 x2 and run0 x1.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.44"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family car (model 2921) (group 745): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 745, model 2921)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Neither client plays a death clip (the server logs a fall to the ground); the body, if any, is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family h_ho (model 2932) (group 749): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 749, model 2932)",
+   "status": "matched",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Same small red figure with a staff beside the player in the reference; Kuluu body hidden behind the player and leftover entities. Both start btl0, at00, at10, at20 then ded0 and cor0, counts within sampling; the reference also starts btn0 once at death, Kuluu a wlk0 at the start (left over).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family h_ho (model 2932) (group 749): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 749, model 2932)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both play ded0 then cor0 and the body is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family h_ho (model 3111) (group 767): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 767, model 3111)",
+   "status": "matched",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Same small figure with a spear beside the player in the reference; Kuluu body hidden behind the player and leftover entities. Both start btl0, at00, at10, at20 then ded0 and cor0, counts within sampling.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family h_ho (model 3111) (group 767): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; batch 3, group index 767, model 3111)",
+   "status": "different",
+   "evidence": "docs/monster-family-siblings-batch3-survey-8d0c-w47-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w47/kuluu sha256 2a13d95b (main 297aee43) saved profile, survey-8d0c-w47 2026-12-08, per-actor clip trace scripts/motion_trace.py; host load 11 to 18 during the run",
+   "reason": "Both play ded0 then cor0 and the body is gone in both by death6. The reference drops the grey Synmob label with the corpse; at death6 the Kuluu frame still shows the label stack at the corpse spot, as for kuluu-next-w7r7.18. The label of this mob cannot be told from earlier corpses, but the label at the mob spot is present in the Kuluu idle and death6 frames and absent from the reference death6 frame.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
   }
  ]
 }
