@@ -1,6 +1,7 @@
 #![cfg_attr(not(test), deny(clippy::disallowed_methods))]
 
 mod app_icon;
+mod app_nap;
 mod launch_focus;
 pub mod auto_target;
 pub mod config_pages;
@@ -388,6 +389,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_plugins(plugin_group);
     qos::configure_schedule_executors(&mut app);
     app_icon::install(&mut app);
+    app_nap::install(&mut app);
     app.add_plugins(world_plugins::WorldPlugins);
     app.add_systems(
         Update,
