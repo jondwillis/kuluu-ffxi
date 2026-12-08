@@ -3355,13 +3355,12 @@
   },
   {
    "family": "npc",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.27",
-   "reason_class": "needs-fix",
    "identity": "november",
    "scenario": "Event script continues after event opcode 0xAE sub 8 and the cutscene ends: Empyreal Paradox event 100",
-   "evidence": "docs/event-opcode-witness-paired-survey-131d-w452-20261208.json; ref pin 4cb22de1 baseline; Kuluu target/debug/kuluu on main f4e85855c baseline menus; local lock server slot 2 (synthetic provider baseline database, not LSB-produced behaviour); lldb read-only hardware watchpoints on the reference; survey-131d-w452 2026-12-08; golden docs/trial-goldens/npc-event-ae-sub8-z290-ev100-end-w452.json",
-   "reason": "Reference runs both 0xAE sub 8 (offsets 214 and 220, 6 bytes each) and the event ends: player status 0 at +83 s. Kuluu steps sub 8 by 10, runs operand bytes from 224, runs past the end of the 945-byte program (exec_pointer 8220) and parks for good: status stays 4 and the player is pinned until the process is killed."
+   "evidence": "docs/event-ae-sub8-width-retrial-survey-131d-w462-20261208.json; ref pin 4cb22de1 baseline; Kuluu target/debug/kuluu on main 7c8945e03 baseline menus; local lock server slot 0 (synthetic provider baseline database, not LSB-produced behaviour); survey-131d-w462 2026-12-08; golden docs/trial-goldens/npc-event-ae-sub8-z290-ev100-end-w452.json (player.status). Earlier different observation: docs/event-opcode-witness-paired-survey-131d-w452-20261208.json",
+   "reason": "Kuluu now steps 0xAE sub 8 by 6 bytes: the event runs past offsets 214, 220 and 226, closes with ScriptEnded after 5.3 s, and player.status returns to 0, as in the reference (status 4 for about 6 s, then 0)."
   },
   {
    "family": "npc",
