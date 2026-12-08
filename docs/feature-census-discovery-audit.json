@@ -11162,7 +11162,13 @@
       "caller"
      ],
      "feature_group": "partylist",
-     "caller": "opened by 1024db60"
+     "caller": "opened by 1024db60",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Two-member party panel paired: both draw a Party title with self first and a leader mark; Kuluu name text and row height differ in the way the recorded needs-fix row describes (party: Party panel rows: name text, leader mark, row height). Reproduces it."
+     }
     },
     {
      "id": "layout.targetwi",
@@ -11188,7 +11194,13 @@
       "caller"
      ],
      "feature_group": "target",
-     "caller": "opened by 10088bd0, 100b0a00, 1015a690; entry: event opcode 0xB4 handler 100b0a00"
+     "caller": "opened by 10088bd0, 100b0a00, 1015a690; entry: event opcode 0xB4 handler 100b0a00",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Target box paired with a PC target: name, HP bar, Target title and red unclaimed mark match in layout; Kuluu box is slightly wider. Lock-on 'Locked' state not re-exercised."
+     }
     },
     {
      "id": "layout.netstat",
@@ -11976,7 +11988,13 @@
       "caller"
      ],
      "feature_group": "party",
-     "caller": "opened by 10202cf0; entry: Commands menu row dispatcher 10141800; same call or class graph as witnessed prty1 via 10202cf0"
+     "caller": "opened by 10202cf0; entry: Commands menu row dispatcher 10141800; same call or class graph as witnessed prty1 via 10202cf0",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Solo Party menu paired: 7 rows (Seek Party, Find Member, Request, View Request, Autogroup, Languages, Alarm Type) in the same order. Two-member party: reference member menu has 7 rows, Kuluu leader menu 12 rows (roles differ); the member and leader row sets were already paired in w58 prty5us. Per-label mapping not established; family-level."
+     }
     },
     {
      "id": "layout.prty2",
@@ -12124,7 +12142,13 @@
       "caller"
      ],
      "feature_group": "party",
-     "caller": "opened by 102074e0; entry: prty8 window handler (vtable 0x1033be18 slot 77, 102074e0); same call or class graph as witnessed prty2 via 10205290"
+     "caller": "opened by 102074e0; entry: prty8 window handler (vtable 0x1033be18 slot 77, 102074e0); same call or class graph as witnessed prty2 via 10205290",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Solo Party menu paired: 7 rows (Seek Party, Find Member, Request, View Request, Autogroup, Languages, Alarm Type) in the same order. Two-member party: reference member menu has 7 rows, Kuluu leader menu 12 rows (roles differ); the member and leader row sets were already paired in w58 prty5us. Per-label mapping not established; family-level."
+     }
     },
     {
      "id": "layout.loot",
@@ -12291,7 +12315,13 @@
       "caller"
      ],
      "feature_group": "linkshell",
-     "caller": "opened by 101e5e90; same call or class graph as witnessed link5 via 101e5b40"
+     "caller": "opened by 101e5e90; same call or class graph as witnessed link5 via 101e5b40",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "Needs a character holding a linked Linkshell or Linkpearl. The pair has none. Observed the Linkshell row and empty-state window (link5: 'No linkshell items equipped.' / 'No linkshell items in inventory.') matching in both clients. Route: INSERT char_inventory rows for items 513/515 with extra 05000000000077F701B55496159313FC (shell Surveyls id 5) into the pair's inventory while logged out, equip in both, open Link List."
+     }
     },
     {
      "id": "layout.link4",
@@ -12316,7 +12346,13 @@
       "caller"
      ],
      "feature_group": "linkshell",
-     "caller": "opened by 101e5e90; same call or class graph as witnessed link5 via 101e5b40"
+     "caller": "opened by 101e5e90; same call or class graph as witnessed link5 via 101e5b40",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "Needs a character holding a linked Linkshell or Linkpearl. The pair has none. Observed the Linkshell row and empty-state window (link5: 'No linkshell items equipped.' / 'No linkshell items in inventory.') matching in both clients. Route: INSERT char_inventory rows for items 513/515 with extra 05000000000077F701B55496159313FC (shell Surveyls id 5) into the pair's inventory while logged out, equip in both, open Link List."
+     }
     },
     {
      "id": "layout.iuse",
@@ -12392,7 +12428,13 @@
       "caller"
      ],
      "feature_group": "linkshell",
-     "caller": "opened by 101e6560, 101e6a60, 101e7120; entry: link7 window handler (vtable 0x1033a7e0 slot 28, 101e6560); same call or class graph as witnessed link5 via 101e5b40"
+     "caller": "opened by 101e6560, 101e6a60, 101e7120; entry: link7 window handler (vtable 0x1033a7e0 slot 28, 101e6560); same call or class graph as witnessed link5 via 101e5b40",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "Needs a character holding a linked Linkshell or Linkpearl. The pair has none. Observed the Linkshell row and empty-state window (link5: 'No linkshell items equipped.' / 'No linkshell items in inventory.') matching in both clients. Route: INSERT char_inventory rows for items 513/515 with extra 05000000000077F701B55496159313FC (shell Surveyls id 5) into the pair's inventory while logged out, equip in both, open Link List."
+     }
     },
     {
      "id": "layout.link5",
@@ -12467,7 +12509,13 @@
       "caller"
      ],
      "feature_group": "linkshell",
-     "caller": "opened by 101e8100; entry: link7 window handler (vtable 0x1033a7e0 slot 23, 101e62e0)"
+     "caller": "opened by 101e8100; entry: link7 window handler (vtable 0x1033a7e0 slot 23, 101e62e0)",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "Needs a character holding a linked Linkshell or Linkpearl. The pair has none. Observed the Linkshell row and empty-state window (link5: 'No linkshell items equipped.' / 'No linkshell items in inventory.') matching in both clients. Route: INSERT char_inventory rows for items 513/515 with extra 05000000000077F701B55496159313FC (shell Surveyls id 5) into the pair's inventory while logged out, equip in both, open Link List."
+     }
     },
     {
      "id": "layout.link8",
@@ -12518,7 +12566,13 @@
       "caller"
      ],
      "feature_group": "linkshell",
-     "caller": "opened by 101e62e0; entry: link7 window handler (vtable 0x1033a7e0 slot 23, 101e62e0)"
+     "caller": "opened by 101e62e0; entry: link7 window handler (vtable 0x1033a7e0 slot 23, 101e62e0)",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "Needs a character holding a linked Linkshell or Linkpearl. The pair has none. Observed the Linkshell row and empty-state window (link5: 'No linkshell items equipped.' / 'No linkshell items in inventory.') matching in both clients. Route: INSERT char_inventory rows for items 513/515 with extra 05000000000077F701B55496159313FC (shell Surveyls id 5) into the pair's inventory while logged out, equip in both, open Link List."
+     }
     },
     {
      "id": "layout.armsort",
@@ -12610,7 +12664,13 @@
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "opened by 1022d990; entry: mgcsortw window handler (vtable 0x1033d610 slot 18, 1022d990); same call or class graph as witnessed playermo via 1012e0d0 class@10337568:101171b0 class@103348e0:10134960"
+     "caller": "opened by 1022d990; entry: mgcsortw window handler (vtable 0x1033d610 slot 18, 1022d990); same call or class graph as witnessed playermo via 1012e0d0 class@10337568:101171b0 class@103348e0:10134960",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+     }
     },
     {
      "id": "layout.magselec",
@@ -12656,7 +12716,13 @@
       "caller"
      ],
      "feature_group": "map",
-     "caller": "opened by 101fd680; entry: mapv3 window handler (vtable 0x1033b970 slot 6, 101fd680); same call or class graph as witnessed map0 via 101fba30"
+     "caller": "opened by 101fd680; entry: mapv3 window handler (vtable 0x1033b970 slot 6, 101fd680); same call or class graph as witnessed map0 via 101fba30",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Map paired (no-map state): title Map, zone name Bastok Mines, grid cell (I-7), side menu Markers, Wide Scan, Change Map, 'You do not possess a map of Bastok Mines.' all match."
+     }
     },
     {
      "id": "layout.mapv1",
@@ -12842,7 +12908,13 @@
       "caller"
      ],
      "feature_group": "friend",
-     "caller": "opened by 101ed390; entry: commenu window handler (vtable 0x10339420 slot 6, 101ed390)"
+     "caller": "opened by 101ed390; entry: commenu window handler (vtable 0x10339420 slot 6, 101ed390)",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Friend List menu paired: To List, Messages, Online Stat. in the same order and placement. Reference draws row icons."
+     }
     },
     {
      "id": "layout.targetlo",
@@ -12879,7 +12951,13 @@
       "caller"
      ],
      "feature_group": "friend",
-     "caller": "opened by 101ed250; entry: flistmai window handler (vtable 0x1033ae78 slot 6, 101ed250)"
+     "caller": "opened by 101ed250; entry: flistmai window handler (vtable 0x1033ae78 slot 6, 101ed250)",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Online Stat. chooser paired: Online, Away, Invisible with help 'Online'. Kuluu draws circle placeholders where the reference draws glyph icons (Kuluu-owned art)."
+     }
     },
     {
      "id": "layout.mapframe",
@@ -12923,7 +13001,13 @@
       "caller"
      ],
      "feature_group": "friend",
-     "caller": "opened by 101ecd50"
+     "caller": "opened by 101ecd50",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "Message viewer and compose lines need a received message. No LSB route fills accounts_messages (docs/trial-server-gm-notes.md). Route: a local server patched with a message source, or a retail-like service."
+     }
     },
     {
      "id": "layout.searchjo",
@@ -12990,7 +13074,13 @@
       "caller"
      ],
      "feature_group": "casttime",
-     "caller": "opened by 1012d5d0; entry: event opcode 0xB4 handler 100b0a00"
+     "caller": "opened by 1012d5d0; entry: event opcode 0xB4 handler 100b0a00",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "inconclusive",
+      "note": "Cure V cast on the other PC finished before the 2 s capture, so no gauge was seen. Route: burst_capture around the cast, or a spell with a longer cast time."
+     }
     },
     {
      "id": "layout.castbar",
@@ -13082,7 +13172,13 @@
       "caller"
      ],
      "feature_group": "inspect",
-     "caller": "opened by 10135a70; entry: rmlo4 window handler (vtable 0x10339390 slot 6, 101f5eb0)"
+     "caller": "opened by 10135a70; entry: rmlo4 window handler (vtable 0x10339390 slot 6, 101f5eb0)",
+     "reaudit": {
+      "worker": "survey-8d0c-w65",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Retry: both clients open the Check window on a second PC (S. San d'Oria). Rows, order and View Wares match; Kuluu centres the grid and fills a lower 'Main: -' panel where the reference draws it upper-left with no panel. Reproduces recorded needs-fix rows kuluu-next-3bnz (Check window placement; lower panel contents). Doc docs/static-alias-retry-survey-8d0c-w65-20261208.json."
+     }
     },
     {
      "id": "layout.link12",
@@ -13378,7 +13474,13 @@
       "caller"
      ],
      "feature_group": "macropal",
-     "caller": "opened by 101a4430"
+     "caller": "opened by 101a4430",
+     "reaudit": {
+      "worker": "survey-8d0c-w65",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Retry: held Ctrl and held Alt paired (reference key-down command, Kuluu key-drive chord hold). Both show the ten-slot bar with title 'Macro Set Book01 (#1)', same slot names, key labels and placement. Doc docs/static-alias-retry-survey-8d0c-w65-20261208.json."
+     }
     },
     {
      "id": "layout.mcr2pall",
@@ -13435,7 +13537,13 @@
       "caller"
      ],
      "feature_group": "party",
-     "caller": "opened by 10202cf0; entry: Commands menu row dispatcher 10141800; same call or class graph as witnessed prty2 via 10205290"
+     "caller": "opened by 10202cf0; entry: Commands menu row dispatcher 10141800; same call or class graph as witnessed prty2 via 10205290",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Solo Party menu paired: 7 rows (Seek Party, Find Member, Request, View Request, Autogroup, Languages, Alarm Type) in the same order. Two-member party: reference member menu has 7 rows, Kuluu leader menu 12 rows (roles differ); the member and leader row sets were already paired in w58 prty5us. Per-label mapping not established; family-level."
+     }
     },
     {
      "id": "layout.prty8",
@@ -13460,7 +13568,13 @@
       "caller"
      ],
      "feature_group": "party",
-     "caller": "opened by 102074e0; same call or class graph as witnessed prty2 via 102074e0 class@1033be18:101171b0 class@1033c1c0:10205290"
+     "caller": "opened by 102074e0; same call or class graph as witnessed prty2 via 102074e0 class@1033be18:101171b0 class@1033c1c0:10205290",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Solo Party menu paired: 7 rows (Seek Party, Find Member, Request, View Request, Autogroup, Languages, Alarm Type) in the same order. Two-member party: reference member menu has 7 rows, Kuluu leader menu 12 rows (roles differ); the member and leader row sets were already paired in w58 prty5us. Per-label mapping not established; family-level."
+     }
     },
     {
      "id": "layout.feppalle",
@@ -13532,7 +13646,13 @@
       "caller"
      ],
      "feature_group": "messages",
-     "caller": "opened by 10200710"
+     "caller": "opened by 10200710",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "Message viewer and compose lines need a received message. No LSB route fills accounts_messages (docs/trial-server-gm-notes.md). Route: a local server patched with a message source, or a retail-like service."
+     }
     },
     {
      "id": "layout.msgline",
@@ -13552,7 +13672,13 @@
       "caller"
      ],
      "feature_group": "messages",
-     "caller": "opened by 10200fb0, 10200ff0, 10201170; entry: flmes window handler (vtable 0x1033aec0 slot 34, 101ecfa0)"
+     "caller": "opened by 10200fb0, 10200ff0, 10201170; entry: flmes window handler (vtable 0x1033aec0 slot 34, 101ecfa0)",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "Message viewer and compose lines need a received message. No LSB route fills accounts_messages (docs/trial-server-gm-notes.md). Route: a local server patched with a message source, or a retail-like service."
+     }
     },
     {
      "id": "layout.blklist",
@@ -13617,7 +13743,13 @@
       "caller"
      ],
      "feature_group": "helpdesk",
-     "caller": "opened by 10219050"
+     "caller": "opened by 10219050",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Help Desk paired: Q&A with 'Please enter a keyword.' and Adventuring Primer, Mentor Search, Help Desk, Config, Back in the same order with matching help."
+     }
     },
     {
      "id": "layout.conq5grp",
@@ -13818,7 +13950,13 @@
       "caller"
      ],
      "feature_group": "messages",
-     "caller": "opened by 102021f0; entry: flmes window handler (vtable 0x1033aec0 slot 34, 101ecfa0)"
+     "caller": "opened by 102021f0; entry: flmes window handler (vtable 0x1033aec0 slot 34, 101ecfa0)",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Messages list paired: From, To, Type, Date header over an empty list, handle 'FFXI ID:00-0'. Kuluu pane is wider."
+     }
     },
     {
      "id": "layout.quest01",
@@ -14304,7 +14442,13 @@
       "caller"
      ],
      "feature_group": "buff",
-     "caller": "registry entry flag 0x80 opened by sweep 101609b0 mode 4 from 10160530"
+     "caller": "registry entry flag 0x80 opened by sweep 101609b0 mode 4 from 10160530",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "inconclusive",
+      "note": "GM '!exec player:addStatusEffect(...)' failed with 'stack index 3, expected anything, received number'. No status icon was staged. Route: find a working addStatusEffect form or cast Protect from the Magic list."
+     }
     },
     {
      "id": "layout.link14",
@@ -14416,7 +14560,13 @@
      "binding": [
       "dll-literal"
      ],
-     "feature_group": "partylist"
+     "feature_group": "partylist",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Two-member party panel paired: both draw a Party title with self first and a leader mark; Kuluu name text and row height differ in the way the recorded needs-fix row describes (party: Party panel rows: name text, leader mark, row height). Reproduces it."
+     }
     },
     {
      "id": "layout.ptw3",
@@ -14439,7 +14589,13 @@
      "binding": [
       "dll-literal"
      ],
-     "feature_group": "partylist"
+     "feature_group": "partylist",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "Needs a 4 to 6 member party. Only two leased characters exist. Route: provision more pairs (scripts/provision_trial_pair.py) and form a party with several characters in one reference session."
+     }
     },
     {
      "id": "layout.ptw4",
@@ -14462,7 +14618,13 @@
      "binding": [
       "dll-literal"
      ],
-     "feature_group": "partylist"
+     "feature_group": "partylist",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "Needs a 4 to 6 member party. Only two leased characters exist. Route: provision more pairs (scripts/provision_trial_pair.py) and form a party with several characters in one reference session."
+     }
     },
     {
      "id": "layout.ptw5",
@@ -14485,7 +14647,13 @@
      "binding": [
       "dll-literal"
      ],
-     "feature_group": "partylist"
+     "feature_group": "partylist",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "Needs a 4 to 6 member party. Only two leased characters exist. Route: provision more pairs (scripts/provision_trial_pair.py) and form a party with several characters in one reference session."
+     }
     },
     {
      "id": "layout.ptw6",
@@ -14508,7 +14676,13 @@
      "binding": [
       "dll-literal"
      ],
-     "feature_group": "partylist"
+     "feature_group": "partylist",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "Needs a 4 to 6 member party. Only two leased characters exist. Route: provision more pairs (scripts/provision_trial_pair.py) and form a party with several characters in one reference session."
+     }
     },
     {
      "id": "layout.log1",
@@ -14629,7 +14803,13 @@
       "caller"
      ],
      "feature_group": "partylist",
-     "caller": "opened by 1024e260"
+     "caller": "opened by 1024e260",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Two-member party panel paired: both draw a Party title with self first and a leader mark; Kuluu name text and row height differ in the way the recorded needs-fix row describes (party: Party panel rows: name text, leader mark, row height). Reproduces it."
+     }
     },
     {
      "id": "layout.statcom",
@@ -15072,7 +15252,13 @@
       "caller"
      ],
      "feature_group": "skills",
-     "caller": "referenced by 10149f90; entry: joblevel window handler (vtable 0x103359e0 slot 24, 1014a1e0); same call or class graph as witnessed tskill1 via 10149f90 caller:1014a1e0 class@103358c0:101171b0 class@1033a3e0:101e4280"
+     "caller": "referenced by 10149f90; entry: joblevel window handler (vtable 0x103359e0 slot 24, 1014a1e0); same call or class graph as witnessed tskill1 via 10149f90 caller:1014a1e0 class@103358c0:101171b0 class@1033a3e0:101e4280",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Status > Magic Skl. paired: reference draws a Magic Skills panel (Divine, Healing, Enhancing, Enfeebling with values); Kuluu draws no panel. Reproduces the recorded missing row status: Status > Magic Skills page (kuluu-next-2mo6). The Combat Skills labels row was not opened."
+     }
     },
     {
      "id": "layout.trdskill",
@@ -15332,7 +15518,13 @@
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 6 by 1012c8b0 (vtable 0x10334418 slot 10)"
+     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 6 by 1012c8b0 (vtable 0x10334418 slot 10)",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+     }
     },
     {
      "id": "layout.actionm8",
@@ -15357,7 +15549,13 @@
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 7 by 1012c8b0 (vtable 0x10334418 slot 10)"
+     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 7 by 1012c8b0 (vtable 0x10334418 slot 10)",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+     }
     },
     {
      "id": "layout.actionm6",
@@ -15382,7 +15580,13 @@
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 5 by 1012c8b0 (vtable 0x10334418 slot 10)"
+     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 5 by 1012c8b0 (vtable 0x10334418 slot 10)",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+     }
     },
     {
      "id": "layout.actionm5",
@@ -15407,7 +15611,13 @@
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 4 by 1012c8b0 (vtable 0x10334418 slot 10)"
+     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 4 by 1012c8b0 (vtable 0x10334418 slot 10)",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+     }
     },
     {
      "id": "layout.actionm4",
@@ -15432,7 +15642,13 @@
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 3 by 1012c8b0 (vtable 0x10334418 slot 10)"
+     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 3 by 1012c8b0 (vtable 0x10334418 slot 10)",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+     }
     },
     {
      "id": "layout.plnt1",
@@ -15877,7 +16093,13 @@
       "caller"
      ],
      "feature_group": "scan",
-     "caller": "opened by 101fd060; same call or class graph as witnessed scanlist via 101fba30"
+     "caller": "opened by 101fd060; same call or class graph as witnessed scanlist via 101fba30",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Wide Scan list paired in Bastok Mines: Deidogg, Gumbah, Echo Hawk, Rashid, Crying Wind I.M., Deadly Spider, Wyvern Tail, Parraggoh, Gerbaum, Nangst in the same order, crosshair and dots drawn. Dot density and exact placement not measured."
+     }
     },
     {
      "id": "layout.scanlist",
@@ -16022,7 +16244,13 @@
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 2 by 1012c8b0 (vtable 0x10334418 slot 10)"
+     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 2 by 1012c8b0 (vtable 0x10334418 slot 10)",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+     }
     },
     {
      "id": "layout.gmtell",
@@ -16205,7 +16433,13 @@
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 1 by 1012c8b0 (vtable 0x10334418 slot 10)"
+     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 1 by 1012c8b0 (vtable 0x10334418 slot 10)",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+     }
     },
     {
      "id": "layout.aucmater",
@@ -16417,7 +16651,13 @@
       "caller"
      ],
      "feature_group": "mogexit",
-     "caller": "opened by 101d7610"
+     "caller": "opened by 101d7610",
+     "reaudit": {
+      "worker": "survey-8d0c-w65",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Retry: reached the Mog House door in both clients (Tab, Enter). Reference opens 'Heading outside, kupo?' Yes/No then zones; Kuluu opens a 'Where to?' list. Reproduces recorded needs-fix rows kuluu-next-f6s0.24.5 (exit confirm, door name lines). The four-row exit menu needs exit quests done and was not reached. Doc docs/static-alias-retry-survey-8d0c-w65-20261208.json."
+     }
     },
     {
      "id": "layout.mcrbedit",
@@ -17909,7 +18149,13 @@
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "referenced by 1012c8b0, 10142430; same call or class graph as witnessed playermo via 1012c8b0 class@10334418:101171b0 class@103348e0:10134960"
+     "caller": "referenced by 1012c8b0, 10142430; same call or class graph as witnessed playermo via 1012c8b0 class@10334418:101171b0 class@103348e0:10134960",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+     }
     },
     {
      "id": "layout.missionm",
@@ -19114,7 +19360,13 @@
       "caller"
      ],
      "feature_group": "linkshell",
-     "caller": "opened by 101e5a40; entry: link7 window handler (vtable 0x1033a7e0 slot 42, 101e6a60); same call or class graph as witnessed link5 via 101e5a40"
+     "caller": "opened by 101e5a40; entry: link7 window handler (vtable 0x1033a7e0 slot 42, 101e6a60); same call or class graph as witnessed link5 via 101e5a40",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "unreachable",
+      "note": "Needs a character holding a linked Linkshell or Linkpearl. The pair has none. Observed the Linkshell row and empty-state window (link5: 'No linkshell items equipped.' / 'No linkshell items in inventory.') matching in both clients. Route: INSERT char_inventory rows for items 513/515 with extra 05000000000077F701B55496159313FC (shell Surveyls id 5) into the pair's inventory while logged out, equip in both, open Link List."
+     }
     },
     {
      "id": "layout.ut_menu",
@@ -19565,7 +19817,13 @@
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 8 by 1012c8b0 (vtable 0x10334418 slot 10)"
+     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 8 by 1012c8b0 (vtable 0x10334418 slot 10)",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+     }
     },
     {
      "id": "layout.commenu",
@@ -19586,7 +19844,13 @@
       "caller"
      ],
      "feature_group": "commenu",
-     "caller": "opened by 1014fd80; entry: socialme window handler (vtable 0x10337520 slot 6, 1014fd80)"
+     "caller": "opened by 1014fd80; entry: socialme window handler (vtable 0x10337520 slot 6, 1014fd80)",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Communication submenu paired: Friend List, Emote List in order. Kuluu help bar reads 'Select an option.' where the reference reads \"Use the PlayOnline viewer's Friend List functions.\" for the Friend List row (incidental text difference)."
+     }
     },
     {
      "id": "layout.emosortw",
@@ -19619,7 +19883,13 @@
       "caller"
      ],
      "feature_group": "emote",
-     "caller": "opened by 10226a70; entry: commenu window handler (vtable 0x10339420 slot 6, 101ed390)"
+     "caller": "opened by 10226a70; entry: commenu window handler (vtable 0x10339420 slot 6, 101ed390)",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Emote List paired: reference draws a lower-left alphabetical scrolling list with icons, Manual Sort and per-emote help; Kuluu draws a right-side list in a different order with 'Select an emote.'. Reproduces the recorded needs-fix row (kuluu-next-9c7g)."
+     }
     },
     {
      "id": "layout.roomlist",
@@ -19747,7 +20017,13 @@
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 9 by 1012c8b0 (vtable 0x10334418 slot 10)"
+     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 9 by 1012c8b0 (vtable 0x10334418 slot 10)",
+     "reaudit": {
+      "worker": "survey-8d0c-w63",
+      "date": "2026-12-08",
+      "result": "pass",
+      "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
+     }
     },
     {
      "id": "layout.itemxinf",
@@ -19947,7 +20223,13 @@
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 7 by 1013bf90 (vtable 0x10334f70 slot 18)"
+     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 7 by 1013bf90 (vtable 0x10334f70 slot 18)",
+     "reaudit": {
+      "worker": "survey-8d0c-w65",
+      "date": "2026-12-08",
+      "result": "fail",
+      "note": "Retry: Mpaca's cap and Inyanga dastanas paired. Reference 10-line card ends with the Lv./jobs row plus '<Item Level:119>' and a page arrow; Kuluu drops both and shows more description rows. New needs-fix row 'menus-level-2: Items: armor card with a long description', Bead kuluu-next-ucg3.17. Doc docs/static-alias-retry-survey-8d0c-w65-20261208.json."
+     }
     },
     {
      "id": "layout.itemx11i",

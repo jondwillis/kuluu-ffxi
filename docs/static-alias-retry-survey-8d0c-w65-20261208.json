@@ -1,0 +1,60 @@
+{
+ "bead": "kuluu-next-f6s0.70",
+ "worker": "survey-8d0c-w65",
+ "date": "2026-12-08",
+ "scope": "Retry of the four inconclusive aliases in docs/static-alias-sample-survey-8d0c-w58-20261208.json: inspect, mogdoor, itemx10i, mcr1pall.",
+ "setup": {
+  "reference": "reference/xi-on-anything pin 4cb22de baseline, game 30261102_0, port 54365, char Cleanup (id 3, account cleanup1022)",
+  "kuluu": "target/debug/kuluu (built 2026-12-08 09:56), char Launchone (id 4, account launchb27231)",
+  "server": "shared xi-trial",
+  "fixture_changes": [
+   "chars 3 and 4: gmlevel 5 set offline (was 0) for !additem and !delitem",
+   "chars 3 and 4: !additem 25806, 23758, 27764, 18632 (long armor and staff cards) then !delitem of the same ids; char_inventory rows verified equal to the pre-trial rows (char 3: 8 rows, char 4: 7 rows)",
+   "chars 3 and 4: staged to their own Mog House (moghouse=charid, pos_zone 230, pos 0,0,0) while logged out for mogdoor",
+   "Restored with UPDATE from build/survey-8d0c-w65/prior.sql: char 3 zone 230 pos 159.5,-2,161.99 rot 95; char 4 zone 231 pos 130.117,-0.199,-3 rot 160; moghouse 0 and gmlevel 0 on both; char 5 untouched. Verified by SELECT after both clients exited."
+  ],
+  "limits": "Both chars are level 1 Warriors. Kuluu char 4 lacks the Hare Meat that char 3 holds, so Items list order differs by one row."
+ },
+ "results": [
+  {
+   "alias": "inspect",
+   "result": "repro",
+   "route": "Both chars in S. San d'Oria at one spot. Reference: reference_target.py --name Launchone, then /check <t>. Kuluu: Tab to the other PC, then /check <t>. The reference does render the other PC here. The earlier West Ronfaure limit does not apply.",
+   "observation": "Both open the Check window and print '<name>'s title: New Adventurer'. Header 'name / Lv.1 Warrior', 4x4 equipment grid (Main, Sub, Range, Ammo, Head, Neck, Ear1, Ear2, Body, Hands, Ring1, Ring2, Back, Waist, Legs, Feet) and a View Wares row match in rows and order. Kuluu centres the grid near the middle of the screen with a 'Main: -' help panel under it; the reference places the grid at the upper left with no lower panel.",
+   "linked_rows": "bazaar: Check window: placement and cursor start row (needs-fix) and communication: Check window on another player: lower panel contents (needs-fix), both kuluu-next-3bnz. The linked 'matched' rows (rows and View Wares) hold.",
+   "evidence": "build/survey-8d0c-w65/shots/insp_ref_ref.png, insp_k_kuluu.png"
+  },
+  {
+   "alias": "mogdoor",
+   "result": "repro",
+   "route": "Staged both chars in their Mog House. waypoint_walk.py to (0,-6.5) on each side, then numpad8 to the door at y -8. Walking into the door triggers nothing. Reference: Tab targets the door (Target box 'Door:' / 'Back to Town'), Enter opens the dialog. Kuluu: Tab, Enter.",
+   "observation": "Reference Enter opens 'Moogle: Heading outside, kupo?' with Yes and No (cursor on No); Yes zones out to S. San d'Oria at once, with no destination list. Kuluu Enter opens 'Door: To Town / Where to?' with Stay in your room., Area you entered from., Mog Garden. The four-row 'Which area do you want to exit to?' menu needs exit quests done and was not reachable on these fixtures.",
+   "linked_rows": "mog-house: Exit door: 'Heading outside, kupo?' Yes / No confirm; Exit door: target name lines and no HP bar; Mog House exit menu (all needs-fix, kuluu-next-f6s0.24.5). Reproduced.",
+   "evidence": "build/survey-8d0c-w65/shots/mh3_kuluu.png, mh4_ref.png, mh5_ref.png, mh5b_ref.png"
+  },
+  {
+   "alias": "itemx10i",
+   "result": "fail-content",
+   "route": "!additem of armor with long descriptions (Mpaca's cap 23758, Inyanga dastanas 25806, Founder's corona 27764, Iridal staff 18632), then Menu > Items and the cursor on each. Items removed with !delitem afterwards.",
+   "observation": "Mpaca's cap in the reference is a 10-line page: name, [Head]All Races, DEF/HP/STR, DEX/VIT/AGI, INT/MND/CHR, Accuracy/Attack, Magic Accuracy, Evasion/Magic Evasion, MDB, Haste/Triple Attack, 'Lv.99 MNK/SAM/NIN/PUP', plus a right-aligned '<Item Level:119>' row with a down arrow for page 2. Kuluu draws the same first nine rows, then 'Killer effects +2' in place of the Lv./jobs row; it has no item-level row and no arrow. Inyanga dastanas shows the same defect: the reference has the Lv.99 row and '<Item Level:119>', Kuluu has neither.",
+   "linked_row": "menus-level-2: Items: list, detail card and help text (matched) is contradicted for long armor cards.",
+   "reopened": "new scorecard row menus-level-2: Items: armor card with a long description: Lv./jobs row, <Item Level:N> row and page arrow (needs-fix), reusing kuluu-next-ucg3.17 (the weapon form of the same defect)",
+   "evidence": "build/survey-8d0c-w65/shots/it2_{ref,kuluu}.png, it3_{ref,kuluu}.png"
+  },
+  {
+   "alias": "mcr1pall",
+   "result": "pass",
+   "route": "Held modifier through the key route that works: reference control command key {key: lctrl|lalt, down} then capture; Kuluu key-drive chord hold {key: f12, modifiers: [ctrl|alt], down: true} then the key-drive screenshot request (a bare ctrl_left hold, and a chord whose key name does not resolve, show nothing).",
+   "observation": "Held Ctrl and held Alt each show the ten-slot bar at the top with the title 'Macro Set Book01 (#1)', slot names (Ctrl: Find, Pos, Help, Link, blank, NameSW, InviteSW, AnonSW, NoMP, TP; Alt: Yes, No, Wave, PartyAdd, JoinPT, SoloPlay, Nominate, LeftAns, RightAns, Entice) and key labels Ctrl1..Ctrl0 / Alt1..Alt0, in the same order and placement in both clients. The first slot is highlighted in both. The linked matched row holds.",
+   "evidence": "build/survey-8d0c-w65/shots/mc0_ref.png, mc1_k.png, mc2_ref.png, mc2_k.png"
+  }
+ ],
+ "summary": {
+  "retried": 4,
+  "pass": 1,
+  "repro_of_recorded_needs_fix": 2,
+  "fail_new_row": 1,
+  "unreachable": 0,
+  "notes": "The sample's earlier 3-of-15 failure count rises to 4 of 15 once itemx10i fails. Root cause is shared with kuluu-next-ucg3.17."
+ }
+}
