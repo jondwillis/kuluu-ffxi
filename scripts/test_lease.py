@@ -77,6 +77,37 @@ class LeaseTest(unittest.TestCase):
         code, out, _ = self.run_lease("acquire", "--pool", "pair", "--owner", "one")
         self.assertEqual([a["account"] for a in json.loads(out)], ["r2", "k2"])
 
+    def reserve(self, *names):
+        data = json.loads(lease.REGISTRY.read_text())
+        for account in data["accounts"]:
+            if account["account"] in names:
+                account["reserved"] = "fixture"
+        lease.REGISTRY.write_text(json.dumps(data))
+
+    def test_reserved_accounts_stay_out_of_every_pool(self):
+        self.temp_registry({"r1", "k1", "r2", "k2"})
+        self.reserve("r1", "k1")
+        code, out, _ = self.run_lease("acquire", "--pool", "pair", "--owner", "one")
+        self.assertEqual([a["account"] for a in json.loads(out)], ["r2", "k2"])
+        self.assertEqual(self.run_lease("acquire", "--pool", "kuluu", "--owner", "two")[0], lease.EXIT_HELD)
+
+    def test_account_lease_takes_a_reserved_account_once(self):
+        self.temp_registry({"k1", "k2"})
+        self.reserve("k1")
+        code, out, _ = self.run_lease("acquire", "--account", "k1", "--owner", "seller", "--note", "tbel.17")
+        self.assertEqual(code, 0)
+        self.assertEqual([a["account"] for a in json.loads(out)], ["k1"])
+        self.assertEqual(self.run_lease("acquire", "--account", "k1", "--owner", "other")[0], lease.EXIT_HELD)
+        self.assertEqual(self.run_lease("acquire", "--account", "k1", "--owner", "seller")[0], 0)
+        self.assertEqual(self.run_lease("acquire", "--pool", "pair", "--owner", "x")[0], lease.EXIT_HELD)
+
+    def test_account_lease_rejects_unknown_and_missing_credentials(self):
+        self.temp_registry({"k1"})
+        self.assertEqual(self.run_lease("acquire", "--account", "nope", "--owner", "a")[0], lease.EXIT_USAGE)
+        code, out, err = self.run_lease("acquire", "--account", "k2", "--owner", "a")
+        self.assertEqual((code, out), (lease.EXIT_HELD, ""))
+        self.assertIn("missing", err)
+
     def test_pool_reports_missing_credentials_on_exhaustion(self):
         self.temp_registry(set())
         for pool in ("pair", "kuluu"):

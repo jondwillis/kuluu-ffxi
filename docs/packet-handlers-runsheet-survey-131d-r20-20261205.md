@@ -304,6 +304,7 @@ The `!pos 0 0 0 230` line also keeps a zone change between the two injects; the 
 Run only when `kuluu-next-tbel.17` is closed. Needs a third client, the seller, with an open bazaar. The pair is two clients, so this block cannot run on the pair alone.
 Fixture: `bazaar-sell-0x109-other-buyer`. The injection goes to each buyer client separately.
 
+Third client: lease the seller with `BEADS_ACTOR=<actor> python3 scripts/lease.py acquire --account tp14nat1206 --note <bead>`. Pools never hand out this account. Launch it with `run-client.py --credentials reference/xi-on-anything/build/milestone-evidence/tp14-nat-login.json --character Bazaark` on its own leased agent and key-drive ports. The seller stays at Northern San d'Oria (staged by `build/survey-131d-w254/seller-stage.sql`: slot 25, item 4096 x12). Release it after the run.
 Seller staging (seller offline): one ware in slot 9 with a quantity of 2 or more and `char_inventory.bazaar` set to a price, as in `kuluu-next-3bnz` step 1. Open the bazaar flag by SQL, not by the UI.
 Inputs, reference and Kuluu in the same order:
 

@@ -303,7 +303,7 @@ def registry_accounts():
 
 def pool_candidates(pool):
     """Return candidate groups of accounts. Each group is granted atomically."""
-    accounts = registry_accounts()
+    accounts = [a for a in registry_accounts() if not a.get("reserved")]
     if pool == "pair":
         by_name = {a["account"]: a for a in accounts}
         pairs = [[a, by_name[a["pair"]]] for a in accounts
@@ -313,6 +313,11 @@ def pool_candidates(pool):
         return pairs
     preferred = [[a] for a in accounts if a["side"] == pool]
     return preferred + [[a] for a in accounts if a["side"] == "any"]
+
+
+def named_account(name):
+    """Return the registry account `name`, reserved or not, as a one-account group; None if unknown."""
+    return [a for a in registry_accounts() if a["account"] == name][:1] or None
 
 
 def has_credentials(group):
@@ -528,6 +533,22 @@ def acquire(args):
     if args.resources == [LOCK]:
         return lock_step(args)
     with locked_state(lease_dir()) as state:
+        if args.account:
+            group = named_account(args.account)
+            if group is None:
+                print(f"No account {args.account} in {REGISTRY.name}.", file=sys.stderr)
+                return EXIT_USAGE
+            if not has_credentials(group):
+                print(f"Credential file of {args.account} is missing on this host ({socket.gethostname()}).",
+                      file=sys.stderr)
+                return EXIT_HELD
+            names = [a["resource"] for a in group]
+            if not all(free_for(state, name, args.owner) for name in names):
+                print(holder_text(state, names), file=sys.stderr)
+                return EXIT_HELD
+            grant(state, names, args.owner, args.ttl, args.note)
+            print(json.dumps(group, indent=2))
+            return 0
         if args.pool:
             candidates = pool_candidates(args.pool)
             usable = [g for g in candidates if has_credentials(g)]
@@ -673,6 +694,8 @@ def main(argv=None):
     p.add_argument("--pool", choices=["reference", "kuluu", "any", "pair", "build"],
                    help="Lease trial accounts from docs/trial-characters.json; 'pair' leases one per client. "
                         "'build' leases a shared warm build directory and prints its CARGO_TARGET_DIR.")
+    p.add_argument("--account", help="Lease one named registry account, including a reserved fixture account "
+                                     "that no pool hands out (such as the bazaar seller).")
     p.add_argument("--ttl", type=seconds, default=seconds("2h"))
     p.add_argument("--note", default="", help="Why the resource is held, e.g. a Bead id.")
     p.add_argument("--wait", action="store_true", help=f"Queue for {LOCK} and block until it is granted.")
@@ -724,8 +747,10 @@ def main(argv=None):
 
     args = parser.parse_args(argv)
     if args.command == "acquire":
-        if not (args.resources or args.pool):
-            parser.error("acquire needs resources or --pool")
+        if not (args.resources or args.pool or args.account):
+            parser.error("acquire needs resources, --pool or --account")
+        if args.account and (args.resources or args.pool or args.wait):
+            parser.error("--account stands alone")
         for resource in args.resources:
             if resource in RETIRED:
                 print(RETIRED[resource], file=sys.stderr)
