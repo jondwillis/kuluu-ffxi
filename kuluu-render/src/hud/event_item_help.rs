@@ -1,0 +1,258 @@
+//! The item rows of an item-aware event query, from the pinned reference
+//! (docs/event-item-row-descriptors-dremi-survey-131d-w340-20261208.json).
+//!
+//! The event script gives a query row an item with opcode 0xD4 case 3. The
+//! reference then draws the item's name in the item colour. While the cursor
+//! rests on that row, a help window stands directly above the query window.
+//! It holds the item's icon, name, description and flag badges. A row
+//! without an item, such as "Nothing." or "Next page.", has no help window.
+//!
+//! [`crate::hud::event_query::BaselineEventDialogPlugin`] owns these
+//! presentations. The help window is a child of the query window, so it
+//! closes with the query, the event, the zone and the session.
+
+use std::ops::Range;
+
+use bevy::ecs::system::SystemParam;
+use bevy::prelude::*;
+use bevy::text::LineHeight;
+use kuluu_snapshot::{ChatSpanKind, DialogState};
+
+use crate::hud::detail_badges::DetailBadges;
+use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
+use crate::hud::item_ui::{self, set_icon};
+use crate::hud::style::{self, theme};
+use crate::input_mode::InputMode;
+use crate::snapshot::SceneState;
+
+const ICON: style::Length = style::Length::points(32.0);
+const LINE_PX: f32 = 16.0;
+const NAME_PX: f32 = style::text_size::NAME.pt();
+const BODY_PX: f32 = style::text_size::VALUE.pt();
+/// The reference showed a two-line description on every observed item.
+const BODY_LINES: usize = 2;
+
+/// The help window's root, a child of the query window.
+#[derive(Component)]
+pub struct EventItemHelp;
+
+#[derive(Component)]
+pub struct EventItemHelpIcon;
+
+#[derive(Component)]
+pub struct EventItemHelpName;
+
+#[derive(Component)]
+pub struct EventItemHelpBody;
+
+#[derive(Component)]
+struct EventItemHelpBadges;
+
+/// The item tables and image store that fill the help window.
+#[derive(SystemParam)]
+pub(super) struct ItemArt<'w> {
+    dat_root: Option<Res<'w, ItemDatRoot>>,
+    cache: Option<ResMut<'w, ItemIconCache>>,
+    images: ResMut<'w, Assets<Image>>,
+}
+
+/// The help window's parts that the update writes.
+#[derive(SystemParam)]
+pub(super) struct HelpParts<'w, 's> {
+    cards: Query<'w, 's, &'static mut Node, With<EventItemHelp>>,
+    names: Query<'w, 's, &'static mut Text, (With<EventItemHelpName>, Without<EventItemHelpBody>)>,
+    bodies: Query<'w, 's, &'static mut Text, (With<EventItemHelpBody>, Without<EventItemHelpName>)>,
+    icons: Query<'w, 's, &'static mut ImageNode, With<EventItemHelpIcon>>,
+    badges: Query<'w, 's, &'static mut DetailBadges, With<EventItemHelpBadges>>,
+}
+
+/// The item colour of the reference's item names, shared with the chat log.
+pub fn item_name_color() -> Color {
+    crate::hud::chat_panel::span_color(ChatSpanKind::Item, theme::TEXT)
+}
+
+/// The item of choice `choice`, if its row has one.
+pub fn row_item(dialog: &DialogState, choice: usize) -> Option<u16> {
+    dialog.item_rows.get(choice).copied().flatten()
+}
+
+/// The byte range of the item's name in a row label. The row prints the
+/// name as the item tag gives it, so the search tries the log name, the list
+/// name and the built-in name, with ASCII case folded.
+pub fn item_name_run(
+    label: &str,
+    item: u16,
+    dat_root: Option<&ItemDatRoot>,
+    cache: Option<&mut ItemIconCache>,
+) -> Option<Range<usize>> {
+    let entry = dat_root
+        .zip(cache)
+        .and_then(|(root, cache)| cache.table(root))
+        .and_then(|table| table.lookup(item));
+    let built_in = ffxi_vocab::item_names::lookup(item).map(str::to_string);
+    let folded = label.to_ascii_lowercase();
+    entry
+        .map(|e| [Some(e.log_name), Some(e.name)])
+        .into_iter()
+        .flatten()
+        .chain([built_in])
+        .flatten()
+        .map(|name| crate::ui_font::drawable_text(&name).to_ascii_lowercase())
+        .filter(|name| !name.is_empty())
+        .find_map(|name| folded.find(&name).map(|at| at..at + name.len()))
+}
+
+/// Spawns the hidden help window inside the query window `window`.
+pub fn spawn_item_help(window: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
+    let (mut node, fill, chrome) = crate::hud::chrome::menu_frame();
+    node.position_type = PositionType::Absolute;
+    node.left = Val::ZERO;
+    node.bottom = Val::Percent(100.0);
+    node.width = Val::Percent(100.0);
+    node.margin = UiRect::bottom(style::space::GUTTER.val());
+    node.flex_direction = FlexDirection::Row;
+    node.align_items = AlignItems::FlexStart;
+    node.column_gap = style::space::GUTTER.times(3.0).val();
+    node.display = Display::None;
+    window
+        .spawn((EventItemHelp, node, fill, chrome))
+        .with_children(|card| {
+            card.spawn((EventItemHelpBadges, DetailBadges::node()));
+            card.spawn((
+                EventItemHelpIcon,
+                Node {
+                    width: ICON.val(),
+                    height: ICON.val(),
+                    flex_shrink: 0.0,
+                    ..default()
+                },
+                ImageNode::new(placeholder),
+            ));
+            card.spawn(Node {
+                flex_direction: FlexDirection::Column,
+                flex_grow: 1.0,
+                min_width: Val::ZERO,
+                ..default()
+            })
+            .with_children(|text| {
+                text.spawn((
+                    EventItemHelpName,
+                    Text::new(String::new()),
+                    style::text_font(NAME_PX),
+                    LineHeight::Px(LINE_PX),
+                    TextColor(theme::TITLE),
+                    TextLayout::no_wrap(),
+                ));
+                text.spawn((
+                    EventItemHelpBody,
+                    Text::new(String::new()),
+                    style::text_font(BODY_PX),
+                    LineHeight::Px(LINE_PX),
+                    TextColor(theme::TEXT),
+                ));
+            });
+        });
+}
+
+/// Shows the help window for the item under the dialog cursor, and hides it
+/// on a row without an item.
+pub(super) fn update_event_item_help(
+    state: Res<SceneState>,
+    mode: Res<InputMode>,
+    hud_hidden: Option<Res<crate::hud_hide::HudHidden>>,
+    house_menu: Option<Res<crate::hud::dialog::MogHouseMenuOwned>>,
+    mut art: ItemArt,
+    mut parts: HelpParts,
+) {
+    let item =
+        crate::hud::event_query::presented(&state, hud_hidden.as_deref(), house_menu.as_deref())
+            .filter(|dialog| !dialog.choices.is_empty())
+            .and_then(|dialog| {
+                let InputMode::Dialog(cursor) = &*mode else {
+                    return None;
+                };
+                let choice = (cursor.cursor as usize).min(dialog.choices.len() - 1);
+                row_item(dialog, choice)
+            });
+    let want = if item.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    for mut node in &mut parts.cards {
+        if node.display != want {
+            node.display = want;
+        }
+    }
+    let Some(item) = item else {
+        return;
+    };
+
+    let snap = &state.snapshot;
+    let (name, rows, flags, icon) = match (art.dat_root.as_deref(), art.cache.as_deref_mut()) {
+        (Some(root), Some(cache)) => {
+            let (name, rows) = item_ui::focus_detail(Some(item), None, snap, root, cache);
+            let flags = item_ui::focus_flags(Some(item), root, cache);
+            (name, rows, flags, cache.ensure(item, root, &mut art.images))
+        }
+        _ => (
+            ffxi_vocab::item_names::lookup(item)
+                .map(str::to_string)
+                .unwrap_or_else(|| format!("Item #{item}")),
+            Vec::new(),
+            0,
+            None,
+        ),
+    };
+    let body = rows
+        .into_iter()
+        .take(BODY_LINES)
+        .collect::<Vec<_>>()
+        .join("\n");
+    let name = crate::ui_font::drawable_text(&name).into_owned();
+    for mut text in &mut parts.names {
+        if text.0 != name {
+            text.0.clone_from(&name);
+        }
+    }
+    for mut text in &mut parts.bodies {
+        if text.0 != body {
+            text.0.clone_from(&body);
+        }
+    }
+    for mut image in &mut parts.icons {
+        set_icon(&mut image, icon.clone());
+    }
+    for mut row in &mut parts.badges {
+        if row.flags != flags {
+            row.flags = flags;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn name_run_folds_case_and_falls_back_to_the_built_in_name() {
+        let item = 1; // "Pile of Chocobo Bedding" in the built-in table
+        let name = ffxi_vocab::item_names::lookup(item).expect("built-in name");
+        let label = format!("{}: 30 silt.", name.to_ascii_uppercase());
+        assert_eq!(item_name_run(&label, item, None, None), Some(0..name.len()));
+        assert_eq!(item_name_run("Nothing.", item, None, None), None);
+    }
+
+    #[test]
+    fn row_item_reads_the_row_under_the_cursor() {
+        let dialog = DialogState {
+            choices: vec!["Nothing.".into(), "Potion: 30 silt.".into()],
+            item_rows: vec![None, Some(4112)],
+            ..default()
+        };
+        assert_eq!(row_item(&dialog, 0), None);
+        assert_eq!(row_item(&dialog, 1), Some(4112));
+        assert_eq!(row_item(&dialog, 2), None);
+        assert_eq!(row_item(&DialogState::default(), 0), None);
+    }
+}

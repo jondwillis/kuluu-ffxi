@@ -196,7 +196,8 @@ pub use self_chat::*;
 // v111: ActorRoutineStarted.zone_dat - s2c 0x039 with actors searches the zone DAT, not the model.
 // v112: ChatLine.relation - the actor relation of a third-party hit or miss line (modes 40 and 41).
 // v113: ViewerEvent::ActorMagicCast - a server-started cast animation (s2c 0x03A).
-pub const PROTOCOL_VERSION: u32 = 113;
+// v114: DialogState.item_rows - the item of each row of an item-aware event query.
+pub const PROTOCOL_VERSION: u32 = 114;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2503,6 +2504,11 @@ pub struct DialogState {
     /// for other frames.
     #[serde(default)]
     pub map_rows: Vec<Option<EventMapMarker>>,
+    /// For an item-aware event query, the item of each choice row; `None`
+    /// for a row without one. The viewer describes the item under the cursor.
+    /// Empty when no row has an item.
+    #[serde(default)]
+    pub item_rows: Vec<Option<u16>>,
     /// Counts the selections the event script has opened. A script can open
     /// the same question again, and the viewer then starts on the authored
     /// row. Zero for frames no event script authored.
@@ -3845,7 +3851,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 113;
+        const VERSION: u32 = 114;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

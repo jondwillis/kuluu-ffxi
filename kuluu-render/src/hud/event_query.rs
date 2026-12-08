@@ -26,6 +26,8 @@ use crate::hud::dialog::{
     chat_and_query_frame, mog_house_menu_frame, CentredDialogScope, DialogChoiceButton,
     MogHouseMenuOwned,
 };
+use crate::hud::event_item_help;
+use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::{self, POINTER_FRAMES, POINTER_FRAME_SECS, POINTER_SIDE};
 use crate::hud::style::{self, theme};
@@ -104,6 +106,7 @@ impl Plugin for BaselineEventDialogPlugin {
                     publish_prompt_line.before(crate::hud::chat_panel::update_chat_panel),
                     load_event_query_pointer,
                     update_event_query_window,
+                    crate::hud::event_item_help::update_event_item_help,
                     animate_event_query_pointer,
                 )
                     .chain()
@@ -128,6 +131,14 @@ pub struct EventQueryRow {
 #[derive(Component)]
 pub struct EventQueryRowText {
     pub slot: usize,
+}
+
+/// The run of a row label after its text: the item name, then the rest.
+/// A row without an item draws its whole label in [`EventQueryRowText`].
+#[derive(Component, Clone, Copy, PartialEq, Eq)]
+pub enum EventQueryRowSpan {
+    ItemName(usize),
+    Rest(usize),
 }
 
 /// The hand at the focused row.
@@ -185,7 +196,7 @@ impl EventQueryViewport {
 
 /// The frame this plugin presents now, if any. A hidden HUD hides the chat
 /// log, so the centred panel owns every frame until the HUD returns.
-fn presented<'a>(
+pub(crate) fn presented<'a>(
     state: &'a SceneState,
     hud_hidden: Option<&HudHidden>,
     house_menu: Option<&MogHouseMenuOwned>,
@@ -218,7 +229,8 @@ fn line_text(text_px: f32) -> impl Bundle {
     )
 }
 
-pub fn spawn_event_query_window(mut commands: Commands) {
+pub fn spawn_event_query_window(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+    let placeholder = crate::hud::item_ui::transparent_placeholder(&mut images);
     let (mut node, fill, chrome) = crate::hud::chrome::menu_frame();
     node.width = Val::Px(WINDOW_SIZE.x);
     node.height = Val::Px(WINDOW_SIZE.y);
@@ -263,7 +275,21 @@ pub fn spawn_event_query_window(mut commands: Commands) {
                         ZIndex(1),
                     ))
                     .with_children(|row| {
-                        row.spawn((EventQueryRowText { slot }, line_text(TEXT_PX)));
+                        row.spawn((EventQueryRowText { slot }, line_text(TEXT_PX)))
+                            .with_children(|label| {
+                                label.spawn((
+                                    EventQueryRowSpan::ItemName(slot),
+                                    TextSpan::default(),
+                                    style::text_font(TEXT_PX),
+                                    TextColor(crate::hud::event_item_help::item_name_color()),
+                                ));
+                                label.spawn((
+                                    EventQueryRowSpan::Rest(slot),
+                                    TextSpan::default(),
+                                    style::text_font(TEXT_PX),
+                                    TextColor(theme::TEXT),
+                                ));
+                            });
                     });
             }
             window.spawn((
@@ -274,6 +300,7 @@ pub fn spawn_event_query_window(mut commands: Commands) {
                 ZIndex(2),
             ));
             list_view::spawn_scrollbar(window, EventQueryScrollTrack, EventQueryScrollThumb);
+            crate::hud::event_item_help::spawn_item_help(window, placeholder);
         });
 }
 
@@ -359,6 +386,9 @@ fn update_event_query_window(
         ),
     >,
     mut labels: Query<(&EventQueryRowText, &mut Text), Without<EventQueryTitle>>,
+    mut spans: Query<(&EventQueryRowSpan, &mut TextSpan)>,
+    dat_root: Option<Res<ItemDatRoot>>,
+    mut item_cache: Option<ResMut<ItemIconCache>>,
     mut pointers: Query<
         (&mut Node, &mut Visibility),
         (
@@ -432,16 +462,50 @@ fn update_event_query_window(
             node.display = want;
         }
     }
+    // Each slot's label as text, item name and rest. An item row draws its
+    // item's name in the item colour.
+    let runs: Vec<[String; 3]> = (0..QUERY_VISIBLE_ROWS)
+        .map(|slot| {
+            let choice = start + slot;
+            let label = crate::ui_font::drawable_text(
+                dialog
+                    .choices
+                    .get(choice)
+                    .map(String::as_str)
+                    .unwrap_or_default(),
+            )
+            .into_owned();
+            let run = event_item_help::row_item(dialog, choice).and_then(|item| {
+                event_item_help::item_name_run(
+                    &label,
+                    item,
+                    dat_root.as_deref(),
+                    item_cache.as_deref_mut(),
+                )
+            });
+            match run {
+                Some(run) => [
+                    label[..run.start].to_string(),
+                    label[run.clone()].to_string(),
+                    label[run.end..].to_string(),
+                ],
+                None => [label, String::new(), String::new()],
+            }
+        })
+        .collect();
     for (label, mut text) in &mut labels {
-        let want = crate::ui_font::drawable_text(
-            dialog
-                .choices
-                .get(start + label.slot)
-                .map(String::as_str)
-                .unwrap_or_default(),
-        );
+        let want = &runs[label.slot][0];
         if text.as_str() != want {
-            **text = want.to_string();
+            **text = want.clone();
+        }
+    }
+    for (span, mut text) in &mut spans {
+        let want = match *span {
+            EventQueryRowSpan::ItemName(slot) => &runs[slot][1],
+            EventQueryRowSpan::Rest(slot) => &runs[slot][2],
+        };
+        if text.as_str() != want {
+            **text = want.clone();
         }
     }
 
