@@ -2323,7 +2323,8 @@
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
-   }
+   },
+   "needs": "kuluu-next-f6s0.72.26"
   }
  ]
 }
