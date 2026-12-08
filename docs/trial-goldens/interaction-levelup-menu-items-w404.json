@@ -1,0 +1,14 @@
+{
+ "name": "interaction-levelup-menu-items-w404",
+ "specs": [
+  "menu_stack.open"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796742490,
+ "ref": {
+  "menu_stack.open": true
+ },
+ "ref_missing": []
+}

@@ -2020,12 +2020,11 @@
   {
    "family": "combat",
    "scenario": "Interaction pair: level-up arriving with the Items list open (menu stays open, exp and level-up lines)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.72.25",
-   "evidence": "Local slot 1 (synthetic provider, GM !givexp, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w369 2026-12-08; one run per side. docs/interaction-pairs-paired-observations-survey-131d-w369-20261208.json block levelup; golden docs/trial-goldens/interaction-levelup-menu-w369.json",
+   "evidence": "Local slot 0 (synthetic provider, GM !givexp 3000 at WHM20, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline menu profile, survey-131d-w404 2026-12-08; chat polled to 18 s after the exp line; one run per side. Golden docs/trial-goldens/interaction-levelup-menu-items-w404.json; supersedes survey-131d-w369 and w394 notes (docs/interaction-pairs-paired-observations-survey-131d-w394-20261208.json).",
    "identity": "november",
-   "reason": "Both keep the Items list open and print the exp line. Reference also prints 'attains level 21!' (mode 121); Kuluu prints no level-up line. No menu-closed Kuluu control yet. Defect kuluu-next-f6s0.72.25.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial survey-131d-w404 refutes the missing line. Both clients keep the Items list open (menu_stack.depth matched) and print the exp line (mode 131), then 'attains level 21!' (mode 121 on both). Chat polls after the command: absent at +3 s and +8 s, present at +13 s, +18 s and +22 s on both. The w369 'missing line' came from a 5 s read. Line colour differences found by w394 belong to kuluu-next-f6s0.72.32. Open-list title text differs by naming (reference mgcmenu, Kuluu Items); not scored. Proposal: close kuluu-next-f6s0.72.25 as refuted."
   },
   {
    "family": "combat",
