@@ -1,0 +1,20 @@
+{
+ "bead": "kuluu-next-f6s0.72.26",
+ "actor": "impl-w72-26",
+ "date": "2026-12-08",
+ "kuluu_commit": "3c702bf8d (main HEAD at build; checkout 38561995054a880ea5464437c0ec92be5f03cf51), target/debug/kuluu built with scripts/cargo.py, menu baseline profile",
+ "setup": "Ephemeral local LSB slot 0, Valkurm Dunes 103, synmob model 1358 (aggressive level 1). Reference pin 4cb22de1 baseline game 30261102_0 (Surveythrr) and Kuluu (Surveythrn), both SMN99/WHM49. Both targeted the same Synmob (ref via reference_target.py index 1792; Kuluu via Tab), Enter, Enter (Attack), status 1 on both. Scripted with pair_drive.py; frames in build/impl-w72-26/cap (scratch).",
+ "result": "matched",
+ "steps": [
+  {"step": "Enter, Attack, wait", "kuluu": "player.status 1; menu_stack Commands row 0 'Switch Target' length 7", "reference": "status 1; engaged list bottom left (Switch Target, Magic, Abilities, Trust, Items, Disengage, Check)"},
+  {"step": "menu key", "kuluu": "menu_stack depth 2: [Commands (engaged list), Commands row 0 'Status' length 24]; full list at right headed 'Commands 1/2' beside the engaged list", "reference": "Commands list at right (Status, Equipment, Magic, Items, Synthesis, Abilities, Party, Trade, Search, Linkshell, Region Info, Map) with the engaged list kept at bottom left. Note: the reference ignored the main-row minus key; it takes numpad minus, so 'menu' was sent to it"},
+  {"step": "Equipment, Sub slot, swap Mandraguard to Hatchling Shield", "kuluu": "menu_stack [engaged, Commands row 1 Equipment, Equipment row 1 Sub]; Sub slot shows the shield, TP and stats refresh", "reference": "Sub slot shows the shield; help text Sub-weapon; the engaged list is hidden while Equipment is open on both"},
+  {"step": "Swap back to Mandraguard", "kuluu": "Sub slot Mandraguard again", "reference": "Sub slot Mandraguard again"},
+  {"step": "Esc, Esc", "kuluu": "Esc: [engaged, Commands row 1 Equipment]; Esc: [Commands row 0 Switch Target] engaged list only", "reference": "Esc to the Commands list with Equipment highlighted, then Esc to the engaged list; status still 1"},
+  {"step": "menu key, Commands page 2 (Kuluu: minus key, reference: Left), Config, Gameplay, Auto-target ON to OFF and back", "kuluu": "menu_stack [engaged, Commands row 18 Config, Config row 0 Gameplay, Gameplay]; OFF help text 'Do not automatically lock on to target.'; reverted to ON", "reference": "Same help texts and highlight states; reverted to ON"},
+  {"step": "Esc x3", "kuluu": "[engaged, Commands Config, Config Gameplay]; [engaged, Commands Config]; [Commands Switch Target]", "reference": "Returned to the engaged list, Target window Synmob, status 1"}
+ ],
+ "tolerance_notes": "Within tolerance: same rows, order and placement; the engaged list stays a separate list and Esc closes only the Commands list. Presentation differences only: Kuluu draws a 'Commands 1/2' title and a '- : page' help hint; the reference page key is Left and shows page arrows. Not scored here: the reference Sub-slot item list shows a greyed Bronze Sword row that the Kuluu list omits (equipment item list, separate row).",
+ "golden": "docs/trial-goldens/engaged-menu-key-commands-w72-26.json (player.status 1 and menu_stack.open true on both; the reference menu_stack adapter exposes only the window title, so depth is not in the golden; Kuluu depth 2 recorded here)",
+ "cleanup": "Equipment restored (Mandraguard), Config Auto-target restored to ON; Kuluu exited on /shutdown; reference ignored /shutdown, ended with reference_stop.py (forced SIGTERM); char_flags.disconnecting reset to 0 for charids 13 and 14 on the local slot, which is released."
+}
