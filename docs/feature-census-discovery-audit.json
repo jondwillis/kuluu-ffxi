@@ -18160,10 +18160,11 @@
      "feature_group": "blue",
      "caller": "opened by 101e05f0; entry: mgcsortw window handler (vtable 0x1033d610 slot 6, 1022d8a0)",
      "reaudit": {
-      "worker": "survey-8d0c-w68",
+      "worker": "survey-8d0c-w74",
       "date": "2026-12-08",
-      "result": "unreachable",
-      "note": "The Set Spells editor did not open in the reference: with the Blue Magic list open (no spells learned), + did not move focus to the Options box in the driver (tried numpad+, +, held +). Kuluu has no Set Spells entry, so no pair exists either way. Route: give the BLU a learned spell (!addspell on a lock server) so the list takes focus, or step focus to Options with the real key, then pick Set Spells. Missing row kuluu-next-xfr0 covers the editor."
+      "result": "repro",
+      "note": "Set Spells editor reached in the reference (route below). The Total Points/Max panel under the status block reads 0/55 empty and 3/55 after Venom Shell. Kuluu has no Set Spells entry, so the window is missing there. Recorded: jobs row 'Blue Magic spell set window' (missing, needs-fix, kuluu-next-xfr0). Route that worked: BLU99 (!changejob BLU 99; learned spells already present), Menu > Magic > Blue Magic, numpad plus moves focus to the Options box (Auto-sort), Down twice to Set Spells, Enter. Kuluu: same menu shows Options 'Auto, Manual' only; Enter on a spell opens the target prompt.",
+      "bead": "kuluu-next-xfr0"
      }
     },
     {
@@ -18236,10 +18237,11 @@
      "feature_group": "blue",
      "caller": "opened by 101ed7f0, 101ed840; entry: mgcsortw window handler (vtable 0x1033d610 slot 6, 1022d8a0)",
      "reaudit": {
-      "worker": "survey-8d0c-w68",
+      "worker": "survey-8d0c-w74",
       "date": "2026-12-08",
-      "result": "unreachable",
-      "note": "The Set Spells editor did not open in the reference: with the Blue Magic list open (no spells learned), + did not move focus to the Options box in the driver (tried numpad+, +, held +). Kuluu has no Set Spells entry, so no pair exists either way. Route: give the BLU a learned spell (!addspell on a lock server) so the list takes focus, or step focus to Options with the real key, then pick Set Spells. Missing row kuluu-next-xfr0 covers the editor."
+      "result": "repro",
+      "note": "Reference editor detail box under the slot and spell columns: spell name, family '(Aquans - Magical)', effect text, Job Trait line, 'Lv.42 MP cost 86 Blue Magic Points 3'. Help bar per focus: 'Set blue magic spells. The set numbers are assigned colors...', 'Narrow down list of blue magic spells by monster family.', 'View list of blue magic spells. Exceeding certain values (8/16/24) allows the bestowal of Job Trait effects.' Kuluu has none (jobs row 'Blue Mage: Set Spells editor', kuluu-next-xfr0). Route that worked: BLU99 (!changejob BLU 99; learned spells already present), Menu > Magic > Blue Magic, numpad plus moves focus to the Options box (Auto-sort), Down twice to Set Spells, Enter. Kuluu: same menu shows Options 'Auto, Manual' only; Enter on a spell opens the target prompt.",
+      "bead": "kuluu-next-xfr0"
      }
     },
     {
@@ -18298,10 +18300,11 @@
      "feature_group": "blue",
      "caller": "opened by 101e05f0; entry: mgcsortw window handler (vtable 0x1033d610 slot 6, 1022d8a0)",
      "reaudit": {
-      "worker": "survey-8d0c-w68",
+      "worker": "survey-8d0c-w74",
       "date": "2026-12-08",
-      "result": "unreachable",
-      "note": "The Set Spells editor did not open in the reference: with the Blue Magic list open (no spells learned), + did not move focus to the Options box in the driver (tried numpad+, +, held +). Kuluu has no Set Spells entry, so no pair exists either way. Route: give the BLU a learned spell (!addspell on a lock server) so the list takes focus, or step focus to Options with the real key, then pick Set Spells. Missing row kuluu-next-xfr0 covers the editor."
+      "result": "repro",
+      "note": "Reference editor slot column: numbered slots 01 to 20 with a scrollbar. Enter on a slot moves focus to the spell list; Enter on a spell fills slot 01. Kuluu cannot open the editor (kuluu-next-xfr0). Route that worked: BLU99 (!changejob BLU 99; learned spells already present), Menu > Magic > Blue Magic, numpad plus moves focus to the Options box (Auto-sort), Down twice to Set Spells, Enter. Kuluu: same menu shows Options 'Auto, Manual' only; Enter on a spell opens the target prompt.",
+      "bead": "kuluu-next-xfr0"
      }
     },
     {
@@ -18329,10 +18332,11 @@
      "feature_group": "blue",
      "caller": "opened by 101e1910; entry: bluequip window handler (vtable 0x1033a13c slot 10, 101e1910)",
      "reaudit": {
-      "worker": "survey-8d0c-w68",
+      "worker": "survey-8d0c-w74",
       "date": "2026-12-08",
-      "result": "unreachable",
-      "note": "The Set Spells editor did not open in the reference: with the Blue Magic list open (no spells learned), + did not move focus to the Options box in the driver (tried numpad+, +, held +). Kuluu has no Set Spells entry, so no pair exists either way. Route: give the BLU a learned spell (!addspell on a lock server) so the list takes focus, or step focus to Options with the real key, then pick Set Spells. Missing row kuluu-next-xfr0 covers the editor."
+      "result": "repro",
+      "note": "Reference editor status block at upper left (name, Lv99 Blue Mage, Lv49 White Mage, HP, MP, TP, stats; MND shows +2 after Venom Shell). Panel to label mapping is by position only; the layout name was not confirmed. Kuluu has no editor (kuluu-next-xfr0). Route that worked: BLU99 (!changejob BLU 99; learned spells already present), Menu > Magic > Blue Magic, numpad plus moves focus to the Options box (Auto-sort), Down twice to Set Spells, Enter. Kuluu: same menu shows Options 'Auto, Manual' only; Enter on a spell opens the target prompt.",
+      "bead": "kuluu-next-xfr0"
      }
     },
     {
