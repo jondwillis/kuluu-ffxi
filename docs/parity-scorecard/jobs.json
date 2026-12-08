@@ -13,9 +13,9 @@
    "scenario": "Blue Mage: Set Spells row in Options",
    "status": "missing",
    "bead": "kuluu-next-xfr0",
-   "evidence": "Survey trials ref-sh6 and nat-sh6, 2026-11-12, November build (kuluu-next-xfr0)",
+   "evidence": "Survey trials ref-sh6 and nat-sh6, 2026-11-12, November build (kuluu-next-xfr0); re-trial 2026-12-08 survey-8d0c-w74 pair sv7ref1114/sv7nat1114, reference pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu Minimum, xi-trial; docs/blu-editor-mogsafe-survey-8d0c-w74-20261208.json, shots untracked at build/survey-8d0c-w74/shots",
    "reason_class": "needs-fix",
-   "reason": "The reference Blue Magic Options box listed Auto, Manual and Set Spells. The Kuluu box ended after Manual.",
+   "reason": "The reference Blue Magic Options box listed Auto, Manual and Set Spells. The Kuluu box ended after Manual. Re-trial 2026-12-08: route Magic > Blue Magic > numpad plus (Options) > Set Spells. Kuluu Options still lists Auto and Manual only and Enter on a spell opens the target prompt.",
    "identity": "november"
   },
   {
@@ -23,9 +23,9 @@
    "scenario": "Blue Mage: Set Spells editor",
    "status": "missing",
    "bead": "kuluu-next-xfr0",
-   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-xfr0)",
+   "evidence": "Survey trials ref-sh11 and nat-sh11, 2026-11-12, November build (kuluu-next-xfr0); re-trial 2026-12-08 survey-8d0c-w74 pair sv7ref1114/sv7nat1114, reference pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu Minimum, xi-trial; docs/blu-editor-mogsafe-survey-8d0c-w74-20261208.json, shots untracked at build/survey-8d0c-w74/shots",
    "reason_class": "needs-fix",
-   "reason": "Set Spells opened the reference editor with numbered slots, a spell list and character status. Kuluu offered no entry to open it.",
+   "reason": "Set Spells opened the reference editor with numbered slots, a spell list and character status. Kuluu offered no entry to open it. Re-trial 2026-12-08: route Magic > Blue Magic > numpad plus (Options) > Set Spells. Kuluu Options still lists Auto and Manual only and Enter on a spell opens the target prompt.",
    "identity": "november"
   },
   {
@@ -33,9 +33,9 @@
    "scenario": "Blue Magic spell set window",
    "status": "missing",
    "bead": "kuluu-next-xfr0",
-   "evidence": "artifacts/parity-survey-20261111/{sheets/u26_27.png,ref-sh11/u28r.png,ref-sh11/u29r.png,sheets/u30_33.png,pairs/bm-c.png,pairs/bm-ef.jpg}; kuluu-next-xfr0",
+   "evidence": "artifacts/parity-survey-20261111/{sheets/u26_27.png,ref-sh11/u28r.png,ref-sh11/u29r.png,sheets/u30_33.png,pairs/bm-c.png,pairs/bm-ef.jpg}; kuluu-next-xfr0; re-trial 2026-12-08 survey-8d0c-w74 pair sv7ref1114/sv7nat1114, reference pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu Minimum, xi-trial; docs/blu-editor-mogsafe-survey-8d0c-w74-20261208.json, shots untracked at build/survey-8d0c-w74/shots",
    "reason_class": "needs-fix",
-   "reason": "The BLU99 reference editor showed 20 numbered slots. Setting Venom Shell filled slot 01 and raised Total Points from 0/55 to 3/55. Kuluu offered Auto and Manual only.",
+   "reason": "The BLU99 reference editor showed 20 numbered slots. Setting Venom Shell filled slot 01 and raised Total Points from 0/55 to 3/55. Kuluu offered Auto and Manual only. Re-trial 2026-12-08: route Magic > Blue Magic > numpad plus (Options) > Set Spells. Kuluu Options still lists Auto and Manual only and Enter on a spell opens the target prompt.",
    "identity": "november"
   },
   {

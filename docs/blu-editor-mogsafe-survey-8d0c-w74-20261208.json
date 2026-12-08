@@ -1,0 +1,35 @@
+{
+ "bead": "kuluu-next-f6s0.85",
+ "also": "kuluu-next-f6s0.24.1",
+ "worker": "survey-8d0c-w74",
+ "date": "2026-12-08",
+ "setup": "Leased pair sv7ref1114/sv7nat1114 (Surveysevr char 22 reference port 54374, Surveysevn char 23 Kuluu), level 99, gmlevel 5, xi-trial. Reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu baseline menu profile, Minimum graphics. Shots untracked in build/survey-8d0c-w74/shots.",
+ "fixture": "Prior state in build/survey-8d0c-w74/prior.sql (chars pos, moghouse, char_stats jobs, char_jobs, set_blue_spells). Restored by UPDATE and verified by SELECT. Both characters already knew 93 Blue Magic spells, so no spell rows were added. The BLU job change was reverted to SCH/WHM before staging the Mog House. Moved Rabbit Hide returned to inventory (31 rows, 5 safe rows, as before); its slot may differ from the start (856 now at slots 7 and 16 on both).",
+ "item1_blue": {
+  "result": "repro",
+  "bead": "kuluu-next-xfr0",
+  "labels": [
+   "bluepoin",
+   "bluehelp",
+   "bluequip",
+   "bluesibo"
+  ],
+  "route": "Menu > Magic > Blue Magic (row 6 of the Magic Spells box), then numpad plus moves focus to the Options box (Auto-sort), Down twice to Set Spells (help 'Set blue magic spells.'), Enter. The earlier unreachable result came from the driver not moving focus; with spells learned the Options focus works.",
+  "reference": "Editor: status block upper left, numbered slot column 01-20 with scrollbar, spell column with '(Remove All)' and Type header, detail box below (name, family, effect, Job Trait, Lv, MP cost, Blue Magic Points), Total Points/Max 0/55. Enter on a slot focuses the Type header (help 'Narrow down...'), Down twice reaches Venom Shell, Enter fills slot 01 and Total Points reads 3/55, MND +2 shows. Escape returns to Options on Set Spells.",
+  "kuluu": "Options box lists Auto and Manual only. Enter on Auto opens 'Sort list?' Yes/No; Enter on a spell opens 'Select target of spell.'. No editor, points, help or equip windows exist.",
+  "scorecard": "Existing jobs rows (missing, needs-fix, kuluu-next-xfr0) got re-trial evidence."
+ },
+ "item2_mogsafe": {
+  "bead": "kuluu-next-f6s0.24.1",
+  "rows": {
+   "Storage: container list of 15 rows with dim states": "matched (already matched by w69; same again: 15 rows, Mog Satchel dim, help 'Leave items in the care of your moogle.')",
+   "Mog Safe: two-pane view, Options rows and Moogle line": "matched now: title 'Mog Safe 5/50', safe slots left, inventory right, detail box, Options Sort: Auto, Manual, Switch, Moogle line, no stub line",
+   "Item move to Mog Safe and back": "matched now: Rabbit Hide inventory 30/30 to 29/30 and safe 5 to 6, back to 5/50; identical char_inventory state; Escape returns to the chooser on Mog Safe"
+  },
+  "notes": [
+   "Enter on a safe item with a full inventory (30/30) moved nothing in either client.",
+   "Transient: after a move in, the reference draws the item at the end of the safe pane, Kuluu in server slot order; the same after the move back. Inside tolerance.",
+   "New difference: reference keeps the Commands box visible behind the container list and views; Kuluu hides it. Row added (mog-house, needs-fix), child Bead kuluu-next-f6s0.24.1.3."
+  ]
+ }
+}

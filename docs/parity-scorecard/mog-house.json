@@ -126,11 +126,11 @@
   {
    "family": "mog-house",
    "scenario": "Item move to Mog Safe and back",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.1",
-   "evidence": "Survey trials ref-sh41 and nat-sh41, 2026-11-13, November build, own Mog Houses; sheets safe and safe2. The move works in both; the route and view differ (kuluu-next-f6s0.24.1)",
-   "reason_class": "needs-fix",
-   "reason": "Reference moves items in a two-pane Mog Safe view (safe slots left, inventory right); Kuluu uses its one-pane Items view on a 'Safe' tab.",
+   "evidence": "2026-12-08 survey-8d0c-w74 pair sv7ref1114/sv7nat1114, reference pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu Minimum, xi-trial; docs/blu-editor-mogsafe-survey-8d0c-w74-20261208.json, shots untracked at build/survey-8d0c-w74/shots",
+   "reason_class": null,
+   "reason": "Re-trial 2026-12-08, own Mog House, Rabbit Hide: Moogle > Storage > Mog Safe opens the two-pane view in both; Right to the inventory pane (title 'Items 30/30', help 'Move an item to your Mog Safe'), Enter moves the item (inventory 29/30, safe 6/50), Left and Enter moves it back (5/50). The chosen item went to the same char_inventory rows in both. Presentation: the reference draws the moved item at the end of the safe pane until reopened and Kuluu draws it in server slot order at once. Escape returns to the container list on Mog Safe in both.",
    "identity": "november"
   },
   {
@@ -300,11 +300,11 @@
   {
    "family": "mog-house",
    "scenario": "Mog Safe: two-pane view, Options rows and Moogle line",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.1",
-   "evidence": "November ref-sh40 and nat-sh39, Kuluu ff679b40, own Mog House, pair q6. October ref-q2 and nat-q1, pair q06-storage-enter.png, corroborate the presentation.",
-   "reason_class": "needs-fix",
-   "reason": "Reference Mog Safe is a two-pane view titled 'Mog Safe 0/50' with Options 'Sort: Auto, Manual, Switch' and the line 'Moogle : I'll look after your items, kupo!'; Kuluu opens a one-pane Items tab with Auto, Manual, Recycle Bin.",
+   "evidence": "2026-12-08 survey-8d0c-w74 pair sv7ref1114/sv7nat1114, reference pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu Minimum, xi-trial; docs/blu-editor-mogsafe-survey-8d0c-w74-20261208.json, shots untracked at build/survey-8d0c-w74/shots",
+   "reason_class": null,
+   "reason": "Re-trial 2026-12-08: Mog Safe opens a two-pane view titled 'Mog Safe 5/50' (safe slots left, inventory right, item detail box below) with help 'Move an item to your inventory.', Options 'Sort: Auto, Manual, Switch' and the log line \"Moogle : I'll look after your items, kupo!\" in both. No '[mog]' stub line. The earlier one-pane Items tab no longer occurs.",
    "identity": "november"
   },
   {
@@ -973,6 +973,16 @@
    "bead": null,
    "evidence": "docs/feature-census-layout-witnesses-t6.json (survey-131d-w442 paired November): Enter, Right, Right, numpad plus opens the Auto-sort window with help Automatically rearrange items. in both. Item rows differ only by character fixture.",
    "identity": "november"
+  },
+  {
+   "family": "mog-house",
+   "scenario": "Mog House > Storage: Commands box visible behind the container list and Mog Safe view",
+   "status": "different",
+   "evidence": "2026-12-08 survey-8d0c-w74 pair sv7ref1114/sv7nat1114, reference pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu Minimum, xi-trial; docs/blu-editor-mogsafe-survey-8d0c-w74-20261208.json, shots untracked at build/survey-8d0c-w74/shots",
+   "reason": "The reference keeps the Commands box (Mog House highlighted) at top right behind the container list and the Mog Safe view. Kuluu hides it once Storage opens.",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-f6s0.24.1.3"
   }
  ]
 }
