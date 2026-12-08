@@ -1,0 +1,18 @@
+{
+ "name": "startevent-bastok306-position-after-end",
+ "specs": [
+  "player.position.x=published_self_pose.pos.x",
+  "player.position.y=published_self_pose.pos.y",
+  "player.status=player.status"
+ ],
+ "loose": false,
+ "tol": 0.05,
+ "note": "Port Bastok (236), player:startEvent(306) from !pos -75 0 -6 236, read after the event ends (ref status 0; Kuluu status 0). Local lock slot 0, pin 4cb22de reference, Kuluu worktree build of implement-131d-g20. Ref position x/y never changed; Kuluu pre-fix moved to (-43.76,-57.66).",
+ "recorded_at": 1796713581,
+ "ref": {
+  "player.position.x": -75,
+  "player.position.y": -6,
+  "player.status": 0
+ },
+ "ref_missing": []
+}

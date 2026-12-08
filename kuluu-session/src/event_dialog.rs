@@ -211,6 +211,9 @@ pub struct DialogSession {
     zone_rects: Option<std::sync::Arc<Vec<ffxi_dat::zone_interaction::ZoneInteraction>>>,
     event_dat: Option<Arc<EventDat>>,
     player_position: Option<ffxi_event::vm::scene::EventPosition>,
+    /// An authored snap moved the drawn player without moving the real
+    /// position. The tick draws the real position back once the event is gone.
+    snap_shown: std::cell::Cell<bool>,
     /// The four start strings of the s2c 0x033 trigger the next event begins
     /// from; the event string slots start from them.
     start_strings: Option<[[u8; 16]; 4]>,
@@ -305,6 +308,7 @@ impl DialogSession {
             zone_rects: None,
             event_dat: None,
             player_position: None,
+            snap_shown: std::cell::Cell::new(false),
             start_strings: None,
             scene_actions: Vec::new(),
             strings: None,
@@ -1263,6 +1267,27 @@ impl DialogSession {
 
     pub(super) fn take_published_dialogs(&mut self) -> Vec<DialogState> {
         std::mem::take(&mut self.published_dialogs)
+    }
+
+    /// Interior mutability lets the action encoder, which only reads the
+    /// dialog, record that a snap is on screen.
+    pub(crate) fn set_snap_shown(&self, shown: bool) {
+        self.snap_shown.set(shown);
+    }
+
+    pub(crate) fn snap_shown(&self) -> bool {
+        self.snap_shown.get()
+    }
+
+    /// True once after the event that snapped the drawn player has ended by
+    /// any route (script end, cancel, walk-away, zone change). The caller then
+    /// republishes the real position.
+    pub(crate) fn take_snap_release(&mut self) -> bool {
+        let release = self.snap_shown.get() && self.active.is_none();
+        if release {
+            self.snap_shown.set(false);
+        }
+        release
     }
 
     pub fn clear(&mut self) {

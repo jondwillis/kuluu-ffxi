@@ -235,12 +235,24 @@ pub(super) fn prepare(
     let mut actions = dialog.drain_scene_actions(&DrivePermit(()));
     let tick = tick.filter(|_| !matches!(advance, Advance::Ended { .. }));
     dialog.walk_pacer.pace(&mut actions, tick);
+    // The reference keeps the real player where it stood through an authored
+    // snap: the entity position and the c2s POS stay put for the whole event.
+    // A snap only moves what is drawn, so the event's final position is not
+    // applied unless a walk or a server-confirmed position replaced the snap.
+    let snapped = actions
+        .iter()
+        .fold(dialog.snap_shown(), |snapped, action| match action {
+            SceneAction::PlayerSnap(_) => true,
+            SceneAction::PlayerPosition(_) => false,
+            _ => snapped,
+        });
     if let Advance::Ended {
         final_position: Some(final_position),
         ..
     } = &advance
     {
-        if !matches!(actions.last(), Some(SceneAction::PlayerPosition(last)) if last == final_position)
+        if !snapped
+            && !matches!(actions.last(), Some(SceneAction::PlayerPosition(last)) if last == final_position)
         {
             actions.push(SceneAction::PlayerPosition(*final_position));
         }
@@ -441,6 +453,7 @@ fn encode_scene_actions(
 ) -> Vec<u8> {
     let mut payload = Vec::new();
     for action in actions {
+        tracing::trace!(target: "event_trace", ?action, "event scene action");
         let encoded = match action {
             SceneAction::RequestActor(actor) => {
                 let id = actor.server_id().unwrap_or(identity.0);
@@ -451,7 +464,14 @@ fn encode_scene_actions(
             SceneAction::PendingTag(tag) => {
                 Some(encode_pending_tag(*sequence, identity, zone, &tag))
             }
+            SceneAction::PlayerSnap(next) => {
+                dialog.set_snap_shown(true);
+                let drawn = session_position(next, *position);
+                let _ = events.send(AgentEvent::PositionChanged { pos: drawn });
+                None
+            }
             SceneAction::PlayerPosition(next) => {
+                dialog.set_snap_shown(false);
                 *position = session_position(next, *position);
                 let _ = events.send(AgentEvent::PositionChanged { pos: *position });
                 // vendor/server/src/map/packets/c2s/0x015_pos.cpp GP_CLI_COMMAND_POS::process

@@ -9324,9 +9324,9 @@ mod tests {
     }
 
     /// 0x37 on the player: the authored position and facing become the
-    /// tracked player position at once, published as one PlayerPosition scene
-    /// action (the renderer's snap and the c2s POS ride on it); the walks
-    /// that follow start from here.
+    /// tracked player position at once, published as one PlayerSnap scene
+    /// action (the host's presentation only; the real position and the c2s POS
+    /// stay put); the walks that follow start from here.
     #[test]
     fn set_event_pos_on_the_player_snaps_the_tracked_position() {
         let authored = crate::vm::scene::EventPosition {
@@ -9350,7 +9350,7 @@ mod tests {
         assert_eq!(e.step(), StepResult::Idle);
         assert_eq!(
             e.take_scene_actions(),
-            [crate::vm::scene::SceneAction::PlayerPosition(authored)]
+            [crate::vm::scene::SceneAction::PlayerSnap(authored)]
         );
         assert_eq!(e.controlled_position(), Some(authored));
     }
@@ -9478,7 +9478,7 @@ mod tests {
             .take_scene_actions()
             .into_iter()
             .find_map(|a| match a {
-                SceneAction::PlayerPosition(p) => Some(p),
+                SceneAction::PlayerPosition(p) | SceneAction::PlayerSnap(p) => Some(p),
                 _ => None,
             })
             .expect("the walk publishes its position");
@@ -9529,7 +9529,7 @@ mod tests {
         };
         assert_eq!(
             e.take_scene_actions(),
-            [crate::vm::scene::SceneAction::PlayerPosition(expected)]
+            [crate::vm::scene::SceneAction::PlayerSnap(expected)]
         );
         assert_eq!(e.controlled_position(), Some(expected));
     }

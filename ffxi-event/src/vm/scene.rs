@@ -92,7 +92,14 @@ pub struct EventPosition {
 pub enum SceneAction {
     RequestActor(ActorLookup),
     PendingTag(PendingTag),
+    /// The tracked player position changed through a walk or a server
+    /// acknowledgement. The host treats it as the player's real position.
     PlayerPosition(EventPosition),
+    /// An authored snap (`OP_SET_EVENT_POS`, `OP_SET_FACING`) placed the event
+    /// player. The reference keeps the real player where it stood and sends no
+    /// scripted position while the event runs, so a host draws the snap
+    /// without moving the real position.
+    PlayerSnap(EventPosition),
     PositionUpdate {
         position: EventPosition,
         end_para: u32,
@@ -1414,8 +1421,9 @@ impl EventVm {
             // `OP_SET_EVENT_POS` on the player: the authored position and
             // facing become the tracked player position at once (retail's
             // CopyAllPosEvent snaps the entity, no round-trip hold).
-            // Publishing it as a scene action snaps the rendered player and
-            // sends the c2s POS; the walks that follow start from here, and
+            // Publishing it as a snap action draws the player there without
+            // moving the real position or sending a c2s POS (the reference
+            // keeps both put); the walks that follow start from here, and
             // the camera routines the script loads after this opcode build
             // their orbit around this position and facing.
             OP_SET_EVENT_POS => {
@@ -1425,8 +1433,7 @@ impl EventVm {
                 self.set_shared_player_position(position);
                 let scene = self.scene.as_mut().unwrap();
                 scene.controls_position = true;
-                self.scene_actions
-                    .push(SceneAction::PlayerPosition(position));
+                self.scene_actions.push(SceneAction::PlayerSnap(position));
                 self.advance(op);
             }
             // `OP_SET_FACING` on a non-player actor: set the event entity's
@@ -1451,8 +1458,7 @@ impl EventVm {
                 updated.heading = heading;
                 self.scene.as_mut().unwrap().controls_position = true;
                 self.set_shared_player_position(updated);
-                self.scene_actions
-                    .push(SceneAction::PlayerPosition(updated));
+                self.scene_actions.push(SceneAction::PlayerSnap(updated));
                 self.advance(op);
             }
             // `OP_DTURA`: turn the first named actor toward the second
