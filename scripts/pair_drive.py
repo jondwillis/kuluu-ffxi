@@ -20,6 +20,7 @@ Verbs (--side ref|kuluu|both, default both):
   compare --path P...  diff state paths across both sides; P or REF_PATH=KULUU_PATH
   golden NAME          with the reference attached, record its values for --path into
                        docs/trial-goldens/NAME.json; with only Kuluu attached, check Kuluu against it
+  menu-seek LABEL      seek a row label on both sides, paging with Left when it is not on the page
   menu-goto LABEL      put the menu cursor on the row named LABEL and verify it by readback
                        (--no-reset keeps the cursor; --mirror-ref sends the same presses to the reference)
   font-color-set CHANNEL R G B   with the Font Colors list open, edit row CHANNEL to R G B (0 to 255)
@@ -1001,6 +1002,82 @@ class Pair:
         self.last_send = self.clock()
         return out
 
+    GUARDED_LABELS = ("Shut Down", "Log Out")
+
+    def _seek_label(self, side, read, press, label, page_key, timeout, settle):
+        """Seek `label` on one side by reading the cursor label after every key.
+
+        It scans down one lap of the current page. When the label is absent it presses `page_key`
+        and scans again. It stops with an error that names the reached label when the page key
+        lands on a row already seen, when a page shows no row text, or at the deadline. It sends
+        only down and page keys, never Enter, so a Shut Down or Log Out row is never confirmed.
+        """
+        end = self.clock() + timeout
+        seen, presses, paged = set(), 0, 0
+
+        def top():
+            got = read()
+            if not got:
+                raise DriveError(f"{side}: no menu is open; cannot seek {label!r}")
+            return got
+
+        def fail(why, at):
+            raise DriveError(f"{side}: menu row {label!r} not reached ({why}); cursor on {at.get('label')!r} "
+                             f"(row {at.get('row')}, {at.get('title')!r}) after {presses} presses, {paged} page keys")
+        at = top()
+        while True:
+            lap = (at.get("length") or 0) + 1
+            for _ in range(lap):
+                if at.get("label") is None:
+                    fail("the side reports no row text", at)
+                if at["label"] == label:
+                    return {"title": at.get("title"), "row": at.get("row"), "label": at["label"],
+                            "presses": presses, "page_keys": paged, "verified": True}
+                seen.add(at["label"])
+                if self.clock() >= end:
+                    fail("deadline", at)
+                press(["down"])
+                self.sleep(settle)
+                presses += 1
+                at = top()
+            before = at.get("label")
+            if self.clock() >= end:
+                fail("deadline", at)
+            press([page_key])
+            self.sleep(settle)
+            presses += 1
+            paged += 1
+            at = top()
+            if at.get("label") in seen and paged >= 2:
+                fail("paging only reaches rows already seen", at)
+            if at.get("label") == before and paged >= 2:
+                fail("the page key did not move the cursor", at)
+
+    def menu_seek(self, label, page_key="left", timeout=20.0, settle=0.15, side="both"):
+        """Put each side's top-level menu cursor on the row named `label`, paging when needed.
+
+        Unlike menu_goto it does not wrap at one page: it reads the row label after each key on
+        each side (so the sides need not start on the same row) and presses `page_key` to reach
+        the other root-menu page. Left reaches root-menu page 2 on both clients. It refuses the
+        Shut Down and Log Out labels as targets and never presses Enter.
+        """
+        if label in self.GUARDED_LABELS:
+            raise DriveError(f"menu_seek refuses to target {label!r}")
+        out = {}
+        if side in ("both", "kuluu") and self.kuluu:
+            self.kuluu.require("key")
+            out["kuluu"] = self._seek_label(
+                "kuluu", lambda: pair_state.kuluu_menu_stack(self.kuluu.query).get("top"),
+                lambda names: self.kuluu.keys(names, 0.0, 0.12, sleep=self.sleep), label, page_key, timeout, settle)
+        if side in ("both", "ref") and self.ref:
+            out["ref"] = self._seek_label(
+                "ref", lambda: pair_state.ref_menu_stack(self.ref.call).get("top"),
+                lambda names: self.ref.keys(names), label, page_key, timeout, settle)
+        if not out:
+            raise DriveError("menu_seek needs an attached side")
+        self.last_send = self.clock()
+        return out
+
     def _editors(self):
         """Both sides' editor readings, raising when either cannot be read."""
         read = {"kuluu": pair_state.kuluu_color_editor(self.kuluu.query)}
@@ -1280,6 +1357,8 @@ def run_step(pair, step):
                                       step.get("require_match", False), step.get("dir"), step.get("note", ""), step.get("tol", 0.0))}
     elif verb == "menu_goto":
         return {"menu_goto": pair.menu_goto(step["label"], step.get("reset", True), step.get("max_steps", 40), step.get("mirror_ref", False))}
+    elif verb == "menu_seek":
+        return {"menu_seek": pair.menu_seek(step["label"], step.get("page_key", "left"), step.get("timeout", 20.0), side=step.get("side", "both"))}
     elif verb == "font_color_set":
         return {"font_color_set": pair.font_color_set(step["row"], step["rgb"], step.get("apply", False), step.get("reset", True))}
     elif verb == "walk":
@@ -1396,6 +1475,10 @@ def build_parser():
     g.add_argument("--tol", type=float, default=0.0)
     g.add_argument("--dir")
     g.add_argument("--note", default="")
+    ms = sub.add_parser("menu-seek", parents=[common], help="seek a menu row label on each side, paging when needed")
+    ms.add_argument("label")
+    ms.add_argument("--page-key", default="left")
+    ms.add_argument("--timeout", type=float, default=20.0)
     mg = sub.add_parser("menu-goto", parents=[common], help="move the Kuluu menu cursor to a row label and verify it")
     mg.add_argument("label")
     mg.add_argument("--no-reset", action="store_true", help="start from the current row")
@@ -1456,6 +1539,8 @@ def main(argv=None):
             print(json.dumps(pair.golden(args.name, args.path, args.loose, args.require_match, args.dir, args.note, args.tol)))
         elif args.verb == "menu-goto":
             print(json.dumps(pair.menu_goto(args.label, not args.no_reset, args.max_steps, args.mirror_ref)))
+        elif args.verb == "menu-seek":
+            print(json.dumps(pair.menu_seek(args.label, args.page_key, args.timeout, side=getattr(args, "side", "both"))))
         elif args.verb == "font-color-set":
             print(json.dumps(pair.font_color_set(args.row, args.rgb, args.apply, not args.no_reset)))
         elif args.verb == "reset":

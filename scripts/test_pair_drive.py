@@ -866,6 +866,66 @@ class MenuStackTest(unittest.TestCase):
         self.assertEqual(out["menu_goto"]["kuluu"]["row"], 1)
 
 
+class MenuSeekTest(unittest.TestCase):
+    PAGES = [["A", "B", "C"], ["D", "E", "Shut Down"]]
+
+    def pair(self, start=(0, 0), wrap_pages=True):
+        st = {"page": start[0], "row": start[1], "keys": []}
+
+        def top():
+            rows = self.PAGES[st["page"]]
+            return {"title": "Main", "row": st["row"], "label": rows[st["row"]], "length": len(rows)}
+
+        def press(names):
+            for n in names:
+                st["keys"].append(n)
+                if n == "down":
+                    st["row"] = (st["row"] + 1) % len(self.PAGES[st["page"]])
+                elif n == "left":
+                    st["page"] = (st["page"] + 1) % 2
+                    st["row"] = 0
+        pair = pd.Pair.__new__(pd.Pair)
+        pair.kuluu = mock.Mock()
+        pair.kuluu.keys = lambda names, *a, **k: press(names)
+        pair.ref = None
+        pair.sleep = lambda s: None
+        t = [0.0]
+
+        def clock():
+            t[0] += 0.01
+            return t[0]
+        pair.clock = clock
+        pair.last_send = 0
+        return pair, st, top
+
+    def run_seek(self, label, **kw):
+        pair, st, top = self.pair(**{k: kw.pop(k) for k in ("start",) if k in kw})
+        with mock.patch.object(pd.pair_state, "kuluu_menu_stack", lambda q: {"top": top()}):
+            return pair.menu_seek(label, **kw), st
+
+    def test_seeks_on_the_current_page_without_paging(self):
+        out, st = self.run_seek("C")
+        self.assertEqual(out["kuluu"]["page_keys"], 0)
+        self.assertNotIn("left", st["keys"])
+
+    def test_pages_to_the_second_page_then_seeks(self):
+        out, st = self.run_seek("E")
+        self.assertEqual(out["kuluu"]["label"], "E")
+        self.assertEqual(out["kuluu"]["page_keys"], 1)
+        self.assertNotIn("enter", st["keys"])
+
+    def test_missing_label_names_the_reached_label(self):
+        with self.assertRaises(pd.DriveError) as cm:
+            self.run_seek("Nope")
+        self.assertIn("cursor on", str(cm.exception))
+
+    def test_guarded_label_is_refused_without_pressing(self):
+        pair, st, top = self.pair()
+        with self.assertRaises(pd.DriveError):
+            pair.menu_seek("Shut Down")
+        self.assertEqual(st["keys"], [])
+
+
 class EditorSim:
     """The Font Colors editor rules as observed: bars R G B, then OK and Cancel; Enter grabs a bar."""
 

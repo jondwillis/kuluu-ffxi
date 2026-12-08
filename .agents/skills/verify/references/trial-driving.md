@@ -31,6 +31,8 @@ printf '%s\n' '{"do":"key","keys":["down","enter"]}' '{"do":"sleep","s":1}' | pa
 ### Slash sweeps
 
 `pair_drive.py slash '/help' --timeout 8 --settle 1` (script step `{"do":"slash","line":"/help"}`) sends one slash line to each side and returns only the chat lines it caused.
+
+`pair_drive.py menu-seek 'Quests' --page-key left` (script step `{"do":"menu_seek","label":"Quests"}`) seeks a root-menu row label on each side. `menu_goto` wraps inside one page of 12 rows and cannot reach page 2 (Missions, Quests, View House, Bazaar, Macros, Config). `menu_seek` reads the cursor label after every key, so the sides may start on different rows. It scans down one lap, then presses Left to change page. It stops at a deadline or on a repeated row, and the error names the reached label. It never presses Enter and refuses Shut Down and Log Out as targets.
 - It presses Escape until no menu is open (Kuluu `input_mode` world, reference state with no menu), so a stray menu does not block the chat line.
 - It marks each side's `chat_log` `seq` first, sends, then polls until the seq grows and stays quiet for `settle` seconds. Reference chat state lags a send by seconds, so do not read `chat` right after `chat`.
 - A side whose seq never grows within `timeout` returns `"timeout": true` and no lines. Record that, not an older line.
