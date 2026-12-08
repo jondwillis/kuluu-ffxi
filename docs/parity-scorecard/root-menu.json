@@ -275,6 +275,16 @@
    "reason_class": "needs-fix",
    "reason": "The reference reopens Commands on page 1 with the same row index (Items after row 3, Status after row 0). Kuluu reopens on the last page and row (View House, Missions). Zone-line crossing on foot is not paired.",
    "identity": "november"
+  },
+  {
+   "family": "root-menu",
+   "scenario": "Commands menu cursor page and row after crossing a zone line on foot",
+   "status": "different",
+   "bead": "kuluu-next-vxne.56",
+   "evidence": "Paired walk West Ronfaure (100) to East Ronfaure (101) across the zone line on local server slot 0, survey-131d-w422 2026-12-08: Commands on page 2 row 3 (View House) before closing; after arrival the reference reopens on page 1 row 3 (Items), Kuluu on View House (flat row 15). Golden docs/trial-goldens/commands-cursor-after-zone-line-walk-page2-row3-w422.json. Reference pin 4cb22de, game 30261102_0, baseline.",
+   "reason_class": "needs-fix",
+   "reason": "The walked zone line gives the same result as GM !zone: the reference resets the Commands page to 1 and keeps the row index; Kuluu keeps the page and row. Same fix as kuluu-next-vxne.56.",
+   "identity": "november"
   }
  ]
 }
