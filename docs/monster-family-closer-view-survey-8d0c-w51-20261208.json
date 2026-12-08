@@ -1,0 +1,52 @@
+{
+ "schema": "monster-family-closer-view/1",
+ "actor": "survey-8d0c-w51",
+ "recorded": "2026-12-08",
+ "bead": "kuluu-next-w7r7",
+ "setup": {
+  "server": "local slot 0 (JonathaMini8044), ephemeral, synthetic provider, not LSB-produced behaviour",
+  "zone": "Cirdas Caverns 270 (!zone 270 on both clients after synmob seeding)",
+  "mob": "synmob --race 1 --face 1 --gear 0x1036,0x2005,0x3066,0x4066,0x5066,0x6042 --no-restart; !synmob on the reference; player !pos -178 30 -311",
+  "clients": "reference with FFXI_MOTIONLOG=build/survey-8d0c-w51/motion.log, control port 54551; Kuluu key drive 59551; accounts xsjwref1102 and xsjwnat1102; no zone-in failure, one launch",
+  "scratch": "build/survey-8d0c-w51/f/a/ (git-ignored): std, side, zoom, zoom2, far frames"
+ },
+ "camera": {
+  "reference_eye_standoff_yalms": 4.0,
+  "reference_row": "-180.0 30.0273 -314.0 | eye -184.0 27.3866 -314.0 | look -180.0 28.8872 -314.0",
+  "kuluu_chase_distance": 4.0,
+  "standoff_matched": true,
+  "wheel": "reference eye unchanged at 4.00 through 18 notches in and 30 out (eye -182 vs player -178 at the side position); only focal length changes"
+ },
+ "findings": [
+  "Standoff matches at 4.0 without any adjustment; the 'closer view' reduces to focal length (wheel) on both clients.",
+  "At the zone-in zoom Kuluu draws figures about 1.4 times taller than the reference on this launch; at the far-limit zoom on both the frames agree. Owner: kuluu-next-ray3 and kuluu-next-f7rd.",
+  "No weapon visible in either client at any zoom tried (white gloves only)."
+ ],
+ "rows": [
+  {
+   "scenario": "Monster closer view: camera eye standoff (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M great sword 0x6042, w51)",
+   "status": "matched",
+   "reason_class": null
+  },
+  {
+   "scenario": "Monster closer view: framing at zone-in zoom (mob 3 yalms ahead, 2 yalms off axis) (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M great sword 0x6042, w51)",
+   "status": "different",
+   "reason_class": "needs-fix"
+  },
+  {
+   "scenario": "Monster closer view: great sword visibility at the far-limit zoom (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M great sword 0x6042, w51)",
+   "status": "matched",
+   "reason_class": null
+  },
+  {
+   "scenario": "Monster closer view: great sword visibility after 18 wheel notches in (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M great sword 0x6042, w51)",
+   "status": "matched",
+   "reason_class": null
+  }
+ ],
+ "counts": {
+  "matched": 3,
+  "different": 1
+ },
+ "beads_created": {}
+}
