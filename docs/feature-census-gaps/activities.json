@@ -163,7 +163,8 @@
     "npc: Chocobo raising: hatch intro and report",
     "npc: Chocobo raising: egg and chick scene model",
     "npc: Chocobo raising: naming flow word lists and completion",
-    "npc: Chocobo raising: VCS debug chocobo growth-stage control (event 0x9D 07)"
+    "npc: Chocobo raising: VCS debug chocobo growth-stage control (event 0x9D 07)",
+    "npc: Chocobo raising: multi-stage catch-up report menu (created minus 30 days)"
    ]
   },
   {
@@ -620,9 +621,9 @@
    "owner_bead": "kuluu-next-f6s0.27.19",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-131d-w328 2026-12-07 j5tt L3 settlement (synthetic provider, local slot 2; docs/lock-bundle-j5tt-paired-observations-survey-131d-w328-20261207.json): mixed-type refusal, same-type combine with item removal (default query row), and the Yes-row completion text with synthetic cancel are paired and matched; the overlay Yes option value is wrong (kuluu-next-f6s0.27.19.5). Earlier: survey-131d-w326 matched the 404 and 405 Trade texts. Unpaired and not producible: the retail display item, its storage and persistence (retail-only); trophies 307/308 not traded.",
+   "state": "scored 2026-12-08: survey-131d-w336 paired the remaining synthetic branches (bronze 305/308 with stand 377 Yes, stand-only Trade, cup-only Trade, Esc at the query; docs/lock-bundle-j5tt-paired-observations-survey-131d-w336-20261208.json). With survey-131d-w328/w333 every producible branch is matched: mixed-type refusal, same-type Yes and No settlement, texts. The retail display item, its storage and persistence are split into a retail-only residual.",
    "reason": "The official update describes an NPC that combines race trophies of a similar type into one display. Observe eligibility, same-type combination, mixed-type refusal, cancellation, inventory changes and the resulting display in the pinned client.",
-   "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded. Michaela actor and pinned events 404/405 located; targeting did not succeed. See kuluu-next-f6s0.27.19. Settled actor-bound Talk produced no visible dialogue; exact packet trace and limits on kuluu-next-f6s0.27.19. Paired synthetic 404/405 text and defaults match; actual trophy-plus-stand admission, settlement and persistence remain open. See kuluu-next-f6s0.27.19. Synthetic stand submenu presentation differs and Never mind closes without an item; actual service admission and settlement remain open. survey-131d-w328 paired synthetic settlement: docs/lock-bundle-j5tt-paired-observations-survey-131d-w328-20261207.json. survey-8d0c-w7 repeat on JonathaMini slot 1 with the reference 0x05B tap (Yes EndPara 0, No 1): docs/lock-bundle-j5tt-michaela-settlement-survey-8d0c-w7-20261207.json.",
+   "evidence": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified. No pinned reference or paired Kuluu observation is recorded. Michaela actor and pinned events 404/405 located; targeting did not succeed. See kuluu-next-f6s0.27.19. Settled actor-bound Talk produced no visible dialogue; exact packet trace and limits on kuluu-next-f6s0.27.19. Paired synthetic 404/405 text and defaults match; actual trophy-plus-stand admission, settlement and persistence remain open. See kuluu-next-f6s0.27.19. Synthetic stand submenu presentation differs and Never mind closes without an item; actual service admission and settlement remain open. survey-131d-w328 paired synthetic settlement: docs/lock-bundle-j5tt-paired-observations-survey-131d-w328-20261207.json. survey-8d0c-w7 repeat on JonathaMini slot 1 with the reference 0x05B tap (Yes EndPara 0, No 1): docs/lock-bundle-j5tt-michaela-settlement-survey-8d0c-w7-20261207.json. survey-131d-w333 paired Yes/No settlement re-check: docs/lock-bundle-j5tt-paired-observations-survey-131d-w333-20261208.json. survey-131d-w336 paired the bronze, stand-only, cup-only and Esc branches: docs/lock-bundle-j5tt-paired-observations-survey-131d-w336-20261208.json.",
    "triage": {
     "fixture_group": "chocobo-racing",
     "reachable_on_xi_trial": "unknown: trophy NPC not identified in scripts.",
@@ -636,13 +637,20 @@
     "npc: Michaela synthetic event 405 engraving confirmation",
     "activities: Michaela (Chocobo Circuit 70) events 404/405: trophy stand greeting, menu and explanation lines (synthetic provider)",
     "activities: Chocobo Racing: two-item cup Trade to Michaela starts event 404 greeting and choice menu (synthetic provider)",
-    "Chocobo Racing: mixed-type trophy and stand Trade to Michaela is refused with a chat line (synthetic provider)",
-    "Chocobo Racing: same-type cup and stand Trade to Michaela engraving query default row settles with item removal (synthetic provider)",
-    "Chocobo Racing: engraving query Yes row shows the completion text then the synthetic cancel line, inventory unchanged (synthetic provider)"
+    "activities: Chocobo Racing: mixed-type trophy and stand Trade to Michaela is refused with a chat line (synthetic provider)",
+    "activities: Chocobo Racing: same-type cup and stand Trade to Michaela engraving query default row settles with item removal (synthetic provider)",
+    "activities: Chocobo Racing: engraving query Yes row shows the completion text then the synthetic cancel line, inventory unchanged (synthetic provider)",
+    "activities: Chocobo Racing: engraving query Yes row removes the same-type cup and stand and raises the display count, Delta line after the completion text (synthetic provider)",
+    "activities: Chocobo Racing: engraving query No row prints cancelled with no inventory change (synthetic provider)",
+    "activities: Chocobo Racing: mythril trophy 307 with mythril stand 376, Yes row settles with the mythril Delta line (synthetic provider)",
+    "activities: Chocobo Racing: bronze cup 305 with bronze stand 377, Yes row settles with the bronze Delta line (synthetic provider)",
+    "activities: Chocobo Racing: bronze trophy 308 with bronze stand 377, Yes row settles with the bronze Delta line (synthetic provider)",
+    "activities: Chocobo Racing: stand-only Trade to Michaela starts event 404 greeting and choice menu with no inventory change (synthetic provider)",
+    "activities: Chocobo Racing: cup-only Trade to Michaela starts event 405 naming the cup and a default stand, default No ends with no change (synthetic provider)",
+    "activities: Chocobo Racing: Esc at the engraving query is ignored and the query stays (synthetic provider)"
    ],
    "resolution_reason": "survey-e1c4-wn static recomp triage (pin 4cb22de, game 30261102_0): Michaela 17064140 events 404/405 contain no 0xB4 or 0xBF instruction; generic event dialogue; fixture michaela-talk-404-405.",
    "blocker_note": "Unpaired: Esc option value, trophies 307/308, settle via Yes row; the Michaela overlay inverts Yes/No (f6s0.27.19.5). Retail display/storage needs a retail provider.",
-   "needs": "kuluu-next-f6s0.27.19.5",
    "bundle": "kuluu-next-j5tt"
   },
   {
@@ -942,15 +950,30 @@
    "existing_row": null,
    "residual_of": "activities: Chocobo raising: give-up and retire choices",
    "reachability": "Local slot: Go forward 1 unit repeatedly from the chick stage until the trainer menu shows a retire row; the stage-1 menu has none.",
-   "state": "open: not reached 2026-12-07 (survey-8d0c-w6): retire row shows from stage ADULT_1 (day 29); Kuluu row reached stage 4 but event 823 stalls at 0x43 on later visits (kuluu-next-qrjv), reference row stayed stage 2. Route and desync notes in docs/chocobo-raising-retrial-paired-20261207-survey-8d0c-w6.json.",
+   "state": "scored 2026-12-07 (survey-131d-w331): retire row, both prompts, decline and accept paired at stage 4 (created minus 30 days); matched structure, name slot needs-fix (f6s0.27.7.13). Earlier: open: not reached 2026-12-07 (survey-8d0c-w6)",
    "triage": {
     "fixture_group": "chocobo-raising",
     "provider": "reachable",
     "reachable_on_xi_trial": "yes",
     "staging": "Disposable raised chocobo; restore char_chocobos after the run."
    },
-   "needs": "kuluu-next-qrjv",
-   "blocker_note": "Kuluu event 823 stalls at 0x43 after the first visit; confirm on an idle host (survey-8d0c-w6 2026-12-07)"
+   "scorecard_rows": [
+    "npc: Chocobo raising: retire choice flow (11273 prompts, unnamed refusal, accept)"
+   ]
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: engraved trophy display item after combining same-type trophies",
+   "existing_row": null,
+   "owner_bead": "kuluu-next-f6s0.27.19",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "retail-only",
+   "scorecard_rows": [],
+   "residual_of": "activities: Chocobo Racing: combine same-type race trophies into one display",
+   "basis": "Square Enix Jun. 10, 2008 update: https://www.playonline.com/pcd/verup/ff11us/detail/3347/detail.html. Retail feature lead only; pinned-client behavior is unverified.",
+   "evidence": "Square Enix Jun. 10, 2008 update (retail feature lead). Synthetic Michaela settlement (survey-131d-w328, w333, w336) paired both clients through the client's own texts and the 0x05B option; the item the retail service grants, its storage and persistence are not in the client.",
+   "reason": "Unknown input: the retail server's reward item id, its storage location and eligibility rules after the engraving completes. The client sends only EndPara 0 or 1; the grant arrives from the server. Needs a retail capture of one completed engraving (inventory packets before and after)."
   }
  ]
 }

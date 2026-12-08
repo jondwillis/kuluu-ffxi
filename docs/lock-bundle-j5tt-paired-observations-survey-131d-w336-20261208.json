@@ -1,0 +1,59 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "actor": "survey-131d-w336",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.27.19 (gap: Chocobo Racing combine same-type race trophies; bundle kuluu-next-j5tt)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "kuluu_commit": "binary build/survey-131d-w328/kuluu, sha256 27c2a69ed4dba9b613115d94dd2f949376b0b6682157ac1a1086a6f627bd3512 (no .rs change since c992629c3)",
+  "overlay": "michaela-talk-404-405 at 6a3d3ac6f (SETTLE_CONFIRM_OPTION 0), local slot 3 (xi-local-3)",
+  "reference_pin": "4cb22de1 baseline profile",
+  "game": "30261102_0",
+  "accounts": "xssvref1111 Surveyref charid 9 (reference), xssvnat1111 Surveynat charid 10 (Kuluu); Chocobo Circuit 70, -319.4 0 -527, Michaela index 204",
+  "fixture": "SQL char_inventory slots 19-26 per character: bronze cup 305, bronze trophy 308, bronze stand 377 x2, gold cup 303, gold stand 375, mythril cup 304, mythril stand 376. Reference Trade list row = inventory slot - 1 while no earlier row is removed; confirmed by screenshot before every OK (the list closes up after a removal). Kuluu agent npc_trade [[slot,1],...]. Local variable syntheticTrophy reset to 0 on both with !exec before the stand-only and cup-only Trades."
+ },
+ "scenarios": {
+  "bronze_cup_305_stand_377_yes": {
+   "verdict": "matched",
+   "inputs": "Trade bronze cup 305 plus bronze stand 377, Enter x2 to the query, Up to 'Yes, please.', Enter, Enter to close.",
+   "observations": [
+    "Both: event 405 text names 'Crystal Stakes bronze cup' and 'CS bronze stand'; completion text 'immortalized in your CS bronze stand'; then '[synthetic provider] Delta: -305 -377; bronze display count 1.'",
+    "SQL: slots 19 and 21 removed for both; syntheticDisplay_bronze 1 for both. A first attempt with three Enters hit the default No row and cancelled for both (items kept), which repeats the default-row result."
+   ]
+  },
+  "bronze_trophy_308_stand_377_yes": {
+   "verdict": "matched",
+   "inputs": "Trade bronze trophy 308 plus bronze stand 377, Yes row as above.",
+   "observations": [
+    "Both: event 405 names 'your bronze trophy' and 'CS bronze stand'; Delta '-308 -377; bronze display count 2.'",
+    "SQL: both items removed; syntheticDisplay_bronze 2 for both."
+   ]
+  },
+  "stand_only_trade": {
+   "verdict": "matched",
+   "inputs": "Trade gold stand 375 alone (reference list row 19, Kuluu slot 24).",
+   "observations": [
+    "Both start event 404, the greeting 'We are now offering, free of charge, an official line of classy display pedestals...', then the choice menu 'What will you do?' with rows 'Receive a trophy stand.', 'Hear the details.', 'Quit.' and the cursor on 'Hear the details.'. Enter on that row repeats the details pages and the menu in both. Esc closes the menu in both.",
+    "Inventory unchanged in both; no syntheticDisplay variable."
+   ]
+  },
+  "cup_only_trade": {
+   "verdict": "matched",
+   "inputs": "Trade gold cup 303 alone (reference row 18, Kuluu slot 23), second Trade after the stand-only Trade so event 405.",
+   "observations": [
+    "Both: event 405 text 'all of your Crystal Stakes gold cup details are inscribed onto your pile of chocobo bedding' (stand parameter 0 names the default item), warning pages, then the query; Enter on the default No ends the event with no provider line and no inventory change."
+   ]
+  },
+  "esc_at_query": {
+   "verdict": "matched",
+   "inputs": "Trade mythril cup 304 plus mythril stand 376, Enter x2 to the query, Esc twice, then Enter.",
+   "observations": [
+    "Reference with the c2s packet tap (ids 0x05B, payload): Esc sends no 0x05B (0 records after two presses) and the query stays with the cursor on No. Enter then sends 5b0a6a03cc60040101000000cc00000046009501 (EndPara 1, the No row). Raw tap: build/survey-131d-w336/ref-tap-esc.json (local).",
+    "Kuluu: the query also stays after Esc; Enter answers the default No row and the provider prints 'Engraving cancelled. Nothing changed.' Kuluu bytes were not tapped (no outbound id trace). Kuluu had its chat input focus open before Esc (the frame shows 'Say>' and no cursor arrow); the query still took Enter, so the outcome matches.",
+    "Consequence for the overlay: Esc needs no handling because the client never ends the event on Esc; only options 0 (Yes) and 1 (No) occur."
+   ]
+  },
+  "unpaired": "Retail display item, its storage, persistence and eligibility rules are not producible (retail-only). A Trade with extra items beside the pair was not run."
+ },
+ "release": "local slot 3 server, account leases svref1111 svnat1111, reference-port 54610 and 54611, host reservation released; Kuluu PID 86015 and reference PID 86013 ended by PID"
+}

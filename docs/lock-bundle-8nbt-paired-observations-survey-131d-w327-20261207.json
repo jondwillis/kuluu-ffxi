@@ -1,0 +1,351 @@
+{
+ "actor": "survey-131d-w327",
+ "date": "2026-12-07",
+ "bundle": "kuluu-next-8nbt",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro",
+  "local_slot": 1,
+  "ports": "57441,57440,57011 (Kuluu +57012)",
+  "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 baseline, root build/reference-november, game 30261102_0, window 1280x720",
+  "kuluu": "target/debug/kuluu built 2026-12-07 14:24 (repo HEAD at launch c992629c3), sha256 27c2a69ed4dba9b613115d94dd2f949376b0b6682157ac1a1086a6f627bd3512",
+  "kuluu_launch": "--menu-profile baseline --graphics-profile saved, FFXI_WINDOW_SIZE=1280x720 (capture 2560x1440 render target)",
+  "characters": {
+   "reference": "Surveythrr",
+   "kuluu": "Surveythrn"
+  },
+  "launch": "launch 1 only (no draw-log clone, so no reference fog or light draw logs)",
+  "capture_path": "reference frames: ScreenCaptureKit window grab (pair_drive capture or capture_windows.py). Kuluu frames: key-drive screenshot of the render target (capture_keydrive.py per request; the window grab and the --burst route return white or black frames for Kuluu). The two paths are not calibrated against each other, so absolute luma ratios carry that uncertainty (Bead kuluu-next-fk50.131 first step).",
+  "reference_drops": "The reference dropped with FFXI-4001 twice: on the zone-in to Yahse 260 after the Selbina and La Theine clock steps (leg 8 not paired, w145 pairs stand), and on a backward clock jump (!addtime offset 2947 then 873, Mount Zhayolm dusk). Both relaunched; later clock offsets only rose.",
+  "host_load": "load 6 to 10; reference and Kuluu launch waited about 6 min for a Kuluu slot",
+  "cleanup": "!setweather 0, !addtime 0 (natural clock read back 14:46), /shutdown on both (both gone), local slot 1 released, leases and reservation released"
+ },
+ "legs_run": {
+  "leg4_dawn_light_swap": {
+   "zone": 248,
+   "pos": "46 1.04 -47.5 248",
+   "camera": "reference requested pitch 0.3 look-rot 128 (raw -0.326), Kuluu readback -0.2997 yaw 1.5708 (requests match within 0.03)",
+   "clock": "!addtime 1355, T=5.8, HUD readback 5:20 then 6:03 after",
+   "weather": 1,
+   "capture": "40 s: reference 350 frames (8.7 fps), Kuluu 200 frames (5.0 fps); actor crop x 0.42-0.56 y 0.40-0.80 of the content area (frame time from timestamps.json)",
+   "numbers": {
+    "reference": "actor mean luma 65.4 at 0 s, 71.0 at 33.4 s, 86.3 at 35.7 s, 89.6 at end; largest rise inside 1.6 s: +30.2 percent at 33.6 to 35.0 s (a step)",
+    "kuluu": "actor mean luma 59.5 at 0 s rising slowly to 64.9 at 25 s, 67.9 at 36.4 s, 68.6 at end; largest rise inside 1.6 s: +8.8 percent at 35.4 to 36.6 s"
+   },
+   "verdict": "different, needs-fix kuluu-next-fk50.15.5: the reference actor light steps by about 30 percent within 1.4 s at the swap, Kuluu eases (+15 percent over the run, +9 percent at most inside 1.2 s). Same step time (about 35 s into the run) in both."
+  },
+  "leg5_dusk_light_swap": {
+   "zone": 248,
+   "pos": "46 1.04 -47.5 248",
+   "camera": "same as leg 4",
+   "clock": "!addtime 1546 (first, burst capture discarded: Kuluu burst frames black) then T=17.8, HUD 18:03 after",
+   "weather": 1,
+   "capture": "40 s: reference 504 frames (12.6 fps), Kuluu 200 frames (5.0 fps)",
+   "numbers": {
+    "reference": "actor mean luma 68.6 falling to 64.5 (-6 percent), largest rise inside 1.6 s +3.8 percent; whole frame 91.6 to 83.1 (-9 percent)",
+    "kuluu": "actor 58.8 to 56.5 at 28 s, bump to 61.2 at 36.4 s (+5.4 percent inside 1.2 s), 59.8 at end; whole frame 75.5 to 70.6 (-6.5 percent)"
+   },
+   "verdict": "matched inside the 0.9 tolerance: both fall smoothly, Kuluu has a bump of about 5 percent at the 18:00 swap that the reference does not. The w30 step of 25 percent is gone. Kuluu over reference level 0.82 to 0.85 (exposure, kuluu-next-fk50.131)."
+  },
+  "leg6_selbina_hour_sweep": {
+   "zone": 248,
+   "pos": "46 1.04 -47.5 248",
+   "camera": "pitch 0.45 (raw), look-rot 0 (+x), both read back",
+   "weather": 0,
+   "steps": "12 hours in rising clock order: 18.5, 19.5, 21, 23, 1, 3, 5.5, 6.5, 9, 12, 15, 17.5 (one frame pair each, HUD readback within 1 minute). The 48-step half-hour sweep was cut to these 12; w90 holds every half hour.",
+   "crop_boxes": "sky x 0.40-0.62 y 0.03-0.15; horizon x 0.68-0.95 y 0.38-0.52; sea x 0.05-0.30 y 0.88-0.95 (fractions of the frame, Kuluu over reference mean luma)",
+   "kuluu_over_reference": {
+    "18.5": {
+     "sky": 0.74,
+     "horizon": 0.86,
+     "sea": 0.8
+    },
+    "19.5": {
+     "sky": 0.75,
+     "horizon": 0.86,
+     "sea": 0.75
+    },
+    "21": {
+     "sky": 0.69,
+     "horizon": 0.83,
+     "sea": 0.73
+    },
+    "23": {
+     "sky": 0.7,
+     "horizon": 0.92,
+     "sea": 0.79
+    },
+    "1": {
+     "sky": 0.7,
+     "horizon": 0.98,
+     "sea": 0.74
+    },
+    "3": {
+     "sky": 0.77,
+     "horizon": 0.93,
+     "sea": 0.75
+    },
+    "5.5": {
+     "sky": 0.81,
+     "horizon": 0.89,
+     "sea": 0.84
+    },
+    "6.5": {
+     "sky": 0.78,
+     "horizon": 0.85,
+     "sea": 0.74
+    },
+    "9": {
+     "sky": 0.84,
+     "horizon": 0.86,
+     "sea": 0.73
+    },
+    "12": {
+     "sky": 0.83,
+     "horizon": 0.93,
+     "sea": 0.88
+    },
+    "15": {
+     "sky": 0.82,
+     "horizon": 0.96,
+     "sea": 0.86
+    },
+    "17.5": {
+     "sky": 0.81,
+     "horizon": 0.91,
+     "sea": 0.84
+    }
+   },
+   "verdict": "different, needs-fix kuluu-next-fk50.131 (new, global exposure). Centre sky 0.69 to 0.84 and sea 0.73 to 0.88 of the reference at every hour, hue ordering unchanged; the horizon band is 0.83 to 0.98 (the fk50.109 'brighter in Kuluu' note is not seen with this crop). This disagrees with the w90 'matched 00-17' rows (different crops, different capture routes); the capture-path caveat applies."
+  },
+  "leg14_moon_weekdays": {
+   "zone": 248,
+   "pos": "46 1.04 -47.5 248",
+   "camera": "pitch 0.24, look-rot 128; moon disc at about (162,34) of a 320 px wide frame in both",
+   "weather": 0,
+   "clock": "T=3.83, whole days 0 to 3 (Iceday, Lightningday, Lightsday, Darksday), Full Moon 95 percent at 03:47 on Iceday; !time read back each step",
+   "method": "mean RGB of a 7x7 patch at the brightest point inside x 130-195 y 15-55 (320 px frame)",
+   "numbers": {
+    "Iceday": {
+     "reference": [
+      163,
+      251,
+      255
+     ],
+     "kuluu": [
+      108,
+      175,
+      200
+     ]
+    },
+    "Lightningday": {
+     "reference": [
+      220,
+      163,
+      255
+     ],
+     "kuluu": [
+      144,
+      108,
+      201
+     ]
+    },
+    "Lightsday": {
+     "reference": [
+      255,
+      255,
+      255
+     ],
+     "kuluu": [
+      209,
+      209,
+      216
+     ]
+    },
+    "Darksday": "disc dark in both and the brightest-point search found a different blob per side (reference 108,108,143 or 148,135,117; Kuluu 119,100,62), not scored"
+   },
+   "verdict": "Hue order matched on three weekdays (cyan, violet, white). Brightness: Kuluu channels are 0.66 to 0.78 of the reference on Iceday and Lightningday; the reference disc clips (251 to 255), so these ratios are upper bounds of the true gap. Brightness row different, needs-fix kuluu-next-fk50.131. This differs from w45 (all eight weekdays within 0.88 to 1.08 at Waning Gibbous 93 to 76 percent); here the moon is Full 95 percent and the capture path is the render-target readback."
+  },
+  "leg1_fog_clod_vs_suny": {
+   "zone": 102,
+   "pos": "480 69 235 102",
+   "camera": "pitch 0 look-rot 0 (reference raw pitch about -0.33 after clamp, Kuluu matched by request)",
+   "clock": "!addtime 987 T=11, HUD 10:59",
+   "weather": "1 then 2",
+   "frames": "3 per weather per client",
+   "numbers": {
+    "far_cliff_crop_x0.2-0.85_y0-0.28": {
+     "reference": {
+      "w1": 61.4,
+      "w2": 63.3,
+      "w2_over_w1": 1.03
+     },
+     "kuluu": {
+      "w1": 56.5,
+      "w2": 56.4,
+      "w2_over_w1": 1.0
+     }
+    },
+    "frame_crop_y0-0.7": {
+     "reference": {
+      "w1": 75.4,
+      "w2": 79.0,
+      "w2_over_w1": 1.047
+     },
+     "kuluu": {
+      "w1": 70.0,
+      "w2": 69.3,
+      "w2_over_w1": 0.991
+     }
+    },
+    "kuluu_over_reference": {
+     "w1_frame": 0.928,
+     "w2_frame": 0.877,
+     "w1_cliff": 0.919,
+     "w2_cliff": 0.892
+    }
+   },
+   "verdict": "Fog delta between suny and clod on the far cliff: both within 3 percent (reference 1.03, Kuluu 1.00), matched, as the draw-log ends 396 and 302 imply a small change at this distance. The overcast frame is 0.88 of the reference (sunshine 0.93): different, needs-fix kuluu-next-fk50.131 (the older clod row stays with kuluu-next-y6mp)."
+  },
+  "leg2_cloud_uv_drift": {
+   "zone": 102,
+   "camera": "reference requested pitch 0.6, achieved raw -0.548 and -0.545; the Kuluu camera_view call returned no readback at this pitch in both runs",
+   "clock": "T=11",
+   "captures": "20 s: reference about 6 fps, Kuluu 1.9 fps with 38 of 60 frames written (host load)",
+   "numbers": "phase correlation of the upper sky crop at 4 s lag: shift 0,0 px in both clients and both weathers at 160 px crop width (resolution below one pixel); frame SAD at 4 s lag reference 1.5 to 4.0, Kuluu 1.0 to 1.4",
+   "verdict": "unpaired. No rate or direction extracted: the shift is under a pixel at this lag and size, the Kuluu pitch is unread, and the reference frames are JPEG (adds SAD noise). The SAD gap agrees in sign with the older 'reference decorrelates faster' row but is not scored. Needs a 20 s lag at full resolution on a quiet host."
+  },
+  "leg7_mount_zhayolm_sun2": {
+   "zone": 61,
+   "pos": "682 -24 363 61",
+   "camera": "pitch 0.238 (raw), look-rot 0 at dawn and 128 at dusk",
+   "weather": 1,
+   "steps": "dawn T=5.0, 5.75, 6.5, 7.0 and dusk T=16.9, 17.6, 18.3, 19.0, one frame pair each (the 300 s runs were cut to 4 points per window); dusk rerun after a reference relaunch with day offset 1",
+   "crop_boxes": "sky x 0.1-0.9 y 0.01-0.10; terrain x 0.1-0.45 y 0.30-0.60",
+   "kuluu_over_reference": {
+    "dawn_sky": {
+     "04:56": 1.021,
+     "05:41": 1.022,
+     "06:29": 1.019,
+     "06:53": 0.995
+    },
+    "dawn_terrain": {
+     "04:56": 0.839,
+     "05:41": 0.548,
+     "06:29": 0.388,
+     "06:53": 0.409
+    },
+    "dusk_sky": {
+     "16:51": 1.075,
+     "17:33": 0.725,
+     "18:15": 0.834,
+     "18:57": 0.637
+    },
+    "dusk_terrain": {
+     "16:51": 0.698,
+     "17:33": 0.533,
+     "18:15": 0.612,
+     "18:57": 0.593
+    }
+   },
+   "dusk_sky_levels": {
+    "reference": [
+     63.5,
+     46.9,
+     36.5,
+     30.4
+    ],
+    "kuluu": [
+     68.2,
+     34.0,
+     30.4,
+     19.4
+    ]
+   },
+   "verdict": "Dawn sky matched (1.00 to 1.02). Dusk sky shape different: relative to 16:51 the reference falls to 0.74, 0.57, 0.48 and Kuluu to 0.50, 0.45, 0.28 (faster early fall), needs-fix kuluu-next-dwfc.5.12. Terrain light different: Kuluu 0.84 at 04:56, 0.55 at 05:41, 0.39 to 0.41 at 06:29 to 06:53 (the reference terrain stays lit through the swap, Kuluu goes dark), and 0.53 to 0.70 at dusk, needs-fix kuluu-next-fk50.15.5."
+  },
+  "leg9_north_sandoria_lamps": {
+   "zone": 231,
+   "poses": "152.1 -0.2 -16.9 and 152.1 -0.2 -12.9, pitch 0.25 raw, look-rot 64",
+   "verdict": "unpaired. Dusk frames at 17:12 and 17:31 show no lamp in either client at both poses and this camera (a wall and a tree fill the frame); the w90 framing used a different look-rot. Only a sky crop was read (Kuluu 0.65 of reference at 17:31, the exposure offset). Run cut after two frames to save the reservation."
+  },
+  "fog_zone_231_kuluu_readback": {
+   "zone": 231,
+   "pos": "152.1 -0.2 -16.9 231",
+   "clock": "T=19.45, HUD 19:20 to 19:25 (Evening band, not Night)",
+   "method": "harness query {\"query\":\"fog_range\"} on the key-drive port; clipping_world and clipping_actors 1.0, draw_distance_scale 2.0 (the saved graphics profile), so base ends are the readback divided by 2.0",
+   "numbers": {
+    "weather_1": {
+     "entity_end": 625.61,
+     "landscape_by_area": [
+      604.0,
+      377.42,
+      440.65
+     ],
+     "base": {
+      "entity": 312.8,
+      "areas": [
+       302.0,
+       188.7,
+       220.3
+      ]
+     }
+    },
+    "weather_2": {
+     "entity_end": 604.0,
+     "landscape_by_area": [
+      604.0,
+      377.5,
+      439.44
+     ],
+     "base": {
+      "entity": 302.0,
+      "areas": [
+       302.0,
+       188.7,
+       219.7
+      ]
+     }
+    },
+    "weather_0": {
+     "entity_end": 901.0,
+     "base": {
+      "entity": 450.5
+     }
+    }
+   },
+   "reference_stored": "docs/survey-485f-w22-fog-lights-lock-observations-20261201.json: at Clipping Plane 13 (x0.76) zone chunks and actors 300.96 (=0.76 x 396), 229.52 (=0.76 x 302), 172.72 (=0.76 x 227.3), sunshine record",
+   "verdict": "The Kuluu base ends under weather 1 are 302, 188.7 and 220.3 with an actor end of 312.8, against reference bases 396, 302 and 227.3 with actors 396. Pinned to sunshine the values still differ (largest area 302 against 396, actor 312.8 against 396), so the difference does not come from the unpinned weather. Row Fog ends per area in Northern San d'Oria: different, needs-fix kuluu-next-fk50.95. The reference half is the stored draw-log read (no draw-log clone run in this hold)."
+  },
+  "weather_table_2_scoring": "The luma trend by weather id from survey-131d-w325 is recorded as a matched row (ids 2, 3 and 6 in La Theine, Kuluu relative ratios within 0.03 of the reference). The record name is unpaired because Kuluu exposes no weather tag, so the gap stays partial."
+ },
+ "legs_skipped": {
+  "leg8_yahse_mos6": "Reference dropped (FFXI-4001) on the zone-in to Yahse 260; the existing w145 pair at !pos 306.55 0.6 300.05 260 (Vana 10:30, weather 1) stands: Kuluu draws about 10 specks, reference none (different, kuluu-next-eaxi). The Kuluu frames from this hold show the gnat pose but no reference frame exists.",
+  "legs_1_2_4_5_6_7_9_14": "run as above (leg 2 and 9 unpaired)",
+  "leg_clipping_plane_and_lamp_count": "not run: reference halves stored (survey-485f-w22); the Kuluu half needs the Config slider walked to 0, 12 and 25 and a lamp-framed pose, and there was no time after the reference relaunches. The Kuluu fog_range readback exists (clipping_world, clipping_actors, per-area ends) and read 1.0 at the default slider in this hold. Bead kuluu-next-fk50.39 stays open.",
+  "leg13_table2_caller_trace": "blocker 7m8.22 open"
+ },
+ "gaps_changed": [
+  "Weather table 2 selection (scorecard rows named, stays partial)",
+  "Moon tint across weekdays",
+  "06:00 light swap",
+  "Sun and sky generator eased colour",
+  "Scheduled lamp switching (unpaired)",
+  "Cloud layer drift (unpaired)",
+  "Day/night sky colours",
+  "Distant fog under overcast",
+  "Outdoor zone lighting by Vana hour"
+ ],
+ "beads": {
+  "new": [
+   "kuluu-next-fk50.131 global frame exposure offset"
+  ],
+  "reused": [
+   "kuluu-next-fk50.15.5",
+   "kuluu-next-fk50.95",
+   "kuluu-next-dwfc.5.12",
+   "kuluu-next-7m8.22"
+  ]
+ },
+ "scratch": "build/survey-131d-w327/ (frames, scripts, logs; not committed)"
+}

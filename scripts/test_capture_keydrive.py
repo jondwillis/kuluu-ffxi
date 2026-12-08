@@ -29,5 +29,51 @@ class Burst(unittest.TestCase):
             self.assertTrue(doc["complete"])
 
 
+def png(path, pixel):
+    import struct, zlib
+    raw = (b"\x00" + bytes([pixel]) * 12) * 4
+    def chunk(k, d):
+        return struct.pack(">I", len(d)) + k + d + struct.pack(">I", zlib.crc32(k + d))
+    Path(path).write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 4, 4, 8, 2, 0, 0, 0))
+                           + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+
+class Verdict(unittest.TestCase):
+    def doc(self, fps=30.0, gap=0.04, written=3):
+        return {"requested_count": 3, "summary": {"written": written, "achieved_fps": fps, "max_gap_s": gap},
+                "frames": [{"file": f"f{i:06d}.png"} for i in range(3)]}
+
+    def test_png_blank_detection(self):
+        with tempfile.TemporaryDirectory() as d:
+            png(f"{d}/z.png", 0)
+            png(f"{d}/n.png", 7)
+            Path(f"{d}/bad.png").write_bytes(b"nope")
+            self.assertTrue(ck.png_is_blank(f"{d}/z.png"))
+            self.assertFalse(ck.png_is_blank(f"{d}/n.png"))
+            self.assertTrue(ck.png_is_blank(f"{d}/bad.png"))
+            self.assertTrue(ck.png_is_blank(f"{d}/missing.png"))
+
+    def test_pass_and_each_failure(self):
+        live = lambda p: False
+        self.assertEqual(ck.verdict(self.doc(), ".", is_blank=live), (True, []))
+        self.assertIn("fps", ck.verdict(self.doc(fps=29.4), ".", is_blank=live)[1][0])
+        self.assertIn("max gap", ck.verdict(self.doc(gap=0.06), ".", is_blank=live)[1][0])
+        self.assertIn("written 2", ck.verdict(self.doc(written=2), ".", is_blank=live)[1][0])
+        ok, why = ck.verdict(self.doc(), ".", is_blank=lambda p: True)
+        self.assertFalse(ok)
+        self.assertIn("blank", why[0])
+
+    def test_samples_three_frames_unless_check_all(self):
+        seen = []
+        d = self.doc()
+        d["frames"] = [{"file": f"f{i}.png"} for i in range(9)]
+        d["requested_count"] = d["summary"]["written"] = 9
+        ck.verdict(d, ".", is_blank=lambda p: seen.append(p) or False)
+        self.assertEqual(len(seen), 3)
+        seen.clear()
+        ck.verdict(d, ".", check_all=True, is_blank=lambda p: seen.append(p) or False)
+        self.assertEqual(len(seen), 9)
+
+
 if __name__ == "__main__":
     unittest.main()

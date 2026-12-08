@@ -1,0 +1,31 @@
+{
+  "actor": "survey-131d-w338",
+  "date": "2026-12-08",
+  "bead": "kuluu-next-v9hf",
+  "row": "Vana'Bout remove objective: full Yes hold sends c2s 0x10D and the list rebuilds without the slot",
+  "status": "matched",
+  "kuluu": {
+    "build": "target/debug/kuluu on main f8cb9e5e7",
+    "profile": "baseline menu",
+    "server": "local synthetic slot 1 (not LSB-produced behaviour)",
+    "account": "sv3nat1114",
+    "steps": [
+      "Open Vana'Bout list (14 rows); Enter on slot 43; Enter for prompt; hold Yes 4.2 s",
+      "c2s 0x10D observed: 0d052403ab0b0000",
+      "List stays 14 rows until s2c 0x111",
+      "Inject roe-activelog-0x111-vanabout-removed-slot43: list rebuilds to 13 rows starting at 'Here We Go Again (VB)'"
+    ],
+    "frames": "build/survey-131d-w338/cap/{before,afterhold,rebuilt}_kuluu.png (scratch, not committed)"
+  },
+  "reference": {
+    "reused": [
+      "docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json",
+      "docs/lock-ak76-skipped-members-survey-67d9-p106-20261205.json"
+    ],
+    "pin": "4cb22de1",
+    "game": "30261102_0",
+    "packet_form": "0d05 <seq> ab0b0000"
+  },
+  "comparison": "Packet bytes equal except sequence; rebuilt list row count and first row equal.",
+  "cleanup": "Fixture reset with -empty inject; Kuluu PID ended; slot 1, leases and reservation released."
+}

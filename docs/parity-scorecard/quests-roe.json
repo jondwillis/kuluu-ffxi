@@ -304,12 +304,11 @@
   {
    "family": "quests-roe",
    "scenario": "Vana'Bout remove objective: full Yes hold sends c2s 0x10D and the list rebuilds without the slot (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-v9hf",
-   "evidence": "docs/lock-ak76-skipped-members-survey-67d9-p106-20261205.json | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 7981cfd6 tree, binary includes the Vana'Bout list commits), survey-67d9-p106 2026-12-05 | docs/pair-batch-impl-pair-w240-paired-observations-20261206.json",
+   "evidence": "docs/lock-ak76-skipped-members-survey-67d9-p106-20261205.json | local lock server slot 1 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 7981cfd6 tree, binary includes the Vana'Bout list commits), survey-67d9-p106 2026-12-05 | docs/pair-batch-impl-pair-w240-paired-observations-20261206.json | docs/retrial-v9hf-survey-131d-w338-20261208.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-walked with the Kuluu Quests window now present. Reference: Enter on the first Vana'Bout row opens the detail pane, a second Enter the 'Deselecting the objective will clear your progress. Select and hold Yes to proceed.' prompt, and a 4 s hold on Yes returns a list rebuilt without the slot (c2s 0x10D recorded by w10). Kuluu: Enter on the row does nothing (no detail, no prompt, no hold, no 0x10D). The injected -removed-slot43 0x111 rebuilds the Kuluu list without 'Thanks and Come Again! (VB)' identically to the reference. Re-trial 2026-12-06 (impl-pair-w240): Kuluu full hold on slot 43 sends c2s 0x10D with the reference byte form (0d05 seq ab0b0000) and slot 44 sends nothing; list rebuild on s2c 0x111 not run, row stays unmatched. One earlier set of three holds on another build of the same source showed no packet (unexplained)."
+   "reason": "survey-131d-w338 2026-12-08: Kuluu half on main f8cb9e5e7 (target/debug/kuluu, baseline menu profile, local slot 1, sv3nat1114, synthetic provider, not LSB-produced behaviour); reference half reused from docs/vanabout-detail-hold-paired-observations-20261206-7bb2-p2.json and docs/lock-ak76-skipped-members-survey-67d9-p106-20261205.json (pin 4cb22de1, game 30261102_0). Slot 43 full 4.2 s hold on Yes sent c2s 0x10D 0d052403ab0b0000 (reference form 0d05 seq ab0b0000, only the sequence differs); prompt and detail closed to the list at depth 3 with 14 rows unchanged until s2c 0x111; injecting the removed-slot43 0x111 rebuilt the list to 13 rows starting at 'Here We Go Again (VB)', as the reference. Slot 44 (count >= required) no-send already matched in impl-pair-w240 and p25."
   },
   {
    "family": "quests-roe",

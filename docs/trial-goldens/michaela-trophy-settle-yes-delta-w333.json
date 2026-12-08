@@ -1,0 +1,14 @@
+{
+ "name": "michaela-trophy-settle-yes-delta-w333",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796689784,
+ "ref": {
+  "chat[-1].text": "----== SystemMessage ==----\n[synthetic provider] Delta: -307 -376; mythril display count 1.\n"
+ },
+ "ref_missing": []
+}

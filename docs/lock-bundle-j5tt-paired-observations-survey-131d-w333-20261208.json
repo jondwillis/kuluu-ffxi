@@ -1,0 +1,45 @@
+{
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "actor": "survey-131d-w333",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.27.19.5 (gap: Chocobo Racing combine same-type race trophies; bundle kuluu-next-j5tt)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "kuluu_commit": "c992629c3bf3ed443ac75b63ea24c855379b044c (binary build/survey-131d-w328/kuluu, sha256 27c2a69ed4dba9b613115d94dd2f949376b0b6682157ac1a1086a6f627bd3512; client unchanged by ed8f9e2da)",
+  "overlay": "michaela-talk-404-405 at ed8f9e2da (SETTLE_CONFIRM_OPTION 0), staged from the working tree to ~/kuluu-local-server-3",
+  "reference_pin": "4cb22de1 baseline profile",
+  "game": "30261102_0",
+  "lock_server": "local slot 3 (xi-local-3)",
+  "accounts": "xsjwref1102 Shadecheck (reference), xsjwnat1102 Shadenative (Kuluu); both placed at Chocobo Circuit 70, -319.4 0 -527, Michaela index 204",
+  "fixture": "SQL char_inventory slots 20-23 per character: gold cup 303 x2, gold stand 375 x2. Mythril trophy 307 and mythril stand 376 added by !additem. Driver: scripts/pair_drive.py, reference_trade.py rows 13 and 14, Kuluu agent npc_trade [[slot,1],[slot,1]]."
+ },
+ "scenarios": {
+  "no_row_cancel": {
+   "verdict": "matched",
+   "inputs": "Trade gold cup 303 plus gold stand 375, Enter to the query, Enter on the default No row.",
+   "observations": [
+    "Both clients: SystemMessage then '[synthetic provider] Engraving cancelled. Nothing changed.' No client completion text.",
+    "SQL: both characters keep slots 20-23 (303, 375, 303, 375); no syntheticDisplay_ variable."
+   ]
+  },
+  "yes_row_settle_gold": {
+   "verdict": "matched",
+   "inputs": "Same trade, Enter to the query, Up to 'Yes, please.', Enter, then Enter to close the client completion text.",
+   "observations": [
+    "Both: client text 'The engraving process is complete. Your victory details have been immortalized in your CS gold stand...' (Kuluu text pane, reference chat), then after one more Enter '[synthetic provider] Delta: -303 -375; gold display count 1.' The overlay line arrives only after the completion dialog closes.",
+    "SQL: slots 20 and 21 removed for both characters (inventory -2); syntheticDisplay_gold = 1 for both."
+   ]
+  },
+  "yes_row_settle_mythril_trophy_307": {
+   "verdict": "matched",
+   "inputs": "Trade mythril trophy 307 plus mythril stand 376 (event 405 text names 'your mythril trophy' and 'CS mythril stand' in both), Yes row.",
+   "observations": [
+    "Both: '[synthetic provider] Delta: -307 -376; mythril display count 1.'; both items removed; syntheticDisplay_mythril = 1 for both (SQL).",
+    "pair_drive compare of chat[-1].text: texts equal; the only diff is the reference SystemMessage header wrapper on the same line. Golden: docs/trial-goldens/michaela-trophy-settle-yes-delta-w333.json."
+   ]
+  },
+  "note": "A mis-picked reference trade row once traded the gold pair again (reference syntheticDisplay_gold ended 2, Kuluu 1); the Delta line and removal were the same each time, so the count difference is fixture, not behaviour.",
+  "unpaired": "Retail display item, its storage and persistence (retail-only, not producible). Bronze 305/308 with 377, stand-only and cup-only Trade, Esc value, and a Trade with extra items were not run."
+ },
+ "release": "local slot 3 server, leases and host reservation released; Kuluu PID 57839 and reference PID 57762 ended by PID"
+}

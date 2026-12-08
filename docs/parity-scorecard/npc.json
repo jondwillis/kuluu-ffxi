@@ -3254,6 +3254,26 @@
    "identity": "november",
    "reason_class": "undecided",
    "reason": "During event 823 Kuluu holds a fixed 9:00 (override_ticks 1944000) at a real hour near 7:30; the reference clock_override_ticks stays -1 for the whole event. The reference may hold the scene clock by another route or not at all; the second-hour pair was not read (Kuluu event stalled, kuluu-next-qrjv)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: retire choice flow (11273 prompts, unnamed refusal, accept)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.7.13",
+   "evidence": "docs/chocobo-raising-retrial-paired-20261207-survey-131d-w331.json (survey-131d-w331, local slot 2, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 27c2a69e, main aad614543, baseline menu profile) section retire_11273",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Row presence, order, cursor defaults, both prompts and the accept result equal on both clients; Kuluu prints an empty chocobo name ('retire ?', 'Retire ?', 'Once you retire ,'), the reference prints the chosen name. Unnamed refusal text equal."
+  },
+  {
+   "family": "npc",
+   "scenario": "Chocobo raising: multi-stage catch-up report menu (created minus 30 days)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.7.14",
+   "evidence": "docs/chocobo-raising-retrial-paired-20261207-survey-131d-w331.json (survey-131d-w331, local slot 2, reference pin 4cb22de1, game 30261102_0, baseline; Kuluu debug exe sha256 27c2a69e, main aad614543, baseline menu profile) section report_menu_catchup",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "After a 30-day catch-up the reference shows the Hear the report menu and loops the report scenes per stage; Kuluu goes straight to the trainer menu with no report menu."
   }
  ]
 }
