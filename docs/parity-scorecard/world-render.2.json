@@ -8185,6 +8185,78 @@
     "kuluu-next-w7r7.18",
     "kuluu-next-w7r7.26"
    ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster weapon look great sword (Hume M): model, idle and melee clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
+   "status": "different",
+   "evidence": "docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w49/kuluu sha256 2a13d95b (copy of the w47 build, main 297aee43) saved profile, survey-8d0c-w49 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Hume M gear plus one main-hand word 0x6042. Neither client draws a weapon at the standard view (white hand gear only). Both play btl0, at00, at10 and then ded0 and cor0 in a 6 to 7 swing fight. The reference plays only at00 and at10 on slots 0 and 1, with eye3 blinks on slot 3 (x7). Kuluu plays at00, at10 and at20 on three layers, no eye3, and an otk0 clip at the death line. Same differences as the other weapon looks (w7r7.52). Clip counts: reference {'btl0': 8, 'btl1': 8, 'eye3': 7, 'at10': 4, 'at11': 4, 'at00': 3, 'at01': 3, 'ded0': 1, 'ded1': 1, 'cor0': 1, 'cor1': 1}; Kuluu {'btl0': 8, 'btl1': 8, 'btl2': 5, 'at20': 3, 'at21': 3, 'at10': 2, 'at11': 2, 'at12': 2, 'at00': 2, 'at01': 2, 'at02': 2, 'otk0': 1, 'otk1': 1, 'otk2': 1, 'ded0': 1, 'ded1': 1, 'ded2': 1, 'cor0': 1, 'cor1': 1, 'cor2': 1}.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster weapon look great katana (Hume M): model, idle and melee clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
+   "status": "different",
+   "evidence": "docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w49/kuluu sha256 2a13d95b (copy of the w47 build, main 297aee43) saved profile, survey-8d0c-w49 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Hume M gear plus one main-hand word 0x609A. Neither client draws a weapon at the standard view (white hand gear only). Both play btl0, at00, at10 and then ded0 and cor0 in a 6 to 7 swing fight. The reference plays only at00 and at10 on slots 0 and 1, with eye3 blinks on slot 3 (x4). Kuluu plays at00, at10 and at20 on three layers, no eye3, and an otk0 clip at the death line. Same differences as the other weapon looks (w7r7.52). Clip counts: reference {'btl0': 8, 'btl1': 8, 'at10': 4, 'at11': 4, 'eye3': 4, 'at00': 3, 'at01': 3, 'ded0': 1, 'ded1': 1, 'cor0': 1, 'cor1': 1}; Kuluu {'btl0': 8, 'btl1': 8, 'btl2': 5, 'at20': 3, 'at21': 3, 'at10': 2, 'at11': 2, 'at12': 2, 'at00': 2, 'at01': 2, 'at02': 2, 'otk0': 1, 'otk1': 1, 'otk2': 1, 'ded0': 1, 'ded1': 1, 'ded2': 1, 'cor0': 1, 'cor1': 1, 'cor2': 1}.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster weapon look scythe (Hume M): model, idle and melee clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
+   "status": "different",
+   "evidence": "docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w49/kuluu sha256 2a13d95b (copy of the w47 build, main 297aee43) saved profile, survey-8d0c-w49 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Hume M gear plus one main-hand word 0x60C3. Neither client draws a weapon at the standard view (white hand gear only). Both play btl0, at00, at10 and then ded0 and cor0 in a 6 to 7 swing fight. The reference plays only at00 and at10 on slots 0 and 1, with eye3 blinks on slot 3 (x7). Kuluu plays at00, at10 and at20 on three layers, no eye3, and an otk0 clip at the death line. Same differences as the other weapon looks (w7r7.52). Clip counts: reference {'ink0': 1, 'ink1': 1, 'eye3': 7, 'btl0': 9, 'btl1': 9, 'at00': 4, 'wlk0': 1, 'at01': 4, 'wlk1': 1, 'idl0': 1, 'at10': 3, 'at11': 3, 'ded0': 1, 'ded1': 1, 'cor0': 1, 'cor1': 1}; Kuluu {'btl0': 8, 'btl1': 8, 'btl2': 6, 'at00': 3, 'at01': 3, 'at02': 3, 'at20': 2, 'at21': 2, 'at10': 2, 'at11': 2, 'at12': 2, 'otk0': 1, 'otk1': 1, 'otk2': 1, 'ded0': 1, 'ded1': 1, 'ded2': 1, 'cor0': 1, 'cor1': 1, 'cor2': 1}.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.52"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster weapon type clip ink0 and ink1: reference one-shot clip at actor start on weapon legs (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
+   "status": "different",
+   "evidence": "docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w49/kuluu sha256 2a13d95b (copy of the w47 build, main 297aee43) saved profile, survey-8d0c-w49 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Reference only: ink0 and ink1 (slots 0 and 1, one play) were the first clips of the trace on the dagger, polearm, katana and club legs of w41 and on the scythe leg here (followed within 1 s by eye3, btl0, at00, wlk0 and idl0). The great sword and great katana legs, and repeats of polearm and katana with the same recipe, show no ink. So the clip is not selected by the weapon type. It looks like a start-of-actor or first-display clip the reference plays when the trace begins as the actor appears. Kuluu never starts ink0 or ink1. Effect on screen was not seen in any capture; trigger not settled.",
+   "reason_class": "undecided"
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster weapon draw at a closer view (great sword, Hume M) (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
+   "status": "matched",
+   "evidence": "docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w49/kuluu sha256 2a13d95b (copy of the w47 build, main 297aee43) saved profile, survey-8d0c-w49 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Closer framing: player moved 2 yalms past the engaged mob so the mob stands between the camera and the player. The reference frame shows the mob from behind with white gloved hands and no blade or hilt. Kuluu idle frames at the standard view (great sword, scythe, polearm legs) show the same white hand gear and no weapon. Neither client draws a weapon. The Kuluu closer frame cannot show the mob hands because the Kuluu chase camera sits closer and shows only the mob head; matched on weapon absence only, camera geometry not paired.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster pursuit locomotion at 18 yalms (great sword, Hume M): wlk and run clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; Hume M gear, w49)",
+   "status": "different",
+   "evidence": "docs/monster-family-residual-branches-survey-8d0c-w49-20261208.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu build/survey-8d0c-w49/kuluu sha256 2a13d95b (copy of the w47 build, main 297aee43) saved profile, survey-8d0c-w49 2026-12-08, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Mob engaged with updateEnmity on the reference, then the player moved 18 yalms with !pos -180 30 -296 (no zone argument). Both mobs walk toward the player (z from -314 to about -300 in 23 s) and both are killed with setHP(0) afterwards, so the pursuit fixture works. Reference loco clips: wlk0 and run0 alternate about every 0.7 to 3 s with idl0 (wlk0 x19, run0 x8, idl0 x3); Kuluu plays run0 x8 with btl0 between, wlk0 x1 once and mvr0 once. Same as the 8 yalm legs of w41 (w7r7.55).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.55"
+   ]
   }
  ]
 }
