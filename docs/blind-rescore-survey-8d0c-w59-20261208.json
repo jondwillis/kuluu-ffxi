@@ -1,0 +1,522 @@
+{
+ "bead": "kuluu-next-f6s0.75",
+ "worker": "survey-8d0c-w59",
+ "date": "2026-12-08",
+ "seed": 20261208059,
+ "method": "Pool: matched rows (excluding quests-roe) whose evidence names an existing docs file plus an existing frame or trace; random.Random(seed) draws round-robin over shuffled families. Blind pass saw scenario and evidence only, never status, reason or proposed_rows/outcome fields.",
+ "pool": {
+  "matched_rows": 3644,
+  "eligible_with_docs_and_frames": 46,
+  "skipped_evidence_missing_or_doc_only": 3598,
+  "note": "strict pairing keeps 46; 878 rows cite no existing path at all"
+ },
+ "sample_size": 30,
+ "sample": [
+  {
+   "id": 1,
+   "file": "chat",
+   "family": "chat",
+   "scenario": "Full-screen log: a pointer click on a channel tab does not select it",
+   "evidence_locators": [
+    "artifacts/survey-c8a2/xa/kuluu/kfs3.png",
+    "artifacts/survey-c8a2/xa/ref/rp1-say.png",
+    "docs/world-zones-paired-observations-20261201b.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "ref: tab stays Window 1 after clicks; Kuluu: clicks change nothing",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-0v2r.1",
+   "agree": true
+  },
+  {
+   "id": 2,
+   "file": "lobby",
+   "family": "lobby",
+   "scenario": "Character list with several characters: Down changes the selection and the preview follows the selected character",
+   "evidence_locators": [
+    "artifacts/lobby-roster-wx/kuluu/r1-02-down.png",
+    "artifacts/lobby-roster-wx/ref/r1-02-down.png",
+    "docs/lobby-session-paired-observations-20261201.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "Down moves highlight and preview follows in both; Kuluu has no info block (separate row)",
+   "recorded_status": "matched",
+   "recorded_bead": null,
+   "agree": true
+  },
+  {
+   "id": 3,
+   "file": "activities",
+   "family": "activities",
+   "scenario": "Chacharoon (Mog Garden) cheer row (synS 5, ninth menu row) after the cheer line: 'Let me show good thing to you!' and the 'Select your cheering pleasure.' rank menu (synthetic provider)",
+   "evidence_locators": [
+    "artifacts/survey-43ya-w27/chach-s5-cheer-ref.png",
+    "docs/lock-bundle-43ya-paired-observations-survey-43ya-w27-20261204.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "same cheer lines and rank query in both",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-f6s0.27.9",
+   "agree": true
+  },
+  {
+   "id": 4,
+   "file": "housing",
+   "family": "housing",
+   "scenario": "Mog House 2F to 1F return after rotating the camera to profile: settled rear view",
+   "evidence_locators": [
+    "artifacts/survey-c8a2/wy/kuluu/j02-1f-b.png",
+    "artifacts/survey-c8a2/wy/ref/e04-1f-b.png",
+    "docs/mog-services-paired-observations-20261201.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "1F arrival rear view in both (case camera-2f-to-1f)",
+   "recorded_status": "matched",
+   "recorded_bead": null,
+   "agree": true
+  },
+  {
+   "id": 5,
+   "file": "equipment",
+   "family": "equipment",
+   "scenario": "/lockstyle on keeps the worn body look for wearer and observer after another body is equipped; /lockstyle off shows it to the wearer",
+   "evidence_locators": [
+    "/Volumes/Kuluu/src/xi-ref-audio/build/milestone-evidence/launches/baseline-k2z4kd0x/runtime/reference-profile.json",
+    "docs/survey-485f-w6-party-paired-observations-20261201.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "locked tunic persists, off shows robe, both clients",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-vxne.25",
+   "agree": true
+  },
+  {
+   "id": 6,
+   "file": "content",
+   "family": "content",
+   "scenario": "Odin's Chamber 8031 countdown '10...' to '1...' at one line per second, mode 142, no speaker (synthetic provider, not LSB-produced behaviour)",
+   "evidence_locators": [
+    "artifacts/zz80/ref/odin10-r.png",
+    "docs/einherjar-sparkle-lock-paired-observations-zz80-20261202.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "same text 10..1, mode 142, about 11.2 vs 10.8 s",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-f6s0.27.69.2",
+   "agree": true
+  },
+  {
+   "id": 7,
+   "file": "transport",
+   "family": "transport",
+   "scenario": "Reisenjima Ethereal Ingress: show the tenth destination with the final Rhapsody key item",
+   "evidence_locators": [
+    "artifacts/synthetic-provider-ww/nat-r1-00-ki.png",
+    "artifacts/synthetic-provider-ww/nat-r1-01.png",
+    "artifacts/synthetic-provider-ww/ref-r1-01.png",
+    "docs/synthetic-provider-paired-observations-20261201b.json"
+   ],
+   "blind_verdict": "indeterminate",
+   "deciding_observation": "frames show only the shared escha-silt line; tenth-destination page not in locators",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-f6s0.20.5",
+   "agree": null
+  },
+  {
+   "id": 8,
+   "file": "jobs",
+   "family": "jobs",
+   "scenario": "Dancer: finishing move icon remaining-time label",
+   "evidence_locators": [
+    "artifacts/status-timers-kuluu-20261130/04-roll-runes-fm.png",
+    "docs/job-solo-gm-paired-observations-20261128.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "Kuluu frame shows 1h label on the FM icon (text recorded earlier gap closed in frame)",
+   "recorded_status": "matched",
+   "recorded_bead": null,
+   "agree": true
+  },
+  {
+   "id": 9,
+   "file": "movement",
+   "family": "movement",
+   "scenario": "Walk off a 7-yalm ledge in West Ronfaure (x -224.9, z 160): carried fall to lower ground",
+   "evidence_locators": [
+    "artifacts/survey-c8a2/xa/kuluu/ledge2.txt",
+    "artifacts/survey-c8a2/xa/ref/ledge2.txt",
+    "docs/world-zones-paired-observations-20261201b.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "7.2 yalm drop, same carry, similar landing",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-0cy.1",
+   "agree": true
+  },
+  {
+   "id": 10,
+   "file": "vendor",
+   "family": "vendor",
+   "scenario": "Guild shop sell list, inventory row price, quantity step and Sell/Cancel at Chaupire",
+   "evidence_locators": [
+    "artifacts/survey-503c-t3/kuluu/s2-k-sell1.png",
+    "artifacts/survey-503c-t3/ref/s2-r-sell2.png",
+    "docs/vendor-storage-paired-observations-20261130.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "sell list rows, prices and order the same; quantity step not in frames (partial)",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-f6s0.28.8",
+   "agree": true
+  },
+  {
+   "id": 11,
+   "file": "npc",
+   "family": "npc",
+   "scenario": "Lucky Roll: Play with under 100 gil is refused with the fee line",
+   "evidence_locators": [
+    "artifacts/survey-c8a2/xb/kuluu/lr3-next.png",
+    "artifacts/survey-c8a2/xb/ref/lr3-next.png",
+    "docs/npc-minigames-paired-observations-20261201.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "fee line in both with gil 99 and event ends, no charge",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-f6s0.27.13",
+   "agree": true
+  },
+  {
+   "id": 12,
+   "file": "world-render",
+   "family": "world-render",
+   "scenario": "Self-cast Enblizzard (spell 101) effect stages",
+   "evidence_locators": [
+    "artifacts/survey-f8a8-w9/enb_k_sheet.png",
+    "artifacts/survey-f8a8-w9/enb_r_sheet.png",
+    "docs/effects-particle-w9-paired-observations-20261202.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "same stage order; ref 24 frames vs Kuluu 16",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-dwfc.5.4",
+   "agree": true
+  },
+  {
+   "id": 13,
+   "file": "config",
+   "family": "config",
+   "scenario": "Auto-Disconnect: a non-dialog cutscene (camera and fade event, no text) restarts the full idle period at its end",
+   "evidence_locators": [
+    "build/survey-8d0c-w31/m5_ref.png",
+    "docs/config-auto-disconnect-cutscene-survey-8d0c-w31-20261208.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "warning at event end +540 s in both",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-vxne.9.5",
+   "agree": true
+  },
+  {
+   "id": 14,
+   "file": "zone",
+   "family": "zone",
+   "scenario": "Zone line entered while an event dialogue is open: no request, no fade, no zoning",
+   "evidence_locators": [
+    "artifacts/survey-c8a2/xa/kuluu/kev1.png",
+    "artifacts/survey-c8a2/xa/ref/ev1.png",
+    "docs/world-zones-paired-observations-20261201b.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "no zone request during event in both; zones after Return",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-f6s0.31",
+   "agree": true
+  },
+  {
+   "id": 15,
+   "file": "chat",
+   "family": "chat",
+   "scenario": "Fellow speech 0x036 Type 2 line: Kuluu logs it on the say channel in the reference mode 144 white (synthetic provider, not LSB-produced behaviour)",
+   "evidence_locators": [
+    "artifacts/zz75/kuluu/a3-k.png",
+    "artifacts/zz75/ref/a3-r.png",
+    "docs/lock-leftovers-paired-observations-zz75-20261202.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "same text, white say colour",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-f6s0.27.51.2",
+   "agree": true
+  },
+  {
+   "id": 16,
+   "file": "content",
+   "family": "content",
+   "scenario": "Phantom Gems Box (Trisvain event 3002, zero params): selection menu with nothing claimable",
+   "evidence_locators": [
+    "artifacts/synthetic-provider-ww/nat-pg-01.png",
+    "artifacts/synthetic-provider-ww/nat-pg-02.png",
+    "artifacts/synthetic-provider-ww/ref-pg-02.png",
+    "artifacts/synthetic-provider-ww/ref-pg-03.png",
+    "docs/synthetic-provider-paired-observations-20261201b.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "both show Which would you like (0 left) / Never mind",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-f6s0.27.25",
+   "agree": true
+  },
+  {
+   "id": 17,
+   "file": "transport",
+   "family": "transport",
+   "scenario": "Ru\u2019Aun Eschan Portal first-ever interaction with no registered destinations or Droplet",
+   "evidence_locators": [
+    "artifacts/synthetic-provider-ww/nat-02-firsttouch.png",
+    "artifacts/synthetic-provider-ww/ref-01-firsttouch.png",
+    "docs/synthetic-provider-paired-observations-20261201b.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "same blinding-light line",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-f6s0.20.6",
+   "agree": true
+  },
+  {
+   "id": 18,
+   "file": "vendor",
+   "family": "vendor",
+   "scenario": "Shami: deposit three Kindred Crests",
+   "evidence_locators": [
+    "artifacts/survey-503c-t3/kuluu/s1-k-dep1.png",
+    "artifacts/survey-503c-t3/ref/s1-r-dep1.png",
+    "docs/vendor-storage-paired-observations-20261130.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "same Shami deal line in both frames",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-f6s0.28.20",
+   "agree": true
+  },
+  {
+   "id": 19,
+   "file": "npc",
+   "family": "npc",
+   "scenario": "Gobbie Mystery Box: choosing a used Special dial refuses with the come-back-tomorrow line",
+   "evidence_locators": [
+    "artifacts/survey-c8a2/xb/kuluu/gc7-pick.png",
+    "artifacts/survey-c8a2/xb/ref/gc7-pick.png",
+    "docs/npc-minigames-paired-observations-20261201.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "same refusal line; literal marker defect is a different row",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-f6s0.27.14.2",
+   "agree": true
+  },
+  {
+   "id": 20,
+   "file": "world-render",
+   "family": "world-render",
+   "scenario": "North Gustaberg waterfall surface: white translucent scrolling water at the fall spot",
+   "evidence_locators": [
+    "artifacts/survey-c8a2/wo/kuluu/ng-fall-sheet.png",
+    "artifacts/survey-c8a2/wo/ref/ng-fall-sheet.png",
+    "docs/world-zones-paired-observations-20261201.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "white translucent scrolling water in both",
+   "recorded_status": "matched",
+   "recorded_bead": null,
+   "agree": true
+  },
+  {
+   "id": 21,
+   "file": "config",
+   "family": "config",
+   "scenario": "Config > Misc. 2: Clipping Plane Min versus 25 removes distant buildings in Lower Jeuno",
+   "evidence_locators": [
+    "artifacts/survey-f8a8/w96/ref_clip_0.png",
+    "docs/config-clipping-models-w96-20261203.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "distant buildings removed at Min in both",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-vxne.6",
+   "agree": true
+  },
+  {
+   "id": 22,
+   "file": "content",
+   "family": "content",
+   "scenario": "Abyssea: Atma Infusionist atma list window ('Which atma will you have infused?')",
+   "evidence_locators": [
+    "artifacts/w5/kuluu/a5.png",
+    "artifacts/w5/ref/m2.png",
+    "docs/abyssea-visitant-atma-paired-observations-20261202.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "same prompt and atma list, layout differs within tolerance",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-yxn4.82",
+   "agree": true
+  },
+  {
+   "id": 23,
+   "file": "transport",
+   "family": "transport",
+   "scenario": "Reisenjima Ethereal Droplet: use from an Ingress to an unregistered destination",
+   "evidence_locators": [
+    "artifacts/synthetic-provider-ww/nat-r1-12.png",
+    "artifacts/synthetic-provider-ww/nat-r1-20s1.png",
+    "artifacts/synthetic-provider-ww/ref-r1-12.png",
+    "docs/synthetic-provider-paired-observations-20261201b.json"
+   ],
+   "blind_verdict": "indeterminate",
+   "deciding_observation": "frames list menu only; unregistered-destination result not in locators",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-f6s0.20.5",
+   "agree": null
+  },
+  {
+   "id": 24,
+   "file": "npc",
+   "family": "npc",
+   "scenario": "Lucky Roll: a total of 400 or more pays 10000 gil with the congratulation line",
+   "evidence_locators": [
+    "artifacts/survey-c8a2/xb/kuluu/lr4a-6.png",
+    "artifacts/survey-c8a2/xb/ref/lr4a-6.png",
+    "docs/npc-minigames-paired-observations-20261201.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "same congratulation and bonus lines; bag-full item line differs by fixture",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-f6s0.27.13",
+   "agree": true
+  },
+  {
+   "id": 25,
+   "file": "world-render",
+   "family": "world-render",
+   "scenario": "Lower Jeuno door-type streetlamp NPC lights when its animation is set to open",
+   "evidence_locators": [
+    "artifacts/survey-e1c4-ya/ref/jod_2.png",
+    "docs/chest-lamp-recheck-impl-rechk-w85-20261206.json",
+    "docs/impl-lamp-w71-trial-observations-20261206.json",
+    "docs/impl-lamp-w79-trial-observations-20261206.json",
+    "docs/survey-131d-w125-landed-checks-20261206.json",
+    "docs/survey-131d-w93-retrial-observations-20261205.json",
+    "docs/trial-goldens/lamp-17780881-lit-lower-jeuno-night.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "ref lit (w125), Kuluu lit (w93); w71/w79 runs neither lit; low confidence",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-fk50.98",
+   "agree": true
+  },
+  {
+   "id": 26,
+   "file": "config",
+   "family": "config",
+   "scenario": "Config > Misc. 3: /furcc status lines for Furniture Camera Collision",
+   "evidence_locators": [
+    "artifacts/survey-c8a2/wr/kuluu/fc_on.png",
+    "artifacts/survey-c8a2/wr/ref/l02.png",
+    "docs/mog-house-storage-paired-observations-20261201.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "same three /furcc lines",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-vxne.24",
+   "agree": true
+  },
+  {
+   "id": 27,
+   "file": "content",
+   "family": "content",
+   "scenario": "Abyssea: Atma Infusionist first menu rows and dialog lines",
+   "evidence_locators": [
+    "artifacts/w5/kuluu/a4.png",
+    "artifacts/w5/ref/m1.png",
+    "docs/abyssea-visitant-atma-paired-observations-20261202.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "same menu and dialog lines",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-f6s0.27.48",
+   "agree": true
+  },
+  {
+   "id": 28,
+   "file": "transport",
+   "family": "transport",
+   "scenario": "Reisenjima Ethereal Droplet: pickup and repeat refusal",
+   "evidence_locators": [
+    "artifacts/synthetic-provider-ww/nat-r1-09-droplet.png",
+    "artifacts/synthetic-provider-ww/nat-r1-10-droplet2.png",
+    "artifacts/synthetic-provider-ww/ref-r1-09-droplet.png",
+    "artifacts/synthetic-provider-ww/ref-r1-10-droplet2.png",
+    "docs/synthetic-provider-paired-observations-20261201b.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "repeat gives nothing-out-of-ordinary line in both",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-f6s0.20.5",
+   "agree": true
+  },
+  {
+   "id": 29,
+   "file": "npc",
+   "family": "npc",
+   "scenario": "Porter Moogle: buy Moogle storage slip 01 for 1000 gil",
+   "evidence_locators": [
+    "artifacts/survey-c8a2/wy/kuluu/p10-bought.png",
+    "artifacts/survey-c8a2/wy/ref/q06.png",
+    "docs/mog-services-paired-observations-20261201.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "same lines, gil and slot",
+   "recorded_status": "matched",
+   "recorded_bead": null,
+   "agree": true
+  },
+  {
+   "id": 30,
+   "file": "world-render",
+   "family": "world-render",
+   "scenario": "Zeruhn Mines river sheets (effe/kaw1): flow period and appearance from the bridge",
+   "evidence_locators": [
+    "artifacts/survey-f8a8/w11/cmp-w1.png",
+    "artifacts/survey-f8a8/w11/w1/ac.json",
+    "docs/world-zones-w11-paired-observations-20261202.json"
+   ],
+   "blind_verdict": "matched",
+   "deciding_observation": "period 2.2 s both, same texture",
+   "recorded_status": "matched",
+   "recorded_bead": "kuluu-next-fk50.15.3",
+   "agree": true
+  }
+ ],
+ "decided": 28,
+ "indeterminate": [
+  7,
+  23
+ ],
+ "agreed": 28,
+ "agreement_rate_decided": 1.0,
+ "agreement_rate_all_30": 0.933,
+ "disagreements": [],
+ "unresolved_blind": [
+  {
+   "id": 7,
+   "scenario": "Reisenjima Ethereal Ingress: show the tenth destination with the final Rhapsody key item",
+   "reason": "frames show only the shared escha-silt line; tenth-destination page not in locators"
+  },
+  {
+   "id": 23,
+   "scenario": "Reisenjima Ethereal Droplet: use from an Ingress to an unregistered destination",
+   "reason": "frames list menu only; unregistered-destination result not in locators"
+  }
+ ],
+ "requeued": []
+}
