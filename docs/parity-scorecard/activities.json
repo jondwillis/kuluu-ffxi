@@ -746,6 +746,33 @@
    "evidence": "synthetic provider (not LSB-produced behaviour), local slot 2 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu main c992629c3 baseline binary 27c2a69e; 2026-12-07 survey-131d-w328; docs/lock-bundle-j5tt-paired-observations-survey-131d-w328-20261207.json",
    "identity": "november",
    "reason": "Both: 'The engraving process is complete...' text then 'Engraving cancelled. Nothing changed.'; inventory unchanged (SQL)."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: engraving query Yes row removes the same-type cup and stand and raises the display count, Delta line after the completion text (synthetic provider)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "synthetic provider (not LSB-produced behaviour), local slot 3 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu main c992629c3 baseline binary 27c2a69e; overlay at ed8f9e2da; 2026-12-08 survey-131d-w333; docs/lock-bundle-j5tt-paired-observations-survey-131d-w333-20261208.json",
+   "identity": "november",
+   "reason": "Both: Yes row shows the client completion text, then after one more Enter '[synthetic provider] Delta: -303 -375; gold display count 1.'; slots of gold cup and gold stand removed (inventory -2); syntheticDisplay_gold 1 for both (SQL). Retail display item and persistence unknown."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: engraving query No row prints cancelled with no inventory change (synthetic provider)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "synthetic provider (not LSB-produced behaviour), local slot 3 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu main c992629c3 baseline binary 27c2a69e; overlay at ed8f9e2da; 2026-12-08 survey-131d-w333; docs/lock-bundle-j5tt-paired-observations-survey-131d-w333-20261208.json",
+   "identity": "november",
+   "reason": "Both: Enter on the default No row prints '[synthetic provider] Engraving cancelled. Nothing changed.'; inventory and display variable unchanged (SQL)."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: mythril trophy 307 with mythril stand 376, Yes row settles with the mythril Delta line (synthetic provider)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "synthetic provider (not LSB-produced behaviour), local slot 3 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu main c992629c3 baseline binary 27c2a69e; overlay at ed8f9e2da; 2026-12-08 survey-131d-w333; docs/lock-bundle-j5tt-paired-observations-survey-131d-w333-20261208.json",
+   "identity": "november",
+   "reason": "Both: event 405 names 'your mythril trophy' and 'CS mythril stand'; Yes gives '[synthetic provider] Delta: -307 -376; mythril display count 1.'; both items removed; syntheticDisplay_mythril 1 for both (SQL)."
   }
  ]
 }
