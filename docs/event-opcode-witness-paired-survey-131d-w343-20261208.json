@@ -1,0 +1,24 @@
+{
+ "schema": "kuluu.paired-observation/1",
+ "actor": "survey-131d-w343",
+ "date": "2026-12-08",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "reference": "pin 4cb22de, baseline profile, game 30261102_0, --accept-agreement (build/reference-november root)",
+  "kuluu": "target/debug/kuluu, baseline menu profile",
+  "server": "local ephemeral lock-server slot 1 (released afterwards)",
+  "characters": "Surveyfour (reference, control port 54343), Surveyfoun (Kuluu)"
+ },
+ "scenarios": [
+  {
+   "opcodes": "0xD8",
+   "zone_event": "zone 244 Upper Jeuno, fresh login, !zone 244 then '!cs 10235 0 0 0 64 128 192' (runsheet parameterised form)",
+   "reference": "Prints 'x=0 y=0 z=0' and opens the 'Enter number:' prompt (menu passinpu), same as bare !cs. The parameters do not reach the printed values or skip the prompt. No visible actor rotation.",
+   "kuluu": "Same 'x=0 y=0 z=0' line and an 'Enter number:' prompt. Menu state reads null on Kuluu, passinpu on the reference.",
+   "result": "unverified",
+   "note": "Fixture failure: event 10235 is a debug number-entry event. Both bare and parameterised !cs stop at the prompt before ops 18-20, so 0xD8 is not reached. Both clients agree. The printed x y z values suggest the three numbers come from the prompt, not from !cs parameters. Run stopped per the brief."
+  }
+ ],
+ "not_run": "0xAE subs 1, 3 to 8 (zones 237, 50, 284, 290): stopped at the first fixture failure.",
+ "cleanup": "Reference ignored /shutdown within the wait; reference_stop.py forced SIGTERM on PID 20658. Kuluu stopped by PID 20659. ps shows nothing left. Reference char_flags.disconnecting reset not applied (local slot released with database reset)."
+}
