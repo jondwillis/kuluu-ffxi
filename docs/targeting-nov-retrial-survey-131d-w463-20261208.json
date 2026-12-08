@@ -1,0 +1,28 @@
+{
+ "schema_version": 1,
+ "worker": "survey-131d-w463",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.83.6",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, control port 54463, account sv3ref1114 char Surveythrr",
+  "kuluu": "target/debug/kuluu sha256 40ea89e5f691, minimal-ui fps cap 15, baseline menu profile, Standard keybinds, account sv3nat1114 char Surveythrn",
+  "server": "ephemeral local slot 1 on MacBookPro; Bastok Mines (234), both players near x 117 y -70; 13 actors loaded (Proud Beard, Phara, Conrad, Trail Markings, Explorer Moogle, Bountibox, Home Point #2 and others)"
+ },
+ "cases": [
+  {
+   "row": "targeting: Tab cycle set and order after the first press",
+   "result": "Nine Tab presses from the same spot. Reference (Target window read by reference_target.py --read) cycled through seven actors: Bountibox, Proud Beard, Phara, Conrad, Trail Markings, Explorer Moogle, Home Point #2, then repeated from Bountibox. Kuluu (world_input selected_entity) alternated between two actors only: the other player character Surveythrr and Trail Markings, at 1.2 s and at 2.5 s press gaps, though Phara, Conrad, Proud Beard, Home Point #2 and others were loaded in the entity list. Set and order differ. Still different; kuluu-next-nhp9.",
+   "frames": "build/survey-131d-w463/cap1 (scratch, not committed)"
+  },
+  {
+   "row": "targeting: /targetnpc selects the same NPC",
+   "result": "From the spot x 117 y -70 with the other player targeted (Kuluu) and Explorer Moogle in the Target window (reference), /targetnpc selected Trail Markings on both: reference Target window frame reads Trail Markings; Kuluu selected_entity is Trail Markings (id 17735798). Repeated twice from the same spot with the same result on Kuluu. October difference (Trisvain vs Home Point #2) did not reproduce. Single position only. Matched.",
+   "frames": "build/survey-131d-w463/cap2 (scratch, not committed)"
+  },
+  {
+   "row": "targeting: Target highlight on selection",
+   "result": "Not re-scored. Proud Beard targeted on both; both Target windows read Proud Beard and both draw the same off-screen arrow at the upper left, but the target never stood in view of both cameras at a controlled pose, so the selection ring and arrow on a visible target were not paired. Kuluu drew a ring under a visible self-side target in one frame (cap3); the reference had no visible target to compare. Row left october.",
+   "frames": "build/survey-131d-w463/cap3..cap7 (scratch, not committed)"
+  }
+ ]
+}
