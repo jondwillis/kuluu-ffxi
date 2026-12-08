@@ -1,0 +1,23 @@
+{
+ "bead": "kuluu-next-f6s0.83.5",
+ "actor": "survey-131d-w443",
+ "date": "2026-12-08",
+ "identity": {
+  "reference_pin": "4cb22de",
+  "game": "30261102_0",
+  "server": "xi-trial shared, pair svref1111/svnat1111 (Surveyref WHM99/RDM49, Surveynat BLM99/WHM49), Northern San d'Oria"
+ },
+ "stats_check": "Kuluu own stats on this fresh pair are plausible: HP 1287/1287, MP 1055/1058, Attack 66, Defense 247 (BLM99 character). The HP 9999 and Attack 2571 seen on sv5 are not reproducible, so no needs-fix Bead. The sv5 Kuluu character held char_effects 42 and 43 at power 99 (see the w439 fixture note), which most likely explains it. kuluu-next-f6s0.83.5.1 stays valid for MP Cost 0 only if re-observed on a clean fixture.",
+ "fixture_note": "The two characters differ in job (reference WHM99/RDM49, Kuluu BLM99/WHM49) and inventory, so numbers differ and only layout and order were compared.",
+ "matched": [
+  "Equipment at level 99: grid, Attack, Defense, resist rows, gil: 4x4 slot grid, Attack and Defense line, eight resist cells, Current Gil box and item list pane in the same order and placement; equipment help lines (Main Weapon, Head, Select an item.) identical."
+ ],
+ "observed_difference": "Equipment > Storage Options help line: reference 'Display equipment in your second Mog Wardrobe.' and 'in your inventory.'; Kuluu 'in your Mog Wardrobe 2.'. Not scored as a row; record on the Bead.",
+ "not_observed": [
+  "Equipment detail card on item hover, unequip/re-equip body piece, dim items, chat log beside Equipment: the fixture characters hold no equippable body piece for their jobs; the Back slot list was empty on both sides."
+ ],
+ "frames": "build/survey-131d-w443/f/eq_top_pair.png, eq_pick2_pair.png, eq3_all.png (not committed)",
+ "goldens": [
+  "menu-nov-equip-top-w443"
+ ]
+}
