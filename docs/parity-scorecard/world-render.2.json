@@ -4,6 +4,391 @@
    "family": "world-render",
    "bead": "kuluu-next-w7r7",
    "identity": "november",
+   "scenario": "Monster family mant (model 403) (group 159): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same large orange-gold manticore with a red mane and dark ear tufts in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 3.54 s against 2.91 s). No Synmob nameplate is in frame in either client at any capture, so there is no death row. Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family shad (model 421) (group 167): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same large red dragon with dark spots, spined back and bat-like wings in both; at00, btl0, cor0, ded0 start in both with similar lengths (ded0 3.67 s against 3.58 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. No Synmob nameplate is in frame in either client at any capture, so there is no death row. Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family cgia (model 433) (group 173): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same tall red-orange crystalline golem with glowing seams in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 3.96 s against 3.88 s). No Synmob nameplate is in frame in either client at any capture, so there is no death row. Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family cgia (model 434) (group 173): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same tall dark grey stone golem with a purple attack wash on the player (Kuluu reads darker than the reference, inside the tolerance) in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 3.97 s against 3.88 s). No Synmob nameplate is in frame in either client at any capture, so there is no death row. Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bat (model 260) (group 100): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same small dark spindly winged body (small in frame, partly off the top edge) in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 1.57 s against 1.53 s). Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family bat (model 260) (group 100): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Bat falls and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family tige (model 2248) (group 125): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same orange tiger with dark stripes in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 2.29 s against 2.25 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored. Mobs left from the preceding legs (bats) stand at the left edge in both clients and are not the tested mob. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family tige (model 2248) (group 125): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Tiger falls and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family tige (model 2386) (group 125): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same dark grey-black bear-like tiger in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 2.29 s against 2.25 s). Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored. Mobs left from the preceding legs (bats) stand at the left edge in both clients and are not the tested mob. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family tige (model 2386) (group 125): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Tiger falls and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family eys (model 386) (group 154): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same black round body with orange spots at the right edge of frame in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 3.65 s against 3.58 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family eys (model 386) (group 154): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Body falls and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family eys (model 387) (group 154): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same black round body with orange spots at the right edge of frame in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 3.65 s against 3.59 s). Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family eys (model 387) (group 154): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Body falls and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family kotr (model 392) (group 156): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same thin sapling on a bulb with a green sprout in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 3.04 s against 2.99 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family kotr (model 392) (group 156): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Sapling falls and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family usa (model 335) (group 105): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same dark long-eared rabbit-like body with a pale tail in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 1.67 s against 1.66 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family usa (model 335) (group 105): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Body falls and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family usa (model 1937) (group 105): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same orange rabbit-like body with long ears in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 1.67 s against 1.66 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family usa (model 1937) (group 105): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Body falls and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family muka (model 2107) (group 115): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same black and gold scorpion with a raised curled tail and pale pincers in both; at00, at10, btl0, cor0, ded0 start in both with similar lengths (ded0 2.12 s against 2.09 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family muka (model 2107) (group 115): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Body falls and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family muka (model 2243) (group 115): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same black and gold scorpion with a raised curled tail and pale pincers in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 2.11 s against 2.09 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family muka (model 2243) (group 115): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Body falls and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family coka (model 289) (group 116): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same orange-brown spiked lizard-bird body with dark patches; the plate is at the top edge of the frame but readable in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 2.08 s against 2.04 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family coka (model 289) (group 116): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Body falls and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family craw (model 397) (group 157): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same green caterpillar with black rings and orange-tipped spikes in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 3.55 s against 3.48 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family craw (model 397) (group 157): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Body falls and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family beet (model 410) (group 161): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same brown and orange beetle with dark pincers at the right edge of frame; the plate is cut at the edge but readable in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 1.67 s against 1.79 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family beet (model 410) (group 161): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Body falls and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family beet (model 411) (group 161): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same green beetle with cream-streaked wing cases in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 1.67 s against 1.64 s). Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family beet (model 411) (group 161): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Body falls and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family ika (model 528) (group 186): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same pale pink-lilac squid with long tentacles; body and pose placement differ with the mob's own movement in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 4.95 s against 4.89 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. Both clients show the mob beside the player at 0 yalms; its position and pose differ with its own movement and are not scored. The random at clip choice differs between the clients over the few samples and is not scored.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family ika (model 528) (group 186): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w324.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w324 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Squid falls and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
    "scenario": "Monster family hum (model 1442) (group 366): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "evidence": "docs/monster-family-tier5-paired-observations-20261207-survey-131d-w318.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w318 2026-12-07, per-actor clip trace scripts/motion_trace.py, reference camera eye and mob screen position read per leg (cam_pre.json, mob on screen)",
@@ -2603,6 +2988,623 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w9.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w9 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Neither client draws a body for model 260 at 0 yalms in Cirdas Caverns (only the Synmob plate is read near the player), from idle through death. Clips started: btl0, at10, at00, ded0, cor0 in the reference; btl0, at10, at00, at20, ded0, cor0 in Kuluu; ded0 starts within 0.1 s. No body or readable plate at the corpse spot, so there is no death row.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family evil (model 450, group 177): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Animated weapon: no body drawn in the framed view in either client (the mob stands behind the player), at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: btl0, ded5 in the reference; idl0, btl0, ded5, cor5 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9). The reference trace ends the death clip without a corpse clip start; Kuluu logs cor5. The body is small and partly behind the player in both views, so the row rests on the visible fragments and the clip sets.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family evil (model 450, group 177): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 21.7 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 39.8 s after, when the trace stopped at 39.8 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family evil (model 459, group 177): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Animated weapon: no body drawn in the framed view in either client, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: btl0, ded5 in the reference; idl0, btl0, ded5, cor5 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9). The reference trace ends the death clip without a corpse clip start; Kuluu logs cor5. The body is small and partly behind the player in both views, so the row rests on the visible fragments and the clip sets.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family evil (model 459, group 177): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 20.8 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 43.6 s after, when the trace stopped at 43.6 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family buta (model 1357, group 347): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Dark grey horned buffalo-like body with curled horns; at 0 yalms it fills the frame in both clients, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: btl0, at10, at00, ded0, cor0 in the reference; at10, btl0, at00, at20, idl0, ded0, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family buta (model 1357, group 347): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 22.2 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 43.9 s after, when the trace stopped at 43.9 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). At the seventh death capture the reference still draws the body or its dissolve while Kuluu has already removed it (kuluu-next-w7r7.12). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18",
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gob_ (model 497, group 180): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Small goblin standing behind the player; weapon edge and head visible in both clients, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: btl0, at10, ded0, cor0 in the reference; at20, btl0, at10, at00, idl0, ded0, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9). The body is small and partly behind the player in both views, so the row rests on the visible fragments and the clip sets.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gob_ (model 497, group 180): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 21.8 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 43.7 s after, when the trace stopped at 43.7 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gob_ (model 505, group 181): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Small goblin with a pole weapon behind the player; the same edge and head in both clients, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: btl0, at00, at20, at10, ded0, cor0 in the reference; btl0, at20, at10, at00, idl0, ded0, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9). The body is small and partly behind the player in both views, so the row rests on the visible fragments and the clip sets.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family gob_ (model 505, group 181): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 21.0 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 45.4 s after, when the trace stopped at 45.4 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family kaka (model 430, group 172): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Thin pole or spear and a small body edge behind the player in both clients, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: btl0, at20, at10, ded0, cor0 in the reference; at10, btl0, at00, at20, idl0, ded0, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9). The body is small and partly behind the player in both views, so the row rests on the visible fragments and the clip sets.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family kaka (model 430, group 172): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 18.4 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 40.9 s after, when the trace stopped at 40.9 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family mame (model 301, group 23): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Small body, an orange speck beside the player in the reference and a small blue-green body edge in Kuluu, same place and size, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: at00, btl0, at20, ded0, cor0 in the reference; at10, btl0, at00, at20, idl0, ded0, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9). The body is small and partly behind the player in both views, so the row rests on the visible fragments and the clip sets.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family mame (model 301, group 23): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 18.3 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 31.9 s after, when the trace stopped at 31.9 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family skel (model 569, group 188): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Skeleton with a club; the bones lie at the player feet after death in both clients, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: btl0, at10, at20, at00, ded0, cor0 in the reference; at10, btl0, at00, at20, idl0, ded0, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family skel (model 569, group 188): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 22.6 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 44.5 s after, when the trace stopped at 44.5 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). At the seventh death capture the reference still draws the body or its dissolve while Kuluu has already removed it (kuluu-next-w7r7.12). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18",
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family demo (model 698, group 201): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Dark purple winged demon with a scythe (arrives a few seconds into the idle captures in the reference, the same in Kuluu), at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: btl0, at00, at20, at10, ded0, cor0 in the reference; at20, btl0, at10, at00, idl0, ded0, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family demo (model 698, group 201): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 19.5 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 45.5 s after, when the trace stopped at 45.5 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family demo (model 745, group 212): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same purple winged demon with a scythe, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: btl0, at10, at20, at00, ded0, cor0 in the reference; btl0, at10, at00, at20, idl0, ded0, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family demo (model 745, group 212): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 22.9 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 45.8 s after, when the trace stopped at 45.8 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family tonb (model 1177, group 306): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Tonberry with lantern and knife, mostly behind the player; the lantern glints at the corpse spot in both clients, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: btl0, at10, at20, at00, ded0, cor0 in the reference; at00, btl0, at20, at10, ded0, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9). The body is small and partly behind the player in both views, so the row rests on the visible fragments and the clip sets.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family tonb (model 1177, group 306): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 22.1 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 43.8 s after, when the trace stopped at 43.8 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family tonb (model 1239, group 310): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Green tonberry with lantern, mostly behind the player; same corpse glint in both clients, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: at10, btl0, at20, at00, ded0, cor0 in the reference; at10, btl0, at00, at20, ded0, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9). The body is small and partly behind the player in both views, so the row rests on the visible fragments and the clip sets.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family tonb (model 1239, group 310): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 19.4 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 40.9 s after, when the trace stopped at 40.9 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family saha (model 1301, group 332): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Blue sahagin that lies with its spear at the player feet after death in both clients, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: at20, btl0, at00, at10, ded0, cor0 in the reference; at20, btl0, at10, at00, idl0, ded0, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9). The body is small and partly behind the player in both views, so the row rests on the visible fragments and the clip sets.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family saha (model 1301, group 332): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 18.1 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 38.9 s after, when the trace stopped at 38.9 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family kumo (model 1353, group 345): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Grey-beige spider-like crawler with long legs, same legs and pose in both clients, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: btl0, at20, at10, ded0, cor0 in the reference; btl0, at10, at00, at20, idl0, ded0, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family kumo (model 1353, group 345): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 19.3 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 40.2 s after, when the trace stopped at 40.2 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family kiri (model 1365, group 351): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Green hippogryph-like body with a yellow crest, same body and corpse pose in both clients, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: btl0, at00, at20, ded0, cor0 in the reference; at00, btl0, at20, at10, idl0, ded0, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family kiri (model 1365, group 351): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 18.6 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 32.5 s after, when the trace stopped at 32.5 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). At the seventh death capture the reference still draws the body or its dissolve while Kuluu has already removed it (kuluu-next-w7r7.12). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18",
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family baha (model 1074, group 286): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference draws only a small speck at the player feet and no Synmob plate at idle and death; Kuluu draws a giant dark dragon body with claws and wings at the top of the frame from the first idle capture until about the fifth death capture. Same pattern as the other Kuluu-draws-a-body-where-the-reference-draws-a-speck models. Clips started: gh00, gh10 in the reference; idl0, gh00, gh10 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9). Neither client plays a death clip (gh00, gh10 only).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.34"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family baha (model 1307, group 333): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Giant dark Bahamut: claws, wings and spikes across the frame in both clients, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: btl0, at10, at00, idl0 in the reference; at10, btl0, at30, at50, idl0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family baha (model 1307, group 333): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 28.9 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 42.8 s after, when the trace stopped at 42.8 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family ork (model 1011, group 197): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Orc in gold-brown armour, same pose, corpse at the player feet, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: at00, btl0, at10, at20, ded0, cor0 in the reference; at00, btl0, at20, at10, idl0, ded0, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9). The body is small and partly behind the player in both views, so the row rests on the visible fragments and the clip sets.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family ork (model 1011, group 197): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 18.8 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 34.1 s after, when the trace stopped at 34.1 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family trol (model 1680, group 416): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Green plated troll, same body alive, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: btl0 in the reference; btl0, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family trol (model 1680, group 416): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Plated troll: the reference keeps the standing pose and starts no death clip (btl0 only), Kuluu collapses into cor0 (kuluu-next-w7r7.33). The reference drops the actor from the trace 30.5 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 51.1 s after, when the trace stopped at 51.1 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). ",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.33",
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family trol (model 1705, group 417): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Brown stocky body with an axe, same body and corpse pose, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: btl0, at20, at00, at10, ded0, cor0 in the reference; btl0, at00, at20, at10, idl0, ded0, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family trol (model 1705, group 417): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 18.2 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 36.0 s after, when the trace stopped at 36.0 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family imp (model 1726, group 422): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Small imp, only the head and horns show above the player in both clients, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: at10, btl0, at00, at20, ded0, cor0 in the reference; at00, btl0, at20, at10, ded0, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9). The body is small and partly behind the player in both views, so the row rests on the visible fragments and the clip sets.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family imp (model 1726, group 422): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 18.5 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 36.7 s after, when the trace stopped at 36.7 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family blac (model 1799, group 436): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Black cloaked body that lies flat in a dark cloak after death in both clients, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: at00, btl0, at10, de00, cor0 in the reference; at10, btl0, idl0, de00, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9). Kuluu also shows a red-magenta particle burst around the player in one idle frame that the reference frame lacks (unscored: timing not resolved).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family blac (model 1799, group 436): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 18.8 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 35.2 s after, when the trace stopped at 35.2 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family hydr (model 1796, group 435): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Huge grey-green scaled hydra that fills the frame in both clients, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: btl0, at10, at00, ded0, cor0 in the reference; at60, btl0, at10, at30, idl0, ded0, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family hydr (model 1796, group 435): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 18.6 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 31.8 s after, when the trace stopped at 31.8 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). At the seventh death capture the reference still draws the body or its dissolve while Kuluu has already removed it (kuluu-next-w7r7.12). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18",
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family chim (model 1805, group 438): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Dark chimaera with a golden mane and red wings, same body and death pose, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: btl0, at10, btl1, ded0, ded1, cor0, cor1 in the reference; at40, btl1, btl0, at60, at10, idl0, idl1, ded0, ded1, cor0, cor1 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9).",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family chim (model 1805, group 438): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 18.4 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 31.6 s after, when the trace stopped at 31.6 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). At the seventh death capture the reference still draws the body or its dissolve while Kuluu has already removed it (kuluu-next-w7r7.12). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18",
+    "kuluu-next-w7r7.12"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family skul (model 1841, group 451): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Small floating orb light; the same glint in both clients, at 0 yalms in Cirdas Caverns. Body size and camera distance differ a little (Kuluu camera sits closer; presentation). Clips started: at10, btl0, at00, ded0, cor0 in the reference; at00, btl0, at20, at10, idl0, ded0, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9). The body is small and partly behind the player in both views, so the row rests on the visible fragments and the clip sets.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family skul (model 1841, group 451): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 18.3 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 32.1 s after, when the trace stopped at 32.1 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family garg (model 2147, group 491): model, idle, melee and motion clips (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Same gargouille body (dark grey winged gargoyle, lying with its sword after death) in both clients, but Kuluu also draws a large pink, white and blue starburst across the player and body at idle and in the first death captures that the reference does not draw. Clips started: btl0, at10, at20, dd00, cor0 in the reference; btl0, at00, at20, at10, dd00, cor0 in Kuluu. The at clip choice is random and not scored. Kuluu logs a short idl0 start before the death clip that the reference does not (unscored, as in w9).",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.39"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family garg (model 2147, group 491): death reaction, body removal and nameplate (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "The reference drops the actor from the trace 18.2 s after the death clip starts (or after the first sample where no death clip starts); Kuluu still samples the actor 32.1 s after, when the trace stopped at 32.1 s, so the corpse actor and its Synmob plate outlive the reference (kuluu-next-w7r7.18). Absolute offsets carry about 1 s of error.",
+   "reason_class": "needs-fix",
+   "needs": [
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family buta (model 1357, group 347): locomotion, chase run to melee (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Chase from the spawn spot 4 yalms away to melee range with the trace installed before !synmob. Reference start sequence [('wlk0', 0.0), ('wlk0', 0.03), ('run0', 0.07), ('wlk0', 0.37), ('btl0', 0.54), ('at10', 1.85), ('btl0', 5.28), ('at20', 5.97)]; Kuluu [('btl0', 0.0), ('idl0', 0.4), ('run0', 0.47), ('wlk0', 0.79), ('btl0', 0.9), ('at10', 2.8), ('btl0', 6.13), ('at00', 6.78)]. Both play run0 then wlk0 then btl0 and the first at clip within about 1 s of each other. Kuluu starts with btl0 and idl0 for about 0.4 to 0.7 s before run0 (spawn pose; unscored tolerance). Frames show the body approaching and arriving at the player in both clients.",
+   "reason_class": null
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-w7r7",
+   "identity": "november",
+   "scenario": "Monster family ork (model 1011, group 197): locomotion, chase run to melee (synmob stand-in, synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-8d0c-w10.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1 (reference root reference/xi-on-anything), Kuluu copy of target/debug/kuluu sha256 2a13d95b saved profile, survey-8d0c-w10 2026-12-07, per-actor clip trace scripts/motion_trace.py",
+   "reason": "Chase from the spawn spot 4 yalms away to melee range with the trace installed before !synmob. Reference start sequence [('wlk0', 0.0), ('wlk0', 0.03), ('run0', 0.07), ('wlk0', 0.38), ('btl0', 0.55), ('at10', 1.92), ('btl0', 3.3), ('at20', 5.99)]; Kuluu [('cor0', 0.0), ('btl0', 0.33), ('idl0', 0.74), ('run0', 0.81), ('wlk0', 1.16), ('btl0', 1.68), ('at00', 3.15), ('btl0', 4.46)]. Both play run0 then wlk0 then btl0 and the first at clip within about 1 s of each other. Kuluu starts with btl0 and idl0 for about 0.4 to 0.7 s before run0 (spawn pose; unscored tolerance). Frames show the body approaching and arriving at the player in both clients.",
    "reason_class": null
   }
  ]
