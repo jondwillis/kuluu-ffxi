@@ -1528,6 +1528,14 @@ pub enum ResolvedCue {
     /// 0xB6 case 0 rides [`AgentEvent::EventActorModel`]: the model is entity
     /// state the snapshot carries, not staging the renderer plays.
     ActorModel { actor: CutsceneActor, model: u16 },
+    /// 0xB6 cases 0x0B/0x16 and 0x0F/0x17 ride [`AgentEvent::EventActorLook`]
+    /// and [`AgentEvent::EventActorScale`]: the session holds them as entity
+    /// state for the snapshot.
+    ActorLook {
+        actor: CutsceneActor,
+        look: ffxi_proto::decode::LookData,
+    },
+    ActorScale { actor: CutsceneActor, percent: u16 },
     /// 0x5D rides the existing [`AgentEvent::MusicVolumeChanged`] instead of
     /// the cue stream.
     MusicVolume { volume: u8, fade_frames: u16 },
@@ -1670,9 +1678,20 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             duration_frames,
         },
         EventCue::CameraLock { lock } => CutsceneCue::CameraLock { lock },
+        EventCue::CameraOffset {
+            x_milli,
+            y_milli,
+            z_milli,
+        } => CutsceneCue::CameraOffset {
+            x_milli,
+            y_milli,
+            z_milli,
+        },
         EventCue::LocalMode { mode } => CutsceneCue::LocalMode { mode },
         EventCue::PlayerControl { locked } => CutsceneCue::PlayerControl { locked },
         EventCue::HudHide { hide } => CutsceneCue::HudHide { hide },
+        EventCue::SceneMapLoad { map } => CutsceneCue::SceneMapLoad { map },
+        EventCue::SceneMapRestore => CutsceneCue::SceneMapRestore,
         EventCue::ClockHold {
             stop,
             hour,
@@ -1752,6 +1771,37 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             return ResolvedCue::ActorModel {
                 actor: actor(target),
                 model,
+            }
+        }
+        EventCue::ActorLook {
+            actor: target,
+            race,
+            face,
+            equipment: [head, body, hands, legs, feet, main, sub, ranged],
+        } => {
+            return ResolvedCue::ActorLook {
+                actor: actor(target),
+                look: ffxi_proto::decode::LookData::Equipped {
+                    face,
+                    race,
+                    head,
+                    body,
+                    hands,
+                    legs,
+                    feet,
+                    main,
+                    sub,
+                    ranged,
+                },
+            }
+        }
+        EventCue::ActorScale {
+            actor: target,
+            percent,
+        } => {
+            return ResolvedCue::ActorScale {
+                actor: actor(target),
+                percent,
             }
         }
         EventCue::MusicVolume {
@@ -1968,6 +2018,12 @@ impl CutsceneScope {
             }
             // Only an NPC's model word is observed; the local player's look has its own opcode.
             ResolvedCue::ActorModel { .. } => {}
+            ResolvedCue::ActorLook { actor, look } => {
+                let _ = event_tx.send(AgentEvent::EventActorLook { actor, look });
+            }
+            ResolvedCue::ActorScale { actor, percent } => {
+                let _ = event_tx.send(AgentEvent::EventActorScale { actor, percent });
+            }
             ResolvedCue::MusicVolume {
                 volume,
                 fade_frames,

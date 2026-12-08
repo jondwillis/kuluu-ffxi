@@ -13,7 +13,13 @@ pub const CHAT_HISTORY_CAP: usize = 256;
 
 /// Single render key for zone-keyed DAT resources: inside the Mog House LSB
 /// keeps `zone_id` as the surrounding city, so `zone_id` edges miss the swap.
+///
+/// A running event's scene map (opcode 0x34) overrides both: the reference
+/// draws the zone-300 model alone for the Ancestry Moogle scene.
 pub fn effective_zone_file_id(snap: &SceneSnapshot) -> Option<u32> {
+    if let Some(zone) = snap.event_scene_zone {
+        return Some(ffxi_dat::zone_dat::zone_model_dat_file_id(zone));
+    }
     ffxi_dat::zone_dat::effective_zone_dat_file_id(snap.zone_id, snap.myroom.map(|m| m.model))
 }
 
@@ -490,6 +496,7 @@ pub fn ingest_system<
         state.dirty = true;
         table.apply_snapshot(&state.snapshot);
         table.set_self_id(state.snapshot.self_char_id.filter(|&c| c != 0));
+        table.set_event_scene(state.snapshot.event_scene_zone.is_some());
     }
 
     for delta in source.drain_deltas() {
@@ -958,6 +965,19 @@ mod tests {
             }),
             "None delta must not clear myroom"
         );
+    }
+
+    #[test]
+    fn event_scene_zone_overrides_zone_and_restores() {
+        let mut snap = SceneSnapshot {
+            zone_id: Some(236),
+            ..Default::default()
+        };
+        let town = effective_zone_file_id(&snap);
+        snap.event_scene_zone = Some(300);
+        assert_eq!(effective_zone_file_id(&snap), Some(83935));
+        snap.event_scene_zone = None;
+        assert_eq!(effective_zone_file_id(&snap), town);
     }
 
     #[test]

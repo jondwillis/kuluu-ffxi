@@ -382,10 +382,12 @@ pub enum EventCue {
     /// though its effects still play
     /// (docs/event-mog-house-first-talk-observations.json).
     ActorModelHidden { target: ActorLookup, hidden: bool },
-    /// 0x6C TRANSPAR: fade the target's alpha to `end_alpha` (a 0..=255 byte,
-    /// the work(5) operand) over `duration_frames` frames (the work(7)
-    /// operand, 0 read as 1), parking the script for that fade
-    /// (research/XiEvents/OpCodes/0x006C.md).
+    /// 0x6C TRANSPAR: fade the target's alpha to `end_alpha` (the work(5)
+    /// operand) over `duration_frames` frames (the work(7) operand, 0 read as
+    /// 1). The script runs on during the fade. 128 is the normal, opaque
+    /// value: the Ancestry Moogle display rows write 128 for "Display edits"
+    /// and 48 for "Display translucently"
+    /// (docs/ancestry-moogle-event832-operand-trace-survey-131d-w259-20261206.md).
     Transpar {
         actor: ActorLookup,
         end_alpha: i32,
@@ -395,6 +397,11 @@ pub enum EventCue {
     /// player, or give it back (research/XiEvents/OpCodes/0x0046.md). Retail's
     /// restore reads saved global camera state, so the cue carries none.
     CameraLock { lock: bool },
+    /// 0x46 case 3: the free camera's offset from the player, the three work
+    /// operands in thousandths of a yalm. The Ancestry Moogle camera row
+    /// releases the camera and then writes (4000, -1200, 0)
+    /// (docs/ancestry-moogle-event832-operand-trace-survey-131d-w259-20261206.md).
+    CameraOffset { x_milli: i32, y_milli: i32, z_milli: i32 },
     /// The decoded 0x38 mode word; visibility policy is unresolved.
     LocalMode { mode: u16 },
     /// 0x20: write retail's `CliEventUcFlag`; while it holds, the player's
@@ -404,6 +411,13 @@ pub enum EventCue {
     /// 0x67/0x68 HIDE_HUD/SHOW_HUD: hide or show the entire HUD UI for the
     /// rest of the cutscene (research/XiEvents/OpCodes/0x0067.md, 0x0068.md).
     HudHide { hide: bool },
+    /// 0x34 map load: show the event's own scene map in place of the zone
+    /// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
+    /// `map` is the script operand; the reference loads the zone-300 model for
+    /// operand 744 and uses the operand only as an area parameter set.
+    SceneMapLoad { map: u16 },
+    /// 0x35 map load keeping state: reload the zone map the event replaced.
+    SceneMapRestore,
     /// 0x77/0x78/0xA9/0xC9 game-clock holds: hold the clock at Vana'diel hour
     /// `hour`, minute `minute`, on Vana day `day_from_epoch` from the calendar
     /// epoch when set (else the current day), or release it back to server
@@ -496,6 +510,22 @@ pub enum EventCue {
     /// event actor the server published with a placeholder model gets its real
     /// one this way. Pilgrim Moogle (Rabao, event 2001) goes from 52 to 82.
     ActorModel { actor: ActorLookup, model: u16 },
+    /// 0xB6 cases 0x0B and 0x16: give the actor a whole PC look. `face` is the
+    /// face word, face * 2 + hair. `equipment` is head, body, hands, legs,
+    /// feet, main, sub and ranged. Case 0x16 sets the local player's look and
+    /// case 0x0B the event actor's, which has no ranged word. The Ancestry
+    /// Moogle preview writes armour words 8 and weapon words 0
+    /// (docs/ancestry-moogle-event832-operand-trace-survey-131d-w259-20261206.md).
+    ActorLook {
+        actor: ActorLookup,
+        race: u8,
+        face: u8,
+        equipment: [u16; 8],
+    },
+    /// 0xB6 cases 0x0F and 0x17: draw the actor at `percent` / 100 of its model
+    /// size, in place of the size its look selects. Case 0x17 scales the local
+    /// player and case 0x0F the event actor.
+    ActorScale { actor: ActorLookup, percent: u16 },
     /// The tutorial opener requests a signed submap. The zone-only opener leaves it unspecified.
     MapOpen {
         map_id: i32,
@@ -643,6 +673,21 @@ impl EventCue {
             Self::ActorModel { actor, model } => Self::ActorModel {
                 actor: resolve(actor),
                 model,
+            },
+            Self::ActorLook {
+                actor,
+                race,
+                face,
+                equipment,
+            } => Self::ActorLook {
+                actor: resolve(actor),
+                race,
+                face,
+                equipment,
+            },
+            Self::ActorScale { actor, percent } => Self::ActorScale {
+                actor: resolve(actor),
+                percent,
             },
             other => other,
         }
