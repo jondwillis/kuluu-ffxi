@@ -22,10 +22,10 @@
  "totals": {
   "candidates": 1836,
   "by_disposition": {
-   "alias": 323,
+   "alias": 345,
    "excluded": 301,
-   "gap": 73,
-   "observed": 884,
+   "gap": 28,
+   "observed": 907,
    "shared-mechanism": 255
   }
  },
@@ -5510,28 +5510,40 @@
     {
      "id": "menu-data.ballista",
      "label": "Ballista actions for Petra, Rook, movement, return and participant search.",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "instances: Ballista: Rook proximity chat lines",
-       "owner_bead": "kuluu-next-f6s0.27.2.2",
-       "split_from": "instances: Ballista: Scout, Sprint and Rook location with and without a Petra (survey-485f-h87 2026-12-02 split)"
+       "kind": "scorecard_row",
+       "ref": "instances: Ballista: s2c 0x0E6 mode 3 Rook proximity chat lines (Rook and no-Rook)",
+       "status": "missing"
       },
       {
-       "kind": "census_gap",
-       "ref": "instances: Ballista: Scout location with and without a Petra",
-       "owner_bead": "kuluu-next-f6s0.27.2.2",
-       "split_from": "instances: Ballista: Scout, Sprint and Rook location with and without a Petra (survey-485f-h87 2026-12-02 split)"
+       "kind": "scorecard_row",
+       "ref": "instances: Ballista: Scout Rook and no-Rook lines with PetraCount 3, PetraCount 0 and allegiance 0 (synthetic provider, not LSB-produced behaviour)",
+       "status": "missing"
       },
       {
-       "kind": "census_gap",
-       "ref": "instances: Ballista: Sprint location with and without a Petra",
-       "owner_bead": "kuluu-next-f6s0.27.2.2",
-       "split_from": "instances: Ballista: Scout, Sprint and Rook location with and without a Petra (survey-485f-h87 2026-12-02 split)"
+       "kind": "scorecard_row",
+       "ref": "chat: Conflict: <petra> chat token with PetraCount 0 and under allegiance 0 (synthetic provider, not LSB-produced behaviour)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "instances: Ballista: /scout under allegiance 0 prints message 123 'You can only perform that action when participating in Conflict.' (synthetic provider, not LSB-produced behaviour)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "instances: Ballista: /sprint under allegiance 0 prints message 123 'You can only perform that action when participating in Conflict.' (synthetic provider, not LSB-produced behaviour)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "instances: /sprint and /scout at allegiance 3 send c2s 0x01A actions 0x16 and 0x17 regardless of Petra count (synthetic provider, not LSB-produced behaviour)",
+       "status": "missing"
       }
      ],
-     "evidence": "Ballista actions (help 596 \"Search the area at your feet for a Petra.\"). No scorecard row; the linked census gap owns it.",
+     "evidence": "Ballista actions (help 596 \"Search the area at your feet for a Petra.\"). No scorecard row; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "positions": {
       "help": 6,
       "labels": 0
@@ -5892,15 +5904,40 @@
     {
      "id": "menu-data.monstrosity",
      "label": "Monstrosity species, naming, faculties, instincts, actions and encounter partici",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "content: Monstrosity: species change, instincts and Pankration participation",
-       "owner_bead": "kuluu-next-fk50.4"
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: monster form, nameplate and party name in the Feretory",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl greeting and zero-jetton shop categories",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Capture image with an equipped Soultrapper",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl two-jetton item list and selected-item card",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: buy a Soultrapper for two jettons with inventory space",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: species change and instinct equip in the Customization menu",
+       "status": "different"
       }
      ],
-     "evidence": "Monstrosity menus. No scorecard row; the linked census gap owns it.",
+     "evidence": "Monstrosity menus. No scorecard row; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "positions": {
       "help": 15,
       "labels": 0
@@ -6063,15 +6100,40 @@
     {
      "id": "menu-data.assist",
      "label": "Assist chat warnings, mute/unmute, endorsement and authority refusal.",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "chat: Assist channel (/assistj, /assiste) delivery and Assist chat warnings",
-       "owner_bead": "kuluu-next-1yjl.35"
+       "kind": "scorecard_row",
+       "ref": "chat: Assist channel: a received /assistj line shows in the assist colour with the sender's (J) tag",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "chat: Assist channel: Kuluu sends /assistj and /assiste text to eligible players",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "chat: Assist line menu (full-screen log, Enter on a line): Warn Player, Thumbs Up and Mute Player enable only for a mentor with the flag on and, for Warn and Thumbs Up, a line that carries a rank icon",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "chat: Assist line menu Warn Player: confirm 'Issue a warning?' then issuer sees 'You have given a warning to <name>'s message.' and the sender sees 'Someone has issued you a warning for your message.'",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "chat: Assist line menu Thumbs Up: confirm 'Give a thumbs up?' then issuer sees 'You have given a thumbs up to <name>'s message.' and the sender sees 'You have received a thumbs up for your message.'",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "chat: Assist line menu repeat Warn or Thumbs Up the same day prints 'You have reached the maximum number of warnings/thumbs up that can be issued.' (mode 123)",
+       "status": "missing"
       }
      ],
-     "evidence": "Assist channel warnings and mute help. No scorecard row; the linked census gap owns it.",
+     "evidence": "Assist channel warnings and mute help. No scorecard row; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "positions": {
       "help": 10,
       "labels": 0
@@ -9005,8 +9067,7 @@
    "counts_by_disposition": {
     "alias": 27,
     "excluded": 8,
-    "gap": 3,
-    "observed": 63,
+    "observed": 66,
     "shared-mechanism": 6
    },
    "candidate_count": 107
@@ -10037,16 +10098,35 @@
     {
      "id": "layout.hnwarnin",
      "label": "hnwarnin",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
-       "owner_bead": "kuluu-next-f6s0.32.1",
-       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "kind": "scorecard_row",
+       "ref": "lobby: PlayOnline handle screens (hnhead, naming, Yes/No, Cancel) do not open for registered, unlinked or empty POL-stub fixtures",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character with no PlayOnline content record is refused at entry with POL-0001",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after login Yes shows the hnbackwi backdrop behind the network wait text, then fades out before the world",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after Create Character Register Yes and OK shows the title backdrop with progress bar, then the world",
+       "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
+     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10058,16 +10138,35 @@
     {
      "id": "layout.hn3exist",
      "label": "hn3exist",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
-       "owner_bead": "kuluu-next-f6s0.32.1",
-       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "kind": "scorecard_row",
+       "ref": "lobby: PlayOnline handle screens (hnhead, naming, Yes/No, Cancel) do not open for registered, unlinked or empty POL-stub fixtures",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character with no PlayOnline content record is refused at entry with POL-0001",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after login Yes shows the hnbackwi backdrop behind the network wait text, then fades out before the world",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after Create Character Register Yes and OK shows the title backdrop with progress bar, then the world",
+       "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
+     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10079,16 +10178,35 @@
     {
      "id": "layout.hn3blank",
      "label": "hn3blank",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
-       "owner_bead": "kuluu-next-f6s0.32.1",
-       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "kind": "scorecard_row",
+       "ref": "lobby: PlayOnline handle screens (hnhead, naming, Yes/No, Cancel) do not open for registered, unlinked or empty POL-stub fixtures",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character with no PlayOnline content record is refused at entry with POL-0001",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after login Yes shows the hnbackwi backdrop behind the network wait text, then fades out before the world",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after Create Character Register Yes and OK shows the title backdrop with progress bar, then the world",
+       "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
+     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10100,16 +10218,35 @@
     {
      "id": "layout.hn2blank",
      "label": "hn2blank",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
-       "owner_bead": "kuluu-next-f6s0.32.1",
-       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "kind": "scorecard_row",
+       "ref": "lobby: PlayOnline handle screens (hnhead, naming, Yes/No, Cancel) do not open for registered, unlinked or empty POL-stub fixtures",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character with no PlayOnline content record is refused at entry with POL-0001",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after login Yes shows the hnbackwi backdrop behind the network wait text, then fades out before the world",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after Create Character Register Yes and OK shows the title backdrop with progress bar, then the world",
+       "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
+     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10121,16 +10258,35 @@
     {
      "id": "layout.hn2exist",
      "label": "hn2exist",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
-       "owner_bead": "kuluu-next-f6s0.32.1",
-       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "kind": "scorecard_row",
+       "ref": "lobby: PlayOnline handle screens (hnhead, naming, Yes/No, Cancel) do not open for registered, unlinked or empty POL-stub fixtures",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character with no PlayOnline content record is refused at entry with POL-0001",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after login Yes shows the hnbackwi backdrop behind the network wait text, then fades out before the world",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after Create Character Register Yes and OK shows the title backdrop with progress bar, then the world",
+       "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
+     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10142,16 +10298,35 @@
     {
      "id": "layout.hn1exist",
      "label": "hn1exist",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
-       "owner_bead": "kuluu-next-f6s0.32.1",
-       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "kind": "scorecard_row",
+       "ref": "lobby: PlayOnline handle screens (hnhead, naming, Yes/No, Cancel) do not open for registered, unlinked or empty POL-stub fixtures",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character with no PlayOnline content record is refused at entry with POL-0001",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after login Yes shows the hnbackwi backdrop behind the network wait text, then fades out before the world",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after Create Character Register Yes and OK shows the title backdrop with progress bar, then the world",
+       "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
+     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10163,16 +10338,35 @@
     {
      "id": "layout.hn1blank",
      "label": "hn1blank",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
-       "owner_bead": "kuluu-next-f6s0.32.1",
-       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "kind": "scorecard_row",
+       "ref": "lobby: PlayOnline handle screens (hnhead, naming, Yes/No, Cancel) do not open for registered, unlinked or empty POL-stub fixtures",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character with no PlayOnline content record is refused at entry with POL-0001",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after login Yes shows the hnbackwi backdrop behind the network wait text, then fades out before the world",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after Create Character Register Yes and OK shows the title backdrop with progress bar, then the world",
+       "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
+     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10184,16 +10378,35 @@
     {
      "id": "layout.hnhead",
      "label": "hnhead",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
-       "owner_bead": "kuluu-next-f6s0.32.1",
-       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "kind": "scorecard_row",
+       "ref": "lobby: PlayOnline handle screens (hnhead, naming, Yes/No, Cancel) do not open for registered, unlinked or empty POL-stub fixtures",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character with no PlayOnline content record is refused at entry with POL-0001",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after login Yes shows the hnbackwi backdrop behind the network wait text, then fades out before the world",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after Create Character Register Yes and OK shows the title backdrop with progress bar, then the world",
+       "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
+     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10205,16 +10418,35 @@
     {
      "id": "layout.hnyesno",
      "label": "hnyesno",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
-       "owner_bead": "kuluu-next-f6s0.32.1",
-       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "kind": "scorecard_row",
+       "ref": "lobby: PlayOnline handle screens (hnhead, naming, Yes/No, Cancel) do not open for registered, unlinked or empty POL-stub fixtures",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character with no PlayOnline content record is refused at entry with POL-0001",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after login Yes shows the hnbackwi backdrop behind the network wait text, then fades out before the world",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after Create Character Register Yes and OK shows the title backdrop with progress bar, then the world",
+       "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
+     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10226,16 +10458,35 @@
     {
      "id": "layout.hncansel",
      "label": "hncansel",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
-       "owner_bead": "kuluu-next-f6s0.32.1",
-       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "kind": "scorecard_row",
+       "ref": "lobby: PlayOnline handle screens (hnhead, naming, Yes/No, Cancel) do not open for registered, unlinked or empty POL-stub fixtures",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character with no PlayOnline content record is refused at entry with POL-0001",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after login Yes shows the hnbackwi backdrop behind the network wait text, then fades out before the world",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after Create Character Register Yes and OK shows the title backdrop with progress bar, then the world",
+       "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
+     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10247,16 +10498,35 @@
     {
      "id": "layout.hnnaming",
      "label": "hnnaming",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
-       "owner_bead": "kuluu-next-f6s0.32.1",
-       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "kind": "scorecard_row",
+       "ref": "lobby: PlayOnline handle screens (hnhead, naming, Yes/No, Cancel) do not open for registered, unlinked or empty POL-stub fixtures",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character with no PlayOnline content record is refused at entry with POL-0001",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after login Yes shows the hnbackwi backdrop behind the network wait text, then fades out before the world",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after Create Character Register Yes and OK shows the title backdrop with progress bar, then the world",
+       "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
+     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10576,16 +10846,35 @@
     {
      "id": "layout.hnbackwi",
      "label": "hnbackwi",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
-       "owner_bead": "kuluu-next-f6s0.32.1",
-       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "kind": "scorecard_row",
+       "ref": "lobby: PlayOnline handle screens (hnhead, naming, Yes/No, Cancel) do not open for registered, unlinked or empty POL-stub fixtures",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character on a handle slot of a three-slots-blanks POL table opens no handle screen",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: a character with no PlayOnline content record is refused at entry with POL-0001",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after login Yes shows the hnbackwi backdrop behind the network wait text, then fades out before the world",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "lobby: world entry after Create Character Register Yes and OK shows the title backdrop with progress bar, then the world",
+       "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). hnbackwi itself is the world-entry backdrop (record identical to ptcbgwin), opened by 10241200 after the login Yes and Create Character, so it is reachable on the LSB trial; the other hn* windows are only closed there (survey-67d9-w24 static pass, docs/pol-stub-handle-research-20261202.md). (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
+     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). hnbackwi itself is the world-entry backdrop (record identical to ptcbgwin), opened by 10241200 after the login Yes and Create Character, so it is reachable on the LSB trial; the other hn* windows are only closed there (survey-67d9-w24 static pass, docs/pol-stub-handle-research-20261202.md). (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -17308,9 +17597,15 @@
        "kind": "census_gap",
        "ref": "activities: National Chocobo Races: registration, Official Race and Private Race",
        "owner_bead": "kuluu-next-f6s0.27.8"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "activities: National Chocobo Races: Official and Private Race registration result and race start",
+       "owner_bead": "kuluu-next-f6s0.27.8",
+       "retail_only": true
       }
      ],
-     "evidence": "Chocobo racing windows (chocobor/racecard sit with statpup/pupsibor in the DLL). No scorecard row covers this feature; the linked census gap owns it.",
+     "evidence": "Chocobo racing windows (chocobor/racecard sit with statpup/pupsibor in the DLL). No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the branch that stays open is the linked retail-only gap, so the candidate stays a gap (no provider or retail capture for race or attack flow).",
      "category": "travel-regions-and-activities",
      "binding": [
       "dll-literal"
@@ -17455,9 +17750,15 @@
        "kind": "census_gap",
        "ref": "activities: National Chocobo Races: registration, Official Race and Private Race",
        "owner_bead": "kuluu-next-f6s0.27.8"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "activities: National Chocobo Races: Official and Private Race registration result and race start",
+       "owner_bead": "kuluu-next-f6s0.27.8",
+       "retail_only": true
       }
      ],
-     "evidence": "Chocobo racing windows (chocobor/racecard sit with statpup/pupsibor in the DLL). No scorecard row covers this feature; the linked census gap owns it.",
+     "evidence": "Chocobo racing windows (chocobor/racecard sit with statpup/pupsibor in the DLL). No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the branch that stays open is the linked retail-only gap, so the candidate stays a gap (no provider or retail capture for race or attack flow).",
      "category": "travel-regions-and-activities",
      "binding": [
       "dll-literal"
@@ -17754,15 +18055,40 @@
     {
      "id": "layout.mp_pmode",
      "label": "mp_pmode",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "content: Monstrosity: species change, instincts and Pankration participation",
-       "owner_bead": "kuluu-next-fk50.4"
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: monster form, nameplate and party name in the Feretory",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl greeting and zero-jetton shop categories",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Capture image with an equipped Soultrapper",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl two-jetton item list and selected-item card",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: buy a Soultrapper for two jettons with inventory space",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: species change and instinct equip in the Customization menu",
+       "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it.",
+     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
       "dll-literal"
@@ -17772,15 +18098,40 @@
     {
      "id": "layout.mp_dead",
      "label": "mp_dead",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "content: Monstrosity: species change, instincts and Pankration participation",
-       "owner_bead": "kuluu-next-fk50.4"
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: monster form, nameplate and party name in the Feretory",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl greeting and zero-jetton shop categories",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Capture image with an equipped Soultrapper",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl two-jetton item list and selected-item card",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: buy a Soultrapper for two jettons with inventory space",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: species change and instinct equip in the Customization menu",
+       "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it.",
+     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
       "dll-literal"
@@ -17790,15 +18141,40 @@
     {
      "id": "layout.mp_mncst",
      "label": "mp_mncst",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "content: Monstrosity: species change, instincts and Pankration participation",
-       "owner_bead": "kuluu-next-fk50.4"
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: monster form, nameplate and party name in the Feretory",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl greeting and zero-jetton shop categories",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Capture image with an equipped Soultrapper",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl two-jetton item list and selected-item card",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: buy a Soultrapper for two jettons with inventory space",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: species change and instinct equip in the Customization menu",
+       "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it.",
+     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
       "dll-literal"
@@ -17808,15 +18184,40 @@
     {
      "id": "layout.mp_invnt",
      "label": "mp_invnt",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "content: Monstrosity: species change, instincts and Pankration participation",
-       "owner_bead": "kuluu-next-fk50.4"
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: monster form, nameplate and party name in the Feretory",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl greeting and zero-jetton shop categories",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Capture image with an equipped Soultrapper",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl two-jetton item list and selected-item card",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: buy a Soultrapper for two jettons with inventory space",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: species change and instinct equip in the Customization menu",
+       "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it.",
+     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
       "dll-literal"
@@ -17826,15 +18227,40 @@
     {
      "id": "layout.mp_mnnm",
      "label": "mp_mnnm",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "content: Monstrosity: species change, instincts and Pankration participation",
-       "owner_bead": "kuluu-next-fk50.4"
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: monster form, nameplate and party name in the Feretory",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl greeting and zero-jetton shop categories",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Capture image with an equipped Soultrapper",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl two-jetton item list and selected-item card",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: buy a Soultrapper for two jettons with inventory space",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: species change and instinct equip in the Customization menu",
+       "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it.",
+     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
       "dll-literal"
@@ -17844,15 +18270,40 @@
     {
      "id": "layout.mp_cstm",
      "label": "mp_cstm",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "content: Monstrosity: species change, instincts and Pankration participation",
-       "owner_bead": "kuluu-next-fk50.4"
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: monster form, nameplate and party name in the Feretory",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl greeting and zero-jetton shop categories",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Capture image with an equipped Soultrapper",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl two-jetton item list and selected-item card",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: buy a Soultrapper for two jettons with inventory space",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: species change and instinct equip in the Customization menu",
+       "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it.",
+     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
       "dll-literal"
@@ -17886,15 +18337,40 @@
     {
      "id": "layout.mp_mntp2",
      "label": "mp_mntp2",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "content: Monstrosity: species change, instincts and Pankration participation",
-       "owner_bead": "kuluu-next-fk50.4"
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: monster form, nameplate and party name in the Feretory",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl greeting and zero-jetton shop categories",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Capture image with an equipped Soultrapper",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl two-jetton item list and selected-item card",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: buy a Soultrapper for two jettons with inventory space",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: species change and instinct equip in the Customization menu",
+       "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it.",
+     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
       "dll-literal"
@@ -17916,15 +18392,40 @@
     {
      "id": "layout.mp_stat",
      "label": "mp_stat",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "content: Monstrosity: species change, instincts and Pankration participation",
-       "owner_bead": "kuluu-next-fk50.4"
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: monster form, nameplate and party name in the Feretory",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl greeting and zero-jetton shop categories",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Capture image with an equipped Soultrapper",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl two-jetton item list and selected-item card",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: buy a Soultrapper for two jettons with inventory space",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: species change and instinct equip in the Customization menu",
+       "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it.",
+     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
       "dll-literal"
@@ -17994,15 +18495,40 @@
     {
      "id": "layout.mp_mnabi",
      "label": "mp_mnabi",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "content: Monstrosity: species change, instincts and Pankration participation",
-       "owner_bead": "kuluu-next-fk50.4"
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: monster form, nameplate and party name in the Feretory",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl greeting and zero-jetton shop categories",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Capture image with an equipped Soultrapper",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl two-jetton item list and selected-item card",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: buy a Soultrapper for two jettons with inventory space",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: species change and instinct equip in the Customization menu",
+       "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it.",
+     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
       "dll-literal"
@@ -18012,15 +18538,40 @@
     {
      "id": "layout.mp_abisc",
      "label": "mp_abisc",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "content: Monstrosity: species change, instincts and Pankration participation",
-       "owner_bead": "kuluu-next-fk50.4"
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: monster form, nameplate and party name in the Feretory",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl greeting and zero-jetton shop categories",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Capture image with an equipped Soultrapper",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl two-jetton item list and selected-item card",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: buy a Soultrapper for two jettons with inventory space",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: species change and instinct equip in the Customization menu",
+       "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it.",
+     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
       "dll-literal"
@@ -18140,15 +18691,40 @@
     {
      "id": "layout.mp_kncst",
      "label": "mp_kncst",
-     "disposition": "gap",
+     "disposition": "alias",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "content: Monstrosity: species change, instincts and Pankration participation",
-       "owner_bead": "kuluu-next-fk50.4"
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: monster form, nameplate and party name in the Feretory",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl greeting and zero-jetton shop categories",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Capture image with an equipped Soultrapper",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl two-jetton item list and selected-item card",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: buy a Soultrapper for two jettons with inventory space",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: species change and instinct equip in the Customization menu",
+       "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it.",
+     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
       "dll-literal"
@@ -20549,10 +21125,10 @@
     }
    ],
    "counts_by_disposition": {
-    "alias": 253,
+    "alias": 275,
     "excluded": 109,
-    "gap": 25,
-    "observed": 106,
+    "gap": 2,
+    "observed": 107,
     "shared-mechanism": 9
    },
    "candidate_count": 502
@@ -21894,15 +22470,40 @@
     {
      "id": "message.assist-moderation",
      "label": "Mentor-only chat, timed access removal, vote limits and mute-list membership fee",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "chat: Assist channel (/assistj, /assiste) delivery and Assist chat warnings",
-       "owner_bead": "kuluu-next-1yjl.35"
+       "kind": "scorecard_row",
+       "ref": "chat: Assist channel: a received /assistj line shows in the assist colour with the sender's (J) tag",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "chat: Assist channel: Kuluu sends /assistj and /assiste text to eligible players",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "chat: Assist line menu (full-screen log, Enter on a line): Warn Player, Thumbs Up and Mute Player enable only for a mentor with the flag on and, for Warn and Thumbs Up, a line that carries a rank icon",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "chat: Assist line menu Warn Player: confirm 'Issue a warning?' then issuer sees 'You have given a warning to <name>'s message.' and the sender sees 'Someone has issued you a warning for your message.'",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "chat: Assist line menu Thumbs Up: confirm 'Give a thumbs up?' then issuer sees 'You have given a thumbs up to <name>'s message.' and the sender sees 'You have received a thumbs up for your message.'",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "chat: Assist line menu repeat Warn or Thumbs Up the same day prints 'You have reached the maximum number of warnings/thumbs up that can be issued.' (mode 123)",
+       "status": "missing"
       }
      ],
-     "evidence": "No scorecard row exercises this family; the linked census gap owns its trigger. Candidate: Mentor-only chat, timed access removal, vote limits and mute-list membership feedback.",
+     "evidence": "No scorecard row exercises this family; the linked census gap owns its trigger. Candidate: Mentor-only chat, timed access removal, vote limits and mute-list membership feedback. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "positions": {
       "errors": 1,
       "system": 12
@@ -22493,8 +23094,7 @@
    "counts_by_disposition": {
     "alias": 4,
     "excluded": 16,
-    "gap": 1,
-    "observed": 23,
+    "observed": 24,
     "shared-mechanism": 12
    },
    "candidate_count": 56
@@ -24079,9 +24679,15 @@
        "kind": "census_gap",
        "ref": "content: Besieged: attack announcements, Imperial Standing, morale gauge and battle HUD",
        "owner_bead": "kuluu-next-f6s0.27"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "content: Besieged: morale gauge and battle HUD during an attack",
+       "owner_bead": "kuluu-next-f6s0.27.60",
+       "retail_only": true
       }
      ],
-     "evidence": "No scorecard row exercises this family; the linked census gap owns its trigger. Probe: Use a named qualified instance and contrast warning, extension and expiry. Trace each other activity to its own caller.",
+     "evidence": "No scorecard row exercises this family; the linked census gap owns its trigger. Probe: Use a named qualified instance and contrast warning, extension and expiry. Trace each other activity to its own caller. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the branch that stays open is the linked retail-only gap, so the candidate stays a gap (no provider or retail capture for race or attack flow).",
      "positions": 14,
      "indices": [
       [
@@ -24158,15 +24764,40 @@
     {
      "id": "battle-message.monstrosity",
      "label": "Possession species, instinct unlock and return countdown candidates.",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "content: Monstrosity: species change, instincts and Pankration participation",
-       "owner_bead": "kuluu-next-fk50.4"
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: monster form, nameplate and party name in the Feretory",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl greeting and zero-jetton shop categories",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Capture image with an equipped Soultrapper",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: Zandjarl two-jetton item list and selected-item card",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Pankration: buy a Soultrapper for two jettons with inventory space",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "content: Monstrosity: species change and instinct equip in the Customization menu",
+       "status": "different"
       }
      ],
-     "evidence": "No scorecard row exercises this family; the linked census gap owns its trigger. Probe: Observe an eligible Monstrosity character and a normal player at the relevant entry point.",
+     "evidence": "No scorecard row exercises this family; the linked census gap owns its trigger. Probe: Observe an eligible Monstrosity character and a normal player at the relevant entry point. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "positions": 6,
      "indices": [
       [
@@ -24981,8 +25612,8 @@
    "counts_by_disposition": {
     "alias": 2,
     "excluded": 26,
-    "gap": 2,
-    "observed": 27,
+    "gap": 1,
+    "observed": 28,
     "shared-mechanism": 23
    },
    "candidate_count": 80
@@ -25134,20 +25765,35 @@
     {
      "id": "native.ViewerCorePlugin.moon_material::MoonMaterialPlugin",
      "label": "moon_material::MoonMaterialPlugin",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "hud: Moon phase on the HUD (no icon in either)",
+       "ref": "world-render: Night sky: waxing crescent and quarter moon shape, tint and position (Selbina dock, west, 03:00, 7-day steps)",
        "status": "matched"
       },
       {
-       "kind": "census_gap",
-       "ref": "world-render: Moon phase and moon size in the night sky",
-       "owner_bead": "kuluu-next-f6s0.39.4"
+       "kind": "scorecard_row",
+       "ref": "world-render: Night sky: moon at the full step differs in tint and elevation (Selbina dock, west, 03:00, N=8)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Night sky: moon phase shape, lit side and tint at 7-day steps N=1,3,5,7,9,10,11 (Selbina dock, west, 03:20)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Night sky: moon screen position at equal Vana time and camera pitch (Selbina dock, west, 03:20, steps N=1 to 11)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Night sky: apparent moon disc diameter at equal Vana time and camera pitch (Selbina dock, west, 03:20, steps N=8 to 11)",
+       "status": "different"
       }
      ],
-     "evidence": "ViewerCorePlugin registers moon_material::MoonMaterialPlugin (native source line 234); register disposition native-discovery-lead; scope: Moon disk, phase, horizon visibility and occlusion. Moon disk in the sky: the HUD moon phase row is matched; the sky disk is the linked open gap."
+     "evidence": "ViewerCorePlugin registers moon_material::MoonMaterialPlugin (native source line 234); register disposition native-discovery-lead; scope: Moon disk, phase, horizon visibility and occlusion. Moon disk in the sky: the HUD moon phase row is matched; the sky disk is the linked open gap. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios."
     },
     {
      "id": "native.ViewerCorePlugin.skinned_ffxi_material::FfxiMaterialPlugin",
@@ -25196,15 +25842,40 @@
     {
      "id": "native.ViewerCorePlugin.lens_flare::LensFlarePlugin",
      "label": "lens_flare::LensFlarePlugin",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "world-render: Sun disk and lens flare: elements, visibility and occlusion by scenery",
-       "owner_bead": "kuluu-next-67jg"
+       "kind": "scorecard_row",
+       "ref": "world-render: sun flare: Selbina dock, sun about 31 deg up in the west behind the sky cloud layer: no disc, no flare and no full-screen glare in either client",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Sun-side sky glow with the sun just above the cliff line (Selbina west, Vana 16:58, matched camera)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Sun partly hidden by scenery: character body, pier lamps and hill ridge (Selbina dock, 16:55 and 17:30)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Sun fade after a weather change to rain (Selbina dock, 16:09 clear to rain, matched camera pitch 0.056)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Sun disc and starburst at a centred unoccluded sun (Selbina dock, clear weather, 16:00-16:10)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Sun near a screen edge (Selbina dock, clear weather, 17:09 and 17:21)",
+       "status": "matched"
       }
      ],
-     "evidence": "ViewerCorePlugin registers lens_flare::LensFlarePlugin (native source line 245); register disposition native-discovery-lead; scope: Camera-facing sun flare and occlusion by scenery. Sun flare elements; proposed new census gap (owner kuluu-next-67jg)."
+     "evidence": "ViewerCorePlugin registers lens_flare::LensFlarePlugin (native source line 245); register disposition native-discovery-lead; scope: Camera-facing sun flare and occlusion by scenery. Sun flare elements; proposed new census gap (owner kuluu-next-67jg). Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios."
     },
     {
      "id": "native.ViewerCorePlugin.nameplate_final_pass::NameplateFinalPassPlugin",
@@ -25414,20 +26085,40 @@
     {
      "id": "native.ViewerCorePlugin.celestial_particles::CelestialParticlesPlugin",
      "label": "celestial_particles::CelestialParticlesPlugin",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "world-render: Sun disk and lens flare: elements, visibility and occlusion by scenery",
-       "owner_bead": "kuluu-next-67jg"
+       "kind": "scorecard_row",
+       "ref": "world-render: sun flare: Selbina dock, sun about 31 deg up in the west behind the sky cloud layer: no disc, no flare and no full-screen glare in either client",
+       "status": "matched"
       },
       {
-       "kind": "census_gap",
-       "ref": "world-render: Moon phase and moon size in the night sky",
-       "owner_bead": "kuluu-next-f6s0.39.4"
+       "kind": "scorecard_row",
+       "ref": "world-render: Sun-side sky glow with the sun just above the cliff line (Selbina west, Vana 16:58, matched camera)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Sun partly hidden by scenery: character body, pier lamps and hill ridge (Selbina dock, 16:55 and 17:30)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Sun fade after a weather change to rain (Selbina dock, 16:09 clear to rain, matched camera pitch 0.056)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Sun disc and starburst at a centred unoccluded sun (Selbina dock, clear weather, 16:00-16:10)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Sun near a screen edge (Selbina dock, clear weather, 17:09 and 17:21)",
+       "status": "matched"
       }
      ],
-     "evidence": "ViewerCorePlugin registers celestial_particles::CelestialParticlesPlugin (native source line 268); register disposition native-discovery-lead; scope: Visible sun and moon elements during their movement. Sun and moon sky elements; the sun is the proposed gap, the moon the existing open gap."
+     "evidence": "ViewerCorePlugin registers celestial_particles::CelestialParticlesPlugin (native source line 268); register disposition native-discovery-lead; scope: Visible sun and moon elements during their movement. Sun and moon sky elements; the sun is the proposed gap, the moon the existing open gap. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios."
     },
     {
      "id": "native.ViewerCorePlugin.weather_particles::WeatherParticlesPlugin",
@@ -26253,8 +26944,7 @@
    "counts_by_disposition": {
     "alias": 6,
     "excluded": 9,
-    "gap": 3,
-    "observed": 40,
+    "observed": 43,
     "shared-mechanism": 9
    },
    "candidate_count": 67
@@ -27156,21 +27846,40 @@
     {
      "id": "packet.s2c.0x038",
      "label": "s2c 0x038 SCHEDULOR: Server-triggered actor scheduler routine",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "combat: Scheduler 0x3C blocking link: Cure on a party member plays release motion and burst on the caster and sparkle on the target",
+       "ref": "world-render: Server-triggered cast animation (s2c 0x03A type 0 Cure) plays on the named caster (synthetic provider)",
        "status": "matched"
       },
       {
-       "kind": "census_gap",
-       "ref": "world-render: Server-triggered scheduler routines (s2c 0x038 actor routine on a target, 0x03A cast or use animation by action type) play on the named actor and target",
-       "owner_bead": "kuluu-next-f6s0.66",
-       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "kind": "scorecard_row",
+       "ref": "world-render: Server-triggered cast animation (s2c 0x03A types 1, 2 and 4, fileNum 1) plays the same caster clips (synthetic provider)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Server-triggered cast animation (s2c 0x03A types 3, 5, 7, 8, 10, 11 and 12, fileNum 1) plays no caster or target motion clip (synthetic provider)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Server-triggered cast animation (s2c 0x03A type 6, fileNum 1) plays the same caster clips (synthetic provider)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Server-triggered cast animation (s2c 0x03A type 9, fileNum 1) plays no target clip (synthetic provider)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Server-triggered cast animation (s2c 0x03A) is dropped for a wrong caster id and for type 13 (synthetic provider)",
+       "status": "matched"
       }
      ],
-     "evidence": "Makes one actor play a named four-character scheduler routine aimed at a second actor (for example the fishing hits/hitl sweat routines during a fight). Reference: handler f_1009dee0: resolves two actor indexes/ids from the entity table 0x10480af0 with validity checks (0x10086fc0), special-cases key 'hov1' via 0x100adee0, then calls the actor vtable +0x298 with (key, target actor).",
+     "evidence": "Makes one actor play a named four-character scheduler routine aimed at a second actor (for example the fishing hits/hitl sweat routines during a fight). Reference: handler f_1009dee0: resolves two actor indexes/ids from the entity table 0x10480af0 with validity checks (0x10086fc0), special-cases key 'hov1' via 0x100adee0, then calls the actor vtable +0x298 with (key, target actor). Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "category": "s2c",
      "confidence": "medium"
     },
@@ -27217,16 +27926,40 @@
     {
      "id": "packet.s2c.0x03a",
      "label": "s2c 0x03A MAGICSCHEDULOR: Server-triggered magic, ability or item animation",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "world-render: Server-triggered scheduler routines (s2c 0x038 actor routine on a target, 0x03A cast or use animation by action type) play on the named actor and target",
-       "owner_bead": "kuluu-next-f6s0.66",
-       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "kind": "scorecard_row",
+       "ref": "world-render: Server-triggered cast animation (s2c 0x03A type 0 Cure) plays on the named caster (synthetic provider)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Server-triggered cast animation (s2c 0x03A types 1, 2 and 4, fileNum 1) plays the same caster clips (synthetic provider)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Server-triggered cast animation (s2c 0x03A types 3, 5, 7, 8, 10, 11 and 12, fileNum 1) plays no caster or target motion clip (synthetic provider)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Server-triggered cast animation (s2c 0x03A type 6, fileNum 1) plays the same caster clips (synthetic provider)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Server-triggered cast animation (s2c 0x03A type 9, fileNum 1) plays no target clip (synthetic provider)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Server-triggered cast animation (s2c 0x03A) is dropped for a wrong caster id and for type 13 (synthetic provider)",
+       "status": "matched"
       }
      ],
-     "evidence": "Makes a caster actor play the cast/use animation for a spell, ability, item or other action type against a target actor. Reference: handler f_1009d9d0: resolves caster and target from 0x10480af0; a type byte 0..12 selects via jump table 0x1009dce0 one of the actor vtable entries +0x2c4..+0x2f8, called with the 16-bit action id and key 'main'.",
+     "evidence": "Makes a caster actor play the cast/use animation for a spell, ability, item or other action type against a target actor. Reference: handler f_1009d9d0: resolves caster and target from 0x10480af0; a type byte 0..12 selects via jump table 0x1009dce0 one of the actor vtable entries +0x2c4..+0x2f8, called with the 16-bit action id and key 'main'. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "category": "s2c",
      "confidence": "medium"
     },
@@ -28239,9 +28972,15 @@
        "kind": "census_gap",
        "ref": "activities: National Chocobo Races: registration, Official Race and Private Race",
        "owner_bead": "kuluu-next-f6s0.27.8"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "activities: National Chocobo Races: Official and Private Race registration result and race start",
+       "owner_bead": "kuluu-next-f6s0.27.8",
+       "retail_only": true
       }
      ],
-     "evidence": "Delivers chocobo race data (sub-types 1-4) that the race card and race result views read. Reference: f_100f9ba0: sub-types 1-4 copy into ctx+0x3bde8 and ctx+0x3bfd4 and run a stored callback.",
+     "evidence": "Delivers chocobo race data (sub-types 1-4) that the race card and race result views read. Reference: f_100f9ba0: sub-types 1-4 copy into ctx+0x3bde8 and ctx+0x3bfd4 and run a stored callback. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the branch that stays open is the linked retail-only gap, so the candidate stays a gap (no provider or retail capture for race or attack flow).",
      "category": "s2c",
      "confidence": "medium"
     },
@@ -28278,21 +29017,40 @@
     {
      "id": "packet.s2c.0x070",
      "label": "s2c 0x070 COMBINE_INF: Another player's synthesis result lines",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "config: Config > Chat Filters: System Lv. 3 Countdowns, lot results and others' synthesis/fishing results filters",
-       "owner_bead": "kuluu-next-1yjl.20"
+       "kind": "scorecard_row",
+       "ref": "config: Chat Filters Others' synthesis and fishing results ON and OFF: another player's synthesis success line is hidden with the row ON and shown with it OFF",
+       "status": "matched"
       },
       {
-       "kind": "census_gap",
-       "ref": "craft: Another player's synthesis result lines (s2c 0x070): success with the item, break with the lost materials, and interruption",
-       "owner_bead": "kuluu-next-f6s0.66",
-       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "kind": "scorecard_row",
+       "ref": "config: Chat Filters Others' synthesis: another player's failed synthesis prints no line to the observer with the row OFF",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "config: Chat Filters Lot results ON and OFF: own and other members' lot lines and the obtain line stay drawn",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "config: Chat Filters System Lv. 3 Countdowns OFF: the Waughroon Shrine '3, 2, 1...' Time Bomb countdown lines draw with the same text and order",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "config: Chat Filters System Lv. 3 Countdowns ON: the Time Bomb countdown lines stay drawn in both clients",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "config: Config > Chat Filters Others' synthesis and fishing results: another player's fishing catch line ('Name caught a <fish>!', mode 142) is shown with the row OFF and still shown with the row ON",
+       "status": "matched"
       }
      ],
-     "evidence": "Prints a log line naming another player's synthesis result: success with item (msg 0xC8), break listing up to 8 materials (0xCC), or interruption (0xCD). Reference: f_100e3f70: type 0 msg 0xC8 plus signed byte, type 1 msg 0xCC over 8 items, type 0xC msg 0xCD; copies a 0x18-byte name and calls 0x100a1ab0.",
+     "evidence": "Prints a log line naming another player's synthesis result: success with item (msg 0xC8), break listing up to 8 materials (0xCC), or interruption (0xCD). Reference: f_100e3f70: type 0 msg 0xC8 plus signed byte, type 1 msg 0xCC over 8 items, type 0xC msg 0xCD; copies a 0x18-byte name and calls 0x100a1ab0. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "category": "s2c",
      "confidence": "medium"
     },
@@ -28349,40 +29107,80 @@
     {
      "id": "packet.s2c.0x073",
      "label": "s2c 0x073 CHOCOBO_TOTEBOARD: Chocobo race tote board",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "activities: Chocobo Circuit: race entry, race card and spectator result",
-       "owner_bead": "kuluu-next-f6s0.27.5"
+       "kind": "scorecard_row",
+       "ref": "npc: Chocobet open counter: entrant list card",
+       "status": "missing"
       },
       {
-       "kind": "census_gap",
-       "ref": "activities: National Chocobo Races: registration, Official Race and Private Race",
-       "owner_bead": "kuluu-next-f6s0.27.8"
+       "kind": "scorecard_row",
+       "ref": "npc: Chocobet open counter: toteboard odds and countdowns",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "activities: Chocobo Circuit grandstand: spectator race event with commentary and result lines",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "activities: Chocobo race desk: Alangriche event 420 welcome, 'What do you say?' choice and Tell me more history pages",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "chat: Chocobo race signup announcements (mode 161) draw in the reference dimmed colour",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "activities: Chocobo race desk: Alangriche events 421 to 428 lines, Join this team? and Register ? queries, chocobucks service menu and no-races line (synthetic provider)",
+       "status": "matched"
       }
      ],
-     "evidence": "Fills the chocobo race tote board (odds) view. Reference: f_100ec140: copies 0x44 bytes into ctx+0x3bfd8 and runs a stored callback.",
+     "evidence": "Fills the chocobo race tote board (odds) view. Reference: f_100ec140: copies 0x44 bytes into ctx+0x3bfd8 and runs a stored callback. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "category": "s2c",
      "confidence": "medium"
     },
     {
      "id": "packet.s2c.0x074",
      "label": "s2c 0x074 CHOCOBO_LIST: Chocobo race entrant list",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "activities: Chocobo Circuit: race entry, race card and spectator result",
-       "owner_bead": "kuluu-next-f6s0.27.5"
+       "kind": "scorecard_row",
+       "ref": "npc: Chocobet open counter: entrant list card",
+       "status": "missing"
       },
       {
-       "kind": "census_gap",
-       "ref": "activities: National Chocobo Races: registration, Official Race and Private Race",
-       "owner_bead": "kuluu-next-f6s0.27.8"
+       "kind": "scorecard_row",
+       "ref": "npc: Chocobet open counter: toteboard odds and countdowns",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "activities: Chocobo Circuit grandstand: spectator race event with commentary and result lines",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "activities: Chocobo race desk: Alangriche event 420 welcome, 'What do you say?' choice and Tell me more history pages",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "chat: Chocobo race signup announcements (mode 161) draw in the reference dimmed colour",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "activities: Chocobo race desk: Alangriche events 421 to 428 lines, Join this team? and Register ? queries, chocobucks service menu and no-races line (synthetic provider)",
+       "status": "matched"
       }
      ],
-     "evidence": "Fills the chocobo race entrant list (sub-types 1-4). Reference: f_100ec190: sub-types 1-4 store into ctx+0x3c01c and run a stored callback.",
+     "evidence": "Fills the chocobo race entrant list (sub-types 1-4). Reference: f_100ec190: sub-types 1-4 store into ctx+0x3c01c and run a stored callback. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "category": "s2c",
      "confidence": "medium"
     },
@@ -31556,25 +32354,40 @@
     {
      "id": "packet.c2s.0x09b",
      "label": "c2s 0x09B CHOCOBO_RACE_REQ: Chocobo race card and race data request",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Chocobet open counter: entrant list card",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Chocobet open counter: toteboard odds and countdowns",
+       "status": "missing"
+      },
       {
        "kind": "scorecard_row",
        "ref": "activities: Chocobo Circuit grandstand: spectator race event with commentary and result lines",
        "status": "missing"
       },
       {
-       "kind": "census_gap",
-       "ref": "activities: Chocobo Circuit: race entry, race card and spectator result",
-       "owner_bead": "kuluu-next-f6s0.27.5"
+       "kind": "scorecard_row",
+       "ref": "activities: Chocobo race desk: Alangriche event 420 welcome, 'What do you say?' choice and Tell me more history pages",
+       "status": "matched"
       },
       {
-       "kind": "census_gap",
-       "ref": "activities: National Chocobo Races: registration, Official Race and Private Race",
-       "owner_bead": "kuluu-next-f6s0.27.8"
+       "kind": "scorecard_row",
+       "ref": "chat: Chocobo race signup announcements (mode 161) draw in the reference dimmed colour",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "activities: Chocobo race desk: Alangriche events 421 to 428 lines, Join this team? and Register ? queries, chocobucks service menu and no-races line (synthetic provider)",
+       "status": "matched"
       }
      ],
-     "evidence": "The 'chocobor' and 'racecard' menus request race data (kind 1) and store request state at 0x3c130/0x3c134. Reference: f_100ec080 (from f_102095b0, vtable 0x1033b368, menu 'chocobor') and f_100ec0e0 (from f_102098f0, vtable 0x1033b2fc, menu 'racecard').",
+     "evidence": "The 'chocobor' and 'racecard' menus request race data (kind 1) and store request state at 0x3c130/0x3c134. Reference: f_100ec080 (from f_102095b0, vtable 0x1033b368, menu 'chocobor') and f_100ec0e0 (from f_102098f0, vtable 0x1033b2fc, menu 'racecard'). Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "category": "c2s",
      "confidence": "medium"
     },
@@ -31991,16 +32804,15 @@
     {
      "id": "packet.c2s.0x0c6",
      "label": "c2s 0x0C6 (no LSB name): Trust Ascension: type equipment request",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "status: Trust Ascension: type editor sends c2s 0x0C6 when no s2c 0x08F has arrived",
-       "owner_bead": "kuluu-next-f6s0.27.2.5",
-       "filed": "survey-131d-w388 discovery audit reconciliation 2026-12-08"
+       "kind": "scorecard_row",
+       "ref": "status: Status > Trust Ascension type editor opened with no s2c 0x08F received sends c2s 0x0C6 (synthetic provider, not LSB-produced behaviour)",
+       "status": "missing"
       }
      ],
-     "evidence": "Header-only request for s2c 0x08F, sent when a type editor opens before any 0x08F has arrived. Reference: sender f_100e5260, send site 0x100e5269 (docs/trust-ascension-research-20261202.md). Added 2026-12-08 by the discovery audit reconciliation (survey-131d-w388): the reference send site has no scorecard row, so a census gap was filed.",
+     "evidence": "Header-only request for s2c 0x08F, sent when a type editor opens before any 0x08F has arrived. Reference: sender f_100e5260, send site 0x100e5269 (docs/trust-ascension-research-20261202.md). Added 2026-12-08 by the discovery audit reconciliation (survey-131d-w388): the reference send site has no scorecard row, so a census gap was filed. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "category": "c2s",
      "confidence": "medium"
     },
@@ -33285,8 +34097,8 @@
    "counts_by_disposition": {
     "alias": 11,
     "excluded": 47,
-    "gap": 8,
-    "observed": 232,
+    "gap": 1,
+    "observed": 239,
     "shared-mechanism": 27
    },
    "candidate_count": 325
@@ -35231,15 +36043,40 @@
      "label": "event opcode 0x83",
      "category": "clock-and-weather",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "transport: Airship timetable attendants: reference clock offset and exact edge second at the 0x83 terminals",
-       "owner_bead": "kuluu-next-f6s0.30.6.1"
+       "kind": "scorecard_row",
+       "ref": "transport: Port San d'Oria Louis: attendant clock equals server game seconds and the arrival and departure edges bracket alike",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "transport: Port San d'Oria Louis: hours field of the departure forecast at the one-hour boundary",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "transport: Port San d'Oria Louis: exact arrival and departure edge second",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "transport: Kazham Majjih: exact arrival and departure edge second",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "transport: Port Bastok Bodaway: arrival and departure edge, param 0 control (A 30, D 173)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "transport: Port San d'Oria Louis: hours field of the arrival forecast at the 4 to 3, 3 to 2, 2 to 1 and 1 to 0 hour boundaries",
+       "status": "matched"
       }
      ],
-     "evidence": "Reads the Vana'diel clock into a variable; the timetable-attendant gap owns the paired check."
+     "evidence": "Reads the Vana'diel clock into a variable; the timetable-attendant gap owns the paired check. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios."
     },
     {
      "id": "event-op.84",
@@ -36389,9 +37226,15 @@
        "kind": "census_gap",
        "ref": "activities: National Chocobo Races: registration, Official Race and Private Race",
        "owner_bead": "kuluu-next-f6s0.27.8"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "activities: National Chocobo Races: Official and Private Race registration result and race start",
+       "owner_bead": "kuluu-next-f6s0.27.8",
+       "retail_only": true
       }
      ],
-     "evidence": "Reads chocobo race data; subs 0x00 and 0x60 are width 8 in the reference and 10 in Kuluu."
+     "evidence": "Reads chocobo race data; subs 0x00 and 0x60 are width 8 in the reference and 10 in Kuluu. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the branch that stays open is the linked retail-only gap, so the candidate stays a gap (no provider or retail capture for race or attack flow)."
     },
     {
      "id": "event-op.c0",
@@ -36847,8 +37690,8 @@
    ],
    "counts_by_disposition": {
     "excluded": 3,
-    "gap": 24,
-    "observed": 23,
+    "gap": 23,
+    "observed": 24,
     "shared-mechanism": 166
    },
    "candidate_count": 216
@@ -36903,16 +37746,20 @@
     {
      "id": "setting.gamma-rgb",
      "label": "Gamma R, G, B",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "config: Config > Gameplay: Gamma R, G and B sliders change the screen colour balance",
-       "owner_bead": "kuluu-next-f6s0.68",
-       "filed": "kuluu-next-f6s0.68 filing 2026-12-04"
+       "kind": "scorecard_row",
+       "ref": "config: Config > Gameplay: Gamma R slider changes the 3D scene colour balance",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "config: Config > Gameplay: Gamma G and B sliders change the 3D scene colour balance",
+       "status": "different"
       }
      ],
-     "evidence": "No row covers the colour-balance effect; filed as a new census gap.",
+     "evidence": "No row covers the colour-balance effect; filed as a new census gap. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "category": "Gameplay"
     },
     {
@@ -37721,16 +38568,20 @@
     {
      "id": "setting.windows-window2",
      "label": "Window 2: Reactive sizing, Max/Min lines, Width, Resize Time",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "config: Config > Windows > Window 2: Reactive sizing, Max/Min lines and Width change Window 2",
-       "owner_bead": "kuluu-next-0v2r",
-       "filed": "kuluu-next-f6s0.68 filing 2026-12-04"
+       "kind": "scorecard_row",
+       "ref": "config: Config > Windows > Window 2: Reactive sizing, Max/Min lines, Window Width and Resize Time fields",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "config: Config > Windows > Window 2: Reactive ON sizes the Window 2 box to Minimum lines and content",
+       "status": "different"
       }
      ],
-     "evidence": "Rows name Window 1 only; Window 2 fields filed as a new gap.",
+     "evidence": "Rows name Window 1 only; Window 2 fields filed as a new gap. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "category": "Windows"
     },
     {
@@ -37837,16 +38688,40 @@
     {
      "id": "setting.chatfilter-allies-npcs-campaign",
      "label": "Untested rows: allies 24-29, NPCs 42-45, Campaign-Related Data",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "config: Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data suppress their lines",
-       "owner_bead": "kuluu-next-1yjl.20",
-       "filed": "kuluu-next-f6s0.68 filing 2026-12-04"
+       "kind": "scorecard_row",
+       "ref": "config: Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data ON change the saved chat filter words identically",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "config: Config > Chat Filters: list rows 24-29 (allies), 42-45 (NPCs), Others' synthesis and fishing results, Lot results and Campaign-Related Data show the same labels and order",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "config: Chat Filters 'Special actions started on/by NPCs' (row 42) ON hides an NPC-versus-NPC 'readies' line",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "config: Chat Filters 'Special action effects on/by NPCs' (row 43) ON hides an NPC-versus-NPC effect line",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "config: Chat Filters 'Attacks by NPCs' (row 44) ON hides NPC-versus-NPC hit, critical and skill-damage lines",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "config: Chat Filters 'Missed attacks by NPCs' (row 45) ON hides NPC-versus-NPC miss lines",
+       "status": "different"
       }
      ],
-     "evidence": "No gap covered these rows; filed as a new census gap.",
+     "evidence": "No gap covered these rows; filed as a new census gap. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "category": "Chat Filters"
     },
     {
@@ -39541,8 +40416,7 @@
    "counts_by_disposition": {
     "alias": 7,
     "excluded": 5,
-    "gap": 3,
-    "observed": 94,
+    "observed": 97,
     "shared-mechanism": 3
    },
    "candidate_count": 112
@@ -39554,16 +40428,30 @@
     {
      "id": "pair.1",
      "label": "main menu or Magic list opened during Casting Time (gauge, cast outcome and menu stack)",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "combat: Interaction pair: main menu or Magic list opened during Casting Time (gauge, cast outcome and menu stack)",
-       "owner_bead": "kuluu-next-f6s0.72.1",
-       "filed": "kuluu-next-f6s0.72 filing 2026-12-04"
+       "kind": "scorecard_row",
+       "ref": "combat: Interaction pair: main menu opened during Casting Time (gauge continues, cast completes, menu stays open)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Interaction pair: Magic list opened and navigated during Casting Time (list selectable, cast completes)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Interaction pair: spell chosen from the Magic list starts Casting Time (menu returns to the Magic Spells category with the gauge)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Interaction pair: Casting Time gauge duration over repeats with a menu opened mid-cast (Stoneskin, Cure IV)",
+       "status": "different"
       }
      ],
-     "evidence": "No gap covers opening menus during a cast; the Casting Time gauge rows cover a cast with no menu input.",
+     "evidence": "No gap covers opening menus during a cast; the Casting Time gauge rows cover a cast with no menu input. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "category": "top pair",
      "owner_bead": "kuluu-next-f6s0.72.1"
     },
@@ -40043,17 +40931,21 @@
     {
      "id": "pair.later.mount-or-chocobo-dismount-on-zone-or-on",
      "label": "Mount or chocobo dismount on zone or on aggro",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "transport: Interaction pair: mounted player attacked by a mob (dismount, pose, status icon and lines)",
-       "owner_bead": "kuluu-next-f6s0.72.20",
-       "filed": "kuluu-next-f6s0.72 filing 2026-12-08"
+       "kind": "scorecard_row",
+       "ref": "transport: Interaction pair: a mounted player with an aggressive mob engaged keeps the mount, icon and pose, with no dismount and no attack lines",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "transport: Interaction pair: synthetic melee hit landed on a mounted player (lines, status, mount and pose unchanged)",
+       "status": "matched"
       }
      ],
      "category": "later pair",
-     "evidence": "Zone-line dismount and mounted crossing are scored; the aggro branch is not covered by any row.",
+     "evidence": "Zone-line dismount and mounted crossing are scored; the aggro branch is not covered by any row. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "owner_bead": "kuluu-next-f6s0.72.20"
     },
     {
@@ -40143,17 +41035,26 @@
     {
      "id": "pair.later.level-up-or-lost-job-prompt-during-an-op",
      "label": "Level up or Lost-job prompt during an open menu",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
       {
-       "kind": "census_gap",
-       "ref": "combat: Interaction pair: level-up arriving while the main menu or Item list is open (menu state, level-up line and stat refresh)",
-       "owner_bead": "kuluu-next-f6s0.72.16",
-       "filed": "kuluu-next-f6s0.72 filing 2026-12-08"
+       "kind": "scorecard_row",
+       "ref": "combat: Interaction pair: level-up arriving with the Items list open (menu stays open, exp and level-up lines)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Interaction pair: level-up with the menu closed (own and other player attains-level lines, delay and colour)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Interaction pair: level-down arriving with the Items list open (menu stays open, falls-to-level line)",
+       "status": "different"
       }
      ],
      "category": "later pair",
-     "evidence": "Level-up fanfare and lines are scored with no menu open.",
+     "evidence": "Level-up fanfare and lines are scored with no menu open. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "owner_bead": "kuluu-next-f6s0.72.16"
     },
     {
@@ -40247,8 +41148,8 @@
    "counts_by_disposition": {
     "alias": 2,
     "excluded": 1,
-    "gap": 4,
-    "observed": 19
+    "gap": 1,
+    "observed": 22
    },
    "candidate_count": 26
   }

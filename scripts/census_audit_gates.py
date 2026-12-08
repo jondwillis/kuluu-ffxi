@@ -118,7 +118,9 @@ def gate6(reg, audit):
             states = tuple(sorted({state_word(g) if g else 'missing' for g in linked}))
             by_states[states] += 1
             if linked and all(g and state_word(g) in RESOLVED for g in linked):
-                all_resolved.append(f"{name}: {cand['id']}")
+                # A link to a retail-only gap records the branch that stays open, so the gap disposition holds.
+                if not any(state_word(g) == 'retail-only' for g in linked):
+                    all_resolved.append(f"{name}: {cand['id']}")
     return {'gap candidates': sum(by_states.values()),
             'by linked gap states': {' + '.join(k): v for k, v in by_states.most_common()},
             'gap candidates whose linked gaps are all resolved (re-read queue)': all_resolved}
