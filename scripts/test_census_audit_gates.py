@@ -48,3 +48,10 @@ class Layouts(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class WindowsField(unittest.TestCase):
+    def test_names_come_from_the_windows_list(self):
+        text = b'{"menu": "x", "windows": [{"name": "equip", "hud": false}, {"name": "hpbar", "hud": true}]}'
+        self.assertEqual(gates.window_field_names(text), {"equip", "hpbar"})
+        self.assertEqual(gates.window_field_names(b'{"name": "other"}'), set())

@@ -38,6 +38,8 @@ BRANCH = re.compile(
     r'|remain(s|ing)? (open|unpaired|unobserved)|not (yet )?(observed|reached|exercised|tried)'
     r'|untested|unobserved', re.I)
 SEPTEMBER = re.compile(r'September')
+WINDOWS_FIELD = re.compile(rb'"windows"\s*:\s*\[(.*?)\]', re.S)
+WINDOW_NAME = re.compile(rb'"name"\s*:\s*"([A-Za-z0-9_]{1,12})"')
 MENU_FIELD = re.compile(rb'"(?:menu|menu_before|menu_after|before_menu|after_menu)"\s*:\s*"([A-Za-z0-9_]{1,12})"')
 RESOLVED = ('scored', 'alias', 'excluded', 'retail-only')
 
@@ -139,6 +141,14 @@ def september_only_witness(cand):
     return bool(sources) and all(SEPTEMBER.search(s) or 'witnesses-t2' in s for s in sources)
 
 
+def window_field_names(text):
+    """Window names from the `windows` lists of recorded pair_drive reference states."""
+    names = set()
+    for m in WINDOWS_FIELD.finditer(text):
+        names.update(n.decode() for n in WINDOW_NAME.findall(m.group(1)))
+    return names
+
+
 def scan_menu_names(names, roots=('artifacts', 'build')):
     """Map each wanted layout name to local JSON files whose recorded state names it as the menu."""
     hits = collections.defaultdict(set)
@@ -154,9 +164,9 @@ def scan_menu_names(names, roots=('artifacts', 'build')):
                     text = open(path, 'rb').read()
                 except OSError:
                     continue
-                for m in set(MENU_FIELD.findall(text)):
-                    if m.decode() in names:
-                        hits[m.decode()].add(os.path.relpath(path, ROOT))
+                found = {m.decode() for m in MENU_FIELD.findall(text)} | window_field_names(text)
+                for name in found & set(names):
+                    hits[name].add(os.path.relpath(path, ROOT))
     return hits
 
 
