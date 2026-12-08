@@ -1,0 +1,16 @@
+{
+ "name": "bazaar-other-buyer-0x109-w350",
+ "specs": [
+  "chat[-1].text",
+  "chat[-1].mode"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796713902,
+ "ref": {
+  "chat[-1].text": "蓋avebuyer bought a fire crystal.1",
+  "chat[-1].mode": 138
+ },
+ "ref_missing": []
+}
