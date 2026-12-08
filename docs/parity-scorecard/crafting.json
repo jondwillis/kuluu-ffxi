@@ -16,6 +16,16 @@
    "bead": "kuluu-next-zdd.23.5",
    "evidence": "Paired re-trial 2026-11-30, reference build/reference-november pin 4cb22de baseline profile (launch baseline-o6o6td7q), Kuluu target/verify-3cb8-synth sha256 6f0643f2 baseline menus minimal-ui 30 FPS, game 30261102_0, Shadecheck/Shadenative side by side in Bastok Mines with the same staged items (comment on kuluu-next-zdd.23.5); ref r48-r50, kul k49-k51; red X from stored w10 ref2/h3",
    "identity": "november"
+  },
+  {
+   "family": "crafting",
+   "scenario": "Synthesis > History: empty history dims Favorite and Unfavorite",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.85.1",
+   "evidence": "2026-12-08 survey-8d0c-w69 pair sv7ref1114/sv7nat1114, reference pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu Minimum 30 FPS, xi-trial; artifacts untracked at build/survey-8d0c-w69/shots (docs/static-alias-reaudit-b2b-survey-8d0c-w69-20261208.json)",
+   "reason_class": "needs-fix",
+   "reason": "With no recipes the reference Options box draws Favorite and Unfavorite dim; Kuluu draws them enabled. Grid, list and OK/Cancel match.",
+   "identity": "november"
   }
  ]
 }

@@ -290,11 +290,11 @@
   {
    "family": "mog-house",
    "scenario": "Storage: container list of 15 rows with dim states",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.24.1",
-   "evidence": "November ref-sh40/nat-sh39, Kuluu ff679b40, own Mog House, pair q5 (kuluu-next-f6s0.24.1). Earlier ref-q2/nat-q1 captures and chooser help in kuluu-next-smjg.1.",
-   "reason_class": "needs-fix",
-   "reason": "Reference Storage opens a menu list of 15 containers with dim states and help text; Kuluu opens a dialog box with three rows (Mog Safe, Mog Safe 2, Mog Case).",
+   "evidence": "2026-12-08 survey-8d0c-w69 pair sv7ref1114/sv7nat1114, reference pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu Minimum 30 FPS, xi-trial; artifacts untracked at build/survey-8d0c-w69/shots (docs/static-alias-reaudit-b2b-survey-8d0c-w69-20261208.json)",
+   "reason_class": null,
+   "reason": "Re-trial 2026-12-08 in own Mog House: Moogle > Storage opens a 15-row container list (Mog Safe, Mog Safe 2, Storage, Mog Locker, Mog Satchel dim, Mog Sack, Mog Case, Mog Wardrobe 1-8) with help 'Leave items in the care of your moogle.' in both. Same rows, order and dim state; the earlier three-row dialog no longer occurs.",
    "identity": "november"
   },
   {

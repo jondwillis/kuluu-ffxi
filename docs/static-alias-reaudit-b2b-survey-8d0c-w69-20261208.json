@@ -1,0 +1,107 @@
+{
+ "bead": "kuluu-next-f6s0.85",
+ "worker": "survey-8d0c-w69",
+ "date": "2026-12-08",
+ "parent_report": "docs/static-alias-reaudit-b2-survey-8d0c-w64-20261208.json",
+ "setup": {
+  "reference": "reference/xi-on-anything pin 4cb22de baseline, game 30261102_0, port 54369 (--reference-root reference/xi-on-anything), Surveysevr id 22 SCH99/WHM49",
+  "kuluu": "target/debug/kuluu (built 2026-12-08 09:56), Surveysevn id 23",
+  "accounts": "sv7ref1114 / sv7nat1114 leased explicitly",
+  "fixture_changes": [
+   "!changejob PUP 75 then back to SCH 99 on both; !addtitle 5 on both; two-member party formed and left by logout; guild shop, Treasure Pool Pass only (no purchases).",
+   "Mog House trial: UPDATE chars moghouse=<charid>, pos_zone=230 while logged out.",
+   "Restored by UPDATE and verified by SELECT: chars.titles, chars.moghouse 0, char 22 zone 234 pos 117,0.994,-77 rot 0, char 23 zone 100 pos -319.455,-40,160.056 rot 239, char_stats.title 206; char_jobs and mjob/sjob unchanged. Prior dump build/survey-8d0c-w69/prior_now.sql, prior_extra.sql (untracked)."
+  ]
+ },
+ "results": [
+  {
+   "alias": "guildsho",
+   "result": "repro",
+   "observation": "Teerth (Goldsmiths' Guild, Bastok Markets) Buy/Sell then Shop list: same rows, order, Current Gil and item card; reference adds the guild rank column and dims rank-locked rows, Kuluu has neither. Reproduces vendor row 'Guild shop Buy list: rank column and rank-locked row dimming'.",
+   "ref": "kuluu-next-sir4"
+  },
+  {
+   "alias": "titlehan",
+   "result": "repro",
+   "observation": "Moozo-Koozo is in Southern San d'Oria (230), not Windurst. After !addtitle 5 the dialogue pages, fee query and 'Which title do you return to?' rows match in text and order; reference draws the query lower-left above the log, Kuluu a centred panel. Reproduces the event-choice placement row.",
+   "ref": "kuluu-next-2okx"
+  },
+  {
+   "alias": "statpup",
+   "result": "repro",
+   "observation": "PUP75 via !changejob: Equipment > Master/Automaton then the automaton attachment screen matches in layout; the reference list has an Element header and a (Remove All) row that Kuluu omits. Reproduces 'Puppetmaster: Equipment > Automaton attachment screen'.",
+   "ref": "kuluu-next-zdd.103"
+  },
+  {
+   "alias": "levelsyn",
+   "result": "repro",
+   "observation": "Party leader menu rows match (12). Level Sync opens the member picker in the reference ('Please select the player to whom you would like to synchronize your level.'); Kuluu Enter does nothing. Reproduces the recorded missing row.",
+   "ref": "kuluu-next-f6s0.26.1"
+  },
+  {
+   "alias": "comgenre",
+   "result": "repro",
+   "observation": "Search > Edit Comment: the Search list matches; Enter opens the genre list in the reference (EXP Party, Battle Content, Missions & Quests, Item, Linkshell, Looking for Friends, Others) and nothing in Kuluu. Reproduces the recorded missing row.",
+   "ref": "kuluu-next-zdd.62"
+  },
+  {
+   "alias": "cmbhwin",
+   "result": "fail",
+   "observation": "Synthesis > History matches in layout (4x2 grid, OK/Cancel, list, item box, Options box). With an empty history the reference dims Favorite and Unfavorite; Kuluu shows them enabled. New row recorded.",
+   "ref": "kuluu-next-f6s0.85.1"
+  },
+  {
+   "alias": "acoption",
+   "result": "repro",
+   "observation": "/sea all then selecting results: Search Results window matches; the reference opens Options (Tell, Request, Cancel Request; Send Message and Invite dim on self) and Kuluu opens nothing on any row. Reproduces the recorded missing rows.",
+   "ref": "kuluu-next-zdd.7.3"
+  },
+  {
+   "alias": "loot",
+   "result": "pass",
+   "observation": "Two-member party pool (!exec player:addTreasure; the Tunnel Worm kill dropped nothing): Treasure row in the target menu opens the Treasure Pool window with the same item rows, 10 slots, detail card, Option box and roll column in both.",
+   "ref": null
+  },
+  {
+   "alias": "lootope",
+   "result": "pass",
+   "observation": "Enter on a pool row opens the Cast Lot / Pass popup at the row with the same help; Cast Lot with full bags prints 'You cannot cast lots. Your inventory is full.' in both.",
+   "ref": null
+  },
+  {
+   "alias": "lnowin",
+   "result": "pass",
+   "observation": "Target menu rows (Chat, Magic, Abilities, Trust, Items, Trade, Treasure, Check) and the Treasure entry match in both.",
+   "ref": null
+  }
+ ],
+ "stale_row_retrials": [
+  {
+   "row": "status: Status > Unity submenu and points box",
+   "before": "missing",
+   "after": "different (needs-fix, kuluu-next-0a68)",
+   "note": "Three-row Unity submenu now matches; the reference Unity Points box (0/99999) and status sidebar are absent in Kuluu."
+  },
+  {
+   "row": "mog-house: Storage: container list of 15 rows with dim states",
+   "before": "different (needs-fix)",
+   "after": "matched",
+   "note": "Moogle > Storage opens the 15-row list with dim Mog Satchel and the same help in both."
+  }
+ ],
+ "new_rows": [
+  "crafting: Synthesis > History: empty history dims Favorite and Unfavorite (kuluu-next-f6s0.85.1, new)"
+ ],
+ "not_run": {
+  "raid1": "skipped as directed (needs a four-character alliance)",
+  "raid2": "skipped as directed",
+  "inspect": "skipped as directed"
+ },
+ "summary": {
+  "pass": 3,
+  "repro_recorded_needs_fix": 6,
+  "fail_new_row": 1,
+  "unreachable": 0,
+  "stale_rows_rescored": 2
+ }
+}
