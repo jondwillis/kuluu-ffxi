@@ -1028,9 +1028,9 @@
    "scenario": "Mog Safe: inventory pane row order",
    "status": "different",
    "evidence": "2026-12-08 survey-8d0c-w76 pair sv7ref1114/sv7nat1114, reference pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu Minimum, xi-trial, own Mog House; docs/mogsafe-transfers-survey-8d0c-w76-20261208.json, shots untracked at build/survey-8d0c-w76/shots",
-   "reason": "Same fixture, inventory 30/30. Kuluu lists the inventory pane in server slot order (Hume M Boots first, Linkshell ninth, Bronze Bullet 22nd). The reference list opens at Linkshell with Willow Fish. Rod, Linkpearl, Rabbit Hide, Troll Gun, Arrowwood Log, Stone, Potion, Bronze Bullet after it and Rabbit Hide, Fire Crystal, Wind Crystal (items just moved back) at the end; the Hume armor and Apple Pie rows were not seen. The rule behind the reference order is not established, so the class stays undecided; re-count the full list before assigning needs-fix.",
+   "reason": "Same fixture, inventory 30/30. Kuluu lists the inventory pane in server slot order (Hume M Boots first, Linkshell ninth, Bronze Bullet 22nd). The reference list opens at Linkshell with Willow Fish. Rod, Linkpearl, Rabbit Hide, Troll Gun, Arrowwood Log, Stone, Potion, Bronze Bullet after it and Rabbit Hide, Fire Crystal, Wind Crystal (items just moved back) at the end; the Hume armor and Apple Pie rows were not seen. The rule behind the reference order is not established. Decided needs-fix 2026-12-08 (survey-131d): the reference does not use server slot order and Kuluu does, so Kuluu differs whatever the rule is; re-count the full list to record the rule on the Bead before implementing.",
    "identity": "november",
-   "reason_class": "undecided",
+   "reason_class": "needs-fix",
    "bead": "kuluu-next-f6s0.24.1.2"
   }
  ]
