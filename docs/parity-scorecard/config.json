@@ -3301,6 +3301,16 @@
    "evidence": "docs/area-cursor-hostile-stnpc-paired-observations-20261208.json (survey-131d-w428, pin 4cb22de, game 30261102_0 baseline, local server slot 0, 2026-12-08)",
    "scenario": "Area spell cursor <stnpc> opens on the same first sub-target",
    "reason": "With a Forest Hare 0.8 yalms away and a Carrion Worm 11.7 away the reference opens on the Carrion Worm and Kuluu on the Forest Hare (3 of 4 runs differ)."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.23.2",
+   "reason_class": "needs-fix",
+   "status": "different",
+   "evidence": "docs/area-cursor-hostile-radius-paired-observations-20261208.json (survey-131d-w435, pin 4cb22de, game 30261102_0 baseline, local server slot 0, 2026-12-08)",
+   "scenario": "Area spell cursor ring radius on a hostile sub-target (Banishga <stnpc>) is about 9 yalms and the disc grows to the ring",
+   "reason": "Reference ring radius lies between 8 and 10.5 yalms (a player 8.0 away is inside, 9.0 on the line, 10.5 outside) and the disc grows to the ring in about 1 s. Kuluu draws no ring or disc at any distance."
   }
  ]
 }

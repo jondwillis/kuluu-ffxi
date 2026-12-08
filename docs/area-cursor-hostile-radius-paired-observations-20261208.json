@@ -1,0 +1,22 @@
+{
+ "title": "Hostile area spell cursor (Banishga <stnpc>): ring radius and disc growth, reference only, Kuluu paired (survey-131d-w435)",
+ "date": "2026-12-08",
+ "identities": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, baseline, 1280x720, build/reference-november",
+  "kuluu": "target/debug/kuluu --menu-profile baseline --graphics-profile saved, 2560x1440 captures",
+  "server": "local synthetic slot 0, accounts jwref1102 (Shadecheck, reference) and jwnat1102 (Shadenative, Kuluu), both WHM 99"
+ },
+ "fixture": "West Ronfaure beside natural Forest Hare 17186892 (!exec setPos next to it). Banishga needs !addallspells on both characters. The stale sub-target must be in range or the cast answers 'You cannot perform that action on the selected sub-target.' or 'You must specify a valid target.'. !addtime on the server dropped the reference connection (login_status 0, packets 0%); relaunch the reference and clear char_flags.disconnecting and accounts_sessions.",
+ "method": "Reference-only runs used reference control capture (about 0.25 s a frame) after /ma \"Banishga\" <stnpc>; the player was placed at a set distance d from the target hare with !exec player:setPos(hare x + d, y, z, 128). The paired run used scripts/pair_drive.py capture (3 to 8 s a frame).",
+ "results": {
+  "cursor_duration": "The reference ring and disc stay while the cursor is open (frames to 8 s after submit). The earlier 6 s lapse in survey-131d-w428 came from the failed first attempt in that run.",
+  "disc_growth": "A translucent disc grows from a small ellipse around the target to the ring within about 1 s (rad_10.5_a to rad_10.5_b); the bright ring line stays at a fixed radius.",
+  "ring_radius_yalms": "Player at 8.0 yalms from the target stands inside the ring (ring about 1.5 yalms behind the feet). Player at 9.0 stands on the ring line. Player at 10.5 stands outside (line about 2 yalms ahead). Ring radius is between 8 and 10.5 yalms, about 9. This agrees with the 10 yalm figure from survey-131d-w415.",
+  "kuluu": "Paired runs with the same layout: Kuluu input_mode sub_target, first sub-target Forest Hare, no ring and no disc in ON or OFF.",
+  "monster_pulse": "Not isolated. The target hare moves and the growing disc tints the whole crop, so crop red mean cannot separate a pulse (reference ON crop red 56 to 45 while the disc grew, Kuluu 56 to 56). Monsters beyond the ring were not placed in view because mob setPos beyond about 20 yalms was reverted by the server."
+ },
+ "beads": [
+  "kuluu-next-vxne.23.2"
+ ],
+ "frames": "build/survey-131d-w435/f (scratch, not in Git)"
+}
