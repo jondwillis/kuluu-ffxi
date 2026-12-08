@@ -114,7 +114,7 @@ Player-visible opcodes that Kuluu skips are grouped into eight open census gaps,
 | audio: Event sound-effect concurrency raise (event opcode 0xD9) lets up to 20 sound effects play at once | 0xD9 |
 
 The [discovery audit](../feature-census-discovery-audit.json) surface `event-vm-opcodes` gives all 216 opcodes one disposition:
-11 observed, 166 shared mechanism, 36 gap, 2 excluded (0x04 and 0x6D skip their operand) and 1 unresolved (0x9E sets a flag with no reader found).
+11 observed, 166 shared mechanism, 36 gap and 3 excluded (0x04 and 0x6D skip their operand; 0x9E sets a flag that no reachable code reads).
 A shared-mechanism opcode is a script mechanism that event rows exercise, not a per-opcode paired witness.
 
 Corrections and width findings from the handler reads:
@@ -123,3 +123,5 @@ Corrections and width findings from the handler reads:
 - Operand widths that differ from the reference handlers: 0x60 (subs 0, 1, 2 read 4, 6 and 2 bytes; Kuluu steps 6), 0xAE sub 8 (6, Kuluu 10), 0xBF subs 0x00 and 0x60 (8, Kuluu 10).
 - Subs missing from the Kuluu width tables: 0x9D sub 7 (indexed gosub, return width 6) and sub 0xC (8), 0xB6 subs 0x16 (22) and 0x17 (4).
 - A wrong width desyncs the script. These are recorded on kuluu-next-f6s0.67 for an implement Bead.
+- 0x9E (2026-12-08, survey-131d-w386): the handler stores (byte @1 == 0) to a global flag and advances 2 bytes, as Kuluu does.
+  A byte scan of the image finds four stores and one load. The load is in a 23-byte function (0x100bc260) that no call, pointer or export reaches.

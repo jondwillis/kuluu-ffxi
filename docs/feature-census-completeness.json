@@ -12,13 +12,13 @@
     "other_input_rows": 13,
     "discovery_audit": {
       "register": "docs/feature-census-discovery-audit.json",
-      "candidates": 1157,
+      "candidates": 1833,
       "by_disposition": {
-        "alias": 300,
-        "excluded": 244,
-        "gap": 72,
-        "observed": 482,
-        "shared-mechanism": 59
+        "alias": 317,
+        "excluded": 300,
+        "gap": 171,
+        "observed": 790,
+        "shared-mechanism": 255
       },
       "by_surface": {
         "outdoor-commands": 25,
@@ -28,7 +28,11 @@
         "layout-names": 502,
         "system-messages": 56,
         "battle-feedback": 80,
-        "native-composition": 67
+        "native-composition": 67,
+        "packet-handlers": 322,
+        "event-vm-opcodes": 216,
+        "settings-and-bindings": 112,
+        "interaction-pairs": 26
       },
       "unresolved_owner_beads": [],
       "command_group_rule": "A command group has a family lead when a scorecard row exercises one of its spellings; /? is the one group without one (open census gap)."
@@ -251,7 +255,7 @@
   ],
   "completion_gates": [
     "Declare source and language boundaries: 17 families are an index, not an exhaustive game taxonomy. Document unscanned entry points, gated server drives, expansions, gamepad layouts and locale scope.",
-    "Disposition every candidate with source, stable feature ID, alias/exclusion or reason unresolved. docs/feature-census-discovery-audit.json covers all eight surfaces (1,157 candidates); 125 remain unresolved with owner Beads (kuluu-next-f6s0.54, kuluu-next-f6s0.25, kuluu-next-f6s0.32.1). Absence of a root-menu link is not absence of a feature.",
+    "Disposition every candidate with source, stable feature ID, alias/exclusion or reason unresolved. docs/feature-census-discovery-audit.json covers twelve surfaces (1,833 candidates); none remain unresolved (2026-12-08). Absence of a root-menu link is not absence of a feature.",
     "Record longitudinal branch outcomes, especially role, prior quest, target, refusal, cancellation and transitions. Journal triggers, travel gates and external service eligibility cannot be inferred from labels.",
     "Link each feature to exact-build evidence and independent native/paired status; dirty/source-only implementation cannot substitute for runtime. Prior September captures need dependency reconciliation or replay.",
     "Maintain separate totals for observed semantics versus matched implementation. A spec can be complete for a declared scenario while paired implementation remains open.",

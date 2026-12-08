@@ -61,7 +61,7 @@ Seven pairs have an open census gap owned by the pair Bead. Branches that an exi
 | kuluu-next-f6s0.72.8 | vendor: Interaction pair: NPC shop window, or a player trade, open when the player walks out of range or is attacked (forced close, line and world return) |
 | kuluu-next-f6s0.72.6 | Not filed. The scored gap "items: Full inventory: Treasure Pool result for a winning recipient with no free slot" and its rows cover the pair. |
 
-The [discovery audit](../feature-census-discovery-audit.json) surface `interaction-pairs` lists the 13 later candidates as unresolved with owner kuluu-next-f6s0.72. Disconnect or lag is excluded as platform behaviour.
+The [discovery audit](../feature-census-discovery-audit.json) surface `interaction-pairs` links each of the 13 later candidates to its filed gap (below). Disconnect or lag is excluded as platform behaviour.
 
 ## Later pairs filed (2026-12-08)
 

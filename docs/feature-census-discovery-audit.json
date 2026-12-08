@@ -15,23 +15,20 @@
   "Message families: observed when a linked row exercised at least one trigger of the family; the remaining texts share the same client line and are scoped by their own rows and gaps.",
   "Evidence sources: game data under build/game-installs (read only), FFXiMain.dll strings and tables, docs/*observations*.json and census registers, and Beads. Recomp output under build/reference-november/generated was searched as evidence only; nothing was copied into Kuluu.",
   "Caller pass (kuluu-next-f6s0.54, 2026-11-28): every former unresolved candidate carries an identified caller, handler, packet or event opcode in its evidence. Layout aliases add binding 'caller' with a 'caller' locator (opener or referencing function, indexed base literal, registry entry or handler class, and the traced entry point where found); 'close-group' marks windows bound only by a shared close routine. A caller binding does not observe the feature; linked rows remain the paired scenario.",
-  "Packet, event VM, settings and interaction-pair surfaces (2026-12-04, kuluu-next-f6s0.66/.67/.68/.72): packet dispositions come from reading each reference handler or send site for its observable effect and the Kuluu handler; LSB names nominate only. Event opcodes use the reference dispatcher handlers. Unresolved candidates name the owner Bead and the research step."
+  "Packet, event VM, settings and interaction-pair surfaces (2026-12-04, kuluu-next-f6s0.66/.67/.68/.72): packet dispositions come from reading each reference handler or send site for its observable effect and the Kuluu handler; LSB names nominate only. Event opcodes use the reference dispatcher handlers. Unresolved candidates name the owner Bead and the research step.",
+  "Reconciliation pass (survey-131d-w386, 2026-12-08): event-op.9e excluded after a byte scan for its flag found only an unreachable reader. Links to census gaps that later trials split now name the successor gaps (split_from records the old key). Links whose gap is filed carry 'filed' instead of 'proposed'. Both proposal files are applied: each proposal is a filed gap or the parent of filed split gaps. Totals are recounted from the candidates."
  ],
  "totals": {
   "candidates": 1833,
   "by_disposition": {
    "alias": 317,
-   "excluded": 299,
-   "gap": 158,
+   "excluded": 300,
+   "gap": 171,
    "observed": 790,
-   "shared-mechanism": 255,
-   "unresolved": 14
+   "shared-mechanism": 255
   }
  },
- "new_gap_proposals": [
-  "artifacts/census-triage-8409/survey-8409-g-proposals.json",
-  "artifacts/census-triage-8409/survey-8409-i-proposals.json"
- ],
+ "new_gap_proposals": [],
  "unresolved_owner_beads": [],
  "surfaces": {
   "outdoor-commands": {
@@ -5512,8 +5509,21 @@
      "links": [
       {
        "kind": "census_gap",
-       "ref": "instances: Ballista: Scout, Sprint and Rook location with and without a Petra",
-       "owner_bead": "kuluu-next-f6s0.27.2"
+       "ref": "instances: Ballista: Rook proximity chat lines",
+       "owner_bead": "kuluu-next-f6s0.27.2.2",
+       "split_from": "instances: Ballista: Scout, Sprint and Rook location with and without a Petra (survey-485f-h87 2026-12-02 split)"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "instances: Ballista: Scout location with and without a Petra",
+       "owner_bead": "kuluu-next-f6s0.27.2.2",
+       "split_from": "instances: Ballista: Scout, Sprint and Rook location with and without a Petra (survey-485f-h87 2026-12-02 split)"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "instances: Ballista: Sprint location with and without a Petra",
+       "owner_bead": "kuluu-next-f6s0.27.2.2",
+       "split_from": "instances: Ballista: Scout, Sprint and Rook location with and without a Petra (survey-485f-h87 2026-12-02 split)"
       }
      ],
      "evidence": "Ballista actions (help 596 \"Search the area at your feet for a Petra.\"). No scorecard row; the linked census gap owns it.",
@@ -8837,8 +8847,15 @@
       },
       {
        "kind": "census_gap",
-       "ref": "status: Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion",
-       "owner_bead": "kuluu-next-f6s0.27.2"
+       "ref": "status: Trust Ascension: type equipment view from s2c 0x08F, inside and outside the Mog House",
+       "owner_bead": "kuluu-next-f6s0.27.2.5",
+       "split_from": "status: Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion (survey-f8a8-w103 2026-12-03 split)"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "status: Trust Ascension: Faith Points, Celestite registration and slot expansion",
+       "owner_bead": "kuluu-next-f6s0.27.2.5",
+       "split_from": "status: Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion (survey-f8a8-w103 2026-12-03 split)"
       }
      ],
      "evidence": "Thirteen records added in 30261102_0 (1099 \"View Faith Points and change Celestite for each alter ego type.\" and 1100-1111 per alter-ego-type Celestite help). The Status row help is matched; the pages behind it are the linked open gap (owner kuluu-next-f6s0.27.2).",
@@ -9881,7 +9898,7 @@
        "kind": "census_gap",
        "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
        "owner_bead": "kuluu-next-f6s0.32.1",
-       "proposed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
       }
      ],
      "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
@@ -9902,7 +9919,7 @@
        "kind": "census_gap",
        "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
        "owner_bead": "kuluu-next-f6s0.32.1",
-       "proposed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
       }
      ],
      "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
@@ -9923,7 +9940,7 @@
        "kind": "census_gap",
        "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
        "owner_bead": "kuluu-next-f6s0.32.1",
-       "proposed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
       }
      ],
      "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
@@ -9944,7 +9961,7 @@
        "kind": "census_gap",
        "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
        "owner_bead": "kuluu-next-f6s0.32.1",
-       "proposed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
       }
      ],
      "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
@@ -9965,7 +9982,7 @@
        "kind": "census_gap",
        "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
        "owner_bead": "kuluu-next-f6s0.32.1",
-       "proposed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
       }
      ],
      "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
@@ -9986,7 +10003,7 @@
        "kind": "census_gap",
        "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
        "owner_bead": "kuluu-next-f6s0.32.1",
-       "proposed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
       }
      ],
      "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
@@ -10007,7 +10024,7 @@
        "kind": "census_gap",
        "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
        "owner_bead": "kuluu-next-f6s0.32.1",
-       "proposed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
       }
      ],
      "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
@@ -10028,7 +10045,7 @@
        "kind": "census_gap",
        "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
        "owner_bead": "kuluu-next-f6s0.32.1",
-       "proposed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
       }
      ],
      "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
@@ -10049,7 +10066,7 @@
        "kind": "census_gap",
        "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
        "owner_bead": "kuluu-next-f6s0.32.1",
-       "proposed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
       }
      ],
      "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
@@ -10070,7 +10087,7 @@
        "kind": "census_gap",
        "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
        "owner_bead": "kuluu-next-f6s0.32.1",
-       "proposed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
       }
      ],
      "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
@@ -10091,7 +10108,7 @@
        "kind": "census_gap",
        "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
        "owner_bead": "kuluu-next-f6s0.32.1",
-       "proposed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
       }
      ],
      "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
@@ -10420,7 +10437,7 @@
        "kind": "census_gap",
        "ref": "lobby: PlayOnline handle association: link a character to a handle, create and name a handle",
        "owner_bead": "kuluu-next-f6s0.32.1",
-       "proposed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
       }
      ],
      "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). hnbackwi itself is the world-entry backdrop (record identical to ptcbgwin), opened by 10241200 after the login Yes and Create Character, so it is reachable on the LSB trial; the other hn* windows are only closed there (survey-67d9-w24 static pass, docs/pol-stub-handle-research-20261202.md). (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
@@ -10520,7 +10537,7 @@
        "kind": "census_gap",
        "ref": "lobby: Forced character rename at login (You need to change this character's name.)",
        "owner_bead": "kuluu-next-f6s0.32.6",
-       "proposed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
       }
      ],
      "evidence": "Forced rename window: 10244c00 uses ROM/97/36 XISTRING 218 'You need to change this character's name.' and 142. No scorecard row; the proposed census gap owns the trial. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
@@ -15518,9 +15535,33 @@
      "links": [
       {
        "kind": "census_gap",
-       "ref": "chat: Speaker message windows (spoolmsg, splmsg2) while the log is hidden or covered",
+       "ref": "chat: Speaker message windows: Tell and Party held-line panels",
        "owner_bead": "kuluu-next-0v2r",
-       "proposed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "split_from": "chat: Speaker message windows (spoolmsg, splmsg2) while the log is hidden or covered (survey-485f-h87 2026-12-02 split)"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "chat: Speaker message window for a Linkshell line",
+       "owner_bead": "kuluu-next-0v2r",
+       "split_from": "chat: Speaker message windows (spoolmsg, splmsg2) while the log is hidden or covered (survey-485f-h87 2026-12-02 split)"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "chat: Speaker message window (splmsg2) on a second log window",
+       "owner_bead": "kuluu-next-0v2r",
+       "split_from": "chat: Speaker message windows (spoolmsg, splmsg2) while the log is hidden or covered (survey-485f-h87 2026-12-02 split)"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "chat: Speaker message window idle shrink",
+       "owner_bead": "kuluu-next-0v2r",
+       "split_from": "chat: Speaker message windows (spoolmsg, splmsg2) while the log is hidden or covered (survey-485f-h87 2026-12-02 split)"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "chat: Speaker message window idle shrink at the default Resize Time",
+       "owner_bead": "kuluu-next-0v2r",
+       "split_from": "chat: Speaker message windows (spoolmsg, splmsg2) while the log is hidden or covered (survey-485f-h87 2026-12-02 split)"
       }
      ],
      "evidence": "Speaker message window (registry handlers 0x1057938c spoolmsg, 0x10579390 splmsg2). Chat display 10128f40/10129090 resolves the '(Name)' speaker entity; attribute 2 sends the line to slot 0x48 of both windows. 10163070 clears them when fulllog opens. Trigger needs a live capture; the proposed census gap owns it. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
@@ -16432,9 +16473,27 @@
      "links": [
       {
        "kind": "census_gap",
-       "ref": "craft: Fish Ranking contest: Chenon rules, entry, ranking list and award history",
-       "owner_bead": "kuluu-next-f6s0.29",
-       "proposed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "ref": "craft: Fish Ranking contest: Chenon introduction and current rules",
+       "owner_bead": "kuluu-next-f6s0.29.11",
+       "split_from": "craft: Fish Ranking contest: Chenon rules, entry, ranking list and award history (survey-485f-h87 2026-12-02 split)"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "craft: Fish Ranking contest: entry of a catch",
+       "owner_bead": "kuluu-next-f6s0.29.11",
+       "split_from": "craft: Fish Ranking contest: Chenon rules, entry, ranking list and award history (survey-485f-h87 2026-12-02 split)"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "craft: Fish Ranking contest: ranking list",
+       "owner_bead": "kuluu-next-f6s0.29.11",
+       "split_from": "craft: Fish Ranking contest: Chenon rules, entry, ranking list and award history (survey-485f-h87 2026-12-02 split)"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "craft: Fish Ranking contest: award history",
+       "owner_bead": "kuluu-next-f6s0.29.11",
+       "split_from": "craft: Fish Ranking contest: Chenon rules, entry, ranking list and award history (survey-485f-h87 2026-12-02 split)"
       }
      ],
      "evidence": "Fish Ranking list. Event VM opcode 0xB3 handler 100bbaf0 calls 1020b8b0, a 100-row list; fragment request 100a3310 reads 0xe10 bytes (100 x 36-byte records) through packet 0x04D. Feature identity: Chenon, Selbina (bg-wiki.com/ffxi/Chenon). No scorecard row; the proposed census gap owns the trial. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
@@ -16881,8 +16940,21 @@
      "links": [
       {
        "kind": "census_gap",
-       "ref": "content: Abyssea: visitant time HUD, lights and Atma",
-       "owner_bead": "kuluu-next-f6s0.27"
+       "ref": "content: Abyssea: Visitant status icon and remaining-time display",
+       "owner_bead": "kuluu-next-f6s0.27.71",
+       "split_from": "content: Abyssea: visitant time HUD, lights and Atma (survey-e1c4 2026-12-02 split)"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "content: Abyssea: light tier lines and visitant exit countdown lines",
+       "owner_bead": "kuluu-next-f6s0.27",
+       "split_from": "content: Abyssea: visitant time HUD, lights and Atma (survey-e1c4 2026-12-02 split)"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "content: Abyssea: Atma infusion and Atma lines",
+       "owner_bead": "kuluu-next-f6s0.27.48",
+       "split_from": "content: Abyssea: visitant time HUD, lights and Atma (survey-e1c4 2026-12-02 split)"
       },
       {
        "kind": "census_gap",
@@ -18149,7 +18221,7 @@
        "kind": "census_gap",
        "ref": "chat: Full-screen log: select a line to open its character menu (Tell, Search, Target, party request, Assist, thumbs up, copy)",
        "owner_bead": "kuluu-next-0v2r",
-       "proposed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
       }
      ],
      "evidence": "Character menu for a selected full-screen log line. 10139630 and 10138c40 open it with fulllog; 10139f50 holds the /tell and /target strings. Rows from help 18 (Tell), 908 (Search), 909 (Target), 954/955 (party request), 1043, 1044 (Assist), 1051 (thumbs up), 1091 (copy). No scorecard row; the proposed census gap owns the trial. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
@@ -18322,9 +18394,33 @@
      "links": [
       {
        "kind": "census_gap",
-       "ref": "chat: Speaker message windows (spoolmsg, splmsg2) while the log is hidden or covered",
+       "ref": "chat: Speaker message windows: Tell and Party held-line panels",
        "owner_bead": "kuluu-next-0v2r",
-       "proposed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "split_from": "chat: Speaker message windows (spoolmsg, splmsg2) while the log is hidden or covered (survey-485f-h87 2026-12-02 split)"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "chat: Speaker message window for a Linkshell line",
+       "owner_bead": "kuluu-next-0v2r",
+       "split_from": "chat: Speaker message windows (spoolmsg, splmsg2) while the log is hidden or covered (survey-485f-h87 2026-12-02 split)"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "chat: Speaker message window (splmsg2) on a second log window",
+       "owner_bead": "kuluu-next-0v2r",
+       "split_from": "chat: Speaker message windows (spoolmsg, splmsg2) while the log is hidden or covered (survey-485f-h87 2026-12-02 split)"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "chat: Speaker message window idle shrink",
+       "owner_bead": "kuluu-next-0v2r",
+       "split_from": "chat: Speaker message windows (spoolmsg, splmsg2) while the log is hidden or covered (survey-485f-h87 2026-12-02 split)"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "chat: Speaker message window idle shrink at the default Resize Time",
+       "owner_bead": "kuluu-next-0v2r",
+       "split_from": "chat: Speaker message windows (spoolmsg, splmsg2) while the log is hidden or covered (survey-485f-h87 2026-12-02 split)"
       }
      ],
      "evidence": "Speaker message window (registry handlers 0x1057938c spoolmsg, 0x10579390 splmsg2). Chat display 10128f40/10129090 resolves the '(Name)' speaker entity; attribute 2 sends the line to slot 0x48 of both windows. 10163070 clears them when fulllog opens. Trigger needs a live capture; the proposed census gap owns it. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
@@ -19778,8 +19874,15 @@
      "links": [
       {
        "kind": "census_gap",
-       "ref": "status: Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion",
-       "owner_bead": "kuluu-next-f6s0.27.2"
+       "ref": "status: Trust Ascension: type equipment view from s2c 0x08F, inside and outside the Mog House",
+       "owner_bead": "kuluu-next-f6s0.27.2.5",
+       "split_from": "status: Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion (survey-f8a8-w103 2026-12-03 split)"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "status: Trust Ascension: Faith Points, Celestite registration and slot expansion",
+       "owner_bead": "kuluu-next-f6s0.27.2.5",
+       "split_from": "status: Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion (survey-f8a8-w103 2026-12-03 split)"
       }
      ],
      "evidence": "November-only layouts (51.DAT 30261102_0 adds them; help 1099-1111 \"View Faith Points and change Celestite\"); DLL neighbours levmerit/ut_menu. No scorecard row covers this feature; the linked census gap owns it.",
@@ -19796,8 +19899,15 @@
      "links": [
       {
        "kind": "census_gap",
-       "ref": "status: Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion",
-       "owner_bead": "kuluu-next-f6s0.27.2"
+       "ref": "status: Trust Ascension: type equipment view from s2c 0x08F, inside and outside the Mog House",
+       "owner_bead": "kuluu-next-f6s0.27.2.5",
+       "split_from": "status: Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion (survey-f8a8-w103 2026-12-03 split)"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "status: Trust Ascension: Faith Points, Celestite registration and slot expansion",
+       "owner_bead": "kuluu-next-f6s0.27.2.5",
+       "split_from": "status: Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion (survey-f8a8-w103 2026-12-03 split)"
       }
      ],
      "evidence": "November-only layouts (51.DAT 30261102_0 adds them; help 1099-1111 \"View Faith Points and change Celestite\"); DLL neighbours levmerit/ut_menu. No scorecard row covers this feature; the linked census gap owns it.",
@@ -19814,8 +19924,15 @@
      "links": [
       {
        "kind": "census_gap",
-       "ref": "status: Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion",
-       "owner_bead": "kuluu-next-f6s0.27.2"
+       "ref": "status: Trust Ascension: type equipment view from s2c 0x08F, inside and outside the Mog House",
+       "owner_bead": "kuluu-next-f6s0.27.2.5",
+       "split_from": "status: Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion (survey-f8a8-w103 2026-12-03 split)"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "status: Trust Ascension: Faith Points, Celestite registration and slot expansion",
+       "owner_bead": "kuluu-next-f6s0.27.2.5",
+       "split_from": "status: Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion (survey-f8a8-w103 2026-12-03 split)"
       }
      ],
      "evidence": "November-only layouts (51.DAT 30261102_0 adds them; help 1099-1111 \"View Faith Points and change Celestite\"); DLL neighbours levmerit/ut_menu. No scorecard row covers this feature; the linked census gap owns it.",
@@ -24124,7 +24241,7 @@
        "kind": "census_gap",
        "ref": "config: Controller vibration during effects and its on/off setting",
        "owner_bead": "kuluu-next-6fme",
-       "proposed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
+       "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
       }
      ],
      "evidence": "Both outputs exist in the reference. Screen shake: the linked gap (kuluu-next-vxne.4). Controller vibration: 10008e10 resolves XInputSetState into 0x10457704; per-frame 10007ae0 calls 10008ed0 to set motor speeds from accumulators written by 100381d0, 1004a980 and 102542f0. Help 628/630 'Turn on/off the controller vibration function.'. The proposed gap owns the trial. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)"
@@ -24749,7 +24866,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.lockstyle, command.lockstyleset, command.displayhead, command.sitchair, command.jobemote, command.emote — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.lockstyle, command.lockstyleset, command.displayhead, command.sitchair, command.jobemote, command.emote \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.lockstyle",
       "command.lockstyleset",
@@ -24800,7 +24917,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.pet, command.bstpet, command.returnfaith, command.returntrust, command.hidefaith, command.hidetrust, command.ignorepet — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.pet, command.bstpet, command.returnfaith, command.returntrust, command.hidefaith, command.hidetrust, command.ignorepet \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.pet",
       "command.bstpet",
@@ -24842,7 +24959,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.layout, command.layoutctrl, command.remodel, command.garden, command.furcc — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.layout, command.layoutctrl, command.remodel, command.garden, command.furcc \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.layout",
       "command.layoutctrl",
@@ -24912,7 +25029,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.befriend, command.friendlist, command.blacklist, command.mutelist, command.seacom, command.seacomup, command.nominate, command.vote, command.volunteer, command.mentor, command.blockaid — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.befriend, command.friendlist, command.blacklist, command.mutelist, command.seacom, command.seacomup, command.nominate, command.vote, command.volunteer, command.mentor, command.blockaid \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.befriend",
       "command.friendlist",
@@ -24958,7 +25075,7 @@
        "status": "missing"
       }
      ],
-     "evidence": "Binary command groups command.makelinkshell, command.breaklinkshell, command.makelinkshell2, command.linkshellmes, command.linkshell2mes — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.makelinkshell, command.breaklinkshell, command.makelinkshell2, command.linkshellmes, command.linkshell2mes \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.makelinkshell",
       "command.breaklinkshell",
@@ -24998,7 +25115,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.dig, command.quarry, command.scout, command.sprint, command.bell — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.dig, command.quarry, command.scout, command.sprint, command.bell \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.dig",
       "command.quarry",
@@ -25204,7 +25321,7 @@
        "kind": "census_gap",
        "ref": "chat: Server raw text lines (s2c 0x012, 0x014 and 0x016) print in the chat log with the reference mode and colour",
        "owner_bead": "kuluu-next-f6s0.66",
-       "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
       }
      ],
      "evidence": "Prints the packet text as one chat-log line in mode argument 0x0a. Any client that receives it shows it. Reference: handler f_100e8760 copies the text at +4 (length from the header size) and calls the chat-log print routine f_100d9b20 with format \"%s\\n\" and mode 0x0a. No GM-status check in the handler.",
@@ -25230,7 +25347,7 @@
        "kind": "census_gap",
        "ref": "chat: Server raw text lines (s2c 0x012, 0x014 and 0x016) print in the chat log with the reference mode and colour",
        "owner_bead": "kuluu-next-f6s0.66",
-       "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
       }
      ],
      "evidence": "Prints the packet text at +0x0c as a mode-191 system line in the chat log, after text-code processing. Reference: stage 2 handler f_100a1580 formats packet+0xc through f_101b7280 (text formatter, 0x100 buffer) and adds it with f_10127c00 (chat-log add, ecx=[0x10578158]) with header byte 0xbf (191).",
@@ -25246,7 +25363,7 @@
        "kind": "census_gap",
        "ref": "chat: Server raw text lines (s2c 0x012, 0x014 and 0x016) print in the chat log with the reference mode and colour",
        "owner_bead": "kuluu-next-f6s0.66",
-       "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
       }
      ],
      "evidence": "Prints the packet text at +7 as a mode-191 system line in the chat log, after text-code processing. Reference: stage 2 handler f_100a2580 copies the string at +7 (bounded copy f_100dde40, max 0x97), formats it through f_101b7280 and adds it with f_10127c00 with header byte 0xbf (191).",
@@ -25703,7 +25820,7 @@
        "kind": "census_gap",
        "ref": "activities: Chocobo digging: dig motion on the chocobo for the digger and for a nearby observer (s2c 0x02F)",
        "owner_bead": "kuluu-next-f6s0.66",
-       "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
       }
      ],
      "evidence": "Starts the dig motion on the digging actor's chocobo (self or nearby player); a success variant sets an extra flag. Reference: stage 2 handler f_1009fac0 finds the actor by index +8 and id +4; when byte +0xa low nibble is 1 and actor state bit 9 is set it ORs 0x30 into actor+0x12c, else sets 0x20 and clears 0x10.",
@@ -25890,7 +26007,7 @@
        "kind": "census_gap",
        "ref": "world-render: Server-triggered scheduler routines (s2c 0x038 actor routine on a target, 0x03A cast or use animation by action type) play on the named actor and target",
        "owner_bead": "kuluu-next-f6s0.66",
-       "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
       }
      ],
      "evidence": "Makes one actor play a named four-character scheduler routine aimed at a second actor (for example the fishing hits/hitl sweat routines during a fight). Reference: handler f_1009dee0: resolves two actor indexes/ids from the entity table 0x10480af0 with validity checks (0x10086fc0), special-cases key 'hov1' via 0x100adee0, then calls the actor vtable +0x298 with (key, target actor).",
@@ -25921,7 +26038,7 @@
        "kind": "census_gap",
        "ref": "world-render: Server-triggered scheduler routines (s2c 0x038 actor routine on a target, 0x03A cast or use animation by action type) play on the named actor and target",
        "owner_bead": "kuluu-next-f6s0.66",
-       "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
       }
      ],
      "evidence": "Makes a caster actor play the cast/use animation for a spell, ability, item or other action type against a target actor. Reference: handler f_1009d9d0: resolves caster and target from 0x10480af0; a type byte 0..12 selects via jump table 0x1009dce0 one of the actor vtable entries +0x2c4..+0x2f8, called with the 16-bit action id and key 'main'.",
@@ -26058,7 +26175,7 @@
        "kind": "census_gap",
        "ref": "vendor: Server-closed shop (s2c 0x040): the open shop window closes and its list clears without player input",
        "owner_bead": "kuluu-next-tbel",
-       "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
       }
      ],
      "evidence": "Closes the open shop window and discards its list on the server's command. Reference: handler f_10210b30 (stage 2 only): resets the shop module [0x10664508] via 0x10210840, which calls 0x101f7020(0,0,1) and closes its menu through 0x1015e790 on the menu manager 0x10621838; frees the list buffer at [0x1066451c]+0x14; calls 0x100f8ac0.",
@@ -26179,7 +26296,7 @@
        "kind": "census_gap",
        "ref": "slash-commands: /translate <term> with language arguments: request (c2s 0x02B) and the translated-term reply line (s2c 0x047)",
        "owner_bead": "kuluu-next-1yjl",
-       "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
       }
      ],
      "evidence": "Prints the auto-translate result line for a /translate request (term with source and target language names). Reference: handler f_100ec320: invokes the callback at +0x3c140 registered by 0x100ec2a0 when c2s 0x02B is sent (caller in f_10079b30); callback 0x10079d40 formats language names (resource 0xc idx 0x5e..0x61) and messages 0x67..0x6a with an auto-translate tag, then writes the log line via 0x10129e80.",
@@ -26195,7 +26312,7 @@
        "kind": "census_gap",
        "ref": "communication: Linkshell Concierge: recruitment listings (s2c 0x048) fill the concierge window with linkshell names and colours",
        "owner_bead": "kuluu-next-f6s0.66",
-       "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
       }
      ],
      "evidence": "Fills the Linkshell Concierge table (linkshell id, encoded name, colour/flags) read by the lscswin window. Reference: handler f_100a0180: up to 4 records with slot 0..15 (slot 0xfe resets via 0x10093b50) into a 16x32-byte table at 0x10488b08: id word, 24-byte encoded LS name (decoded by 0x101cbac0 via 0x100bda90), dword +0x70. Readers 0x101e3730/0x101e4690 in the menu module carrying 'menu    lscswin'.",
@@ -26624,7 +26741,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "hud: Region Info: eligible Southern San d’Oria Conquest control",
+       "ref": "hud: Region Info: eligible Southern San d\u2019Oria Conquest control",
        "status": "matched"
       },
       {
@@ -26681,7 +26798,7 @@
        "kind": "census_gap",
        "ref": "audio: Server music volume fade (s2c 0x060): the playing track fades to the server-given volume",
        "owner_bead": "kuluu-next-zm81",
-       "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
       }
      ],
      "evidence": "Fades a music slot to a server-given volume. Reference: handler f_10099a20: calls the music volume/fade routine 0x10037a30(slot, volume).",
@@ -26932,7 +27049,7 @@
        "kind": "census_gap",
        "ref": "craft: Another player's synthesis result lines (s2c 0x070): success with the item, break with the lost materials, and interruption",
        "owner_bead": "kuluu-next-f6s0.66",
-       "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
       }
      ],
      "evidence": "Prints a log line naming another player's synthesis result: success with item (msg 0xC8), break listing up to 8 materials (0xCC), or interruption (0xCD). Reference: f_100e3f70: type 0 msg 0xC8 plus signed byte, type 1 msg 0xCC over 8 items, type 0xC msg 0xCD; copies a 0x18-byte name and calls 0x100a1ab0.",
@@ -27088,7 +27205,7 @@
        "kind": "census_gap",
        "ref": "world-render: Server visibility list (s2c 0x077) hides zone actors outside the list and releases them when the list changes",
        "owner_bead": "kuluu-next-f6s0.66",
-       "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
       }
      ],
      "evidence": "Replaces the set of actors the client may draw; actors outside the list stay hidden. Reference: f_10098f30: when bit 0 is set, 0x10087ae0 copies 0x80 bytes (32 ids) to global 0x10480900.",
@@ -28265,7 +28382,7 @@
        "kind": "census_gap",
        "ref": "bazaar: Two buyers browse one bazaar: the other buyer's purchase (s2c 0x109) prints its line and lowers or removes the row",
        "owner_bead": "kuluu-next-tbel",
-       "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
       }
      ],
      "evidence": "When a different player buys from the bazaar being browsed, prints '<name> bought <item> x<n>.' and reduces or removes the row. Reference: stage1 f_100e0430: if buyer is not self prints system message 93; decrements the row count, clears the row at zero; stage2 no-op.",
@@ -28323,7 +28440,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana’Bout: active objectives, Plaudits, objective detail and removal prompt",
+       "ref": "quests-roe: Vana\u2019Bout: active objectives, Plaudits, objective detail and removal prompt",
        "owner_bead": "kuluu-next-f6s0.21.4"
       },
       {
@@ -28615,7 +28732,7 @@
        "kind": "census_gap",
        "ref": "equipment: /lockstyle or /lockstyleset with an item that cannot be locked: one refusal line per item (s2c 0x11C)",
        "owner_bead": "kuluu-next-1yjl",
-       "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
       }
      ],
      "evidence": "For each listed item, prints 'The apperance of your <item> was unable to be locked.' Reference: f_100e5f30: for count(+4) u16 item ids at +8 calls the callback f_101a8150, which prints system message 294.",
@@ -28854,7 +28971,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "npc: Ambleon’s Gold World Pass price quote and purchase confirmation",
+       "ref": "npc: Ambleon\u2019s Gold World Pass price quote and purchase confirmation",
        "status": "missing"
       },
       {
@@ -28901,7 +29018,7 @@
        "kind": "census_gap",
        "ref": "slash-commands: /volunteer <text> with and without a target: request (c2s 0x01E) and the reply or refusal line",
        "owner_bead": "kuluu-next-1yjl",
-       "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
       }
      ],
      "evidence": "/volunteer <text> sends the text; with a target it appends the target name using '%s T1 %s'. Reference: f_100e8580 called from f_10079810, the /volunteer handler (slash id 0x11). f_100e85d0 is a second sender with no caller.",
@@ -28992,7 +29109,7 @@
        "kind": "census_gap",
        "ref": "slash-commands: /translate <term> with language arguments: request (c2s 0x02B) and the translated-term reply line (s2c 0x047)",
        "owner_bead": "kuluu-next-1yjl",
-       "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
       }
      ],
      "evidence": "/translate sends 2 bytes plus a 64-byte term and stores request state at 0x3c140/0x3c144 to await the reply. Reference: f_100ec2a0, called from the /translate handler f_10079b30 (slash id 0x15).",
@@ -29552,7 +29669,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "hud: Region Info: eligible Southern San d’Oria Conquest control",
+       "ref": "hud: Region Info: eligible Southern San d\u2019Oria Conquest control",
        "status": "matched"
       }
      ],
@@ -31473,7 +31590,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana’Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
+       "ref": "quests-roe: Vana\u2019Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
        "owner_bead": "kuluu-next-f6s0.21.4"
       }
      ],
@@ -31488,14 +31605,14 @@
      "links": [
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana’Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
+       "ref": "quests-roe: Vana\u2019Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
        "owner_bead": "kuluu-next-f6s0.21.4"
       },
       {
        "kind": "census_gap",
        "ref": "quests-roe: Records of Eminence: claim a completable objective through its confirmation prompt (c2s 0x10E)",
        "owner_bead": "kuluu-next-f6s0.21",
-       "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
       }
      ],
      "evidence": "A type-2 confirm prompt (messages 0x73/0x75 from string table 0xc) sends a claim for the objective. Reference: shared sender f_10098fe0(kind, id): kind 1 sends 0x10C, kind 0 sends 0x10D, kind 2 sends 0x10E (jmp to the shared call). Caller f_10232ac0 (type-2 prompt).",
@@ -31561,7 +31678,7 @@
        "kind": "census_gap",
        "ref": "map: Full Map: server location markers requested on map open (c2s 0x112) draw as two points or up to ten numbered labels",
        "owner_bead": "kuluu-next-rvly",
-       "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
       }
      ],
      "evidence": "Full Map asks for server marker data; replies store two points or ten numbered entries drawn as '#NN' labels. Reference: senders f_10098080 (kind 0), f_100980c0 (kind 1), f_10098100 (kind 2) <- f_101fa680 <- map frame f_101f9a20 via f_101faaf0/f_101fa660 (vtable). Reply callbacks f_101fa6f0 (2 packed points) and f_101fa7c0 (10 entries, 2-bit type), drawn by f_101f86c0/f_101fab40.",
@@ -32305,7 +32422,7 @@
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sets or clears one render flag bit on actor @2 from byte @1."
@@ -32376,7 +32493,7 @@
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sets or clears one render flag bit on the event's own actor from byte @1."
@@ -33104,7 +33221,7 @@
        "kind": "census_gap",
        "ref": "world-render: Event scheduler waits and spawns (event opcodes 0xA2, 0x60 subs 0 to 2 and 0xAD) hold the script and start routines as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sub @1 0/1 sets own Flags1 bit 30 (width 4); sub 2 spawns zone resource type 7 by FourCC u32@2 (width 6); other subs only advance 2."
@@ -33120,7 +33237,7 @@
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sets or clears one render flag bit on the own actor from byte @1."
@@ -33454,7 +33571,7 @@
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sets or clears one render flag bit on the own actor from byte @1."
@@ -33558,7 +33675,7 @@
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Stops the talking (speech frame) animation on actor @1 when its model is loaded."
@@ -33574,7 +33691,7 @@
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sets or clears one render flag bit on actor @2 from byte @1 when loaded."
@@ -33654,7 +33771,7 @@
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sets the blink control byte on actor @2's model from byte @1."
@@ -33694,7 +33811,7 @@
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sets bit 0 of the own actor's Flags3."
@@ -33710,7 +33827,7 @@
        "kind": "census_gap",
        "ref": "mog-house: Event opens the Mog House menu (event opcode 0x85), or the layout menu in one state",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Opens the mog house menu ('menu    myroom', or 'menu    rmlo1' in one state)."
@@ -33726,7 +33843,7 @@
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sets or clears one render flag bit on actor @2 from byte @1."
@@ -33795,7 +33912,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -33845,7 +33962,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -33912,7 +34029,7 @@
        "kind": "census_gap",
        "ref": "npc: Event actor motion and orientation setters (event opcodes 0x91, 0xD3, 0xD8 and 0xAE subs 1 to 10) take effect on the actor",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sets the own actor's movement speed base from value @1 times a scale."
@@ -33928,7 +34045,7 @@
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sets or clears one render flag bit on actor @2 from byte @1."
@@ -33944,7 +34061,7 @@
        "kind": "census_gap",
        "ref": "items: Event item info window (event opcode 0x93) opens for the given item and closes when the value is 0",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Opens the item info window for item @1, or closes it when the value is 0."
@@ -33960,7 +34077,7 @@
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sets or clears one render flag bit on actor @2 from byte @1."
@@ -33976,7 +34093,7 @@
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Puts the own actor in event-model mode with variant @1 and forces a model reload."
@@ -33992,7 +34109,7 @@
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Leaves event-model mode and forces a model reload."
@@ -34008,7 +34125,7 @@
        "kind": "census_gap",
        "ref": "world-render: Event wind override (event opcode 0x97) and event weather change (0xAE sub 0) apply during the event and restore after it",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Saves the zone wind values for event-end restore, then sets them from @1 and @3."
@@ -34109,13 +34226,12 @@
     {
      "id": "event-op.9e",
      "label": "event opcode 0x9E",
-     "category": "zone-load-and-waits",
+     "category": "debug-or-noop",
      "kuluu_class": "list-b",
-     "owner_bead": "kuluu-next-f6s0.67",
-     "research": "Find a reader of the global flag the handler sets.",
-     "disposition": "unresolved",
+     "disposition": "excluded",
      "links": [],
-     "evidence": "Sets a global flag to (byte @1 == 0); no reader was found, so the effect is unconfirmed."
+     "evidence": "Handler f_100ba8a0 sets dword 0x1048aaac to (byte @1 == 0) and advances 2 bytes; Kuluu OPCODE_META 0x9E size 2 matches. A byte scan of FFXiMain.unpacked.dll 30261102_0 finds 5 references to 0x1048aaac. Four are stores: this handler, 0x10094207, 0x100ae819 and 0x100aedad. The only load is in function 0x100bc260 (returns 1 when byte 0x10488ff8 is 0, else returns flag == 0). No call or jmp rel32, absolute pointer or export reaches 0x100bc260, and FFXi.unpacked.dll holds no pointer to it; the recomp did not emit it. Survey-131d-w386 2026-12-08, owner kuluu-next-f6s0.67; recomp build/reference-november 4cb22de read as evidence only.",
+     "reason": "no observable effect in 30261102_0: the flag the handler sets has one reader, and no code reaches that reader"
     },
     {
      "id": "event-op.9f",
@@ -34188,7 +34304,7 @@
        "kind": "census_gap",
        "ref": "world-render: Event scheduler waits and spawns (event opcodes 0xA2, 0x60 subs 0 to 2 and 0xAD) hold the script and start routines as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Wait twin of the 0xc7ef scheduler family: yields while that scheduler still runs; Kuluu handles load twin 9F and end twin A3 but not this one."
@@ -34224,7 +34340,7 @@
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sets or clears one render flag bit on the own actor from byte @1."
@@ -34240,7 +34356,7 @@
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sets or clears one render flag bit on the own actor from byte @1."
@@ -34254,7 +34370,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -34280,7 +34396,7 @@
        "kind": "census_gap",
        "ref": "map: Event map marker edits (event opcodes 0xA8 open map and reset a marker, 0xB9 edit or rename a marker) change the map as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sub 0 opens map @2 and resets marker @4 to the empty default; sub 1 does the reset without opening; width 6 for every sub."
@@ -34361,7 +34477,7 @@
        "kind": "census_gap",
        "ref": "world-render: Event scheduler waits and spawns (event opcodes 0xA2, 0x60 subs 0 to 2 and 0xAD) hold the script and start routines as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sub nibble 0-9 starts an actor-to-actor motion action on model A with value @2 and model B."
@@ -34377,13 +34493,13 @@
        "kind": "census_gap",
        "ref": "npc: Event actor motion and orientation setters (event opcodes 0x91, 0xD3, 0xD8 and 0xAE subs 1 to 10) take effect on the actor",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       },
       {
        "kind": "census_gap",
        "ref": "world-render: Event wind override (event opcode 0x97) and event weather change (0xAE sub 0) apply during the event and restore after it",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sub 0 changes zone weather (6); 1/2 set or reset name colour (8); 3/4 set +0x168 from a table (8); 5/6 link/unlink models (10/6); 7/8 set or clear +0x20c (10/6); sub>8 stalls."
@@ -34535,7 +34651,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -34552,7 +34668,7 @@
        "kind": "census_gap",
        "ref": "map: Event map marker edits (event opcodes 0xA8 open map and reset a marker, 0xB9 edit or rename a marker) change the map as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Edits or renames marker @6 on map @2 with param @4, like A8."
@@ -34672,7 +34788,7 @@
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sets or clears one render flag bit on the own actor from value @1 bit 0."
@@ -34810,7 +34926,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -34971,7 +35087,7 @@
        "kind": "census_gap",
        "ref": "npc: Event actor motion and orientation setters (event opcodes 0x91, 0xD3, 0xD8 and 0xAE subs 1 to 10) take effect on the actor",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sub 0 clears actor @2's motion queue; other subs stall."
@@ -34985,7 +35101,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -35062,7 +35178,7 @@
        "kind": "census_gap",
        "ref": "npc: Event actor motion and orientation setters (event opcodes 0x91, 0xD3, 0xD8 and 0xAE subs 1 to 10) take effect on the actor",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "Sub 0 copies the actor rotation (6); 1-3 set one axis (8); 4 sets all three (12); an invalid actor or sub>4 advances 6."
@@ -35078,7 +35194,7 @@
        "kind": "census_gap",
        "ref": "audio: Event sound-effect concurrency raise (event opcode 0xD9) lets up to 20 sound effects play at once",
        "owner_bead": "kuluu-next-f6s0.67",
-       "proposed": "kuluu-next-f6s0.67 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
      "evidence": "When byte @1 is 0, raises the sound-effect concurrency limit to 20."
@@ -35094,11 +35210,10 @@
     }
    ],
    "counts_by_disposition": {
-    "excluded": 2,
+    "excluded": 3,
     "gap": 36,
     "observed": 11,
-    "shared-mechanism": 166,
-    "unresolved": 1
+    "shared-mechanism": 166
    },
    "candidate_count": 216
   },
@@ -35158,7 +35273,7 @@
        "kind": "census_gap",
        "ref": "config: Config > Gameplay: Gamma R, G and B sliders change the screen colour balance",
        "owner_bead": "kuluu-next-f6s0.68",
-       "proposed": "kuluu-next-f6s0.68 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.68 filing 2026-12-04"
       }
      ],
      "evidence": "No row covers the colour-balance effect; filed as a new census gap.",
@@ -35976,7 +36091,7 @@
        "kind": "census_gap",
        "ref": "config: Config > Windows > Window 2: Reactive sizing, Max/Min lines and Width change Window 2",
        "owner_bead": "kuluu-next-0v2r",
-       "proposed": "kuluu-next-f6s0.68 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.68 filing 2026-12-04"
       }
      ],
      "evidence": "Rows name Window 1 only; Window 2 fields filed as a new gap.",
@@ -36092,7 +36207,7 @@
        "kind": "census_gap",
        "ref": "config: Config > Chat Filters: allies rows 24-29, NPC rows 42-45 and Campaign-Related Data suppress their lines",
        "owner_bead": "kuluu-next-1yjl.20",
-       "proposed": "kuluu-next-f6s0.68 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.68 filing 2026-12-04"
       }
      ],
      "evidence": "No gap covered these rows; filed as a new census gap.",
@@ -36175,7 +36290,7 @@
        "kind": "census_gap",
        "ref": "config: Config > Font Colors: colour editor and the Default reset",
        "owner_bead": "kuluu-next-vxne.14",
-       "proposed": "kuluu-next-f6s0.68 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.68 filing 2026-12-04"
       }
      ],
      "evidence": "No row or gap covers them; filed as a new census gap.",
@@ -36467,7 +36582,7 @@
        "kind": "census_gap",
        "ref": "input: Key Assignment: assignable keys beyond letters, digits, period and comma, and the storage scope of an assignment",
        "owner_bead": "kuluu-next-f6s0.68",
-       "proposed": "kuluu-next-f6s0.68 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.68 filing 2026-12-04"
       }
      ],
      "evidence": "Space, Tab, function and numpad keys not observed; filed as a new census gap.",
@@ -36582,7 +36697,7 @@
        "kind": "census_gap",
        "ref": "targeting: Key Assignment: Target cursor up, down, left and right keys move the sub-target cursor",
        "owner_bead": "kuluu-next-f6s0.68",
-       "proposed": "kuluu-next-f6s0.68 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.68 filing 2026-12-04"
       }
      ],
      "evidence": "No row or gap names the keys; filed as a new census gap.",
@@ -36650,7 +36765,7 @@
        "kind": "census_gap",
        "ref": "input: Key Assignment: Autorun, Toggle Walk/Run, Select Window and Open Main Menu keys and their outcomes",
        "owner_bead": "kuluu-next-f6s0.68",
-       "proposed": "kuluu-next-f6s0.68 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.68 filing 2026-12-04"
       }
      ],
      "evidence": "Rows cover auto-run behaviour and the typed command, not the default key; filed with the key-set gap.",
@@ -36689,7 +36804,7 @@
        "kind": "census_gap",
        "ref": "input: Key Assignment: Autorun, Toggle Walk/Run, Select Window and Open Main Menu keys and their outcomes",
        "owner_bead": "kuluu-next-f6s0.68",
-       "proposed": "kuluu-next-f6s0.68 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.68 filing 2026-12-04"
       }
      ],
      "evidence": "No row; filed with the Autorun/Walk/Select Window/Main Menu gap.",
@@ -36704,7 +36819,7 @@
        "kind": "census_gap",
        "ref": "input: Key Assignment: Autorun, Toggle Walk/Run, Select Window and Open Main Menu keys and their outcomes",
        "owner_bead": "kuluu-next-f6s0.68",
-       "proposed": "kuluu-next-f6s0.68 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.68 filing 2026-12-04"
       }
      ],
      "evidence": "Observation only; filed with the same key-set gap.",
@@ -36724,7 +36839,7 @@
        "kind": "census_gap",
        "ref": "input: Key Assignment: Autorun, Toggle Walk/Run, Select Window and Open Main Menu keys and their outcomes",
        "owner_bead": "kuluu-next-f6s0.68",
-       "proposed": "kuluu-next-f6s0.68 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.68 filing 2026-12-04"
       }
      ],
      "evidence": "A Walk toggle row exists but the default key has none; same gap.",
@@ -36834,7 +36949,7 @@
        "kind": "census_gap",
        "ref": "input: Key Assignment Commands list: Attack, Weapon Skills, Pet Commands, Ranged Attack, Call For Help and Check keys",
        "owner_bead": "kuluu-next-f6s0.68",
-       "proposed": "kuluu-next-f6s0.68 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.68 filing 2026-12-04"
       }
      ],
      "evidence": "No row; filed as a new census gap.",
@@ -37186,7 +37301,7 @@
        "kind": "census_gap",
        "ref": "input: Fixed keyboard shortcuts outside Key Assignment: complete enumeration of chords and outcomes",
        "owner_bead": "kuluu-next-f6s0.68",
-       "proposed": "kuluu-next-f6s0.68 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.68 filing 2026-12-04"
       }
      ],
      "evidence": "No enumeration exists; filed as a new census gap.",
@@ -37201,7 +37316,7 @@
        "kind": "census_gap",
        "ref": "input: Gamepad: default button assignment of the 13 pad functions in play",
        "owner_bead": "kuluu-next-f6s0.68",
-       "proposed": "kuluu-next-f6s0.68 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.68 filing 2026-12-04"
       },
       {
        "kind": "scorecard_row",
@@ -37312,7 +37427,7 @@
        "kind": "census_gap",
        "ref": "input: Gamepad: default button assignment of the 13 pad functions in play",
        "owner_bead": "kuluu-next-f6s0.68",
-       "proposed": "kuluu-next-f6s0.68 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.68 filing 2026-12-04"
       }
      ],
      "evidence": "Axis and button layout have no row; same new assignment gap.",
@@ -37359,7 +37474,7 @@
        "kind": "census_gap",
        "ref": "combat: Interaction pair: main menu or Magic list opened during Casting Time (gauge, cast outcome and menu stack)",
        "owner_bead": "kuluu-next-f6s0.72.1",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-04"
       }
      ],
      "evidence": "No gap covers opening menus during a cast; the Casting Time gauge rows cover a cast with no menu input.",
@@ -37375,7 +37490,7 @@
        "kind": "census_gap",
        "ref": "combat: Interaction pair: turning in place or using a command during Casting Time (interrupt line, gauge teardown and recast)",
        "owner_bead": "kuluu-next-f6s0.72.2",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-04"
       }
      ],
      "evidence": "Movement and damage interruption are scored in gap 'combat: Spell interrupted by movement or damage: interruption line and recast'; this gap keeps the turn-only and command-input branches of kuluu-next-f6s0.72.2.",
@@ -37391,7 +37506,7 @@
        "kind": "census_gap",
        "ref": "targeting: Interaction pair: engaged target dies while the command menu or a spell target prompt is open (menu closure, cursor, lock and disengage)",
        "owner_bead": "kuluu-next-f6s0.72.3",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-04"
       }
      ],
      "evidence": "Auto-target gaps cover target death with no menu open.",
@@ -37407,7 +37522,7 @@
        "kind": "census_gap",
        "ref": "zone: Interaction pair: zone line or warp crossed with the main menu, item list and a submenu open (menu stack, focus and HUD after arrival)",
        "owner_bead": "kuluu-next-f6s0.72.4",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-04"
       }
      ],
      "evidence": "Existing rows cover a zone line with an event dialogue open and trade cancel on partner zoning, not an open menu stack.",
@@ -37423,7 +37538,7 @@
        "kind": "census_gap",
        "ref": "chat: Interaction pair: chat entry, sent line, log scroll and menu keys during a playable event (inputs consumed and cancel binding)",
        "owner_bead": "kuluu-next-f6s0.72.5",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-04"
       }
      ],
      "evidence": "Event chat rows cover log layout and operator lines, not chat entry or log controls during the event.",
@@ -37439,7 +37554,7 @@
        "kind": "census_gap",
        "ref": "combat: Interaction pair: K.O. with the main menu, equipment or item list open, or a window pending (menu closure and rows allowed while K.O.)",
        "owner_bead": "kuluu-next-f6s0.72.7",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-04"
       }
      ],
      "evidence": "Defeat rows cover the K.O. window, the menu key while defeated and the Raise prompt; menus already open at the fall are not covered.",
@@ -37455,7 +37570,7 @@
        "kind": "census_gap",
        "ref": "vendor: Interaction pair: NPC shop window, or a player trade, open when the player walks out of range or is attacked (forced close, line and world return)",
        "owner_bead": "kuluu-next-f6s0.72.8",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-04"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-04"
       }
      ],
      "evidence": "Partner range loss and partner zoning during a trade are scored in gap 'trade: Trade cancelled when the partner zones or moves out of range'; this gap keeps the NPC shop and the attacked-player branches.",
@@ -37564,7 +37679,7 @@
        "kind": "census_gap",
        "ref": "auction: Interaction pair: auction bid result arriving after the screen closes by range or zone (chat line count and no reopened screen)",
        "owner_bead": "kuluu-next-56mk.6",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-08"
       }
      ],
      "category": "later pair",
@@ -37580,7 +37695,7 @@
        "kind": "census_gap",
        "ref": "world-render: Interaction pair: server-pushed weather change while a playable event runs (sky timing and restore at event end)",
        "owner_bead": "kuluu-next-f6s0.72.17",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-08"
       }
      ],
      "category": "later pair",
@@ -37596,7 +37711,7 @@
        "kind": "census_gap",
        "ref": "party: Interaction pair: party invite prompt arriving during a playable event or a synthesis (prompt timing and input focus)",
        "owner_bead": "kuluu-next-f6s0.72.17",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-08"
       }
      ],
      "category": "later pair",
@@ -37612,7 +37727,7 @@
        "kind": "census_gap",
        "ref": "chat: Interaction pair: tell received while the chat line holds a draft or the full-screen log is open (draft kept, line placement and scroll)",
        "owner_bead": "kuluu-next-f6s0.72.18",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-08"
       }
      ],
      "category": "later pair",
@@ -37628,7 +37743,7 @@
        "kind": "census_gap",
        "ref": "transport: Interaction pair: mounted player attacked by a mob (dismount, pose, status icon and lines)",
        "owner_bead": "kuluu-next-f6s0.72.20",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-08"
       }
      ],
      "category": "later pair",
@@ -37644,7 +37759,7 @@
        "kind": "census_gap",
        "ref": "craft: Interaction pair: main menu or Item list opened while the fishing rod is cast (wait continues, bite, menu state)",
        "owner_bead": "kuluu-next-f6s0.72.20",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-08"
       }
      ],
      "category": "later pair",
@@ -37660,7 +37775,7 @@
        "kind": "census_gap",
        "ref": "equipment: Interaction pair: equipment changed during Casting Time or while engaged (interrupt, gauge, lines and swap result)",
        "owner_bead": "kuluu-next-f6s0.72.16",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-08"
       }
      ],
      "category": "later pair",
@@ -37676,7 +37791,7 @@
        "kind": "census_gap",
        "ref": "config: Interaction pair: Config menu opened and a setting changed while engaged in combat (menu stack, combat state and effect scope)",
        "owner_bead": "kuluu-next-f6s0.72.16",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-08"
       }
      ],
      "category": "later pair",
@@ -37692,7 +37807,7 @@
        "kind": "census_gap",
        "ref": "movement: Interaction pair: first-person camera with the main menu open (camera mode, turn input and mode after the menu closes)",
        "owner_bead": "kuluu-next-f6s0.72.16",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-08"
       }
      ],
      "category": "later pair",
@@ -37708,7 +37823,7 @@
        "kind": "census_gap",
        "ref": "combat: Interaction pair: level-up arriving while the main menu or Item list is open (menu state, level-up line and stat refresh)",
        "owner_bead": "kuluu-next-f6s0.72.16",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-08"
       }
      ],
      "category": "later pair",
@@ -37724,7 +37839,7 @@
        "kind": "census_gap",
        "ref": "quests-roe: Interaction pair: party or linkshell line arriving while the Records of Eminence menu is open (menu state and log)",
        "owner_bead": "kuluu-next-f6s0.72.18",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-08"
       }
      ],
      "category": "later pair",
@@ -37740,7 +37855,7 @@
        "kind": "census_gap",
        "ref": "bazaar: Interaction pair: bazaar sale while the seller views their own bazaar and while the seller zones (list refresh, gil and sale line)",
        "owner_bead": "kuluu-next-f6s0.72.19",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-08"
       }
      ],
      "category": "later pair",
@@ -37756,7 +37871,7 @@
        "kind": "census_gap",
        "ref": "combat: Interaction pair: K.O. arriving at the start of a playable event (event outcome, K.O. window and input focus)",
        "owner_bead": "kuluu-next-f6s0.72.17",
-       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-08"
       }
      ],
      "category": "later pair",
