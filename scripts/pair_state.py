@@ -547,6 +547,18 @@ KULUU_READERS = {"entities": kuluu_entities, "chat": kuluu_chat, "config": kuluu
                  "env": kuluu_env, "actors": kuluu_actors}
 
 
-def read_sections(readers, transport, sections):
-    """Read each wanted section with the side's readers. `transport` is the call or query function."""
-    return {name: readers[name](transport) for name in sections}
+def read_sections(readers, transport, sections, degrade=False):
+    """Read each wanted section with the side's readers. `transport` is the call or query function.
+
+    With `degrade`, a section whose reader fails reads {"unavailable": reason} so one missing
+    reader does not hide the others. Without it the failure propagates.
+    """
+    out = {}
+    for name in sections:
+        try:
+            out[name] = readers[name](transport)
+        except Exception as err:
+            if not degrade:
+                raise
+            out[name] = {"unavailable": f"{type(err).__name__}: {err}"}
+    return out

@@ -1,0 +1,52 @@
+{
+ "survey": "survey-8d0c-w28",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.30.1",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, reference/xi-on-anything, control port 54628, pid 56708, Surveyfour charid 15 (account sv4ref1114)",
+  "kuluu": "target/debug/kuluu (built 2026-12-07 14:04, repo main 2ac77031), minimal-ui profile, key-drive 59728, agent socket /tmp/w28k.sock, pid 56709, Surveyfoun charid 16 (account sv4nat1114)",
+  "server": "shared xi-trial, natural clock, no lock",
+  "host": "load 12 on 8 CPUs; leases taken with --ttl 2h and renewed once"
+ },
+ "login_gate": "Both clients reported zone 249 before driving (reference zone.id, Kuluu world_input zone_id). No stuck login; no relaunch.",
+ "fixture": "Key item 101 (Ferry ticket) added by !addkeyitem 101 to charids 15 and 16. Rows saved before launch (build/survey-8d0c-w28/fixture-before.sql). After both clients exited (SIGTERM to the recorded PIDs, exit confirmed) chars were restored by UPDATE (pos_zone, prevzone, prevzonelineid, rot, x, y, z, keyitems byte 13) and read back equal to the saved rows. The accounts_sessions rows for charids 15 and 16 were left for the server timeout.",
+ "ferry_ride_aboard": {
+  "route": "Mhaura (249) boarding at (0,-8) -> Ship bound for Selbina (220) -> Selbina (248)",
+  "method": "pair_drive state polled every 1.5 s on both sides (zone id and own position, unix and unix mod 864); paired captures every 12 to 14 s from before the departure to after the arrival (build/survey-8d0c-w28/cap, untracked).",
+  "timeline_unix": {
+   "ship_docked_before": "Ship 17797182 at (-0.516,-8.409) in Kuluu entities before staging.",
+   "departure_event": 1796700579.6,
+   "cabin_220_kuluu": 1796700582.65,
+   "cabin_220_reference": 1796700593.19,
+   "leave_cabin_kuluu": 1796701476.97,
+   "selbina_248_kuluu": 1796701479.99,
+   "selbina_248_reference": 1796701483.0,
+   "poll_error_s": 1.5
+  },
+  "result": "Both clients boarded at the same departure event, entered zone 220, rode and arrived in Selbina 248 at (32.5,-45.5). Departure to Selbina 900.4 s in Kuluu and 903.4 s in the reference (poll error 1.5 s; the reference load into the cabin was 10.5 s slower). This repeats the paired Mhaura-to-Selbina rows of 2026-12-05 (about 890 to 900 s).",
+  "cabin": "Both draw the same cabin (two characters side by side, same crates and pillar, lamp, (?-?) clock). Kuluu draws the compass (existing row), the reference draws the lit lamp glow (existing row). The two characters stand 1 yalm apart in x in both clients (server placement); the reference reads its own x as -0.85 and Kuluu -1.85 for the same layout.",
+  "no_ship_in_cabin": "The cabin zone has no ship entity to sample (w24 note); only the dock-side poses exist and paired in w11.",
+  "pirates": "The Water Elemental spawn and Aquaveil log lines appear in both clients during the ride.",
+  "scored": "Mhaura ferry boarding, ride and arrival rows stay matched (third paired run)."
+ },
+ "windurst_rest_heading": {
+  "setup": "Both at Port Windurst (240) after !pos 228 -3.5 76 240, about 20 yalms from the docked ship 17760420 at (242.281,61.994,-3.522). The ship is drawn in both clients once it arrives (Kuluu entity anim changes 19 to 18 at unix mod 864 = 239.8). Cameras were set with camera_view.py; the reference camera is open loop, so pitch and yaw are close but not identical.",
+  "frames": "build/survey-8d0c-w28/cap wd_kuluu.png (ship, gangway and pier) and we_ref.png.",
+  "method": "The pier end edge is a fixed horizontal reference in both frames. A 10.1 degree hull yaw difference would skew the hull sill against that edge by a clearly visible angle (about 175 px over 1000 px).",
+  "result": "In both frames the gangway sill and the hull line are parallel to the pier end edge: reference slope about -2.4 degrees against the edge at -2.9 degrees; Kuluu both horizontal. The hull meets the gangway square to the pier in both clients. As at Mhaura and Jeuno, the hook yaw difference (2.35619 against 2.5317) does not show in the drawn hull.",
+  "decision": "matched"
+ },
+ "kazham_cabin_npc_height": {
+  "data": "Kuluu entities: Oslam (0,-12.977) height -7.46, Joosef (0,21.95) height 4.529. Reference entities: Oslam height -6.481 at the same x and y, Joosef 4.53. Players arrive at height 1.0634 in both. Oslam is 7.5 to 8.5 yalms below the cabin floor that the players stand on.",
+  "frames": "build/survey-8d0c-w28/cap k226a, k226d, k226e (both clients, camera toward Oslam, bearing 188 from the spawn), k226f (both after walking forward).",
+  "result": "No frame in either client shows Oslam. The camera from the spawn looks along his bearing at a point 9 yalms ahead: both draw the same bare floor and the doorway with stairs. The walk forward (+y) climbs stairs toward Joosef and crosses Oslam's x and y at floor height 1 in both clients. The 0.98 yalm height difference lies below the floor mesh in both clients and is not on screen from any position the player reached.",
+  "decision": "matched as not observable in play, the same ruling as the parked pose at Mhaura (w12). Caveat: no route down to the lower deck was found; if one exists, a view of Oslam is still unpaired.",
+  "note": "A same-zone !pos in the cabin re-zones the client to the default spawn (2,-22), so a player cannot be placed at Oslam by GM command."
+ },
+ "scored": [
+  "transport: ship rest heading when docked at Port Windurst (arrival side): matched.",
+  "transport: cabin crew NPC height in the Kazham cabin 226: matched (not observable in play).",
+  "Ferry ride aboard Selbina-Mhaura: paired; gap closed."
+ ],
+ "raw": "build/survey-8d0c-w28/ (zl-ride1.jsonl, cap/, fixture-before.sql, restore.sql; untracked)"
+}

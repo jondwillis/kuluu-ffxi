@@ -1,0 +1,49 @@
+{
+ "beads": [
+  "kuluu-next-w7r7",
+  "kuluu-next-w7r7.18",
+  "kuluu-next-w7r7.52",
+  "kuluu-next-w7r7.53",
+  "kuluu-next-w7r7.54"
+ ],
+ "actor": "survey-8d0c-w30",
+ "recorded": "2026-12-07",
+ "label": "synthetic provider via synmob (local slot 0, host JonathaMini8044; synthetic provider, not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan (Mac mini)",
+  "reference": "pin 4cb22de1 baseline, game 30261102_0, reference/xi-on-anything root, control port 54530",
+  "kuluu": "copy of target/debug/kuluu (sha256 2a13d95b19b0cf802511e14484bc4f68eb4a13e251216ae5052b083be9026834), main at c6873566, saved graphics profile, Compact2 keyboard, key-drive 59530",
+  "accounts": "local slot 0 private logins xssvref1111 (Surveyref) and xssvnat1111 (Surveynat), leased svref1111 and svnat1111; local server released to baseline"
+ },
+ "method": "Recipe of survey-8d0c-w27 with these changes. Zone hops wait for both clients to report zone 270 (reference zone.id, Kuluu zone_id) before !pos -180 30 -314 270; the host was loaded (load average above 40 at first) so the first hop took over 100 s. Gear looks: synmob --race R --face F --gear <seven slot words> with the word sets of scripts/globals/garrison_data.lua (rows seen in the LSB server container). Race, gear and monster legs run motion_trace.py with --max 8192 (default ring of 2048 samples dropped the early clips of a 90 s leg). The mob stands beside the player in frames. Chase legs: after three idle captures the player is teleported to -180 30 -280 270 (34 yalms) with !pos on both clients and the mob walks after it. Pre-installed legs: trace ids 17885196 to 17885207 installed on both clients before !synmob, so spawn-run clips are logged. Death: setHP(0) on the reference client only. NPC legs: synmob --model N without --race, no restart.",
+ "legs": {
+  "g3": "race 3 gear, chase",
+  "g8": "race 8 gear, chase",
+  "g1": "race 1 gear, chase",
+  "m498": "model 498 chase (teleport) leg",
+  "m1012": "model 1012 chase leg",
+  "m570": "model 570 chase leg",
+  "m1179": "model 1179 chase leg",
+  "n1293": "model 1293",
+  "n2712": "model 2712",
+  "n2423": "model 2423",
+  "p498": "model 498 pre-installed trace",
+  "p570": "model 570 pre-installed trace",
+  "p1179": "model 1179 pre-installed trace",
+  "p3": "race 3 gear pre-installed trace"
+ },
+ "rows_added": 19,
+ "unscored": [
+  "random at clip choice",
+  "Kuluu-only short hit clip (otk) before ded0",
+  "Kuluu spawn-pose clip (cor0 or idl0) before the first run or walk",
+  "weapon visibility: the gear frames do not show a held weapon in either client at this zoom, so weapon-dependent clips are compared only by clip family and name",
+  "death frames of chase legs: the player had been teleported away, so those frames show no body; death rows rest on the trace",
+  "race 3 gear locomotion (p3): the reference logs ink0 then at00 with no travel clip while Kuluu logs run0 at 2.6 s; the g8 and g1 chase legs walk alike in both, so p3 is left unscored pending a repeat",
+  "model 498 locomotion (p498): the reference trace begins at btl0 with no travel clip",
+  "model 1179 death: neither client logged a death clip after setHP(0)",
+  "model 2712 death: setHP(0) left the NPC standing in both clients"
+ ],
+ "not_run": "Faces other than 1, 8 and 12; race looks 2, 4 to 7 with gear; run locomotion on race looks; locomotion for model 1012 (draw fault); locomotion for model 498 and race 3 gear (unscored above); NPC skeleton groups beyond models 1293, 2712 and 2423; weapon swing clips by weapon type (no weapon visible)",
+ "frames": "build/survey-8d0c-w30/f/<leg> (not committed)"
+}

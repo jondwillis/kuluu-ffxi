@@ -21,6 +21,18 @@ class IdentityTests(unittest.TestCase):
         self.assertEqual(len(SCORECARD['validate'](doc)), 1)
 
 
+class ScenarioPrefixTests(unittest.TestCase):
+    def test_a_scenario_must_not_repeat_its_family_prefix(self):
+        doc = {'rows': [row(family='transport', scenario='transport: spline gap')]}
+        errors = SCORECARD['validate'](doc)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("drop 'transport: '", errors[0])
+
+    def test_a_scenario_with_the_family_name_alone_is_accepted(self):
+        doc = {'rows': [row(family='transport', scenario='transporter berth')]}
+        self.assertEqual(SCORECARD['validate'](doc), [])
+
+
 class ReasonClassTests(unittest.TestCase):
     def different(self, **extra):
         return row(**{'status': 'different', 'bead': 'b', 'reason': 'r', **extra})

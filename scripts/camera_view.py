@@ -250,15 +250,19 @@ def set_reference_distance(ctl, distance, motionlog, passes=4, sleep=time.sleep)
 
 
 def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_positive="right",
-                  passes=6, sleep=time.sleep):
+                  passes=6, sleep=time.sleep, start_pitch=None):
     """Turn the reference camera to pitch and look rotation.
 
     Closed loop (with a motionlog): the drag sign differs between reference launches and the gain is
     nonlinear, so the first pitch pass is a small probe drag. Each pass then re-learns the signed gain
     from the readback, sends a damped step, and aborts when the error grows twice in a row.
+
+    Open loop starts from `start_pitch` (the pitch the view holds now), else from the zone-in reset
+    pitch. A repeated or chained call must pass the previous report's `estimated_pitch`, or the
+    drag is computed from the wrong start and the error compounds.
     """
     target_yaw = look_rot * TAU / 256
-    cur_pitch, cur_yaw = RESET_PITCH, (start_rot * TAU / 256 if start_rot is not None else None)
+    cur_pitch, cur_yaw = RESET_PITCH if start_pitch is None else start_pitch, (start_rot * TAU / 256 if start_rot is not None else None)
     log = read_motionlog(motionlog) if motionlog else None
     if log:
         cur_pitch, cur_yaw = log
@@ -316,6 +320,9 @@ def set_reference(ctl, pitch, look_rot, start_rot=None, motionlog=None, key_for_
                 entry["standoff"] = standoff
         report["passes"].append(entry)
     report["assumed_open_loop"] = not motionlog
+    if not motionlog:
+        report["start_pitch"] = RESET_PITCH if start_pitch is None else start_pitch
+        report["estimated_pitch"] = pitch  # open loop: the view is assumed to land on the target
     report["target"] = {"pitch": pitch, "look_rot_rad": target_yaw}
     if motionlog:
         report["pitch_within_tolerance"] = abs(pitch - cur_pitch) <= PITCH_TOL
@@ -394,6 +401,8 @@ def main(argv=None):
         p.add_argument("--distance", type=float, help="horizontal eye standoff in yalms (Kuluu clamps to 3..6)")
     r = sub.choices["reference"]
     r.add_argument("--start-rot", type=float, help="view rotation byte now, right after !pos (default: motionlog)")
+    r.add_argument("--start-pitch", type=float,
+                   help="pitch the view holds now, for open-loop calls after the first (default: zone-in reset)")
     r.add_argument("--motionlog", help="FFXI_MOTIONLOG file of this reference, for closed-loop correction")
     r.add_argument("--yaw-key", choices=("left", "right"), default="right",
                    help="arrow key that raises the rotation byte (assumed; learned with --motionlog)")
@@ -411,7 +420,8 @@ def main(argv=None):
             if args.distance is not None and not args.motionlog:
                 raise CameraError("--distance on the reference needs --motionlog to read the standoff")
             ctl = Reference(args.port)
-            out = set_reference(ctl, args.pitch, args.look_rot, args.start_rot, args.motionlog, args.yaw_key)
+            out = set_reference(ctl, args.pitch, args.look_rot, args.start_rot, args.motionlog, args.yaw_key,
+                                start_pitch=args.start_pitch)
             if args.distance is not None:
                 # Live 2026-12-04 (kuluu-next-3dac): the wheel changes the projection focal length, not the
                 # eye standoff (docs/camera-wheel-zoom-observations.json), so the loop never converges.

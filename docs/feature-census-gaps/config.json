@@ -1948,16 +1948,16 @@
    "existing_row": null,
    "residual_of": "config: Config > Global: Auto-Disconnect pauses in cutscene and event states and resumes",
    "reachability": "Client-local: a camera or movie event id and a zone transition with the timer near its warning.",
-   "state": "partial: zoning half matched; folded residual 'Config > Global: Auto-Disconnect during a non-dialog cutscene (camera or movie event)' back into this gap (survey-0a90 2026-12-04, census depth/blocker rule): open: survey-5ef9-w81 2026-12-03 fixture found: event 73 in Port Bastok (zone 236) is a camera and fade event with no text, no zoning, about 12 s, ends itself; reference half run (Auto-Disconnect 10 min, event at T0+241 s: warning at T0+792.9 s = event end plus 540 s, so the period restarts at the event end); Kuluu half failed (transport stalled, no server packets for 60 s at T0+391 s, before the warning), rerun needed; fixture Bead kuluu-next-x9pd | Earlier: scored: survey-5ef9-w47 2026-12-03 zoning half matched (both restart at zone end); non-dialog cutscene half split to the next entry | branch owner Bead kuluu-next-x9pd",
+   "state": "scored 2026-12-08 (survey-8d0c-w31): non-dialog cutscene half paired with event 73 in Port Bastok on xi-trial (reference unpatched pin 4cb22de1, Kuluu c6873566 build): both restart the full 10 min period at event end (Kuluu warning end + 540.07 s, reference end + 540 s within a 3 s poll); row matched. Zoning half matched earlier (survey-5ef9-w47 2026-12-03) | Earlier: partial: survey-5ef9-w81 2026-12-03 found event 73 and ran the reference half; Kuluu half failed on a transport stall (kuluu-next-lg9.18.10, since closed) | branch owner Bead kuluu-next-x9pd",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes",
     "provider": "client-local"
    },
    "scorecard_rows": [
-    "config: Auto-Disconnect: zoning restarts the full idle period"
-   ],
-   "needs": "kuluu-next-lg9.18.10"
+    "config: Auto-Disconnect: zoning restarts the full idle period",
+    "config: Auto-Disconnect: a non-dialog cutscene (camera and fade event, no text) restarts the full idle period at its end"
+   ]
   },
   {
    "family": "config",

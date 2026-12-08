@@ -872,6 +872,13 @@ class SceneStateTest(unittest.TestCase):
         self.assertEqual([c[0] for c in self.ref.calls], ["state"])
         self.assertEqual(self.kuluu.queried, [])
 
+    def test_degrade_reports_an_unreadable_section_as_unavailable(self):
+        state = self.pair.state(sections=("entities", "effect_draws"), degrade=True)
+        self.assertEqual(state["ref"]["entities"][0]["id"], 17)
+        self.assertIn("effect_draws has no reference scene reader", state["ref"]["effect_draws"]["unavailable"])
+        with self.assertRaises(pd.pair_state.SceneUnavailable):
+            self.pair.state("ref", sections=("effect_draws",))
+
     def test_both_sides_normalise_to_one_schema(self):
         state = self.pair.state(sections=("entities", "chat"))
         self.assertEqual(state["ref"]["entities"][0],

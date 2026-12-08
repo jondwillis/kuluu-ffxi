@@ -1236,7 +1236,7 @@
   },
   {
    "family": "transport",
-   "scenario": "transport: Mhaura and Port Jeuno ship spline (kind 0x3E): path, endpoints, duration and dock interval seen from the dock",
+   "scenario": "Mhaura and Port Jeuno ship spline (kind 0x3E): path, endpoints, duration and dock interval seen from the dock",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-spline-paired-observations-survey-8d0c-w11-20261207.json; hook pin 4cb22de1 set_position vs Kuluu transport_pose at main c51d08f4",
@@ -1245,7 +1245,7 @@
   },
   {
    "family": "transport",
-   "scenario": "transport: ship spline pacing along the route (rendered pose against time)",
+   "scenario": "ship spline pacing along the route (rendered pose against time)",
    "status": "different",
    "bead": "kuluu-next-f6s0.30.16",
    "evidence": "docs/transport-spline-paired-observations-survey-8d0c-w11-20261207.json; hook pin 4cb22de1 set_position vs Kuluu transport_pose at main c51d08f4; docs/transport-airship-ride-and-routes-survey-8d0c-w14-20261208.json",
@@ -1255,7 +1255,7 @@
   },
   {
    "family": "transport",
-   "scenario": "transport: ship rest heading at the berth after the spline",
+   "scenario": "ship rest heading at the berth after the spline",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-ship-rest-heading-and-park-survey-8d0c-w12-20261207.json; captures build/survey-8d0c-w12/cap c and d",
@@ -1264,7 +1264,7 @@
   },
   {
    "family": "transport",
-   "scenario": "transport: ship pose before the arrival spline and after the departure spline",
+   "scenario": "ship pose before the arrival spline and after the departure spline",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-ship-rest-heading-and-park-survey-8d0c-w12-20261207.json; captures build/survey-8d0c-w12/cap e",
@@ -1274,7 +1274,7 @@
   {
    "family": "transport",
    "identity": "november",
-   "scenario": "transport: Port Jeuno Bastok and San d'Oria berth departure spline (kind 0x3E): path and endpoints",
+   "scenario": "Port Jeuno Bastok and San d'Oria berth departure spline (kind 0x3E): path and endpoints",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-airship-ride-and-routes-survey-8d0c-w14-20261208.json; hook pin 4cb22de1 set_position vs Kuluu transport_pose",
@@ -1283,7 +1283,7 @@
   {
    "family": "transport",
    "identity": "november",
-   "scenario": "transport: San d'Oria-Jeuno airship ride aboard: boarding at departure, cabin 223, arrival docked pose at Port San d'Oria",
+   "scenario": "San d'Oria-Jeuno airship ride aboard: boarding at departure, cabin 223, arrival docked pose at Port San d'Oria",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-airship-ride-and-routes-survey-8d0c-w14-20261208.json; Kuluu zone log 01:22:57 to 01:26:59 UTC",
@@ -1292,7 +1292,7 @@
   {
    "family": "transport",
    "identity": "november",
-   "scenario": "transport: cabin zones draw no 0x3E ship entity",
+   "scenario": "cabin zones draw no 0x3E ship entity",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-airship-ride-and-routes-survey-8d0c-w14-20261208.json; build/survey-8d0c-w14/cap s223 pair",
@@ -1301,7 +1301,7 @@
   {
    "family": "transport",
    "identity": "november",
-   "scenario": "transport: cabin window scenery motion over the ride",
+   "scenario": "cabin window scenery motion over the ride",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-airship-cabin-and-departures-survey-8d0c-w16-20261208.json; build/survey-8d0c-w16/seq223 seq224 (untracked)",
@@ -1310,7 +1310,7 @@
   {
    "family": "transport",
    "identity": "november",
-   "scenario": "transport: departing airship cutoff after the spline (last drawn pose)",
+   "scenario": "departing airship cutoff after the spline (last drawn pose)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1.1",
    "evidence": "docs/transport-airship-cabin-and-departures-survey-8d0c-w16-20261208.json",
@@ -1319,7 +1319,7 @@
   {
    "family": "transport",
    "identity": "november",
-   "scenario": "transport: Port Jeuno airship route timing from departure start to jump and to next-berth arrival (SDO, Windurst, Bastok routes)",
+   "scenario": "Port Jeuno airship route timing from departure start to jump and to next-berth arrival (SDO, Windurst, Bastok routes)",
    "status": "different",
    "bead": "kuluu-next-f6s0.30.16",
    "evidence": "docs/transport-airship-cabin-and-departures-survey-8d0c-w16-20261208.json",
@@ -1329,11 +1329,56 @@
   {
    "family": "transport",
    "identity": "november",
-   "scenario": "transport: Bastok-Jeuno airship ride aboard: boarding at departure, cabin 224",
+   "scenario": "Bastok-Jeuno airship ride aboard: boarding at departure, cabin 224",
    "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-airship-cabin-and-departures-survey-8d0c-w16-20261208.json",
    "reason": "Both clients, staged in the Bastok berth by one !pos and one zone load, boarded at the departure and reached cabin 224 and Port Bastok. The w14 Kuluu miss came from a double !zone."
+  },
+  {
+   "family": "transport",
+   "identity": "november",
+   "scenario": "Windurst-Jeuno airship ride aboard: boarding at departure, cabin 225, arrival at Port Windurst",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "docs/transport-rides-aboard-survey-8d0c-w24-20261208.json",
+   "reason": "Both clients, one !pos in Port Jeuno before the 830.7 s departure, left the berth about 26 s after departure, entered cabin 225 and reached Port Windurst (240) at (228,76) within the 1.5 s poll. Cabin time 252.8 s Kuluu vs 251.3 s reference. Docked ship at (242.281, 61.994, -3.522) in both."
+  },
+  {
+   "family": "transport",
+   "identity": "november",
+   "scenario": "Kazham-Jeuno airship ride aboard with Airship Pass for Kazham: boarding at departure, cabin 226, arrival at Kazham",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "docs/transport-rides-aboard-survey-8d0c-w24-20261208.json",
+   "reason": "Both clients (key item 9 added) boarded at the 384.5 s departure, entered cabin 226 and reached Kazham (250) at (-4,14,-3). Cabin time 278.7 s Kuluu vs about 277 s reference. Docked ship at (-4, 32.125, -3.497) in both, yaw 3.079 Kuluu vs 3.142 reference (3.6 degrees)."
+  },
+  {
+   "family": "transport",
+   "identity": "november",
+   "scenario": "Kazham berth without Airship Pass for Kazham: ashore event at departure",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "docs/transport-rides-aboard-survey-8d0c-w24-20261208.json",
+   "reason": "Both clients, staged in the Kazham berth with only the plain Airship Pass, stayed in Port Jeuno and were moved to (-24.242, 116.923) at the departure. Heading 3.117 and 3.1415 (rotation of the event placement)."
+  },
+  {
+   "family": "transport",
+   "identity": "november",
+   "scenario": "ship rest heading when docked at Port Windurst (arrival side)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "docs/transport-ferry-and-rest-checks-survey-8d0c-w28-20261208.json; captures build/survey-8d0c-w28/cap wd_kuluu.png, we_ref.png",
+   "reason": "Matched-camera frames at Port Windurst 2026-12-08: the gangway sill and hull line are parallel to the pier end edge in both clients (reference slope about -2.4 degrees against the edge at -2.9; Kuluu both horizontal), so the 10.1 degree hook yaw difference (2.35619 against 2.5317) does not show in the drawn hull. Reference camera was open loop. Within the 0.9 tolerance."
+  },
+  {
+   "family": "transport",
+   "identity": "november",
+   "scenario": "cabin crew NPC height in the Kazham cabin 226",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "docs/transport-ferry-and-rest-checks-survey-8d0c-w28-20261208.json; captures build/survey-8d0c-w28/cap k226a to k226f",
+   "reason": "Oslam height -6.481 reference against -7.46 Kuluu, both 7.5 to 8.5 yalms below the cabin floor (players at 1.063). Matched-camera frames toward his bearing and a walk through his x and y show no NPC in either client, only floor, so the 0.98 yalm difference is not on screen. Scored matched as not observable in play; no route to the lower deck was found."
   }
  ]
 }

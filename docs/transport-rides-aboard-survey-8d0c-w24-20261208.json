@@ -1,0 +1,46 @@
+{
+ "survey": "survey-8d0c-w24",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.30.1",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, reference/xi-on-anything, control port 54580, Shadecheck charid 7",
+  "kuluu": "target/debug/kuluu at main cb3859d7 build, key-drive 59680, Shadenative charid 8",
+  "server": "shared xi-trial, natural clock. Ship 17784936 departs at unix mod 864: Kazham 384.5, Windurst 830.7",
+  "host": "load 19 to 20 on 8 CPUs"
+ },
+ "method": "pair_drive state polled every 1.5 s on both sides (zone id and own position, logged with unix mod 864) from one !pos in Port Jeuno; paired captures in each cabin; docked ship read at arrival by reference hook/index sample and Kuluu transport_pose. The Kuluu key-drive socket takes one connection, so a running transport_pose sampler blocks pair_drive polls: it was stopped before the rides. Fixture: key item 8 already held; key item 9 (Airship Pass for Kazham) added by !addkeyitem; restored by UPDATE (position, prevzone, keyitems prefix) and read back equal to fixture-before.sql.",
+ "server_rules": "Port Jeuno Zone.lua onTransportEvent: a berth rider needs AIRSHIP_PASS (8), the Kazham berth needs AIRSHIP_PASS_FOR_KAZHAM (9); without it the ashore event runs.",
+ "branches": {
+  "windurst_ride": {
+   "route": "Port Jeuno Windurst berth (-6,12,-118) -> cabin 225 -> Port Windurst (240)",
+   "timeline_mod864": {"depart": 830.7, "leave_berth_kuluu_ref": 856.5, "cabin_in_kuluu": 859.5, "cabin_in_ref": 862.5, "arrive_kuluu": 248.3, "arrive_ref": 249.8},
+   "cabin_s": {"kuluu": 252.8, "reference": 251.3, "poll_error_s": 1.5},
+   "arrival": "Both at (228,76). Docked ship id 17760420 at (242.281, 61.994, -3.522) in both; yaw reference 2.35619, Kuluu 2.5317 (10.1 degrees).",
+   "cabin": "Same interior, lamp, (?-?) clock in both; Kuluu draws the compass and a closer camera (existing rows)."
+  },
+  "kazham_ride": {
+   "route": "Port Jeuno Kazham berth (-4,12,118) -> cabin 226 -> Kazham (250)",
+   "timeline_mod864": {"depart": 384.5, "leave_berth": 415.3, "cabin_in_kuluu": 416.9, "cabin_in_ref": 425.9, "arrive_kuluu": 695.6, "arrive_ref": 703.1},
+   "cabin_s": {"kuluu": 278.7, "reference": "about 277 (ref load slower on the loaded host)"},
+   "arrival": "Both at (-4,14,-3). Docked ship id 17801320 at (-4, 32.125, -3.497) in both; yaw reference 3.14159, Kuluu 3.0792.",
+   "cabin_entities": "Player positions equal in both. NPC Joosef z 4.53 both; Oslam z -6.481 reference vs -7.46 Kuluu."
+  },
+  "ashore_without_pass": {
+   "route": "Kazham berth with key item 8 only",
+   "result": "Both clients were moved to (-24.242, 116.923) at the departure and stayed in Port Jeuno."
+  },
+  "ferry": {
+   "result": "Not paired. The 30 min account leases lapsed during the rides and implement-131d-g17 (MacBookPro.lan) took both jw accounts. Clients were stopped (recorded PIDs 40799 and 41394) and the fixture restored before any ferry staging. The ferry has no ship entity in the cabin zone to sample; the earlier ride rows stay.",
+   "note": "Lease TTL: use --ttl 2h for a multi-ride run, or renew each ride."
+  }
+ },
+ "scored": [
+  "Windurst ride aboard: matched.",
+  "Kazham ride aboard (with pass): matched.",
+  "Kazham berth ashore event without the pass: matched.",
+  "Windurst docked ship rest heading 10.1 degrees: undecided.",
+  "Kazham cabin NPC Oslam height 0.98 yalm: undecided."
+ ],
+ "unpaired": "Ferry ride aboard Selbina-Mhaura with per-frame ship pose (the ferry ship is not an entity in the cabin zone, so only dock-side poses exist; those paired in w11).",
+ "raw": "build/survey-8d0c-w24/ (zl-*.jsonl, ref-*.jsonl, cap/; untracked)"
+}

@@ -524,8 +524,8 @@ class Reference:
     def state(self):
         return self.call("state")
 
-    def scene(self, sections):
-        return pair_state.read_sections(pair_state.REF_READERS, self.call, sections)
+    def scene(self, sections, degrade=False):
+        return pair_state.read_sections(pair_state.REF_READERS, self.call, sections, degrade)
 
     def keys(self, names, hold=0.08, gap=0.12):
         self.call("keys", {"keys": [ref_key(n) for n in names], "hold_ms": int(hold * 1000), "gap_ms": int(gap * 1000)})
@@ -651,9 +651,9 @@ class Kuluu:
                 return ev
         raise DriveError("no snapshot event from the agent socket")
 
-    def scene(self, sections):
+    def scene(self, sections, degrade=False):
         try:
-            return pair_state.read_sections(pair_state.KULUU_READERS, self.query, sections)
+            return pair_state.read_sections(pair_state.KULUU_READERS, self.query, sections, degrade)
         except pair_state.SceneUnavailable as err:
             raise DriveError(str(err))
 
@@ -829,15 +829,18 @@ class Pair:
         for _, client in self.sides(side):
             client.reset()
 
-    def state(self, side="both", sections=()):
-        """Each side's state, plus the normalised scene sections (entities, chat, config) asked for."""
-        return {name: self._side_state(client, sections) for name, client in self.sides(side)}
+    def state(self, side="both", sections=(), degrade=False):
+        """Each side's state, plus the normalised scene sections (entities, chat, config) asked for.
+
+        With `degrade`, a section a side cannot read reports {"unavailable": reason}.
+        """
+        return {name: self._side_state(client, sections, degrade) for name, client in self.sides(side)}
 
     @staticmethod
-    def _side_state(client, sections):
+    def _side_state(client, sections, degrade=False):
         state = client.state()
         if sections:
-            state = {**state, **client.scene(sections)}
+            state = {**state, **client.scene(sections, degrade)}
         return state
 
     def wait(self, expr, side="both", timeout=30.0, interval=0.5, pids=()):
@@ -1316,7 +1319,7 @@ def main(argv=None):
         elif args.verb == "text":
             pair.text(args.text, args.side)
         elif args.verb == "state":
-            state = pair.state(args.side, pair_state.sections_for([args.path] if args.path else pair_state.SECTIONS if args.scene else []))
+            state = pair.state(args.side, pair_state.sections_for([args.path] if args.path else pair_state.SECTIONS if args.scene else []), degrade=bool(args.scene and not args.path))
             if args.path:
                 state = {k: (None if (v := lookup(s, args.path)) is MISSING else v) for k, s in state.items()}
             print(json.dumps(state))
