@@ -1,0 +1,43 @@
+{
+ "schema_version": 1,
+ "worker": "survey-131d-w450",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.83.6",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, control port 54450, account jwref1102 char Shadecheck, WAR 20",
+  "kuluu": "target/debug/kuluu sha256 40ea89e5f691 (same build as w444), minimal-ui fps cap 15, baseline menu profile, account jwnat1102 char Shadenative, WAR 20",
+  "server": "ephemeral local slot 1; West Ronfaure, players at (-497.5,290) and (-497.5,232), Forest Hare 17186877 / 17186879 placed 14 yalms ahead with GM setPos, updateEnmity(player) after placement"
+ },
+ "cases": [
+  {
+   "row": "combat: Engage out of range, then auto-attack in range",
+   "result": "At 14 yalms, Tab target on the hare then /attack <t>: reference prints 'The Forest Hare is out of range.' (mode 122), Kuluu prints the same text (mode null; chat-mode gap is tracked in kuluu-next-ebxq). Neither side engages. Kuluu engaged (player.status 1) at 3 yalms. Reference in-range engage was not repeated here because the hare killed the reference character; w444 paired kills show both engage in range. Scored matched.",
+   "golden": "docs/trial-goldens/combat-attack-out-of-range-ref-w450.json"
+  },
+  {
+   "row": "combat: Too-far-away line text",
+   "result": "Reference prints 'The Forest Hare is too far away.' (mode 122) when /attack <t> follows a Tab target about 17 to 21 yalms away (also seen by w444 at 14 yalms). Kuluu frame at the same distance shows 'Forest Hare is too far away.' without the article, yellow, and the line is absent from chat_log. Row stays different (kuluu-next-ynvc). Fixture lesson: out-of-range and too-far texts depend on distance; both sides must stand at the same distance."
+  },
+  {
+   "row": "chat: Chat log rows drawn after a sequence of refused commands",
+   "result": "Eight /ma \"Cure\" <me> refusals ~3 s apart with two Escape presses between: reference box shows only the latest line ('...A command error occurred.', one row); Kuluu keeps ten rows in a tall box (Berserk lines and eight 'cannot cast Cure.'). Refusal text differs per side (reference prints echo plus error, Kuluu one line), so row count is a mixed signal; the box height difference stands. Row stays different (kuluu-next-cgwc).",
+   "frames": "build/survey-131d-w450/f/r2_ref.png, r2_kuluu.png (scratch, not committed)"
+  }
+ ],
+ "fixture_lessons": [
+  "A GM setUnkillable(true) did not stop deaths on the reference side; hares kill WAR 20 in about 12 hits. Revive with Enter then Left Enter on the KO prompt (returns to the home point).",
+  "entities[name=Forest Hare] picks the first hare in the list; use entities[id=N].pos.",
+  "Placing a hare with setPos works after the mob has spawned and had NO_MOVE; the hare reached the player when placed before updateEnmity settled.",
+  "!pos with the zone argument re-zones even inside the same zone.",
+  "Kuluu Tab never selected the placed hare when it stood behind the player; place it ahead (z minus 14 at heading 64) and Tab until target.id matches.",
+  "synaggro (zone 231) held mobs appear for both clients at once; Tab selected nothing in Northern San d'Oria from an upper ledge; map restart after SQL seeding logs both clients out."
+ ],
+ "not_reobserved": [
+  "Lock-on forward input: reference showed no movement under numpad8 hold and no lock indicator after h; Kuluu locked (lock_on.locked true). Unpaired.",
+  "First person see-through",
+  "Mog House Layout row dim while the house is open",
+  "Rhapsodies prompt",
+  "Party and trade rows need two clients per side",
+  "Targeting rows (Tab cycle, /targetnpc, highlight) not attempted"
+ ]
+}
