@@ -234,6 +234,8 @@ objc2-app-kit = { version = "0.3", optional = true, default-features = false, fe
 objc2-foundation = { version = "0.3", optional = true, default-features = false, features = [
     "std",
     "NSData",
+    "NSProcessInfo",
+    "NSString",
 ] }
 
 [dev-dependencies]
