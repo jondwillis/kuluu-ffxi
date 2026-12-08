@@ -1248,9 +1248,9 @@
    "scenario": "transport: ship spline pacing along the route (rendered pose against time)",
    "status": "different",
    "bead": "kuluu-next-f6s0.30.16",
-   "evidence": "docs/transport-spline-paired-observations-survey-8d0c-w11-20261207.json; hook pin 4cb22de1 set_position vs Kuluu transport_pose at main c51d08f4",
+   "evidence": "docs/transport-spline-paired-observations-survey-8d0c-w11-20261207.json; hook pin 4cb22de1 set_position vs Kuluu transport_pose at main c51d08f4; docs/transport-airship-ride-and-routes-survey-8d0c-w14-20261208.json",
    "identity": "november",
-   "reason": "Kuluu leads the reference by about 1.0 to 1.2 s mid-path on three splines: up to 25 yalms on the Mhaura arrival, 43 yalms on the airship leg, yaw up to 0.30 rad. Converges at the berth. Handoff Bead kuluu-next-f6s0.30.16.",
+   "reason": "Kuluu leads the reference by about 1.0 to 1.2 s mid-path on three splines: up to 25 yalms on the Mhaura arrival, 43 yalms on the airship leg, yaw up to 0.30 rad. Converges at the berth. Handoff Bead kuluu-next-f6s0.30.16. Port Jeuno Bastok departure (survey-8d0c-w14): path matches at a 3.0 s time shift (mean 1.6 yalms), so the lead there is 2.5 to 3.0 s; San d'Oria departure about 1.5 s.",
    "reason_class": "needs-fix"
   },
   {
@@ -1270,6 +1270,53 @@
    "evidence": "docs/transport-ship-rest-heading-and-park-survey-8d0c-w12-20261207.json; captures build/survey-8d0c-w12/cap e",
    "identity": "november",
    "reason": "Not observable from the dock: the reference parked pose (-391,-205) and Kuluu parked pose (403,-202) are about 400 yalms away behind the cave wall, and neither frame shows a ship. The 2.5 s departure tail beyond 360 yalms was not seen live; recorded as unpaired in the gap."
+  },
+  {
+   "family": "transport",
+   "identity": "november",
+   "scenario": "transport: Port Jeuno Bastok and San d'Oria berth departure spline (kind 0x3E): path and endpoints",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "docs/transport-airship-ride-and-routes-survey-8d0c-w14-20261208.json; hook pin 4cb22de1 set_position vs Kuluu transport_pose",
+   "reason": "Same path shape from dock to staging and out, yaw within 0.06 rad after the time shift, mean position error 1.6 yalms (Bastok). The timing lead stays on the pacing row."
+  },
+  {
+   "family": "transport",
+   "identity": "november",
+   "scenario": "transport: San d'Oria-Jeuno airship ride aboard: boarding at departure, cabin 223, arrival docked pose at Port San d'Oria",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "docs/transport-airship-ride-and-routes-survey-8d0c-w14-20261208.json; Kuluu zone log 01:22:57 to 01:26:59 UTC",
+   "reason": "Both clients board at the departure by standing in the berth boundary, reach cabin 223 and Port San d'Oria in about 242 s. The ship is already docked on first sight in both, at (20,44) with a 0.013 rad yaw difference; no arrival spline is seen from the ride in either client."
+  },
+  {
+   "family": "transport",
+   "identity": "november",
+   "scenario": "transport: cabin zones draw no 0x3E ship entity",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "docs/transport-airship-ride-and-routes-survey-8d0c-w14-20261208.json; build/survey-8d0c-w14/cap s223 pair",
+   "reason": "Reference cabin 224 and 223 hold only the crew NPCs and the player. Kuluu transport_pose returns no rows in cabin 223. Interior and window quad look the same."
+  },
+  {
+   "family": "transport",
+   "identity": "november",
+   "scenario": "transport: cabin window scenery motion over the ride",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "docs/transport-airship-ride-and-routes-survey-8d0c-w14-20261208.json",
+   "reason": "Neither client showed motion in the window quad within 18 s views, but no region diff was run, so a slow scroll is not excluded. Next check: fixed-camera frames 10 s apart on both sides and a region diff.",
+   "reason_class": "undecided"
+  },
+  {
+   "family": "transport",
+   "identity": "november",
+   "scenario": "transport: departing airship cutoff after the spline (last drawn pose)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.1.1",
+   "evidence": "docs/transport-airship-ride-and-routes-survey-8d0c-w14-20261208.json",
+   "reason": "Reference rows last 33.9 s after departure start at (-194.7,-261.5), the server hide phase. Kuluu rows end 25 s after start at (-128,-216), about 9 s early. Handoff Bead kuluu-next-f6s0.30.1.1.",
+   "reason_class": "needs-fix"
   }
  ]
 }

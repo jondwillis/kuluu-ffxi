@@ -1,0 +1,42 @@
+{
+ "survey": "survey-8d0c-w14",
+ "date": "2026-12-07",
+ "bead": "kuluu-next-f6s0.30.1",
+ "identities": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, reference/xi-on-anything, control port 54540, Shadecheck charid 7",
+  "kuluu": "target/debug/kuluu at main 8f009397 build, key-drive 59640, Shadenative charid 8",
+  "server": "shared xi-trial, natural clock, no time change. Air ship runs read from /server/data/zones/port_jeuno/zone.yaml",
+  "host": "load 2.7 to 20 on 8 CPUs"
+ },
+ "method": "Reference hook follow (set_position, set_rotation[1]) of ship 17784936 and 17727598 against Kuluu transport_pose at 10 Hz on the same host monotonic clock. Fixture: key item 8 (Airship Pass) by GM on charids 7 and 8, both staged inside the berth boundary. Restored afterwards from fixture-before.sql with UPDATE, key item and 5000 gil verified.",
+ "server_schedule": "One ship entity (17784936) serves all four Port Jeuno berths. Phase p = (unix mod 864 - 432.5) mod 864. Docks: Bastok (-70,-117), Windurst (-6,-117), San d'Oria (-68,117), Kazham (-4,117). Boarding is automatic: a player inside the berth boundary when the ship departs gets the transport event, no walking or key press.",
+ "branches": {
+  "a_ride_aboard": {
+   "route": "Port Jeuno San d'Oria berth -> cabin 223 -> Port San d'Oria (232)",
+   "result": "Both clients boarded at the departure and reached cabin 223 and Port San d'Oria. Kuluu zone-in to zone-in 242 s (01:22:57 to 01:26:59 UTC). In Port San d'Oria both clients first see the ship already docked at (20,44) yaw 1.5708 (reference) and 1.5578 (Kuluu), a 0.013 rad difference: the ship is not seen on its arrival spline from the cabin ride, so no in-cutscene spline exists for the rider in either client.",
+   "unpaired_note": "A Bastok ride started the same way boarded the reference only. Kuluu was still loading its zone after a double !zone at the departure instant. Not scored."
+  },
+  "b_cabin_scenery": {
+   "reference": "Cabin 224 and 223: entity list holds the two crew NPCs and the player. No ship entity and no kind 0x3E row. Frames 18 s apart at one camera show a still interior and a still sand-coloured window quad.",
+   "kuluu": "transport_pose returned no rows in cabin 223 (meta line only for 160 s). The cabin interior and window quad look the same as the reference. Kuluu shows the compass and chat box in the cabin (existing rows).",
+   "limit": "No tool here diffs a window region. Whether the quad texture scrolls slowly in either client is not measured."
+  },
+  "c_other_routes": {
+   "bastok_departure": {"ship": 17784936, "ref_rows": 857, "kuluu_rows": 239, "best_shift_s": 3.0, "dxy_mean_after_shift": 1.6, "dxy_max_after_shift": 5.8, "dyaw_max_rad_after_shift": 0.058, "note": "Same path shape. Kuluu moves 2.5 to 3.0 s earlier than the reference (reference first row is already moving, so its onset may be earlier: lead between 2.5 and 3.0 s)."},
+   "san_doria_departure": {"best_shift_s": 1.5, "onset_lead_s": -0.17, "dxy_mean_after_shift": 7.0, "note": "Both begin moving within 0.2 s, then Kuluu pulls ahead about 1.5 s through the path, the w11 speed profile difference."},
+   "kazham_arrival": "Reference never saw the ship (staged at the Bastok berth, then boarded): not paired."
+  },
+  "d_departure_tail": {
+   "reference": "Last spline row 33.9 s after departure start at (-194.7,-261.5), the server hide phase (33 s). Rows continue to about 330 yalms from the Bastok berth.",
+   "kuluu": "Last row 25 s after departure start at (-128,-216), then no entity until the Kazham arrival. About 9 s early.",
+   "tracked_as": "kuluu-next-f6s0.30.1.1"
+  }
+ },
+ "scored": [
+  "Bastok and San d'Oria departure splines: path, endpoints, shape match (matched). Timing lead stays on the pacing row (needs-fix, f6s0.30.16).",
+  "San d'Oria ride aboard: boarding, cabin zone sequence, arrival docked pose (matched).",
+  "Cabin has no ship entity in both clients (matched). Cabin window scenery motion: undecided.",
+  "Departing airship cutoff: Kuluu 9 s early (needs-fix, f6s0.30.1.1)."
+ ],
+ "raw": "build/survey-8d0c-w14/ (ref-jeuno.jsonl, k-jeuno.jsonl, ref-sdo.jsonl, k-sdo.jsonl, k-sdo2.jsonl, cap/; untracked)"
+}
