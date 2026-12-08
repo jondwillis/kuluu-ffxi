@@ -1,0 +1,113 @@
+{
+ "schema": "paired observation",
+ "worker": "survey-131d-w365",
+ "date": "2026-12-08",
+ "beads": [
+  "kuluu-next-vxne.6.14"
+ ],
+ "scene": "Lower Jeuno zone 245 x -76.524 z -113.286 reached by !pos on both characters (ref Surveyref charid 9, Kuluu Surveynat charid 10, xi-trial), default zone-in camera, Clipping 25; reference root xi-ref-modeldraw 4b0789e baseline game 30261102_0; Kuluu target/debug/kuluu built from main at 5b2c4f1d3 (includes 16efc9ecf), graphics profile saved; scratch build/survey-131d-w365/",
+ "reference_submitted": [
+  21,
+  22,
+  26,
+  46,
+  85,
+  105,
+  118,
+  119,
+  123,
+  207,
+  210,
+  211,
+  213,
+  214,
+  215,
+  216,
+  217,
+  218,
+  219,
+  220,
+  221,
+  222
+ ],
+ "kuluu_submitted_npc": [
+  26,
+  45,
+  46,
+  47,
+  58,
+  85,
+  105,
+  118,
+  119,
+  123,
+  207,
+  210,
+  211,
+  213,
+  214,
+  215,
+  216,
+  217,
+  218,
+  219,
+  220,
+  221,
+  222
+ ],
+ "kuluu_far_npcs_in_actors_list": {
+  "17": {
+   "submitted": false,
+   "visible_meshes": 0
+  },
+  "18": {
+   "submitted": false,
+   "visible_meshes": 0
+  },
+  "19": {
+   "submitted": false,
+   "visible_meshes": 0
+  },
+  "20": {
+   "submitted": false,
+   "visible_meshes": 0
+  },
+  "48": {
+   "submitted": false,
+   "visible_meshes": 0
+  },
+  "50": {
+   "submitted": false,
+   "visible_meshes": 0
+  },
+  "62": {
+   "submitted": false,
+   "visible_meshes": 0
+  },
+  "71": {
+   "submitted": false,
+   "visible_meshes": 0
+  },
+  "125": {
+   "submitted": false,
+   "visible_meshes": 0
+  },
+  "126": {
+   "submitted": false,
+   "visible_meshes": 0
+  },
+  "127": {
+   "submitted": false,
+   "visible_meshes": 0
+  },
+  "190": {
+   "submitted": false,
+   "visible_meshes": 0
+  },
+  "195": {
+   "submitted": false,
+   "visible_meshes": 0
+  }
+ },
+ "result": "No NPC beyond 35 yalms (idx 17-20, 48, 50, 62, 71, 125-127, 190, 195) is submitted or has a visible mesh in Kuluu; previously idx 48, 62, 71, 125-127, 195 were submitted. Kuluu still lists these idx in model_draws actors with submitted false and visible_meshes 0, so the entity record stays but nothing draws. Set difference to the reference is only 21, 22 (reference-only) and 45, 47, 58 (Kuluu-only), all inside 35 yalms: the separate view-call-set and Models-budget rows."
+}
