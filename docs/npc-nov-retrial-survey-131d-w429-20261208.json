@@ -1,0 +1,18 @@
+{
+ "schema_version": 1,
+ "worker": "survey-131d-w429",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.83.6",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, port 54429, sv8ref1128 Lobbyrone",
+  "kuluu": "target/debug/kuluu sha256 40ea89e5f691, minimal-ui fps cap 15, sv8nat1128 Lobbykone",
+  "server": "local slot 2, Bastok Markets (235) at Home Point #4 (id 17739863, !pos -191 -6 -66 235); the other client parked 40 yalms away; each character first registered the point"
+ },
+ "cases": [
+  {"row": "npc: Home Point: registration lines, help paragraph and the four root options", "result": "Tab then Enter on Home Point #4. Reference: log lines 'You have registered a new home point!' and 'You are now able to teleport here from any other home point.', then the help paragraph, then the query menu 'What will you do?' (Travel to another home point., Set this as your home point., Other settings., On second thought, never mind.; three rows visible, the fourth by scrolling, verified by Down presses). Kuluu: a dialog with the two registration lines and 'Enter to continue', the same help paragraph in the log, then a Home Point #4 menu with the same four rows."},
+  {"row": "npc: Home Point: region list rows for a character with one crystal", "result": "Travel to another home point opens 'Teleport to which region?' with On second thought, none., Select from favorites., San d'Oria., Next page. on both (reference scrolled by Down presses)."},
+  {"row": "npc: Home Point second visit", "result": "Second Tab and Enter on the same point opens the four-row root menu with the help paragraph in the log and no registration lines, on both."},
+  {"row": "targeting: Tab / /targetnpc (not scored)", "result": "In Southern San d'Oria at the login spot the reference Tab selected A.M.A.N. Liaison on eight presses (same actor each time) and /targetnpc left that target; Kuluu selected nothing on eight Tab presses and /targetnpc selected nothing. Rows stay different, not re-stamped because the October fixture spot is not recorded."}
+ ],
+ "not_reobserved": ["HUD elements hidden during dialogue", "One dialogue line shown at a time", "Zone-in prompt: Start Rhapsodies of Vana'diel? and Maybe later"]
+}

@@ -61,17 +61,18 @@
    "scenario": "Home Point: registration lines, help paragraph and the four root options",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/npc-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2, Home Point #4 Bastok Markets",
+   "identity": "november",
+   "reason": "Both print 'You have registered a new home point!' and 'You are now able to teleport here from any other home point.', then the help paragraph, then four root rows: Travel to another home point, Set this as your home point, Other settings, On second thought, never mind. (the reference scrolls three at a time)."
   },
   {
    "family": "npc",
    "scenario": "Home Point: region list rows for a character with one crystal",
    "status": "matched",
    "bead": "kuluu-next-vmkd",
-   "evidence": "artifacts/nameplate-size-20261110/reference-v103-hp1/h03.png and native-v239-hp1/d-menu.png, corresponding database-staged, database-after-trial and identity JSON",
-   "reason": "Both one-crystal fixtures showed “On second thought, none.”, “Select from favorites.” and “Next page.” in that order. The reference and Kuluu registration receipts each showed one unlock.",
-   "identity": "october"
+   "evidence": "docs/npc-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2, Home Point #4 Bastok Markets",
+   "reason": "Both list On second thought, none., Select from favorites., San d'Oria., Next page. under 'Teleport to which region?' (reference scrolls three rows at a time).",
+   "identity": "november"
   },
   {
    "family": "npc",
@@ -112,8 +113,9 @@
    "scenario": "Home Point second visit: help paragraph and root options without registration lines",
    "status": "matched",
    "bead": null,
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "identity": "october"
+   "evidence": "docs/npc-nov-retrial-survey-131d-w429-20261208.json; ref 4cb22de1 game 30261102_0, Kuluu debug build sha256 40ea89e5f691, survey-131d-w429 2026-12-08 local slot 2, Home Point #4 Bastok Markets",
+   "identity": "november",
+   "reason": "On the second visit both open the four-row root menu with the help paragraph and no registration lines."
   },
   {
    "family": "npc",
