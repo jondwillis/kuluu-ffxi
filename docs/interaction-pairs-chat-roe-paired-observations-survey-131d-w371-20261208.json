@@ -1,0 +1,53 @@
+{
+ "session": "survey-131d-w371",
+ "bead": "kuluu-next-f6s0.72.18",
+ "date": "2026-12-08",
+ "reference": "pin 4cb22de1 baseline profile, game 30261102_0, 1280x720, character Surveythrr",
+ "kuluu": "target/debug/kuluu --menu-profile default minimal-ui, 2560x1440, character Surveythrn",
+ "server": "local LSB slot 0 (synthetic_provider.py local any lock acquire), Valkurm Dunes, both characters solo and in the same zone",
+ "fixture": "Peer lines are s2c 0x017 packets from LSB printToPlayer(msg, xi.msg.channel.TELL/PARTY/LINKSHELL, 'Bsender'), sent by the other client's GM line to the character under test (not a real peer). Roles were crossed: the Kuluu character sent to the reference, and the reference character sent to Kuluu. 14 /echo lines seeded the log.",
+ "drive_notes": [
+  "Reference text step: a space opens the chat line and the text before it is lost, so the draft was typed as ' halfdraft'.",
+  "Kuluu draft opens with slash then backspace; its draft text has no query, so only input_mode==chat and frames show it.",
+  "Main menu cursor row is remembered on both sides, so the RoE route needs the menu closed at Quests; run3 reused the open window."
+ ],
+ "cases": {
+  "tell_over_draft": {
+   "reference": "chat_input stays ' halfdraft' after the tell; chat_log mode 12 'Bsender>> hello there'; the line prints above the entry row; menu 'inline'",
+   "kuluu": "input_mode stays chat; frame c1_draft shows 'Say> halfdraft_' with 'Bsender>> hello there' above",
+   "result": "matched"
+  },
+  "ctrl_r_after_tell": {
+   "reference": "escape then Ctrl+R opens the chat line with '/tell Bsender '",
+   "kuluu": "Ctrl+R opens nothing (input_mode world)",
+   "result": "different",
+   "owner": "existing rows 'Ctrl+R pre-fills a Tell draft with the last incoming sender' and 'Ctrl+R Tell draft sends to the last sender' (kuluu-next-6vlq)"
+  },
+  "fulllog_tell_party": {
+   "reference": "menu fulllog stays; tell and party lines append at the bottom; view follows; line cursor on the newest line",
+   "kuluu": "menu fulllog stays; same lines append; view follows; cursor row on the newest line",
+   "result": "matched"
+  },
+  "fulllog_after_cursor_up_5": {
+   "reference": "cursor moved 5 lines up, a new tell appends and the view stays at the bottom with the cursor on its old line",
+   "kuluu": "same",
+   "result": "matched"
+  },
+  "roe_party_line": {
+   "reference": "menu quest00 stays, cursor on Records of Eminence Current, party line prints in the one-row log",
+   "kuluu": "menu stack Quests depth 2 stays, row 2 label Current, party line prints in the one-row log",
+   "result": "matched"
+  },
+  "roe_linkshell_line": {
+   "result": "not paired",
+   "note": "The reference route landed on Equipment, not the Quests window, so only Kuluu showed the line ([1]<Bsender> linkshell in roe). Unpaired branch stays in the gap state."
+  }
+ },
+ "frames": "build/survey-131d-w371/run (c1_draft, c1_ctrlr, c2_log, c2_scroll, c3_before, c3_after), not committed",
+ "goldens": [
+  "docs/trial-goldens/interaction-pairs-tell-over-draft-w371.json",
+  "docs/trial-goldens/interaction-pairs-ctrl-r-after-tell-w371.json",
+  "docs/trial-goldens/interaction-pairs-fulllog-open-after-lines-w371.json",
+  "docs/trial-goldens/interaction-pairs-roe-menu-after-party-line-w371.json"
+ ]
+}

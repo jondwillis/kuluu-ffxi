@@ -1354,6 +1354,26 @@
    "bead": "kuluu-next-f6s0.66.1",
    "evidence": "docs/packet-handlers-paired-survey-131d-w240-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu target/debug/kuluu after 96a5f0e70, --menu-profile baseline; private local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyfivr/Surveyfivn; 2026-12-06; survey-131d-w240; re-trial survey-131d-w278 2026-12-07: Kuluu prints mode-191 'Raw text 0x014 probe line' (golden match true) and 'Raw text 0x016 probe line' (mode 191; 0x016 text is not in the golden); Kuluu target/debug/kuluu built from main 3bf594465 (includes 76a9ca445), --menu-profile baseline; local server slot 2 (synthetic provider, not LSB-produced behaviour); char Shadenative; 2026-12-07 survey-131d-w278; frames build/survey-131d-w278/cap (git-ignored)",
    "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Interaction pair: a tell received while the chat line holds a draft keeps the draft and prints the line above the entry (printToPlayer 0x017, not a real peer)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.18",
+   "evidence": "docs/interaction-pairs-chat-roe-paired-observations-survey-131d-w371-20261208.json; docs/trial-goldens/interaction-pairs-*-w371.json",
+   "reason_class": null,
+   "reason": "Paired 2026-12-08 (survey-131d-w371, local LSB slot 0, roles crossed): both keep the half-typed draft open, the tell prints as 'Bsender>> text' above the entry row. Ctrl+R after the tell stays with the existing missing rows (kuluu-next-6vlq).",
+   "identity": "november"
+  },
+  {
+   "family": "chat",
+   "scenario": "Interaction pair: tell and party lines arriving while the full-screen log is open keep the log open, append at the bottom and keep the line cursor (printToPlayer 0x017, not a real peer)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.18",
+   "evidence": "docs/interaction-pairs-chat-roe-paired-observations-survey-131d-w371-20261208.json; docs/trial-goldens/interaction-pairs-*-w371.json",
+   "reason_class": null,
+   "reason": "Paired 2026-12-08 (survey-131d-w371): menu fulllog stays on both, tell and party lines append and the view follows. With the cursor moved 5 lines up, a new line appends, the view stays at the bottom and the cursor stays on its line on both.",
+   "identity": "november"
   }
  ]
 }

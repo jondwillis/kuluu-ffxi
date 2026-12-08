@@ -1,0 +1,16 @@
+{
+ "name": "interaction-pairs-tell-over-draft-w371",
+ "specs": [
+  "chat_input",
+  "menu"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796727567,
+ "ref": {
+  "chat_input": "halfdraft",
+  "menu": "inline"
+ },
+ "ref_missing": []
+}

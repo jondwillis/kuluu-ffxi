@@ -447,6 +447,16 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference: completable row opens the detail card and the \"Receive rewards?\" Yes/No prompt; Yes sends c2s 0x10E with record 0x042B. Kuluu: Quests shows \"This command is not available yet.\" with no window. Owner bead is held by another session; commented, not widened."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Interaction pair: a party line arriving while the Quests window is on its Records of Eminence Current row keeps the window and cursor (printToPlayer 0x017, not a real peer)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.18",
+   "evidence": "docs/interaction-pairs-chat-roe-paired-observations-survey-131d-w371-20261208.json; docs/trial-goldens/interaction-pairs-*-w371.json",
+   "reason_class": null,
+   "reason": "Paired 2026-12-08 (survey-131d-w371): reference quest00 and Kuluu Quests (depth 2, row Current) stay open with the cursor on the Records of Eminence Current row, and the party line prints in the one-row log. Window layout differences stay with the Quests rows.",
+   "identity": "november"
   }
  ]
 }

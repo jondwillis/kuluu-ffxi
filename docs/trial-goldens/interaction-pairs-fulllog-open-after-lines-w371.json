@@ -1,0 +1,14 @@
+{
+ "name": "interaction-pairs-fulllog-open-after-lines-w371",
+ "specs": [
+  "menu"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796727596,
+ "ref": {
+  "menu": "fulllog"
+ },
+ "ref_missing": []
+}
