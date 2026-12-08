@@ -3321,6 +3321,34 @@
    "reason_class": "needs-fix",
    "reason": "Reference lists Gameplay, Chat Filters, Font Colors, Windows, Log, Misc., Misc. 2, Misc. 3, Misc. 4, Effects, Mouse/Cam., Global, Gamepad, Advanced (14 rows). Kuluu adds Graphics after Advanced. The page has no reference counterpart, so the baseline profile must not show it.",
    "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Screen Edge Panning left and right edges in first person",
+   "status": "different",
+   "bead": "kuluu-next-vxne.59",
+   "evidence": "docs/screen-edge-first-person-paired-observations-20261208-survey-131d-w440.json (survey-131d-w440, pin 4cb22de game 30261102_0, Full keyboard, Edge ON, axes Normal, real pointer via pointer_window)",
+   "reason_class": "needs-fix",
+   "reason": "Reference first person turns the view about 1.7 rad/s at the left and right window edges. Kuluu first person does not move the view at any edge (view_euler_yxz, chase_yaw and heading constant over 2.4 s) while its third person pans in the same run. mouse.rs admits edge panning only in Chase mode.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Screen Edge Panning top and bottom edges in first person",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.55",
+   "evidence": "docs/screen-edge-first-person-paired-observations-20261208-survey-131d-w440.json (survey-131d-w440, pin 4cb22de game 30261102_0, Full keyboard, Edge ON, axes Normal, real pointer via pointer_window)",
+   "reason": "Reference top and bottom edges produce no camera axis and no pitch change in first person (pitch -0.05 throughout); Kuluu leaves pitch and yaw unchanged at both edges.",
+   "identity": "november"
+  },
+  {
+   "family": "config",
+   "scenario": "Config > Mouse/Cam.: Screen Edge Panning rendered turn direction at the left edge in third person",
+   "status": "matched",
+   "bead": "kuluu-next-vxne.55",
+   "evidence": "docs/screen-edge-first-person-paired-observations-20261208-survey-131d-w440.json (survey-131d-w440, pin 4cb22de game 30261102_0, Full keyboard, Edge ON, axes Normal, real pointer via pointer_window)",
+   "reason": "With Normal axes a 0.3 s left-edge hold turns the HUD compass N marker clockwise in both clients (reference lower-right to lower-left, Kuluu upper-right to lower-right), so the visual turn direction agrees. The raw yaw signs differ only by convention (view matrix yaw falls, chase_yaw rises).",
+   "identity": "november"
   }
  ]
 }

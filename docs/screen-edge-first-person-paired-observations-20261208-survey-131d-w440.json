@@ -1,0 +1,873 @@
+{
+ "worker": "survey-131d-w440",
+ "date": "2026-12-08",
+ "host": "MacBookPro.lan",
+ "beads": [
+  "kuluu-next-vxne.55",
+  "kuluu-next-vxne.59",
+  "kuluu-next-vxne.21.1"
+ ],
+ "identity": {
+  "reference": "pin 4cb22de, build/reference-november, baseline profile, game 30261102_0, character Trialar, local server slot 3 seeded from xi-trial, control port 54440",
+  "kuluu": "target/debug/kuluu saved graphics profile, baseline menu profile, character Trialak, key-drive 54540",
+  "settings": "Both: Keyboard Size Full, Screen Edge Panning ON, Type 1, Camera View Normal, third-person and first-person X/Y Normal. Reference reading: raw option 0x8f=0, 0x8b=0, 0x8c=0. The reference started on Compact 2 and was changed through Config."
+ },
+ "harness": "scripts/pointer_window.py (real OS pointer) under one focus_cue hold; edge hold 2.4 s sampled at 1.2 s and 1.8 s, pointer parked at content centre before and after. The earlier overlay blocker (vxne.57) is gone: pointer_window posted with no occluders. Refusals (rc 2) were retried. Each pointer_window call that raises the window shows a Notification Center banner that occludes the window for a few seconds; hold the focus lease first and raise with --no-raise.",
+ "reference_readback": "yaw and pitch from the view matrix at [0x1047CD64]+0x10 (column 2 = forward); cursor object [0x104e2f04] position +4/+8, enable +0x4e, axes +0x8c/+0x90 (camera) and +0x94 (non-camera)",
+ "kuluu_readback": "key-drive world_input camera chase_yaw, chase_pitch, view_euler_yxz and published_self_pose.heading",
+ "first_person_reference": {
+  "fp_ref_left": {
+   "before": {
+    "yaw": 1.57,
+    "pitch": -0.051,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "mid1": {
+    "yaw": 0.724,
+    "pitch": -0.052,
+    "cur": [
+     0,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "mid2": {
+    "yaw": -0.632,
+    "pitch": -0.052,
+    "cur": [
+     0,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     -1
+    ]
+   },
+   "after": {
+    "yaw": 1.277,
+    "pitch": -0.05,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "rc": 0
+  },
+  "fp_ref_right": {
+   "before": {
+    "yaw": 1.277,
+    "pitch": -0.05,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "mid1": {
+    "yaw": 2.047,
+    "pitch": -0.051,
+    "cur": [
+     1279,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     1
+    ]
+   },
+   "mid2": {
+    "yaw": -2.884,
+    "pitch": -0.052,
+    "cur": [
+     1279,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     1
+    ]
+   },
+   "after": {
+    "yaw": 1.559,
+    "pitch": -0.05,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "rc": 0
+  },
+  "fp_ref_top": {
+   "before": {
+    "yaw": 1.559,
+    "pitch": -0.05,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "mid1": {
+    "yaw": 1.559,
+    "pitch": -0.05,
+    "cur": [
+     644,
+     0
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "mid2": {
+    "yaw": 1.559,
+    "pitch": -0.05,
+    "cur": [
+     644,
+     0
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "after": {
+    "yaw": 1.559,
+    "pitch": -0.05,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "rc": 0
+  },
+  "fp_ref_bottom": {
+   "before": {
+    "yaw": 1.559,
+    "pitch": -0.05,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "mid1": {
+    "yaw": 1.559,
+    "pitch": -0.05,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "mid2": {
+    "yaw": 1.559,
+    "pitch": -0.05,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "after": {
+    "yaw": 1.559,
+    "pitch": -0.05,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "rc": 2
+  },
+  "fp_kuluu_left": {
+   "before": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0
+   },
+   "mid1": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0
+   },
+   "mid2": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0
+   },
+   "after": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0
+   },
+   "rc": 2
+  },
+  "fp_kuluu_right": {
+   "before": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0
+   },
+   "mid1": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0
+   },
+   "mid2": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0
+   },
+   "after": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0
+   },
+   "rc": 0
+  },
+  "fp_kuluu_top": {
+   "before": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0
+   },
+   "mid1": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0
+   },
+   "mid2": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0
+   },
+   "after": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0
+   },
+   "rc": 0
+  },
+  "fp_kuluu_bottom": {
+   "before": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0
+   },
+   "mid1": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0
+   },
+   "mid2": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0
+   },
+   "after": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0
+   },
+   "rc": 0
+  }
+ },
+ "first_person_reference_bottom": {
+  "fp2_ref_bottom": {
+   "before": {
+    "yaw": 1.559,
+    "pitch": -0.05,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "mid1": {
+    "yaw": 1.559,
+    "pitch": -0.05,
+    "cur": [
+     644,
+     719
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "mid2": {
+    "yaw": 1.559,
+    "pitch": -0.05,
+    "cur": [
+     644,
+     719
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "after": {
+    "yaw": 1.559,
+    "pitch": -0.05,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "rc": 0
+  }
+ },
+ "first_person_kuluu_left_right": {
+  "fp_kuluu_left": {
+   "before": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0,
+    "euler": [
+     -1.571,
+     -0.05,
+     -0.0
+    ]
+   },
+   "mid1": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0,
+    "euler": [
+     -1.571,
+     -0.05,
+     -0.0
+    ]
+   },
+   "mid2": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0,
+    "euler": [
+     -1.571,
+     -0.05,
+     -0.0
+    ]
+   },
+   "after": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0,
+    "euler": [
+     -1.571,
+     -0.05,
+     -0.0
+    ]
+   },
+   "rc": 0
+  },
+  "fp_kuluu_right": {
+   "before": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0,
+    "euler": [
+     -1.571,
+     -0.05,
+     -0.0
+    ]
+   },
+   "mid1": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0,
+    "euler": [
+     -1.571,
+     -0.05,
+     -0.0
+    ]
+   },
+   "mid2": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0,
+    "euler": [
+     -1.571,
+     -0.05,
+     -0.0
+    ]
+   },
+   "after": {
+    "yaw": -1.571,
+    "pitch": -0.05,
+    "dist": 0.0,
+    "head": 0,
+    "euler": [
+     -1.571,
+     -0.05,
+     -0.0
+    ]
+   },
+   "rc": 0
+  }
+ },
+ "third_person_control": {
+  "tp_ref_left": {
+   "before": {
+    "yaw": 0.901,
+    "pitch": -1.047,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "mid1": {
+    "yaw": -0.105,
+    "pitch": -1.047,
+    "cur": [
+     0,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     1,
+     0,
+     0
+    ]
+   },
+   "mid2": {
+    "yaw": -1.166,
+    "pitch": -1.047,
+    "cur": [
+     0,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     1,
+     0,
+     0
+    ]
+   },
+   "after": {
+    "yaw": 2.325,
+    "pitch": -1.047,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "rc": 0
+  },
+  "tp_ref_right": {
+   "before": {
+    "yaw": 2.325,
+    "pitch": -1.047,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "mid1": {
+    "yaw": -2.897,
+    "pitch": -1.047,
+    "cur": [
+     1279,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "mid2": {
+    "yaw": -1.836,
+    "pitch": -1.047,
+    "cur": [
+     1279,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     -1,
+     0,
+     0
+    ]
+   },
+   "after": {
+    "yaw": 0.957,
+    "pitch": -1.047,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "rc": 0
+  },
+  "tp_ref_top": {
+   "before": {
+    "yaw": 0.957,
+    "pitch": -1.047,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "mid1": {
+    "yaw": 0.957,
+    "pitch": -0.587,
+    "cur": [
+     644,
+     0
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     1,
+     0
+    ]
+   },
+   "mid2": {
+    "yaw": 0.957,
+    "pitch": 0.601,
+    "cur": [
+     644,
+     0
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     1,
+     0
+    ]
+   },
+   "after": {
+    "yaw": 0.957,
+    "pitch": 1.057,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "rc": 0
+  },
+  "tp_ref_bottom": {
+   "before": {
+    "yaw": 0.957,
+    "pitch": 1.047,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "mid1": {
+    "yaw": 0.957,
+    "pitch": 0.301,
+    "cur": [
+     644,
+     719
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "mid2": {
+    "yaw": 0.957,
+    "pitch": -0.805,
+    "cur": [
+     644,
+     719
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "after": {
+    "yaw": 0.957,
+    "pitch": -1.057,
+    "cur": [
+     644,
+     376
+    ],
+    "en": 1,
+    "ax": [
+     0,
+     0,
+     0
+    ]
+   },
+   "rc": 0
+  },
+  "tp_kuluu_left": {
+   "before": {
+    "yaw": -1.607,
+    "pitch": 1.047,
+    "dist": 4.0,
+    "head": 0
+   },
+   "mid1": {
+    "yaw": -0.481,
+    "pitch": 1.047,
+    "dist": 4.0,
+    "head": 0
+   },
+   "mid2": {
+    "yaw": 0.542,
+    "pitch": 1.047,
+    "dist": 4.0,
+    "head": 0
+   },
+   "after": {
+    "yaw": 3.423,
+    "pitch": 1.047,
+    "dist": 4.0,
+    "head": 0
+   },
+   "rc": 0
+  },
+  "tp_kuluu_right": {
+   "before": {
+    "yaw": 3.423,
+    "pitch": 1.047,
+    "dist": 4.0,
+    "head": 0
+   },
+   "mid1": {
+    "yaw": 2.386,
+    "pitch": 1.047,
+    "dist": 4.0,
+    "head": 0
+   },
+   "mid2": {
+    "yaw": 1.37,
+    "pitch": 1.047,
+    "dist": 4.0,
+    "head": 0
+   },
+   "after": {
+    "yaw": -1.565,
+    "pitch": 1.047,
+    "dist": 4.0,
+    "head": 0
+   },
+   "rc": 0
+  },
+  "tp_kuluu_top": {
+   "before": {
+    "yaw": -1.565,
+    "pitch": 1.047,
+    "dist": 4.0,
+    "head": 0
+   },
+   "mid1": {
+    "yaw": -1.565,
+    "pitch": 0.311,
+    "dist": 4.0,
+    "head": 0
+   },
+   "mid2": {
+    "yaw": -1.565,
+    "pitch": -0.773,
+    "dist": 4.0,
+    "head": 0
+   },
+   "after": {
+    "yaw": -1.565,
+    "pitch": -1.057,
+    "dist": 4.0,
+    "head": 0
+   },
+   "rc": 0
+  },
+  "tp_kuluu_bottom": {
+   "before": {
+    "yaw": -1.565,
+    "pitch": -1.047,
+    "dist": 4.0,
+    "head": 0
+   },
+   "mid1": {
+    "yaw": -1.565,
+    "pitch": -0.328,
+    "dist": 4.0,
+    "head": 0
+   },
+   "mid2": {
+    "yaw": -1.565,
+    "pitch": 0.76,
+    "dist": 4.0,
+    "head": 0
+   },
+   "after": {
+    "yaw": -1.565,
+    "pitch": 1.058,
+    "dist": 4.0,
+    "head": 0
+   },
+   "rc": 0
+  }
+ },
+ "results": {
+  "ref_first_person": "Left edge: cursor axis +0x94 = -1 (camera axes 0), yaw -1.35 rad over 0.6 s about 1.7 rad/s. Right edge: axis +1, yaw rate about the same, opposite sign. Top and bottom: all axes 0, pitch -0.05 throughout.",
+  "kuluu_first_person": "Left, right, top, bottom over 2.4 s each: view_euler_yxz [-1.571,-0.05,0], chase_yaw -1.571 and heading 0 constant. Real pointer reaches Kuluu (third person pans in the same run). Cause: mouse.rs edge branch requires CameraMode::Chase.",
+  "third_person_control": "Both clients pan at left, right, top and bottom with Normal axes. Reference left axis +1 and Kuluu left: same visual turn, the HUD compass N marker moves clockwise in both (reference N lower-right to lower-left, Kuluu N upper-right to lower-right) after a 0.3 s left-edge hold. Rates are about 1.7 rad/s in both when sampled in-hold (reference yaw -1.0 rad per 0.6 s, Kuluu +1.0 rad per 0.6 s, opposite sign by convention).",
+  "frames": "build/survey-131d-w440/cap/ (vis_ref_L0_ref.png, vis_ref_L1_ref.png, k_L0.png, k_L1.png); not committed"
+ }
+}

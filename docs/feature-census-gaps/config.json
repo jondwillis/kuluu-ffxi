@@ -2439,13 +2439,18 @@
    "existing_row": null,
    "residual_of": "config: Screen Edge Panning eye-unit pitch rates and focus-return resume",
    "reachability": "Client-local; injected pointer motion at the window edges with the camera in first-person view, as in kuluu-next-vxne.33.",
-   "state": "open: blocked 2026-12-08 (survey-131d-w414) by kuluu-next-vxne.57. A stuck screencaptureui overlay (pid 48914, layer 24, full screen) makes pointer_window refuse every move on MacBookPro. CGEventPostToPid and Kuluu key-drive cursor input do not pan either client. Needs the overlay dismissed, then four edges in first person on both clients.",
+   "state": "scored 2026-12-08 (survey-131d-w440): paired real-pointer trial. Reference pans in first person at left and right only; Kuluu does not pan in first person (needs-fix kuluu-next-vxne.59). Top and bottom match (no effect). Third-person turn direction matches. Evidence docs/screen-edge-first-person-paired-observations-20261208-survey-131d-w440.json.",
    "evidence": "Parent gap state.",
    "triage": {
     "fixture_group": "mouse-pointer",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes"
-   }
+   },
+   "scorecard_rows": [
+    "config: Config > Mouse/Cam.: Screen Edge Panning left and right edges in first person",
+    "config: Config > Mouse/Cam.: Screen Edge Panning top and bottom edges in first person",
+    "config: Config > Mouse/Cam.: Screen Edge Panning rendered turn direction at the left edge in third person"
+   ]
   },
   {
    "family": "config",
