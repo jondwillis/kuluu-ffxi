@@ -409,19 +409,36 @@ async fn nested_player_position_contract() {
         ));
         let step = host.step(Drive::Tick(0.0));
         assert!(matches!(step.advance, Advance::Ended { .. }));
-        let packets = packets(&step);
-        let position = packets
-            .iter()
-            .rev()
-            .find(|p| p.opcode == map::c2s::POS)
-            .unwrap();
-        assert_eq!(
-            [
-                float(position.data, 0),
-                float(position.data, 4),
-                float(position.data, 8)
-            ],
-            [41.0, 6.0, 52.0]
+        // The reference keeps the real player where it stood through authored
+        // snaps (paired readback, Port Bastok event 306 and Jugner Forest
+        // event 31): no scripted POS goes out and the real position is kept.
+        assert!(
+            packets(&step).iter().all(|p| p.opcode != map::c2s::POS),
+            "an authored snap sends no c2s POS"
+        );
+        assert_eq!(host.position, INITIAL, "the real position is unchanged");
+        assert!(
+            host.dialog.snap_shown(),
+            "the drawn player is off the real one"
+        );
+        host.dialog.clear();
+        assert!(
+            host.dialog.take_snap_release(),
+            "the tick republishes the real position once the event is gone"
+        );
+        assert!(!host.dialog.take_snap_release(), "released once");
+        let shown: Vec<_> = std::iter::from_fn(|| host.receiver.try_recv().ok())
+            .filter_map(|event| match event {
+                AgentEvent::PositionChanged { pos } => Some(pos),
+                _ => None,
+            })
+            .collect();
+        let last = shown.last().expect("the snap is shown");
+        assert!(
+            (last.pos.x - 41.0).abs() < 0.001
+                && (last.pos.y - 52.0).abs() < 0.001
+                && (last.pos.z - 6.0).abs() < 0.001,
+            "the snap is drawn at the authored position"
         );
     }
 }

@@ -5976,6 +5976,11 @@ async fn keepalive_loop(
                 }
             }
             _ = event_tick.tick() => {
+                // An authored snap drew the player elsewhere without moving the
+                // real position; draw it back once the event is gone.
+                if dialog_session.take_snap_release() {
+                    let _ = event_tx.send(AgentEvent::PositionChanged { pos: self_pos });
+                }
                 // Carry a scene holding on a timed wait (0x1C/0x6F). Without
                 // this the VM runs a cutscene to its end in the tick the player
                 // answers, and every cue lands on one frame.
