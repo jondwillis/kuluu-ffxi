@@ -1,0 +1,16 @@
+{
+ "name": "menus-l2-retrial-w71-mh-spell",
+ "specs": [
+  "chat[-1].text",
+  "menu_stack.open"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "w71 Cure Enter inside Mog House zone 230 moghouse=charid",
+ "recorded_at": 1796767082,
+ "ref": {
+  "chat[-1].text": "You cannot use that command here.",
+  "menu_stack.open": true
+ },
+ "ref_missing": []
+}
