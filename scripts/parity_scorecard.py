@@ -52,6 +52,10 @@ def validate(doc):
         status = row.get('status')
         if status not in STATUSES:
             errors.append(f'{where}: unknown status {status!r}')
+        family, scenario = row.get('family'), row.get('scenario')
+        if family and isinstance(scenario, str) and scenario.startswith(f'{family}: '):
+            errors.append(f"{where}: scenario repeats its family prefix; drop '{family}: ' and the key is "
+                          f"'{family}: <scenario>'")
         if status == 'matched' and row.get('evidence') in (None, '', 'none'):
             errors.append(f'{where}: matched without evidence')
         intentional = row.get('reason_class') == 'intentional'
