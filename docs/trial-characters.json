@@ -63,6 +63,8 @@
     {"account": "tp18nat1207", "accid": 1059, "characters": [{"name": "Trialrk", "charid": 75}], "credentials": "tp18-nat-login.json", "side": "kuluu", "pair": "tp18ref1207", "fixture": "template char 10"},
     {"account": "tp19ref1207", "accid": 1060, "characters": [{"name": "Trialsr", "charid": 76}], "credentials": "tp19-ref-login.json", "side": "reference", "pair": "tp19nat1207", "fixture": "template char 10"},
     {"account": "tp19nat1207", "accid": 1061, "characters": [{"name": "Trialsk", "charid": 77}], "credentials": "tp19-nat-login.json", "side": "kuluu", "pair": "tp19ref1207", "fixture": "template char 10"},
+    {"account": "tp20ref1207", "accid": 1062, "characters": [{"name": "Trialtr", "charid": 78}], "credentials": "tp20-ref-login.json", "side": "reference", "pair": "tp20nat1207", "fixture": "template char 10"},
+    {"account": "tp20nat1207", "accid": 1063, "characters": [{"name": "Trialtk", "charid": 79}], "credentials": "tp20-nat-login.json", "side": "kuluu", "pair": "tp20ref1207", "fixture": "template char 10"},
     {"account": "tp21ref1207", "accid": 1064, "characters": [{"name": "Trialur", "charid": 80}], "credentials": "tp21-ref-login.json", "side": "reference", "pair": "tp21nat1207", "fixture": "template char 10"},
     {"account": "tp21nat1207", "accid": 1065, "characters": [{"name": "Trialuk", "charid": 81}], "credentials": "tp21-nat-login.json", "side": "kuluu", "pair": "tp21ref1207", "fixture": "template char 10"}
   ],
