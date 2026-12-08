@@ -1,0 +1,14 @@
+{
+ "name": "michaela-trophy-esc-query-ignored-w336",
+ "specs": [
+  "c2s 0x05B after Esc x2 then Enter on the engraving query"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference c2s tap, survey-131d-w336: Esc sends no 0x05B and the query stays; Enter sends EndPara 1 (No row).",
+ "recorded_at": 1796690000,
+ "ref": {
+  "c2s 0x05B after Esc x2 then Enter on the engraving query": "5b0a6a03cc60040101000000cc00000046009501"
+ },
+ "ref_missing": []
+}

@@ -773,6 +773,51 @@
    "evidence": "synthetic provider (not LSB-produced behaviour), local slot 3 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu main c992629c3 baseline binary 27c2a69e; overlay at ed8f9e2da; 2026-12-08 survey-131d-w333; docs/lock-bundle-j5tt-paired-observations-survey-131d-w333-20261208.json",
    "identity": "november",
    "reason": "Both: event 405 names 'your mythril trophy' and 'CS mythril stand'; Yes gives '[synthetic provider] Delta: -307 -376; mythril display count 1.'; both items removed; syntheticDisplay_mythril 1 for both (SQL)."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: bronze cup 305 with bronze stand 377, Yes row settles with the bronze Delta line (synthetic provider)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "synthetic provider (not LSB-produced behaviour), local slot 3 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu binary 27c2a69e (no client change since c992629c3); overlay at 6a3d3ac6f; 2026-12-08 survey-131d-w336; docs/lock-bundle-j5tt-paired-observations-survey-131d-w336-20261208.json",
+   "identity": "november",
+   "reason": "Both: event 405 names 'Crystal Stakes bronze cup' and 'CS bronze stand'; Yes gives '[synthetic provider] Delta: -305 -377; bronze display count 1.'; both items removed; syntheticDisplay_bronze 1 for both (SQL)."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: bronze trophy 308 with bronze stand 377, Yes row settles with the bronze Delta line (synthetic provider)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "synthetic provider (not LSB-produced behaviour), local slot 3 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu binary 27c2a69e (no client change since c992629c3); overlay at 6a3d3ac6f; 2026-12-08 survey-131d-w336; docs/lock-bundle-j5tt-paired-observations-survey-131d-w336-20261208.json",
+   "identity": "november",
+   "reason": "Both: event 405 names 'your bronze trophy' and 'CS bronze stand'; Delta '-308 -377; bronze display count 2.'; both items removed (SQL)."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: stand-only Trade to Michaela starts event 404 greeting and choice menu with no inventory change (synthetic provider)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "synthetic provider (not LSB-produced behaviour), local slot 3 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu binary 27c2a69e (no client change since c992629c3); overlay at 6a3d3ac6f; 2026-12-08 survey-131d-w336; docs/lock-bundle-j5tt-paired-observations-survey-131d-w336-20261208.json",
+   "identity": "november",
+   "reason": "Both: 404 greeting then menu 'What will you do?' Receive a trophy stand / Hear the details / Quit, cursor on Hear the details; Hear the details repeats the pages; Esc closes; inventory unchanged."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: cup-only Trade to Michaela starts event 405 naming the cup and a default stand, default No ends with no change (synthetic provider)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "synthetic provider (not LSB-produced behaviour), local slot 3 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu binary 27c2a69e (no client change since c992629c3); overlay at 6a3d3ac6f; 2026-12-08 survey-131d-w336; docs/lock-bundle-j5tt-paired-observations-survey-131d-w336-20261208.json",
+   "identity": "november",
+   "reason": "Both: 405 text 'Crystal Stakes gold cup details are inscribed onto your pile of chocobo bedding', warning, query; Enter on No ends the event; inventory unchanged."
+  },
+  {
+   "family": "activities",
+   "scenario": "Chocobo Racing: Esc at the engraving query is ignored and the query stays (synthetic provider)",
+   "status": "matched",
+   "bead": null,
+   "evidence": "synthetic provider (not LSB-produced behaviour), local slot 3 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu binary 27c2a69e (no client change since c992629c3); overlay at 6a3d3ac6f; 2026-12-08 survey-131d-w336; docs/lock-bundle-j5tt-paired-observations-survey-131d-w336-20261208.json",
+   "identity": "november",
+   "reason": "Reference tap: Esc sends no c2s 0x05B (0 records), query stays on No; Enter then sends EndPara 1. Kuluu: query stays after Esc and Enter answers No (cancelled line). Kuluu bytes untapped; golden michaela-trophy-esc-query-ignored-w336."
   }
  ]
 }
