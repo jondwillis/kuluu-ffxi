@@ -71,8 +71,8 @@
    "scenario": "Map > Markers list and slot menu",
    "status": "matched",
    "bead": "kuluu-next-z9kp",
-   "evidence": "Separately driven frames, survey trials ref-l1 and nat-l1, 2026-11-11 (kuluu-next-z9kp) ; Paired trial 2026-11-24 artifacts/z9kp-c7a1/pairs (ref1 vs k1, West Ronfaure, reference 4cb22de, Kuluu 34cf56af): ten pill slots, page arrows, Mark/Markers/Change Name and Check/Delete/Change Name slot menus, inline naming, help-bar titles match; marker dot and placement cursor art in kuluu-next-rvly.21 (kuluu-next-z9kp)",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w447-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",

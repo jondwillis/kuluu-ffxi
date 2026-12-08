@@ -1,0 +1,16 @@
+{
+ "bead": "kuluu-next-f6s0.83.5",
+ "actor": "survey-131d-w447",
+ "date": "2026-12-08",
+ "identity": {
+  "reference_pin": "4cb22de",
+  "game": "30261102_0",
+  "fixture": "Pair tp22ref1208/tp22nat1208 (Trialvr, Trialvk), identical clones from survey-131d-w446, Northern San d'Oria."
+ },
+ "matched": [
+  "Map > Markers list and slot menu: Enter on Map opens the Markers window with ten pill slots and the Markers help title on both sides. Enter on slot 1 opens the slot menu Mark, Markers, Change Name in the same place on both sides. The capture was taken with no Escape first."
+ ],
+ "note": "menu_stack depth and top.title differ (reference 4 and 5 levels, Kuluu 2) because the two sides model the stack differently. The visible rows, order and placement are within tolerance.",
+ "frames": "build/survey-131d-w447/f (not committed)",
+ "goldens": "docs/trial-goldens/menu-nov-map-marker*-w447.json"
+}
