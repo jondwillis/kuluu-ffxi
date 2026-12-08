@@ -154,8 +154,14 @@ class SunScreen(unittest.TestCase):
 
 
 def image_word_reader():
-    """A reader of little-endian words of the pinned unpacked image, or None when it is absent."""
-    image = Path(__file__).resolve().parent.parent / "reference/xi-on-anything/generated/FFXiMain.unpacked.dll"
+    """A reader of little-endian words of the pinned unpacked image, or None when it is absent.
+
+    REFERENCE_UNPACKED_IMAGE names another image, for example the generated tree of a build root
+    prepared for the pinned game build, when the submodule tree holds a different game build.
+    """
+    import os
+    default = Path(__file__).resolve().parent.parent / "reference/xi-on-anything/generated/FFXiMain.unpacked.dll"
+    image = Path(os.environ.get("REFERENCE_UNPACKED_IMAGE") or default)
     if not image.exists():
         return None
     import struct
@@ -480,6 +486,83 @@ class SeConcurrencyTest(unittest.TestCase):
         if word is None:
             self.skipTest("pinned unpacked image not generated")
         for addr, expected in PIN["se_concurrency"]["signature"]:
+            self.assertEqual(word(addr), expected, f"{addr:#x}")
+
+
+def ae_slot(index, sid=0x01001000, colour=0x17, tag=0x34756F6D, word=0, drawn=1, link=-2):
+    """One EVENT_AE_TEMPLATE row: index, server id, colour, tag, +0x20C word, drawn flag, link index."""
+    return [index, sid, colour, tag, word, drawn, link]
+
+
+def ae_reply(slots, sig=None, error=None):
+    reply = {"sig": sig or [w for _, w in PIN["event_ae"]["signature"]], "slots": slots}
+    if error:
+        reply["error"] = error
+    return reply
+
+
+class EventAeTest(unittest.TestCase):
+    def test_template_reads_only_and_lists_requested_slots(self):
+        code = rb.build_event_ae_code(PIN, [3, 0x1A])
+        self.assertNotIn("@", code)
+        self.assertIn("3, 26", code)
+        for key in ("table", "name_colour", "motion_tag", "field_20c", "actor", "link", "server_id"):
+            self.assertIn(str(PIN["event_ae"][key]), code)
+        for word in ("write_", "alloc", "ffi."):
+            self.assertNotIn(word, code)
+
+    def test_all_slots_by_default_and_range_refused(self):
+        self.assertIn(str(PIN["event_ae"]["slots"] - 1), rb.build_event_ae_code(PIN))
+        for bad in ([-1], [PIN["event_ae"]["slots"]], ["1; os.exit()"], [True]):
+            with self.assertRaises(rb.ReadbackError):
+                rb.build_event_ae_code(PIN, bad)
+        with self.assertRaises(rb.ReadbackError):
+            rb.build_event_ae_code({})
+
+    def test_rows_sorted_with_default_colour_and_tag(self):
+        out = rb.event_ae_of(ae_reply([ae_slot(9, colour=5, tag=0x3474756B), ae_slot(2)]), PIN)
+        self.assertEqual([r["index"] for r in out], [2, 9])
+        self.assertEqual((out[0]["name_colour"], out[0]["name_colour_default"], out[0]["motion_tag"]),
+                         (23, True, "mou4"))
+        self.assertEqual((out[1]["name_colour"], out[1]["name_colour_default"], out[1]["motion_tag"]),
+                         (5, False, "kut4"))
+
+    def test_field_20c_and_link(self):
+        rows = rb.event_ae_of(json.dumps(ae_reply([ae_slot(4, word=0x80000123, link=7), ae_slot(7),
+                                                   ae_slot(8, link=-1, drawn=0)])), PIN)
+        by = {r["index"]: r for r in rows}
+        self.assertEqual(by[4]["field_20c"], 0x80000123)
+        self.assertEqual(by[4]["link_index"], 7)
+        self.assertIsNone(by[7]["link_index"])
+        self.assertEqual(by[8]["link_index"], -1)
+        self.assertFalse(by[8]["drawn"])
+
+    def test_dict_form_lists(self):
+        reply = ae_reply({"1": {str(n + 1): v for n, v in enumerate(ae_slot(3))}})
+        self.assertEqual(rb.event_ae_of(reply, PIN)[0]["index"], 3)
+        self.assertEqual(rb.event_ae_of(ae_reply({}), PIN), [])
+
+    def test_signature_mismatch_error_and_bad_shape_fail_closed(self):
+        with self.assertRaises(rb.ReadbackError):
+            rb.event_ae_of(ae_reply([], sig=[1, 2, 3]), PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.event_ae_of(ae_reply([], error="bad read"), PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.event_ae_of(ae_reply([[1, 2, 3]]), PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.event_ae_of({"slots": []}, PIN)
+
+    def test_over_control_port(self):
+        port, seen = serve(lambda code: json.dumps(ae_reply([ae_slot(7, colour=3)])))
+        out = rb.read_event_ae(rb.Control(port), PIN, [7])
+        self.assertEqual(out[0]["name_colour"], 3)
+        self.assertEqual(len(seen), 1)
+
+    def test_signature_words_match_the_pinned_image(self):
+        word = image_word_reader()
+        if word is None:
+            self.skipTest("pinned unpacked image not generated")
+        for addr, expected in PIN["event_ae"]["signature"]:
             self.assertEqual(word(addr), expected, f"{addr:#x}")
 
 

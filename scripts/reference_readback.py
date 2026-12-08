@@ -12,6 +12,7 @@ lens-flare draw. See SUN_RULE below and docs/sun-lens-flare-research-20261202.md
 The wind reading (--wind) returns the scene wind pair and the event save slot (WIND_RULE below).
 The weather reading (--weather) returns the environment weather list and the server weather (WEATHER_RULE below).
 The actor flag reading (--actor-flags) returns the flag words of loaded actor slots (ACTOR_FLAGS_RULE below).
+The event 0xAE reading (--event-ae) returns name colour, motion tag, word +0x20C and leader link per slot (EVENT_AE_RULE).
 
 The sun box reading (--sun-box) adds the occlusion box rectangle of the last
 occlusion query, read from its vertex buffer. See SUN_BOX_RULE below.
@@ -24,6 +25,7 @@ Usage:
   python3 scripts/reference_readback.py --port PORT --weather
   python3 scripts/reference_readback.py --port PORT --actor-flags --index 0x1a
   python3 scripts/reference_readback.py --port PORT --se-concurrency
+  python3 scripts/reference_readback.py --port PORT --event-ae --index 0x1a
 """
 import argparse
 import json
@@ -216,6 +218,40 @@ PINS = {
                 (0x10038365, 0x10464AD4),  # mixer: reads the flag byte
                 (0x1003836E, 0x00000014),  # ... and loads the raised limit of 20 when it is set
                 (0x100356DA, 0x10464AD4),  # init: writes the flag byte
+            ),
+        },
+        "event_ae": {
+            # Per-actor fields that event opcode 0xAE subs 1 to 8 write, from a static reading of the
+            # 0xAE handler (0x100BB620) in the pinned November tree. Static-read-only: unchecked live.
+            # Contract: EVENT_AE_RULE below.
+            "table": 0x10481CA0,  # array of entity record pointers, 4 bytes per slot index
+            "slots": 0x900,
+            "server_id": 0x78,  # u32 on the record; the handler checks it against the operand
+            "name_colour": 0x1D8,  # u16 on the record: subs 1 (operand) and 2 (default)
+            "name_colour_default": 0x17,
+            "motion_tag": 0x168,  # u32 fourcc on the record: subs 3 and 4
+            "field_20c": 0x20C,  # u32 on the record: subs 7 (operand) and 8 (zero)
+            "actor": 0xA0,  # record: pointer to the actor object, zero while not drawn
+            "link": 0x798,  # actor object: pointer to the leader's actor object, subs 5 and 6
+            "signature": (
+                (0x100BCC18, 0x100BC7FF),  # event dispatcher table slot 0xAE
+                (0x100BC800, 0xFFFFEE1C),  # ... its stub calls the 0xAE handler 0x100BB620
+                (0x100BB647, 0x100BB990),  # handler: sub-selector jump table
+                (0x100BB994, 0x100BB677),  # ... sub 1 entry (name colour)
+                (0x100BB9A4, 0x100BB79D),  # ... sub 5 entry (link)
+                (0x100BB9B0, 0x100BB92F),  # ... sub 8 entry (clear +0x20C)
+                (0x100BB6A3, 0x10481CA0),  # sub 1: entity table
+                (0x100BB6BF, 0x75CA3B78),  # ... checks the server id at +0x78
+                (0x100BB6E6, 0x000001D8),  # ... writes the name colour at +0x1D8
+                (0x100BB6FA, 0x000001D8),  # sub 2: writes +0x1D8 ...
+                (0x100BB6FE, 0x83660017),  # ... with 0x17
+                (0x100BB785, 0x1035E000),  # sub 3/4: motion tag table
+                (0x100BB78B, 0x00000168),  # ... writes the tag at +0x168
+                (0x100BB82E, 0x000000A0),  # sub 5: actor object at record +0xA0
+                (0x100BB842, 0x00000798),  # ... writes the leader at actor +0x798
+                (0x100BB8B6, 0x00000798),  # sub 6: clears actor +0x798
+                (0x100BB91D, 0x0000020C),  # sub 7: writes the operand at +0x20C
+                (0x100BB977, 0x0000020C),  # sub 8: clears +0x20C
             ),
         },
     },
@@ -904,6 +940,115 @@ def read_se_concurrency(ctl, pin):
     return se_concurrency_of(ctl.lua(build_se_concurrency_code(pin)), pin)
 
 
+EVENT_AE_TEMPLATE = """
+local m = xi.memory
+local out = { sig = {}, slots = {} }
+for _, a in ipairs({ @SIGADDRS@ }) do out.sig[#out.sig + 1] = m.read_uint32(a) end
+local ok, err = pcall(function()
+  local linked = false
+  for _, i in ipairs({ @INDEXES@ }) do
+    local e = m.read_uint32(@TABLE@ + 4 * i)
+    if e ~= 0 then
+      local a = m.read_uint32(e + @ACTOR@)
+      local link = 0
+      if a ~= 0 then link = m.read_uint32(a + @LINK@) end
+      if link ~= 0 then linked = true end
+      out.slots[#out.slots + 1] = { i, m.read_uint32(e + @SID@), m.read_uint16(e + @COLOUR@),
+                                    m.read_uint32(e + @TAG@), m.read_uint32(e + @F20C@),
+                                    a ~= 0 and 1 or 0, link }
+    end
+  end
+  local owner = {}
+  if linked then
+    for i = 0, @SLOTS@ - 1 do
+      local e = m.read_uint32(@TABLE@ + 4 * i)
+      if e ~= 0 then
+        local a = m.read_uint32(e + @ACTOR@)
+        if a ~= 0 then owner[a] = i end
+      end
+    end
+  end
+  for _, row in ipairs(out.slots) do
+    if row[7] == 0 then row[7] = -2 else row[7] = owner[row[7]] or -1 end
+  end
+end)
+if not ok then out.error = tostring(err) end
+return out
+"""
+
+# EVENT_AE_RULE, in our words, from the event opcode 0xAE handler and its sub cases:
+# - A sub byte follows the opcode. Subs 1 to 8 name an actor by a 32-bit operand at +2. The handler
+#   resolves it to a slot index and a server id, and acts only when the slot holds a record whose
+#   server id matches. Otherwise it only advances.
+# - Sub 1 stores a 16-bit operand at +6 as the name colour; sub 2 restores the default 0x17 (23).
+# - Sub 3 sets the motion tag to entry 0 or 1 of a two-entry table ("mou4", "kut4") from an operand
+#   at +6, and ignores larger values. Sub 4 sets entry 0.
+# - Sub 5 names a second actor at +6. When both have an actor object, the second actor's object
+#   points to the first one's. Sub 6 clears that pointer on the actor at +2. The actor update reads
+#   the pointer and copies the leader's motion frame onto the follower's motion layers. That effect
+#   is inferred from the reader and is not confirmed live.
+# - Sub 7 stores the raw 32-bit operand at +6 in the record word at +0x20C; sub 8 stores zero. No
+#   reader of that word is named yet.
+# - The reading reports the leader as a slot index (`link_index`). A follower whose leader is not in
+#   the table reads -1. The pointers stay inside the template.
+EVENT_AE_LINK_NONE, EVENT_AE_LINK_UNRESOLVED = -2, -1
+
+
+def build_event_ae_code(pin, indexes=None):
+    ae = pin.get("event_ae")
+    if not ae:
+        raise ReadbackError("this reference pin has no event 0xAE layout")
+    indexes = list(range(ae["slots"])) if indexes is None else list(indexes)
+    for i in indexes:
+        if not isinstance(i, int) or isinstance(i, bool) or not 0 <= i < ae["slots"]:
+            raise ReadbackError(f"actor slot index out of range: {i!r}")
+    subs = {
+        "@SIGADDRS@": ", ".join(str(a) for a, _ in ae["signature"]),
+        "@INDEXES@": ", ".join(str(i) for i in indexes),
+        "@TABLE@": ae["table"], "@SLOTS@": ae["slots"], "@ACTOR@": ae["actor"], "@LINK@": ae["link"],
+        "@SID@": ae["server_id"], "@COLOUR@": ae["name_colour"], "@TAG@": ae["motion_tag"],
+        "@F20C@": ae["field_20c"],
+    }
+    code = EVENT_AE_TEMPLATE
+    for key, value in subs.items():
+        code = code.replace(key, str(value))
+    return guard(code)
+
+
+def event_ae_of(reply, pin):
+    """Per-actor 0xAE sub-effect fields from one EVENT_AE_TEMPLATE reply.
+
+    Returns [{"index", "server_id", "name_colour", "name_colour_default", "motion_tag", "field_20c",
+    "drawn", "link_index"}] sorted by index. `link_index` is None when the actor follows no leader,
+    else the leader's slot index, or -1 when the leader is not in the table. Fails closed on a
+    code-signature mismatch or a read error.
+    """
+    if isinstance(reply, str):
+        reply = json.loads(reply)
+    if not isinstance(reply, dict) or "sig" not in reply:
+        raise ReadbackError(f"unexpected event 0xAE reply: {reply!r}"[:200])
+    ae = pin["event_ae"]
+    _check_words(ae["signature"], reply["sig"], "event 0xAE")
+    if reply.get("error"):
+        raise ReadbackError(f"event 0xAE readback failed: {reply['error']}")
+    rows = []
+    for slot in _lua_list(reply.get("slots", [])):
+        slot = _lua_list(slot)
+        if len(slot) != 7:
+            raise ReadbackError("event 0xAE reply holds a malformed slot")
+        index, sid, colour, tag, word, drawn, link = (int(v) for v in slot)
+        colour &= 0xFFFF
+        rows.append({"index": index, "server_id": sid & 0xFFFFFFFF, "name_colour": colour,
+                     "name_colour_default": colour == ae["name_colour_default"],
+                     "motion_tag": fourcc(tag), "field_20c": word & 0xFFFFFFFF, "drawn": drawn == 1,
+                     "link_index": None if link == EVENT_AE_LINK_NONE else link})
+    return sorted(rows, key=lambda r: r["index"])
+
+
+def read_event_ae(ctl, pin, indexes=None):
+    return event_ae_of(ctl.lua(build_event_ae_code(pin, indexes)), pin)
+
+
 def read_stamp_commit(reference_root):
     stamp = Path(reference_root) / "build/Final Fantasy XI.app/Contents/Resources/runtime.json"
     return json.loads(stamp.read_text())["commit"]
@@ -932,7 +1077,9 @@ def main(argv=None):
     ap.add_argument("--weather", action="store_true", help="print the environment weather list and server weather")
     ap.add_argument("--actor-flags", action="store_true", help="print the flag words of loaded actor slots")
     ap.add_argument("--se-concurrency", action="store_true", help="print the event sound-effect concurrency flag")
-    ap.add_argument("--index", action="append", default=[], help="actor slot index for --actor-flags, for example 0x1a")
+    ap.add_argument("--event-ae", action="store_true", help="print the event 0xAE sub-effect fields of loaded actor slots")
+    ap.add_argument("--index", action="append", default=[],
+                    help="actor slot index for --actor-flags or --event-ae, for example 0x1a")
     ap.add_argument("--samples", type=int, default=1, help="--sun-box readings to take")
     ap.add_argument("--interval", type=float, default=0.5, help="seconds between --sun-box readings")
     ap.add_argument("--centre-tol", type=float, default=4.0, help="box centre tolerance to the sun, px")
@@ -948,6 +1095,9 @@ def main(argv=None):
             result = read_weather(Control(args.port), pin)
         elif args.se_concurrency:
             result = read_se_concurrency(Control(args.port), pin)
+        elif args.event_ae:
+            indexes = [int(x, 0) for x in args.index] or None
+            result = {"actors": read_event_ae(Control(args.port), pin, indexes)}
         elif args.actor_flags:
             indexes = [int(x, 0) for x in args.index] or None
             result = {"actors": read_actor_flags(Control(args.port), pin, indexes)}
