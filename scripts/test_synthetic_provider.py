@@ -642,7 +642,7 @@ class ContentFixtures(unittest.TestCase):
 
     def test_michaela_settlement_same_type_confirm_removes_pair(self):
         out, state = self.michaela_settlement_run('303,375', (
-            "e.onTrade(player,{},trade(303,375)) e.onEventFinish(player,405,1,{})"))
+            "e.onTrade(player,{},trade(303,375)) e.onEventFinish(player,405,0,{})"))
         tag = '[synthetic provider] '
         self.assertEqual(out, ['close', 'ev:405,303,375,0,0,0,0,0,0', 'del:303', 'del:375',
                                tag + 'Delta: -303 -375; gold display count 1.'])
@@ -650,14 +650,14 @@ class ContentFixtures(unittest.TestCase):
 
     def test_michaela_settlement_cancel_keeps_items(self):
         out, state = self.michaela_settlement_run('303,375', (
-            "e.onTrade(player,{},trade(375,303)) e.onEventFinish(player,405,0,{})"))
+            "e.onTrade(player,{},trade(375,303)) e.onEventFinish(player,405,1,{})"))
         self.assertEqual(out, ['close', 'ev:405,303,375,0,0,0,0,0,0',
                                '[synthetic provider] Engraving cancelled. Nothing changed.'])
         self.assertEqual(state, '0\t0')
 
     def test_michaela_settlement_mixed_type_is_refused_without_event(self):
         out, state = self.michaela_settlement_run('303,376', (
-            "e.onTrade(player,{},trade(303,376)) e.onEventFinish(player,405,1,{})"))
+            "e.onTrade(player,{},trade(303,376)) e.onEventFinish(player,405,0,{})"))
         self.assertEqual(out[0], 'close')
         self.assertIn('Refused: trophy 303 (gold) does not match stand 376 (mythril)', out[1])
         self.assertEqual(len(out), 2)
@@ -668,7 +668,7 @@ class ContentFixtures(unittest.TestCase):
         out, _ = self.michaela_settlement_run('303,304', "e.onTrade(player,{},trade(303,304)) e.onTrade(player,{},trade(375))")
         self.assertEqual(out, ['ev:404,303,2,1,0,0,0,0,0', 'close', 'ev:405,375,1,0,0,0,0,0,0', 'close'])
         out, state = self.michaela_settlement_run('303', (
-            "e.onTrade(player,{},trade(303,375)) e.onEventFinish(player,405,1,{})"))
+            "e.onTrade(player,{},trade(303,375)) e.onEventFinish(player,405,0,{})"))
         self.assertEqual(out[-1], '[synthetic provider] Refused: the offered items are no longer held. Nothing changed.')
         self.assertNotIn('del:303', out)
         self.assertEqual(state, '0\t0')

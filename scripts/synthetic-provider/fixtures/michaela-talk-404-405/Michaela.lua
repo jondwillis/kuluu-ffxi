@@ -22,7 +22,7 @@
 --   * Mixed type: refused with one chat line, no event, no item change.
 --   * Event 405 finish with option SETTLE_CONFIRM_OPTION removes both items and raises the character variable
 --     syntheticDisplay_<gold|mythril|bronze> by one. Any other option cancels with no change.
---   * The option value for Yes is an assumption (undecoded). The retail display item and storage are unknown.
+--   * The Yes row sends option 0 and the No row sends 1 (kuluu-next-f6s0.27.19.5). The Esc value is uncaptured. The retail display item and storage are unknown.
 -----------------------------------
 ---@type TNpcEntity
 local entity = {}
@@ -36,7 +36,8 @@ entity.onTrigger = function(player, npc)
     player:startEvent(ids[n + 1], 0, 0, 0, 0, 0, 0, 0, 0)
 end
 
-local SETTLE_CONFIRM_OPTION = 1
+-- Observed on the c2s 0x05B EndPara of event 405 in both clients: the Yes row sends 0, the No row sends 1.
+local SETTLE_CONFIRM_OPTION = 0
 local TAG = '[synthetic provider] '
 local trophyType = { [303] = 'gold', [304] = 'mythril', [305] = 'bronze', [307] = 'mythril', [308] = 'bronze' }
 local standType = { [375] = 'gold', [376] = 'mythril', [377] = 'bronze' }

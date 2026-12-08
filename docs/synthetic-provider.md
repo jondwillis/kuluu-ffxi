@@ -533,3 +533,5 @@ A server-forced rod break needs `fishing_rod.breakable` and `broken_rodid` behav
 fsh7-9 are arrow-phase nudge motions with no result status. A provider cannot force them. Observe them through `fishing_progress` arrow events.
 
 Status: monster route staged by survey-67d9-w25 (commit 0caa30a9), seen live by survey-131d-w16 and survey-67d9-p21. Rod break is not forced by the server.
+
+- 2026-12-07 Michaela event 405 option fix (kuluu-next-f6s0.27.19.5): the c2s 0x05B EndPara is 0 for the Yes row and 1 for the No row in both clients. `SETTLE_CONFIRM_OPTION` is now 0. The Esc value is uncaptured and cancels. Paired re-check: trade a same-type trophy and stand, choose Yes (expect the Delta line and inventory -2), then repeat with No (expect "Engraving cancelled", no change).
