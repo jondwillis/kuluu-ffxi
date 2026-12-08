@@ -1,0 +1,2481 @@
+{
+ "schema": "monster-family-19-buckets/1",
+ "actor": "survey-8d0c-w43",
+ "recorded": "2026-12-08",
+ "bead": "kuluu-next-w7r7",
+ "setup": {
+  "server": "local slot 1 (JonathaMini8044), ephemeral, synthetic provider, not LSB-produced behaviour",
+  "zone": "Cirdas Caverns 270; per model: synmob --zone 270 --model N --no-restart, !zone 230 then !zone 270, !pos -180 30 -314 270 0, !synmob, then !exec setHP(0) on the mob id",
+  "clients": "both stayed logged in for all 19 models (one pair_drive-based script, build/survey-8d0c-w43/leg3.py); Kuluu build/survey-8d0c-w43/kuluu sha256 2a13d95b (main 297aee43); reference baseline pin 4cb22de1 game 30261102_0",
+  "login_gate": "both reached zone 270 on all 19 legs; no zone-in failure",
+  "capture": "3 idle and 7 death frame pairs per model by pair_drive capture; clip traces by scripts/motion_trace.py on the mob id",
+  "scratch": "build/survey-8d0c-w43/f/<symbol><model>/ (git-ignored)"
+ },
+ "notes": [
+  "All 19 models drew the same body in both clients.",
+  "The Kuluu camera places several mobs over the player; this is the known camera difference, not a model difference.",
+  "motion_trace extents differ between clients by 1.25x to 5x per clip (unit difference, kuluu-next-4kep); extents were not scored.",
+  "Kuluu starts idl0 for 0 s at the instant of ded0 on every model with a ded0 clip; not scored.",
+  "The reference model readback shows race 0 and an all-zero look for synmob; model identity rests on frames and the server model id.",
+  "Death frame capture times were not stamped; body-removal order at death6 (reference keeps body, Kuluu removed it on buff, ryu_, lich, min) is recorded but not resolved."
+ ],
+ "buckets": [
+  {
+   "symbol": "tita",
+   "model": 19,
+   "groups": [
+    11
+   ],
+   "dir": "build/survey-8d0c-w43/f/tita19",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     1.7,
+     "at10"
+    ],
+    [
+     4.9,
+     "btl0"
+    ],
+    [
+     5.3,
+     "at00"
+    ],
+    [
+     7.6,
+     "at10"
+    ],
+    [
+     10.8,
+     "btl0"
+    ],
+    [
+     12.2,
+     "at20"
+    ],
+    [
+     15.1,
+     "btl0"
+    ],
+    [
+     16.4,
+     "at00"
+    ],
+    [
+     19.5,
+     "btl0"
+    ],
+    [
+     20.2,
+     "at20"
+    ],
+    [
+     23.1,
+     "btl0"
+    ],
+    [
+     24.6,
+     "gh00"
+    ],
+    [
+     26.1,
+     "pp00"
+    ]
+   ],
+   "ref_attack_counts": {
+    "at00": 2,
+    "at10": 2,
+    "at20": 2
+   },
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     0.4,
+     "btl0"
+    ],
+    [
+     1.5,
+     "at20"
+    ],
+    [
+     4.6,
+     "btl0"
+    ],
+    [
+     5.1,
+     "at10"
+    ],
+    [
+     7.4,
+     "at00"
+    ],
+    [
+     10.7,
+     "btl0"
+    ],
+    [
+     12.1,
+     "at20"
+    ],
+    [
+     15.1,
+     "btl0"
+    ],
+    [
+     16.2,
+     "at10"
+    ],
+    [
+     19.2,
+     "btl0"
+    ],
+    [
+     20.0,
+     "at00"
+    ],
+    [
+     23.3,
+     "btl0"
+    ],
+    [
+     24.3,
+     "idl0"
+    ],
+    [
+     24.5,
+     "gh00"
+    ],
+    [
+     26.1,
+     "pp00"
+    ],
+    [
+     27.6,
+     "idl0"
+    ]
+   ],
+   "kul_attack_counts": {
+    "at00": 3,
+    "at10": 2,
+    "at20": 2
+   },
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "matched",
+    null
+   ]
+  },
+  {
+   "symbol": "buff",
+   "model": 344,
+   "groups": [
+    140
+   ],
+   "dir": "build/survey-8d0c-w43/f/buff344",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     2.8,
+     "at20"
+    ],
+    [
+     5.5,
+     "btl0"
+    ],
+    [
+     6.6,
+     "at00"
+    ],
+    [
+     9.4,
+     "btl0"
+    ],
+    [
+     10.3,
+     "at20"
+    ],
+    [
+     13.1,
+     "btl0"
+    ],
+    [
+     14.5,
+     "at10"
+    ],
+    [
+     17.6,
+     "btl0"
+    ],
+    [
+     18.1,
+     "at20"
+    ],
+    [
+     21.0,
+     "btl0"
+    ],
+    [
+     21.2,
+     "at10"
+    ],
+    [
+     24.4,
+     "btl0"
+    ],
+    [
+     24.8,
+     "ded0"
+    ],
+    [
+     29.4,
+     "cor0"
+    ]
+   ],
+   "ref_attack_counts": {
+    "at00": 1,
+    "at10": 2,
+    "at20": 3
+   },
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at20"
+    ],
+    [
+     1.2,
+     "btl0"
+    ],
+    [
+     2.5,
+     "at10"
+    ],
+    [
+     5.5,
+     "btl0"
+    ],
+    [
+     6.3,
+     "at00"
+    ],
+    [
+     9.0,
+     "btl0"
+    ],
+    [
+     10.0,
+     "at20"
+    ],
+    [
+     12.6,
+     "btl0"
+    ],
+    [
+     14.2,
+     "at10"
+    ],
+    [
+     17.2,
+     "btl0"
+    ],
+    [
+     17.9,
+     "at00"
+    ],
+    [
+     20.5,
+     "btl0"
+    ],
+    [
+     20.9,
+     "at20"
+    ],
+    [
+     23.6,
+     "btl0"
+    ],
+    [
+     24.6,
+     "idl0"
+    ],
+    [
+     24.6,
+     "ded0"
+    ],
+    [
+     28.9,
+     "cor0"
+    ]
+   ],
+   "kul_attack_counts": {
+    "at00": 2,
+    "at10": 2,
+    "at20": 3
+   },
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "symbol": "behe",
+   "model": 404,
+   "groups": [
+    160,
+    751
+   ],
+   "dir": "build/survey-8d0c-w43/f/behe404",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     1.4,
+     "at00"
+    ],
+    [
+     4.9,
+     "btl0"
+    ],
+    [
+     5.6,
+     "at00"
+    ],
+    [
+     9.1,
+     "btl0"
+    ],
+    [
+     9.6,
+     "at00"
+    ],
+    [
+     13.2,
+     "btl0"
+    ],
+    [
+     13.5,
+     "at00"
+    ],
+    [
+     17.1,
+     "btl0"
+    ],
+    [
+     17.9,
+     "at00"
+    ],
+    [
+     21.5,
+     "btl0"
+    ],
+    [
+     22.2,
+     "at00"
+    ],
+    [
+     25.8,
+     "btl0"
+    ],
+    [
+     27.0,
+     "ded0"
+    ],
+    [
+     30.5,
+     "cor0"
+    ]
+   ],
+   "ref_attack_counts": {
+    "at00": 6
+   },
+   "kul_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     1.2,
+     "at10"
+    ],
+    [
+     4.4,
+     "btl0"
+    ],
+    [
+     5.4,
+     "at30"
+    ],
+    [
+     8.0,
+     "btl0"
+    ],
+    [
+     9.5,
+     "at10"
+    ],
+    [
+     12.7,
+     "btl0"
+    ],
+    [
+     13.3,
+     "at30"
+    ],
+    [
+     15.9,
+     "btl0"
+    ],
+    [
+     17.7,
+     "at10"
+    ],
+    [
+     21.0,
+     "btl0"
+    ],
+    [
+     22.0,
+     "at30"
+    ],
+    [
+     24.7,
+     "btl0"
+    ],
+    [
+     26.8,
+     "idl0"
+    ],
+    [
+     26.9,
+     "ded0"
+    ],
+    [
+     30.2,
+     "cor0"
+    ]
+   ],
+   "kul_attack_counts": {
+    "at10": 3,
+    "at30": 3
+   },
+   "model_row": [
+    "different",
+    "kuluu-next-w7r7.56"
+   ],
+   "death_row": [
+    "matched",
+    null
+   ]
+  },
+  {
+   "symbol": "ryu_",
+   "model": 608,
+   "groups": [
+    196,
+    755
+   ],
+   "dir": "build/survey-8d0c-w43/f/ryu_608",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     2.0,
+     "btl0"
+    ],
+    [
+     4.0,
+     "at10"
+    ],
+    [
+     6.0,
+     "btl0"
+    ],
+    [
+     8.4,
+     "at00"
+    ],
+    [
+     10.4,
+     "btl0"
+    ],
+    [
+     12.8,
+     "at00"
+    ],
+    [
+     14.8,
+     "btl0"
+    ],
+    [
+     17.5,
+     "at00"
+    ],
+    [
+     19.6,
+     "btl0"
+    ],
+    [
+     22.3,
+     "at10"
+    ],
+    [
+     24.3,
+     "btl0"
+    ],
+    [
+     26.9,
+     "ded0"
+    ],
+    [
+     33.9,
+     "cor0"
+    ]
+   ],
+   "ref_attack_counts": {
+    "at00": 4,
+    "at10": 2
+   },
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at20"
+    ],
+    [
+     2.4,
+     "btl0"
+    ],
+    [
+     3.8,
+     "at40"
+    ],
+    [
+     6.0,
+     "btl0"
+    ],
+    [
+     8.3,
+     "at60"
+    ],
+    [
+     10.5,
+     "btl0"
+    ],
+    [
+     12.6,
+     "at10"
+    ],
+    [
+     14.5,
+     "btl0"
+    ],
+    [
+     17.4,
+     "at30"
+    ],
+    [
+     19.9,
+     "btl0"
+    ],
+    [
+     22.1,
+     "at50"
+    ],
+    [
+     24.4,
+     "btl0"
+    ],
+    [
+     26.8,
+     "idl0"
+    ],
+    [
+     26.9,
+     "ded0"
+    ],
+    [
+     33.5,
+     "cor0"
+    ]
+   ],
+   "kul_attack_counts": {
+    "at10": 1,
+    "at20": 1,
+    "at30": 1,
+    "at40": 1,
+    "at50": 1,
+    "at60": 1
+   },
+   "model_row": [
+    "different",
+    "kuluu-next-w7r7.56"
+   ],
+   "death_row": [
+    "different",
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "symbol": "eld",
+   "model": 976,
+   "groups": [
+    258
+   ],
+   "dir": "build/survey-8d0c-w43/f/eld976",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "eye3"
+    ],
+    [
+     2.4,
+     "eye3"
+    ],
+    [
+     3.1,
+     "eye3"
+    ],
+    [
+     3.7,
+     "eye3"
+    ],
+    [
+     9.5,
+     "eye3"
+    ],
+    [
+     11.2,
+     "eye3"
+    ]
+   ],
+   "ref_attack_counts": {},
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "kul_attack_counts": {},
+   "model_row": [
+    "different",
+    "kuluu-next-w7r7.51"
+   ],
+   "death_row": [
+    "matched",
+    null
+   ]
+  },
+  {
+   "symbol": "antm",
+   "model": 1254,
+   "groups": [
+    320
+   ],
+   "dir": "build/survey-8d0c-w43/f/antm1254",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     1.9,
+     "at10"
+    ],
+    [
+     3.3,
+     "btl0"
+    ],
+    [
+     5.7,
+     "at20"
+    ],
+    [
+     7.1,
+     "btl0"
+    ],
+    [
+     9.7,
+     "at10"
+    ],
+    [
+     11.1,
+     "btl0"
+    ],
+    [
+     13.5,
+     "at20"
+    ],
+    [
+     14.9,
+     "btl0"
+    ],
+    [
+     17.4,
+     "at10"
+    ],
+    [
+     18.8,
+     "btl0"
+    ],
+    [
+     21.5,
+     "ded0"
+    ],
+    [
+     24.0,
+     "cor0"
+    ]
+   ],
+   "ref_attack_counts": {
+    "at10": 3,
+    "at20": 2
+   },
+   "kul_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     1.8,
+     "at10"
+    ],
+    [
+     3.1,
+     "btl0"
+    ],
+    [
+     5.5,
+     "at00"
+    ],
+    [
+     7.0,
+     "btl0"
+    ],
+    [
+     9.6,
+     "at20"
+    ],
+    [
+     10.9,
+     "btl0"
+    ],
+    [
+     13.3,
+     "at10"
+    ],
+    [
+     14.5,
+     "btl0"
+    ],
+    [
+     17.3,
+     "at00"
+    ],
+    [
+     18.8,
+     "btl0"
+    ],
+    [
+     21.4,
+     "idl0"
+    ],
+    [
+     21.5,
+     "ded0"
+    ],
+    [
+     24.0,
+     "cor0"
+    ]
+   ],
+   "kul_attack_counts": {
+    "at00": 2,
+    "at10": 2,
+    "at20": 1
+   },
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "matched",
+    null
+   ]
+  },
+  {
+   "symbol": "damo",
+   "model": 1359,
+   "groups": [
+    348
+   ],
+   "dir": "build/survey-8d0c-w43/f/damo1359",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "at10"
+    ],
+    [
+     2.1,
+     "btl0"
+    ],
+    [
+     4.0,
+     "at20"
+    ],
+    [
+     6.5,
+     "btl0"
+    ],
+    [
+     9.1,
+     "at00"
+    ],
+    [
+     11.7,
+     "btl0"
+    ],
+    [
+     13.3,
+     "at20"
+    ],
+    [
+     15.9,
+     "btl0"
+    ],
+    [
+     17.5,
+     "at00"
+    ],
+    [
+     20.1,
+     "btl0"
+    ],
+    [
+     21.8,
+     "at20"
+    ],
+    [
+     24.3,
+     "btl0"
+    ],
+    [
+     25.7,
+     "ded0"
+    ],
+    [
+     29.1,
+     "cor0"
+    ]
+   ],
+   "ref_attack_counts": {
+    "at00": 2,
+    "at10": 1,
+    "at20": 3
+   },
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     1.9,
+     "btl0"
+    ],
+    [
+     3.9,
+     "at20"
+    ],
+    [
+     6.2,
+     "btl0"
+    ],
+    [
+     9.0,
+     "at10"
+    ],
+    [
+     11.4,
+     "btl0"
+    ],
+    [
+     13.1,
+     "at00"
+    ],
+    [
+     15.5,
+     "btl0"
+    ],
+    [
+     17.3,
+     "at20"
+    ],
+    [
+     19.9,
+     "btl0"
+    ],
+    [
+     21.6,
+     "at10"
+    ],
+    [
+     23.9,
+     "btl0"
+    ],
+    [
+     25.5,
+     "idl0"
+    ],
+    [
+     25.6,
+     "ded0"
+    ],
+    [
+     28.9,
+     "cor0"
+    ]
+   ],
+   "kul_attack_counts": {
+    "at00": 2,
+    "at10": 2,
+    "at20": 2
+   },
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "matched",
+    null
+   ]
+  },
+  {
+   "symbol": "lich",
+   "model": 1363,
+   "groups": [
+    350
+   ],
+   "dir": "build/survey-8d0c-w43/f/lich1363",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     1.6,
+     "at20"
+    ],
+    [
+     4.4,
+     "btl0"
+    ],
+    [
+     5.5,
+     "at10"
+    ],
+    [
+     8.3,
+     "btl0"
+    ],
+    [
+     9.6,
+     "at20"
+    ],
+    [
+     12.4,
+     "btl0"
+    ],
+    [
+     14.2,
+     "at10"
+    ],
+    [
+     17.0,
+     "btl0"
+    ],
+    [
+     18.4,
+     "at00"
+    ],
+    [
+     21.2,
+     "btl0"
+    ],
+    [
+     22.5,
+     "at20"
+    ],
+    [
+     25.4,
+     "btl0"
+    ],
+    [
+     26.7,
+     "ded0"
+    ],
+    [
+     30.5,
+     "cor0"
+    ]
+   ],
+   "ref_attack_counts": {
+    "at00": 1,
+    "at10": 2,
+    "at20": 3
+   },
+   "kul_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     1.4,
+     "at10"
+    ],
+    [
+     4.1,
+     "btl0"
+    ],
+    [
+     5.4,
+     "at00"
+    ],
+    [
+     8.0,
+     "btl0"
+    ],
+    [
+     9.4,
+     "at20"
+    ],
+    [
+     12.1,
+     "btl0"
+    ],
+    [
+     14.1,
+     "at10"
+    ],
+    [
+     16.7,
+     "btl0"
+    ],
+    [
+     18.2,
+     "at00"
+    ],
+    [
+     20.9,
+     "btl0"
+    ],
+    [
+     22.4,
+     "at20"
+    ],
+    [
+     25.0,
+     "btl0"
+    ],
+    [
+     26.5,
+     "idl0"
+    ],
+    [
+     26.6,
+     "ded0"
+    ],
+    [
+     30.2,
+     "cor0"
+    ]
+   ],
+   "kul_attack_counts": {
+    "at00": 2,
+    "at10": 2,
+    "at20": 2
+   },
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "symbol": "rouj",
+   "model": 1454,
+   "groups": [
+    372
+   ],
+   "dir": "build/survey-8d0c-w43/f/rouj1454",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "eye3"
+    ],
+    [
+     4.2,
+     "eye3"
+    ],
+    [
+     7.5,
+     "eye3"
+    ],
+    [
+     15.8,
+     "eye3"
+    ]
+   ],
+   "ref_attack_counts": {},
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ],
+   "kul_attack_counts": {},
+   "model_row": [
+    "different",
+    "kuluu-next-w7r7.51"
+   ],
+   "death_row": [
+    "matched",
+    null
+   ]
+  },
+  {
+   "symbol": "cori",
+   "model": 1720,
+   "groups": [
+    418
+   ],
+   "dir": "build/survey-8d0c-w43/f/cori1720",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     0.0,
+     "btl1"
+    ],
+    [
+     1.9,
+     "btl0"
+    ],
+    [
+     1.9,
+     "btl1"
+    ],
+    [
+     3.6,
+     "at20"
+    ],
+    [
+     5.6,
+     "btl0"
+    ],
+    [
+     5.6,
+     "btl1"
+    ],
+    [
+     7.3,
+     "at00"
+    ],
+    [
+     9.2,
+     "btl0"
+    ],
+    [
+     9.2,
+     "btl1"
+    ],
+    [
+     11.3,
+     "at10"
+    ],
+    [
+     13.9,
+     "btl0"
+    ],
+    [
+     13.9,
+     "btl1"
+    ],
+    [
+     15.3,
+     "at20"
+    ],
+    [
+     17.3,
+     "btl0"
+    ],
+    [
+     17.3,
+     "btl1"
+    ],
+    [
+     19.3,
+     "at10"
+    ],
+    [
+     21.9,
+     "btl0"
+    ],
+    [
+     21.9,
+     "btl1"
+    ],
+    [
+     23.4,
+     "at20"
+    ],
+    [
+     25.4,
+     "btl0"
+    ],
+    [
+     25.4,
+     "btl1"
+    ],
+    [
+     27.2,
+     "de00"
+    ],
+    [
+     27.2,
+     "de01"
+    ],
+    [
+     29.3,
+     "cor0"
+    ],
+    [
+     29.3,
+     "cor1"
+    ]
+   ],
+   "ref_attack_counts": {
+    "at00": 2,
+    "at10": 2,
+    "at20": 3
+   },
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at20"
+    ],
+    [
+     0.0,
+     "btl1"
+    ],
+    [
+     2.4,
+     "btl0"
+    ],
+    [
+     3.5,
+     "at10"
+    ],
+    [
+     5.9,
+     "btl0"
+    ],
+    [
+     7.1,
+     "at00"
+    ],
+    [
+     9.0,
+     "btl0"
+    ],
+    [
+     11.1,
+     "at20"
+    ],
+    [
+     13.7,
+     "btl0"
+    ],
+    [
+     15.1,
+     "at10"
+    ],
+    [
+     17.6,
+     "btl0"
+    ],
+    [
+     19.2,
+     "at00"
+    ],
+    [
+     21.0,
+     "btl0"
+    ],
+    [
+     23.3,
+     "at20"
+    ],
+    [
+     25.8,
+     "btl0"
+    ],
+    [
+     27.0,
+     "idl0"
+    ],
+    [
+     27.0,
+     "idl1"
+    ],
+    [
+     27.0,
+     "de00"
+    ],
+    [
+     27.0,
+     "de01"
+    ],
+    [
+     29.1,
+     "cor0"
+    ],
+    [
+     29.1,
+     "cor1"
+    ]
+   ],
+   "kul_attack_counts": {
+    "at00": 2,
+    "at10": 2,
+    "at20": 3
+   },
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "matched",
+    null
+   ]
+  },
+  {
+   "symbol": "angl",
+   "model": 1729,
+   "groups": [
+    423
+   ],
+   "dir": "build/survey-8d0c-w43/f/angl1729",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     2.8,
+     "at10"
+    ],
+    [
+     5.9,
+     "btl0"
+    ],
+    [
+     6.4,
+     "at10"
+    ],
+    [
+     9.5,
+     "btl0"
+    ],
+    [
+     9.9,
+     "at00"
+    ],
+    [
+     13.1,
+     "btl0"
+    ],
+    [
+     14.1,
+     "at00"
+    ],
+    [
+     17.3,
+     "btl0"
+    ],
+    [
+     17.6,
+     "at10"
+    ],
+    [
+     20.7,
+     "btl0"
+    ],
+    [
+     21.0,
+     "at00"
+    ],
+    [
+     24.1,
+     "btl0"
+    ],
+    [
+     25.2,
+     "ded0"
+    ],
+    [
+     30.6,
+     "cor0"
+    ]
+   ],
+   "ref_attack_counts": {
+    "at00": 3,
+    "at10": 3
+   },
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at20"
+    ],
+    [
+     2.1,
+     "btl0"
+    ],
+    [
+     2.9,
+     "at40"
+    ],
+    [
+     5.1,
+     "btl0"
+    ],
+    [
+     6.4,
+     "at60"
+    ],
+    [
+     8.6,
+     "btl0"
+    ],
+    [
+     9.9,
+     "at10"
+    ],
+    [
+     12.8,
+     "btl0"
+    ],
+    [
+     14.1,
+     "at30"
+    ],
+    [
+     17.0,
+     "btl0"
+    ],
+    [
+     17.6,
+     "at50"
+    ],
+    [
+     19.9,
+     "btl0"
+    ],
+    [
+     21.0,
+     "at00"
+    ],
+    [
+     23.7,
+     "btl0"
+    ],
+    [
+     25.3,
+     "idl0"
+    ],
+    [
+     25.3,
+     "ded0"
+    ],
+    [
+     30.6,
+     "cor0"
+    ]
+   ],
+   "kul_attack_counts": {
+    "at00": 1,
+    "at10": 1,
+    "at20": 1,
+    "at30": 1,
+    "at40": 1,
+    "at50": 1,
+    "at60": 1
+   },
+   "model_row": [
+    "different",
+    "kuluu-next-w7r7.56"
+   ],
+   "death_row": [
+    "matched",
+    null
+   ]
+  },
+  {
+   "symbol": "corp",
+   "model": 1732,
+   "groups": [
+    424
+   ],
+   "dir": "build/survey-8d0c-w43/f/corp1732",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ]
+   ],
+   "ref_attack_counts": {},
+   "kul_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     24.0,
+     "cor0"
+    ]
+   ],
+   "kul_attack_counts": {},
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "symbol": "min",
+   "model": 1775,
+   "groups": [
+    428
+   ],
+   "dir": "build/survey-8d0c-w43/f/min1775",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     2.5,
+     "at10"
+    ],
+    [
+     4.9,
+     "btl0"
+    ],
+    [
+     6.4,
+     "at00"
+    ],
+    [
+     8.7,
+     "btl0"
+    ],
+    [
+     9.9,
+     "at10"
+    ],
+    [
+     12.4,
+     "btl0"
+    ],
+    [
+     13.6,
+     "at00"
+    ],
+    [
+     16.0,
+     "btl0"
+    ],
+    [
+     17.4,
+     "at20"
+    ],
+    [
+     19.8,
+     "btl0"
+    ],
+    [
+     21.0,
+     "at10"
+    ],
+    [
+     23.5,
+     "btl0"
+    ],
+    [
+     24.8,
+     "ded0"
+    ],
+    [
+     29.7,
+     "cor0"
+    ]
+   ],
+   "ref_attack_counts": {
+    "at00": 2,
+    "at10": 3,
+    "at20": 1
+   },
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at20"
+    ],
+    [
+     0.6,
+     "btl0"
+    ],
+    [
+     2.3,
+     "at10"
+    ],
+    [
+     4.6,
+     "btl0"
+    ],
+    [
+     6.2,
+     "at00"
+    ],
+    [
+     8.4,
+     "btl0"
+    ],
+    [
+     9.7,
+     "at20"
+    ],
+    [
+     12.0,
+     "btl0"
+    ],
+    [
+     13.4,
+     "at10"
+    ],
+    [
+     15.8,
+     "btl0"
+    ],
+    [
+     17.2,
+     "at00"
+    ],
+    [
+     19.5,
+     "btl0"
+    ],
+    [
+     20.9,
+     "at20"
+    ],
+    [
+     23.2,
+     "btl0"
+    ],
+    [
+     24.7,
+     "idl0"
+    ],
+    [
+     24.7,
+     "ded0"
+    ],
+    [
+     29.4,
+     "cor0"
+    ]
+   ],
+   "kul_attack_counts": {
+    "at00": 2,
+    "at10": 2,
+    "at20": 3
+   },
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "symbol": "toad",
+   "model": 1811,
+   "groups": [
+    441,
+    442
+   ],
+   "dir": "build/survey-8d0c-w43/f/toad1811",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     0.3,
+     "btl0"
+    ],
+    [
+     1.5,
+     "at20"
+    ],
+    [
+     3.5,
+     "btl0"
+    ],
+    [
+     5.6,
+     "at10"
+    ],
+    [
+     7.9,
+     "btl0"
+    ],
+    [
+     9.5,
+     "at00"
+    ],
+    [
+     11.5,
+     "btl0"
+    ],
+    [
+     13.4,
+     "at20"
+    ],
+    [
+     15.3,
+     "ded0"
+    ],
+    [
+     18.1,
+     "cor0"
+    ]
+   ],
+   "ref_attack_counts": {
+    "at00": 2,
+    "at10": 1,
+    "at20": 2
+   },
+   "kul_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     1.4,
+     "at10"
+    ],
+    [
+     3.6,
+     "btl0"
+    ],
+    [
+     5.4,
+     "at00"
+    ],
+    [
+     7.3,
+     "btl0"
+    ],
+    [
+     9.4,
+     "at20"
+    ],
+    [
+     11.3,
+     "btl0"
+    ],
+    [
+     13.4,
+     "at10"
+    ],
+    [
+     15.0,
+     "ded0"
+    ],
+    [
+     17.9,
+     "cor0"
+    ]
+   ],
+   "kul_attack_counts": {
+    "at00": 1,
+    "at10": 2,
+    "at20": 1
+   },
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "matched",
+    null
+   ]
+  },
+  {
+   "symbol": "vamp",
+   "model": 1845,
+   "groups": [
+    452
+   ],
+   "dir": "build/survey-8d0c-w43/f/vamp1845",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     1.9,
+     "btl0"
+    ],
+    [
+     3.3,
+     "at20"
+    ],
+    [
+     6.9,
+     "btl0"
+    ],
+    [
+     7.2,
+     "at10"
+    ],
+    [
+     10.5,
+     "btl0"
+    ],
+    [
+     11.2,
+     "at00"
+    ],
+    [
+     13.9,
+     "btl0"
+    ],
+    [
+     14.8,
+     "ded0"
+    ],
+    [
+     21.3,
+     "cor0"
+    ]
+   ],
+   "ref_attack_counts": {
+    "at00": 2,
+    "at10": 1,
+    "at20": 1
+   },
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at10"
+    ],
+    [
+     2.5,
+     "btl0"
+    ],
+    [
+     3.2,
+     "at00"
+    ],
+    [
+     5.8,
+     "btl0"
+    ],
+    [
+     7.1,
+     "at20"
+    ],
+    [
+     10.6,
+     "btl0"
+    ],
+    [
+     11.1,
+     "at10"
+    ],
+    [
+     14.3,
+     "btl0"
+    ],
+    [
+     14.7,
+     "idl0"
+    ],
+    [
+     14.8,
+     "ded0"
+    ],
+    [
+     21.1,
+     "cor0"
+    ]
+   ],
+   "kul_attack_counts": {
+    "at00": 1,
+    "at10": 2,
+    "at20": 1
+   },
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "different",
+    "kuluu-next-w7r7.18"
+   ]
+  },
+  {
+   "symbol": "basi",
+   "model": 2015,
+   "groups": [
+    467
+   ],
+   "dir": "build/survey-8d0c-w43/f/basi2015",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "at10"
+    ],
+    [
+     1.8,
+     "btl0"
+    ],
+    [
+     3.3,
+     "at20"
+    ],
+    [
+     6.0,
+     "btl0"
+    ],
+    [
+     7.3,
+     "at00"
+    ],
+    [
+     9.8,
+     "btl0"
+    ],
+    [
+     11.3,
+     "at10"
+    ],
+    [
+     13.7,
+     "btl0"
+    ],
+    [
+     14.8,
+     "ded0"
+    ],
+    [
+     19.9,
+     "cor_"
+    ]
+   ],
+   "ref_attack_counts": {
+    "at00": 1,
+    "at10": 2,
+    "at20": 1
+   },
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     1.6,
+     "btl0"
+    ],
+    [
+     3.2,
+     "at20"
+    ],
+    [
+     5.8,
+     "btl0"
+    ],
+    [
+     7.2,
+     "at10"
+    ],
+    [
+     9.5,
+     "btl0"
+    ],
+    [
+     11.2,
+     "at00"
+    ],
+    [
+     13.6,
+     "btl0"
+    ],
+    [
+     14.8,
+     "idl0"
+    ],
+    [
+     14.8,
+     "ded0"
+    ],
+    [
+     19.7,
+     "cor "
+    ]
+   ],
+   "kul_attack_counts": {
+    "at00": 2,
+    "at10": 1,
+    "at20": 1
+   },
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "matched",
+    null
+   ]
+  },
+  {
+   "symbol": "sand",
+   "model": 2027,
+   "groups": [
+    471
+   ],
+   "dir": "build/survey-8d0c-w43/f/sand2027",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     2.1,
+     "btl0"
+    ],
+    [
+     3.1,
+     "at00"
+    ],
+    [
+     5.9,
+     "btl0"
+    ],
+    [
+     7.1,
+     "at10"
+    ],
+    [
+     9.8,
+     "btl0"
+    ],
+    [
+     11.2,
+     "at00"
+    ],
+    [
+     14.0,
+     "btl0"
+    ],
+    [
+     15.5,
+     "ded0"
+    ],
+    [
+     20.9,
+     "cor0"
+    ]
+   ],
+   "ref_attack_counts": {
+    "at00": 3,
+    "at10": 1
+   },
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at50"
+    ],
+    [
+     1.7,
+     "btl0"
+    ],
+    [
+     3.0,
+     "at00"
+    ],
+    [
+     5.8,
+     "btl0"
+    ],
+    [
+     7.0,
+     "at20"
+    ],
+    [
+     9.8,
+     "btl0"
+    ],
+    [
+     11.1,
+     "at40"
+    ],
+    [
+     13.8,
+     "btl0"
+    ],
+    [
+     15.4,
+     "idl0"
+    ],
+    [
+     15.4,
+     "ded0"
+    ],
+    [
+     20.8,
+     "cor0"
+    ]
+   ],
+   "kul_attack_counts": {
+    "at00": 1,
+    "at20": 1,
+    "at40": 1,
+    "at50": 1
+   },
+   "model_row": [
+    "different",
+    "kuluu-next-w7r7.56"
+   ],
+   "death_row": [
+    "matched",
+    null
+   ]
+  },
+  {
+   "symbol": "ware",
+   "model": 2033,
+   "groups": [
+    473
+   ],
+   "dir": "build/survey-8d0c-w43/f/ware2033",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "at10"
+    ],
+    [
+     1.7,
+     "btl0"
+    ],
+    [
+     3.6,
+     "at00"
+    ],
+    [
+     5.8,
+     "btl0"
+    ],
+    [
+     7.4,
+     "at10"
+    ],
+    [
+     9.6,
+     "btl0"
+    ],
+    [
+     11.4,
+     "at00"
+    ],
+    [
+     13.6,
+     "btl0"
+    ],
+    [
+     15.0,
+     "ded0"
+    ],
+    [
+     20.1,
+     "cor0"
+    ]
+   ],
+   "ref_attack_counts": {
+    "at00": 2,
+    "at10": 2
+   },
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at00"
+    ],
+    [
+     1.6,
+     "btl0"
+    ],
+    [
+     3.5,
+     "at00"
+    ],
+    [
+     5.6,
+     "btl0"
+    ],
+    [
+     7.4,
+     "at00"
+    ],
+    [
+     9.5,
+     "btl0"
+    ],
+    [
+     11.4,
+     "at00"
+    ],
+    [
+     13.5,
+     "btl0"
+    ],
+    [
+     14.8,
+     "idl0"
+    ],
+    [
+     14.9,
+     "ded0"
+    ],
+    [
+     19.9,
+     "cor0"
+    ]
+   ],
+   "kul_attack_counts": {
+    "at00": 4
+   },
+   "model_row": [
+    "matched",
+    null
+   ],
+   "death_row": [
+    "matched",
+    null
+   ]
+  },
+  {
+   "symbol": "kiki",
+   "model": 2911,
+   "groups": [
+    738
+   ],
+   "dir": "build/survey-8d0c-w43/f/kiki2911",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "at20"
+    ],
+    [
+     1.7,
+     "btl0"
+    ],
+    [
+     3.4,
+     "at00"
+    ],
+    [
+     5.3,
+     "btl0"
+    ],
+    [
+     5.4,
+     "eye3"
+    ],
+    [
+     8.2,
+     "at10"
+    ],
+    [
+     10.2,
+     "btl0"
+    ],
+    [
+     12.2,
+     "at20"
+    ],
+    [
+     14.2,
+     "btl0"
+    ],
+    [
+     15.1,
+     "eye3"
+    ],
+    [
+     16.5,
+     "at00"
+    ],
+    [
+     18.3,
+     "btl0"
+    ],
+    [
+     18.7,
+     "ded0"
+    ],
+    [
+     22.0,
+     "cor0"
+    ]
+   ],
+   "ref_attack_counts": {
+    "at00": 2,
+    "at10": 1,
+    "at20": 2
+   },
+   "kul_clip_starts": [
+    [
+     0.0,
+     "at20"
+    ],
+    [
+     1.4,
+     "btl0"
+    ],
+    [
+     2.6,
+     "at10"
+    ],
+    [
+     4.5,
+     "btl0"
+    ],
+    [
+     6.7,
+     "at00"
+    ],
+    [
+     8.5,
+     "btl0"
+    ],
+    [
+     11.0,
+     "at20"
+    ],
+    [
+     12.9,
+     "btl0"
+    ],
+    [
+     15.2,
+     "at10"
+    ],
+    [
+     16.6,
+     "ded0"
+    ],
+    [
+     19.9,
+     "cor0"
+    ]
+   ],
+   "kul_attack_counts": {
+    "at00": 1,
+    "at10": 2,
+    "at20": 2
+   },
+   "model_row": [
+    "different",
+    "kuluu-next-w7r7.51"
+   ],
+   "death_row": [
+    "matched",
+    null
+   ]
+  }
+ ],
+ "attack_clip_counts_summary": "The reference starts only at00, at10 and at20 on all 16 models that played an attack clip; Kuluu starts at30 to at60 on ryu_ 608, angl 1729, sand 2027 and behe 404 (kuluu-next-w7r7.56). corp, eld and rouj attacked with no at clip in either client or never engaged.",
+ "beads": {
+  "created": [
+   "kuluu-next-w7r7.56"
+  ],
+  "reused": {
+   "kuluu-next-w7r7.51": "eye3 blink on eld 976, rouj 1454, kiki 2911",
+   "kuluu-next-w7r7.18": "death rows: corpse and nameplate"
+  }
+ },
+ "rows": {
+  "added": 38,
+  "matched": 25,
+  "different": 13
+ },
+ "unpaired_left": {
+  "buckets": [],
+  "groups_sharing_a_symbol_with_a_now_paired_group": {
+   "behe": [
+    751
+   ],
+   "ryu_": [
+    755
+   ],
+   "toad": [
+    442
+   ]
+  },
+  "note": "Group 442 (toad), 751 (behe) and 755 (ryu_) remain alias candidates: their motion set must be shown the same, then one alias_sample row each."
+ }
+}
