@@ -1334,6 +1334,53 @@
    "bead": "kuluu-next-f6s0.30.1",
    "evidence": "docs/transport-airship-cabin-and-departures-survey-8d0c-w16-20261208.json",
    "reason": "Both clients, staged in the Bastok berth by one !pos and one zone load, boarded at the departure and reached cabin 224 and Port Bastok. The w14 Kuluu miss came from a double !zone."
+  },
+  {
+   "family": "transport",
+   "identity": "november",
+   "scenario": "transport: Windurst-Jeuno airship ride aboard: boarding at departure, cabin 225, arrival at Port Windurst",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "docs/transport-rides-aboard-survey-8d0c-w24-20261208.json",
+   "reason": "Both clients, one !pos in Port Jeuno before the 830.7 s departure, left the berth about 26 s after departure, entered cabin 225 and reached Port Windurst (240) at (228,76) within the 1.5 s poll. Cabin time 252.8 s Kuluu vs 251.3 s reference. Docked ship at (242.281, 61.994, -3.522) in both."
+  },
+  {
+   "family": "transport",
+   "identity": "november",
+   "scenario": "transport: Kazham-Jeuno airship ride aboard with Airship Pass for Kazham: boarding at departure, cabin 226, arrival at Kazham",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "docs/transport-rides-aboard-survey-8d0c-w24-20261208.json",
+   "reason": "Both clients (key item 9 added) boarded at the 384.5 s departure, entered cabin 226 and reached Kazham (250) at (-4,14,-3). Cabin time 278.7 s Kuluu vs about 277 s reference. Docked ship at (-4, 32.125, -3.497) in both, yaw 3.079 Kuluu vs 3.142 reference (3.6 degrees)."
+  },
+  {
+   "family": "transport",
+   "identity": "november",
+   "scenario": "transport: Kazham berth without Airship Pass for Kazham: ashore event at departure",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "docs/transport-rides-aboard-survey-8d0c-w24-20261208.json",
+   "reason": "Both clients, staged in the Kazham berth with only the plain Airship Pass, stayed in Port Jeuno and were moved to (-24.242, 116.923) at the departure. Heading 3.117 and 3.1415 (rotation of the event placement)."
+  },
+  {
+   "family": "transport",
+   "identity": "november",
+   "scenario": "transport: ship rest heading when docked at Port Windurst (arrival side)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "docs/transport-rides-aboard-survey-8d0c-w24-20261208.json",
+   "reason": "Reference yaw 2.35619, Kuluu 2.5317 at the same position, 10.1 degrees. Larger than the Mhaura and Jeuno rest offsets (4.5 to 7.5 degrees) that scored matched by pixel check. No matched-camera frame was taken here.",
+   "reason_class": "undecided"
+  },
+  {
+   "family": "transport",
+   "identity": "november",
+   "scenario": "transport: cabin crew NPC height in the Kazham cabin 226",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.30.1",
+   "evidence": "docs/transport-rides-aboard-survey-8d0c-w24-20261208.json",
+   "reason": "Oslam z -6.481 reference vs -7.46 Kuluu (0.98 yalm lower). Joosef z 4.53 in both. Not checked in a frame.",
+   "reason_class": "undecided"
   }
  ]
 }
