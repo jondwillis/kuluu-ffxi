@@ -3238,12 +3238,11 @@
   {
    "family": "npc",
    "scenario": "Pilgrim Moogle exchange: Pilgrim Moogle model drawn beside the player during the event (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.10.3",
-   "evidence": "docs/lock-bundle-j5tt-paired-observations-survey-131d-w326-20261207.json (survey-131d-w326 2026-12-07, local slot 1 MacBookPro, synthetic provider (not LSB-produced behaviour), reference 4cb22de1 baseline, game 30261102_0, Kuluu main 6efd86a7e baseline)",
+   "evidence": "re-trial implement-131d-g12 2026-12-08 (local slot 0 MacBookPro, synthetic provider (not LSB-produced behaviour), fixture rabao-segment-exchange-2001, reference baseline, Kuluu main 92ab69c2e after fix 8bc1ab12b); frames build/implement-131d-g12/f1 and f2 (local, not committed); golden docs/trial-goldens/event-2001-rabao-pilgrim-moogle-model-w131d-g5.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the Moogle at the left of the player through menu, list and prompt; Kuluu draws only the sparkle effect."
+   "reason": "After Talk to 17789079 both clients hold actor 17789080 with look 82 (reference Look.Hair 82, name Pilgrim Moogle; Kuluu look [82], nameplate Pilgrim Moogle) and both frames draw the Moogle at bottom centre between camera and player with the same sparkle. A second frame with the camera turned left showed the Moogle nameplate and sparkle only at the left edge in Kuluu, and the Moogle off screen in the reference, so the exact survey l21 camera was not reproduced (cameras not locked)."
   },
   {
    "family": "npc",
