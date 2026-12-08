@@ -178,3 +178,30 @@ The first changes on their playing buffers followed 18, 19, 27 and 30 millisecon
 They reached −1011, −835, −809 and −760 across the four buffers.
 Kuluu's lowered-volume requests lacked that initial attenuation.
 The two runs share chase-yaw scenarios but lack identical camera-eye and source coordinates.
+
+## Voice limit
+
+Static research, 2026-12-08, survey-131d-w357, for Bead kuluu-next-f6s0.67.22. No client was launched.
+Evidence: November `FFXiMain.dll` recomp (`build/reference-november/generated/all`) and its unpacked image, reference pin 4cb22de, game 30261102_0.
+Addresses are guest virtual addresses in that build. The text describes behaviour; it copies no recomp text.
+
+The start routine `0x10038330` is the only caller of the voice start `0x10247660`. Its two callers are the wrapper `0x10036f50` (three call sites) and `0x100382c0`.
+Before each start it applies this test:
+
+1. Limit L = the word at `0x10457c44`.
+2. If the event-state predicate `0x10087060` is true and the 0xD9 flag byte `0x10464ad4` is nonzero, L = 20.
+3. Busy count B = the number of slots in the voice pool with a nonzero word at +0x3C. The pool pointer is at `0x1066a280`. It holds 20 slots of 0xF4 bytes.
+4. If B >= L, the start is refused and the routine returns -1. No older voice is stopped. Otherwise the voice starts.
+
+- The word at `0x10457c44` is config entry 0x1D, which is registry value `0029`. The table at `0x103518cc` maps that entry to the word.
+  The config defaults routine `0x100178b0` sets it to 12. The reference host also writes `"0029"` = 12 (`reference/xi-on-anything/ffxi.reg`, `host/signin.c`).
+  So the unraised cap in the baseline profile is 12 busy voices.
+- The raised limit 20 equals the pool size. While it applies, only a full pool refuses a start.
+- The 0xD9 handler stores 1 for operand 0 and 0 for any other operand. So `d9 00` raises and `d9 01` restores.
+- The predicate `0x10087060` has 10 other call sites. It is true when the byte `0x10488ff8` is set. It can also be true when the word `0x1048712a` is nonzero and some local-player status bits are set.
+  Its meaning is not resolved. A flag left at 1 after an event raises the limit only while this predicate is true.
+- It is not known whether music streams hold pool slots. A refused start creates no buffer, so the `FFXI_SOUND_LOG` log has no record of it.
+- `scripts/reference_readback.py --se-concurrency` reads the flag, the cap word and the busy count. With `--samples N --interval S` it repeats the reading and reports `peak_busy`.
+
+Every one of the 18 events that hold `d9 01` (survey-131d-w245 sweep) runs both the raise and the restore on every path that ends the event.
+The control-flow check is from survey-131d-w357 and is static only.

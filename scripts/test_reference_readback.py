@@ -450,27 +450,47 @@ class WeatherTest(unittest.TestCase):
             self.assertEqual(word(addr), expected, f"{addr:#x}")
 
 
-def se_reply(flag, sig=None):
-    return {"sig": sig or [w for _, w in PIN["se_concurrency"]["signature"]], "flag": flag}
+def se_reply(flag, sig=None, cap=12, busy=0):
+    reply = {"sig": sig or [w for _, w in PIN["se_concurrency"]["signature"]], "flag": flag, "cap": cap}
+    if busy is not None:
+        reply["busy"] = busy
+    return reply
 
 
 class SeConcurrencyTest(unittest.TestCase):
     def test_template_reads_only(self):
         code = rb.build_se_concurrency_code(PIN)
         self.assertNotIn("@", code)
-        self.assertIn(str(PIN["se_concurrency"]["flag"]), code)
+        for key in ("flag", "cap", "pool", "slot_stride", "slot_busy"):
+            self.assertIn(str(PIN["se_concurrency"][key]), code)
         for word in ("write_", "alloc", "ffi."):
             self.assertNotIn(word, code)
 
     def test_flag_value_and_raise(self):
-        self.assertEqual(rb.se_concurrency_of(se_reply(0), PIN), {"flag": 0, "raised": False, "raised_limit": 20})
+        self.assertEqual(rb.se_concurrency_of(se_reply(0), PIN),
+                         {"flag": 0, "raised": False, "raised_limit": 20, "cap": 12, "busy_voices": 0})
         self.assertTrue(rb.se_concurrency_of(json.dumps(se_reply(1)), PIN)["raised"])
+
+    def test_cap_and_busy_voices(self):
+        self.assertEqual(rb.se_concurrency_of(se_reply(0, cap=16, busy=12), PIN)["cap"], 16)
+        self.assertEqual(rb.se_concurrency_of(se_reply(0, busy=12), PIN)["busy_voices"], 12)
+        self.assertIsNone(rb.se_concurrency_of(se_reply(0, busy=None), PIN)["busy_voices"])
+
+    def test_samples_report_the_peak(self):
+        replies = iter([se_reply(0, busy=3), se_reply(0, busy=12), se_reply(0, busy=None)])
+        port, seen = serve(lambda code: json.dumps(next(replies)))
+        out = rb.read_se_concurrency(rb.Control(port), PIN, samples=3, interval=0, sleep=lambda _: None)
+        self.assertEqual([r["busy_voices"] for r in out["samples"]], [3, 12, None])
+        self.assertEqual(out["peak_busy"], 12)
+        self.assertEqual(len(seen), 3)
 
     def test_signature_mismatch_and_bad_shape_fail_closed(self):
         with self.assertRaises(rb.ReadbackError):
             rb.se_concurrency_of(se_reply(1, sig=[1, 2, 3, 4]), PIN)
         with self.assertRaises(rb.ReadbackError):
             rb.se_concurrency_of({"sig": []}, PIN)
+        with self.assertRaises(rb.ReadbackError):
+            rb.se_concurrency_of({"sig": [w for _, w in PIN["se_concurrency"]["signature"]], "flag": 0}, PIN)
 
     def test_other_pin_refused(self):
         with self.assertRaises(rb.ReadbackError):

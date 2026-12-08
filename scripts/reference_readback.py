@@ -24,7 +24,7 @@ Usage:
   python3 scripts/reference_readback.py --port PORT --wind
   python3 scripts/reference_readback.py --port PORT --weather
   python3 scripts/reference_readback.py --port PORT --actor-flags --index 0x1a
-  python3 scripts/reference_readback.py --port PORT --se-concurrency
+  python3 scripts/reference_readback.py --port PORT --se-concurrency [--samples 40 --interval 0.25]
   python3 scripts/reference_readback.py --port PORT --event-ae --index 0x1a
 """
 import argparse
@@ -213,11 +213,23 @@ PINS = {
             # unchecked live. Contract: SE_CONCURRENCY_RULE below.
             "flag": 0x10464AD4,
             "raised_limit": 20,
+            # The unraised limit: config entry 0x1D (registry value 0029), default 12.
+            "cap": 0x10457C44,
+            # Pointer to the 20-slot voice pool; a slot with a nonzero word at +0x3C counts as busy.
+            "pool": 0x1066A280,
+            "pool_slots": 20,
+            "slot_stride": 0xF4,
+            "slot_busy": 0x3C,
             "signature": (
                 (0x100B7BF7, 0x10464AD4),  # event opcode 0xD9 handler: stores the flag byte
                 (0x10038365, 0x10464AD4),  # mixer: reads the flag byte
-                (0x1003836E, 0x00000014),  # ... and loads the raised limit of 20 when it is set
+                (0x1003836E, 0x00000014),  # ... and takes the raised limit of 20 when it is set
                 (0x100356DA, 0x10464AD4),  # init: writes the flag byte
+                (0x10038357, 0x10457C44),  # mixer: reads the unraised limit word
+                (0x10017998, 0x0000000C),  # config defaults: that word starts at 12
+                (0x10247792, 0x1066A280),  # busy-voice count: reads the pool pointer
+                (0x102478E8, 0x00001310),  # ... and walks 20 slots of 0xF4 bytes
+                (0x102478EC, 0x853C718B),  # ... testing the word at +0x3C of each slot
             ),
         },
         "event_ae": {
@@ -903,13 +915,25 @@ local m = xi.memory
 local out = { sig = {} }
 for _, a in ipairs({ @SIGADDRS@ }) do out.sig[#out.sig + 1] = m.read_uint32(a) end
 out.flag = m.read_uint8(@FLAG@)
+out.cap = m.read_uint32(@CAP@)
+local pool = m.read_uint32(@POOL@)
+if pool ~= 0 then
+  out.busy = 0
+  for i = 0, @SLOTS@ - 1 do
+    if m.read_uint32(pool + i * @STRIDE@ + @BUSY@) ~= 0 then out.busy = out.busy + 1 end
+  end
+end
 return out
 """
 
-# SE_CONCURRENCY_RULE, in our words, from the event opcode 0xD9 handler:
-# - The handler reads one operand byte and stores 1 in a global byte when the operand is zero,
-#   else 0. The mixer treats a nonzero byte as the raise of the sound-effect voice limit to 20.
-# - The reading returns that byte as `raised`. It does not read the default cap.
+# SE_CONCURRENCY_RULE, in our words, from the event opcode 0xD9 handler and the sound-effect start
+# routine of the pinned build (docs/se-mixer-reference-observations-20261201.md, Voice limit):
+# - The 0xD9 handler reads one operand byte and stores 1 in a global byte when the operand is zero,
+#   else 0. So `d9 00` raises and `d9 01` restores.
+# - Before each sound-effect start the mixer counts busy slots of its 20-slot pool. It refuses the
+#   start when that count is at or over the limit. The limit is the config word `cap` (default 12),
+#   or 20 while the flag is set and a second state test passes. That test is not yet understood.
+# - The reading returns the flag, the cap word and the busy-slot count at the moment of the read.
 
 
 def build_se_concurrency_code(pin):
@@ -917,7 +941,11 @@ def build_se_concurrency_code(pin):
     if not se:
         raise ReadbackError("this reference pin has no sound concurrency layout")
     code = SE_CONCURRENCY_TEMPLATE
-    for key, value in {"@SIGADDRS@": ", ".join(str(a) for a, _ in se["signature"]), "@FLAG@": se["flag"]}.items():
+    subs = {
+        "@SIGADDRS@": ", ".join(str(a) for a, _ in se["signature"]), "@FLAG@": se["flag"], "@CAP@": se["cap"],
+        "@POOL@": se["pool"], "@SLOTS@": se["pool_slots"], "@STRIDE@": se["slot_stride"], "@BUSY@": se["slot_busy"],
+    }
+    for key, value in subs.items():
         code = code.replace(key, str(value))
     return guard(code)
 
@@ -925,19 +953,33 @@ def build_se_concurrency_code(pin):
 def se_concurrency_of(reply, pin):
     """The sound-effect concurrency flag from one SE_CONCURRENCY_TEMPLATE reply.
 
-    Returns {"flag", "raised", "raised_limit"}. Fails closed on a code-signature mismatch.
+    Returns {"flag", "raised", "raised_limit", "cap", "busy_voices"}. `busy_voices` is None while the
+    pool is not allocated. Fails closed on a code-signature mismatch.
     """
     if isinstance(reply, str):
         reply = json.loads(reply)
-    if not isinstance(reply, dict) or "sig" not in reply or "flag" not in reply:
+    if not isinstance(reply, dict) or "sig" not in reply or "flag" not in reply or "cap" not in reply:
         raise ReadbackError(f"unexpected sound concurrency reply: {reply!r}"[:200])
     _check_words(pin["se_concurrency"]["signature"], reply["sig"], "sound concurrency")
     flag = int(reply["flag"]) & 0xFF
-    return {"flag": flag, "raised": flag != 0, "raised_limit": pin["se_concurrency"]["raised_limit"]}
+    busy = reply.get("busy")
+    return {"flag": flag, "raised": flag != 0, "raised_limit": pin["se_concurrency"]["raised_limit"],
+            "cap": int(reply["cap"]) & 0xFFFFFFFF, "busy_voices": None if busy is None else int(busy)}
 
 
-def read_se_concurrency(ctl, pin):
-    return se_concurrency_of(ctl.lua(build_se_concurrency_code(pin)), pin)
+def read_se_concurrency(ctl, pin, samples=1, interval=0.5, sleep=time.sleep):
+    """One reading, or with `samples` > 1 a list of readings `interval` seconds apart, each with "t"."""
+    code = build_se_concurrency_code(pin)
+    if samples <= 1:
+        return se_concurrency_of(ctl.lua(code), pin)
+    out = []
+    for i in range(int(samples)):
+        if i:
+            sleep(interval)
+        reading = se_concurrency_of(ctl.lua(code), pin)
+        reading["t"] = round(time.time(), 3)
+        out.append(reading)
+    return {"samples": out, "peak_busy": max((r["busy_voices"] or 0) for r in out)}
 
 
 EVENT_AE_TEMPLATE = """
@@ -1076,12 +1118,13 @@ def main(argv=None):
     ap.add_argument("--wind", action="store_true", help="print the scene wind pair and the event save slot")
     ap.add_argument("--weather", action="store_true", help="print the environment weather list and server weather")
     ap.add_argument("--actor-flags", action="store_true", help="print the flag words of loaded actor slots")
-    ap.add_argument("--se-concurrency", action="store_true", help="print the event sound-effect concurrency flag")
+    ap.add_argument("--se-concurrency", action="store_true",
+                    help="print the sound-effect concurrency flag, unraised cap and busy voice slots")
     ap.add_argument("--event-ae", action="store_true", help="print the event 0xAE sub-effect fields of loaded actor slots")
     ap.add_argument("--index", action="append", default=[],
                     help="actor slot index for --actor-flags or --event-ae, for example 0x1a")
-    ap.add_argument("--samples", type=int, default=1, help="--sun-box readings to take")
-    ap.add_argument("--interval", type=float, default=0.5, help="seconds between --sun-box readings")
+    ap.add_argument("--samples", type=int, default=1, help="--sun-box or --se-concurrency readings to take")
+    ap.add_argument("--interval", type=float, default=0.5, help="seconds between those readings")
     ap.add_argument("--centre-tol", type=float, default=4.0, help="box centre tolerance to the sun, px")
     ap.add_argument("--reference-root", default=str(REPO / "reference/xi-on-anything"))
     ap.add_argument("--game-build", default="30261102_0", help="game build name of the launch")
@@ -1094,7 +1137,7 @@ def main(argv=None):
         elif args.weather:
             result = read_weather(Control(args.port), pin)
         elif args.se_concurrency:
-            result = read_se_concurrency(Control(args.port), pin)
+            result = read_se_concurrency(Control(args.port), pin, args.samples, args.interval)
         elif args.event_ae:
             indexes = [int(x, 0) for x in args.index] or None
             result = {"actors": read_event_ae(Control(args.port), pin, indexes)}
