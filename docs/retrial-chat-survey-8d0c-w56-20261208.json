@@ -1,0 +1,28 @@
+{
+ "worker": "survey-8d0c-w56",
+ "date": "2026-12-08",
+ "family": "chat",
+ "scope": "Landed-awaiting-check list (20 Beads). Only 0v2r (1 row), 0v2r.5 (1 row) and yxn4.78 (4 rows, held by implement-cc5-w43, skipped) carry unsettled rows; the other 17 cite commits with 0 unsettled rows.",
+ "identity": {
+  "kuluu": "target/debug/kuluu built 2026-12-08 09:56 from main 29d6bc9f (clean tree apart from docs), run-client.py via scratch wrapper seeding chat_filter_tell Hold and log1_resize_time 27, baseline menu profile, 1280x720",
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile; used only as the Tell sender (Surveythrr); the reference half of the scored row is the stored observation docs/two-client-social-paired-observations-20261202.json#D_speaker",
+  "server": "xi-trial, pair sv3ref1114/sv3nat1114, Ru'Lude Gardens",
+  "frames": "build/survey-8d0c-w56/k1, k2 (local, not tracked)"
+ },
+ "cases": {
+  "held_tell_pin": {
+   "row": "Speaker panel: a held Tell is pinned as a bordered top row in its own colour once the log is full",
+   "bead": "kuluu-next-0v2r",
+   "status": "matched",
+   "reference": "stored: held tell promoted to a bordered pinned top row of the log frame in its lavender colour",
+   "kuluu": "Tell=Hold, Resize Time 27. A tell that arrives while the log is not full stays hidden (k1: 8 flood rows, no panel). After tell HELDTELL-B arrived and 12 echo lines followed, k2 shows a bordered top row 'Surveythrr>> HELDTELL-B' in lavender above 8 log rows."
+  },
+  "link_menu": {
+   "row": "Full-screen log: Enter on a player's line opens the Link character menu",
+   "bead": "kuluu-next-0v2r.5",
+   "status": "different",
+   "note": "Not re-run: the Bead is in active work and its notes list Request, Cancel Request, Copy, Search, Warn, Thumbs and Mute actions as unobserved and unimplemented. Goldens link-menu-open, link-menu-row-target and link-menu-target-stays matched Kuluu-only earlier today (survey-131d-w355)."
+  }
+ },
+ "cleanup": "Kuluu 20787 and reference 20080 (launcher 20132) ended by PID; leases and reservation released."
+}

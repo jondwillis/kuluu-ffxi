@@ -1,0 +1,55 @@
+{
+ "schema": "monster-family-death-rows/1",
+ "actor": "survey-8d0c-w55",
+ "recorded": "2026-12-08",
+ "bead": "kuluu-next-w7r7",
+ "setup": {
+  "server": "local slot 0 (JonathaMini8044), ephemeral, synthetic provider, not LSB-produced behaviour",
+  "zone": "Cirdas Caverns 270 (clients started in 102; !zone 270 on each, reference via 230)",
+  "accounts": "leased sv5ref1114 and sv5nat1114 (Surveyfivr, Surveyfivn); both exited after /shutdown; leases and local server released",
+  "recipe": "build/survey-8d0c-w55/leg4.py from w49 (synmob, new id against a baseline set, updateEnmity, 12 s hold, setHP(0), 5 death captures at 2.5 s, motion_trace 8192 ring); mode idle skips updateEnmity",
+  "scratch": "build/survey-8d0c-w55/ (git-ignored)"
+ },
+ "branch1_death_rows": {
+  "method": "Scored from existing captures in build/survey-8d0c-w49..w54/f/<leg> (trace clip starts and death0..4 frames); no rerun needed.",
+  "weapon_legs": {
+   "great sword 0x6042": "ref ded0/ded1 27.0, cor0/cor1 28.9; Kuluu same plus ded2/cor2",
+   "great katana 0x609A": "ref 27.1 and 29.1; Kuluu 27.0 and 29.0 plus slot 2",
+   "scythe 0x60C3": "ref 27.1 and 29.1; Kuluu 27.1 and 29.0 plus slot 2",
+   "frames": "body present in frame 1 and gone by frame 3 in both; grey plate remains in both through frame 5 (10 s)"
+  },
+  "sample_legs": {
+   "clip_scan": "Of the 30 sample legs only gras 2677 (ded0 and cor0 in both) and baha 1074 (gh00 and gh10) have death-relevant clips; no skeleton in the other 28 plays a ded or cor clip in either client",
+   "socc 1160": "matched, ball prop and plate stay in both",
+   "gras 2677": "different, plate outlasts corpse (w7r7.18)",
+   "baha 1074": "different, w7r7.47 and w7r7.63",
+   "unreviewed": "The other 27 sample legs were not framed one by one for death: their death row has no clip to pair and follows the body row of the leg already scored (needs-fix w7r7.52, .61, .62, .63, .65 or matched with no body)."
+  }
+ },
+ "branch2_race7_slot2": {
+  "origin": "docs/monster-family-weapons-gear-survey-8d0c-w34-20261208.json leg s7 (Mithra gear 0x1018,0x2018,0x3018,0x4015,0x5018,0x60B7,0x7024 face 14): reference idl2, ded2, cor2 on slot 2 at death, one occurrence",
+  "legs": {
+   "s7a": "Mithra gear, fight",
+   "s7b": "Mithra gear, fight",
+   "i7": "Mithra gear, no updateEnmity",
+   "c7": "Mithra gear, chase",
+   "r7": "bare race 7",
+   "i1": "Hume gear, no updateEnmity (control)"
+  },
+  "result": "Reference plays ded0, ded1, cor0, cor1 (slots 0 and 1) in all six legs and never a slot 2 clip. Kuluu plays slot 2 (btl2, at*2, ded2, cor2) in all six. The w34 slot 2 layer is a non-reproducible single occurrence; the standing difference is the Kuluu third layer, w7r7.52."
+ },
+ "counts": {
+  "different": 6,
+  "matched": 1
+ },
+ "beads_created": {},
+ "rows": [
+  "Monster weapon death sequence great sword (Hume M, 0x6042): ded and cor clips, corpse removal (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w49 captured legs rescored by w55)",
+  "Monster weapon death sequence great katana (Hume M, 0x609A): ded and cor clips, corpse removal (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w49 captured legs rescored by w55)",
+  "Monster weapon death sequence scythe (Hume M, 0x60C3): ded and cor clips, corpse removal (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w49 captured legs rescored by w55)",
+  "Monster family gras (model 2677): death clips and corpse (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w54 leg rescored by w55)",
+  "Monster family baha (model 1074): death clips and corpse (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w54 leg rescored by w55)",
+  "Monster family socc (model 1160): death state (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w53 leg rescored by w55)",
+  "Player race 7 gear and bare look: slot 2 layer at death and idle (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour; w34 single occurrence retried by w55)"
+ ]
+}
