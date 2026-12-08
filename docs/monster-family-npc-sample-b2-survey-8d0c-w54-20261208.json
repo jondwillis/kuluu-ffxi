@@ -1,0 +1,373 @@
+{
+ "schema": "monster-family-npc-sample-b2/1",
+ "actor": "survey-8d0c-w54",
+ "recorded": "2026-12-08",
+ "bead": "kuluu-next-w7r7",
+ "plan": "docs/monster-family-npc-sample-plan-survey-8d0c-20261208.json batch index 2",
+ "setup": {
+  "server": "local slot 2 (JonathaMini8044), ephemeral, synthetic provider, not LSB-produced behaviour",
+  "zone": "Cirdas Caverns 270; per leg: synmob --zone 270 --model N --no-restart; baseline id set; !synmob on the reference; updateEnmity; 10 s hold; 3 idle captures; setHP(0); 5 death captures (build/survey-8d0c-w54/leg5.py, from w50)",
+  "clients": "private accounts xsjwref1102 and xsjwnat1102 (leased jwref1102, jwnat1102); one launch, no zone-in failure; clients started in zone 102 and were moved with !zone 270; both exited after /shutdown",
+  "scratch": "build/survey-8d0c-w54/f/<leg>/ (git-ignored)"
+ },
+ "notes": [
+  "Death rows not rescored (w7r7.18).",
+  "Kuluu camera frames the player larger than the reference in every leg (kuluu-next-ray3).",
+  "Where the reference draws no body and Kuluu draws a prop, the model is a decor or effect model; the reference may need a state the synmob does not set. Filed as w7r7.63 for investigation."
+ ],
+ "counts": {
+  "different": 6,
+  "matched": 4
+ },
+ "beads_created": {
+  "kuluu-next-w7r7.63": "Kuluu draws geometry the reference does not for models 1074, 2332, 2453, 2786, 1243"
+ },
+ "legs": {
+  "n1074": {
+   "group": "baha",
+   "model": "1074",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "gh00"
+    ],
+    [
+     0.9,
+     "gh10"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ],
+    [
+     38.3,
+     "gh00"
+    ],
+    [
+     38.8,
+     "gh10"
+    ],
+    [
+     42.6,
+     "idl0"
+    ]
+   ]
+  },
+  "n2453": {
+   "group": "dpie",
+   "model": "2453",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "wlk0"
+    ],
+    [
+     0.3,
+     "run0"
+    ],
+    [
+     1.0,
+     "wlk0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ],
+    [
+     6.0,
+     "run0"
+    ],
+    [
+     6.6,
+     "idl0"
+    ]
+   ]
+  },
+  "n2677": {
+   "group": "gras",
+   "model": "2677",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     0.0,
+     "btl0"
+    ],
+    [
+     3.8,
+     "at10"
+    ],
+    [
+     6.2,
+     "btl0"
+    ],
+    [
+     8.5,
+     "at00"
+    ],
+    [
+     10.9,
+     "btl0"
+    ],
+    [
+     13.2,
+     "at10"
+    ],
+    [
+     15.8,
+     "btl0"
+    ],
+    [
+     18.6,
+     "at00"
+    ],
+    [
+     21.3,
+     "btl0"
+    ],
+    [
+     25.9,
+     "at10"
+    ],
+    [
+     28.5,
+     "btl0"
+    ],
+    [
+     32.1,
+     "at00"
+    ],
+    [
+     35.0,
+     "btl0"
+    ],
+    [
+     40.1,
+     "at10"
+    ],
+    [
+     42.8,
+     "btl0"
+    ],
+    [
+     46.2,
+     "ded0"
+    ],
+    [
+     50.7,
+     "cor0"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "cor0"
+    ],
+    [
+     0.3,
+     "btl0"
+    ],
+    [
+     4.8,
+     "at00"
+    ],
+    [
+     7.1,
+     "btl0"
+    ],
+    [
+     9.5,
+     "at00"
+    ],
+    [
+     11.7,
+     "btl0"
+    ],
+    [
+     14.2,
+     "at00"
+    ],
+    [
+     16.3,
+     "btl0"
+    ],
+    [
+     19.6,
+     "at00"
+    ],
+    [
+     22.1,
+     "btl0"
+    ],
+    [
+     27.0,
+     "at00"
+    ],
+    [
+     29.3,
+     "btl0"
+    ],
+    [
+     33.2,
+     "at00"
+    ],
+    [
+     36.0,
+     "btl0"
+    ],
+    [
+     41.1,
+     "at00"
+    ],
+    [
+     43.7,
+     "btl0"
+    ],
+    [
+     47.2,
+     "idl0"
+    ],
+    [
+     47.3,
+     "ded0"
+    ],
+    [
+     51.5,
+     "cor0"
+    ]
+   ]
+  },
+  "n2332": {
+   "group": "hash",
+   "model": "2332",
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n2786": {
+   "group": "isu",
+   "model": "2786",
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n2276": {
+   "group": "m_le",
+   "model": "2276",
+   "ref_clip_starts": [
+    [
+     0.0,
+     "eye3"
+    ],
+    [
+     3.8,
+     "wlk0"
+    ],
+    [
+     6.5,
+     "eye3"
+    ],
+    [
+     14.9,
+     "eye3"
+    ],
+    [
+     19.0,
+     "eye3"
+    ],
+    [
+     20.0,
+     "eye3"
+    ],
+    [
+     28.6,
+     "eye3"
+    ],
+    [
+     36.5,
+     "eye3"
+    ]
+   ],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ],
+    [
+     1.0,
+     "wlk0"
+    ],
+    [
+     1.6,
+     "idl0"
+    ],
+    [
+     7.9,
+     "run0"
+    ],
+    [
+     8.5,
+     "idl0"
+    ]
+   ]
+  },
+  "n2832": {
+   "group": "nyum",
+   "model": "2832",
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n1243": {
+   "group": "san_",
+   "model": "1243",
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n1336": {
+   "group": "toum",
+   "model": "1336",
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  },
+  "n2490": {
+   "group": "toum",
+   "model": "2490",
+   "ref_clip_starts": [],
+   "kul_clip_starts": [
+    [
+     0.0,
+     "idl0"
+    ]
+   ]
+  }
+ }
+}
