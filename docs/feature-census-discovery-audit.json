@@ -37558,132 +37558,210 @@
     {
      "id": "pair.later.auction-bid-in-flight-at-zone-change",
      "label": "Auction bid in flight at zone change",
-     "disposition": "unresolved",
-     "links": [],
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "auction: Interaction pair: auction bid result arriving after the screen closes by range or zone (chat line count and no reopened screen)",
+       "owner_bead": "kuluu-next-56mk.6",
+       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+      }
+     ],
      "category": "later pair",
-     "evidence": "Desk candidate beyond the limit of eight; not filed.",
-     "owner_bead": "kuluu-next-f6s0.72",
-     "research": "File a child Bead and a census gap when the pair is next in order."
+     "evidence": "Kuluu prints AuctionBidResult whatever the screen state and resets the auction screen on close; the reference result line after a close is unobserved.",
+     "owner_bead": "kuluu-next-56mk.6"
     },
     {
      "id": "pair.later.weather-or-time-change-during-a-cutscene",
      "label": "Weather or time change during a cutscene",
-     "disposition": "unresolved",
-     "links": [],
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "world-render: Interaction pair: server-pushed weather change while a playable event runs (sky timing and restore at event end)",
+       "owner_bead": "kuluu-next-f6s0.72.17",
+       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+      }
+     ],
      "category": "later pair",
-     "evidence": "Desk candidate beyond the limit of eight; not filed.",
-     "owner_bead": "kuluu-next-f6s0.72",
-     "research": "File a child Bead and a census gap when the pair is next in order."
+     "evidence": "Rows cover event-opcode weather overrides (0x77, 0x78, 0xAE sub 0), not a server weather packet that arrives mid-event.",
+     "owner_bead": "kuluu-next-f6s0.72.17"
     },
     {
      "id": "pair.later.party-invite-prompt-arriving-during-an-e",
      "label": "Party invite prompt arriving during an event or synthesis",
-     "disposition": "unresolved",
-     "links": [],
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "party: Interaction pair: party invite prompt arriving during a playable event or a synthesis (prompt timing and input focus)",
+       "owner_bead": "kuluu-next-f6s0.72.17",
+       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+      }
+     ],
      "category": "later pair",
-     "evidence": "Desk candidate beyond the limit of eight; not filed.",
-     "owner_bead": "kuluu-next-f6s0.72",
-     "research": "File a child Bead and a census gap when the pair is next in order."
+     "evidence": "Party invite rows cover the prompt with the world idle and a pending invite at K.O.; none run an event or synthesis first.",
+     "owner_bead": "kuluu-next-f6s0.72.17"
     },
     {
      "id": "pair.later.tell-received-while-chat-entry-is-open-o",
      "label": "Tell received while chat entry is open or during full-screen log",
-     "disposition": "unresolved",
-     "links": [],
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "chat: Interaction pair: tell received while the chat line holds a draft or the full-screen log is open (draft kept, line placement and scroll)",
+       "owner_bead": "kuluu-next-f6s0.72.18",
+       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+      }
+     ],
      "category": "later pair",
-     "evidence": "Desk candidate beyond the limit of eight; not filed.",
-     "owner_bead": "kuluu-next-f6s0.72",
-     "research": "File a child Bead and a census gap when the pair is next in order."
+     "evidence": "Tell rows cover sending, Ctrl+R and the held-line panel with the chat line closed.",
+     "owner_bead": "kuluu-next-f6s0.72.18"
     },
     {
      "id": "pair.later.mount-or-chocobo-dismount-on-zone-or-on",
      "label": "Mount or chocobo dismount on zone or on aggro",
-     "disposition": "unresolved",
-     "links": [],
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "transport: Interaction pair: mounted player attacked by a mob (dismount, pose, status icon and lines)",
+       "owner_bead": "kuluu-next-f6s0.72.20",
+       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+      }
+     ],
      "category": "later pair",
-     "evidence": "Desk candidate beyond the limit of eight; not filed.",
-     "owner_bead": "kuluu-next-f6s0.72",
-     "research": "File a child Bead and a census gap when the pair is next in order."
+     "evidence": "Zone-line dismount and mounted crossing are scored; the aggro branch is not covered by any row.",
+     "owner_bead": "kuluu-next-f6s0.72.20"
     },
     {
      "id": "pair.later.fishing-rod-cast-and-then-zone-or-menu-o",
      "label": "Fishing rod cast and then zone or menu open",
-     "disposition": "unresolved",
-     "links": [],
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "craft: Interaction pair: main menu or Item list opened while the fishing rod is cast (wait continues, bite, menu state)",
+       "owner_bead": "kuluu-next-f6s0.72.20",
+       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+      }
+     ],
      "category": "later pair",
-     "evidence": "Desk candidate beyond the limit of eight; not filed.",
-     "owner_bead": "kuluu-next-f6s0.72",
-     "research": "File a child Bead and a census gap when the pair is next in order."
+     "evidence": "Fishing cleanup at zone change during wait and fight is scored; a menu opened during the wait is not.",
+     "owner_bead": "kuluu-next-f6s0.72.20"
     },
     {
      "id": "pair.later.equipment-change-during-casting-time-or",
      "label": "Equipment change during Casting Time or while engaged",
-     "disposition": "unresolved",
-     "links": [],
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "equipment: Interaction pair: equipment changed during Casting Time or while engaged (interrupt, gauge, lines and swap result)",
+       "owner_bead": "kuluu-next-f6s0.72.16",
+       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+      }
+     ],
      "category": "later pair",
-     "evidence": "Desk candidate beyond the limit of eight; not filed.",
-     "owner_bead": "kuluu-next-f6s0.72",
-     "research": "File a child Bead and a census gap when the pair is next in order."
+     "evidence": "Equipment rows cover swaps at idle; casting and engaged swaps are unobserved.",
+     "owner_bead": "kuluu-next-f6s0.72.16"
     },
     {
      "id": "pair.later.config-menu-open-during-combat",
      "label": "Config menu open during combat",
-     "disposition": "unresolved",
-     "links": [],
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "config: Interaction pair: Config menu opened and a setting changed while engaged in combat (menu stack, combat state and effect scope)",
+       "owner_bead": "kuluu-next-f6s0.72.16",
+       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+      }
+     ],
      "category": "later pair",
-     "evidence": "Desk candidate beyond the limit of eight; not filed.",
-     "owner_bead": "kuluu-next-f6s0.72",
-     "research": "File a child Bead and a census gap when the pair is next in order."
+     "evidence": "Config rows cover effects gating during battle with the menu closed.",
+     "owner_bead": "kuluu-next-f6s0.72.16"
     },
     {
      "id": "pair.later.camera-first-person-with-menu-open",
      "label": "Camera first-person with menu open",
-     "disposition": "unresolved",
-     "links": [],
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "movement: Interaction pair: first-person camera with the main menu open (camera mode, turn input and mode after the menu closes)",
+       "owner_bead": "kuluu-next-f6s0.72.16",
+       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+      }
+     ],
      "category": "later pair",
-     "evidence": "Desk candidate beyond the limit of eight; not filed.",
-     "owner_bead": "kuluu-next-f6s0.72",
-     "research": "File a child Bead and a census gap when the pair is next in order."
+     "evidence": "First-person camera rows cover turning and camera motion with no menu open.",
+     "owner_bead": "kuluu-next-f6s0.72.16"
     },
     {
      "id": "pair.later.level-up-or-lost-job-prompt-during-an-op",
      "label": "Level up or Lost-job prompt during an open menu",
-     "disposition": "unresolved",
-     "links": [],
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "combat: Interaction pair: level-up arriving while the main menu or Item list is open (menu state, level-up line and stat refresh)",
+       "owner_bead": "kuluu-next-f6s0.72.16",
+       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+      }
+     ],
      "category": "later pair",
-     "evidence": "Desk candidate beyond the limit of eight; not filed.",
-     "owner_bead": "kuluu-next-f6s0.72",
-     "research": "File a child Bead and a census gap when the pair is next in order."
+     "evidence": "Level-up fanfare and lines are scored with no menu open.",
+     "owner_bead": "kuluu-next-f6s0.72.16"
     },
     {
      "id": "pair.later.linkshell-or-party-message-during-record",
      "label": "Linkshell or party message during Records of Eminence menu",
-     "disposition": "unresolved",
-     "links": [],
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "quests-roe: Interaction pair: party or linkshell line arriving while the Records of Eminence menu is open (menu state and log)",
+       "owner_bead": "kuluu-next-f6s0.72.18",
+       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+      }
+     ],
      "category": "later pair",
-     "evidence": "Desk candidate beyond the limit of eight; not filed.",
-     "owner_bead": "kuluu-next-f6s0.72",
-     "research": "File a child Bead and a census gap when the pair is next in order."
+     "evidence": "Records of Eminence rows run with no incoming chat.",
+     "owner_bead": "kuluu-next-f6s0.72.18"
     },
     {
      "id": "pair.later.bazaar-sale-while-viewing-own-bazaar-and",
      "label": "Bazaar sale while viewing own bazaar and while zoning",
-     "disposition": "unresolved",
-     "links": [],
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "bazaar: Interaction pair: bazaar sale while the seller views their own bazaar and while the seller zones (list refresh, gil and sale line)",
+       "owner_bead": "kuluu-next-f6s0.72.19",
+       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+      }
+     ],
      "category": "later pair",
-     "evidence": "Desk candidate beyond the limit of eight; not filed.",
-     "owner_bead": "kuluu-next-f6s0.72",
-     "research": "File a child Bead and a census gap when the pair is next in order."
+     "evidence": "The sale notice row is scored with the seller idle; viewing and zoning branches are not.",
+     "owner_bead": "kuluu-next-f6s0.72.19"
     },
     {
      "id": "pair.later.death-during-an-event-or-cutscene-start",
      "label": "Death during an event or cutscene start",
-     "disposition": "unresolved",
-     "links": [],
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "combat: Interaction pair: K.O. arriving at the start of a playable event (event outcome, K.O. window and input focus)",
+       "owner_bead": "kuluu-next-f6s0.72.17",
+       "proposed": "kuluu-next-f6s0.72 filing 2026-12-08"
+      }
+     ],
      "category": "later pair",
-     "evidence": "Desk candidate beyond the limit of eight; not filed.",
-     "owner_bead": "kuluu-next-f6s0.72",
-     "research": "File a child Bead and a census gap when the pair is next in order."
+     "evidence": "Defeat rows cover K.O. in the field; none start from an event.",
+     "owner_bead": "kuluu-next-f6s0.72.17"
     },
     {
      "id": "pair.later.disconnect-or-lag-with-a-pending-event-u",
@@ -37698,9 +37776,8 @@
    "counts_by_disposition": {
     "alias": 2,
     "excluded": 1,
-    "gap": 7,
-    "observed": 3,
-    "unresolved": 13
+    "gap": 20,
+    "observed": 3
    },
    "candidate_count": 26
   }

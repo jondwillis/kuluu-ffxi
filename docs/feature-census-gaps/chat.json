@@ -930,6 +930,23 @@
     "chat: A Say line re-shows the hidden chat log box and prints the sender line on both clients (typed Kuluu route; agent route prints no own echo)"
    ],
    "evidence": "docs/chat-idle-hide-paired-observations-survey-67d9-p63-20261205.json"
+  },
+  {
+   "family": "chat",
+   "scenario": "Interaction pair: tell received while the chat line holds a draft or the full-screen log is open (draft kept, line placement and scroll)",
+   "owner_bead": "kuluu-next-f6s0.72.18",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "basis": "Tell rows cover sending, Ctrl+R and the held-line panel with the chat line closed.",
+   "reachability": "Reachable now: two slots on the local LSB server.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   }
   }
  ]
 }

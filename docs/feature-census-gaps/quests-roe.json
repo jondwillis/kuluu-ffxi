@@ -361,6 +361,23 @@
    "feature_id": "quests-roe.records-of-eminence-claim-a-completable-4841dd",
    "needs": "kuluu-next-f6s0.21.1",
    "blocker_note": "Row differs; owner kuluu-next-f6s0.21.1 held by another session, commented."
+  },
+  {
+   "family": "quests-roe",
+   "scenario": "Interaction pair: party or linkshell line arriving while the Records of Eminence menu is open (menu state and log)",
+   "owner_bead": "kuluu-next-f6s0.72.18",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "basis": "Records of Eminence rows run with no incoming chat.",
+   "reachability": "Reachable now: two slots on the local LSB server; a linkshell needs a set-up linkshell item.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   }
   }
  ]
 }

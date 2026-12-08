@@ -823,6 +823,40 @@
    },
    "needs": "kuluu-next-f6s0.72.7.2",
    "blocker_note": "The scored trade row differs and waits for the defect Bead."
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: level-up arriving while the main menu or Item list is open (menu state, level-up line and stat refresh)",
+   "owner_bead": "kuluu-next-f6s0.72.16",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "basis": "Level-up fanfare and lines are scored with no menu open.",
+   "reachability": "Reachable now: a GM exp command on a local LSB slot with the menu open. The lost-job prompt has no known local trigger and stays with this gap as an unpaired branch.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: K.O. arriving at the start of a playable event (event outcome, K.O. window and input focus)",
+   "owner_bead": "kuluu-next-f6s0.72.17",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "basis": "Defeat rows cover K.O. in the field; none start from an event.",
+   "reachability": "Reachable now: !cs event on a local LSB slot, GM HP command on the first page.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   }
   }
  ]
 }

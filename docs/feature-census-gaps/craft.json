@@ -999,6 +999,25 @@
     "provider": "lsb"
    },
    "feature_id": "craft.another-player-s-synthesis-result-lines-bb0f0f"
+  },
+  {
+   "family": "craft",
+   "scenario": "Interaction pair: main menu or Item list opened while the fishing rod is cast (wait continues, bite, menu state)",
+   "owner_bead": "kuluu-next-f6s0.72.20",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "basis": "Fishing cleanup at zone change during wait and fight is scored; a menu opened during the wait is not.",
+   "reachability": "Reachable now: rod and bait on a local LSB slot near water.",
+   "scorecard_rows": [],
+   "related_rows": [
+    "craft: Fishing cleanup: GM zone change during the wait leaves no message, idle arrival and a working recast"
+   ],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   }
   }
  ]
 }

@@ -4007,11 +4007,11 @@
   {
    "family": "world-render",
    "scenario": "Lower Jeuno actor draw set: reference creates NPC actors only within 35 yalms",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-vxne.6.14",
-   "evidence": "docs/world-render-lower-jeuno-actor-draw-set-20261205-p66.json (survey-67d9-p66 2026-12-05; reference root xi-ref-modeldraw 4b0789e baseline, game 30261102_0, Kuluu target/idx-pool-1/debug/kuluu graphics profile saved, xi-trial; scripts/reference_model_draws.py, control entities and xi.game.entity fields, key-drive model_draws; scratch build/survey-67d9-p66/)",
-   "reason_class": "needs-fix",
-   "reason": "Reference NPCs with an actor reach 34.7 yalms (Jazmin 44); none from 35.4 yalms out to 48.4 has one (Teigero-Bangero 20, Gurdern 50, Sniggnix 71, Morefie 126, Matoaka 127, Adelflete 125, Zalsuhm 195, Kikilolo 48, Guttrix 62 and others). Kuluu keeps meshes to 48 yalms and lists idx 48, 62, 71, 125-127, 195 as submitted.",
+   "evidence": "docs/world-render-lower-jeuno-npc-radius-retrial-20261208-w365.json (survey-131d-w365 2026-12-08; reference root xi-ref-modeldraw 4b0789e baseline, game 30261102_0, Kuluu target/debug/kuluu at 16efc9ecf plus later main, xi-trial; scripts/reference_model_draws.py, key-drive model_draws; scratch build/survey-131d-w365/)",
+   "reason_class": null,
+   "reason": "Reference NPCs with an actor reach 34.7 yalms and none from 35.4 out to 48.4 has one. Kuluu now submits no NPC beyond 35 yalms (idx 48, 62, 71, 125-127, 195 no longer submitted, 17-20, 50, 190 never); its actor list keeps them with 0 visible meshes. Remaining set differences (21, 22, 45, 47, 58) lie inside 35 yalms and belong to the view-call and Models budget rows.",
    "identity": "november-instrumented-modeldraw"
   },
   {

@@ -61,7 +61,8 @@
   "lockstyle-item-refusal-line": "equipment: /lockstyle or /lockstyleset with an item that cannot be locked: one refusal line per item (s2c 0x11C)",
   "volunteer-command": "slash-commands: /volunteer <text> with and without a target: request (c2s 0x01E) and the reply or refusal line",
   "roe-objective-claim": "quests-roe: Records of Eminence: claim a completable objective through its confirmation prompt (c2s 0x10E)",
-  "map-server-markers": "map: Full Map: server location markers requested on map open (c2s 0x112) draw as two points or up to ten numbered labels"
+  "map-server-markers": "map: Full Map: server location markers requested on map open (c2s 0x112) draw as two points or up to ten numbered labels",
+  "unsent-medium-confidence-exclusions": "world-render: Unsent s2c 0x054, 0x064 and 0x10F (synthetic provider) change nothing visible in the reference"
  },
  "s2c": [
   {

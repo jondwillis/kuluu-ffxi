@@ -366,6 +366,23 @@
     "provider": "reachable"
    },
    "evidence": "docs/alliance-paired-observations-survey-5ef9-w85-20261204.json"
+  },
+  {
+   "family": "party",
+   "scenario": "Interaction pair: party invite prompt arriving during a playable event or a synthesis (prompt timing and input focus)",
+   "owner_bead": "kuluu-next-f6s0.72.17",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "basis": "Party invite rows cover the prompt with the world idle and a pending invite at K.O.; none run an event or synthesis first.",
+   "reachability": "Reachable now: second actor on the local LSB server sends the invite while the first runs !cs or a synthesis.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "evidence": "docs/census/interaction-pairs.md",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   }
   }
  ]
 }
