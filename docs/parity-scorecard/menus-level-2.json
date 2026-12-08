@@ -95,16 +95,16 @@
    "scenario": "Equipment: detail card and scrolling help on hover",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
    "scenario": "Equipment: unequip and re-equip a body piece",
    "status": "matched",
    "bead": null,
-   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
@@ -119,20 +119,18 @@
    "scenario": "Equipment: items the job cannot equip shown dim",
    "status": "different",
    "bead": "kuluu-next-sh9s",
-   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
    "reason_class": "needs-fix",
-   "reason": "Reference lists items the job cannot equip as dim rows (Onion Sword for a Monk); Kuluu leaves the Main slot list empty and draws the overview row white.",
-   "identity": "october"
+   "reason": "Reference dims items the job cannot equip: Chakram (level 28, jobs without BLM) in the Equipment item list and Cure V and Cure VI in the Magic list. Kuluu draws every row white. Kuluu also drops apostrophes in item names (Judges Bow for Judge's Bow).",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
    "scenario": "Chat log visible with the Equipment window open",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-smjg.6.1",
-   "evidence": "Survey trials ref-t1 and nat-t1, 2026-11-11 (kuluu-next-sh9s)",
-   "reason_class": "needs-fix",
-   "reason": "Reference keeps a shortened chat log with the Equipment window open; Kuluu hides the log.",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
@@ -215,18 +213,18 @@
    "scenario": "Magic: spell refused inside the Mog House",
    "status": "different",
    "bead": "kuluu-next-8hwe",
-   "evidence": "Survey trials ref-v1 and nat-v1, 2026-11-12 (kuluu-next-8hwe)",
-   "identity": "october",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
+   "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "In the Mog House the reference refuses Cure with 'You cannot use that command here.' and stays in the spell list; Kuluu opens target selection."
+   "reason": "In the Mog House the reference refuses Cure with 'You cannot use that command here.' in the chat log and stays in the spell list. Kuluu opens target selection ('Select target of spell.'). Re-observed November pin, both characters moghouse=charid zone 230."
   },
   {
    "family": "menus-level-2",
    "scenario": "Magic: Casting Time gauge during a self-cast",
    "status": "matched",
-   "evidence": "docs/unverified-retrial-20261112.json and docs/casting-time-geometry-observations.json (reference); Kuluu 40d40721 capture artifacts/casting-time-20261130 (Lobbykone WHM99 Cure, 30 FPS, 2026-11-30)",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
    "reason": "Both show a small titled 'Casting Time' pane at the upper left during the self-cast, with a filling track and a whole percent, and remove it at resolution. Kuluu steps 2 units per 30 FPS frame against the 160-unit Cure budget (48% at about 1.4 s), the documented original rate. Kuluu draws it in owned chrome.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "menus-level-2",
@@ -253,8 +251,8 @@
    "scenario": "Left on an expanded action-menu submenu goes back one level",
    "status": "matched",
    "bead": null,
-   "evidence": "Implementer paired trial reference-v85 and native-v216 (kuluu-next-zdd.32.27 close record, commit 24053c4); not re-run by the survey",
-   "identity": "october"
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
+   "identity": "november"
   },
   {
    "family": "menus-level-2",

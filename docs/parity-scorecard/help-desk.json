@@ -31,19 +31,19 @@
    "scenario": "Help Desk: Mentor Search",
    "status": "missing",
    "bead": "kuluu-next-zdd.106",
-   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments) | docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1)",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
    "reason_class": "needs-fix",
    "reason": "The reference opened Search Results and reported zero mentors in the fixture. Kuluu did not open results on activation. 2026-12-01 reference: Enter opens a Search window (menu scresult, help 'Add condition to search.', Search Results (0), 'more' opens Area..Comment conditions) with no new map-server packet; Kuluu does nothing.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "help-desk",
    "scenario": "Help Desk: support request list",
    "status": "different",
    "bead": "kuluu-next-zdd.107",
-   "evidence": "docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1) reference r44-r55, q2-q4, Kuluu k31-k43",
-   "reason": "Reference: requests 2-4 open their own question and answer pages (texts recorded in the evidence file). Escape moves the cursor to Return; Enter on Return leaves the whole tree to the Help Desk menu in one step, help bar 'Transferring to the Help Desk.' Kuluu: requests 2-4 are inert and Escape pops one level.",
-   "identity": "october",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
+   "reason": "Reference: requests 2-4 open their own question and answer pages. Escape on the request list keeps the list open with the cursor on Return; Enter on Return leaves to the Help Desk menu. Kuluu: Escape closed the whole menu stack (menu_stack depth 3 reference, 0 Kuluu) and requests 2-4 are inert. List rows and order match.",
+   "identity": "november",
    "reason_class": "needs-fix"
   },
   {
@@ -51,10 +51,10 @@
    "scenario": "Help Desk: mentor settings",
    "status": "missing",
    "bead": "kuluu-next-zdd.106",
-   "evidence": "Survey trials ref-r1 and nat-r1, 2026-11-11 (kuluu-next-1gsb comments) | docs/help-desk-paired-observations-20261201.json; frames artifacts/survey-d4e1/w1/ (reference pin 4cb22de baseline, game 30261102_0, 1280x720; Kuluu target/debug/kuluu sha256 c1cb93a1 after a97d8c0c, Minimum, 2026-12-01, survey-d4e1-w1)",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
    "reason_class": "needs-fix",
    "reason": "The reference Config window showed mentor and new-adventurer controls with a scrollable notice. Activating Config in Kuluu left the Help Desk unchanged.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "help-desk",

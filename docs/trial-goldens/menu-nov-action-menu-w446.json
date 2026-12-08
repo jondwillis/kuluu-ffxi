@@ -1,0 +1,16 @@
+{
+ "name": "menu-nov-action-menu-w446",
+ "specs": [
+  "menu_stack.open",
+  "menu_stack.depth"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796760807,
+ "ref": {
+  "menu_stack.open": true,
+  "menu_stack.depth": 1
+ },
+ "ref_missing": []
+}

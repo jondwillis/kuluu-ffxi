@@ -55,30 +55,30 @@
       "scenario": "Records of Eminence objective detail text, requirement and rewards",
       "status": "missing",
       "bead": "kuluu-next-f6s0.21.1",
-      "evidence": "docs/roe-observations.json",
+      "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
       "reason_class": "needs-fix",
       "reason": "The reference showed the objective name, description, requirement 0/1, non-repeatable status and rewards. The disabled Quests entry prevented reaching this detail in Kuluu.",
-      "identity": "october"
+      "identity": "november"
     },
     {
       "family": "quests-roe",
       "scenario": "Set objective prompt, default Yes, chat line",
       "status": "missing",
       "bead": "kuluu-next-f6s0.21.1",
-      "evidence": "docs/roe-observations.json",
+      "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
       "reason_class": "needs-fix",
       "reason": "The reference focused Yes on Set objective?, reported acceptance and incremented Current. The Kuluu Quests entry was disabled.",
-      "identity": "october"
+      "identity": "november"
     },
     {
       "family": "quests-roe",
       "scenario": "Remove objective prompt, default No",
       "status": "missing",
       "bead": "kuluu-next-f6s0.21.1",
-      "evidence": "docs/roe-observations.json",
+      "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
       "reason_class": "needs-fix",
       "reason": "The reference focused No on Remove objective? and removed the objective when Yes was selected. Kuluu could not reach the list from its disabled Quests entry.",
-      "identity": "october"
+      "identity": "november"
     },
     {
       "family": "quests-roe",

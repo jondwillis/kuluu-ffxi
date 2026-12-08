@@ -118,10 +118,12 @@
   {
    "family": "status",
    "scenario": "Dim Merit Points row at level 99 without unlocks: Enter does nothing",
-   "status": "matched",
-   "bead": null,
-   "evidence": "docs/unverified-retrial-20261112.json",
-   "identity": "october"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.23.1",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "With no merit unlocks (char_exp merits 0) the reference Merit Points row is selectable and Enter opens the Merit Points window (Categories and Mode Switch rows, Limit Points 0/10000, Merit Points 0/30 P). Kuluu leaves the row highlighted and Enter does nothing, so the row is not dim in the reference."
   },
   {
    "family": "status",

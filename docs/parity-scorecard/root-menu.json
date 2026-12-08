@@ -81,8 +81,8 @@
    "scenario": "Root menu row Linkshell: window with no linkshell item",
    "status": "matched",
    "bead": "kuluu-next-mwmc.2",
-   "evidence": "artifacts/parity-survey-e366/g8/n1/ls1.png; artifacts/ww3q-eq53/empty2/empty-menu.png",
-   "identity": "october",
+   "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
+   "identity": "november",
    "reason": "Linkshell row opens the no-item window (No linkshell items equipped / in inventory, help Select a linkshell item) as the reference empty-state frame."
   },
   {

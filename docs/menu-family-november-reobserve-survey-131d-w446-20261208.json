@@ -1,0 +1,36 @@
+{
+ "bead": "kuluu-next-f6s0.83.5",
+ "actor": "survey-131d-w446",
+ "date": "2026-12-08",
+ "identity": {
+  "reference_pin": "4cb22de",
+  "game": "30261102_0",
+  "server": "xi-trial shared, fresh pair tp22ref1208/tp22nat1208 (Trialvr charid 82, Trialvk charid 83), both cloned from template char 10",
+  "fixture": "Identical clones: BLM99/WHM49, HP 1287 MP 1055, same inventory (Hume Tunic plus !additem Cape 13583), no merits (char_exp merits 0, char_merit empty), no linkshell item, no char_effects. Reference and Kuluu sidebars, Attack 66 and Defense 247 agree. Mog House run: chars.moghouse=charid, pos_zone 230, position 0 0 0 for both; restored by UPDATE to zone 231, prevzone 245, 2.5/26/0.5, moghouse 0."
+ },
+ "matched": [
+  "Equipment detail card on hover and scrolling help: Hume Tunic card with [Body], DEF, level and jobs in the same place on both sides.",
+  "Equipment unequip and re-equip a body piece: Enter equips (Defense 247 to 249), Enter on the equipped item unequips (back to 247); same list and slot states.",
+  "Chat log visible with the Equipment window open: Kuluu now draws the log below the window like the reference (line counts differ by idle hide and echo of typed lines).",
+  "Magic Casting Time gauge during a self-cast: 33 percent reference, 32 percent Kuluu at the same moment; placement and label match.",
+  "Left on an expanded action menu (F1, Enter, Right on Chat, Left): menu_stack depth equal at every step; Left on the root menu stays open.",
+  "Linkshell window with no linkshell item: 'No linkshell items equipped.' and 'No linkshell items in inventory.' identical."
+ ],
+ "different": [
+  "Equipment item list dim rows: reference dims Chakram (level 28, not BLM) and, in the Magic list, Cure V and Cure VI; Kuluu draws all rows white. Kuluu also prints item names without apostrophes (Judges Bow, Judges Arrow). Bead kuluu-next-sh9s.",
+  "Mog House spell refusal: reference prints 'You cannot use that command here.' and stays in the list; Kuluu opens 'Select target of spell.'. Bead kuluu-next-8hwe.",
+  "Merit Points row with no unlocks: the reference row is selectable and Enter opens the Merit Points window (Categories, Mode Switch, Limit Points 0/10000, Merit Points 0/30 P). Kuluu leaves the row highlighted and does nothing. The old matched row said the row is dim; the November reference contradicts it. Bead kuluu-next-f6s0.23.1.",
+  "Help Desk support request list: rows match; Escape keeps the list in the reference (depth 3) and closes the whole stack in Kuluu (depth 0)."
+ ],
+ "missing_confirmed": [
+  "Help Desk Mentor Search: reference opens Search window with Search Results [0] and 'Add condition to search.'; Kuluu does nothing.",
+  "Help Desk Config (mentor settings): reference opens Config with Enable/Disable Mentor Status and Cancel New Adventurer Status plus a notice; Kuluu stays on the Help Desk menu with 'Transferring to the Config Menu.'.",
+  "Records of Eminence objective detail, Set prompt, Remove prompt: Kuluu Quests window lists Current, Completed, Current, Objective List, Vana'Bout as plain rows; Enter on the RoE Current and Objective List rows opens nothing, so the detail and prompts are unreachable. The reference opens RoE Current (0/30) and Objective List (Tutorial, Other)."
+ ],
+ "not_observed": [
+  "Map > Markers slot menu (Mark/Check/Delete): the Markers list of ten slots matched, but the slot menu was not reached in this run; the row stays october."
+ ],
+ "kuluu_mp_cost_check": "On this clean fixture Kuluu shows MP Cost 8 and Next 0:00 for Cure, equal to the reference, and own HP 1287/1287, MP 1055/1058, Attack 66, Defense 247. kuluu-next-f6s0.83.5.1 (MP Cost 0, HP 9999) does not reproduce.",
+ "frames": "build/survey-131d-w446/f (not committed)",
+ "goldens": "docs/trial-goldens/menu-nov-*-w446.json"
+}
