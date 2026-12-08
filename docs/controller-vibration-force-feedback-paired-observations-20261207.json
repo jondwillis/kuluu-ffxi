@@ -1,0 +1,72 @@
+{
+ "session": "survey-8d0c-w8",
+ "date": "2026-12-07",
+ "census_gap": "config: Controller vibration: force-feedback-off, weapon skill and spell rumble comparison",
+ "owner_bead": "kuluu-next-6fme",
+ "identity": {
+  "host": "Mac mini (JonathaMini8044.lan), load average 14 to 22 during the run",
+  "server": "ephemeral local slot 0 (xi-local), baseline database, zone 103 Valkurm Dunes, synmob fixture (pool 1438, model 408), no shared-server writes",
+  "reference": "xi-on-anything pin 4cb22de, game 30261102_0, baseline profile, patched xi-ref-vpad (virtual-gamepad.patch, FFXI_RUMBLELOG), --controller-trial-seed, padmode000 1,1,0,0,0,1 (on) and 1,0,0,0,0,1 (off), virtual pad attached on one owning connection",
+  "kuluu": "target/debug/kuluu sha256 2a13d95b19b0cf80 (main ed9ccbd2), minimal-ui profile for the on runs, key-drive {query:rumble} with a synthetic pad connected per scenario",
+  "characters": "Surveythrr (reference, charid 13) and Surveythrn (Kuluu, charid 14), both cloned level 99; BLM for Stone, MNK bare-handed for Combo; GM changejob and addspell only on the ephemeral database (released with the server)"
+ },
+ "method": "Same scenario per client: !synmob beside the caster, Stone (spell 159) on it as BLM99, then Combo (weapon skill 1) as MNK99 with TP 1000, reading the reference rumble log (monotonic ns, pad, low, high motor values) and the Kuluu rumble ring. Caveat: camera distance to the effect origin was not pinned beyond the default chase camera, and the mob stood 3 to 4 yalms away on both sides.",
+ "observations": [
+  {
+   "id": "reference-on-spell",
+   "result": "Stone: 25 nonzero motor values over 2.47 s at a 100 ms cadence, both motors equal, peak 14372 of 65535 (0.22), shape rises 13748 to 14372 then falls to 6248, a second swell to 13748, then 1560 and 0.",
+   "status": "observed"
+  },
+  {
+   "id": "reference-on-weapon-skill",
+   "result": "Combo (bare hands, mob 3 yalms): 9 nonzero values over 1.03 s, at t 0.0 s 40000, 0.1 s 5000, 0.31 s 40000, 0.41 s 10000, 0.62 to 0.83 s 40000 three times, 0.93 s 29372, 1.03 s 14684. Peak 40000 of 65535 (0.61), the 256 level cap.",
+   "status": "observed"
+  },
+  {
+   "id": "kuluu-on-spell",
+   "result": "Stone: 24 Add requests over 0.98 s, one per rendered frame (about 30 to 50 ms), strong equal to weak, 0.519 falling to 0.518, duration 100 ms each, rumble_count 50; the ring ended after one second although the source life is 2.5 s.",
+   "status": "observed"
+  },
+  {
+   "id": "kuluu-on-weapon-skill",
+   "result": "Combo: 21 Add requests over 1.12 s, per frame, duration 100 ms, peak 0.606 (39700 of 65535). Three bursts at 0.0 to 0.13 s (0.55, 0.61, 0.46, 0.11), 0.32 to 0.42 s (0.41, 0.61, 0.61, 0.24) and 0.63 s with four values at 0.61 then a linear fall to 0.02 at 1.12 s.",
+   "status": "observed"
+  },
+  {
+   "id": "reference-off",
+   "result": "With padmode field 2 = 0 the rumble log file was never created through a !synmob, a Combo weapon skill that dealt 40 damage and a Stone cast that defeated the mob (the on launch logged a zero line every 100 ms from login). Zero XInputSetState calls.",
+   "status": "observed"
+  },
+  {
+   "id": "kuluu-off",
+   "result": "No user-reachable off. graphics.json with vibration false and preset Custom was rewritten to vibration true at launch: kuluu/src/graphics_store.rs parse_graphics_settings lists each knob and omits vibration, so the saved value is never read, and no Config row edits it. A Combo run with the file set off still returned 38 Add requests (peak 0.563) in the rumble ring. Before the weapon-skill burst, that run held a 0.9 s decaying pulse at 0.31 whose source (melee hit, critical hit or Combo readying) was not separated; the earlier melee row stays matched until a paired trial isolates it.",
+   "status": "observed"
+  }
+ ],
+ "rows": [
+  {
+   "scenario": "controller vibration weapon skill rumble (Combo)",
+   "status": "matched",
+   "reason": "Peak (40000 against 39700 of 65535), duration (1.03 s against 1.12 s) and the burst-then-decay shape agree. The request cadence differs (reference every 5 ticks, Kuluu every frame) and stays on kuluu-next-6fme.1.",
+   "bead": null,
+   "scored_on_scorecard": false
+  },
+  {
+   "scenario": "controller vibration spell rumble (Stone)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-6fme.1",
+   "reason": "Reference peaks at 0.22 and lasts 2.47 s with a varying envelope; Kuluu holds a flat 0.52 for 1.0 s. Strength and duration differ beyond tolerance, consistent with the open channel-gain, distance and cap-order differences.",
+   "scored_on_scorecard": false
+  },
+  {
+   "scenario": "force feedback off stops controller vibration",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-6fme.2",
+   "reason": "Reference stops every host rumble call; Kuluu has no reachable off and ignores a saved vibration false.",
+   "scored_on_scorecard": false
+  }
+ ],
+ "note": "Second pairing of the same gap, run in parallel with survey-131d-w330 (docs/controller-vibration-paired-observations-survey-131d-w330-20261207.json), which scored the rows on the scorecard. This file adds a Combo weapon skill leg: both clients saturate the 40000 cap so peak, duration and burst shape agree, which does not contradict w330's Fast Blade difference (Kuluu 1.5 to 3 times higher below the cap). No scorecard rows were added from this run; the Stone and off findings repeat w330's and kuluu-next-6fme.2 holds the off-setting fix. The 6fme.3 Bead named below was closed as a duplicate of 6fme.2."
+}
