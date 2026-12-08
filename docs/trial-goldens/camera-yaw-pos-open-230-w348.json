@@ -1,0 +1,14 @@
+{
+ "name": "camera-yaw-pos-open-230-w348",
+ "specs": [
+  "camera.chase_yaw"
+ ],
+ "loose": false,
+ "tol": 0.05,
+ "note": "Reference camera after !pos 11 1.7 -30.5 230 from zone 7 (pre-move yaw 1.0 rad, heading 0): reset behind the player, look 0.0 rad. Expected Kuluu chase_yaw derived from motion-log eye/look; hand-written from observation survey-131d-w348.",
+ "recorded_at": 1796715243,
+ "ref": {
+  "camera.chase_yaw": -1.5708
+ },
+ "ref_missing": []
+}

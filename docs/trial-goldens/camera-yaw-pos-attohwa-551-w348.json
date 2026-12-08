@@ -1,0 +1,14 @@
+{
+ "name": "camera-yaw-pos-attohwa-551-w348",
+ "specs": [
+  "camera.chase_yaw"
+ ],
+ "loose": false,
+ "tol": 0.05,
+ "note": "Reference camera after !pos -551 -4 -7.5 7 (pre-move yaw 1.0 rad, heading 0): eye 3.0 yalms east, look 3.1414 rad (front of the player), pitch +0.458. Kuluu sits behind (-1.5708). survey-131d-w348, reproduced 4 times.",
+ "recorded_at": 1796715243,
+ "ref": {
+  "camera.chase_yaw": 1.571
+ },
+ "ref_missing": []
+}

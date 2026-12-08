@@ -133,6 +133,48 @@
    "reason": "Paired in Mhaura with GM dynamic NPCs at eye h 0.5 to 2.7 (eye 16,10 on both). Reference: Fenrir (look 792, +0x85C non-zero) reads 0.0 at h 1.0, 0.134 at 2.0, 0.884 at 2.3, 1.0 at 2.5; Titan (794) reads 0.02 at 0.76 and 0.37 at 0.9; look 404 (+0x85C zero) reads 1.0 at h 1.0 and 0.5 at 0.35. Kuluu reads 1.0 for every Fenrir and Titan (no large rule) and 0.5 for the 404 control. The reference ramp is 0.4 wide with near 1.946 (Fenrir) and 0.752 (Titan), not the static 2.096 and 0.56, so the dwfc.5.31 radius source needs these values.",
    "reason_class": "needs-fix",
    "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera yaw at initial login: behind the player's heading",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.50",
+   "evidence": "survey-131d-w348, 2026-12-08, reference pin 4cb22de baseline, Kuluu main a4fae8ed8 build, local server slot 2; Both characters placed at zone 230 (11, 1.7, -30.5) rot 64: reference look 1.5708 rad equals heading; Kuluu chase_yaw -3.1416 maps to 1.5708.",
+   "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera yaw after !pos to another zone at an open spot: previous yaw is not kept",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.50",
+   "evidence": "survey-131d-w348, 2026-12-08, reference pin 4cb22de baseline, Kuluu main a4fae8ed8 build, local server slot 2; Pre-move yaw 1.0 rad, !pos 11 1.7 -30.5 230 from zone 7: reference look 0.0 with heading 0 and pitch -0.001; Kuluu reset to the same yaw. Golden docs/trial-goldens/camera-yaw-pos-open-230-w348.json.",
+   "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera yaw after !pos within the same zone at an open spot",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.50",
+   "evidence": "survey-131d-w348, 2026-12-08, reference pin 4cb22de baseline, Kuluu main a4fae8ed8 build, local server slot 2; Zone 7, pre-move yaw 1.0 rad, !pos -545 -4 -7.5 7: both reset to look 0.0 (behind heading 0).",
+   "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera yaw after a walked zone line (Southern San d'Oria east line to East Ronfaure)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.50",
+   "evidence": "survey-131d-w348, 2026-12-08, reference pin 4cb22de baseline, Kuluu main a4fae8ed8 build, local server slot 2; Pre-move yaw 0.3 rad; reference arrives with heading 0.7609 and look 0.7615 (behind); Kuluu chase_yaw maps to 0.7608. Golden docs/trial-goldens/camera-yaw-zoneline-230-101-w348.json.",
+   "identity": "november"
+  },
+  {
+   "family": "camera",
+   "scenario": "Camera yaw after !pos -551 -4 -7.5 7 (Attohwa Chasm, near a wall): reference camera sits in front of the player",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.31.12",
+   "evidence": "survey-131d-w348, 2026-12-08, reference pin 4cb22de baseline, Kuluu main a4fae8ed8 build, local server slot 2; Reference eye 3.0 yalms east of the player, look 3.1414 rad, pitch +0.458, reproduced 4 times from pre-move yaw 0 and 1.0, cross-zone and same-zone. Kuluu stays behind (look 0.0). The reference does not keep its previous yaw; the flip is position driven. Golden docs/trial-goldens/camera-yaw-pos-attohwa-551-w348.json.",
+   "reason": "Reference flips the reset camera to the open side when the behind eye is blocked; Kuluu always resets behind.",
+   "reason_class": "needs-fix",
+   "identity": "november"
   }
  ]
 }

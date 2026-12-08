@@ -1,0 +1,14 @@
+{
+ "name": "camera-yaw-zoneline-230-101-w348",
+ "specs": [
+  "camera.chase_yaw"
+ ],
+ "loose": false,
+ "tol": 0.05,
+ "note": "Reference camera after walking the Southern San d'Oria east line to East Ronfaure (pre-move yaw 0.3 rad): reset behind arrival heading 0.7609, look 0.7615 rad. survey-131d-w348.",
+ "recorded_at": 1796715243,
+ "ref": {
+  "camera.chase_yaw": -2.3323
+ },
+ "ref_missing": []
+}
