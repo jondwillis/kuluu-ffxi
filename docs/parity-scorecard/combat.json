@@ -14,8 +14,8 @@
    "scenario": "Engage out of range, then auto-attack in range",
    "status": "matched",
    "bead": null,
-   "evidence": "kuluu-next-27cp notes and comments, 2026-11-11",
-   "identity": "october"
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w450-20261208.json (survey-131d-w450, ref 4cb22de1, Kuluu 40ea89e5f691)",
+   "identity": "november"
   },
   {
    "family": "combat",
@@ -248,10 +248,10 @@
    "scenario": "Too-far-away line text",
    "status": "different",
    "bead": "kuluu-next-ynvc",
-   "evidence": "Survey trials ref-n1 and nat-o1, 2026-11-11 (kuluu-next-f6s0.19 comments)",
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w450-20261208.json (survey-131d-w450)",
    "reason_class": "needs-fix",
-   "reason": "Reference prints 'The Wild Rabbit is too far away.'; Kuluu prints 'Tunnel Worm is too far away.' without the article.",
-   "identity": "october"
+   "reason": "Reference prints 'The Forest Hare is too far away.' (mode 122); Kuluu prints 'Forest Hare is too far away.' without the article and outside chat_log.",
+   "identity": "november"
   },
   {
    "family": "combat",

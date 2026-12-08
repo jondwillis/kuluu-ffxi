@@ -32,10 +32,10 @@
    "scenario": "Chat log rows drawn after a sequence of refused commands",
    "status": "different",
    "bead": "kuluu-next-cgwc",
-   "evidence": "docs/epic-command-retrial-20261112.json",
+   "evidence": "docs/combat-world-nov-retrial-survey-131d-w450-20261208.json (survey-131d-w450)",
    "reason_class": "needs-fix",
-   "reason": "In one October sequence of eight typed refusals roughly 2.5 seconds apart, with two Escape presses between commands, the reference showed only the latest two lines; Kuluu kept six in a taller log. Visible rows and retained history remain separate.",
-   "identity": "october"
+   "reason": "After eight refused commands the reference log box shows only the latest line; Kuluu shows a ten-row box that keeps the earlier lines. Visible rows and retained history remain separate.",
+   "identity": "november"
   },
   {
    "family": "chat",

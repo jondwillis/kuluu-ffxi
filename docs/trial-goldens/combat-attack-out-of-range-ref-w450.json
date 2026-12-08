@@ -1,0 +1,14 @@
+{
+ "name": "combat-attack-out-of-range-ref-w450",
+ "specs": [
+  "chat[mode=122].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796766817,
+ "ref": {
+  "chat[mode=122].text": "The Forest Hare is out of range.1"
+ },
+ "ref_missing": []
+}
