@@ -1366,21 +1366,19 @@
    "family": "transport",
    "identity": "november",
    "scenario": "transport: ship rest heading when docked at Port Windurst (arrival side)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
-   "evidence": "docs/transport-rides-aboard-survey-8d0c-w24-20261208.json",
-   "reason": "Reference yaw 2.35619, Kuluu 2.5317 at the same position, 10.1 degrees. Larger than the Mhaura and Jeuno rest offsets (4.5 to 7.5 degrees) that scored matched by pixel check. No matched-camera frame was taken here.",
-   "reason_class": "undecided"
+   "evidence": "docs/transport-ferry-and-rest-checks-survey-8d0c-w28-20261208.json; captures build/survey-8d0c-w28/cap wd_kuluu.png, we_ref.png",
+   "reason": "Matched-camera frames at Port Windurst 2026-12-08: the gangway sill and hull line are parallel to the pier end edge in both clients (reference slope about -2.4 degrees against the edge at -2.9; Kuluu both horizontal), so the 10.1 degree hook yaw difference (2.35619 against 2.5317) does not show in the drawn hull. Reference camera was open loop. Within the 0.9 tolerance."
   },
   {
    "family": "transport",
    "identity": "november",
    "scenario": "transport: cabin crew NPC height in the Kazham cabin 226",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.30.1",
-   "evidence": "docs/transport-rides-aboard-survey-8d0c-w24-20261208.json",
-   "reason": "Oslam z -6.481 reference vs -7.46 Kuluu (0.98 yalm lower). Joosef z 4.53 in both. Not checked in a frame.",
-   "reason_class": "undecided"
+   "evidence": "docs/transport-ferry-and-rest-checks-survey-8d0c-w28-20261208.json; captures build/survey-8d0c-w28/cap k226a to k226f",
+   "reason": "Oslam height -6.481 reference against -7.46 Kuluu, both 7.5 to 8.5 yalms below the cabin floor (players at 1.063). Matched-camera frames toward his bearing and a walk through his x and y show no NPC in either client, only floor, so the 0.98 yalm difference is not on screen. Scored matched as not observable in play; no route to the lower deck was found."
   }
  ]
 }
