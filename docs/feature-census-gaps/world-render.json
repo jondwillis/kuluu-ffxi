@@ -4024,14 +4024,34 @@
    "owner_bead": "kuluu-next-f6s0.72.17",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "state": "scored 2026-12-08 (survey-131d-w370); sky appearance and restore unpaired, residual gap kuluu-next-f6s0.72.23",
    "basis": "Rows cover event-opcode weather overrides (0x77, 0x78, 0xAE sub 0), not a server weather packet that arrives mid-event.",
    "reachability": "Reachable now: !cs event on a local LSB slot and a GM weather command during a page.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "world-render: Interaction pair: server weather change mid-event keeps the event running, logs the change and shows the weather chip after event end"
+   ],
    "related_rows": [
     "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard"
    ],
-   "evidence": "docs/census/interaction-pairs.md",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w370-20261208.json",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Interaction pair residual: server-pushed weather change mid-event, sky appearance and restore in a daylight outdoor zone",
+   "owner_bead": "kuluu-next-f6s0.72.23",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: 2026-12-08 (survey-131d-w370) residual of the parent gap; not yet trialled.",
+   "basis": "Event outcome, log line and chip timing are paired; the sky was not visible at night in a walled garden.",
+   "reachability": "Reachable now: local LSB slot in a daylight outdoor zone with !setweather mid-event.",
+   "scorecard_rows": [],
+   "related_rows": [],
+   "residual_of": "world-render: Interaction pair: server-pushed weather change while a playable event runs (sky timing and restore at event end)",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w370-20261208.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"

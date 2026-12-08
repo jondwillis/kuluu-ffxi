@@ -8260,6 +8260,15 @@
    "needs": [
     "kuluu-next-w7r7.55"
    ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Interaction pair: server weather change mid-event keeps the event running, logs the change and shows the weather chip after event end",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.72.17",
+   "evidence": "Local slot 2 (synthetic provider, not LSB-produced behaviour), MacBookPro.lan, ref 4cb22de1 baseline game 30261102_0, Kuluu baseline profile, survey-131d-w370 2026-12-08; one run per side, timings indicative. docs/interaction-pairs-paired-observations-survey-131d-w370-20261208.json block weather; golden docs/trial-goldens/w370-weather-mid-event-ref.json.",
+   "identity": "november",
+   "reason": "Both clients print 'Set weather to BLIZZARDS.' during the event, keep the dialogue page and choice, hide the clock and weather chip until the event ends, then show the chip. Kuluu adds the text 'Blizzards' beside the icon, inside the tolerance. Sky appearance was not visible at night and is the residual."
   }
  ]
 }

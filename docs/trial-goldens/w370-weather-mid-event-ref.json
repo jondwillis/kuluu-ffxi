@@ -1,0 +1,14 @@
+{
+ "name": "w370-weather-mid-event-ref",
+ "specs": [
+  "menu"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796727580,
+ "ref": {
+  "menu": "rem4li2"
+ },
+ "ref_missing": []
+}

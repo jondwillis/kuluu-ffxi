@@ -1,0 +1,18 @@
+{
+ "name": "w370-ko-during-event-ref",
+ "specs": [
+  "menu",
+  "player.hp",
+  "player.status"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "player.status 0 observed at step 11 of the same run (during the event, after setHP(0))",
+ "recorded_at": 1796727509,
+ "ref": {
+  "menu": "rem4li2",
+  "player.hp": 0,
+  "player.status": 0
+ },
+ "ref_missing": []
+}

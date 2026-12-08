@@ -373,12 +373,32 @@
    "owner_bead": "kuluu-next-f6s0.72.17",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: 2026-12-08 (survey-131d-w367) filed from the interaction-pairs discovery audit; not yet trialled.",
+   "state": "scored 2026-12-08 (survey-131d-w370); synthesis branch unpaired, residual gap kuluu-next-f6s0.72.22",
    "basis": "Party invite rows cover the prompt with the world idle and a pending invite at K.O.; none run an event or synthesis first.",
    "reachability": "Reachable now: second actor on the local LSB server sends the invite while the first runs !cs or a synthesis.",
+   "scorecard_rows": [
+    "party: Interaction pair: party invite arriving during a playable event shows a log line and party flag with no prompt window"
+   ],
+   "related_rows": [],
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w370-20261208.json",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb"
+   }
+  },
+  {
+   "family": "party",
+   "scenario": "Interaction pair residual: party invite prompt arriving during a synthesis (prompt timing and input focus)",
+   "owner_bead": "kuluu-next-f6s0.72.22",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open: 2026-12-08 (survey-131d-w370) residual of the parent gap; not yet trialled.",
+   "basis": "The event branch is paired; the synthesis branch was not run.",
+   "reachability": "Reachable now: local LSB slot, GM crafting skill and crystals, partner sends /pcmd add during the synthesis.",
    "scorecard_rows": [],
    "related_rows": [],
-   "evidence": "docs/census/interaction-pairs.md",
+   "residual_of": "party: Interaction pair: party invite prompt arriving during a playable event or a synthesis (prompt timing and input focus)",
+   "evidence": "docs/interaction-pairs-paired-observations-survey-131d-w370-20261208.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
