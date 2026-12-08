@@ -44,9 +44,9 @@
    "scenario": "Map > Wide Scan list and dots",
    "status": "different",
    "bead": "kuluu-next-8nzq.1",
-   "evidence": "ref-sh85/nat-sh85 pairs/rs-c.png, 2026-11-14 re-score; town list matched, field list differs",
+   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json",
    "reason_class": "needs-fix",
-   "reason": "In the West Ronfaure fixture the reference lists the sampled creatures without level text and omits Planar Rift. Kuluu puts Planar Rift first and adds level suffixes. The general field admission rule still needs a reply trace.",
+   "reason": "Re-trial 2026-12-08 (survey-8d0c-w71, pin 4cb22de, Kuluu f4e85855, West Ronfaure sv5 17/18, WHM/RDM 99). Still differs: reference lists only creatures (Wild Rabbit, Tunnel Worm, Ding Bats) without level text; Kuluu lists NPCs (Gachemage, Adalefont, Colmaie, Laillera) first and adds (Lv1) suffixes. Map crop also zoomed differently. Dots drawn on both.",
    "identity": "november"
   },
   {
@@ -119,9 +119,9 @@
    "scenario": "Equipment: items the job cannot equip shown dim",
    "status": "different",
    "bead": "kuluu-next-sh9s",
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
+   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json",
    "reason_class": "needs-fix",
-   "reason": "Reference dims items the job cannot equip: Chakram (level 28, jobs without BLM) in the Equipment item list and Cure V and Cure VI in the Magic list. Kuluu draws every row white. Kuluu also drops apostrophes in item names (Judges Bow for Judge's Bow).",
+   "reason": "Re-trial 2026-12-08 (survey-8d0c-w71): still differs. Reference draws Chakram dim in the Main item list; Kuluu draws every row white. Kuluu reads Judges Bow and Willow Fishing Rod where reference reads Judge's Bow and Willow Fish. Rod.",
    "identity": "november"
   },
   {
@@ -175,9 +175,9 @@
    "scenario": "Macros: book list stays drawn beside Options",
    "status": "different",
    "bead": "kuluu-next-w53c",
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
+   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json",
    "reason_class": "needs-fix",
-   "reason": "Reference keeps the book list drawn beside the book Options box; Kuluu replaces the list with the Options box.",
+   "reason": "Re-trial 2026-12-08 (survey-8d0c-w71): still differs. Edit Macro > Book01 Enter: reference keeps the Book01..Book20 list drawn right of the Options box (Confirm, Change Name, Copy, Paste, Delete); Kuluu replaces the list with the Options box. Layout Bead kuluu-next-ucg3.21 is open.",
    "identity": "november"
   },
   {
@@ -212,10 +212,10 @@
    "scenario": "Magic: spell refused inside the Mog House",
    "status": "different",
    "bead": "kuluu-next-8hwe",
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w446-20261208.json",
+   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "In the Mog House the reference refuses Cure with 'You cannot use that command here.' in the chat log and stays in the spell list. Kuluu opens target selection ('Select target of spell.'). Re-observed November pin, both characters moghouse=charid zone 230."
+   "reason": "Re-trial 2026-12-08 (survey-8d0c-w71, moghouse=charid zone 230): still differs. Reference Cure Enter logs 'You cannot use that command here.' and stays in the list; Kuluu opens target selection ('Select target of spell.'). Golden menus-l2-retrial-w71-mh-spell. Kuluu MP Cost box read 0 for Cure at MP 9999 where reference read 8."
   },
   {
    "family": "menus-level-2",
@@ -240,10 +240,10 @@
    "scenario": "Region Info > Besieged map and status panel",
    "status": "different",
    "bead": "kuluu-next-zdd.23.13",
-   "evidence": "docs/menu-family-november-reobserve-survey-131d-w439-20261208.json",
+   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Kuluu now opens the titled Besieged page. Markers and status values remain unqualified or absent; the retained menu-route reference is October and needs a current same-route comparison."
+   "reason": "Re-trial 2026-12-08 (survey-8d0c-w71) on the same pin and route: still differs. Reference shows the Aht Urhgan map with West Aht Urhgan and Empire of Aht Urhgan markers and a left Orders panel (Defend Al Zahbi; Mamool Ja Savages, Troll Mercenaries, Undead Swarm Lv 1 Defending). Kuluu shows a different crop, no markers and an empty Orders and Battle Status panel at the right edge."
   },
   {
    "family": "menus-level-2",
@@ -397,9 +397,9 @@
    "scenario": "Abilities > Job Abil. Asylum row icon",
    "status": "different",
    "bead": "kuluu-next-98ra",
-   "evidence": "Survey trials ref-sh15 and nat-sh15, 2026-11-12, November build (kuluu-next-98ra)",
+   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json",
    "reason_class": "needs-fix",
-   "reason": "Reference draws the Asylum row icon; Kuluu does not. The shared Options hint and Manual button presentation belong to kuluu-next-5wwh.",
+   "reason": "Re-trial 2026-12-08 (survey-8d0c-w71, WHM 99): still differs. Reference draws an icon on the Asylum row; Kuluu draws none. Other WHM rows match.",
    "identity": "november"
   },
   {
@@ -494,10 +494,10 @@
    "scenario": "Abilities > Mount list with an owned mount and summoning it",
    "status": "missing",
    "bead": "kuluu-next-zdd.29.28",
-   "evidence": "artifacts/parity-survey-61fc/g6/notes.md",
+   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference after !addallmounts: Commands > Abilities lists Job Traits, Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command; Mount lists Chocobo, Raptor, Tiger, Crab, Red Crab, Bomb, Sheep, Morbol, Crawler, Fenrir, Beetle, Moogle with Option Sort Manual; Enter on Chocobo mounts (r5/mt2.png, mt3.png). Kuluu has the Abilities row dim, so no Mount list or summon from the menu (n2/mn2.png); remote mounted rider drawn correctly."
+   "reason": "Re-trial 2026-12-08 (survey-8d0c-w71, after !addallmounts): still differs. Kuluu now enables the Mount row, but Enter opens no list and no refusal. Reference opens Chocobo to Moogle with Option Sort Manual; in San d'Oria it refuses with 'That action cannot be used in this area.', in West Ronfaure it mounts a chocobo."
   },
   {
    "family": "menus-level-2",
@@ -698,10 +698,10 @@
    "scenario": "Equipment > Main > Storage Options (layout mnstorag): help line for Mog Wardrobe 2 to 8",
    "status": "different",
    "bead": "kuluu-next-6uyy",
-   "evidence": "docs/feature-census-layout-witnesses-t6.json and build/survey-131d-w442/f/mn-help-all.png (local). Rows and order match (Inventory, Mog Wardrobe, Mog Wardrobe 2 to 8; help for the first two rows matches).",
+   "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference help reads 'Display equipment in your second Mog Wardrobe.' through 'eighth Mog Wardrobe.'. Kuluu reads 'Display equipment in your Mog Wardrobe 2.' through 'Mog Wardrobe 8.'."
+   "reason": "Re-trial 2026-12-08 (survey-8d0c-w71): still differs. Rows match. Kuluu help reads 'Mog Wardrobe 2' and 'Mog Wardrobe 8'; reference reads 'second' and 'eighth Mog Wardrobe.'"
   }
  ]
 }

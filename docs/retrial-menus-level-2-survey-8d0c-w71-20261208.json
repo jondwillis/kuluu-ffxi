@@ -1,0 +1,29 @@
+{
+ "actor": "survey-8d0c-w71",
+ "date": "2026-12-08",
+ "family": "menus-level-2",
+ "identity": {
+  "reference_pin": "4cb22de",
+  "game": "30261102_0",
+  "kuluu_commit": "f4e85855",
+  "server": "xi-trial shared",
+  "fixture": "sv5 pair Surveyfivr (17, reference) and Surveyfivn (18, Kuluu), WHM 99 / RDM 49, Southern San d'Oria then West Ronfaure (!zone 100), then Mog House (zone 230, moghouse=charid). Baseline minimal-ui, Kuluu fps cap 15. !addallmounts on both."
+ },
+ "matched": [],
+ "still_different": [
+  {"scenario": "Map > Wide Scan list and dots", "bead": "kuluu-next-8nzq.1", "what": "Reference lists creatures only, no level text; Kuluu lists four NPCs first and adds (Lv1)."},
+  {"scenario": "Equipment: items the job cannot equip shown dim", "bead": "kuluu-next-sh9s", "what": "Reference dims Chakram; Kuluu does not. Apostrophe and long-name differences remain."},
+  {"scenario": "Macros: book list stays drawn beside Options", "bead": "kuluu-next-w53c", "what": "Kuluu replaces the list with the Options box; layout Bead kuluu-next-ucg3.21 owns it."},
+  {"scenario": "Magic: spell refused inside the Mog House", "bead": "kuluu-next-8hwe", "what": "Reference refuses with 'You cannot use that command here.'; Kuluu opens target selection."},
+  {"scenario": "Region Info > Besieged map and status panel", "bead": "kuluu-next-zdd.23.13", "what": "Different map crop, no markers, empty Orders panel at the right edge in Kuluu."},
+  {"scenario": "Abilities > Job Abil. Asylum row icon", "bead": "kuluu-next-98ra", "what": "Asylum row has no icon in Kuluu."},
+  {"scenario": "Abilities > Mount list with an owned mount and summoning it", "bead": "kuluu-next-zdd.29.28", "what": "Mount row enabled but Enter opens no list in Kuluu; reference lists mounts and mounts a chocobo outdoors."},
+  {"scenario": "Equipment > Main > Storage Options (layout mnstorag): help line for Mog Wardrobe 2 to 8", "bead": "kuluu-next-6uyy", "what": "Cardinal 'Mog Wardrobe N' help text instead of 'second' to 'eighth Mog Wardrobe.'"}
+ ],
+ "goldens": [
+  "docs/trial-goldens/menus-l2-retrial-w71-widescan.json (menu_stack depth: ref 4, Kuluu 2)",
+  "docs/trial-goldens/menus-l2-retrial-w71-mh-spell.json (chat line and menu open state differ)"
+ ],
+ "cleanup": "Both clients ended by /shutdown and confirmed exited; no accounts_sessions rows. chars 17 and 18 position, moghouse and keyitems restored from build/survey-8d0c-w71 (local), verified by SELECT.",
+ "notes": "Other differences seen and not scored: Kuluu Map > Markers crops the West Ronfaure map at a larger zoom than the reference; Kuluu Magic MP Cost read 0 for Cure (reference 8); Kuluu Equipment item list shows 9 rows ahead of Hume Tunic. Frames are in build/survey-8d0c-w71/f (not committed)."
+}

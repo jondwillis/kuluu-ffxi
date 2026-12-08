@@ -78,11 +78,11 @@
   {
    "family": "status",
    "scenario": "Status > Unity submenu and points box",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-0a68",
-   "evidence": "docs/target-status-paired-observations-20261120.json",
+   "evidence": "2026-12-08 survey-8d0c-w69 pair sv7ref1114/sv7nat1114, reference pin 4cb22de baseline, game 30261102_0, Kuluu target/debug/kuluu Minimum 30 FPS, xi-trial; artifacts untracked at build/survey-8d0c-w69/shots (docs/static-alias-reaudit-b2b-survey-8d0c-w69-20261208.json)",
    "reason_class": "needs-fix",
-   "reason": "Unity opens a three-row submenu and a Unity Points box in the reference. Kuluu stays on the highlighted Unity row.",
+   "reason": "Re-trial 2026-12-08: Unity now opens the same three-row submenu (Unity Info, Ranking Info, Unity Lists). The reference also draws a Unity Points box (0/99999) at lower right and keeps the status sidebar at left; Kuluu draws neither.",
    "identity": "november"
   },
   {

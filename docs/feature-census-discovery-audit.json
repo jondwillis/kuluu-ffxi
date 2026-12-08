@@ -12226,10 +12226,10 @@
      "feature_group": "loot",
      "caller": "opened by 10140460",
      "reaudit": {
-      "worker": "survey-8d0c-w64",
+      "worker": "survey-8d0c-w69",
       "date": "2026-12-08",
-      "result": "unreachable",
-      "note": "Two-member party formed (ref /pcmd add via slash_line, Kuluu /join), then !exec player:addTreasure(4096) from each side raised no treasure pool on either client (no window, no chat line). Route: kill a mob in the party, or retry the GM award while both stand in a field zone Row/Bead: combat: Treasure pool lot and pass in a party. Doc docs/static-alias-reaudit-b2-survey-8d0c-w64-20261208.json."
+      "result": "pass",
+      "note": "Two-member party pool (!exec player:addTreasure; the Tunnel Worm kill dropped nothing): Treasure row in the target menu opens the Treasure Pool window with the same item rows, 10 slots, detail card, Option box and roll column in both."
      }
     },
     {
@@ -12252,10 +12252,10 @@
      "feature_group": "loot",
      "caller": "referenced by 10140740",
      "reaudit": {
-      "worker": "survey-8d0c-w64",
+      "worker": "survey-8d0c-w69",
       "date": "2026-12-08",
-      "result": "unreachable",
-      "note": "Two-member party formed (ref /pcmd add via slash_line, Kuluu /join), then !exec player:addTreasure(4096) from each side raised no treasure pool on either client (no window, no chat line). Route: kill a mob in the party, or retry the GM award while both stand in a field zone Row/Bead: combat: Treasure pool lot and pass in a party. Doc docs/static-alias-reaudit-b2-survey-8d0c-w64-20261208.json."
+      "result": "pass",
+      "note": "Enter on a pool row opens the Cast Lot / Pass popup at the row with the same help; Cast Lot with full bags prints 'You cannot cast lots. Your inventory is full.' in both."
      }
     },
     {
@@ -16632,7 +16632,14 @@
       "caller"
      ],
      "feature_group": "vendor",
-     "caller": "referenced by 101eede0; entry: packet 0x086 handler 101eede0"
+     "caller": "referenced by 101eede0; entry: packet 0x086 handler 101eede0",
+     "reaudit": {
+      "worker": "survey-8d0c-w69",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Teerth (Goldsmiths' Guild, Bastok Markets) Buy/Sell then Shop list: same rows, order, Current Gil and item card; reference adds the guild rank column and dims rank-locked rows, Kuluu has neither. Reproduces vendor row 'Guild shop Buy list: rank column and rank-locked row dimming'.",
+      "bead": "kuluu-next-sir4"
+     }
     },
     {
      "id": "layout.spoolmsg",
@@ -17267,7 +17274,14 @@
       "caller"
      ],
      "feature_group": "comment",
-     "caller": "opened by 1020edd0; entry: scsibori window handler (vtable 0x1033ca00 slot 6, 1020e570); same call or class graph as witnessed comment via 1020ee00"
+     "caller": "opened by 1020edd0; entry: scsibori window handler (vtable 0x1033ca00 slot 6, 1020e570); same call or class graph as witnessed comment via 1020ee00",
+     "reaudit": {
+      "worker": "survey-8d0c-w69",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Search > Edit Comment: the Search list matches; Enter opens the genre list in the reference (EXP Party, Battle Content, Missions & Quests, Item, Linkshell, Looking for Friends, Others) and nothing in Kuluu. Reproduces the recorded missing row.",
+      "bead": "kuluu-next-zdd.62"
+     }
     },
     {
      "id": "layout.keylayou",
@@ -17351,7 +17365,14 @@
       "caller"
      ],
      "feature_group": "titles",
-     "caller": "opened by 101ecc30, 102021f0; entry: flistmai window handler (vtable 0x1033ae78 slot 6, 101ed250)"
+     "caller": "opened by 101ecc30, 102021f0; entry: flistmai window handler (vtable 0x1033ae78 slot 6, 101ed250)",
+     "reaudit": {
+      "worker": "survey-8d0c-w69",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Moozo-Koozo is in Southern San d'Oria (230), not Windurst. After !addtitle 5 the dialogue pages, fee query and 'Which title do you return to?' rows match in text and order; reference draws the query lower-left above the log, Kuluu a centred panel. Reproduces the event-choice placement row.",
+      "bead": "kuluu-next-2okx"
+     }
     },
     {
      "id": "layout.aucammo",
@@ -18168,7 +18189,14 @@
       "caller"
      ],
      "feature_group": "pup",
-     "caller": "opened by 10208c80; entry: pupequip window handler (vtable 0x10337688 slot 6, 10141b50)"
+     "caller": "opened by 10208c80; entry: pupequip window handler (vtable 0x10337688 slot 6, 10141b50)",
+     "reaudit": {
+      "worker": "survey-8d0c-w69",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "PUP75 via !changejob: Equipment > Master/Automaton then the automaton attachment screen matches in layout; the reference list has an Element header and a (Remove All) row that Kuluu omits. Reproduces 'Puppetmaster: Equipment > Automaton attachment screen'.",
+      "bead": "kuluu-next-zdd.103"
+     }
     },
     {
      "id": "layout.pupinven",
@@ -18636,7 +18664,14 @@
       "caller"
      ],
      "feature_group": "levelsync",
-     "caller": "referenced by 10205e90, 10205f00, 10206060; entry: prty5/prty5us/prty5fr/prty5de window handler (vtable 0x1033bff0 slot 68, 10205e90)"
+     "caller": "referenced by 10205e90, 10205f00, 10206060; entry: prty5/prty5us/prty5fr/prty5de window handler (vtable 0x1033bff0 slot 68, 10205e90)",
+     "reaudit": {
+      "worker": "survey-8d0c-w69",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "Party leader menu rows match (12). Level Sync opens the member picker in the reference ('Please select the player to whom you would like to synchronize your level.'); Kuluu Enter does nothing. Reproduces the recorded missing row.",
+      "bead": "kuluu-next-f6s0.26.1"
+     }
     },
     {
      "id": "layout.actionm1",
@@ -19637,7 +19672,14 @@
       "caller"
      ],
      "feature_group": "synth",
-     "caller": "opened by 101e3f70; same call or class graph as witnessed cmbmenu via 101e4440 class@1033a3e0:101171b0 class@103350f0:10141800"
+     "caller": "opened by 101e3f70; same call or class graph as witnessed cmbmenu via 101e4440 class@1033a3e0:101171b0 class@103350f0:10141800",
+     "reaudit": {
+      "worker": "survey-8d0c-w69",
+      "date": "2026-12-08",
+      "result": "fail",
+      "note": "Synthesis > History matches in layout (4x2 grid, OK/Cancel, list, item box, Options box). With an empty history the reference dims Favorite and Unfavorite; Kuluu shows them enabled. New row recorded.",
+      "bead": "kuluu-next-f6s0.85.1"
+     }
     },
     {
      "id": "layout.cmbmenu",
@@ -20368,10 +20410,10 @@
      "feature_group": "loot",
      "caller": "opened by 10140560",
      "reaudit": {
-      "worker": "survey-8d0c-w64",
+      "worker": "survey-8d0c-w69",
       "date": "2026-12-08",
-      "result": "unreachable",
-      "note": "Two-member party formed (ref /pcmd add via slash_line, Kuluu /join), then !exec player:addTreasure(4096) from each side raised no treasure pool on either client (no window, no chat line). Route: kill a mob in the party, or retry the GM award while both stand in a field zone Row/Bead: combat: Treasure pool lot and pass in a party. Doc docs/static-alias-reaudit-b2-survey-8d0c-w64-20261208.json."
+      "result": "pass",
+      "note": "Target menu rows (Chat, Magic, Abilities, Trust, Items, Trade, Treasure, Check) and the Treasure entry match in both."
      }
     },
     {
@@ -21017,7 +21059,14 @@
       "caller"
      ],
      "feature_group": "searchres",
-     "caller": "opened by 1020d860; entry: scoption window handler (vtable 0x1033ca90 slot 23, 1020d860); same call or class graph as witnessed scresult via 1020d620"
+     "caller": "opened by 1020d860; entry: scoption window handler (vtable 0x1033ca90 slot 23, 1020d860); same call or class graph as witnessed scresult via 1020d620",
+     "reaudit": {
+      "worker": "survey-8d0c-w69",
+      "date": "2026-12-08",
+      "result": "repro",
+      "note": "/sea all then selecting results: Search Results window matches; the reference opens Options (Tell, Request, Cancel Request; Send Message and Invite dim on self) and Kuluu opens nothing on any row. Reproduces the recorded missing rows.",
+      "bead": "kuluu-next-zdd.7.3"
+     }
     },
     {
      "id": "layout.masterle",
