@@ -17,10 +17,102 @@
  },
  "measurements_px_1280x720": {
   "method": "scripts-free local luminance-ridge blob in build/survey-131d-w401/meas2.py, box x500-800 y0-200, threshold 7-9",
-  "n8a": {"ref": [{"cent": [654.5, 72.7]}, {"cent": [652.3, 72.9]}, {"cent": [652.6, 88.0]}], "kuluu": [{"cent": [652.7, 37.0]}, {"cent": [651.5, 47.6]}, {"cent": [647.8, 58.7]}]},
+  "n8a": {
+   "ref": [
+    {
+     "cent": [
+      654.5,
+      72.7
+     ]
+    },
+    {
+     "cent": [
+      652.3,
+      72.9
+     ]
+    },
+    {
+     "cent": [
+      652.6,
+      88.0
+     ]
+    }
+   ],
+   "kuluu": [
+    {
+     "cent": [
+      652.7,
+      37.0
+     ]
+    },
+    {
+     "cent": [
+      651.5,
+      47.6
+     ]
+    },
+    {
+     "cent": [
+      647.8,
+      58.7
+     ]
+    }
+   ]
+  },
   "n8b": {
-   "ref": [{"cent": [653.3, 65.5], "h": 49, "w": 33}, {"cent": [652.5, 72.8], "h": 49, "w": 32}, {"cent": [652.0, 83.3], "h": 48, "w": 33}],
-   "kuluu": [{"cent": [661.2, 27.2], "h": 43, "w": 35, "note": "top of disc cut by the frame edge"}, {"cent": [660.3, 37.2], "h": 43, "w": 36}, {"cent": [659.5, 40.2], "h": 53, "w": 38}]
+   "ref": [
+    {
+     "cent": [
+      653.3,
+      65.5
+     ],
+     "h": 49,
+     "w": 33
+    },
+    {
+     "cent": [
+      652.5,
+      72.8
+     ],
+     "h": 49,
+     "w": 32
+    },
+    {
+     "cent": [
+      652.0,
+      83.3
+     ],
+     "h": 48,
+     "w": 33
+    }
+   ],
+   "kuluu": [
+    {
+     "cent": [
+      661.2,
+      27.2
+     ],
+     "h": 43,
+     "w": 35,
+     "note": "top of disc cut by the frame edge"
+    },
+    {
+     "cent": [
+      660.3,
+      37.2
+     ],
+     "h": 43,
+     "w": 36
+    },
+    {
+     "cent": [
+      659.5,
+      40.2
+     ],
+     "h": 53,
+     "w": 38
+    }
+   ]
   }
  },
  "findings": {
@@ -30,5 +122,138 @@
   "prior_row": "The 2026-12-02 row that matched at (639.7,25.2) and (639.5,24.6) used different camera pitches (Arrow-up hold). At equal pitch the 03:00 moon does not coincide."
  },
  "golden": "docs/trial-goldens/moon-n8-0300-equal-pitch-w421.json (reference zone and stand state only; pixel positions are above)",
- "frames": "build/survey-131d-w421/n8a, n8b f0..f2_{ref,kuluu}.png (scratch, not in Git)"
+ "frames": "build/survey-131d-w421/n8a, n8b f0..f2_{ref,kuluu}.png (scratch, not in Git)",
+ "w428_readback": {
+  "actor": "survey-131d-w428",
+  "date": "2026-12-08",
+  "bead": "kuluu-next-r9ef",
+  "label": "local LSB lock server slot 0, !addtime and !setweather 1 GM commands; not retail server behaviour",
+  "pins": {
+   "reference": "4cb22de1 baseline, game 30261102_0, FFXI_MOTIONLOG closed-loop camera",
+   "kuluu": "target/debug/kuluu --menu-profile baseline --graphics-profile saved"
+  },
+  "setup": "Selbina dock (!pos 46 1.04 -47.5 248 after a 249 hop), west, equal pitch 0.3128 (reference achieved 0.31276, Kuluu -0.31333), N=8, step script build/survey-131d-w428/step.py; one reference_readback.py --moon sample per captured frame. Runs n8d (03:00) and n8e (03:20) at 1280x720.",
+  "reference_readback": {
+   "n8d_0300": [
+    {
+     "clock": "02:56",
+     "elevation_deg": 45.868,
+     "screen_px": [
+      633.38,
+      59.54
+     ],
+     "measured_disc_cent": [
+      638.4,
+      57.9
+     ]
+    },
+    {
+     "clock": "02:59",
+     "elevation_deg": 45.185,
+     "screen_px": [
+      633.35,
+      68.14
+     ],
+     "measured_disc_cent": [
+      637.7,
+      66.1
+     ]
+    },
+    {
+     "clock": "03:02",
+     "elevation_deg": 44.456,
+     "screen_px": [
+      633.3,
+      77.21
+     ],
+     "measured_disc_cent": [
+      637.1,
+      77.1
+     ]
+    }
+   ],
+   "n8e_0320": [
+    {
+     "clock": "03:16",
+     "elevation_deg": 40.943,
+     "screen_px": [
+      633.11,
+      119.34
+     ],
+     "measured_disc_cent": [
+      638.3,
+      118.6
+     ]
+    },
+    {
+     "clock": "03:19",
+     "elevation_deg": 40.197,
+     "screen_px": [
+      633.07,
+      127.99
+     ],
+     "measured_disc_cent": [
+      638.1,
+      125.8
+     ]
+    },
+    {
+     "clock": "03:22",
+     "elevation_deg": 39.46,
+     "screen_px": [
+      633.03,
+      136.46
+     ],
+     "measured_disc_cent": [
+      637.6,
+      134.4
+     ]
+    }
+   ],
+   "focal_px": 566.25,
+   "azimuth_deg": 180.0,
+   "direction_error_deg": 0.0
+  },
+  "kuluu_measured_disc_cent_px": {
+   "n8d_0300": [
+    [
+     659.6,
+     20.9
+    ],
+    [
+     660.2,
+     27.2
+    ],
+    [
+     658.3,
+     30.8
+    ]
+   ],
+   "n8e_0320": [
+    [
+     644.8,
+     77.9
+    ],
+    [
+     653.8,
+     84.5
+    ],
+    [
+     644.3,
+     97.3
+    ]
+   ],
+   "note": "n8d discs are clipped by the frame top, so centroids sit low by a few px"
+  },
+  "findings": {
+   "direction_and_clock": "Reference moon elevation follows 90 - 15 x hour (45.2 deg at 02:59, 40.2 deg at 03:19) at both clocks; stored and predicted direction agree (error 0). Kuluu follows the same rule (predicted y with f 657: 21 at 02:59, 81 at 03:16; measured 27 and 78). Direction and clock do not explain the mismatch.",
+   "focal": "The live reference focal is 566.25 px at 1280x720 (readback). y = 360 - 566.25 x tan(elevation - 17.92 deg) gives 68 at 02:59 and 119 at 03:16, matching the readback. Kuluu's chase camera focal (about 657 px) puts the moon 40 px higher at 03:16 (78 vs 119) and about 40 px higher at 02:59 (27 vs 66). Focal explains the mismatch at both clocks, with the same sign.",
+   "art_offset": "None. Readback screen_px matches the measured disc centroid within 2 px in 6 of 6 frames (horizontal centroid 5 px right of screen_px from the lit-side shape). The generator DAT offset is zero.",
+   "size": "Reference disc 51 to 54 px wide, Kuluu 39 to 56 px (clipped at 03:00). Not separated from the focal effect.",
+   "w401_sign": "w401 saw the reference 32 to 40 px higher at 03:22 with focal 768.7 (a different saved zoom) and unequal pitch. The focal is saved-zoom state (ray3), not a constant, so each pair must read it.",
+   "horizontal": "Kuluu centroid x 644 to 660 against reference 638: Kuluu yaw 1.5708 vs reference -3.1275 (0.013 rad, about 9 px at f 657); remaining offset not isolated."
+  },
+  "next": "The reference focal is the saved third-person zoom (config slot 0x49 restored at camera reset, kuluu-next-ray3); this character reads 566.25 px, w401's run 768.7. Re-pair with equal zoom: read the reference focal_px, then set Kuluu's ViewFov to the same value (needs the ray3 zoom persistence or a harness camera focal). With equal focal and pitch the moon should agree within the 15 px acceptance. r9ef acceptance is not yet met.",
+  "frames": "build/survey-131d-w428/n8d, n8e f0..f2_{ref,kuluu}.png (scratch, not in Git)"
+ }
 }

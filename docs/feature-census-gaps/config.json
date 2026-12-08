@@ -2502,13 +2502,33 @@
    "existing_row": null,
    "residual_of": "config: Config > Misc. 3: Target Expressions ON/OFF on the area spell cursor: actors inside the radius pulse",
    "reachability": "Client-local; WHM 99 with Banishga <stnpc> and Curaga near a group with one actor beyond the radius.",
-   "state": "open: survey-131d-w427 2026-12-08 local slot 0, West Ronfaure, WHM99 pair: reference refused Banishga/Diaga <stnpc> against every stationary hostile tried (pinned race-look Synmob, pinned crab-model Synmob via synpin, unpinned aggressive crab-model Synmob adjacent): pinned = \"You cannot perform that action on the selected sub-target\" (also for Dia <t> and Curaga <stpc> while it stayed targeted), unpinned = no cursor, no ring, no message in 3 frames. Kuluu opens input_mode sub_target on the hostile (no ring, known row; with the pinned mob it said \"Unable to see any qualified targets\"). Still unpaired: hostile cursor ring, actor beyond radius, numeric radius and colour. Next: get the reference to accept a hostile sub-target (a natural LSB-spawned mob in a zone with spawn rows, e.g. zone 271/76, instead of dynamic synmob entities) and a time/weather hold.",
-   "evidence": "docs/area-cursor-target-expressions-paired-observations-20261208.json not_observed; build/survey-131d-w422/f (not committed)",
+   "state": "\"scored\"",
+   "evidence": "\"docs/area-cursor-hostile-stnpc-paired-observations-20261208.json (survey-131d-w428 2026-12-08): reference accepts Banishga <stnpc> on natural spawn-row mobs (West Ronfaure) and draws the disc and ring ON and OFF; Kuluu none. Pulse of monsters inside and beyond the radius and numeric radius are in the residual gap.\"",
    "triage": {
     "fixture_group": "solo-gm-targeting",
     "provider": "client-local",
     "reachable_on_xi_trial": "yes: any group of mobs or party members",
     "staging": "Target Expressions ON, then OFF; select an area spell, hold the area cursor over a group with one actor beyond the radius; same camera in both clients."
+   },
+   "scorecard_rows": "[\"config: Area spell cursor on a hostile sub-target (Banishga <stnpc>) draws the blue ground disc and ring in both Target Expressions states\",\"config: Area spell cursor <stnpc> opens on the same first sub-target\"]"
+  },
+  {
+   "family": "config",
+   "owner_bead": "kuluu-next-vxne.23.2",
+   "priority": 3,
+   "confidence": "exists",
+   "existing_row": null,
+   "reachability": "Client-local; WHM 99 with Banishga <stnpc> and Curaga near a group with one actor beyond the radius.",
+   "scenario": "Config > Misc. 3: Target Expressions ON on the hostile area cursor: monsters inside and beyond the radius pulse, and numeric ring radius",
+   "basis": "Residual of the hostile area-cursor gap after survey-131d-w428 paired the ring and acceptance on natural mobs (2026-12-08); pulse of monsters and the radius in yalms were not measured.",
+   "residual_of": "config: Config > Misc. 3: Target Expressions ON on the area spell cursor: actor beyond the radius, hostile area cursor, and ring radius and colour",
+   "state": "open: reference accepts /ma \"Banishga\" <stnpc> on natural West Ronfaure mobs (go there with !exec m=GetMobByID(17186892) player:setPos(m:getXPos()+8,m:getYPos(),m:getZPos(),0); Forest Hare, Carrion Worm and Orcish Fodder stand at about x -463 z 188). The ring lapses about 6 s after the cast and slash_line takes about 3.9 s per side, so cast one side at a time or use a faster cast route to keep more frames. Measure red mean on the monster crop inside the disc and on one beyond about 10 yalms; read the ring radius from two actor distances at the ring edge.",
+   "evidence": "docs/area-cursor-hostile-stnpc-paired-observations-20261208.json not_observed",
+   "triage": {
+    "fixture_group": "solo-gm-targeting",
+    "provider": "client-local",
+    "reachable_on_xi_trial": "yes: natural mobs in West Ronfaure",
+    "staging": "Target Expressions ON then OFF; Banishga <stnpc> with one monster inside and one beyond the radius; same camera in both clients."
    }
   }
  ]

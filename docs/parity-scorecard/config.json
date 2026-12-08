@@ -3280,6 +3280,26 @@
    "evidence": "docs/area-cursor-target-expressions-paired-observations-20261208.json (survey-131d-w415, pin 4cb22de, game 30261102_0 baseline, local server slot 0, 2026-12-08)",
    "scenario": "Area spell cursor draws a blue ground ring at the spell radius around the sub-target (Curaga <stpc>)",
    "reason": "Reference draws the ring in both Target Expressions states. Kuluu draws no ring."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.23.2",
+   "reason_class": "needs-fix",
+   "status": "different",
+   "evidence": "docs/area-cursor-hostile-stnpc-paired-observations-20261208.json (survey-131d-w428, pin 4cb22de, game 30261102_0 baseline, local server slot 0, 2026-12-08)",
+   "scenario": "Area spell cursor on a hostile sub-target (Banishga <stnpc>) draws the blue ground disc and ring in both Target Expressions states",
+   "reason": "Reference draws a translucent blue disc and a ring (line RGB about 82, 85, 205) around the sub-target, ON and OFF. Kuluu opens sub_target but draws nothing."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "bead": "kuluu-next-vxne.23.3",
+   "reason_class": "needs-fix",
+   "status": "different",
+   "evidence": "docs/area-cursor-hostile-stnpc-paired-observations-20261208.json (survey-131d-w428, pin 4cb22de, game 30261102_0 baseline, local server slot 0, 2026-12-08)",
+   "scenario": "Area spell cursor <stnpc> opens on the same first sub-target",
+   "reason": "With a Forest Hare 0.8 yalms away and a Carrion Worm 11.7 away the reference opens on the Carrion Worm and Kuluu on the Forest Hare (3 of 4 runs differ)."
   }
  ]
 }
