@@ -3382,6 +3382,16 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference shows the egg or chick on a straw bed inside a dim stable; Kuluu draws the same models with no straw bed, nearly black surroundings and a lower, closer camera."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor flag opcode 0x7C sub 0 sets and sub 1 restores the +0x128 bit 0x20000 on the target NPC: Cacaroon, zone 50 event 3036",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.16",
+   "evidence": "docs/event-actor-flags-survey-8d0c-w95-20261208.json (paired 2026-12-08, reference 4cb22de1 baseline, Kuluu 368491b0)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference slot 236 changes its flag words during the event (+0x120 0x40400200 to 0x40400380, +0x128 0xa0020001 to 0xa0000001, +0x12C 0x20000000 to 0x20000100) and restores all three at event end. Kuluu actors[index=236] reads 0x120 and 0x12c as 0 throughout and has no +0x128 word: the event VM does not apply the flag opcodes."
   }
  ]
 }
