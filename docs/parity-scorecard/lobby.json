@@ -674,14 +674,14 @@
    "identity": "november"
   },
   {
-     "family": "lobby",
-     "scenario": "Ancestry Moogle race rows swap the preview model and show a Previous Race ghost",
-     "status": "different",
-     "bead": "kuluu-next-f6s0.32.7.5",
-     "evidence": "docs/ancestry-moogle-scene-camera-impl-anc-cam-20261208.json (impl-anc-cam 2026-12-08, local ephemeral lock-server slot 0, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu branch impl-anc-cam-f6s0.32.7.5 on d01fc4afa plus 7ce6dbae, merged to main)",
-     "reason_class": "needs-fix",
-     "reason": "Paired live: Hume male, Elvaan male, Mithra, Galka and Tarutaru framings match the reference, so the model swap is in frame. The Previous Race ghost still differs: no Previous Race label, Display old translucently ghost not visible in Kuluu (kuluu-next-f6s0.32.7.6). No paired capture after the ghost fix is in the repo.",
-     "identity": "november"
+   "family": "lobby",
+   "scenario": "Ancestry Moogle race rows swap the preview model and show a Previous Race ghost",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.5",
+   "evidence": "docs/ancestry-moogle-scene-camera-impl-anc-cam-20261208.json (impl-anc-cam 2026-12-08, local ephemeral lock-server slot 0, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu branch impl-anc-cam-f6s0.32.7.5 on d01fc4afa plus 7ce6dbae, merged to main)",
+   "reason_class": "needs-fix",
+   "reason": "Paired live: Hume male, Elvaan male, Mithra, Galka and Tarutaru framings match the reference, so the model swap is in frame. The Previous Race ghost still differs: no Previous Race label, Display old translucently ghost not visible in Kuluu (kuluu-next-f6s0.32.7.6). No paired capture after the ghost fix is in the repo.",
+   "identity": "november"
   },
   {
    "family": "lobby",
@@ -694,24 +694,24 @@
    "identity": "november"
   },
   {
-     "family": "lobby",
-     "scenario": "Ancestry Moogle size rows rescale the preview model",
-     "status": "matched",
-     "bead": "kuluu-next-f6s0.32.7.5",
-     "evidence": "docs/ancestry-moogle-scene-camera-impl-anc-cam-20261208.json (impl-anc-cam 2026-12-08, local ephemeral lock-server slot 0, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu branch impl-anc-cam-f6s0.32.7.5 on d01fc4afa plus 7ce6dbae, merged to main)",
-     "reason_class": "needs-fix",
-     "reason": "Paired live: Small keeps the camera fixed and rescales the model on both; the player is in frame at the reference framing (kuluu-next-f6s0.32.7.5).",
-     "identity": "november"
+   "family": "lobby",
+   "scenario": "Ancestry Moogle size rows rescale the preview model",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.7.5",
+   "evidence": "docs/ancestry-moogle-scene-camera-impl-anc-cam-20261208.json (impl-anc-cam 2026-12-08, local ephemeral lock-server slot 0, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu branch impl-anc-cam-f6s0.32.7.5 on d01fc4afa plus 7ce6dbae, merged to main)",
+   "reason_class": "needs-fix",
+   "reason": "Paired live: Small keeps the camera fixed and rescales the model on both; the player is in frame at the reference framing (kuluu-next-f6s0.32.7.5).",
+   "identity": "november"
   },
   {
-     "family": "lobby",
-     "scenario": "Ancestry Moogle camera row (hint 12234) offsets a free camera and toggles back",
-     "status": "matched",
-     "bead": "kuluu-next-f6s0.32.7.5",
-     "evidence": "docs/ancestry-moogle-scene-camera-impl-anc-cam-20261208.json (impl-anc-cam 2026-12-08, local ephemeral lock-server slot 0, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu branch impl-anc-cam-f6s0.32.7.5 on d01fc4afa plus 7ce6dbae, merged to main)",
-     "reason_class": "needs-fix",
-     "reason": "Paired live: camera row on gives Kuluu eye (4.0, 2.2, 0) like the reference final eye and the Galka figure matches; off returns the Galka framing on both. The reference jumps then eases up and darkens on the way back; Kuluu snaps (undecided, kuluu-next-f6s0.32.7.5).",
-     "identity": "november"
+   "family": "lobby",
+   "scenario": "Ancestry Moogle camera row (hint 12234) offsets a free camera and toggles back",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.7.5",
+   "evidence": "docs/ancestry-moogle-scene-camera-impl-anc-cam-20261208.json (impl-anc-cam 2026-12-08, local ephemeral lock-server slot 0, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu branch impl-anc-cam-f6s0.32.7.5 on d01fc4afa plus 7ce6dbae, merged to main)",
+   "reason_class": "needs-fix",
+   "reason": "Paired live: camera row on gives Kuluu eye (4.0, 2.2, 0) like the reference final eye and the Galka figure matches; off returns the Galka framing on both. The reference jumps then eases up and darkens on the way back; Kuluu snaps (undecided, kuluu-next-f6s0.32.7.5).",
+   "identity": "november"
   },
   {
    "family": "lobby",
