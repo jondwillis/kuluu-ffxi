@@ -1,0 +1,21 @@
+{
+ "beads": ["kuluu-next-w7r7.38"],
+ "actor": "survey-131d-w519",
+ "recorded": "2026-12-09",
+ "label": "synthetic provider (local slot 1; not LSB-produced behaviour)",
+ "status": "fixture failed; no paired comparison run; no scorecard row changed",
+ "identity": {
+  "kuluu": "target/debug/kuluu built from main at cc0af4579 (contains 3216f5fa3), baseline menu profile, 60 fps cap",
+  "reference": "pinned baseline via scripts/run-reference.py, port 54519",
+  "accounts": "xsjwref1102 Shadecheck / xsjwnat1102 Shadenative (local slot copies)"
+ },
+ "staged": "synmob seeded for zone 270 model 2824 and zone 266 model 2805. Both characters placed with setPos(-833.4,15.8,480.8,64,102) in La Theine; Akbaba 17195021 spawned with !spawnmob.",
+ "failure": [
+  "Akbaba roams about 2.5 yalms per second in both clients and ignores setMobMod NO_MOVE 1 until m:clearPath() runs after setPos. Server print confirmed it then held at (-833.4,476.9).",
+  "After the hold, the reference entity list shows Akbaba at the held spot but the reference frame draws no bird. The Kuluu snapshot entity list has no Akbaba and the Kuluu frame draws none. Each setPos made Kuluu log an actor dispatch for 17195021, so the entity is created and then absent from the list.",
+  "m:setSpeed and m:updateClientPosition do not exist in the server Lua. The w178 staging steps (build/survey-131d-w178) were not preserved, so the exact sequence that kept the bird drawn is unknown."
+ ],
+ "not_run": "Akbaba setHP 0 dense capture; Cirdas 270 model 2824; Marjami 266 model 2805. No frames are evidence.",
+ "next": "Re-stage with a mob that does not roam, or restore the w178 order: spawn, wait for the draw, setStatus(0), NO_MOVE, clearPath, then kill from within the first 8 s. Check the bird is drawn in both frames before the burst.",
+ "cleanup": "Clients ended with /shutdown (PIDs 48066 and 48021 confirmed exited). Local slot 1, leases, ports and host reservation released."
+}
