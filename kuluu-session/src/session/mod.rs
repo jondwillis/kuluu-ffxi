@@ -9435,7 +9435,7 @@ fn queue_event_actor_load(
     let Some(own) = self_act_index else {
         return Some(trigger);
     };
-    let mut load = EventActorLoad::new(trigger, participants, std::time::Instant::now());
+    let load = EventActorLoad::new(trigger, participants, std::time::Instant::now());
     if load.all_present(own, |index| entity_present(kind_cache, index)) {
         return Some(load.trigger);
     }
