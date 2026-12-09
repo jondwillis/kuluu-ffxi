@@ -3620,12 +3620,12 @@
   {
    "family": "npc",
    "identity": "november",
-   "evidence": "docs/event-op2f-end-retrial-survey-8d0c-w117-20261209.json (paired 2026-12-09, survey-8d0c-w117, local slot 0 on JonathaMini8044.lan, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu main ae611246 release build, baseline menu profile)",
+   "evidence": "docs/event-head-look-retrial-survey-8d0c-w120-20261209.json (paired 2026-12-09, survey-8d0c-w120, local slot 0 on JonathaMini8044.lan, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu main 1a4c7736 release build, baseline menu profile)",
    "scenario": "Event actor head look: the talk speaker head turns toward the listener during dialogue: zone 102 event 205, Carbuncle index 644",
    "status": "different",
-   "bead": "kuluu-next-f6s0.67.45",
-   "reason_class": "needs-fix",
-   "reason": "Paired frames at talk start (same fixed camera, build/survey-8d0c-w117/shots/talk_ref.png and talk_kuluu.png): the reference head sits turned and lowered relative to the body, Kuluu draws the head aligned with the body. Kuluu draws no head turn (static survey w119). No pre-talk baseline frame was taken, so the size of the turn is not measured."
+   "bead": "kuluu-next-qy6f",
+   "reason_class": "undecided",
+   "reason": "Re-trial survey-8d0c-w120 on main 1a4c7736: settled talk-start frames match within tolerance (both heads face the camera and listener, slightly lowered). Still different: the reference head yaws about 20 degrees early in talk and Kuluu was not captured at that phase, and head return after release is not observed because the actor leaves the frame at event end. Pre-talk baseline has no posed actor in view. Follow-up kuluu-next-qy6f."
   },
   {
    "family": "npc",

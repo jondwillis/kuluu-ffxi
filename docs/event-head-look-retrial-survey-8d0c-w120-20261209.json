@@ -1,0 +1,14 @@
+{
+ "id": "event-head-look-retrial-survey-8d0c-w120-20261209",
+ "author": "survey-8d0c-w120",
+ "date": "2026-12-09",
+ "fixture": "Local synthetic slot 0 (JonathaMini8044.lan), accounts xsjwref1102 (Shadecheck, reference) and xsjwnat1102 (Shadenative, Kuluu). Reference reference/xi-on-anything pin 4cb22de1, game 30261102_0. Kuluu release build of main 1a4c7736 (contains merge 434f1854, kuluu-next-f6s0.67.45), baseline menu profile. GM !zone then !cs on both; pair_drive capture plus actors[index=N].words.0x148 read after each capture.",
+ "results": {
+  "zone102_cs205_idx644": "Talk start +0x148 6 on both. Settled talk frames (b10, b14 crops, same event camera): both heads face the camera and listener, slightly lowered, ears and snout aligned within tolerance. An earlier ref frame (b6) shows the reference head yawed about 20 degrees toward the listener while Kuluu was not captured at that phase (Kuluu reached talk start about one capture earlier). Frames a8 and a10 of the first run show the reference head pitched lower than Kuluu. Pre-talk baseline: the actor enters the event camera at talk start, so no pre-talk frame has it posed in view. Release: after event end (+0x148 0 on both) the actor is not in frame on either side (r1, r3), so head return is not observed.",
+  "zone87_cs164_idx465": "Not a talk-start case in this run: +0x148 stayed 0 on both sides for 16 captures and 6 Enter taps. The reference Engelhart head turns toward the listener in the settled frames (about 30 degrees), Kuluu about 10 to 15 degrees, but this is the default face target, not the talk-start branch. Not scored."
+ },
+ "score": "npc head look row stays different, reason_class undecided, follow-up kuluu-next-qy6f (release return, ramp, a fixture that keeps the actor in view).",
+ "golden": "None added. +0x148 and +0x12C talk state goldens exist from w117; no state path reads head yaw or pitch.",
+ "scratch": "build/survey-8d0c-w120/shots (a*, b*, c*, r* frame pairs)",
+ "cleanup": "Kuluu exited by /shutdown, reference pid 85949 stopped with reference_stop.py."
+}
