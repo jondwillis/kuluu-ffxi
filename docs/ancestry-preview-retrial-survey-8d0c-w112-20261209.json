@@ -1,0 +1,21 @@
+{
+ "actor": "survey-8d0c-w112",
+ "date": "2026-12-09",
+ "beads": ["kuluu-next-f6s0.32.7.5", "kuluu-next-f6s0.32.7.6", "kuluu-next-f6s0.32.7.7", "kuluu-next-f6s0.32.7.10", "kuluu-next-f6s0.32.7.11"],
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "reference": "reference/xi-on-anything build, pin 4cb22de1, game 30261102_0, baseline profile, control port 54300, character Surveyref (char 9), 1280x720",
+  "kuluu": "build/survey-8d0c-w105/target/release/kuluu sha256 2a8786124eb9098512fe81f9b5486138fc6efa4c183ef885a6350ef06a561ba0, built 2026-12-08 23:51: contains f6s0.32.7.5 to .7 fixes, not 44540c50 (marker colour). A main release build queued behind other cargo.py builds for 60 min and did not start, so this build was used. --menu-profile baseline, saved graphics profile, character Surveynat (char 10)",
+  "server": "local ephemeral lock server slot 0, --from trial, overlay ancestry-moogle-talk-479-480, selector synS 4, Port Bastok zone 236 at 52, 8.5, -223.5, Ancestry Moogle 17744239 index 367. Slot accounts carry an xs prefix: credentials came from `local 0 creds`, not the leased files.",
+  "fixture": "Chars 9 and 10 placed with `local 0 place`; no Yes at any confirm; the slot database is an ephemeral copy."
+ },
+ "scratch_frames": "build/survey-8d0c-w112/shots (private, not committed): t0, t1, m1 to m4, r0, r1, b0, b1, c0, c1, d0, g1 to g6, h0, f0, f1 as _ref and _kuluu PNG pairs; driver steps in build/survey-8d0c-w112/s1..s11.jsonl run with pair_drive.py script (capture steps)",
+ "steps": [
+  {"id": "entry and backdrop", "result": "matched", "detail": "Both open the Port Bastok chat lines, then the scene-744 meadow with cloud sky, mesas, daylight, and the Character Race Change Service Menu. Both draw a player ground shadow (m2, r1); the earlier Kuluu shadow gap (kuluu-next-f6s0.32.7.9) is not seen on this build."},
+  {"id": "race rows", "result": "matched", "detail": "Enter on Galka swaps the Tarutaru preview to the Galka model on both with the same framing and a Selected marker on Galka (r1). Marker colour: reference magenta, Kuluu white on this build, which predates 44540c50; w501 matched the colour on a build with the fix."},
+  {"id": "display settings", "result": "different", "detail": "Display translucently, Display old, Display old translucently, Display overlap, Display old to the side each change the scene on both (g1, g3, g5, g6; g2 and g4 read by cursor state only). Differences: the reference draws the green Previous Race nameplate beside the ghost and Kuluu does not; Kuluu draws the translucent edit fainter and fades its ground shadow, the reference keeps an opaque shadow. kuluu-next-f6s0.32.7.11."},
+  {"id": "face submenu close-in", "result": "different", "detail": "With Display old to the side active, Face type closes the camera in on the head in the reference (f1); Kuluu stays on the full body view. Face type 2 swapped the head only in the reference close-up. Hair submenu was not run. kuluu-next-f6s0.32.7.11."},
+  {"id": "face and hair Selected marker row", "result": "not re-scored", "detail": "This build lacks the marker colour fix; the w501 row stays matched. Hair list was not run."}
+ ],
+ "cleanup": "Kill by PID was denied by the permission classifier, so both clients (reference PID 30160, run-client wrapper 37221 and its Kuluu child) and slot 0 were left running with an event menu open; the leases pair svref1111 and svnat1111 and local-server were left to expire."
+}
