@@ -2524,8 +2524,8 @@ const ACTOR_MODEL_LOAD_CAP: usize = 128;
 
 /// Whether an actor's auto-run effects must stay off. The reference suspends a gated
 /// actor (see `kuluu_snapshot::Entity::visibility_gated`). A corpse whose despawn sequence
-/// has reached [`crate::corpse_fade::DespawnPhase::Gone`] draws nothing, so its effects
-/// stop with its body.
+/// no longer draws its body ([`crate::corpse_fade::DespawnPhase::draws_body`]) draws
+/// nothing, so its effects stop with its body.
 #[derive(bevy::ecs::system::SystemParam)]
 pub struct AutoRunSuspension<'w, 's> {
     q_parent: Query<'w, 's, &'static ChildOf>,
@@ -2543,7 +2543,7 @@ impl AutoRunSuspension<'_, '_> {
         if self
             .q_sequence
             .get(owner.parent())
-            .is_ok_and(|sequence| sequence.phase == crate::corpse_fade::DespawnPhase::Gone)
+            .is_ok_and(|sequence| !sequence.phase.draws_body())
         {
             return true;
         }
@@ -12673,6 +12673,8 @@ mod tests {
         assert_eq!(running(&app), 1, "the fading corpse keeps its effect");
         set_phase(&mut app, Some(DespawnPhase::Gone));
         assert_eq!(running(&app), 0, "the effect stops with the body");
+        set_phase(&mut app, Some(DespawnPhase::Disappeared));
+        assert_eq!(running(&app), 0, "a disappeared corpse starts nothing");
         assert!(app
             .world()
             .resource::<ParticleSimulator>()

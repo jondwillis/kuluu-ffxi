@@ -1,8 +1,8 @@
 //! Baseline despawn sequence of a mob corpse, from its death to the server despawn.
 //!
 //! [`BaselineCorpseFadePlugin`] is the single owner of this sequence. It publishes the phase
-//! as [`ActorDespawnSequence`] on the mob's wire entity, and other presentation reads that
-//! phase instead of running its own timer.
+//! as [`ActorDespawnSequence`] on the mob's wire entity. The body fade, the nameplate and the
+//! model-attached effects read that phase instead of running their own timers.
 //!
 //! Observed reference rule (pinned reference 4cb22de, game 30261102_0, baseline profile;
 //! the trial is recorded on Beads issue kuluu-next-ptu4.8):
@@ -14,40 +14,48 @@
 //! * [`DespawnPhase::Fade`]: it fades out by whole-actor alpha over about
 //!   [`CORPSE_FADE_SECS`]. Its colours do not change. Over a brown floor a fading red body
 //!   reads brown, as the bird trial on kuluu-next-w7r7.12 shows.
-//! * [`DespawnPhase::Gone`]: it stays invisible until the server despawn removes the entity,
-//!   about 1 to 2 s later.
-//! * The nameplate stays drawn through all three phases and goes with the despawn
-//!   (kuluu-next-ptu4.15). So the nameplate owner reads no phase.
+//! * [`DespawnPhase::Gone`]: it stays invisible until the server ends the entity, about 1 to
+//!   2 s later. The nameplate stays drawn through the hold, the fade and this phase
+//!   (kuluu-next-ptu4.15).
+//! * The server ends the entity in one of two ways. A despawn update removes the wire
+//!   entity, the sequence and every child, the nameplate included, at once. Or a General
+//!   update sets the dead mob's status to `DISAPPEAR` and no despawn follows. This is what
+//!   a dynamic mob receives about 18.5 to 20.5 s after its death. The reference then draws
+//!   neither the body nor the nameplate, but keeps the entity in its list
+//!   (kuluu-next-w7r7.18). Kuluu presents this as [`DespawnPhase::Disappeared`].
 //!
-//! No server packet arrives between the death and the despawn, so the sequence is a client
-//! timer. It starts when the death latch ([`DeadFromAction`]) appears on the render root of
-//! a mob. The latch is on the root, and a new look publication replaces the root, so the
-//! sequence keeps its time while the latch is briefly absent from a replacement root. A
-//! raise reports the entity alive again; the sequence and its fade then end, and the actor
-//! draws opaque again. A despawn or zone change removes the wire entity, the sequence and
-//! every child, the nameplate included, at once.
+//! No server packet arrives between the death and the end of the entity, so the hold and
+//! the fade are a client timer. The sequence starts when the death latch
+//! ([`DeadFromAction`]) appears on the render root of a mob, or when a dead mob reports
+//! `DISAPPEAR` first. The latch is on the root, and a new look publication replaces the
+//! root, so the sequence keeps its time while the latch is briefly absent from a
+//! replacement root. A raise reports the entity alive again; the sequence and its fade then
+//! end, and the actor draws opaque again.
 //!
 //! The fade itself is a [`WholeActorFadeKind::Departure`] fade, drawn by
 //! [`crate::actor_arrival::BaselineActorFadePlugin`]. Without that plugin, a corpse stays
-//! opaque until its despawn.
+//! opaque until the server ends it.
 //!
-//! Model-attached auto-run effects stop when the sequence reaches [`DespawnPhase::Gone`]
-//! (see `crate::particle_sim::AutoRunSuspension`). That point is inferred: an effect attached
+//! Model-attached auto-run effects stop when the body stops drawing (see
+//! `crate::particle_sim::AutoRunSuspension`). That point is inferred: an effect attached
 //! to an invisible body has nothing to draw on. Its reference timing is not observed.
 //!
 //! Unobserved branches: pets, player characters (they lie until a raise or a home point and
-//! are not faded here), corpses already dead when they come into view, and a despawn that
-//! arrives before the timer ends.
+//! are not faded here), corpses already dead when they come into view, a despawn or a
+//! `DISAPPEAR` that arrives during the hold or the fade (Kuluu then hides the body at once),
+//! and a `DISAPPEAR` on a living mob (left to the actor visibility owners). The status value
+//! of the late update is inferred from its timing and its effect; Kuluu logs it at the
+//! `corpse` debug target.
 
 use bevy::prelude::*;
-use kuluu_snapshot::EntityKind;
+use kuluu_snapshot::{status_type, EntityKind};
 
 pub use crate::actor_arrival::CORPSE_FADE_SECS;
 use crate::actor_arrival::{ActorArrivalSystems, WholeActorFade, WholeActorFadeKind};
 use crate::components::WorldEntity;
 use crate::ffxi_actor_render::FfxiRenderRoot;
 use crate::scheduler_runtime::DeadFromAction;
-use crate::snapshot::SceneState;
+use crate::entity_table::EntityTable;
 
 /// Seconds that a corpse lies opaque, from the death latch to the start of its fade.
 pub const CORPSE_HOLD_SECS: f32 = 15.5;
@@ -82,8 +90,12 @@ pub enum DespawnPhase {
     Hold,
     /// The corpse fades out by whole-actor alpha.
     Fade,
-    /// The corpse is invisible and waits for the server despawn.
+    /// The corpse is invisible and waits for the server to end the entity. Its nameplate
+    /// still draws.
     Gone,
+    /// The server set the dead mob's status to `DISAPPEAR`. Neither the body, its nameplate
+    /// nor its attached effects draw, but the entity stays until a despawn or zone change.
+    Disappeared,
 }
 
 impl DespawnPhase {
@@ -97,17 +109,41 @@ impl DespawnPhase {
             Self::Gone
         }
     }
+
+    /// Whether the body or its model-attached effects still draw.
+    pub fn draws_body(self) -> bool {
+        matches!(self, Self::Hold | Self::Fade)
+    }
+
+    /// Whether the overhead nameplate still draws.
+    pub fn draws_nameplate(self) -> bool {
+        self != Self::Disappeared
+    }
 }
 
-/// Whether the wire entity with `id` is dead on the current snapshot.
-fn snapshot_dead(state: Option<&SceneState>, id: u32) -> bool {
-    state.is_some_and(|state| {
-        state
-            .snapshot
-            .entities
-            .iter()
-            .any(|entity| entity.id == id && entity.hp_pct == Some(0))
-    })
+/// The death facts of the wire entity with `id` in the entity table.
+#[derive(Debug, Clone, Copy, Default)]
+struct WireDeath {
+    /// HP is 0.
+    dead: bool,
+    /// HP is 0 and the status is `DISAPPEAR`.
+    disappeared: bool,
+    status: u8,
+}
+
+fn wire_death(table: Option<&EntityTable>, id: u32) -> WireDeath {
+    table
+        .and_then(|table| table.get(id))
+        .map(|record| {
+            let entity = &record.entity;
+            let dead = entity.hp_pct == Some(0);
+            WireDeath {
+                dead,
+                disappeared: dead && entity.status == status_type::DISAPPEAR,
+                status: entity.status,
+            }
+        })
+        .unwrap_or_default()
 }
 
 /// A wire entity with its render root, despawn sequence and whole-actor fade.
@@ -121,7 +157,7 @@ type WireActor = (
 
 fn tick_despawn_sequence(
     time: Res<Time>,
-    state: Option<Res<SceneState>>,
+    table: Option<Res<EntityTable>>,
     mut commands: Commands,
     mut wires: Query<WireActor>,
     dead: Query<(), With<DeadFromAction>>,
@@ -132,20 +168,32 @@ fn tick_despawn_sequence(
         }
         let root = root.map(|root| root.0);
         let latched = root.is_some_and(|root| dead.contains(root));
+        let death = wire_death(table.as_deref(), world.id);
         let departure = fade.filter(|fade| fade.kind == WholeActorFadeKind::Departure);
         let Some(mut sequence) = sequence else {
-            if latched {
-                tracing::debug!(target: "corpse", wire = world.id, "despawn sequence starts");
+            if latched || death.disappeared {
+                let phase = if death.disappeared {
+                    DespawnPhase::Disappeared
+                } else {
+                    DespawnPhase::Hold
+                };
+                tracing::debug!(
+                    target: "corpse",
+                    wire = world.id,
+                    status = death.status,
+                    ?phase,
+                    "despawn sequence starts"
+                );
                 commands.entity(wire).insert(ActorDespawnSequence {
                     elapsed: 0.0,
-                    phase: DespawnPhase::Hold,
+                    phase,
                 });
             }
             continue;
         };
         // A replacement root has no latch until the next snapshot pass latches it again.
-        // The snapshot still reports the entity dead then, so the sequence keeps its time.
-        if !latched && !snapshot_dead(state.as_deref(), world.id) {
+        // The entity table still reports the entity dead then, so the sequence keeps its time.
+        if !latched && !death.dead {
             tracing::debug!(target: "corpse", wire = world.id, "despawn sequence ends: raise");
             let mut wire = commands.entity(wire);
             wire.remove::<ActorDespawnSequence>();
@@ -155,12 +203,19 @@ fn tick_despawn_sequence(
             continue;
         }
         sequence.elapsed += time.delta_secs();
-        let phase = DespawnPhase::at(sequence.elapsed);
+        // The server's `DISAPPEAR` ends the client timer, and nothing but a raise or the
+        // entity's removal undoes it.
+        let phase = if death.disappeared || sequence.phase == DespawnPhase::Disappeared {
+            DespawnPhase::Disappeared
+        } else {
+            DespawnPhase::at(sequence.elapsed)
+        };
         if phase != sequence.phase {
             tracing::debug!(
                 target: "corpse",
                 wire = world.id,
                 elapsed = sequence.elapsed,
+                status = death.status,
                 ?phase,
                 "despawn sequence phase"
             );
@@ -169,11 +224,21 @@ fn tick_despawn_sequence(
         let Some(root) = root else {
             continue;
         };
+        let ramp = sequence.elapsed - CORPSE_HOLD_SECS;
+        let fade_elapsed = match phase {
+            DespawnPhase::Hold => continue,
+            DespawnPhase::Fade | DespawnPhase::Gone => ramp,
+            DespawnPhase::Disappeared => ramp.max(CORPSE_FADE_SECS),
+        };
         // A new look publication replaces the fade and its root, so the fade is started
-        // again on the current root at the same point of its ramp.
-        if phase != DespawnPhase::Hold && departure.is_none_or(|fade| fade.actor_root != root) {
+        // again on the current root at the same point of its ramp. A `DISAPPEAR` during the
+        // hold or the fade moves the ramp to its end.
+        let current = departure.filter(|fade| fade.actor_root == root);
+        if current.is_none_or(|fade| {
+            phase == DespawnPhase::Disappeared && fade.elapsed < CORPSE_FADE_SECS
+        }) {
             commands.entity(wire).insert(WholeActorFade {
-                elapsed: sequence.elapsed - CORPSE_HOLD_SECS,
+                elapsed: fade_elapsed,
                 actor_root: root,
                 kind: WholeActorFadeKind::Departure,
             });
@@ -260,8 +325,13 @@ mod tests {
         app.world().get::<ActorDespawnSequence>(wire).copied()
     }
 
-    /// Puts the wire entity `id` on the snapshot as a dead mob.
+    /// Puts the wire entity `id` in the entity table as a dead mob.
     fn dead_on_snapshot(app: &mut App, id: u32) {
+        mob_in_table(app, id, Some(0), 0);
+    }
+
+    /// Puts the wire entity `id` in the entity table as a mob with `hp_pct` and `status`.
+    fn mob_in_table(app: &mut App, id: u32, hp_pct: Option<u8>, status: u8) {
         let entity = kuluu_snapshot::Entity {
             id,
             act_index: 1,
@@ -273,7 +343,7 @@ mod tests {
                 z: 0.0,
             },
             heading: 0,
-            hp_pct: Some(0),
+            hp_pct,
             bt_target_id: 0,
             face_target: 0,
             position_update: None,
@@ -284,20 +354,18 @@ mod tests {
             animation: 0,
             animationsub: 0,
             mount: None,
-            status: 0,
+            status,
             char_flags: Default::default(),
             monstrosity: false,
             name_vis: None,
         };
         app.world_mut()
-            .get_resource_or_init::<SceneState>()
-            .snapshot
-            .entities
-            .push(entity);
+            .get_resource_or_init::<EntityTable>()
+            .upsert(&entity);
     }
 
-    /// A synmob-style kill: the mob dies on the snapshot, and the server despawn removes it
-    /// after the corpse is gone. The model-attached effect is a child of the render root.
+    /// A normal mob's kill: the mob dies in the entity table, and the server despawn removes
+    /// it after the corpse is gone. The model-attached effect is a child of the render root.
     #[test]
     fn a_mob_death_runs_hold_fade_gone_and_the_despawn_ends_everything() {
         let mut app = app();
@@ -352,8 +420,95 @@ mod tests {
         }
     }
 
+    fn phase(app: &App, wire: Entity) -> Option<DespawnPhase> {
+        sequence(app, wire).map(|s| s.phase)
+    }
+
+    /// A dynamic mob's kill: no despawn follows, but about 19 s after the death the server
+    /// sets the dead mob's status to `DISAPPEAR`. The body, nameplate and effects stop
+    /// drawing; the wire entity and its children stay until a despawn or zone change.
+    #[test]
+    fn a_dead_mob_set_to_disappear_hides_everything_but_keeps_the_entity() {
+        let mut app = app();
+        let (wire, root, slot) = spawn_actor(&mut app, EntityKind::Mob);
+        let effect = app.world_mut().spawn(ChildOf(root)).id();
+        dead_on_snapshot(&mut app, 1);
+        app.world_mut()
+            .entity_mut(root)
+            .insert(DeadFromAction::default());
+        advance(&mut app, 17.5);
+        assert_eq!(phase(&app, wire), Some(DespawnPhase::Gone));
+        assert!(DespawnPhase::Gone.draws_nameplate());
+        assert!(!DespawnPhase::Gone.draws_body());
+
+        advance(&mut app, 1.5);
+        mob_in_table(&mut app, 1, Some(0), status_type::DISAPPEAR);
+        app.update();
+        assert_eq!(phase(&app, wire), Some(DespawnPhase::Disappeared));
+        assert!(!DespawnPhase::Disappeared.draws_nameplate());
+        assert!(!DespawnPhase::Disappeared.draws_body());
+        assert_eq!(gain(&mut app, slot), f32::MIN_POSITIVE);
+        for kept in [wire, root, effect] {
+            assert!(app.world().get_entity(kept).is_ok());
+        }
+
+        advance(&mut app, 10.0);
+        assert_eq!(phase(&app, wire), Some(DespawnPhase::Disappeared));
+
+        // A later spawn that reuses the id arrives alive; the raise clears the latch.
+        mob_in_table(&mut app, 1, Some(100), 0);
+        app.world_mut().entity_mut(root).remove::<DeadFromAction>();
+        app.update();
+        assert_eq!(sequence(&app, wire), None);
+        assert_eq!(fade(&app, wire), None);
+        assert_eq!(gain(&mut app, slot), 0.0, "the new spawn draws opaque");
+    }
+
+    /// The reference order of a `DISAPPEAR` before the corpse fade is not observed. Kuluu
+    /// hides the body at once instead of finishing the hold.
+    #[test]
+    fn a_disappear_during_the_hold_hides_the_body_at_once() {
+        let mut app = app();
+        let (wire, root, slot) = spawn_actor(&mut app, EntityKind::Mob);
+        dead_on_snapshot(&mut app, 1);
+        app.world_mut()
+            .entity_mut(root)
+            .insert(DeadFromAction::default());
+        advance(&mut app, 5.0);
+        assert_eq!(gain(&mut app, slot), 0.0);
+
+        mob_in_table(&mut app, 1, Some(0), status_type::DISAPPEAR);
+        advance(&mut app, 0.2);
+        assert_eq!(phase(&app, wire), Some(DespawnPhase::Disappeared));
+        assert_eq!(gain(&mut app, slot), f32::MIN_POSITIVE);
+        let fade = fade(&app, wire).expect("the body is held invisible");
+        assert!(fade.elapsed >= CORPSE_FADE_SECS);
+    }
+
+    /// A dead mob whose render root never latched the death still ends on `DISAPPEAR`.
+    #[test]
+    fn a_dead_mob_that_disappears_without_the_latch_starts_disappeared() {
+        let mut app = app();
+        let (wire, _, slot) = spawn_actor(&mut app, EntityKind::Mob);
+        mob_in_table(&mut app, 1, Some(0), status_type::DISAPPEAR);
+        advance(&mut app, 0.2);
+        assert_eq!(phase(&app, wire), Some(DespawnPhase::Disappeared));
+        assert_eq!(gain(&mut app, slot), f32::MIN_POSITIVE);
+    }
+
+    /// `DISAPPEAR` on a living mob is not a despawn sequence.
+    #[test]
+    fn a_living_mob_in_disappear_starts_no_sequence() {
+        let mut app = app();
+        let (wire, _, slot) = spawn_actor(&mut app, EntityKind::Mob);
+        mob_in_table(&mut app, 1, Some(100), status_type::DISAPPEAR);
+        advance(&mut app, 0.5);
+        assert_eq!(sequence(&app, wire), None);
+        assert_eq!(gain(&mut app, slot), 0.0);
+    }
+
     /// A look publication replaces the render root. The new root carries no latch until the
-    /// next snapshot pass, but the snapshot still reports the mob dead, so the sequence keeps
+    /// next snapshot pass, but the entity table still reports the mob dead, so the sequence keeps
     /// its time and the fade starts on schedule on the new root.
     #[test]
     fn a_replacement_root_without_the_latch_keeps_the_sequence_time() {

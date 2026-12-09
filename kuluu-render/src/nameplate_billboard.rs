@@ -474,6 +474,7 @@ impl Plugin for NameplateBillboardPlugin {
                 .in_set(crate::ActorPresentationSet::Attachments)
                 .after(crate::nameplate::update_nameplates_system)
                 .after(crate::scene::sync_entities_system)
+                .after(crate::corpse_fade::DespawnSequenceSystems)
                 .run_if(resource_exists::<crate::scene::EntityMesh>),
         );
     }
@@ -503,7 +504,10 @@ impl Plugin for NameplateBillboardPlugin {
 /// (same exemption as the model); InvisFlag is not exempt — the server sets
 /// it for self too (m_isGMHidden), and retail hides the local player's name
 /// with it. While [`crate::cutscene::EventNameplates`] reports a loaded event,
-/// [`other_name_withheld`] lets the event decide the names of its actors.
+/// [`other_name_withheld`] lets the event decide the names of its actors. A dead
+/// mob keeps its plate through the corpse hold and fade; the plate goes when its
+/// despawn sequence ([`crate::corpse_fade::ActorDespawnSequence`]) stops drawing
+/// it or the despawn removes the actor.
 ///
 /// View-depth gate: behind the camera forward plane (or inside
 /// MIN_VIEW_DEPTH_YALMS) the plate is hidden and its transform/pulse are
@@ -566,6 +570,7 @@ pub fn update_nameplate_billboards_system(
             Option<&NameplateLocator>,
             Option<&crate::components::ActorVisualPosition>,
             Has<crate::components::MountedRider>,
+            Option<&crate::corpse_fade::ActorDespawnSequence>,
         ),
         Without<NameplateBillboard>,
     >,
@@ -602,9 +607,14 @@ pub fn update_nameplate_billboards_system(
 
     let mut pos_by_id: std::collections::HashMap<u32, Option<Vec3>> =
         std::collections::HashMap::with_capacity(world_q.iter().len());
-    for (t, w, locator, visual, mounted) in &world_q {
+    // Dead mobs whose despawn sequence has ended their nameplate.
+    let mut sequence_ended = std::collections::HashSet::new();
+    for (t, w, locator, visual, mounted, sequence) in &world_q {
         let placement = visual.map_or(*t, |position| position.transform(t));
         pos_by_id.insert(w.id, nameplate_anchor(&placement, locator, mounted));
+        if sequence.is_some_and(|sequence| !sequence.phase.draws_nameplate()) {
+            sequence_ended.insert(w.id);
+        }
     }
 
     let self_char_id: Option<u32> = state.snapshot.self_char_id;
@@ -698,7 +708,8 @@ pub fn update_nameplate_billboards_system(
                         event_loaded,
                         event_name_hidden.contains(&np.entity_id),
                     ))
-        }) {
+        }) || sequence_ended.contains(&np.entity_id)
+        {
             hidden_status += 1;
             *vis = Visibility::Hidden;
             continue;
@@ -2389,6 +2400,48 @@ mod tests {
             app.world().get::<Visibility>(plate),
             Some(&Visibility::Visible)
         );
+    }
+
+    /// A dead mob keeps its plate through the corpse hold, fade and invisible wait. The
+    /// plate goes when the despawn sequence reaches `Disappeared`, and the actor stays.
+    #[test]
+    fn a_disappeared_corpse_draws_no_plate_but_keeps_the_actor() {
+        use crate::corpse_fade::{ActorDespawnSequence, DespawnPhase};
+        let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -10.0), Some(0));
+        let actor = app
+            .world_mut()
+            .query_filtered::<Entity, With<WorldEntity>>()
+            .single(app.world())
+            .unwrap();
+        advance_one_frame(&mut app);
+        advance_one_frame(&mut app);
+        assert_eq!(
+            app.world().get::<Visibility>(plate),
+            Some(&Visibility::Visible),
+            "no sequence"
+        );
+        for (phase, expected) in [
+            (DespawnPhase::Hold, Visibility::Visible),
+            (DespawnPhase::Fade, Visibility::Visible),
+            (DespawnPhase::Gone, Visibility::Visible),
+            (DespawnPhase::Disappeared, Visibility::Hidden),
+        ] {
+            app.world_mut()
+                .entity_mut(actor)
+                .insert(ActorDespawnSequence {
+                    elapsed: 0.0,
+                    phase,
+                });
+            advance_one_frame(&mut app);
+            advance_one_frame(&mut app);
+            assert_eq!(
+                app.world().get::<Visibility>(plate),
+                Some(&expected),
+                "{phase:?}"
+            );
+        }
+        assert!(app.world().get_entity(plate).is_ok());
+        assert!(app.world().get_entity(actor).is_ok());
     }
 
     #[test]

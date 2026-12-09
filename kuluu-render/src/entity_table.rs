@@ -88,8 +88,9 @@ impl EntityRecord {
         self.cutscene_shown
     }
 
-    /// Mobs are left out: their `DISAPPEAR` follows a death, whose fade has its
-    /// own owner.
+    /// Mobs are left out: a dead mob's `DISAPPEAR` ends its despawn sequence
+    /// ([`crate::corpse_fade::DespawnPhase::Disappeared`]), which owns its body
+    /// and nameplate from then on.
     fn is_disappeared_npc(&self) -> bool {
         self.entity.kind == kuluu_snapshot::EntityKind::Npc
             && self.entity.status == status_type::DISAPPEAR
