@@ -4381,8 +4381,39 @@
    "owner_bead": "kuluu-next-ypv7",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture Synthetic provider 0x038/0x03A harness of f6s0.66.",
+   "state": "scored 2026-12-09 (survey-8d0c-w128): paired on local slot 0 (synthetic provider); Tarutaru male and female NPCs, 19+9 DAT-only keys, 11 untried fileNum values and the door's motion clips are scored. The door leaf and effect response is split to a residual gap (owner kuluu-next-s1pb). Different rows: kuluu-next-f6s0.66.9, .66.10, kuluu-next-03c1, kuluu-next-adg9.",
    "residual_of": "world-render: Server-triggered scheduler routines (s2c 0x038 actor routine on a target, 0x03A cast or use animation by action type) play on the named actor and target",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "lsb"
+   },
+   "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md",
+   "scorecard_rows": [
+    "world-render: Server-triggered cast animation (s2c 0x03A types 0, 1, 2, 3, 4 and 5, fileNum 1 to 3) on a Tarutaru male NPC caster plays the same clips (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A types 0, 1) on a Tarutaru female NPC caster plays the same motion layers (synthetic provider)",
+    "world-render: Server-triggered scheduler routine (s2c 0x038 key sswh) on a Tarutaru female NPC plays the same motion layers (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A type 4) on a Tarutaru female NPC plays the same clips (synthetic provider)",
+    "world-render: Server-triggered scheduler routine (s2c 0x038 key sswh on a Tarutaru male NPC; keys hits, hitl, main, init, zzzz) plays the same clips (synthetic provider)",
+    "world-render: Server-triggered scheduler routine (s2c 0x038 key dead) on a Tarutaru male NPC ends in the held corpse pose (synthetic provider)",
+    "world-render: Server-triggered scheduler routine (s2c 0x038 DAT-only keys sdam, vded, vswy, vatk, vdam, ksng, vsng, selg, eflg, lgin, lgot, kalg, atk0, cnt0, em00, em03, em07, sit0 and wk0s) is silent in both clients (synthetic provider)",
+    "world-render: Server-triggered scheduler routine (s2c 0x038 DAT-only keys sit1, cafa, ls01, lc01, ls10 and lc11) plays the same clips (synthetic provider)",
+    "world-render: Server-triggered scheduler routine (s2c 0x038 DAT-only keys atb0, ati0 and out0) is silent in both clients on a Tarutaru NPC (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A type 0, fileNum 11, 12, 20, 50, 99, 101, 200, 300, 499, 501 and 1000) plays the same caster clips (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A type 0, fileNum 65535) is silent in both clients (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A type 0 fileNum 200 and 1000) plays the same target clips (synthetic provider)",
+    "world-render: Server-triggered scheduler routines (s2c 0x038 open, clos, wk0s, hits, sswh and 0x03A types 0, 1, 4) on the zone 16 door _0g1 start no motion clip (synthetic provider)"
+   ]
+  },
+  {
+   "family": "world-render",
+   "owner_bead": "kuluu-next-s1pb",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Scheduler routines 0x038 open and clos on door _0g1: leaf motion and effect response",
+   "basis": "Residual of 'Scheduler routines 0x038/0x03A: Tarutaru and door NPC families, DAT-only keys and untried fileNum values' after its motion-clip rows were paired (survey-8d0c-w128 split 2026-12-09). A door has no motion layer, so open and clos act on the leaf and effect nodes only.",
+   "reachability": "Local slot synthetic provider: zone 16, door 16843054 (index 302) from !pos -279.97 0.54 274.0 16; inject sched-0x038-routine with open and clos on the door; equal camera yaw and pitch toward the door in both clients; 30 fps door-crop frames plus a census of ids new since before the inject.",
+   "state": "open 2026-12-09 survey-8d0c-w128: motion clips paired (none on either side); the captures framed the player, not the door, and the zone 16 census is dominated by ambient generators.",
+   "residual_of": "world-render: Scheduler routines 0x038/0x03A: Tarutaru and door NPC families, DAT-only keys and untried fileNum values",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "lsb"

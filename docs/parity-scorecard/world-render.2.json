@@ -9961,6 +9961,120 @@
    "reason_class": "needs-fix",
    "reason": "Reference: pastel radial starburst around the target at +3.5 to +5.0 s. Kuluu: cyan diagonal streaks. Same as the w37 observation.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A types 0, 1, 2, 3, 4 and 5, fileNum 1 to 3) on a Tarutaru male NPC caster plays the same clips (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
+   "reason": "Type 0 mw10-12 then mw20-22, type 1 mi20-22 then mi30-32, type 2 cm00-02, type 4 po00 then po10 (fileNum 3 pop0, pop1, btl0); types 3 and 5 silent. Same order and chain gaps within 0.1 s; repeats 2 to 3 for fileNum 2 and type 2.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A types 0, 1) on a Tarutaru female NPC caster plays the same motion layers (synthetic provider)",
+   "status": "different",
+   "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
+   "reason": "Reference plays slots 0 and 1 only (mw10/11, mw20/21; mi20/21, mi30/31); Kuluu also plays slot 2. The Tarutaru male NPC plays all three slots in the reference, so the slot 2 rule depends on the model.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.66.9",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 key sswh) on a Tarutaru female NPC plays the same motion layers (synthetic provider)",
+   "status": "different",
+   "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
+   "reason": "Reference plays mw10/11 then mw20/21; Kuluu also plays slot 2 (mw12/mw22). Same cause as the 0x03A rows.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.66.9",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A type 4) on a Tarutaru female NPC plays the same clips (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
+   "reason": "po00 then po10 about 2.0 s later in both.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 key sswh on a Tarutaru male NPC; keys hits, hitl, main, init, zzzz) plays the same clips (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
+   "reason": "sswh plays mw10-12 then mw20-22 in both; hits, hitl, main, init and zzzz are silent in both; hits on the female NPC is silent in both.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 key dead) on a Tarutaru male NPC ends in the held corpse pose (synthetic provider)",
+   "status": "different",
+   "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
+   "reason": "Reference plays ded0-2 then cor0-2 about 1.3 s later; Kuluu plays ded0-2 and returns to idle. One run; same signature as the PC and Elvaan NPC rows.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.66.10",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 DAT-only keys sdam, vded, vswy, vatk, vdam, ksng, vsng, selg, eflg, lgin, lgot, kalg, atk0, cnt0, em00, em03, em07, sit0 and wk0s) is silent in both clients (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
+   "reason": "No clip on the caster or target in either client for 19 keys from the PC animation DATs and the zone 16 door DAT.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 DAT-only keys sit1, cafa, ls01, lc01, ls10 and lc11) plays the same clips (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
+   "reason": "sit1 si00-02; cafa ms00-02; ls01 sf20-22; lc01 sf00-02 then sf10-12; ls10 gh20-22; lc11 gc00-02 then gc10-12; same order and chain gaps in both.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 DAT-only keys atb0, ati0 and out0) is silent in both clients on a Tarutaru NPC (synthetic provider)",
+   "status": "different",
+   "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
+   "reason": "Reference starts no clip; Kuluu starts amb1 (slot 1), at00-02 and ota0-1 (3 of 3 runs per key).",
+   "identity": "november",
+   "bead": "kuluu-next-03c1",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A type 0, fileNum 11, 12, 20, 50, 99, 101, 200, 300, 499, 501 and 1000) plays the same caster clips (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
+   "reason": "mw10-12 then mw20-22 for 11, 12, 20, 50, 99, 101, 300, 499 and 501; mb10-12 then mb20-22 for 200; ma10-12 then ma20-22 for 1000; equal in both. Census ids are not scored here.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A type 0, fileNum 65535) is silent in both clients (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
+   "reason": "No clip on the caster or target in either client in 4 of 4 runs.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A type 0 fileNum 200 and 1000) plays the same target clips (synthetic provider)",
+   "status": "different",
+   "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
+   "reason": "fileNum 200: reference none, Kuluu dfi6 twice on the target. fileNum 1000: reference bf00, bf01, bf10, bf11 on the target, Kuluu dfi6 (3 of 3 runs each).",
+   "identity": "november",
+   "bead": "kuluu-next-adg9",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routines (s2c 0x038 open, clos, wk0s, hits, sswh and 0x03A types 0, 1, 4) on the zone 16 door _0g1 start no motion clip (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
+   "reason": "No motion clip on the door in either client; the door has no motion layer. The leaf and effect response is a separate gap (kuluu-next-s1pb).",
+   "identity": "november"
   }
  ]
 }
