@@ -1703,7 +1703,9 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::WeatherRestore => CutsceneCue::WeatherRestore,
         EventCue::ActorFlag { target, flag, set } => CutsceneCue::ActorFlag {
             target: actor(target),
-            flag: snapshot_actor_flag(flag),
+            flag: snapshot_actor_flag(flag, |lookup| {
+                resolve_actor_id(lookup, event_entity, player_id)
+            }),
             set,
         },
         EventCue::ClockHold {
@@ -1881,10 +1883,7 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             emote_id,
             param,
         } => {
-            let actor_id = match resolve_actor(actor, event_entity) {
-                CutsceneActor::LocalPlayer => player_id,
-                CutsceneActor::Entity { server_id } => server_id,
-            };
+            let actor_id = resolve_actor_id(actor, event_entity, player_id);
             return ResolvedCue::Emote {
                 actor_id,
                 emote_id,
@@ -1909,6 +1908,14 @@ fn resolve_actor(lookup: ActorLookup, event_entity: u32) -> CutsceneActor {
     }
     CutsceneActor::Entity {
         server_id: lookup.server_id().unwrap_or(event_entity),
+    }
+}
+
+/// [`resolve_actor`] down to a server id, with `player_id` for the local player.
+fn resolve_actor_id(lookup: ActorLookup, event_entity: u32, player_id: u32) -> u32 {
+    match resolve_actor(lookup, event_entity) {
+        CutsceneActor::LocalPlayer => player_id,
+        CutsceneActor::Entity { server_id } => server_id,
     }
 }
 
@@ -3904,7 +3911,12 @@ fn map_marker_label(name: &[u8]) -> String {
     String::from_utf8_lossy(&display_bytes[..end]).into_owned()
 }
 
-fn snapshot_actor_flag(flag: ffxi_event::EventActorFlag) -> kuluu_snapshot::EventActorFlag {
+/// The snapshot form of one VM actor flag. `server_id` resolves a talk
+/// start's listener lookup to the server id the snapshot carries.
+fn snapshot_actor_flag(
+    flag: ffxi_event::EventActorFlag,
+    server_id: impl Fn(ActorLookup) -> u32,
+) -> kuluu_snapshot::EventActorFlag {
     use ffxi_event::EventActorFlag as Vm;
     use kuluu_snapshot::EventActorFlag as Snap;
     match flag {
@@ -3924,8 +3936,11 @@ fn snapshot_actor_flag(flag: ffxi_event::EventActorFlag) -> kuluu_snapshot::Even
         Vm::ModelVariantHigh => Snap::ModelVariantHigh,
         Vm::BlinkHeld => Snap::BlinkHeld,
         Vm::TalkStopped => Snap::TalkStopped,
-        Vm::Talk { word } => Snap::Talk { word },
-        Vm::LookAtPoint => Snap::LookAtPoint,
+        Vm::Talk { word, listener } => Snap::Talk {
+            word,
+            listener: server_id(listener),
+        },
+        Vm::LookAtPoint { pitch, yaw } => Snap::LookAtPoint { pitch, yaw },
     }
 }
 
@@ -7254,6 +7269,44 @@ pub(crate) mod tests {
                 actor_id: EVENT_ENTITY,
                 emote_id: 1,
                 param: 0,
+            }
+        );
+    }
+
+    /// A talk start's listener resolves to a server id like an emote actor:
+    /// the LocalPlayer lookup to the player id, the event entity to its own.
+    #[test]
+    fn talk_start_cue_resolves_the_listener_to_a_server_id() {
+        const EVENT_ENTITY: u32 = 0x0106_6284;
+        const PLAYER: u32 = 0x0106_0001;
+        let talk = |listener| {
+            resolve_cue(
+                EventCue::ActorFlag {
+                    target: ActorLookup::EVENT_ENTITY,
+                    flag: ffxi_event::EventActorFlag::Talk { word: 6, listener },
+                    set: true,
+                },
+                EVENT_ENTITY,
+                102,
+                PLAYER,
+            )
+        };
+        let flag_of = |listener| match talk(listener) {
+            ResolvedCue::Scene(CutsceneCue::ActorFlag { flag, .. }) => flag,
+            other => panic!("not an actor flag cue: {other:?}"),
+        };
+        assert_eq!(
+            flag_of(ActorLookup::LOCAL_PLAYER),
+            kuluu_snapshot::EventActorFlag::Talk {
+                word: 6,
+                listener: PLAYER
+            }
+        );
+        assert_eq!(
+            flag_of(ActorLookup::EVENT_ENTITY),
+            kuluu_snapshot::EventActorFlag::Talk {
+                word: 6,
+                listener: EVENT_ENTITY
             }
         );
     }

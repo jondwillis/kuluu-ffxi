@@ -17,7 +17,7 @@ use crate::vm::scene::EventPosition;
 /// only the host owns the entity table the reserved selectors index; this VM's
 /// [`crate::EventVm`] would collapse "the local player" and "the event entity"
 /// onto one target index.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct ActorLookup(pub u32);
 
 /// Reserved lookup selectors: `…C0` local player, `…C1`–`…D1` party/alliance
@@ -366,12 +366,14 @@ pub enum EventActorFlag {
     /// 0x81 with a zero operand sets and a nonzero operand clears: the actor's
     /// eyes stop blinking. Event end clears it.
     BlinkHeld,
-    /// 0x1E, 0x4A and 0x79 sub 0 and 1 set: the actor talks toward another
-    /// actor. `word` is the value the reference stores at actor +0x148: 6 for
-    /// all but 0x79 sub 1, which takes a work operand.
-    Talk { word: u16 },
-    /// 0x79 sub 2 sets: the actor looks toward a point.
-    LookAtPoint,
+    /// 0x1E, 0x4A and 0x79 sub 0 and 1 set: the actor talks toward
+    /// `listener`. `word` is the value the reference stores at actor +0x148:
+    /// 6 for all but 0x79 sub 1, which takes a work operand. The reference
+    /// aims the talker's head at the listener's skeleton point of that index.
+    Talk { word: u16, listener: ActorLookup },
+    /// 0x79 sub 2 sets: the actor looks toward a point given as two angles in
+    /// 1/4096 turn, the reference actor +0x14A (`pitch`) and +0x14C (`yaw`).
+    LookAtPoint { pitch: i16, yaw: i16 },
     /// 0x7B: release the actor's talk or look state. Event end releases it too.
     TalkStopped,
 }
@@ -456,7 +458,11 @@ pub enum EventCue {
     /// operands in thousandths of a yalm. The Ancestry Moogle camera row
     /// releases the camera and then writes (4000, -1200, 0)
     /// (docs/ancestry-moogle-event832-operand-trace-survey-131d-w259-20261206.md).
-    CameraOffset { x_milli: i32, y_milli: i32, z_milli: i32 },
+    CameraOffset {
+        x_milli: i32,
+        y_milli: i32,
+        z_milli: i32,
+    },
     /// The decoded 0x38 mode word; visibility policy is unresolved.
     LocalMode { mode: u16 },
     /// 0x20: write retail's `CliEventUcFlag`; while it holds, the player's

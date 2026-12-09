@@ -3564,7 +3564,10 @@ fn event_end_releases_the_event_scoped_bits() {
     };
     let mut s = SessionState::default();
     s.apply_event(&cue(kuluu_snapshot::EventActorFlag::BlinkHeld));
-    s.apply_event(&cue(kuluu_snapshot::EventActorFlag::Talk { word: 6 }));
+    s.apply_event(&cue(kuluu_snapshot::EventActorFlag::Talk {
+        word: 6,
+        listener: 0x0103_20ED,
+    }));
     s.apply_event(&cue(kuluu_snapshot::EventActorFlag::ExtraA));
     assert_eq!(s.event_actor_flags[&NPC].word_148(), 6);
     assert!(s.apply_event(&AgentEvent::CutsceneEnded));
@@ -3586,7 +3589,10 @@ fn model_rebuild_request_leaves_no_bit() {
         },
     };
     let mut s = SessionState::default();
-    assert!(s.apply_event(&cue(kuluu_snapshot::EventActorFlag::Talk { word: 6 })));
+    assert!(s.apply_event(&cue(kuluu_snapshot::EventActorFlag::Talk {
+        word: 6,
+        listener: 0x0103_20ED,
+    })));
     assert!(!s.apply_event(&cue(kuluu_snapshot::EventActorFlag::ModelRebuild)));
     assert_eq!(s.event_actor_flags[&NPC].word_12c(), 0x100);
 }

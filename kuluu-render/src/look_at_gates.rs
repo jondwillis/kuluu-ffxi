@@ -189,14 +189,32 @@ pub fn advance_look_at_locks(
     tasks.iter().any(LookAtLockTask::suppressing)
 }
 
+/// Which look-at gates hold the look off this frame. They differ for an event head look
+/// (`crate::event_head_look`): only a LockLookAt task holds that one off.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LookAtSuppression {
+    /// A live `0x89` LockLookAt task.
+    pub locked: bool,
+    /// The wire animation byte is outside [`look_at_allowed`].
+    pub status: bool,
+}
+
+impl LookAtSuppression {
+    pub fn any(self) -> bool {
+        self.locked || self.status
+    }
+}
+
 pub fn advance_look_at_suppression(
     tasks: &mut Vec<LookAtLockTask>,
     open_intervals: &[LockLookAtInterval],
     actor_xz: Vec2,
     wire_animation: u8,
-) -> bool {
-    let lock_suppressed = advance_look_at_locks(tasks, open_intervals, actor_xz);
-    !look_at_allowed(wire_animation) || lock_suppressed
+) -> LookAtSuppression {
+    LookAtSuppression {
+        locked: advance_look_at_locks(tasks, open_intervals, actor_xz),
+        status: !look_at_allowed(wire_animation),
+    }
 }
 
 #[cfg(test)]
@@ -218,32 +236,23 @@ mod look_at_gate_tests {
         const LOCK_END_FRAME: u32 = 600;
         let interval = [interval(0, 0, LOCK_END_FRAME)];
         let mut tasks = Vec::new();
-        assert!(advance_look_at_suppression(
-            &mut tasks,
-            &interval,
-            Vec2::ZERO,
-            animation::ATTACK,
-        ));
+        assert!(
+            advance_look_at_suppression(&mut tasks, &interval, Vec2::ZERO, animation::ATTACK,)
+                .any()
+        );
         assert_eq!(tasks.len(), 1);
         assert!(advance_look_at_suppression(
             &mut tasks,
             &interval,
             Vec2::X * LOCK_WATCHDOG_DISTANCE_YALMS,
             animation::ATTACK,
-        ));
+        )
+        .any());
         assert!(!tasks[0].suppressing());
-        assert!(!advance_look_at_suppression(
-            &mut tasks,
-            &interval,
-            Vec2::ZERO,
-            animation::NONE,
-        ));
-        assert!(advance_look_at_suppression(
-            &mut tasks,
-            &[],
-            Vec2::ZERO,
-            animation::ATTACK,
-        ));
+        assert!(
+            !advance_look_at_suppression(&mut tasks, &interval, Vec2::ZERO, animation::NONE,).any()
+        );
+        assert!(advance_look_at_suppression(&mut tasks, &[], Vec2::ZERO, animation::ATTACK,).any());
         assert!(tasks.is_empty());
     }
 
