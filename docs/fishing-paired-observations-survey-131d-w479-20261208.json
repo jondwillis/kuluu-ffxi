@@ -1,0 +1,96 @@
+{
+ "title": "Fishing: natural rod break (59) Kuluu re-trial after fix 4a9e7dd6, natural monster (61) Release packet check, Hume M",
+ "date": "2026-12-08",
+ "actor": "survey-131d-w479",
+ "bead": "kuluu-next-dwfc.2.5",
+ "identity": {
+  "kuluu": "build/survey-131d-w479/kuluu-bin sha256 877232767bbda2d1..., built from main HEAD 50bc31171 (contains 4a9e7dd6e); RUST_LOG kuluu_session::fishing=debug; baseline menu profile, Standard keyboard, minimal-ui 30 FPS",
+  "reference": "reference/xi-on-anything pin 4cb22de baseline, control port 54300, c2s 0x110 packet tap (reference_packet_tap.py install --direction c2s), reference_fishing_arrow_clock.py fight --plan c150 --enter-after-zero-ms 1000 per cast",
+  "fixture": "local slot 0 (own hold), Hume M chars 7 (reference, Shadecheck) and 8 (Kuluu, Shadenative), West Ronfaure bank pos_rot 55, Willow Rod 17391 with fishing_rod min_rank=max_rank=0 (stock 1/5, reverted, slot released), Little Worm 17396, skill 48 = 200 via !setskill, bag size raised to 70 (player:changeContainerSize(0,40)) after fish filled 30 slots. Stock fishing_mob 17186819 (rarity 1000, areaid 0), no fishing-stage",
+  "host_load": "1-min load 8 to 29 on 10 CPUs (uptime 19-26 at the end). Result-to-status-0 delays stayed stable (5.17-5.59 s for 59), so server delivery delay did not spoil them",
+  "crash_note": "A first fixture variant (fishing_group row for fish 5474 Ca Cuong, ranking 99, item 0) crashed the map server in fishingutils::FishingCheck (SIGSEGV). Reverted; do not insert fish with item 0 and ranking 99."
+ },
+ "leg_a_natural_59_kuluu": {
+  "n": 9,
+  "result_to_release_s": [
+   4.83,
+   4.85,
+   4.82,
+   4.86,
+   4.85,
+   4.82,
+   4.85,
+   4.86,
+   4.84
+  ],
+  "release_mean_s": 4.84,
+  "result_to_status0_s": [
+   5.18,
+   5.19,
+   5.59,
+   5.19,
+   5.2,
+   5.17,
+   5.22,
+   5.37,
+   5.21
+  ],
+  "idle_mean_s": 5.26,
+  "reference_natural_59_idle_s": "4.88-5.35 (w44 n=5 mean 5.07; w236 n=3 5.02, 5.02, 4.88; w225/w36 5.19) from earlier evidence; no new natural reference 59 was produced in about 55 casts of this run",
+  "reference_forced_59_release_s": "4.38-4.44 (p23)",
+  "difference_s": "idle 5.26 vs 5.07 = 0.19 (inside 0.5 s); Kuluu Release 4.84 vs forced reference 4.4 = 0.44",
+  "mode3": "Kuluu sends EndMiniGame (Enter at fish_hp 0) 0.35-0.71 s before the 59 result, then Release at result + 4.84 s"
+ },
+ "leg_c_natural_61": {
+  "kuluu_n": 5,
+  "kuluu_result_to_status0_s": [
+   2.72,
+   2.83,
+   2.87,
+   2.7,
+   2.61
+  ],
+  "kuluu_release_after_61": "none in all 5 (send log checked 15 s after each result)",
+  "reference_n": 2,
+  "reference_c2s_0x110_packets": [
+   {
+    "cast": "rE 15",
+    "mode3_t": 442615.6,
+    "mode4_t": [
+     442620.1,
+     442620.5
+    ],
+    "gap_s": 4.5,
+    "chat": "Shadecheck caught a monster! The Tree Crab misses Shadecheck."
+   },
+   {
+    "cast": "rE 31",
+    "mode3_t": [
+     443229.4,
+     443229.9,
+     443230.4,
+     443231.0
+    ],
+    "mode4_t": 443235.0,
+    "gap_s": "5.6 from the first mode 3, 4.0 from the last",
+    "chat": "Shadecheck caught a monster! The Passage Crab hits Shadecheck."
+   }
+  ],
+  "verdict": "The reference sent a Release (c2s 0x110 mode 4) after both natural monster results, about 3.7-4.0 s after the result. Kuluu sent none after any of 5. This contradicts the w257 static rule that a natural 61 cleared by the server at about 2.8 s sends no Release. The reference status-0 time was not read in these two casts, so whether the status was already 0 when the reference released is open; earlier reference natural 61 idle was 2.84 s (w44, n=6).",
+  "how_61_came": "Stock mob row with rod ranks 0: Kuluu 5 of about 130 casts, reference 2 of about 55. Server-side route search: bait gating (fishing_mob.required_baitid, bait with no group-17 affinity such as 17006 Drill Calamary or 19326 Sea Dragon Liver), not tried because stock odds sufficed; earlier fishing_fish disabled=1 and group rarity 0 variants (p23) are known not to work."
+ },
+ "rows": [
+  {
+   "scenario": "Fishing: release delay after a natural rod break (status 59), Hume M",
+   "status": "matched",
+   "note": "Kuluu n=9 idle 5.26 s vs reference natural 5.07 s (n=5, w44) and 4.88-5.02 (w236): 0.19-0.38 s. Release 4.84 s after the result."
+  },
+  {
+   "scenario": "Fishing: Release packet after a natural monster result (status 61), Hume M",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "note": "Reference sends Release (n=2) about 3.7-4.0 s after the result; Kuluu sends none (n=5)."
+  }
+ ],
+ "cleanup": "Both clients /shutdown and exited (reference PID 32866, a stale reference PID 54191 killed, Kuluu PID 63091 and the relaunched Kuluu exited); slot 0 released (database reset); fishing_rod reverted before release; leases and reservation released."
+}
