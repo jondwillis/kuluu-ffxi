@@ -1,18 +1,22 @@
-//! The idle and nudge motions an angler plays while a hooked fish fights.
+//! The nudge motions an angler plays as a hooked fish starts to fight.
 //!
 //! Observable contract (`docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json`):
 //! the fight pose is the `fsh7` routine from the fight start. Its first Motion stage loops
 //! `fhb?` and its lock outlasts the fight. Two sibling routines, `fsh8` (`fhc?`) and `fsh9`
 //! (`fhd?`), each stop the other fight routines when they start. In the reference, no input
-//! reaches the client during a fight, yet these routines start by themselves:
+//! reaches the client during a fight, yet in 4 of 10 fights a second routine starts within
+//! 0.1 s of the fight start:
 //!
-//! * at the fight start, a nudge in about 4 of 10 fights (`fsh8` in 3, `fsh9` in 1), with `fsh7`
-//!   restored within about 0.1 s;
-//! * a later restart of the fight routine, 11.8 to 29.0 s in, in 8 of 10 fights. `fsh7` restarts
-//!   in 7 of those 8, and `fsh8` stays until the fight ends in the other.
+//! * `fsh8` (2 fights) or `fsh9` (1 fight) first, with `fsh7` restored within 0.1 s;
+//! * `fsh7` first, then `fsh8` at 0.1 s, which holds until the fight ends (1 fight).
 //!
-//! The trial did not isolate a timer constant, so [`FightPlan::roll`] draws the restart time
-//! uniformly over the observed span. The plan is client-local state: no packet carries it.
+//! The reference does not restart a fight routine later in the fight. The w499 "mid-fight
+//! restarts" carry a continuous `loops_completed` (8 to 21, one loop per 1.37 s from the fight
+//! start). They are the first sample of a new motion-trace read, which reports every live
+//! layer as a start. Kuluu shows the same artifact at the same read spacing
+//! (`docs/fishing-idle-nudge-fsh7-9-retrial-survey-131d-w510-20261209.json`).
+//!
+//! The plan is client-local state: no packet carries it.
 
 use std::collections::VecDeque;
 
@@ -24,18 +28,46 @@ pub const NUDGE_ROUTINES: [[u8; 4]; 2] = [*b"fsh8", *b"fsh9"];
 /// them must end when the fight does.
 pub const FIGHT_ROUTINES: [[u8; 4]; 3] = [FIGHT_ROUTINE, NUDGE_ROUTINES[0], NUDGE_ROUTINES[1]];
 
-/// Share of fights that open with a nudge (4 of 10 observed).
-const START_NUDGE_CHANCE: f32 = 0.4;
-/// Share of nudges that are `fsh8` (3 of 4 observed).
-const FSH8_SHARE: f32 = 0.75;
-/// Seconds the opening nudge runs before `fsh7` is restored (0.0 to 0.1 s observed).
-const START_NUDGE_SECS: f32 = 0.1;
-/// Share of fights with a later restart (8 of 10 observed).
-const RESTART_CHANCE: f32 = 0.8;
-/// Observed span of the restart time, seconds after the fight start.
-const RESTART_SECS: (f32, f32) = (11.8, 29.0);
-/// Share of restarts that are `fsh8` instead of `fsh7` (1 of 8 observed).
-const RESTART_FSH8_SHARE: f32 = 0.125;
+/// Seconds between the two opening routines (0.0 to 0.1 s observed).
+const OPENING_SECS: f32 = 0.1;
+
+/// The fight openings and their shares of fights (out of 10 observed). Each entry lists the
+/// routines started after the fight routine, with their start times.
+const OPENINGS: [(f32, &[FightEvent]); 3] = [
+    (
+        0.2,
+        &[
+            FightEvent {
+                at_secs: 0.0,
+                routine: NUDGE_ROUTINES[0],
+            },
+            FightEvent {
+                at_secs: OPENING_SECS,
+                routine: FIGHT_ROUTINE,
+            },
+        ],
+    ),
+    (
+        0.1,
+        &[
+            FightEvent {
+                at_secs: 0.0,
+                routine: NUDGE_ROUTINES[1],
+            },
+            FightEvent {
+                at_secs: OPENING_SECS,
+                routine: FIGHT_ROUTINE,
+            },
+        ],
+    ),
+    (
+        0.1,
+        &[FightEvent {
+            at_secs: OPENING_SECS,
+            routine: NUDGE_ROUTINES[0],
+        }],
+    ),
+];
 
 /// A routine to start a number of seconds into the fight.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -72,33 +104,16 @@ impl Draws {
 }
 
 impl FightPlan {
-    /// Draws the plan for one fight from the reference's observed rates.
+    /// Draws the opening for one fight from the reference's observed rates.
     pub fn roll(draws: &mut Draws) -> Self {
+        let mut roll = draws.unit();
         let mut pending = VecDeque::new();
-        if draws.unit() < START_NUDGE_CHANCE {
-            let nudge = if draws.unit() < FSH8_SHARE {
-                NUDGE_ROUTINES[0]
-            } else {
-                NUDGE_ROUTINES[1]
-            };
-            pending.push_back(FightEvent {
-                at_secs: 0.0,
-                routine: nudge,
-            });
-            pending.push_back(FightEvent {
-                at_secs: START_NUDGE_SECS,
-                routine: FIGHT_ROUTINE,
-            });
-        }
-        if draws.unit() < RESTART_CHANCE {
-            let (lo, hi) = RESTART_SECS;
-            let at_secs = lo + (hi - lo) * draws.unit();
-            let routine = if draws.unit() < RESTART_FSH8_SHARE {
-                NUDGE_ROUTINES[0]
-            } else {
-                FIGHT_ROUTINE
-            };
-            pending.push_back(FightEvent { at_secs, routine });
+        for (share, events) in OPENINGS {
+            if roll < share {
+                pending.extend(events.iter().copied());
+                break;
+            }
+            roll -= share;
         }
         Self {
             elapsed: 0.0,
@@ -147,33 +162,37 @@ mod tests {
     }
 
     #[test]
-    fn plans_follow_the_observed_rates_and_spans() {
+    fn plans_follow_the_observed_opening_rates() {
         const FIGHTS: u32 = 4000;
-        let (mut opening, mut fsh9, mut restarts) = (0u32, 0u32, 0u32);
+        let (mut restored, mut fsh9, mut held, mut none) = (0u32, 0u32, 0u32, 0u32);
         let mut draws = Draws::new(0x1315);
         for _ in 0..FIGHTS {
             let plan = FightPlan::roll(&mut draws);
             let events: Vec<_> = plan.pending().copied().collect();
-            let mut times = events.iter().map(|e| e.at_secs);
             assert!(
-                times.clone().zip(times.by_ref().skip(1)).all(|(a, b)| a <= b),
-                "events in time order: {events:?}"
+                events.iter().all(|e| e.at_secs <= OPENING_SECS),
+                "{events:?}"
             );
-            if events.first().is_some_and(|e| e.at_secs == 0.0) {
-                opening += 1;
-                assert_eq!(events[1].routine, FIGHT_ROUTINE, "fsh7 is restored");
-                assert_eq!(events[1].at_secs, START_NUDGE_SECS);
-                fsh9 += u32::from(events[0].routine == NUDGE_ROUTINES[1]);
-            }
-            if let Some(restart) = events.iter().find(|e| e.at_secs > START_NUDGE_SECS) {
-                restarts += 1;
-                assert!((RESTART_SECS.0..=RESTART_SECS.1).contains(&restart.at_secs));
+            match events.as_slice() {
+                [] => none += 1,
+                [only] => {
+                    assert_eq!(only.routine, NUDGE_ROUTINES[0], "fsh8 holds");
+                    held += 1;
+                }
+                [nudge, back] => {
+                    assert_eq!(back.routine, FIGHT_ROUTINE, "fsh7 is restored");
+                    assert!(nudge.at_secs < back.at_secs);
+                    restored += 1;
+                    fsh9 += u32::from(nudge.routine == NUDGE_ROUTINES[1]);
+                }
+                _ => panic!("{events:?}"),
             }
         }
-        let share = |n: u32, of: u32| n as f32 / of as f32;
-        assert!((share(opening, FIGHTS) - 0.4).abs() < 0.04, "{opening}");
-        assert!((share(fsh9, opening) - 0.25).abs() < 0.06, "{fsh9}");
-        assert!((share(restarts, FIGHTS) - 0.8).abs() < 0.04, "{restarts}");
+        let share = |n: u32| n as f32 / FIGHTS as f32;
+        assert!((share(restored) - 0.3).abs() < 0.03, "{restored}");
+        assert!((share(fsh9) - 0.1).abs() < 0.02, "{fsh9}");
+        assert!((share(held) - 0.1).abs() < 0.02, "{held}");
+        assert!((share(none) - 0.6).abs() < 0.03, "{none}");
     }
 
     #[test]
@@ -204,21 +223,17 @@ mod tests {
     }
 
     #[test]
-    fn a_fight_restarts_at_most_once_and_never_before_the_observed_minimum() {
+    fn no_fight_routine_starts_after_the_opening() {
         let mut draws = Draws::new(0x77);
         for _ in 0..2000 {
             let mut plan = FightPlan::roll(&mut draws);
-            let (mut clock, mut restarts) = (0.0f32, 0);
+            let mut clock = 0.0f32;
             while clock < 60.0 {
                 clock += 1.0 / 30.0;
                 for routine in plan.advance(1.0 / 30.0) {
-                    if clock > START_NUDGE_SECS + 0.05 {
-                        assert!(clock >= RESTART_SECS.0, "restart at {clock} ({routine:?})");
-                        restarts += 1;
-                    }
+                    assert!(clock <= OPENING_SECS + 0.05, "{routine:?} at {clock}");
                 }
             }
-            assert!(restarts <= 1, "{restarts} restarts");
         }
     }
 

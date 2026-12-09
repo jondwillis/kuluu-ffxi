@@ -76,16 +76,21 @@ pub fn phase_routine(phase: u8) -> Option<[u8; 4]> {
 /// The fishing phase `entity` presents this frame, or `None` when it is not fishing.
 ///
 /// The server's animation byte decides for every character. The local character has its own
-/// status byte. While that byte is not a fishing byte, for example before the server confirms a
-/// cast, the local fishing machine supplies the phase.
+/// status byte. While that byte is not a fishing byte, [`predicted_phase`] supplies the phase.
 pub fn angler_phase(snapshot: &SceneSnapshot, entity: &WireEntity) -> Option<u8> {
     use ffxi_proto::decode::animation::fishing_phase;
     if snapshot.self_char_id == Some(entity.id) {
-        fishing_phase(snapshot.self_server_status)
-            .or_else(|| snapshot.self_fishing.map(|f| f.phase))
+        fishing_phase(snapshot.self_server_status).or_else(|| predicted_phase(snapshot))
     } else {
         fishing_phase(entity.animation)
     }
+}
+
+/// The local fishing machine's phase when it predicts the cast (0) or the fight (1), for
+/// example before the server confirms a cast. A result phase comes only from the server, so
+/// once the server clears its byte after a result the character is not fishing.
+pub fn predicted_phase(snapshot: &SceneSnapshot) -> Option<u8> {
+    snapshot.self_fishing.map(|f| f.phase).filter(|&p| p <= 1)
 }
 
 /// The look race and ranged word of a character that can hold a rod.
@@ -116,8 +121,8 @@ struct Angler {
     waited: f32,
     /// Routine frames left before a lingering angler's rod is removed.
     linger: f32,
-    /// The nudges and restarts still due in the current fight. Set when the fight routine
-    /// starts, and cleared when the phase changes.
+    /// The nudges still due in the current fight. Set when the fight routine starts, and
+    /// cleared when the phase changes.
     fight: Option<FightPlan>,
 }
 
@@ -125,10 +130,6 @@ struct Angler {
 #[derive(Resource, Debug, Default)]
 pub struct FishingAnglers {
     by_angler: HashMap<u32, Angler>,
-    /// Anglers whose last fight already ended in a result phase. A fight byte reported for one
-    /// of them is stale, such as the local machine still fighting after the server released the
-    /// line. It does not start a fight until the next cast reports phase 0.
-    settled: std::collections::HashSet<u32>,
 }
 
 impl FishingAnglers {
@@ -145,21 +146,7 @@ impl FishingAnglers {
     /// Records this snapshot's phases. Returns the anglers that just stopped fishing.
     fn observe(&mut self, seen: &HashMap<u32, (u8, Option<u32>)>) -> Vec<u32> {
         let mut ended = Vec::new();
-        let mut seen = seen.clone();
-        seen.retain(|id, (phase, _)| match *phase {
-            0 => {
-                self.settled.remove(id);
-                true
-            }
-            2..=6 => {
-                self.settled.insert(*id);
-                true
-            }
-            // A stale fight byte is dropped, so the angler counts as released.
-            _ if self.settled.contains(id) => false,
-            _ => true,
-        });
-        for (&id, &(phase, rod_file)) in &seen {
+        for (&id, &(phase, rod_file)) in seen {
             let angler = self.by_angler.entry(id).or_insert(Angler {
                 phase,
                 fishing: true,
@@ -181,8 +168,8 @@ impl FishingAnglers {
                 angler.started = None;
                 angler.waited = 0.0;
             }
-            // The plan outlives a brief loss of the fishing byte, so its clock and its one
-            // restart carry on. Only a phase change ends the fight.
+            // The plan outlives a brief loss of the fishing byte. Only a phase change ends
+            // the fight.
             if phase != phase_before {
                 angler.fight = None;
             }
@@ -441,7 +428,7 @@ fn start_fishing_routines(
         let rod_model = find(rod_actor_id(angler_id));
         let models = [angler_model, rod_model];
 
-        // A fight runs its nudges and restarts for as long as the server reports it.
+        // A fight runs its opening nudges while the server reports it.
         if angler.phase == 1 && angler.fishing && angler.started == Some(1) {
             let due = angler
                 .fight
@@ -506,7 +493,10 @@ fn queue_routine(name: &[u8; 4], models: ModelPair, commands: &mut Commands) -> 
             continue;
         };
         end_frames = end_frames.max(routine.end_frame() as f32);
-        enqueue_routine(commands, owner, routine.with_target(Some(owner)));
+        // The reference fits one clip loop into each fishing Motion stage's duration, so the
+        // fight clip `fhb?` loops every 40 frames instead of its natural 60.
+        let routine = routine.with_target(Some(owner)).fitting_motion_loops();
+        enqueue_routine(commands, owner, routine);
         commands
             .entity(owner)
             .try_insert_if_new(actor.action_assets().clone())
@@ -603,28 +593,6 @@ mod tests {
     }
 
     #[test]
-    fn a_stale_fight_byte_after_the_result_does_not_start_a_fight() {
-        let mut anglers = FishingAnglers::default();
-        anglers.observe(&HashMap::from([(5, (1u8, None))]));
-        anglers.observe(&HashMap::from([(5, (6u8, None))]));
-        anglers.observe(&HashMap::new());
-        // The local machine still says fighting after the server let go.
-        anglers.observe(&HashMap::from([(5, (1u8, None))]));
-        let angler = &anglers.by_angler[&5];
-        assert!(!angler.fishing, "stays released");
-        assert_eq!(angler.phase, 6);
-        assert!(angler.fight.is_none());
-        // A retired angler is not recreated by the stale byte either.
-        anglers.by_angler.clear();
-        anglers.observe(&HashMap::from([(5, (1u8, None))]));
-        assert!(anglers.by_angler.is_empty());
-        // The next cast clears the latch.
-        anglers.observe(&HashMap::from([(5, (0u8, None))]));
-        anglers.observe(&HashMap::from([(5, (1u8, None))]));
-        assert_eq!(anglers.by_angler[&5].phase, 1);
-    }
-
-    #[test]
     fn losing_and_regaining_the_fight_byte_keeps_one_plan() {
         let mut anglers = FishingAnglers::default();
         anglers.observe(&HashMap::from([(5, (1u8, None))]));
@@ -703,6 +671,21 @@ mod tests {
         assert_eq!(angler_phase(&s, &s.entities[0]), Some(0));
         s.self_server_status = FISHING_CAUGHT;
         assert_eq!(angler_phase(&s, &s.entities[0]), Some(2));
+    }
+
+    #[test]
+    fn a_result_left_on_the_local_machine_is_not_a_pose() {
+        let mut s = snapshot_with(pc(1, 0), Some(1));
+        for (phase, expected) in [(1, Some(1)), (3, None), (5, None)] {
+            s.self_fishing = Some(kuluu_snapshot::SelfFishing {
+                phase,
+                fish_max: 0,
+                fish_hp: 0,
+                arrow: None,
+                size: None,
+            });
+            assert_eq!(angler_phase(&s, &s.entities[0]), expected, "phase {phase}");
+        }
     }
 
     #[test]

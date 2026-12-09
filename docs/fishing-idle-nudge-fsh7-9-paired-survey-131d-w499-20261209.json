@@ -43,5 +43,18 @@
   "Clip look compared by one frame pair and clip names only; clip extents were not compared.",
   "Tag-to-clip names inferred."
  ],
- "cleanup": "Kuluu /shutdown, PID 92168 exited. Reference /shutdown closed the control port but the client hung after unloading addons; ended by PID 76886 (allowed), PID confirmed gone. Slot 0 lock released (database removed). Reservation released. Leases released."
+ "cleanup": "Kuluu /shutdown, PID 92168 exited. Reference /shutdown closed the control port but the client hung after unloading addons; ended by PID 76886 (allowed), PID confirmed gone. Slot 0 lock released (database removed). Reservation released. Leases released.",
+ "motion_rates": {
+  "actor": "implement-131d-i17",
+  "source": "the reference motion_trace samples of this trial (build/survey-131d-w499/rm1.json to rm3.json, not committed); each layer sample reports rate and extent",
+  "reference_rates": "fhb0/fhb1 rate 1.5 (1151 samples), fh10/fh11 0.9143 (662), fh00/fh01 0.9412 (136); no other rate seen for these clips",
+  "fit": "each rate equals clip length / (Motion stage duration x 0.5): fhb0 60/40 = 1.5 (fsh7, duration 80), fh10 64/70 = 0.9143 (fsh0, duration 140), fh00 64/68 = 0.9412 (fsh0, duration 136). Clip lengths are (num_frames - 1) / key_frame_duration from the Elvaan M fishing DAT, game 30261102_0",
+  "loop_period": "the fitted rate predicts 1.33 s per fhb0 loop and 2.33 s per fh10 loop; the transitions above show about 1.37 s and 2.39 s, both about 2.5 percent longer"
+ },
+ "mid_fight_restart_reading": {
+  "actor": "implement-131d-i17",
+  "reading": "Every mid_fight_restart entry carries loops_completed 8 to 21, which matches one fhb0 loop per 1.37 s since the fight start. A restarted routine starts at loops 0. These entries are the first sample of a new ~20 s motion_trace read, merged into one transition list; that sample reports every live layer as a start. The reference does not restart fsh7 during a fight.",
+  "kuluu_same_artifact": "docs/fishing-idle-nudge-fsh7-9-retrial-survey-131d-w510-20261209.json shows the same starts with continuing loop counts at the same read spacing on fhb0, fh10, fh40 and fh00",
+  "retrial_rule": "compare restarts only on starts with loops_completed 0, or on one unmerged read per fight"
+ }
 }
