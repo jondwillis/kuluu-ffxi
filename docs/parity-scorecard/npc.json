@@ -3657,12 +3657,12 @@
   {
    "family": "npc",
    "identity": "november",
-   "evidence": "docs/event-head-look-0x79-2-survey-8d0c-w122-20261209.json (paired 2026-12-09, survey-8d0c-w122, local slot 0, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu release build of 1a4c7736 with no Rust change to main 4aa97d46, baseline menu profile)",
+   "evidence": "docs/event-re-trial-0x79-body-and-pc-hide-survey-8d0c-w126-20261209.json (paired re-trial 2026-12-09, survey-8d0c-w126, local slot 1, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu release build of main 8bc267bb0, baseline menu profile; frames); earlier: docs/event-head-look-0x79-2-survey-8d0c-w122-20261209.json",
    "scenario": "Event actor body heading after the 0x79 sub 2 look: the reference turns Halshaob to face the listener within 10 s; Kuluu stays about 45 degrees short: zone 53 event 300, index 123",
    "status": "different",
    "bead": "kuluu-next-f6s0.67.49",
    "reason_class": "needs-fix",
-   "reason": "Paired survey-8d0c-w122. Before and during the 0x79 sub 2 look the body poses match. After the look ends (E12, 7B at 472 and 1E at 484 without a stop) the event camera orbits the same way on both. In frames r3, r10 and p1 to p10 (after the E14 0x7B) the reference body faces the listener in profile, and Kuluu's body stays about 45 degrees short, toward the camera, with the head yawed to the listener. Flag words match at every read. Fix kuluu-next-f6s0.67.49."
+   "reason": "Re-trial survey-8d0c-w126 after the .49 fix (main 36d948c41): w122 script replayed in lockstep. At r3, r10 and p10 the reference body faces the listener in near profile; the Kuluu body is frontal toward the event camera and does not change from r3 to p10 (about 10 s). Not a turn-rate difference. Head yaw to the listener matches. Fix did not close the gap; kuluu-next-f6s0.67.49 stays open. Earlier: before and during the look the body poses match; flag words match at every read."
   },
   {
    "family": "npc",
@@ -3687,17 +3687,26 @@
   {
    "family": "npc",
    "identity": "november",
-   "evidence": "docs/event-other-pc-visibility-survey-8d0c-w123-20261209.json (paired 2026-12-09, survey-8d0c-w123, local slot 0, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu release build of 1a4c7736 with no Rust change since, baseline menu profile; frames only)",
-   "scenario": "Event other-player visibility: the reference hides other player characters while its own player is in an event and draws them again about 1 s after the event camera ends: zone 53 event 300",
-   "status": "different",
+   "evidence": "docs/event-re-trial-0x79-body-and-pc-hide-survey-8d0c-w126-20261209.json (paired re-trial 2026-12-09, survey-8d0c-w126, local slot 1, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu release build of main 8bc267bb0, baseline menu profile; frames); control: pre-fix build 1a4c7736 frame H3_ev3_old",
+   "scenario": "Event other-player visibility: the reference hides other player characters while its own player is in an event: zone 53 event 300",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.50",
-   "reason_class": "needs-fix",
-   "reason": "Paired survey-8d0c-w123 with one character in the event. Reference in event 300: the second PC and its nameplate are absent from the event camera (E_r_ev3, E_r_n12), and absent for the first 1.5 s after the camera returns (F_r_end1.5), then drawn (F_r_end2.5 on). Kuluu in event 300: the second PC is drawn as a small far figure with its nameplate at the same camera spot (D_k_ev). Hidden set seen: other PCs only; NPCs and pets not observed. Fix kuluu-next-f6s0.67.50."
+   "reason": "Re-trial survey-8d0c-w126 after the .50 fix (main b65fe701c). Kuluu in event 300 with the other PC at (26.6,-82.6), L, (25.9,-83.9) flank (25.2,-85.2) and O: no other-player figure or nameplate in the event camera (A_ev3, B_ev3, C1, C2). The pre-fix build at the same placement draws the PC left of the listener with its nameplate (H3_ev3_old). The reference at the same camera shows no PC (I_ev9_ref). Hidden set: other PCs. Return timing is a separate row."
   },
   {
    "family": "npc",
    "identity": "november",
-   "evidence": "docs/event-other-pc-visibility-survey-8d0c-w123-20261209.json (paired 2026-12-09, survey-8d0c-w123, local slot 0, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu release build of 1a4c7736 with no Rust change since, baseline menu profile; frames only)",
+   "evidence": "docs/event-re-trial-0x79-body-and-pc-hide-survey-8d0c-w126-20261209.json (paired re-trial 2026-12-09, survey-8d0c-w126, local slot 1, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu release build of main 8bc267bb0, baseline menu profile; frames); reference timing stored in docs/event-other-pc-visibility-survey-8d0c-w123-20261209.json (F_r_end frames)",
+   "scenario": "Event other-player visibility: the reference draws other player characters again about 1 s after the event camera ends; Kuluu draws them at event end: zone 53 event 300",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.50",
+   "reason_class": "undecided",
+   "reason": "Reference return is about 1 s after the camera ends (model reload latency, static finding: no timed rule). Kuluu returns on the frame the event ends. In this run the first Kuluu frame at about +1.1 s is the fade and the PC is drawn by about +3 s; pair_drive capture cadence (1 to 2 s) cannot resolve the delay. Question for the user: keep the immediate return as intentional remaster-presentation, or delay it about 1 s to match?"
+  },
+  {
+   "family": "npc",
+   "identity": "november",
+   "evidence": "docs/event-other-pc-visibility-survey-8d0c-w123-20261209.json (paired 2026-12-09, survey-8d0c-w123, local slot 0, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu release build of 1a4c7736 with no Rust change since, baseline menu profile; frames only); re-confirmed docs/event-re-trial-0x79-body-and-pc-hide-survey-8d0c-w126-20261209.json (paired re-trial 2026-12-09, survey-8d0c-w126, local slot 1, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu release build of main 8bc267bb0, baseline menu profile; frames)",
    "scenario": "Event other-player visibility: a client that is not in the event still draws the other player, whichever client is in it (both directions): zone 53 event 300",
    "status": "matched",
    "bead": "kuluu-next-f6s0.67.50",
