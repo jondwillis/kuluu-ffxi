@@ -1,0 +1,79 @@
+{
+ "id": "event-actor-flags-survey-8d0c-w99-20261208",
+ "author": "survey-8d0c-w99",
+ "date": "2026-12-08",
+ "gap": "Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set)",
+ "fixture": "sv8 pair: reference Lobbyrtwo (27), Kuluu Lobbyktwo (29), shared xi-trial, GM !zone and !cs. Kuluu binary build/survey-8d0c-w92/kuluu. Reference reference/xi-on-anything 4cb22de1, --accept-agreement. Samples at rest, +2, +6, +10, +14 s, after four Enter taps and 10 s later (4 s polling). Every zone was confirmed in both clients before the event.",
+ "paired": {
+  "0x2F": {
+   "witness": "zone 53 event 325, index 64",
+   "reference": "slot 64 not loaded at rest; loads by +2 s with +0x120 0x40444380, +0x128 0xa0020009, +0x12C 0x20300000; unchanged to end+10. Bit 0x80000 clear.",
+   "kuluu": "actors[index=64] words 0",
+   "score": "different, needs-fix, kuluu-next-f6s0.67.16",
+   "limits": "no rest read, so no edge seen"
+  },
+  "0x61": {
+   "witness": "zone 26 event 544, event actors 11-13",
+   "reference": "slot 11 +0x128 0x20001 to 0xa0020000, slot 13 0xa0020001 to 0xa0020000 by +6 s, slot 12 by +10 s (bit 0x1 cleared); stays after the scene",
+   "kuluu": "words 0",
+   "score": "different, needs-fix, kuluu-next-f6s0.67.16"
+  },
+  "0x7B": {
+   "witness": "zone 241 event 524, index 118",
+   "reference": "slot 118 absent until scene end; then +0x120 0x80500200, +0x12C 0x20000000",
+   "kuluu": "words 0",
+   "score": "different, needs-fix, kuluu-next-f6s0.67.16",
+   "limits": "no during-scene read; +0x148 speech frame has no readout"
+  },
+  "0x84": {
+   "witness": "zone 233 event 0, index 6",
+   "reference": "+0x12C 0x20000000 at +6 s, 0x20000100 from +10 s; one-frame bit 0x1 missed by 4 s polling",
+   "kuluu": "words 0",
+   "score": "different, needs-fix, kuluu-next-f6s0.67.16",
+   "limits": "bit 0x1 not caught"
+  },
+  "0x86": {
+   "witness": "zone 230 event 510, index 32",
+   "reference": "+0x12C 0x20300104 from +2 s to end+10 (bit 0x8 clear)",
+   "kuluu": "words 0",
+   "score": "different, needs-fix, kuluu-next-f6s0.67.16",
+   "limits": "slot already past op 0"
+  },
+  "0x95/0x96": {
+   "witness": "zone 252 event 189, index 58",
+   "reference": "+0x12C 0x20000000 at +10 s, 0x20080100 at +14 s (0x80000 set), 0x20000000 at end; +0x120 0x40400381 to 0x40400200",
+   "kuluu": "words 0",
+   "score": "different, needs-fix, kuluu-next-f6s0.67.16"
+  },
+  "0xA4": {
+   "witness": "zone 238 event 886 (alternative), index 48; zone 87 event 19 slots 453/576 never listed",
+   "reference": "slot 48 +0x12C 0x24030100 (bit 0x4000000 set) at end and end+10",
+   "kuluu": "words 0",
+   "score": "different, needs-fix, kuluu-next-f6s0.67.16",
+   "limits": "no rest read"
+  },
+  "0xA5": {
+   "witness": "zone 245 event 10050, index 187",
+   "reference": "slot 187 first listed at end+10 with +0x12C 0x20010800 (bit 0x800 set)",
+   "kuluu": "words 0",
+   "score": "different, needs-fix, kuluu-next-f6s0.67.16",
+   "limits": "--index 187 run listed nothing; the unfiltered rerun saw the slot late"
+  },
+  "0xC0": {
+   "witness": "zone 165 event 32000, index 281",
+   "reference": "slot 281 +0x12C 0x20301000 (bit 0x1000 set) from +14 s to end+10",
+   "kuluu": "words 0",
+   "score": "different, needs-fix, kuluu-next-f6s0.67.16",
+   "limits": "no rest read"
+  },
+  "0x81": {
+   "witness": "zone 50 event 3036, index 236",
+   "reference": "no readout of the model byte +0x8B4; same run: slot 236 words 0x40400380/0xa0000001/0x20100100 after the scene",
+   "kuluu": "words 0, no blink state",
+   "score": "different, needs-fix, kuluu-next-f6s0.67.33 (new Bead)",
+   "limits": "frames not compared"
+  }
+ },
+ "note": "Earlier survey-131d-w480 saw Kuluu +0x120 0x200000 for 0x33 at zone 102; Kuluu words stayed 0 for the branches here (nonzero only for the player slot). Residuals tracker: kuluu-next-f6s0.67.29.",
+ "cleanup": "Both clients to be ended by /shutdown; leases and reservation released."
+}
