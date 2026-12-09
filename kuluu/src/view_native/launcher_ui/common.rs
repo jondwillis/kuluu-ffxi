@@ -8,8 +8,12 @@ use bevy::input::ButtonState;
 use bevy::input_focus::tab_navigation::{TabGroup, TabIndex};
 use bevy::input_focus::{FocusCause, InputFocus, InputFocusVisible};
 use bevy::prelude::*;
-use bevy::ui::{Checked, ComputedNode, InteractionDisabled, ScrollPosition, UiGlobalTransform};
-use bevy::ui_widgets::{Activate, Button, Checkbox, ValueChange};
+use bevy::ui::{
+    Checked, ComputedNode, InteractionDisabled, Overflow, ScrollPosition, UiGlobalTransform,
+};
+use bevy::ui_widgets::{
+    Activate, Button, Checkbox, ControlOrientation, Scrollbar, ScrollbarThumb, ValueChange,
+};
 use bevy::window::PrimaryWindow;
 
 use crate::view_native::gamepad_input::{LauncherNav, NavDir, PageDir};
@@ -89,17 +93,161 @@ fn panel_bundle(node: Node) -> impl Bundle {
     )
 }
 
-pub(super) fn panel_node(width_px: f32) -> impl Bundle {
-    panel_bundle(panel_layout(width_px))
+/// Width of the panel scrollbar. Wide enough to hit with a trackpad cursor.
+const PANEL_SCROLLBAR_WIDTH: f32 = 12.0;
+/// Shortest the thumb shrinks to, so it stays grabbable on a long body.
+const PANEL_SCROLLBAR_MIN_THUMB: f32 = 36.0;
+pub(super) const SCROLLBAR_TRACK_COLOR: Color = Color::srgba(1.0, 1.0, 1.0, 0.06);
+pub(super) const SCROLLBAR_THUMB_COLOR: Color = Color::srgba(0.62, 0.62, 0.68, 0.9);
+
+/// The scrollbar track of a [`spawn_panel`] body. Holds the scrolled node so
+/// [`update_panel_scrollbar_visibility`] can hide the track when the body fits.
+#[derive(Component)]
+pub(super) struct PanelScrollTrack(Entity);
+
+/// Spawns a panel capped to the window, with `body` in a column that scrolls
+/// when it is taller than the window. Without the cap a short window pushes
+/// rows and buttons past the screen edge with no way to reach them.
+///
+/// Every input device has a route to the hidden rows. A pointer without a
+/// wheel, such as the Steam Deck trackpad, drags the visible scrollbar. The
+/// wheel, shoulder-button paging, and focus-into-view all drive the same
+/// [`ScrollRegion`]. A screen that pins a title or buttons uses
+/// [`panel_node_capped`] with [`spawn_scroll_area`] for its middle.
+pub(super) fn spawn_panel(
+    parent: &mut ChildSpawnerCommands,
+    width_px: f32,
+    body: impl FnOnce(&mut ChildSpawnerCommands),
+) {
+    let layout = panel_layout(width_px);
+    let shell = Node {
+        max_height: Val::Percent(100.0),
+        // The shell is not a scroll container, so its automatic minimum height
+        // is its content height and it would never shrink below the body.
+        min_height: Val::ZERO,
+        flex_direction: FlexDirection::Row,
+        align_items: AlignItems::Stretch,
+        column_gap: px(PANEL_ROW_GAP),
+        row_gap: Val::ZERO,
+        ..layout.clone()
+    };
+    let column = Node {
+        flex_direction: FlexDirection::Column,
+        align_items: AlignItems::Stretch,
+        row_gap: layout.row_gap,
+        ..default()
+    };
+    parent.spawn(panel_bundle(shell)).with_children(|shell| {
+        spawn_scroll_column(shell, column, body);
+    });
 }
 
-/// Like [`panel_node`] but capped to `max_height` so a body taller than the
+/// A scrolling region with a visible scrollbar beside it. `wrapper` positions
+/// the pair inside its parent. A caller sets `max_height` there. A caller that
+/// wants the area to take only the parent's leftover height sets
+/// `min_height: 0`, which lets it shrink below its content so the rows scroll
+/// instead of pushing siblings off screen. A caller inside another scrolling
+/// column sets `flex_shrink: 0`, or the outer column squeezes it to nothing.
+/// `column` lays out the scrolled rows.
+pub(super) fn spawn_scroll_area(
+    parent: &mut ChildSpawnerCommands,
+    wrapper: Node,
+    column: Node,
+    body: impl FnOnce(&mut ChildSpawnerCommands),
+) {
+    parent
+        .spawn(Node {
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Stretch,
+            column_gap: px(PANEL_ROW_GAP),
+            ..wrapper
+        })
+        .with_children(|wrapper| spawn_scroll_column(wrapper, column, body));
+}
+
+fn spawn_scroll_column(
+    parent: &mut ChildSpawnerCommands,
+    column: Node,
+    body: impl FnOnce(&mut ChildSpawnerCommands),
+) {
+    let list = parent
+        .spawn((
+            Node {
+                flex_grow: 1.0,
+                // Without these a column keeps its content size and never scrolls.
+                min_width: Val::ZERO,
+                min_height: Val::ZERO,
+                overflow: Overflow::scroll_y(),
+                ..column
+            },
+            ScrollPosition::default(),
+            ScrollRegion,
+        ))
+        .with_children(body)
+        .id();
+    parent
+        .spawn((
+            PanelScrollTrack(list),
+            Scrollbar::new(
+                list,
+                ControlOrientation::Vertical,
+                PANEL_SCROLLBAR_MIN_THUMB,
+            ),
+            Node {
+                width: px(PANEL_SCROLLBAR_WIDTH),
+                flex_shrink: 0.0,
+                overflow: Overflow::clip(),
+                border_radius: BorderRadius::all(px(PANEL_SCROLLBAR_WIDTH / 2.0)),
+                ..default()
+            },
+            BackgroundColor(SCROLLBAR_TRACK_COLOR),
+        ))
+        .with_children(|track| {
+            track.spawn((
+                ScrollbarThumb {
+                    border_radius: BorderRadius::all(px(PANEL_SCROLLBAR_WIDTH / 2.0)),
+                    border: UiRect::DEFAULT,
+                },
+                Node {
+                    position_type: PositionType::Absolute,
+                    ..default()
+                },
+                BackgroundColor(SCROLLBAR_THUMB_COLOR),
+            ));
+        });
+}
+
+/// Hides a panel's scrollbar while its body fits, so a full-height thumb never
+/// implies scrolling that is not there.
+pub(super) fn update_panel_scrollbar_visibility(
+    lists: Query<&ComputedNode, With<ScrollRegion>>,
+    mut tracks: Query<(&PanelScrollTrack, &mut Node)>,
+) {
+    for (track, mut node) in tracks.iter_mut() {
+        let Ok(list) = lists.get(track.0) else {
+            continue;
+        };
+        let want = if list.content_size.y > list.size.y + 0.5 {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != want {
+            node.display = want;
+        }
+    }
+}
+
+/// A panel capped to `max_height` so a body taller than the
 /// window scrolls inside the panel instead of spilling off screen. The caller
 /// gives one child `flex_grow: 1` + `min_height: 0` + `Overflow::scroll_y()` to
 /// be the scroll region; the panel's other children stay pinned.
 pub(super) fn panel_node_capped(width_px: f32, max_height: Val) -> impl Bundle {
     panel_bundle(Node {
         max_height,
+        // The panel is a flex item; its automatic minimum height would keep it
+        // at its content height instead of shrinking to the window.
+        min_height: Val::ZERO,
         ..panel_layout(width_px)
     })
 }
@@ -108,6 +256,11 @@ pub(super) fn screen_root() -> impl Bundle {
     Node {
         width: Val::Percent(100.0),
         height: Val::Percent(100.0),
+        // The root is a flex item whose automatic minimum size is its content.
+        // Without this a tall screen grows past the window instead of letting
+        // its panel shrink and scroll.
+        min_width: Val::ZERO,
+        min_height: Val::ZERO,
         flex_direction: FlexDirection::Column,
         justify_content: JustifyContent::Center,
         align_items: AlignItems::Center,
@@ -1248,6 +1401,32 @@ mod tests {
         assert_eq!(seen.len(), 2);
         assert!(seen.iter().all(|k| k.key_code == KeyCode::Escape));
         assert!(app.world().resource::<SeenActivations>().0.is_empty());
+    }
+
+    #[test]
+    fn a_panel_body_scrolls_and_pairs_with_a_draggable_scrollbar() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut app = App::new();
+        app.world_mut()
+            .run_system_once(|mut commands: Commands| {
+                commands.spawn(Node::default()).with_children(|root| {
+                    spawn_panel(root, 480.0, |_| {});
+                });
+            })
+            .unwrap();
+
+        let mut regions = app
+            .world_mut()
+            .query_filtered::<(Entity, &Node), With<ScrollRegion>>();
+        let (list, node) = regions.single(app.world()).unwrap();
+        assert_eq!(node.overflow, Overflow::scroll_y());
+        assert_eq!(node.min_height, Val::ZERO);
+
+        let mut tracks = app.world_mut().query::<(&PanelScrollTrack, &Scrollbar)>();
+        let (track, bar) = tracks.single(app.world()).unwrap();
+        assert_eq!(track.0, list);
+        assert_eq!(bar.target, list);
     }
 
     const VIEWPORT_PX: f32 = 300.0;

@@ -22,7 +22,7 @@ use bevy::ui_widgets::Activate;
 use kuluu_session::lobby_client::CharSlot;
 
 use super::char_list::CharCursor;
-use super::common::{hint, panel_node, row, screen_root, title, DefaultFocusTarget};
+use super::common::{hint, row, screen_root, spawn_panel, title, DefaultFocusTarget};
 use super::lobby_dialog::{lobby_text, DialogChoice, LobbyNotice, PendingLobbyNotice};
 use super::{CharListData, DefaultCharName, LauncherState};
 use crate::settings_backup::{self, SettingsPaths, Slot};
@@ -382,7 +382,7 @@ pub(super) fn spawn_picker(
     commands
         .spawn((SettingsRoot, screen_root()))
         .with_children(|root| {
-            root.spawn(panel_node(420.0)).with_children(|panel| {
+            spawn_panel(root, 420.0, |panel| {
                 panel.spawn(title("File Slot"));
                 for row_kind in PickerRow::ALL {
                     panel.spawn(row()).with_children(|r| {
@@ -600,7 +600,7 @@ pub(super) fn spawn_confirm(
     commands
         .spawn((SettingsRoot, screen_root()))
         .with_children(|root| {
-            root.spawn(panel_node(560.0)).with_children(|panel| {
+            spawn_panel(root, 560.0, |panel| {
                 panel.spawn((
                     Text::new(text),
                     TextFont {

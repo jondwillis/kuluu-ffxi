@@ -7,7 +7,7 @@ use bevy::prelude::*;
 use bevy::ui_widgets::{Activate, ValueChange};
 
 use super::common::{
-    hint, panel_node, row, screen_root, spawn_breadcrumb, title, Crumb, DefaultFocusTarget,
+    hint, row, screen_root, spawn_breadcrumb, spawn_panel, title, Crumb, DefaultFocusTarget,
 };
 use crate::view_native::widgets::text_field::text_field;
 use crate::view_native::widgets::{TextFieldDisplay, TextFieldProps};
@@ -41,7 +41,7 @@ pub(super) fn spawn_ui(
                     Crumb::Other("Change password".to_string()),
                 ],
             );
-            root.spawn(panel_node(480.0)).with_children(|panel| {
+            spawn_panel(root, 480.0, |panel| {
                 panel.spawn(title("Change password"));
                 panel.spawn(hint("Tab cycles fields. Esc cancels."));
 

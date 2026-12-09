@@ -16,7 +16,9 @@ use ffxi_dat::install_detect;
 use ffxi_install::Lane;
 
 use super::client_job::{self, ClientJob, JobKind, JobLaneBar, JobStageLabel, JobText};
-use super::common::{hint, panel_node, screen_root, title, DefaultFocusTarget, PANEL_BORDER_COLOR};
+use super::common::{
+    hint, screen_root, spawn_panel, title, DefaultFocusTarget, PANEL_BORDER_COLOR,
+};
 use super::{DatGateDone, DatSetupReturn, LauncherState};
 use crate::view_native::widgets::text_field::text_field;
 use crate::view_native::widgets::{TextFieldDisplay, TextFieldProps};
@@ -297,11 +299,10 @@ fn build_ui(
     commands
         .spawn((DatSetupRoot, screen_root()))
         .with_children(|root| {
-            root.spawn(panel_node(PANEL_WIDTH))
-                .with_children(|panel| match job {
-                    Some(job) => build_job_panel(panel, job),
-                    None => build_setup_panel(panel, form, can_go_back),
-                });
+            spawn_panel(root, PANEL_WIDTH, |panel| match job {
+                Some(job) => build_job_panel(panel, job),
+                None => build_setup_panel(panel, form, can_go_back),
+            });
         });
 }
 

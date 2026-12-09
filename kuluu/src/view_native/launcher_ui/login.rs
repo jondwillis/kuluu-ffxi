@@ -6,7 +6,7 @@ use bevy::input::ButtonState;
 use bevy::input_focus::tab_navigation::TabIndex;
 use bevy::input_focus::{FocusCause, InputFocus, InputFocusVisible};
 use bevy::prelude::*;
-use bevy::ui::{Checked, ComputedNode, Overflow, ScrollPosition, UiGlobalTransform};
+use bevy::ui::{Checked, ComputedNode, UiGlobalTransform};
 use bevy::ui_widgets::{Activate, ValueChange};
 
 use crate::launcher_store::{self, keyring_account_key, keyring_square_enix_key, KEYRING_SERVICE};
@@ -15,8 +15,8 @@ use crate::secret_store::SecretStore;
 use super::brand::{spawn_brand_mark, BrandMark};
 use super::client_era_check::{ClientEraStatus, EraVerdict};
 use super::common::{
-    chip_group, hint, panel_node, pick_directional, row, screen_root, spawn_breadcrumb,
-    spawn_settings_close_titlebar, Crumb, DefaultFocusTarget, ScrollRegion,
+    chip_group, hint, pick_directional, row, screen_root, spawn_breadcrumb, spawn_panel, spawn_scroll_area,
+    spawn_settings_close_titlebar, Crumb, DefaultFocusTarget,
 };
 use super::server_edit::ver_lock_label;
 use super::server_version_check::{ServerVersionStatus, VersionViolation};
@@ -145,7 +145,7 @@ fn build_login_ui(
         .with_children(|root| {
             spawn_brand_mark(root, mark);
             spawn_breadcrumb(root, server, &[Crumb::Sign(None)]);
-            root.spawn(panel_node(560.0)).with_children(|panel| {
+            spawn_panel(root, 560.0, |panel| {
                 spawn_settings_close_titlebar(
                     panel,
                     format!("Sign in to {}", server.display_label()),
@@ -399,23 +399,24 @@ fn spawn_saved_accounts_row(
     const SAVED_ACCOUNTS_MAX_HEIGHT: f32 = 190.0;
 
     panel.spawn(hint("Saved accounts on this server:"));
-    panel
-        .spawn((
-            Node {
-                width: Val::Percent(100.0),
-                flex_direction: FlexDirection::Row,
-                flex_wrap: FlexWrap::Wrap,
-                align_items: AlignItems::Center,
-                column_gap: Val::Px(6.0),
-                row_gap: Val::Px(6.0),
-                max_height: Val::Px(SAVED_ACCOUNTS_MAX_HEIGHT),
-                overflow: Overflow::scroll_y(),
-                ..default()
-            },
-            ScrollPosition::default(),
-            ScrollRegion,
-        ))
-        .with_children(|r| {
+    spawn_scroll_area(
+        panel,
+        Node {
+            width: Val::Percent(100.0),
+            max_height: Val::Px(SAVED_ACCOUNTS_MAX_HEIGHT),
+            flex_shrink: 0.0,
+            ..default()
+        },
+        Node {
+            flex_direction: FlexDirection::Row,
+            flex_wrap: FlexWrap::Wrap,
+            align_items: AlignItems::Center,
+            align_content: AlignContent::FlexStart,
+            column_gap: Val::Px(6.0),
+            row_gap: Val::Px(6.0),
+            ..default()
+        },
+        |r| {
             for (u, remember, square_enix_id) in accts.iter() {
                 let label = if *remember {
                     format!("{u}  [saved]")
@@ -952,7 +953,7 @@ pub(super) fn spawn_error_ui(
     commands
         .spawn((ErrorUiRoot, screen_root()))
         .with_children(|root| {
-            root.spawn(panel_node(520.0)).with_children(|panel| {
+            spawn_panel(root, 520.0, |panel| {
                 panel.spawn((
                     Text::new(heading),
                     TextFont {
