@@ -711,8 +711,8 @@
    "owner_bead": "kuluu-next-dwfc.2.5",
    "priority": 4,
    "confidence": "exists",
-   "state": "partial 2026-12-09 (survey-131d-w479): natural 59 scored matched (Kuluu n=9 on main 50bc31171 incl. 4a9e7dd6: Release 4.84 s, idle 5.26 s vs reference natural 5.07 s). Forced 59 and 61 matched earlier (w478). Natural 61 Release packet check ran: reference sent a Release 3.7-4.0 s after the natural monster result (n=2), Kuluu none (n=5); new row different needs-fix, defect Bead kuluu-next-f6s0.29.23. Remaining: fix f6s0.29.23 then re-trial natural 61 (n>=3 each). Leg C route search: no server route needed; stock mob row with rod ranks 0 gave natural 61 in about 4 percent of casts (Kuluu 5 of 130, reference 2 of 55). Evidence docs/fishing-paired-observations-survey-131d-w479-20261208.json",
-   "reason": "Remaining: Kuluu sends no Release after a natural monster result (61); reference does (kuluu-next-f6s0.29.23). Reference natural 59 with a packet tap was not captured (earlier cells used).",
+   "state": "partial 2026-12-09 (survey-131d-w479): natural 59 scored matched (Kuluu n=9 on main 50bc31171 incl. 4a9e7dd6: Release 4.84 s, idle 5.26 s vs reference natural 5.07 s). Forced 59 and 61 matched earlier (w478). Natural 61 Release packet check ran: reference sent a Release 3.7-4.0 s after the natural monster result (n=2), Kuluu none (n=5); new row different needs-fix, defect Bead kuluu-next-f6s0.29.23. Remaining: fix f6s0.29.23 then re-trial natural 61 (n>=3 each). Leg C route search: no server route needed; stock mob row with rod ranks 0 gave natural 61 in about 4 percent of casts (Kuluu 5 of 130, reference 2 of 55). Evidence docs/fishing-paired-observations-survey-131d-w479-20261208.json | 2026-12-08 survey-131d-w489: natural 61 Release scored matched (Kuluu n=3 at +3.73-3.76 s against reference +3.52-3.66 s) after ymeh fix; remaining clause: fsh7-9 and other races.",
+   "reason": "Remaining: fsh7-9 results (arrow-phase nudge motions, no release) and other races. Natural 61 Release matched (docs/fishing-natural-61-release-retrial-survey-131d-w489-20261208.json).",
    "residual_of": "craft: Release delay after the fight resolves (3.25 s) with packet timestamps",
    "triage": {
     "fixture_group": "fishing",
@@ -756,7 +756,7 @@
     "docs/fishing-release-rule-survey-131d-w257-20261206.json"
    ],
    "observation": "survey-131d-n45 2026-12-05 proposal: fsh7-9 are arrow-phase nudge motions with no result status or release, so the release-delay clause should be rescoped to nudge-motion observation. Clause kept until a paired nudge observation or a server-side check shows otherwise. Reference natural 59 and 61 were missed in w36 because Enter went in 2.4-4.4 s after hook (line break 60); use scripts/reference_fishing_arrow_clock.py --enter-after-zero-ms 1000. Recipe in docs/fishing-release-delay-runsheet-survey-131d-r23-20261205.md Leg A. | survey-131d-w257 2026-12-06: fsh7-9 rescope backed by static evidence. Release phase (0x1008953a) stops fsh0/7/8/9 and waits only on fsh2..fsh6 when status is 56-62. fsh7-9 are AnimationLock 8000 loops with no BusyFor, and no start site was found: no evidence of a release delay, not proof of none. Drop the fsh7-9 release-delay clause.",
-   "needs": "kuluu-next-ymeh"
+   "needs": "matched 2026-12-08: natural 61 Release (survey-131d-w489); open: other races, fsh7-9"
   },
   {
    "family": "craft",

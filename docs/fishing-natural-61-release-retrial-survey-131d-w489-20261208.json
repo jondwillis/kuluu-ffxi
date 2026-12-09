@@ -1,0 +1,36 @@
+{
+ "bead": "kuluu-next-ymeh",
+ "actor": "survey-131d-w489",
+ "date": "2026-12-08",
+ "label": "synthetic provider monster route (real LSB mob rows; not stock odds)",
+ "identity": {
+  "kuluu": "build/survey-131d-w489/kuluu-bin sha256 44e1d82a7bc9f361..., built at main 7c29b03e4 (contains 5d4787249 ymeh fix and 5e17a828e), RUST_LOG kuluu_session::fishing=debug, baseline menu profile, 30 FPS",
+  "reference": "Reference half reused from docs/fishing-natural-61-release-retrial-survey-131d-w487-20261208.json (pin 4cb22de baseline, game 30261102_0, n=3): server status 0 at +2.78-2.88 s, c2s 0x110 mode 4 at +3.52-3.66 s after the 61 result.",
+  "fixture": "local slot 0; Hume M Surveynat (char 10); West Ronfaure bank pos_zone 100 (-367.755, -9.64, -448.463) pos_rot 55; Willow Rod 17391 and Little Worm 17396 equipped by GM; !setskill 48 200; fishing-stage apply prep and apply monster (both chars, reverted afterwards). Same method as w487. Fish 5474 not inserted. Driver: build/survey-131d-w489/kloop2.py (kuluu_fish_bot).",
+  "host_load": "1-min load 14.2 at the Release check, 12-14 on 10 CPUs through the run"
+ },
+ "kuluu_natural_61": [
+  {
+   "cast": 0,
+   "result_to_status0_s": 2.83,
+   "result_to_release_mode4_s": 3.76
+  },
+  {
+   "cast": 1,
+   "result_to_status0_s": 2.83,
+   "result_to_release_mode4_s": 3.73
+  },
+  {
+   "cast": 3,
+   "result_to_status0_s": 2.67,
+   "result_to_release_mode4_s": 3.76
+  }
+ ],
+ "other_casts": "cast 2 was a status 58 catch (not scored).",
+ "method": "Result time is the bot-side receipt of the s2c 0x037 status 61 event; Release time is the fishing debug log line 'fishing request sent mode=Release' (c2s 0x110 mode 4), both on the wall clock.",
+ "verdicts": {
+  "release_packet": "matched: Kuluu sends exactly one mode 4 after each of 3 natural 61 results at +3.73-3.76 s; reference +3.52-3.66 s; difference 0.07-0.24 s, inside the 0.5 s tolerance",
+  "status0_timing": "matched: Kuluu 2.67-2.83 s, reference server status 0 at 2.78-2.88 s"
+ },
+ "cleanup": "Kuluu /shutdown, PID 59000 exited; fishing-stage reverted; local slot 0 released."
+}

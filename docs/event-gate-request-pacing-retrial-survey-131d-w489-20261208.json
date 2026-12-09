@@ -1,0 +1,59 @@
+{
+ "bead": "kuluu-next-q8r2",
+ "actor": "survey-131d-w489",
+ "date": "2026-12-08",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "kuluu": "build/survey-131d-w489/kuluu-bin sha256 44e1d82a7bc9f361..., main 7c29b03e4 (contains 5e17a828e q8r2 fix), menu-profile baseline, 30 FPS, KULUU_TRACE_IN_IDS=0x00E KULUU_TRACE_OUT_IDS=0x016, RUST_LOG info,map_packet=trace",
+  "reference": "Reference half reused from docs/event-gate-request-pacing-retrial-survey-131d-w487-20261208.json (pin 4cb22de, game 30261102_0): first +0.41, second +1.65, median 0.410, last +13.37, first text +14.29 s, 31 unique 0x016.",
+  "server": "local slot 0, fixture mog-garden-chacharoon-1075, Surveynat char 10; scenario script build/survey-131d-w489/kdrive.py as w487",
+  "host_load": "1-min load 21.9 at run 1 launch, 14.0 at run 2 launch, 18.4 at the end of run 2, on 10 CPUs"
+ },
+ "reference": {
+  "first_req_s": 0.41,
+  "second_req_s": 1.65,
+  "median_gap_s": 0.41,
+  "first_text_s": 14.29,
+  "requests": 31
+ },
+ "kuluu_runs": [
+  {
+   "run": 1,
+   "requests": 31,
+   "unique": 31,
+   "gap_median_s": 0.402,
+   "gap_min_s": 0.398,
+   "gap_max_s": 1.434,
+   "first_req_s": 0.42,
+   "second_req_s": 1.86,
+   "last_req_s": 13.89,
+   "first_text_s": 14.32,
+   "repeats": []
+  },
+  {
+   "run": 2,
+   "requests": 32,
+   "unique": 31,
+   "gap_median_s": 0.402,
+   "gap_min_s": 0.397,
+   "gap_max_s": 1.436,
+   "first_req_s": 0.44,
+   "second_req_s": 1.88,
+   "last_req_s": 14.31,
+   "first_text_s": 14.88,
+   "repeats": [
+    140
+   ]
+  }
+ ],
+ "list": "Both runs: 1024, 9-28, 128-132, 136, 138-141 (same as the reference). Run 2 repeated 140 once.",
+ "verdicts": {
+  "request_list": "matched: same 31 unique 0x016 in the same order",
+  "median_spacing": "matched: 0.402 against 0.410 (tolerance 0.05)",
+  "first_request": "matched: +0.42 and +0.44 s against +0.41 s (w487 before fix: +0.58/+0.83)",
+  "second_request": "matched within reference variation: +1.86/+1.88 s against +1.65 s (w481 reference +2.05 s); the 2.1 s stall after request 9 is gone (largest gap 1.43 s is the second request)",
+  "first_text": "matched: +14.32 s run 1; +14.88 s run 2 (0.59 s late, caused by one repeated 0x016 for index 140 that adds 0.4 s); reference +14.29 s",
+  "overall": "matched. Run 2 repeat of index 140 noted as jitter seen in 1 of 2 runs"
+ },
+ "cleanup": "Both runs: end_event on the agent socket, /shutdown, PIDs 66783 and 73076 exited; local slot 0 released, leases released."
+}

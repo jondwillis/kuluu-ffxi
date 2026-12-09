@@ -1149,12 +1149,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: Release packet after a natural monster result (status 61), Hume M",
-   "status": "different",
-   "bead": "kuluu-next-ymeh",
-   "evidence": "docs/fishing-natural-61-release-retrial-survey-131d-w487-20261208.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w487/kuluu-bin sha256 9ab917667e388314 (main 53cbbd3c1, includes f5ab6804f), local slot 1 monster route, Hume M, survey-131d-w487 2026-12-08; earlier docs/fishing-paired-observations-survey-131d-w479-20261208.json",
-   "reason": "Natural 61, n=3 each. Reference sends c2s 0x110 mode 4 at +3.52-3.66 s after the result (server status 0 at +2.78-2.88 s). Kuluu status 0 at +2.77-2.86 s (matched) but sends no Release in 3 of 3 after fix f5ab6804f. Lead: s2c 0x052 FISHING end calls FishingMachine::abort(). needs-fix, owner kuluu-next-ymeh.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "bead": null,
+   "evidence": "docs/fishing-natural-61-release-retrial-survey-131d-w489-20261208.json; Kuluu build/survey-131d-w489/kuluu-bin sha256 44e1d82a7bc9f361 (main 7c29b03e4, includes 5d4787249), local slot 0 monster route, Hume M, survey-131d-w489 2026-12-08; reference half docs/fishing-natural-61-release-retrial-survey-131d-w487-20261208.json (pin 4cb22de baseline, game 30261102_0, n=3)",
+   "reason": "Natural 61, n=3 each. Kuluu sends one c2s 0x110 mode 4 at +3.73-3.76 s after the result; reference +3.52-3.66 s (inside 0.5 s). Status 0: Kuluu 2.67-2.83 s, reference server 2.78-2.88 s.",
+   "identity": "november"
   }
  ]
 }

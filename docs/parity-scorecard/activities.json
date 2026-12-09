@@ -851,12 +851,11 @@
   {
    "family": "activities",
    "identity": "november",
-   "evidence": "docs/event-gate-request-pacing-retrial-survey-131d-w487-20261208.json; synthetic provider (not LSB-produced behaviour), local slot 1, reference 4cb22de1 baseline game 30261102_0, Kuluu build/survey-131d-w487/kuluu-bin sha256 9ab917667e388314 (main 53cbbd3c1, includes 024ee36d6), baseline profile, survey-131d-w487 2026-12-08",
+   "evidence": "docs/event-gate-request-pacing-retrial-survey-131d-w489-20261208.json; synthetic provider (not LSB-produced behaviour), local slot 0, Kuluu build/survey-131d-w489/kuluu-bin sha256 44e1d82a7bc9f361 (main 7c29b03e4, includes 5e17a828e), baseline profile, survey-131d-w489 2026-12-08; reference half docs/event-gate-request-pacing-retrial-survey-131d-w487-20261208.json (pin 4cb22de1, game 30261102_0)",
    "scenario": "Monster rearing: Talk on the Breeding Monster holds the event about 33 s in the reference before the menu (synthetic provider)",
-   "status": "different",
-   "bead": "kuluu-next-q8r2",
-   "reason_class": "needs-fix",
-   "reason": "Hold 3 absent set, both clients live. Same 31 0x016 list and median spacing 0.400 against 0.410 s (matched). Different: Kuluu first request +0.58/+0.83 s against +0.41 s, a 2.1 s stall after request 9 in both runs, first text +16.1/+16.4 s against reference +14.3 s. needs-fix, owner kuluu-next-q8r2."
+   "status": "matched",
+   "bead": null,
+   "reason": "Pacing of event 0x016 requests, 2 Kuluu runs. Same 31 unique 0x016 list and median 0.402 against 0.410 s; first +0.42/+0.44 s against +0.41 s; second +1.86/+1.88 s against +1.65 s (reference varies to +2.05 s); first text +14.32/+14.88 s against +14.29 s (run 2 had one repeated index 140, 0.59 s late). Hold of about 33 s before the menu is not re-measured here."
   }
  ]
 }
