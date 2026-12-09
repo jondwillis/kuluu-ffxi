@@ -9771,3 +9771,52 @@ fn nameless_npc_spawn_above_zone_255_is_named_from_the_dat_and_targetable() {
     assert!(!entity.overhead_name_hidden());
     assert!(!entity.is_invisible());
 }
+
+/// A static NPC in Escha - Ru'Aun (zone 289) whose 0x00E carries a wire name
+/// takes its zone NPC-list name instead. The reference names the droplet point
+/// `???` and draws `Register of Deeds` in full; the trial server sends the
+/// script name `qm_droplet` and the name cut to the 16-byte wire field
+/// (docs/transport-paired-observations-20261128.json case ruaun-droplet).
+#[test]
+fn named_npc_spawn_above_zone_255_takes_the_dat_name_over_the_wire_name() {
+    const RU_AUN_NAME_LIST_FILE_ID: u32 = 86_524;
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    if root.resolve(RU_AUN_NAME_LIST_FILE_ID).is_err() {
+        eprintln!("skipping: this install has no Escha - Ru'Aun NPC-name list");
+        return;
+    }
+    let mut resolver = NpcNameResolver::new(Some(std::sync::Arc::new(root)));
+    let mut state = crate::state::SessionState::default();
+    for (id, wire, expected) in [
+        (17_961_728u32, &b"qm_droplet"[..], "???"),
+        (17_961_712, &b"Register of Deed"[..], "Register of Deeds"),
+    ] {
+        let mut body = vec![0u8; 0x40];
+        body[0..4].copy_from_slice(&id.to_le_bytes());
+        let act_index = (id & 0x0FFF) as u16;
+        body[4..6].copy_from_slice(&act_index.to_le_bytes());
+        // Position, status, HP and name.
+        body[6] = 0x0F;
+        body[0x30..0x30 + wire.len()].copy_from_slice(wire);
+        let events = sub_packet_events_with_npc_names(
+            ffxi_proto::map::s2c::CHAR_NPC,
+            &body,
+            &ffxi_dat::autotranslate_names::InstalledNames::default(),
+            0,
+            &mut std::collections::HashMap::new(),
+            &mut resolver,
+        );
+        for event in &events {
+            state.apply_event(event);
+        }
+        let name = state
+            .entities
+            .iter()
+            .find(|entity| entity.id == id)
+            .map(crate::wire_translate::entity_to_wire)
+            .and_then(|entity| entity.name);
+        assert_eq!(name.as_deref(), Some(expected), "npc {id}");
+    }
+}
