@@ -2265,7 +2265,7 @@
    "owner_bead": "kuluu-next-zfrm",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture Geas Fete ??? fixture with the dragons cleared (fixture Bead f6s0.27.84 closed).",
+   "state": "scored 2026-12-09 survey-131d-n546 (docs/geas-fete-residual-survey-131d-w536-20261209.json): loss monster removal paired with a frame burst (removed within about 3 s of the fade lines in both, matched row); own-attack kill covered by the p58 real combat kill rows. Retail amounts and loss order stay in the retail-only gap. Owner kuluu-next-zfrm closed.",
    "residual_of": "content: Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards",
    "triage": {
     "fixture_group": "escha-provider",
@@ -2275,7 +2275,13 @@
     "provider": "event-overlay (admission); not-yet-producible (encounter, rewards)",
     "client_contract": "Pinned ROM/332/106.DAT 7708-7714 vocabulary and the ROM/332/104.DAT actor entries (prior notes); the event-to-text link is unidentified.",
     "route_w83": "survey-f8a8-w83 2026-12-03: payout is producible. Overlays Zi_qm, Ru_qm_tribulens and Reis_qm take gfReward 2: after the success lines they call addCurrency escha_silt (gfSilt, default 100) and escha_beads (gfBeads, default 5), the same call the image's bead_pouch item uses, and print 7713 and 7715 with the real totals. Stage a start balance with !addcurrency escha_silt N. Reopen Status > Currencies 2 to read the totals. Amounts are probes; mob-kill award is not staged. Bundle kuluu-next-9mxi."
-   }
+   },
+   "evidence": "docs/geas-fete-residual-survey-131d-w536-20261209.json",
+   "scorecard_rows": [
+    "content: Geas Fete: loss removes the monster within about 3 s of the fade lines, no corpse remains (synthetic provider, current overlay)",
+    "content: Geas Fete: real combat kill pays silt 100 and beads 5 receipt lines (synthetic provider)",
+    "content: Geas Fete: real combat kill prints the silt and beads lines in the same order as the hit and defeat lines (synthetic provider)"
+   ]
   },
   {
    "family": "content",
@@ -2285,12 +2291,17 @@
    "owner_bead": "kuluu-next-of1q",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture Dremi fixture of survey-67d9-p65.",
+   "state": "scored 2026-12-09 survey-131d-n546 (docs/dremi-residual-survey-131d-w539-20261209.json): landing pose matched, second-run c2s 0x05C direction byte is existing row f6s0.27.16.3, no extra chat line at landing in either client for 55 s (matched row). The Kuluu-only wears-off line was not observed: both print it; order differs, existing needs-fix row kuluu-next-f6s0.27.17.5. Nothing unpaired remains; owner kuluu-next-of1q closed.",
    "residual_of": "content: Domain Invasion: Affi and Shiftrix id variants of the Dremi menu",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider"
-   }
+   },
+   "evidence": "docs/dremi-residual-survey-131d-w539-20261209.json",
+   "scorecard_rows": [
+    "content: Domain Invasion: teleport landing prints no vorseal wears-off line in either client within 55 s (synthetic provider)",
+    "content: Domain Invasion: teleport landing at the Ru'Aun site and server-logged option 12 position (synthetic provider)"
+   ]
   },
   {
    "family": "content",
@@ -2300,13 +2311,13 @@
    "owner_bead": "kuluu-next-xdka",
    "priority": 3,
    "confidence": "exists",
-   "state": "blocked 2026-12-09 survey-8d0c-w131: no trial run. Fixture unbuilt: Trove chests are mob-class with allegiance PLAYER, so Enter opens the Commands menu and no open event starts; area 2 spawns 9 of 10. Blocker kuluu-next-f6s0.27.22.4 (and kuluu-next-wn9a) is open and needs a non-client fixture worker. Branches stay unpaired in this gap until it is repaired.",
+   "state": "open 2026-12-09 survey-131d-n546: unpaired. Chest fixture cause found statically (allegiance PLAYER and group stride loss, kuluu-next-f6s0.27.22.4 notes); the fix needs a live check before the open event can pair.",
    "residual_of": "content: A.M.A.N. Trove: chest feedback, appearance, rewards and failure",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging"
    },
-   "needs": "kuluu-next-f6s0.27.22.4"
+   "needs": "kuluu-next-f6s0.27.22.5"
   },
   {
    "family": "content",

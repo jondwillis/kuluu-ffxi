@@ -4379,7 +4379,12 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "synthetic-provider"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: s2c 0x039 !entityvisual d1s1 in Outer Ra'Kaznar (zones 133, 189, 275): up11 and up21 generator timeline",
+    "world-render: s2c 0x039 !entityvisual d1s1 in Outer Ra'Kaznar (zone 133): d1kl hand-off after the negative delay -195"
+   ],
+   "evidence": "docs/negative-delay-d1s1-survey-131d-w550-20261209.json"
   },
   {
    "family": "world-render",

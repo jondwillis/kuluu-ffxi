@@ -10098,7 +10098,7 @@
   },
   {
    "family": "world-render",
-   "scenario": "world-render: s2c 0x039 !entityvisual d1s1 in Outer Ra'Kaznar (zones 133, 189, 275): up11 and up21 generator timeline",
+   "scenario": "s2c 0x039 !entityvisual d1s1 in Outer Ra'Kaznar (zones 133, 189, 275): up11 and up21 generator timeline",
    "status": "matched",
    "bead": "kuluu-next-l99n",
    "evidence": "docs/negative-delay-d1s1-survey-131d-w550-20261209.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu debug build copy of main (build/survey-131d-w543/kuluu-bin), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; survey-131d-w550 2026-12-09",
@@ -10107,7 +10107,7 @@
   },
   {
    "family": "world-render",
-   "scenario": "world-render: s2c 0x039 !entityvisual d1s1 in Outer Ra'Kaznar (zone 133): d1kl hand-off after the negative delay -195",
+   "scenario": "s2c 0x039 !entityvisual d1s1 in Outer Ra'Kaznar (zone 133): d1kl hand-off after the negative delay -195",
    "status": "different",
    "bead": "kuluu-next-dwfc.5.8",
    "evidence": "docs/negative-delay-d1s1-survey-131d-w550-20261209.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu debug build copy of main (build/survey-131d-w543/kuluu-bin), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; survey-131d-w550 2026-12-09",
