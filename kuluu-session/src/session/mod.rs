@@ -5976,6 +5976,27 @@ async fn keepalive_loop(
                 }
             }
             _ = event_tick.tick() => {
+                // The load deadline is checked at the event tick, not the
+                // coarser session tick, so a request leaves within one event
+                // frame of its time. Ready and Dropped are left to the session
+                // tick, which begins or ends the event.
+                if let (Some(load), Some(own)) = (event_actor_load.as_mut(), self_act_index) {
+                    if load.trigger.event_zone == current_zone_id {
+                        let step = load.step(std::time::Instant::now(), own, |index| {
+                            entity_present(&kind_cache, index)
+                        });
+                        if let EventLoadStep::Request(index) = step {
+                            let payload = build_subpacket_actor_request(sub_seq, index);
+                            sub_seq = sub_seq.wrapping_add(1);
+                            if let Err(e) = map
+                                .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                                .await
+                            {
+                                tracing::warn!(error = %e, "event participant request send failed");
+                            }
+                        }
+                    }
+                }
                 // An authored snap drew the player elsewhere without moving the
                 // real position; draw it back once the event is gone.
                 if dialog_session.take_snap_release() {
@@ -10449,6 +10470,16 @@ const MOVE_EMISSION_PERIOD: std::time::Duration = std::time::Duration::from_mill
 /// at 30 FPS, measured as a 0.41 s median (docs/event-gate-request-pacing-survey-131d-w481-20261208.json).
 const EVENT_ACTOR_STEP_PERIOD: std::time::Duration = std::time::Duration::from_millis(410);
 
+/// Cost of one present participant the walk passes between two requests.
+/// Mog Garden event 2047 has 51 present participants between the player and
+/// index 9. The reference took 25 and 36 event frames for that pass
+/// (docs/event-gate-request-pacing-retrial-survey-131d-w487-20261208.json,
+/// docs/event-gate-request-pacing-survey-131d-w481-20261208.json), about 0.6
+/// frame each. Three-participant passes there cost 0 and 12 frames, so the
+/// cost is not uniform; this fits the one long pass.
+const EVENT_PRESENT_PASS_COST: std::time::Duration =
+    std::time::Duration::from_nanos(33_333_333 * 3 / 5);
+
 /// Update flags an entity must have received since it appeared to count as
 /// loaded: position, status and general (HP) data. The reference's exact
 /// complete-spawn mask is unread.
@@ -10490,7 +10521,7 @@ struct EventActorLoad {
     /// When the next request may go out.
     next_at: std::time::Instant,
     /// DAT position after the last requested participant. The walk resumes
-    /// there, and each present participant it passes costs one frame.
+    /// there, and each present participant it passes delays the next request.
     cursor: usize,
 }
 
@@ -10530,11 +10561,8 @@ impl EventActorLoad {
             return EventLoadStep::Ready;
         };
         let index = self.participants[position].unwrap_or(own);
-        if now < self.next_at {
-            return EventLoadStep::Waiting;
-        }
-        // Present participants between the last request and this one cost a
-        // frame each: about 0.03 s (survey 131d-w481).
+        // The walk passes the present participants after the last request
+        // and before this one, so their cost delays this request.
         let passed = self
             .participants
             .get(self.cursor..position)
@@ -10544,8 +10572,12 @@ impl EventActorLoad {
                     .filter(|participant| present(participant.unwrap_or(own)))
                     .count()
             });
+        let ready_at = self.next_at + EVENT_PRESENT_PASS_COST * passed as u32;
+        if now < ready_at {
+            return EventLoadStep::Waiting;
+        }
         self.cursor = position + 1;
-        let due = self.next_at + EVENT_ACTOR_STEP_PERIOD + EVENT_TICK_PERIOD * passed as u32;
+        let due = ready_at + EVENT_ACTOR_STEP_PERIOD;
         self.next_at = if due > now {
             due
         } else {
