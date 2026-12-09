@@ -3414,7 +3414,7 @@
    "family": "npc",
    "scenario": "Event actor opcode 0x7B clears +0x12C bits 0x300 and sets the speech frame 0xFFFF on the named actor: zone 241 event 524, index 118",
    "status": "different",
-   "bead": "kuluu-next-f6s0.67.38",
+   "bead": "kuluu-next-f6s0.67.44",
    "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference build/reference-november, Kuluu main 9827769e8 with e76540f71, baseline menu profile); earlier docs/event-vm-opcode-0x61-and-7b-paired-survey-131d-w498-202",
    "identity": "november",
    "reason_class": "needs-fix",
