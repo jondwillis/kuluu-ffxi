@@ -321,7 +321,9 @@ pub enum ActorRetention {
     LockPosition,
 }
 
-/// The per-actor event flag bits that opcodes 0x33, 0x92 and 0x94 write.
+/// The per-actor event flag bits that the actor flag opcodes write. Each
+/// variant names the opcode that owns it; the reference word and bit are in
+/// the snapshot's `EventActorFlags::word_*` methods.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum EventActorFlag {
     /// 0x33: while set, placement opcodes keep the height they set instead of
@@ -331,6 +333,26 @@ pub enum EventActorFlag {
     ExtraA,
     /// 0x94: a third per-actor event bit; its effect is not observed.
     ExtraB,
+    /// 0x2F: a render bit whose effect is not observed.
+    Op2f,
+    /// 0x61: a bit whose effect is not observed.
+    Op61,
+    /// 0x84: a set-only bit; the reference clears it on a later frame update.
+    Op84,
+    /// 0x86: a render bit whose effect is not observed.
+    Op86,
+    /// 0xA4: a bit that forces an entity multiplier to 1.0 in the reference.
+    OpA4,
+    /// 0xA5: a bit with no observed reader.
+    OpA5,
+    /// 0xC0: a bit passed to the actor model each frame in the reference.
+    OpC0,
+    /// 0x95 sets and 0x96 clears: the actor is in event-model mode.
+    ModelMode,
+    /// 0x95: low bit of the two-bit event-model variant.
+    ModelVariantLow,
+    /// 0x95: high bit of the two-bit event-model variant.
+    ModelVariantHigh,
 }
 
 /// One staging effect the running event asked for. Emitted in execution order.
@@ -428,7 +450,8 @@ pub enum EventCue {
     /// event ends (docs/event-opcode-witness-paired-survey-131d-w269-20261207.json,
     /// scenario 0x97).
     WindOverride { base: i32, width: i32 },
-    /// 0x33/0x92/0x94: set or clear one per-actor event flag bit on `target`.
+    /// 0x2F/0x33/0x61/0x84/0x86/0x92/0x94/0x95/0x96/0xA4/0xA5/0xC0: set or clear
+    /// one per-actor event flag bit on `target`.
     /// Unlike the other cues the bit outlives the event; only a zone change
     /// clears it (docs/event-vm-opcodes-readback-paired-implement-cc5-p39-20261207.json).
     ActorFlag {
