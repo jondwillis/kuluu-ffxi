@@ -10095,6 +10095,25 @@
    "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
    "reason": "No motion clip on the door in either client; the door has no motion layer. The leaf and effect response is a separate gap (kuluu-next-s1pb).",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "world-render: s2c 0x039 !entityvisual d1s1 in Outer Ra'Kaznar (zones 133, 189, 275): up11 and up21 generator timeline",
+   "status": "matched",
+   "bead": "kuluu-next-l99n",
+   "evidence": "docs/negative-delay-d1s1-survey-131d-w550-20261209.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu debug build copy of main (build/survey-131d-w543/kuluu-bin), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; survey-131d-w550 2026-12-09",
+   "reason": "Zones 133, 189 and 275 (3, 1 and 1 runs): reference and Kuluu both list up11 and up21 together for about 1.7 s (reference 1.54 to 1.75 s, Kuluu 1.69 to 1.72 s) and nothing else from d1s1. Routine span not compared; see the d1kl row.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "world-render: s2c 0x039 !entityvisual d1s1 in Outer Ra'Kaznar (zone 133): d1kl hand-off after the negative delay -195",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.8",
+   "evidence": "docs/negative-delay-d1s1-survey-131d-w550-20261209.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu debug build copy of main (build/survey-131d-w543/kuluu-bin), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; survey-131d-w550 2026-12-09",
+   "reason_class": "needs-fix",
+   "reason": "Reference d1s1 lives 0.2 to 0.3 s and starts routine d1kl about 0.2 s after its own start (d1kl lives 0.10 s, 2 runs). Kuluu reads the 0x03 stage delay -195 as u16 65341 frames, so d1kl never starts within any practical time. Kuluu side inferred from the parse, not observed (no routine listing). d1kl shows no generator in either census, so the visible impact is unknown until its content is decoded. Fix is the signed parse in dwfc.5.8.",
+   "identity": "november"
   }
  ]
 }

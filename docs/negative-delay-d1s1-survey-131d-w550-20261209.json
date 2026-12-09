@@ -1,0 +1,42 @@
+{
+ "actor": "survey-131d-w550",
+ "date": "2026-12-09",
+ "bead": "kuluu-next-l99n",
+ "gap": "world-render: Outer Ra'Kaznar door d1s1 routine with a negative d1kl delay (zones 133, 189, 275)",
+ "result": "paired: d1s1 up11/up21 generator timeline matched in zones 133, 189 and 275. The d1kl hand-off (stage 0x03 delay -195) differs: the reference starts routine d1kl about 0.2 s after d1s1 starts, Kuluu reads the delay as u16 (65341 frames) so it never starts (needs-fix kuluu-next-dwfc.5.8, commented there).",
+ "identity": "ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu debug build copy of main (build/survey-131d-w543/kuluu-bin), --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); chars Surveyref/Surveynat; survey-131d-w550 2026-12-09",
+ "static_step0": {
+  "d1s1": "/d_me/door/m_up/d1s1 in ROM9/0/22.DAT (zone 133), ROM/20/126.DAT (zone 189 event file listing), ROM9/5/72.DAT (zone 275 event file listing); 6 stages: 0x01, 0x0B sound 9313, 0x02 up11 delay 0, 0x02 up21 delay 15, 0x03 d1kl frame 15 delay -195, 0x00",
+  "generators": "up11 (kind 0x0B, template up01) and up21 (up02) in /d_me/door/m_up, position 0,0,0 (actor attached, so no position staging was needed)",
+  "d1kl": "A node named d1kl sits in ROM9/0/22.DAT at byte 9729136 (node type 7, child lop1). zone-scheduler-stages does not list it as a routine. Its content was not decoded; no generator of it appears in either census.",
+  "mapping_note": "The 0x039 key d1s1 needs no door actor or DoorId mapping, as for pkid, llll, s004, e1cl in survey-131d-w543."
+ },
+ "method": "Recipe of survey-131d-w543: both clients in the zone after !zone N, !immortal, no !pos (generators are at the origin). '!entityvisual d1s1' sent to the reference, then to Kuluu about 2.6 s later. Reference: reference_scheduler_names.py (0.05 s) and reference_particle_census.py --routines (about 0.25 s). Kuluu: agent particle_census every 0.25 s. Scratch driver build/survey-131d-w550/run.py (ignored by Git).",
+ "runs": {
+  "zone133_Outer_RaKaznar_U2": {
+   "reference": "up11 and up21 live 6.78 to 8.48 s, 6.67 to 8.37 s, 6.96 to 8.71 s of the window (about 1.7 s, 3 runs). Scheduler names: d1s1 lives 0.219 s, 0.300 s, 0.306 s; d1kl starts about 0.2 s after d1s1 and lives 0.102 s and 0.101 s (runs 2 and 3; run 1 poll showed d1s1 only).",
+   "kuluu": "up11 and up21 live 6.83 to 8.51 s, 6.81 to 8.53 s, 6.71 to 8.42 s (about 1.7 s, 3 runs). No routine listing exists, so d1s1 and d1kl spans were not read."
+  },
+  "zone189_Outer_RaKaznar_U3": {
+   "reference": "up11 and up21 live 7.09 to 8.63 s; d1s1 lives 0.199 s.",
+   "kuluu": "up11 and up21 live 6.81 to 8.50 s. 1 run per side."
+  },
+  "zone275_Outer_RaKaznar_U1": {
+   "reference": "up11 and up21 live 6.98 to 8.62 s; d1s1 lives 0.206 s.",
+   "kuluu": "up11 and up21 live 7.02 to 8.74 s. 1 run per side."
+  }
+ },
+ "scorecard": {
+  "new_rows": [
+   "world-render: s2c 0x039 !entityvisual d1s1 in Outer Ra'Kaznar (zones 133, 189, 275): up11 and up21 generator timeline",
+   "world-render: s2c 0x039 !entityvisual d1s1 in Outer Ra'Kaznar (zone 133): d1kl hand-off after the negative delay -195"
+  ],
+  "fix_bead": "kuluu-next-dwfc.5.8"
+ },
+ "limits": [
+  "Kuluu has no routine-instance listing, so the missing d1kl start is inferred from the u16 delay parse (ffxi-dat scheduler.rs, still read_u16 at this commit), not observed.",
+  "d1kl content is undecoded and shows no generator in either census, so the visible effect of the missing hand-off is unknown. up11/up21 do not depend on it.",
+  "Census polling is about 0.25 s; sampling phase explains the 0.1 to 0.3 s start offsets."
+ ],
+ "cleanup": "Both clients ended with /shutdown and no kuluu-bin or reference process remained. chars 9 and 10 were moved to zone 275 by the run and put back with UPDATE to the snapshot (zone 234, prevzone 107 and 230); diff of the before and after rows was empty. Local server slot 0, account, reference-port and key-drive-port leases, and the host reservation were released."
+}

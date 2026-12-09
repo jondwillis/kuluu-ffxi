@@ -4374,7 +4374,7 @@
    "owner_bead": "kuluu-next-l99n",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-09 survey-131d-w543: !entityvisual d1s1 in zone 133, 189 or 275 is untried; the same route started pkid, llll, s004 and e1cl.",
+   "state": "scored 2026-12-09 survey-131d-w550 (docs/negative-delay-d1s1-survey-131d-w550-20261209.json): !entityvisual d1s1 starts the routine in zones 133, 189 and 275 on both clients. up11/up21 generator timeline matched; the d1kl hand-off differs (reference starts d1kl about 0.2 s after d1s1, Kuluu u16 delay never does; needs-fix kuluu-next-dwfc.5.8). Residual: d1kl content undecoded, Kuluu has no routine listing.",
    "residual_of": "world-render: Walked scheduler routines with a negative delay (e1cl, pkid, llll, s004)",
    "triage": {
     "fixture_group": "effects-particle",
