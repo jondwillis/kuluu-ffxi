@@ -142,17 +142,50 @@ Kuluu input hazard: in w474 and w533 an Enter right after an Up onto a confirm r
 
 ### pair_drive.py script (compare and golden)
 
+Repair by survey-131d-n541 after the w537 failure (`docs/zurim-paging-survey-131d-w537-20261209.json`). Changes from the first sheet:
+
+- Script verbs use underscores: `menu_seek` and `menu_goto` exist. `menu-seek` with a hyphen is the CLI spelling only and fails as `unknown step verb`.
+- The `menu_stack.open==true` wait after the first Enter is gone. The busy line opens no menu.
+- The reference has no retarget script verb. Run `reference_target.py` between script A and script B. Kuluu retargets inside the script with `/target Zurim`.
+- Each Enter is gated on a chat line per side: the busy line, then "Heya! Got some domain points for me?".
+- The reference launch needs `--accept-agreement`, or the lobby stalls on the user agreement and the launch times out.
+- The `wait` expression `chat[-1].text~=REGEX` reads the last chat line. If a later system line hides it, replace it with `chat[mode=N].text` for the mode seen in the first run.
+
+Reference launch: `python3 scripts/run-reference.py --accept-agreement ...` with the usual slot flags.
+
+Run order, with `<ref>` the reference control port and `<worker>` the session id:
+
 ```
-# build/<worker>/zurim-paging.jsonl
+mkdir -p build/<worker>/cap
+python3 scripts/reference_target.py --port <ref> --name Zurim
+python3 scripts/pair_drive.py script build/<worker>/zurim-paging-a.jsonl
+python3 scripts/reference_target.py --port <ref> --name Zurim
+python3 scripts/pair_drive.py script build/<worker>/zurim-paging-b.jsonl
+```
+
+Script A: first interaction, busy line, Kuluu retarget.
+
+```
+# build/<worker>/zurim-paging-a.jsonl
 {"do":"chat","line":"!pos 20.5 -0.23 23.41 252","optional":true}
+{"do":"sleep","s":2}
 {"do":"slash","line":"/target Zurim","side":"kuluu"}
 {"do":"key","keys":["enter"]}
-{"do":"wait","expr":"menu_stack.open==true","timeout":15}
+{"do":"wait","expr":"chat[-1].text~=busy","timeout":15}
+{"do":"capture","name":"p-busy","out":"build/<worker>/cap"}
+{"do":"sleep","s":1}
+{"do":"slash","line":"/target Zurim","side":"kuluu"}
+```
+
+Script B: second interaction, gated on the Heya line, then the paging steps.
+
+```
+# build/<worker>/zurim-paging-b.jsonl
 {"do":"key","keys":["enter"]}
-{"do":"key","keys":["enter"]}
-{"do":"wait","expr":"menu_stack.top.title~=Whadda","timeout":20,"optional":true}
+{"do":"wait","expr":"chat[-1].text~=Heya","timeout":20}
+{"do":"wait","expr":"menu_stack.top.title~=Whadda","timeout":20,"side":"kuluu","optional":true}
 {"do":"capture","name":"p0-vendor","out":"build/<worker>/cap","expect_change":true}
-{"do":"menu-seek","label":"Check the rewards list."}
+{"do":"menu_seek","label":"Check the rewards list."}
 {"do":"key","keys":["enter"]}
 {"do":"capture","name":"p1-tier","out":"build/<worker>/cap"}
 {"do":"key","keys":["enter"]}
@@ -170,6 +203,9 @@ Kuluu input hazard: in w474 and w533 an Enter right after an Up onto a confirm r
 {"do":"golden","name":"zurim-vendor-paging-<worker>","paths":["cursor.label","menu_stack.top.title"]}
 {"do":"key","keys":["escape"]}
 ```
+
+Check before the run: the `menu_seek` label "Check the rewards list." must match the row text on both sides. If a side shows it without the full stop, add `"kuluu_label"` or `"reference_label"`. If `menu_seek` fails on the reference, press `down` then `enter` there (the row is second) and use `menu_goto` for Kuluu only.
+Parse check done without a launch: every step line is valid JSON and every `do` is a verb in `run_step`. `pair_drive.py script` has no dry-run option.
 
 The reference side has no `menu_stack`; if a path reads `unknown build` for the reference, rely on the captured frame pair and record row text by eye in the result file. Pair the frames per step with `capture` (fresh, skew at most 0.5 s). The Kuluu `golden` check applies only after a reference golden exists; record it first with `--side ref`, then check with `--side kuluu`.
 Tune the Down counts from the first reference frames: w533 showed three rows per window, so the page break sits after the third row.
