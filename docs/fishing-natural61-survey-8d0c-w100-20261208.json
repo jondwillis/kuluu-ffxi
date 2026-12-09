@@ -1,0 +1,25 @@
+{
+ "worker": "survey-8d0c-w100",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-dwfc.2.5",
+ "outcome": "not scored; no row moved. Kuluu build lacks the f6s0.29.23 fix, and the reference Release is not stable across casts.",
+ "precondition_failed": "git log has no commit for kuluu-next-f6s0.29.23 code. The only 29.23 hit is census 89d0a052. kuluu-session/src/fishing.rs last changed in 4a9e7dd6 and still holds the test natural_clear_before_timer_sends_no_release. The Bead closed with 'Implemented in FishingMachine' but no commit reached main or origin/kuluu-main (checked git log --all and fishing.rs in main).",
+ "build": {"head": "c9de2429", "target": "build/survey-8d0c-w100 release (deleted by hub hygiene later)", "fix_included": false},
+ "fixture": "local slot 0 --from trial; chars 7 Shadecheck (reference) and 8 Shadenative (Kuluu) moved to West Ronfaure -367.755 -9.64 -448.463 rot 55; Willow Rod and Little Worm added for char 8 by SQL, skill 48 = 2000 both; fishing-stage apply prep (both) and apply monster. Reverted, slot released.",
+ "fixture_result": "fishing-stage monster works: Kuluu cast 1 produced status 61 at once; reference 4 of 4 casts caught a monster (chat). Crabs were despawned with !exec setHP(0) before each cast.",
+ "kuluu_natural_61": {"n": 1, "release_sent_after_61": "none (log checked 20 s; status 0 at +2.6 s)", "note": "same as w479 n=5; expected without the fix"},
+ "reference_natural_61": {
+  "tool": "reference_packet_tap c2s --ids 0x110 --payload plus reference_fishing_arrow_clock fight c150 --enter-after-zero-ms 1000",
+  "n": 4,
+  "samples": [
+   {"cast": 1, "mode3_then_mode4": "mode 3 once at t0; no mode 4 in 32 s (tap had no payload; mode inferred from packet size)", "release": "none seen"},
+   {"cast": 2, "mode3_t": [0.0, 1.0], "mode4_first_after_last_mode3_s": 1.05, "mode4_count": 4, "mode4_spacing_s": "0.7"},
+   {"cast": 3, "mode3_t": [0.0, 0.63], "mode4_first_after_first_mode3_s": 6.54, "mode4_count": 6, "mode4_spacing_s": "0.7-0.9"},
+   {"cast": 4, "mode3_t": [0.0, 0.47], "mode4_first_after_first_mode3_s": 4.29, "mode4_count": 1}
+  ],
+  "finding": "Release mode 4 follows the 61 in 3 of 4 casts, but first-send time varies 1.1 to 6.5 s after mode 3, and one cast sent none. Repeated mode 4 packets 0.7-0.9 s apart suggest key repeats from the Enter injection, not one timed Release. The reference status-0 time was still not read. The w479 '3.7-4.0 s' figure is one point in a wide spread."
+ },
+ "next": ["Land the f6s0.29.23 code in main (or find it), then rebuild and re-trial.", "Read s2c 0x037 status 0 time with the c2s tap (two taps cannot run at once; poll player.status or alternate), and stop the arrow tool from injecting repeated Enter after fish_hp 0, to see the game's own Release timing."],
+ "gap_state": "unchanged (not scored)",
+ "cleanup": "fishing-stage revert monster and prep (both chars) done; local slot 0 released; both clients exited after /shutdown; leases released; credentials deleted."
+}
