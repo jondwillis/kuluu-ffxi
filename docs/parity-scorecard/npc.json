@@ -3700,8 +3700,9 @@
    "scenario": "Event other-player visibility: the reference draws other player characters again about 1 s after the event camera ends; Kuluu draws them at event end: zone 53 event 300",
    "status": "different",
    "bead": "kuluu-next-f6s0.67.50",
-   "reason_class": "undecided",
-   "reason": "Reference return is about 1 s after the camera ends (model reload latency, static finding: no timed rule). Kuluu returns on the frame the event ends. In this run the first Kuluu frame at about +1.1 s is the fade and the PC is drawn by about +3 s; pair_drive capture cadence (1 to 2 s) cannot resolve the delay. Question for the user: keep the immediate return as intentional remaster-presentation, or delay it about 1 s to match?"
+   "reason_class": "intentional",
+   "reason": "User decision 2026-12-09: keep Kuluu's immediate return. Reference returns other PCs about 1 s after the camera ends only because hidden models are released and rebuilt nearest first under a per-frame budget (model load latency, no timed rule). Static check survey-8d0c-r1 (reload_rule, commit 1b1b06995): SAFE, the rebuild applies no state Kuluu misses; Kuluu keeps look, mount, pose and position updates on hidden PCs. One-frame flash lead filed as kuluu-next-f6s0.67.55.",
+   "intent": "remaster-presentation"
   },
   {
    "family": "npc",
