@@ -320,6 +320,14 @@ impl FishingMachine {
         self.prompt_clock = PromptClock::default();
     }
 
+    /// The server ended fishing (s2c 0x052). A pending natural monster Release survives
+    /// it, as it survives the phase clear; every other state resets as in [`Self::abort`].
+    pub fn on_server_end(&mut self) {
+        if !matches!(self.state, State::Finishing { monster: true, .. }) {
+            self.abort();
+        }
+    }
+
     /// A fish bit (0x115). Begins the reeling mini-game.
     pub fn on_hooked(&mut self, params: FishParams) -> Vec<FishingOut> {
         if !matches!(self.state, State::CheckingHook) {
@@ -1623,6 +1631,35 @@ mod tests {
         m.on_phase(Some(4));
         m.tick(1.0);
         m.on_phase(None);
+        assert!(!m.is_active());
+        assert!(requests(&m.tick(5.0)).is_empty());
+    }
+
+    #[test]
+    fn natural_monster_server_end_after_clear_still_sends_release() {
+        let mut m = FishingMachine::with_seed(false, 0);
+        m.start();
+        m.on_cast(0);
+        m.tick(0.1);
+        m.on_hooked(fish(50, 0));
+        m.on_phase(Some(5));
+        m.tick(2.8);
+        m.on_phase(None);
+        m.on_server_end();
+        assert!(m.is_active());
+        let reqs = requests(&m.tick(1.0));
+        assert!(reqs.contains(&(FishingMode::Release, 0, 0)));
+    }
+
+    #[test]
+    fn server_end_after_non_monster_result_resets() {
+        let mut m = FishingMachine::with_seed(false, 0);
+        m.start();
+        m.on_cast(0);
+        m.tick(0.1);
+        m.on_hooked(fish(50, 0));
+        m.on_phase(Some(4));
+        m.on_server_end();
         assert!(!m.is_active());
         assert!(requests(&m.tick(5.0)).is_empty());
     }

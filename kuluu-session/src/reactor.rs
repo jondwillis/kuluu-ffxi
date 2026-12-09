@@ -551,7 +551,7 @@ impl Reactor {
                 Vec::new()
             }
             AgentEvent::FishingEnded => {
-                self.fishing.abort();
+                self.fishing.on_server_end();
                 Vec::new()
             }
             _ => Vec::new(),
