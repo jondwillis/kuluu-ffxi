@@ -1,0 +1,14 @@
+{
+ "name": "chacharoon-result-preset12-event2056-last-text",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "survey-131d-w497 synthetic provider",
+ "recorded_at": 1796807107,
+ "ref": {
+  "chat[-1].text": "Chacharoon : Surveythrr so very much loving! Nicer than all people in wooorld put together!\nChacharoon be gloating to moogle in soon-times."
+ },
+ "ref_missing": []
+}

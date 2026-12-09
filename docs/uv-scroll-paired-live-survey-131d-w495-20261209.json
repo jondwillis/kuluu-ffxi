@@ -1,0 +1,30 @@
+{
+ "actor": "survey-131d-w495",
+ "date": "2026-12-09",
+ "gap": "world-render: UV scroll rate and direction of a single Blink or Stoneskin element at 30 fps or faster on a quiet host",
+ "bead": "kuluu-next-dwfc.4.6",
+ "label": "xi-trial shared server (not a lock server)",
+ "identity": {
+  "host": "MacBookPro, load 11 to 12 on 10 CPUs (not quiet; readbacks are frame counters, not wall-clock fps)",
+  "pair": "jwref1102 Shadecheck (charid 7) and jwnat1102 Shadenative (charid 8), zone 107; both set to WHM 99 with !changejob 3, !setmlvl 99, !addspell 53 and 54, then restored with !changejob 1 and !setmlvl 99 (reference readback job 1, level 99, hp 1634 as before)",
+  "reference": "build/reference-november baseline, control port 54495, pin 4cb22de, game 30261102_0",
+  "kuluu": "build/survey-131d-w495/target/debug/kuluu built from local main 9b22d1c31, run-client.py --fps-cap 60 --graphics-profile minimal-ui, key-drive 54496"
+ },
+ "method": "Both clients cast Stoneskin on self. Kuluu: key-drive {\"query\":\"particle_census\",\"elements\":true} polled on one connection, about 14 polls per second over 16 s; each element tracked by (generator, instance, index); field uv against age_frames. Reference: read-only lua poll of the element list (reference_particle_census.py template with extra float reads at element +0x120 U and +0x124 V), 16 s, each element tracked by address; age = life minus remaining frames. Raw samples in build/survey-131d-w495/ (git-ignored).",
+ "reference_result": {
+  "dir": "enm4",
+  "g003": {"life_frames": 60, "v_per_frame": 0.05, "u": 0, "max_residual": 4.4e-16},
+  "g004": {"life_frames": 60, "v_per_frame": 0.05, "u": 0, "max_residual": 4.4e-16},
+  "g005": {"life_frames": 60, "v_per_frame": 0.05, "u": 0, "max_residual": 4.4e-16}
+ },
+ "kuluu_result": {
+  "g003": {"v_per_frame": 0.05, "u": 0, "start_uv": [0, 0], "last_v": 2.332, "last_age_frames": 46.6, "max_residual": 5.4e-07},
+  "g004": {"v_per_frame": 0.05, "u": 0, "start_uv": [0, 0], "last_v": 2.992, "last_age_frames": 59.8, "max_residual": 8.3e-07},
+  "g005": {"v_per_frame": 0.05, "u": 0, "start_uv": [0, 0], "last_v": 2.993, "last_age_frames": 59.9, "max_residual": 1.3e-06}
+ },
+ "compare": "Same generators (g003 to g005), same op 0x28 axis (V only, U 0), same rate 0.05 per frame, same start 0 at each element's spawn, both exactly linear in element age. Difference between clients under 2e-6 against tolerance 1e-3. g003 in Kuluu was last sampled at age 46.6 frames of 60 (poll cadence at the element end), not a rate difference.",
+ "not_covered": "Blink op 0x27 was not re-run (matched earlier, docs/effects-particle-uvscroll-kuluu-bqqm-implement-cc-bqv-20261208.json against docs/effects-particle-uvscroll-survey-131d-w472-20261208.json). Image-level scroll from stills stays unresolvable. Scorecard rows stay different for colour and size.",
+ "harness_note": "Readback fields exist on both sides: Kuluu element uv and age_frames; reference element +0x120 and +0x124 through a patched template. scripts/reference_particle_census.py --elements has no uv field; the repo script would need uv_u and uv_v per element to avoid the patched template. Not blocking.",
+ "verdict": "matched for Stoneskin element UV scroll rate, direction and start phase, now with both halves run live in one pair. Closes the reference-reuse caveat of survey-8d0c-w103.",
+ "cleanup": "Kuluu and reference ended with /shutdown, PID 22737 and the reference confirmed gone, port 54495 free; leases and host reservation released; job restored."
+}

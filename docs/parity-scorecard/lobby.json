@@ -676,21 +676,19 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle race rows swap the preview model and show a Previous Race ghost",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.5",
-   "evidence": "docs/ancestry-moogle-scene-camera-impl-anc-cam-20261208.json (impl-anc-cam 2026-12-08, local ephemeral lock-server slot 0, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu branch impl-anc-cam-f6s0.32.7.5 on d01fc4afa plus 7ce6dbae, merged to main)",
-   "reason_class": "needs-fix",
-   "reason": "Paired live: Hume male, Elvaan male, Mithra, Galka and Tarutaru framings match the reference, so the model swap is in frame. The Previous Race ghost still differs: no Previous Race label, Display old translucently ghost not visible in Kuluu (kuluu-next-f6s0.32.7.6). No paired capture after the ghost fix is in the repo.",
+   "evidence": "docs/ancestry-moogle-preview-retrial-survey-131d-w494-20261209.json (survey-131d-w494 2026-12-09, local ephemeral lock-server slot 1, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu local main 9b22d1c31 build sha256 45649c30)",
+   "reason": "Paired live: Enter on Galka swaps the preview model on both with the same framing; cursor moves leave it unchanged on both. Ghost modes are scored on the display-settings row.",
    "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle face and hair rows swap the preview head with a Selected marker",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.32.7.5",
-   "evidence": "docs/ancestry-moogle-preview-retrial-impl-anc-check-20261208.json (impl-anc-check, local synthetic server slot 1; reference pin 4cb22de baseline, game 30261102_0; Kuluu main c00cca2b6 with f6b62b875 and f626e845f)",
-   "reason_class": "needs-fix",
-   "reason": "Menu and Selected markers match; no head is visible. Kuluu loads the meadow scene but its camera stays at the zone chase position at ground level; the player is not in frame (kuluu-next-f6s0.32.7.5).",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.32.7.10",
+   "evidence": "docs/ancestry-moogle-marker-colour-retrial-survey-131d-w501-20261209.json (survey-131d-w501 2026-12-09, local ephemeral lock-server slot 0, synthetic provider; reference half docs/ancestry-moogle-preview-retrial-survey-131d-w494-20261209.json, pin 4cb22de1 baseline, game 30261102_0; Kuluu main b26993a06 incl. 44540c50a, sha256 b37f65b3)",
+   "reason": "Selected and Changing markers draw magenta (about 255,79,255) in both clients; head swap and Hair A colour matched earlier (kuluu-next-f6s0.32.7.10). Hair list marker not captured separately; same path as the face list.",
    "identity": "november"
   },
   {
@@ -1042,22 +1040,20 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle scene backdrop and noon lighting while the menu runs",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.5",
-   "evidence": "docs/ancestry-moogle-preview-retrial-impl-anc-check-20261208.json (impl-anc-check, local synthetic server slot 1; reference pin 4cb22de baseline, game 30261102_0; Kuluu main c00cca2b6 with f6b62b875 and f626e845f)",
+   "evidence": "docs/ancestry-moogle-preview-retrial-survey-131d-w494-20261209.json (survey-131d-w494 2026-12-09, local ephemeral lock-server slot 1, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu local main 9b22d1c31 build sha256 45649c30)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Backdrop and bright daylight now match (meadow, cloud sky, mesas). Kuluu loads the meadow scene but its camera stays at the zone chase position at ground level; the player is not in frame (kuluu-next-f6s0.32.7.5)."
+   "reason": "Paired live: meadow, cloud sky, mesas and daylight match with the player in frame. The player shadow is absent in Kuluu (kuluu-next-f6s0.32.7.9)."
   },
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle face submenu closes the camera in on the head",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.7",
-   "evidence": "docs/ancestry-moogle-preview-retrial-impl-anc-check-20261208.json (impl-anc-check, local synthetic server slot 1; reference pin 4cb22de baseline, game 30261102_0; Kuluu main c00cca2b6 with f6b62b875 and f626e845f)",
+   "evidence": "docs/ancestry-moogle-preview-retrial-survey-131d-w494-20261209.json (survey-131d-w494 2026-12-09, local ephemeral lock-server slot 1, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu local main 9b22d1c31 build sha256 45649c30)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference closes in on the head for the face and hair submenus; Kuluu camera does not move."
+   "reason": "Paired live: face and hair submenus close the camera in on the head on both with the same framing."
   },
   {
    "family": "lobby",

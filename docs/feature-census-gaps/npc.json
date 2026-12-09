@@ -824,7 +824,7 @@
    "owner_bead": "kuluu-next-f6s0.28.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: survey-f8a8-w44 2026-12-02 (9mxi, docs/9mxi-lock-bundle-paired-observations-w44-20261202.json): welcome, thanks, trade-offer lines and the inspection prompt with Yes and No paired; the item list 12258 to 12261 needs a provider with an update reply (kuluu-next-f6s0.28.22); race, face, size and camera rows need the event VM work (kuluu-next-f6s0.32.7.1) Fixture 2221007e (survey-4ce9-w18 2026-12-03): ancestry-moogle-talk-479-480 synI 1 to 3 or 99 answers the option-3 update with messages 14212 and 14213 per item and the count; use synS 6 or 7 first. Source-derived, unobserved. survey-131d-w47 2026-12-05 (local synthetic server, docs/ancestry-moogle-paired-observations-survey-131d-w47-20261205.json): item list of four and the empty list paired, matched. survey-131d-w79 2026-12-05 (docs/ancestry-moogle-gear-survey-131d-w79-20261205.json, df771979): real gender-locked gear inspection paired and matched for male and female models. Unpaired: five-piece toe shoes pair variant; race, face, size and camera rows and the actual gender change or trade swap (kuluu-next-f6s0.32.7.1). survey-67d9-p149 2026-12-06 (docs/ancestry-moogle-toe-shoes-survey-67d9-p149-20261206.json): five-piece pair with toe shoes matched for male and female models. | survey-131d-w244 2026-12-06 record audit: closed bundle kuluu-next-9mxi removed; needs f6s0.32.7.3 still open (preview model swap not implemented).",
+   "state": "partial: survey-f8a8-w44 2026-12-02 (9mxi, docs/9mxi-lock-bundle-paired-observations-w44-20261202.json): welcome, thanks, trade-offer lines and the inspection prompt with Yes and No paired; the item list 12258 to 12261 needs a provider with an update reply (kuluu-next-f6s0.28.22); race, face, size and camera rows need the event VM work (kuluu-next-f6s0.32.7.1) Fixture 2221007e (survey-4ce9-w18 2026-12-03): ancestry-moogle-talk-479-480 synI 1 to 3 or 99 answers the option-3 update with messages 14212 and 14213 per item and the count; use synS 6 or 7 first. Source-derived, unobserved. survey-131d-w47 2026-12-05 (local synthetic server, docs/ancestry-moogle-paired-observations-survey-131d-w47-20261205.json): item list of four and the empty list paired, matched. survey-131d-w79 2026-12-05 (docs/ancestry-moogle-gear-survey-131d-w79-20261205.json, df771979): real gender-locked gear inspection paired and matched for male and female models. Unpaired: five-piece toe shoes pair variant; race, face, size and camera rows and the actual gender change or trade swap (kuluu-next-f6s0.32.7.1). survey-67d9-p149 2026-12-06 (docs/ancestry-moogle-toe-shoes-survey-67d9-p149-20261206.json): five-piece pair with toe shoes matched for male and female models. | survey-131d-w244 2026-12-06 record audit: closed bundle kuluu-next-9mxi removed; needs f6s0.32.7.3 still open (preview model swap not implemented). | survey-131d-w494 2026-12-09 (docs/ancestry-moogle-preview-retrial-survey-131d-w494-20261209.json, local main 9b22d1c31): event 832 preview rows re-trialed on the fresh build. Race swap, size, face and hair head swap, close-up and free camera, backdrop matched (lobby rows scored); the Selected and Changing markers draw white in Kuluu, magenta in the reference (kuluu-next-f6s0.32.7.10). Unpaired: the actual gender change and the trade swap after it.",
    "evidence": "Official discovery lead only. Pinned executable and Kuluu outcomes remain unobserved.",
    "triage": {
     "fixture_group": "vendor-exchange-synthetic",
@@ -840,8 +840,7 @@
     "Ancestry Moogle inspection: real gender-locked Dancer's pieces carried by the character are listed for male and female models",
     "Ancestry Moogle inspection: five-piece Dancer's list including toe shoes for male and female models, then 'That should cover it!'"
    ],
-   "blocker_note": "Needs f6s0.32.7.4 and .3; operand trace in docs/ancestry-moogle-event832-operand-trace-survey-131d-w259-20261206.md; then kuluu-next-j5tt L5",
-   "needs": "kuluu-next-f6s0.32.7.3"
+   "blocker_note": "Needs f6s0.32.7.4 and .3; operand trace in docs/ancestry-moogle-event832-operand-trace-survey-131d-w259-20261206.md; then kuluu-next-j5tt L5"
   },
   {
    "family": "npc",
@@ -1282,10 +1281,12 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: flag-word leg scored 2026-12-08 (survey-131d-w480, kuluu-next-f6s0.67.16): zone 102 !cs 205 idx 644 and zone 87 !cs 164 idx 465 paired for 0x33/0x92/0x94 (residual kuluu-next-f6s0.67.29). Flag setters 0xA5, 0xC0, 0x84 and 0x86/0x95/0x96 paired 2026-12-08 (survey-131d-w482, local slot 1, pin build/reference-november): zone 245 !cs 10050 idx 187, zone 165 !cs 32000 idx 281, zone 233 !cs 0 idx 6 and zone 252 !cs 189 idx 58 show nonzero reference flag words, Kuluu 0; needs-fix kuluu-next-f6s0.67.30. Blink 0x81, speech-frame stop 0x7B and model swap 0x95/0x96 paired 2026-12-08 (survey-131d-w485, local slot 0, pin build/reference-november) by dumping the reference actor record: zone 50 !cs 3036 slot 236 record +0x144 0xf00 to 0x4010f00 (blink byte not isolated) with flag words set and restored; zone 87 !cs 164 slot 465 speech words +0x14C/+0x150 cycle during dialogue and clear at the stop; zone 252 !cs 189 slot 58 model object pointer +0xA0 changes twice (swap and restore) while +0xF4, +0xFC and +0x166 stay. Kuluu has no handler or readback: needs-fix kuluu-next-f6s0.67.32 (residual gap 'npc: Event actor blink, speech-frame stop and model swap handlers 0x81 0x7B 0x95 0x96'). Still unpaired: 0x2F and 0x61 effect (zone 273 ev 7, zone 26 ev 544 not run), 0x7C, 0xA4 (zone 87 ev 19). Earlier: implement-cc5-p39 2026-12-07.",
+   "state": "partial: flag-word leg scored 2026-12-08 (survey-131d-w480, kuluu-next-f6s0.67.16): zone 102 !cs 205 idx 644 and zone 87 !cs 164 idx 465 paired for 0x33/0x92/0x94 (residual kuluu-next-f6s0.67.29). Flag setters 0xA5, 0xC0, 0x84 and 0x86/0x95/0x96 paired 2026-12-08 (survey-131d-w482, local slot 1, pin build/reference-november): zone 245 !cs 10050 idx 187, zone 165 !cs 32000 idx 281, zone 233 !cs 0 idx 6 and zone 252 !cs 189 idx 58 show nonzero reference flag words, Kuluu 0; needs-fix kuluu-next-f6s0.67.30. Blink 0x81, speech-frame stop 0x7B and model swap 0x95/0x96 paired 2026-12-08 (survey-131d-w485, local slot 0, pin build/reference-november) by dumping the reference actor record: zone 50 !cs 3036 slot 236 record +0x144 0xf00 to 0x4010f00 (blink byte not isolated) with flag words set and restored; zone 87 !cs 164 slot 465 speech words +0x14C/+0x150 cycle during dialogue and clear at the stop; zone 252 !cs 189 slot 58 model object pointer +0xA0 changes twice (swap and restore) while +0xF4, +0xFC and +0x166 stay. Kuluu has no handler or readback: needs-fix kuluu-next-f6s0.67.32 (residual gap 'npc: Event actor blink, speech-frame stop and model swap handlers 0x81 0x7B 0x95 0x96'). Still unpaired: 0x2F and 0x61 effect (zone 273 ev 7, zone 26 ev 544 not run), 0x7C, 0xA4 (zone 87 ev 19). Earlier: implement-cc5-p39 2026-12-07. 2026-12-09 (survey-131d-w498, local slot 2, Kuluu main c1dad0a18): opcode 0x61 at zone 26 !cs 544 idx 11-13 paired at 0.6 s sampling: reference +0x128 bit 0x1 set about 2 s to 8 s, Kuluu 0 throughout, different needs-fix kuluu-next-f6s0.67.40. Docs: docs/event-vm-opcode-0x61-and-7b-paired-survey-131d-w498-20261209.json.",
    "basis": "Reference handlers set or clear actor render flag bits (2F 33 61 74 7C 84 86 92 94 A4 A5 C0), set the blink byte (81), stop the speech-frame animation (7B), and enter or leave event-model mode with a reload (95, 96). Kuluu only steps over these opcodes by width. Opcodes: 0x2F 0x33 0x61 0x74 0x7B 0x7C 0x81 0x84 0x86 0x92 0x94 0x95 0x96 0xA4 0xA5 0xC0.",
    "reachability": "Fixture event-vm-renderflag-ev164-z87; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 2. Waits for the flag readout kuluu-next-f6s0.67.7. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md. 2026-12-06 (survey-131d-w262): Opcode 0x74 (render set) has no reachable game-data witness: no decoded event entry uses it (survey-131d-w245 control-flow walk). Proposed, not applied: record it as excluded unreachable once docs/feature-census.md defines that case.",
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "npc: Event actor opcode 0x61 sets +0x128 bit 0x1 from the sub byte on event actors: zone 26 event 544"
+   ],
    "related_rows": [
     "npc: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
    ],
@@ -1294,7 +1295,8 @@
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "feature_id": "npc.event-actor-render-flags-blink-speech-fr-97b7e4"
+   "feature_id": "npc.event-actor-render-flags-blink-speech-fr-97b7e4",
+   "needs": "kuluu-next-f6s0.67.40"
   },
   {
    "family": "npc",
@@ -1395,7 +1397,7 @@
    "basis": "Residual of the event actor render flags gap, paired 2026-12-08 (survey-131d-w482).",
    "existing_row": null,
    "residual_of": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
-   "state": "open: needs-fix, paired 2026-12-08 (survey-131d-w482): reference actor flag words are nonzero during events 10050 (idx 187), 32000 (idx 281), 0 (idx 6) and 189 (idx 58); Kuluu reads 0 because it steps over these opcodes.",
+   "state": "partial 2026-12-09 (survey-131d-w493, local slot 2, Kuluu main 9b22d1c31): matched 0xC0 (zone 165 !cs 32000 idx 281 bit 0x1000), 0xA5 (zone 245 !cs 10050 idx 187 bit 0x800), 0xA4 (zone 87 !cs 19 idx 453 and 576 bit 0x4000000). 0x84 differs: Kuluu holds +0x12C bit 0x1 after the opcode while the reference clears it in one frame; needs-fix kuluu-next-f6s0.67.39. 0x86 and 0x2F: bit clear on both sides, set branch not observed. 0x61: bit 0x1 clear on both after the event, set phase not shown in Kuluu in early samples; unresolved. Evidence docs/event-vm-talk-start-stop-and-flag-opcodes-paired-survey-131d-w493-20261209.json.",
    "reachability": "Zone 245 !cs 10050, zone 165 !cs 32000, zone 233 !cs 0, zone 252 !cs 189 on a local slot.",
    "triage": {
     "fixture_group": "event-vm-opcodes",
@@ -1403,8 +1405,8 @@
    },
    "scorecard_rows": [],
    "feature_id": "npc.event-actor-flag-opcode-handlers-0x2f-0x61-0x84-0x86-0xa4-0xa5-0xc0",
-   "needs": "kuluu-next-f6s0.67.30",
-   "blocker_note": "Kuluu does not run the flag opcodes (kuluu-next-f6s0.67.30)."
+   "needs": "kuluu-next-f6s0.67.39",
+   "blocker_note": "Kuluu never clears the 0x84 one-frame bit (kuluu-next-f6s0.67.39). 0x2F and 0x86 are matched for the clear branch only; their set branches need a nonzero-sub witness (zone 273 event 7 is not served by the reference, FFXI-3305). 0x61 set phase is unresolved."
   },
   {
    "family": "npc",
@@ -1415,16 +1417,17 @@
    "basis": "Residual of the event actor render flags gap, paired 2026-12-08 (survey-131d-w485).",
    "existing_row": null,
    "residual_of": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
-   "state": "partial 2026-12-08 (survey-131d-w488, local slot 1, code 7c29b03e4): 0x81 blink matched (zone 50 !cs 3036 actor 236 blink 0 during, 1 after, both); 0x95/0x96 matched (zone 252 !cs 189 actor 58 model_variant 0 during on both, Kuluu event_model_variant 0 then None, reference 1 to 0 to 1; Kuluu model_variant reads not_modelled after by design). 0x7B differs: zone 87 !cs 164 actor 465 reference +0x148 is 6 at talk start then 0 (never 0xFFFF at 50 ms sampling), Kuluu holds 0xFFFF; needs-fix kuluu-next-f6s0.67.36. Goldens event-blink-0x81-zone50-cs3036-w488-*, event-model-0x95-zone252-cs189-w488-*, event-talkstop-0x7b-zone87-cs164-w488-*.",
+   "state": "partial 2026-12-09 (survey-131d-w493, local slot 2, Kuluu main 9b22d1c31): 0x81 and 0x95/0x96 matched earlier (w488). 0x7B and talk start now matched: zone 87 !cs 164 actor 465 +0x148 0 then 6 with +0x12C bit 0x100 at 1.6 s then 0 with the bit clear, equal in every 0.5 s sample on both sides, never 0xFFFF; zone 102 !cs 205 actor 644 +0x148 6 with bit 0x100 during dialogue on both. Remaining: the zone 241 event 524 named-actor 0x7B row and dialogue-end release are unpaired; +0x12C bits 20-21 and bit 0x2 are not modelled (kuluu-next-f6s0.67.37). Goldens event-talkstop-zone87-cs164-w493-*, event-talkstart-zone102-cs205-w493-during. Residual 2026-12-09 (survey-131d-w498): zone 241 event 524 idx 118 paired: bits 0x300 clear on both, +0x148 0 on both after 9.3 s; reference showed 0xFFFF once at first sight and Kuluu spawned the actor about 1 s later, so the set is unconfirmed; row different needs-fix kuluu-next-f6s0.67.38. Dialogue-end release remains unpaired.",
    "reachability": "Zone 50 !cs 3036, zone 87 !cs 164, zone 252 !cs 189 on a local slot.",
    "triage": {
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "npc: Event actor opcode 0x7B clears +0x12C bits 0x300 and sets the speech frame 0xFFFF on the named actor: zone 241 event 524, index 118"
+   ],
    "feature_id": "npc.event-actor-blink-speech-frame-stop-and-model-swap-handlers-0x81-0x7b-0x95-0x96",
-   "needs": "kuluu-next-f6s0.67.36",
-   "blocker_note": "Kuluu holds +0x148 0xFFFF after 0x7B and models no talk start; reference ends at 0 (kuluu-next-f6s0.67.36)."
+   "needs": "kuluu-next-f6s0.67.38"
   }
  ]
 }

@@ -1,0 +1,14 @@
+{
+ "name": "chacharoon-result-preset14-event2058-last-text",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "survey-131d-w497 synthetic provider",
+ "recorded_at": 1796807459,
+ "ref": {
+  "chat[-1].text": "Chacharoon : Please be paaassing spool of cotton thread to moogle. Is Chacharoon's dearerest wish."
+ },
+ "ref_missing": []
+}

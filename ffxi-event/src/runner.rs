@@ -669,9 +669,9 @@ fn choice_text(
     if let Some((prompt, options)) = strings.menu(message_id as usize) {
         let options = options
             .iter()
-            .map(|o| clean_display(o, params))
+            .map(|o| clean_display_marked(o, params))
             .zip(0u32..)
-            .filter(|(o, _)| !o.is_empty())
+            .filter(|(o, _)| !split_color_runs(o).0.is_empty())
             .map(|(option, id)| (id, option))
             .collect();
         return (clean_display(&prompt, params), options);
@@ -705,6 +705,86 @@ pub fn clean_display(s: &str, params: &[i32]) -> String {
     resolve_plural_brackets(&resolve_choice_brackets(&stripped, params), params)
         .trim()
         .to_string()
+}
+
+/// First private-use character of the text-colour marks. Mark `COLOR_MARK_BASE
+/// + n` stands for the text colour code `n` that `{SetColor:n}` set.
+const COLOR_MARK_BASE: u32 = 0xE100;
+
+/// The text colour code that restores the default colour.
+const DEFAULT_COLOR_CODE: u8 = 1;
+
+/// A run of a menu row drawn in a text colour other than the default.
+///
+/// `start..end` are byte offsets into the row's cleaned text.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ColorRun {
+    pub start: usize,
+    pub end: usize,
+    /// The colour code that `{SetColor:n}` set.
+    pub code: u8,
+}
+
+/// [`clean_display`] for a menu option, keeping each `{SetColor:n}` as a
+/// private-use colour mark. [`split_color_runs`] turns the marks into runs.
+/// The marks survive the name and number substitutions that follow.
+fn clean_display_marked(s: &str, params: &[i32]) -> String {
+    let stripped = strip_marker(s, AUTO_MARKER_PREFIX);
+    let marked = mark_set_color(&stripped);
+    resolve_plural_brackets(&resolve_choice_brackets(&marked, params), params)
+        .trim()
+        .to_string()
+}
+
+/// Replace each `{SetColor:n}` with its colour mark.
+fn mark_set_color(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s;
+    while let Some(start) = rest.find(SET_COLOR_MARKER_PREFIX) {
+        out.push_str(&rest[..start]);
+        let Some(end) = rest[start..].find('}') else {
+            rest = "";
+            break;
+        };
+        let body = &rest[start + SET_COLOR_MARKER_PREFIX.len()..start + end];
+        let code = body.trim_start_matches(':').parse::<u8>().ok();
+        if let Some(mark) = code.and_then(|c| char::from_u32(COLOR_MARK_BASE + u32::from(c))) {
+            out.push(mark);
+        }
+        rest = &rest[start + end + 1..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Split a menu option that carries colour marks into its text and the runs
+/// drawn in a colour other than the default. A run lasts until the next mark
+/// or the end of the text. Text without marks returns unchanged.
+pub fn split_color_runs(marked: &str) -> (String, Vec<ColorRun>) {
+    let mut text = String::with_capacity(marked.len());
+    let mut runs: Vec<ColorRun> = Vec::new();
+    let mut open: Option<(usize, u8)> = None;
+    let close = |open: &mut Option<(usize, u8)>, runs: &mut Vec<ColorRun>, end: usize| {
+        if let Some((start, code)) = open.take() {
+            if end > start && code != DEFAULT_COLOR_CODE {
+                runs.push(ColorRun { start, end, code });
+            }
+        }
+    };
+    for ch in marked.chars() {
+        let code = (ch as u32)
+            .checked_sub(COLOR_MARK_BASE)
+            .and_then(|n| u8::try_from(n).ok());
+        match code {
+            Some(code) => {
+                close(&mut open, &mut runs, text.len());
+                open = Some((text.len(), code));
+            }
+            None => text.push(ch),
+        }
+    }
+    close(&mut open, &mut runs, text.len());
+    (text, runs)
 }
 
 /// Remove every `prefix…}` run — a formatting marker with no visible text.
@@ -1225,6 +1305,20 @@ mod tests {
             runner.current_opcode(),
             runner.exec_pointer(),
         )
+    }
+
+    #[test]
+    fn menu_option_keeps_its_colour_runs() {
+        // ROM/25/41.DAT of game 30261102_0: the Ancestry Moogle's "Selected"
+        // marker is `{SetColor:5}` text then `{SetColor:1}`.
+        let option = "Galka (male).  {Choice:1}[/{SetColor:5}\u{81}\u{9a}Selected{SetColor:1}/(race before)]";
+        let params = [0, 1];
+        let (text, runs) = split_color_runs(&clean_display_marked(option, &params));
+        let start = "Galka (male).  ".len();
+        assert_eq!(text, "Galka (male).  \u{81}\u{9a}Selected");
+        assert_eq!(runs, [ColorRun { start, end: text.len(), code: 5 }]);
+        assert_eq!(clean_display(option, &params), text);
+        assert_eq!(split_color_runs("plain"), ("plain".to_string(), Vec::new()));
     }
 
     #[test]

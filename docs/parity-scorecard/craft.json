@@ -1163,6 +1163,25 @@
    "evidence": "docs/fishing-natural-61-release-elvaan-m-survey-131d-w491-20261209.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w491/kuluu-bin (main ba9a69624), local slot 1 monster route, Elvaan M, survey-131d-w491 2026-12-09",
    "reason": "Natural 61, n=3 each. Kuluu sends one c2s 0x110 mode 4 at +3.73-3.75 s after the result; reference +3.62-3.67 s (inside 0.5 s). Status 0: Kuluu 2.76-2.85 s, reference server 2.54-2.87 s. Same ranges as Hume M, so race does not change the timing.",
    "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: Release packet and idle timing after a natural rod break (status 59), Elvaan M",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/fishing-natural-59-release-elvaan-m-survey-131d-w496-20261209.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w496/kuluu-bin (main dd0e18c9c), local slot 0 monster route with raised mob ranking and size-1 rod, Elvaan M, survey-131d-w496 2026-12-09",
+   "reason": "Natural 59 rolled by LSB, Kuluu n=4, reference n=3. One Release (mode 4) per 59: Kuluu +4.82-4.86 s, reference +4.40-4.48 s (about 0.42 s apart, inside 0.5 s). Status 0: Kuluu 5.17-5.43 s, reference 4.86-5.09 s. Inside the Hume M natural 59 range, so race does not change the timing.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: idle and nudge motions fsh7-9 while the line waits",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-dwfc.2.11",
+   "evidence": "docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w499/kuluu-bin (equal to main a587b541d for Rust sources), local slot 0 stock odds, Elvaan M, motion_trace on both clients, survey-131d-w499 2026-12-09",
+   "reason": "Cast wait matches (fh00 then fh10 on both). A long no-bite wait cannot exist: the client sends CheckHook after the 7 to 13 s hook delay. In the fight (status 57) the reference plays fhb0 (fsh7 loop, loop_limit 100) in 11 of 11 fights, fhc0/fhd0 nudges at fight start in 4 of 10, and a fhb0 restart at +12 to +29 s in 8 of 10. Kuluu plays fh80 then fh20 in 7 of 7 fights and has no fsh7-9 clips. Tag-to-clip map inferred from names.",
+   "identity": "november"
   }
  ]
 }

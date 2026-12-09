@@ -1,0 +1,14 @@
+{
+ "name": "event-op61-zone26-cs544-idx12-w498-during",
+ "specs": [
+  "actors[index=12].words.0x128"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "w498 reference 0xa0020001 (bit 0x1 set) at about 4 s of the event; Kuluu reads 0",
+ "recorded_at": 1796806348,
+ "ref": {
+  "actors[index=12].words.0x128": 2684485633
+ },
+ "ref_missing": []
+}

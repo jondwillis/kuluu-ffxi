@@ -1,0 +1,19 @@
+{
+ "id": "event-vm-opcode-0x61-and-7b-paired-survey-131d-w498-20261209",
+ "author": "survey-131d-w498",
+ "date": "2026-12-09",
+ "fixture": "Local synthetic slot 2 (MacBookPro.lan), pair jwref1102/jwnat1102 (Shadecheck / Shadenative), reference pin build/reference-november, Kuluu main c1dad0a18 built in build/survey-131d-w498/target. GM !zone then !cs N, pair_drive state --path actors[index=N] for both sides, three indices in parallel threads every 0.6 s, sampling started at the chat send.",
+ "op61_zone26_cs544": {
+  "verdict": "different, needs-fix kuluu-next-f6s0.67.40",
+  "samples": "Reference +0x128 bit 0x1: idx 13 first seen 1.8 s as 0x20001, 0xa0020001 from 2.4 s, clear at 4.2 s; idx 11 set 2.4 s to 3.6 s (set again late in run 1); idx 12 set 2.4 s to 8.5 s. Kuluu +0x128 0 in every sample on idx 11, 12, 13 in both runs.",
+  "goldens": "docs/trial-goldens/event-op61-zone26-cs544-idx12-w498-during.json",
+  "scratch": "build/survey-131d-w498/run_61.txt"
+ },
+ "op7b_zone241_cs524_idx118": {
+  "verdict": "different, needs-fix kuluu-next-f6s0.67.38 (set phase unobserved in Kuluu)",
+  "samples": "Run 1: reference slot appears at 8.2 s with +0x148 0xFFFF and +0x12C 0x20300000 (bits 0x300 clear), 0x148 0 from 8.7 s. Kuluu actor spawns at 9.3 s with 0x148 0 and 0x12C 0 (bits 0x300 clear). Both agree after 9.3 s. Runs 2 and 3: event did not progress on the reference (12C 0x20000000), both sides 0x148 0.",
+  "residual": "The 0xFFFF speech-frame sentinel is seen once on the reference at first sight. Kuluu spawns the actor about 1 s later, so its value in that window is unobserved. Bits 0x300 clear matched.",
+  "goldens": "docs/trial-goldens/event-op7b-zone241-cs524-idx118-w498-after.json",
+  "scratch": "build/survey-131d-w498/run_7b.txt run_7b2.txt run_7b3.txt"
+ }
+}

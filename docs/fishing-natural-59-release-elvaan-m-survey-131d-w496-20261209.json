@@ -1,0 +1,38 @@
+{
+ "bead": "kuluu-next-dwfc.2.5",
+ "actor": "survey-131d-w496",
+ "date": "2026-12-09",
+ "label": "synthetic provider fishing-stage monster route with raised mob ranking and a size-1 rod (real LSB roll code; not stock odds)",
+ "identity": {
+  "kuluu": "build/survey-131d-w496/kuluu-bin, built from local main HEAD dd0e18c9c (Cargo reported that other sessions changed sources during the build), RUST_LOG kuluu_session::fishing=debug, baseline menu profile, minimal-ui 30 FPS",
+  "reference": "run-reference.py baseline pin 4cb22de, game 30261102_0, --skip-agreement, control port 54300; tap build/survey-131d-w496/ftap.py (c2s 0x110, s2c 0x037/0x115, player Status/StatusServer); arrows via reference_fishing_arrow_clock.py fight --plan c150 --enter-after-zero-ms 1000",
+  "fixture": "local slot 0; Elvaan M (race 3) Lobbyrtwo (char 27, reference) and Lobbyktwo (char 29, Kuluu); West Ronfaure bank pos_zone 100 (-367.755, -9.64, -448.463) rot 55; Willow Rod 17391, Little Worm 17396, !setskill 48 200. fishing-stage apply prep (char 27) and apply monster (both chars), then SQL: fishing_mob ranking 20 for the five zone 100 quest NM rows, fishing_rod 17391 size_type 1 min_rank 0 max_rank 0, map restart. Char 29 bag raised with player:changeContainerSize(0,70). Sides ran one after the other.",
+  "route_reason": "build/lsb-server fishingutils.cpp ReelCheck rolls lose, line snap, rod break in that order. A large mob on a size-1 rod has no lose roll. Ranking 20 gives a 55 percent snap chance and about 20 percent break chance, so natural 59 is about 1 cast in 7 to 10 instead of 1 in 25 or fewer. The server rolls every 59; no result is injected.",
+  "host_load": "1-min load 9 to 11 on 10 CPUs"
+ },
+ "reference_natural_59": [
+  {"cast": 6, "release_c2s_0x110_s": 4.40, "status0_s": 5.02},
+  {"cast": 14, "release_c2s_0x110_s": 4.41, "status0_s": 4.86},
+  {"cast": 42, "release_c2s_0x110_s": 4.48, "status0_s": 5.09}
+ ],
+ "reference_cast_mix": "43 casts: 3 x 59, 29 x 60, 10 x 61, 1 x 58 (rloop.jsonl, scratch)",
+ "kuluu_natural_59": [
+  {"cast": "kA 0", "result_to_release_mode4_s": 4.82, "result_to_status0_s": 5.17},
+  {"cast": "kA2 6", "result_to_release_mode4_s": 4.83, "result_to_status0_s": 5.43},
+  {"cast": "kA2 9", "result_to_release_mode4_s": 4.84, "result_to_status0_s": 5.33},
+  {"cast": "kA3 0", "result_to_release_mode4_s": 4.86, "result_to_status0_s": 5.21}
+ ],
+ "method": "Time zero is the status 59 result: for the reference the tap record where StatusServer becomes 59 (s2c 0x037), for Kuluu the bot-side self_server_status 59 receipt. Release is the last c2s 0x110 before the next cast (reference) or the fishing debug line 'fishing request sent mode=Release' (Kuluu). Each reference 59 shows one c2s 0x110 about 0.45 s before the result (the Enter at fish_hp 0, not decoded) and one after it (the Release). Kuluu sends EndMiniGame 0.32-0.48 s before the result and one Release. Raw taps: build/survey-131d-w496/rt6.json, rt14.json, rt42.json (scratch).",
+ "verdicts": {
+  "release_packet": "matched: one Release (mode 4) per 59 on both clients; Kuluu +4.82-4.86 s (n=4), reference +4.40-4.48 s (n=3), difference about 0.42 s, inside 0.5 s and the same as the Hume M row (Kuluu 4.84, forced reference 4.4)",
+  "status0_timing": "matched: Kuluu 5.17-5.43 s (n=4), reference 4.86-5.09 s (n=3), difference about 0.3 s, inside 0.5 s",
+  "race_effect": "none seen: Elvaan M reference 59 idle 4.86-5.09 s sits inside the Hume M natural range 4.81-5.35 s (w44 n=5)"
+ },
+ "fsh7_9_static_read": {
+  "source": "reference/xi-on-anything pin 4cb22de, generated/all/funcs_010.c, evidence only, nothing copied",
+  "finding": "w257 found no start site; that is wrong in detail. A fight-phase tick function (f_10088bd0) starts fsh7, fsh8 or fsh9 through the actor motion vtable +0x298 with a tag read from a data table (0x1035b568 indexed by a random 0 or 1), after an accumulated random timer passes 6000. The same function and the release dispatch (10089bb8, 10089c05) restart fsh7 as the neutral loop. Every other tag use in the file is the stop call (+0x29c).",
+  "consequence": "fsh7-9 are client-local idle and nudge motions started during the fight and stopped at release. They carry no 0x037 result status and no Release packet of their own. The release phase stops fsh0, fsh7, fsh8 and fsh9 each frame and waits only for fsh2 to fsh6 (w257 rule), so they never delay Release. A Release-delay row for them has no observable difference to pair.",
+  "limit": "Static read only. No live observation of the nudge motion was made; the motion's own look is a separate feature, not a Release delay."
+ },
+ "cleanup": "Kuluu /shutdown, process exited. Reference /shutdown, PID 96634 exited. Slot 0 lock released (database removed, baseline restored). Leases kuluu-keydrive-port:57796 released; reference-port:54300 lease could not be taken (the port was already bound by my own client) and was not held. Account character state reset by the slot release."
+}

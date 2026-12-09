@@ -1,0 +1,14 @@
+{
+ "name": "event-op84-zone233-cs0-idx6-w500",
+ "specs": [
+  "actors[index=6].words.0x12c"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "w500 retrial: bit 0x1 clear on both in all 48 samples over 26 s (ref 0x20300100/0x20300000, Kuluu 0x100/0x0); other bits differ by unmodelled base 0x20300000, not bit 0x1",
+ "recorded_at": 1796810472,
+ "ref": {
+  "actors[index=6].words.0x12c": 540016896
+ },
+ "ref_missing": []
+}

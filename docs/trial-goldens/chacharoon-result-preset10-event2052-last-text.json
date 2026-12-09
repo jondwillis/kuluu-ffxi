@@ -1,0 +1,14 @@
+{
+ "name": "chacharoon-result-preset10-event2052-last-text",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "survey-131d-w497 synthetic provider",
+ "recorded_at": 1796806757,
+ "ref": {
+  "chat[-1].text": "Chacharoon : What a terrific time to test tag utility, kupo!"
+ },
+ "ref_missing": []
+}

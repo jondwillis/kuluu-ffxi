@@ -3233,7 +3233,7 @@
    "owner_bead": "kuluu-next-dwfc.4.6",
    "priority": 4,
    "confidence": "exists",
-   "state": "scored 2026-12-08 survey-8d0c-w103 (docs/uv-scroll-retrial-survey-8d0c-w103-20261208.json): Kuluu particle_census uv for Stoneskin g003 to g005 equals (0, 0.05 x age_frames), residual under 2e-6, start 0 per element; Blink matched earlier (bqqm, implement-cc-bqv). Both match the reference per-element law (w472). Scorecard Blink and Stoneskin rows stay different for colour and size (dwfc.4.6).",
+   "state": "scored 2026-12-08 survey-8d0c-w103 (docs/uv-scroll-retrial-survey-8d0c-w103-20261208.json): Kuluu particle_census uv for Stoneskin g003 to g005 equals (0, 0.05 x age_frames), residual under 2e-6, start 0 per element; Blink matched earlier (bqqm, implement-cc-bqv). Both match the reference per-element law (w472). Scorecard Blink and Stoneskin rows stay different for colour and size (dwfc.4.6). | survey-131d-w495 2026-12-09 live pair re-run of Stoneskin g003 to g005 (docs/uv-scroll-paired-live-survey-131d-w495-20261209.json): reference read live this time (not reused), V +0.05 per frame, U 0, start 0; Kuluu census same, residual under 2e-6. Scored state unchanged.",
    "residual_of": "UV scroll motion across frames for multi-element generators (Blink 0x27, Stoneskin 0x28)",
    "triage": {
     "fixture_group": "effects-particle",

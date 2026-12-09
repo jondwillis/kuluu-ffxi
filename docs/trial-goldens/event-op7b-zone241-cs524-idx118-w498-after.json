@@ -1,0 +1,14 @@
+{
+ "name": "event-op7b-zone241-cs524-idx118-w498-after",
+ "specs": [
+  "actors[index=118].words.0x12c"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "w498 bits 0x300 clear on both after the event; reference showed 0x148=0xFFFF once at first sight (8.2 s, Kuluu actor not yet spawned)",
+ "recorded_at": 1796806427,
+ "ref": {
+  "actors[index=118].words.0x12c": 536870912
+ },
+ "ref_missing": []
+}

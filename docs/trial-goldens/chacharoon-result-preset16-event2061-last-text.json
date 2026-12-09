@@ -1,0 +1,14 @@
+{
+ "name": "chacharoon-result-preset16-event2061-last-text",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "survey-131d-w497 synthetic provider",
+ "recorded_at": 1796808017,
+ "ref": {
+  "chat[-1].text": "Chacharoon : Is that so!? I no know you such strong bodyguard!"
+ },
+ "ref_missing": []
+}

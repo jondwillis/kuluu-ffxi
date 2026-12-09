@@ -468,6 +468,7 @@ pub fn dialog_to_wire(d: &DialogState) -> wire::DialogState {
         default_choice: d.default_choice,
         query_serial: d.query_serial,
         item_rows: d.item_rows.clone(),
+        choice_colors: d.choice_colors.clone(),
         map_rows: d
             .map_rows
             .iter()

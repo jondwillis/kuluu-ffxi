@@ -1,0 +1,14 @@
+{
+ "name": "chacharoon-result-preset17-event2066-last-text",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "survey-131d-w497 synthetic provider",
+ "recorded_at": 1796808200,
+ "ref": {
+  "chat[-1].text": "Chacharoon : Then go to rearing grounds to make tongue-wiggle!"
+ },
+ "ref_missing": []
+}

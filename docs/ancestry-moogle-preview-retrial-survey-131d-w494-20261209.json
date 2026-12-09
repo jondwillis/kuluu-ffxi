@@ -1,0 +1,23 @@
+{
+ "actor": "survey-131d-w494",
+ "date": "2026-12-09",
+ "beads": ["kuluu-next-f6s0.28.22", "kuluu-next-f6s0.32.7.3", "kuluu-next-f6s0.32.7.5", "kuluu-next-f6s0.32.7.10"],
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "reference": "build/reference-november, pin 4cb22de1, game 30261102_0, baseline profile, control port 54320, character Surveythrr (char 13), 1280x720",
+  "kuluu": "local main 9b22d1c31 build, build/survey-131d-w494/target/debug/kuluu sha256 45649c30f4d9cfa0082f61eec3c1f54375870baa63d9c3d88d27a5cfd275c6b6, --menu-profile baseline, saved graphics profile, KULUU_UNFOCUSED_CONTINUOUS=1, 2560x1440 captures, character Surveythrn (char 14)",
+  "server": "local ephemeral lock server slot 1, overlay ancestry-moogle-talk-479-480, selector synS 4 (event 479 race 5 face 3 size 2 hair 1, 3600 s left), Port Bastok, Ancestry Moogle actor 17744239 index 367. Talk by control target+Enter (reference) and agent talk action (Kuluu).",
+  "fixture": "Chars 13 and 14 placed in Port Bastok (52, 8.5, -223.5). No Yes at confirm 12250/12251. Exit answered Yes at 12236. char_look read back unchanged (race 1, face 0, size 1; char 13 body 8, char 14 body 0 as before). Original positions zone 103 (60.989, -2.796, -151.001) and (60.989, -2.801, -151.001) dropped when the slot database was reset at release."
+ },
+ "scratch_frames": "build/survey-131d-w494/shots (private, not committed): pair PNGs b2, r0-r5, k1, m0, s0, z0, z1, f0, f1, v0, x0, x1, q1, q2, e0, y1, z9",
+ "steps": [
+  {"id": "entry and backdrop", "result": "matched", "detail": "Same four lines, then both draw the scene-744 meadow with cloud sky and mesas and the Character Race Change Service Menu. The reference lags Kuluu by one Enter press (reference dialog is paged by key; Kuluu shows the lines in one block). The reference draws a player ground shadow; Kuluu none (kuluu-next-f6s0.32.7.9)."},
+  {"id": "scene camera", "result": "matched", "detail": "Camera in front of the player, player centred in frame, same framing as the reference (b2)."},
+  {"id": "race rows", "result": "matched", "detail": "Cursor moves leave the preview unchanged on both. Enter on Galka swaps the preview to the Galka model on both, same pose and framing, '(race before change)' on Tarutaru and 'Selected' on Galka (k1). Previous Race ghost not shown under the default display setting on either side; ghost modes are scored by the display-settings row."},
+  {"id": "size rows", "result": "matched", "detail": "Small then Medium rescale the Galka on both, camera fixed (z0, z1)."},
+  {"id": "face and hair rows", "result": "different", "detail": "Face submenu closes the camera in on the head on both; face type 2 swaps the head (f1) and Hair A swaps brown to dark grey (x1), matching in shape and colour. The Selected marker draws magenta in the reference (about 255,79,255) and white in Kuluu (needs-fix, kuluu-next-f6s0.32.7.10); the Changing marker on the main menu differs the same way (q1)."},
+  {"id": "camera row", "result": "matched", "detail": "Enable camera movement pulls back to the full-body view on both with the hint lines; toggling again keeps the same view on both (q1, q2, e0)."},
+  {"id": "exit with edits", "result": "matched", "detail": "12236 Yes/No with cursor on No in both; Yes ends the event. Final frames were mid-fade and are not used (z9)."}
+ ],
+ "cleanup": "Both clients shut down with /shutdown; no process of this actor remains (ps). Slot 1 released at hand-back."
+}

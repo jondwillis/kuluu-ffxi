@@ -367,6 +367,38 @@ fn load_event_query_pointer(
     }
 }
 
+/// The text colour `{SetColor:n}` selects in a selection row. Code 5 is
+/// measured in the reference's Ancestry Moogle menu: its "Selected" and
+/// "Changing" markers draw about RGB 255,79,255. Other codes are unmeasured,
+/// so their runs keep the default colour.
+fn dialog_text_color(code: u8) -> Option<Color> {
+    match code {
+        5 => Some(Color::srgb_u8(255, 79, 255)),
+        _ => None,
+    }
+}
+
+/// The first run of choice `choice` that has a palette colour, as a byte
+/// range of `label` and its colour. `label` is the choice's drawable text:
+/// the run offsets index the choice's text, so a run past the label or off a
+/// character boundary is dropped.
+fn coloured_run(
+    dialog: &DialogState,
+    choice: usize,
+    label: &str,
+) -> Option<(std::ops::Range<usize>, Color)> {
+    dialog
+        .choice_colors
+        .get(choice)?
+        .iter()
+        .find_map(|run| {
+            let range = run.start as usize..run.end as usize;
+            let color = dialog_text_color(run.code)?;
+            label.get(range.clone())?;
+            Some((range, color))
+        })
+}
+
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]
 fn update_event_query_window(
     state: Res<SceneState>,
@@ -386,7 +418,7 @@ fn update_event_query_window(
         ),
     >,
     mut labels: Query<(&EventQueryRowText, &mut Text), Without<EventQueryTitle>>,
-    mut spans: Query<(&EventQueryRowSpan, &mut TextSpan)>,
+    mut spans: Query<(&EventQueryRowSpan, &mut TextSpan, &mut TextColor)>,
     dat_root: Option<Res<ItemDatRoot>>,
     mut item_cache: Option<ResMut<ItemIconCache>>,
     mut pointers: Query<
@@ -462,9 +494,10 @@ fn update_event_query_window(
             node.display = want;
         }
     }
-    // Each slot's label as text, item name and rest. An item row draws its
-    // item's name in the item colour.
-    let runs: Vec<[String; 3]> = (0..QUERY_VISIBLE_ROWS)
+    // Each slot's label as text, highlighted run and rest. An item row draws
+    // its item's name in the item colour. Another row draws its first run
+    // that has a palette colour in that colour.
+    let runs: Vec<([String; 3], Color)> = (0..QUERY_VISIBLE_ROWS)
         .map(|slot| {
             let choice = start + slot;
             let label = crate::ui_font::drawable_text(
@@ -475,7 +508,7 @@ fn update_event_query_window(
                     .unwrap_or_default(),
             )
             .into_owned();
-            let run = event_item_help::row_item(dialog, choice).and_then(|item| {
+            let item_run = event_item_help::row_item(dialog, choice).and_then(|item| {
                 event_item_help::item_name_run(
                     &label,
                     item,
@@ -483,29 +516,38 @@ fn update_event_query_window(
                     item_cache.as_deref_mut(),
                 )
             });
-            match run {
+            let (run, color) = match item_run {
+                Some(run) => (Some(run), event_item_help::item_name_color()),
+                None => coloured_run(dialog, choice, &label)
+                    .map_or((None, theme::TEXT), |(run, color)| (Some(run), color)),
+            };
+            let parts = match run {
                 Some(run) => [
                     label[..run.start].to_string(),
                     label[run.clone()].to_string(),
                     label[run.end..].to_string(),
                 ],
                 None => [label, String::new(), String::new()],
-            }
+            };
+            (parts, color)
         })
         .collect();
     for (label, mut text) in &mut labels {
-        let want = &runs[label.slot][0];
+        let want = &runs[label.slot].0[0];
         if text.as_str() != want {
             **text = want.clone();
         }
     }
-    for (span, mut text) in &mut spans {
+    for (span, mut text, mut color) in &mut spans {
         let want = match *span {
-            EventQueryRowSpan::ItemName(slot) => &runs[slot][1],
-            EventQueryRowSpan::Rest(slot) => &runs[slot][2],
+            EventQueryRowSpan::ItemName(slot) => &runs[slot].0[1],
+            EventQueryRowSpan::Rest(slot) => &runs[slot].0[2],
         };
         if text.as_str() != want {
             **text = want.clone();
+        }
+        if let EventQueryRowSpan::ItemName(slot) = *span {
+            color.set_if_neq(TextColor(runs[slot].1));
         }
     }
 
@@ -819,6 +861,30 @@ mod tests {
         app.update();
         assert_eq!(display::<EventQueryWindow>(&mut app), Some(Display::Flex));
         assert_eq!(display::<DialogPanel>(&mut app), Some(Display::None));
+    }
+
+    /// The Ancestry Moogle's "Selected" marker draws magenta, the rest of
+    /// its row in the default colour. An unmeasured code keeps the default.
+    #[test]
+    fn coloured_run_gives_the_measured_marker_colour() {
+        use kuluu_snapshot::ChoiceColorRun;
+        let label = "Galka (male).  Selected";
+        let run = |code| ChoiceColorRun {
+            start: 15,
+            end: 23,
+            code,
+        };
+        let dialog = |code| DialogState {
+            choice_colors: vec![vec![run(code)]],
+            ..selection("Race?", &[label])
+        };
+        assert_eq!(
+            coloured_run(&dialog(5), 0, label),
+            Some((15..23, Color::srgb_u8(255, 79, 255)))
+        );
+        assert_eq!(coloured_run(&dialog(9), 0, label), None);
+        assert_eq!(coloured_run(&dialog(5), 1, label), None);
+        assert_eq!(coloured_run(&dialog(5), 0, "short"), None);
     }
 
     /// A 15-row item list (Dremi temporary items) takes the same three-row

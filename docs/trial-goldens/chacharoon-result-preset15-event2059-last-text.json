@@ -1,0 +1,14 @@
+{
+ "name": "chacharoon-result-preset15-event2059-last-text",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "survey-131d-w497 synthetic provider",
+ "recorded_at": 1796807757,
+ "ref": {
+  "chat[-1].text": "Green Thumb Moogle : A book? You must mean the magnificent manuscript known as \"Sakura and the Magic Spoon\". I also wish to hear of the harmonious happenings within its hallowed pages, kupo."
+ },
+ "ref_missing": []
+}

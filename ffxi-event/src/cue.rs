@@ -336,10 +336,14 @@ pub enum EventActorFlag {
     ExtraB,
     /// 0x2F: a render bit whose effect is not observed.
     Op2f,
-    /// 0x61: a bit whose effect is not observed.
+    /// 0x61: writes +0x128 bit 0x1 from the sub byte. Reference actor init
+    /// sets that bit and event end sets it again. Its visible effect is not
+    /// established.
     Op61,
-    /// 0x84: a set-only bit; the reference clears it on a later frame update.
-    Op84,
+    /// 0x84: asks for the event actor's model to be rebuilt. The reference
+    /// holds the request in +0x12C bit 0x1 until the actor's next frame update
+    /// destroys and builds the model again, then clears the bit.
+    ModelRebuild,
     /// 0x86: a render bit whose effect is not observed.
     Op86,
     /// 0xA4: a bit that forces an entity multiplier to 1.0 in the reference.
@@ -471,7 +475,7 @@ pub enum EventCue {
     /// the event weather at event end.
     WeatherRestore,
     /// 0x1E/0x2F/0x33/0x4A/0x61/0x79/0x7B/0x81/0x84/0x86/0x92/0x94/0x95/0x96/0xA4/0xA5/0xC0:
-    /// set or clear one per-actor event flag bit on `target`.
+    /// set or clear one per-actor event flag bit on `target`. 0x84 asks for a model rebuild.
     /// Unlike the other cues most bits outlive the event; only a zone change
     /// clears them (docs/event-vm-opcodes-readback-paired-implement-cc5-p39-20261207.json).
     /// The host clears a few at event end: the 0x81 blink hold, the 0x92 bit,
