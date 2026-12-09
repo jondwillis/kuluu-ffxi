@@ -3880,7 +3880,7 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: 0x97 override leg scored 2026-12-08 (survey-131d-w480, kuluu-next-f6s0.67.12); zone wind pair residual kuluu-next-f6s0.67.28. Weather half (0xAE sub 0) re-tried 2026-12-08 (survey-131d-w482, local slot 1, pin build/reference-november): zone 17 !cs 32001 (60 s, no dialogue stop) and zone 210 !cs 191 (reference holds a 'query' prompt that Enter does not advance) leave reference env.weather.weather at 1 (suny) throughout; Kuluu env.weather reads not_modelled. No witness reached op 0xAE sub 0 on either client, so the branch stays unpaired. Next: find a witness whose event reaches the opcode (work-variable branch), and a Kuluu weather readback.",
+   "state": "partial: 0x97 override leg scored 2026-12-08 (survey-131d-w480, kuluu-next-f6s0.67.12); zone wind pair residual kuluu-next-f6s0.67.28. Weather half (0xAE sub 0) paired 2026-12-08 (survey-131d-w485, local slot 0, pin build/reference-november): zone 10 !cs 2 reference env.weather.weather reads 12 at rest, 19 after the 0x77 leg, 2 after the first dialogue, then 12 at event end; Kuluu env.weather reads not_modelled and Kuluu has no handler. Different, needs-fix kuluu-next-f6s0.67.31 (residual gap 'world-render: Event weather change 0xAE sub 0 handler and Kuluu weather readback'). Earlier witnesses zone 17 ev 32001 and zone 210 ev 191 (survey-131d-w482) never reached the opcode.",
    "basis": "The reference saves the zone wind values for restore at event end and sets them from two operands (97), and changes zone weather (AE sub 0). Kuluu steps over both. The 0x77/0x78 weather override is scored separately. Opcodes: 0x97 0xAE.",
    "reachability": "Fixture event-vm-wind-ev9-z231; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 1. Waits for the wind readout kuluu-next-f6s0.67.6. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md.",
    "scorecard_rows": [],
@@ -4238,6 +4238,26 @@
    "feature_id": "world-render.zone-scene-wind-pair-source-0x97-save-slot",
    "needs": "kuluu-next-f6s0.67.28",
    "blocker_note": "Kuluu has no zone wind pair source; the reference source is not yet recorded (kuluu-next-f6s0.67.28)."
+  },
+  {
+   "family": "world-render",
+   "owner_bead": "kuluu-next-f6s0.67",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Event weather change 0xAE sub 0 handler and Kuluu weather readback",
+   "basis": "Residual of the event wind and weather gap, weather half paired 2026-12-08 (survey-131d-w485).",
+   "existing_row": null,
+   "residual_of": "world-render: Event wind override (event opcode 0x97) and event weather change (0xAE sub 0) apply during the event and restore after it",
+   "state": "open: needs-fix, paired 2026-12-08 (survey-131d-w485): zone 10 !cs 2 reference weather 12 to 19 to 2 to 12; Kuluu env.weather not_modelled and no handler.",
+   "reachability": "Zone 10 !cs 2 on a local slot, Enter through the dialogue.",
+   "triage": {
+    "fixture_group": "event-vm-opcodes",
+    "provider": "lsb"
+   },
+   "scorecard_rows": [],
+   "feature_id": "world-render.event-weather-change-0xae-sub-0-handler-and-kuluu-weather-readback",
+   "needs": "kuluu-next-f6s0.67.31",
+   "blocker_note": "Kuluu has no 0xAE sub 0 handler or weather readback (kuluu-next-f6s0.67.31)."
   }
  ]
 }
