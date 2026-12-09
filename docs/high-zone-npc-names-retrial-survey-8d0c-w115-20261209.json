@@ -1,0 +1,33 @@
+{
+ "id": "high-zone-npc-names-retrial-survey-8d0c-w115-20261209",
+ "author": "survey-8d0c-w115",
+ "date": "2026-12-09",
+ "bead": "kuluu-next-n2df.15",
+ "fixture": "Local synthetic slot 0 (host JonathaMini8044.lan), pair jwref1102 (reference Shadecheck) and jwnat1102 (Kuluu Shadenative), slot accounts xsjwref1102 and xsjwnat1102. Reference: reference/xi-on-anything pin 4cb22de1 via --reference-root, baseline profile, game 30261102_0, control port 54315. Kuluu: build/survey-8d0c-w114/target/release/kuluu from main d5770f77 (git merge-base --is-ancestor 91aee5de d5770f77 holds; 6af5dd0e is earlier), --menu-profile baseline, --fps-cap 15. Scratch and shots in build/survey-8d0c-w115/shots. Quest staging for Ruth: !addmission soa 7 and !addquest adoulin 75 on both characters.",
+ "cases": {
+  "escha_ruaun_zone289": {
+   "inputs": "!pos -13 -34 -464 289 on both; pair_drive compare of entity names; Tab to the droplet on Kuluu, reference_target.py --index 768 on the reference; paired capture.",
+   "reference": "Entity id 17961728 '???', 17961712 'Register of Deeds', 17961711 'Dremi'. Target window reads '???' (reference_target.py --read). Shot build/survey-8d0c-w115/shots/droplet_ref.png (the reference character was moved away to make Tab target usable on Kuluu, so no NPC nameplates are in that frame).",
+   "kuluu": "Same ids and names. Target box '???' and nameplates 'Dremi' and 'Register of Deeds' (left edge clipped only by the camera). Shot droplet_kuluu.png.",
+   "golden": "docs/trial-goldens/high-zone-npc-names-ruaun-w115.json (compare match true, 3 paths)",
+   "verdict": "matched"
+  },
+  "mog_garden_zone280": {
+   "inputs": "!zone 280; golden on entities[id=17924125].name and 17924221; Talk by action kind talk on Kuluu.",
+   "reference": "Entity 17924125 'Green Thumb Moogle', nameplate 'Green Thumb Moogle' (gtm_ref.png, gtm3_ref.png), target window 'Green Thumb Moogle'.",
+   "kuluu": "Same entity name and nameplate (gtm_kuluu.png). Talk dialog speaker 'Green Thumb Moogle : Whatever would you want from a woolly monster like me, kupo?' (final.png), not the wire-truncated 'Green Thumb Moog'.",
+   "golden": "docs/trial-goldens/high-zone-npc-names-mog-garden-w115.json (match true, 2 paths)",
+   "verdict": "matched",
+   "limits": "The reference Talk did not open a dialog before it was stopped, so the reference speaker line was not re-captured; the reference name evidence is the entity name, nameplate and target window, plus the earlier paired row evidence."
+  },
+  "western_adoulin_zone256": {
+   "inputs": "!pos -144 4 -10 256 (Ruth, id 17826044 index 252); !pos 4 -0.15 -138 256 (Dangueubert, id 17826074 index 282); Talk on both (Kuluu action talk, reference_target.py then Enter).",
+   "reference": "Ruth entity and target window 'Ruth'; dialog 'Ruth : I have been ordered by the Grand Chancellor to assist any pioneers in need.' (ruth2_ref.png). Dangueubert chat 'Dangueubert : The watercraft that dock here transport pioneers and laymen alike to their private island plots replete with facilities.'",
+   "kuluu": "Ruth entity 'Ruth'; dialog 'Ruth : I have been ordered ...' (ruth1_kuluu.png). Dangueubert chat line with the same speaker and text (dang_kuluu.png).",
+   "golden": "docs/trial-goldens/high-zone-npc-names-adoulin-w115.json (Ruth name, match true)",
+   "verdict": "Ruth and Dangueubert speaker rows matched"
+  }
+ },
+ "observation_not_scored": "In zone 256 the reference lists the NPCs with ids 17825891 to 17825896 (indices 99 to 104) as 'NPC'; Kuluu reads ' 74q' and ' 74u' (the wire names) for 17825891 and 17825895. These are unnamed, not-targetable placeholders and no scorecard row covers them. Not a name-list rule failure for the rows above; a follow-up row is needed if their names matter.",
+ "cleanup": "Reference stopped with reference_stop.py (SIGTERM to its own pid 69400 after /shutdown unloaded addons and hung); the slot database was discarded by local 0 lock release, so no accounts_sessions reset is needed. Kuluu exited with /shutdown. Leases, slot 0 and the host reservation released."
+}

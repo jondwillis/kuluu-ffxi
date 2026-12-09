@@ -550,10 +550,12 @@
     "activities: Monster rearing: Breeding Monster (17924233) See how the critter's doing lines for stage, mood, contentment and growth stars, event 1076 presets 1, 2 and 60 (synthetic provider)",
     "activities: Monster rearing: Breeding Monster darkened-heart branch (p1 flag bit 24): Green Thumb Moogle close-up, two lines, Whatever will you do!? query (synthetic provider)",
     "activities: Monster rearing: Breeding Monster model in the pen follows setModelId 340 and 341 (synthetic provider)",
-    "activities: Monster rearing: Talk on the Breeding Monster holds the event about 33 s in the reference before the menu (synthetic provider)"
+    "activities: Monster rearing: Talk on the Breeding Monster holds the event about 33 s in the reference before the menu (synthetic provider)",
+    "npc: Ruth speaker name during staged Ionis quest",
+    "npc: Dangueubert: Mog Garden event speaker name",
+    "transport: Ru'Aun Droplet point and nearby NPC names (???, Register of Deeds)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; events 1075/1088, lines 8607-8613; fixture mog-garden-chacharoon-1075.",
-   "needs": "kuluu-next-n2df.15",
    "alias_sample": "Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)",
    "bundle": "kuluu-next-43ya",
    "blocker_note": "growth and creature selection effects are not producible; no fixture Bead names the missing state",

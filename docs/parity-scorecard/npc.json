@@ -829,12 +829,12 @@
   {
    "family": "npc",
    "scenario": "Green Thumb Moogle: resolve full NPC speaker name in Mog Garden",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.15",
    "identity": "november",
-   "evidence": "artifacts/survey-u60/ref/star-count.png; artifacts/survey-root-43/garden60/star-count.png; kuluu-next-f6s0.24.15",
-   "reason_class": "needs-fix",
-   "reason": "Paired November GM-warped Mog Garden trial, reference pin 4cb22de and Kuluu 2d765263 binary be28b1e6; fixture, inputs, settings and cleanup are recorded in kuluu-next-f6s0.24.15. Reference displays Green Thumb Moogle while Kuluu displays Green Thumb Moog."
+   "evidence": "docs/high-zone-npc-names-retrial-survey-8d0c-w115-20261209.json (paired 2026-12-09, survey-8d0c-w115, local slot 0, pin 4cb22de1 via reference/xi-on-anything, Kuluu main d5770f77 release build)",
+   "reason_class": null,
+   "reason": "Reference and Kuluu both name entity 17924125 'Green Thumb Moogle' and draw that nameplate; Kuluu dialog speaker is the full name. The reference dialog was not re-captured."
   },
   {
    "family": "npc",
@@ -848,12 +848,12 @@
   {
    "family": "npc",
    "scenario": "Ruth speaker name during staged Ionis quest",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.15",
    "identity": "november",
-   "evidence": "artifacts/survey-u62b/ref-ruth7.png; artifacts/survey-u62b/ionis/ruth-final.png; kuluu-next-f6s0.35.11",
-   "reason_class": "needs-fix",
-   "reason": "Paired November actor-bound Ruth fixture; exact identities, prerequisites and inputs are recorded in kuluu-next-f6s0.35.11. Reference displays Ruth while Kuluu displays ??? in zone 256."
+   "evidence": "docs/high-zone-npc-names-retrial-survey-8d0c-w115-20261209.json (paired 2026-12-09, survey-8d0c-w115, local slot 0, pin 4cb22de1 via reference/xi-on-anything, Kuluu main d5770f77 release build)",
+   "reason_class": null,
+   "reason": "Both dialogs open with 'Ruth :' and the same line; entity name Ruth on both."
   },
   {
    "family": "npc",
@@ -1136,12 +1136,12 @@
   {
    "family": "npc",
    "scenario": "Dangueubert: Mog Garden event speaker name",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.15",
-   "evidence": "artifacts/garden-entry94/{ref3,kuluu2}/; reference pin 4cb22de, game 30261102_0, 36/36 live FX; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.24.15.",
+   "evidence": "docs/high-zone-npc-names-retrial-survey-8d0c-w115-20261209.json (paired 2026-12-09, survey-8d0c-w115, local slot 0, pin 4cb22de1 via reference/xi-on-anything, Kuluu main d5770f77 release build)",
    "identity": "november",
-   "reason": "The reference identifies Dangueubert as the speaker; Kuluu shows ???. Mission completion and badge were staged; eligibility and remaining scrolled choices are untested.",
-   "reason_class": "needs-fix"
+   "reason": "Both show 'Dangueubert :' with the same first line; entity name matches.",
+   "reason_class": null
   },
   {
    "family": "npc",

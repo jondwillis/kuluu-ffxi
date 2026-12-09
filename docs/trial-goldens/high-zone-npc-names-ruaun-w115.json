@@ -1,0 +1,18 @@
+{
+ "name": "high-zone-npc-names-ruaun-w115",
+ "specs": [
+  "entities[id=17961728].name",
+  "entities[id=17961712].name",
+  "entities[id=17961711].name"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796824110,
+ "ref": {
+  "entities[id=17961728].name": "???",
+  "entities[id=17961712].name": "Register of Deeds",
+  "entities[id=17961711].name": "Dremi"
+ },
+ "ref_missing": []
+}

@@ -1,0 +1,14 @@
+{
+ "name": "high-zone-npc-names-adoulin-w115",
+ "specs": [
+  "entities[id=17826044].name"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796824340,
+ "ref": {
+  "entities[id=17826044].name": "Ruth"
+ },
+ "ref_missing": []
+}
