@@ -321,12 +321,14 @@ mod tests {
 
     /// The Dynamis orc statue (model 1056) and Morimar (model 2671) each hold one D3m that no
     /// generator in the DAT links. The reference draws neither; a static part drew each as a flat quad.
+    /// Darkness (model 2941) holds the unlinked white D3m `tm00`. Its generator `tm00` links `tm20`.
+    /// As a static part, `tm00` drew a light grey dome that outlasted the mob.
     #[test]
     fn generator_unowned_d3m_draws_no_static_actor_part() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
-        for (model, name) in [(1056u16, *b"gr  "), (2671, *b"gp  ")] {
+        for (model, name) in [(1056u16, *b"gr  "), (2671, *b"gp  "), (2941, *b"tm00")] {
             let loaded =
                 load_npc(&root, crate::look_resolver::npc_dat_id(model)).expect("installed model");
             let d3m = loaded
