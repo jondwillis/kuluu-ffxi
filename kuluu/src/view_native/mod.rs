@@ -831,6 +831,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         camera_collision::resolve_camera
             .after(collision_bvh::ZoneCollisionBvhSystems::Rebuild)
             .after(kuluu_render::camera::camera_transition_system)
+            // The chase follows the event's placement of the player, not the server pose.
+            .after(kuluu_render::cutscene_self_placement::hold_cutscene_self_placement)
             .before(kuluu_render::nameplate_billboard::update_nameplate_billboards_system)
             .before(kuluu_render::near_camera_fade::NearCameraFadeSet)
             .run_if(in_state(AppPhase::InGame)),
