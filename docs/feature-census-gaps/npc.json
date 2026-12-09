@@ -1476,12 +1476,15 @@
    "confidence": "exists",
    "basis": "Observed in the pinned reference by survey-8d0c-w122 (docs/event-head-look-0x79-2-survey-8d0c-w122-20261209.json): zone 53 event 300 hides the second PC; Kuluu draws it.",
    "existing_row": null,
-   "state": "open 2026-12-09 (survey-8d0c): unpaired; observed incidentally, no row yet.",
+   "state": "scored 2026-12-09 (survey-8d0c-w123, docs/event-other-pc-visibility-survey-8d0c-w123-20261209.json): both directions paired; in-event hide row needs-fix on kuluu-next-f6s0.67.50, not-in-event row matched. NPC and pet hiding is outside this scenario. Prior: open 2026-12-09 (survey-8d0c-w123): paired in both directions (docs/event-other-pc-visibility-survey-8d0c-w123-20261209.json). The reference hides other PCs while its own player is in the event and draws them about 1 s after the camera ends; Kuluu draws them throughout (needs-fix kuluu-next-f6s0.67.50). A client not in the event draws the other PC on both (matched). Hidden NPCs and pets are not observed: no NPC or pet stood in the event camera.",
    "reachability": "Reachable on a local slot: zone 53 Halshaob event 300 via addDefaultHandlers (w122 fixture), two leased characters in view.",
    "triage": {
     "fixture_group": "event-actor-zone53"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "npc: Event other-player visibility: the reference hides other player characters while its own player is in an event and draws them again about 1 s after the event camera ends: zone 53 event 300",
+    "npc: Event other-player visibility: a client that is not in the event still draws the other player, whichever client is in it (both directions): zone 53 event 300"
+   ]
   }
  ]
 }

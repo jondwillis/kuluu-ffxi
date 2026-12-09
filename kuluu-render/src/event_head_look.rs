@@ -102,6 +102,16 @@ impl EventHeadLook {
     pub(crate) fn reset(&mut self) {
         self.held = None;
     }
+
+    /// The head look pace while this state holds: an event point keeps retail's world-held, slower
+    /// chase, so the head trails the listener while the speaker walks.
+    pub(crate) fn pace(&self) -> crate::ffxi_actor_render::HeadLookPace {
+        if self.held.is_some() {
+            crate::ffxi_actor_render::HeadLookPace::Event
+        } else {
+            crate::ffxi_actor_render::HeadLookPace::Face
+        }
+    }
 }
 
 #[cfg(test)]
@@ -199,5 +209,21 @@ mod tests {
         assert_eq!(at(&mut look, target, None), Some(point));
         assert_eq!(at(&mut look, None, Some(point)), None);
         assert_eq!(at(&mut look, target, None), None);
+    }
+
+    /// The event pace applies only while an event point is held.
+    #[test]
+    fn the_event_pace_follows_the_held_point() {
+        use crate::ffxi_actor_render::HeadLookPace;
+        let mut look = EventHeadLook::default();
+        assert_eq!(look.pace(), HeadLookPace::Face);
+        let target = Some(EventLookTarget::Listener {
+            id: LISTENER,
+            point: 6,
+        });
+        look.advance(target, Some(Vec3::X), Quat::IDENTITY, Vec3::ZERO);
+        assert_eq!(look.pace(), HeadLookPace::Event);
+        look.advance(None, Some(Vec3::X), Quat::IDENTITY, Vec3::ZERO);
+        assert_eq!(look.pace(), HeadLookPace::Face);
     }
 }

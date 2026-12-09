@@ -1,0 +1,21 @@
+{
+ "id": "event-head-look-retrial-survey-8d0c-w124-20261209",
+ "bead": "kuluu-next-f6s0.67.46",
+ "author": "survey-8d0c-w124",
+ "date": "2026-12-09",
+ "outcome": "fixture failure; no scorecard row changed",
+ "fixture": "Local synthetic slot 1 (Shadecheck charid 7 on the reference, Shadenative charid 8 on Kuluu). Reference pin 4cb22de1 (--reference-root reference/xi-on-anything). Kuluu release build of main d0c10ec5 (includes 2c7dd0a5), baseline menu profile, hidden window. Zone 102, !cs 205, Carbuncle index 644. Frames from burst_capture.py (reference window 28 fps, Kuluu key-drive 8 to 13 fps), four runs.",
+ "observed": {
+  "start_latency": "The event camera cut starts about 4.0 to 4.5 s after the GM line on the reference and about 1.6 s after it on Kuluu. Start offsets differ per side, so frames must be aligned on each side's own cut.",
+  "reference_framing": "The reference event camera frames Carbuncle beside the listener from the first frame after the fade (head and body visible), and keeps it in frame while it moves.",
+  "kuluu_framing": "Kuluu moves the camera at event start (view translation changes, chase yaw and pitch unchanged, pose_override null) but Carbuncle is not in frame in any frame from about 0.7 to 7 s after the cut, at default pitch and at the lowest pitch. Only the listener shows. Carbuncle appears in frame later in the talk.",
+  "words": "+0x148 reads 6 on both sides during the talk and 0 after the last Enter (14 to 15 presses per run)."
+ },
+ "score": {
+  "npc: Event actor head look: the talk speaker head turns toward the listener during dialogue: zone 102 event 205, Carbuncle index 644": "unchanged (different, needs-fix kuluu-next-f6s0.67.46). Head yaw and pitch are not observable in the Kuluu frames, so the 0, 1, 2 and 3 s comparison cannot be made."
+ },
+ "next": "Pair needs a Kuluu camera that keeps Carbuncle in frame for the first 3 s, or a Kuluu head pose readback. Candidate follow-up: event camera framing of the speaker on event 205 differs (reference frames Carbuncle, Kuluu frames the listener only).",
+ "not_run": "kuluu-next-f6s0.67.47 (Daggao event 60, zone 230): stopped at the first fixture failure as instructed.",
+ "fixture_notes": "Moving both characters to one spot made each client draw the other character and does not help. Both characters were returned or discarded with the slot; old values: charid 7 zone 102 prev 234 pos -559,0,680 rot 73; charid 8 zone 234 prev 69 pos 117,0.994,-75.46 rot 127. Slot 1 database was removed by lock release.",
+ "scratch": "build/survey-8d0c-w124 (burst1 to burst4, not in Git)"
+}
