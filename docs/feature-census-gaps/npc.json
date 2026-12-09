@@ -1453,7 +1453,7 @@
    "scenario": "Event actor head look: talk start turns the speaker head toward the listener, 0x79 sub 2 toward a point, release returns it",
    "basis": "Static recomp survey 2026-12-09 (survey-8d0c-w119, docs/event-0x7b-148-static-survey-8d0c-w119-20261209.json, pin 4cb22de1) and docs/event-vm-talk-start-stop-variant-spec-impl-131d-i13-20261208.json: the per-frame look step aims a built skeleton model's head at the listener point or a fixed point; Kuluu tracks the flag words but draws no head turn.",
    "existing_row": null,
-   "state": "open 2026-12-09 (survey-8d0c-w117): paired frames at talk start differ, needs-fix kuluu-next-f6s0.67.45. Reference head turned and lowered, Kuluu head aligned with the body.",
+   "state": "open 2026-12-09 (survey-8d0c-w120): after f6s0.67.45 landed, settled talk-start frames match within tolerance on zone 102 !cs 205. Release return and the early-talk ramp are unobserved (actor leaves frame at event end); zone 87 !cs 164 never sets +0x148. Row different, undecided, follow-up kuluu-next-qy6f.",
    "reachability": "Zone 87 !cs 164 actor 465 (talk start at about 1.6 s) and zone 102 !cs 205 actor 644 (talk during dialogue) on a local slot; frames of the speaker head from a fixed camera on both clients.",
    "triage": {
     "fixture_group": "event-vm-opcodes",
