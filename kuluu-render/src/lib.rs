@@ -77,6 +77,7 @@ pub mod ffxi_particle_material;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ffxi_zone_material;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod fishing_nudge;
 pub mod fishing_rod;
 pub mod fishing_spot;
 pub mod gpu_assets;

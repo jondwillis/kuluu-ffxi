@@ -23,6 +23,7 @@ use bevy::prelude::*;
 use kuluu_snapshot::{Entity as WireEntity, EntityLook, SceneSnapshot};
 
 use crate::components::{InGameEntity, WorldEntity};
+use crate::fishing_nudge::{Draws, FightPlan, FIGHT_ROUTINE, FIGHT_ROUTINES};
 use crate::ffxi_actor_render::{ActorSubject, FfxiRenderActor, LoadActorRequest};
 use crate::scene::TrackedEntities;
 use crate::scheduler_runtime::{
@@ -43,9 +44,14 @@ const MODEL_WAIT_FRAMES: f32 = 30.0;
 /// Routine frames a lingering angler waits for its result routine to be queued.
 const RESULT_START_WAIT_FRAMES: f32 = 60.0;
 
-/// The looping phases whose routines must stop when fishing ends. The resolution routines
-/// (`fsh2`..`fsh6`) play out by themselves.
-const LOOPING_ROUTINES: [[u8; 4]; 2] = [*b"fsh0", *b"fsh1"];
+/// The looping routines that must stop when fishing ends: the cast wait and every fight routine.
+/// The resolution routines (`fsh2`..`fsh6`) play out by themselves.
+const LOOPING_ROUTINES: [[u8; 4]; 4] = [
+    *b"fsh0",
+    FIGHT_ROUTINES[0],
+    FIGHT_ROUTINES[1],
+    FIGHT_ROUTINES[2],
+];
 
 pub fn rod_actor_id(angler_id: u32) -> u32 {
     angler_id | FISHING_ROD_ACTOR_ID_BIT
@@ -57,9 +63,14 @@ pub fn rod_angler(world_id: u32) -> Option<u32> {
         .then_some(world_id & !FISHING_ROD_ACTOR_ID_BIT)
 }
 
-/// The `fsh<n>` routine name for a fishing phase (0 cast and wait, 1 fight, 2..=6 results).
+/// The routine name for a fishing phase: `fsh0` for the cast and wait, [`FIGHT_ROUTINE`]
+/// (`fsh7`) for the fight, `fsh2`..`fsh6` for the results. The `fsh1` routine is not played.
 pub fn phase_routine(phase: u8) -> Option<[u8; 4]> {
-    (phase <= 6).then(|| [b'f', b's', b'h', b'0' + phase])
+    match phase {
+        1 => Some(FIGHT_ROUTINE),
+        0 | 2..=6 => Some([b'f', b's', b'h', b'0' + phase]),
+        _ => None,
+    }
 }
 
 /// The fishing phase `entity` presents this frame, or `None` when it is not fishing.
@@ -105,6 +116,9 @@ struct Angler {
     waited: f32,
     /// Routine frames left before a lingering angler's rod is removed.
     linger: f32,
+    /// The nudges and restarts still due in the current fight. Set when the fight routine
+    /// starts, and cleared when the phase changes.
+    fight: Option<FightPlan>,
 }
 
 /// Characters presenting a fishing pose, keyed by world id.
@@ -135,6 +149,7 @@ impl FishingAnglers {
                 started: None,
                 waited: 0.0,
                 linger: 0.0,
+                fight: None,
             });
             if angler.started.is_none() && angler.waited == 0.0
                 || angler.phase != phase
@@ -146,6 +161,7 @@ impl FishingAnglers {
                 angler.phase = phase;
                 angler.started = None;
                 angler.waited = 0.0;
+                angler.fight = None;
             }
             angler.fishing = true;
             angler.rod_file = rod_file;
@@ -384,18 +400,11 @@ fn start_fishing_routines(
     mut anglers: ResMut<FishingAnglers>,
     tracked: Res<TrackedEntities>,
     actors: Query<(&FfxiRenderActor, &ChildOf)>,
+    mut scheds: Query<&mut ActiveSchedulers>,
     mut commands: Commands,
 ) {
     let dt_frames = time.delta_secs() * ROUTINE_FPS;
     for (&angler_id, angler) in anglers.by_angler.iter_mut() {
-        // A result can arrive in the same snapshot that clears the server byte, so a lingering
-        // angler still starts its result routine.
-        if angler.started == Some(angler.phase) || (!angler.fishing && angler.phase < 2) {
-            continue;
-        }
-        let Some(name) = phase_routine(angler.phase) else {
-            continue;
-        };
         let find = |world_id: u32| {
             let owner = *tracked.by_id.get(&world_id)?;
             actors
@@ -405,26 +414,46 @@ fn start_fishing_routines(
         };
         let angler_model = find(angler_id);
         let rod_model = find(rod_actor_id(angler_id));
+        let models = [angler_model, rod_model];
+
+        // A fight runs its nudges and restarts for as long as the server reports it.
+        if angler.phase == 1 && angler.fishing && angler.started == Some(1) {
+            let due = angler
+                .fight
+                .as_mut()
+                .map(|plan| plan.advance(time.delta_secs()))
+                .unwrap_or_default();
+            for name in due {
+                queue_fight_routine(&name, models, &mut scheds, &mut commands);
+                info!(
+                    "fishing: angler={angler_id} queued {}",
+                    String::from_utf8_lossy(&name)
+                );
+            }
+        }
+
+        // A result can arrive in the same snapshot that clears the server byte, so a lingering
+        // angler still starts its result routine.
+        if angler.started == Some(angler.phase) || (!angler.fishing && angler.phase < 2) {
+            continue;
+        }
+        let Some(name) = phase_routine(angler.phase) else {
+            continue;
+        };
         angler.waited += dt_frames;
         let rod_pending = angler.rod_file.is_some() && rod_model.is_none();
         if angler_model.is_none() || (rod_pending && angler.waited < MODEL_WAIT_FRAMES) {
             continue;
         }
-        let mut end_frames: f32 = 0.0;
-        for (owner, actor) in [angler_model, rod_model].into_iter().flatten() {
-            let Some(routine) = ActiveScheduler::from_routine(
-                &RoutineLookup::new().with_actor(actor.routines()),
-                &name,
-            ) else {
-                continue;
-            };
-            end_frames = end_frames.max(routine.end_frame() as f32);
-            enqueue_routine(&mut commands, owner, routine.with_target(Some(owner)));
-            commands
-                .entity(owner)
-                .try_insert_if_new(actor.action_assets().clone())
-                .try_insert_if_new(ActionTarget(None));
-        }
+        let end_frames = if angler.phase == 1 {
+            let seed = time.elapsed().as_nanos() as u64 ^ u64::from(angler_id).rotate_left(32);
+            angler.fight = Some(FightPlan::roll(&mut Draws::new(seed)));
+            queue_fight_routine(&name, models, &mut scheds, &mut commands)
+        } else {
+            // A result routine does not stop the fight routines itself.
+            stop_fight_routines(models, &mut scheds);
+            queue_routine(&name, models, &mut commands)
+        };
         angler.started = Some(angler.phase);
         if !angler.fishing {
             angler.linger = end_frames;
@@ -434,6 +463,49 @@ fn start_fishing_routines(
             String::from_utf8_lossy(&name),
             rod_model.is_some()
         );
+    }
+}
+
+type ModelPair<'a> = [Option<(Entity, &'a FfxiRenderActor)>; 2];
+
+/// Queues `name` on the angler and its rod. Returns the longest routine length in frames.
+fn queue_routine(name: &[u8; 4], models: ModelPair, commands: &mut Commands) -> f32 {
+    let mut end_frames: f32 = 0.0;
+    for (owner, actor) in models.into_iter().flatten() {
+        let Some(routine) = ActiveScheduler::from_routine(
+            &RoutineLookup::new().with_actor(actor.routines()),
+            name,
+        ) else {
+            continue;
+        };
+        end_frames = end_frames.max(routine.end_frame() as f32);
+        enqueue_routine(commands, owner, routine.with_target(Some(owner)));
+        commands
+            .entity(owner)
+            .try_insert_if_new(actor.action_assets().clone())
+            .try_insert_if_new(ActionTarget(None));
+    }
+    end_frames
+}
+
+/// Queues one fight routine after ending the others, which would otherwise keep their loop.
+fn queue_fight_routine(
+    name: &[u8; 4],
+    models: ModelPair,
+    scheds: &mut Query<&mut ActiveSchedulers>,
+    commands: &mut Commands,
+) -> f32 {
+    stop_fight_routines(models, scheds);
+    queue_routine(name, models, commands)
+}
+
+fn stop_fight_routines(models: ModelPair, scheds: &mut Query<&mut ActiveSchedulers>) {
+    for (owner, _) in models.into_iter().flatten() {
+        if let Ok(mut active) = scheds.get_mut(owner) {
+            for name in &FIGHT_ROUTINES {
+                active.remove_routine_named(name);
+            }
+        }
     }
 }
 
@@ -473,10 +545,34 @@ mod tests {
     }
 
     #[test]
-    fn phase_routines_name_fsh0_through_fsh6() {
+    fn phase_routines_play_fsh7_for_the_fight_and_never_fsh1() {
         assert_eq!(phase_routine(0), Some(*b"fsh0"));
+        assert_eq!(phase_routine(1), Some(*b"fsh7"));
+        assert_eq!(phase_routine(2), Some(*b"fsh2"));
         assert_eq!(phase_routine(6), Some(*b"fsh6"));
         assert_eq!(phase_routine(7), None);
+    }
+
+    #[test]
+    fn fishing_ending_stops_the_cast_wait_and_every_fight_routine() {
+        for name in [*b"fsh0", *b"fsh7", *b"fsh8", *b"fsh9"] {
+            assert!(LOOPING_ROUTINES.contains(&name), "{name:?}");
+        }
+        assert!(!LOOPING_ROUTINES.contains(b"fsh1"));
+        assert!(!LOOPING_ROUTINES.contains(b"fsh2"));
+    }
+
+    #[test]
+    fn leaving_the_fight_phase_drops_its_nudge_plan() {
+        let mut anglers = FishingAnglers::default();
+        anglers.observe(&HashMap::from([(5, (1u8, None))]));
+        let angler = anglers.by_angler.get_mut(&5).unwrap();
+        angler.started = Some(1);
+        angler.fight = Some(FightPlan::roll(&mut Draws::new(3)));
+        anglers.observe(&HashMap::from([(5, (1u8, None))]));
+        assert!(anglers.by_angler[&5].fight.is_some(), "same phase keeps it");
+        anglers.observe(&HashMap::from([(5, (2u8, None))]));
+        assert!(anglers.by_angler[&5].fight.is_none());
     }
 
     fn snapshot_with(entity: WireEntity, self_id: Option<u32>) -> SceneSnapshot {
@@ -670,6 +766,7 @@ mod tests {
             started,
             waited: 0.0,
             linger: 0.0,
+            fight: None,
         };
         assert_eq!(result_linger(&angler(1, Some(1)), || 99.0), 0.0);
         assert_eq!(result_linger(&angler(6, Some(6)), || 42.0), 42.0);
@@ -699,8 +796,10 @@ mod tests {
             .iter()
             .map(|a| a.id.as_str().to_string())
             .collect();
-        for phase in 0..=6 {
-            let name = phase_routine(phase).unwrap();
+        let names = (0..=6)
+            .map(|phase| phase_routine(phase).unwrap())
+            .chain(crate::fishing_nudge::NUDGE_ROUTINES);
+        for name in names {
             let routine = routines
                 .iter()
                 .find(|s| s.name == name)

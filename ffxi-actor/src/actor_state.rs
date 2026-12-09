@@ -260,12 +260,14 @@ pub struct FishingClip {
 
 /// Maps a fishing macro-state phase (0..=6) to its `fsh<n>` model clip. Phases:
 /// 0=cast/wait, 1=fighting, 2=caught fish, 3=rod break, 4=line break, 5=caught monster,
-/// 6=stop/cancel. research/xim poc/Actor.kt updateFishingState.
+/// 6=stop/cancel. The fight plays `fsh7` (`fhb?`) rather than `fsh1`; the paired survey in
+/// docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json observed it.
 pub fn fishing_clip(phase: u8) -> Option<FishingClip> {
     if phase > 6 {
         return None;
     }
-    let id = DatId::from_name(&[b'f', b's', b'h', b'0' + phase]);
+    let digit = if phase == 1 { 7 } else { phase };
+    let id = DatId::from_name(&[b'f', b's', b'h', b'0' + digit]);
     Some(FishingClip {
         id,
         looping: phase <= 1,
@@ -1099,6 +1101,7 @@ mod tests {
         assert_eq!(idstr(fishing_clip(0).unwrap().id), "fsh0");
         assert!(fishing_clip(0).unwrap().looping);
         assert!(fishing_clip(1).unwrap().looping);
+        assert_eq!(idstr(fishing_clip(1).unwrap().id), "fsh7");
         for phase in 2u8..=6 {
             let c = fishing_clip(phase).unwrap();
             assert_eq!(idstr(c.id), format!("fsh{phase}"));
