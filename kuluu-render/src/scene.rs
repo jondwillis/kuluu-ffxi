@@ -823,13 +823,18 @@ pub fn sync_entities_system(
 /// mouse-pickable. So this hides the actor root and blanks the placeholder orb instead;
 /// targeting is untouched.
 ///
+/// The same hide applies to another player character while the local player's event mode
+/// withholds it ([`crate::event_other_pcs::EventOtherPcHide`]).
+///
 /// Runs every frame; it owns nodes nothing else writes (the actor root's Visibility is set
 /// only at spawn and here), so there is no fight. The
 /// orb material restore is owned by sync_entities_system: the same UPDATE_HP delta that
-/// clears the bit marks state dirty and resets it to the kind handle.
+/// clears the bit marks state dirty and resets it to the kind handle. The event hide ends
+/// without a snapshot change, so this pass restores the player-character orb itself.
 pub fn apply_invis_flag_system(
     table: Res<EntityTable>,
     materials: Res<EntityMaterials>,
+    event_pcs: Option<Res<crate::event_other_pcs::EventOtherPcHide>>,
     mut q_roots: Query<(
         Entity,
         &WorldEntity,
@@ -841,7 +846,10 @@ pub fn apply_invis_flag_system(
     #[cfg(not(target_arch = "wasm32"))] mut other_vis: Query<&mut Visibility, Without<WorldEntity>>,
 ) {
     for (_bevy_entity, ent, orb_mat) in &mut q_roots {
-        let hide = table.get(ent.id).is_some_and(|r| r.invis_flag());
+        let invis = table.get(ent.id).is_some_and(|r| r.invis_flag());
+        let event_hide =
+            crate::event_other_pcs::event_withholds(event_pcs.as_deref(), &table, ent);
+        let hide = invis || event_hide;
 
         #[cfg(not(target_arch = "wasm32"))]
         if let Ok(rr) = model_roots.get(_bevy_entity) {
@@ -860,6 +868,12 @@ pub fn apply_invis_flag_system(
         if let Some(mut mm) = orb_mat {
             if hide && mm.0 != materials.invis_orb {
                 mm.0 = materials.invis_orb.clone();
+            } else if !hide
+                && ent.kind == EntityKind::Pc
+                && !table.is_self(ent.id)
+                && mm.0 == materials.invis_orb
+            {
+                mm.0 = materials.pc.clone();
             }
         }
     }
@@ -1766,6 +1780,83 @@ mod tests {
             Visibility::default(),
             "flag cleared: the actor root comes back"
         );
+    }
+
+    /// The local player's event hides another player's actor root and placeholder orb.
+    /// The local player and an NPC stay drawn, and the end of the hide restores the orb.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn an_event_hides_other_pc_actor_roots_until_it_ends() {
+        use crate::event_other_pcs::EventOtherPcHide;
+
+        let mut app = App::new();
+        app.init_resource::<EntityTable>();
+        app.insert_resource(Assets::<StandardMaterial>::default());
+        app.add_systems(Update, apply_invis_flag_system);
+        let (pc_handle, invis_handle) = {
+            let mut assets = app.world_mut().resource_mut::<Assets<StandardMaterial>>();
+            (
+                assets.add(StandardMaterial::default()),
+                assets.add(StandardMaterial::default()),
+            )
+        };
+        app.insert_resource(EntityMaterials {
+            pc: pc_handle.clone(),
+            invis_orb: invis_handle.clone(),
+            ..dummy_materials()
+        });
+
+        let mut spawn = |id: u32, kind: EntityKind, orb: bool| {
+            let actor = app.world_mut().spawn(Visibility::default()).id();
+            let mut root = app.world_mut().spawn((
+                WorldEntity {
+                    id,
+                    act_index: 0,
+                    kind,
+                },
+                Visibility::default(),
+                crate::ffxi_actor_render::FfxiRenderRoot(actor),
+            ));
+            if orb {
+                root.insert(MeshMaterial3d(pc_handle.clone()));
+            }
+            (root.id(), actor)
+        };
+        let (other_root, other_actor) = spawn(8, EntityKind::Pc, true);
+        let (_, self_actor) = spawn(7, EntityKind::Pc, false);
+        let (_, npc_actor) = spawn(9, EntityKind::Npc, false);
+        {
+            let mut table = app.world_mut().resource_mut::<EntityTable>();
+            table.set_self_id(Some(7));
+            for id in [7, 8] {
+                table.upsert(&pc_entity(id, false));
+            }
+            table.upsert(&kuluu_snapshot::Entity {
+                kind: EntityKind::Npc,
+                ..pc_entity(9, false)
+            });
+        }
+        let vis = |app: &App, e: Entity| *app.world().get::<Visibility>(e).unwrap();
+        let orb = |app: &App| {
+            app.world()
+                .get::<MeshMaterial3d<StandardMaterial>>(other_root)
+                .unwrap()
+                .0
+                .id()
+        };
+
+        app.insert_resource(EventOtherPcHide::with_mode(0x2013));
+        app.update();
+        assert_eq!(vis(&app, other_actor), Visibility::Hidden);
+        assert_eq!(orb(&app), invis_handle.id());
+        assert_eq!(vis(&app, other_root), Visibility::default(), "still pickable");
+        assert_eq!(vis(&app, self_actor), Visibility::default());
+        assert_eq!(vis(&app, npc_actor), Visibility::default());
+
+        app.insert_resource(EventOtherPcHide::default());
+        app.update();
+        assert_eq!(vis(&app, other_actor), Visibility::default());
+        assert_eq!(orb(&app), pc_handle.id());
     }
 
     fn retarget_app() -> App {

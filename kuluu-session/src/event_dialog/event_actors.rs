@@ -114,7 +114,7 @@ impl EventActors {
 
     pub(super) fn observe(&mut self, cue: &CutsceneCue) {
         match *cue {
-            CutsceneCue::LocalMode { mode } => self.local_restore = mode & 0x80 != 0,
+            CutsceneCue::LocalMode { mode } => self.local_restore = mode & 0x8000 != 0,
             CutsceneCue::ActorPlace {
                 actor: CutsceneActor::Entity { server_id },
                 x,
@@ -247,7 +247,7 @@ mod tests {
             ..Default::default()
         };
         actors.server_position(NPC, server);
-        for (server_mode, local_mode) in [(0x8000, 0x20), (0, 0xa0)] {
+        for (server_mode, local_mode) in [(0x8000, 0x2013), (0, 0xa013)] {
             actors.change(NPC, ActorRetention::Keep);
             actors.poses.insert(NPC, walked);
             actors.finish(&events);
