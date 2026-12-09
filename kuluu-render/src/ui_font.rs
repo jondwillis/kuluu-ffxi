@@ -56,7 +56,8 @@ fn element_stand_in(ch: char) -> Option<char> {
 /// `text` with the forms the bundled font lacks replaced by characters it
 /// draws. Game text uses these in English lines: an ideographic space
 /// becomes two spaces, a full-width ASCII form becomes its ASCII character
-/// at single width, and an element icon becomes its stand-in symbol.
+/// at single width, an element icon becomes its stand-in symbol, and a
+/// katakana middle dot becomes a Latin middle dot.
 ///
 /// A full-width bracket keeps the blank half of its cell as a space: the
 /// reference draws `Teleport where?（Southern San d'Oria）` with a gap before
@@ -65,8 +66,13 @@ pub fn drawable_text(text: &str) -> std::borrow::Cow<'_, str> {
     const IDEOGRAPHIC_SPACE: char = '\u{3000}';
     const FULL_WIDTH_FORMS: std::ops::RangeInclusive<char> = '\u{FF01}'..='\u{FF5E}';
     const FULL_WIDTH_OFFSET: u32 = 0xFEE0;
+    const KATAKANA_MIDDLE_DOT: char = '\u{30FB}';
+    const MIDDLE_DOT: char = '\u{00B7}';
     if !text.chars().any(|ch| {
-        ch == IDEOGRAPHIC_SPACE || FULL_WIDTH_FORMS.contains(&ch) || element_stand_in(ch).is_some()
+        ch == IDEOGRAPHIC_SPACE
+            || ch == KATAKANA_MIDDLE_DOT
+            || FULL_WIDTH_FORMS.contains(&ch)
+            || element_stand_in(ch).is_some()
     }) {
         return text.into();
     }
@@ -74,6 +80,8 @@ pub fn drawable_text(text: &str) -> std::borrow::Cow<'_, str> {
     for ch in text.chars() {
         if ch == IDEOGRAPHIC_SPACE {
             out.push_str("  ");
+        } else if ch == KATAKANA_MIDDLE_DOT {
+            out.push(MIDDLE_DOT);
         } else if FULL_WIDTH_FORMS.contains(&ch) {
             let ascii = char::from_u32(ch as u32 - FULL_WIDTH_OFFSET).unwrap_or(ch);
             match ascii {
@@ -184,6 +192,15 @@ mod tests {
             drawable_text("plain"),
             std::borrow::Cow::Borrowed("plain")
         ));
+    }
+
+    #[test]
+    fn katakana_middle_dot_resolves_to_drawable_glyph() {
+        let font = FontArc::try_from_slice(DEJAVU_SANS_MONO).expect("valid ttf");
+        assert_eq!(font.glyph_id('\u{30FB}').0, 0);
+        let drawn = drawable_text("Growth\u{30FB}\u{2605}\u{2606}\u{30FB}");
+        assert_eq!(drawn, "Growth\u{00B7}\u{2605}\u{2606}\u{00B7}");
+        assert!(drawn.chars().all(|ch| font.glyph_id(ch).0 != 0));
     }
 
     #[test]
