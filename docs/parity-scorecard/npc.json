@@ -3406,21 +3406,21 @@
    "family": "npc",
    "scenario": "Event actor opcode 0x61 sets +0x128 bit 0x1 from the sub byte on event actors: zone 26 event 544",
    "status": "different",
-   "bead": "kuluu-next-f6s0.67.38",
-   "evidence": "docs/event-vm-talk-start-stop-and-flag-opcodes-paired-survey-131d-w493-20261209.json (paired 2026-12-09, survey-131d-w493, local slot 2, reference build/reference-november, Kuluu main 9b22d1c31)",
+   "bead": "kuluu-next-f6s0.67.40",
+   "evidence": "docs/event-vm-opcode-0x61-and-7b-paired-survey-131d-w498-20261209.json (paired 2026-12-09, survey-131d-w498, local slot 2, reference build/reference-november, Kuluu main c1dad0a18); golden event-op61-zone26-cs544-idx12-w498-during",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "After the event both clients read +0x128 bit 0x1 clear. Early samples: reference slot 13 read 0x20001 and slot 12 0xa0020001 while Kuluu read 0; the set phase is not shown in Kuluu. Kuluu sets op_61 from the cue, so the sample timing or the spawn baseline needs a closer read."
+   "reason": "Reference +0x128 bit 0x1 is set on slots 11, 12 and 13 from about 2 s to 8 s of the event (idx 12: 0xa0020001 then 0xa0020000), in two runs. Kuluu reads +0x128 0 in every sample: the set phase is absent, not a timing artefact."
   },
   {
    "family": "npc",
    "scenario": "Event actor opcode 0x7B clears +0x12C bits 0x300 and sets the speech frame 0xFFFF on the named actor: zone 241 event 524, index 118",
    "status": "different",
    "bead": "kuluu-next-f6s0.67.38",
-   "evidence": "docs/event-actor-flags-survey-8d0c-w99-20261208.json (paired 2026-12-08, reference 4cb22de1 baseline, Kuluu build/survey-8d0c-w92/kuluu, sv8 chars 27 and 29)",
+   "evidence": "docs/event-vm-opcode-0x61-and-7b-paired-survey-131d-w498-20261209.json (paired 2026-12-09, survey-131d-w498, local slot 2, reference build/reference-november, Kuluu main c1dad0a18); golden event-op7b-zone241-cs524-idx118-w498-after",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference slot 118 was not loaded until the scene ended (+0x120 0x80500200, +0x12C 0x20000000 at end+0); no during-scene read, so the clear is unobserved. The +0x148 speech frame has no readout. Kuluu actors[index=N] words read 0 at every sample (the event VM steps over the opcode, no flag words)."
+   "reason": "Bits 0x300 of +0x12C are clear on both sides and +0x148 is 0 on both after 9.3 s. The reference shows +0x148 0xFFFF once at first sight of the slot (8.2 s); Kuluu spawns the actor about 1 s later, so its value in that window is unobserved and the speech-frame set is unconfirmed."
   },
   {
    "family": "npc",
