@@ -293,12 +293,12 @@ class EventReadbackTest(unittest.TestCase):
         self.assertEqual(rows[2]["flags"], 0x200000)
         self.assertTrue(rows[2]["event_bit"] and rows[2]["floor_snap_hold"])
 
-    def test_kuluu_actors_read_blink_talk_stop_and_model_variant(self):
-        actors = [{"id": 465, "blink_held": True, "talk_stopped": True, "model_variant": 0,
-                   "words": {"0x120": 0, "0x128": 0, "0x12c": 0x80000, "0x148": 0xFFFF}}]
+    def test_kuluu_actors_read_blink_talk_state_and_model_variant(self):
+        actors = [{"id": 465, "blink_held": True, "talking": True, "talk_word": 6, "model_variant": 0,
+                   "words": {"0x120": 0, "0x128": 0, "0x12c": 0x80100, "0x148": 6}}]
         row = ps.kuluu_actors(self.kuluu_query(entities=[{"id": 465}], actors=actors))[0]
         self.assertEqual((row["blink"], row["talk"], row["model_variant"], row["event_model_variant"]),
-                         (0, 0xFFFF, 0, 0))
+                         (0, 6, 0, 0))
 
     def test_pair_drive_resolves_the_selector_paths_on_both_sides(self):
         import pair_drive as pd

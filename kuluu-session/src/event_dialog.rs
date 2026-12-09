@@ -3902,6 +3902,8 @@ fn snapshot_actor_flag(flag: ffxi_event::EventActorFlag) -> kuluu_snapshot::Even
         Vm::ModelVariantHigh => Snap::ModelVariantHigh,
         Vm::BlinkHeld => Snap::BlinkHeld,
         Vm::TalkStopped => Snap::TalkStopped,
+        Vm::Talk { word } => Snap::Talk { word },
+        Vm::LookAtPoint => Snap::LookAtPoint,
     }
 }
 

@@ -1,0 +1,80 @@
+{
+  "id": "event-vm-talk-start-stop-variant-spec-impl-131d-i13-20261208",
+  "beads": [
+    "kuluu-next-f6s0.67.36",
+    "kuluu-next-f6s0.67.37"
+  ],
+  "author": "impl-131d-i13",
+  "date": "2026-12-08",
+  "method": "Static reading of the pinned reference generated C (build/reference-november, pin 4cb22de1, game 30261102_0) as evidence only. No code was copied. Offsets are actor record offsets unless a model object offset is named.",
+  "paired_witnesses": "survey-131d-w488, zone 87 cs 164 slot 465: goldens docs/trial-goldens/event-talkstop-0x7b-zone87-cs164-w488-during.json and -after.json. The reference +0x148 reads 0 after 0x7B during the event and at event end. +0x12C reads 0x20330000 during and 0x20320000 after. Earlier witnesses w485 and w486 are in docs/event-vm-weather-blink-talk-stop-spec-impl-131d-i9-20261208.json.",
+  "talk_state": {
+    "fields": "+0x12C bit 0x100 = talking toward an actor. +0x12C bit 0x200 = looking at a point. +0x148 (u16) = talk word. +0x146 (u16) = the listener's actor table index. +0x14A and +0x14C (u16) = the look point.",
+    "talk_start": "A shared helper takes a speaker lookup, a listener lookup and a word. Both actors must exist and have a built model (+0x120 bit 0x200), else nothing changes. The speaker gets bit 0x100 set, bit 0x200 clear, +0x148 = word and +0x146 = the listener's table index.",
+    "per_frame": "The per-actor update runs a look step when the actor has a built model that is a skeleton actor. Mode = (+0x12C >> 8) & 3. Mode 1 turns the head toward the listener. A missing, unbuilt or non-skeleton listener sets +0x148 = 0 and clears bits 0x100 and 0x200. Mode 2 turns the head toward the point. Mode 0 or 3 with +0x148 = 0xFFFF turns the head look off, sets +0x148 = 0 and clears both bits.",
+    "release": "0x7B and the two event task routines below write the release: bits 0x100 and 0x200 clear and +0x148 = 0xFFFF. The next frame turns 0xFFFF into 0 for a skeleton model, so a 50 ms sample reads 0. A model that is not a skeleton actor keeps 0xFFFF. That is the likely source of the earlier 0xFFFF expectation."
+  },
+  "opcodes": {
+    "0x1E": {
+      "width": 5,
+      "operands": "listener = 4-byte actor lookup at +1",
+      "effect": "Turns the event's own actor toward the listener. Then talk start with the event's own actor as speaker and word 6."
+    },
+    "0x4A": {
+      "width": 9,
+      "operands": "speaker = actor lookup at +1; listener = actor lookup at +5",
+      "effect": "Talk start with word 6."
+    },
+    "0x79 sub 0": {
+      "width": 10,
+      "operands": "sub = byte at +1; speaker = actor lookup at +2; listener = actor lookup at +6",
+      "effect": "Talk start with word 6."
+    },
+    "0x79 sub 1": {
+      "width": 12,
+      "operands": "as sub 0; word = work operand +10",
+      "effect": "Talk start with the work operand as word."
+    },
+    "0x79 sub 2": {
+      "width": 10,
+      "operands": "actor = actor lookup at +2; point = work operands +6 and +8",
+      "effect": "When the actor has a built model: bit 0x200 set, bit 0x100 clear, +0x14A and +0x14C = the point. +0x148 is not written."
+    },
+    "0x79 other subs": {
+      "effect": "No change and no advance."
+    },
+    "0x7B": {
+      "width": 5,
+      "operands": "target = actor lookup at +1",
+      "effect": "When the target has a built model: the release above."
+    }
+  },
+  "event_routines": {
+    "event_start": "The event start pass runs a routine for each actor with +0x120 bit 0x80. It writes the release when the model is a skeleton actor.",
+    "event_end": "The event task teardown runs before the task is freed. It clears +0x12C bit 0x10000 (0x92) and writes the release when the model is a skeleton actor. The i9 spec calls this routine the task setup, but its callers sit at the task free."
+  },
+  "kuluu": {
+    "model": "EventActorFlags.talking (0x12C 0x100), looking_at_point (0x200) and talk_word (+0x148). 0x1E, 0x4A and 0x79 subs 0 to 2 emit ActorFlag Talk or LookAtPoint cues on scene and non-scene VMs. 0x7B and event end release all three to 0, the value a skeleton model shows after one frame.",
+    "protocol": "PROTOCOL_VERSION 120: EventActorFlags replaces talk_stopped with talking, looking_at_point and talk_word.",
+    "gaps": [
+      "Kuluu does not check that the speaker and listener exist or have a built model. It does not release talk when the listener leaves.",
+      "Kuluu treats every actor model as a skeleton actor, so it never holds 0xFFFF.",
+      "Kuluu does not run the event-start release.",
+      "Kuluu releases every flagged actor at event end. The reference releases the actors that hold an event task.",
+      "+0x146, +0x14A, +0x14C and the head turn itself are not modelled.",
+      "The w485 witness showed +0x148 unchanged at event end. The actor may have had no event task or a non-skeleton model. Not settled."
+    ]
+  },
+  "variant_bits_at_spawn": {
+    "bead": "kuluu-next-f6s0.67.37",
+    "observed": "survey-131d-w488 (Bead description): zone 87 slot 465 reads bits 20-21 = 1 at a fresh zone-in (0x20100000, then 0x20130102) and 3 during and after cs 164 (0x20330000, 0x20320000), with bit 0x80000 clear. Zone 102 slot 644 and zone 252 slot 58 read 3 before any event bit. Kuluu reads 0.",
+    "static": "Actor init sets +0x146, +0x148, +0x14A and +0x14C to 0, +0x124 = 0x880 and +0x128 = 0x20001. It masks +0x12C with 0x300002, so bits 20-21 and bit 1 keep the record's earlier contents. Records are 0x2AC-byte game-heap blocks. They are allocated on the first 0x00E for a slot and reinitialised when the server id changes. The 0x95 handler is the only writer of bits 20-21. The only reader uses them while bit 0x80000 is set and otherwise reads +0x124 bits 13-14.",
+    "conclusion": "Bits 20-21 have no visible effect while bit 0x80000 is clear, because the only reader then uses +0x124 bits 13-14. The spawn value 1 is consistent with leftover record contents. The change from 1 to 3 on slot 465 needs a writer: an 0x95 operand 3 and an 0x96 that Kuluu did not run, or a bulk record write that the static scan cannot see. Kuluu cannot derive either value from the wire.",
+    "decision_needed": "If the live read confirms leftover memory or a run Kuluu does not share, score the row as reason class intentional with intent reference-defect, or mask bits 20-21 in the comparison while bit 0x80000 is clear. A human must choose.",
+    "live_read": "On the reference, log each change of slot 465 +0x12C per frame from zone 87 zone-in through cs 164, with the event opcodes 0x95 and 0x96 that run in the same frames. Also read +0x12C of a newly allocated record before actor init."
+  },
+  "kuluu_readback": {
+    "event_state": "actors[] replace talk_stopped with talking, looking_at_point and talk_word. words 0x12c gains bits 0x100 and 0x200. words 0x148 reads talk_word.",
+    "pair_state": "No change: actors[].talk still reads words 0x148 & 0xFFFF."
+  }
+}

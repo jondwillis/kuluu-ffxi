@@ -6,8 +6,8 @@
 //! sub 0, 0x77) holds; `weather` and `fade_seconds` read null otherwise. `weather.server` and
 //! `server_offset` are the last packet 0x057 number and offset field, null before one arrives.
 //! Each `actors` entry carries the server id, the 0x33/0x92/0x94 booleans, the 0x81 blink hold,
-//! the 0x7B talk stop, the 0x95 event model variant (null outside model mode) and the owned bits of
-//! each reference word. The reading reports state only.
+//! the talk state (0x1E/0x4A/0x79 start, 0x7B stop), the 0x95 event model variant (null outside
+//! model mode) and the owned bits of each reference word. The reading reports state only.
 
 use kuluu_snapshot::{EventWind, SceneSnapshot};
 
@@ -41,7 +41,9 @@ pub(super) fn response(snapshot: Option<&SceneSnapshot>) -> serde_json::Value {
             "extra_a": f.extra_a,
             "extra_b": f.extra_b,
             "blink_held": f.blink_held,
-            "talk_stopped": f.talk_stopped,
+            "talking": f.talking,
+            "looking_at_point": f.looking_at_point,
+            "talk_word": f.talk_word,
             "model_variant": f.event_model_variant(),
             "words": {
                 "0x120": f.word_120(),
@@ -126,12 +128,13 @@ mod tests {
     }
 
     #[test]
-    fn reports_blink_talk_stop_and_model_variant() {
+    fn reports_blink_talk_state_and_model_variant() {
         let snapshot = SceneSnapshot {
             event_actor_flags: vec![EventActorFlags {
                 id: 0x0103_20EC,
                 blink_held: true,
-                talk_stopped: true,
+                talking: true,
+                talk_word: 6,
                 model_mode: true,
                 ..Default::default()
             }],
@@ -139,8 +142,10 @@ mod tests {
         };
         let actor = &response(Some(&snapshot))["actors"][0];
         assert_eq!(actor["blink_held"], true);
-        assert_eq!(actor["talk_stopped"], true);
+        assert_eq!(actor["talking"], true);
+        assert_eq!(actor["looking_at_point"], false);
         assert_eq!(actor["model_variant"], 0);
-        assert_eq!(actor["words"]["0x148"], 0xFFFF);
+        assert_eq!(actor["words"]["0x12c"].as_u64().unwrap() & 0x300, 0x100);
+        assert_eq!(actor["words"]["0x148"], 6);
     }
 }

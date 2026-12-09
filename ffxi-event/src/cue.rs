@@ -357,8 +357,13 @@ pub enum EventActorFlag {
     /// 0x81 with a zero operand sets and a nonzero operand clears: the actor's
     /// eyes stop blinking. Event end clears it.
     BlinkHeld,
-    /// 0x7B sets: the actor's talk state is stopped. Only a zone change
-    /// clears it.
+    /// 0x1E, 0x4A and 0x79 sub 0 and 1 set: the actor talks toward another
+    /// actor. `word` is the value the reference stores at actor +0x148: 6 for
+    /// all but 0x79 sub 1, which takes a work operand.
+    Talk { word: u16 },
+    /// 0x79 sub 2 sets: the actor looks toward a point.
+    LookAtPoint,
+    /// 0x7B: release the actor's talk or look state. Event end releases it too.
     TalkStopped,
 }
 
@@ -465,12 +470,13 @@ pub enum EventCue {
     /// 0x78: return to the stored server weather at once. The host also drops
     /// the event weather at event end.
     WeatherRestore,
-    /// 0x2F/0x33/0x61/0x7B/0x81/0x84/0x86/0x92/0x94/0x95/0x96/0xA4/0xA5/0xC0:
+    /// 0x1E/0x2F/0x33/0x4A/0x61/0x79/0x7B/0x81/0x84/0x86/0x92/0x94/0x95/0x96/0xA4/0xA5/0xC0:
     /// set or clear one per-actor event flag bit on `target`.
     /// Unlike the other cues most bits outlive the event; only a zone change
     /// clears them (docs/event-vm-opcodes-readback-paired-implement-cc5-p39-20261207.json).
     /// The host clears a few at event end: the 0x81 blink hold, the 0x92 bit,
-    /// the 0x33 hold and the 0x2F bit.
+    /// the 0x33 hold, the 0x2F bit and the talk state
+    /// (docs/event-vm-talk-start-stop-variant-spec-impl-131d-i13-20261208.json).
     ActorFlag {
         target: ActorLookup,
         flag: EventActorFlag,
