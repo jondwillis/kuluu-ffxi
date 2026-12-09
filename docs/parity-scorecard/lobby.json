@@ -716,11 +716,9 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle display settings 12241: Previous Race ghost translucent, hidden, overlapped or side by side",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.6",
-   "evidence": "docs/ancestry-moogle-preview-retrial-impl-anc-check-20261208.json (impl-anc-check, local synthetic server slot 1; reference pin 4cb22de baseline, game 30261102_0; Kuluu main c00cca2b6 with f6b62b875 and f626e845f)",
-   "reason_class": "needs-fix",
-   "reason": "Menu rows and markers match; the reference shows a translucent player and a Previous Race ghost, Kuluu shows neither.",
+   "evidence": "docs/ancestry-moogle-ghost-depth-aspect-impl-anc-depth-20261208.json rows 5 and 6 (impl-anc-depth, local synthetic server slot 2; reference pin 4cb22de baseline, game 30261102_0; Kuluu impl-anc-depth with ReferenceProjectionAspectPlugin); rows 0-4 in docs/ancestry-moogle-ghost-display-impl-anc-ghost-20261208.json",
    "identity": "november"
   },
   {

@@ -1,0 +1,45 @@
+{
+  "actor": "impl-anc-depth",
+  "date": "2026-12-08",
+  "beads": [
+    "kuluu-next-f6s0.32.7.6",
+    "kuluu-next-fk50.90"
+  ],
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "identities": {
+    "reference": "build/reference-november, pin 4cb22de1, game 30261102_0, baseline profile, control port 54590, 1280x720 window (640x360 render target drawn at 1280x720), character Surveyfour (char 15)",
+    "kuluu_before": "branch impl-anc-depth at 53cbbd3c1, kuluu-base copy of target/idx-pool-1/debug/kuluu",
+    "kuluu_after": "branch impl-anc-depth with ReferenceProjectionAspectPlugin (commit that adds this file), kuluu-aspect sha256 prefix b2c35d83c3ae0fe6. Both runs: --menu-profile baseline, saved graphics profile, KULUU_UNFOCUSED_CONTINUOUS=1, key drive 54591, 2560x1440 captures, character Surveyfoun (char 16)",
+    "server": "local ephemeral lock-server copy slot 2 (ports 57451, 57450, 57021, 57022), overlay ancestry-moogle-talk-479-480, selector synS 4 set with !exec player:setLocalVar('synS',4), Port Bastok, Ancestry Moogle actor 17744239, Previous Race ghost actor 17744241.",
+    "fixture": "Galka, size Large, View current appearance on both sides. Both sides left through the Exit row and its Yes prompt. char_look for chars 15 and 16 reads race 1, face 0, size 1 after the trial."
+  },
+  "reference_readback": {
+    "ghost": "ModelSize 0.92 on both modes. Overlap: game position (0, 0, 0), yaw 0. Side: (0, 0, 1.5), yaw 0.2945 rad. Kuluu places the ghost at the same event coordinates, heading and 0.92 scale.",
+    "player": "ModelSize 1 (Large) on both sides; the camera eye is (3.3172, -1.3253, -0.0053) on the reference and (3.317, 1.325, 0.005) in Kuluu.",
+    "projection": "Camera object global 0x10457aac: +0x2F0 = 0.75 (the host sets (4/3)/window aspect), +0x2E8 = 0.791, focal +0x2F4 = 350. Projection matrix x 1.08145, y 1.82292. Effective horizontal aspect = window aspect / ((4/3) * 0.791) = 0.948 * 1.778 = 1.686."
+  },
+  "cause": "The row 6 size and placement difference is the global projection aspect, not the ghost. The reference draws the scene 1.0546 times wider than square pixels; Kuluu drew with the plain window aspect (x 1.0254). Off-centre content therefore sat nearer the centre and looked smaller in Kuluu.",
+  "change": "kuluu-render camera::ReferenceProjectionAspectPlugin (member of WorldPresentationPlugins) writes the operator camera's computed clip_from_view with aspect * 0.94817 after Bevy's camera update. The Projection component keeps the window aspect, so the frustum stays conservative. Window-shaped nameplates take their world width from the drawn aspect, so their on-screen proportion is unchanged.",
+  "paired_measurements": {
+    "method": "Template match of 1280x720 reference patches in the downscaled Kuluu frame (search +-40 px). Ghost box: difference against the 'Don't display old' frame. Label: bounding box of the green 'Previous Race' text.",
+    "row_6_side_opaque": {
+      "before": "ghost patch (910,450)-(1010,630) dx -20; Galka left hand dx +5, right hand dx -6 (Kuluu body narrower); label centre x 937.3 against 954.9.",
+      "after": "ghost patch dx +4 dy -1; Galka left hand dx -1, right hand dx -1, head dx -1; ghost box reference x 896-1018 y 453-629 (h 176, centroid 956.7, 537.7), Kuluu x 892.5-1022 y 451.5-628.5 (h 177, centroid 958.2, 544.3); label centre x 953.0 against 954.9."
+    },
+    "row_5_overlap": {
+      "opaque": "Display old + overlap: the Tarutaru ghost stands in front of the Galka shins on both sides, sleeves and hands over the shin guards.",
+      "translucent": "Display old translucently + overlap: blend estimate against the opaque and no-ghost frames, median 0.447 reference and 0.461 Kuluu (upper 0.457/0.418, torso 0.441/0.449, feet 0.471/0.505). The Kuluu translucent silhouette covers the opaque silhouette except 2.8% of its pixels; the ghost draws over the legs on both sides.",
+      "earlier_report": "The earlier 'partly behind the legs' frames came from a fixture where the reference had size Small selected (recheck note in docs/ancestry-moogle-ghost-display-impl-anc-ghost-20261208.json). With the same size on both sides the depth order agrees."
+    }
+  },
+  "rows": {
+    "5_overlap": "matched within tolerance (same placement, depth order and blend strength).",
+    "6_side_by_side": "matched within tolerance after the projection aspect change (ghost box within 2 px, label centre within 2 px)."
+  },
+  "remaining": [
+    "Other window aspects (960x720, 1680x720) are not re-trialled with the new projection; the factor is constant by the host formula, but the camera row kuluu-next-fk50.90 needs that paired check.",
+    "The 'Previous Race' and self name text are about 9% narrower in Kuluu at equal height (label 240 against 264 px, name 196 against 214 px). The change leaves this owned-lettering width as it was.",
+    "Background Aspect Ratio (Misc2 config row, kuluu-next-vxne.6.1) is not wired to this factor. The reference host overrides the in-game value to follow the window."
+  ],
+  "golden": "Not recorded. The reference control port state exposes no camera projection or ghost transform path that pair_drive golden can compare."
+}

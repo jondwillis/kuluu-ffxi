@@ -313,6 +313,21 @@ pub struct BillboardAspect {
     pub window_shaped: bool,
 }
 
+/// The horizontal aspect the camera draws with, read from its clip matrix.
+///
+/// A window-shaped plate keeps its on-screen proportion only when its world width follows this
+/// aspect. It differs from the window aspect while
+/// [`crate::camera::ReferenceProjectionAspectPlugin`] runs. Before Bevy first sizes the camera,
+/// the projection's own aspect stands in.
+fn drawn_aspect(perspective: &PerspectiveProjection, camera: Option<&Camera>) -> f32 {
+    camera
+        .map(|camera| camera.computed.clip_from_view)
+        .filter(|clip| clip.w_axis.z != 0.0 && clip.x_axis.x > 0.0)
+        .map_or(perspective.aspect_ratio, |clip| {
+            clip.y_axis.y / clip.x_axis.x
+        })
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn spawn_nameplate_billboard(
     commands: &mut Commands,
@@ -582,6 +597,7 @@ pub fn update_nameplate_billboards_system(
     let cam_pos = cam_t.translation;
     let cam_forward = Vec3::from(cam_t.forward());
     let half_fov_tan = (perspective.fov * 0.5).tan();
+    let drawn_aspect = drawn_aspect(perspective, camera);
     let pulse_frame = (time.elapsed_secs() * RETAIL_FPS) as u32;
 
     let mut pos_by_id: std::collections::HashMap<u32, Option<Vec3>> =
@@ -717,7 +733,7 @@ pub fn update_nameplate_billboards_system(
                     } else {
                         scale_for_view_depth(view_depth).unwrap_or(legible_scale)
                     };
-                    (ramp, perspective.aspect_ratio)
+                    (ramp, drawn_aspect)
                 } else {
                     (legible_scale * NAMEPLATE_LEGIBILITY_SCALE, 1.0)
                 };

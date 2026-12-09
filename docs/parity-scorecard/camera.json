@@ -63,7 +63,7 @@
    "bead": "kuluu-next-fk50.90",
    "evidence": "artifacts/survey-e1c4-xc/ (ref/, kul/, drv/); ref 4cb22de baseline profile, game 30261102_0; xi-trial leased pair charid 13/14, 2026-12-01, survey-e1c4-xc; ref/ref*-* vs kul/kul*-*",
    "reason_class": "needs-fix",
-   "reason": "Vertical FOV is 57.5 deg (focal 350) in both clients at all three sizes. The reference sets its aspect term to (4/3)/ratio, so its effective aspect is 0.948 x the window aspect; Kuluu uses the plain window aspect and frames about 5 percent wider horizontally. Kuluu must apply the 0.948 factor (shared with the Background Aspect Ratio level mapping, kuluu-next-vxne.6.1).",
+   "reason": "Vertical FOV is 57.5 deg (focal 350) in both clients at all three sizes. The reference sets its aspect term to (4/3)/ratio, so its effective aspect is 0.948 x the window aspect; Kuluu uses the plain window aspect and frames about 5 percent wider horizontally. Kuluu now draws the operator camera with the factor (camera::ReferenceProjectionAspectPlugin); at 1280x720 the Ancestry Moogle preview matches (docs/ancestry-moogle-ghost-depth-aspect-impl-anc-depth-20261208.json). The 960x720 and 1680x720 sizes need a paired re-trial. The Background Aspect Ratio level mapping stays open (kuluu-next-vxne.6.1).",
    "identity": "november"
   },
   {
