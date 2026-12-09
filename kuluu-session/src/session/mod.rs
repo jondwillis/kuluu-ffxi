@@ -10489,6 +10489,9 @@ struct EventActorLoad {
     participants: Vec<Option<u16>>,
     /// When the next request may go out.
     next_at: std::time::Instant,
+    /// DAT position after the last requested participant. The walk resumes
+    /// there, and each present participant it passes costs one frame.
+    cursor: usize,
 }
 
 impl EventActorLoad {
@@ -10496,7 +10499,10 @@ impl EventActorLoad {
         Self {
             trigger,
             participants,
-            next_at: now,
+            // The reference sent its first request 0.41 s after the trigger
+            // (docs/event-gate-request-pacing-retrial-survey-131d-w483-20261208.json).
+            next_at: now + EVENT_ACTOR_STEP_PERIOD,
+            cursor: 0,
         }
     }
 
@@ -10516,18 +10522,30 @@ impl EventActorLoad {
         own: u16,
         present: impl Fn(u16) -> bool,
     ) -> EventLoadStep {
-        let Some(index) = self
+        let Some(position) = self
             .participants
             .iter()
-            .map(|participant| participant.unwrap_or(own))
-            .find(|&index| !present(index))
+            .position(|participant| !present(participant.unwrap_or(own)))
         else {
             return EventLoadStep::Ready;
         };
+        let index = self.participants[position].unwrap_or(own);
         if now < self.next_at {
             return EventLoadStep::Waiting;
         }
-        let due = self.next_at + EVENT_ACTOR_STEP_PERIOD;
+        // Present participants between the last request and this one cost a
+        // frame each: about 0.03 s (survey 131d-w481).
+        let passed = self
+            .participants
+            .get(self.cursor..position)
+            .map_or(0, |between| {
+                between
+                    .iter()
+                    .filter(|participant| present(participant.unwrap_or(own)))
+                    .count()
+            });
+        self.cursor = position + 1;
+        let due = self.next_at + EVENT_ACTOR_STEP_PERIOD + EVENT_TICK_PERIOD * passed as u32;
         self.next_at = if due > now {
             due
         } else {
