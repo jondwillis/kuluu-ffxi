@@ -1,0 +1,31 @@
+{
+ "actor": "survey-131d-w503",
+ "date": "2026-12-09",
+ "scenario": "Fishing: idle and nudge motions fsh7-9 while the line waits",
+ "reference_half": "reused from docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json (pin 4cb22de, game 30261102_0, baseline profile; 11 casts, 10 complete fights). One pin; settings and scenario unchanged.",
+ "identity": {
+  "kuluu": "build/survey-131d-w503/kuluu-bin, built from local main at 046c1b15d (includes e69ca73cf), debug-optimized, baseline menu profile, minimal-ui 30 FPS, motion_trace.py kuluu start --ids 29",
+  "fixture": "local slot 1 (stock odds). Elvaan M Lobbyktwo (char 29): fishing-stage apply prep, !setskill 48 200, Willow Rod 17391 and Little Worm 17396 equipped, !pos -367.755 -9.64 -448.463 100 (West Ronfaure bank), agent fish command. No input during fights.",
+  "host_load": "not recorded; poll lag made the 1 s status poll miss some status 57 spans, so fights are defined by fhb0 start to fh90 start"
+ },
+ "kuluu_fights": {
+  "count": 10,
+  "complete": 9,
+  "fhb0_loop_100_at_fight_start": "10 of 10 (9 complete, 1 cut by the poll end); each ends with fh90 then fh40 (0.6 s later), 29.5 to 30.3 s after the fhb0 start",
+  "opening_nudge_fhc0": "2 of 10 (fhc0 with fhb0 on the same frame); fhd0 0 of 10. Reference: 4 of 10 (fhc0 3, fhd0 1).",
+  "mid_fight_fhb0_restarts": "13 restarts in 9 complete fights, at +6.8 (loops 3), +20.9; +1.2 (loops 0), +21.3; +14.6; +13.7 (loops 5-7); +10.3; +2.3 (loops 1), +22.5; +13.9; +5.9 (loops 2), +26.1; +17.7 s. Reference: one restart in 8 of 10 fights, all +11.8 to +29.0 s (loops 8 to 21).",
+  "outside_reference_range": "4 restarts (+1.2, +2.3, +5.9, +6.8 s) fall before the reference minimum of 11.8 s, and 4 of 9 fights restart twice. The reference never restarted twice.",
+  "stray_idle_fhb0": "After fh90/fh40 at 185.3 and 290.9 s into the run, fhb0 with no loop limit started 2.9 s after fh40 in the place where idl0 normally starts (idl0 followed at the other 11 releases). fhb0 then ran until the next fh00. The reference showed no fhb clip outside the fight."
+ },
+ "cast_wait": "fh00 then fh10 (loop_limit 19) before every fight, as in the reference.",
+ "verdict": {
+  "status": "different",
+  "reason_class": "needs-fix",
+  "reason": "The fight loop (fhb0), release (fh90, fh40) and cast wait match. The nudge and restart timing do not: Kuluu restarts fhb0 inside the first 7 s in 4 of 9 fights and twice in 4 of 9 fights where the reference restarts once at +11.8 to +29.0 s, and fhb0 leaks into the idle span after release in 2 of 13 releases."
+ },
+ "limits": [
+  "Reference half has 10 fights, so the opening nudge rate (2 of 10 against 4 of 10) is within sampling noise and is not scored as a difference.",
+  "Status poll lag meant fights were identified from motion events."
+ ],
+ "cleanup": "motion_trace stopped; Kuluu /shutdown, PID 83470 exited; local slot 1 lock released and server removed. Reservation released."
+}

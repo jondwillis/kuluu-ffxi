@@ -1037,7 +1037,7 @@
    "basis": "Static read of reference 4cb22de generated/all/funcs_010.c by survey-131d-w496 2026-12-09: tick f_10088bd0 starts fsh7/fsh8/fsh9 through the actor motion vtable +0x298 after a random timer passes 6000, picked by a 0/1 table at 0x1035b568; neutral fsh7 restart at 10089bb8/10089c05. No 0x037 status or packet.",
    "existing_row": null,
    "residual_of": null,
-   "state": "scored 2026-12-09 (survey-131d-w499): different, needs-fix kuluu-next-dwfc.2.11. Reference fight (status 57) plays fhb0 (fsh7 loop) in 11 of 11 fights, fhc0/fhd0 nudges at fight start in 4 of 10, fhb0 restart at +12 to +29 s in 8 of 10; Kuluu plays fh80 then fh20 and has no fsh7-9. Cast wait fh00, fh10 matches. A long no-bite wait cannot exist (client sends CheckHook after 7-13 s). docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json",
+   "state": "re-scored 2026-12-09 (survey-131d-w503) after dwfc.2.11: still different, needs-fix kuluu-next-dwfc.2.12. Kuluu loops fhb0 in 10 of 10 fights and ends fh90, fh40; early restarts (+1.2 to +6.8 s) in 4 of 9, double restarts in 4 of 9, fhb0 leaks into post-release idle in 2 of 13. docs/fishing-idle-nudge-fsh7-9-retrial-survey-131d-w503-20261209.json",
    "reachability": "Fishing route of docs/fishing-natural-59-release-elvaan-m-survey-131d-w496-20261209.json; wait on the line without a bite and record motion_trace on both clients.",
    "triage": {
     "fixture_group": "fishing",
@@ -1047,7 +1047,7 @@
     "craft: Fishing: idle and nudge motions fsh7-9 while the line waits"
    ],
    "feature_id": "craft.fishing-idle-and-nudge-motions-fsh7-fsh8-and-fsh9",
-   "needs": "kuluu-next-dwfc.2.11"
+   "needs": "kuluu-next-dwfc.2.12"
   }
  ]
 }

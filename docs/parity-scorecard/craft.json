@@ -1178,9 +1178,9 @@
    "scenario": "Fishing: idle and nudge motions fsh7-9 while the line waits",
    "status": "different",
    "reason_class": "needs-fix",
-   "bead": "kuluu-next-dwfc.2.11",
-   "evidence": "docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w499/kuluu-bin (equal to main a587b541d for Rust sources), local slot 0 stock odds, Elvaan M, motion_trace on both clients, survey-131d-w499 2026-12-09",
-   "reason": "Cast wait matches (fh00 then fh10 on both). A long no-bite wait cannot exist: the client sends CheckHook after the 7 to 13 s hook delay. In the fight (status 57) the reference plays fhb0 (fsh7 loop, loop_limit 100) in 11 of 11 fights, fhc0/fhd0 nudges at fight start in 4 of 10, and a fhb0 restart at +12 to +29 s in 8 of 10. Kuluu plays fh80 then fh20 in 7 of 7 fights and has no fsh7-9 clips. Tag-to-clip map inferred from names.",
+   "bead": "kuluu-next-dwfc.2.12",
+   "evidence": "docs/fishing-idle-nudge-fsh7-9-retrial-survey-131d-w503-20261209.json (Kuluu half, build/survey-131d-w503/kuluu-bin from main 046c1b15d, local slot 1, 10 fights); reference half reused from docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json (pin 4cb22de baseline)",
+   "reason": "After kuluu-next-dwfc.2.11 Kuluu loops fhb0 in 10 of 10 fights, ends fh90 then fh40, and the cast wait fh00, fh10 matches. Opening nudge fhc0 in 2 of 10 (reference 4 of 10) is within sample noise. Differences: fhb0 restarts at +1.2 to +6.8 s in 4 of 9 fights (reference minimum +11.8 s), 4 of 9 fights restart twice (reference never), and fhb0 with no loop limit leaks into the idle span after release in 2 of 13 releases.",
    "identity": "november"
   }
  ]
