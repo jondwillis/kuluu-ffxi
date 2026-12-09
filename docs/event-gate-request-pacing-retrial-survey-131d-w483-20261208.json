@@ -1,0 +1,26 @@
+{
+ "bead": "kuluu-next-f6s0.18.61",
+ "actor": "survey-131d-w483",
+ "date": "2026-12-08",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "kuluu": "kuluu-bin copy of target/debug/kuluu built at main 1e95fc738 (contains 3760a3195), sha256 d56bba22384aec9f..., menu-profile baseline, saved graphics, 30 FPS, KULUU_TRACE_IN_IDS=0x00E KULUU_TRACE_OUT_IDS=0x016",
+  "reference_half": "stored: docs/event-gate-request-pacing-survey-131d-w481-20261208.json (pin 4cb22de, game 30261102_0, 30 FPS); same game and fixture, not re-run",
+  "server": "local slot 1 fresh DB, fixture mog-garden-chacharoon-1075, account sv3nat1114 Surveythrn",
+  "scratch": "build/survey-131d-w483/ (k.json, k2.json, k3.json, drive*.py)"
+ },
+ "inputs": "placed in 280, !pos -9 0.4 8 231, then 280, setStatus on 17924231/2, synS=6, talk 17924231 index 135 via agent action after 10 to 14 s",
+ "runs": {
+  "run1_load": {"state": "only 2 NPCs revealed, 76 unique absent", "requests": 122, "unique": 76, "gap_s": {"min": 0.39, "median": 0.40, "max": 0.50}, "last_req_s": 49.8, "first_answer_delay_med_s": 0.36, "note": "host load 17; repeats 46"},
+  "run2": {"state": "all NPCs 17924097..300 revealed", "requests": 11, "gap_s": {"median": 0.40, "max": 0.50}, "list": [1024, 128, 129, 130, 131, 132, 136, 138, 139, 140, 141]},
+  "run3_scenario_match": {"state": "NPCs revealed, indices 9-28 hidden again (DISAPPEAR) so the absent set equals reference hold 3", "requests": 32, "unique": 31, "gap_s": {"min": 0.40, "median": 0.40, "max": 0.50}, "first_req_s": 0.01, "second_req_s": 0.51, "last_req_s": 12.81, "first_answer_delay_med_s": 0.13, "list": [1024, "9-28", 128, 129, 130, 131, 132, 132, 136, 138, 139, 140, 141], "first_text_s": 13.34, "cutscene_cue_s": 13.02}
+ },
+ "reference_hold3": {"requests": 37, "unique": 31, "gap_median_s": 0.411, "first_req_s": 0.409, "second_req_s": 2.054, "last_req_s": 17.755},
+ "verdicts": {
+  "request_list": "matched in order and set (run 3); player slot index 1024 versus 1025 is the character slot",
+  "median_spacing": "matched: 0.40 against 0.411, tolerance 0.05",
+  "repeat_rule": "matched in kind: repeats only when the answer is later than one step; count depends on server latency (run 1 many, run 3 one)",
+  "first_text": "different: Kuluu +13.3 s; reference hold 3 last request +17.8 s (text start not stamped; w15 window +30.7..32.0 s for 76 to 85 absent, run 1 Kuluu +49.8 s under load). Owner kuluu-next-jxzh"
+ },
+ "cleanup": "client exited normally (pid 45496), local slot 1 lock released, account lease released"
+}
