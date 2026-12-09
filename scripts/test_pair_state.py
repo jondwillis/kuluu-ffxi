@@ -239,27 +239,49 @@ class EventReadbackTest(unittest.TestCase):
         with self.assertRaises(ps.SceneUnavailable):
             ps.ref_actors(lambda name, args: flags_reply([], sig=[0] * 4), pin=PIN)
 
+    @staticmethod
+    def kuluu_query(entities=(), wind=None, actors=()):
+        replies = {"entities": {"status": "ok", "entities": list(entities)},
+                   "event_state": {"status": "ok", "wind": wind or {"active": False, "base": None, "width": None},
+                                   "actors": list(actors)}}
+        return lambda name, **kw: replies[name]
+
     def test_kuluu_reads_not_modelled(self):
-        env = ps.kuluu_env(lambda name, **kw: {})
+        env = ps.kuluu_env(self.kuluu_query())
         wind, weather = env["wind"], env["weather"]
         self.assertEqual((wind["a"], wind["b"]), ("not_modelled", "not_modelled"))
+        self.assertIs(wind["saved"]["active"], False)
         self.assertEqual((weather["tag"], weather["weather"], weather["objects"]), ("not_modelled",) * 3)
         self.assertEqual(set(weather["server"].values()), {"not_exposed"})
-        reply = {"status": "ok", "entities": [{"id": 0x1000000 + 0x1A5}, {"id": 0x20}]}
-        rows = ps.kuluu_actors(lambda name, **kw: reply)
-        self.assertEqual([r["index"] for r in rows], [0x20, 0x1A5])
-        self.assertTrue(all(r["flags"] == "not_modelled" for r in rows))
-        self.assertTrue(all(r["floor_snap_hold"] == r["words"] == "not_modelled" for r in rows))
+
+    def test_kuluu_wind_reads_the_event_override(self):
+        wind = ps.kuluu_wind(self.kuluu_query(wind={"active": True, "base": 0, "width": 1}))
+        self.assertEqual((wind["a"], wind["b"]), (0, 1))
+        self.assertEqual((wind["a_f"], wind["b_f"]), (0.0, 1.401298464324817e-45))
+        self.assertEqual(wind["saved"], {"active": True, "a": "not_modelled", "b": "not_modelled"})
+
+    def test_kuluu_actors_read_the_modelled_flag_bits(self):
+        entities = [{"id": 0x1000000 + 0x1A5}, {"id": 0x20}, {"id": 644}]
+        actors = [{"id": 644, "floor_snap_hold": True, "extra_a": False, "extra_b": False},
+                  {"id": 0x1000000 + 0x1A5, "floor_snap_hold": False, "extra_a": True, "extra_b": True}]
+        rows = ps.kuluu_actors(self.kuluu_query(entities=entities, actors=actors))
+        self.assertEqual([r["index"] for r in rows], [0x20, 0x1A5, 644])
+        self.assertEqual(rows[0]["words"], {"0x120": 0, "0x12c": 0})
+        self.assertFalse(rows[0]["floor_snap_hold"])
+        self.assertEqual(rows[1]["words"]["0x12c"], 0x30000)
+        self.assertEqual(rows[2]["flags"], 0x200000)
+        self.assertTrue(rows[2]["event_bit"] and rows[2]["floor_snap_hold"])
 
     def test_pair_drive_resolves_the_selector_paths_on_both_sides(self):
         import pair_drive as pd
         ref = {"actors": [{"index": 4, "flags": 0x200000, "event_bit": True}]}
-        kul = {"actors": [{"index": 4, "flags": "not_modelled", "event_bit": "not_modelled"}]}
+        kul = {"actors": [{"index": 4, "flags": 0x200000, "event_bit": True}]}
         path = "actors[index=4].flags"
         self.assertEqual(pd.lookup(ref, path), 0x200000)
-        self.assertEqual(pd.lookup(kul, path), "not_modelled")
-        self.assertEqual(pd.lookup({"env": ps.kuluu_env(None)}, "env.wind.a"), "not_modelled")
-        self.assertEqual(pd.lookup({"env": ps.kuluu_env(None)}, "env.weather.server.weather"), "not_exposed")
+        self.assertEqual(pd.lookup(kul, path), 0x200000)
+        env = {"env": ps.kuluu_env(self.kuluu_query())}
+        self.assertEqual(pd.lookup(env, "env.wind.a"), "not_modelled")
+        self.assertEqual(pd.lookup(env, "env.weather.server.weather"), "not_exposed")
         self.assertEqual(pd.lookup({"actors": [{"index": 4, "words": {"0x12c": 8}}]}, "actors[index=4].words.0x12c"), 8)
 
 

@@ -828,6 +828,16 @@ pub struct SessionState {
     #[serde(default)]
     pub event_scales: BTreeMap<u32, u16>,
 
+    /// The scene wind pair a running event set (opcode 0x97). Cleared by
+    /// event end and zone change, which return the zone wind.
+    #[serde(default)]
+    pub event_wind: Option<kuluu_snapshot::EventWind>,
+
+    /// Event flag bits by server id (opcodes 0x33, 0x92, 0x94). The reference
+    /// never clears them at event end, so only a zone change drops them.
+    #[serde(default)]
+    pub event_actor_flags: BTreeMap<u32, kuluu_snapshot::EventActorFlags>,
+
     /// `SubMapNumber` the server reported in 0x00A LOGIN
     /// (`PChar->loc.boundary`): which sub-area interior the character is
     /// standing in on arrival. Cleared by a zone change, so it only ever
@@ -1528,6 +1538,17 @@ pub enum CutsceneCue {
     SceneMapLoad { map: u16 },
     /// 0x35: the zone map the event replaced comes back.
     SceneMapRestore,
+    /// 0x97: set the scene wind pair for the rest of the event.
+    WindOverride {
+        base: i32,
+        width: i32,
+    },
+    /// 0x33/0x92/0x94: set or clear one event flag bit on `target`.
+    ActorFlag {
+        target: CutsceneActor,
+        flag: kuluu_snapshot::EventActorFlag,
+        set: bool,
+    },
     Mount {
         target: CutsceneActor,
         status_event: u8,
@@ -2213,6 +2234,8 @@ impl SessionState {
             || trade.partner.is_some()
             || trade.request_from.is_some();
         let changed = self.clear_event_actor_overrides() | changed;
+        let changed = self.event_wind.take().is_some() | !self.event_actor_flags.is_empty() | changed;
+        self.event_actor_flags.clear();
         self.dialog = None;
         // The search answers a query of the zone being left.
         self.player_search = PlayerSearch::Idle;
@@ -3614,6 +3637,28 @@ impl SessionState {
                     changed
                 }
                 CutsceneCue::SceneMapRestore => self.event_scene_zone.take().is_some(),
+                CutsceneCue::WindOverride { base, width } => {
+                    let wind = kuluu_snapshot::EventWind {
+                        base: *base,
+                        width: *width,
+                    };
+                    self.event_wind.replace(wind) != Some(wind)
+                }
+                CutsceneCue::ActorFlag { target, flag, set } => {
+                    let Some(id) = self.event_actor_id(*target) else {
+                        return false;
+                    };
+                    let flags = self
+                        .event_actor_flags
+                        .entry(id)
+                        .or_insert_with(|| kuluu_snapshot::EventActorFlags {
+                            id,
+                            ..Default::default()
+                        });
+                    let before = *flags;
+                    flags.assign(*flag, *set);
+                    *flags != before
+                }
                 _ => false,
             },
             AgentEvent::EventActorLook { actor, look } => {
@@ -3629,8 +3674,11 @@ impl SessionState {
                 self.event_scales.insert(id, *percent) != Some(*percent)
             }
             AgentEvent::CutsceneEnded => {
-                let changed = self.cs_mount_armed || self.event_scene_zone.is_some();
+                let changed = self.cs_mount_armed
+                    || self.event_scene_zone.is_some()
+                    || self.event_wind.is_some();
                 self.cs_mount_armed = false;
+                self.event_wind = None;
                 self.event_scene_zone = None;
                 self.clear_event_actor_overrides() || changed
             }

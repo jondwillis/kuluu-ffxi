@@ -3450,6 +3450,63 @@ fn legacy_clock_hold_event_uses_hour_only_defaults() {
     ));
 }
 
+/// 0x97 holds the wind pair until the event ends or the zone changes.
+#[test]
+fn event_wind_override_lasts_until_event_end_or_zone_change() {
+    let set = AgentEvent::CutsceneCue {
+        cue: CutsceneCue::WindOverride { base: 0, width: 1 },
+    };
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&set));
+    assert_eq!(
+        s.event_wind,
+        Some(kuluu_snapshot::EventWind { base: 0, width: 1 })
+    );
+    assert!(!s.apply_event(&set), "a repeat write changes nothing");
+    assert!(s.apply_event(&AgentEvent::CutsceneEnded));
+    assert_eq!(s.event_wind, None);
+
+    s.apply_event(&set);
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(231),
+        to: 232,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert_eq!(s.event_wind, None);
+}
+
+/// 0x33 sets a flag bit that survives event end, clears on a rewrite, and
+/// drops at a zone change.
+#[test]
+fn event_actor_flags_persist_past_event_end_and_clear_on_zone_change() {
+    const NPC: u32 = 0x0100_0284;
+    let cue = |set| AgentEvent::CutsceneCue {
+        cue: CutsceneCue::ActorFlag {
+            target: CutsceneActor::Entity { server_id: NPC },
+            flag: kuluu_snapshot::EventActorFlag::FloorSnapHold,
+            set,
+        },
+    };
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&cue(true)));
+    assert!(s.event_actor_flags[&NPC].floor_snap_hold);
+    assert!(!s.apply_event(&cue(true)));
+    s.apply_event(&AgentEvent::CutsceneEnded);
+    assert!(s.event_actor_flags[&NPC].floor_snap_hold);
+    assert!(s.apply_event(&cue(false)));
+    assert!(!s.event_actor_flags[&NPC].floor_snap_hold);
+
+    s.apply_event(&cue(true));
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(102),
+        to: 103,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert!(s.event_actor_flags.is_empty());
+}
+
 /// 0x34 shows the zone-300 scene map and 0x35, event end and a zone change
 /// each give the zone back.
 #[test]

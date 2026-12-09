@@ -200,7 +200,9 @@ pub use self_chat::*;
 // v115: SceneSnapshot.event_scene_zone and CutsceneCue::SceneMapLoad/SceneMapRestore (0x34/0x35).
 // v116: SceneSnapshot.event_actor_scales (0xB6 0x0F/0x17) and CutsceneCue::CameraOffset
 // (0x46 case 3).
-pub const PROTOCOL_VERSION: u32 = 116;
+// v117: SceneSnapshot.event_wind and event_actor_flags, CutsceneCue::WindOverride and ActorFlag
+// (0x97, 0x33, 0x92, 0x94).
+pub const PROTOCOL_VERSION: u32 = 117;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1436,6 +1438,16 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub event_actor_scales: Vec<EventActorScale>,
 
+    /// The scene wind pair a running event set (opcode 0x97). `None` outside
+    /// an event: the zone wind applies again once the event ends.
+    #[serde(default)]
+    pub event_wind: Option<EventWind>,
+
+    /// Per-actor event flag bits (opcodes 0x33, 0x92, 0x94). They outlive the
+    /// event and clear on a zone change.
+    #[serde(default)]
+    pub event_actor_flags: Vec<EventActorFlags>,
+
     /// Self actor expansion bit0 from CharSync, used for Safe2 selection.
     /// Unknown after context loss until a fresh local actor update.
     #[serde(default)]
@@ -1985,6 +1997,54 @@ pub fn mog_house_is_home(zone_id: Option<u16>, nation: Option<u8>) -> bool {
 pub struct EventActorScale {
     pub id: u32,
     pub percent: u16,
+}
+
+/// The scene wind pair an event sets with opcode 0x97, as the raw work operands.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EventWind {
+    pub base: i32,
+    pub width: i32,
+}
+
+/// One per-actor event flag bit that opcodes 0x33, 0x92 and 0x94 write.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum EventActorFlag {
+    /// 0x33: placement opcodes keep their height instead of snapping to the floor.
+    FloorSnapHold,
+    /// 0x92: a second event bit with no observed effect.
+    ExtraA,
+    /// 0x94: a third event bit with no observed effect.
+    ExtraB,
+}
+
+/// The event flag bits of one actor, by server id.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EventActorFlags {
+    pub id: u32,
+    pub floor_snap_hold: bool,
+    pub extra_a: bool,
+    pub extra_b: bool,
+}
+
+impl EventActorFlags {
+    /// Set or clear one bit.
+    pub fn assign(&mut self, flag: EventActorFlag, set: bool) {
+        match flag {
+            EventActorFlag::FloorSnapHold => self.floor_snap_hold = set,
+            EventActorFlag::ExtraA => self.extra_a = set,
+            EventActorFlag::ExtraB => self.extra_b = set,
+        }
+    }
+
+    /// The height a placement opcode leaves the actor at: the height it set
+    /// while the floor-snap hold is on, else the collision floor.
+    pub fn placed_height(&self, set_height: f32, floor_height: f32) -> f32 {
+        if self.floor_snap_hold {
+            set_height
+        } else {
+            floor_height
+        }
+    }
 }
 
 /// s2c 0x00A myroom cluster; `model` is an interior model id, not a zone id —
@@ -2859,6 +2919,14 @@ pub enum CutsceneCue {
     SceneMapLoad { map: u16 },
     /// 0x35: the zone map the event replaced comes back.
     SceneMapRestore,
+    /// 0x97: set the scene wind pair for the rest of the event.
+    WindOverride { base: i32, width: i32 },
+    /// 0x33/0x92/0x94: set or clear one event flag bit on `target`.
+    ActorFlag {
+        target: CutsceneActor,
+        flag: EventActorFlag,
+        set: bool,
+    },
     /// Put the target on or off a mount. `status_event` is the `GameStatus`
     /// value the script writes; `mount_id` is carried only by the non-chocobo
     /// mount cases.
@@ -3393,6 +3461,20 @@ mod tests {
         }
     }
 
+    /// A placement opcode keeps its own height while 0x33 holds the floor
+    /// snap and otherwise lands on the collision floor.
+    #[test]
+    fn floor_snap_hold_keeps_the_placed_height() {
+        let mut flags = EventActorFlags::default();
+        assert_eq!(flags.placed_height(12.0, 3.0), 3.0);
+        flags.assign(EventActorFlag::FloorSnapHold, true);
+        assert_eq!(flags.placed_height(12.0, 3.0), 12.0);
+        flags.assign(EventActorFlag::FloorSnapHold, false);
+        assert_eq!(flags.placed_height(12.0, 3.0), 3.0);
+        flags.assign(EventActorFlag::ExtraA, true);
+        assert!(flags.extra_a && !flags.extra_b && !flags.floor_snap_hold);
+    }
+
     #[test]
     fn legacy_clock_hold_cue_uses_hour_only_defaults() {
         let cue: super::CutsceneCue = serde_json::from_value(serde_json::json!({
@@ -3624,6 +3706,12 @@ mod tests {
             event_actor_scales: vec![EventActorScale {
                 id: 0x0100_1234,
                 percent: 93,
+            }],
+            event_wind: Some(EventWind { base: 0, width: 1 }),
+            event_actor_flags: vec![EventActorFlags {
+                id: 0x0100_1234,
+                floor_snap_hold: true,
+                ..Default::default()
             }],
             mh_2f_unlocked: None,
             mh_guest: None,
@@ -3892,7 +3980,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 116;
+        const VERSION: u32 = 117;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -4336,6 +4424,8 @@ mod tests {
             "myroom",
             "event_scene_zone",
             "event_actor_scales",
+            "event_wind",
+            "event_actor_flags",
             "mh_2f_unlocked",
             "mh_guest",
             "sub_area",
@@ -4529,7 +4619,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

@@ -1,12 +1,13 @@
 //! Replies to the reads that need only the published scene or the Config values.
 
-use super::{chat_log, clock_hold, config, entities, recasts};
+use super::{chat_log, clock_hold, config, entities, event_state, recasts};
 
 /// One of the reads answered from the scene snapshot or the Config values.
 #[derive(Debug)]
 pub(super) enum Read {
     Recasts,
     Entities,
+    EventState,
     ChatLog { since: u64, limit: usize },
     Config,
     ClockHold,
@@ -22,6 +23,7 @@ impl Read {
         match self {
             Self::Recasts => recasts::reading(scene),
             Self::Entities => entities::response(snapshot),
+            Self::EventState => event_state::response(snapshot),
             Self::ChatLog { since, limit } => chat_log::response(snapshot, since, limit),
             Self::Config => config::response(controls.config_values.as_deref()),
             Self::ClockHold => clock_hold::reading(controls),

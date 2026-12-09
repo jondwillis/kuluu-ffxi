@@ -321,6 +321,18 @@ pub enum ActorRetention {
     LockPosition,
 }
 
+/// The per-actor event flag bits that opcodes 0x33, 0x92 and 0x94 write.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum EventActorFlag {
+    /// 0x33: while set, placement opcodes keep the height they set instead of
+    /// snapping the actor to the collision floor.
+    FloorSnapHold,
+    /// 0x92: a second per-actor event bit; its effect is not observed.
+    ExtraA,
+    /// 0x94: a third per-actor event bit; its effect is not observed.
+    ExtraB,
+}
+
 /// One staging effect the running event asked for. Emitted in execution order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EventCue {
@@ -411,6 +423,19 @@ pub enum EventCue {
     /// 0x67/0x68 HIDE_HUD/SHOW_HUD: hide or show the entire HUD UI for the
     /// rest of the cutscene (research/XiEvents/OpCodes/0x0067.md, 0x0068.md).
     HudHide { hide: bool },
+    /// 0x97: set the scene wind pair from the two work operands. The first
+    /// write of an event saves the zone pair; the host restores it when the
+    /// event ends (docs/event-opcode-witness-paired-survey-131d-w269-20261207.json,
+    /// scenario 0x97).
+    WindOverride { base: i32, width: i32 },
+    /// 0x33/0x92/0x94: set or clear one per-actor event flag bit on `target`.
+    /// Unlike the other cues the bit outlives the event; only a zone change
+    /// clears it (docs/event-vm-opcodes-readback-paired-implement-cc5-p39-20261207.json).
+    ActorFlag {
+        target: ActorLookup,
+        flag: EventActorFlag,
+        set: bool,
+    },
     /// 0x34 map load: show the event's own scene map in place of the zone
     /// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
     /// `map` is the script operand; the reference loads the zone-300 model for
@@ -612,6 +637,11 @@ impl EventCue {
             Self::ActorHide { target, hide } => Self::ActorHide {
                 target: resolve(target),
                 hide,
+            },
+            Self::ActorFlag { target, flag, set } => Self::ActorFlag {
+                target: resolve(target),
+                flag,
+                set,
             },
             Self::ActorModelHidden { target, hidden } => Self::ActorModelHidden {
                 target: resolve(target),

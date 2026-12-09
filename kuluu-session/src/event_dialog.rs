@@ -1692,6 +1692,18 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::HudHide { hide } => CutsceneCue::HudHide { hide },
         EventCue::SceneMapLoad { map } => CutsceneCue::SceneMapLoad { map },
         EventCue::SceneMapRestore => CutsceneCue::SceneMapRestore,
+        EventCue::WindOverride { base, width } => CutsceneCue::WindOverride { base, width },
+        EventCue::ActorFlag { target, flag, set } => CutsceneCue::ActorFlag {
+            target: actor(target),
+            flag: match flag {
+                ffxi_event::EventActorFlag::FloorSnapHold => {
+                    kuluu_snapshot::EventActorFlag::FloorSnapHold
+                }
+                ffxi_event::EventActorFlag::ExtraA => kuluu_snapshot::EventActorFlag::ExtraA,
+                ffxi_event::EventActorFlag::ExtraB => kuluu_snapshot::EventActorFlag::ExtraB,
+            },
+            set,
+        },
         EventCue::ClockHold {
             stop,
             hour,
