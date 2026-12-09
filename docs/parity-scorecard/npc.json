@@ -3441,6 +3441,16 @@
   },
   {
    "family": "npc",
+   "scenario": "Event actor opcode 0x86 set branch holds +0x12C bit 0x8 from the first frames to event end and clears it there: zone 245 event 10013, index 107",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.41",
+   "evidence": "docs/event-vm-0x86-0x2f-set-paired-survey-131d-w504-20261209.json (paired 2026-12-09, survey-131d-w504, local slot 2, reference build/reference-november, Kuluu main bcfab069d); goldens event-op86-zone245-cs10013-idx107-w504-during and -after",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Both clients set bit 0x8 (reference 0x20300108, Kuluu 0x108) within 0.5 s of event start. At event end the reference clears 0x8 and 0x100 together (0x20300000); Kuluu clears 0x100 but keeps 0x8 for the rest of the 27 s sampled with input_mode world."
+  },
+  {
+   "family": "npc",
    "scenario": "Event actor opcode 0x95/0x96 sets then clears +0x12C bit 0x80000 and reloads the model: zone 252 event 189, Ryoma index 58",
    "status": "different",
    "bead": "kuluu-next-f6s0.67.38",

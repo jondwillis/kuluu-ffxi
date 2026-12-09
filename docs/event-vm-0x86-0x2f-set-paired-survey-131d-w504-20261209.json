@@ -1,0 +1,21 @@
+{
+ "id": "event-vm-0x86-0x2f-set-paired-survey-131d-w504-20261209",
+ "author": "survey-131d-w504",
+ "date": "2026-12-09",
+ "fixture": "Local synthetic slot 2 (host MacBookPro.lan), pair sv3 (reference Surveythrr, Kuluu Surveythrn), reference pin build/reference-november, Kuluu built from main bcfab069d. GM !zone then !cs <event>; Enter taps every 4 s; actors[index=N] words 0x120/0x128/0x12c read from both sides about every 0.5 s. Witness targets from docs/event-vm-0x86-0x2f-set-witnesses-survey-131d-r505-20261209.json.",
+ "0x86_set": {
+  "zone245_cs10013_idx107": "Set branch paired. Reference 0x12c: 0x20300000 at 1.5 s, 0x2030010a at 2.0 s, 0x20300108 to 12.0 s, 0x20300000 from 13.2 s (event end; +0x120 also changes 0x40400380 to 0x40400200). Kuluu 0x12c: 0x108 from 1.5 s, 0x100 cleared at 9.2 s (0x8), then 0x8 held to 22 s and 5 s more with input_mode world. Verdict: set matches (bit 0x8 within 0.5 s of event start), clear differs: Kuluu never clears bit 0x8 at event end. needs-fix kuluu-next-f6s0.67.41.",
+  "goldens": ["docs/trial-goldens/event-op86-zone245-cs10013-idx107-w504-during.json (ref 0x20300108, Kuluu 0x108)", "docs/trial-goldens/event-op86-zone245-cs10013-idx107-w504-after.json (ref 0x20300000, Kuluu 0x8)"],
+  "fallbacks_not_run": "zone 87 !cs 166 idx 530 and zone 230 !cs 674 idx 202, not needed after rank 1 paired"
+ },
+ "0x2F_set": {
+  "zone233_cs120_idx32": "Event 120 holds a choice prompt (Rahal 'What say you?'). Reference stopped at the prompt while Kuluu ran on to zone 167 after the same Enter taps, so the inputs diverged. Reference +0x120 0x40474381 then 0x40c74001 (bit 0x80000 clear in both). Kuluu 0x120 stayed 0. Bit 0x80000 never seen on either side; op 106 not reached on the reference. Not scored.",
+  "zone87_cs360_idx706_705": "Event ran to completion (dialogue Zazarg/Lilisette). Reference 706 0x120 0x40474380 then 0x40444380, 705 0x40404380; bit 0x80000 never set, Kuluu 0x120 0. Words then stayed constant to 80 s although the event had ended (the reference slot read is stale after the actors leave), so the readback does not isolate op 42. Not scored.",
+  "zone87_cs164_idx499_435_436_500_580": "Actors report null on both sides for the whole 75 s (not in the actor list). Five parallel state reads also overloaded the reference control port (connection reset). No sample.",
+  "zone245_cs10048_idx177": "Actor index 177 null on both sides for 60 s. No sample. Fixture failure; run stopped here.",
+  "verdict": "0x2F set branch remains unpaired. Next route: find a witness whose target actor is listed during the event (the zone 87 and zone 245 indices are not), or read the reference actor flag word with the slot lookup by server id."
+ },
+ "render_flags_gap": "No new unpaired branch of the blink, speech-frame stop and model-swap gap was reached by these events.",
+ "evidence_files": "build/survey-131d-w504/run_86_245.txt run_2f_233.txt run_2f_87_360.txt run_2f_87_360b.txt run_2f_87_164.txt run_2f_245.txt (scratch)",
+ "cleanup": "Both clients shut down (reference exited on /shutdown, Kuluu via /shutdown slash line, confirmed PID exit). Local slot 2 released, pair sv3 and reservation released."
+}

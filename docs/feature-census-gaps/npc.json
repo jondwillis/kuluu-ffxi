@@ -1406,7 +1406,8 @@
    },
    "scorecard_rows": [],
    "feature_id": "npc.event-actor-flag-opcode-handlers-0x2f-0x61-0x84-0x86-0xa4-0xa5-0xc0",
-   "blocker_note": "Kuluu never clears the 0x84 one-frame bit (kuluu-next-f6s0.67.39). 0x2F and 0x86 are matched for the clear branch only; their set branches need a nonzero-sub witness (zone 273 event 7 is not served by the reference, FFXI-3305). 0x61 set phase is unresolved."
+   "blocker_note": "0x86 set matches but Kuluu never clears bit 0x8 at event end (kuluu-next-f6s0.67.41). 0x2F set branch still needs a witness with a listed target actor.",
+   "needs": "kuluu-next-f6s0.67.41"
   },
   {
    "family": "npc",

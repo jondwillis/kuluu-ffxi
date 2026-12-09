@@ -1,0 +1,14 @@
+{
+ "name": "event-op86-zone245-cs10013-idx107-w504-after",
+ "specs": [
+  "actors[index=107].words.0x12c"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "w504: after event end reference bit 0x8 clear; Kuluu bit 0x8 stuck",
+ "recorded_at": 1796812289,
+ "ref": {
+  "actors[index=107].words.0x12c": 540016640
+ },
+ "ref_missing": []
+}
