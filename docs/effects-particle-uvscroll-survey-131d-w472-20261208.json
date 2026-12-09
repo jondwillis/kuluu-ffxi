@@ -1,0 +1,47 @@
+{
+ "actor": "survey-131d-w472",
+ "date": "2026-12-08",
+ "gap": "UV scroll rate and direction of a single Blink or Stoneskin element at 30 fps or faster on a quiet host",
+ "label": "xi-trial shared server (not a lock server)",
+ "identity": {
+  "host": "MacBookPro",
+  "pair": "sv3ref1114/sv3nat1114 (Surveythrr/Surveythrn), set to WHM 99 with !changejob 3, !setmlvl 99, !addspell 53 and 54; zone 231 at 129.7 -3 -0.2; svref1111/svnat1111 were leased by another worker",
+  "reference": "build/reference-november baseline, control port 54720, pin 4cb22de, game 30261102_0",
+  "kuluu": "target/debug/kuluu at commit 5fd0fbe22, sha256 2a293e92bf384284f69f62b27f1a9835cc171e79dfacac92d714136212fe4508, run-client.py --fps-cap 60 --graphics-profile minimal-ui, key-drive 54721",
+  "camera": "camera_view.py kuluu --distance 4.0, readback 4.0"
+ },
+ "host_load_1min": "7 to 11 during every measurement (not quiet)",
+ "method": "Reference: read-only lua poll of the element list (scripts/reference_particle_census.py template with three extra float reads at element +0x11C, +0x120, +0x124, +0x128), about 14 polls per second, unfiltered, while the reference character cast. Candidates +0x120 and +0x124 came from the FX-C1 static audit. Each element is tracked by its address. Raw samples: build/survey-131d-w472/refuv1.json and refuv2.json (git-ignored).",
+ "reference_result": {
+  "blink_enm5": {
+   "g000": {"op": "0x27", "life_frames": 60, "u_per_frame": -0.01, "v": 0, "elements": 16, "spawn_spacing_s": 0.07, "u_at_spawn": 0},
+   "g001": {"op": "0x27", "life_frames": 90, "u_per_frame": -0.05, "v": 0, "elements": 1, "u_at_spawn": 0},
+   "g002": {"op": "0x27", "life_frames": 90, "u_per_frame": -0.05, "v": 0, "elements": 1, "u_at_spawn": 0},
+   "g003": {"op": "0x27", "life_frames": 60, "u_per_frame": -0.05, "v": 0, "elements": 1, "u_at_spawn": 0}
+  },
+  "stoneskin_enm4": {
+   "g003": {"op": "0x28", "life_frames": 60, "v_per_frame": 0.05, "u": 0, "u_at_spawn": 0},
+   "g004": {"op": "0x28", "life_frames": 60, "v_per_frame": 0.05, "u": 0, "u_at_spawn": 0},
+   "g005": {"op": "0x28", "life_frames": 60, "v_per_frame": 0.05, "u": 0, "u_at_spawn": 0}
+  },
+  "fit": "Per element, +0x120 (op 0x27, U) and +0x124 (op 0x28, V) equal payload times element age in frames with maximum residual 0 over 232 g000 samples and 14 to 22 samples for the others. Each element starts at 0 at its own spawn. Blink scrolls toward negative U only, Stoneskin toward positive V only.",
+  "dat_payload_check": "ROM/10/61.DAT (enm5) 0x27 payloads -0.01 (g000) and -0.05 (g001 to g003); ROM/10/62.DAT (enm4) 0x28 payload 0.05 (g003 to g005). The reference per-frame step equals the DAT payload.",
+  "unit": "frames are 1/60 s (the life counter fell 56 frames in 0.96 s), so Blink g000 scrolls -0.6 U per second and the other elements scroll 3.0 per second"
+ },
+ "kuluu_result": {
+  "scroll_measured": false,
+  "reason": "The Kuluu particle_census has no UV field. The 30 fps burst crops cannot resolve a texture shift per step (w467: under 3 degrees per step). No Kuluu source was changed in this survey.",
+  "code_reading": "ffxi-dat generator.rs reads 0x27 into uv_scroll[0] (U) and 0x28 into uv_scroll[1] (V) from the same payload; advance_generator adds uv_scroll times frames (60 per second) to one tex_translate per generator, started at generator creation. Rate and direction therefore equal the reference by construction. The phase differs for elements that spawn after the generator starts (Blink g000, 16 elements over 1.1 s).",
+  "needs_fix_bead": "kuluu-next-bqqm"
+ },
+ "kuluu_capture_30fps": {
+  "burst": {"fps": 29.99, "written": "360/360", "max_gap_ms": 50, "load_1min": "9 to 11", "camera_distance": 4.0},
+  "reference_window_capture": "30 fps request, 506 frames in 14 s",
+  "note": "Kuluu and reference characters cast Blink together and stand in each other's view, so each frame shows both effects. The 12 s burst ended during the swirl stage."
+ },
+ "extra": {
+  "zone_generators": "Single-element zone generators scroll a shared offset: cld1 and cld2 (clod) in U, funs water and taki waterfall generators in V (hundreds of units per element, still accumulating), so the Cloud layer drift gap can read the reference rate the same way (dwfc.8.6).",
+  "other_effect": "eis4 ge40 scrolled both U and V (0.02 and 0.0133 per frame) during the Stoneskin poll; its source was not identified."
+ },
+ "verdict": "Reference rate and direction measured exactly per element. Kuluu half is code-derived, not measured. Gap stays open for the Kuluu readback; per-element phase difference filed as needs-fix kuluu-next-bqqm."
+}
