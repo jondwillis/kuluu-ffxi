@@ -553,7 +553,7 @@
     "activities: Monster rearing: Talk on the Breeding Monster holds the event about 33 s in the reference before the menu (synthetic provider)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; events 1075/1088, lines 8607-8613; fixture mog-garden-chacharoon-1075.",
-   "needs": "kuluu-next-f6s0.18.61",
+   "needs": "kuluu-next-f6s0.27.9.1",
    "alias_sample": "Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)",
    "bundle": "kuluu-next-43ya",
    "blocker_note": "growth and creature selection effects are not producible; no fixture Bead names the missing state"

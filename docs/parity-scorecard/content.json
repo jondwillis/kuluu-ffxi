@@ -2319,10 +2319,10 @@
    "family": "content",
    "scenario": "Chacharoon (Mog Garden) result scenes presets 6 to 18 (events 2047 to 2074, zero parameters, synthetic provider)",
    "status": "different",
-   "bead": "kuluu-next-f6s0.18.61",
-   "evidence": "docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w15.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline run from xi-ref-vpad, game 30261102_0; Kuluu exe sha256 504a7ded8b9ead0ac1ff3f501eaa5f8f310c0dc951e4d83be6232134e533078e; local slot 0; frames build/survey-131d-w15/R/<N>_ref and <N>_kul (local); survey-131d-w15 2026-12-05; re-trial after the participant load gate: docs/event-gate-and-michaela-trade-paired-impl-pair-w246-20261206.json (impl-pair-w246 2026-12-06, Kuluu exe sha256 b5d77f46...)",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial presets 6, 8, 15 on 96a5f0e70: Kuluu now holds the scene and sends the same c2s 0x016 list in the same order, one at a time, as the reference. The hold is shorter: first text at +15..20 s in Kuluu (steady state after rezone) against +32, +40, +46 s in the reference (0.41 s per request). Earlier scene text and camera content matched. Scene end not re-measured. Cause of faster Kuluu cadence is unverified. Owner kuluu-next-f6s0.18.61.",
+   "bead": "kuluu-next-f6s0.27.9",
+   "evidence": "docs/lock-bundle-survey-131d-r6-paired-observations-20261205-survey-131d-w15.json (synthetic provider (not LSB-produced behaviour)); reference 4cb22de baseline run from xi-ref-vpad, game 30261102_0; Kuluu exe sha256 504a7ded8b9ead0ac1ff3f501eaa5f8f310c0dc951e4d83be6232134e533078e; local slot 0; frames build/survey-131d-w15/R/<N>_ref and <N>_kul (local); survey-131d-w15 2026-12-05; re-trial after the participant load gate: docs/event-gate-and-michaela-trade-paired-impl-pair-w246-20261206.json (impl-pair-w246 2026-12-06, Kuluu exe sha256 b5d77f46...); re-trial docs/monster-rearing-hold-survey-8d0c-w102-20261208.json (survey-8d0c-w102 2026-12-08, main 8609a81d)",
+   "reason_class": "undecided",
+   "reason": "Preset 6 (event 2047) re-trial after 3760a319: Kuluu first text at +34.3 and +39.3 s at light load against +35.9 s in the reference; same participant list and order; both lengthen under host load. Presets 7 to 18 and the scene end were not re-measured, so the row stays different. Reason class undecided until those are paired. Owner kuluu-next-f6s0.27.9.",
    "identity": "november"
   },
   {

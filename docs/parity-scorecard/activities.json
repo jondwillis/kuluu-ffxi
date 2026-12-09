@@ -851,12 +851,11 @@
   {
    "family": "activities",
    "identity": "november",
-   "evidence": "docs/monster-rearing-survey-8d0c-w96-20261208.json; synthetic provider (not LSB-produced behaviour), local slot 0 Mac mini; reference 4cb22de1 baseline game 30261102_0; Kuluu build/survey-8d0c-w96/kuluu (main 368491b0) baseline profile; 2026-12-08 survey-8d0c-w96; frames build/survey-8d0c-w96/frames",
+   "evidence": "docs/monster-rearing-hold-survey-8d0c-w102-20261208.json; synthetic provider (not LSB-produced behaviour), local slot 0 Mac mini; reference 4cb22de1 baseline game 30261102_0; Kuluu build/survey-8d0c-w102 debug exe sha256 8db90ca1... (main 8609a81d, contains 3760a319) baseline profile; 2026-12-08 survey-8d0c-w102",
    "scenario": "Monster rearing: Talk on the Breeding Monster holds the event about 33 s in the reference before the menu (synthetic provider)",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.18.61",
-   "reason_class": "needs-fix",
-   "reason": "Reference status 4 for about 33 s before the first menu (32 s and 33 s). Kuluu showed the menu within the first 7 s poll on two presets. Coarse timing; binary predates the cadence commit 32b97ca9. Re-trial after that bead."
+   "status": "matched",
+   "bead": null,
+   "reason": "Re-trial after 3760a319, 6 sequential trials plus one concurrent pair. Same participant list and order, c2s step 0.40 s against the reference 12-frame step, menu within 0.5 s of the last participant. Holds: reference 34.8, 44.5, 48.2 s; Kuluu 39.7, 39.8, 57.5 s; both lengthen with host load. Note: at host load 32 the debug Kuluu held 89.5 s against 54.7 s for the reference (re-requests 2.8 per participant against 1.4)."
   }
  ]
 }

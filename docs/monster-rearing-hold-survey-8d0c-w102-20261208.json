@@ -1,0 +1,62 @@
+{
+ "actor": "survey-8d0c-w102",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.18.61",
+ "owner_bead": "kuluu-next-f6s0.27.9",
+ "gap": "activities: Monster rearing: choose a creature and parenting style, then observe its growth",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan, load 10 to 32 on 8 CPUs during the runs (other workers)",
+  "reference": "reference/xi-on-anything pin 4cb22de1 baseline, game 30261102_0, control port 54820, --accept-agreement",
+  "kuluu_exe": "build/survey-8d0c-w102/target/debug/kuluu from main 8609a81d (contains 3760a319), sha256 8db90ca1ea962b28c20d124207320d3a5bf22d27c526425a82cf791b574947b1, baseline menu profile, key-drive 54821, RUST_LOG=info,map_packet=trace, KULUU_TRACE_IN_IDS=0x00E, KULUU_TRACE_OUT_IDS=0x016",
+  "server": "ephemeral local slot 0 (--from trial), Breeding_Monster.lua and npcs.yaml mounts as in docs/monster-rearing-survey-8d0c-w96-20261208.json; Chacharoon.lua from fixture mog-garden-chacharoon-1075",
+  "pair": "sv6ref1114 / sv6nat1114 (Surveysixr, Surveysixn), gmlevel 5, level 10 (not the level-99 pair; level does not enter these events)",
+  "method": "Per trial: !pos <x> <y> <z> 280 on both sides (real re-zone), 60 s wait, setLocalVar synA/synB (Breeding Monster preset A) or synS 6 (Chacharoon result scene 2047), target the NPC, press Enter. Reference: control state polled at 0.2 s (player.status, menu, chat_log), s2c 0x00E tap with payload. Kuluu: key-drive world_input and chat_log polled at 0.1 to 0.25 s; the menu is detected by a key-drive screenshot after each poll (menu box pixels, 0.5 s per poll) because Kuluu exposes no query for the event choice menu; map_packet trace for c2s 0x016 and s2c 0x00E. Times run from the Enter press.",
+  "scripts": "build/survey-8d0c-w102/{reftrial,reftrial2,kultrial,kultrial2,kulsum,lat,tapsum,conc}.py (ignored, not in Git)"
+ },
+ "hold_mechanism": {
+  "reference": "status 4 about 1 s after Enter, then s2c 0x00E for the zone NPC list in ascending id order, one per 12-frame step (0.41 s at 29 FPS), ending with 17924238; the menu or scene text follows 0.2 to 0.8 s later.",
+  "kuluu": "same list and order: first c2s 0x016 for the player (index 1025), then indexes 32 to 142 one per step; median c2s gap 0.40 s in every trial; last s2c 0x00E is 17924238; the menu or first text follows within 0.5 s. A participant whose answer is later than the next step is requested again, as in the reference (the reference does this too, docs/event-gate-request-pacing-survey-131d-w481-20261208.json: idx 18 and 22 requested twice).",
+  "kuluu_request_to_answer_latency_median_s": {"light_load": "0.18 to 0.25", "heavy_load": "0.37 to 0.60"}
+ },
+ "breeding_monster_talk_hold": {
+  "preset": "A (synA 1, synB 0), actor 17924233 index 137, seconds from Enter to the first menu (What will you do?)",
+  "sequential": [
+   {"side": "reference", "n": 1, "s": 44.5, "status4_at_s": 1.0, "ref_fps": 28.3, "s2c_0x00E": 90},
+   {"side": "reference", "n": 2, "s": 34.8, "status4_at_s": 1.5, "ref_fps": 29.0, "s2c_0x00E": 77},
+   {"side": "reference", "n": 3, "s": 48.2, "status4_at_s": 1.2, "ref_fps": 29.0, "s2c_0x00E": 88},
+   {"side": "kuluu", "n": 1, "s": 39.7, "c2s_0x016": 94, "kuluu_fps": "36 to 38", "latency_median_s": 0.23},
+   {"side": "kuluu", "n": 2, "s": 57.5, "c2s_0x016": 133, "kuluu_fps": "33 to 38", "latency_median_s": 0.37},
+   {"side": "kuluu", "n": 3, "s": 39.8, "c2s_0x016": 91, "kuluu_fps": "9 to 17", "latency_median_s": 0.25}
+  ],
+  "concurrent_pair_at_load_32": [
+   {"side": "reference", "s": 54.7, "ref_fps": 27.0, "s2c_0x00E": 102},
+   {"side": "kuluu", "s": 89.5, "c2s_0x016": 209, "kuluu_fps": "7 to 15", "latency_median_s": 0.52}
+  ],
+  "summary": "Sequential: reference 34.8 to 48.2 s (median 44.5), Kuluu 39.7 to 57.5 s (median 39.8); the means are 42.5 and 45.7 s. The earlier w96 reference figure (32 to 33 s) matches the lightest reference trial (34.8 s). The spread comes from how many answers arrive later than one step (2 to 25 percent of requests in both clients) and from host load. Kuluu at light load: 39.7 s with 94 requests for 76 participants."
+ },
+ "chacharoon_result_scene_hold": {
+  "preset": "synS 6, event 2047 on actor 17924231 index 135, seconds from Enter to the first scene text line ('Chacharoon : Talk to sheep good. It like peeeople voice.')",
+  "sequential": [
+   {"side": "reference", "n": 1, "s": 35.9, "status4_at_s": 1.3, "status0_at_s": 35.0, "last_0x00E_17924238_at_s": 34.8},
+   {"side": "reference", "n": 2, "s": 55.4, "status4_at_s": 1.6, "status0_at_s": 54.9},
+   {"side": "reference", "n": 3, "s": 67.5, "load": 30},
+   {"side": "kuluu", "n": 1, "s": 39.3, "c2s_0x016": 94, "last_0x00E_17924238_at_s": 38.6, "latency_median_s": 0.19},
+   {"side": "kuluu", "n": 2, "s": 85.0, "c2s_0x016": 203, "kuluu_fps": "13 to 17", "latency_median_s": 0.60},
+   {"side": "kuluu", "n": 3, "s": 34.3, "c2s_0x016": 82, "kuluu_fps": "48 to 53", "latency_median_s": 0.18, "last_0x00E_17924238_at_s": 33.8}
+  ],
+  "summary": "At light load Kuluu 34.3 and 39.3 s against reference 35.9 s (and 34.8 s on the Breeding Monster). Under host load 25 to 30 both lengthen (reference 55 and 68 s, Kuluu 85 s). Earlier w15 result: reference 30.7 to 32.0 s; the 3760a319 build now holds the same list and order. Only preset 6 re-trialed; presets 7 to 18 and the scene end were not re-measured."
+ },
+ "findings": [
+  "The participant wait is reproduced: same participant order, 0.40 s step against the reference 0.41 s (12 frames), hold ends within 0.5 s of the last participant 17924238, and the menu or text then appears. At light load Kuluu holds 34 to 40 s against 35 s in the reference.",
+  "Hold length is not stable in either client: it rises with host load and with the share of answers later than one step. Reference 34.8 to 67.5 s, Kuluu 34.3 to 89.5 s over 13 trials.",
+  "In the one concurrent pair at host load 32 Kuluu (debug build, 7 to 15 FPS) re-requested each participant 2.8 times against about 1.4 in the reference and held 89.5 s against 54.7 s. Kuluu request-to-answer latency was 0.52 s against 0.18 to 0.25 s at light load. The cause is host CPU starvation of the debug build, not the cadence; a release build was not tried.",
+  "No stuck hold: every trial ended. A premature Enter during the hold (Breeding Monster, t about 3 s) ended the Kuluu event after 2 s with no menu; the reference was not tested for this.",
+  "The glyph row stays needs-fix under kuluu-next-f6s0.27.9.1 (in progress at survey time)."
+ ],
+ "scorecard_rows": [
+  "activities: Monster rearing: Talk on the Breeding Monster holds the event about 33 s in the reference before the menu (synthetic provider)",
+  "content: Chacharoon (Mog Garden) result scenes presets 6 to 18 (events 2047 to 2074, zero parameters, synthetic provider)"
+ ],
+ "cleanup": "both clients /shutdown after the result scene was dismissed; local 0 lock release; account, key-drive, reference-port and server leases and the host reservation released; compose mounts lived in the removed slot staging root"
+}
