@@ -177,6 +177,32 @@ class Normalize(unittest.TestCase):
         self.assertEqual(mt.normalize_kuluu(doc, 2.0)[0]["t_mono"], 3.0)
 
 
+def kuluu_sample(frame, clip, clip_frame, loops):
+    layer = {"slot": 0, "depth": 0, "clip": clip, "frame": clip_frame, "extent": 64.0, "loops_completed": loops,
+             "loop_limit": 19, "finished": False, "clip_mode": "whole"}
+    return {"t_mono": frame / 30.0, "frame": frame, "actors": [{"id": 29, "layers": [layer]}]}
+
+
+class Transitions(unittest.TestCase):
+    def test_a_clip_playing_at_a_read_boundary_is_seen_at_start(self):
+        # A drained read that begins 26 frames into fh10's first loop. Merged naively, this looked
+        # like a second fh10 start 0.87 s after the first in the fishing re-trials w513 and w515.
+        first = [kuluu_sample(9020 + i, "fh10", 0.9 * i, 0) for i in range(25)]
+        second = [kuluu_sample(9045 + i, "fh10", 0.9 * (25 + i), 0) for i in range(3)]
+        events = mt.transitions(first) + mt.transitions(second)
+        starts = [(e["frame"], e["seen_at_start"], e["restart"]) for e in events if e["event"] == "start"]
+        self.assertEqual(starts, [(9020, True, False), (9045, True, False)])
+        self.assertEqual([e["event"] for e in mt.transitions(first + second)], ["start"])
+
+    def test_a_replay_in_the_same_layer_is_a_restart(self):
+        frames = [(0, 10.0, 0), (1, 11.0, 0), (2, 0.5, 0), (3, 1.5, 0), (4, 60.0, 0), (5, 2.0, 1), (6, 3.0, 0)]
+        events = mt.transitions([kuluu_sample(f, "fhb0", x, n) for f, x, n in frames])
+        self.assertEqual([(e["event"], e["frame"]) for e in events],
+                         [("start", 0), ("start", 2), ("loop", 5), ("start", 6)])
+        self.assertEqual([e["restart"] for e in events if e["event"] == "start"], [False, True, True])
+        self.assertEqual([e["seen_at_start"] for e in events if e["event"] == "start"], [True, False, False])
+
+
 class Transport(unittest.TestCase):
     def test_reference_read_over_control_port(self):
         raw = {"installed": True, "total": 1, "errors": 0, "samples": [ref_sample(50.0, 1, [ref_row()])]}

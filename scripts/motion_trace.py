@@ -4,7 +4,9 @@
 Both sources write one JSON shape. Each sample has `t_mono` on the time.monotonic() clock,
 the clock of scripts/burst_capture.py frame stamps. Each layer row has the clip, its motion id
 (the clip with a final `?`), frame, extent, phase, completed loops, loop limit, finished flag,
-and clip mode. `transitions` lists start, loop, finish and end events per layer.
+and clip mode. `transitions` lists start, loop, finish and end events per layer. A start flags
+`seen_at_start` when the clip was already playing in the first sample of the read; it may have
+started earlier. A Kuluu read drains its ring, so drop those starts before merging reads.
 
   motion_trace.py reference --port P install [--ids 0,17203367] [--max 2048]
   motion_trace.py reference --port P read [--clear] [--out trace.json]
@@ -33,6 +35,8 @@ REPO = Path(__file__).resolve().parent.parent
 TAP = "kuluu_motion_trace"
 DEFAULT_MAX = 2048
 MAX_SAMPLES = 8192
+# A layer whose frame falls back by more than this, with no completed loop, replayed its clip.
+RESTART_FRAME_TOLERANCE = 0.5
 
 # Static reading of the November recompilation (kuluu-next-4kep), not yet read from a running reference.
 # Actor + 0x6B8 holds the skeleton object (live: docs/skeletal-actor-stacked-scale-observations.json).
@@ -325,10 +329,24 @@ def normalize_kuluu(doc, offset):
     return samples
 
 
+def restarted(prev, layer):
+    """Whether `layer` replays its clip from the start: fewer completed loops, or its frame went back."""
+    done, before = layer["loops_completed"], prev["loops_completed"]
+    if done is None or before is None:
+        return False
+    return done < before or (done == before and layer["frame"] < prev["frame"] - RESTART_FRAME_TOLERANCE)
+
+
 def transitions(samples):
-    """Start, loop, finish and end events per (actor, slot, depth, clip)."""
+    """Start, loop, finish and end events per (actor, slot, depth, clip).
+
+    A clip already playing in the first sample also gets a start, with `seen_at_start` true. It
+    may have started before the trace window. A read that drains the ring therefore gives each clip
+    playing at the boundary a false start. A clip that replays in the same layer gets a start with
+    `restart` true.
+    """
     events, live = [], {}
-    for s in samples:
+    for index, s in enumerate(samples):
         seen = set()
         for actor in s["actors"]:
             for l in actor["layers"]:
@@ -337,8 +355,9 @@ def transitions(samples):
                 base = {"t_mono": s["t_mono"], "frame": s["frame"], "id": actor["id"], "slot": l["slot"],
                         "clip": l["clip"], "loops_completed": l["loops_completed"]}
                 prev = live.get(key)
-                if prev is None:
-                    events.append(dict(base, event="start", clip_mode=l["clip_mode"], loop_limit=l["loop_limit"]))
+                if prev is None or restarted(prev, l):
+                    events.append(dict(base, event="start", clip_mode=l["clip_mode"], loop_limit=l["loop_limit"],
+                                       seen_at_start=index == 0, restart=prev is not None))
                 elif (l["loops_completed"] or 0) > (prev["loops_completed"] or 0):
                     events.append(dict(base, event="loop"))
                 if l["finished"] and not (prev or {}).get("finished"):

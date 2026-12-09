@@ -42,5 +42,17 @@
   "No fight input, so arrow-phase nudges are not covered.",
   "The 2 early fhb0 restarts are 2 events in 13 fights; the rate is unknown."
  ],
- "cleanup": "motion_trace stopped; Kuluu client pid 42692: /shutdown through key-drive was refused (connection refused, client already ending) and the pid exited (wait_for pid-exit); local slot 0 lock released and server removed; host reservation released at hand-back."
+ "cleanup": "motion_trace stopped; Kuluu client pid 42692: /shutdown through key-drive was refused (connection refused, client already ending) and the pid exited (wait_for pid-exit); local slot 0 lock released and server removed; host reservation released at hand-back.",
+ "correction": {
+  "by": "implement-131d-i16, kuluu-next-dwfc.2.15, 2026-12-09",
+  "finding": "The fh10 second starts, the two early fhb0 restarts and the poller_note second fh00 starts are trace read-boundary artifacts, not Kuluu restarts.",
+  "evidence": [
+   "Each Kuluu motion_trace read drains its ring. scripts/motion_trace.py transitions() gave every clip playing in the first sample of a read a start event. The merged run.json kept those starts.",
+   "w515 run.json.raw: each second fh10 start (frames 9045, 10853, 13942, 17029, 23689) is the first event of a read. So are the fhb0 restarts (frames 11453, 21270) and the second fh00 starts (frames 5493, 15254, 18341).",
+   "w515 _kp.json raw samples: at frame 23689 the fh10 playhead is 25.2 frames into its first loop. It continues the start at frame 23663 and does not go back to frame 0.",
+   "w513 run.json.raw: 10 of 10 fh10 starts 3.1 to 3.15 s after fh00 are first events of a read."
+  ],
+  "tooling": "transitions() now flags such starts with seen_at_start and reports a replay in the same layer as a start with restart true. Re-trials count starts with seen_at_start false.",
+  "row_status": "The row 'wait clip and fight clip start once without an early restart' needs a paired re-trial with the corrected tool before it can move."
+ }
 }
