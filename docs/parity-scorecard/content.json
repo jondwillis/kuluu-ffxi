@@ -3063,6 +3063,14 @@
    "evidence": "docs/zurim-paging-survey-131d-w541-20261209.json; frames build/survey-131d-w541/cap (git-ignored); local lock-server slot 0; reference 4cb22de1 baseline game 30261102_0 with --accept-agreement; Kuluu target/debug/kuluu baseline menus, target/debug/kuluu sha256 81fe0018c331d503, repo main 4f6ab2567 at launch",
    "reason": "Down x3 then Down shows fecundity, plenty, opulence then plenty, opulence, Back in a three-row window with the same scroll bar and cursor rows in both clients; Up returns to page 1; same help pane per row; balance 5000 throughout; Escape ends the event.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: teleport landing prints no vorseal wears-off line in either client within 55 s (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-of1q",
+   "evidence": "docs/dremi-residual-survey-131d-w539-20261209.json member teleport_landing_chat; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w539/kuluu baseline profile, local lock server slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w539 2026-12-09",
+   "identity": "november"
   }
  ]
 }

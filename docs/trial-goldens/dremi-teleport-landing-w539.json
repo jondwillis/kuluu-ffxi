@@ -1,0 +1,18 @@
+{
+ "name": "dremi-teleport-landing-w539",
+ "specs": [
+  "player.position.x",
+  "player.position.y",
+  "player.position.z"
+ ],
+ "loose": false,
+ "tol": 0.2,
+ "note": "",
+ "recorded_at": 1796854837,
+ "ref": {
+  "player.position.x": 0,
+  "player.position.y": -238,
+  "player.position.z": -43.7781
+ },
+ "ref_missing": []
+}

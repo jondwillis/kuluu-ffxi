@@ -1,0 +1,44 @@
+{
+ "worker": "survey-131d-w539",
+ "bead": "kuluu-next-of1q",
+ "date": "2026-12-09",
+ "gap": "content: Domain Invasion: Affi and Shiftrix id variants of the Dremi menu",
+ "label": "synthetic provider (not LSB-produced behaviour); local lock server slot 2 (ports 57451,57450,57021,57022), overlay fixtures/dremi-talk-9700-9704",
+ "identity": {
+  "reference": "4cb22de1 baseline, game 30261102_0, control port 54700, Surveyref charid 9",
+  "kuluu": "build/survey-131d-w539/kuluu (copy of target/debug/kuluu 2026-12-09 11:00), baseline menu profile, minimal-ui, 15 fps, RUST_LOG=info,map_packet=trace, KULUU_TRACE_OUT_IDS=0x05C (second launch), Surveynat charid 10",
+  "fixture": "zone 289 (-10,-34,-457); vsScen 3, vsDi 1, vsSeal 1, vsTrace 1 (vsStatus 1 then 3 for the wane leg); GM lines on the reference sent by the default send route after a settle delay"
+ },
+ "scripts": ["build/survey-131d-w539/dremi-teleport.jsonl", "build/survey-131d-w539/dremi-status-a.jsonl", "build/survey-131d-w539/dremi-status-b.jsonl"],
+ "golden": "docs/trial-goldens/dremi-teleport-landing-w539.json",
+ "members": {
+  "teleport_landing": {
+   "result": "matched",
+   "reference": "player (x 0, y -238, z -43.7781), heading -1.59515 rad (byte 191)",
+   "kuluu": "pose (0.0, -238.0, -43.77814), heading byte 192",
+   "server_log": "finish csid=9701 option=12 pos=0.000,-43.600,-238.000,191 (reference) and ...,192 (Kuluu); pair_drive compare of x,y,z within 0.2 matched"
+  },
+  "c2s_0x05C_second_run": {
+   "result": "coordinates matched, direction byte differs (existing row f6s0.27.16.3)",
+   "reference": "5c10d0010000000067662ec201006ec3ef1212010c0000002101e525ef0201bf (+8 -43.6000023, +0xC -238.0000114, dir 191); identical to the p53 first-run reference bytes",
+   "kuluu": "5c1009050000000066662ec200006ec3ef1212010c0000002101e525ef0201c0 (+8 -43.599998, +0xC -238.0, dir 192)"
+  },
+  "teleport_landing_chat": {
+   "result": "matched",
+   "detail": "After 'Glad to hear it. Show that lizard...' neither client printed another line for 55 s (chat_log of both read at +55 s). No vorseal wears-off line and no zone message 7709 on either side."
+  },
+  "kuluu_only_wears_off_line": {
+   "result": "premise not observed",
+   "detail": "Forced Escha path (vsStatus 1 then 3). Both clients print 'The vorseal begins to glow softly.' (mode 142) on apply, and on removal both print 'The power of your vorseal wanes...' (mode 142) and '<name>'s Vorseal effect wears off.' (mode 191). Order differs: reference wanes then wears off, Kuluu wears off then wanes (frame w1-wane_ref.png and w1-wane_kuluu.png, git-ignored, build/survey-131d-w539/cap). This is the existing different needs-fix row 'Escha Ru'Aun Vorseal: effect wears-off line after the power wanes' (kuluu-next-f6s0.27.17.5), now seen a fourth time. No new Bead."
+  }
+ },
+ "scored": ["new matched row: Domain Invasion: teleport landing prints no vorseal wears-off line in either client within 55 s (synthetic provider)"],
+ "unpaired": [],
+ "incidents": [
+  "The scripted exec lines sent with --route input on the reference did not set the player locals (menus showed the first-meet rows); the default send route worked once the player was out of an event. Retarget with reference_target.py --name Dremi, not --index 751 (it returned Register of Deeds once).",
+  "The first Talk after !pos or a zone-in runs the nine-line 9700 intro, and the last intro Enter ends the event; a second Talk (after retarget) gives the 9701 'Why if it isn't' line and the menu. The run sheet script omitted this.",
+  "KULUU_TRACE_OUT_IDS needs RUST_LOG=map_packet=trace; the first Kuluu launch lacked it, so Kuluu was relaunched with it. The sheet's 0x05C is c2s: the reference tap needs install --direction c2s.",
+  "The reference exited on its own about 5 minutes after the wane leg; both clients were gone at cleanup (PID 50187 exited). Kuluu menu_stack stays closed while its event menu is open, so Enter gating used the chat line.",
+  "Restore: chars position, zone, prevzone and boundary written back by UPDATE and re-read equal to the saved rows; char_flags identical. Unrestored benign columns: zones blob, playtime, last_logout, lastupdate (ephemeral slot database, reset on lock release)."
+ ]
+}
