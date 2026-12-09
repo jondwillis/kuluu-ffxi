@@ -308,3 +308,135 @@ Run the script once with `--side ref` to record, then once with `--side kuluu` t
 ### Restore and release
 
 Reset `chars` position and zone and `char_flags.disconnecting` from the saved files, diff, `/shutdown` both clients, confirm PIDs, release the slot, accounts and reservation. The overlay leaves no database rows to remove.
+
+## 1b. Event opcode 0x33 clear of a SET bit, zone 236 event 133 (Hilda)
+
+Author: survey-131d-n543, 2026-12-09. File-only preparation; nothing here was run. Supplements section 1. Owner Bead `kuluu-next-f6s0.67`.
+Gap state asks for a witness where `+0x120` bit `0x200000` is set and then cleared by `0x33` operand 0. Sections 1 and the w540 run scored only the clear of a clear bit.
+
+### How the witness was found
+
+- Scratch sweep (not tracked, `build/survey-131d-n543/sweep`): it walks each event of every event DAT on game `30261102_0` (166 zones).
+  It uses Kuluu's own width table (`ffxi_event::opcode_meta::OPCODE_META` and `sub_size`) and follows `0x01`, `0x02` and `0x1A` branches.
+  It reports, per block and event, the `0x33` sites with bit 0 of the byte at +1 set (set) or clear (clear), and whether a clear is reachable after a set.
+  No recomp output was read or copied. The sweep reads DAT bytes only.
+- Zone 102 has no reachable `0x33` operand 0 in any block. Event 205 on actor 644 (block 34) has one `0x33 01` at its entry and no clear.
+  So the w527 end-of-event clear on actor 644 is event-end cleanup, not operand 0. No sibling event in zone 102 can be the witness.
+- 93 block-events reach a clear after a set; 26 have a real event id (not the 65535 wildcard). Zone 236 event 133 is the best route:
+  - One owner only: block 65, actor `0x010EC040` (server id 17743936, target index 64, name "Hilda"). Not in the zone master block.
+  - The whole event, entry `0x5B` to `0x21` EXECEND at `0x21E`, has no `0x01`, `0x02`, `0x1A` or `0x1B`. Every run takes the same path whatever the params or variables.
+  - `0x33 01` at `0x138`, `0x33 00` at `0x15B`. Nine `0x23` message waits: three before the set, six after the clear.
+
+Event 133 bytecode order (opcode names are Kuluu's):
+
+| Step | Offset | What happens | Bit `0x200000` on index 64 |
+| --- | --- | --- | --- |
+| Boxes 1 to 3 | `0xD1` to `0xE1` | three message boxes, Enter each | clear (baseline) |
+| After Enter 3 | `0xE2` to `0x12F` | fade out, `0x1C` wait 60 units (1 s), music, scheduler, fade in, `0x37` places Hilda | clear |
+| Set | `0x138` | `0x33 01` | set |
+| Walks | `0x13A` to `0x159` | three `0x5A` timed moves of about 1.0, 2.6 and 2.1 yalms; each `0x5A 01` holds until arrival. Box 4 opens at `0x14E` during walk 3 | set |
+| Clear | `0x15B` | `0x33 00` | clear |
+| Box 4 wait | `0x15D` to `0x167` | `0x1F` move, then the wait for Enter 4 | clear |
+| Boxes 5 to 9 | `0x188` to `0x1DA` | five more boxes | clear |
+| End | `0x21E` | fade, EXECEND | clear |
+
+The contract to pair: the bit is set during the walks and is clear while box 4 is still open, before Enter 4. A client that clears only at event end shows the bit still set in boxes 4 to 9. That is a difference.
+
+### Fixture
+
+| Item | Value |
+| --- | --- |
+| Zone | 236 (Port Bastok), a town |
+| Position | `!gotoid 17743936` on both sides. Hilda patrols between about (-155, -11, 18) and (-166, -9, 14) in LSB coordinates; repeat `!gotoid` if she walks away before the talk |
+| Event target | Talk to Hilda first, then `!cs 133`. LSB `OnTrigger` sets `eventPreparation->targetEntity` to the NPC even when no event follows, and `!cs` (`player:startEvent`) sends that target. Then both clients receive unique number 17743936, index 64, and run block 65 as its own block. |
+| Event line | `!cs 133` (no params; the event has no branch) |
+| Server | Ephemeral local server (common set-up above). Hilda's LSB talk runs Cid's Secret only when that quest is active; a fresh character gets no quest event. |
+| Character staging | Confirm Cid's Secret is not active for both characters. Save and restore `chars` (`pos_zone`, `pos_prevzone`, `pos_x`, `pos_y`, `pos_z`, `pos_rot`, `quests`, `keyitems`), `char_flags.disconnecting`, and `char_vars` rows with `varname LIKE 'Quest[1][%'` (Bastok quest vars). The event-finish handler for 133 gives key item UNFINISHED_LETTER only with the quest active. |
+| Reference build | `build/reference-november` through `--reference-root`, baseline profile |
+| Kuluu build | `target/debug/kuluu` with the flag readback of w527 |
+
+Readback commands:
+
+- Reference, index 64: `python3 scripts/reference_readback.py --reference-root build/reference-november --port <ref> --actor-flags --index 0x40`. Read `+0x120`; mask `0x200000`.
+- Reference event presence: `python3 scripts/pair_drive.py --ref-port <ref> --side ref state --path player.status` (4 during the event).
+- Kuluu, index 64: `python3 scripts/pair_drive.py --agent <sock> --key-drive <k> --side kuluu state --path "actors[index=64].words.0x120"`. Kuluu reports edited bits only, so it reads `0x200000` or 0.
+- Kuluu event presence: `player.status`. `state --path zone` returns null on Kuluu; do not gate on it.
+- Kuluu log: `nat.log` must show event program 133 resolved on actor `0x010EC040` with no "resolved on another participating actor" line. That line means the talk did not set the target.
+
+### Plan
+
+Leg A, reference only (`--side ref`), finds the set window length:
+
+1. Fresh login. `!zone 236`, wait 12 s. `!gotoid 17743936`. Target Hilda (`/targetnpc`, then check the target name) and talk (Enter). Close any dialogue. Gate on `player.status==0`.
+2. Read index 64 as the baseline. Expect `0x200000` clear.
+3. `!cs 133`. Gate on `player.status==4`. Enter three times, 2.5 s apart, gating on each box.
+4. Right after Enter 3, read index 64 in a tight loop about every 0.3 s for 12 s. Do not sleep between reads; each read is one control-port call.
+5. Record the first sample with `0x200000` set and the first sample after it with the bit clear. Record whether box 4 is open at the clear sample (frame capture).
+6. Enter 4 to 9, 2.5 s apart; read index 64 after each Enter, and 6 s after the event ends (`player.status==0`).
+7. Repeat once. If neither run shows the bit set, stop (see stop conditions).
+
+Leg B, paired, only after leg A saw the bit set. Use the delay from Enter 3 to the set and to the clear to place the compares:
+
+```
+# pair_drive.py script: build/<worker>/ev133-z236.jsonl
+{"do":"chat","line":"!zone 236"}
+{"do":"sleep","s":12}
+{"do":"chat","line":"!gotoid 17743936"}
+{"do":"sleep","s":3}
+{"do":"note","text":"target Hilda on both sides and talk once; gate player.status==0 before !cs"}
+{"do":"compare","paths":["actors[index=64].words.0x120"],"require_match":false}
+{"do":"chat","line":"!cs 133"}
+{"do":"wait","expr":"player.status==4","timeout":15}
+{"do":"key","keys":["enter"],"gap":2.5}
+{"do":"key","keys":["enter"],"gap":2.5}
+{"do":"key","keys":["enter"]}
+{"do":"compare","paths":["actors[index=64].words.0x120","player.status"],"require_match":false}
+{"do":"compare","paths":["actors[index=64].words.0x120","player.status"],"require_match":false}
+{"do":"compare","paths":["actors[index=64].words.0x120","player.status"],"require_match":false}
+{"do":"compare","paths":["actors[index=64].words.0x120","player.status"],"require_match":false}
+{"do":"compare","paths":["actors[index=64].words.0x120","player.status"],"require_match":false}
+{"do":"compare","paths":["actors[index=64].words.0x120","player.status"],"require_match":false}
+{"do":"capture","name":"ev133-walk","out":"build/<worker>/cap"}
+{"do":"golden","name":"event-op33-setclear-zone236-ev133-<worker>-walk","paths":["actors[index=64].words.0x120"]}
+{"do":"sleep","s":4}
+{"do":"compare","paths":["actors[index=64].words.0x120","player.status"],"require_match":false}
+{"do":"capture","name":"ev133-box4","out":"build/<worker>/cap"}
+{"do":"golden","name":"event-op33-setclear-zone236-ev133-<worker>-box4","paths":["actors[index=64].words.0x120"]}
+{"do":"key","keys":["enter"],"gap":2.5}
+{"do":"compare","paths":["actors[index=64].words.0x120","player.status"],"require_match":false}
+{"do":"key","keys":["enter"],"gap":2.5}
+{"do":"key","keys":["enter"],"gap":2.5}
+{"do":"key","keys":["enter"],"gap":2.5}
+{"do":"key","keys":["enter"],"gap":2.5}
+{"do":"key","keys":["enter"]}
+{"do":"sleep","s":6}
+{"do":"compare","paths":["actors[index=64].words.0x120","player.status"],"require_match":false}
+```
+
+Insert a `sleep` before the first compare after Enter 3 equal to the leg A delay to the set minus 0.3 s. Keep the six back-to-back compares; they cover the walk window.
+Write the `walk` golden only from a compare that read the bit set on the reference. If none did, drop it and score only the leg A record.
+The talk step uses the key or target verbs the running build offers; gate it, do not burst keys.
+
+### Expected observations
+
+- Reference: index 64 `+0x120` gains `0x200000` 1 to 3 s after Enter 3 (after the fade in) and loses it before Enter 4, while box 4 is open. It stays clear through boxes 5 to 9 and after the end. Other `+0x120` bits are native and masked.
+- Kuluu: `actors[index=64].words.0x120` reads `0x200000` in the same window and 0 at box 4, boxes 5 to 9 and after the end.
+- Matched under mask `0x200000` when both sides show set in the walk window and clear at the box 4 compare. Bit still set at box 4 on one side only: `different`, `needs-fix`.
+- The set window is short (three walks of about 5.7 yalms in total). Leg A sets the compare timing; a missed set on Kuluu with the set seen on the reference is not a match.
+
+### Stop conditions
+
+- `nat.log` shows event 133 resolved on another participating actor, or the reference flags a slot other than 64: the talk did not set the target. Redo the talk once, then stop and record.
+- No reference sample shows `0x200000` set in two leg A runs: record the read interval and stop. Do not score the clear. Fall back to zone 173 event 15 below.
+- The event does not start (`player.status` never 4): stop, record the chat reply to `!cs 133`.
+- Lobby 201, a lost session, or an already-logged-in error: stop and restore (common set-up).
+
+### Fallback witness
+
+Zone 173 event 15, block 27, actor `0x010AD1C1` (index 449, "Stalagmite"). No branch between `0x33 01` at `0x10DE` and `0x33 00` at `0x1197`; one message wait between them, so the set window holds on an Enter.
+Before it, confirm the path from entry `0xE9D` to `0x10DE` (two `0x1A` calls) and that LSB spawns a talkable Stalagmite (it has no LSB NPC script). It is a field zone; use GM hide.
+Other set-then-clear events from the sweep have branches or no message wait between set and clear; do not use them without a path check.
+
+### Restore and release
+
+Restore `chars` (with `quests` and `keyitems`), `char_flags` and `char_vars` from the saved files, diff to zero, `/shutdown` both clients, confirm both PIDs with `wait_for.py --pid`, release the slot, accounts and host reservation.

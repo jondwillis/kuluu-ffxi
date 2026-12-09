@@ -1506,7 +1506,8 @@
     "npc: Event end clears +0x120 bit 0x200000 set by opcode 0x33: zone 102 event 205, actor 644",
     "npc: Event opcode 0x94 sets +0x12C bit 0x20000 and event end keeps it: zone 87 event 164, actor 465",
     "npc: Event opcode 0x33 operand 0 on a clear bit leaves it clear and the event runs and ends: zone 143 event 60"
-   ]
+   ],
+   "observation": "survey-131d-n543 2026-12-09: witness for the clear of a SET bit found by a DAT sweep (Kuluu opcode width table, 166 zones, no recomp code). Zone 102 has no reachable 0x33 operand 0; event 205 actor 644 only sets, so its end clear is event-end cleanup. Route: zone 236 event 133, sole owner Hilda (index 64, id 17743936), branch-free: 0x33 01 at 0x138 after box 3, three timed walks, 0x33 00 at 0x15B while box 4 is open, five boxes after. Talk to Hilda, then !cs 133. Run sheet: docs/gap-runsheets-survey-131d-n539-20261209.md section 1b. Fallback zone 173 event 15 (index 449). Not run."
   },
   {
    "family": "npc",
