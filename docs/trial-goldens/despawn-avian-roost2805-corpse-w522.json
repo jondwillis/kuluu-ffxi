@@ -1,0 +1,16 @@
+{
+ "name": "despawn-avian-roost2805-corpse-w522",
+ "specs": [
+  "entities[id=17868800].name",
+  "entities[id=17868800].pos.x"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796845224,
+ "ref": {
+  "entities[id=17868800].name": "Synmob",
+  "entities[id=17868800].pos.x": 199
+ },
+ "ref_missing": []
+}

@@ -116,3 +116,16 @@ python3 scripts/burst_capture.py --out build/survey-131d-n521/<scn> --seconds 28
 - Reference Downloading bar and Kuluu actor dispatch timing vary under host load (w177 saw 8.9 fps). Reject any run with achieved fps below 9.
 - `NO_DESPAWN 1` held on a synmob is wanted for staging; `NO_DESPAWN 0` must ride the kill line. If the mob despawns before the capture, the run is void.
 - The lock release restores the database baseline and removes the synmob pool rows.
+
+## Corrections from the w522 run (2026-12-09)
+
+Record: `docs/despawn-retrial-survey-131d-w522-20261209.json`. Scenarios C and B ran; A was not paired.
+
+- Pass `--window 27` to `burst_capture.py`. The Kuluu key-drive leg lasts `lead + window + 1` s, so the default gives 4 s.
+- Launch the reference with `--reference-profile baseline --skip-agreement`. The reference window pid for `burst_capture.py` is the one in `capture_windows.py --list`.
+- A killed reference launch leaves an `accounts_sessions` row (FFXI-3201). Delete it with `local N sql` before relogin.
+- Seed both synmob zones back to back (`--no-restart` on the first), then relog once.
+- In zone 270 `setPos(...,z+5)` lifts the mob 5 above the player. It still draws. Use x+5 for a flat offset.
+- Scenario C is matched and B differs (Avian_Roost nest kept 16.5 s). Result of A: Akbaba leaves both clients' view after about 20 to 60 s.
+- For A, chain stage, `pair_drive capture` and `burst_capture.py --lead 1` in one shell command. Read frames afterwards. Kill within about 25 s of `setPos`.
+- Camera for A: the default view puts the bird behind a tree trunk in the reference. Arrow left held 0.35 s turns about 70 degrees.

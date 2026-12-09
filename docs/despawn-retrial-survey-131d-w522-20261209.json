@@ -1,0 +1,60 @@
+{
+ "beads": ["kuluu-next-w7r7.38", "kuluu-next-w7r7.18", "kuluu-next-w7r7.12", "kuluu-next-w7r7.37"],
+ "actor": "survey-131d-w522",
+ "recorded": "2026-12-09",
+ "label": "synthetic provider (local slot 1; not LSB-produced behaviour)",
+ "status": "scenario C (synmob 2824, zone 270) paired and matched; scenario B (synmob 2805, zone 266) paired, still different; scenario A (Akbaba) kill captured but not scored",
+ "identity": {
+  "kuluu": "copy of target/debug/kuluu (built 2026-12-09 11:00, contains 3216f5fa3) at build/survey-131d-w522/kuluu-bin, baseline menu profile, fps cap 60",
+  "reference": "pinned baseline via scripts/run-reference.py --reference-profile baseline --skip-agreement, game 30261102_0, control port 54522, window pid 92454",
+  "accounts": "xsjwref1102 Shadecheck (charid 7) / xsjwnat1102 Shadenative (charid 8), local slot 1 copies",
+  "capture": "scripts/burst_capture.py, 10 fps reference window frames (11.9 fps achieved), Kuluu key-drive leg at 12 fps (11.3 to 12 achieved, max gap 0.17 s); the Kuluu SCK window leg is stale by design and not used. Raw frames in build/survey-131d-w522 (git-ignored)."
+ },
+ "scenario_C_synmob_2824_zone_270": {
+  "staging": "Both zoned with !zone 270, setPos(-180,-314,30,203). First kill (mob 17885184) used a --window 3 default, so the Kuluu key-drive leg stopped at 4 s: void for Kuluu timing. Second mob 17885185: !synmob, NO_MOVE and NO_DESPAWN 1, then setStatus(0) and setUnkillable(true), then setPos at player +5 on the height axis (the mob floats about 5 above the player). Drawn in both clients before the kill (reference frame shows the sculpture at the screen edge).",
+  "kill": "setUnkillable(false), NO_DESPAWN 0, setHP(0) in one line. Send stamps: reference 498326.835, Kuluu 498326.874 (0.04 s apart).",
+  "timings_s_after_send": {
+   "reference": {"body_held_to": 16.3, "dissolve_start": 16.6, "last_body_frame": 17.3, "orange_core_glow_gone": 2.1, "nameplate_gone_between": [19.0, 19.4], "plate_colour": "grey from the death frame"},
+   "kuluu": {"body_held_to": 16.1, "dissolve_start": 16.5, "last_body_frame": 16.8, "orange_core_glow_gone": 2.4, "nameplate_gone_between": [18.64, 18.97], "plate_colour": "grey from about 1.5 s"}
+  },
+  "compare": "pair_drive compare on entities[id=17885185].name, pos.x, pos.y with --tol 0.6: match true. Golden docs/trial-goldens/despawn-trap2824-corpse-w522.json recorded.",
+  "verdict": "matched. Body hold, dissolve, glow end and nameplate removal all agree within 0.5 s. With 3216f5fa3 the Kuluu plate no longer outlives the corpse by about 30 s (kuluu-next-w7r7.18 observation).",
+  "row_moved": "Monster family trap (model 2824) (group 722): death reaction, body removal and nameplate -> matched",
+  "not_moved": "Sculptures row (zone 254 stand-in): this run used zone 270 and covered death only (no approach or melee). Death result for model 2824 now agrees, but the row names zone 254 and the earlier clip set; left different, needs a zone 254 run (seed --zone 254 --model 2824)."
+ },
+ "scenario_B_synmob_2805_zone_266": {
+  "staging": "!zone 266, setPos(194,-20.2,-246,0), mob 17868800 held with the same three lines, setPos player x +5. Both clients draw the mob but the player body hides most of it (reference grey mound beside the torso, Kuluu brown twig nest behind the head); draw check passes weakly.",
+  "kill": "Send stamps: reference 498535.977, Kuluu 498536.037.",
+  "timings_s_after_send": {
+   "reference": {"mound_removed": "about 0.5 to 1.0 with a brown puff", "nameplate_gone_between": [18.03, 19.04]},
+   "kuluu": {"nest_removed_between": [15.97, 16.97], "nameplate_gone_between": [17.97, 18.97], "smoke_puff": "at 0.5 to 1.5 but nest stays"}
+  },
+  "compare": "compare entities[id=17868800] name and pos.x: match true. Golden docs/trial-goldens/despawn-avian-roost2805-corpse-w522.json recorded.",
+  "verdict": "different, needs-fix. The reference removes the mound at the death effect (about 1 s); Kuluu leaves the nest for about 16.5 s. Nameplate removal now agrees (within about 1 s). Earlier row text said the reference removes it within 4 s and Kuluu shows the plate on the empty spot to the end: the plate part is fixed.",
+  "row_changed": "Avian_Roost death row: reason text updated, kuluu-next-w7r7.18 dropped from needs; .12 and .37 stay."
+ },
+ "scenario_A_akbaba_17195021_la_theine_102": {
+  "staging": "w177 order exactly (setPos both, wait, !spawnmob, NO_MOVE/unkillable/setStatus(0), clearPath and setAnimationSub(0), one setPos(-830.9,15.8,477.8,0)). Read-back twice 3 s apart equal: held at (-830.9,477.8). The bird is drawn in both clients at 3.9 yalms about 10 s after setPos.",
+  "attempts": [
+   "1: drawn in both at 10 s; I then spent minutes inspecting frames and turning the reference camera. The first burst began minutes later; neither client drew the bird at -1 s (Kuluu entity list had dropped Akbaba, the server still reported it spawned; the reference list kept a stale entry). Void.",
+   "2: re-sent setStatus/setHP/setPos on a mob already killed by attempt 1. Void.",
+   "3: !spawnmob 17195021 900 again, chained stage then capture then burst with lead 1. Kuluu draws the bird through the kill; the reference bird is drawn faintly at -1.2 to -1.0 s then not drawn from -0.5 s (before the death line)."
+  ],
+  "observed_attempt_3_s_after_send": {
+   "kuluu": {"bird_falls_out_of_frame": "0.5 to 0.75", "bird_gone": 1.0, "nameplate_grey_from": 0.5, "nameplate_gone": 1.2},
+   "reference": {"bird": "not drawn at the kill (hidden or moved before 0 s)", "nameplate_gone_between": [1.26, 1.51]}
+  },
+  "verdict": "unverified. Both nameplates end about 1.2 to 1.5 s after the death line, but the reference body was not in view at the kill, so death reaction and despawn are not paired. Row left different; no draw check pass on the reference at kill time.",
+  "no_substitute_used": "The model 444 substitute was not needed."
+ },
+ "corrections_for_runsheet": [
+  "burst_capture.py --seconds 29 --window 27: the Kuluu key-drive leg lasts lead + window + 1 s, default window 3 gives a 4 s leg. Always pass --window 27.",
+  "run-reference.py needs --reference-profile baseline --skip-agreement. Without them the launch stuck at the agreement screen and timed out, then FFXI-3201 appeared after a killed launch: delete the row from accounts_sessions for the charid (local N sql) before relogin.",
+  "The reference window pid for burst_capture is the pid shown by capture_windows.py --list (the python wrapper's parent), not the wrapper pid.",
+  "synmob seeds for two zones can be added back to back (--no-restart on the first); one restart suffices; relog both clients afterwards.",
+  "Server z of setPos on a synmob in zone 270 is the height: z+5 puts the mob 5 above the player (still drawn). Use x+5 for a horizontal offset.",
+  "Akbaba stays drawn for only about 20 to 60 s after setPos in both clients, then the Kuluu entity disappears. Chain staging and burst_capture in one shell command (no frame reading between), lead 1, kill within about 25 s of setPos. Draw-check frames must be read after the burst, not before it.",
+  "Reference camera: arrow key left held 0.35 s turns about 70 degrees; Akbaba sat behind a tree trunk in the default view."
+ ],
+ "cleanup": "See hand-back note for client exit and slot release."
+}

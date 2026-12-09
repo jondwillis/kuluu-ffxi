@@ -8739,12 +8739,11 @@
    "identity": "november",
    "scenario": "Monster family unclassified (Avian_Roost model 2805): death reaction and body removal (setHP 0, reference 30 fps window capture and Kuluu 25 to 30 fps key-drive burst for 16 s, then two stills) (Marjami Ravine, synthetic provider via synmob, not LSB-produced behaviour)",
    "status": "different",
-   "evidence": "docs/monster-family-marjami-ravine-paired-observations-20261206-survey-131d-w202.json | local slot 1 on MacBookPro.lan (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w202 2026-12-06",
-   "reason": "The reference dissolves the mound into a brown puff within about 4 s and removes it, while Kuluu keeps the nest to at least 11 s, removes it by the late stills and keeps the Synmob nameplate on the empty spot to the end.",
+   "evidence": "docs/despawn-retrial-survey-131d-w522-20261209.json; frames build/survey-131d-w522 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build contains 3216f5fa3 (baseline menu profile, 60 fps cap), local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), survey-131d-w522 2026-12-09",
+   "reason": "Zone 266 synmob 2805, paired burst. The reference removes the mound with a brown puff at about 0.5 to 1 s; Kuluu leaves the twig nest to about 16.5 s then removes it. The nameplate now matches (gone 18.0 to 19.0 s in the reference, 18.0 to 19.0 s in Kuluu), so kuluu-next-w7r7.18 no longer applies. The mob is mostly hidden behind the player in both frames; the removal difference is still clear.",
    "reason_class": "needs-fix",
    "needs": [
     "kuluu-next-w7r7.12",
-    "kuluu-next-w7r7.18",
     "kuluu-next-w7r7.37"
    ]
   },
@@ -15607,13 +15606,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family trap (model 2824) (group 722): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
+   "status": "matched",
+   "evidence": "docs/despawn-retrial-survey-131d-w522-20261209.json; frames build/survey-131d-w522 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build contains 3216f5fa3 (baseline menu profile, 60 fps cap), local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), survey-131d-w522 2026-12-09",
+   "reason": "Zone 270 synmob 2824, setHP 0, paired burst. Body held to about 16.3 s (reference) and 16.1 s (Kuluu), dissolves 16.6 and 16.5 s, gone by 17.3 and 16.8 s. Orange core glow ends 2.1 and 2.4 s. The grey Synmob nameplate ends at 19.0 to 19.4 s (reference) and 18.6 to 19.0 s (Kuluu): inside tolerance, so the nameplate no longer outlives the corpse (3216f5fa3)."
   },
   {
    "family": "world-render",
