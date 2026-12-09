@@ -8723,11 +8723,7 @@ fn event_load_rerequests_an_absent_participant_at_the_next_step() {
     let mut load = EventActorLoad::new(load_trigger(), vec![Some(5), Some(6)], start);
     let none = |_: u16| false;
     let ms = std::time::Duration::from_millis;
-    assert_eq!(load.step(start, 0x400, none), EventLoadStep::Request(5));
-    assert_eq!(
-        load.step(start + ms(409), 0x400, none),
-        EventLoadStep::Waiting
-    );
+    assert_eq!(load.step(start, 0x400, none), EventLoadStep::Waiting);
     assert_eq!(
         load.step(start + ms(410), 0x400, none),
         EventLoadStep::Request(5)
@@ -8735,6 +8731,10 @@ fn event_load_rerequests_an_absent_participant_at_the_next_step() {
     assert_eq!(
         load.step(start + ms(819), 0x400, none),
         EventLoadStep::Waiting
+    );
+    assert_eq!(
+        load.step(start + ms(820), 0x400, none),
+        EventLoadStep::Request(5)
     );
     assert_eq!(
         load.step(start + std::time::Duration::from_secs(600), 0x400, none),
@@ -8750,20 +8750,20 @@ fn event_load_holds_the_next_request_until_the_step_elapses() {
     let mut load = EventActorLoad::new(load_trigger(), vec![Some(5), Some(6)], start);
     let ms = std::time::Duration::from_millis;
     assert_eq!(
-        load.step(start, 0x400, |_| false),
+        load.step(start + ms(410), 0x400, |_| false),
         EventLoadStep::Request(5)
     );
     let answered = |index: u16| index == 5;
     assert_eq!(
-        load.step(start + ms(50), 0x400, answered),
+        load.step(start + ms(460), 0x400, answered),
         EventLoadStep::Waiting
     );
     assert_eq!(
-        load.step(start + ms(409), 0x400, answered),
+        load.step(start + ms(819), 0x400, answered),
         EventLoadStep::Waiting
     );
     assert_eq!(
-        load.step(start + ms(410), 0x400, answered),
+        load.step(start + ms(820), 0x400, answered),
         EventLoadStep::Request(6)
     );
 }
@@ -8790,8 +8790,50 @@ fn event_load_median_step_is_the_reference_step() {
     assert!((median - 0.41).abs() <= 0.05, "median {median}");
     // On exact time the step is 0.41 s.
     let mut exact = EventActorLoad::new(load_trigger(), vec![Some(5)], start);
-    exact.step(start, 0x400, |_| false);
-    assert_eq!(exact.next_at - start, std::time::Duration::from_millis(410));
+    let first = start + std::time::Duration::from_millis(410);
+    exact.step(first, 0x400, |_| false);
+    assert_eq!(exact.next_at - first, std::time::Duration::from_millis(410));
+}
+
+/// The first request goes out one step after the trigger, not at once.
+#[test]
+fn event_load_first_request_waits_one_step() {
+    let start = std::time::Instant::now();
+    let mut load = EventActorLoad::new(load_trigger(), vec![None, Some(9)], start);
+    let ms = std::time::Duration::from_millis;
+    assert_eq!(load.step(start, 0x400, |_| false), EventLoadStep::Waiting);
+    assert_eq!(
+        load.step(start + ms(409), 0x400, |_| false),
+        EventLoadStep::Waiting
+    );
+    assert_eq!(
+        load.step(start + ms(410), 0x400, |_| false),
+        EventLoadStep::Request(0x400)
+    );
+}
+
+/// Each present participant passed between two requests adds one event
+/// frame to the step.
+#[test]
+fn event_load_present_participants_cost_a_frame_each() {
+    let start = std::time::Instant::now();
+    let step = std::time::Duration::from_millis(410);
+    let participants = vec![Some(1), Some(2), Some(3), Some(4), Some(5)];
+    let mut load = EventActorLoad::new(load_trigger(), participants, start);
+    let present = |index: u16| (2..=4).contains(&index);
+    assert_eq!(
+        load.step(start + step, 0x400, present),
+        EventLoadStep::Request(1)
+    );
+    let first_due = load.next_at;
+    assert_eq!(first_due, start + step * 2);
+    // Participant 1 answers; 2 to 4 are present and 5 is next.
+    let after = |index: u16| index != 5;
+    assert_eq!(
+        load.step(first_due, 0x400, after),
+        EventLoadStep::Request(5)
+    );
+    assert_eq!(load.next_at, first_due + step + EVENT_TICK_PERIOD * 3);
 }
 
 /// A load that outlives its zone is dropped by the tick; a new event start
@@ -8801,12 +8843,12 @@ fn event_load_starts_with_nothing_requested() {
     let start = std::time::Instant::now();
     let mut first = EventActorLoad::new(load_trigger(), vec![Some(5)], start);
     assert_eq!(
-        first.step(start, 0x400, |_| false),
+        first.step(start + std::time::Duration::from_millis(410), 0x400, |_| false),
         EventLoadStep::Request(5)
     );
     let mut second = EventActorLoad::new(load_trigger(), vec![Some(5)], start);
     assert_eq!(
-        second.step(start, 0x400, |_| false),
+        second.step(start + std::time::Duration::from_millis(410), 0x400, |_| false),
         EventLoadStep::Request(5)
     );
 }
