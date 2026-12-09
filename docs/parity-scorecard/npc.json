@@ -3405,12 +3405,11 @@
   {
    "family": "npc",
    "scenario": "Event actor opcode 0x61 sets +0x128 bit 0x1 from the sub byte on event actors: zone 26 event 544",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.40",
-   "evidence": "docs/event-vm-opcode-0x61-and-7b-paired-survey-131d-w498-20261209.json (paired 2026-12-09, survey-131d-w498, local slot 2, reference build/reference-november, Kuluu main c1dad0a18); golden event-op61-zone26-cs544-idx12-w498-during",
+   "evidence": "docs/event-vm-0x84-model-rebuild-and-turn-bit-spec-impl-131d-i14-20261209.json re-trial; paired 2026-12-09, survey-131d-w500, local slot 1, reference build/reference-november, Kuluu main b1ce3cb86 (protocol v122); golden event-op61-zone26-cs544-idx11-13-w500-after",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference +0x128 bit 0x1 is set on slots 11, 12 and 13 from about 2 s to 8 s of the event (idx 12: 0xa0020001 then 0xa0020000), in two runs. Kuluu reads +0x128 0 in every sample: the set phase is absent, not a timing artefact."
+   "reason": "Bit 0x1 of +0x128 reads set at spawn on idx 11-13 on both sides and clears at the same samples (idx 11 and 13 at 3.6 s, idx 12 at 7.8 s of the event). Other +0x128 bits (reference 0xa0020000 base) are unmodelled; Kuluu reads 0 after the clear."
   },
   {
    "family": "npc",
@@ -3425,12 +3424,11 @@
   {
    "family": "npc",
    "scenario": "Event actor opcode 0x84 sets +0x12C bit 0x1 for one frame update: zone 233 event 0, Claidie index 6",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.39",
-   "evidence": "docs/event-vm-talk-start-stop-and-flag-opcodes-paired-survey-131d-w493-20261209.json (paired 2026-12-09, survey-131d-w493, local slot 2, reference build/reference-november, Kuluu main 9b22d1c31)",
+   "evidence": "docs/event-vm-0x84-model-rebuild-and-turn-bit-spec-impl-131d-i14-20261209.json re-trial; paired 2026-12-09, survey-131d-w500, local slot 1, reference build/reference-november, Kuluu main b1ce3cb86 (protocol v122); golden event-op84-zone233-cs0-idx6-w500",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference never shows +0x12C bit 0x1 (0x20300000 then 0x20300100). Kuluu reads 0x1 from 2.0 s and 0x101 from 2.9 s to the end of 20 s: the one-frame bit is never cleared."
+   "reason": "Bit 0x1 of +0x12C reads clear on both sides in all 48 samples over 26 s (reference 0x20300100 or 0x20300000, Kuluu 0x100 or 0). Other base bits (0x20300000) are unmodelled and not part of this contract."
   },
   {
    "family": "npc",

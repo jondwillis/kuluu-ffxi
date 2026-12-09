@@ -1,0 +1,18 @@
+{
+ "name": "event-op61-zone26-cs544-idx11-13-w500-after",
+ "specs": [
+  "actors[index=12].words.0x128",
+  "actors[index=13].words.0x128",
+  "actors[index=11].words.0x128"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "w500 retrial: bit 0x1 set at spawn on both (ref 0x20001/0xa0020001, Kuluu 0x1), cleared by 0x61 at same samples: idx11/13 3.6 s, idx12 7.8 s. Reference base bits 0xa0020000 are unmodelled; bit 0x1 only compared",
+ "recorded_at": 1796810537,
+ "ref": {
+  "actors[index=12].words.0x128": 2684485632,
+  "actors[index=13].words.0x128": 2684485632,
+  "actors[index=11].words.0x128": 2684485632
+ },
+ "ref_missing": []
+}
