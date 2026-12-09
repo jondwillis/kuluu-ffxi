@@ -9344,6 +9344,15 @@
    "evidence": "docs/trial-goldens/event-weather-0xae-zone10-cs2-w488-{19,2,end}.json (paired 2026-12-08 survey-131d-w488, Kuluu 7c29b03e4, local slot 1)",
    "reason": "Both clients step weather 12 -> 19 -> 2 -> 12 and the server weather stays 12.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event wind override (opcode 0x97): zone 231 event 9 rest, during and after pair",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.28",
+   "evidence": "docs/trial-goldens/event-vm-wind-ev9-z231-rest.json, -during.json; docs/event-wind-weather-retrial-survey-8d0c-w101-20261208.json (reference pair paired by survey-131d-w480 2026-12-08) | matched docs paired by survey-131d-w486 2026-12-08",
+   "reason": "Paired on Kuluu main with the event wind model (survey-131d-w486): rest pair, override during the event, saved pair and restore at event end match.",
+   "identity": "november"
   }
  ]
 }

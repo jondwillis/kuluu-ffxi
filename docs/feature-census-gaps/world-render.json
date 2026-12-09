@@ -3233,13 +3233,16 @@
    "owner_bead": "kuluu-next-dwfc.4.6",
    "priority": 4,
    "confidence": "exists",
-   "state": "partial 2026-12-08 survey-131d-w472 (docs/effects-particle-uvscroll-survey-131d-w472-20261208.json, host load 7-11, 3dac closed): reference per-element UV offsets read live (element +0x120 U and +0x124 V, 14 Hz poll): Blink enm5 g000 U -0.01 per frame, g001 to g003 U -0.05 per frame, V 0; Stoneskin enm4 g003 to g005 V +0.05 per frame, U 0; exactly linear in element age from 0 at each element's spawn, equal to the DAT payload, 60 frames per second. Kuluu rate and direction equal by parser code (same payload, one shared offset per generator), not measured: particle_census has no UV field and image correlation cannot resolve it. Phase differs for late-spawned elements: needs-fix kuluu-next-bqqm. Rate stays unpaired until the Kuluu census reads UV. Earlier: open: 2026-12-04 survey-0a90-w9 Blink self-cast re-trial at matched standoff 4.0 and 30 fps in both clients (Kuluu 29.9 fps, reference 34.3 fps): both show purple rings with rising spark trails during the cast. Ring and spark paths differ in side and direction (reference rings drift up on the avatar right; Kuluu rings circle low on the avatar left) but the characters face different ways, so scroll rate is not extracted from stills. Needs identical heading and a per-element crop run. | survey-131d-w256: rerun recipe filed in docs/lock-8nbt-3dac-runsheet-survey-131d-w256-20261206.md Part B. Pass criterion is mean fps >=29.5 over 300/300 frames with max gap <=50 ms. w237 and w242 failed on host load and window occlusion, not on a code defect. | survey-131d-w467 2026-12-08 paired Blink and Stoneskin self-casts at equal heading (0, facing away) and Kuluu distance 4.0, Kuluu key-drive burst 30 fps (dup 0, blank 0) and reference window capture 36 fps, host load 15-19 (not quiet): stage order and phase timing paired (Blink beam to bubble 0.80 s Kuluu, 0.70 s reference; Stoneskin bubble stage 0.67 against 1.0 s); per-element UV scroll rate and direction NOT extracted (angular correlation under 3 deg per step, below resolution). Stays open for rate; docs/effects-particle-paired-observations-survey-131d-w467-20261208.json.",
+   "state": "scored 2026-12-08 survey-8d0c-w103 (docs/uv-scroll-retrial-survey-8d0c-w103-20261208.json): Kuluu particle_census uv for Stoneskin g003 to g005 equals (0, 0.05 x age_frames), residual under 2e-6, start 0 per element; Blink matched earlier (bqqm, implement-cc-bqv). Both match the reference per-element law (w472). Scorecard Blink and Stoneskin rows stay different for colour and size (dwfc.4.6).",
    "residual_of": "UV scroll motion across frames for multi-element generators (Blink 0x27, Stoneskin 0x28)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial"
    },
-   "needs": "kuluu-next-bqqm"
+   "scorecard_rows": [
+    "world-render: Spell effect particles: Blink swirl ribbons and rings (UV scroll op 0x27)",
+    "world-render: Spell effect particles: Stoneskin rock slabs and swirl (UV scroll op 0x28)"
+   ]
   },
   {
    "family": "world-render",
@@ -3883,7 +3886,7 @@
    "state": "partial: 0x97 override leg scored 2026-12-08 (survey-131d-w480, kuluu-next-f6s0.67.12); zone wind pair residual kuluu-next-f6s0.67.28. Weather half (0xAE sub 0) paired 2026-12-08 (survey-131d-w485, local slot 0, pin build/reference-november): zone 10 !cs 2 reference env.weather.weather reads 12 at rest, 19 after the 0x77 leg, 2 after the first dialogue, then 12 at event end; Kuluu env.weather reads not_modelled and Kuluu has no handler. Different, needs-fix kuluu-next-f6s0.67.31 (residual gap 'world-render: Event weather change 0xAE sub 0 handler and Kuluu weather readback'). Earlier witnesses zone 17 ev 32001 and zone 210 ev 191 (survey-131d-w482) never reached the opcode.",
    "basis": "The reference saves the zone wind values for restore at event end and sets them from two operands (97), and changes zone weather (AE sub 0). Kuluu steps over both. The 0x77/0x78 weather override is scored separately. Opcodes: 0x97 0xAE.",
    "reachability": "Fixture event-vm-wind-ev9-z231; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 1. Waits for the wind readout kuluu-next-f6s0.67.6. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md.",
-   "scorecard_rows": [],
+   "scorecard_rows": "[\"world-render: Event wind override (opcode 0x97): zone 231 event 9 rest, during and after pair\",\"world-render: Event weather change (opcode 0xAE sub 0) applies during the event and restores on 0x78: Shrouded Maw event 2\"]",
    "related_rows": [
     "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard"
    ],
@@ -3892,7 +3895,9 @@
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "feature_id": "world-render.event-wind-override-event-opcode-0x97-an-52d31d"
+   "feature_id": "world-render.event-wind-override-event-opcode-0x97-an-52d31d",
+   "needs": "kuluu-next-f6s0.67.34",
+   "blocker_note": "Weather 0xAE sub 0 waits on f6s0.67.34; the wind rest pair is the residual gap that names f6s0.67.28"
   },
   {
    "family": "world-render",

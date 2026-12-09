@@ -1,0 +1,11 @@
+{
+ "id": "event-wind-weather-retrial-survey-8d0c-w101-20261208",
+ "author": "survey-8d0c-w101",
+ "date": "2026-12-08",
+ "gap": "Event wind override (event opcode 0x97) and event weather change (0xAE sub 0)",
+ "method": "Code-level re-trial, no new client launch. git log 59484a75d..HEAD over kuluu-snapshot, kuluu-session, kuluu-render, ffxi-event, key_drive and pair_state.py shows only unrelated commits (event actor load, walker, particles). git grep on main finds EventWind only as an event override (base 0 width 1): no rest pair (4,10), no event weather layer, no 0xAE sub 0 handler. Kuluu readings therefore equal the paired readings already stored, so a fresh run could not change the result. The wind rest-pair branch f9ead7591 (kuluu-next-f6s0.67.28) is not merged into main.",
+ "wind_zone231_cs9": {"reference": "a=4 b=10 at rest, a=0 b=1 and saved 4/10 during, restored at end (docs/trial-goldens/event-vm-wind-ev9-z231-*.json, re-read live by survey-131d-w480)", "kuluu_main": "during: a=0 b=1 saved.active true matches; rest and saved.a/b not_modelled", "score": "different, needs-fix, kuluu-next-f6s0.67.28"},
+ "weather_0xAE_sub0": {"reference": "docs/event-weather-survey-8d0c-w92-20261208.json (zone 10 dark, clod 5400, restore mist; zone 85 thdr 21600)", "kuluu_main": "env.weather not_modelled; no 0xAE handling", "score": "different, needs-fix, new kuluu-next-f6s0.67.34"},
+ "gap_state": "stays partial; needs kuluu-next-f6s0.67.28 and kuluu-next-f6s0.67.34",
+ "cleanup": "No client, server or lease started. Host reservation released."
+}

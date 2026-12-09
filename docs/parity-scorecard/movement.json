@@ -598,11 +598,10 @@
   {
    "family": "movement",
    "scenario": "Zone 232 start at (51.8, -93.84) after !pos: hold W to walk out",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0cy.16",
-   "evidence": "docs/movement-wall-paired-observations-survey-a0a0-w65-20261204.json (survey-a0a0-w65; MacBookPro.lan, reference 4cb22de baseline build/reference-november, game 30261102_0, Kuluu minimal-ui 30 FPS debug build; Surveyref vs Surveynat on xi-trial, zone 232)",
-   "reason_class": "needs-fix",
-   "reason": "The reference does not move in 3 of 3 runs, facing -z or +x, at 51.8 and 52.5. It walks at 53.5. Kuluu walks to depth -113 in 3 of 3 runs.",
+   "evidence": "docs/movement-ground-gate-paired-observations-implement-cc-0cyv-20261209.json (implement-cc-0cyv; main 00e50dbb, reference pin 4cb22de baseline, game 30261102_0, --menu-profile baseline; Surveyref vs Surveynat on xi-trial, zone 232); first observation docs/movement-wall-paired-observations-survey-a0a0-w65-20261204.json",
+   "note": "Re-trial 2026-12-09 after the frame-commit ground gate (docs/frame-commit-ground-gate-20261208.md): from 51.8, -93.84 facing -z both clients stay at the start in 3 of 3 runs. At 53.5 both walk. The 52.5 and +x variants were not re-run.",
    "identity": "november"
   },
   {

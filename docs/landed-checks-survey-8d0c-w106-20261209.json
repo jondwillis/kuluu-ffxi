@@ -1,0 +1,20 @@
+{
+ "worker": "survey-8d0c-w106",
+ "date": "2026-12-09",
+ "scope": "Landed awaiting a Kuluu check queue: 18 open Beads from parity_scorecard.py --check-beads (Beads that a recent commit cites).",
+ "finding": "Only kuluu-next-0v2r.5 carries a scorecard row (1). The other 17 Beads carry 0 rows, so a Kuluu check has nothing to score. Rows for 0v2r and the Vana'Bout group (f6s0.21.4.3/.4/.7) were already checked by earlier workers and live in docs/parity-scorecard/quests-roe.json, which another worker has uncommitted.",
+ "rows_checked": [
+  {
+   "row": "Full-screen log: Enter on a player's line opens the Link character menu",
+   "bead": "kuluu-next-0v2r.5",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "decision": "Not re-launched. No commit has touched kuluu-render/src/hud/link_menu.rs since 675d59f3. The Bead notes list Request, Cancel Request, Copy, Search, Warn, Thumbs and Mute as unobserved and unimplemented. Goldens link-menu-open, link-menu-row-target and link-menu-target-stays already matched Kuluu-only (survey-131d-w355; survey-8d0c-w56 repeated it). A fresh run would repeat the same different result.",
+   "evidence": "docs/retrial-chat-survey-8d0c-w56-20261208.json, docs/trial-goldens/link-menu-*.json"
+  }
+ ],
+ "zero_row_beads": ["0v2r","0v2r.1","7m8.9","7m8.9.17","dwfc.2.5","f6s0.18.11.8.2.1","f6s0.18.11.8.5","f6s0.19","f6s0.21.4.3","f6s0.21.4.4","f6s0.21.4.7","f6s0.30.14","fk50.68","t9qt.12","vxne.15","zdd.32.17","zm81.6"],
+ "build": "Started python3 scripts/cargo.py build into build/survey-8d0c-w106/target, queued behind the build slot; stopped by PID before it compiled because no launch was needed.",
+ "scorecard_edits": "none",
+ "beads_touched": "none"
+}

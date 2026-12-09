@@ -3387,11 +3387,111 @@
    "family": "npc",
    "scenario": "Event actor flag opcode 0x7C sub 0 sets and sub 1 restores the +0x128 bit 0x20000 on the target NPC: Cacaroon, zone 50 event 3036",
    "status": "different",
-   "bead": "kuluu-next-f6s0.67.16",
+   "bead": "kuluu-next-f6s0.67.38",
    "evidence": "docs/event-actor-flags-survey-8d0c-w95-20261208.json (paired 2026-12-08, reference 4cb22de1 baseline, Kuluu 368491b0)",
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference slot 236 changes its flag words during the event (+0x120 0x40400200 to 0x40400380, +0x128 0xa0020001 to 0xa0000001, +0x12C 0x20000000 to 0x20000100) and restores all three at event end. Kuluu actors[index=236] reads 0x120 and 0x12c as 0 throughout and has no +0x128 word: the event VM does not apply the flag opcodes."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor opcode 0x2F sets +0x120 bit 0x80000 from the sub byte on the named actor: zone 53 event 325, block index 64",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.38",
+   "evidence": "docs/event-actor-flags-survey-8d0c-w99-20261208.json (paired 2026-12-08, reference 4cb22de1 baseline, Kuluu build/survey-8d0c-w92/kuluu, sv8 chars 27 and 29)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference slot 64 loads after the event starts (+0x120 0x40444380, +0x128 0xa0020009, +0x12C 0x20300000) and holds those words to 10 s after the end; bit 0x80000 stays clear. No rest read exists (slot not loaded at rest), so no set-then-clear edge was seen. Kuluu actors[index=N] words read 0 at every sample (the event VM steps over the opcode, no flag words)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor opcode 0x61 sets +0x128 bit 0x1 from the sub byte on event actors: zone 26 event 544",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.38",
+   "evidence": "docs/event-actor-flags-survey-8d0c-w99-20261208.json (paired 2026-12-08, reference 4cb22de1 baseline, Kuluu build/survey-8d0c-w92/kuluu, sv8 chars 27 and 29)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference slots 11 and 13 start at +0x128 0x20001 and 0xa0020001 and drop to 0xa0020000 by +6 s (bit 0x1 cleared); slot 12 follows by +10 s. Words stay cleared after the scene. Kuluu actors[index=N] words read 0 at every sample (the event VM steps over the opcode, no flag words)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor opcode 0x7B clears +0x12C bits 0x300 and sets the speech frame 0xFFFF on the named actor: zone 241 event 524, index 118",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.38",
+   "evidence": "docs/event-actor-flags-survey-8d0c-w99-20261208.json (paired 2026-12-08, reference 4cb22de1 baseline, Kuluu build/survey-8d0c-w92/kuluu, sv8 chars 27 and 29)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference slot 118 was not loaded until the scene ended (+0x120 0x80500200, +0x12C 0x20000000 at end+0); no during-scene read, so the clear is unobserved. The +0x148 speech frame has no readout. Kuluu actors[index=N] words read 0 at every sample (the event VM steps over the opcode, no flag words)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor opcode 0x84 sets +0x12C bit 0x1 for one frame update: zone 233 event 0, Claidie index 6",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.38",
+   "evidence": "docs/event-actor-flags-survey-8d0c-w99-20261208.json (paired 2026-12-08, reference 4cb22de1 baseline, Kuluu build/survey-8d0c-w92/kuluu, sv8 chars 27 and 29)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference slot 6 shows +0x12C 0x20000000 at +6 s and 0x20000100 from +10 s to the end; the one-frame bit 0x1 was not caught by 4 s samples (+0x120 0x40c74380 to 0x40444380). Kuluu actors[index=N] words read 0 at every sample (the event VM steps over the opcode, no flag words)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor opcode 0x86 sets +0x12C bit 0x8 from the sub byte on the named actor: zone 230 event 510, Glenne index 32",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.38",
+   "evidence": "docs/event-actor-flags-survey-8d0c-w99-20261208.json (paired 2026-12-08, reference 4cb22de1 baseline, Kuluu build/survey-8d0c-w92/kuluu, sv8 chars 27 and 29)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference slot 32 reads +0x12C 0x20300104 from +2 s to 10 s after the end (bit 0x8 clear, bits 0x4 and 0x100 set). Slot loaded already past op 0, so only the final state is seen. Kuluu actors[index=N] words read 0 at every sample (the event VM steps over the opcode, no flag words)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor opcode 0x95/0x96 sets then clears +0x12C bit 0x80000 and reloads the model: zone 252 event 189, Ryoma index 58",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.38",
+   "evidence": "docs/event-actor-flags-survey-8d0c-w99-20261208.json (paired 2026-12-08, reference 4cb22de1 baseline, Kuluu build/survey-8d0c-w92/kuluu, sv8 chars 27 and 29)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference slot 58 +0x12C goes 0x20000000 to 0x20080100 at +14 s (bit 0x80000 set) and back to 0x20000000 at the end, with +0x120 0x40400381 back to 0x40400200 (model unloaded and reloaded). Kuluu actors[index=N] words read 0 at every sample (the event VM steps over the opcode, no flag words)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor opcode 0xA4 sets +0x12C bit 0x4000000 from the sub byte on event actors: zone 238 event 886, Leepe-Hoppe index 48 (zone 87 event 19 slots 453 and 576 never listed)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.38",
+   "evidence": "docs/event-actor-flags-survey-8d0c-w99-20261208.json (paired 2026-12-08, reference 4cb22de1 baseline, Kuluu build/survey-8d0c-w92/kuluu, sv8 chars 27 and 29)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference slot 48 reads +0x12C 0x24030100 (bit 0x4000000 set) at the end and 10 s later; no rest read. Kuluu actors[index=N] words read 0 at every sample (the event VM steps over the opcode, no flag words)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor opcode 0xA5 sets +0x12C bit 0x800 from the sub byte on event actors: zone 245 event 10050, Klafaan index 187",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.38",
+   "evidence": "docs/event-actor-flags-survey-8d0c-w99-20261208.json (paired 2026-12-08, reference 4cb22de1 baseline, Kuluu build/survey-8d0c-w92/kuluu, sv8 chars 27 and 29)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference slot 187 first lists at end+10 with +0x12C 0x20010800 (bit 0x800 set). No earlier read. Kuluu actors[index=N] words read 0 at every sample (the event VM steps over the opcode, no flag words)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor opcode 0xC0 sets +0x12C bit 0x1000 from operand bit 0 on event actors: zone 165 event 32000, index 281",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.38",
+   "evidence": "docs/event-actor-flags-survey-8d0c-w99-20261208.json (paired 2026-12-08, reference 4cb22de1 baseline, Kuluu build/survey-8d0c-w92/kuluu, sv8 chars 27 and 29)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference slot 281 lists at +14 s with +0x12C 0x20301000 (bit 0x1000 set) and holds it to 10 s after the end. Kuluu actors[index=N] words read 0 at every sample (the event VM steps over the opcode, no flag words)."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor opcode 0x81 sets the blink byte +0x8B4 of the NPC model object: zone 50 event 3036, Cacaroon index 236",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.33",
+   "evidence": "docs/event-actor-flags-survey-8d0c-w99-20261208.json (paired 2026-12-08, reference 4cb22de1 baseline, Kuluu build/survey-8d0c-w92/kuluu, sv8 chars 27 and 29)",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "No readout of the model byte exists in either client, so the opcode is unobserved. Same event run as 0x7C: reference slot 236 words change (+0x120 0x40400380, +0x128 0xa0000001, +0x12C 0x20100100) after the scene; Kuluu reads 0. Frames not compared."
   }
  ]
 }

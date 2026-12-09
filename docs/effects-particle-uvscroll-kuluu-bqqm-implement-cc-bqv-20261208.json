@@ -1,0 +1,24 @@
+{
+ "actor": "implement-cc-bqv",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-bqqm",
+ "gap": "Kuluu per-element UV scroll offset of Blink g000 to g003 (op 0x27), read live from the particle census",
+ "identity": {
+  "host": "JonathaMini8044",
+  "kuluu": "target/debug/kuluu built 2026-12-08 from local main 00e50dbb (includes e92a830e), run-client.py --menu-profile baseline --fps-cap 60 --graphics-profile minimal-ui, FFXI_DAT_PATH build/game-installs/30261102_0, key-drive 54762",
+  "character": "jwnat1102 Shadenative (charid 8), zone 107, set to WHM 75 with !changejob and restored to WAR 75 afterwards (char_stats mjob 1, sjob 13, mlvl 75, slvl 0 checked equal to the saved before-state)",
+  "reference_half": "reused, not re-run: docs/effects-particle-uvscroll-survey-131d-w472-20261208.json (pin 4cb22de, game 30261102_0, baseline, same spell and DAT ROM/10/61.DAT). The reference does not change under one pin."
+ },
+ "method": "Key-drive {\"query\":\"particle_census\",\"elements\":true} polled in a loop (about 14 per second, 198 polls over 14 s) while the character cast Blink on itself. Each element tracked by (generator id, instance, index). Raw polls: build/implement-cc-bqv/kpoll1.json; analysis: build/implement-cc-bqv/an.py (git-ignored).",
+ "kuluu_result": {
+  "g000": {"elements": 13, "payload_per_frame": -0.01, "all_start_at_uv_0": true, "v": 0},
+  "g001": {"elements": 1, "payload_per_frame": -0.05, "start_uv": 0, "last_uv_u": -4.278, "last_age_frames": 85.6, "v": 0},
+  "g002": {"elements": 1, "payload_per_frame": -0.05, "start_uv": 0, "last_uv_u": -4.346, "last_age_frames": 86.9, "v": 0},
+  "g003": {"elements": 1, "payload_per_frame": -0.05, "start_uv": 0, "last_uv_u": -2.650, "last_age_frames": 53.0, "v": 0},
+  "max_residual_uv_equals_payload_times_age_frames": 4.8e-07,
+  "tolerance": 1e-3
+ },
+ "compare": "Reference (survey-131d-w472): each element u = payload x age frames from 0 at its own spawn, residual 0, g000 -0.01, g001 to g003 -0.05, V 0. Kuluu: same law, same payloads, same start phase, residual under 5e-7 across 16 element tracks. Matched for Blink g000 to g003 element UV scroll.",
+ "not_covered": "Stoneskin op 0x28 Kuluu live readback (code path is the same accumulate with V); g000 shows 13 elements here against 16 in the reference observation (polling window and cast timing; counts are not part of this check); ribbon and ring colour and size rows stay different (needs-fix, kuluu-next-dwfc.4.6).",
+ "verdict": "matched for the element UV phase and rate gap bqqm opened; scorecard rows for Blink and Stoneskin stay different because of colour and size."
+}
