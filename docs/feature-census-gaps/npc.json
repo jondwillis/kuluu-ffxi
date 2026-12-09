@@ -1495,7 +1495,7 @@
    "confidence": "exists",
    "basis": "Residual of the event actor render flags gap, filed 2026-12-09 by survey-131d-n525 in the discovery audit gate 6 re-read. No scorecard row names opcode 0x33 or 0x94. The w45 survey saw 0x33 set +0x120 bit 0x200000 at zone 102 event 205 on the reference only; the 0x20000 bit of 0x94 persists in the zone 87 event 164 flag-word reads (w511) but no row scores it.",
    "residual_of": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
-   "state": "open: 0x33 set, its event-end clear, 0x94 set-and-keep and the zone 143 event 60 operand-0 clear of a clear bit (no change) are matched (survey-131d-w527, survey-131d-w540). Untested: the clear of a SET bit. Static scan survey-8d0c-w129 (docs/event-op-33-94-clear-witness-scan-survey-8d0c-w129-20261209.json) found no decoded event with a set then a clear on one entity, and no 0x94 clear whose bit another event sets; 9338 skipped entries and the reference write path are untested. Pair only if a witness event is found.",
+   "state": "open: 0x33 set, its event-end clear, 0x94 set-and-keep and the zone 143 event 60 operand-0 clear of a clear bit (no change) are matched (survey-131d-w527, survey-131d-w540). The operand-0 clear of a SET bit is matched at zone 236 event 133 on Hilda, index 64 (survey-131d-w545, docs/event-op-33-setclear-survey-131d-w545-20261209.json; ran with the fallback actor unique_no 0x8). Remaining untested: a 0x94 clear (survey-8d0c-w129 found no witness event in the static scan; 9338 skipped entries and the reference write path are untested).",
    "reachability": "Fixtures event-vm-renderflag-ev164-z87-actor465, zone 102 !cs 205 and event-vm-renderflag-ev60-z143.",
    "triage": {
     "fixture_group": "event-vm-opcodes",
@@ -1505,7 +1505,8 @@
     "npc: Event opcode 0x33 sets +0x120 bit 0x200000 on the event actor: zone 102 event 205, actor 644",
     "npc: Event end clears +0x120 bit 0x200000 set by opcode 0x33: zone 102 event 205, actor 644",
     "npc: Event opcode 0x94 sets +0x12C bit 0x20000 and event end keeps it: zone 87 event 164, actor 465",
-    "npc: Event opcode 0x33 operand 0 on a clear bit leaves it clear and the event runs and ends: zone 143 event 60"
+    "npc: Event opcode 0x33 operand 0 on a clear bit leaves it clear and the event runs and ends: zone 143 event 60",
+    "npc: Event opcode 0x33 operand 0 clears a set +0x120 bit 0x200000 before the next message box: zone 236 event 133, Hilda index 64"
    ],
    "observation": "survey-131d-n543 2026-12-09: witness for the clear of a SET bit found by a DAT sweep (Kuluu opcode width table, 166 zones, no recomp code). Zone 102 has no reachable 0x33 operand 0; event 205 actor 644 only sets, so its end clear is event-end cleanup. Route: zone 236 event 133, sole owner Hilda (index 64, id 17743936), branch-free: 0x33 01 at 0x138 after box 3, three timed walks, 0x33 00 at 0x15B while box 4 is open, five boxes after. Talk to Hilda, then !cs 133. Run sheet: docs/gap-runsheets-survey-131d-n539-20261209.md section 1b. Fallback zone 173 event 15 (index 449). Not run.",
    "needs": "kuluu-next-f6s0.67.52"

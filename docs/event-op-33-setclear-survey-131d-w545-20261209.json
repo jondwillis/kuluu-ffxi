@@ -1,0 +1,39 @@
+{
+ "id": "event-op-33-setclear-survey-131d-w545-20261209",
+ "beads": [
+  "kuluu-next-f6s0.67"
+ ],
+ "author": "survey-131d-w545",
+ "date": "2026-12-09",
+ "gap": "npc: Event actor opcodes 0x33 and 0x94 set +0x120 bit 0x200000 and +0x12C bit 0x20000 as in the reference",
+ "setup": {
+  "host": "MacBookPro.lan",
+  "server": "ephemeral local server slot 0, baseline database; LSB player:startEvent via !cs, no overlay",
+  "reference": "pin 4cb22de1 via --reference-root build/reference-november, baseline profile, game 30261102_0, Shadecheck (jwref1102 copy)",
+  "kuluu": "target/debug/kuluu, baseline menus, key-drive and agent socket, Shadenative",
+  "method": "Zone 236, !gotoid 17743936, talk to Hilda (reference: reference_target.py --index 64 then Enter; Kuluu: agent action talk), dismiss, then !cs 133 on both. Enters gated on frame captures (box text). Leg A reference only: reference_readback.py --actor-flags --index 0x40 every 0.14 s. Leg B paired: pair_drive state actors[index=64].words.0x120 about every 0.44 s after the Enter on the 'Let us go upstairs' box.",
+  "scratch": "build/survey-131d-w545/ (not tracked)",
+  "cid_secret": "Bastok quest log bytes all zero for both characters before the run"
+ },
+ "results": {
+  "leg_A_reference": {
+   "observation": "+0x120 0x40400380 before. After the Enter at the last pre-walk box: 0x40600380 (bit 0x200000 set) from +0.72 s to +8.06 s, then 0x40400380 (clear) from +8.24 s. Clear again through boxes 4 to 9 and after the end (0x40400200). player.status stays 0 on the reference during this event, so it cannot gate an event run; chat lines and frames were used.",
+   "verdict": "set then clear by operand 0 witnessed on the reference"
+  },
+  "leg_B_paired": {
+   "reference": "set at +0.43 s, still set at +7.55 s, clear at +7.99 s",
+   "kuluu": "actors[index=64].words.0x120: 0 at +0.00, 0x200000 from +0.88 s to +7.99 s, 0 from +8.43 s",
+   "comparison": "Edges differ by under one sample (0.44 s). Both clear before the next box is dismissed and stay clear through boxes 4 to 9 and after the end (reference 0x40400380 then 0x40400200, Kuluu 0).",
+   "verdict": "matched under mask 0x200000",
+   "raw": "build/survey-131d-w545/legB1.out (not tracked); frames build/survey-131d-w545/cap/box4_ref.png and box4_kuluu.png"
+  }
+ },
+ "limits": [
+  "nat.log shows 'event program resolved on another participating actor' (unique_no 0x00000008, source SoleOwnerElsewhere) for every !cs 133, in two tries. The talk did not leave Hilda as the !cs target (a !cs sent during the open talk dialog did not start the event on the reference). The event still ran on Hilda's block on both sides and the bit landed on slot 64 on both. The matched contract is the flag write on the owner block, not a talk-set target.",
+  "Edges are sampled at 0.44 s in the paired leg and 0.14 s on the reference only; a sub-sample ordering difference is not excluded.",
+  "Whole-word equality is not tested: Kuluu reports edited bits only. No golden was kept because its stored reference word would never equal Kuluu's masked word.",
+  "Kuluu ran a second queued !cs 133 from the talk retry; only the first run is scored."
+ ],
+ "different_rows": [],
+ "cleanup": "chars rows 7 and 8, char_flags and Quest[1][% char_vars re-read equal to the saved files (diff zero; quests and keyitems included). Kuluu ended with /shutdown, pid 50010 confirmed exited. The reference ignored /shutdown; reference_stop.py terminated pid 43352 after 90 s (forced exit); accounts_sessions rows for chars 7 and 8 deleted on the ephemeral server and char_flags.disconnecting reset to 0. Server slot, leases and host reservation released."
+}

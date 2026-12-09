@@ -3780,6 +3780,16 @@
    "status": "matched",
    "bead": "kuluu-next-jwz8",
    "reason": "With the other client in event 300, the client not in the event draws the NPC and the pets in the normal camera: reference E_pre, G_pre, I_pre; Kuluu A_pre, C_pre and G_pre2."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0x33 operand 0 clears a set +0x120 bit 0x200000 before the next message box: zone 236 event 133, Hilda index 64",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67",
+   "evidence": "docs/event-op-33-setclear-survey-131d-w545-20261209.json (paired 2026-12-09, survey-131d-w545, local slot 0, pin 4cb22de1, Kuluu debug build of main)",
+   "reason_class": null,
+   "reason": "Both set bit 0x200000 on Hilda's slot within about 0.5 s of the Enter after the third message box, hold it through the walks, and clear it at about 8 s, before the next box is dismissed. Bit stays clear through the later boxes and after the end. Sampled every 0.44 s, so edges agree within one sample. Event ran by !cs 133 with a fallback actor (unique_no 0x8); see the evidence file limits.",
+   "identity": "november"
   }
  ]
 }
