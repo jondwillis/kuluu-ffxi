@@ -1031,7 +1031,7 @@
    "reason": "Same fixture. Kuluu lists both Mog Safe panes in server slot order (inventory: Hume M Boots slot 1 first). The reference lists the inventory pane exactly as its Items menu, which is not slot order, not item id, not item type and not the Items Sort button: 30 rows start Linkshell, Willow Fish. Rod, Linkpearl, Rabbit Hide, Troll Gun and end Rabbit Hide, Wind Crystal, Fire Crystal x9. The Mog Safe pane is not slot order either: rows Simple Bed, Maple Table, Brass Flowerpot, Herb Seeds, Fire Crystal x3 (slot 7), Fire Crystal x6 (slot 1). Rule seen: the client keeps the order in which the server sent the rows at login, and an item added by a move is appended at the end of the target list (Adventurer Cpn. slot 6 to the safe: last row, after both Fire Crystal rows; moved back: row 30 of the inventory, not slot 6 position). Kuluu puts it back at slot 6. The login send order itself is not derived (two interleaved ascending slot runs). Decided needs-fix: Kuluu must list rows in arrival order with appends, not slot order.",
    "identity": "november",
    "reason_class": "needs-fix",
-   "bead": "kuluu-next-f6s0.24.1.2"
+   "bead": "kuluu-next-f6s0.24.1.5"
   }
  ]
 }
