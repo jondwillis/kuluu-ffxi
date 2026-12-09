@@ -4228,16 +4228,14 @@
    "basis": "Residual of the 0x97 wind override gap after its override leg was scored 2026-12-08 (survey-131d-w480).",
    "existing_row": null,
    "residual_of": "world-render: Event wind override (event opcode 0x97) and event weather change (0xAE sub 0) apply during the event and restore after it",
-   "state": "open: needs-fix, paired 2026-12-08 (survey-131d-w480): zone 231 reference env.wind reads a=4 b=10 at rest and after the event, and saved.a=4 saved.b=10 during it; Kuluu reads not_modelled because no zone source sets the pair. Goldens docs/trial-goldens/event-vm-wind-ev9-z231-rest.json and -during.json.",
+   "state": "scored 2026-12-08 (survey-131d-w486, kuluu-next-f6s0.67.28, local slot 0, main 53cbbd3c1, pin build/reference-november): zone 231 rest, !cs 9 during (+8 to +20 s) and end+10 s env.wind a/b/saved equal in both clients (rest 4/10, during 0/1 with saved 4/10); zone 230 rest 4/10 both; goldens event-vm-wind-ev9-z231-rest and -during clean with --require-match. Matched.",
    "reachability": "Fixture event-vm-wind-ev9-z231; golden event-vm-wind-ev9-z231-rest.",
    "triage": {
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
    "scorecard_rows": [],
-   "feature_id": "world-render.zone-scene-wind-pair-source-0x97-save-slot",
-   "needs": "kuluu-next-f6s0.67.28",
-   "blocker_note": "Kuluu has no zone wind pair source; the reference source is not yet recorded (kuluu-next-f6s0.67.28)."
+   "feature_id": "world-render.zone-scene-wind-pair-source-0x97-save-slot"
   },
   {
    "family": "world-render",

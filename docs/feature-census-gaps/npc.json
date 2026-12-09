@@ -1375,7 +1375,7 @@
    "basis": "Residual of the event actor render flags gap after its flag-word leg was scored 2026-12-08 (survey-131d-w480).",
    "existing_row": null,
    "residual_of": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
-   "state": "open: needs-fix, paired 2026-12-08 (survey-131d-w480): Kuluu keeps the event flag bits, but no render path consumes the floor-snap hold, the words carry only event bits (reference +0x12C 0x20030000, Kuluu 0x30000; reference +0x120 0x40774380, Kuluu 0x200000), and after the zone 87 event ended the reference read 0x20020000 (0x10000 gone, single reading) while Kuluu kept 0x30000. No frame shows an actor height difference yet; a visible witness is the first step.",
+   "state": "partial 2026-12-08 (survey-131d-w486, kuluu-next-f6s0.67.29): floor_snap_hold and held height match in zone 102 !cs 205 actor 644 (height -57 both) and zone 87 !cs 164 actor 465 (hold false, height -4.425 both); +0x12C equal during the event with 0x20000000 masked (0x20030000 vs 0x30000). Differs at event end: reference clears 0x10000 (0x20030000 to 0x20020000, held +10 s), Kuluu keeps 0x30000; zone 102 words ref 0x20310000, Kuluu 0x10000. Needs-fix kuluu-next-f6s0.67.35.",
    "reachability": "Fixtures event-vm-renderflag-ev164-z87-actor465 and zone 102 !cs 205 (actor 644).",
    "triage": {
     "fixture_group": "event-vm-opcodes",
@@ -1383,8 +1383,8 @@
    },
    "scorecard_rows": [],
    "feature_id": "npc.event-actor-floor-snap-consumption-flag-word-base-bits",
-   "needs": "kuluu-next-f6s0.67.29",
-   "blocker_note": "Kuluu has no event-actor floor snap to hold (kuluu-next-f6s0.67.29)."
+   "needs": "kuluu-next-f6s0.67.35",
+   "blocker_note": "Kuluu keeps 0x10000 in +0x12C after event end and lacks the 0x200000/0x100000 base bits (kuluu-next-f6s0.67.35)."
   },
   {
    "family": "npc",
