@@ -4884,6 +4884,7 @@ pub fn release_cutscene_actors(
             }
         }
     }
+    release_orphaned_event_holds(reset, &tracked, &q_scheds, &q_children, &mut q_actors);
     if state.is_empty() {
         return;
     }
@@ -4920,6 +4921,42 @@ pub fn release_cutscene_actors(
     state.faded.clear();
     state.event_flags.clear();
     state.spatial_walk.clear();
+}
+
+/// At the event end, release every loop-count-0 event motion that no running event routine owns.
+///
+/// Such a Motion stage completes at once and its hold outlives the routine
+/// (`FfxiRenderActor::begin_event_motion`). The routine is then pruned after
+/// `POST_FINISH_TTL_SECS`, so the routine pass in [`release_cutscene_actors`] cannot see it.
+/// Zone 230 Daggao event 60 plays `tlk0` (`tlk?`, loop count 0, 173 frames) at its start and
+/// ends on a message wait. The reference stands idle 2 s after that end; Kuluu held the loop.
+/// Where retail releases the hold inside those 2 s is not observed.
+/// The release blends to idle through the same handover as a motion that ran out.
+#[cfg(not(target_arch = "wasm32"))]
+fn release_orphaned_event_holds(
+    reset: bool,
+    tracked: &crate::scene::TrackedEntities,
+    q_scheds: &Query<(Entity, &mut ActiveSchedulers), With<WorldEntity>>,
+    q_children: &Query<&Children>,
+    q_actors: &mut Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
+) {
+    for &entity in tracked.by_id.values() {
+        let owned = !reset
+            && q_scheds.get(entity).is_ok_and(|(_, scheds)| {
+                scheds
+                    .routines
+                    .iter()
+                    .any(|r| r.cutscene_motion_actor.is_some())
+            });
+        if owned {
+            continue;
+        }
+        for &child in q_children.get(entity).into_iter().flatten() {
+            if let Ok(mut actor) = q_actors.get_mut(child) {
+                actor.release_unlimited_motion();
+            }
+        }
+    }
 }
 
 // The routine the caster's cast-start effects were flattened from, so an interrupt can stop the
@@ -12194,6 +12231,77 @@ mod tests {
             .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
         app.update();
         assert!(app.world().resource::<CutsceneActorState>().is_empty());
+    }
+
+    /// An NPC whose render child holds a loop-count-0 `tlk?` event motion, as Daggao's `tlk0`
+    /// leaves it, with `routine` still queued on the parent when given. Runs one event end.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn event_hold_app(routine: Option<ActiveScheduler>) -> (App, Entity) {
+        const NPC: u32 = 0x010E_60CF;
+        let mut app = App::new();
+        app.init_resource::<crate::snapshot::EventLog>()
+            .init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<crate::scene::TrackedEntities>()
+            .init_resource::<crate::entity_table::EntityTable>()
+            .init_resource::<CutsceneActorState>()
+            .add_systems(Update, release_cutscene_actors);
+        let parent = spawn_tracked_actor(&mut app, NPC);
+        if let Some(routine) = routine {
+            app.world_mut()
+                .entity_mut(parent)
+                .insert(ActiveSchedulers::one(routine));
+        }
+        let mut actor = crate::ffxi_actor_render::render_actor_stub(NPC);
+        actor.begin_event_motion(
+            ffxi_dat::datid::DatId::from_str("tlk?"),
+            crate::ffxi_actor_render::CompletionMotion {
+                local_clips: &[],
+                duration_frames: 173.0,
+                max_loops: 0,
+                transition_in: crate::ffxi_actor_render::HalfFrames::from_dat(25),
+                transition_out: crate::ffxi_actor_render::HalfFrames::ZERO,
+            },
+        );
+        assert!(actor.holds_unlimited_motion());
+        let child = app.world_mut().spawn((actor, ChildOf(parent))).id();
+        app.world_mut()
+            .resource_mut::<crate::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        app.update();
+        (app, child)
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn holds_unlimited(app: &App, child: Entity) -> bool {
+        app.world()
+            .entity(child)
+            .get::<crate::ffxi_actor_render::FfxiRenderActor>()
+            .unwrap()
+            .holds_unlimited_motion()
+    }
+
+    /// The routine that started the hold was pruned long before the event end, so the end
+    /// releases the hold itself.
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn the_event_end_releases_a_hold_whose_routine_is_gone() {
+        let (app, child) = event_hold_app(None);
+        assert!(!holds_unlimited(&app, child));
+    }
+
+    /// A running event routine still owns its actor's pose, so the hold stays.
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn the_event_end_keeps_a_hold_a_running_event_routine_owns() {
+        let mut routine = ActiveScheduler::from_scheduler(&make_scheduler(
+            *b"stp0",
+            vec![stage(600, StageKind::Motion, 0x05, *b"aa2?")],
+        ));
+        routine.cutscene_motion_actor = Some(kuluu_snapshot::CutsceneActor::Entity {
+            server_id: 0x010E_60CF,
+        });
+        let (app, child) = event_hold_app(Some(routine));
+        assert!(holds_unlimited(&app, child));
     }
 
     #[test]
