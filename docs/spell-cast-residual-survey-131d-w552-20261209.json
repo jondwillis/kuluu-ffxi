@@ -1,0 +1,23 @@
+{
+ "schema_version": 1,
+ "worker": "survey-131d-w552",
+ "date": "2026-12-09",
+ "beads": ["kuluu-next-ekhs"],
+ "result": "no new trial run: every branch of the residual gap was already paired and scored; the gap entry was stale and is reconciled",
+ "findings": [
+  "kuluu-next-ekhs was already CLOSED (assignee survey-131d-w544, reason: rows scored matched by paired cast_capture runs). No live session held it.",
+  "Branches: other ninjutsu (Raiton: Ichi), self-targeted blue (Metallic Body), other enfeebling (Slow, Blind, Sleep) and saved-profile timing were scored matched by w544 (commit e75cbe994).",
+  "w547 (commit 88f96b59f) also paired the hit phase of Dia and Silence (matched) and Bio and Bind (different, needs-fix fk50.133 and fk50.114).",
+  "The residual gap entry still carried the w538 open state and needs f6s0.27.93 (closed). A duplicate trial would add no evidence, so no client or server was launched."
+ ],
+ "rows_linked": [
+  "world-render: Spell casting animation and aura: ninjutsu (Raiton: Ichi)",
+  "world-render: Spell casting animation and aura: enfeebling magic (Slow)",
+  "world-render: Spell casting animation and aura: enfeebling magic (Blind)",
+  "world-render: Spell casting animation and aura: enfeebling magic (Sleep)",
+  "world-render: Spell casting animation and aura: blue magic, self-targeted (Metallic Body)",
+  "world-render: Spell casting animation and aura: saved-profile timing pair (Metallic Body, Kuluu --graphics-profile saved)"
+ ],
+ "needs_fix_beads": [],
+ "unpaired": ["Hit phase of Raiton, Slow, Blind, Sleep and Metallic Body (kept in gap kuluu-next-f6s0.27.94 scope per w547 limits)"]
+}

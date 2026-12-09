@@ -3040,12 +3040,11 @@
   {
    "family": "content",
    "scenario": "Domain Invasion: Zurim tier menu window shows 3 scrolling rows",
-   "status": "different",
-   "evidence": "docs/zurim-vendor-residual-survey-131d-w533-20261209.json; frames build/survey-131d-w533/cap (git-ignored); local lock-server slot 0; reference 4cb22de1 baseline; Kuluu target/debug/kuluu 2026-12-09",
-   "reason": "Reference tier menu shows 3 rows with a scroll bar and pages; Kuluu shows all 11 rows without scrolling.",
+   "status": "matched",
+   "evidence": "docs/zurim-tier-retrial-survey-131d-w551-20261209.json; Kuluu half re-trial on local slot 1; reference half from docs/zurim-vendor-residual-survey-131d-w533-20261209.json, pin 4cb22de1 baseline unchanged",
+   "reason": "Tier menu shows a 3-row window with scroll bar; Down x9 shows 800, 1000, 1200 with cursor on 1200; one more Down shows 1000, 1200, Back; paging follows the cursor.",
    "identity": "november",
-   "bead": "kuluu-next-yxn4.109",
-   "reason_class": "needs-fix"
+   "bead": "kuluu-next-yxn4.109"
   },
   {
    "family": "content",

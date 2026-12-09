@@ -1,0 +1,62 @@
+{
+ "bead": "kuluu-next-ypv7",
+ "actor": "survey-131d-w546",
+ "date": "2026-12-09",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "note": "Second paired pass on the gap that survey-8d0c-w128 scored first (docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md). The two passes agree where they overlap. This pass adds Taru-skeleton DAT keys, effect-census ids for untried fileNum values, and a door census attempt.",
+ "identity": "ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-09 11:00, --menu-profile baseline; local server slot 1 (synthetic provider); MacBookPro.lan; chars Surveythrr id 13 (reference, index 1025) and Surveythrn id 14 (Kuluu), zone 103 for Group D, 238 for Group A, 16 for Group B",
+ "method": "scripts/synthetic_provider.py local 1 render magic-sched-0x03a-cast / sched-0x038-routine with --set; scripts/motion_trace.py on both clients; particle census polled during the inject (reference scripts/reference_particle_census.py --routines, Kuluu agent particle_census). Clip starts count only when seen_at_start is false. Census ids count by presence. Harness: build/survey-131d-w546/run.py, batch03a.py, batch038.py, datkeys.py (Git-ignored scratch). Control (type 0 fileNum 1) played mw10/mw20 in both before each group.",
+ "stage": {
+  "zone_238": "Taru M NPC Synergy Enthusiast id 17752369 index 305 (race 5 look), Taru F NPC Machitata id 17752214 index 150 (race 6 look); players at !pos 176 0.5 -23 238; target PC 13 index 1025. A synmob Taru M (id 17754132, index 1812) played mw clips but its aggro fights add at/btl clips, so NPC casters were used.",
+  "zone_16": "real door _0g1 id 16843054 index 302 at animation 9; caster and target both the door",
+  "dat_keys": "50 scheduler names in the race 5/6 skeleton DAT file id 19776 (ROM/46/93.DAT) minus the tried set; 30 run on the Taru M NPC"
+ },
+ "results": {
+  "groupD_fileNum_0x03A_type0_pc_caster_13_to_14": {
+   "matched_clips_and_census": "fileNum 11, 12, 20, 50, 101, 300 (one run each; clips mw10-12 then mw20-22 in both, no census id difference beyond count jitter) and 65535 (no clip, no census id in either)",
+   "different_census": {
+    "99": "clips equal; reference census adds ds00, Kuluu none; 3 of 3 runs",
+    "499": "clips equal; reference census adds dis0, Kuluu none; 3 of 3",
+    "501": "clips equal; reference census adds ds00 (and kam2 once), Kuluu none; 3 of 3",
+    "200": "caster mb10-12 then mb20-22 equal; reference census adds dis1 and pou4, Kuluu none (3 of 3); target 14 clip: reference dbi6, Kuluu dfm1 (3 of 3)"
+   },
+   "different_target_clip": {
+    "1000": "caster ma10-12 then ma20-22 equal; target 14: reference bb00, bb01, bb10, bb11, Kuluu dfm1 (3 of 3). Confound: target 14 is a remote PC in the reference and the own character in Kuluu. Re-trial with an NPC target before scoring (reason class undecided; w128 saw the same split with an NPC target Zelala, kuluu-next-adg9)."
+   }
+  },
+  "groupA_zone238_0x03A": {
+   "taru_m_npc_caster": "types 0 (fileNum 1 to 3), 1 (fileNum 1 to 3), 2, 4 and 3 and 5 equal in clips (three slots in both); type 1 fileNum 2 census tm01 ref-only and bar0 kul-only (known row f6s0.66.11). Type 6: reference b000-b002 and b020-b022, Kuluu pp30 then pp40 (3 of 3, existing row f6s0.66.6). Type 9: reference wz20, Kuluu wz20 plus dfm1 on target 13 (3 of 3, existing row f6s0.66.6).",
+   "taru_f_npc_caster": "types 0, 1, 2 reference plays slots 0 and 1 only, Kuluu all three (3 of 3 runs for type 0 and 0x038 sswh, 1 run for 1 and 2; existing row f6s0.66.9). Type 4 equal.",
+   "npc_target_note": "A run right after the reference re-login showed no clip once; three later runs with the same inject matched. Treated as a transient."
+  },
+  "groupA_zone238_0x038_keys": {
+   "silent_both": "hits, hitl, main, init, zzzz on Taru M; hits on Taru F; kf&h",
+   "same_clips_one_run": "cafa, ls11, lc10, shbl, cabl, pary, ssit, ssbk, cabk, res2, shit, sssm, sit0, sit1, sit2, lc06, ls01, shfa, lc03, ssbl, gurd, @tl0 on Taru M. Single runs, so not scored.",
+   "kuluu_silent_reference_plays_3_of_3": {
+    "caso": "reference sk10, sk11, sk12 about 3 s after the inject; Kuluu no clip. Taru F: sk10/sk11 (3 runs)",
+    "corp": "reference cor0, cor1, cor2; Kuluu none. Taru F: cor0/cor1",
+    "shlg": "reference sk20, sk21, sk22; Kuluu none. Taru F: sk20/sk21",
+    "cage": "reference gh00-02 then gh10-12 about 1 s later and census gcn0, gct0; Kuluu none. Taru F: same"
+   },
+   "target_clip_split": "ls06 (Taru M and F): caster yu20-22 equal; reference target 13 plays dfi6/dbi6, Kuluu none (self/remote confound as for fileNum 200)",
+   "dead": "Taru M NPC: reference ded0-2 then cor0-2, corpse held; Kuluu ded0-2, cor0-2 about 1 s later, then idl0 within 0.05 s (existing row f6s0.66.10)",
+   "not_run": "ls10, lc11, shso, ssso, calg, canj, cait, shsm, shnj, ssnj, shbk, ls04, lc04, ls03, lc05, ls05, ls02, lc01, lc02 of the 50 skeleton keys; the F caster for most keys"
+  },
+  "groupB_C_door_zone16": {
+   "clips": "no motion clip in either client for 0x038 open, clos, into, intc, st0s, wk0s, ws0s, ki0s, st01, wk01, lph1, s141, sswh, hits and 0x03A types 0, 1, 4 on the door (same as w128)",
+   "census": "inconclusive. Reference-only ids kra1, krb1, mar1 (and mawa, nsen, nuzu, sen1, sen2, tama in the first run) appeared for open, into and ws0s in some runs but not in repeats; se87 and many o0xx ambient ids appear in both directions on silent keys (hits, sswh). No stable difference in 3 runs, so nothing is scored. Residual stays on kuluu-next-s1pb.",
+   "reference_crash": "The reference exited with SIGBUS (rd32 in generated code, DiagnosticReports 'Final Fantasy XI-2026-12-09-153052.ips') during the first 0x03A type 4 door run. Two later runs of the same inject did not crash. Not reproduced; not scored."
+  }
+ },
+ "rows_scored": [
+  "different needs-fix kuluu-next-f6s0.66.11: 0x03A type 0 fileNum 99, 499, 501 and 200 effect census ids",
+  "different needs-fix new Bead: 0x038 skeleton-DAT keys caso, corp, shlg and cage"
+ ],
+ "unpaired": [
+  "19 of the 50 skeleton keys and the Taru F caster for most keys",
+  "single-run same-clip keys need two more runs each",
+  "fileNum 200 and 1000 and ls06 target reaction with an NPC target (kuluu-next-adg9)",
+  "door effect census (kuluu-next-s1pb)",
+  "Tarutaru PC-race look as caster (skipped as optional)"
+ ]
+}

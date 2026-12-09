@@ -1,0 +1,22 @@
+{
+ "worker": "survey-131d-w551",
+ "date": "2026-12-09",
+ "host": "MacBookPro.lan",
+ "bead": "kuluu-next-yxn4.109",
+ "label": "local lock-server slot 1, real Norg Zurim.lua through the second interaction; Kuluu half only; reference half reused from survey-131d-w533 (same pin 4cb22de1 baseline, game 30261102_0, same local server recipe); Shadenative (charid 8) at Norg 20.5 -0.23 23.41, domain_points 5000, Kuluu target/debug/kuluu sha256 9e2e831b7b15efbb baseline menus, repo main 5c674addc",
+ "result": "Kuluu matches the stored reference tier menu; row scored matched",
+ "members": [
+  {
+   "id": "Tier menu window rows and scrolling",
+   "verdict": "matched",
+   "reference": "From w533: header 'Which list do ya want?' window shows 3 rows with a scroll bar. Down x9 shows 800, 1000, 1200 with cursor on 1200; one more Down shows 1000, 1200, Back.",
+   "kuluu": "Initial: 10, 40, 80 points, cursor on 10, scroll thumb at top, header '(5000 points)'. Down x3: 40, 80, 100 with cursor on 100 and thumb moved. Down x9: 800, 1000, 1200 with cursor on 1200 and thumb near bottom. Down x10: 1000, 1200, Back with cursor on Back and thumb at bottom. Up x4 from there: 600, 800, 1000 with cursor on 600. Window height is three rows throughout; paging follows the cursor.",
+   "frames": "build/survey-131d-w551/cap t1, d3, d9, d10, u4 (_kuluu.png, git-ignored); sheet.png"
+  }
+ ],
+ "findings": [
+  "w533 saw all 11 rows in Kuluu; the current build shows 3 rows. The earlier state is not reproduced on the current build, so the fix landed between w533 and w541.",
+  "The Kuluu tier menu is reached with Enter on 'Check the rewards list.' (first row, the cursor starts there); pair_drive menu-seek reports no menu open for Kuluu event menus (the known probe gap)."
+ ],
+ "restored": "Local slot 1 is a disposable private database copy; chars and char_points rows of charid 8 were snapshotted to build/survey-131d-w551/save-*.tsv before the UPDATE. The slot is released at hand-back."
+}

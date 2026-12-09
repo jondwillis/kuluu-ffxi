@@ -4326,14 +4326,22 @@
    "owner_bead": "kuluu-next-ekhs",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-09 survey-131d-w538: fixture kuluu-next-f6s0.27.92 proven (both clients cast Hyoton and Raiton at own synmob). No school paired yet; needs aligned Kuluu capture. Enfeebling needs a RDM main; blue needs offline set_blue_spells. See docs/spell-cast-residual-survey-131d-w538-20261209.json.",
+   "state": "scored 2026-12-09 survey-131d-w544 (reconciled by survey-131d-w552): Raiton: Ichi, Slow, Blind, Sleep, Metallic Body and the saved-profile timing pair matched by paired cast_capture runs; Silence, Dia, Bio and Bind hit phases paired by survey-131d-w547 (f6s0.27.94). Evidence docs/spell-cast-residual-survey-131d-w544-20261209.json and w547.",
    "residual_of": "world-render: Spell casting animation and aura for remaining magic schools",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "reachable_on_xi_trial": "yes: !addallspells",
     "provider": "reachable"
    },
-   "needs": "kuluu-next-f6s0.27.93"
+   "evidence": "docs/spell-cast-residual-survey-131d-w544-20261209.json",
+   "scorecard_rows": [
+    "world-render: Spell casting animation and aura: ninjutsu (Raiton: Ichi)",
+    "world-render: Spell casting animation and aura: enfeebling magic (Slow)",
+    "world-render: Spell casting animation and aura: enfeebling magic (Blind)",
+    "world-render: Spell casting animation and aura: enfeebling magic (Sleep)",
+    "world-render: Spell casting animation and aura: blue magic, self-targeted (Metallic Body)",
+    "world-render: Spell casting animation and aura: saved-profile timing pair (Metallic Body, Kuluu --graphics-profile saved)"
+   ]
   },
   {
    "family": "world-render",
@@ -4366,12 +4374,17 @@
    "owner_bead": "kuluu-next-l99n",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-09 survey-131d-w543: !entityvisual d1s1 in zone 133, 189 or 275 is untried; the same route started pkid, llll, s004 and e1cl.",
+   "state": "scored 2026-12-09 survey-131d-w550 (docs/negative-delay-d1s1-survey-131d-w550-20261209.json): !entityvisual d1s1 starts the routine in zones 133, 189 and 275 on both clients. up11/up21 generator timeline matched; the d1kl hand-off differs (reference starts d1kl about 0.2 s after d1s1, Kuluu u16 delay never does; needs-fix kuluu-next-dwfc.5.8). Residual: d1kl content undecoded, Kuluu has no routine listing.",
    "residual_of": "world-render: Walked scheduler routines with a negative delay (e1cl, pkid, llll, s004)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "synthetic-provider"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: s2c 0x039 !entityvisual d1s1 in Outer Ra'Kaznar (zones 133, 189, 275): up11 and up21 generator timeline",
+    "world-render: s2c 0x039 !entityvisual d1s1 in Outer Ra'Kaznar (zone 133): d1kl hand-off after the negative delay -195"
+   ],
+   "evidence": "docs/negative-delay-d1s1-survey-131d-w550-20261209.json"
   },
   {
    "family": "world-render",
@@ -4381,13 +4394,13 @@
    "owner_bead": "kuluu-next-ypv7",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-09 (survey-8d0c-w128): paired on local slot 0 (synthetic provider); Tarutaru male and female NPCs, 19+9 DAT-only keys, 11 untried fileNum values and the door's motion clips are scored. The door leaf and effect response is split to a residual gap (owner kuluu-next-s1pb). Different rows: kuluu-next-f6s0.66.9, .66.10, kuluu-next-03c1, kuluu-next-adg9.",
+   "state": "scored 2026-12-09 (survey-8d0c-w128): paired on local slot 0 (synthetic provider); Tarutaru male and female NPCs, 19+9 DAT-only keys, 11 untried fileNum values and the door's motion clips are scored. The door leaf and effect response is split to a residual gap (owner kuluu-next-s1pb). Different rows: kuluu-next-f6s0.66.9, .66.10, kuluu-next-03c1, kuluu-next-adg9. | survey-131d-w546 2026-12-09 second pass (local slot 1): agrees with w128 where they overlap; adds two different rows (fileNum 99, 499, 501, 200 census ids on kuluu-next-f6s0.66.11; skeleton keys caso, corp, shlg, cage silent in Kuluu on kuluu-next-f6s0.66.19). Unpaired: 19 skeleton keys, single-run same-clip keys, door census (kuluu-next-s1pb), Tarutaru PC-race caster.",
    "residual_of": "world-render: Server-triggered scheduler routines (s2c 0x038 actor routine on a target, 0x03A cast or use animation by action type) play on the named actor and target",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "lsb"
    },
-   "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md",
+   "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md ; docs/sched-0x038-families-survey-131d-w546-20261209.json",
    "scorecard_rows": [
     "world-render: Server-triggered cast animation (s2c 0x03A types 0, 1, 2, 3, 4 and 5, fileNum 1 to 3) on a Tarutaru male NPC caster plays the same clips (synthetic provider)",
     "world-render: Server-triggered cast animation (s2c 0x03A types 0, 1) on a Tarutaru female NPC caster plays the same motion layers (synthetic provider)",
@@ -4401,7 +4414,9 @@
     "world-render: Server-triggered cast animation (s2c 0x03A type 0, fileNum 11, 12, 20, 50, 99, 101, 200, 300, 499, 501 and 1000) plays the same caster clips (synthetic provider)",
     "world-render: Server-triggered cast animation (s2c 0x03A type 0, fileNum 65535) is silent in both clients (synthetic provider)",
     "world-render: Server-triggered cast animation (s2c 0x03A type 0 fileNum 200 and 1000) plays the same target clips (synthetic provider)",
-    "world-render: Server-triggered scheduler routines (s2c 0x038 open, clos, wk0s, hits, sswh and 0x03A types 0, 1, 4) on the zone 16 door _0g1 start no motion clip (synthetic provider)"
+    "world-render: Server-triggered scheduler routines (s2c 0x038 open, clos, wk0s, hits, sswh and 0x03A types 0, 1, 4) on the zone 16 door _0g1 start no motion clip (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A type 0 fileNum 99, 499, 501 and 200) starts the same effect generators (synthetic provider)",
+    "world-render: Server-triggered scheduler routine (s2c 0x038 skeleton DAT keys caso, corp, shlg and cage) on a Tarutaru NPC plays the same clips (synthetic provider)"
    ]
   },
   {
