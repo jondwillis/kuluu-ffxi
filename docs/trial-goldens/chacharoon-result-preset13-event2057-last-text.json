@@ -1,0 +1,14 @@
+{
+ "name": "chacharoon-result-preset13-event2057-last-text",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "survey-131d-w497 synthetic provider",
+ "recorded_at": 1796807282,
+ "ref": {
+  "chat[-1].text": "Chacharoon : Chief, tell moogle of Chacharoon's graaand feat! Much due for kind-words!"
+ },
+ "ref_missing": []
+}

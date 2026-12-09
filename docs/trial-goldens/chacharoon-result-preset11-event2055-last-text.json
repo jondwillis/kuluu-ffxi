@@ -1,0 +1,14 @@
+{
+ "name": "chacharoon-result-preset11-event2055-last-text",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "survey-131d-w497 synthetic provider",
+ "recorded_at": 1796806931,
+ "ref": {
+  "chat[-1].text": "Chacharoon : Chief can get La Theine cabbage for Chacharoon and feed to scaaaredy lamb?"
+ },
+ "ref_missing": []
+}

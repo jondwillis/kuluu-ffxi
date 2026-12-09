@@ -1,0 +1,14 @@
+{
+ "name": "chacharoon-result-preset6-event2047-last-text",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "survey-131d-w497 synthetic provider",
+ "recorded_at": 1796805820,
+ "ref": {
+  "chat[-1].text": "Chacharoon : Dooo what can. Sheep is limit! Wait, maybe limit is sky..."
+ },
+ "ref_missing": []
+}

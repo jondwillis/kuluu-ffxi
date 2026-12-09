@@ -1,0 +1,14 @@
+{
+ "name": "chacharoon-result-preset18-event2074-last-text",
+ "specs": [
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "survey-131d-w497 synthetic provider",
+ "recorded_at": 1796808381,
+ "ref": {
+  "chat[-1].text": "Chacharoon : Let's take these creature-crunchies to the back-cave rearing place."
+ },
+ "ref_missing": []
+}
