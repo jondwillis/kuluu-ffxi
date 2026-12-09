@@ -1,0 +1,37 @@
+{
+ "id": "event-weather-survey-8d0c-w92-20261208",
+ "author": "survey-8d0c-w92",
+ "date": "2026-12-08",
+ "provenance": "synthetic provider (not LSB-produced behaviour): GM !zone, !setweather and !cs on one ephemeral local LSB server (local slot 1, --from trial), leased-copy accounts xssv7ref1114 and xssv7nat1114",
+ "gap": "Event wind override (event opcode 0x97) and event weather change (0xAE sub 0) apply during the event and restore after it (weather half only)",
+ "identity": {
+  "reference": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, baseline profile, --reference-root reference/xi-on-anything",
+  "kuluu": "main 368491b0 debug build (menu profile baseline, minimal-ui, 15 fps cap); an earlier binary (15:23) lacked the event_state key-drive query, so pair_state env reads failed. Rebuilt first."
+ },
+ "readout": "pair_drive.py compare/state paths env.weather.tag, env.weather.weather, env.weather.objects[i].remaining/duration, env.weather.server.* (reference_readback.py --weather); frames by pair_drive capture",
+ "witness_1_zone10_event2": {
+  "setup": "!zone 10, !setweather 3 (mist), !cs 2",
+  "reference": [
+   "before: tag mist, weather 3, server mist/3",
+   "op 6 (about 30 s after the line under load): tag dark, weather 19, duration 0, one object, server stays mist/3 (0x77 leg, scored by its own row)",
+   "after 4 to 5 text pages (op 58): tag clod, weather 2, newest object duration 5400, blend from dark (weight 0.22 then 1.0 within about 3 s real); server stays mist/3",
+   "about 5 s later (op 69, 0x78): tag mist, weather 3, one object; server mist/3 unchanged"
+  ],
+  "repeats": "Seen in 3 reference runs (1 reference-only, 2 paired); same sequence each time.",
+  "kuluu": "env.weather.tag/weather/weight/objects: not_modelled on every read; env.weather.server.*: not_exposed. Frames: mean luma ref 43.6 vs Kuluu 29.6 at the dark phase and 41.6 vs 44.2 at clod; no weather-specific render in Kuluu was identified, so luma is not evidence.",
+  "frames": "build/survey-8d0c-w92/frames/dark_*.png, clod2_*.png, restored_*.png (not in Git)"
+ },
+ "witness_2_zone85_event2": {
+  "setup": "!zone 85, !setweather 1 (suny), !cs 2, one Enter",
+  "reference": "tag thdr, weather 14, newest object duration 21600, blend from suny over about 14 s real, server stays suny/1. Held thdr 10 s after the scene waited at its dialog; no restore leg. Observed in reference run 1. A later paired run read suny at 12 s (the scene had not reached op 114 or the setweather had not settled), so it is not a second reading.",
+  "kuluu": "not_modelled, not_exposed"
+ },
+ "score": {
+  "row": "world-render: Event weather change (opcode 0xAE sub 0) applies during the event and restores on 0x78 (Shrouded Maw event 2)",
+  "status": "different",
+  "reason_class": "needs-fix",
+  "bead": "kuluu-next-f6s0.67.12",
+  "note": "Kuluu's event VM steps over 0xAE sub 0 (no weather environment, only size metadata in ffxi-event/src/opcode_meta.rs)."
+ },
+ "cleanup": "Reference exited by /shutdown. Kuluu sat in the event dialog and ignored /shutdown; SIGTERM sent to its recorded PID 13451 only. Local slot 1 released."
+}

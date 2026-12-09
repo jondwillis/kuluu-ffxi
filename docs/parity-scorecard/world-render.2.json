@@ -9335,6 +9335,16 @@
    "needs": [
     "kuluu-next-w7r7.52"
    ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Event weather change (opcode 0xAE sub 0) applies during the event and restores on 0x78: Shrouded Maw event 2",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.12",
+   "evidence": "docs/event-weather-survey-8d0c-w92-20261208.json (paired 2026-12-08, reference 4cb22de1 baseline, Kuluu 368491b0)",
+   "reason_class": "needs-fix",
+   "reason": "Reference changes the environment weather to clod (duration 5400) after the dark override and restores the server weather at 0x78; server weather stays mist throughout. Kuluu env.weather reads not_modelled: the event VM does not apply 0xAE sub 0.",
+   "identity": "november"
   }
  ]
 }

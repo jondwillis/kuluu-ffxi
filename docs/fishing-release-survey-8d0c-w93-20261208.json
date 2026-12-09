@@ -1,0 +1,18 @@
+{
+  "worker": "survey-8d0c-w93",
+  "date": "2026-12-08",
+  "bead": "kuluu-next-dwfc.2.5",
+  "outcome": "not scored; no row moved; Legs A and C unrun to completion",
+  "build": {"head": "59484a75", "kuluu_bin_sha256": "25c348c4d3e2313b8b922e38e3d196ad16ada05ec18762dd8d0c726afbbc6f97", "built_from": "2a3b8b38", "note": "no crate change between 2a3b8b38 and HEAD"},
+  "fixture": "local slot 0 --from trial, Surveynat (charid 10, svnat1111), West Ronfaure bank -367.755 -9.64 -448.463, skill 48 = 200, rod 17391 equipped, Little Worm ammo; fishing-stage apply --mobid 17186819 (areaid 1, rarity 60000), GetMobByID true",
+  "leg_c_monster_61": {
+    "casts": 20,
+    "results": {"58": 8, "60": 2, "62": 3, "61": 0, "other_or_no_bait_deadline": 7},
+    "finding": "No natural 61 in about 20 casts with rarity 60000 staged, so the no-mode-4 packet check was not reached. Reference side was not launched.",
+    "next": "Check why the staged row does not win (areaid or pool conditions) on a quiet host before more casts."
+  },
+  "leg_a_rod_break_59": "not reached; no 59 seen in about 20 casts (rod rank 0 fixture)",
+  "load_caveat": "Host load 10-57 on 8 CPUs. Kuluu result-to-idle read 6.3-14.5 s for 58/60/62 (normal 3.6-5.8 s), so no timing sample is usable.",
+  "gotchas": ["Bait stack empties after about 19 casts; kdrive then waits to its deadline on 'You can't fish without bait'. !additem 17396 fails with inventory full, so re-equip a stack or raise quantity by SQL plus zone hop.", "A permission denial stopped the run when a cleanup command killed PIDs found by grep; the client and loop were stopped by recorded PID."],
+  "cleanup": "client exited, fishing-stage revert (rarity 1000 areaid 0 confirmed), local slot 0 released, account leases and reservation released, credentials deleted"
+}
