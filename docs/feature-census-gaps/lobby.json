@@ -375,8 +375,32 @@
    "owner_bead": "kuluu-next-4ied",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture Race change service fixture of f6s0.32.7.",
+   "state": "scored 2026-12-09 survey-131d-w530 (docs/ancestry-moogle-race-change-residual-survey-131d-w530-20261209.json): Yes c2s, Escape/Backspace with edits, per-race Large and Small samples and side placement matched; Left/Right paging differs (needs-fix kuluu-next-f6s0.32.7.12) and Display overlap depth differs (needs-fix kuluu-next-f6s0.32.7.13). Unpaired remainder split to residual gap 'Character race change: Small and Medium sizes of the remaining races and Hume female, Elvaan female, Tarutaru male Large' (kuluu-next-f6s0.32.20).",
    "residual_of": "lobby: Character race change: preview appearance and cancel the service flow",
+   "triage": {
+    "fixture_group": "lobby-roster / npc event",
+    "provider": "reachable-with-staging"
+   },
+   "scorecard_rows": [
+    "lobby: Ancestry Moogle confirm Yes at 12251 sends one c2s 0x5B option 2 update and no later packet",
+    "lobby: Ancestry Moogle Escape and Backspace with edits are ignored at the main menu, race list and exit query",
+    "lobby: Ancestry Moogle menu Left and Right page the rows by one page with edits",
+    "lobby: Ancestry Moogle size rows per race: Large for Elvaan male, Mithra, Tarutaru female and Small for Tarutaru female",
+    "lobby: Ancestry Moogle display setting Display old to the side places the Previous Race ghost beside the edit model",
+    "lobby: Ancestry Moogle display setting Display overlap draws the Previous Race ghost in front of the edit model"
+   ],
+   "evidence": "docs/ancestry-moogle-race-change-residual-survey-131d-w530-20261209.json"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character race change: Small and Medium sizes of the remaining races and Hume female, Elvaan female, Tarutaru male Large",
+   "basis": "Official service page and issue notice: https://www.playonline.com/ff11us/envi/racechange/ and https://www.playonline.com/ff11us/polnews/news27721.shtml",
+   "reachability": "Ancestry Moogle (scripts/globals/ancestry_moogle.lua). Events: San d'Oria 833/832, Bastok 480/479, Windurst Walls 580/579. !racechange (permission 3) grants eligibility without a purchase. The server only receives the final option, and cancel is a non-destructive event cancel. Never confirm.",
+   "owner_bead": "kuluu-next-f6s0.32.20",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-09 survey-131d-w530: residual of the Yes c2s, cancel, scale and placement gap; Large for Elvaan male, Mithra, Tarutaru female and Small for Tarutaru female paired, remaining races and sizes unpaired. Fixture Race change service fixture of f6s0.32.7.",
+   "residual_of": "Character race change: event 833 Yes c2s payload, menu cancel with edits, per-race scale table, overlap and side placements",
    "triage": {
     "fixture_group": "lobby-roster / npc event",
     "provider": "reachable-with-staging"

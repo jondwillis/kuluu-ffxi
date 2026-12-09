@@ -190,6 +190,26 @@
    "reason_class": "needs-fix",
    "reason": "Kuluu: typing '/s café' plus two CJK characters through key-drive text events stored '/s caf' E9 (Latin-1; CJK absent in the field and the file) and ran as 'Shadenative : café' with no error. Reference: e-acute stored 85 C8, CJK stored '??', run printed '>> /s caf?.??' then 'A command error occurred'. Kuluu also placed the second typed line on row 3 (row 2 stayed empty) after Enter then Down; the row-skip came from my Enter/Down sequence and is not scored.",
    "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Edit Macros line editor: RB opens the software keyboard with the auto-translate menu key",
+   "status": "different",
+   "bead": "kuluu-next-vxne.8.9",
+   "evidence": "docs/macro-picker-gamepad-survey-131d-w532-20261209.json; reference vpad build xi-ref-vpad baseline, Kuluu target/debug/kuluu baseline profile, Shadecheck/Shadenative xi-trial, 2026-12-09, scratch build/survey-131d-w532",
+   "reason_class": "needs-fix",
+   "reason": "Reference RB opens the Keyboard window and its menu key opens the auto-translate category and phrase lists; Kuluu RB takes a screenshot.",
+   "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Edit Macros: pad north opens the Options window",
+   "status": "different",
+   "bead": "kuluu-next-vxne.8.11",
+   "evidence": "docs/macro-picker-gamepad-survey-131d-w532-20261209.json; reference vpad build xi-ref-vpad baseline, Kuluu target/debug/kuluu baseline profile, Shadecheck/Shadenative xi-trial, 2026-12-09, scratch build/survey-131d-w532",
+   "reason_class": "needs-fix",
+   "reason": "Reference pad north opens Options (Copy Line focused); Kuluu pad north does nothing.",
+   "identity": "november"
   }
  ]
 }

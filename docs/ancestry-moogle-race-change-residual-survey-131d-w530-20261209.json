@@ -1,0 +1,37 @@
+{
+ "actor": "survey-131d-w530",
+ "date": "2026-12-09",
+ "bead": "kuluu-next-4ied",
+ "label": "synthetic provider (not LSB-produced behaviour); Yes path uses the image's own xi.ancestryMoogle handlers via overlay synApply 1",
+ "identities": {
+  "reference": "build/reference-november, pin 4cb22de1, game 30261102_0, baseline profile, control port 54530, character Surveythrr (char 13), 1280x720",
+  "kuluu": "build/survey-131d-w530/kuluu (copy of target/debug/kuluu built 2026-12-09 11:00, main 7e85c6884 era), --menu-profile baseline, saved graphics profile, RUST_LOG map_packet=trace, KULUU_TRACE_OUT_IDS 0x05B,0x05C, 2560x1440 captures, character Surveythrn (char 14)",
+  "server": "local ephemeral lock server slot 1, overlay ancestry-moogle-talk-479-480, synS 4 for the menu legs, !racechange plus synApply 1 for the Yes legs, Port Bastok (52, 8.5, -223.5), Ancestry Moogle 17744239 index 367. Host MacBookPro.",
+  "fixture": "char_look and chars position rows for chars 13 and 14 saved before the run and restored with UPDATE (race 1 face 0 size 1; 13 body 8 sub 62 ranged 10; 14 body 0 sub 62; zone 103 60.989 -2.796 -151.001); [RaceChange] charvars renamed back to Eligible; slot database dropped at release."
+ },
+ "scratch_frames": "build/survey-131d-w530/shots (private, not committed)",
+ "steps": [
+  {
+   "id": "cancel-keys-with-edits",
+   "result": "different",
+   "detail": "With Galka selected: Escape and Backspace are ignored at the race list, the main menu and the 12236 exit query on both clients (matched). Left and Right: the reference pages the list by one page (race list Galka to Tarutaru (male) and back; main menu Right to Select size, Enable camera movement, View current appearance); Kuluu ignores both. Needs-fix kuluu-next-f6s0.32.7.12."
+  },
+  {
+   "id": "yes-c2s-payload",
+   "result": "matched",
+   "detail": "Hume M to Hume F through Yes at 12250 and Yes at 12251, then Enter on the farewell line. Both clients send exactly one c2s 0x05B in the flow: reference 5b0a00016fc10e01 02000000 6f01 0100 ec00 df01 (frame 690), Kuluu 5b0abc026fc10e01 02000000 6f01 0100 ec00 df01. Only the sequence field differs. No 0x05C and no further 0x05B at either Yes, on either side. The first run, in which the tap was cleared by a read, and a second run recorded the reference sending this packet twice with identical bytes; the final run recorded one. Both clients end as Hume F in Port Bastok, the same as w502."
+  },
+  {
+   "id": "size-per-race",
+   "result": "matched",
+   "detail": "Large: Elvaan male, Mithra, Tarutaru female match head top, feet and framing between clients; Small on Tarutaru female matches; Galka Small and Medium matched in w494. Not paired: Hume female, Elvaan female, Tarutaru male, Medium and Small of the other races (residual gap)."
+  },
+  {
+   "id": "display-placements",
+   "result": "different",
+   "detail": "Display old: ghost at the right of the edit model with the green Previous Race label on both. Display old to the side: same position, size and label on both (Kuluu ghost lower part hidden by the taller chat box, a harness artifact of marker-save warnings). Display overlap: reference draws the ghost in front of the Galka legs; Kuluu draws it behind the legs, only the head shows. Needs-fix kuluu-next-f6s0.32.7.13. With Display old unselected, overlap and side rows move only the radio star, on both."
+  }
+ ],
+ "not_covered": "Medium/Small sizes of the other races; reference 0x5B count at entry (one or two) varies by Enter timing and is not scored.",
+ "cleanup": "Clients ended with /shutdown (one reference killed by owned PID after a hung shutdown); fixture rows restored with UPDATE; slot 1 and leases released at hand-back."
+}
