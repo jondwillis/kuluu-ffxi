@@ -1086,6 +1086,62 @@
    "reason_class": null,
    "reason": "Both clients, after Yes at 12250 and Yes at 12251, print 'May Altana bless you as you begin your new life, kupo!' and zone back into Port Bastok as a Hume female (char_look race 1 to 2 on the server, same for both). Kuluu entity read back race 2. Both end with the same standing view.",
    "identity": "november"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle confirm Yes at 12251 sends one c2s 0x5B option 2 update and no later packet",
+   "status": "matched",
+   "bead": "kuluu-next-4ied",
+   "evidence": "docs/ancestry-moogle-race-change-residual-survey-131d-w530-20261209.json (survey-131d-w530 2026-12-09, local ephemeral slot 1, synthetic provider; reference pin 4cb22de1 baseline game 30261102_0; Kuluu main 7e85c6884 era build, baseline menus) step yes-c2s-payload",
+   "identity": "november",
+   "reason": "Same bytes on both clients apart from the sequence field; no 0x05C or further 0x05B at either Yes."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle Escape and Backspace with edits are ignored at the main menu, race list and exit query",
+   "status": "matched",
+   "bead": "kuluu-next-4ied",
+   "evidence": "docs/ancestry-moogle-race-change-residual-survey-131d-w530-20261209.json (survey-131d-w530 2026-12-09, local ephemeral slot 1, synthetic provider; reference pin 4cb22de1 baseline game 30261102_0; Kuluu main 7e85c6884 era build, baseline menus) step cancel-keys-with-edits",
+   "identity": "november",
+   "reason": "Both clients ignore both keys with edits made."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle menu Left and Right page the rows by one page with edits",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.12",
+   "evidence": "docs/ancestry-moogle-race-change-residual-survey-131d-w530-20261209.json (survey-131d-w530 2026-12-09, local ephemeral slot 1, synthetic provider; reference pin 4cb22de1 baseline game 30261102_0; Kuluu main 7e85c6884 era build, baseline menus) step cancel-keys-with-edits",
+   "identity": "november",
+   "reason": "Reference pages the list one page per Left or Right; Kuluu ignores both.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle size rows per race: Large for Elvaan male, Mithra, Tarutaru female and Small for Tarutaru female",
+   "status": "matched",
+   "bead": "kuluu-next-4ied",
+   "evidence": "docs/ancestry-moogle-race-change-residual-survey-131d-w530-20261209.json (survey-131d-w530 2026-12-09, local ephemeral slot 1, synthetic provider; reference pin 4cb22de1 baseline game 30261102_0; Kuluu main 7e85c6884 era build, baseline menus) step size-per-race",
+   "identity": "november",
+   "reason": "Head top, feet and framing match for each sampled race and size."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle display setting Display old to the side places the Previous Race ghost beside the edit model",
+   "status": "matched",
+   "bead": "kuluu-next-4ied",
+   "evidence": "docs/ancestry-moogle-race-change-residual-survey-131d-w530-20261209.json (survey-131d-w530 2026-12-09, local ephemeral slot 1, synthetic provider; reference pin 4cb22de1 baseline game 30261102_0; Kuluu main 7e85c6884 era build, baseline menus) step display-placements",
+   "identity": "november",
+   "reason": "Same place, size and label on both."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle display setting Display overlap draws the Previous Race ghost in front of the edit model",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.13",
+   "evidence": "docs/ancestry-moogle-race-change-residual-survey-131d-w530-20261209.json (survey-131d-w530 2026-12-09, local ephemeral slot 1, synthetic provider; reference pin 4cb22de1 baseline game 30261102_0; Kuluu main 7e85c6884 era build, baseline menus) step display-placements",
+   "identity": "november",
+   "reason": "Reference draws the ghost in front of the legs; Kuluu draws it behind.",
+   "reason_class": "needs-fix"
   }
  ]
 }
