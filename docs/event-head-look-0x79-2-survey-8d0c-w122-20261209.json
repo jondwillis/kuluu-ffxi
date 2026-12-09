@@ -1,0 +1,33 @@
+{
+ "id": "event-head-look-0x79-2-survey-8d0c-w122-20261209",
+ "bead": "kuluu-next-f6s0.67.48",
+ "author": "survey-8d0c-w122",
+ "date": "2026-12-09",
+ "fixture": "Local synthetic slot 0, accounts of w120 (Shadecheck charid 7 on the reference, Shadenative charid 8 on Kuluu). Reference reference/xi-on-anything pin 4cb22de1, game 30261102_0, run-reference.py --reference-root reference/xi-on-anything --accept-agreement, control port 54328. Kuluu release build of 1a4c7736 (build/survey-8d0c-w120/target; git diff 1a4c7736..main shows no Rust change at main 4aa97d46), baseline menu profile. Zone 53 Nashmau: GM !exec player:setPos(25.9,-6,-83.9,27) on both. Halshaob index 123 (server id 16994427) normally runs a default action; the server fixture !exec InteractionGlobal.lookup:addDefaultHandlers(53,{Halshaob={event=300}}) made his talk start event 300. !reloaddefaultactions restored the zone defaults after the run. Talk: Kuluu agent action talk target_id 16994427 target_index 123; reference scripts/reference_target.py --index 123 then Enter. One pair_drive.py script (build/survey-8d0c-w122/run.jsonl) drove both clients in lockstep from the first message; words read with pair_drive state actors[index=123].words after every step.",
+ "fixture_choice": "The w121 static scan named zone 53 Halshaob event 300 (79.2 at 447, 7B at 472, 1E at 484) and zone 215 Naruru event 373. Event 300 is a ToAU offer that ends with a decline when Enter takes the default answer, so it can be repeated with no character change. Its event camera frames the actor the same way on both clients. A scouting pass on each client found the same stop sequence on both: after the start, Enter E1 to E7 talk, E8 0x7B release, E9 and E10 talk, E11 the 0x79 sub 2 look ('(Hang on a bit... This might be a stroke o' luck...)'), E12 talk again (the 7B at 472 and the 1E at 484 run without a stop), E13 talk, E14 0x7B release with the dialogue open, E27 event end.",
+ "results": {
+  "words": {
+   "pre_talk": "+0x12C ref 0x20300000, Kuluu 0; +0x148 0 on both.",
+   "E10_before_look": "+0x12C ref 0x20310100, Kuluu 0x10100; +0x148 low u16 6 on both. Reference +0x14A reads 0x3E8 at E9 and E10 (first written at E9; not modelled by Kuluu).",
+   "E11_look": "Samples at about 0.5 s and 3 s: +0x12C ref 0x20310200, Kuluu 0x10200 (bit 0x200 set, bit 0x100 clear on both); +0x148 6 kept on both (0x79 sub 2 does not write it); +0x128 bit 0x20000 clears on both (ref 0xA0020001 to 0xA0000001, Kuluu 0x20001 to 0x1). Reference +0x14A reads 0.",
+   "E12_after_look": "At about 1, 3 and 10 s: +0x12C ref 0x20310100, Kuluu 0x10100; +0x148 6 on both; +0x128 bit 0x20000 set again on both.",
+   "E14_0x7B": "At about 1, 3 and 10 s: +0x12C ref 0x20310000, Kuluu 0x10000; +0x148 0 on both. A one-off reference read (build/survey-8d0c-w122/rd14c.py, pin words plus 0x14C) gives +0x14A 0 and +0x14C 0, so the 0x79 sub 2 look point here is pitch 0, yaw 0: straight ahead of the actor. Kuluu does not expose 0x14A or 0x14C.",
+   "event_end": "E27: ref 0x20300000 and +0x148 0; Kuluu 0 and 0. Both end on 'I'll be here when you make up yer mind.'"
+  },
+  "frames": {
+   "b1_E10": "Halshaob faces the player with his back to the event camera on both; head toward the listener.",
+   "l1_l3_E11": "On both, Halshaob turns away, raises his fist to his face and the head points forward and down over the fist. Turban position and tilt against the shoulders agree within a few pixels at 1280x720. Within tolerance.",
+   "r1_E12": "On both, the head faces the listener again (talk). Bodies about the same.",
+   "r3_r10_p1_p10": "The event camera orbits the same way on both. On the reference, Halshaob's body turns to face the listener in profile by r10 and holds through E14. On Kuluu the body stays about 45 degrees short, toward the camera, with the head yawed to the listener. Words match, so this is body heading, not head look state."
+  },
+  "other": "Kuluu draws the reference player (Shadecheck) during the event; the reference hides the other player (Shadenative). Not head look; not filed in this run."
+ },
+ "score": {
+  "npc: Event actor head look: 0x79 sub 2 turns the head toward a fixed point (pitch 0, yaw 0) and the next 7B and 1E return it to the listener: zone 53 event 300, Halshaob index 123": "matched",
+  "npc: Event actor body heading after the 0x79 sub 2 look: the reference turns Halshaob to face the listener within 10 s; Kuluu stays about 45 degrees short: zone 53 event 300, index 123": "different, needs-fix kuluu-next-f6s0.67.49",
+  "census_gap": "npc 'Event actor head look...': every branch is paired (talk start, release, 0x79 sub 2). It stays open on needs-fix rows kuluu-next-f6s0.67.46 and kuluu-next-f6s0.67.49."
+ },
+ "golden": "None added. No state path reads head yaw or pitch; the words are recorded above.",
+ "scratch": "build/survey-8d0c-w122/run.jsonl and run.out (the paired script and its output), shots (pre, b1, l1, l3, r1, r3, r10, p1, p3, p10; sc_e* reference scouting), rd14c.py.",
+ "cleanup": "!reloaddefaultactions restored the zone 53 defaults (Halshaob talk then gave his default line with no event bit). Kuluu exited by /shutdown (pid 8742). Reference pid 8649 stopped with reference_stop.py. No accounts_sessions rows; char_flags.disconnecting 0 for charids 7 and 8. Positions restored by UPDATE chars: charid 7 zone 102 (-559,0,680,73), charid 8 zone 234 (117,0.994,-75.46,127); pos_prevzone was set to the same zone. Slot 0 lock and all leases released."
+}

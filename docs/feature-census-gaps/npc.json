@@ -1453,18 +1453,35 @@
    "scenario": "Event actor head look: talk start turns the speaker head toward the listener, 0x79 sub 2 toward a point, release returns it",
    "basis": "Static recomp survey 2026-12-09 (survey-8d0c-w119, docs/event-0x7b-148-static-survey-8d0c-w119-20261209.json, pin 4cb22de1) and docs/event-vm-talk-start-stop-variant-spec-impl-131d-i13-20261208.json: the per-frame look step aims a built skeleton model's head at the listener point or a fixed point; Kuluu tracks the flag words but draws no head turn.",
    "existing_row": null,
-   "state": "open 2026-12-09 (survey-8d0c-w121): talk start and release are paired. Zone 230 Daggao events 60 and 73 match for talk start, event-end release and mid-event 0x7B release. Zone 102 !cs 205 is different, needs-fix kuluu-next-f6s0.67.46 (reference head lags about 2 s early in talk). Unpaired branch: 0x79 sub 2 fixed-point look, kuluu-next-f6s0.67.48.",
-   "reachability": "Zone 87 !cs 164 actor 465 (talk start at about 1.6 s) and zone 102 !cs 205 actor 644 (talk during dialogue) on a local slot; frames of the speaker head from a fixed camera on both clients. Zone 230 Daggao index 207 (server id 17719503) events 60 and 73 from setPos(91.8,0.5,118.3,192).",
+   "state": "scored 2026-12-09 (survey-8d0c): every branch paired (w120, w121, w122). Rows matched or needs-fix: zone 102 head lag on kuluu-next-f6s0.67.46, body heading after 0x79 sub 2 on kuluu-next-f6s0.67.49. Prior: open 2026-12-09 (survey-8d0c-w122): every branch is paired. Talk start and release match on zone 230 Daggao events 60 and 73. The 0x79 sub 2 fixed-point look matches on zone 53 Halshaob event 300. Still different, needs-fix: zone 102 !cs 205 early-talk head lag (kuluu-next-f6s0.67.46) and the body heading after the zone 53 look (kuluu-next-f6s0.67.49). Score the gap when both rows reach matched.",
+   "reachability": "Zone 102 !cs 205 actor 644 on a local slot. Zone 230 Daggao index 207 (server id 17719503) events 60 and 73 from setPos(91.8,0.5,118.3,192). Zone 53 Halshaob index 123 (server id 16994427) event 300 from setPos(25.9,-6,-83.9,27) with !exec InteractionGlobal.lookup:addDefaultHandlers(53,{Halshaob={event=300}}), then !reloaddefaultactions.",
    "triage": {
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
    "scorecard_rows": [
     "npc: Event actor head look: the talk speaker head turns toward the listener during dialogue: zone 102 event 205, Carbuncle index 644",
-    "npc: Event actor head look: plain NPC talk sets and releases the speaker head look in view (event end and mid-event 0x7B): zone 230 Daggao index 207, events 60 and 73"
+    "npc: Event actor head look: plain NPC talk sets and releases the speaker head look in view (event end and mid-event 0x7B): zone 230 Daggao index 207, events 60 and 73",
+    "npc: Event actor head look: 0x79 sub 2 turns the head toward a fixed point (pitch 0, yaw 0) and the next 7B and 1E return it to the listener: zone 53 event 300, Halshaob index 123",
+    "npc: Event actor body heading after the 0x79 sub 2 look: the reference turns Halshaob to face the listener within 10 s; Kuluu stays about 45 degrees short: zone 53 event 300, index 123"
    ],
    "feature_id": "npc.event-actor-head-look-talk-start-turns-the-speaker-head-toward-the-listener-0x79-sub-2-toward-a-point-release-returns-it",
-   "evidence": "docs/event-head-look-retrial-survey-8d0c-w121-20261209.json"
+   "evidence": "docs/event-head-look-0x79-2-survey-8d0c-w122-20261209.json; docs/event-head-look-retrial-survey-8d0c-w121-20261209.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event other-player visibility: other player characters are hidden while the local player is in an event and shown again after it",
+   "owner_bead": "kuluu-next-f6s0.67.50",
+   "priority": 3,
+   "confidence": "exists",
+   "basis": "Observed in the pinned reference by survey-8d0c-w122 (docs/event-head-look-0x79-2-survey-8d0c-w122-20261209.json): zone 53 event 300 hides the second PC; Kuluu draws it.",
+   "existing_row": null,
+   "state": "open 2026-12-09 (survey-8d0c): unpaired; observed incidentally, no row yet.",
+   "reachability": "Reachable on a local slot: zone 53 Halshaob event 300 via addDefaultHandlers (w122 fixture), two leased characters in view.",
+   "triage": {
+    "fixture_group": "event-actor-zone53"
+   },
+   "scorecard_rows": []
   }
  ]
 }

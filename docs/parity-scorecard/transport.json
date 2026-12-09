@@ -905,12 +905,11 @@
   {
    "family": "transport",
    "scenario": "Escha - Ru'Aun NPC name display: '???' and 'Register of Deeds'",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.15",
-   "evidence": "docs/npc-service-paired-observations-20261130.json#escha-droplet-pickup-limit; artifacts/survey-503c-t2/kuluu/e02-kul-droplet.png",
+   "evidence": "docs/high-zone-npc-names-retrial-survey-8d0c-w115-20261209.json (paired 2026-12-09, survey-8d0c-w115, pin 4cb22de1, Kuluu main d5770f77): same scenario as row 'Ru'Aun Droplet point and nearby NPC names (???, Register of Deeds)'; both clients show '???' and 'Register of Deeds'. Prior: docs/npc-service-paired-observations-20261130.json#escha-droplet-pickup-limit; artifacts/survey-503c-t2/kuluu/e02-kul-droplet.png",
    "identity": "november",
-   "reason": "Kuluu shows the wire name 'qm droplet' and the truncated 'Register of Deed'.",
-   "reason_class": "needs-fix"
+   "reason": "Kuluu shows the wire name 'qm droplet' and the truncated 'Register of Deed'."
   },
   {
    "family": "transport",
