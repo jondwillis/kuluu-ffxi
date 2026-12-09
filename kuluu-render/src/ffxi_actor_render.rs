@@ -29,7 +29,6 @@ use ffxi_actor::skeleton_instance::{
 #[cfg(test)]
 use ffxi_actor::skeleton_instance::pose_world_mounted_into;
 use ffxi_dat::cib::{Cib, MovementType};
-use ffxi_dat::d3m::D3m;
 use ffxi_dat::datid::DatId;
 use ffxi_dat::resource_dir::ResourceDir;
 use ffxi_dat::scheduler::{HandStage, Scheduler, StageKind, WeaponHand};
@@ -305,8 +304,6 @@ pub struct LoadedActor {
 
     pub skel_meshes: Vec<SkelMesh>,
 
-    effect_meshes: Vec<D3m>,
-
     textures: Vec<NamedTexture>,
 
     pub animations: Arc<Vec<SkeletonAnimation>>,
@@ -452,8 +449,6 @@ pub struct PreparedParts {
 
     skel_built: Vec<BuiltGroup>,
 
-    d3m_built: Vec<BuiltGroup>,
-
     bind_joints: FfxiJointMatrices,
 
     /// Bind-pose bounds of the assembled actor in bevy space (feet at y≈0),
@@ -478,6 +473,9 @@ pub struct PreparedActor {
     pub scale: f32,
 }
 
+/// Builds the static parts from the skeletal meshes only. A D3m (chunk 0x1F) in an actor DAT is
+/// drawn only as an element of a particle generator that links it (`ActionAssets`), so a D3m that
+/// no running generator links stays undrawn. See docs/actor-d3m-static-parts-observations-20261208.json.
 fn prepare_actor_parts(
     loaded: &LoadedActor,
     texture_names: Vec<String>,
@@ -521,26 +519,9 @@ fn prepare_actor_parts(
         }
     }
 
-    let mut d3m_built = Vec::new();
-    for d3m in &loaded.effect_meshes {
-        if d3m.vertices.is_empty() {
-            continue;
-        }
-        d3m_built.push(BuiltGroup {
-            mesh: build_d3m_mesh(d3m),
-            texture_name: d3m.texture_name_str(),
-            tint: Vec4::ONE,
-            texture_alpha_test: true,
-            ambient_from_material: false,
-            light_multiplier: 1.0,
-            joint_aabbs: d3m_joint_bounds(d3m),
-        });
-    }
-
     PreparedParts {
         texture_names,
         skel_built,
-        d3m_built,
         bind_joints,
         bounds: loaded.bind_pose_bounds(facing_dir, scale),
     }
@@ -790,7 +771,6 @@ fn add_part_meshes(parts: &PreparedParts, meshes: &mut Assets<Mesh>) -> Vec<Hand
     parts
         .skel_built
         .iter()
-        .chain(parts.d3m_built.iter())
         .map(|b| meshes.add(b.mesh.clone()))
         .collect()
 }
@@ -836,19 +816,6 @@ fn collect_textures(node: &ChunkNode<'_>, out: &mut Vec<NamedTexture>) {
     }
     for child in &node.children {
         collect_textures(child, out);
-    }
-}
-
-fn collect_d3m(node: &ChunkNode<'_>, out: &mut Vec<D3m>) {
-    if ChunkKind::from_u8(node.chunk.kind) == Some(ChunkKind::D3m) {
-        if let Ok(d) = D3m::parse(node.chunk.name, node.chunk.data) {
-            if d.num_triangles > 2 {
-                out.push(d);
-            }
-        }
-    }
-    for child in &node.children {
-        collect_d3m(child, out);
     }
 }
 
@@ -953,7 +920,6 @@ pub fn load_mount_race(root: &DatRoot, race: u8) -> Result<LoadedActor, String> 
     Ok(LoadedActor {
         skeleton: Arc::new(skeleton),
         skel_meshes,
-        effect_meshes: Vec::new(),
         textures,
         animations,
         battle_clips,
@@ -1420,7 +1386,6 @@ pub fn load_pc_with_sub_model(
         skeleton: Arc::new(skeleton),
         skel_meshes,
 
-        effect_meshes: Vec::new(),
         textures,
         animations,
         battle_clips,
@@ -1607,14 +1572,6 @@ fn skel_joint_bounds(buffer: &MeshBuffer, joint_count: usize) -> Arc<[JointLocal
     accum.finish()
 }
 
-fn d3m_joint_bounds(d3m: &D3m) -> Arc<[JointLocalAabb]> {
-    let mut accum = JointBoundsAccum::default();
-    for v in &d3m.vertices {
-        accum.add(0, Vec3::from(v.pos));
-    }
-    accum.finish()
-}
-
 fn entity_aabb_from_joints(
     joints: &FfxiJointMatrices,
     joint_aabbs: &[JointLocalAabb],
@@ -1685,52 +1642,6 @@ fn build_mesh(buffer: &MeshBuffer, joint_count: usize) -> Mesh {
     };
 
     let mut mesh = Mesh::new(topology, RenderAssetUsages::default());
-    mesh.insert_attribute(ATTR_POSITION0, position0);
-    mesh.insert_attribute(ATTR_POSITION1, position1);
-    mesh.insert_attribute(ATTR_NORMAL0, normal0);
-    mesh.insert_attribute(ATTR_NORMAL1, normal1);
-    mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
-    mesh.insert_attribute(ATTR_JOINT_WEIGHT, weight);
-    mesh.insert_attribute(ATTR_JOINT0, VertexAttributeValues::Uint32(joint0));
-    mesh.insert_attribute(ATTR_JOINT1, VertexAttributeValues::Uint32(joint1));
-    mesh.insert_attribute(ATTR_COLOR, color);
-    mesh.insert_indices(Indices::U32((0..n as u32).collect()));
-    mesh
-}
-
-fn build_d3m_mesh(d3m: &D3m) -> Mesh {
-    let n = d3m.vertices.len();
-    let mut position0 = Vec::with_capacity(n);
-    let mut position1 = Vec::with_capacity(n);
-    let mut normal0 = Vec::with_capacity(n);
-    let mut normal1 = Vec::with_capacity(n);
-    let mut uvs = Vec::with_capacity(n);
-    let mut weight = Vec::with_capacity(n);
-    let mut joint0 = Vec::with_capacity(n);
-    let mut joint1 = Vec::with_capacity(n);
-    let mut color = Vec::with_capacity(n);
-
-    for v in &d3m.vertices {
-        position0.push(v.pos);
-        position1.push([0.0, 0.0, 0.0]);
-        normal0.push(v.normal);
-        normal1.push([0.0, 0.0, 0.0]);
-        uvs.push(v.uv);
-        weight.push(1.0);
-        joint0.push(0u32);
-        joint1.push(0u32);
-        color.push([
-            v.color[0].clamp(0.0, 1.0),
-            v.color[1].clamp(0.0, 1.0),
-            v.color[2].clamp(0.0, 1.0),
-            v.color[3].clamp(0.0, 1.0),
-        ]);
-    }
-
-    let mut mesh = Mesh::new(
-        PrimitiveTopology::TriangleList,
-        RenderAssetUsages::default(),
-    );
     mesh.insert_attribute(ATTR_POSITION0, position0);
     mesh.insert_attribute(ATTR_POSITION1, position1);
     mesh.insert_attribute(ATTR_NORMAL0, normal0);
@@ -2894,17 +2805,6 @@ impl LoadedActor {
                 }
             }
         }
-
-        let root = pose.first().copied().unwrap_or(Mat4::IDENTITY);
-        for d3m in &self.effect_meshes {
-            for v in &d3m.vertices {
-                let p = root * Vec4::new(v.pos[0], v.pos[1], v.pos[2], 1.0);
-                let wp = basis * p.truncate();
-                lo = lo.min(wp);
-                hi = hi.max(wp);
-                any = true;
-            }
-        }
         any.then_some((lo, hi))
     }
 }
@@ -3036,7 +2936,6 @@ fn build_actor_children(
     for (built, mesh_handle) in parts
         .skel_built
         .iter()
-        .chain(parts.d3m_built.iter())
         .zip(mesh_handles)
     {
         let untextured = is_blank_texture(&built.texture_name);
@@ -3241,7 +3140,6 @@ fn empty_loaded_actor(skeleton: Skeleton, cib: Option<Cib>) -> LoadedActor {
     LoadedActor {
         skeleton: Arc::new(skeleton),
         skel_meshes: Vec::new(),
-        effect_meshes: Vec::new(),
         textures: Vec::new(),
         animations: Arc::default(),
         battle_clips: Arc::default(),
@@ -8312,7 +8210,6 @@ mod actor_texture_tests {
                 look_at_limits: Vec::new(),
             }),
             skel_meshes: Vec::new(),
-            effect_meshes: Vec::new(),
             textures,
             animations: Arc::new(Vec::new()),
             battle_clips: Arc::new(Vec::new()),
@@ -8459,7 +8356,6 @@ mod actor_texture_tests {
                 light_multiplier: 1.6,
                 joint_aabbs: Vec::new().into(),
             }],
-            d3m_built: Vec::new(),
             bind_joints: FfxiJointMatrices::default(),
             bounds: None,
         };
@@ -8812,7 +8708,6 @@ mod mesh_dedup_tests {
             weapon_handles: Vec::new(),
             skeleton: Arc::new(skeleton),
             skel_meshes: Vec::new(),
-            effect_meshes: Vec::new(),
             textures: Vec::new(),
             animations: Arc::new(Vec::new()),
             battle_clips: Arc::new(Vec::new()),
@@ -8844,7 +8739,6 @@ mod mesh_dedup_tests {
             parts: PreparedParts {
                 texture_names: Vec::new(),
                 skel_built,
-                d3m_built: Vec::new(),
                 bind_joints: FfxiJointMatrices::default(),
                 bounds: None,
             },
@@ -16174,7 +16068,6 @@ mod actor_bounds_tests {
                 light_multiplier: 1.0,
                 joint_aabbs: skel_joint_bounds(&buffer, 3),
             }],
-            d3m_built: Vec::new(),
             bind_joints: FfxiJointMatrices::default(),
             bounds: None,
         };
