@@ -289,3 +289,19 @@ All unrecorded cells are the discovery. Score "different" only after three repea
 - Whether the signed-delay parse (`dwfc.5.8`) landed in `ffxi-dat`. It changes the expected Kuluu column in section 3.
 - The exact door directory FourCC for zones 9, 54 and 79. The static note lists `pne4`, `1pba`, `2pbb`; the effects trigger-map note places `pne4` under `_i9x`. Step 0 of section 3 settles it.
 - The LSB call that spawns a pet from a GM line. No survey has staged a pet; check the server console first.
+
+### Findings (survey-131d-n540, static, no client run)
+
+Pet spawn recipe (LSB `73e01519`, `build/lsb-server`; no `!spawnpet` command exists):
+- `scripts/commands` has only `petgodmode` and `pettp`, which need a pet already. The route is `!exec` (permission 4) with the Lua binding `player:spawnPet(petId)` (`CLuaBaseEntity::spawnPet`, ids in `scripts/enum/pet_id.lua`).
+- Line, 53 bytes: `!exec player:spawnPet(xi.petId.CARBUNCLE)`. Other ids: `FUNGUAR_FAMILIAR` (32), `SHEEP_FAMILIAR` (21), `HARE_FAMILIAR` (22), `WYVERN` (48), `AUTOMATON` (69, frame-dependent).
+- Remove with `!exec player:despawnPet()`. The spawn is refused with a warning if the character already has a pet.
+- Job gates in `petutils::LoadPet`: only WYVERN needs main job DRG (silent return otherwise). Avatars and spirits need SMN main or sub, else the pet is created at level 1. Jug pets (familiars) have no BST check in the C++ spawn; the level comes from `pet_list` min/max, and a zone level restriction below the pet's `minLevel` blocks it when `map.DESPAWN_JUGPETS_BELOW_MINIMUM_LEVEL` is set.
+- Cheapest staging: `!changejob SMN 10` (or `!setplayerlevel`) then the CARBUNCLE line. For a job-free pet use FUNGUAR_FAMILIAR on any job. The character needs GM permission 4 for `!exec`; not verified for the trial characters.
+- Not run on the server: the line is read from source only.
+
+Door directory FourCCs from `zone-scheduler-stages` (`FFXI_DAT_PATH=build/game-installs/30261102_0`, runs without clients):
+- Zone 9: `/d_ga/door/_i9x/pne4/pkid` (ROM3/0/8.DAT, 10 stages, ops 1,2x6,63,63,0). Directory FourCC `pne4` under `_i9x`; routine `pkid`.
+- Zone 54: `/d_pa/effe/1pba/llll` (ROM4/0/7.DAT, 8 stages, op 0x3F delay 200 dur -820 and op 0x03 delay -1020 are the negative-delay stages). The directory is `1pba` under `effe`, not under a `door` node. Event keys in the zone event file are `2pb2`, `2pbk`, `2pb1`, `1pb2`.
+- Zone 79: `/f_go/effe/pba2/2pbb/s004` (ROM4/0/32.DAT, 9 stages, last Particle `r8c1` has delay -1819). Directory `2pbb` under `pba2`. Event keys `2pc2`, `2pck`, `2pc1`, `2pb2`, `2pbk`, `2pb1`, `1pd2`, `1pb2`.
+- Result: the static note holds. `pne4`, `1pba`, `2pbb` are the DoorId candidates; only zone 9 sits under a `door` node (`_i9x`). Zones 54 and 79 are `effe` nodes, so step 0 of section 3 must use the event-file key to map the actor to the directory.
