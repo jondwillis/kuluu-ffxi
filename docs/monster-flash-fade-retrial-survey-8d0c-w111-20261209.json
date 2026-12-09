@@ -1,0 +1,19 @@
+{
+ "beads": ["kuluu-next-w7r7.32", "kuluu-next-w7r7.12", "kuluu-next-w7r7.18", "kuluu-next-w7r7.66", "kuluu-next-w7r7.67"],
+ "actor": "survey-8d0c-w111",
+ "recorded": "2026-12-09",
+ "label": "synthetic provider (local slot 1, seeded from trial; not LSB-produced behaviour)",
+ "identity": {
+  "kuluu": "build/survey-8d0c-w111/kuluu-bin sha256 b19e5227, a copy of build/survey-8d0c-w103/target/debug/kuluu (built 2026-12-08 22:29, includes 35c0a5ec). The requested main build was started but stopped: cold build under load 25-45 did not finish. Later commits on main touch event state, fonts, camera aspect and nameplate billboard only. --menu-profile baseline, minimal-ui, keyboard Compact2, key-drive 59611.",
+  "reference": "no reference client launched. Stored halves reused from the 67d9 p134/p138-p146/p153 observations named in each row (same pin, baseline game 30261102_0), which show the normal body with a magenta or blue hit burst and corpse removal in 1 to 3 s.",
+  "account": "local slot 1 account xssv5nat1114, character Surveyfivn (leased pair sv5)"
+ },
+ "method": "Per model: UPDATE mob_pools modelid for pool 990270, !synmob off, !zone 270 (same-zone reload picks up the new model), !synmob, mob set unkillable and NO_MOVE by GM exec, /target Synmob, /attack <t>, then capture_keydrive --burst 3 s. Corpse models then setUnkillable(false), setHP(0), 15 fps burst 8 to 9 s. Mob stands 4 yalms east of the player. frame_scan white count plus montage sheets by eye (build/survey-8d0c-w111, git-ignored). Host load 25-45: achieved 6 to 28 fps, below the 30 fps target; each 2 s melee span still holds 12 to 56 frames.",
+ "finding": "No model shows a white or grey hit silhouette on the baseline profile (frame_scan white 0 on every model except the naturally pale bomb 283 and siren 2611, checked by eye). 26 world-render rows matched. 9 rows keep only the lingering Synmob nameplate and moved to kuluu-next-w7r7.18. Four corpse models still show the body 4 to 11+ s after death with no brown dissolve against 1 to 3 s in the reference: new kuluu-next-w7r7.67 owns earth_elemental 11, medusa 1865, rocks 2782, alexander 27 and the corpse parts of 2704, 2780, 2777. 2395 stays under kuluu-next-w7r7.66.",
+ "matched_models": [413, 1796, 2540, 2551, 2922, 2556, 2557, 64, 200, 2506, 2611, 2541, 2561, 2037, 2077, 627, 2823, 2105, 2111, 2946, 1840, 2070, 2751, 1735, 3630, 1350],
+ "repointed_to_w7r7.18": [1299, 3184, 283, 2552, 1834, 1581, 1820, 1839, 2065],
+ "corpse_different_w7r7.67": {"11": "heap gone about 4.4 s after the burst start (reference about 1 s)", "1865": "body and staff drawn to the end of 11.5 s", "2782": "boulder pile drawn through 11 s", "27": "body drawn through 11 s; blue shaft at about 4 s", "2704": "hit part matched; corpse not run", "2780": "hit part matched; corpse not run", "2777": "hit part matched; corpse not run"},
+ "not_scored": {"2507": "body behind the player", "2103": "body behind the player, dark", "2804": "small body behind the player", "2806": "needs zone 254", "2395": "iron_giant, w7r7.66"},
+ "rows_left": "2507, 2103, 2804 (placement), 2806 (zone 254), 2395 (w7r7.66). Hydra 1796 matched on texture and no silhouette; its idle lighting differs from the reference scene because the stand-in zone differs.",
+ "fixture_notes": "GM line limit 115 bytes. GM setPos on a mob despawns it; use player !pos. Restore: local slot released with lock release."
+}
