@@ -379,5 +379,6 @@
  },
  "kuluu_side": "No live Kuluu sample this pass; wire_order is a stable sort, so for placements C, D, E, G it would send tea/skin in grid order, which differs from the reference output above (see stable_sort_by_id_order).",
  "cleanup": "Reference exited on its own while the menus were being closed, so pair_drive /shutdown met a closed port (log: addons unloaded, GameStart returned 00000000, exit code -14); launcher PID gone, no accounts_sessions row for charid 27. The first reference run exited the same way after /shutdown (PID 15553 gone).",
- "scorecard": "Row 'Synthesis request c2s 0x096 orders materials of equal item id (separate bag stacks) as the reference does' stays different / needs-fix; reason updated with the rule."
+ "scorecard": "Row 'Synthesis request c2s 0x096 orders materials of equal item id (separate bag stacks) as the reference does' stays different / needs-fix; reason updated with the rule.",
+ "resolution_2026_12_08": "survey-8d0c-w87 static re-read of f_100e4240 (funcs_014.c): selection sort, for i from count-1 down to 1 move the lowest-index strictly-greater ItemNo max to i. It reproduces all 7 samples, as the comb sort does; the samples cannot separate them. Implement the selection rule. Separating placement: grid 42,45,46,47,48,43,44 gives 42,43,44,47,46,45,48 (selection) vs 42,44,43,47,45,46,48 (comb). The 'candidate' field below is superseded."
 }
