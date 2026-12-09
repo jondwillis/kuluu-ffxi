@@ -242,23 +242,30 @@ class EventReadbackTest(unittest.TestCase):
     @staticmethod
     def kuluu_query(entities=(), wind=None, actors=()):
         replies = {"entities": {"status": "ok", "entities": list(entities)},
-                   "event_state": {"status": "ok", "wind": wind or {"active": False, "base": None, "width": None},
+                   "event_state": {"status": "ok",
+                                   "wind": wind or {"active": False, "base": 4, "width": 10, "saved": None},
                                    "actors": list(actors)}}
         return lambda name, **kw: replies[name]
 
-    def test_kuluu_reads_not_modelled(self):
+    def test_kuluu_reads_the_rest_wind_and_not_modelled_weather(self):
         env = ps.kuluu_env(self.kuluu_query())
         wind, weather = env["wind"], env["weather"]
-        self.assertEqual((wind["a"], wind["b"]), ("not_modelled", "not_modelled"))
-        self.assertIs(wind["saved"]["active"], False)
+        self.assertEqual((wind["a"], wind["b"]), (4, 10))
+        self.assertEqual(wind["saved"], {"active": False, "a": "not_modelled", "b": "not_modelled"})
         self.assertEqual((weather["tag"], weather["weather"], weather["objects"]), ("not_modelled",) * 3)
         self.assertEqual(set(weather["server"].values()), {"not_exposed"})
 
     def test_kuluu_wind_reads_the_event_override(self):
-        wind = ps.kuluu_wind(self.kuluu_query(wind={"active": True, "base": 0, "width": 1}))
+        override = {"active": True, "base": 0, "width": 1, "saved": {"base": 4, "width": 10}}
+        wind = ps.kuluu_wind(self.kuluu_query(wind=override))
         self.assertEqual((wind["a"], wind["b"]), (0, 1))
         self.assertEqual((wind["a_f"], wind["b_f"]), (0.0, 1.401298464324817e-45))
-        self.assertEqual(wind["saved"], {"active": True, "a": "not_modelled", "b": "not_modelled"})
+        self.assertEqual(wind["saved"], {"active": True, "a": 4, "b": 10})
+
+    def test_kuluu_wind_from_an_older_build_reads_not_modelled_at_rest(self):
+        wind = ps.kuluu_wind(self.kuluu_query(wind={"active": False, "base": None, "width": None}))
+        self.assertEqual((wind["a"], wind["b"]), ("not_modelled", "not_modelled"))
+        self.assertIs(wind["saved"]["active"], False)
 
     def test_kuluu_actors_read_the_modelled_flag_bits(self):
         entities = [{"id": 0x1000000 + 0x1A5}, {"id": 0x20}, {"id": 644}]
@@ -282,7 +289,7 @@ class EventReadbackTest(unittest.TestCase):
         self.assertEqual(pd.lookup(ref, path), 0x200000)
         self.assertEqual(pd.lookup(kul, path), 0x200000)
         env = {"env": ps.kuluu_env(self.kuluu_query())}
-        self.assertEqual(pd.lookup(env, "env.wind.a"), "not_modelled")
+        self.assertEqual(pd.lookup(env, "env.wind.a"), 4)
         self.assertEqual(pd.lookup(env, "env.weather.server.weather"), "not_exposed")
         self.assertEqual(pd.lookup({"actors": [{"index": 4, "words": {"0x12c": 8}}]}, "actors[index=4].words.0x12c"), 8)
 

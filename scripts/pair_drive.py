@@ -47,7 +47,7 @@ Scene paths (read on both sides through scripts/pair_state.py, only when a path 
   sun_screen.x|y|u|v|on_screen   both sides; Kuluu physical px (harness query), reference viewport px (reference_readback.py, unchecked live)
   clock_hold.active|override_ticks|hour|minute   both sides; the event clock hold (reference_readback.py clock: sync flag and scene clock; env_override_ticks reference only), Kuluu also origin
   sun_screen.sun_altitude|box_px   Kuluu only (the sun glare box: scripts/sun_glare_box.py reads both sides)
-  env.wind.a|b|saved.active   reference: scene wind pair, raw u32 (reference_readback.py, unchecked live); Kuluu: the 0x97 override during an event (saved.a/b not_modelled), else not_modelled
+  env.wind.a|b|saved.active   reference: scene wind pair, raw u32 (reference_readback.py, unchecked live); Kuluu: the 0x97 override during an event (saved.a/b the rest pair), else the rest pair 4/10
   env.weather.tag|weather|weight|objects[0].remaining|server.weather   reference: environment weather list and 0x057 globals; Kuluu: not_modelled, server not_exposed
   actors[index=N].flags|event_bit|floor_snap_hold|words.0x12c   reference: flag words of loaded actor slot N; Kuluu: not_modelled (same readback, unchecked live)
   event_actors[index=N].name_colour|field_20c|link_index|motion_tag   reference: event 0xAE sub-effect fields (reference_readback.py --event-ae, unchecked live); Kuluu: not_modelled

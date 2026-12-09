@@ -1441,7 +1441,7 @@ pub struct SceneSnapshot {
     pub event_actor_scales: Vec<EventActorScale>,
 
     /// The scene wind pair a running event set (opcode 0x97). `None` outside
-    /// an event: the zone wind applies again once the event ends.
+    /// an event: [`EventWind::REST`] applies again once the event ends.
     #[serde(default)]
     pub event_wind: Option<EventWind>,
 
@@ -1933,6 +1933,24 @@ impl SceneSnapshot {
 }
 
 impl SceneSnapshot {
+    /// The scene wind pair in force: the running event's override, else
+    /// [`EventWind::REST`].
+    pub fn scene_wind(&self) -> EventWind {
+        self.event_wind.unwrap_or(EventWind::REST)
+    }
+
+    /// The event flag bits of actor `id`. An actor no event touched has none set.
+    pub fn event_actor_flags_of(&self, id: u32) -> EventActorFlags {
+        self.event_actor_flags
+            .iter()
+            .find(|flags| flags.id == id)
+            .copied()
+            .unwrap_or(EventActorFlags {
+                id,
+                ..EventActorFlags::default()
+            })
+    }
+
     /// The mount `entity` is riding. Self is in `entities` but never receives the
     /// CHAR_PC stream that fills `Entity::mount`, so its mount arrives separately
     /// and has to be folded back in here — every consumer wants the same answer
@@ -2002,10 +2020,17 @@ pub struct EventActorScale {
 }
 
 /// The scene wind pair an event sets with opcode 0x97, as the raw work operands.
+/// The pair is the base and the random width of the gust strength.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EventWind {
     pub base: i32,
     pub width: i32,
+}
+
+impl EventWind {
+    /// The pair outside events. The reference client sets it once at startup and
+    /// no zone data changes it, so every zone starts and ends an event with it.
+    pub const REST: Self = Self { base: 4, width: 10 };
 }
 
 /// One per-actor event flag bit that the actor flag opcodes write.
@@ -2117,12 +2142,12 @@ impl EventActorFlags {
     }
 
     /// The height a placement opcode leaves the actor at: the height it set
-    /// while the floor-snap hold is on, else the collision floor.
-    pub fn placed_height(&self, set_height: f32, floor_height: f32) -> f32 {
-        if self.floor_snap_hold {
-            set_height
-        } else {
-            floor_height
+    /// while the floor-snap hold is on, else the collision floor. A ground
+    /// query that finds no floor also keeps the set height.
+    pub fn placed_height(&self, set_height: f32, floor_height: Option<f32>) -> f32 {
+        match floor_height {
+            Some(floor) if !self.floor_snap_hold => floor,
+            _ => set_height,
         }
     }
 }
@@ -3546,11 +3571,12 @@ mod tests {
     #[test]
     fn floor_snap_hold_keeps_the_placed_height() {
         let mut flags = EventActorFlags::default();
-        assert_eq!(flags.placed_height(12.0, 3.0), 3.0);
+        assert_eq!(flags.placed_height(12.0, Some(3.0)), 3.0);
+        assert_eq!(flags.placed_height(12.0, None), 12.0, "no floor keeps it");
         flags.assign(EventActorFlag::FloorSnapHold, true);
-        assert_eq!(flags.placed_height(12.0, 3.0), 12.0);
+        assert_eq!(flags.placed_height(12.0, Some(3.0)), 12.0);
         flags.assign(EventActorFlag::FloorSnapHold, false);
-        assert_eq!(flags.placed_height(12.0, 3.0), 3.0);
+        assert_eq!(flags.placed_height(12.0, Some(3.0)), 3.0);
         flags.assign(EventActorFlag::ExtraA, true);
         assert!(flags.extra_a && !flags.extra_b && !flags.floor_snap_hold);
     }
@@ -3594,6 +3620,34 @@ mod tests {
         assert_eq!(flags.word_12c(), 0x28_0000);
         flags.assign(EventActorFlag::ModelMode, false);
         assert_eq!(flags.word_12c(), 0x20_0000);
+    }
+
+    /// An actor without an entry reads every bit clear.
+    #[test]
+    fn event_actor_flags_of_defaults_to_clear() {
+        let snapshot = SceneSnapshot {
+            event_actor_flags: vec![EventActorFlags {
+                id: 7,
+                floor_snap_hold: true,
+                ..EventActorFlags::default()
+            }],
+            ..SceneSnapshot::default()
+        };
+        assert!(snapshot.event_actor_flags_of(7).floor_snap_hold);
+        let other = snapshot.event_actor_flags_of(8);
+        assert_eq!(other.id, 8);
+        assert!(!other.floor_snap_hold);
+    }
+
+    /// The rest pair applies outside events and returns when the override ends.
+    #[test]
+    fn scene_wind_is_the_override_else_the_rest_pair() {
+        let mut snapshot = SceneSnapshot::default();
+        assert_eq!(snapshot.scene_wind(), EventWind { base: 4, width: 10 });
+        snapshot.event_wind = Some(EventWind { base: 0, width: 1 });
+        assert_eq!(snapshot.scene_wind(), EventWind { base: 0, width: 1 });
+        snapshot.event_wind = None;
+        assert_eq!(snapshot.scene_wind(), EventWind::REST);
     }
 
     #[test]
