@@ -3913,6 +3913,7 @@ fn snapshot_actor_flag(flag: ffxi_event::EventActorFlag) -> kuluu_snapshot::Even
         Vm::ExtraB => Snap::ExtraB,
         Vm::Op2f => Snap::Op2f,
         Vm::Op61 => Snap::Op61,
+        Vm::Op7c => Snap::Op7c,
         Vm::ModelRebuild => Snap::ModelRebuild,
         Vm::Op86 => Snap::Op86,
         Vm::OpA4 => Snap::OpA4,

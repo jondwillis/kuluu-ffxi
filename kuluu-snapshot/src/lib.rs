@@ -211,7 +211,9 @@ pub use self_chat::*;
 // v121: DialogState.choice_colors - the coloured runs of each choice row.
 // v122: EventActorFlags drops op_84 and replaces op_61 with op_61_cleared (+0x128 bit 0x1 reads
 // set at spawn); EventActorFlag::Op84 becomes ModelRebuild, a request with no lasting state.
-pub const PROTOCOL_VERSION: u32 = 122;
+// v123: EventActorFlags.op_7c_cleared and EventActorFlag::Op7c (+0x128 bit 0x20000 reads set at
+// spawn); end_event also clears the 0x86, 0xA4 and 0xA5 bits.
+pub const PROTOCOL_VERSION: u32 = 123;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2075,6 +2077,9 @@ pub enum EventActorFlag {
     /// 0x61 writes +0x128 bit 0x1, which actor init sets and event end sets
     /// again.
     Op61,
+    /// 0x7C writes +0x128 bit 0x20000, which actor init sets and event end
+    /// sets again.
+    Op7c,
     /// 0x84 asks for the actor's model to be rebuilt. The reference holds the
     /// request in +0x12C bit 0x1 until the actor's next frame update rebuilds
     /// the model and clears it, so no state stays. Its `set` value is not read.
@@ -2119,6 +2124,10 @@ pub struct EventActorFlags {
     /// reference actor init sets that bit, so it reads 1 while this is false.
     #[serde(default)]
     pub op_61_cleared: bool,
+    /// 0x7C with a zero sub byte cleared reference +0x128 bit 0x20000. The
+    /// reference actor init sets that bit, so it reads 1 while this is false.
+    #[serde(default)]
+    pub op_7c_cleared: bool,
     pub op_86: bool,
     pub op_a4: bool,
     pub op_a5: bool,
@@ -2183,10 +2192,10 @@ impl EventActorFlags {
     }
 
     /// The bits this state owns in the reference actor word at +0x128. An
-    /// actor no event touched reads bit 0x1 set, as reference actor init
-    /// leaves it.
+    /// actor no event touched reads bits 0x1 and 0x20000 set, as reference
+    /// actor init leaves them.
     pub fn word_128(&self) -> u32 {
-        u32::from(!self.op_61_cleared)
+        u32::from(!self.op_61_cleared) | u32::from(!self.op_7c_cleared) << 17
     }
 
     /// The bits this state owns in the reference actor word at +0x12C.
@@ -2215,6 +2224,7 @@ impl EventActorFlags {
             EventActorFlag::ExtraB => self.extra_b = set,
             EventActorFlag::Op2f => self.op_2f = set,
             EventActorFlag::Op61 => self.op_61_cleared = !set,
+            EventActorFlag::Op7c => self.op_7c_cleared = !set,
             // Kuluu holds no model-rebuild request: the drawn model is not
             // destroyed and built again, so bit 0x1 is never seen.
             EventActorFlag::ModelRebuild => {}
@@ -2254,11 +2264,22 @@ impl EventActorFlags {
     /// shows, while 0x94's bit 0x20000 stays. The routine that clears it also
     /// clears +0x120 bits 0x200000 (0x33 hold) and 0x80000 (0x2F), so those
     /// go with it. No paired reading yet confirms those two. The same routine
-    /// releases the talk state as 0x7B does. The event-end pass that resets
-    /// the blink byte also sets +0x128 bit 0x1 again, undoing 0x61.
+    /// releases the talk state as 0x7B does.
+    ///
+    /// The event-end pass that resets the blink byte also sets +0x128 bits
+    /// 0x1 and 0x20000 again, undoing 0x61 and 0x7C, and clears +0x12C bits
+    /// 0x8 (0x86), 0x800 (0xA5) and 0x4000000 (0xA4). That comes from a static
+    /// reading (docs/event-vm-0x7c-and-event-end-pass-spec-impl-131d-i16-20261209.json).
+    /// Paired readings confirm the 0x7C restore (zone 50 event 3036) and the
+    /// 0x86 clear (zone 245 event 10013); the 0xA4 and 0xA5 clears are not
+    /// paired yet. The pass leaves 0xC0's bit 0x1000 in place.
     pub fn end_event(&mut self) {
         self.release_talk();
         self.op_61_cleared = false;
+        self.op_7c_cleared = false;
+        self.op_86 = false;
+        self.op_a4 = false;
+        self.op_a5 = false;
         self.blink_held = false;
         self.extra_a = false;
         self.floor_snap_hold = false;
@@ -3731,6 +3752,7 @@ mod tests {
         let cases = [
             (EventActorFlag::Op2f, 120, 0x8_0000),
             (EventActorFlag::Op61, 128, 0x1),
+            (EventActorFlag::Op7c, 128, 0x2_0000),
             (EventActorFlag::Op86, 12, 0x8),
             (EventActorFlag::OpA4, 12, 0x400_0000),
             (EventActorFlag::OpA5, 12, 0x800),
@@ -3741,7 +3763,7 @@ mod tests {
         ];
         let words = |f: &EventActorFlags| [f.word_120(), f.word_128(), f.word_12c()];
         let rest = words(&EventActorFlags::default());
-        assert_eq!(rest, [0, 1, 0], "actor init sets +0x128 bit 0x1");
+        assert_eq!(rest, [0, 0x2_0001, 0], "actor init sets +0x128 0x20001");
         for (flag, word, bit) in cases {
             let slot = match word {
                 120 => 0,
@@ -3759,14 +3781,17 @@ mod tests {
         }
     }
 
-    /// 0x61 sub 0 clears +0x128 bit 0x1 and event end sets it again.
+    /// 0x61 and 0x7C sub 0 clear +0x128 bits 0x1 and 0x20000; event end sets
+    /// both again (zone 50 event 3036 reads 0xa0000001 during, 0xa0020001 after).
     #[test]
-    fn event_end_sets_the_0x61_bit_again() {
+    fn event_end_sets_the_0x61_and_0x7c_bits_again() {
         let mut flags = EventActorFlags::default();
+        flags.assign(EventActorFlag::Op7c, false);
+        assert_eq!(flags.word_128(), 0x1);
         flags.assign(EventActorFlag::Op61, false);
         assert_eq!(flags.word_128(), 0);
         flags.end_event();
-        assert_eq!(flags.word_128(), 1);
+        assert_eq!(flags.word_128(), 0x2_0001);
         assert_eq!(flags, EventActorFlags::default());
     }
 
@@ -3820,21 +3845,26 @@ mod tests {
         assert_eq!(snapshot.scene_wind(), EventWind::REST);
     }
 
-    /// Event end turns +0x12C 0x30000 into 0x20000 (zone 87 event 164) and
-    /// clears the 0x33 hold and the 0x2F bit at +0x120.
+    /// Event end turns +0x12C 0x30000 into 0x20000 (zone 87 event 164),
+    /// clears the 0x33 hold and the 0x2F bit at +0x120, and clears the 0x86
+    /// bit (zone 245 event 10013: 0x20300108 to 0x20300000) with the 0xA4 and
+    /// 0xA5 bits. 0x94's bit 0x20000 and 0xC0's bit 0x1000 stay.
     #[test]
-    fn event_end_clears_the_name_hide_hold_and_0x2f_bits() {
+    fn event_end_clears_the_event_pass_bits() {
         let mut flags = EventActorFlags::default();
         for flag in [
             EventActorFlag::ExtraA,
             EventActorFlag::ExtraB,
             EventActorFlag::FloorSnapHold,
             EventActorFlag::Op2f,
+            EventActorFlag::Op86,
+            EventActorFlag::OpA4,
+            EventActorFlag::OpA5,
             EventActorFlag::OpC0,
         ] {
             flags.assign(flag, true);
         }
-        assert_eq!(flags.word_12c(), 0x3_1000);
+        assert_eq!(flags.word_12c(), 0x403_1808);
         flags.end_event();
         assert_eq!(flags.word_12c(), 0x2_1000);
         assert_eq!(flags.word_120(), 0);
@@ -4388,7 +4418,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 122;
+        const VERSION: u32 = 123;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

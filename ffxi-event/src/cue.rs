@@ -340,6 +340,11 @@ pub enum EventActorFlag {
     /// sets that bit and event end sets it again. Its visible effect is not
     /// established.
     Op61,
+    /// 0x7C: writes +0x128 bit 0x20000 from the sub byte. Reference actor init
+    /// sets that bit and event end sets it again. While it is set, a per-frame
+    /// countdown on the actor runs a model routine; a clear stops the
+    /// countdown and resets it. Its visible effect is not established.
+    Op7c,
     /// 0x84: asks for the event actor's model to be rebuilt. The reference
     /// holds the request in +0x12C bit 0x1 until the actor's next frame update
     /// destroys and builds the model again, then clears the bit.

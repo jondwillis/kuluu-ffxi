@@ -91,7 +91,7 @@ mod tests {
         assert_eq!(rest["wind"]["base"], 4);
         assert_eq!(rest["wind"]["width"], 10);
         assert!(rest["wind"]["saved"].is_null());
-        assert_eq!(rest["rest_words"]["0x128"], 1);
+        assert_eq!(rest["rest_words"]["0x128"], 0x2_0001);
         assert_eq!(rest["rest_words"]["0x12c"], 0);
         snapshot.event_wind = Some(EventWind { base: 0, width: 1 });
         snapshot.event_actor_flags = vec![EventActorFlags {
@@ -110,7 +110,7 @@ mod tests {
         assert_eq!(reading["actors"][0]["floor_snap_hold"], true);
         assert_eq!(reading["actors"][0]["extra_a"], false);
         assert_eq!(reading["actors"][0]["words"]["0x120"], 0x20_0000);
-        assert_eq!(reading["actors"][0]["words"]["0x128"], 1);
+        assert_eq!(reading["actors"][0]["words"]["0x128"], 0x2_0001);
         assert_eq!(reading["actors"][0]["words"]["0x12c"], 0x800);
         assert_eq!(reading["actors"][0]["words"]["0x148"], 0);
         assert!(reading["actors"][0]["model_variant"].is_null());
