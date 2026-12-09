@@ -819,6 +819,44 @@
    "evidence": "synthetic provider (not LSB-produced behaviour), local slot 3 MacBookPro; reference 4cb22de1 baseline game 30261102_0; Kuluu binary 27c2a69e (no client change since c992629c3); overlay at 6a3d3ac6f; 2026-12-08 survey-131d-w336; docs/lock-bundle-j5tt-paired-observations-survey-131d-w336-20261208.json",
    "identity": "november",
    "reason": "Reference tap: Esc sends no c2s 0x05B (0 records), query stays on No; Enter then sends EndPara 1. Kuluu: query stays after Esc and Enter answers No (cancelled line). Kuluu bytes untapped; golden michaela-trophy-esc-query-ignored-w336."
+  },
+  {
+   "family": "activities",
+   "identity": "november",
+   "evidence": "docs/monster-rearing-survey-8d0c-w96-20261208.json; synthetic provider (not LSB-produced behaviour), local slot 0 Mac mini; reference 4cb22de1 baseline game 30261102_0; Kuluu build/survey-8d0c-w96/kuluu (main 368491b0) baseline profile; 2026-12-08 survey-8d0c-w96; frames build/survey-8d0c-w96/frames",
+   "scenario": "Monster rearing: Breeding Monster (17924233) See how the critter's doing lines for stage, mood, contentment and growth stars, event 1076 presets 1, 2 and 60 (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.9.1",
+   "reason_class": "needs-fix",
+   "reason": "Lines, menu rows and stars match on 3 presets. The reference draws U+30FB in the growth line as a middle dot; Kuluu draws an empty box."
+  },
+  {
+   "family": "activities",
+   "identity": "november",
+   "evidence": "docs/monster-rearing-survey-8d0c-w96-20261208.json; synthetic provider (not LSB-produced behaviour), local slot 0 Mac mini; reference 4cb22de1 baseline game 30261102_0; Kuluu build/survey-8d0c-w96/kuluu (main 368491b0) baseline profile; 2026-12-08 survey-8d0c-w96; frames build/survey-8d0c-w96/frames",
+   "scenario": "Monster rearing: Breeding Monster darkened-heart branch (p1 flag bit 24): Green Thumb Moogle close-up, two lines, Whatever will you do!? query (synthetic provider)",
+   "status": "matched",
+   "bead": null,
+   "reason": "Same two lines, Moogle close-up with the dark creature and ring, and the three-row query in both clients."
+  },
+  {
+   "family": "activities",
+   "identity": "november",
+   "evidence": "docs/monster-rearing-survey-8d0c-w96-20261208.json; synthetic provider (not LSB-produced behaviour), local slot 0 Mac mini; reference 4cb22de1 baseline game 30261102_0; Kuluu build/survey-8d0c-w96/kuluu (main 368491b0) baseline profile; 2026-12-08 survey-8d0c-w96; frames build/survey-8d0c-w96/frames",
+   "scenario": "Monster rearing: Breeding Monster model in the pen follows setModelId 340 and 341 (synthetic provider)",
+   "status": "matched",
+   "bead": null,
+   "reason": "Kuluu entity look 340 then 341 then 340 within 5 s of each server change; the reference draws the sheep and the 341 creature. Reference control readback of NPC look is zero, so frames are the witness."
+  },
+  {
+   "family": "activities",
+   "identity": "november",
+   "evidence": "docs/monster-rearing-survey-8d0c-w96-20261208.json; synthetic provider (not LSB-produced behaviour), local slot 0 Mac mini; reference 4cb22de1 baseline game 30261102_0; Kuluu build/survey-8d0c-w96/kuluu (main 368491b0) baseline profile; 2026-12-08 survey-8d0c-w96; frames build/survey-8d0c-w96/frames",
+   "scenario": "Monster rearing: Talk on the Breeding Monster holds the event about 33 s in the reference before the menu (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.18.61",
+   "reason_class": "needs-fix",
+   "reason": "Reference status 4 for about 33 s before the first menu (32 s and 33 s). Kuluu showed the menu within the first 7 s poll on two presets. Coarse timing; binary predates the cadence commit 32b97ca9. Re-trial after that bead."
   }
  ]
 }

@@ -55,6 +55,9 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fishing_fixture  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 PROVIDER = ROOT / 'scripts/synthetic-provider'
 REGISTRY = PROVIDER / 'registry.json'
@@ -806,10 +809,11 @@ def cmd_status(args):
 # `build-image` makes. Stage with XI_SURVEY_SHIM_IMAGE=<tag> to run it. Without that image
 # `shim enable` refuses, and the stock LSB answers every request.
 SHIM_CONFIGS = {'region-info': 'region-info.cfg', 'lobby-error': 'lobby-error.cfg', 'fish-fight': 'fish-fight.cfg',
-                'zone-map': 'zone-map.cfg'}
+                'zone-map': 'zone-map.cfg', 'fish-result': 'fish-result.cfg'}
 LSB_REVISION = '73e015192696e3208d0e3af46215db8fc79fb49c'
 LSB_PATCHES = ['lsb/data_session_lobby_error.patch']
-LSB_MODULES = ['lsb/synthetic_region_info.cpp', 'lsb/synthetic_fish_fight.cpp', 'lsb/synthetic_zone_map.cpp']
+LSB_MODULES = ['lsb/synthetic_region_info.cpp', 'lsb/synthetic_fish_fight.cpp', 'lsb/synthetic_zone_map.cpp',
+               'lsb/synthetic_fish_result.cpp']
 
 
 def shim_config_path(kind):
@@ -925,8 +929,11 @@ def build_image(args):
             shutil.copy2(PROVIDER / module, target)
             with (source / 'modules/init.txt').open('a') as init:
                 init.write(f'custom/cpp/{target.name}\n')
+        # The label lets a command check that the staged image holds the module it needs.
+        modules = ','.join(Path(module).name for module in LSB_MODULES)
         run_cmd(['docker', 'build', '--platform', 'linux/amd64', '-f', 'docker/ubuntu.Dockerfile',
-                 '--target', 'service', '-t', tag, '.'], cwd=source, check=True)
+                 '--target', 'service', '--label', f'{SHIM_MODULES_LABEL}={modules}', '-t', tag, '.'],
+                cwd=source, check=True)
     print(f'built {tag}; stage with XI_SURVEY_SHIM_IMAGE={tag}')
 
 
@@ -1614,10 +1621,13 @@ def fishing_saved_path(mobid):
     return STAGE / 'private' / f'fishing-mob-{mobid}.json'
 
 
-def cmd_fishing_stage(args):
-    """Stage or revert a forced fishing monster row on the local slot database, then restart the map."""
-    if not LOCAL and not args.dry_run:
-        sys.exit('fishing-stage runs only on a local slot: use `local N fishing-stage ...`')
+def fishing_mob_row(args):
+    """Stage or revert one fishing_mob row's rarity and area, then restart the map.
+
+    LSB reads the rarity only for NM rows, and area 1 limits the row to one fishing area, so on a plain
+    row such as the stock Land_Crab this target does not make a monster hook more likely. The
+    `monster` target does.
+    """
     mobid = args.mobid
     saved = fishing_saved_path(mobid)
     rarity = areaid = None
@@ -1643,6 +1653,221 @@ def cmd_fishing_stage(args):
     if args.mode == 'revert' and saved.exists():
         saved.unlink()
 
+
+
+FISHING_TARGETS = ('mob-row', 'monster', 'rodbreak', 'prep')
+FISHING_ZONE = 100  # West Ronfaure; its five fishing_mob rows are crabs of level 10 to 40
+FISHING_ROD, FISHING_BROKEN_ROD, FISHING_BAIT = 17391, 485, 17396  # Willow Fishing Rod, its broken rod, Little Worm
+SHIM_MODULES_LABEL = 'kuluu.shim.modules'
+
+
+def fishing_guard(args):
+    """Refuse every write outside a local slot. The shared trial server and the lock server never qualify."""
+    if args.dry_run:
+        return
+    if not (LOCAL and PROJECT.startswith('xi-local')):
+        sys.exit('fishing-stage runs only on a local slot: use `local N fishing-stage ...`')
+
+
+def fishing_save(path, state):
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    write_private(path, json.dumps(state))
+
+
+def fishing_sql(statements, args, note):
+    """Print the statements on a dry run; otherwise run them on the slot database."""
+    if args.dry_run:
+        print(f'-- {note}')
+        print('\n'.join(statements))
+        return
+    if statements:
+        private_sql('\n'.join(statements))
+    print(f'{note}: {len(statements)} statements')
+
+
+def fishing_restart(args, why):
+    if args.dry_run:
+        print(f'docker compose -p {PROJECT} restart map')
+    elif not args.no_restart:
+        compose('restart', 'map')
+        print(f'map restarted ({why}); log the clients in again')
+
+
+def fishing_characters(names):
+    """Look up each character as {'name', 'charid', 'quests' (hex)}. Exit if one is missing or logged in."""
+    found = []
+    for name in names:
+        fishing_fixture.char_name(name)
+        text = private_sql("SELECT c.charid AS charid, HEX(c.quests) AS quests, "
+                           "(s.charid IS NOT NULL) AS online FROM chars c LEFT JOIN accounts_sessions s "
+                           f"ON s.charid = c.charid WHERE c.charname = '{name}';", capture=True).stdout
+        rows = fishing_fixture.parse_rows(text, ('charid', 'quests', 'online'))
+        if not rows:
+            sys.exit(f'no character {name} on this slot')
+        row = rows[0]
+        if row['online'] != '0':
+            sys.exit(f'{name} is logged in; LSB saves quests and items at logout. Log out, then run again')
+        found.append({'name': name, 'charid': int(row['charid']),
+                      'quests': '' if row['quests'] == 'NULL' else row['quests']})
+    return found
+
+
+def fishing_monster(args):
+    """Make every fishing_mob row of a zone a quest NM that the named characters have accepted.
+
+    The rows and the quest blobs go back on revert. LSB loads fishing_mob at map start, so both
+    directions restart the map.
+    """
+    zone = args.zone
+    saved = STAGE / 'private' / f'fishing-monster-zone{zone}.json'
+    log, quest = fishing_fixture.parse_quest(args.quest)
+    if args.mode == 'revert':
+        if args.dry_run and not saved.exists():
+            print(f'-- revert reads {saved}; nothing is saved there')
+            return
+        if not saved.exists():
+            sys.exit(f'nothing to revert: {saved} does not exist')
+        state = json.loads(saved.read_text())
+        if not args.dry_run:
+            fishing_characters([c['name'] for c in state['chars']])  # refuses a logged-in character
+        statements = fishing_fixture.monster_revert_statements(state['rows'])
+        statements += [f"UPDATE chars SET quests=UNHEX('{c['quests']}') WHERE charid={c['charid']};"
+                       for c in state['chars']]
+        fishing_sql(statements, args, f'restore {len(state["rows"])} fishing_mob rows in zone {zone}')
+        fishing_restart(args, 'fishing_mob reloads at start')
+        if not args.dry_run:
+            saved.unlink()
+        return
+    if not args.char and not args.dry_run:
+        sys.exit('--char NAME is required: the quest must be accepted by the fishing character')
+    statements = fishing_fixture.monster_apply_statements(zone, log, quest, args.mob_level)
+    if args.dry_run:
+        statements += [f"UPDATE chars SET quests=<quests with {log}:{quest} current> WHERE charname='{name}';"
+                       for name in args.char]
+        fishing_sql([fishing_fixture.monster_select(zone)] + statements, args, f'stage zone {zone} as quest NMs')
+        fishing_restart(args, 'fishing_mob reloads at start')
+        return
+    if saved.exists():
+        sys.exit(f'{saved} exists: a monster stage is already applied. Revert it first')
+    rows = fishing_fixture.parse_rows(private_sql(fishing_fixture.monster_select(zone), capture=True).stdout,
+                                      fishing_fixture.MONSTER_COLUMNS)
+    if not rows:
+        sys.exit(f'no enabled fishing_mob rows in zone {zone}; nothing staged')
+    chars = fishing_characters(args.char)
+    for char in chars:
+        blob = fishing_fixture.quest_accept(bytes.fromhex(char['quests']), log, quest)
+        statements.append(f"UPDATE chars SET quests=UNHEX('{blob.hex().upper()}') WHERE charid={char['charid']};")
+    fishing_save(saved, {'zone': zone, 'quest': [log, quest], 'rows': rows,
+                         'chars': [{k: c[k] for k in ('name', 'charid', 'quests')} for c in chars]})
+    fishing_sql(statements, args, f'staged {len(rows)} rows in zone {zone} as quest {log}:{quest} NMs')
+    fishing_restart(args, 'fishing_mob reloads at start')
+    print('before each cast, despawn the fished crabs: a caught quest NM engages and stays alive')
+
+
+def shim_image_modules(image):
+    """The module file names that `build-image` recorded in the image label, or an empty set."""
+    shown = run_cmd(['docker', 'image', 'inspect', '-f', '{{json .Config.Labels}}', image],
+                    capture_output=True)
+    if shown.returncode != 0:
+        return set()
+    labels = json.loads(shown.stdout or 'null') or {}
+    return {name for name in labels.get(SHIM_MODULES_LABEL, '').split(',') if name}
+
+
+def fishing_rodbreak(args):
+    """Turn on or off the rod-break shim. It needs the image that build-image made with that module."""
+    path = shim_config_path('fish-result')
+    if args.mode == 'revert':
+        if args.dry_run:
+            print(f'rm -f {path}')
+            return
+        path.unlink(missing_ok=True)
+        print('fish-result shim off: the stock lose, snap and break roll is back')
+        return
+    if args.dry_run:
+        print(f'echo rodbreak > {path}')
+        return
+    manifest = STAGE / 'manifest.json'
+    image = json.loads(manifest.read_text()).get('shim_image') if manifest.exists() else None
+    module = 'synthetic_fish_result.cpp'
+    if not image:
+        sys.exit('the slot runs the stock image. Build one: build-image xi-survey-shim:<tag>, then '
+                 'release the slot and acquire it again with XI_SURVEY_SHIM_IMAGE=<tag>')
+    if module not in shim_image_modules(image):
+        sys.exit(f'{image} has no {module}; build a new tag with build-image and acquire the slot with it')
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text('rodbreak\n')
+    print('fish-result shim on: every won fight ends in a rod break until revert')
+
+
+def fishing_prep(args):
+    """Free inventory slots, fill the equipped bait to 99 and add spare bait and rods; revert undoes it."""
+    if not args.char:
+        sys.exit('--char NAME is required')
+    name = fishing_fixture.char_name(args.char[0])
+    saved = STAGE / 'private' / f'fishing-prep-{name}.json'
+    if args.mode == 'revert':
+        if args.dry_run and not saved.exists():
+            print(f'-- revert reads {saved}; nothing is saved there')
+            return
+        if not saved.exists():
+            sys.exit(f'nothing to revert: {saved} does not exist')
+        state = json.loads(saved.read_text())
+        if not args.dry_run:
+            fishing_characters([name])
+        statements = fishing_fixture.inventory_revert_statements(state['charid'], state, FISHING_BROKEN_ROD)
+        if state.get('rod_slot') is not None:
+            statements.append(f"UPDATE char_inventory SET itemId={state['rod']}, quantity=1 "
+                              f"WHERE charid={state['charid']} AND location=0 AND slot={state['rod_slot']} "
+                              f"AND itemId={FISHING_BROKEN_ROD};")
+        fishing_sql(statements, args, f'restore the inventory of {name}')
+        if not args.dry_run:
+            saved.unlink()
+        return
+    if args.dry_run:
+        print(f'-- prep reads the inventory of {name}, frees {args.free} slots, sets the equipped bait to '
+              f'{fishing_fixture.BAIT_STACK}, adds {args.spare_stacks} x {fishing_fixture.BAIT_STACK} item '
+              f'{args.bait} and {args.spare_rods} x item {args.rod}; it saves {saved} for revert')
+        return
+    if saved.exists():
+        sys.exit(f'{saved} exists: prep is already applied. Revert it first')
+    charid = fishing_characters([name])[0]['charid']
+    text = private_sql(f'SELECT inventory FROM char_storage WHERE charid={charid};', capture=True).stdout
+    sizes = [line for line in text.splitlines() if line.strip().isdigit()]
+    if not sizes:
+        sys.exit(f'no char_storage row for {name}')
+    rows = fishing_fixture.parse_rows(private_sql(
+        'SELECT slot, itemId, quantity, bazaar, HEX(signature) AS sig, HEX(extra) AS extra FROM char_inventory '
+        f'WHERE charid={charid} AND location=0 AND slot>0 ORDER BY slot;', capture=True).stdout,
+        fishing_fixture.INVENTORY_COLUMNS)
+    equip = fishing_fixture.parse_rows(private_sql(
+        f'SELECT slotid, equipslotid FROM char_equip WHERE charid={charid} AND containerid=0;',
+        capture=True).stdout, ('slotid', 'equipslotid'))
+    slots = {int(row['equipslotid']): int(row['slotid']) for row in equip}
+    by_slot = {int(row['slot']): row for row in rows}
+    ammo = slots.get(fishing_fixture.SLOT_AMMO)
+    ammo = ammo if ammo in by_slot and int(by_slot[ammo]['itemId']) == args.bait else None
+    rod_slot = slots.get(fishing_fixture.SLOT_RANGED)
+    rod_slot = rod_slot if rod_slot in by_slot and int(by_slot[rod_slot]['itemId']) == args.rod else None
+    try:
+        removed, inserted = fishing_fixture.inventory_plan(int(sizes[0]), rows, set(slots.values()), args.bait,
+                                                           args.rod, args.free, args.spare_stacks, args.spare_rods)
+    except ValueError as error:
+        sys.exit(str(error))
+    fishing_save(saved, {'charid': charid, 'removed': removed, 'inserted': inserted, 'rod': args.rod,
+                         'rod_slot': rod_slot, 'ammo_slot': ammo,
+                         'ammo_quantity': int(by_slot[ammo]['quantity']) if ammo else None})
+    fishing_sql(fishing_fixture.inventory_apply_statements(charid, removed, inserted, ammo), args,
+                f'prep {name}: removed {len(removed)} items, added {len(inserted)} spares'
+                + ('' if ammo else '; no equipped bait, so equip one of the spare stacks'))
+
+
+def cmd_fishing_stage(args):
+    """Stage or revert a fishing fixture on the local slot database. See fishing_fixture.py for the reasons."""
+    fishing_guard(args)
+    target = getattr(args, 'target', 'mob-row')
+    {'mob-row': fishing_mob_row, 'monster': fishing_monster, 'rodbreak': fishing_rodbreak,
+     'prep': fishing_prep}[target](args)
 
 SYNMOB_DEFAULT_POOL = 2385  # Leech: a plain, passive, level-agnostic base pool
 SYNMOB_ID_BASE = 990000  # group and pool id are this plus the zone id; synmob.lua uses the same base
@@ -1896,9 +2121,21 @@ def main():
     sql = sub.add_parser('sql', help='run SQL on the private database only')
     sql.add_argument('statement')
     sql.set_defaults(func=lambda a: private_sql(a.statement))
-    fish = sub.add_parser('fishing-stage', help='force or restore a fishing_mob monster row on a local slot')
+    fish = sub.add_parser('fishing-stage', help='stage or revert a fishing result fixture on a local slot')
     fish.add_argument('mode', choices=['apply', 'revert'])
+    fish.add_argument('target', nargs='?', default='mob-row', choices=FISHING_TARGETS,
+                      help='mob-row: one row rarity and area (legacy); monster: quest NM rows, needs --char; '
+                           'rodbreak: the fish-result shim; prep: inventory and bait, needs --char')
     fish.add_argument('--mobid', type=int, default=FISHING_STOCK_MOB)
+    fish.add_argument('--char', action='append', default=[], help='character name, repeatable for monster')
+    fish.add_argument('--zone', type=int, default=FISHING_ZONE)
+    fish.add_argument('--quest', default='%d:%d' % fishing_fixture.DEFAULT_QUEST, help='LOG:QUEST for monster')
+    fish.add_argument('--mob-level', type=int, default=10)
+    fish.add_argument('--bait', type=int, default=FISHING_BAIT)
+    fish.add_argument('--rod', type=int, default=FISHING_ROD)
+    fish.add_argument('--free', type=int, default=10, help='empty slots left after prep')
+    fish.add_argument('--spare-stacks', type=int, default=2)
+    fish.add_argument('--spare-rods', type=int, default=3)
     fish.add_argument('--dry-run', action='store_true', help='print the SQL and restart command only')
     fish.add_argument('--no-restart', action='store_true')
     fish.add_argument('--stock', action='store_true', help='revert to the stock values, not the saved row')

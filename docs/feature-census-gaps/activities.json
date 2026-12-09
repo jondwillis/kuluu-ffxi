@@ -546,13 +546,18 @@
     "npc: NPC dialogue line text and continue marker",
     "npc: Event choice menu placement above the chat log; log kept; no target box or marker",
     "npc: Event choice menus keep the chat log drawn while open",
-    "npc: Green Thumb Moogle: resolve full NPC speaker name in Mog Garden"
+    "npc: Green Thumb Moogle: resolve full NPC speaker name in Mog Garden",
+    "activities: Monster rearing: Breeding Monster (17924233) See how the critter's doing lines for stage, mood, contentment and growth stars, event 1076 presets 1, 2 and 60 (synthetic provider)",
+    "activities: Monster rearing: Breeding Monster darkened-heart branch (p1 flag bit 24): Green Thumb Moogle close-up, two lines, Whatever will you do!? query (synthetic provider)",
+    "activities: Monster rearing: Breeding Monster model in the pen follows setModelId 340 and 341 (synthetic provider)",
+    "activities: Monster rearing: Talk on the Breeding Monster holds the event about 33 s in the reference before the menu (synthetic provider)"
    ],
    "resolution_reason": "Static recomp triage survey-e1c4-wm (pin 4cb22de, game 30261102_0): the client has no dedicated path; events 1075/1088, lines 8607-8613; fixture mog-garden-chacharoon-1075.",
    "needs": "kuluu-next-f6s0.18.61",
    "alias_sample": "Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)",
    "bundle": "kuluu-next-43ya",
-   "blocker_note": "growth and creature selection effects are not producible; no fixture Bead names the missing state"
+   "blocker_note": "growth and creature selection effects are not producible; no fixture Bead names the missing state",
+   "observation_2026_12_08": "survey-8d0c-w96 2026-12-08 (docs/monster-rearing-survey-8d0c-w96-20261208.json): growth and creature effects ARE producible with a synthetic overlay on Breeding Monster 17924233 (event 1076, p1 stage/contentment/mood/flags, p2 growth; setModelId 340/341), local slot 0, 4 presets paired. Lines, menu, query rows, darkened-heart Moogle scene and creature model match; different: U+30FB draws as an empty box in Kuluu (kuluu-next-f6s0.27.9.1). Pacing hold row still waits on kuluu-next-f6s0.18.61. A real day-by-day growth sequence is server behaviour, not client fidelity."
   },
   {
    "family": "activities",

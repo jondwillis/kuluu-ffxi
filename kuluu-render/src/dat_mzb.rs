@@ -343,6 +343,50 @@ impl MzbCollisionGeometry {
         end: Vec3,
     ) -> Option<Vec<TerrainContactFace>> {
         let mut result = Vec::new();
+        let loaded = self.visit_contact_cells(start, |contact| {
+            if contact.valid
+                && contact.vertical_bounds[0] <= start.y.max(end.y) + 0.5
+                && contact.vertical_bounds[1] >= start.y.min(end.y) - 0.5
+            {
+                result.push(*contact);
+            }
+        })?;
+        loaded.then_some(result)
+    }
+
+    /// Height of the highest authored face that a vertical segment through `feet` crosses.
+    /// The segment runs from `above` over the feet to `depth` under them.
+    ///
+    /// The reference frame-commit probe counts every face in the contact cells,
+    /// whatever its contact flag, so this query does not filter on `valid`.
+    /// An object counts only when its vertical bounds overlap the segment.
+    /// An out-of-grid point has no ground.
+    pub fn terrain_ground_probe(&self, feet: Vec3, above: f32, depth: f32) -> Option<f32> {
+        let (top, bottom) = (feet.y + above, feet.y - depth);
+        let point = Vec2::new(feet.x, feet.z);
+        let mut best: Option<f32> = None;
+        self.visit_contact_cells(feet, |contact| {
+            if contact.vertical_bounds[0] > top || contact.vertical_bounds[1] < bottom {
+                return;
+            }
+            let Some(height) = vertical_crossing(&contact.vertices, point) else {
+                return;
+            };
+            if height <= top && height > bottom && best.is_none_or(|b| height > b) {
+                best = Some(height);
+            }
+        })?;
+        best
+    }
+
+    /// Visits each loaded block's contacts in the cells around `at`, in contact order.
+    /// Returns whether any block is loaded, or `None` when contact metadata is
+    /// missing or `at` is outside a block's grid.
+    fn visit_contact_cells(
+        &self,
+        at: Vec3,
+        mut visit: impl FnMut(&TerrainContactFace),
+    ) -> Option<bool> {
         let mut loaded = false;
         for block in &self.slots {
             if block.indices.is_empty() {
@@ -352,8 +396,8 @@ impl MzbCollisionGeometry {
             let grid = block.contact_grid?;
             let width = i32::from(grid.width);
             let depth = i32::from(grid.depth);
-            let column = ((start.x + width as f32 * 2.0) * 0.25) as i32;
-            let row = ((-start.z + depth as f32 * 2.0) * 0.25) as i32;
+            let column = ((at.x + width as f32 * 2.0) * 0.25) as i32;
+            let row = ((-at.z + depth as f32 * 2.0) * 0.25) as i32;
             if column < 0 || column >= width || row < 0 || row >= depth {
                 return None;
             }
@@ -372,17 +416,12 @@ impl MzbCollisionGeometry {
                         if !contact.source_order_supported {
                             return None;
                         }
-                        if contact.valid
-                            && contact.vertical_bounds[0] <= start.y.max(end.y) + 0.5
-                            && contact.vertical_bounds[1] >= start.y.min(end.y) - 0.5
-                        {
-                            result.push(contact);
-                        }
+                        visit(&contact);
                     }
                 }
             }
         }
-        loaded.then_some(result)
+        Some(loaded)
     }
 
     /// Merged triangle soup of every loaded block (suppressed slot skipped),
@@ -408,6 +447,21 @@ impl MzbCollisionGeometry {
         }
         (positions, tris)
     }
+}
+
+/// Height where the vertical line through `point` (x, z) crosses a triangle.
+/// A triangle seen edge-on from above has no crossing.
+fn vertical_crossing(vertices: &[Vec3; 3], point: Vec2) -> Option<f32> {
+    let flat = vertices.map(|v| Vec2::new(v.x, v.z));
+    let area = (flat[1] - flat[0]).perp_dot(flat[2] - flat[0]);
+    if area.abs() < 1.0e-9 {
+        return None;
+    }
+    let w0 = (flat[1] - point).perp_dot(flat[2] - point) / area;
+    let w1 = (flat[2] - point).perp_dot(flat[0] - point) / area;
+    let w2 = 1.0 - w0 - w1;
+    (w0 >= 0.0 && w1 >= 0.0 && w2 >= 0.0)
+        .then(|| w0 * vertices[0].y + w1 * vertices[1].y + w2 * vertices[2].y)
 }
 
 #[derive(Clone)]
@@ -5466,6 +5520,67 @@ mod terrain_contact_metadata_tests {
             .terrain_contact_candidates(center, center)
             .is_none());
         assert_eq!(geometry.ground_nearest(Vec2::splat(0.2), 0.0), Some(0.0));
+    }
+
+    /// One floor face at height 0 under the origin, in contact cell (16, 16) of a 32 x 32 grid.
+    fn probe_floor(contact_valid: bool) -> MzbCollisionGeometry {
+        let sub = MzbSubMesh {
+            positions: vec![[-5.0, 0.0, -5.0], [5.0, 0.0, -5.0], [0.0, 0.0, 5.0]],
+            indices: vec![0, 1, 2],
+            tri_terrain: vec![0],
+            tri_normal: vec![[0.0, 1.0, 0.0]],
+            tri_camera_transparent: vec![false],
+            tri_contact_valid: vec![contact_valid],
+            flags: 0,
+        };
+        let instance = MzbInstance {
+            submesh_idx: 0,
+            bevy_transform: Transform::IDENTITY,
+            water_height_bevy: None,
+            lighting: None,
+            sub_area_link: 0,
+            contact: Some(TerrainContactPlacement {
+                source_order_supported: true,
+                world_transform: Mat4::IDENTITY,
+                normal_transform: Mat3::IDENTITY,
+                reverse_winding: false,
+                deferred: false,
+                object_index: Some(0),
+                source_cell: (16, 16),
+                vertical_bounds: [-1.0, 1.0],
+                grid: TerrainContactGrid {
+                    width: 32,
+                    depth: 32,
+                    extended: false,
+                },
+                map_number: 0,
+                place_code: false,
+            }),
+        };
+        MzbCollisionGeometry::from_block(build_collision_geometry(&[sub], &[instance], None))
+    }
+
+    #[test]
+    fn the_ground_probe_spans_from_over_the_feet_to_its_depth_under_them() {
+        let geometry = probe_floor(true);
+        let probe = |x: f32, y: f32| geometry.terrain_ground_probe(Vec3::new(x, y, 0.0), 0.5, 40.0);
+        assert_eq!(probe(0.0, 0.2), Some(0.0));
+        assert_eq!(probe(0.0, -0.4), Some(0.0), "a face 0.4 over the feet still counts");
+        assert_eq!(probe(0.0, -0.6), None, "a face more than 0.5 over the feet does not");
+        assert_eq!(probe(0.0, 39.0), Some(0.0));
+        assert_eq!(probe(0.0, 41.0), None, "a face beyond the depth does not count");
+        assert_eq!(probe(4.0, 0.2), None, "no face under this column");
+        assert_eq!(probe(-500.0, 0.2), None, "an out-of-grid point has no ground");
+    }
+
+    #[test]
+    fn the_ground_probe_counts_faces_that_contact_resolution_skips() {
+        let geometry = probe_floor(false);
+        let feet = Vec3::new(0.0, 0.2, 0.0);
+        assert_eq!(geometry.terrain_ground_probe(feet, 0.5, 40.0), Some(0.0));
+        assert!(geometry
+            .terrain_contact_candidates(feet, feet)
+            .is_some_and(|faces| faces.is_empty()));
     }
 }
 

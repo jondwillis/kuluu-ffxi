@@ -2321,8 +2321,12 @@ class ShimFixtures(unittest.TestCase):
         module = (provider.PROVIDER / 'lsb/synthetic_zone_map.cpp').read_text()
         for needle in ('synthetic/zone-map.cfg', 'OnPushPacket', 'REGISTER_CPP_MODULE'):
             self.assertIn(needle, module)
+        module = (provider.PROVIDER / 'lsb/synthetic_fish_result.cpp').read_text()
+        for needle in ('0x115', 'synthetic/fish-result.cfg', 'OnPushPacket', 'rbreak.chance',
+                       'FISHINGFAILTYPE_RODBREAK', 'REGISTER_CPP_MODULE'):
+            self.assertIn(needle, module)
         self.assertEqual(set(provider.SHIM_CONFIGS.values()),
-                         {'region-info.cfg', 'lobby-error.cfg', 'fish-fight.cfg', 'zone-map.cfg'})
+                         {'region-info.cfg', 'lobby-error.cfg', 'fish-fight.cfg', 'zone-map.cfg', 'fish-result.cfg'})
         for path in provider.LSB_PATCHES + provider.LSB_MODULES:
             self.assertTrue((provider.PROVIDER / path).is_file(), path)
 
@@ -4053,6 +4057,7 @@ class FishingStageHelper(unittest.TestCase):
                 return mock.Mock(stdout='700\t3\n')
 
             with mock.patch.object(provider, 'STAGE', stage), mock.patch.object(provider, 'LOCAL', True), \
+                    mock.patch.object(provider, 'PROJECT', 'xi-local'), \
                     mock.patch.object(provider, 'private_sql', fake_sql), \
                     mock.patch.object(provider, 'compose') as compose, redirect_stdout(io.StringIO()):
                 make = lambda mode: argparse.Namespace(mode=mode, mobid=17186819, dry_run=False, no_restart=False, stock=False)
@@ -4063,6 +4068,212 @@ class FishingStageHelper(unittest.TestCase):
             self.assertEqual(compose.call_count, 2)
             self.assertFalse((stage / 'private' / 'fishing-mob-17186819.json').exists())
 
+
+
+class FishingResultFixture(unittest.TestCase):
+    """fishing-stage monster, rodbreak and prep targets, and the fishing_fixture builders."""
+
+    MOBS = ('mobid\tlog\tquest\tnm\tnm_flags\trarity\tareaid\tranking\tlevel\tquest_only\trequired_baitid\t'
+            'alternative_baitid\tmin_respawn\tmax_respawn\n'
+            '17186817\t255\t255\t0\t0\t1000\t0\t10\t10\t0\t0\t0\t0\t0\n'
+            '17186819\t255\t255\t0\t0\t1000\t0\t10\t30\t0\t0\t0\t0\t0\n')
+
+    def args(self, mode, target, **extra):
+        values = dict(mode=mode, target=target, mobid=17186819, dry_run=False, no_restart=False, stock=False,
+                      char=['Surveynat'], zone=100, quest='0:254', mob_level=10, bait=17396, rod=17391, free=10,
+                      spare_stacks=2, spare_rods=3)
+        values.update(extra)
+        return argparse.Namespace(**values)
+
+    def run_local(self, stage, args, fake_sql, project='xi-local-2'):
+        out = io.StringIO()
+        with mock.patch.object(provider, 'STAGE', stage), mock.patch.object(provider, 'LOCAL', True), \
+                mock.patch.object(provider, 'PROJECT', project), \
+                mock.patch.object(provider, 'private_sql', fake_sql), \
+                mock.patch.object(provider, 'compose') as compose, redirect_stdout(out):
+            provider.cmd_fishing_stage(args)
+        return out.getvalue(), compose
+
+    def test_quest_blob_sets_the_current_bit_and_refuses_a_completed_quest(self):
+        fixture = provider.fishing_fixture
+        self.assertEqual(fixture.parse_quest('0:254'), (0, 254))
+        for text in ('0:255', '11:1', 'x', '1'):
+            with self.assertRaises(ValueError):
+                fixture.parse_quest(text)
+        self.assertEqual(fixture.quest_bits(2, 9), (129, 161, 2))
+        blob = fixture.quest_accept(b'', 0, 254)
+        self.assertEqual(len(blob), 704)
+        self.assertEqual((blob[31], sum(blob)), (0x40, 0x40))
+        done = bytearray(704)
+        done[63] = 0x40
+        with self.assertRaises(ValueError):
+            fixture.quest_accept(bytes(done), 0, 254)
+
+    def test_monster_sql_makes_quest_nms_and_revert_writes_each_row_back(self):
+        fixture = provider.fishing_fixture
+        sql = fixture.monster_apply_statements(100, 0, 254, 10)[0]
+        for needle in ('nm=1', 'log=0', 'quest=254', 'areaid=0', 'ranking=0', 'quest_only=0',
+                       'required_baitid=0', 'WHERE zoneid=100 AND disabled=0'):
+            self.assertIn(needle, sql)
+        rows = fixture.parse_rows(self.MOBS, fixture.MONSTER_COLUMNS)
+        self.assertEqual([r['mobid'] for r in rows], ['17186817', '17186819'])
+        back = fixture.monster_revert_statements(rows)
+        self.assertIn('log=255, quest=255, nm=0, nm_flags=0, rarity=1000, areaid=0, ranking=10, level=30', back[1])
+        self.assertTrue(back[1].endswith('WHERE mobid=17186819;'))
+        for bad in ((0, 0, 254, 10), (100, 11, 1, 10), (100, 0, 255, 10), (100, 0, 254, 0)):
+            with self.assertRaises(ValueError):
+                fixture.monster_apply_statements(*bad)
+
+    def test_writes_refuse_outside_a_local_slot(self):
+        for target in ('mob-row', 'monster', 'rodbreak', 'prep'):
+            with mock.patch.object(provider, 'LOCAL', False), mock.patch.object(provider, 'private_sql') as sql, \
+                    self.assertRaises(SystemExit):
+                provider.cmd_fishing_stage(self.args('apply', target))
+            sql.assert_not_called()
+        with mock.patch.object(provider, 'LOCAL', True), mock.patch.object(provider, 'PROJECT', 'xi-survey'), \
+                mock.patch.object(provider, 'private_sql') as sql, self.assertRaises(SystemExit):
+            provider.cmd_fishing_stage(self.args('apply', 'monster'))
+        sql.assert_not_called()
+
+    def test_dry_runs_touch_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stage = Path(tmp)
+            for target in ('monster', 'rodbreak', 'prep'):
+                for mode in ('apply', 'revert'):
+                    out = io.StringIO()
+                    with mock.patch.object(provider, 'STAGE', stage), mock.patch.object(provider, 'LOCAL', False), \
+                            mock.patch.object(provider, 'private_sql') as sql, \
+                            mock.patch.object(provider, 'compose') as compose, redirect_stdout(out):
+                        provider.cmd_fishing_stage(self.args(mode, target, dry_run=True))
+                    sql.assert_not_called()
+                    compose.assert_not_called()
+                    self.assertTrue(out.getvalue())
+            self.assertEqual(list(stage.iterdir()), [])
+
+    def test_monster_apply_saves_rows_and_quests_and_revert_restores_them(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stage = Path(tmp)
+            calls = []
+            quests = '00' * 704
+
+            def fake_sql(statement, capture=False):
+                calls.append(statement)
+                if statement.startswith('SELECT mobid'):
+                    return mock.Mock(stdout=self.MOBS)
+                if 'FROM chars c' in statement:
+                    return mock.Mock(stdout=f'charid\tquests\tonline\n10\t{quests}\t0\n')
+                return mock.Mock(stdout='')
+
+            _, compose = self.run_local(stage, self.args('apply', 'monster'), fake_sql)
+            saved = stage / 'private/fishing-monster-zone100.json'
+            state = json.loads(saved.read_text())
+            self.assertEqual((len(state['rows']), state['chars'][0]['charid']), (2, 10))
+            self.assertEqual(oct(saved.stat().st_mode & 0o777), '0o600')
+            applied = calls[-1]
+            self.assertIn('nm=1', applied)
+            self.assertIn("UPDATE chars SET quests=UNHEX('" + '00' * 31 + '40', applied)
+            with self.assertRaises(SystemExit):
+                self.run_local(stage, self.args('apply', 'monster'), fake_sql)
+            self.run_local(stage, self.args('revert', 'monster'), fake_sql)
+            self.assertIn('WHERE mobid=17186819;', calls[-1])
+            self.assertIn(f"quests=UNHEX('{quests}') WHERE charid=10", calls[-1])
+            self.assertFalse(saved.exists())
+            self.assertEqual(compose.call_count, 1)
+
+    def test_monster_refuses_a_logged_in_character(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def fake_sql(statement, capture=False):
+                if statement.startswith('SELECT mobid'):
+                    return mock.Mock(stdout=self.MOBS)
+                if 'FROM chars c' in statement:
+                    return mock.Mock(stdout='charid\tquests\tonline\n10\tNULL\t1\n')
+                raise AssertionError(statement)
+
+            with self.assertRaises(SystemExit):
+                self.run_local(Path(tmp), self.args('apply', 'monster'), fake_sql)
+            self.assertFalse((Path(tmp) / 'private/fishing-monster-zone100.json').exists())
+
+    def test_rodbreak_needs_the_labelled_image_and_revert_removes_the_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stage = Path(tmp)
+            sql = mock.Mock()
+            with self.assertRaises(SystemExit):
+                self.run_local(stage, self.args('apply', 'rodbreak'), sql)
+            (stage / 'manifest.json').write_text(json.dumps({'shim_image': 'xi-survey-shim:old'}))
+            old = mock.Mock(returncode=0, stdout='null\n')
+            with mock.patch.object(provider, 'run_cmd', return_value=old), self.assertRaises(SystemExit):
+                self.run_local(stage, self.args('apply', 'rodbreak'), sql)
+            labels = json.dumps({provider.SHIM_MODULES_LABEL: 'synthetic_fish_fight.cpp,synthetic_fish_result.cpp'})
+            new = mock.Mock(returncode=0, stdout=labels)
+            with mock.patch.object(provider, 'run_cmd', return_value=new):
+                self.run_local(stage, self.args('apply', 'rodbreak'), sql)
+            self.assertEqual((stage / 'packets/fish-result.cfg').read_text(), 'rodbreak\n')
+            self.run_local(stage, self.args('revert', 'rodbreak'), sql)
+            self.assertFalse((stage / 'packets/fish-result.cfg').exists())
+            sql.assert_not_called()
+
+    def test_build_image_labels_the_modules(self):
+        self.assertIn('lsb/synthetic_fish_result.cpp', provider.LSB_MODULES)
+        source = (ROOT / 'scripts/synthetic_provider.py').read_text()
+        self.assertIn("'--label', f'{SHIM_MODULES_LABEL}={modules}'", source)
+
+    def test_inventory_plan_frees_slots_but_keeps_equipment_rod_and_bait(self):
+        fixture = provider.fishing_fixture
+        rows = [{'slot': str(n), 'itemId': str(4096 + n), 'quantity': '1', 'bazaar': '0', 'sig': '', 'extra': 'NULL'}
+                for n in range(1, 31)]
+        rows[29]['itemId'] = '17396'  # slot 30 holds bait
+        rows[28]['itemId'] = '17391'  # slot 29 holds a rod
+        removed, inserted = fixture.inventory_plan(30, rows, {27}, 17396, 17391, 2, 1, 1)
+        self.assertEqual([r['slot'] for r in removed], ['28', '26', '25', '24'])
+        self.assertEqual(inserted, [(24, 17396, 99), (25, 17391, 1)])
+        with self.assertRaises(ValueError):
+            fixture.inventory_plan(30, rows, set(range(1, 31)), 17396, 17391, 1, 0, 0)
+
+    def test_prep_apply_and_revert_round_trip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stage = Path(tmp)
+            calls = []
+            inventory = ('slot\titemId\tquantity\tbazaar\tsig\textra\n'
+                         '1\t17391\t1\t0\t\tNULL\n2\t17396\t4\t0\t\tNULL\n3\t4096\t12\t0\t4A6F6E\t0102\n')
+
+            def fake_sql(statement, capture=False):
+                calls.append(statement)
+                if 'FROM chars c' in statement:
+                    return mock.Mock(stdout='charid\tquests\tonline\n10\t\t0\n')
+                if 'FROM char_storage' in statement:
+                    return mock.Mock(stdout='inventory\n3\n')
+                if 'FROM char_inventory' in statement:
+                    return mock.Mock(stdout=inventory)
+                if 'FROM char_equip' in statement:
+                    return mock.Mock(stdout='slotid\tequipslotid\n1\t2\n2\t3\n')
+                return mock.Mock(stdout='')
+
+            args = self.args('apply', 'prep', free=0, spare_stacks=1, spare_rods=0)
+            self.run_local(stage, args, fake_sql)
+            applied = calls[-1]
+            self.assertIn('DELETE FROM char_inventory WHERE charid=10 AND location=0 AND slot=3;', applied)
+            self.assertIn('VALUES (10, 0, 3, 17396, 99);', applied)
+            self.assertIn('SET quantity=99 WHERE charid=10 AND location=0 AND slot=2;', applied)
+            self.run_local(stage, self.args('revert', 'prep'), fake_sql)
+            restored = calls[-1]
+            self.assertIn('slot=3 AND itemId IN (485, 17396);', restored)
+            self.assertIn("VALUES (10, 0, 3, 4096, 12, 0, UNHEX('4A6F6E'), UNHEX('0102'));", restored)
+            self.assertIn('SET quantity=4 WHERE charid=10 AND location=0 AND slot=2;', restored)
+            self.assertIn('SET itemId=17391, quantity=1 WHERE charid=10 AND location=0 AND slot=1 AND itemId=485;',
+                          restored)
+            self.assertFalse((stage / 'private/fishing-prep-Surveynat.json').exists())
+
+    def test_cli_parses_the_new_targets(self):
+        out = io.StringIO()
+        argv = ['synthetic_provider.py', 'fishing-stage', 'apply', 'prep', '--char', 'Surveynat', '--dry-run']
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(provider, 'STAGE', Path(tmp)), \
+                mock.patch.object(sys, 'argv', argv), mock.patch.object(provider, 'should_forward', return_value=False), \
+                mock.patch.object(provider.signal, 'signal'), mock.patch.object(provider, 'private_sql') as sql, \
+                redirect_stdout(out):
+            provider.main()
+        sql.assert_not_called()
+        self.assertIn('frees 10 slots', out.getvalue())
+        self.assertIn('3 x item 17391', out.getvalue())
 
 class SynmobDynamicMob(unittest.TestCase):
     """synmob fixture command: SQL builder, dry run and staged overlay (kuluu-next-w7r7.17)."""
