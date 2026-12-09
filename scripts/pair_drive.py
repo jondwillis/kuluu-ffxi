@@ -29,8 +29,9 @@ Verbs (--side ref|kuluu|both, default both):
   reset                release held keys
   norm KEY...          show how each side spells a key
   script FILE|-        run JSON-line steps on one or both sides
-  trade|burst|windows|keydrive|motion|walk ARGS...   run the existing tool unchanged
-                       (walk is waypoint_walk.py: a closed-loop waypoint walk on one side)
+  trade|burst|windows|keydrive|motion|walk|cast ARGS...   run the existing tool unchanged
+                       (walk is waypoint_walk.py: a closed-loop waypoint walk on one side;
+                       cast is cast_capture.py: a frame burst on both clients fired with a cast)
 
 Keys use one set of names. Case does not matter. Aliases resolve per side:
   up down left right enter escape tab space backspace delete home end pageup pagedown
@@ -128,6 +129,7 @@ PASSTHROUGH = {
     "keydrive": "capture_keydrive.py",
     "motion": "motion_pair.py",
     "walk": "waypoint_walk.py",
+    "cast": "cast_capture.py",
 }
 
 

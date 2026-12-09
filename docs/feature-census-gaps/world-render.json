@@ -2038,7 +2038,9 @@
     "world-render: Spell casting animation and aura: blue magic (Sandspin)",
     "world-render: Spell casting animation and aura: dark magic (Drain)",
     "jobs: Ninjutsu: Utsusemi cast effect"
-   ]
+   ],
+   "needs": "kuluu-next-f6s0.27.93",
+   "blocker_note": "survey-131d-n542 2026-12-09: residual pairs (kuluu-next-ekhs) need aligned 10-20 fps frames on both clients during a 2-4 s cast; no route gave them in survey-131d-w538. Harness kuluu-next-f6s0.27.93 (scripts/cast_capture.py) awaits a live paired run."
   },
   {
    "family": "world-render",
