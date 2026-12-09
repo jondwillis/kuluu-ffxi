@@ -1,0 +1,38 @@
+{
+ "schema_version": 1,
+ "worker": "survey-131d-w547",
+ "date": "2026-12-09",
+ "beads": ["kuluu-next-f6s0.27.94", "kuluu-next-fk50.133", "kuluu-next-fk50.114"],
+ "result": "hit phase on the target paired for Dia, Silence, Bio and Bind; Dia and Silence matched, Bio and Bind different (needs-fix)",
+ "identity": {
+  "server": "ephemeral local slot 2 (ports 57451,57450,57021,57022), released at hand-back",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, game 30261102_0, build/reference-november, baseline profile, control port 54547",
+  "kuluu": "target/debug/kuluu sha256 3d9825f2879667d8268aaee3c146614855914d4a270ff0dce876330ffd53093d (built 2026-12-09 15:10), baseline menus, --fps-cap 60, key-drive 54647, agent socket /tmp/kuluu-w547.sock",
+  "characters": "Surveyref (char 9, reference) and Surveynat (char 10, Kuluu), accounts svref1111/svnat1111, West Ronfaure 100"
+ },
+ "fixture": [
+  "synmob --zone 100 --model 276 seeded; !changejob RDM 99, !changesjob WHM 49, !addallspells, !zone 100, !pos 147 -49.7 116 (ref) and 147 -49.7 156 (Kuluu), then !synmob from each side",
+  "The first Synmob (level 1) died from Dia damage over time, so Bio failed with a command error. Fix: !synmob off, !synmob again (ids 17188866 Kuluu, 17188867 reference), then !exec GetMobByID(id):setUnkillable(true) for both",
+  "Target in view: the reference uses /lockon after reference_target.py (indexes 0x800+(id&0xff)); Kuluu has no /lockon (kuluu-next-rpig), so the key-drive camera line {camera:{pitch:0.3,yaw:-0.9}} turns the view to the mob before each cast",
+  "The mob stands about 2 yalms east of the caster and attacks both; the melee lines appear on both sides"
+ ],
+ "cases": {
+  "dia3": "spell 23; matched. Caster streaks, ring and pillar; sparkles on the target at +4.0 to +5.0 s on both. (dia and dia2 were discarded: the camera did not face the target, and the second lost Kuluu frames after +2.5 s.)",
+  "silence": "spell 59; matched. Pink-purple rings around the target at +4.0 to +5.0 s on both; Kuluu paler.",
+  "bio2": "spell 230; different, needs-fix kuluu-next-fk50.133. +3.4 to +3.9 s: reference large pink-white glow around caster and target; Kuluu two small yellow-white sparks. Frames: build/survey-131d-w547/bio2-fine.png.",
+  "bind": "spell 258; different, needs-fix kuluu-next-fk50.114 (same as the w37 observation). Reference pastel radial starburst; Kuluu cyan diagonal streaks."
+ },
+ "rows_scored": [
+  "world-render: Spell cast hit phase on the target: Dia (enfeebling and damage over time) - matched",
+  "world-render: Spell cast hit phase on the target: Silence - matched",
+  "world-render: Spell cast hit phase on the target: Bio - different, needs-fix, kuluu-next-fk50.133",
+  "world-render: Spell cast hit phase on the target: Bind - different, needs-fix, kuluu-next-fk50.114"
+ ],
+ "harness": "pair_drive.py cast with --kuluu-pid 78201 --ref-tap --window 6: Kuluu 20.0 fps (max gap 53 to 68 ms), reference 24 fps, pairs ok 65/66 to 66/66, cast starts stamped on both sides.",
+ "limits": [
+  "Time offsets are read at 0.1 to 0.5 s steps; cast-start jitter between clients is up to 0.4 s.",
+  "Hit phase paired only for these four spells. Raiton, Slow, Blind, Sleep and Metallic Body hit phases were not re-captured with the target in view.",
+  "Kuluu has no /lockon (kuluu-next-rpig); the camera was set by key-drive."
+ ],
+ "needs_fix_beads": ["kuluu-next-fk50.133 (new, Bio)", "kuluu-next-fk50.114 (existing, Bind, commented)"]
+}

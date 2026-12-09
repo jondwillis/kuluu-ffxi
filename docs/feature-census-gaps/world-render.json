@@ -2054,7 +2054,7 @@
    "confidence": "exists",
    "scenario": "Spell cast target hit phase and the Silence, Bind, Dia and Bio casts",
    "reachability": "LSB upstream (checked 2026-12-09): !addallspells on RDM99 or BLM99 plus a low synmob target. The hit phase needs the camera to face the target.",
-   "state": "open: w544 paired the aura phase only. The hit and damage phases on the target and the Silence, Bind, Dia and Bio casts are unpaired.",
+   "state": "scored 2026-12-09 (survey-131d-w547): hit phase on the target paired for Dia and Silence (matched), Bio (different, needs-fix kuluu-next-fk50.133) and Bind (different, needs-fix kuluu-next-fk50.114). Hit phase of the other spells was not re-captured.",
    "reason": "Residual of the parent. Silence, Bind, Dia and Bio were not cast. Enfeebling needs an RDM or BLM main.",
    "residual_of": "world-render: Spell casting animation and aura for remaining magic schools",
    "triage": {
@@ -2062,7 +2062,13 @@
     "reachable_on_xi_trial": "yes: !addallspells",
     "provider": "reachable"
    },
-   "evidence": "docs/spell-cast-residual-survey-131d-w544-20261209.json"
+   "evidence": "docs/spell-cast-residual-survey-131d-w547-20261209.json",
+   "scorecard_rows": [
+    "world-render: Spell cast hit phase on the target: Dia (enfeebling and damage over time)",
+    "world-render: Spell cast hit phase on the target: Silence",
+    "world-render: Spell cast hit phase on the target: Bio",
+    "world-render: Spell cast hit phase on the target: Bind"
+   ]
   },
   {
    "family": "world-render",

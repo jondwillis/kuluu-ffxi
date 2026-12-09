@@ -9923,6 +9923,44 @@
    "reason": "Type 4 equal. Types 0, 1 and sswh: Kuluu also plays the third layer slot 2 (f6s0.66.9). gur1: Kuluu adds clip gdi6 and se534009 (f6s0.66.14).",
    "identity": "november",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell cast hit phase on the target: Dia (enfeebling and damage over time)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.94",
+   "evidence": "docs/spell-cast-residual-survey-131d-w547-20261209.json case dia3; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu target/debug/kuluu sha256 3d9825f2 (built 2026-12-09 15:10) baseline menus, --fps-cap 60, camera yaw -0.9 pitch 0.3 on the target; chars Surveyref/Surveynat RDM99/WHM49, West Ronfaure 100, ephemeral local slot 2, unkillable synmob 2 yalms away, 2026-12-09; aligned bursts from scripts/cast_capture.py under build/survey-131d-w547/",
+   "reason": "Caster streaks, ring and pillar, then sparkles on the target at +4.0 to +5.0 s on both clients with the target in view.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell cast hit phase on the target: Silence",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.94",
+   "evidence": "docs/spell-cast-residual-survey-131d-w547-20261209.json case silence; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu target/debug/kuluu sha256 3d9825f2 (built 2026-12-09 15:10) baseline menus, --fps-cap 60, camera yaw -0.9 pitch 0.3 on the target; chars Surveyref/Surveynat RDM99/WHM49, West Ronfaure 100, ephemeral local slot 2, unkillable synmob 2 yalms away, 2026-12-09; aligned bursts from scripts/cast_capture.py under build/survey-131d-w547/",
+   "reason": "Same caster aura, then pink-purple rings around the target at +4.0 to +5.0 s on both; Kuluu rings are paler, inside the tolerance.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell cast hit phase on the target: Bio",
+   "status": "different",
+   "bead": "kuluu-next-fk50.133",
+   "evidence": "docs/spell-cast-residual-survey-131d-w547-20261209.json case bio2; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu target/debug/kuluu sha256 3d9825f2 (built 2026-12-09 15:10) baseline menus, --fps-cap 60, camera yaw -0.9 pitch 0.3 on the target; chars Surveyref/Surveynat RDM99/WHM49, West Ronfaure 100, ephemeral local slot 2, unkillable synmob 2 yalms away, 2026-12-09; aligned bursts from scripts/cast_capture.py under build/survey-131d-w547/",
+   "reason_class": "needs-fix",
+   "reason": "Caster phase matches. At +3.4 to +3.9 s the reference shows a large pink-white glow around caster and target; Kuluu shows two small yellow-white sparks. Poison particles follow on both.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell cast hit phase on the target: Bind",
+   "status": "different",
+   "bead": "kuluu-next-fk50.114",
+   "evidence": "docs/spell-cast-residual-survey-131d-w547-20261209.json case bind; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu target/debug/kuluu sha256 3d9825f2 (built 2026-12-09 15:10) baseline menus, --fps-cap 60, camera yaw -0.9 pitch 0.3 on the target; chars Surveyref/Surveynat RDM99/WHM49, West Ronfaure 100, ephemeral local slot 2, unkillable synmob 2 yalms away, 2026-12-09; aligned bursts from scripts/cast_capture.py under build/survey-131d-w547/",
+   "reason_class": "needs-fix",
+   "reason": "Reference: pastel radial starburst around the target at +3.5 to +5.0 s. Kuluu: cyan diagonal streaks. Same as the w37 observation.",
+   "identity": "november"
   }
  ]
 }
