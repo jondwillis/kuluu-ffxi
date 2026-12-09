@@ -1,0 +1,19 @@
+{
+ "beads": ["kuluu-next-w7r7.32"],
+ "actor": "survey-131d-w508",
+ "recorded": "2026-12-09",
+ "label": "synthetic provider (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "kuluu": "build/survey-131d-w508/target/debug/kuluu from local main bcf06c6b7, --menu-profile baseline, minimal-ui graphics at --fps-cap 60, key-drive 59508, one client, host MacBookPro",
+  "reference": "stored halves reused from the 67d9 and w111 observations named in each row (reference baseline game 30261102_0); no reference client launched",
+  "account": "local slot 0 account xssv3nat1114, character Surveythrn"
+ },
+ "method": "Synmob in zone 270 (zone hop 230 then 270, waiting on session zone_id). Player at -180,-314 facing +x. Mob first placed 2 yalms ahead and engaged with the typed slash line '/attack <t>' (the agent chat route does not engage; the agent engage command and 3.5 yalm placement gave 'out of range'). Checked from chat: the player hit or missed 3 times. Then mob setPos to the player's side (-178.4,-312.6), key-drive camera pitch 1.1 and distance 6 so the body is not hidden behind the player. key-drive capture_burst of 120 frames at 30 fps (29.9 to 30.0 fps) through the hit phase, then 60 frames through the kill. frame_scan scan plus contact sheets read by eye (build/survey-131d-w508/f/m<model>/hit and death, git-ignored).",
+ "results": {
+  "2507 rockfin": "hit 120 frames white 0; blue-grey spiky body visible beside the player, normal colour, Miss text. Death burst: 5 white frames are the blue-white weapon spark at the mob, the body stays grey.",
+  "2103 skeleton": "hit 120 frames white 0; dark body visible, Miss text. Death white 0.",
+  "2804 Dho Spinescent Protuberance": "hit 120 frames white 0; small dark pod, damage number. Death: 13 white frames are the same weapon spark, body unchanged.",
+  "2806 Yorcia Arboreal Bastion": "hit 120 frames white 0; pink flower body drawn normally, Miss text. Death white 0. Staged in zone 270 not 254; the model draws there."
+ },
+ "finding": "Baseline Kuluu draws no white body frame in the melee hit phase of all four models, with the body visible and the player engaged. The earlier white frames were the enhanced-profile target pulse (kuluu-next-w7r7.32). Four rows matched. Not read: corpse removal and plate rows (w7r7.67, w7r7.18)."
+}

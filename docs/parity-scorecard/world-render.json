@@ -9090,11 +9090,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family rockfin variant (synmob model 2507, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
-   "bead": "kuluu-next-w7r7.32",
-   "evidence": "docs/monster-flash-fade-retrial-survey-8d0c-w111-20261209.json | docs/monster-family-variants2-paired-observations-20261206-survey-67d9-p145.json | local slot 2 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p145 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "A small blue-grey shark-like body that flops on the ground. Same chase, melee with damage numbers and collapse. Kuluu draws the whole mob as a flat white silhouette from the first melee hit for about 1 to 2 s, while the damage number shows; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32). Re-trial survey-8d0c-w111 (baseline): no white frame (frame_scan 0) but the body sits behind the player in the hit frames, so the row is not scored; needs a side placement.",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-silhouette-baseline-retrial5-paired-observations-20261209-survey-131d-w508.json | Kuluu half local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu build/survey-131d-w508/target/debug/kuluu --menu-profile baseline, mob engaged then moved to the player's side, 30 fps burst of 120 frames, reference half reused from the stored 67d9 observation (reference baseline game 30261102_0), survey-131d-w508 2026-12-09",
+   "reason_class": null,
+   "reason": "Re-trial survey-131d-w508 (baseline, local slot 0, player engaged, mob placed beside the player): no white body frame in 120 hit frames at 30 fps (frame_scan 0, contact sheet by eye). The earlier white frames were the enhanced-profile target pulse. Same body, melee and damage numbers.",
    "identity": "november"
   },
   {
@@ -9130,11 +9130,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family skeleton variant (synmob model 2103, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
-   "bead": "kuluu-next-w7r7.32",
-   "evidence": "docs/monster-flash-fade-retrial-survey-8d0c-w111-20261209.json | docs/monster-family-variants2-paired-observations-20261206-survey-67d9-p145.json | local slot 2 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p145 2026-12-06 | docs/monster-family-dense-recheck2-paired-observations-20261206-survey-67d9-p151.json survey-67d9-p151 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "A dark skeleton warrior. Same approach, melee with the purple burst and collapse with a dropped weapon in both clients. No white silhouette in 40 sampled hit frames. 2026-12-06 dense re-check (survey-67d9-p151, 15 fps, synmob zone 270 at 6 yalms): Whitescan 4 Kuluu frames, 0 reference. By eye (damage frames 44 to 62) Kuluu draws a solid white skeleton silhouette beside the player in frames about 48 to 54; the reference never does. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling or its 40-frame count missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different. Re-trial survey-8d0c-w111 (baseline): no white frame (frame_scan 0) but the body sits behind the player in the hit frames, so the row is not scored; needs a side placement.",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-silhouette-baseline-retrial5-paired-observations-20261209-survey-131d-w508.json | Kuluu half local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu build/survey-131d-w508/target/debug/kuluu --menu-profile baseline, mob engaged then moved to the player's side, 30 fps burst of 120 frames, reference half reused from the stored 67d9 observation (reference baseline game 30261102_0), survey-131d-w508 2026-12-09",
+   "reason_class": null,
+   "reason": "Re-trial survey-131d-w508 (baseline, local slot 0, player engaged, mob placed beside the player): no white body frame in 120 hit frames at 30 fps (frame_scan 0, contact sheet by eye). The earlier white frames were the enhanced-profile target pulse. Same body, melee and damage numbers.",
    "identity": "november"
   },
   {
@@ -9313,11 +9313,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family unclassified (Dho Gates Spinescent_Protuberance 17891399, synmob model 2804, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
-   "bead": "kuluu-next-w7r7.32",
-   "evidence": "docs/monster-flash-fade-retrial-survey-8d0c-w111-20261209.json | docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "A small brown thorn body beside the player at 6 yalms. Idle, chase, melee and death match. Whitescan finds 0 frames in both clients because the body is small, but an eye check of damage frames 22 to 40 shows a flat white or grey silhouette beside the player in Kuluu; the reference keeps the brown body. The white hit silhouette is universal (kuluu-next-w7r7.32). Re-trial survey-8d0c-w111 (baseline): no white frame (frame_scan 0) but the body sits behind the player in the hit frames, so the row is not scored; needs a side placement.",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-silhouette-baseline-retrial5-paired-observations-20261209-survey-131d-w508.json | Kuluu half local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu build/survey-131d-w508/target/debug/kuluu --menu-profile baseline, mob engaged then moved to the player's side, 30 fps burst of 120 frames, reference half reused from the stored 67d9 observation (reference baseline game 30261102_0), survey-131d-w508 2026-12-09",
+   "reason_class": null,
+   "reason": "Re-trial survey-131d-w508 (baseline, local slot 0, player engaged, mob placed beside the player): no white body frame in 120 hit frames at 30 fps (frame_scan 0, contact sheet by eye). The earlier white frames were the enhanced-profile target pulse. Same body, melee and damage numbers.",
    "identity": "november"
   },
   {
@@ -9383,11 +9383,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family unclassified (Yorcia Weald Arboreal_Bastion 17854798, synmob model 2806, zone 254 Abyssea - Grauberg stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
-   "bead": "kuluu-next-w7r7.32",
-   "evidence": "docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "A large pink flower body. Chase, melee and the closed flower at death match. The whitescan cannot separate the pink body (whitescan 269 Kuluu frames, 281 reference). By eye (every 8th damage frame), Kuluu washes the whole flower to pale pink or white in frames about 24 to 56 and 64 to 72; the reference never does. Camera framing puts the body further left in Kuluu. The white hit silhouette is universal (kuluu-next-w7r7.32).",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-silhouette-baseline-retrial5-paired-observations-20261209-survey-131d-w508.json | Kuluu half local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu build/survey-131d-w508/target/debug/kuluu --menu-profile baseline, mob engaged then moved to the player's side, 30 fps burst of 120 frames, reference half reused from the stored 67d9 observation (reference baseline game 30261102_0), survey-131d-w508 2026-12-09",
+   "reason_class": null,
+   "reason": "Re-trial survey-131d-w508 (baseline, local slot 0, player engaged, mob placed beside the player): no white body frame in 120 hit frames at 30 fps (frame_scan 0, contact sheet by eye). The earlier white frames were the enhanced-profile target pulse. Same body, melee and damage numbers.",
    "identity": "november"
   },
   {
