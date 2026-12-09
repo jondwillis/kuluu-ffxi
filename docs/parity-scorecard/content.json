@@ -2954,6 +2954,62 @@
    "evidence": "Re-trial survey-131d-w464 2026-12-08 on main d303eee11 (Kuluu sha256 87cbf59630a3, local slot 0, fixture dremi-talk-9700-9704, Surveyref/Surveynat, synthetic provider): item names in item green, help window with icon, name, two description lines and flags above the query on item rows, no help window on Nothing, no wrap at the top, all match the reference. Remaining: help-window item name is white in the reference and pale blue in Kuluu; the three-flag order is Alt, Rare, Ex (overlapping) in the reference and Rare, Alt, Ex (spaced) in Kuluu. Frames build/survey-131d-w464/cap t2_ref and k1_kuluu (git-ignored). Earlier observation: docs/event-item-row-descriptors-dremi-survey-131d-w340-20261208.json (survey-131d-w340, local slot 2, synthetic provider, not LSB-produced behaviour; pin 4cb22de1 baseline, game 30261102_0, Kuluu sha256 b9a8d01ec59b at 183df2f8a; frames build/survey-131d-w340/cap git-ignored). Reference: green item names, icon/name/description help window above the menu on item rows, absent on Nothing/Next/Previous page. Kuluu: same rows, order, prices and paging, plain text, no help window.",
    "identity": "november",
    "reason": "Two small help-window differences remain (name colour, flag order); the rest of the item preview matches."
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Zurim vendor opens on the second interaction and shows the Domain Points query",
+   "status": "matched",
+   "evidence": "docs/domain-invasion-zurim-vendor-survey-131d-w474-20261208.json; frames build/survey-131d-w474/cap (git-ignored); local lock-server slot 1; reference 4cb22de1 baseline; Kuluu build sha 2a293e92",
+   "reason": "Busy line, Enter, retarget, Enter gives 'Heya! Got some domain points for me?' and the query 'Whadda ya need? (500 domain points)' with the same three rows in both clients.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.16.1"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Zurim tier menu header and rows",
+   "status": "matched",
+   "evidence": "docs/domain-invasion-zurim-vendor-survey-131d-w474-20261208.json; frames build/survey-131d-w474/cap (git-ignored); local lock-server slot 1; reference 4cb22de1 baseline; Kuluu build sha 2a293e92",
+   "reason": "'Which list do ya want? (500 points)' with 10, 40, 80 points visible in both clients.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.16.1"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Zurim item list first page, help pane and purchase balance and item delta",
+   "status": "matched",
+   "evidence": "docs/domain-invasion-zurim-vendor-survey-131d-w474-20261208.json; frames build/survey-131d-w474/cap (git-ignored); local lock-server slot 1; reference 4cb22de1 baseline; Kuluu build sha 2a293e92",
+   "reason": "Eschalixir +2 page with green rows and 2-line help; after Yes both clients show 490 points, item 9086 and an 'Obtained' line.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.16.1"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Zurim insufficient points refusal and cancel",
+   "status": "matched",
+   "evidence": "docs/domain-invasion-zurim-vendor-survey-131d-w474-20261208.json; frames build/survey-131d-w474/cap (git-ignored); local lock-server slot 1; reference 4cb22de1 baseline; Kuluu build sha 2a293e92",
+   "reason": "'Ya don't got enough Domain Points.' with no packet and unchanged balance; Escape ends the event in both.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.27.16.1"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Zurim confirm header colours the item name green",
+   "status": "different",
+   "evidence": "docs/domain-invasion-zurim-vendor-survey-131d-w474-20261208.json; frames build/survey-131d-w474/cap (git-ignored); local lock-server slot 1; reference 4cb22de1 baseline; Kuluu build sha 2a293e92",
+   "reason": "Reference draws the item name green in 'Trade for the eschalixir +2?'; Kuluu draws it white.",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4.108",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Zurim item help pane shows equipment stat lines",
+   "status": "different",
+   "evidence": "docs/domain-invasion-zurim-vendor-survey-131d-w474-20261208.json; frames build/survey-131d-w474/cap (git-ignored); local lock-server slot 1; reference 4cb22de1 baseline; Kuluu build sha 2a293e92",
+   "reason": "Reference Hretha earring pane has five lines (Guarding skill +10, Lv.99 All Jobs); Kuluu shows three.",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4.108",
+   "reason_class": "needs-fix"
   }
  ]
 }
