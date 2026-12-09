@@ -1540,11 +1540,15 @@
    "owner_bead": "kuluu-next-kyk8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-09 survey-131d-w542: residual of the parent gap; unpaired branch split off.",
+   "state": "scored 2026-12-09 survey-8d0c-w132: other-owned pet different (needs-fix kuluu-next-f6s0.67.53); Kuluu draws it beside the hidden PC, reference hides it",
    "residual_of": "npc: Event other-player visibility: NPCs and pets while the local player is in an event",
    "triage": {
     "fixture_group": "event-actor-zone53"
-   }
+   },
+   "scorecard_rows": [
+    "npc: Event visibility: a pet owned by another player is hidden while the local player is in an event and drawn after it: zone 53 event 300"
+   ],
+   "evidence": "docs/event-other-owned-pet-survey-8d0c-w132-20261209.json"
   }
  ]
 }

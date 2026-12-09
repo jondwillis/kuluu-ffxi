@@ -3776,6 +3776,16 @@
   {
    "family": "npc",
    "identity": "november",
+   "evidence": "docs/event-other-owned-pet-survey-8d0c-w132-20261209.json (paired 2026-12-09, survey-8d0c-w132, local slot 1 synthetic provider, reference pin 4cb22de1, Kuluu release build of main with the other-PC hide, baseline menu profile; frames and entity-table state)",
+   "scenario": "Event visibility: a pet owned by another player is hidden while the local player is in an event and drawn after it: zone 53 event 300",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.53",
+   "reason_class": "needs-fix",
+   "reason": "FunguarFamiliar owned by the other player, about 2.1 m from the listener. Reference in event 300: the pet is absent in the event camera with the other PC (rev3_ref), drawn before (pre3_ref). Kuluu in event 300 with the same placement: the other PC and nameplate are hidden but the pet is drawn at the left of the listener (ev3_kuluu). The pet does not follow the PC hide."
+  },
+  {
+   "family": "npc",
+   "identity": "november",
    "evidence": "docs/event-visibility-survey-131d-w542-20261209.json (paired 2026-12-09, survey-131d-w542, local slot 3 synthetic provider, reference pin 4cb22de1 build/reference-november, Kuluu target/debug/kuluu built Dec 9 11:00 before commit 6f673e76, baseline menu profile; frames only)",
    "scenario": "Event visibility: NPC and pets are drawn again once the event has ended (state after the event): zone 53 event 300",
    "status": "matched",

@@ -1,0 +1,26 @@
+{
+ "id": "event-other-owned-pet-survey-8d0c-w132-20261209",
+ "bead": "kuluu-next-kyk8",
+ "author": "survey-8d0c-w132",
+ "date": "2026-12-09",
+ "label": "synthetic provider local slot 1 (GM !exec staging only); frames and entity-table state",
+ "fixture": "Zone 53 Nashmau, Halshaob (index 123, id 16994427) event 300 via !exec InteractionGlobal.lookup:addDefaultHandlers(53,{Halshaob={event=300}}), reverted with !reloaddefaultactions. Reference Shadecheck (charid 7, WHM 99) and Kuluu Shadenative (charid 8), accounts jwref1102 and jwnat1102 (local slot copies xsjwref1102, xsjwnat1102). Reference reference/xi-on-anything pin 4cb22de1 (run-reference.py --reference-root reference/xi-on-anything --accept-agreement, control port 54332, pid 30893). Kuluu release build build/survey-8d0c-shared/target/release/kuluu (main 8bc267bb0 build; no .rs diff to origin/kuluu-main 1b1b06995, so it includes the other-PC hide 6f673e76), baseline menu profile, pid 30894. Listener L=(25.9,-83.9). Pet owner stood at L+(2.0,0.8) before !exec player:spawnPet(xi.petId.FUNGUAR_FAMILIAR); the pet stood at about L+(0.3,2.1) (entity table 26.2,-81.8). A 5-argument setPos reloads the zone and despawns a pet, so the pet was spawned after the last zone change.",
+ "pass_1_kuluu_in_event": {
+  "setup": "Kuluu char at L in event 300 (agent action talk target_id 16994427 target_index 123). Reference char at L+(2.0,0.8) owns FunguarFamiliar id 16996352 (not in an event).",
+  "frames": "build/survey-8d0c-w132/shots: pre_kuluu (normal camera: reference PC, its pet, Halshaob all drawn), ev1_kuluu, ev3_kuluu (about 3 s into the event camera), end_kuluu.",
+  "result": "ev3_kuluu: the other-owned pet FunguarFamiliar is drawn with its nameplate at the left of the listener in the event camera. The other player character (Shadecheck) and its nameplate are not drawn, so the other-PC hide (bit 0x02) works and the pet does not follow it. The entity table still holds the pet and the PC."
+ },
+ "pass_2_reference_in_event": {
+  "setup": "Reference char at L in event 300 (reference_target.py --name Halshaob, Enter). Kuluu char at L+(2.0,0.8) owns FunguarFamiliar id 16996353 (stands at about 26.2,-81.8, drawn at the left in pre2/pre3 frames); Kuluu client not in an event.",
+  "frames": "build/survey-8d0c-w132/shots: pre3_ref (normal camera: Kuluu PC, its pet FunguarFamiliar and Halshaob all drawn), rev3_ref (about 3 s into the event camera).",
+  "result": "rev3_ref: the event camera shows only the listener and Halshaob. The Kuluu-owned pet (other-owned for this client) is not drawn, and neither is the Kuluu PC. The reference hides the other player's pet together with the PC, as w542 J_ev3 and J_ev13 saw. After the event the first pass-2 end frame was not usable: the reference event had not ended after about 40 Enter taps (rend_ref, rend2_ref show the last dialogue page), so the post-event return of the pet was not re-observed here; w542 K_end0_ref covers it."
+ },
+ "state_compare": "pair_drive compare of entities[name=FunguarFamiliar].name, entities[name=Halshaob].name and zone id matched (the reference entity table keeps the hidden pet, so the hide is a draw-time gate on both). Golden docs/trial-goldens/event-other-owned-pet-visibility-kyk8-zone53.json recorded from the reference.",
+ "score": {
+  "npc: Event visibility: a pet owned by another player is hidden while the local player is in an event and drawn after it: zone 53 event 300": "different, needs-fix kuluu-next-f6s0.67.53 (reference hides it in the event camera, Kuluu draws it beside the hidden PC)"
+ },
+ "gap": "npc 'Event visibility: a pet owned by another player is hidden in the Kuluu event camera frame...' scored: both columns paired.",
+ "not_re_observed": "The other-owned pet returning after the event was not re-observed in the reference in this run; w542 K_end0_ref holds it and the row 'NPC and pets are drawn again once the event has ended' stays matched there.",
+ "scratch": "build/survey-8d0c-w132 (shots, pd.sh, ag.py, creds, save-old.txt)",
+ "cleanup": "!reloaddefaultactions sent on the reference, both pets gone with the zone changes or despawnPet. Kuluu pid 30894 exited on /shutdown. Reference pid 30893 ignored /shutdown and was ended by reference_stop.py (forced exit). accounts_sessions row for charid 7 removed, char_flags.disconnecting set to 0, chars 7 (zone 102, -559,0,680 rot 73) and 8 (zone 234, 117,0.994,-75.46 rot 127) restored by UPDATE, jobs untouched (char 7 mjob 3, char 8 mjob 17). Slot 1 released (local 1 lock release resets the database). Leases and ports released."
+}
