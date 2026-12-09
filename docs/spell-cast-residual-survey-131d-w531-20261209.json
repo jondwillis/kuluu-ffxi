@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "worker": "survey-131d-w531",
+ "date": "2026-12-09",
+ "bead": "kuluu-next-ekhs",
+ "result": "fixture failure, no rows scored, gap unchanged",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "server": "ephemeral local slot 2 (ports 57451,57450,57021,57022), released",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, build/reference-november, baseline profile, game 30261102_0, control port 54531",
+  "kuluu": "target/debug/kuluu sha256 81fe0018c331d5037bbec97cf4c4920c10f1ac84df27cd91e33f460b6e32db7e, --graphics-profile saved, KULUU_UNFOCUSED_CONTINUOUS=1, baseline menus",
+  "characters": "Surveythrr (ref, char 13), Surveythrn (Kuluu, char 14), West Ronfaure 100 at (147,-49.7,116) and (147,-49.7,140)"
+ },
+ "staging_findings": [
+  "char_jobs.nin was 0 on the slot copies; SQL char_stats.mjob alone left HP 39. Use !changejob NIN 99 and !changesjob WAR 49 in game.",
+  "!addallspells does not refresh the reference spell list: /ma 'Hyoton: Ichi' gave a command error until a zone change (!zone 100). That zone change put both characters at the zone default point and despawned the mobs.",
+  "Ninja tools for Hyoton/Raiton/Monomi per spell_list: items 1164, 1173, 2553 (!additem ... 12).",
+  "Reference control target (reference_target.py --index) returned called:false for a mob 2 yd away and for index 445 after setPos; it worked for index 446 at 6 yd. The reference Tab never selected a mob behind the camera.",
+  "Kuluu Tab selected the other client's mob or a PC, never its own 6 yd mob. The agent action cast_magic with target_id and target_index works without a local target and cast Hyoton: Ichi (130 damage line).",
+  "Kuluu dropped held mob 17187261 from its entity list while the reference kept it (same divergence as survey-131d-w528). It reappeared after a setPos swap.",
+  "A mob damaged by one client is claimed: the other client gets 'You cannot attack that target.'",
+  "After despawnmob and mobhere, setPos landed on the wrong mob and mobs walked away (y 81 and 111); the held-mob recipe F1 does not hold across a re-spawn.",
+  "Kuluu chat shows repeated 'Map markers: save failed (rename ... markers.json.tmp ... No such file or directory)' lines in an isolated run (possible defect, not triaged)."
+ ],
+ "partial_observations": [
+  "Hyoton: Ichi, reference side only (run 1): 'starts casting', 'casts Hyoton: Ichi', 'The Forest Funguar takes 130 points of damage.'; capture 34 fps in build/survey-131d-w531/hyoton (scratch, not committed).",
+  "Hyoton: Ichi, Kuluu side only (run 2): the cast completed and the reference saw 'Surveythrn casts Hyoton: Ichi' with 130 damage. The two sides did not cast in one run, so this is not a pair."
+ ],
+ "rows_scored": [],
+ "not_run": ["Raiton: Ichi", "Monomi: Ichi", "Metallic Body", "Slow", "Sleep", "Blind", "saved-profile timing pair"],
+ "cleanup": "Both clients exited normally (/shutdown), pid 25996 and 25998 confirmed gone; reference_stop.py ran after the reference had already quit. Slot 2 released, leases and reservation released. Characters 13 and 14 sat on a slot that was deleted, so no restore is needed.",
+ "next": "Repair the fixture with a non-client worker: a reliable Kuluu own-mob target (agent cast_magic works), a reference target for index 445, and a mob that survives respawn. Then resend the group."
+}
