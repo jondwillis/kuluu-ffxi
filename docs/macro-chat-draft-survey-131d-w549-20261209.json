@@ -1,0 +1,24 @@
+{
+ "id": "macro-chat-draft-survey-131d-w549-20261209",
+ "date": "2026-12-09",
+ "worker": "survey-131d-w549",
+ "bead": "kuluu-next-dg2r",
+ "outcome": "chat-draft copy route not paired: no reference route found; row left unscored",
+ "settings": "Reference: run-reference.py baseline profile, control port 54300, Surveyref (svref1111), shared xi-trial server. Kuluu: target/debug/kuluu, key-drive 9649, Surveynat (svnat1111). Both reached in-zone at Northern San d'Oria; UI only, no character data changed.",
+ "observations": {
+  "reference_chat_line": "Chat line opened by '/say ' text; draft text 'abc' read back through chat_input. reference_text.py keys backspace edits the draft; pair_drive key backspace did not (draft stayed 'abc').",
+  "reference_tab_in_chat_line": "Tab by pair_drive key (tap and 0.15 s hold) and by reference_text.py keys: no picker window in frames; chat window collapsed once. The auto-translate picker was reached in w532 only through the Software Keyboard menu key.",
+  "reference_ctrl_v_paste": "Clipboard set to 'ZZZ' on the host, then ctrl+v in the chat line: draft stayed 'abc'. Chord delivery through the control port is not verified, so this is not a negative result.",
+  "reference_macro_options": "w532 recorded the Edit Macros Options window rows as Line Edit, Copy Line, Paste Line, Delete Line. No chat-draft entry. Copy Line and Paste Line use a temporary memory inside the macro editor.",
+  "kuluu": "Not run. Kuluu has no auto-translate phrase insertion (kuluu-next-3l5b), so no chat draft holds a token."
+ },
+ "rows": {
+  "chat_draft_copy_to_macro_line": {
+   "result": "unpaired",
+   "reason": "No chat-draft to macro-line copy found in the reference. Test needs a chat draft with an auto-translate token (vpad build keyboard) and a verified Ctrl chord route. Kuluu cannot make the token until 3l5b."
+  }
+ },
+ "next": "Relaunch the patched vpad reference, build a chat draft with a token by the Software Keyboard menu key, then try Ctrl+C and Ctrl+V with a verified chord path (check with a known Ctrl chord first).",
+ "fixture": "No server or character state changed. Chat draft cleared with backspace and escape. Reference and Kuluu ended with /shutdown; reference PID 40452 confirmed gone and Kuluu port 9649 closed.",
+ "scratch": "build/survey-131d-w549"
+}
