@@ -1,0 +1,64 @@
+{
+ "id": "event-actor-128-high-bits-static-survey-131d-r512-20261209",
+ "bead": "kuluu-next-f6s0.67.43",
+ "author": "survey-131d-r512",
+ "date": "2026-12-09",
+ "method": "Static reading of the pinned reference generated C (build/reference-november/generated/all, game 30261102_0) as evidence only. The generated C carries the original instruction text in comments; no code was copied. The status jump table of 0x1008c480 was decoded from build/reference-november/generated/FFXiMain.unpacked.dll (byte table 0x1008c670, targets 0x1008c660). Offsets count from the actor record unless another object is named. No client was launched.",
+ "question": "What writes +0x128 bits 0x80000000 and 0x20000000, when, and does any reader have a visible or behavioural effect? Paired readback (docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json) shows the reference word 0x20001 at first sight and 0xa0020001 about 0.5 to 1.5 s later in every witness zone; Kuluu reports 0x20001 only.",
+ "related_evidence": [
+  "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json",
+  "docs/event-vm-0x84-model-rebuild-and-turn-bit-spec-impl-131d-i14-20261209.json (actor init writes +0x128 = 0x20001)",
+  "docs/weapon-effect-research-20261202.md (weapon routine draw/sheathe/reload paths, +0x840 armed bits)",
+  "docs/s2c-038-routine-lookup-research-20261206.md (actor kind byte +0xEE from the 0x00E look type)"
+ ],
+ "writers": {
+  "set_0x80000000": "Only 0x1008c480 sets it (instruction 0x1008c4bb). Condition: the bit is clear, the actor kind byte +0xEE is not 3, 4 or 5, and the model object at +0xA0 reports ready (0x100d12d0). Before setting the bit it runs the weapon routine reload on the model (0x100cf100): for each equipment slot 0..9 it starts the draw routine (!w01, sub !w11) when the actor is drawn and has a weapon routine and no running 'wep<slot>' instance; otherwise it starts the sheathe routine (!w02, sub !w12) and arms the slot.",
+  "set_0x20000000": "Only 0x1008c480 sets it (instruction 0x1008c612). Condition: the bit is clear, and either the kind byte is 3, 4 or 5, or the model reports ready. Before setting the bit it applies the initial motion for the current status +0x170 (see initial_motion). For kinds 3, 4 and 5 it sets the bit with no motion.",
+  "clear_both": "The model builder 0x1008f740 clears both bits (mask 0x5FFFFFFF) at the moment it builds the model (+0x120 bit 0x200 goes from 0 to 1) and copies +0x16C into +0x170 (instruction 0x1008f80b). One branch of the same routine, which applies a pose from +0x10C when the model is already built and ready, also clears both bits (0x10090c9d). No other writer touches these two bits; all other +0x128 stores are read-modify-write of other bits or the init store of 0x20001.",
+  "neighbour_0x40000000": "0x10095e90 sets bit 0x40000000 when it switches the actor to kind 2 with +0x166 nonzero. 0x1008c480, after setting 0x20000000, starts motion 'hen0' once on a ready model (not for kinds 3, 4, 5) and clears 0x40000000. The w509 readback never shows this bit."
+ },
+ "caller": "0x1008e9a0, the per-actor frame update. When the model is built (+0x120 bit 0x200) and the motion-state step 0x1008b460 returns true, and the kind is 3, 4 or 5 or the model is ready, it calls 0x1008c480 every frame. When the target status (+0x16C, or +0x174 for an event-list actor in event mode) differs from +0x170, it first stores the new status, calls 0x1008c480, then the status-transition step 0x1008c6c0 with the old status.",
+ "timing": "Both bits appear on the first frame update after the model is built and its resources report ready. The model build itself runs in the per-frame build pass, which visits shown actors in range within a per-frame budget. So the delay after first sight is the model build plus resource load time. This explains the 0.5 to 1.5 s delay in w509. The bits then stay set until the model is built again (zone change, despawn and respawn, model rebuild request 0x84, model swap) or the +0x10C pose branch runs.",
+ "initial_motion": {
+  "status_6_0x32_0x38": "When the second model at +0xA4 exists and is ready, replay the status-transition motion for the current status (0x1008c6c0).",
+  "status_0x22": "Start motions 'init' then 'inte' on the model and set model field +0x7D8 to four spaces.",
+  "status_0x3F_to_0x53": "Run the sheathe path for slots 0..8 (0x100d60c0): end running 'wep<slot>' instances and start !w02/!w12.",
+  "other_statuses": "All other statuses, including 0 and 1: re-apply the stance from +0x124 bits 1..3 to the model, start motion 'init', start the model's '!in?' routine once (or '!kl1', '!kl2', '!kl3' when model word +0xB2 is nonzero), set model field +0x7D8 to four spaces, then restore the model's previous stance value.",
+  "provenance": "Jump table decoded from the DLL; status names from community enums are not used."
+ },
+ "readers": [
+  {"site": "0x1008c485 (0x1008c480)", "bit": "0x80000000", "effect": "One-shot guard for the weapon routine reload. No other reader of 0x80000000 was found (scan of sign tests, shifts by 29..31, byte reads of +0x12B and constant tests across all generated files)."},
+  {"site": "0x1008c4c5 (0x1008c480)", "bit": "0x20000000", "effect": "One-shot guard for the initial motion."},
+  {"site": "0x1008b48b (0x1008b460)", "bit": "0x20000000", "effect": "For kinds 6 and 7, the motion-state step returns 'continue' without any special motion handling until the model is built and the initial motion has run."},
+  {"site": "0x1008b678 (0x1008b460)", "bit": "0x20000000", "effect": "In one motion-state case, the transition (sheathe all slots, model +0xB2 bit 0x40, state 0xE) runs only after the initial motion; before it, the step returns 'continue'."},
+  {"site": "0x1008ca4e (0x1008c6c0)", "bit": "0x20000000", "effect": "For a new status 6, 0x32 or 0x38, when the model reports a pending motion (0x100d65b0(1) false), the transition is deferred: +0x170 reverts to the old status and the step retries on a later frame."},
+  {"site": "0x1008f0d6 (0x1008ef60)", "bit": "0x20000000", "effect": "On a stance change (+0x124), the stance motion from the stance table is started only after the initial motion; before it, the initial motion applies the stance itself."},
+  {"site": "0x1008f273 (0x1008f250)", "bit": "0x20000000", "effect": "When the model is built, the status is not 0x22 and 0x10087dc0 returns 3, motion '@scd' starts only after the initial motion."},
+  {"site": "0x10097420 (0x100973f0)", "bit": "0x20000000", "effect": "For player records (server id high byte 0) outside the event actor list with a built model, the weapon routines are re-evaluated (draw or sheathe, by +0x128 bit 0x40) only after the initial motion."},
+  {"site": "0x100cd35f (0x100cd040, a model step)", "bit": "0x20000000", "effect": "For actors with +0x13C bit 23, the model flag +0xB2 bit 0x80 follows membership of the actor's server id in a 32-entry list; the follow-up model refresh runs only after the initial motion."}
+ ],
+ "finding": "Bits 0x80000000 and 0x20000000 are guest-internal one-shot guards. They mean 'weapon routines reloaded since the last model build' and 'initial motion applied since the last model build'. No reader draws, hit-tests, hides or shades on them directly. Their visible consequences are the actions they guard: (1) the weapon routine reload on the first ready frame, (2) the status-dependent initial motion on the first ready frame, (3) deferral of a few motion changes until (2) has run.",
+ "observable_spec": [
+  "On the first frame update after an actor's model is built and its resources are ready, the reference applies the initial motion for the actor's current status once. For ordinary statuses it starts 'init' with the actor's stance and the model's '!in?' routine.",
+  "On the same frame, for actor kinds other than 3, 4 and 5 (look types 0 and 1, and kinds 6 and 7), it re-evaluates weapon effect routines for every slot: the draw glow starts if the actor is drawn, otherwise the sheathe routine runs and arms the slot.",
+  "Motion changes requested before that frame for kinds 6 and 7, status transitions into 6, 0x32 or 0x38, stance motions and '@scd' wait until the initial motion has run.",
+  "A model rebuild (zone change, respawn, 0x84 rebuild request, model swap) repeats all of this.",
+  "Doors, elevators and other kind 3, 4 or 5 actors get bit 0x20000000 on the first frame after the model build and never get 0x80000000. Prediction for a paired readback: such actors read 0x20020001, not 0xa0020001."
+ ],
+ "kuluu": {
+  "snapshot": "kuluu-snapshot EventActorFlags::word_128 reports bits 0x1 and 0x20000 only.",
+  "init_motion": "kuluu-render runs an NPC's 'init' routine once after its model loads; a routine triggered before the model loads waits and runs once after the load (kuluu-render/src/ffxi_actor_render/waiting_routine_tests.rs, npc.rs). Status-dependent initial motions (0x22, 0x3F..0x53, 6/0x32/0x38) and '!in?' were not checked.",
+  "weapon_reload": "Kuluu does not play weapon model routines at all. The reload trigger is part of kuluu-next-vxne.6.9 and the paired trial kuluu-next-vxne.6.12 (leg F, re-arm after zone-in)."
+ },
+ "recommendation": {
+  "reason_class": "undecided, pending a scorecard-method preference. The bits have no observable effect of their own, so needs-fix for Kuluu to set them is not supported by behaviour. None of the intentional intents (remaster-presentation, port-addition, reference-defect) describes a guest-internal guard.",
+  "preferred": "Readback-only: compare +0x128 under mask 0x1FFFFFFF (ignore 0x20000000, 0x40000000, 0x80000000), as the +0x12C rows already ignore 0x20000000 and other unmodelled base bits. Score the guarded behaviours on their own rows: weapon routine reload (kuluu-next-vxne.6.9 / vxne.6.12) and the initial motion on model ready.",
+  "alternative": "needs-fix in the snapshot adapter only: Kuluu reports 0x20000000 once its model is ready and the initial routine has started, and 0x80000000 once weapon routines are re-evaluated (never for kinds 3, 4, 5), cleared on every model rebuild. This makes raw readbacks comparable but adds no behaviour.",
+  "question_for_user": "Should guest-internal guard bits with no observable effect be masked out of readback comparisons and the row retired as not a behaviour contract, or should Kuluu's snapshot synthesize them from its own model-ready state so the raw word matches?"
+ },
+ "limits": [
+  "Static only. No paired trial of the initial motion by status or of the kind 3/4/5 prediction.",
+  "Meaning of +0x13C bit 23, the 32-entry server id list, 0x10087dc0 returning 3, and kinds 6 and 7 was not traced.",
+  "Status numbers are reference values of +0x170; no names are asserted."
+ ]
+}

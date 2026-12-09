@@ -3584,7 +3584,7 @@
    "bead": "kuluu-next-f6s0.67.43",
    "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference build/reference-november, Kuluu main 9827769e8 with e76540f71, baseline menu profile)",
    "identity": "november",
-   "reason": "Reference +0x128 reads 0x20001 at first sight and 0xa0020001 about 1 s later in every witness zone; Kuluu reports 0x20001 only. Which behaviour depends on these bits is unknown, so the reason class waits for a static read of their readers.",
+   "reason": "Reference +0x128 reads 0x20001 at first sight and 0xa0020001 about 1 s later in every witness zone; Kuluu reports 0x20001 only. Static read survey-131d-r512 (docs/event-actor-128-high-bits-static-survey-131d-r512-20261209.json): the bits are one-shot guards set on the first frame after a model build when the model is ready (0x80000000: weapon routine re-evaluation done; 0x20000000: status initial motion applied) and cleared at each model build. No reader has a direct visible effect; the guarded behaviours belong on their own rows (weapon reload kuluu-next-vxne.6.9). Question for the user: mask these guest-internal bits out of +0x128 readbacks and retire this row, or have the Kuluu snapshot synthesize them from its model-ready state?",
    "reason_class": "undecided"
   }
  ]
