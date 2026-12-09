@@ -367,6 +367,7 @@ const OP_ACTOR_FLAG_A: u8 = 0x92;
 const OP_ACTOR_FLAG_B: u8 = 0x94;
 const OP_ACTOR_FLAG_2F: u8 = 0x2F;
 const OP_ACTOR_FLAG_61: u8 = 0x61;
+const OP_ACTOR_FLAG_7C: u8 = 0x7C;
 const OP_ACTOR_MODEL_REBUILD: u8 = 0x84;
 const OP_ACTOR_FLAG_86: u8 = 0x86;
 const OP_ACTOR_FLAG_A4: u8 = 0xA4;
@@ -603,7 +604,8 @@ const EVENTHIDE_TARGET_OFS: usize = 2;
 // and 0x94 name their target at +2 like 0x4E, and 0x33 acts on the event entity.
 const ACTOR_FLAG_VALUE_OFS: usize = 1;
 const ACTOR_FLAG_TARGET_OFS: usize = 2;
-// 0x2F and 0x86 take the target at +2 and the value at +1 like 0x92. 0x61, 0xA4
+// 0x2F, 0x7C and 0x86 take the target at +2 and the value at +1 like 0x92;
+// 0x7C sets on any nonzero byte, the others on bit 0. 0x61, 0xA4
 // and 0xA5 take bit 0 of the byte at +1 on the event actor. 0xC0 takes bit 0 of
 // work operand +1 and 0x95 takes bits 0-1 of it; 0x84 and 0x96 take no operand.
 const ACTOR_FLAG_WORK_OFS: usize = 1;
@@ -3294,6 +3296,14 @@ impl EventVm {
                         target: ActorLookup(self.eventgetcode2(ACTOR_FLAG_TARGET_OFS)),
                         flag,
                         set: self.byte_at(ACTOR_FLAG_VALUE_OFS) & 1 != 0,
+                    });
+                    self.advance(op);
+                }
+                OP_ACTOR_FLAG_7C => {
+                    self.cues.push(EventCue::ActorFlag {
+                        target: ActorLookup(self.eventgetcode2(ACTOR_FLAG_TARGET_OFS)),
+                        flag: EventActorFlag::Op7c,
+                        set: self.byte_at(ACTOR_FLAG_VALUE_OFS) != 0,
                     });
                     self.advance(op);
                 }
@@ -7547,6 +7557,23 @@ mod tests {
                     }]
                 );
             }
+        }
+    }
+
+    /// 0x7C names its target at +2 like 0x2F, but any nonzero sub byte sets.
+    #[test]
+    fn op_7c_sets_on_a_nonzero_sub_byte() {
+        for (value, set) in [(1u8, true), (0, false), (2, true)] {
+            let mut operands = vec![value];
+            operands.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+            assert_eq!(
+                cues_of(OP_ACTOR_FLAG_7C, &operands, vec![]),
+                [EventCue::ActorFlag {
+                    target: ActorLookup(NPC_SERVER_ID),
+                    flag: EventActorFlag::Op7c,
+                    set,
+                }]
+            );
         }
     }
 

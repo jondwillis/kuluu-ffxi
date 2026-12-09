@@ -3605,9 +3605,37 @@ fn op_61_clear_lasts_until_event_end() {
             set: false,
         },
     }));
-    assert_eq!(s.event_actor_flags[&NPC].word_128(), 0);
+    assert_eq!(s.event_actor_flags[&NPC].word_128(), 0x2_0000);
     assert!(s.apply_event(&AgentEvent::CutsceneEnded));
-    assert_eq!(s.event_actor_flags[&NPC].word_128(), 1);
+    assert_eq!(s.event_actor_flags[&NPC].word_128(), 0x2_0001);
+}
+
+/// 0x7C sub 0 clears +0x128 bit 0x20000 on the named actor (zone 50 event
+/// 3036: 0xa0020001 to 0xa0000001). Event end sets it again and clears the
+/// 0x86, 0xA4 and 0xA5 bits.
+#[test]
+fn op_7c_clear_and_event_pass_bits_last_until_event_end() {
+    const NPC: u32 = 0x0100_C0EC;
+    let mut s = SessionState::default();
+    for (flag, set) in [
+        (kuluu_snapshot::EventActorFlag::Op7c, false),
+        (kuluu_snapshot::EventActorFlag::Op86, true),
+        (kuluu_snapshot::EventActorFlag::OpA4, true),
+        (kuluu_snapshot::EventActorFlag::OpA5, true),
+    ] {
+        assert!(s.apply_event(&AgentEvent::CutsceneCue {
+            cue: CutsceneCue::ActorFlag {
+                target: CutsceneActor::Entity { server_id: NPC },
+                flag,
+                set,
+            },
+        }));
+    }
+    let flags = s.event_actor_flags[&NPC];
+    assert_eq!((flags.word_128(), flags.word_12c()), (0x1, 0x400_0808));
+    assert!(s.apply_event(&AgentEvent::CutsceneEnded));
+    let flags = s.event_actor_flags[&NPC];
+    assert_eq!((flags.word_128(), flags.word_12c()), (0x2_0001, 0));
 }
 
 /// 0x34 shows the zone-300 scene map and 0x35, event end and a zone change

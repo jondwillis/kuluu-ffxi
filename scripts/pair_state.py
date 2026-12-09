@@ -596,8 +596,9 @@ def kuluu_actors(query):
     Kuluu keeps only the bits that the event actor flag opcodes edit, so each row's words hold those
     bits at the reference word offsets and no others. A reference word with other bits set differs
     by those bits alone. An entity with no event_state entry takes the reply's rest_words, the words
-    of an actor no event touched (+0x128 bit 0x1 is set from actor init). `blink` is 0 while 0x81 holds the eyes, else 1, so an actor without a built
-    model reads 1 here and None on the reference.
+    of an actor no event touched (+0x128 bits 0x1 and 0x20000 are set from actor init). `blink` is 0
+    while 0x81 holds the eyes, else 1, so an actor without a built model reads 1 here and None on
+    the reference.
     """
     state = kuluu_event_state(query)
     flags = {a["id"]: a for a in state.get("actors", [])}

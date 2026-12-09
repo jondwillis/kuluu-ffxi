@@ -1,0 +1,41 @@
+{
+ "id": "event-vm-0x7c-and-event-end-pass-spec-impl-131d-i16-20261209",
+ "beads": [
+  "kuluu-next-f6s0.67.38",
+  "kuluu-next-f6s0.67.41"
+ ],
+ "author": "impl-131d-i16",
+ "date": "2026-12-09",
+ "method": "Static reading of the pinned reference generated C (build/reference-november, game 30261102_0) as evidence only. The generated C carries the original instruction text in comments; no code was copied. Offsets are actor record offsets unless another object is named. The event dispatcher jump table holds one entry per opcode value.",
+ "paired_witness": "survey-8d0c-w95 (docs/event-actor-flags-survey-8d0c-w95-20261208.json). Zone 50 event 3036, Cacaroon index 236: reference +0x128 rest 0xa0020001, 0xa0000001 from +2 s to +14 s, back to 0xa0020001 at scene end and 10 s later. Kuluu had no +0x128 word then.",
+ "opcode_0x7C": {
+  "width": 6,
+  "operands": "value = byte at +1; target = 4-byte actor lookup at +2, resolved with the same helper pair as 0x2F and 0x86",
+  "effect": "When the target record exists and has a built model (+0x120 bit 0x200), set +0x128 bit 0x20000 for a nonzero value byte and clear it for zero. The whole byte is tested, not only bit 0. The VM advances 6 bytes in every case.",
+  "init": "Actor init writes +0x128 = 0x20001, so bit 0x20000 reads set from spawn.",
+  "reader": "A per-frame actor routine tests +0x128 bit 0x20000. While it is set and the u16 counter at +0x14E is nonzero, a timer at +0x150 counts down; at zero a model method runs, the counter drops by 1 and the timer restarts at 0x8E. While the bit is clear the routine runs another model method and zeroes +0x14E and +0x150. The visible effect is not established.",
+  "observable": "An actor reads +0x128 bit 0x20000 set unless an event ran 0x7C with a zero value byte on it. The clear lasts until a 0x7C with a nonzero byte or the event end pass."
+ },
+ "event_end_pass": {
+  "scope": "Actors with +0x120 bit 0x80 (the event actor list).",
+  "writes": "Clears +0x12C bit 0x4000000 (0xA4), clears +0x124 bits 0x20000000, 0x40000000 and 0x80000000, sets +0x128 bit 0x20000 (0x7C), clears +0x12C bit 0x8 (0x86), sets +0x128 bit 0x1 (0x61), clears +0x13C bit 0x80000, then later clears +0x12C bit 0x800 (0xA5). +0x12C bit 0x1000 (0xC0) is not written.",
+  "consistency": "docs/event-vm-0x84-model-rebuild-and-turn-bit-spec-impl-131d-i14-20261209.json opcode_0x61.event_end records the same pass.",
+  "paired": "survey-131d-w504 (docs/event-vm-0x86-0x2f-set-paired-survey-131d-w504-20261209.json), zone 245 !cs 10013 index 107: reference +0x12C 0x20300108 during, 0x20300000 from event end at 13.2 s. Kuluu held bit 0x8 after the event (kuluu-next-f6s0.67.41). The 0x7C restore is paired by survey-8d0c-w95. The 0xA4 and 0xA5 clears are static only."
+ },
+ "kuluu": {
+  "model": "EventActorFlag::Op7c carries the 0x7C value from the VM (ffxi-event vm.rs, target at +2, set on any nonzero byte). EventActorFlags.op_7c_cleared records a clear; word_128 reports bit 0x20000 set unless that field is true. end_event resets op_7c_cleared and clears op_86, op_a4 and op_a5.",
+  "protocol": "PROTOCOL_VERSION 123.",
+  "gaps": [
+   "Kuluu does not check that the target has a built model before it applies 0x7C, 0x86 or 0x2F.",
+   "Kuluu runs end_event on every flagged actor, not only actors in the event actor list.",
+   "The +0x14E countdown and its model methods are not modelled; Kuluu reports the word only.",
+   "+0x124 high bits and +0x13C bit 0x80000 are not owned by Kuluu."
+  ]
+ },
+ "opcode_0x7B_residual": {
+  "observed": "survey-131d-w498 zone 241 cs 524 index 118: the reference showed +0x148 0xFFFF and +0x12C bits 0x300 clear at first sight of the slot (8.2 s), 0 from 8.7 s. Kuluu spawned the actor at 9.3 s with 0.",
+  "static": "The per-frame look step that turns 0xFFFF into 0 runs inside the actor frame update, which skips it when actor +0x170 is 0x31. It also needs a built skeleton model. Kuluu writes 0 at release and does not model either condition.",
+  "kuluu": "Not changed. The 0xFFFF window is a reference-side hold before the actor's first full frame update. Kuluu had no actor in that window, so no Kuluu value was compared.",
+  "next": "Paired re-trial with per-frame sampling on both sides from the !cs send. If Kuluu then shows the actor while the reference holds 0xFFFF, record the +0x170 value on the reference in those frames."
+ }
+}
