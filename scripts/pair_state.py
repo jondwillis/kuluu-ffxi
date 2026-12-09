@@ -9,9 +9,9 @@ Both sides map into one schema, so one path reads the same on each:
   cursor    {"title", "row", "label"}  the top level, or the all-None row when no menu is open
   env       {"wind": {"a", "b", "a_f", "b_f", "saved": {"active", "a", "b"}},
              "weather": {"tag", "weather", "weight", "objects", "server": {"weather", "tag", "offset", "pending", "pending_weather"}}}
-            reference; Kuluu reads the 0x97 override from its event_state query: during an event
-            a/b are the override and saved.active is true, saved.a/b stay "not_modelled" (no zone wind
-            source), and outside an event a/b are "not_modelled". Every event weather field is
+            reference; Kuluu reads its event_state query: during an event a/b are the 0x97 override,
+            saved.active is true and saved.a/b are the rest pair; outside one a/b are the rest pair
+            (4, 10) and saved.a/b are "not_modelled". Every event weather field is
             "not_modelled" and the server fields "not_exposed" (it applies 0x057 but no query reports it)
   actors    [{"index", "flags", "event_bit", "words", "floor_snap_hold"}]  reference, loaded slots;
             Kuluu rows carry only the bits it models (0x33, 0x92, 0x94) in flags, event_bit, words and
@@ -549,18 +549,23 @@ def _f32_of_word(word):
 
 
 def kuluu_wind(query):
-    """The scene wind pair. During an event it is the 0x97 override and the save slot is active.
+    """The scene wind pair: the 0x97 override during an event, else the rest pair (4, 10).
 
-    Kuluu has no zone wind source, so outside an event the pair and the saved values read
-    not_modelled, and the saved values read not_modelled during one.
+    During an override the save slot is active and holds the rest pair. Outside one, saved.a/b
+    read not_modelled: the reference keeps its last saved pair there, and Kuluu does not.
     """
     wind = kuluu_event_state(query).get("wind") or {}
-    if not wind.get("active"):
+    saved = wind.get("saved")
+    if wind.get("active") and saved:
+        slot = {"active": True, "a": saved["base"] & 0xFFFFFFFF, "b": saved["width"] & 0xFFFFFFFF}
+    else:
+        slot = {"active": bool(wind.get("active")), "a": NOT_MODELLED, "b": NOT_MODELLED}
+    if wind.get("base") is None or wind.get("width") is None:
+        # A build older than the rest pair reports no pair outside an event.
         return {"a": NOT_MODELLED, "b": NOT_MODELLED, "a_f": NOT_MODELLED, "b_f": NOT_MODELLED,
-                "saved": {"active": False, "a": NOT_MODELLED, "b": NOT_MODELLED}}
+                "saved": slot}
     a, b = wind["base"] & 0xFFFFFFFF, wind["width"] & 0xFFFFFFFF
-    return {"a": a, "b": b, "a_f": _f32_of_word(a), "b_f": _f32_of_word(b),
-            "saved": {"active": True, "a": NOT_MODELLED, "b": NOT_MODELLED}}
+    return {"a": a, "b": b, "a_f": _f32_of_word(a), "b_f": _f32_of_word(b), "saved": slot}
 
 
 def kuluu_env(query):

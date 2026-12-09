@@ -4404,6 +4404,25 @@ pub(crate) fn look_at_rotation(dx: f32, dz: f32) -> Quat {
     Quat::from_rotation_y(-dz.atan2(dx))
 }
 
+/// Where an event placement leaves a non-player actor. Placement and walk-step opcodes
+/// (0x1F, 0x31, 0x36, 0x37, 0xBA) snap the height to the floor a remote-actor ground query
+/// finds at the new position, starting from the placed height. The 0x33 floor-snap hold
+/// keeps the placed height, and so does a query that finds no floor. The reference hold
+/// has two more terms whose source is unknown; Kuluu does not model them, so an actor
+/// that only they hold snaps here.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn event_placed_translation(
+    collision: Option<&crate::dat_mzb::MzbCollisionGeometry>,
+    window: crate::dat_mzb::RemoteGroundWindow,
+    flags: kuluu_snapshot::EventActorFlags,
+    placed: Vec3,
+) -> Vec3 {
+    let floor = collision
+        .filter(|_| !flags.floor_snap_hold)
+        .and_then(|geometry| geometry.ground_remote(placed.xz(), placed.y, window));
+    Vec3::new(placed.x, flags.placed_height(placed.y, floor), placed.z)
+}
+
 // The five client-side actor cues (research/XiEvents/OpCodes/0x001F.md, 0x0037.md, 0x0039.md,
 // 0x004A.md, 0x005E.md): the event script's NPC choreography. Every write is client-side
 // transform state scoped to the running cutscene. At event end each actor uses its snapshot pose.
@@ -4420,6 +4439,8 @@ pub fn apply_cutscene_actor_cues(
     mut q_actors: Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
     mut commands: Commands,
     mut last_seen: Local<u64>,
+    collision: Option<Res<crate::dat_mzb::MzbCollisionGeometry>>,
+    scene: Option<Res<crate::snapshot::SceneState>>,
 ) {
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
@@ -4428,6 +4449,18 @@ pub fn apply_cutscene_actor_cues(
         return;
     }
     let self_id = table.self_id();
+    let snapshot = scene.as_ref().map(|scene| &scene.snapshot);
+    let window = crate::dat_mzb::RemoteGroundWindow::for_zone(snapshot.and_then(|s| s.zone_id));
+    let placed = |id: u32, x: i32, y: i32, z: i32| {
+        let flags = snapshot.map_or_else(
+            || kuluu_snapshot::EventActorFlags {
+                id,
+                ..Default::default()
+            },
+            |s| s.event_actor_flags_of(id),
+        );
+        event_placed_translation(collision.as_deref(), window, flags, event_to_world(x, y, z))
+    };
     for ev in events.recent.iter().rev().take(new_count).rev() {
         let kuluu_snapshot::ViewerEvent::Cutscene { cue } = *ev else {
             continue;
@@ -4468,7 +4501,7 @@ pub fn apply_cutscene_actor_cues(
                     continue;
                 };
                 if let Ok(mut t) = q_xform.get_mut(entity) {
-                    t.translation = event_to_world(x, y, z);
+                    t.translation = placed(id, x, y, z);
                     t.rotation = event_heading_to_quat(heading);
                     state.touch(id);
                 }
@@ -4487,7 +4520,7 @@ pub fn apply_cutscene_actor_cues(
                     continue;
                 };
                 if let Ok(mut t) = q_xform.get_mut(entity) {
-                    t.translation = event_to_world(x, y, z);
+                    t.translation = placed(id, x, y, z);
                     t.rotation = event_heading_to_quat(heading);
                     state.touch(id);
                     tracing::debug!(
@@ -11825,6 +11858,71 @@ mod tests {
         assert_eq!(t.translation, event_to_world(2 * yalm, -yalm, 3 * yalm));
         assert_eq!(t.rotation, event_heading_to_quat(heading));
         assert!(app.world().resource::<CutsceneActorState>().is_touched(NPC));
+    }
+
+    /// The floor snap lands on the floor under the placement unless the hold is set or no
+    /// floor is in reach.
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn event_placement_snaps_to_the_floor_unless_held() {
+        use crate::dat_mzb::{ground_tests::slab_block, MzbCollisionGeometry, RemoteGroundWindow};
+        let floor = MzbCollisionGeometry::from_block(slab_block(&[(0.25, Vec3::Y)]));
+        let window = RemoteGroundWindow::DEFAULT;
+        let free = kuluu_snapshot::EventActorFlags::default();
+        let held = kuluu_snapshot::EventActorFlags {
+            floor_snap_hold: true,
+            ..free
+        };
+        let placed = Vec3::new(2.0, 1.0, -3.0);
+        let snapped = event_placed_translation(Some(&floor), window, free, placed);
+        assert_eq!(snapped, Vec3::new(2.0, 0.25, -3.0));
+        assert_eq!(event_placed_translation(Some(&floor), window, held, placed), placed);
+        assert_eq!(event_placed_translation(None, window, free, placed), placed);
+        let out_of_reach = Vec3::new(2.0, 100.0, -3.0);
+        assert_eq!(
+            event_placed_translation(Some(&floor), window, free, out_of_reach),
+            out_of_reach
+        );
+    }
+
+    /// A place cue reads each actor's hold from the scene snapshot.
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn actor_place_cues_apply_the_hold_of_each_actor() {
+        const HELD: u32 = 0x0106_6284;
+        const FREE: u32 = 0x0106_6285;
+        let mut app = actor_cue_app();
+        app.insert_resource(crate::dat_mzb::MzbCollisionGeometry::from_block(
+            crate::dat_mzb::ground_tests::slab_block(&[(0.25, Vec3::Y)]),
+        ));
+        let mut scene = crate::snapshot::SceneState::default();
+        scene.snapshot.event_actor_flags = vec![kuluu_snapshot::EventActorFlags {
+            id: HELD,
+            floor_snap_hold: true,
+            ..Default::default()
+        }];
+        app.insert_resource(scene);
+        let held = spawn_tracked_actor(&mut app, HELD);
+        let free = spawn_tracked_actor(&mut app, FREE);
+        let yalm = EVENT_COORD_UNITS as i32;
+        for id in [HELD, FREE] {
+            app.world_mut()
+                .resource_mut::<crate::snapshot::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::Cutscene {
+                    cue: CutsceneCue::ActorPlace {
+                        actor: kuluu_snapshot::CutsceneActor::Entity { server_id: id },
+                        x: 2 * yalm,
+                        y: -yalm,
+                        z: 3 * yalm,
+                        heading: 0,
+                    },
+                });
+        }
+        app.update();
+        let placed = event_to_world(2 * yalm, -yalm, 3 * yalm);
+        let height = |e: Entity| app.world().get::<Transform>(e).unwrap().translation.y;
+        assert_eq!(height(held), placed.y);
+        assert_eq!(height(free), 0.25);
     }
 
     #[test]
