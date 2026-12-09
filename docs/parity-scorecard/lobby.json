@@ -1072,6 +1072,16 @@
    "evidence": "docs/ancestry-moogle-scene-clock-retrial-survey-131d-w220-20261206.json (survey-131d-w220, local synthetic server, Kuluu target/debug/kuluu after ce613b75, baseline minimal-ui); reference half docs/ancestry-moogle-survey-131d-w140-20261205.json (pin 4cb22de, game 30261102_0)",
    "identity": "november",
    "reason": "Both clients show Port Bastok with the original look after Exit. Entry and exit fades were not compared for Kuluu."
+  },
+  {
+   "family": "lobby",
+   "scenario": "Ancestry Moogle confirm Yes at 12251: 12252 farewell line, then the character rezones to Port Bastok with the new race",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/ancestry-moogle-gender-change-survey-131d-w502-20261209.json (survey-131d-w502, ref pin 4cb22de1 baseline game 30261102_0, Kuluu main 765713fad build, baseline menus; local synthetic server slot 0, overlay ancestry-moogle-talk-479-480 with synApply 1 delegating to the image's own xi.ancestryMoogle handlers; chars Shadecheck 7 and Shadenative 8, Hume M to Hume F)",
+   "reason_class": null,
+   "reason": "Both clients, after Yes at 12250 and Yes at 12251, print 'May Altana bless you as you begin your new life, kupo!' and zone back into Port Bastok as a Hume female (char_look race 1 to 2 on the server, same for both). Kuluu entity read back race 2. Both end with the same standing view.",
+   "identity": "november"
   }
  ]
 }

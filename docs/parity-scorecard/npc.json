@@ -3503,6 +3503,26 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "No readout of the model byte exists in either client, so the opcode is unobserved. Same event run as 0x7C: reference slot 236 words change (+0x120 0x40400380, +0x128 0xa0000001, +0x12C 0x20100100) after the scene; Kuluu reads 0. Frames not compared."
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle after an applied gender change: inspection lists the character's old-gender Dancer's pieces",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/ancestry-moogle-gender-change-survey-131d-w502-20261209.json (survey-131d-w502, ref pin 4cb22de1 baseline game 30261102_0, Kuluu main 765713fad build, baseline menus; local synthetic server slot 0, overlay ancestry-moogle-talk-479-480 with synApply 1 delegating to the image's own xi.ancestryMoogle handlers; chars Shadecheck 7 and Shadenative 8, Hume M to Hume F)",
+   "reason_class": null,
+   "reason": "After the race change the cooldown event 480 runs on both; Yes at 'Have the moogle check?' prints 'I can take the following:' and 'Your dancer's tiara.', casaque and bangles (three male-model pieces carried) then 'That should cover it!' in both clients.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Ancestry Moogle trade after an applied gender change: male Dancer's pieces come back as the female pieces",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.28.22",
+   "evidence": "docs/ancestry-moogle-gender-change-survey-131d-w502-20261209.json (survey-131d-w502, ref pin 4cb22de1 baseline game 30261102_0, Kuluu main 765713fad build, baseline menus; local synthetic server slot 0, overlay ancestry-moogle-talk-479-480 with synApply 1 delegating to the image's own xi.ancestryMoogle handlers; chars Shadecheck 7 and Shadenative 8, Hume M to Hume F)",
+   "reason_class": null,
+   "reason": "Three male pieces (16138, 14578, 15002) traded to the moogle after the change; both clients print 'Obtained: Dancer's tiara.', casaque and bangles and the server inventory holds 16139, 14579, 15003 in the same slots for both characters. Reference used the Trade window; Kuluu used the agent npc_trade action, so the trade window itself is scored by its own rows.",
+   "identity": "november"
   }
  ]
 }

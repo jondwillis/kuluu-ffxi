@@ -83,7 +83,18 @@ local function pick(player, npc, list, selector, eventVar)
     return ev, p
 end
 
+-- Real handler (synApply 1): Talk, Trade and event end run the image's own xi.ancestryMoogle functions, so the race change
+-- is applied by the server. The player needs !racechange <name> first. Not synthetic behaviour.
+entity.onTrade = function(player, npc, trade)
+    if player:getLocalVar('synApply') > 0 then
+        return xi.ancestryMoogle.onTrade(player, npc, trade)
+    end
+end
+
 entity.onTrigger = function(player, npc)
+    if player:getLocalVar('synApply') > 0 then
+        return xi.ancestryMoogle.onTrigger(player, npc)
+    end
     local ev, p = pick(player, npc, talk, 'synS', 'synE')
     if ev == nil then
         local steps = cycle
@@ -145,6 +156,9 @@ entity.onEventUpdate = function(player, csid, option, npc)
 end
 
 entity.onEventFinish = function(player, csid, option, npc)
+    if player:getLocalVar('synApply') > 0 then
+        return xi.ancestryMoogle.onEventFinish(player, csid, option, npc)
+    end
 
 end
 

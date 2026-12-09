@@ -1,0 +1,22 @@
+{
+ "actor": "survey-131d-w502",
+ "date": "2026-12-09",
+ "beads": ["kuluu-next-f6s0.28.22"],
+ "label": "local synthetic server with the image's own Ancestry Moogle handlers (overlay synApply 1); the race change and trade swap are LSB-produced behaviour, the overlay only delegates",
+ "identities": {
+  "reference": "build/reference-november, pin 4cb22de1, game 30261102_0, baseline profile, control port 54322, character Shadecheck (char 7), 1280x720",
+  "kuluu": "local main 765713fad build (build/survey-131d-w502/target/debug/kuluu), --menu-profile baseline, KULUU_WINDOW_HIDDEN=1, 2560x1440 key-drive screenshots, character Shadenative (char 8), host MacBookPro",
+  "server": "local ephemeral lock server slot 0, overlay ancestry-moogle-talk-479-480 plus synApply delegation, Port Bastok, Ancestry Moogle actor 17744239 index 367"
+ },
+ "fixture": "Both chars Hume M (race 1, face 0, size 1) at (52, 8.5, -223.5) zone 236. !racechange <name> on each, !additem 16138 14578 15002 (male Dancer's tiara, casaque, bangles) on each, then !exec player:setLocalVar('synApply',1). Talk by control target+Enter (reference) and agent action talk (Kuluu). Race list Hume (female), Back, Change to specified appearance, Yes at 12250, Yes at 12251.",
+ "scratch_frames": "build/survey-131d-w502/shots (private, not committed): pair PNGs a0 to a7, b0 to b9, c0 to c2, d0 to d3, e0 to e5, g0 to g4, h0, h1, t0 to t3",
+ "steps": [
+  {"id": "entry and preview", "result": "matched", "detail": "Same welcome, time-left (13 days) and warning lines, meadow scene, race list, Hume (female) Selected with the female model (a0 to a4)."},
+  {"id": "confirm path", "result": "matched", "detail": "Summary lines (12243, 12245 to 12248, race Hume (female), face type 1, hair A, size M) then the 12250 query and the 12251 query, cursor on No (b0 to c2). Both clients show the same text; the reference pages one line per Enter, Kuluu shows the block."},
+  {"id": "Yes at 12251", "result": "matched", "detail": "Both print 'May Altana bless you as you begin your new life, kupo!' (d1), the scene clears (e1), and both land back in Port Bastok as a Hume female (e5). Server char_look race 1 to 2 for both chars, [RaceChange]Last set, Kuluu entities query reports race 2 for the player."},
+  {"id": "inspection after the change", "result": "matched", "detail": "Cooldown event 480: welcome, thanks, trade hint, 'Let me see if you have any.', ineligible-items line, 'Let's get down to...' then 'I can take the following:' with Your dancer's tiara, casaque, bangles and 'That should cover it!' on both (g0 to h1). Synthetic synI 100 supplies the list; the ids are the old male-model pieces the female character still carries."},
+  {"id": "trade swap", "result": "matched", "detail": "Three male pieces traded. Reference: Trade window with the three red rows, OK. Kuluu: agent npc_trade. Both print 'Obtained: Dancer's tiara.', 'Obtained: Dancer's casaque.', 'Obtained: Dancer's bangles.' (t2). Server inventory afterwards: 16139, 14579, 15003 at slots 17 to 19 for both chars, male pieces gone."}
+ ],
+ "not_covered": "Kuluu Trade window UI for the Ancestry Moogle (driven by the agent action); equipment stat or style refresh after the swap; race-dependent gear unequip at the change (characters carried the pieces unequipped).",
+ "cleanup": "Both clients shut down with owned-PID termination if /shutdown did not exit; slot 0 released and its database removed so the changed race and charvars are dropped; pair lease and host reservation released."
+}
