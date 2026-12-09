@@ -288,6 +288,8 @@ def run(a):
         for old in kul_dir.glob("f*.png"):
             old.unlink()
         (kul_dir / "timestamps.json").unlink(missing_ok=True)
+        if a.kuluu_pid:
+            raise_kuluu_window(a.kuluu_pid)
         burst_req = start_burst(a.key_drive, kul_dir, kul_fps, count)
         if not wait_file(kul_dir / "f000000.png", a.ready_timeout, alive=lambda: sck.poll() is None):
             sys.exit("Kuluu burst wrote no first frame: old build, occluded window, or a burst already running")
@@ -316,6 +318,14 @@ def run(a):
                 print("warning: reference packet tap not removed; run reference_packet_tap.py remove", file=sys.stderr)
     report.update(sends=sends, burst_request_mono=burst_req, mono_minus_wall_s=offset, chat_watch=chat)
     return report, burst, tap
+
+
+def raise_kuluu_window(pid):
+    """Put the Kuluu window on top: a burst of an occluded window writes blank frames (live 2026-12-09)."""
+    pointer = Path(__file__).resolve().parent / "pointer_window.py"
+    r = subprocess.run([sys.executable, str(pointer), "check", "--pid", str(pid)], capture_output=True, text=True, timeout=60)
+    if r.returncode != 0:
+        sys.exit(f"could not raise the Kuluu window (pid {pid}): {(r.stdout + r.stderr).strip()[-200:]}")
 
 
 def wait_file_ready(out, proc, timeout):
@@ -406,6 +416,7 @@ def main(argv=None):
     ap.add_argument("--ref-tap", action="store_true", help="stamp the reference 0x028 magic-start packet")
     ap.add_argument("--ref-caster", type=int, help="reference caster id to match in the tap (default any)")
     ap.add_argument("--ready-timeout", type=float, default=30.0)
+    ap.add_argument("--kuluu-pid", type=int, help="Kuluu pid: raise its window before the burst (an occluded window gives blank frames)")
     ap.add_argument("--no-focus", action="store_true", help="do not hold the focus lease")
     a = ap.parse_args(argv)
     # A burst drops frames when the Kuluu window is occluded, so the host stays hands-off during the run.

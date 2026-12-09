@@ -1518,8 +1518,29 @@
    "owner_bead": "kuluu-next-jwz8",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture event-actor-zone53 fixture with a pet and NPC placed in the camera. Update survey-8d0c-w126: NPC branch observed, Kuluu draws a far NPC the reference hides (row 'Event non-participant NPC visibility', kuluu-next-f6s0.67.54); pets still unobserved.",
+   "state": "scored 2026-12-09 survey-131d-w542: NPC and own-pet rows different (needs-fix kuluu-next-f6s0.67.53), after-event and viewer-not-in-event rows matched; other-owned pet Kuluu column split to kuluu-next-kyk8",
    "residual_of": "npc: Event other-player visibility: other player characters are hidden while the local player is in an event and shown again after it",
+   "triage": {
+    "fixture_group": "event-actor-zone53"
+   },
+   "scorecard_rows": [
+    "npc: Event visibility: a non-participant NPC beside the listener is hidden while the local player is in an event and drawn after it: zone 53 event 300",
+    "npc: Event visibility: the event player's own pet is hidden while the local player is in an event and drawn after it: zone 53 event 300",
+    "npc: Event visibility: NPC and pets are drawn again once the event has ended (state after the event): zone 53 event 300",
+    "npc: Event visibility: a client that is not in the event draws the NPC and pets: zone 53 event 300"
+   ],
+   "evidence": "docs/event-visibility-survey-131d-w542-20261209.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event visibility: a pet owned by another player is hidden in the Kuluu event camera frame while the local player is in an event: zone 53 event 300",
+   "basis": "survey-131d-w542: the reference hides an other-owned pet in event 300 (F_ev3, J_ev3) but no Kuluu event frame had an other-owned pet in view.",
+   "reachability": "Reachable on a local slot: zone 53 event 300, jug pet via !exec player:spawnPet(xi.petId.FUNGUAR_FAMILIAR).",
+   "owner_bead": "kuluu-next-kyk8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-09 survey-131d-w542: residual of the parent gap; unpaired branch split off.",
+   "residual_of": "npc: Event other-player visibility: NPCs and pets while the local player is in an event",
    "triage": {
     "fixture_group": "event-actor-zone53"
    }

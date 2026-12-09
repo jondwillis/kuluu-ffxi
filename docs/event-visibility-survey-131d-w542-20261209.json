@@ -1,0 +1,26 @@
+{
+ "id": "event-visibility-survey-131d-w542-20261209",
+ "bead": "kuluu-next-jwz8",
+ "author": "survey-131d-w542",
+ "date": "2026-12-09",
+ "label": "synthetic provider local slot 3 (not LSB-produced behaviour beyond GM !exec staging); frames only",
+ "fixture": "Zone 53 Nashmau. Reference Shadecheck (charid 7) and Kuluu Shadenative (charid 8), accounts jwref1102 and jwnat1102. Reference pin 4cb22de1 via build/reference-november (reference/xi-on-anything has no app build on this host), --accept-agreement, control port 54420. Kuluu target/debug/kuluu built Dec 9 11:00, before commit 6f673e76 (PC hide), baseline menu profile; a rebuild was refused by the host capacity gate. Halshaob (index 123) event 300 via addDefaultHandlers, reverted with !reloaddefaultactions. Listener L=(25.9,-83.9). NPC: stock Sajhra id 16994321 index 17 moved with GetNPCByID(16994321):setPos. Pets: !exec player:spawnPet(xi.petId.FUNGUAR_FAMILIAR) (ids 16996355 to 16996358). CARBUNCLE spawned but despawned within minutes (SMN10 has 0 MP), so frames used the jug pet. A zone-changing setPos (5 args) despawns the pet; a 4-argument setPos does not move the pet and the pet does not follow.",
+ "talk": "Reference: reference_target.py --index 123 then Enter. Kuluu: agent action talk target_id 16994427 target_index 123, Enter by key-drive. Enter after the event ends talks to the still-targeted Halshaob again; stop at menu empty for 3 reads (reference) or input_mode world for 3 reads (Kuluu).",
+ "trials": {
+  "ref_in_event_npc": "Pass A. Sajhra and Shadenative (PC) beside the listener. Normal camera pre-event (C_pre_ref, A2_end8_ref): both drawn. Event camera (B_pre2_ref, C_ev3_ref, F_ev3_ref): no NPC, no PC, listener and Halshaob drawn. Event camera is validated as framing the spot: Kuluu in event at the same relative spots (G_ev3_kuluu) shows Sajhra and the other PC immediately beside the listener. Post-event F_end0_ref: Sajhra and pet drawn, PC not yet; F_end1_ref: PC drawn.",
+  "ref_in_event_pets": "Pass C. Reference char owns pet 16996358 at L+(0.8,1.9); Kuluu char owns pet 16996357 at L+(0.7,-1.0). Pre-event I_pre_ref: both pets, Kuluu PC drawn. Event camera J_ev3_ref and J_ev13_ref: no pet, no PC, no Kuluu PC. After the event K_end0_ref: both pets and PC drawn.",
+  "kuluu_in_event": "Pass B. Kuluu char at L owns pet; Sajhra and the reference PC beside. G_ev3_kuluu, G_ev28 and G_end0_kuluu: NPC and other PC drawn; own pet drawn at the left of G_end0_kuluu during the event; H_end0_kuluu after the event all drawn. The other PC was drawn because this binary predates 6f673e76."
+ },
+ "not_observed": "A pet owned by another player in a Kuluu event frame (split to kuluu-next-kyk8). Pet position in the reference event camera is inferred from the Kuluu camera at relative offsets, not from a reference-side probe.",
+ "score": {
+  "npc: Event visibility: a non-participant NPC beside the listener is hidden while the local player is in an event and drawn after it: zone 53 event 300": "different, needs-fix kuluu-next-f6s0.67.53",
+  "npc: Event visibility: the event player's own pet is hidden while the local player is in an event and drawn after it: zone 53 event 300": "different, needs-fix kuluu-next-f6s0.67.53",
+  "npc: Event visibility: NPC and pets are drawn again once the event has ended (state after the event): zone 53 event 300": "matched",
+  "npc: Event visibility: a client that is not in the event draws the NPC and pets: zone 53 event 300": "matched",
+  "census_gap": "npc 'Event other-player visibility: NPCs and pets...' scored; residual kuluu-next-kyk8 for the other-owned pet Kuluu column."
+ },
+ "prediction": "The w123 static prediction (bit 0x10 hides NPCs and pets) holds for NPC and own pet.",
+ "pet_note": "The reference entity list keeps despawned pets (stale FunguarFamiliar and Carbuncle entries); Kuluu drops them.",
+ "scratch": "build/survey-131d-w542/shots",
+ "cleanup": "!reloaddefaultactions sent, both pets despawned, chars 7 and 8 and char_stats 8 restored by UPDATE from build/survey-131d-w542/save-*.tsv, reference exited, Kuluu PID 57743 ignored /shutdown and was ended with TERM."
+}

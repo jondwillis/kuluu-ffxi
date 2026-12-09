@@ -1,0 +1,72 @@
+{
+ "actor": "survey-131d-w543",
+ "date": "2026-12-09",
+ "bead": "kuluu-next-5j7f",
+ "gap": "world-render: Walked scheduler routines with a negative delay (e1cl, pkid, llll, s004)",
+ "result": "paired: pkid and llll differ (needs-fix kuluu-next-dwfc.5.8), s004 and e1cl generator timelines matched. Trigger found: s2c 0x039 via '!entityvisual <routine key>' starts all four in both clients. No animation-byte or 0x038 ladder was needed.",
+ "identity": {
+  "reference": "xi-on-anything pin 4cb22de1, baseline profile, build/reference-november, game 30261102_0, run-reference.py --accept-agreement (runsheet path reference/xi-on-anything has no runtime.json on this host)",
+  "kuluu": "build/survey-131d-w522/kuluu-bin copy (debug build of main from 2026-12-09 11:15), --menu-profile baseline, minimal-ui 30 fps, FFXI_KEY_DRIVE and FFXI_AGENT_LISTEN set",
+  "server": "ephemeral local slot 1 (synthetic provider, not LSB-produced behaviour); accounts xssv3ref1114 (Surveythrr, charid 13, reference) and xssv3nat1114 (Surveythrn, charid 14, Kuluu)",
+  "restore": "chars rows 13 and 14 held pos_zone 103, pos 60.989 -2.796/-2.801 -151.001, rot 198, prevzone 237 before the run and were put back with UPDATE; the slot was removed afterwards"
+ },
+ "static_step0": {
+  "pkid": "/d_ga/door/_i9x/pne4/pkid, file 109 ROM3/0/8.DAT, 10 stages: pah5 dur -224, g003 (0x3F) delay -234; generators at (-384, 15.2..16, -224..-236)",
+  "llll": "/d_pa/effe/1pba/llll, file 154 ROM4/0/7.DAT, 8 stages: g0b1 (0x3F) delay 200 dur -820, s104 (0x03) delay -1020; generators g0a1/g0b1/g0c2 at (16, -8.5, 628)",
+  "s004": "/f_go/effe/pba2/2pbb/s004, file 179 ROM4/0/32.DAT, 9 stages: r8c1 delay -1819 on the last particle; generators at (486.9, -23.1, -499.4..-500.5)",
+  "e1cl": "/f_ka/door/iced/e1cl, file 83902 ROM9/0/14.DAT: km25 delay -440 on the last particle stage",
+  "mapping_note": "The routine name is the 0x039 key. No door actor, DoorId or event key mapping was needed. The routine names pkid, llll and s004 are not event-file keys."
+ },
+ "method": "Both clients stood at the generator position (zone 267: 0 0 0, as survey impl-nam5-w95). '!entityvisual <key>' was sent once per run to the reference, then to Kuluu about 2.7 s later (chat latency of the reference chat route). Reference: scripts/reference_scheduler_names.py (interval 0.05) for routine start and end, and reference_particle_census.py --routines about every 0.25 s. Kuluu: agent particle_census every 0.25 s (it lists generators only, no routine instances). Both characters used !immortal. Scratch driver build/survey-131d-w543/run.py (ignored by Git).",
+ "runs": {
+  "pkid_zone9": {
+   "position": "!pos -384 16 -228 9",
+   "reference_runs": 2,
+   "kuluu_runs": 3,
+   "reference": "pkid routine start to end 0.205 s and 0.204 s. Census lists pah7, pah3, pah1, pna1, pna2 (and g001, g004) for about 0.7 to 0.8 s. pah5 (duration -224) is never listed in any run, including the 200 s run.",
+   "kuluu": "pah7, pah3, pah1, pna1, pna2 live about 0.6 to 0.9 s, like the reference. pah5 (duration -224, read as u16) stays live to the end of every window: 60 s, 60 s and 200 s with one live element each. Run 3 first listed pah5 at 8 s, so its start offset varied.",
+   "unattributed": "Run 1 and run 3 of Kuluu also list the b000 to b271 routine generators that run 2 did not; the cause is not isolated (zone ambient, not pkid).",
+   "invalid_run": "z9-pkid-1: the reference had not left Valkurm Dunes yet (the second chat line was swallowed). Kept for the Kuluu half only."
+  },
+  "llll_zone54": {
+   "position": "!pos 16 -8.5 626 54",
+   "reference_runs": 2,
+   "kuluu_runs": 2,
+   "reference": "llll lives 5.114 s and 5.058 s. At its end s102, s103 and s104 start; s104 lives 0.102 s. g0a1, then g0b1 hand-off products g0b2/g0a2/g0b3, then g0c2 and tw21-24 at the routine end, then tw31-34 about 1.1 s later and ll01-ll08 (6 live each) and g0c3 that run to the end of the 40 to 70 s window.",
+   "kuluu": "g0a1 at start, then g0c2 and tw21-24 about 5.1 s later (matches the reference end time). tw21-24 live 0.55 s. No g0b2, g0a2, g0b3, g0c3, tw31-34 or ll01-ll08 in either run (70 s and 40 s).",
+   "cause": "Missing s104 sub routine (0x03 delay -1020) is the negative-delay stage: needs-fix dwfc.5.8. The missing s102 and s103 loops (0x73 stages with delay 0 that come before s104) and the g0b1 hand-off products are not isolated; recheck after dwfc.5.8 lands."
+  },
+  "s004_zone79": {
+   "position": "!pos 487 -23 -497 79",
+   "reference_runs": 2,
+   "kuluu_runs": 2,
+   "reference": "crbk, crb0, crbh live about 0.55 s; r8c1 to r8c4 live about 0.8 s with 22 to 24 live elements. The s004 routine is shorter than the 0.05 s poll and was not caught in the names log.",
+   "kuluu": "Same generators start together, crb* live about 0.28 s, r8c1 to r8c4 about 0.55 s, 29 live elements. The negative delay is on the last particle stage, so only the routine end moves, and Kuluu has no routine-end probe.",
+   "verdict": "matched within tolerance"
+  },
+  "e1cl_zone267": {
+   "position": "!pos 0 0 0 267",
+   "reference_runs": 2,
+   "kuluu_runs": 2,
+   "reference": "e1cl routine start to end 3.892 s and 3.89 s. Generators from first km23: km24 +0.6 s, km22 +1.4 s, kh22 +1.7 s, kh21 and km27 +1.9 s, km20 and km25 +3.6 s (the routine end).",
+   "kuluu": "Same order from first km23: km24 +0.6 s, km22 +1.4 s, kh22 +1.7 s, kh21 +1.7 s, km27 +2.0 s, km20 and km25 +3.7 s. The last generator ends about 7 s after the trigger on both sides.",
+   "routine_end": "Not observable in Kuluu by the census. The static end stage is at frame 65324 (w124), so Kuluu keeps the routine alive for about 36 minutes; no visible generator follows it."
+  }
+ },
+ "scorecard": {
+  "new_rows": [
+   "world-render: s2c 0x039 !entityvisual pkid in Pso'Xja (zone 9) pne4/pkid: routine span and generator census",
+   "world-render: s2c 0x039 !entityvisual llll in Arrapago Reef (zone 54) 1pba/llll: routine end and following generators",
+   "world-render: s2c 0x039 !entityvisual s004 in Caedarva Mire (zone 79) 2pbb/s004: generator timeline"
+  ],
+  "updated_row": "world-render: s2c 0x039 !entityvisual e1cl in Kamihr Drifts (zone 267) starts the iced/e1cl routine and its km2x generators",
+  "fix_bead": "kuluu-next-dwfc.5.8",
+  "new_bead": "kuluu-next-l99n (Outer Ra'Kaznar d1s1, the last negative-delay routine not walked)"
+ },
+ "limits": [
+  "Kuluu has no routine-instance listing, so routine end is read from generator rows only.",
+  "Census polling is about 0.25 s, so a generator that lives shorter than that can be missed on both sides.",
+  "Kuluu starts were sent through the agent socket about 2.7 s after the reference line, so only intervals inside one client are compared, not absolute offsets."
+ ],
+ "cleanup": "Both clients exited through /shutdown (Kuluu pid 75997, reference pid 76405, both confirmed with wait_for.py --pid-exit). Local server slot 1, account, port and key-drive leases and the host reservation were released."
+}
