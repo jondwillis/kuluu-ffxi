@@ -1,0 +1,33 @@
+{
+ "bead": "kuluu-next-dwfc.2.5",
+ "actor": "survey-131d-w491",
+ "date": "2026-12-09",
+ "label": "synthetic provider monster route (real LSB mob rows; not stock odds)",
+ "identity": {
+  "kuluu": "build/survey-131d-w491/kuluu-bin, built from local main ba9a69624 (contains the ymeh Release fix), RUST_LOG kuluu_session::fishing=debug, baseline menu profile, 30 FPS",
+  "reference": "run-reference.py baseline pin 4cb22de, game 30261102_0, control port 54310; tap build/survey-131d-w491/ftap.py (c2s 0x110, s2c 0x037/0x115, player Status/StatusServer); arrows via reference_fishing_arrow_clock.py fight --plan c150 --enter-after-zero-ms 1000",
+  "fixture": "local slot 1; Elvaan M (race 3) Lobbyrtwo (char 27, reference) and Lobbyktwo (char 29, Kuluu), accounts xssv8ref1128 and xssv8nat1128; West Ronfaure bank pos_zone 100 (-367.755, -9.64, -448.463) rot 55; Willow Rod 17391, Little Worm 17396, !setskill 48 200; fishing-stage apply prep (char 27 only) and apply monster (zone 100 rows become quest NMs, ranking 0). Fish 5474 not inserted. Sides ran one after the other on the same slot.",
+  "host_load": "1-min load 7 to 9 on 10 CPUs"
+ },
+ "kuluu_natural_61": [
+  {"cast": 0, "result_to_status0_s": 2.76, "result_to_release_mode4_s": 3.73},
+  {"cast": 1, "result_to_status0_s": 2.85, "result_to_release_mode4_s": 3.75},
+  {"cast": 2, "result_to_status0_s": 2.85, "result_to_release_mode4_s": 3.75}
+ ],
+ "reference_natural_61": [
+  {"cast": 0, "server_status0_s": 2.87, "release_c2s_0x110_s": 3.65},
+  {"cast": 1, "server_status0_s": 2.56, "release_c2s_0x110_s": 3.62},
+  {"cast": 2, "server_status0_s": 2.54, "release_c2s_0x110_s": 3.67}
+ ],
+ "method": "Result time is the s2c 0x037 status 61 receipt. Kuluu: bot-side receipt and the fishing debug line 'fishing request sent mode=Release'. Reference: tap record t_mono of the s2c 0x037 that sets StatusServer 61, and the last c2s 0x110 before the next cast. Raw reference tap files: build/survey-131d-w491/rt0-2.json (scratch).",
+ "verdicts": {
+  "release_packet": "matched: Kuluu one mode 4 at +3.73-3.75 s (n=3), reference +3.62-3.67 s (n=3); inside 0.5 s and the same as the Hume M rows (Kuluu 3.73-3.76, reference 3.52-3.66)",
+  "status0_timing": "matched: Kuluu 2.76-2.85 s, reference server status 0 at 2.54-2.87 s",
+  "race_effect": "none seen: Elvaan M timings sit inside the Hume M ranges for both clients"
+ },
+ "not_run": [
+  "fsh7-9 nudge motions: no start site in the reference code (docs/fishing-release-rule-survey-131d-w257-20261206.json), so no paired observation can be staged; no live observation was made",
+  "natural rod break 59 on a non-Hume race (forced 59 was paired for Galka M earlier)"
+ ],
+ "cleanup": "Kuluu /shutdown, PID 21226 exited. Reference /shutdown, PID 57213 exited. An earlier reference launch without --skip-agreement timed out in the lobby and was stopped with reference_stop.py (forced, PID 36333); char_flags.disconnecting reset for chars 27 and 29, accounts_sessions empty. Slot 1 released (database removed), reference-port 54310 released."
+}
