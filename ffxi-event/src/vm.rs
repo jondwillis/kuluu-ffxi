@@ -367,7 +367,7 @@ const OP_ACTOR_FLAG_A: u8 = 0x92;
 const OP_ACTOR_FLAG_B: u8 = 0x94;
 const OP_ACTOR_FLAG_2F: u8 = 0x2F;
 const OP_ACTOR_FLAG_61: u8 = 0x61;
-const OP_ACTOR_FLAG_84: u8 = 0x84;
+const OP_ACTOR_MODEL_REBUILD: u8 = 0x84;
 const OP_ACTOR_FLAG_86: u8 = 0x86;
 const OP_ACTOR_FLAG_A4: u8 = 0xA4;
 const OP_ACTOR_FLAG_A5: u8 = 0xA5;
@@ -3310,10 +3310,10 @@ impl EventVm {
                     });
                     self.advance(op);
                 }
-                OP_ACTOR_FLAG_84 => {
+                OP_ACTOR_MODEL_REBUILD => {
                     self.cues.push(EventCue::ActorFlag {
                         target: ActorLookup::EVENT_ENTITY,
-                        flag: EventActorFlag::Op84,
+                        flag: EventActorFlag::ModelRebuild,
                         set: true,
                     });
                     self.advance(op);
@@ -7550,14 +7550,14 @@ mod tests {
         }
     }
 
-    /// 0x84 only sets; 0xC0 takes bit 0 of work operand +1.
+    /// 0x84 always sends the rebuild request; 0xC0 takes bit 0 of work operand +1.
     #[test]
     fn set_only_and_work_operand_flag_opcodes() {
         assert_eq!(
-            cues_of(OP_ACTOR_FLAG_84, &[], vec![]),
+            cues_of(OP_ACTOR_MODEL_REBUILD, &[], vec![]),
             [EventCue::ActorFlag {
                 target: ActorLookup::EVENT_ENTITY,
-                flag: EventActorFlag::Op84,
+                flag: EventActorFlag::ModelRebuild,
                 set: true,
             }]
         );

@@ -293,6 +293,15 @@ class EventReadbackTest(unittest.TestCase):
         self.assertEqual(rows[2]["flags"], 0x200000)
         self.assertTrue(rows[2]["event_bit"] and rows[2]["floor_snap_hold"])
 
+    def test_kuluu_actors_without_an_entry_take_the_rest_words(self):
+        query = self.kuluu_query(entities=[{"id": 0x20}, {"id": 644}],
+                                 actors=[{"id": 644, "words": {"0x120": 0, "0x128": 0, "0x12c": 0}}])
+        rest = {"0x120": 0, "0x128": 1, "0x12c": 0, "0x148": 0}
+        query("event_state")["rest_words"] = rest
+        rows = ps.kuluu_actors(query)
+        self.assertEqual(rows[0]["words"], rest)
+        self.assertEqual(rows[1]["words"]["0x128"], 0)
+
     def test_kuluu_actors_read_blink_talk_state_and_model_variant(self):
         actors = [{"id": 465, "blink_held": True, "talking": True, "talk_word": 6, "model_variant": 0,
                    "words": {"0x120": 0, "0x128": 0, "0x12c": 0x80100, "0x148": 6}}]

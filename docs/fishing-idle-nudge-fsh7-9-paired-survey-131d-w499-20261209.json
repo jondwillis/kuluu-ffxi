@@ -1,0 +1,47 @@
+{
+ "actor": "survey-131d-w499",
+ "date": "2026-12-09",
+ "bead": "kuluu-next-dwfc.2.5",
+ "scenario": "Fishing: idle and nudge motions fsh7-9 while the line waits",
+ "identity": {
+  "reference": "build/reference-november pin 4cb22de, game 30261102_0, baseline profile, --skip-agreement, control port 54311; scripts/motion_trace.py reference install --ids 0 (frame listener, polled every ~20 s and merged because the ring holds about 68 s)",
+  "kuluu": "build/survey-131d-w499/kuluu-bin, a copy of the w496 binary built from dd0e18c9c; git diff dd0e18c9c..HEAD shows no change under kuluu*/ffxi-* sources or Cargo files, so it equals local main HEAD a587b541d for Rust code. Baseline menu profile, minimal-ui 30 FPS, motion_trace.py kuluu start --ids 29",
+  "fixture": "local slot 0 (stock odds, no staging); Elvaan M Lobbyrtwo (reference, char 27) and Lobbyktwo (Kuluu, char 29); fishing-stage apply prep for both; !setskill 48 200, Willow Rod 17391 and Little Worm 17396 equipped; player:setPos(-367.755,-9.64,-448.463,55,100) West Ronfaure bank. Sides ran at different times, then one frame pair.",
+  "host_load": "1-min load 10 to 14 on 10 CPUs"
+ },
+ "no_long_wait_possible": "The server hook delay is 7 to 13 s and the client sends CheckHook itself when it ends (Kuluu State::Waiting; reference casts retry until s2c 0x115), so a line cannot wait 'for a long time' without a bite. The stock server answered every CheckHook with a bite (0x115). The only long idle span is the fight (status 57), which ends at the server timeout (status 62) about 31 s later. No input was sent in either client during a fight. No staging that holds the wait open was found, and none was needed to see which clips play.",
+ "reference_cast_wait_phase_status56": "fh00 (cast, 1 loop, about 2.3 s) then fh10 (wait loop, about 2.4 s per loop, loop_limit 19) in all 11 casts; no fhb/fhc/fhd clip in the wait",
+ "kuluu_cast_wait_phase_status56": "fh00 then fh10 (loop_limit 19) in all 7 casts; same clips as the reference",
+ "reference_fight_phase_status57": {
+  "base_clip": "fhb0 (slot 1 fhb1), clip_mode whole, loop_limit 100, about 1.37 s per loop, starts the same frame as the 0x115 fight start (status 57) in 11 of 11 fights; ends when the result status starts fh90 then fh40 about 31 s later (server timeout 62)",
+  "nudge_clips": "fhc0 or fhd0 (slot 1 fhc1, fhd1), loop_limit 100, ended by the next fhb0 start; fhc0 at fight start with fhb0 in 3 of 10 fights, fhd0 in 1 of 10, none in 6 of 10; one fhc0 restart at +26.6 s (loops 19) in one fight",
+  "mid_fight_restart": "fhb0 (or fhc0) starts again with loops_completed 8 to 21 at +11.8, +20.0, +20.3, +21.6, +26.6, +27.5, +28.3, +29.0 s in 8 of 10 complete fights; none in 2",
+  "per_fight": [
+   "0.0 fhc0, 0.1 fhb0, 28.3 fhb0; end 31.0",
+   "0.0 fhc0, 0.0 fhb0, 29.0 fhb0; end 30.8",
+   "0.0 fhb0, 21.6 fhb0; end 31.2",
+   "0.0 fhd0, 0.0 fhb0, 11.8 fhb0; end 30.8",
+   "0.0 fhb0; end 31.1",
+   "0.0 fhb0, 0.1 fhc0, 26.6 fhc0; end 30.9",
+   "0.0 fhb0, 27.5 fhb0; end 30.8",
+   "0.0 fhb0, 20.0 fhb0; end 31.3",
+   "0.0 fhb0, 20.3 fhb0; end 31.2",
+   "0.0 fhb0; end 31.6"
+  ],
+  "reading": "fhb, fhc and fhd are the three routines the static read named fsh7, fsh8 and fsh9: loop_limit 100 matches the AnimationLock 8000 loops of w257, and none is a stage of fsh0 (fh00 fh10), the resolution pair (fh90 fh40) or Kuluu's fsh1 (fh80 fh20). The tag-to-clip map was inferred from clip names, not read from the DAT."
+ },
+ "kuluu_fight_phase_status57": "fh80 (1 loop, set the hook) then fh20 (loop, no limit) in all 7 fights; fh90 then fh40 at the result. No fhb, fhc or fhd clip in any fight. kuluu-render has no fsh7, fsh8 or fsh9 code (routine names fsh0..fsh6 only).",
+ "frames": "build/survey-131d-w499/frames/fight_ref.png and fight2_kuluu.png (not committed, game art). Mid-fight, no input: the reference holds the rod near vertical with a slight bend; Kuluu holds it high and angled with the body leaning back. Cameras differ, so only the pose class is compared.",
+ "verdict": {
+  "status": "different",
+  "reason_class": "needs-fix",
+  "reason": "The reference plays fsh7 (fhb0 loop) as the whole fight pose, with fsh8/fsh9 (fhc0, fhd0) nudges at fight start in 4 of 10 fights and fsh7 restarts mid-fight in 8 of 10. Kuluu plays fh80 then fh20 and has no fsh7-9. The cast wait (fh00, fh10) matches. Nudge timing is the roughly 12 to 29 s restart spread and a 40 percent chance at fight start; the timer constant itself was not isolated."
+ },
+ "limits": [
+  "Long no-bite wait could not be staged; the client ends the wait itself.",
+  "No fight input, so arrow-phase nudges were not seen.",
+  "Clip look compared by one frame pair and clip names only; clip extents were not compared.",
+  "Tag-to-clip names inferred."
+ ],
+ "cleanup": "Kuluu /shutdown, PID 92168 exited. Reference /shutdown closed the control port but the client hung after unloading addons; ended by PID 76886 (allowed), PID confirmed gone. Slot 0 lock released (database removed). Reservation released. Leases released."
+}

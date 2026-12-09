@@ -3573,6 +3573,43 @@ fn event_end_releases_the_event_scoped_bits() {
     assert_eq!((flags.word_12c() & 0x300, flags.word_148()), (0, 0));
 }
 
+/// 0x84 after a talk start leaves +0x12C reading only the talk bit, as the
+/// reference shows once the actor's next frame update has rebuilt the model.
+#[test]
+fn model_rebuild_request_leaves_no_bit() {
+    const NPC: u32 = 0x010E_9006;
+    let cue = |flag| AgentEvent::CutsceneCue {
+        cue: CutsceneCue::ActorFlag {
+            target: CutsceneActor::Entity { server_id: NPC },
+            flag,
+            set: true,
+        },
+    };
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&cue(kuluu_snapshot::EventActorFlag::Talk { word: 6 })));
+    assert!(!s.apply_event(&cue(kuluu_snapshot::EventActorFlag::ModelRebuild)));
+    assert_eq!(s.event_actor_flags[&NPC].word_12c(), 0x100);
+}
+
+/// 0x61 sub 0 clears +0x128 bit 0x1, which reads set before any event, and
+/// event end sets it again.
+#[test]
+fn op_61_clear_lasts_until_event_end() {
+    const NPC: u32 = 0x0101_A00C;
+    let mut s = SessionState::default();
+    assert!(!s.event_actor_flags.contains_key(&NPC));
+    assert!(s.apply_event(&AgentEvent::CutsceneCue {
+        cue: CutsceneCue::ActorFlag {
+            target: CutsceneActor::Entity { server_id: NPC },
+            flag: kuluu_snapshot::EventActorFlag::Op61,
+            set: false,
+        },
+    }));
+    assert_eq!(s.event_actor_flags[&NPC].word_128(), 0);
+    assert!(s.apply_event(&AgentEvent::CutsceneEnded));
+    assert_eq!(s.event_actor_flags[&NPC].word_128(), 1);
+}
+
 /// 0x34 shows the zone-300 scene map and 0x35, event end and a zone change
 /// each give the zone back.
 #[test]
