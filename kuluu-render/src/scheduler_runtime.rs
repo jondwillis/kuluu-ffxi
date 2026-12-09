@@ -4500,6 +4500,71 @@ pub(crate) fn event_placed_translation(
     Vec3::new(placed.x, flags.placed_height(placed.y, floor), placed.z)
 }
 
+/// Where a running event draws the local player (0xBA), for look-at cues that target it.
+///
+/// The player's Transform still holds the server walker's position when the actor cues apply.
+/// Zone 53 event 300 places the player about a yalm from its server pose, and aiming at that
+/// pose left Halshaob about 45 degrees short of facing it
+/// (docs/event-head-look-0x79-2-survey-8d0c-w122-20261209.json).
+/// [`crate::cutscene_self_placement`] holds a placement from an earlier frame. A place cue in
+/// this frame reaches it only after [`apply_cutscene_actor_cues`], so this keeps its own copy.
+#[cfg(not(target_arch = "wasm32"))]
+struct SelfLookTarget(Option<Vec3>);
+
+#[cfg(not(target_arch = "wasm32"))]
+impl SelfLookTarget {
+    fn new(
+        placement: Option<&crate::cutscene_self_placement::CutsceneSelfPlacement>,
+        snapshot: Option<&kuluu_snapshot::SceneSnapshot>,
+    ) -> Self {
+        Self(
+            placement
+                .zip(snapshot)
+                .and_then(|(p, s)| p.held_for_pose(&s.self_pos))
+                .map(|(translation, _)| translation),
+        )
+    }
+
+    /// Follows one event-log entry and returns its cue, if it carries one. The placement ends
+    /// where [`crate::cutscene_self_placement`] drops it.
+    fn observe(
+        &mut self,
+        ev: &kuluu_snapshot::ViewerEvent,
+        self_id: Option<u32>,
+    ) -> Option<CutsceneCue> {
+        use kuluu_snapshot::ViewerEvent;
+        match *ev {
+            ViewerEvent::Cutscene { cue } => {
+                match cue {
+                    CutsceneCue::SceneMapRestore => self.0 = None,
+                    CutsceneCue::ActorPlace { actor, x, y, z, .. }
+                        if crate::cutscene_self_placement::names_local_player(actor, self_id) =>
+                    {
+                        self.0 = Some(event_to_world(x, y, z));
+                    }
+                    _ => {}
+                }
+                Some(cue)
+            }
+            ViewerEvent::CutsceneEnded
+            | ViewerEvent::ZoneChanged { .. }
+            | ViewerEvent::Disconnected { .. } => {
+                self.0 = None;
+                None
+            }
+            _ => None,
+        }
+    }
+
+    /// The point a look-at toward `target_id` aims at: the placement for the local player,
+    /// otherwise the target's Transform.
+    fn aim(&self, target_id: u32, self_id: Option<u32>, transform: Vec3) -> Vec3 {
+        self.0
+            .filter(|_| Some(target_id) == self_id)
+            .unwrap_or(transform)
+    }
+}
+
 // The five client-side actor cues (research/XiEvents/OpCodes/0x001F.md, 0x0037.md, 0x0039.md,
 // 0x004A.md, 0x005E.md): the event script's NPC choreography. Every write is client-side
 // transform state scoped to the running cutscene. At event end each actor uses its snapshot pose.
@@ -4518,6 +4583,7 @@ pub fn apply_cutscene_actor_cues(
     mut last_seen: Local<u64>,
     collision: Option<Res<crate::dat_mzb::MzbCollisionGeometry>>,
     scene: Option<Res<crate::snapshot::SceneState>>,
+    self_placement: Option<Res<crate::cutscene_self_placement::CutsceneSelfPlacement>>,
 ) {
     let new_count =
         (events.pushed_total.saturating_sub(*last_seen)).min(events.recent.len() as u64) as usize;
@@ -4543,8 +4609,9 @@ pub fn apply_cutscene_actor_cues(
         });
         event_placed_translation(collision.as_deref(), window, flags, event_to_world(x, y, z))
     };
+    let mut self_target = SelfLookTarget::new(self_placement.as_deref(), snapshot);
     for ev in events.recent.iter().rev().take(new_count).rev() {
-        let kuluu_snapshot::ViewerEvent::Cutscene { cue } = *ev else {
+        let Some(cue) = self_target.observe(ev, self_id) else {
             continue;
         };
         // The local player's movement is the session's own scene lerp
@@ -4671,8 +4738,9 @@ pub fn apply_cutscene_actor_cues(
                 let (Ok(from), Ok(to)) = (q_xform.get(entity), q_xform.get(target_entity)) else {
                     continue;
                 };
-                let dx = to.translation.x - from.translation.x;
-                let dz = to.translation.z - from.translation.z;
+                let to = self_target.aim(target_id, self_id, to.translation);
+                let dx = to.x - from.translation.x;
+                let dz = to.z - from.translation.z;
                 if dx.abs() <= f32::EPSILON && dz.abs() <= f32::EPSILON {
                     continue;
                 }
@@ -12001,6 +12069,113 @@ mod tests {
         assert_eq!(t.translation, event_to_world(2 * yalm, -yalm, 3 * yalm));
         assert_eq!(t.rotation, event_heading_to_quat(heading));
         assert!(app.world().resource::<CutsceneActorState>().is_touched(NPC));
+    }
+
+    /// Zone 53 event 300: an NPC that turns to the local player faces where the event draws
+    /// the player, not the server pose its Transform still holds when the cue applies.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn self_look_at_app() -> (App, Entity) {
+        const SELF: u32 = 0x0100_0010;
+        let mut app = actor_cue_app();
+        app.init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<crate::cutscene_self_placement::CutsceneSelfPlacement>()
+            .add_systems(
+                Update,
+                crate::cutscene_self_placement::hold_cutscene_self_placement
+                    .after(apply_cutscene_actor_cues),
+            );
+        app.world_mut()
+            .resource_mut::<crate::entity_table::EntityTable>()
+            .set_self_id(Some(SELF));
+        let me = spawn_tracked_actor(&mut app, SELF);
+        app.world_mut()
+            .entity_mut(me)
+            .insert(crate::components::IsSelf)
+            .get_mut::<Transform>()
+            .unwrap()
+            .translation = Vec3::ZERO;
+        let npc = spawn_tracked_actor(&mut app, 0x0103_507B);
+        app.world_mut()
+            .get_mut::<Transform>(npc)
+            .unwrap()
+            .translation = Vec3::new(2.0, 0.0, 0.0);
+        (app, npc)
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn push_self_place_and_look(app: &mut App, place: bool, look: bool) -> Vec3 {
+        let yalm = EVENT_COORD_UNITS as i32;
+        let (x, z) = (2 * yalm, -2 * yalm);
+        let mut push = |cue| {
+            app.world_mut()
+                .resource_mut::<crate::snapshot::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::Cutscene { cue });
+        };
+        if place {
+            push(CutsceneCue::ActorPlace {
+                actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                x,
+                y: 0,
+                z,
+                heading: 0,
+            });
+        }
+        if look {
+            push(CutsceneCue::ActorLookAt {
+                actor: kuluu_snapshot::CutsceneActor::Entity {
+                    server_id: 0x0103_507B,
+                },
+                target: kuluu_snapshot::CutsceneActor::LocalPlayer,
+            });
+        }
+        event_to_world(x, 0, z)
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    fn assert_faces(app: &mut App, npc: Entity, point: Vec3) {
+        // The server walker writes the self Transform before the cues every frame.
+        let me = app.world().resource::<crate::scene::TrackedEntities>().by_id[&0x0100_0010];
+        app.world_mut()
+            .get_mut::<Transform>(me)
+            .unwrap()
+            .translation = Vec3::ZERO;
+        app.update();
+        let t = app.world().get::<Transform>(npc).unwrap();
+        let forward = t.rotation * Vec3::X;
+        let want = (point - t.translation).with_y(0.0).normalize();
+        assert!(
+            (forward - want).length() < 1e-4,
+            "forward {forward:?}, want {want:?}"
+        );
+    }
+
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn a_look_at_the_local_player_aims_at_its_event_placement() {
+        let (mut app, npc) = self_look_at_app();
+        let placed = push_self_place_and_look(&mut app, true, true);
+        assert_faces(&mut app, npc, placed);
+
+        // A later look-at reads the placement the earlier frame held.
+        let (mut app, npc) = self_look_at_app();
+        let placed = push_self_place_and_look(&mut app, true, false);
+        app.update();
+        push_self_place_and_look(&mut app, false, true);
+        assert_faces(&mut app, npc, placed);
+    }
+
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn a_look_at_the_local_player_aims_at_its_pose_without_a_placement() {
+        let (mut app, npc) = self_look_at_app();
+        push_self_place_and_look(&mut app, true, false);
+        app.update();
+        app.world_mut()
+            .resource_mut::<crate::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        app.update();
+        push_self_place_and_look(&mut app, false, true);
+        assert_faces(&mut app, npc, Vec3::ZERO);
     }
 
     /// The floor snap lands on the floor under the placement unless the hold is set or no

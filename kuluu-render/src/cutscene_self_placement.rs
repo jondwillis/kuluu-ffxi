@@ -48,6 +48,15 @@ impl CutsceneSelfPlacement {
         self.held.map(|h| (h.translation, h.rotation))
     }
 
+    /// The held transform while `pose` is still the server pose the event
+    /// placed from. A newer pose releases the placement later in the frame, so
+    /// a reader that runs first treats it as already released.
+    pub fn held_for_pose(&self, pose: &kuluu_snapshot::Position) -> Option<(Vec3, Quat)> {
+        self.held
+            .filter(|held| same_pose(&held.server_pose, pose))
+            .map(|h| (h.translation, h.rotation))
+    }
+
     fn place(&mut self, translation: Vec3, rotation: Quat, server_pose: kuluu_snapshot::Position) {
         self.held = Some(HeldPlacement {
             translation,
@@ -83,7 +92,7 @@ fn same_pose(a: &kuluu_snapshot::Position, b: &kuluu_snapshot::Position) -> bool
     a.heading == b.heading && a.pos.x == b.pos.x && a.pos.y == b.pos.y && a.pos.z == b.pos.z
 }
 
-fn names_local_player(actor: CutsceneActor, self_id: Option<u32>) -> bool {
+pub(crate) fn names_local_player(actor: CutsceneActor, self_id: Option<u32>) -> bool {
     match actor {
         CutsceneActor::LocalPlayer => true,
         CutsceneActor::Entity { server_id } => Some(server_id) == self_id,
