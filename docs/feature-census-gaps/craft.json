@@ -711,8 +711,7 @@
    "owner_bead": "kuluu-next-dwfc.2.5",
    "priority": 4,
    "confidence": "exists",
-   "state": "partial 2026-12-09 (survey-131d-w491): natural 61 Release and idle timing paired on Elvaan M (n=3 each: Kuluu Release +3.73-3.75 s, reference +3.62-3.67 s; status 0 Kuluu 2.76-2.85 s, reference 2.54-2.87 s), inside the Hume M ranges, so race does not change the timing (docs/fishing-natural-61-release-elvaan-m-survey-131d-w491-20261209.json). Release rows exist for no-bite/give-up/timeout/line break on Hume F, Tarutaru M/F, Elvaan M/F, Mithra and Galka, natural 58 Galka, forced 59/61 Galka. Remaining unpaired: natural rod break 59 on a non-Hume race (client has no race input, static race independence in w257), and fsh7-9: no start site in the reference code, so no nudge observation could be staged; clause rescoped to a live nudge observation only if a start site is found.",
-   "reason": "Remaining: natural 59 non-Hume and a live fsh7-9 nudge observation (no start site known).",
+   "state": "scored 2026-12-09 (survey-131d-w496): natural rod break 59 paired on Elvaan M (Kuluu n=4 Release +4.82-4.86 s, idle 5.17-5.43 s; reference n=3 Release +4.40-4.48 s, idle 4.86-5.09 s), inside 0.5 s and the Hume M range, so race does not change the timing (docs/fishing-natural-59-release-elvaan-m-survey-131d-w496-20261209.json). Natural 61 paired on Elvaan M by w491. fsh7-9 clause excluded: a static read of reference 4cb22de finds start sites (fight-phase tick f_10088bd0 starts fsh7/8/9 through actor motion vtable +0x298 after a random timer; neutral fsh7 restart at 10089bb8), so w257's no-start-site finding is corrected, but they are client-local idle and nudge motions with no 0x037 result status and no Release packet; the release phase stops them without waiting and waits only on fsh2-6, so they carry no Release delay to pair. Earlier: partial 2026-12-09 (survey-131d-w491)",
    "residual_of": "craft: Release delay after the fight resolves (3.25 s) with packet timestamps",
    "triage": {
     "fixture_group": "fishing",
@@ -740,7 +739,9 @@
     "craft: Fishing: release after a server-set status 62 (stop) during the fight, Hume M",
     "craft: Fishing: Release after a server-set rod break status 59 during the fight, Galka M",
     "craft: Fishing: Release after a server-set monster status 61 during the fight, Galka M",
-    "craft: Fishing: release delay after a natural monster result (status 61), Hume M"
+    "craft: Fishing: release delay after a natural monster result (status 61), Hume M",
+    "craft: Fishing: Release packet and idle timing after a natural monster result (status 61), Elvaan M",
+    "craft: Fishing: Release packet and idle timing after a natural rod break (status 59), Elvaan M"
    ],
    "evidence": [
     "docs/fishing-paired-observations-survey-5ef9-w73-20261204.json",

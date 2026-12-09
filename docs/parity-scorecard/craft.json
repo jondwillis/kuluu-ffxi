@@ -1163,6 +1163,15 @@
    "evidence": "docs/fishing-natural-61-release-elvaan-m-survey-131d-w491-20261209.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w491/kuluu-bin (main ba9a69624), local slot 1 monster route, Elvaan M, survey-131d-w491 2026-12-09",
    "reason": "Natural 61, n=3 each. Kuluu sends one c2s 0x110 mode 4 at +3.73-3.75 s after the result; reference +3.62-3.67 s (inside 0.5 s). Status 0: Kuluu 2.76-2.85 s, reference server 2.54-2.87 s. Same ranges as Hume M, so race does not change the timing.",
    "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: Release packet and idle timing after a natural rod break (status 59), Elvaan M",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.5",
+   "evidence": "docs/fishing-natural-59-release-elvaan-m-survey-131d-w496-20261209.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w496/kuluu-bin (main dd0e18c9c), local slot 0 monster route with raised mob ranking and size-1 rod, Elvaan M, survey-131d-w496 2026-12-09",
+   "reason": "Natural 59 rolled by LSB, Kuluu n=4, reference n=3. One Release (mode 4) per 59: Kuluu +4.82-4.86 s, reference +4.40-4.48 s (about 0.42 s apart, inside 0.5 s). Status 0: Kuluu 5.17-5.43 s, reference 4.86-5.09 s. Inside the Hume M natural 59 range, so race does not change the timing.",
+   "identity": "november"
   }
  ]
 }
