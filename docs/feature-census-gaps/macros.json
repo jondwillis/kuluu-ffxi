@@ -243,7 +243,7 @@
    "owner_bead": "kuluu-next-dg2r",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture Macro editor reachable on both clients; reference gamepad input needed.",
+   "state": "open 2026-12-09 survey-131d-w532: paired Software Keyboard route (reference RB opens keypadus, menu key opens auto-translate list, phrase stored as token; Kuluu RB takes a screenshot) and pad Options (reference north opens Options; Kuluu none): both differ needs-fix (vxne.8.9, 3l5b, vxne.8.11). Copy/Paste Line of a phrase line unpaired until Kuluu can insert a phrase. Chat-draft copy route not found in reference line editor; still open.",
    "residual_of": "macros: Auto-translate phrases and non-ASCII text inside macro lines",
    "triage": {
     "fixture_group": "config-client-local",

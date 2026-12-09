@@ -1,0 +1,59 @@
+{
+ "id": "macro-picker-gamepad-survey-131d-w532-20261209",
+ "date": "2026-12-09",
+ "worker": "survey-131d-w532",
+ "bead": "kuluu-next-dg2r",
+ "gap": "macros: Macro lines: auto-translate phrase picker by gamepad or copy from a chat draft",
+ "outcome": "Soft Keyboard half and Copy Line/Paste Line half paired; chat-draft copy route not run; gap stays open for that route",
+ "host": "MacBookPro.lan",
+ "settings": "Reference: patched vpad build /Users/jon/src/xi-ref-vpad (run-reference.py --virtual-gamepad --controller-trial-seed --padmode-xinput 1, baseline profile), control port 54320, Shadecheck (jwref1102). Kuluu: target/debug/kuluu baseline menu profile, key-drive 127.0.0.1:9632, Shadenative (jwnat1102), shared xi-trial server, local 2026-12-09. Software Keyboard set to Full on both for the keyboard half, restored to Off.",
+ "pad_mapping_observed": {
+  "note": "Config > Gamepad Buttons page was not read; mapping read from behaviour under the controller trial seed with padmode xinput 1",
+  "reference": {
+   "east": "Confirm",
+   "south": "Cancel",
+   "north": "opens the Options window (Line Edit, Copy Line, Paste Line, Delete Line) in Edit Macros",
+   "dpad": "moves cursor and arrow",
+   "right_trigger (RB)": "opens the Keyboard window (keypadus grid) under the line editor when Software Keyboard is Full"
+  },
+  "kuluu": {
+   "south": "Confirm",
+   "dpad": "moves line selection in Edit Macros",
+   "north": "no effect in Edit Macros (Options window not opened)",
+   "right_trigger (RB)": "takes a screenshot, chat line '/screenshot: capturing -> screenshot-1.png', no keyboard"
+  }
+ },
+ "rows": {
+  "software_keyboard_in_macro_line_editor": {
+   "reference": "Edit Macros, line editor active, Software Keyboard Full: RB opens a Keyboard window with 5x15 key grid (digits, a-z, accented rows, punctuation), Backspace, menu key, Tab, Shift, Space, Enter keys. Confirm on '&' inserted '&' into the line. Menu key opens the auto-translate category list ([Greetings] 1/44, [Questions], [Answers], [Check], [Tactics], [Controller], [Keyboard]); Confirm on [Greetings] listed 20 phrases; Confirm on 'All right!' put the phrase in the line as a bracketed auto-translate token; Enter key committed and moved to the next line.",
+   "kuluu": "RB took a screenshot; no keyboard, no category list. Pad Confirm entered the line editor; keyboard typing 'abc' stored 'abc'.",
+   "result": "differs",
+   "reason_class": "needs-fix",
+   "beads": [
+    "kuluu-next-vxne.8.9",
+    "kuluu-next-3l5b"
+   ],
+   "captures": "build/survey-131d-w532/s2_ref.png s2_kuluu.png s9_ref.png s10_ref.png s11_ref.png"
+  },
+  "pad_options_window_in_edit_macros": {
+   "reference": "Pad north opened Options with Copy Line focused (help line 'Copy current command line into temporary memory.').",
+   "kuluu": "Pad north did nothing; Options window opened only by numpad+ on the keyboard.",
+   "result": "differs",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-vxne.8.11",
+   "captures": "build/survey-131d-w532/y5c.png z9c.png"
+  },
+  "copy_line_paste_line_of_phrase_line": {
+   "reference": "Copy Line on the line with the All right! auto-translate token, then Paste Line on line 5: line 5 showed the same bracketed token; macro Ctrl 5 reloaded after leaving and re-entering with both lines intact.",
+   "kuluu": "Not run: Kuluu has no way to put an auto-translate phrase in a line, so no source line exists.",
+   "result": "unpaired",
+   "reason": "depends on the picker (kuluu-next-3l5b)"
+  },
+  "chat_draft_copy_route": {
+   "result": "not run",
+   "note": "No chat-draft to macro-line copy was found in the reference line editor or the Options window; remains open."
+  }
+ },
+ "fixture": "Reference Ctrl 5 lines 3 and 5 deleted at the end (verified empty). Kuluu Ctrl 5 line 1 abc deleted (verified empty). Software Keyboard Off on both. Both clients ended with /shutdown, pids 21688 and 21689 confirmed exited.",
+ "scratch": "build/survey-131d-w532"
+}
