@@ -19,25 +19,15 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
     let tree = walk_tree(bytes);
     let mut textures = Vec::new();
     collect_textures(&tree, &mut textures);
-    let mut effect_meshes = Vec::new();
-    collect_d3m(&tree, &mut effect_meshes);
 
     let (_schedulers, action_assets, _cameras) =
         crate::scheduler_runtime::parse_action_bytes(bytes);
-    // Particle generators own these meshes. Static children would draw them twice with different lighting and alpha state.
-    let particle_meshes: std::collections::HashSet<[u8; 4]> = action_assets
-        .particle_defs
-        .values()
-        .map(|d| d.mesh_id)
-        .collect();
-    effect_meshes.retain(|d| !particle_meshes.contains(&d.name));
 
     let (animations, battle_clips, routines, rejected_clips, rejected_routines) =
         derive_animation_sets(std::slice::from_ref(dir), &[]);
     Ok(LoadedActor {
         skeleton: Arc::new(skeleton),
         skel_meshes,
-        effect_meshes,
         textures,
         animations,
         battle_clips,
@@ -259,19 +249,9 @@ fn compose_npc(
     let (_, appearance_assets, _) =
         crate::scheduler_runtime::parse_action_bytes(appearance.bytes());
     merge_disjoint_actions(&mut action_assets, &appearance_assets)?;
-    let mut effect_meshes = Vec::new();
-    collect_d3m(&walk_tree(base.bytes()), &mut effect_meshes);
-    collect_d3m(&walk_tree(appearance.bytes()), &mut effect_meshes);
-    let particle_meshes: std::collections::HashSet<_> = action_assets
-        .particle_defs
-        .values()
-        .map(|d| d.mesh_id)
-        .collect();
-    effect_meshes.retain(|mesh| !particle_meshes.contains(&mesh.name));
     Ok(LoadedActor {
         skeleton: Arc::new(skeletons.remove(0)),
         skel_meshes,
-        effect_meshes,
         textures,
         animations,
         battle_clips,
@@ -337,6 +317,51 @@ mod tests {
         bytes.extend_from_slice(&payload.to_le_bytes());
         bytes.extend_from_slice(&[0, 2, 0, 0, 0, 0, 0, 0]);
         Scheduler::parse(*b"init", &bytes).unwrap()
+    }
+
+    /// The Dynamis orc statue (model 1056) and Morimar (model 2671) each hold one D3m that no
+    /// generator in the DAT links. The reference draws neither; a static part drew each as a flat quad.
+    #[test]
+    fn generator_unowned_d3m_draws_no_static_actor_part() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        for (model, name) in [(1056u16, *b"gr  "), (2671, *b"gp  ")] {
+            let loaded =
+                load_npc(&root, crate::look_resolver::npc_dat_id(model)).expect("installed model");
+            let d3m = loaded
+                .action_assets
+                .d3ms
+                .get(&name)
+                .unwrap_or_else(|| panic!("model {model} holds D3m {name:?}"));
+            assert!(
+                loaded
+                    .action_assets
+                    .particle_defs
+                    .values()
+                    .all(|def| def.mesh_id != name),
+                "model {model}: no generator links {name:?}"
+            );
+            let parts = prepare_actor_parts(&loaded, Vec::new(), 0.0, 1.0);
+            let skeletal_buffers = loaded
+                .skel_meshes
+                .iter()
+                .flat_map(|mesh| &mesh.meshes)
+                .filter(|buffer| !buffer.vertices.is_empty())
+                .count();
+            let mut meshes = Assets::<Mesh>::default();
+            let handles = add_part_meshes(&parts, &mut meshes);
+            assert!(handles.len() <= skeletal_buffers, "model {model}");
+            assert_eq!(handles.len(), parts.skel_built.len(), "model {model}");
+            let d3m_texture = d3m.texture_name_str();
+            assert!(
+                parts
+                    .skel_built
+                    .iter()
+                    .all(|part| part.texture_name != d3m_texture),
+                "model {model}: {d3m_texture:?} is drawn as a static part"
+            );
+        }
     }
 
     #[test]
