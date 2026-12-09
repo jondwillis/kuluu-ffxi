@@ -1,0 +1,33 @@
+{
+ "schema_version": 1,
+ "worker": "survey-131d-w538",
+ "date": "2026-12-09",
+ "beads": ["kuluu-next-f6s0.27.92", "kuluu-next-ekhs"],
+ "result": "fixture proven and closed; no schools scored (aligned capture not achieved), gap rows unchanged",
+ "identity": {
+  "server": "ephemeral local slot 3 (ports 57461,57460,57031,57032), released",
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, build/reference-november, baseline profile, control port 54538",
+  "kuluu": "target/debug/kuluu, --graphics-profile saved, baseline menus, key-drive 54638, agent socket /tmp/kuluu-w538.sock",
+  "characters": "Surveythrr (ref, char 13), Surveythrn (Kuluu, char 14), West Ronfaure 100"
+ },
+ "fixture_proof": {
+  "synmob": "--zone 100 --model 276; one model, two positions 40 yd apart; ids 17188864/17188865; both clients list all mobs",
+  "casts": "Hyoton: Ichi, Raiton: Ichi each cast by both clients at own mob in one session; damage 144/132 (Hyoton ref/Kuluu), 132/132 (Raiton)",
+  "findings": [
+   "Kuluu target_index must be the entity act_index (0x700 + (id & 0xff), e.g. 1793), not id & 0xfff; the wrong value gives 'You cannot attack that target.'",
+   "synmob mobs are aggressive and walk to their player (they are not static); claim is not needed; level 1 dies from one ninjutsu",
+   "Reference /ma <t> gives a command error until reference_target.py sets the target",
+   "NIN/WAR cannot cast enfeebling or Cure: Slow, Sleep, Blind need a RDM or BLM main plus a zone change",
+   "Kuluu Tab selects its own adjacent mob when the other mob is 40 yd away",
+   "Agent chat with a slash line does not cast; use agent action cast_magic or typed slash on key-drive"
+  ]
+ },
+ "capture_findings": [
+  "pair_drive capture stills (about 3.4 s per pair) cannot resolve a 2 to 4 s cast; frames in build/survey-131d-w538/raiton showed aura phases at unaligned times only",
+  "capture_windows.py returns blank frames for the Kuluu window; capture_keydrive.py works but its connection makes typed key-drive lines fail ('no reply to key-drive query world_input') and the reference window rate fell to 9 fps",
+  "A usable pair needs: agent cast_magic for Kuluu, reference chat_send, and the Kuluu capture through the client burst (capture_burst) or screenshot agent command, aligned on the cast-start line"
+ ],
+ "rows_scored": [],
+ "not_paired": ["Raiton: Ichi aura", "Monomi: Ichi", "Metallic Body", "Slow", "Sleep", "Blind", "saved-profile timing pair"],
+ "next": "Pair with Kuluu capture via agent screenshot/capture_burst and cast via cast_magic; RDM main for enfeebling and offline set_blue_spells for Metallic Body."
+}

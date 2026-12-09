@@ -2038,9 +2038,7 @@
     "world-render: Spell casting animation and aura: blue magic (Sandspin)",
     "world-render: Spell casting animation and aura: dark magic (Drain)",
     "jobs: Ninjutsu: Utsusemi cast effect"
-   ],
-   "needs": "kuluu-next-f6s0.27.92",
-   "blocker_note": "Two paired attempts (survey-131d-w528, w531) failed on the mob fixture. Needs the two-client spell-cast fixture in kuluu-next-f6s0.27.92 (runsheet docs/spell-cast-fixture-runsheet-survey-131d-n537-20261209.md)."
+   ]
   },
   {
    "family": "world-render",
@@ -4298,7 +4296,7 @@
    "owner_bead": "kuluu-next-ekhs",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture Spell casting fixture of survey-5ef9 casting samples.",
+   "state": "open 2026-12-09 survey-131d-w538: fixture kuluu-next-f6s0.27.92 proven (both clients cast Hyoton and Raiton at own synmob). No school paired yet; needs aligned Kuluu capture. Enfeebling needs a RDM main; blue needs offline set_blue_spells. See docs/spell-cast-residual-survey-131d-w538-20261209.json.",
    "residual_of": "world-render: Spell casting animation and aura for remaining magic schools",
    "triage": {
     "fixture_group": "solo-combat-gm",
