@@ -1420,8 +1420,8 @@
    "basis": "Residual of the event actor render flags gap, paired 2026-12-08 (survey-131d-w485).",
    "existing_row": null,
    "residual_of": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
-   "state": "partial 2026-12-09 (survey-131d-w493, local slot 2, Kuluu main 9b22d1c31): 0x81 and 0x95/0x96 matched earlier (w488). 0x7B and talk start now matched: zone 87 !cs 164 actor 465 +0x148 0 then 6 with +0x12C bit 0x100 at 1.6 s then 0 with the bit clear, equal in every 0.5 s sample on both sides, never 0xFFFF; zone 102 !cs 205 actor 644 +0x148 6 with bit 0x100 during dialogue on both. Remaining: the zone 241 event 524 named-actor 0x7B row and dialogue-end release are unpaired; +0x12C bits 20-21 and bit 0x2 are not modelled (kuluu-next-f6s0.67.37). Goldens event-talkstop-zone87-cs164-w493-*, event-talkstart-zone102-cs205-w493-during. Residual 2026-12-09 (survey-131d-w498): zone 241 event 524 idx 118 paired: bits 0x300 clear on both, +0x148 0 on both after 9.3 s; reference showed 0xFFFF once at first sight and Kuluu spawned the actor about 1 s later, so the set is unconfirmed; row different needs-fix kuluu-next-f6s0.67.38. Dialogue-end release remains unpaired.",
-   "reachability": "Zone 50 !cs 3036, zone 87 !cs 164, zone 252 !cs 189 on a local slot.",
+   "state": "partial 2026-12-09 (survey-8d0c-w119): 0x81 and 0x95/0x96 matched (w488); 0x7B and talk start matched at zone 87 !cs 164 actor 465 and zone 102 !cs 205 actor 644 (w493); zone 241 !cs 524 idx 118 row matched (paired w509 plus static w119: the first-sight 0xFFFF is invisible model-load state, docs/event-0x7b-148-static-survey-8d0c-w119-20261209.json). Remaining unpaired branch: the talk release at dialogue end (zone 102 !cs 205 actor 644, sample +0x148 and +0x12C bit 0x100 when the dialogue closes on both sides). +0x12C bits 20-21 and bit 0x2 are tracked in kuluu-next-f6s0.67.37. Head turn drawing is the separate gap owned by kuluu-next-f6s0.67.45.",
+   "reachability": "Zone 102 !cs 205 actor 644 on a local slot (dialogue-end release); zone 50 !cs 3036, zone 87 !cs 164, zone 252 !cs 189 for re-checks.",
    "triage": {
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
@@ -1429,9 +1429,24 @@
    "scorecard_rows": [
     "npc: Event actor opcode 0x7B clears +0x12C bits 0x300 and sets the speech frame 0xFFFF on the named actor: zone 241 event 524, index 118"
    ],
-   "feature_id": "npc.event-actor-blink-speech-frame-stop-and-model-swap-handlers-0x81-0x7b-0x95-0x96",
-   "needs": "kuluu-next-f6s0.67.44",
-   "blocker_note": "The zone 241 !cs 524 0xFFFF first-sight word differs after kuluu-next-f6s0.67.38 landed (survey-131d-w509); follow-up kuluu-next-f6s0.67.44."
+   "feature_id": "npc.event-actor-blink-speech-frame-stop-and-model-swap-handlers-0x81-0x7b-0x95-0x96"
+  },
+  {
+   "family": "npc",
+   "owner_bead": "kuluu-next-f6s0.67.45",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Event actor head look: talk start turns the speaker head toward the listener, 0x79 sub 2 toward a point, release returns it",
+   "basis": "Static recomp survey 2026-12-09 (survey-8d0c-w119, docs/event-0x7b-148-static-survey-8d0c-w119-20261209.json, pin 4cb22de1) and docs/event-vm-talk-start-stop-variant-spec-impl-131d-i13-20261208.json: the per-frame look step aims a built skeleton model's head at the listener point or a fixed point; Kuluu tracks the flag words but draws no head turn.",
+   "existing_row": null,
+   "state": "open 2026-12-09 (survey-8d0c-w119): no paired frame observation yet.",
+   "reachability": "Zone 87 !cs 164 actor 465 (talk start at about 1.6 s) and zone 102 !cs 205 actor 644 (talk during dialogue) on a local slot; frames of the speaker head from a fixed camera on both clients.",
+   "triage": {
+    "fixture_group": "event-vm-opcodes",
+    "provider": "lsb"
+   },
+   "scorecard_rows": [],
+   "feature_id": "npc.event-actor-head-look-talk-start-turns-the-speaker-head-toward-the-listener-0x79-sub-2-toward-a-point-release-returns-it"
   }
  ]
 }

@@ -3413,12 +3413,12 @@
   {
    "family": "npc",
    "scenario": "Event actor opcode 0x7B clears +0x12C bits 0x300 and sets the speech frame 0xFFFF on the named actor: zone 241 event 524, index 118",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.44",
-   "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference build/reference-november, Kuluu main 9827769e8 with e76540f71, baseline menu profile); earlier docs/event-vm-opcode-0x61-and-7b-paired-survey-131d-w498-202",
+   "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference pin 4cb22de1, Kuluu main 9827769e8 with e76540f71, baseline menu profile); docs/event-0x7b-148-static-survey-8d0c-w119-20261209.json (static, survey-8d0c-w119)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial with 0.17 s sampling on a fresh zone entry: bits 0x300 of +0x12C are clear on both sides. The reference reads +0x148 0xFFFF for one sample (about 0.2 s) at first sight of the slot, with +0x170 reading 0 (not 0x31), then 0; Kuluu spawned the actor 0.5 s earlier and read 0 from its first sample, so the speech-frame set is still unobserved on Kuluu. The window is shorter than one drawn frame pair at 30 FPS; the visible effect is not established."
+   "reason_class": null,
+   "reason": "Paired w509: +0x12C bits 0x300 clear on both and +0x148 0 on both after first sight. The reference shows 0xFFFF for one sample while the model loads; its only reader, the frame look step, clears a model head-look bit that a fresh model already holds clear, so nothing drawn changes (static w119). Kuluu's immediate 0 is observably identical."
   },
   {
    "family": "npc",

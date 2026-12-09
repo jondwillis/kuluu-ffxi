@@ -1,0 +1,44 @@
+{
+ "id": "event-0x7b-148-static-survey-8d0c-w119-20261209",
+ "bead": "kuluu-next-f6s0.67.44",
+ "author": "survey-8d0c-w119",
+ "date": "2026-12-09",
+ "method": "Static reading of the pinned reference generated C (reference/xi-on-anything at 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, generated/all, game 30261102_0) as evidence only. The instruction comments in the generated C were searched for every access of actor +0x148 and of skeleton-model +0x840. No client or server was launched. No code was copied; behaviour is described.",
+ "question": "The reference actor word +0x148 reads 0xFFFF for one 0.2 s sample at first sight (zone 241 !cs 524 index 118), then 0. Kuluu writes 0 at once. Does the 0xFFFF have a visible effect before the frame update clears it?",
+ "paired_witness": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json, result 0x7B_zone241_cs524_idx118 (local slot 1, MacBookPro.lan, Kuluu main 9827769e8). Earlier docs/event-vm-opcode-0x61-and-7b-paired-survey-131d-w498-20261209.json.",
+ "writers_of_0xFFFF": {
+  "count": "Three. No other code writes 0xFFFF, or a register holding it, to the actor u16 at +0x148.",
+  "opcode_0x7B": "Handler at 0x100B8A00. Needs the target actor and +0x120 bit 0x200 (model built). Clears +0x12C bits 0x300, then writes 0xFFFF.",
+  "event_start_pass": "Routine around 0x100BCEE1. Needs a model object at +0xA0 that is a skeleton actor. It does not test +0x120 bit 0x200, so it can write while the model still loads.",
+  "event_task_teardown": "Routine around 0x100BD6A4. Needs a skeleton model. Clears +0x12C bit 0x10000 and bits 0x300, then writes 0xFFFF."
+ },
+ "readers_of_the_word": {
+  "look_step": "The per-actor frame update (0x1008E9A0, called each frame) calls the look step (0x10087F00) unless +0x170 is 0x31. The step returns at once unless +0x120 bit 0x200 is set and the model is a skeleton actor. Mode = (+0x12C >> 8) & 3.",
+  "mode_0_or_3": "Only here is 0xFFFF read. When +0x148 is 0xFFFF the step clears bit 0 of the model word +0x840, writes +0x148 = 0 and clears +0x12C bits 0x300. Any other value does nothing.",
+  "mode_1": "Reads +0x148 as a signed index into the listener model (a virtual lookup that returns a point) and aims the head there. The release clears bit 0x100 first, so this branch never reads 0xFFFF. Talk start writes word 6, so the word is a listener point index, not a speech frame.",
+  "mode_2": "Uses +0x14A and +0x14C (the look point); +0x148 is not read.",
+  "other_accesses": "Actor init (0x1008A4C0) writes 0 and talk start (0x100B88BD) writes the word. The other +0x148 accesses in the image belong to other objects (float vectors at transform +0x140 to +0x158, a UI record, a vtable slot)."
+ },
+ "model_word_0x840_bit_0": {
+  "meaning": "Head-look target enable. The look step sets it in modes 1 and 2 after it writes the target point at model +0x848 to +0x854. The head-pose reader (0x100D5B49) uses that target while bit 0 is set and bit 1 is clear; otherwise it computes the default head target.",
+  "init": "The skeleton-model field init (0x100C5D60, called from the three model constructors) clears bits 0 and 1.",
+  "setters": "Only the look step, modes 1 and 2. Every other writer of +0x840 masks other bits (0x2, 0x4, 0x80, 0x40000, 0x80000, 0x300000, 0x400000, 0x800000, 0x6000000) or clears bits 0 and 1."
+ },
+ "first_sight_window": "At first sight the actor's model object exists but is not built. The event start pass can write 0xFFFF then, and the look step skips the actor until +0x120 bit 0x200 sets. That explains a window of a few frames (about 0.2 s) instead of one frame.",
+ "conclusion": "No visible output. The 0xFFFF has one reader, the look step, and its only output is clearing model +0x840 bit 0. On a fresh model that bit is already clear, and nothing can set it while bits 0x300 are clear. So the first-sight 0xFFFF changes no head pose, animation, speech or other drawn state. After a mid-event 0x7B on a talking actor, the same step turns the head look off one frame after the write; that is a one-frame delay, well inside tolerance. Kuluu's immediate 0 is observably identical.",
+ "decision": {
+  "row": "npc: Event actor opcode 0x7B clears +0x12C bits 0x300 and sets the speech frame 0xFFFF on the named actor: zone 241 event 524, index 118",
+  "status": "matched",
+  "reason": "Paired w509: bits 0x300 clear on both and +0x148 0 on both after first sight. The one-sample 0xFFFF is invisible model-load state (this survey), so the difference is inside tolerance."
+ },
+ "kuluu": "kuluu-snapshot EventActorFlags::word_148 and release_talk write 0 at once. That matches the reference state one frame later and the drawn result at once.",
+ "new_finding": {
+  "summary": "Kuluu does not draw the head look. In the reference, talk start (0x1E, 0x4A, 0x79 sub 0 and 1) turns the speaker's head toward a listener point every frame, 0x79 sub 2 toward a fixed point, and a release returns the head to its default target. The listener leaving also ends the look.",
+  "tracked": "kuluu-next-f6s0.67.45 and the npc census gap 'Event actor head look: talk start turns the speaker head toward the listener, 0x79 sub 2 toward a point, release returns it'."
+ },
+ "uncertain": [
+  "The class name the skeleton check compares is taken from the snapshot docs (CXiSkeletonActor); the string at 0x10331EBC was not re-read.",
+  "Which writer produced the zone 241 first-sight 0xFFFF (event start pass or 0x7B) is not isolated. The conclusion holds for both.",
+  "The default head target (bit 0 clear) was not traced further; it is the same with and without the 0xFFFF."
+ ]
+}
