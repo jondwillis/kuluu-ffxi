@@ -685,11 +685,10 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle face and hair rows swap the preview head with a Selected marker",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.10",
-   "evidence": "docs/ancestry-moogle-preview-retrial-survey-131d-w494-20261209.json (survey-131d-w494 2026-12-09, local ephemeral lock-server slot 1, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu local main 9b22d1c31 build sha256 45649c30)",
-   "reason_class": "needs-fix",
-   "reason": "Face close-up camera, head swap and Hair A colour match; the Selected marker draws magenta in the reference and white in Kuluu (kuluu-next-f6s0.32.7.10).",
+   "evidence": "docs/ancestry-moogle-marker-colour-retrial-survey-131d-w501-20261209.json (survey-131d-w501 2026-12-09, local ephemeral lock-server slot 0, synthetic provider; reference half docs/ancestry-moogle-preview-retrial-survey-131d-w494-20261209.json, pin 4cb22de1 baseline, game 30261102_0; Kuluu main b26993a06 incl. 44540c50a, sha256 b37f65b3)",
+   "reason": "Selected and Changing markers draw magenta (about 255,79,255) in both clients; head swap and Hair A colour matched earlier (kuluu-next-f6s0.32.7.10). Hair list marker not captured separately; same path as the face list.",
    "identity": "november"
   },
   {

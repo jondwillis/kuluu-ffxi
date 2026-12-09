@@ -1,0 +1,17 @@
+{
+ "actor": "survey-131d-w501",
+ "date": "2026-12-09",
+ "bead": "kuluu-next-f6s0.32.7.10",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "reference_half": "stored: docs/ancestry-moogle-preview-retrial-survey-131d-w494-20261209.json (reference pin 4cb22de1, baseline, game 30261102_0, 1280x720 frames k1_ref and q1_ref; Selected about 251,83,253 mean, Changing about 250,78,249 mean)",
+  "kuluu": "local main b26993a06 (includes 44540c50a), target/debug/kuluu sha256 b37f65b3cd552a09c285a0a6b713371809b2adb80ecf6993bc60db50d58a0699, --menu-profile baseline, 2560x1440 key-drive screenshots, host MacBookPro",
+  "server": "local ephemeral lock server slot 0, overlay ancestry-moogle-talk-479-480, synS 4, Port Bastok, Ancestry Moogle actor 17744239 index 367, character Surveythrn (char 14)"
+ },
+ "steps": [
+  {"id": "race list Selected marker", "result": "matched", "detail": "Enter on Galka: the Selected marker draws magenta in Kuluu. Magenta pixels in the menu crop average 243,76,244 (best 255,79,255); reference average 251,83,253. Text and row placement as before (k1)."},
+  {"id": "main menu Changing marker", "result": "matched", "detail": "Back row returns to the main menu: Changing beside Select race draws magenta, average 242,75,242, reference 250,78,249 (q5)."},
+  {"id": "face list Selected marker", "result": "matched", "detail": "Face type 2 shows Selected in magenta with the head close-up (f1). The hair list uses the same marker path and was not captured separately; head swap and Hair A colour were matched by survey-131d-w494."}
+ ],
+ "cleanup": "Chat is blocked while the event runs, so /shutdown did not exit. The owned Kuluu PID 7737 was terminated with kill; server slot 0 released and its database removed, so no stale session remains. Pair reservation released."
+}
