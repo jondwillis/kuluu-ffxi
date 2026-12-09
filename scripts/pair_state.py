@@ -9,10 +9,13 @@ Both sides map into one schema, so one path reads the same on each:
   cursor    {"title", "row", "label"}  the top level, or the all-None row when no menu is open
   env       {"wind": {"a", "b", "a_f", "b_f", "saved": {"active", "a", "b"}},
              "weather": {"tag", "weather", "weight", "objects", "server": {"weather", "tag", "offset", "pending", "pending_weather"}}}
-            reference; Kuluu has "not_modelled" in every wind field and every event weather field,
-            and "not_exposed" in the server fields (it applies 0x057 but no query reports it)
+            reference; Kuluu reads the 0x97 override from its event_state query: during an event
+            a/b are the override and saved.active is true, saved.a/b stay "not_modelled" (no zone wind
+            source), and outside an event a/b are "not_modelled". Every event weather field is
+            "not_modelled" and the server fields "not_exposed" (it applies 0x057 but no query reports it)
   actors    [{"index", "flags", "event_bit", "words", "floor_snap_hold"}]  reference, loaded slots;
-            Kuluu rows carry "not_modelled" in every flag field
+            Kuluu rows carry only the bits it models (0x33, 0x92, 0x94) in flags, event_bit, words and
+            floor_snap_hold; the other bits of each reference word are not reproduced
   event_actors [{"index", "server_id", "name_colour", "name_colour_default", "motion_tag", "field_20c",
             "drawn", "link_index"}]  reference, loaded slots: the fields event opcode 0xAE subs 1-8 write;
             Kuluu rows carry its server id and "not_modelled" in every 0xAE field
@@ -531,32 +534,73 @@ NOT_EXPOSED = "not_exposed"
 TARGET_INDEX_MASK = 0xFFF
 
 
-def kuluu_env(query):
-    """Explicit markers for the scene wind and weather fields.
+def kuluu_event_state(query):
+    """The event_state reply: the 0x97 wind override and the 0x33/0x92/0x94 flag bits."""
+    reply = query("event_state")
+    if reply.get("status", "ok") != "ok":
+        raise SceneUnavailable(f"Kuluu event_state query status {reply.get('status')!r}")
+    return reply
 
-    Kuluu holds no scene wind state, and its event VM steps over opcode 0xAE sub 0, so the wind and
-    the event weather fields read not_modelled. Kuluu applies the server weather of packet 0x057, but
-    no key-drive query reports it, so the server fields read not_exposed.
+
+def _f32_of_word(word):
+    """The f32 with the same bits as a raw u32 word, matching the reference a_f/b_f fields."""
+    import struct
+    return struct.unpack("<f", struct.pack("<I", word & 0xFFFFFFFF))[0]
+
+
+def kuluu_wind(query):
+    """The scene wind pair. During an event it is the 0x97 override and the save slot is active.
+
+    Kuluu has no zone wind source, so outside an event the pair and the saved values read
+    not_modelled, and the saved values read not_modelled during one.
     """
-    return {"wind": {"a": NOT_MODELLED, "b": NOT_MODELLED, "a_f": NOT_MODELLED, "b_f": NOT_MODELLED,
-                     "saved": {"active": NOT_MODELLED, "a": NOT_MODELLED, "b": NOT_MODELLED}},
+    wind = kuluu_event_state(query).get("wind") or {}
+    if not wind.get("active"):
+        return {"a": NOT_MODELLED, "b": NOT_MODELLED, "a_f": NOT_MODELLED, "b_f": NOT_MODELLED,
+                "saved": {"active": False, "a": NOT_MODELLED, "b": NOT_MODELLED}}
+    a, b = wind["base"] & 0xFFFFFFFF, wind["width"] & 0xFFFFFFFF
+    return {"a": a, "b": b, "a_f": _f32_of_word(a), "b_f": _f32_of_word(b),
+            "saved": {"active": True, "a": NOT_MODELLED, "b": NOT_MODELLED}}
+
+
+def kuluu_env(query):
+    """The scene wind pair and explicit markers for the weather fields.
+
+    Kuluu's event VM steps over opcode 0xAE sub 0, so the event weather fields read not_modelled.
+    Kuluu applies the server weather of packet 0x057, but no key-drive query reports it, so the
+    server fields read not_exposed.
+    """
+    return {"wind": kuluu_wind(query),
             "weather": {"tag": NOT_MODELLED, "weather": NOT_MODELLED, "weight": NOT_MODELLED,
                         "objects": NOT_MODELLED,
                         "server": {"weather": NOT_EXPOSED, "tag": NOT_EXPOSED, "offset": NOT_EXPOSED,
                                    "pending": NOT_EXPOSED, "pending_weather": NOT_EXPOSED}}}
 
 
-def kuluu_actors(query):
-    """One row per Kuluu entity, indexed by the target index (low 12 bits of the id), with flags not_modelled.
+# The reference words the event flag opcodes edit, and the bit each one owns.
+FLAG_WORD_0X120 = 0x200000
+FLAG_WORD_0X12C_A = 0x10000
+FLAG_WORD_0X12C_B = 0x20000
 
-    Kuluu holds no actor flag words, so the event actor-flag opcodes leave no state to read.
+
+def kuluu_actors(query):
+    """One row per Kuluu entity, indexed by the target index (low 12 bits of the id).
+
+    Kuluu keeps only the bits that opcodes 0x33, 0x92 and 0x94 edit, so each row's words hold those
+    bits at the reference word offsets and no others. A reference word with other bits set differs
+    by those bits alone.
     """
+    flags = {a["id"]: a for a in kuluu_event_state(query).get("actors", [])}
     rows = []
     for e in kuluu_entities(query):
         eid = e.get("id")
-        index = eid & TARGET_INDEX_MASK if isinstance(eid, int) and not isinstance(eid, bool) else None
-        rows.append({"index": index, "flags": NOT_MODELLED, "event_bit": NOT_MODELLED,
-                     "words": NOT_MODELLED, "floor_snap_hold": NOT_MODELLED})
+        known = isinstance(eid, int) and not isinstance(eid, bool)
+        f = flags.get(eid, {})
+        word_120 = FLAG_WORD_0X120 if f.get("floor_snap_hold") else 0
+        word_12c = (FLAG_WORD_0X12C_A if f.get("extra_a") else 0) | (FLAG_WORD_0X12C_B if f.get("extra_b") else 0)
+        rows.append({"index": eid & TARGET_INDEX_MASK if known else None, "flags": word_120,
+                     "event_bit": bool(word_120), "words": {"0x120": word_120, "0x12c": word_12c},
+                     "floor_snap_hold": bool(word_120)})
     return sorted(rows, key=lambda r: (r["index"] is None, r["index"] or 0))
 
 

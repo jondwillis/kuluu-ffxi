@@ -65,6 +65,7 @@ mod chat_log;
 mod clock_hold;
 mod config;
 mod entities;
+mod event_state;
 mod camera_set;
 mod distortion_draws;
 mod effect_draws;
@@ -332,6 +333,7 @@ impl KeyMsg {
                 "menu_stack" => Some(Self::Query(StateQuery::MenuStack)),
                 "recasts" => Some(Self::Query(StateQuery::Recasts)),
                 "entities" => Some(Self::Query(StateQuery::Entities)),
+                "event_state" => Some(Self::Query(StateQuery::EventState)),
                 "config" => Some(Self::Query(StateQuery::Config)),
                 "chat_log" => Some(Self::Query(StateQuery::ChatLog {
                     since: query.since.unwrap_or(0),
@@ -547,6 +549,7 @@ pub enum StateQuery {
     MenuStack,
     Recasts,
     Entities,
+    EventState,
     ChatLog { since: u64, limit: usize },
     Config,
 }
@@ -569,6 +572,7 @@ fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::V
         StateQuery::MenuStack => menu_stack::response(None, None, false, None),
         StateQuery::Recasts => recasts::response(None, 0),
         StateQuery::Entities => entities::response(None),
+        StateQuery::EventState => event_state::response(None),
         StateQuery::ChatLog { since, limit } => chat_log::response(None, since, limit),
         StateQuery::Config => config::response(None),
         StateQuery::WorldInput => {
@@ -624,6 +628,7 @@ async fn queued_state_query_response(
             StateQuery::MenuStack => KeyMsg::ReadMenuStack(reply),
             StateQuery::Recasts => KeyMsg::ReadScene(scene_reads::Read::Recasts, reply),
             StateQuery::Entities => KeyMsg::ReadScene(scene_reads::Read::Entities, reply),
+            StateQuery::EventState => KeyMsg::ReadScene(scene_reads::Read::EventState, reply),
             StateQuery::ChatLog { since, limit } => {
                 KeyMsg::ReadScene(scene_reads::Read::ChatLog { since, limit }, reply)
             }

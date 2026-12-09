@@ -25,7 +25,7 @@ pub mod vm;
 
 pub use cue::{
     dat_id_helper, event_motion_dat_id, tpc_b_for_waist, tpc_motion_packages, ActorLookup,
-    EventCue, ExtSchedulerMotion, FourCc, TpcMotionPackages, EMOTE_ANIMATION_KEY, MUSIC_VOLUME_MAX,
+    EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, TpcMotionPackages, EMOTE_ANIMATION_KEY, MUSIC_VOLUME_MAX,
     NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE, SCHEDULER_DURATION_FROM_DAT, SCHEDULER_FADE_DAT_ID,
     SCHEDULER_TAG_FADE_IN, SCHEDULER_TAG_FADE_OUT, SOUND_TYPE_EFFECT, SOUND_TYPE_MASTER,
     SOUND_TYPE_SPECIAL_CHAT, SOUND_TYPE_SYSTEM, SOUND_TYPE_ZONE, STATUS_EVENT_CHOCOBO,

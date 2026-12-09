@@ -10,7 +10,7 @@ use ffxi_dat::event_dat::EventBlock;
 
 use crate::cue::{
     dat_id_helper, event_motion_dat_id, scheduler_twin_base, tpc_motion_packages, ActorLookup,
-    EventCue, ExtSchedulerMotion, FourCc, LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE, MAGIC_DAT_ID_BASE,
+    EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE, MAGIC_DAT_ID_BASE,
     MAGIC_ROUTINE_TAG, MUSIC_VOLUME_MAX, NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE,
     SCHEDULER_DURATION_FROM_DAT, STATUS_EVENT_CHOCOBO, STATUS_EVENT_DOOR_CLOSE,
     STATUS_EVENT_DOOR_OPEN, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE, STATUS_EVENT_MOUNT,
@@ -362,6 +362,10 @@ const OP_SET_ACTOR_POS: u8 = 0xBA;
 const OP_PLAYER_CONTROL: u8 = 0x20;
 const OP_DEFCAMERA: u8 = 0x46;
 const OP_EVENTHIDE: u8 = 0x4E;
+const OP_EVENT_FLAG_SNAP_HOLD: u8 = 0x33;
+const OP_ACTOR_FLAG_A: u8 = 0x92;
+const OP_ACTOR_FLAG_B: u8 = 0x94;
+const OP_WIND_OVERRIDE: u8 = 0x97;
 const OP_CLOSE_MAP: u8 = 0x8A;
 const OP_OPEN_MAP: u8 = 0x89;
 const OP_OPEN_MAP_PROPS: u8 = 0x8D;
@@ -580,6 +584,13 @@ const DEFCAMERA_CASE_OFFSET: u8 = 3;
 const EVENTHIDE_FLAG_OFS: usize = 1; // 0x004E
 const EVENTHIDE_FLAG_MASK: u8 = 1;
 const EVENTHIDE_TARGET_OFS: usize = 2;
+// 0x33, 0x92, 0x94: the flag value is bit 0 of the byte after the opcode; 0x92
+// and 0x94 name their target at +2 like 0x4E, and 0x33 acts on the event entity.
+const ACTOR_FLAG_VALUE_OFS: usize = 1;
+const ACTOR_FLAG_TARGET_OFS: usize = 2;
+// 0x97: the wind base is work operand +1 and the wind width work operand +3.
+const WIND_BASE_OFS: usize = 1;
+const WIND_WIDTH_OFS: usize = 3;
 const MODEL_HOLD_TARGET_OFS: usize = 2; // 0x0059 case 5
 const MODEL_HOLD_FLAG_OFS: usize = 6;
 const MODEL_HOLD_FLAG_MASK: u8 = 1;
@@ -3207,6 +3218,34 @@ impl EventVm {
                 OP_PLAYER_CONTROL => {
                     self.cues.push(EventCue::PlayerControl {
                         locked: self.byte_at(PLAYER_CONTROL_FLAG_OFS) != 0,
+                    });
+                    self.advance(op);
+                }
+                OP_EVENT_FLAG_SNAP_HOLD | OP_ACTOR_FLAG_A | OP_ACTOR_FLAG_B => {
+                    let (flag, target) = match op {
+                        OP_EVENT_FLAG_SNAP_HOLD => {
+                            (EventActorFlag::FloorSnapHold, ActorLookup::EVENT_ENTITY)
+                        }
+                        OP_ACTOR_FLAG_A => (
+                            EventActorFlag::ExtraA,
+                            ActorLookup(self.eventgetcode2(ACTOR_FLAG_TARGET_OFS)),
+                        ),
+                        _ => (
+                            EventActorFlag::ExtraB,
+                            ActorLookup(self.eventgetcode2(ACTOR_FLAG_TARGET_OFS)),
+                        ),
+                    };
+                    self.cues.push(EventCue::ActorFlag {
+                        target,
+                        flag,
+                        set: self.byte_at(ACTOR_FLAG_VALUE_OFS) & 1 != 0,
+                    });
+                    self.advance(op);
+                }
+                OP_WIND_OVERRIDE => {
+                    self.cues.push(EventCue::WindOverride {
+                        base: self.getworkofs(WIND_BASE_OFS, 0),
+                        width: self.getworkofs(WIND_WIDTH_OFS, 0),
                     });
                     self.advance(op);
                 }
@@ -7252,6 +7291,52 @@ mod tests {
                 [EventCue::ActorModelHidden {
                     target: ActorLookup(NPC_SERVER_ID),
                     hidden,
+                }]
+            );
+        }
+    }
+
+    /// 0x97 carries the wind base at work operand +1 and the width at +3.
+    #[test]
+    fn wind_override_opcode_carries_both_operands() {
+        let mut operands = REF0.to_vec();
+        operands.extend_from_slice(&REF1);
+        assert_eq!(
+            cues_of(OP_WIND_OVERRIDE, &operands, vec![0, 1]),
+            [EventCue::WindOverride { base: 0, width: 1 }]
+        );
+    }
+
+    /// 0x33 acts on the event entity and takes its value from bit 0.
+    #[test]
+    fn snap_hold_opcode_sets_and_clears_on_the_event_entity() {
+        for (value, set) in [(1u8, true), (0, false), (2, false)] {
+            assert_eq!(
+                cues_of(OP_EVENT_FLAG_SNAP_HOLD, &[value], vec![]),
+                [EventCue::ActorFlag {
+                    target: ActorLookup::EVENT_ENTITY,
+                    flag: EventActorFlag::FloorSnapHold,
+                    set,
+                }]
+            );
+        }
+    }
+
+    /// 0x92 and 0x94 name their target at +2 and edit their own bit.
+    #[test]
+    fn extra_flag_opcodes_target_the_named_actor() {
+        for (op, flag) in [
+            (OP_ACTOR_FLAG_A, EventActorFlag::ExtraA),
+            (OP_ACTOR_FLAG_B, EventActorFlag::ExtraB),
+        ] {
+            let mut operands = vec![1u8];
+            operands.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+            assert_eq!(
+                cues_of(op, &operands, vec![]),
+                [EventCue::ActorFlag {
+                    target: ActorLookup(NPC_SERVER_ID),
+                    flag,
+                    set: true,
                 }]
             );
         }
