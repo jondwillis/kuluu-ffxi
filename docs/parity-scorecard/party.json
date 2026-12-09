@@ -123,8 +123,8 @@
    "scenario": "Invite by command and join: party forms in both clients",
    "status": "matched",
    "bead": null,
-   "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)",
-   "identity": "october"
+   "evidence": "docs/party-trade-nov-retrial-survey-131d-w470a-20261208.json (survey-131d-w470a)",
+   "identity": "november"
   },
   {
    "family": "party",
@@ -141,26 +141,26 @@
    "scenario": "Pending invitation icon and inviter feedback line",
    "status": "matched",
    "bead": null,
-   "evidence": "Paired frames, survey trials ref-i1 and nat-i1, 2026-11-11 (kuluu-next-18or and kuluu-next-8nu9 comments)",
-   "identity": "october"
+   "evidence": "docs/party-trade-nov-retrial-survey-131d-w470a-20261208.json (survey-131d-w470a)",
+   "identity": "november"
   },
   {
    "family": "party",
    "scenario": "Leader disbands the party: both panels return to Solo",
    "status": "matched",
    "bead": null,
-   "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)",
-   "identity": "october"
+   "evidence": "docs/party-trade-nov-retrial-survey-131d-w470a-20261208.json (survey-131d-w470a)",
+   "identity": "november"
   },
   {
    "family": "party",
    "scenario": "Invitation line colour",
    "status": "different",
    "bead": "kuluu-next-ynvc",
-   "evidence": "Paired frames, survey trials ref-i1 and nat-i1, 2026-11-11 (kuluu-next-18or and kuluu-next-8nu9 comments)",
+   "evidence": "docs/party-trade-nov-retrial-survey-131d-w470a-20261208.json (survey-131d-w470a)",
    "reason_class": "needs-fix",
    "reason": "The party invitation line colour differs: Kuluu draws it in its single yellow log colour, not the reference colour for that message class.",
-   "identity": "october"
+   "identity": "november"
   },
   {
    "family": "party",
