@@ -3586,6 +3586,26 @@
    "identity": "november",
    "reason": "Reference +0x128 reads 0x20001 at first sight and 0xa0020001 about 1 s later in every witness zone; Kuluu reports 0x20001 only. Static read survey-131d-r512 (docs/event-actor-128-high-bits-static-survey-131d-r512-20261209.json): the bits are one-shot guards set on the first frame after a model build when the model is ready (0x80000000: weapon routine re-evaluation done; 0x20000000: status initial motion applied) and cleared at each model build. No reader has a direct visible effect; the guarded behaviours belong on their own rows (weapon reload kuluu-next-vxne.6.9). Question for the user: mask these guest-internal bits out of +0x128 readbacks and retire this row, or have the Kuluu snapshot synthesize them from its model-ready state?",
    "reason_class": "undecided"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor floor snap hold and +0x12C 0x10000 event-end clear: zone 87 event 164, actor 465",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.37",
+   "evidence": "docs/event-actor-12c-bits20-21-live-read-survey-131d-w511-20261209.json (live reference read 2026-12-09, survey-131d-w511, local slot 0, reference 4cb22de1); docs/trial-goldens/event-talkstop-0x7b-zone87-cs164-w488-*.json (paired w488)",
+   "identity": "november",
+   "reason": "floor_snap_hold false on both; both set 0x10000 during and clear it at event end (reference 0x20330000 to 0x20320000, Kuluu 0x30000 to 0x20000) under mask 0x20300000."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor +0x12C bits 20-21 at spawn: zone 87 event 164 actor 465, zone 102 event 205 actor 644",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.37",
+   "evidence": "docs/event-actor-12c-bits20-21-live-read-survey-131d-w511-20261209.json (live reference read 2026-12-09, survey-131d-w511, local slot 0, reference 4cb22de1); docs/trial-goldens/event-talkstop-0x7b-zone87-cs164-w488-*.json (paired w488)",
+   "identity": "november",
+   "reason_class": "intentional",
+   "intent": "reference-defect",
+   "reason": "The reference keeps bits 20-21 from uninitialised heap memory at actor init (20 of 20 allocations equal the pre-init heap word); values change between runs (slot 644 read 3, 0, 2). No event wrote them; the only writer (0x95) sets 0x80000 and overwrites them in the same store, and the only reader uses them only while 0x80000 is set, so they have no visible effect. Kuluu leaves them zero. User decision 2026-12-09: intentional reference-defect; compare +0x12C under mask 0x20300000 while 0x80000 is clear."
   }
  ]
 }
