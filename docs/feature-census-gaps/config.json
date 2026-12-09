@@ -2312,19 +2312,21 @@
    "owner_bead": "kuluu-next-f6s0.72.16",
    "priority": 2,
    "confidence": "exists",
-   "state": "open: 2026-12-08 (survey-131d-w369) not paired: Kuluu cannot open the Commands list while engaged (equipment row, kuluu-next-f6s0.72.26), so a Config change while engaged is blocked until that is fixed; the reference Config path (Commands page 2 row 6, Misc. row 5) works idle.",
+   "state": "scored 2026-12-08 survey-131d-w471: paired on local LSB slot 0 after 3c702bf8d. Engaged via Enter>Attack on both (status 1); menu key opens Commands beside the engaged list; Equipment Main swap, Config > Gameplay Auto-target OFF and revert, and Esc back to the engaged list agree. Matched. Owner kuluu-next-f6s0.72.16.",
    "basis": "Config rows cover effects gating during battle with the menu closed.",
    "reachability": "Reachable now: local LSB slot, engaged mob, menu key then Config.",
-   "scorecard_rows": [],
-   "related_rows": [
-    "config: Config > Effects: All effects during battle with You->monster ON keeps a spell target effect idle and removes it while engaged"
+   "scorecard_rows": [
+    "config: Interaction pair: Config menu opened and a setting changed while engaged (menu key over the engaged list, Equipment swap, Config > Gameplay Auto-target, Esc back)"
    ],
-   "evidence": "docs/census/interaction-pairs.md",
+   "related_rows": [
+    "config: Config > Effects: All effects during battle with You->monster ON keeps a spell target effect idle and removes it while engaged",
+    "equipment: Interaction pair: menu key while engaged opens the full Commands list with Equipment"
+   ],
+   "evidence": "docs/interaction-pairs-config-engaged-survey-131d-w471-20261208.json",
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
-   },
-   "needs": "kuluu-next-f6s0.72.26"
+   }
   },
   {
    "family": "config",

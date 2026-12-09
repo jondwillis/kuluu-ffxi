@@ -1,0 +1,38 @@
+{
+ "bead": "kuluu-next-f6s0.72.16",
+ "actor": "survey-131d-w471",
+ "date": "2026-12-08",
+ "kuluu_commit": "5fd0fbe22 (main HEAD, includes 3c702bf8d), target/debug/kuluu built with scripts/cargo.py, menu baseline profile",
+ "setup": "Ephemeral local LSB slot 0, Valkurm Dunes 103, two synmob model 1358 (both clients sent !synmob). Reference pin 4cb22de1 baseline game 30261102_0 (Surveyref) and Kuluu (Surveynat). Both targeted Synmob id 17201152 (ref via reference_target.py index 1792, Kuluu via Tab), Enter, Enter (Attack), status 1 on both. Driven with pair_drive.py key steps; frames in build/survey-131d-w471/cap* (scratch).",
+ "result": "matched",
+ "steps": [
+  {
+   "step": "menu key while engaged",
+   "kuluu": "Commands page 1 (Status first row) opens at right, engaged list kept at bottom left; menu_stack.open true",
+   "reference": "Commands list opens at right with the engaged list kept at bottom left"
+  },
+  {
+   "step": "Equipment, Main slot, pick a Bronze Dagger",
+   "kuluu": "Equipment grid and item list open; Main shows Bronze dagger with help; engaged list hidden",
+   "reference": "Same; Main weapon help text, item detail shown; engaged list hidden. Inventories differ per character (list contents), not this row"
+  },
+  {
+   "step": "Esc, Esc",
+   "kuluu": "engaged list only",
+   "reference": "engaged list only, status 1"
+  },
+  {
+   "step": "menu key, Commands page 2 (ref Left, Kuluu minus), Config, Gameplay, Auto-target ON to OFF",
+   "kuluu": "config.auto_target 0; help 'Do not automatically lock on to target.'; OFF highlighted",
+   "reference": "Same help text, OFF highlighted. Config readback lacks auto_target on the reference (missing)"
+  },
+  {
+   "step": "revert to ON, Esc x3",
+   "kuluu": "auto_target 1; back to the engaged list (menu_stack top Commands, 7 rows)",
+   "reference": "back to the engaged list, Target Synmob, status 1"
+  }
+ ],
+ "tolerance_notes": "Kuluu titles the list 'Commands 1/2' and shows a '- : page' hint; Config title strip draws over the status window in Kuluu. Presentation only.",
+ "golden": "docs/trial-goldens/config-engaged-menu-key-w471.json (player.status, menu_stack.open)",
+ "cleanup": "clients shut down via /shutdown; local slot released"
+}

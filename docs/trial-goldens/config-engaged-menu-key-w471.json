@@ -1,0 +1,16 @@
+{
+ "name": "config-engaged-menu-key-w471",
+ "specs": [
+  "player.status",
+  "menu_stack.open"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796775944,
+ "ref": {
+  "player.status": 1,
+  "menu_stack.open": true
+ },
+ "ref_missing": []
+}
