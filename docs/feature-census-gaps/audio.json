@@ -478,13 +478,19 @@
    "owner_bead": "kuluu-next-h2ww",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture Mog House Orchestrion placed and Orchestrion key items staged as in the pages 2 to 4 contents survey.",
+   "state": "scored 2026-12-09 survey-131d-w534: paired, matched. Locked rows reply 'This song cannot yet be played.', unlocked rows reach Select this song?, and Kuluu 0x05F tracks 119/133/178 equal the reference music119/133/178 opens (docs/orchestrion-pages-survey-131d-w534-20261209.json).",
    "residual_of": "audio: Mog House Orchestrion: select music and play it for visiting players (first song-list page)",
    "triage": {
     "fixture_group": "mog-house-furnished",
     "reachable_on_xi_trial": "partly: /server/scripts/globals/moghouse.lua selects songs when an Orchestrion/Spinet is installed; visitor playback unverified",
     "provider": "reachable-with-staging"
-   }
+   },
+   "scorecard_rows": [
+    "audio: Orchestrion song list pages 2 to 4: selecting a locked Track: ??? row replies 'This song cannot yet be played.' and keeps the list and cursor",
+    "audio: Orchestrion song list pages 2 to 4: selecting an unlocked track opens 'Select this song?' with Yes first and the cursor on No, and Yes ends the event",
+    "audio: Orchestrion song list pages 2 to 4: the track that plays after Yes is Awakening 119 on page 2, Hume Male 133 on page 3 and Bustle of the Capital 178 on page 4"
+   ],
+   "evidence": "docs/orchestrion-pages-survey-131d-w534-20261209.json"
   }
  ]
 }

@@ -1,0 +1,33 @@
+{
+ "actor": "survey-131d-w534",
+ "date": "2026-12-09",
+ "bead": "kuluu-next-h2ww",
+ "gap": "audio: Mog House Orchestrion: select music and play it for visiting players (first song-list page)",
+ "result": "selection UI, reply lines and played tracks paired on pages 2 to 4; gap closed",
+ "identities": {
+  "reference": "pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, build/reference-november, game 30261102_0, baseline profile, 1280x720, control port 54534, char 11 Surveytwor; launched without the sound-log root, so no music open lines",
+  "kuluu": "target/debug/kuluu sha256 81fe0018c331d503..., minimal-ui, baseline menus, key-drive 55934, agent /tmp/w534.sock, char 12 Surveytwon; repo cabf30301 at launch",
+  "server": "ephemeral local slot 0 on MacBookPro.lan (ports 57431,57430,57001,57002), released at hand-back",
+  "host": "MacBookPro.lan"
+ },
+ "fixture": {
+  "staging": "Orchestrion (426) inserted by SQL in Mog Safe location 1 slot 1 of chars 11 and 12 with the placed extra 004000000000040009000000000000000000000000000000. chars.moghouse set to own charid, pos_zone 230, !pos 0 0 -4. Key items 2152-2154 2341 2342 2564 2790-2792 3136 3191 3226-3228 3268 3329-3332 3344 3350 3360 given with !addkeyitem on both.",
+  "restore": "UPDATE and DELETE of the two 426 rows by charid, slot and itemId only. before.txt and after.txt in build/survey-131d-w534 are equal. The slot database is also discarded at release.",
+  "notes": "After login both clients show 'You may use one of the instruments...' with a continue arrow. Press Enter on both before the first Talk. Kuluu /target Symphonic Curator then Enter; reference Tab then Enter. Do not pass several keys as one quoted argument to pair_drive key."
+ },
+ "inputs": "Talk, Enter, Down+Enter on Orchestrion. Page 1: 17 Down then Enter on Next page; page 2: 18 Down then Enter; page 3: 18 Down then Enter. Per page: Down to the target row, capture, Enter, capture; for an unlocked row capture the confirm window, Up+Enter for Yes. Final script build/survey-131d-w534/final.jsonl: compare zone.id=zone_id (match) and golden docs/trial-goldens/orchestrion-pages-2-4-selection-w534.json. Reference-only second pass: same Talk and page presses with --side ref, then grep of [sound] open lines.",
+ "observed": {
+  "locked_row": "Page 2 row 6 and page 4 row 6 (Track: ???): both clients print 'This song cannot yet be played.', keep the song list open and keep the cursor on the row.",
+  "unlocked_row": "Awakening (page 2), Hume Male (page 3), Bustle of the Capital (page 4): both show Select this song? / Yes, this sounds splendid! / No, I've changed my tune. with the cursor on No. Up+Enter (Yes) ends the event on both clients. No on a page-1 track (Chateau d'Oraguille) returned both to the song list on the same row.",
+  "kuluu_playback": "Kuluu log 0x05F slot 6: track 119 Awakening, 133 Hume Male (Character Creation), 178 Bustle of the Capital, each once at the confirm prompt (preview) and once after Yes.",
+  "reference_playback": "Second reference pass on the instrumented root /Volumes/Kuluu/src/xi-ref-audio with FFXI_SOUND_LOG=1 and --silent-audio (build/survey-131d-w534/ref2.log), same fixture and key presses: music119.bgw after Awakening Yes, music133.bgw after Hume Male Yes, music178.bgw after Bustle of the Capital Yes. These equal the Kuluu 0x05F tracks.",
+  "layout": "Kuluu shows the 3-row Change to what song? window with a scroll bar, as the reference does; chat sits above the window in Kuluu and beside it in the reference (shared chat layout, scored elsewhere)."
+ },
+ "rows_scored": [
+  "audio: Orchestrion song list pages 2 to 4: selecting a locked Track: ??? row replies 'This song cannot yet be played.' and keeps the list and cursor",
+  "audio: Orchestrion song list pages 2 to 4: selecting an unlocked track opens 'Select this song?' with Yes first and the cursor on No, and Yes ends the event",
+  "audio: Orchestrion song list pages 2 to 4: the track that plays after Yes is Awakening 119 on page 2, Hume Male 133 on page 3 and Bustle of the Capital 178 on page 4"
+ ],
+ "remaining_branch": "None for this gap.",
+ "cleanup": "Both clients exited after /shutdown (no process on ports 57430, 57431, 54534). Local slot 0 released, reference-port:54534 lease released, host reservation released."
+}

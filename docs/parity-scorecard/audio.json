@@ -438,6 +438,33 @@
    "evidence": "docs/audio-sfx-cap-load-survey-131d-w359-20261208.json (survey-131d-w359; local lock slot 0, synthetic provider; pin 4cb22de1 baseline on xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu of 2026-12-08 00:02) zone 68 event 40 and zone 102 event 227",
    "identity": "november",
    "reason": "Reference flag reads 0, then 1 (limit 20) at +5 s and +6 s, then 0 at +79 s (event 40) and +266 s (event 227). Event 40 reaches busy 20 and log peak 16, above the unraised 12. Kuluu has no flag or cap state; its event 40 log peak is 6. The same load inside an event is unpaired: injected casts play in neither client during an event."
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song list pages 2 to 4: selecting a locked Track: ??? row replies 'This song cannot yet be played.' and keeps the list and cursor",
+   "status": "matched",
+   "bead": "kuluu-next-h2ww",
+   "evidence": "docs/orchestrion-pages-survey-131d-w534-20261209.json locked_row; frames build/survey-131d-w534/f/p2lock_*, p4lock_*; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile control port 54534, Kuluu target/debug/kuluu sha256 81fe0018c331d503 (built 2026-12-09 11:00, repo cabf30301 at launch), baseline menus minimal-ui, host MacBookPro.lan, ephemeral local server slot 0, chars Surveytwor/Surveytwon in own Mog House (Southern San d'Oria 230), key items 2152-2154 2341 2342 2564 2790-2792 3136 3191 3226-3228 3268 3329-3332 3344 3350 3360",
+   "reason": "Page 2 row 6 and page 4 row 6 on both clients: the chat line 'This song cannot yet be played.' appears, the song list stays open and the cursor stays on the ??? row. Chat placement follows the shared chat-window layout, which is scored in its own rows.",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song list pages 2 to 4: selecting an unlocked track opens 'Select this song?' with Yes first and the cursor on No, and Yes ends the event",
+   "status": "matched",
+   "bead": "kuluu-next-h2ww",
+   "evidence": "docs/orchestrion-pages-survey-131d-w534-20261209.json unlocked_row; frames build/survey-131d-w534/f/p2conf_*, p3conf_*, p4conf_*, p2yes_*, p3yes_*, p4yes_*; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile control port 54534, Kuluu target/debug/kuluu sha256 81fe0018c331d503 (built 2026-12-09 11:00, repo cabf30301 at launch), baseline menus minimal-ui, host MacBookPro.lan, ephemeral local server slot 0, chars Surveytwor/Surveytwon in own Mog House (Southern San d'Oria 230), key items 2152-2154 2341 2342 2564 2790-2792 3136 3191 3226-3228 3268 3329-3332 3344 3350 3360",
+   "reason": "Awakening (page 2), Hume Male (page 3) and Bustle of the Capital (page 4): both clients show Select this song? / Yes, this sounds splendid! / No, I've changed my tune. with the cursor on No. Up+Enter closes the event to the world on both. No on a page-1 track returned both to the song list on the same row. The track the reference plays is not captured: see the gap.",
+   "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion song list pages 2 to 4: the track that plays after Yes is Awakening 119 on page 2, Hume Male 133 on page 3 and Bustle of the Capital 178 on page 4",
+   "status": "matched",
+   "bead": "kuluu-next-h2ww",
+   "evidence": "docs/orchestrion-pages-survey-131d-w534-20261209.json playback; Kuluu k.log 0x05F slot 6 lines; reference build/survey-131d-w534/ref2.log [sound] open music119.bgw music133.bgw music178.bgw (instrumented root /Volumes/Kuluu/src/xi-ref-audio, FFXI_SOUND_LOG=1, --silent-audio); ref pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline; Kuluu sha256 81fe0018c331d503; host MacBookPro.lan; local server slot 0",
+   "reason": "Kuluu logs 0x05F slot 6 tracks 119, 133 and 178 at the preview and again after Yes. The reference, run in a second pass on the instrumented root with the same fixture and key presses, opens music119.bgw, music133.bgw and music178.bgw in the same order. Kuluu and the reference ran in separate passes against the same server fixture; the reference sound log was not read in the first pass.",
+   "identity": "november"
   }
  ]
 }

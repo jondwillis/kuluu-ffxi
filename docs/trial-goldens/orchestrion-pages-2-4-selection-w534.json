@@ -1,0 +1,14 @@
+{
+ "name": "orchestrion-pages-2-4-selection-w534",
+ "specs": [
+  "zone.id=zone_id"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Mog House zone after pages 2-4 selection pairing on local slot 0, kuluu-next-h2ww",
+ "recorded_at": 1796853420,
+ "ref": {
+  "zone.id": 230
+ },
+ "ref_missing": []
+}
