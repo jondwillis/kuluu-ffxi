@@ -4326,14 +4326,22 @@
    "owner_bead": "kuluu-next-ekhs",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-09 survey-131d-w538: fixture kuluu-next-f6s0.27.92 proven (both clients cast Hyoton and Raiton at own synmob). No school paired yet; needs aligned Kuluu capture. Enfeebling needs a RDM main; blue needs offline set_blue_spells. See docs/spell-cast-residual-survey-131d-w538-20261209.json.",
+   "state": "scored 2026-12-09 survey-131d-w544 (reconciled by survey-131d-w552): Raiton: Ichi, Slow, Blind, Sleep, Metallic Body and the saved-profile timing pair matched by paired cast_capture runs; Silence, Dia, Bio and Bind hit phases paired by survey-131d-w547 (f6s0.27.94). Evidence docs/spell-cast-residual-survey-131d-w544-20261209.json and w547.",
    "residual_of": "world-render: Spell casting animation and aura for remaining magic schools",
    "triage": {
     "fixture_group": "solo-combat-gm",
     "reachable_on_xi_trial": "yes: !addallspells",
     "provider": "reachable"
    },
-   "needs": "kuluu-next-f6s0.27.93"
+   "evidence": "docs/spell-cast-residual-survey-131d-w544-20261209.json",
+   "scorecard_rows": [
+    "world-render: Spell casting animation and aura: ninjutsu (Raiton: Ichi)",
+    "world-render: Spell casting animation and aura: enfeebling magic (Slow)",
+    "world-render: Spell casting animation and aura: enfeebling magic (Blind)",
+    "world-render: Spell casting animation and aura: enfeebling magic (Sleep)",
+    "world-render: Spell casting animation and aura: blue magic, self-targeted (Metallic Body)",
+    "world-render: Spell casting animation and aura: saved-profile timing pair (Metallic Body, Kuluu --graphics-profile saved)"
+   ]
   },
   {
    "family": "world-render",
