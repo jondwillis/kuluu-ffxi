@@ -2238,6 +2238,18 @@ impl FfxiRenderActor {
         self.start_completion_motion(clip_id, motion, MotionTiming::AuthoredDuration);
     }
 
+    /// Starts a Motion stage that fits one loop of its primary clip into the stage duration.
+    ///
+    /// The rate is the primary clip's length over the stage duration, and every layer shares
+    /// it. Each loop of the primary clip therefore lasts the stage duration. The reference
+    /// plays its fishing routines this way: `fhb0` (60 frames, stage 40 frames) at rate 1.5,
+    /// `fh10` (64 frames, stage 70) at 0.9143 and `fh00` (64 frames, stage 68) at 0.9412
+    /// (docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json
+    /// `motion_rates`). A non-positive duration or an unresolved clip keeps natural playback.
+    pub fn begin_fitted_motion(&mut self, clip_id: DatId, motion: CompletionMotion) {
+        self.start_completion_motion(clip_id, motion, MotionTiming::FittedLoop);
+    }
+
     fn start_completion_motion(
         &mut self,
         clip_id: DatId,
@@ -2276,6 +2288,9 @@ impl FfxiRenderActor {
                     declared_span / authored_frames
                 })
             }
+            MotionTiming::FittedLoop if authored_frames > 0.0 => self
+                .primary_motion_clip(clip_id)
+                .map(|primary| primary.length_in_frames() / authored_frames),
             _ => None,
         };
         // Every layer plays one loop at the shared rate before the overlay releases. A layer
@@ -2328,6 +2343,8 @@ enum MotionTiming {
     NaturalLength,
     /// The primary clip's declared span fits the stage duration, and other layers share its rate.
     AuthoredDuration,
+    /// One loop of the primary clip fits the stage duration, and other layers share its rate.
+    FittedLoop,
 }
 
 /// The draw and sheathe routines, `in n` and `out n`, where n is the main-hand weapon's Info byte 0x04
@@ -7205,7 +7222,7 @@ pub fn tick_live_ffxi_actors(
     let self_fishing_phase = self_id
         .and_then(|id| state.snapshot.entities.iter().find(|e| e.id == id))
         .and_then(|e| crate::fishing_rod::angler_phase(&state.snapshot, e))
-        .or_else(|| state.snapshot.self_fishing.map(|f| f.phase));
+        .or_else(|| crate::fishing_rod::predicted_phase(&state.snapshot));
     let self_casting = state
         .snapshot
         .self_casting
@@ -15480,6 +15497,70 @@ mod pose_resolution_tests {
             Some(natural.ceil() as u32),
             "generic motion keeps its natural length"
         );
+    }
+
+    /// A fitted Motion stage plays one loop of its primary clip per stage duration. The Elvaan
+    /// male fight stage loops `fhb?` (60 frames) in 80 routine units, 40 skeleton frames, so its
+    /// rate is 1.5 and each loop ends 40 frames after the last, as the reference trace shows
+    /// (docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json `motion_rates`).
+    /// A completion motion of the same stage loops at the clip's natural 60 frames.
+    #[test]
+    fn fitted_motion_loops_the_fight_clip_once_per_stage_duration() {
+        use ffxi_dat::main_dll::{MainDll, ACTION_ANIM_FISHING_OFFSET};
+        const ELVAAN_M: u8 = 3;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let loaded = load_pc(&root, ELVAAN_M, false, &[], None, None, None).expect("load Elvaan M");
+        let dll = MainDll::load(root.root()).expect("main dll");
+        let base = dll
+            .base_action_animation_index(ELVAAN_M)
+            .expect("action base");
+        let loc = root
+            .resolve(u32::from(base + ACTION_ANIM_FISHING_OFFSET))
+            .expect("fishing DAT");
+        let dir = ffxi_dat::resource_dir::ResourceDir::from_bytes(
+            std::fs::read(loc.path_under(&root)).expect("read fishing DAT"),
+        );
+        let clips = dir.collect_animations();
+        let clip_id = DatId::from_str("fhb?");
+        let stage = || CompletionMotion {
+            local_clips: &clips,
+            duration_frames: 80.0,
+            max_loops: 100,
+            transition_in: HalfFrames::ZERO,
+            transition_out: HalfFrames::ZERO,
+        };
+        let loops_at = |actor: &mut FfxiRenderActor, frames: u32| {
+            let mut out = Vec::new();
+            for _ in 0..frames {
+                advance_actor_pose_standalone(actor, 1.0, None);
+                let primary = actor
+                    .coordinator
+                    .animations
+                    .iter()
+                    .flatten()
+                    .filter_map(|slot| slot.current_animation.as_ref())
+                    .find(|c| c.animation.id.as_str() == "fhb0")
+                    .map(|c| c.loops_completed());
+                out.push(primary);
+            }
+            out
+        };
+
+        let mut fitted = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        fitted.begin_fitted_motion(clip_id, stage());
+        assert_eq!(fitted.action.and_then(|a| a.authored_rate), Some(1.5));
+        let loops = loops_at(&mut fitted, 121);
+        assert_eq!(loops[38], Some(0), "first loop still running at frame 39");
+        assert_eq!(loops[40], Some(1), "one loop by frame 41");
+        assert_eq!(loops[120], Some(3), "three loops by frame 121");
+
+        let mut natural = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        natural.begin_completion_motion(clip_id, stage());
+        let loops = loops_at(&mut natural, 121);
+        assert_eq!(loops[40], Some(0), "natural loop lasts 60 frames");
+        assert_eq!(loops[120], Some(2));
     }
 
     /// An item Motion stage with no authored duration keeps natural playback.

@@ -281,6 +281,10 @@ pub struct ActiveScheduler {
     /// True for an item completion task graph, whose Motion stages play on their authored clock.
     item_motion: bool,
 
+    /// True when each Motion stage fits one loop of its clip into the stage duration (see
+    /// [`Self::fitting_motion_loops`]).
+    fitted_motion: bool,
+
     /// The asset set of the effect DAT this routine came from. Stage consumers resolve against
     /// it before the entity's [`ActionAssets`], which keeps only its first writer: a Cure that
     /// starts while a Stone routine still runs must find its sounds in the Cure DAT.
@@ -334,6 +338,7 @@ impl ActiveScheduler {
             branches,
             tasks: None,
             item_motion: false,
+            fitted_motion: false,
             assets: None,
             loop_start: None,
         }
@@ -386,6 +391,7 @@ impl ActiveScheduler {
             branches,
             tasks: None,
             item_motion: false,
+            fitted_motion: false,
             assets: None,
             loop_start: None,
         })
@@ -411,6 +417,7 @@ impl ActiveScheduler {
             branches,
             tasks: None,
             item_motion: false,
+            fitted_motion: false,
             assets: None,
             loop_start: None,
         })
@@ -466,6 +473,13 @@ impl ActiveScheduler {
 
     pub fn with_target(mut self, target: Option<Entity>) -> Self {
         self.target = target;
+        self
+    }
+
+    /// Makes every Motion stage of this routine play one loop of its primary clip in the stage
+    /// duration, as [`crate::ffxi_actor_render::FfxiRenderActor::begin_fitted_motion`] does.
+    pub fn fitting_motion_loops(mut self) -> Self {
+        self.fitted_motion = true;
         self
     }
 
@@ -678,6 +692,13 @@ impl ActiveSchedulers {
         self.routines
             .iter()
             .any(|r| r.instance == instance && r.item_motion)
+    }
+
+    /// Whether the routine instance `instance` fits its Motion loops to their stage durations.
+    pub fn runs_fitted_motion(&self, instance: u64) -> bool {
+        self.routines
+            .iter()
+            .any(|r| r.instance == instance && r.fitted_motion)
     }
 
     /// Whether the routine instance `instance` was started by an event cue.
@@ -3034,6 +3055,9 @@ pub fn dispatch_motion_stages(
         let item_motion = q_scheds
             .get(ev.actor)
             .is_ok_and(|s| s.runs_item_tasks(ev.identity.routine_instance));
+        let fitted_motion = q_scheds
+            .get(ev.actor)
+            .is_ok_and(|s| s.runs_fitted_motion(ev.identity.routine_instance));
         let event_motion = event_routine();
         // research/xim EffectRoutineInterpolatedEffects.kt SkeletonAnimationInstance animationDirs — a skill's body motion is
         // resolved against the skill DAT's own clips first, then the caster's animation
@@ -3071,6 +3095,8 @@ pub fn dispatch_motion_stages(
                 };
                 if item_motion {
                     actor.begin_item_motion(clip, motion);
+                } else if fitted_motion {
+                    actor.begin_fitted_motion(clip, motion);
                 } else if event_motion {
                     actor.begin_event_motion(clip, motion);
                 } else {
