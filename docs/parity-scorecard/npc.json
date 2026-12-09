@@ -3638,6 +3638,25 @@
   },
   {
    "family": "npc",
+   "identity": "november",
+   "evidence": "docs/event-head-look-0x79-2-survey-8d0c-w122-20261209.json (paired 2026-12-09, survey-8d0c-w122, local slot 0, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu release build of 1a4c7736 with no Rust change to main 4aa97d46, baseline menu profile)",
+   "scenario": "Event actor head look: 0x79 sub 2 turns the head toward a fixed point (pitch 0, yaw 0) and the next 7B and 1E return it to the listener: zone 53 event 300, Halshaob index 123",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.48",
+   "reason": "Paired survey-8d0c-w122, one pair_drive script in lockstep. During the look (E11, about 0.5 and 3 s): +0x12C bit 0x200 set and bit 0x100 clear on both, +0x148 6 kept on both, +0x128 bit 0x20000 clear on both. Reference look point +0x14A 0 and +0x14C 0. Frames l1 and l3: Halshaob turns away with his fist at his face and the head points forward and down on both; turban position and tilt agree within tolerance. After the look (E12, 1E talk) bit 0x100 and +0x148 6 on both at 1, 3 and 10 s, and the head faces the listener on both at r1. E14 0x7B: bits 0x300 clear and +0x148 0 on both at 1, 3 and 10 s. The body heading after the look differs: sibling row, kuluu-next-f6s0.67.49. Compare mask ignores reference base bits 0x20300000."
+  },
+  {
+   "family": "npc",
+   "identity": "november",
+   "evidence": "docs/event-head-look-0x79-2-survey-8d0c-w122-20261209.json (paired 2026-12-09, survey-8d0c-w122, local slot 0, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu release build of 1a4c7736 with no Rust change to main 4aa97d46, baseline menu profile)",
+   "scenario": "Event actor body heading after the 0x79 sub 2 look: the reference turns Halshaob to face the listener within 10 s; Kuluu stays about 45 degrees short: zone 53 event 300, index 123",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.49",
+   "reason_class": "needs-fix",
+   "reason": "Paired survey-8d0c-w122. Before and during the 0x79 sub 2 look the body poses match. After the look ends (E12, 7B at 472 and 1E at 484 without a stop) the event camera orbits the same way on both. In frames r3, r10 and p1 to p10 (after the E14 0x7B) the reference body faces the listener in profile, and Kuluu's body stays about 45 degrees short, toward the camera, with the head yawed to the listener. Flag words match at every read. Fix kuluu-next-f6s0.67.49."
+  },
+  {
+   "family": "npc",
    "scenario": "Event actor floor snap hold and +0x12C 0x10000 event-end clear: zone 87 event 164, actor 465",
    "status": "matched",
    "bead": "kuluu-next-f6s0.67.37",
