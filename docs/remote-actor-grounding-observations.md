@@ -28,6 +28,22 @@ FFXI Y grows downward. "Snap" means the drawn Y becomes the zone collision floor
 No CIB movement-type test and no death test exist in these paths.
 Flags0 bit 15 is latched from every position-bearing `0x00E`.
 
+## Event placement
+
+Static reading of the same pin and game for kuluu-next-f6s0.67.29 (survey-131d-i4, 2026-12-08).
+
+4. The event VM handlers 0x1F (each walk step), 0x31, 0x36, 0x37 and 0xBA write the actor position.
+   Then each tests a hold predicate. When the hold is clear, the ground query of rule 3 runs at the new x/z.
+   The written height is its reference. A hit replaces the height; a miss keeps it.
+   The local player uses the self query instead. 0x35 and 0x5A run no ground query.
+5. The hold is +0x120 bit 0x200000 (set by event opcode 0x33), +0x120 bit 0x100000, or +0x128 bit 0x4000.
+   Only the 0x33 writer is known. The event task setup routine clears the 0x33 bit.
+
+Provenance: handlers 0x100B2EA0 (0x1F), 0x100B5630 (0x31), 0x100B5C50 (0x36), 0x100B5DD0 (0x37),
+0x100B5F70 (0xBA), 0x100B31F0 (0x5A, no query); hold predicate 0x10084640; task setup 0x100BD1A0.
+Paired check (survey-131d-w486, 2026-12-08): zone 102 event 205 actor 644 holds its set height -57;
+zone 87 event 164 actor 465, hold clear, sits on the floor at -4.425 in both clients.
+
 ## Data contract
 
 `0x00E` Flags0 is the dword at packet offset 0x18 (Kuluu header-stripped body offset 0x14).
