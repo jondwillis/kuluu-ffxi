@@ -1400,8 +1400,8 @@
    },
    "scorecard_rows": [],
    "feature_id": "npc.event-actor-flag-opcode-handlers-0x2f-0x61-0x84-0x86-0xa4-0xa5-0xc0",
-   "needs": "kuluu-next-f6s0.67.30",
-   "blocker_note": "Kuluu does not run the flag opcodes (kuluu-next-f6s0.67.30)."
+   "needs": "kuluu-next-f6s0.67.38",
+   "blocker_note": "Kuluu main does not run the flag opcodes; the f6s0.67.30 work is not on main (kuluu-next-f6s0.67.38)."
   }
  ]
 }
