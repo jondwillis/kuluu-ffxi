@@ -289,7 +289,7 @@ Open questions for the first live run: whether `injectPacket` in a `!exec` loop 
 
 Four server answers have no Lua or `!inject` route: c2s 0x05A (Region Info), the lobby character select, the fishing fight start (s2c 0x115) and the zone-in s2c 0x00A.
 LSB makes them in C++ with its own data. `scripts/synthetic-provider/lsb/` holds small changes for the pinned LSB source:
-three map modules (`synthetic_region_info.cpp`, `synthetic_fish_fight.cpp`, `synthetic_zone_map.cpp`) and a `data_session.cpp` patch. Each reads a file in `/server/synthetic`, so they need no restart.
+four map modules (`synthetic_region_info.cpp`, `synthetic_fish_fight.cpp`, `synthetic_zone_map.cpp`, `synthetic_fish_result.cpp`) and a `data_session.cpp` patch. Each reads a file in `/server/synthetic`, so they need no restart.
 Without that file they change nothing.
 
 ```sh
@@ -311,6 +311,8 @@ python3 scripts/synthetic_provider.py shim disable                              
 - A `zone-map` fixture (kind `packet-rewrite`) adds a `<zone> <map> [<sub>]` line to `zone-map.cfg`. A 0x00A with that ZoneNo keeps ZoneNo and gets the installed MapNumber. EventNo and EventNum follow when they equal ZoneNo. It lets a client enter a zone whose area files are missing (zone 286).
   The client keys the zone dialog and NPC name files on ZoneNo, unless ZoneSubNo (u16 0x9E) is 1000..1299. So `<sub>` (fixture `zone_sub_no`) sets ZoneSubNo when LSB sent 0. Zone 286 uses 1000.
 - The shim image differs from the pinned digest by these patches only. Record the tag with the evidence. It is untested until a lock trial builds it.
+- `synthetic_fish_result.cpp` reads `fish-result.cfg`. `fishing-stage apply rodbreak` writes it (see Forced fishing results).
+  `build-image` labels the image `kuluu.shim.modules=<module files>`. Images built before that label, such as `xi-survey-shim:73e01519`, lack this module.
 - `lock release` deletes the shim files. Staging without `XI_SURVEY_SHIM_IMAGE` runs the pinned digest and `shim enable` refuses.
 
 ## Memory and the exit-134 crash loop
@@ -508,30 +510,36 @@ The reference tap shows one 0x028 (size 36) with actor id 20 (H). The Kuluu agen
 The damage is the fourth word: `!synpvp A V hit 7`. A number as third word is ignored (damage 5).
 Evidence: `docs/damage-display-pc-vs-pc-paired-survey-131d-w224-20261206.json`.
 
-## Forced fishing results (`fishing-stage`, kuluu-next-f6s0.29.19)
+## Forced fishing results (`fishing-stage`)
 
-LSB picks the catch in C++ from DB pools, so Lua cannot force a result. Two routes cover the result statuses. Both are lock-server-only.
-
-Monster (status 61): `fishing-stage` raises the rarity of one `fishing_mob` row so it outweighs the fish rows.
-It sets a nonzero `areaid`, saves the stock row in the slot private directory and restarts the map.
+LSB picks the catch in C++ from DB pools, so Lua cannot force a result. `fishing-stage` runs on a local slot only.
+Every write refuses unless the command runs as `local N` (compose project `xi-local*`). `--dry-run` prints the plan and touches nothing.
+Each `apply` saves what it changes in the slot `private/` directory. The matching `revert` writes it back and deletes the save.
+`scripts/fishing_fixture.py` records the LSB reasons for each target.
 
 ```sh
-python3 scripts/synthetic_provider.py local N lock acquire --ttl 2h --note kuluu-next-f6s0.29.19
-python3 scripts/synthetic_provider.py local N fishing-stage apply [--mobid 17186819] [--dry-run] [--no-restart]
-python3 scripts/synthetic_provider.py local N fishing-stage revert [--stock]   # restores the saved row, restarts, deletes the save
+python3 scripts/synthetic_provider.py local N fishing-stage apply prep --char NAME        # offline: free slots, bait 99, 2x99 spare bait, 3 spare rods
+python3 scripts/synthetic_provider.py local N fishing-stage apply monster --char NAME     # offline: quest-NM fishing_mob rows, map restart
+python3 scripts/synthetic_provider.py local N fishing-stage apply rodbreak                # needs a slot acquired with a labelled shim image
+python3 scripts/synthetic_provider.py local N fishing-stage revert rodbreak|monster|prep  # monster restarts the map; monster and prep need NAME offline
 ```
 
-- The default `--mobid` 17186819 is the West Ronfaure Land_Crab_fished row. Relog both clients after the restart.
-- Check `!exec print(GetMobByID(17186819) ~= nil)` is true before casting. Then `/fish` until a monster result appears.
-- After `revert`, `local N sql 'SELECT rarity,areaid FROM fishing_mob WHERE mobid=17186819'` must show `1000 0`.
+- `monster` (status 61): every enabled `fishing_mob` row of `--zone` (default 100, West Ronfaure) becomes an NM tagged with quest `--quest` (default `0:254`, unused).
+  The command sets that quest's current bit for each `--char`. LSB adds weight 1000 per such row, so about 90 percent or more of casts hook a crab.
+  Ranking 0 removes the lose, snap and break rolls, so a won fight ends in 61. The crab then engages: despawn it before the next cast.
+  It refuses a logged-in character, a completed quest, or a second apply before revert.
+- `rodbreak` (status 59): writes `fish-result.cfg` for `synthetic_fish_result.cpp`. Every won fight then ends in LSB's own rod break.
+  It refuses unless the slot manifest names a shim image whose `kuluu.shim.modules` label lists the module. Build a new tag with `build-image`.
+- `prep`: removes unequipped items other than the rod and bait from the highest slot down, until `--free` (10) slots stay empty after the spares.
+  It fills the equipped bait to 99 and adds `--spare-stacks` (2) stacks of 99 `--bait` (17396) and `--spare-rods` (3) `--rod` (17391).
+  Revert removes the spares (and broken rods 485 in their slots), puts each removed item back in its slot and restores the bait count and a broken equipped rod.
+- `mob-row` (the default target, legacy): raises one row's rarity and sets `areaid` 1. LSB reads the rarity only for NM rows, so on the stock plain rows it does not raise the monster rate (survey w93: about 20 casts, no 61).
 
-Rod break (59), line break (60) and the other results: no server route exists.
 The shipped fixtures `fishing-0x037-result-58-caught` to `fishing-0x037-result-62-*` inject a 0x037 status after a real 0x115 fight start.
 They force the client leg only. The server does not release the cast, so a Kuluu release delay is unmeasured there.
-A server-forced rod break needs `fishing_rod.breakable` and `broken_rodid` behaviour from the LSB C++ source. That source is not in `vendor`, so no route is claimed.
 
 fsh7-9 are arrow-phase nudge motions with no result status. A provider cannot force them. Observe them through `fishing_progress` arrow events.
 
-Status: monster route staged by survey-67d9-w25 (commit 0caa30a9), seen live by survey-131d-w16 and survey-67d9-p21. Rod break is not forced by the server.
+Status: the `mob-row` route was staged by survey-67d9-w25 (commit 0caa30a9) and seen live by survey-131d-w16 and survey-67d9-p21. The `monster`, `rodbreak` and `prep` targets (2026-12-08, survey-8d0c-w97) are unit-tested only; no slot has run them, and the shim image with `synthetic_fish_result.cpp` is not built.
 
 - 2026-12-07 Michaela event 405 option fix (kuluu-next-f6s0.27.19.5): the c2s 0x05B EndPara is 0 for the Yes row and 1 for the No row in both clients. `SETTLE_CONFIRM_OPTION` is now 0. The Esc value is uncaptured and cancels. Paired re-check: trade a same-type trophy and stand, choose Yes (expect the Delta line and inventory -2), then repeat with No (expect "Engraving cancelled", no change).

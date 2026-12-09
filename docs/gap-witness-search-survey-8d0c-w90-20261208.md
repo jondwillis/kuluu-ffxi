@@ -141,6 +141,38 @@ No leg waits for f6s0.29.20 any more. Two legs remain, and both can run now.
 - If Kuluu sends mode 4, file a `needs-fix` packet difference against `kuluu-next-dwfc.2.5` (f6s0.29.20 is closed).
 - Cleanup: `fishing-stage revert`, then restart the map.
 
+### 2026-12-08 deterministic fixture for Legs A and C (survey-8d0c-w97)
+
+The w93 run (`docs/fishing-release-survey-8d0c-w93-20261208.json`) saw no natural 59 or 61 in about 20 casts.
+Cause: LSB reads `fishing_mob.rarity` only for NM rows, and `fishing-stage apply --mobid` also set `areaid` 1. The plain Land_Crab row kept a monster weight of 15 to 30.
+`fishing-stage` now has three new targets (`docs/synthetic-provider.md`, Forced fishing results). Each refuses outside `local N`, and each has a `revert`.
+`monster` stages the zone 100 rows as quest NMs that the character has accepted, so about 90 percent or more of casts hook a crab. A won fight then ends in 61.
+`rodbreak` turns on the new shim module `synthetic_fish_result.cpp`. The rod break comes from LSB's own code, but the roll is forced: label the 59 "LSB rod break, shim-forced roll".
+`prep` frees 10 slots, fills the bait to 99 and adds 2 x 99 bait and 3 spare rods.
+Only unit tests and dry runs cover these targets. The new image is not built, and no slot has run them yet.
+Exact commands (N is the slot that `acquire` prints; each NAME is a character that is logged out):
+
+```sh
+python3 scripts/hub_push.py --sync
+python3 scripts/synthetic_provider.py build-image xi-survey-shim:73e01519-fr1    # once per host; full amd64 LSB build
+XI_SURVEY_SHIM_IMAGE=xi-survey-shim:73e01519-fr1 python3 scripts/synthetic_provider.py local any lock acquire --ttl 3h --from trial --note kuluu-next-dwfc.2.5
+python3 scripts/synthetic_provider.py local N fishing-stage apply prep --char NAME --dry-run
+python3 scripts/synthetic_provider.py local N fishing-stage apply prep --char NAME            # once for each client character
+python3 scripts/synthetic_provider.py local N fishing-stage apply monster --char NAME1 --char NAME2   # Leg C; restarts the map
+#   log in, cast; after each 61: !exec for i=17186817,17186821 do local m=GetMobByID(i) if m then m:setHP(0) end end
+#   log both characters out
+python3 scripts/synthetic_provider.py local N fishing-stage revert monster                    # restarts the map
+python3 scripts/synthetic_provider.py local N fishing-stage apply rodbreak                    # Leg A; no restart
+#   log in, win each fight; every won fight ends in 59. Equip a spare rod after each: /equip range "Willow Fishing Rod"
+python3 scripts/synthetic_provider.py local N fishing-stage revert rodbreak
+#   log both characters out
+python3 scripts/synthetic_provider.py local N fishing-stage revert prep --char NAME            # once for each character
+python3 scripts/synthetic_provider.py local N lock release
+```
+
+If `apply rodbreak` refuses, the slot runs an image without the module label. Release the slot, then build and acquire with the new tag.
+Check the map log for `[SYNTHETIC FISH RESULT]` at each fight start. If `build-image` fails on the new module, mark Leg A blocked with the compiler error and run Leg C alone.
+
 ## 4. Monster rearing: creature growth (activities)
 
 Gap: "Monster rearing: choose a creature and parenting style, then observe its growth".
