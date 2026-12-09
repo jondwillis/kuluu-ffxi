@@ -1,0 +1,25 @@
+{
+  "id": "event-op-33-94-clear-witness-scan-survey-8d0c-w129-20261209",
+  "beads": ["kuluu-next-f6s0.67"],
+  "author": "survey-8d0c-w129",
+  "date": "2026-12-09",
+  "gap": "npc: Event actor opcodes 0x33 and 0x94 set +0x120 bit 0x200000 and +0x12C bit 0x20000 as in the reference",
+  "kind": "static witness search; no client, server or lease was used",
+  "method": {
+    "source": "All 304 event DATs of game install 30261102_0 (zone found from the actor id bits 12-20). Bytecode is evidence only; none is stored here.",
+    "decoder": "Control-flow walk from each event entry (goto 0x01, if 0x02, gosub 0x1A, 0x3E and 0x44 branches; stop at 0x00 0x1B 0xCA 0xCB). Widths from Kuluu OPCODE_META. Operands read as: 0x33 value byte at +1 (bit 0); 0x94 value at +1 and target work operand at +2 (0xFFF8 is the block owner).",
+    "coverage": "60471 event entries with a real id. 9338 did not decode cleanly (desync) and were not used as evidence; 51133 decoded."
+  },
+  "question": "Which event runs an operand-0 clear (0x33 or 0x94) while the bit is set?",
+  "findings": {
+    "set_then_clear_in_one_event": "None. No decoded event holds a 0x33 or 0x94 set followed by a clear of the same entity. The few matches were wildcard entries (id 65535) that start at non-opcode bytes, so they are decode artefacts.",
+    "0x33_clears": "0x33 operand 0 appears in decoded events at zone 143 event 60 (master block, already paired as a clear of a clear bit), zone 209 event 32000 (actor 0x10d1048) and zone 257 event 7531 (actor 0x1101124, 7 ops). Every other 0x33 is a set. 0x33 is not kept after event end (w527), so a clear needs a set in the same event; none has one.",
+    "0x94_clears_on_the_owner": "Zone 32 event 13 (actor 0x10200a9) and zone 231 event 51 (actor 0x10e700e). Neither block holds a 0x94 set, and no other decoded block names these actors as a 0x94 target, so the bit is clear when they run.",
+    "0x94_clears_on_a_remote_target": "Zone 216 (actor 0x10d8304, events 210 213 214 234 235), zone 232 event 810, zone 257 events 72 and 7531 name a remote target. The target operand does not resolve to a block-table actor, and no decoded event sets that target, so no set precedes them.",
+    "persisting_0x94_set": "0x94 set persists after event end (w527, zone 87 event 164 actor 465). Actor 465 has no clear event in the decoded data."
+  },
+  "verdict": "No retail event reaches a clear of a set bit in the decoded 85 percent of event entries. The branch has no witness on an LSB server. No fixture was launched; nothing is scored.",
+  "next": "A witness needs either a 0x94 or 0x33 clear after a set in a block the decoder skipped (9338 entries), or reference and Kuluu state injection of +0x120 bit 0x200000 before event 60. The reference has no memory-write control and Kuluu has no flag-write channel. Re-scan after the skipped entries are decoded (sub-selector widths of 0x5F, 0x82, 0x9D, 0xD4).",
+  "different_rows": [],
+  "scratch": "build/survey-8d0c-w129/ (not tracked)"
+}
