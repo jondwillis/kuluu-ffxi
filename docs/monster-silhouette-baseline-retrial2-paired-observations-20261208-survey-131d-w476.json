@@ -1,0 +1,86 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.32",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.33",
+  "kuluu-next-w7r7.29"
+ ],
+ "actor": "survey-131d-w476",
+ "recorded": "2026-12-08",
+ "label": "synthetic provider (local slot 1, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "kuluu": "target/debug/kuluu, --menu-profile baseline --graphics-profile saved --keyboard Compact2, key-drive 59476, one client",
+  "reference": "stored halves reused from the 67d9 survey observations named in each row (reference baseline game 30261102_0); no reference client launched",
+  "account": "local slot 1 account xssv3nat1114, character Surveythrn"
+ },
+ "method": "Same driver as survey-131d-w475 (leg2.py): synmob per model in Cirdas Caverns 270 at 1.7 yalms, NO_MOVE, unkillable, player HP 30000, /target Synmob, idle frames, /attack <t> with pair_drive captures, then setHP(0). w7r7.32 models ran a short leg (9 hit frames, 3 death frames, about 2 min per model). Corpse models ran the full leg (14 hit frames, 8 death frames about 5 s apart; times are file times from the first death frame, which is about 1 s after setHP 0). Whitescan counts pixels with all channels above 225 in the central crop. Frames checked by eye on contact sheets (build/survey-131d-w476/f/<tag>/, git-ignored).",
+ "finding": "On the baseline menu profile no model shows a white hit silhouette (whitescan 0.0 on every model, sheets by eye). Eight w7r7.32 rows matched. Two rows keep a different flat quad that draws from idle on (cloud_of_darkness 2942, troll 1784). Models 42, 2919, 2550 and 1299 hide behind the player at 1.7 yalms, so their bodies were not scored. Corpse removal: medusa 1865, earth_elemental 11 and rocks 2782 stay about 10 s or more against the reference removal within 1 to 3 s (different); Alexander 27 is removed between 13.6 and 18 s with no fade or light shaft; empt 2461 is removed between 15.5 and 20.8 s, within the reference time of about 20 s or more (matched); iron_giant 2138 and 2395 bodies are hidden behind the player after death and are not scored.",
+ "groups": {
+  "matched": {
+   "models": [
+    1307,
+    1793,
+    1301,
+    1863,
+    282,
+    1867,
+    1808,
+    2195,
+    2461
+   ],
+   "status": "matched",
+   "note": "world-render rows moved to matched in this commit; 2461 on removal time, the others on no silhouette"
+  },
+  "cloud_of_darkness 2942": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.29",
+   "observation": "No white silhouette in 14 hit frames; the flat black quad with a white gradient at the player feet is drawn from idle."
+  },
+  "troll 1784": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.33",
+   "observation": "A flat white wedge beside the player draws at idle and through melee; it is not a hit silhouette."
+  },
+  "medusa 1865": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.12",
+   "observation": "Staff stays on the ground to about 8 s, gone by about 12 s; reference removes within about 3 s."
+  },
+  "earth_elemental 11": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.12",
+   "observation": "Rock heap stays to at least 11 s; reference removes within about 1 s."
+  },
+  "rocks 2782": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.12",
+   "observation": "Dust at death, pile present to at least 13 s, gone by about 17 s; Synmob plate stays to 31 s; reference removes the pile with the dust."
+  },
+  "alexander 27": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.12",
+   "observation": "Opaque body to at least 13.6 s, gone by 18 s, no fade, no blue light shaft."
+  },
+  "iron_giant 2138 and 2395": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-w7r7.12",
+   "observation": "Body not visible after death (behind the player); removal not scored. 2395 first-hit frames show no white (whitescan 0.0)."
+  },
+  "not scored": {
+   "models": [
+    42,
+    2919,
+    2550,
+    1299
+   ],
+   "observation": "Body hidden behind the player at 1.7 yalms in the hit frames; no white frame, but body drawing unverified. Row 1299 also names the lingering nameplate (kuluu-next-w7r7.18)."
+  }
+ }
+}

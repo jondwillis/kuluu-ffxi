@@ -6937,7 +6937,7 @@
    "bead": "kuluu-next-w7r7.12",
    "evidence": "docs/monster-family-batallia-downs-paired-observations-20261206-survey-67d9-p134.json | local slot 0 JonathaMini8044 (synthetic provider, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e73dae38 (main 3f7cc817), survey-67d9-p134 2026-12-06",
    "reason_class": "needs-fix",
-   "reason": "Idle, chase and damage show the same rock cloud around a yellow core at this crop. At death the reference removes the rocks within about 1 s; Kuluu leaves a dark heap for about 10 s and keeps the grey plate (kuluu-next-w7r7.18).",
+   "reason": "Idle, chase and damage show the same rock cloud around a yellow core at this crop. At death the reference removes the rocks within about 1 s; Kuluu leaves a dark heap for about 10 s and keeps the grey plate (kuluu-next-w7r7.18). Re-trial survey-131d-w476 (baseline, local slot 1): the rock heap stays behind the player to at least 11 s after the first death frame; the reference removes it within about 1 s. Still different.",
    "identity": "november"
   },
   {
@@ -7513,7 +7513,7 @@
    "bead": "kuluu-next-w7r7.12",
    "evidence": "docs/monster-family-throne-room-arrapago-paired-observations-20261206-survey-67d9-p137.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p137 2026-12-06",
    "reason_class": "needs-fix",
-   "reason": "Same gold and violet snake-bodied figure with a staff, same chase, tongue-less melee and damage in both clients. At death the reference drops the staff and removes the body within about 3 s while Kuluu keeps the collapsed body to the end of the sample. Same corpse removal class as kuluu-next-w7r7.12.",
+   "reason": "Same gold and violet snake-bodied figure with a staff, same chase, tongue-less melee and damage in both clients. At death the reference drops the staff and removes the body within about 3 s while Kuluu keeps the collapsed body to the end of the sample. Same corpse removal class as kuluu-next-w7r7.12. Re-trial survey-131d-w476 (baseline, local slot 1): the staff and body are drawn at the first death frame and the staff stays on the ground to about 8 s, gone by about 12 s after the first death frame; the reference removes the body within about 3 s. Still different.",
    "identity": "november"
   },
   {
@@ -7966,10 +7966,10 @@
    "family": "world-render",
    "scenario": "Monster family cloud_of_darkness (Cloud_of_Darkness 17977400, reisenjima_sanctorium, model 2942): idle, approach, melee, damage and death (synmob in Abyssea Grauberg 254, mob 14 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "bead": "kuluu-next-w7r7.32",
+   "bead": "kuluu-next-w7r7.29",
    "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06 | docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json survey-67d9-p153 2026-12-06",
    "reason_class": "needs-fix",
-   "reason": "Neither client draws a body or a plate through idle, chase, melee and death at 14 yalms, so the path is matched as drawing nothing. Model 2941 (Darkness, 2 joints) was not run. 2026-12-06 dense re-check (survey-67d9-p153, 15 fps): Kuluu draws a solid white silhouette in damage frames 21 to 40 (whitescan 35 Kuluu frames, 9 reference; the reference's 9 frames are its pale body). Kuluu also draws a flat black quad with a purple gradient beside the body (kuluu-next-w7r7.29), which the reference does not. The earlier sparse sampling missed it. Status changed from matched to different.",
+   "reason": "Neither client draws a body or a plate through idle, chase, melee and death at 14 yalms, so the path is matched as drawing nothing. Model 2941 (Darkness, 2 joints) was not run. 2026-12-06 dense re-check (survey-67d9-p153, 15 fps): Kuluu draws a solid white silhouette in damage frames 21 to 40 (whitescan 35 Kuluu frames, 9 reference; the reference's 9 frames are its pale body). Kuluu also draws a flat black quad with a purple gradient beside the body (kuluu-next-w7r7.29), which the reference does not. The earlier sparse sampling missed it. Status changed from matched to different. Re-trial survey-131d-w476 (baseline, local slot 1): no white silhouette in 14 hit frames, but the flat black quad with a white gradient still draws at the player feet from idle on (same quad class as kuluu-next-w7r7.29 and .33). Row stays different for the quad.",
    "identity": "november"
   },
   {
@@ -8045,11 +8045,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family bahamut (Bahamut 18001941, gwora_throne_room, model 1307): idle, approach, melee, damage and death (synmob in Abyssea Grauberg 254, mob 14 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "bead": "kuluu-next-w7r7.32",
-   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06 | docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json survey-67d9-p153 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Same dark violet dragon: claws and wing membranes fill the top of the frame in chase and melee in both; only claws and wings are in view at 14 yalms. 2026-12-06 dense re-check (survey-67d9-p153, 15 fps): Kuluu draws a solid white silhouette in damage frames 20 to 42 (whitescan 22 Kuluu frames, 0 reference); the reference keeps the purple body. The earlier sparse sampling missed it. Status changed from matched to different.",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-silhouette-baseline-retrial2-paired-observations-20261208-survey-131d-w476.json | Kuluu half local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/debug/kuluu --menu-profile baseline --graphics-profile saved, reference half reused from the stored 67d9 observation (reference baseline game 30261102_0), survey-131d-w476 2026-12-08",
+   "reason_class": null,
+   "reason": "Baseline Kuluu draws no white silhouette in 9 dense hit frames (whitescan 0.0, contact sheet by eye); the earlier white frames were the enhanced-profile target pulse. Same dark violet dragon claws and wings; corpse removal not scored.",
    "identity": "november"
   },
   {
@@ -8105,11 +8105,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family cerberus (Mount Zhayolm Cerberus 17027458, synmob model 1793, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
-   "bead": "kuluu-next-w7r7.32",
-   "evidence": "docs/monster-family-lower-middle-paired-observations-20261206-survey-67d9-p139.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p139 2026-12-06 | docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json survey-67d9-p153 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "A large dark three-headed hound at 14 yalms. Neither client shows it in idle (above the frame); both show the same body arriving in chase, the same melee and the same collapse at death. 2026-12-06 dense re-check (survey-67d9-p153, 15 fps): Kuluu draws a solid white silhouette in damage frames 21 to 47 (whitescan 27 Kuluu frames, 0 reference); the reference keeps the body. The earlier sparse sampling missed it. Status changed from matched to different.",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-silhouette-baseline-retrial2-paired-observations-20261208-survey-131d-w476.json | Kuluu half local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/debug/kuluu --menu-profile baseline --graphics-profile saved, reference half reused from the stored 67d9 observation (reference baseline game 30261102_0), survey-131d-w476 2026-12-08",
+   "reason_class": null,
+   "reason": "Baseline Kuluu draws no white silhouette in 9 dense hit frames (whitescan 0.0, contact sheet by eye); the earlier white frames were the enhanced-profile target pulse. Same dark three-headed hound, melee and collapse.",
    "identity": "november"
   },
   {
@@ -8139,7 +8139,7 @@
    "bead": "kuluu-next-w7r7.12",
    "evidence": "docs/monster-family-lower-middle-paired-observations-20261206-survey-67d9-p139.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p139 2026-12-06",
    "reason_class": "needs-fix",
-   "reason": "Same stacked boulder pile, chase and melee. At death the reference raises a dust cloud and removes the pile; Kuluu draws no dust and keeps a dim pile at the corpse spot.",
+   "reason": "Same stacked boulder pile, chase and melee. At death the reference raises a dust cloud and removes the pile; Kuluu draws no dust and keeps a dim pile at the corpse spot. Re-trial survey-131d-w476 (baseline, local slot 1): dust at the first death frame, then the boulder pile stays to at least 13 s and is gone by about 17 s; the grey Synmob plate stays to 31 s. The reference removes the pile with the dust. Still different.",
    "identity": "november"
   },
   {
@@ -8244,51 +8244,51 @@
   {
    "family": "world-render",
    "scenario": "Monster family yellow_sahagin (Mamook Mamool_Ja_Frogman 17043594, synmob model 1301, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
-   "bead": "kuluu-next-w7r7.32",
-   "evidence": "docs/monster-family-middle-paired-observations-20261206-survey-67d9-p141.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p141 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Same small dark spear-carrying body, chase, melee and collapse. In the damage phase one Kuluu frame draws the whole mob as a flat white or grey silhouette at the hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32).",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-silhouette-baseline-retrial2-paired-observations-20261208-survey-131d-w476.json | Kuluu half local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/debug/kuluu --menu-profile baseline --graphics-profile saved, reference half reused from the stored 67d9 observation (reference baseline game 30261102_0), survey-131d-w476 2026-12-08",
+   "reason_class": null,
+   "reason": "Baseline Kuluu draws no white silhouette in 9 dense hit frames (whitescan 0.0, contact sheet by eye); the earlier white frames were the enhanced-profile target pulse. Same small dark body, melee and collapse.",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Monster family warrior (Mamook Gulool_Ja_Ja 17043875, synmob model 1863, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
-   "bead": "kuluu-next-w7r7.32",
-   "evidence": "docs/monster-family-middle-paired-observations-20261206-survey-67d9-p141.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p141 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Same large red armored body with the axe at 9 yalms, same chase, melee and collapse. In the damage phase one Kuluu frame draws the whole mob as a flat white or grey silhouette at the hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32). Variant 3567 was not run.",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-silhouette-baseline-retrial2-paired-observations-20261208-survey-131d-w476.json | Kuluu half local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/debug/kuluu --menu-profile baseline --graphics-profile saved, reference half reused from the stored 67d9 observation (reference baseline game 30261102_0), survey-131d-w476 2026-12-08",
+   "reason_class": null,
+   "reason": "Baseline Kuluu draws no white silhouette in 9 dense hit frames (whitescan 0.0, contact sheet by eye); the earlier white frames were the enhanced-profile target pulse. Same large red armoured body with the axe, melee and collapse.",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Monster family bomb (Halvung Friars_Lantern_Grow 17031369, synmob model 282, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
-   "bead": "kuluu-next-w7r7.32",
-   "evidence": "docs/monster-family-middle-paired-observations-20261206-survey-67d9-p141.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p141 2026-12-06 | docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json survey-67d9-p147 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "A small red lantern bomb at 6 yalms. Same body, chase, melee with damage numbers and the same dead remnant in both clients. Variant 283 was not run. 2026-12-06 dense re-check (survey-67d9-p147, 15 fps, synmob zone 270 at 6 yalms): The body is small, so the whitescan finds 0 frames (below 0.02 of the crop). By eye, Kuluu draws a solid white silhouette of the bomb in damage frames about 40 to 70 and the reference never does (checked on every third frame). Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different.",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-silhouette-baseline-retrial2-paired-observations-20261208-survey-131d-w476.json | Kuluu half local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/debug/kuluu --menu-profile baseline --graphics-profile saved, reference half reused from the stored 67d9 observation (reference baseline game 30261102_0), survey-131d-w476 2026-12-08",
+   "reason_class": null,
+   "reason": "Baseline Kuluu draws no white silhouette in 9 dense hit frames (whitescan 0.0, contact sheet by eye); the earlier white frames were the enhanced-profile target pulse. Small red bomb checked by eye on four hit frames (whitescan cannot see a small body).",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Monster family general (Halvung Gurfurlur_the_Menacing 17031592, synmob model 1867, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
-   "bead": "kuluu-next-w7r7.32",
-   "evidence": "docs/monster-family-middle-paired-observations-20261206-survey-67d9-p141.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p141 2026-12-06 | docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json survey-67d9-p147 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "A large brown ogre-like body at 9 yalms. Same body entering from the top in chase, same melee and the same body lying on the ground at death in both clients. Variant 3572 was not run. 2026-12-06 dense re-check (survey-67d9-p147, 15 fps, synmob zone 270 at 9 yalms): The body stands mostly above the crop, so the whitescan finds 0 frames. By eye, a white silhouette fragment shows at the top-left of the Kuluu frame in damage frames about 66 to 90; the same area in the reference stays dark. Partial view, so the score rests on the visible part. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different.",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-silhouette-baseline-retrial2-paired-observations-20261208-survey-131d-w476.json | Kuluu half local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/debug/kuluu --menu-profile baseline --graphics-profile saved, reference half reused from the stored 67d9 observation (reference baseline game 30261102_0), survey-131d-w476 2026-12-08",
+   "reason_class": null,
+   "reason": "Baseline Kuluu draws no white silhouette in 9 dense hit frames (whitescan 0.0, contact sheet by eye); the earlier white frames were the enhanced-profile target pulse. Same large brown ogre body, partly above the crop; the visible part stays brown.",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Monster family wamoura (Halvung Wamoura 17031335, synmob model 1808, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
-   "bead": "kuluu-next-w7r7.32",
-   "evidence": "docs/monster-family-middle-paired-observations-20261206-survey-67d9-p141.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p141 2026-12-06 | docs/monster-family-dense-recheck-paired-observations-20261206-survey-67d9-p147.json survey-67d9-p147 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "A giant red and cream winged insect that fills the frame from the top at 6 yalms. Same wings, chase, melee and the same collapsed wing pile at death in both clients. Variant 1809 was not run. 2026-12-06 dense re-check (survey-67d9-p147, 15 fps, synmob zone 270 at 6 yalms): The wamoura body is naturally cream, so the whitescan counts both sides (216 reference, 224 Kuluu) and cannot decide. By eye, Kuluu shows the whole body and wings as a solid white silhouette in damage frames about 60 to 90; the reference keeps its red and cream texture. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different.",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-silhouette-baseline-retrial2-paired-observations-20261208-survey-131d-w476.json | Kuluu half local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/debug/kuluu --menu-profile baseline --graphics-profile saved, reference half reused from the stored 67d9 observation (reference baseline game 30261102_0), survey-131d-w476 2026-12-08",
+   "reason_class": null,
+   "reason": "Baseline Kuluu draws no white silhouette in 9 dense hit frames (whitescan 0.0, contact sheet by eye); the earlier white frames were the enhanced-profile target pulse. Natural cream body checked by eye: red and cream texture kept on wings and body, no flat white.",
    "identity": "november"
   },
   {
@@ -8324,11 +8324,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family yztarg (Escha - Zi'Tah Eschan_Yztarg 17957224, synmob model 2195, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
-   "bead": "kuluu-next-w7r7.32",
-   "evidence": "docs/monster-family-middle-paired-observations-20261206-survey-67d9-p141.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p141 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "A huge white furred beast with purple claws at 6 yalms. Same body, chase, melee and the same collapsed body at death. In the damage phase one Kuluu frame draws the whole mob as a flat white or grey silhouette at the hit; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32). Variant 2922 was not run.",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-silhouette-baseline-retrial2-paired-observations-20261208-survey-131d-w476.json | Kuluu half local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/debug/kuluu --menu-profile baseline --graphics-profile saved, reference half reused from the stored 67d9 observation (reference baseline game 30261102_0), survey-131d-w476 2026-12-08",
+   "reason_class": null,
+   "reason": "Baseline Kuluu draws no white silhouette in 9 dense hit frames (whitescan 0.0, contact sheet by eye); the earlier white frames were the enhanced-profile target pulse. Same white furred beast with purple claws; fur is not a flat silhouette.",
    "identity": "november"
   },
   {
@@ -8765,10 +8765,10 @@
    "scenario": "Monster family trol (troll model 1784): model, idle, melee and death (Al Zahbi, synthetic provider via synmob, not LSB-produced behaviour)",
    "status": "different",
    "evidence": "docs/monster-family-al-zahbi-paired-observations-20261206-survey-131d-w205.json | local slot 0 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w205 2026-12-06",
-   "reason": "Same armoured troll with spiked club, club swings and body collapse in both clients, but Kuluu draws a flat white wedge beside the mob throughout melee that the reference does not draw (hit silhouette, w7r7.32). Kuluu also lights the body darker; not scored.",
+   "reason": "Same armoured troll with spiked club, club swings and body collapse in both clients, but Kuluu draws a flat white wedge beside the mob throughout melee that the reference does not draw (hit silhouette, w7r7.32). Kuluu also lights the body darker; not scored. Re-trial survey-131d-w476 (baseline, local slot 1): the white wedge beside the player is drawn at idle too, before any hit, so it is not a hit silhouette (the target pulse is gone). It is the flat white quad class of kuluu-next-w7r7.33. Body shows no white frame.",
    "reason_class": "needs-fix",
    "needs": [
-    "kuluu-next-w7r7.32"
+    "kuluu-next-w7r7.33"
    ]
   },
   {
@@ -9011,7 +9011,7 @@
    "bead": "kuluu-next-w7r7.12",
    "evidence": "docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06",
    "reason_class": "needs-fix",
-   "reason": "A large black armoured Alexander body with purple canisters at 12 yalms. Same body, chase arrival and melee burst in both clients. At death the reference fades the body with a blue light shaft and has removed it within 16 s; Kuluu keeps the opaque body for the whole 16 s (kuluu-next-w7r7.12, corpse lifecycle).",
+   "reason": "A large black armoured Alexander body with purple canisters at 12 yalms. Same body, chase arrival and melee burst in both clients. At death the reference fades the body with a blue light shaft and has removed it within 16 s; Kuluu keeps the opaque body for the whole 16 s (kuluu-next-w7r7.12, corpse lifecycle). Re-trial survey-131d-w476 (baseline, local slot 1): the opaque Alexander body stays to at least 13.6 s and is gone by 18 s after the first death frame, with no fade and no blue light shaft in the frames. Removal time overlaps the reference limit of 16 s; the missing fade and shaft keep the row different.",
    "identity": "november"
   },
   {
@@ -9071,7 +9071,7 @@
    "bead": "kuluu-next-w7r7.12",
    "evidence": "docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06",
    "reason_class": "needs-fix",
-   "reason": "A small blue winged armoured body at 10 yalms. Same body, chase, melee burst and collapse pose in both clients. By the end of the 16 s death window the reference has removed the body and Kuluu still shows it lying on the ground (kuluu-next-w7r7.12, corpse lifecycle).",
+   "reason": "A small blue winged armoured body at 10 yalms. Same body, chase, melee burst and collapse pose in both clients. By the end of the 16 s death window the reference has removed the body and Kuluu still shows it lying on the ground (kuluu-next-w7r7.12, corpse lifecycle). Re-trial survey-131d-w476 (baseline, local slot 1): the small winged body was not visible after the first death frame (hidden behind the player at 1.7 yalms), so removal time is not scored. Unchanged.",
    "identity": "november"
   },
   {
@@ -9221,7 +9221,7 @@
    "bead": "kuluu-next-w7r7.12",
    "evidence": "docs/monster-family-variants3-paired-observations-20261206-survey-67d9-p146.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p146 2026-12-06",
    "reason_class": "needs-fix",
-   "reason": "A small armoured winged body with an orange crest at 10 yalms. Same body, chase, melee burst and collapse in both clients. By the end of the 16 s death window the reference has removed the body and Kuluu still shows it lying on the ground. Kuluu also shows 4 faint white frames at the first hit (0.02 of the crop), below the silhouette class threshold.",
+   "reason": "A small armoured winged body with an orange crest at 10 yalms. Same body, chase, melee burst and collapse in both clients. By the end of the 16 s death window the reference has removed the body and Kuluu still shows it lying on the ground. Kuluu also shows 4 faint white frames at the first hit (0.02 of the crop), below the silhouette class threshold. Re-trial survey-131d-w476 (baseline, local slot 1): no white frame in 9 hit frames at the first hit (whitescan 0.0). The body is hidden behind the player after death, so removal time is not scored. Unchanged.",
    "identity": "november"
   },
   {
@@ -10616,13 +10616,13 @@
   },
   {
    "family": "world-render",
-   "bead": "kuluu-next-w7r7.12",
+   "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family empt (model 2461) (group 610): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-paired-observations-20261206-survey-131d-w279.json undecided_rows 610",
-   "reason": "survey-131d-w279 recapture: the reference still draws the body at about 20 s; Kuluu has removed it by about 10 s.",
-   "reason_class": "needs-fix"
+   "status": "matched",
+   "evidence": "docs/monster-silhouette-baseline-retrial2-paired-observations-20261208-survey-131d-w476.json | Kuluu half local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/debug/kuluu --menu-profile baseline --graphics-profile saved, reference half reused from the stored 67d9 observation (reference baseline game 30261102_0), survey-131d-w476 2026-12-08",
+   "reason": "Re-trial survey-131d-w476 (baseline, local slot 1): the body is drawn to 15.5 s after the first death frame and gone by 20.8 s (about 16.5 to 22 s after setHP); the reference still draws it at about 20 s (w279). Removal overlaps within tolerance. No nameplate in either.",
+   "reason_class": null
   },
   {
    "family": "world-render",
