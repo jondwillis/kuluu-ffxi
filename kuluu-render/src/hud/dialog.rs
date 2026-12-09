@@ -728,6 +728,7 @@ mod tests {
             default_choice: None,
             map_rows: Vec::new(),
             item_rows: Vec::new(),
+            choice_colors: Vec::new(),
             query_serial: 0,
         }
     }

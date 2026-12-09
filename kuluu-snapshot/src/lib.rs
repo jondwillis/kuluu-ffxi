@@ -208,7 +208,8 @@ pub use self_chat::*;
 // (0xAE sub 0, 0x77, 0x78), and the EventActorFlags blink_held and talk_stopped bits (0x81, 0x7B).
 // v120: EventActorFlags talking, looking_at_point and talk_word replace talk_stopped, with the
 // EventActorFlag::Talk and LookAtPoint variants (0x1E, 0x4A, 0x79 talk start; 0x7B stop).
-pub const PROTOCOL_VERSION: u32 = 120;
+// v121: DialogState.choice_colors - the coloured runs of each choice row.
+pub const PROTOCOL_VERSION: u32 = 121;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2806,11 +2807,26 @@ pub struct DialogState {
     /// Empty when no row has an item.
     #[serde(default)]
     pub item_rows: Vec<Option<u16>>,
+    /// For each choice row, the runs drawn in a text colour other than the
+    /// default, as `{SetColor:n}` set them in the event string. Empty when no
+    /// row has a coloured run; otherwise one entry per choice.
+    #[serde(default)]
+    pub choice_colors: Vec<Vec<ChoiceColorRun>>,
     /// Counts the selections the event script has opened. A script can open
     /// the same question again, and the viewer then starts on the authored
     /// row. Zero for frames no event script authored.
     #[serde(default)]
     pub query_serial: u32,
+}
+
+/// A run of a choice row drawn in a text colour other than the default.
+/// `start..end` are byte offsets into the row's text.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ChoiceColorRun {
+    pub start: u32,
+    pub end: u32,
+    /// The text colour code `{SetColor:n}` set; 1 is the default colour.
+    pub code: u8,
 }
 
 /// A map marker named by an event: its category (0 is Home Point) and its id

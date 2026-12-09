@@ -32,7 +32,7 @@ pub use cue::{
     STATUS_EVENT_IDLE, STATUS_EVENT_MOUNT, TPC_PACKAGE_OUT_OF_RANGE,
 };
 pub use runner::{
-    clean_display, resolve_gender_brackets, DialogFrame, DialogRunner, DialogStep,
+    clean_display, resolve_gender_brackets, split_color_runs, ColorRun, DialogFrame, DialogRunner, DialogStep,
     EVENT_CANCELLED_END_PARA,
 };
 pub use vm::{

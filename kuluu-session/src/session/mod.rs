@@ -9264,6 +9264,7 @@ fn decode_event_0x032(data: &[u8]) -> Option<crate::state::DialogState> {
         default_choice: None,
         map_rows: Vec::new(),
         item_rows: Vec::new(),
+        choice_colors: Vec::new(),
         query_serial: 0,
     })
 }
@@ -9320,6 +9321,7 @@ fn decode_event_0x033(data: &[u8]) -> Option<crate::state::DialogState> {
         default_choice: None,
         map_rows: Vec::new(),
         item_rows: Vec::new(),
+        choice_colors: Vec::new(),
         query_serial: 0,
     })
 }
@@ -9365,6 +9367,7 @@ fn decode_event_0x034(data: &[u8]) -> Option<crate::state::DialogState> {
         default_choice: None,
         map_rows: Vec::new(),
         item_rows: Vec::new(),
+        choice_colors: Vec::new(),
         query_serial: 0,
     })
 }

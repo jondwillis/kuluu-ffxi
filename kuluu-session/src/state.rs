@@ -1417,6 +1417,11 @@ pub struct DialogState {
     /// Empty when no row has an item.
     #[serde(default)]
     pub item_rows: Vec<Option<u16>>,
+    /// For each choice row, the runs drawn in a text colour other than the
+    /// default, as `{SetColor:n}` set them in the event string. Empty when no
+    /// row has a coloured run; otherwise one entry per choice.
+    #[serde(default)]
+    pub choice_colors: Vec<Vec<kuluu_snapshot::ChoiceColorRun>>,
     /// Counts the selections the event script has opened. A script can open
     /// the same question again, and the viewer then starts on the authored
     /// row. Zero for frames no event script authored.
