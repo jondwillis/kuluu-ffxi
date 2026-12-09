@@ -481,6 +481,14 @@ pub fn weather_type_id(lsb_weather_id: u16) -> WeatherTypeId {
         .unwrap_or(&WEATHER_TYPE_FALLBACK)
 }
 
+/// The first weather number whose tag is `tag`, the inverse of [`weather_type_id`].
+pub fn weather_number(tag: WeatherTypeId) -> Option<u16> {
+    WEATHER_TYPE_IDS
+        .iter()
+        .position(|&t| t == tag)
+        .map(|index| index as u16)
+}
+
 /// One ambient bed keyed by the Vana'diel minute it takes over at.
 ///
 /// research/XIClient/src/XIClient/source/World/Weather/WeatherTransition.cpp WeatherTransition::FindPrevSound
@@ -1001,6 +1009,20 @@ pub fn load_weather_forecast(root: &DatRoot) -> Result<WeatherForecast> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn weather_number_inverts_the_tag_table() {
+        assert_eq!(weather_number(*b"clod"), Some(2));
+        assert_eq!(weather_number(*b"thdr"), Some(14));
+        assert_eq!(weather_number(*b"dark"), Some(19));
+        assert_eq!(weather_number(*b"zzzz"), None);
+        for n in 0..WEATHER_TYPE_IDS.len() as u16 {
+            assert_eq!(
+                weather_type_id(weather_number(weather_type_id(n)).unwrap()),
+                weather_type_id(n)
+            );
+        }
+    }
 
     const CHUNK_HEADER_LEN: usize = 16;
     const CHUNK_UNIT: usize = 16;

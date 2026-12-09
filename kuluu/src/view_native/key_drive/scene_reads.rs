@@ -23,7 +23,7 @@ impl Read {
         match self {
             Self::Recasts => recasts::reading(scene),
             Self::Entities => entities::response(snapshot),
-            Self::EventState => event_state::response(snapshot),
+            Self::EventState => event_state::reading(snapshot, controls),
             Self::ChatLog { since, limit } => chat_log::response(snapshot, since, limit),
             Self::Config => config::response(controls.config_values.as_deref()),
             Self::ClockHold => clock_hold::reading(controls),

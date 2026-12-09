@@ -51,6 +51,17 @@ struct Source {
     duration: f32,
 }
 
+/// One entry of [`WeatherTransition::objects`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct WeatherObject {
+    pub weather: WeatherTypeId,
+    /// Real seconds the fade to this weather lasts; zero when it was shown at once.
+    pub duration_secs: f32,
+    /// Real seconds of that fade still to run.
+    pub remaining_secs: f32,
+    pub weight: f32,
+}
+
 /// The weathers that currently contribute to the sky, and how much each contributes.
 ///
 /// Weights are keyed by the requested `weat/<type>` tag (the 0x057 weather mapped through
@@ -122,6 +133,21 @@ impl WeatherTransition {
             .filter(|(id, _)| *id == weather)
             .map(|(_, w)| w)
             .sum()
+    }
+
+    /// Every weather with a share of the sky, the target first, with its fade length,
+    /// the fade time left and its current weight. A settled target keeps the length of
+    /// the fade that brought it in.
+    pub fn objects(&self) -> impl Iterator<Item = WeatherObject> + '_ {
+        self.sources
+            .iter()
+            .enumerate()
+            .map(|(index, s)| WeatherObject {
+                weather: s.weather,
+                duration_secs: s.duration,
+                remaining_secs: (s.started + s.duration - self.now).clamp(0.0, s.duration),
+                weight: self.source_weight(index),
+            })
     }
 
     /// Every weather with a share of the sky and its current weight, the target first.
@@ -302,6 +328,27 @@ mod tests {
     const RAIN: WeatherTypeId = *b"rain";
     const FADE: f32 = 60.0;
     const EPS: f32 = 1e-5;
+
+    /// Each object keeps its fade length and counts the time left down to zero.
+    #[test]
+    fn objects_report_fade_length_time_left_and_weight() {
+        let mut t = WeatherTransition::default();
+        t.snap(FINE);
+        t.begin(CLOD, 0.0, FADE);
+        t.advance(15.0);
+        let objects: Vec<_> = t.objects().collect();
+        assert_eq!(objects.len(), 2);
+        assert_eq!((objects[0].weather, objects[0].duration_secs), (CLOD, FADE));
+        assert!((objects[0].remaining_secs - 45.0).abs() < EPS);
+        assert!((objects[0].weight - 0.25).abs() < EPS);
+        assert_eq!((objects[1].weather, objects[1].duration_secs), (FINE, 0.0));
+        assert_eq!(objects[1].remaining_secs, 0.0);
+        assert!((objects[1].weight - 0.75).abs() < EPS);
+        t.advance(FADE + 1.0);
+        let settled: Vec<_> = t.objects().collect();
+        assert_eq!(settled.len(), 1);
+        assert_eq!(settled[0].remaining_secs, 0.0);
+    }
 
     fn settled_on(weather: WeatherTypeId) -> WeatherTransition {
         let mut t = WeatherTransition::default();

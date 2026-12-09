@@ -576,15 +576,18 @@ def kuluu_env(query):
     """The scene wind pair and the scene weather.
 
     `weather` is the event weather (0xAE sub 0, 0x77) while one holds, else the last 0x057 weather.
-    Kuluu keeps no environment objects, so tag, weight and objects read not_modelled. It applies a
-    0x057 at once, so the reference pending store and its tag read not_exposed.
+    tag, weight and objects read the render sky blend in the reference schema, and not_modelled
+    when Kuluu reports no blend. Kuluu applies a 0x057 at once, so the reference pending store and
+    its tag read not_exposed.
     """
     weather = kuluu_event_state(query).get("weather") or {}
     server = weather.get("server")
     scene = weather.get("weather") if weather.get("active") else server
+    objects = weather.get("objects")
+    sky = (lambda key: weather.get(key)) if objects is not None else (lambda key: NOT_MODELLED)
     return {"wind": kuluu_wind(query),
-            "weather": {"tag": NOT_MODELLED, "weather": scene, "weight": NOT_MODELLED,
-                        "objects": NOT_MODELLED,
+            "weather": {"tag": sky("tag"), "weather": scene, "weight": sky("weight"),
+                        "objects": sky("objects"),
                         "server": {"weather": server, "tag": NOT_EXPOSED,
                                    "offset": weather.get("server_offset"),
                                    "pending": NOT_EXPOSED, "pending_weather": NOT_EXPOSED}}}
