@@ -711,8 +711,8 @@
    "owner_bead": "kuluu-next-dwfc.2.5",
    "priority": 4,
    "confidence": "exists",
-   "state": "partial 2026-12-06 (survey-131d-w236): line break 60 matched on every race (w223, w225). Hume M re-trial: natural rod break 59 differs (ref 4.97 s n=3, Kuluu 3.71 s n=2), server-injected 59 differs (ref 4.78-5.09 s n=3, Kuluu 30.5 s, no Release f6s0.29.20), monster 61 consistent (ref 2.53 s n=1, Kuluu 2.70 and 2.81 s). Open: 59 release table entry (dwfc.2.5), other-race 59 and 61, fsh7-9 nudge-motion rescope. Earlier states in history/craft.jsonl | survey-131d-w257 static 2026-12-06: reference Release waits for result routine fsh2-6; routine lengths are race-independent in all 7 fishing DATs (58 4.867, 59/60 4.133, 61 3.300, 62 2.733 s); ref idle = routine + about 0.9 s. Line break 60 matched on every race. Natural 59 Kuluu sample (w236) predates the 4.85 s fix; re-trial pending. Forced 59/61 mid-fight differ until f6s0.29.20. Natural 61 timing matched; its no-Release packet claim is unobserved until runsheet Leg C.",
-   "reason": "Remaining: natural 59 Kuluu re-trial on a build at or after 96a5f0e70 (runsheet w257 Leg A); forced 59/61 mid-fight after f6s0.29.20 (Leg B); one other-race spot check (Leg D). The race grid needs no trial (static evidence).",
+   "state": "partial 2026-12-09 (survey-131d-w478): forced 59 and 61 mid-fight scored matched after fix 4a9e7dd6 (on main; builds 18ad3418 and 230d1003 contain it). Evidence: p16 Galka M (build e0a57f9a, ref pin 4cb22de, game 30261102_0, Selbina): Release 4.83-4.84 s vs ref 4.63-5.40 s (59), 3.73-3.74 s vs ref 3.67 s (61), no mode 3; p23 Hume M (build 3fa72b36, West Ronfaure) forced 58-62: Release within 0.07-0.44 s and idle within 0.5 s of ref, no mode 3. Galka M 59 and 61 serve as the other-race spot check (Leg D); fsh7-9 and the race grid need no trial (w257 static). Unpaired branches stay open: (1) natural 59 Kuluu re-trial on a build at or after 96a5f0e70 (runsheet Leg A; row differs, owner dwfc.2.5, ref 4.88-5.35 s vs Kuluu 3.49-3.78 s pre-fix); (2) natural 61 no-Release packet contract (Leg C): 0 natural 61 in about 120 casts across p16/p21/p23, unit-test only, not scored. Natural 61 timing already matched (w44).",
+   "reason": "Remaining: natural 59 Kuluu re-trial (runsheet w257 Leg A, runnable now); natural 61 no-mode-4 packet check (Leg C) needs a pool that yields a natural monster.",
    "residual_of": "craft: Release delay after the fight resolves (3.25 s) with packet timestamps",
    "triage": {
     "fixture_group": "fishing",
@@ -732,7 +732,15 @@
     "craft: Fishing: release delay after a fight give-up (Esc, status 62), Elvaan F",
     "craft: Fishing: release delay after a fight timeout (status 62), Elvaan F",
     "craft: Fishing: release delay after a line break (status 60), Elvaan F",
-    "craft: Fishing: release delay after a natural rod break (status 59), Hume M"
+    "craft: Fishing: release delay after a natural rod break (status 59), Hume M",
+    "craft: Fishing: release after a server-set status 58 (caught) during the fight, Hume M",
+    "craft: Fishing: release after a server-set status 59 (rod break) during the fight, Hume M",
+    "craft: Fishing: release after a server-set status 60 (line break) during the fight, Hume M",
+    "craft: Fishing: release after a server-set status 61 (monster) during the fight, Hume M",
+    "craft: Fishing: release after a server-set status 62 (stop) during the fight, Hume M",
+    "craft: Fishing: Release after a server-set rod break status 59 during the fight, Galka M",
+    "craft: Fishing: Release after a server-set monster status 61 during the fight, Galka M",
+    "craft: Fishing: release delay after a natural monster result (status 61), Hume M"
    ],
    "evidence": [
     "docs/fishing-paired-observations-survey-5ef9-w73-20261204.json",
@@ -747,9 +755,7 @@
     "docs/fishing-release-delay-paired-survey-131d-w236-20261206.json",
     "docs/fishing-release-rule-survey-131d-w257-20261206.json"
    ],
-   "observation": "survey-131d-n45 2026-12-05 proposal: fsh7-9 are arrow-phase nudge motions with no result status or release, so the release-delay clause should be rescoped to nudge-motion observation. Clause kept until a paired nudge observation or a server-side check shows otherwise. Reference natural 59 and 61 were missed in w36 because Enter went in 2.4-4.4 s after hook (line break 60); use scripts/reference_fishing_arrow_clock.py --enter-after-zero-ms 1000. Recipe in docs/fishing-release-delay-runsheet-survey-131d-r23-20261205.md Leg A. | survey-131d-w257 2026-12-06: fsh7-9 rescope backed by static evidence. Release phase (0x1008953a) stops fsh0/7/8/9 and waits only on fsh2..fsh6 when status is 56-62. fsh7-9 are AnimationLock 8000 loops with no BusyFor, and no start site was found: no evidence of a release delay, not proof of none. Drop the fsh7-9 release-delay clause.",
-   "needs": "kuluu-next-f6s0.29.20",
-   "blocker_note": "Natural 59: needs a re-trial only (fix 3b653fe20 landed; w236 binary predates it). Server-set 59/61: needs kuluu-next-f6s0.29.20 (design holds the per-result spec, 61 timer about 3.75 s). Runsheet docs/fishing-residual-runsheet-survey-131d-w257-20261206.md."
+   "observation": "survey-131d-n45 2026-12-05 proposal: fsh7-9 are arrow-phase nudge motions with no result status or release, so the release-delay clause should be rescoped to nudge-motion observation. Clause kept until a paired nudge observation or a server-side check shows otherwise. Reference natural 59 and 61 were missed in w36 because Enter went in 2.4-4.4 s after hook (line break 60); use scripts/reference_fishing_arrow_clock.py --enter-after-zero-ms 1000. Recipe in docs/fishing-release-delay-runsheet-survey-131d-r23-20261205.md Leg A. | survey-131d-w257 2026-12-06: fsh7-9 rescope backed by static evidence. Release phase (0x1008953a) stops fsh0/7/8/9 and waits only on fsh2..fsh6 when status is 56-62. fsh7-9 are AnimationLock 8000 loops with no BusyFor, and no start site was found: no evidence of a release delay, not proof of none. Drop the fsh7-9 release-delay clause."
   },
   {
    "family": "craft",
