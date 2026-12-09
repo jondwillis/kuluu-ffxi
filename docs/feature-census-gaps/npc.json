@@ -835,12 +835,12 @@
    "scorecard_rows": [
     "npc: Ancestry Moogle: events 479 and 480 with zero params print the welcome and website-hint lines",
     "npc: Ancestry Moogle: cooldown inspection prompt 'Have the moogle check?', Yes and No paths",
-    "Ancestry Moogle inspection: four-item trade list prints each 'Your dancer's ...' line then 'That should cover it!'",
-    "Ancestry Moogle inspection: empty list prints \"Wait...I can't take anything you have.\"",
-    "Ancestry Moogle inspection: real gender-locked Dancer's pieces carried by the character are listed for male and female models",
-    "Ancestry Moogle inspection: five-piece Dancer's list including toe shoes for male and female models, then 'That should cover it!'",
-    "Ancestry Moogle after an applied gender change: inspection lists the character's old-gender Dancer's pieces",
-    "Ancestry Moogle trade after an applied gender change: male Dancer's pieces come back as the female pieces"
+    "npc: Ancestry Moogle inspection: four-item trade list prints each 'Your dancer's ...' line then 'That should cover it!'",
+    "npc: Ancestry Moogle inspection: empty list prints \"Wait...I can't take anything you have.\"",
+    "npc: Ancestry Moogle inspection: real gender-locked Dancer's pieces carried by the character are listed for male and female models",
+    "npc: Ancestry Moogle inspection: five-piece Dancer's list including toe shoes for male and female models, then 'That should cover it!'",
+    "npc: Ancestry Moogle after an applied gender change: inspection lists the character's old-gender Dancer's pieces",
+    "npc: Ancestry Moogle trade after an applied gender change: male Dancer's pieces come back as the female pieces"
    ]
   },
   {
