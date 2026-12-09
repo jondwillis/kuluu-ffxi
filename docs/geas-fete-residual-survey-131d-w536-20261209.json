@@ -1,0 +1,36 @@
+{
+ "worker": "survey-131d-w536",
+ "date": "2026-12-09",
+ "bead": "kuluu-next-zfrm",
+ "label": "local lock-server slot 2 (ports 57451,57450,57021,57022), synthetic provider Zi'Tah ??? overlay with gfOutcome 2, gfAfter 20, gfClear 1 (not LSB-produced behaviour); host MacBookPro",
+ "identity": {
+  "reference": "4cb22de1 baseline, game 30261102_0, build/reference-november, control port 54860, char Surveyref (charid 9, local account xssvref1111)",
+  "kuluu": "build/survey-131d-w536/kuluu (copy of target/debug/kuluu 2026-12-09 11:00), baseline menu profile, fps cap 15, key-drive 54861, char Surveynat (charid 10, local account xssvnat1111)"
+ },
+ "setup": "place geas-fete-qm-affi-register-9200-9708 for both characters; login; !gfclear go (406 mobs cleared, no dragons, both alive); !addkeyitem 2895; !addcurrency escha_silt 1000; gfOutcome 2, gfAfter 20, gfClear 1; Talk to the ??? (index 573), Proffer row 2 (tooth), Commence battle Yes (Up then Enter); both characters moved next to the monster with player:setPos(324,0,-126) 2 s after the Yes. Four loss runs; the last used a dual-thread frame burst (about 2 frames per second on the reference, 1 per second on Kuluu) with 1 s chat and entity polls.",
+ "members": [
+  {
+   "id": "Loss: monster removal frame after the fade lines (current overlay: setHP(0) then DespawnMob)",
+   "reference": "Burst run: fade lines read from the chat poll at +21.4 s from the Yes; frame at +21.5 s still shows the monster, frame at +22.1 s shows empty ground and the fade lines in the log. The monster never shows a collapse pose in the burst frames. Removed within 0.7 s of the reference fade line.",
+   "kuluu": "Fade lines at +20.5 s from the Yes (chat poll); entity still listed at +22.45 s, absent at +23.59 s; frames show the monster standing until +24.0 s and gone at +24.6 s (Kuluu key-drive screenshots lag the entity state by about 0.5 s). Removed 2 to 3 s after its fade line. No collapse pose.",
+   "evidence_files": "build/survey-131d-w536/burst.log, cap3/ (ref_NNN.png and kuluu_NNN.png, git-ignored), poll4.log, sheet3_ref.png, sheet3_kuluu.png",
+   "verdict": "matched within tolerance for the removal frame: both clients remove the monster within about 3 s of the fade lines with no corpse left behind. The two per-player timers fire about 1 s apart (the reference Yes came later) and the monster is shared, so the 1 to 2 s offset is inside the fixture and poll resolution. The older row (collapse then removal) described the previous overlay and still holds for that overlay. The 'A monster appears!' channel difference stays on kuluu-next-f6s0.27.18.4."
+  },
+  {
+   "id": "Kill by the character's own attack",
+   "reference": "Already paired: docs/geas-fete-outcome-survey-67d9-p58-20261205.json member Real combat kill (silt 100 and beads 5 lines, hit and defeat lines).",
+   "kuluu": "Same file. Payout text, mode 142 and amounts matched; line order differs (kuluu-next-f6s0.27.18.8).",
+   "verdict": "not rerun: the p58 rows (real combat kill pays silt 100 and beads 5; real combat kill line order) cover this branch and stay scored. A melee kill changes only how damage is dealt; the death listener path is the same as the setHP kill."
+  }
+ ],
+ "fixture_findings": [
+  "gfclear go and the gfClear selector hold: both characters alive at the ??? and near the monster for the whole run; no Eschan Shadow Dragons drawn.",
+  "The reference entity table keeps a stale entry for the removed monster (anim idl, last position), so entities[id=N] on the reference cannot detect removal. Use frame bursts for removal on the reference.",
+  "Both players share one monster and each has its own timer; the first timer to fire despawns the monster for both. Press Yes on both within the same second to remove the offset.",
+  "pair_drive capture --out with a relative path writes under the repository root (cap/ appeared in the root and was moved); use absolute paths."
+ ],
+ "unpaired": [
+  "Retail silt and bead amounts and the retail loss order (probe values; retail server data needed): split to a retail-only residual gap"
+ ],
+ "cleanup": "Both clients stopped with /shutdown (no listeners left on 54860 and 54861; no process of this worker remains). Characters 9 and 10 restored by UPDATE to the pre-run position (zone 234); the key item and currency changes stay only in the ephemeral slot database, which is reset at release. Local slot 2, pair leases, reference-port lease and host reservation released."
+}

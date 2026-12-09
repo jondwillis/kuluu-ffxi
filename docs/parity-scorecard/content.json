@@ -3046,6 +3046,14 @@
    "identity": "november",
    "bead": "kuluu-next-yxn4.109",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: loss removes the monster within about 3 s of the fade lines, no corpse remains (synthetic provider, current overlay)",
+   "status": "matched",
+   "bead": "kuluu-next-zfrm",
+   "evidence": "docs/geas-fete-residual-survey-131d-w536-20261209.json member Loss: monster removal frame; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w536/kuluu baseline profile, local lock server slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w536 2026-12-09",
+   "identity": "november"
   }
  ]
 }
