@@ -7,9 +7,10 @@
 //! `server_offset` are the last packet 0x057 number and offset field, null before one arrives.
 //! Each `actors` entry carries the server id, the 0x33/0x92/0x94 booleans, the 0x81 blink hold,
 //! the talk state (0x1E/0x4A/0x79 start, 0x7B stop), the 0x95 event model variant (null outside
-//! model mode) and the owned bits of each reference word. The reading reports state only.
+//! model mode) and the owned bits of each reference word. `rest_words` holds those words for an
+//! actor no event touched, which the `actors` list omits. The reading reports state only.
 
-use kuluu_snapshot::{EventWind, SceneSnapshot};
+use kuluu_snapshot::{EventActorFlags, EventWind, SceneSnapshot};
 
 pub(super) fn response(snapshot: Option<&SceneSnapshot>) -> serde_json::Value {
     let Some(snapshot) = snapshot else {
@@ -19,6 +20,7 @@ pub(super) fn response(snapshot: Option<&SceneSnapshot>) -> serde_json::Value {
     let active = snapshot.event_wind.is_some();
     let saved = active.then_some(EventWind::REST);
     let weather = snapshot.event_weather;
+    let rest = EventActorFlags::default();
     serde_json::json!({
         "query": "event_state",
         "status": "ok",
@@ -34,6 +36,12 @@ pub(super) fn response(snapshot: Option<&SceneSnapshot>) -> serde_json::Value {
             "fade_seconds": weather.map(|w| w.fade_seconds),
             "server": snapshot.weather.map(|w| w.to_lsb()),
             "server_offset": snapshot.weather.map(|_| snapshot.weather_transition_minutes),
+        },
+        "rest_words": {
+            "0x120": rest.word_120(),
+            "0x128": rest.word_128(),
+            "0x12c": rest.word_12c(),
+            "0x148": rest.word_148(),
         },
         "actors": snapshot.event_actor_flags.iter().map(|f| serde_json::json!({
             "id": f.id,
@@ -83,6 +91,8 @@ mod tests {
         assert_eq!(rest["wind"]["base"], 4);
         assert_eq!(rest["wind"]["width"], 10);
         assert!(rest["wind"]["saved"].is_null());
+        assert_eq!(rest["rest_words"]["0x128"], 1);
+        assert_eq!(rest["rest_words"]["0x12c"], 0);
         snapshot.event_wind = Some(EventWind { base: 0, width: 1 });
         snapshot.event_actor_flags = vec![EventActorFlags {
             id: 644,
@@ -100,6 +110,7 @@ mod tests {
         assert_eq!(reading["actors"][0]["floor_snap_hold"], true);
         assert_eq!(reading["actors"][0]["extra_a"], false);
         assert_eq!(reading["actors"][0]["words"]["0x120"], 0x20_0000);
+        assert_eq!(reading["actors"][0]["words"]["0x128"], 1);
         assert_eq!(reading["actors"][0]["words"]["0x12c"], 0x800);
         assert_eq!(reading["actors"][0]["words"]["0x148"], 0);
         assert!(reading["actors"][0]["model_variant"].is_null());

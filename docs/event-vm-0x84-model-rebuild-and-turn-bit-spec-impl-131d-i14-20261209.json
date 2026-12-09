@@ -1,0 +1,56 @@
+{
+ "id": "event-vm-0x84-model-rebuild-and-turn-bit-spec-impl-131d-i14-20261209",
+ "beads": [
+  "kuluu-next-f6s0.67.39",
+  "kuluu-next-f6s0.67.40",
+  "kuluu-next-f6s0.67.37"
+ ],
+ "author": "impl-131d-i14",
+ "date": "2026-12-09",
+ "method": "Static reading of the pinned reference generated C (build/reference-november, game 30261102_0) as evidence only. The generated C carries the original instruction text in comments; no code was copied. Offsets are actor record offsets unless another object is named.",
+ "paired_witness": "survey-131d-w493 (docs/event-vm-talk-start-stop-and-flag-opcodes-paired-survey-131d-w493-20261209.json). Zone 233 !cs 0, actor index 6: the reference +0x12C never shows bit 0x1 at about 0.5 s sampling; Kuluu read 0x1 from 2.0 s and 0x101 from 2.9 s to the end. Zone 87 cs 164 and zone 102 cs 205: the reference shows bit 0x2 with the talk start sample (0x102), then not.",
+ "opcode_0x84": {
+  "width": 1,
+  "operands": "none; no sub byte",
+  "target": "the event's own actor (the actor table index the event holds)",
+  "effect": "If the actor record exists, set +0x12C bit 0x1. No other write. The VM advances one byte. The record does not need a built model.",
+  "consumer": "One per-actor routine tests +0x12C bit 0x1. When set, it destroys the actor's model (frees the model object at +0xA0 and clears +0x120 bit 0x200), builds the model again (sets +0x120 bit 0x200), then clears bit 0x1. No other reader of bit 0x1 was found.",
+  "timing": "The routine runs inside the per-frame model build pass. That pass visits actors that are shown and in range, and only while the per-frame build budget has room. For an actor in view the bit lives until the next frame. An actor outside the pass keeps the bit until a later frame reaches it.",
+  "meaning": "0x84 is a model rebuild request. The visible effect is that the drawn model is rebuilt from the actor's current appearance. Animation state held by the old model object is lost.",
+  "observable": "A 50 ms or slower readback of +0x12C does not show bit 0x1 for an actor in view. Other +0x12C bits do not change."
+ },
+ "bit_0x2": {
+  "writer": "A per-actor frame update step clears +0x12C bit 0x2 on every call. It then sets the bit again only when all of these hold: the model is built (+0x120 bit 0x200), the actor is in the event actor list (+0x120 bit 0x80), the event-mode byte is set, and the actor kind byte allows a turn. The bit is 1 when the event heading differs from the drawn model heading by more than 16 of 4096 steps of a full turn (about 1.4 degrees), in either direction.",
+  "headings": "NPC records (server id high byte nonzero) compare the event heading on the actor object model sub-object with the drawn model's heading. Player records take a similar branch with a different kind check.",
+  "related": "In the same step, when the event heading changes and +0x12C bit 0x8 (0x86) is clear for NPC records, the actor starts a turn motion toward the new heading. Outside the event list, +0x12C bit 0x4 has the same role for the record heading.",
+  "init": "Actor init keeps bit 0x2 from the record's earlier contents (mask 0x300002), but the frame step recomputes it each frame.",
+  "readers": "No reader that tests +0x12C bit 0x2 directly was found.",
+  "meaning": "Bit 0x2 means the event actor is still turning toward its event heading. Talk start through 0x1E turns the speaker toward the listener, so the bit shows for the frames of that turn. That matches the single 0x102 sample in the paired run.",
+  "observable": "During an event, a talk start or face opcode that turns an event actor sets bit 0x2 until the drawn heading is within about 1.4 degrees of the goal. Outside events, or for actors outside the event list, the bit reads 0 after the first frame."
+ },
+ "opcode_0x61": {
+  "width": 2,
+  "operands": "one sub byte; only bit 0 is read",
+  "target": "the event's own actor",
+  "effect": "If the actor record exists, set +0x128 bit 0x1 when sub bit 0 is 1 and clear it when sub bit 0 is 0. No other write.",
+  "init": "Actor init writes +0x128 = 0x20001, so bit 0x1 reads set from spawn before any event touches it.",
+  "event_end": "When an event ends, a pass over actors in the event actor list (+0x120 bit 0x80) sets +0x128 bits 0x1 and 0x20000 again. The same pass resets the blink byte and clears the 0xA4, 0x86 and 0xA5 bits in +0x12C.",
+  "reader": "A per-frame model method skips one distance-based routine when the owner actor's +0x128 bit 0x1 is clear. Its visible effect is not established.",
+  "observable": "An actor reads +0x128 bit 0x1 set unless an event ran 0x61 with sub bit 0 clear on it. The clear lasts until that event ends."
+ },
+ "kuluu": {
+  "model_0x84": "EventActorFlag::ModelRebuild (was Op84) carries the request. EventActorFlags holds no state for it, so words 0x12c never shows bit 0x1. This matches the reference readback for an actor in view.",
+  "protocol": "PROTOCOL_VERSION 121: EventActorFlags drops op_84 and replaces op_61 with op_61_cleared. EventActorFlag::Op84 becomes ModelRebuild.",
+  "gaps": [
+   "Kuluu does not destroy and rebuild the drawn model on 0x84. The renderer gets the cue but does not act on it.",
+   "Kuluu does not hold the request while an actor is out of range or past the per-frame build budget.",
+   "Bit 0x2 is not modelled. It needs the renderer's drawn heading versus the event heading, which the session snapshot does not hold. Owner: kuluu-next-f6s0.67.37.",
+   "The 0x61 bit's visible effect is not established; Kuluu only reports the word.",
+   "Kuluu end_event resets every flagged actor, not only actors in the event actor list.",
+   "The event-end pass also sets +0x128 bit 0x20000 and clears +0x124 high bits, +0x13C bit 0x80000 and +0x12C bits 0x4000000, 0x8 and 0x800. Kuluu end_event models the blink reset and the 0x61 bit only; the rest is unpaired."
+  ],
+  "model_0x61": "EventActorFlags.op_61_cleared (was op_61) records a 0x61 clear. word_128 reports bit 0x1 set unless that field is true. end_event resets it. The event_state query adds rest_words, the words of an actor with no entry, and scripts/pair_state.py uses them for such actors."
+ },
+ "retrial": "Paired zone 233 !cs 0 actor index 6: words.0x12c bit 0x1 clear in every 0.5 s sample on both sides after the first frame. For bit 0x2, zone 87 cs 164 actor 465 and zone 102 cs 205 actor 644 at talk start, sampled as fast as the port allows. For 0x61, zone 26 !cs 544 actor indexes 11-13: words.0x128 bit 0x1 set on both sides at event start.",
+ "paired_witness_0x61": "survey-131d-w498 (docs/event-vm-opcode-0x61-and-7b-paired-survey-131d-w498-20261209.json). Zone 26 !cs 544: the reference reads +0x128 bit 0x1 set on actor indexes 11-13; Kuluu read +0x128 = 0 in every sample."
+}
