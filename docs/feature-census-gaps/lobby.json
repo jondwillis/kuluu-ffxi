@@ -399,7 +399,11 @@
    "owner_bead": "kuluu-next-f6s0.32.20",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-09 survey-131d-w530: residual of the Yes c2s, cancel, scale and placement gap; Large for Elvaan male, Mithra, Tarutaru female and Small for Tarutaru female paired, remaining races and sizes unpaired. Fixture Race change service fixture of f6s0.32.7.",
+   "state": "scored 2026-12-09 survey-8d0c-w133 (docs/ancestry-moogle-size-per-race-survey-8d0c-w133-20261209.json): Small, Medium and Large of the remaining races paired in one run and matched (Hume male, Hume female, Elvaan male and female, Tarutaru male, Tarutaru female Medium, Mithra Small and Medium, Galka Large); with w530 and w494 every race and size is paired.",
+   "scorecard_rows": [
+    "lobby: Ancestry Moogle size rows for the remaining races: Small, Medium and Large of Hume, Elvaan and Tarutaru male, Small and Medium of Mithra, Medium of Tarutaru female, Large of Galka"
+   ],
+   "evidence": "docs/ancestry-moogle-size-per-race-survey-8d0c-w133-20261209.json",
    "residual_of": "Character race change: event 833 Yes c2s payload, menu cancel with edits, per-race scale table, overlap and side placements",
    "triage": {
     "fixture_group": "lobby-roster / npc event",

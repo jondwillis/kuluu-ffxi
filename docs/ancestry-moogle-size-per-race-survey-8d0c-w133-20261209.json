@@ -1,0 +1,22 @@
+{
+ "actor": "survey-8d0c-w133",
+ "date": "2026-12-09",
+ "bead": "kuluu-next-f6s0.32.20",
+ "label": "synthetic provider (not LSB-produced behaviour); size rows only, no Yes at 12250 or 12251",
+ "identities": {
+  "reference": "reference/xi-on-anything, pin 4cb22de1, game 30261102_0, baseline profile, control port 54533, character Surveythrr (char 13), 1280x720",
+  "kuluu": "local main build target/debug/kuluu copied to build/survey-8d0c-w133/kuluu (built 2026-12-09 06:33, source last changed 04:02), --menu-profile baseline, saved graphics profile, KULUU_WINDOW_HIDDEN=1, character Surveythrn (char 14)",
+  "server": "local ephemeral lock server slot 2 on the Mac mini, overlay ancestry-moogle-talk-479-480, synS 4, Port Bastok (52, 8.5, -223.5), Ancestry Moogle actor 17744239 index 367; !racechange granted to both characters",
+  "fixture": "char_look race 1 face 0 size 1 on chars 13 and 14 read back unchanged after the run (both clients left the event without Yes); zone 103 start positions dropped with the slot database at release."
+ },
+ "scratch_frames": "build/survey-8d0c-w133/shots (private, not committed): pairs hm_*, hf_*, em_*, ef_*, tm_*, tf_M, mi_*, ga_L",
+ "steps": [
+  {
+   "id": "size-per-race-remaining",
+   "result": "matched",
+   "detail": "One pair_drive run kept both clients logged in at the Ancestry Moogle race list. For each race row the preview was selected with Enter, then Select size, then Small, Medium and Large were chosen in turn with a frame pair taken after each. Paired and matched on head top, feet and framing, with the same menu text and Selected / (size before change) markers: Hume male S M L, Hume female S M L, Elvaan male S M, Elvaan female S M L, Tarutaru male S M L, Tarutaru female M, Mithra S M, Galka L. Together with w530 (Elvaan male L, Mithra L, Tarutaru female L and S) and w494 (Galka S M) every race and size is paired. Known harness artifact: the taller Kuluu chat box hides the lower legs of tall models; not scored."
+  }
+ ],
+ "not_covered": "Yes at 12250 and 12251 for non-Hume-female targets; face and hair rows per race.",
+ "cleanup": "Reference stopped with reference_stop.py on owned PID (forced exit, disconnect flag left set on slot 2 only, dropped at release); Kuluu client ended by TERM on owned PID; slot 2, leases and host reservation released at hand-back."
+}
