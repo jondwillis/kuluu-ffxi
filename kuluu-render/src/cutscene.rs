@@ -606,6 +606,10 @@ pub fn drain_cutscene_clock(
 /// height, negative up, as 0xBA placement reads them. Whether it is in world axes or turns with
 /// the player is not yet observed; this applies it in world axes. The chase rig re-seats its eye
 /// from the yaw, pitch and standoff written here.
+///
+/// On the reference the eye goes to the offset and looks at a point 0.5 above the feet. Then eye
+/// and target rise together by 1.0, so the eye stays 0.7 above the target
+/// (docs/ancestry-moogle-scene-camera-impl-anc-cam-20261208.json). The pitch keeps that 0.7.
 pub fn apply_cutscene_camera_offset(
     events: Res<EventLog>,
     mut cursor: Local<u64>,
@@ -631,13 +635,15 @@ pub fn apply_cutscene_camera_offset(
         return;
     };
     const EVENT_UNITS: f32 = 1000.0;
+    // The height above the feet that the reference eye looks at when the offset seats it.
+    const OFFSET_TARGET_HEIGHT: f32 = 0.5;
     let offset = Vec3::new(x as f32, -(y as f32), -(z as f32)) / EVENT_UNITS;
     let ground = Vec2::new(offset.x, offset.z);
     if ground.length() <= f32::EPSILON {
         return;
     }
     chase.yaw = ground.x.atan2(ground.y);
-    chase.pitch = offset.y.atan2(ground.length());
+    chase.pitch = (offset.y - OFFSET_TARGET_HEIGHT).atan2(ground.length());
     chase.distance = ground.length();
     chase.turn_owed = 0.0;
     chase.snap_to_anchor = true;
@@ -716,7 +722,9 @@ impl PluginGroup for CutscenePlugins {
             .add(CutsceneNameplatePlugin)
             .add(crate::shot_dissolve::ShotDissolvePlugin);
         #[cfg(not(target_arch = "wasm32"))]
-        let group = group.add(crate::cutscene_self_placement::CutsceneSelfPlacementPlugin);
+        let group = group
+            .add(crate::cutscene_self_placement::CutsceneSelfPlacementPlugin)
+            .add(crate::scene_map_camera::SceneMapCameraPlugin);
         group
     }
 }
@@ -1147,7 +1155,7 @@ mod tests {
     }
 
     /// The Ancestry Moogle's (4000, -1200, 0) offset seats the eye 4 yalms out
-    /// on +x and 1.2 yalms up, and re-seats the chase rig there.
+    /// on +x, 0.7 above the target, and re-seats the chase rig there.
     #[test]
     fn a_camera_offset_cue_seats_the_chase_eye_at_the_event_offset() {
         let mut app = App::new();
@@ -1167,7 +1175,7 @@ mod tests {
         app.update();
         let chase = app.world().resource::<crate::camera::ChaseCamera>();
         assert!((chase.yaw - std::f32::consts::FRAC_PI_2).abs() < 1e-6);
-        assert!((chase.pitch - 1.2f32.atan2(4.0)).abs() < 1e-6);
+        assert!((chase.pitch - 0.7f32.atan2(4.0)).abs() < 1e-6);
         assert!((chase.distance - 4.0).abs() < 1e-6);
         assert!(chase.snap_to_anchor);
     }

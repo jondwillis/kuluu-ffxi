@@ -1,0 +1,59 @@
+{
+  "actor": "impl-anc-cam",
+  "date": "2026-12-08",
+  "beads": ["kuluu-next-f6s0.32.7.5"],
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "identities": {
+    "host": "MacBookPro.lan",
+    "reference": "build/reference-november, pin 4cb22de1, game 30261102_0, baseline profile, control port 54590, character Surveyfour (char 15)",
+    "kuluu": "branch impl-anc-cam-f6s0.32.7.5 on d01fc4afa plus this change, target/debug/kuluu sha256 06480221e829cfb8353717723cc4a0f57108583de441f910efd77ad45af0ecb6 (final), c553a6e2f95c7e9865575b83e9bb75429d1002018586054347306728cdc0b0c6 (paired run, before the camera-offset pitch change), --menu-profile baseline, saved graphics profile, KULUU_UNFOCUSED_CONTINUOUS=1, 2560x1440 captures, character Surveyfoun (char 16)",
+    "server": "local ephemeral lock-server copy slot 0 (ports 57431, 57430, 57001, 57002), overlay ancestry-moogle-talk-479-480, selector synS 4, Port Bastok (52, 8.5, -223.5), Ancestry Moogle index 367 (actor 17744239). Released afterwards.",
+    "fixture": "char_look rows for chars 15 and 16 read back race 1, size 1 after the runs. No race change was confirmed; every exit answered Yes at the restore prompt."
+  },
+  "reference_observations": {
+    "coordinates": "FFXI event coordinates around the 0xBA placement (origin, heading 0); y is height, negative up.",
+    "scene_start": "Eye holds (0, -1.7, 0) for about 3.3 s of black, then a 15-frame quarter-sine ease to the race framing.",
+    "race_framings_eye_target": {
+      "hume_male": [[3.1685, -1.2858, -0.0607], [0.0002, -1.2812, -0.0706]],
+      "hume_female": [[3.1297, -1.1139, -0.0452], [0.0402, -1.1094, -0.0549]],
+      "elvaan_male": [[3.3568, -1.3614, -0.0131], [2.1412, -1.3596, -0.0169]],
+      "elvaan_female": [[3.0744, -1.3610, -0.0140], [2.1412, -1.3596, -0.0169]],
+      "tarutaru_male_and_female": [[2.2822, -0.4052, 0.0071], [0.5961, -0.4027, 0.0019]],
+      "mithra": [[2.8232, -0.9951, 0.0245], [0.0, -0.9910, 0.0157]],
+      "galka": [[3.3172, -1.3253, -0.0053], [0.0, -1.3204, -0.0157]]
+    },
+    "size_rows": "Small, Medium and Large do not move the camera; only the model scale changes.",
+    "camera_row_on": "Message 12234, 0x46 00, then 0x46 03 (4000, -1200, 0). Eye jumps to (4, -1.2, 0) looking at (0, -0.5, 0), then eye and target ease up together to (4, -2.2, 0) and (0, -1.5, 0) (Galka preview).",
+    "camera_row_off": "0x46 01. A dark fade, then the race framing returns.",
+    "exit": "Re-seat to eye (-4, -2, 0) looking at (0, -0.5, 0) for about 1.2 s (camera behind the moogle), black, then the Port Bastok chase: eye (52, 6.4878, -219.5), target (52, 7.876, -223.5). The pre-event chase eye was (52, 5.8601, -219.5), target (52, 7.36, -223.5)."
+  },
+  "kuluu_changes": [
+    "kuluu-render scene_map_camera: frames the placed player at the observed race framing while a scene map holds a locked camera with no route; quarter-sine ease of 0.5 s between race framings; saves the chase rig at the scene load and restores it with a snap at the 0x35 restore or the cutscene end.",
+    "kuluu-render cutscene_self_placement: the 0x35 scene-map restore releases the placement.",
+    "kuluu-render cutscene apply_cutscene_camera_offset: the pitch keeps the reference 0.7 rise of the eye over the target (offset height minus 0.5), not the full 1.2.",
+    "kuluu view_native: resolve_camera runs after hold_cutscene_self_placement, so the chase follows the placed player during the camera row.",
+    "kuluu view_native input: under-floor recovery, the ground seed and the dialog-walk grounding do not use the scene-map floor. Before, the meadow floor moved the wire pose 14.2 yalms up, sent it as a Move, triggered the walk-away release, and left a 1.047 rad top-down chase after the exit."
+  ],
+  "scratch_frames": "build/impl-anc-cam/shots (private, not committed): p_* pairs (_ref.png, _kuluu.png, _pair.png), k5_* final-binary frames",
+  "steps": [
+    {"id": "entry lines and scene", "result": "matched", "detail": "Same entry lines, then both fade to the meadow with the Tarutaru preview (race 5) alone and centred. Head and feet rows agree within about 2 percent of frame height (p_scene2). Kuluu eye (2.2822, 0.4052, -0.0071) in Bevy equals the reference framing."},
+    {"id": "race rows", "result": "matched", "detail": "Hume male, Elvaan male, Mithra and Galka paired (p_hume_m, p_elvaan_m, p_mithra, p_galka): same figure position and height, menu rows and Selected marker in the same place. Kuluu eye equals the observed framing for each race."},
+    {"id": "size rows", "result": "matched", "detail": "Size list rows agree; Small keeps the camera fixed and rescales the model on both (p_small)."},
+    {"id": "display rows", "result": "matched", "detail": "Character display settings list (Display edits, Display translucently, Don't display old, Display old, Display old translucently, Display overlap, Display old to the side, Back) and its markers agree (p_view, p_back3 to p_back5). Ghost presentation differences are listed below and belong to kuluu-next-f6s0.32.7.3."},
+    {"id": "camera row on", "result": "matched", "detail": "Final binary: Kuluu eye (4.0, 2.2, 0) Bevy, pitch 0.173, matching the reference final eye (4, -2.2, 0). Figure height and position agree with the reference Galka frame (k5_cam_on). The paired run before the pitch change showed the eye 1.2 above the target and a 28 percent smaller figure (p_cam_on2)."},
+    {"id": "camera row off", "result": "matched", "detail": "The Galka framing returns on both (p_cam_off2)."},
+    {"id": "exit", "result": "matched", "detail": "Exit, 'You will lose your character's current appearance', 'Are you finished making changes?' Yes/No. Yes restores race 1 and both return to the Port Bastok chase behind the player with the moogle in the foreground (p_exit9). Kuluu wire pose stays (52, -223.5, 8.5) and the chase pitch returns to 0.359."}
+  ],
+  "remaining_differences": [
+    {"row": "camera row transition", "reason_class": "undecided", "detail": "The reference jumps to the offset eye and eases up 1.0; Kuluu snaps to the final eye."},
+    {"row": "camera row off transition", "reason_class": "undecided", "detail": "The reference darkens during the change back; Kuluu does not."},
+    {"row": "exit transition", "reason_class": "needs-fix", "detail": "The reference shows the re-seat view behind the moogle for about 1.2 s, then black; Kuluu goes straight to the chase."},
+    {"row": "exit chase height", "reason_class": "undecided", "detail": "Reference eye after the exit is 2.01 above the feet (0.63 lower than before the event); Kuluu restores the pre-event 2.64. Framing stays within tolerance."},
+    {"row": "player shadow on the meadow", "reason_class": "needs-fix", "detail": "The reference draws a ground shadow under the preview; Kuluu does not."},
+    {"row": "meadow horizon", "reason_class": "undecided", "detail": "Kuluu draws rocky mesas on the horizon; the reference shows only low hills from this eye."},
+    {"row": "Selected and Changing marker colour", "reason_class": "undecided", "detail": "Reference marker text is magenta; Kuluu is white."},
+    {"row": "ghost rows (kuluu-next-f6s0.32.7.3)", "reason_class": "needs-fix", "detail": "Display translucently is much fainter in Kuluu. Display old draws the old look to the side on both, but Kuluu has no 'Previous Race' label. Display old translucently shows the ghost inside the preview on the reference; it is not visible in Kuluu."}
+  ],
+  "cleanup": "Both clients /shutdown; reference PID 77178 and the Kuluu process confirmed gone with ps. char_look rows unchanged. Local slot 0, reference-port lease and host reservation released.",
+  "result": "The preview player is in view at the reference framing for the scene, race, size, display and camera rows, and the exit returns to the reference chase. Transitions and the ghost rows still differ."
+}

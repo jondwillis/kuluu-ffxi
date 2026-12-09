@@ -14,6 +14,10 @@
 //! The local player's movement during an event stays with the session's scene
 //! lerp. When the session publishes a new self pose, that pose owns the player
 //! again and the placement is dropped.
+//!
+//! An event that draws its own scene map places the player inside that map.
+//! Its scene map restore (0x35) drops the placement, so the zone map fades in
+//! around the player at its server pose.
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
@@ -143,7 +147,10 @@ pub fn hold_cutscene_self_placement(
         match &events.recent[(g - first_global) as usize] {
             ViewerEvent::CutsceneEnded
             | ViewerEvent::ZoneChanged { .. }
-            | ViewerEvent::Disconnected { .. } => placement.clear(),
+            | ViewerEvent::Disconnected { .. }
+            | ViewerEvent::Cutscene {
+                cue: CutsceneCue::SceneMapRestore,
+            } => placement.clear(),
             ViewerEvent::Cutscene { cue } => match *cue {
                 CutsceneCue::ActorPlace {
                     actor,
@@ -303,6 +310,28 @@ mod tests {
             .resource::<CutsceneSelfPlacement>()
             .held()
             .is_none());
+    }
+
+    /// The Ancestry Moogle event restores the zone map (0x35) before its fade-in
+    /// and its end; the player must stand at its server pose for that fade-in.
+    #[test]
+    fn the_scene_map_restore_releases_the_placement() {
+        let mut app = app();
+        let me = spawn_self(&mut app);
+        place_self(&mut app, 0, 0);
+        app.update();
+        push(
+            &mut app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::SceneMapRestore,
+            },
+        );
+        app.world_mut()
+            .get_mut::<Transform>(me)
+            .unwrap()
+            .translation = Vec3::X;
+        app.update();
+        assert_eq!(translation(&app, me), Vec3::X);
     }
 
     /// A session MOVE or 0x37 snap publishes a new self pose; that pose then
