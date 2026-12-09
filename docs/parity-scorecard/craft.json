@@ -1179,8 +1179,54 @@
    "status": "matched",
    "bead": "kuluu-next-dwfc.2.13",
    "evidence": "docs/fishing-idle-nudge-fsh7-9-retrial-survey-131d-w513-20261209.json (Kuluu half, build/survey-131d-w513/kuluu-bin from main d81d24544 including 40d7f7d3f, local slot 0, 13 complete fights); reference half reused from docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json (pin 4cb22de baseline), re-analysed counting only starts with loops_completed 0",
-   "reason": "fhb0 loops 40 frames in both clients (1.325 s at 30 FPS against 1.367 s at the reference frame rate), 0 true mid-fight restarts in 13 Kuluu and 10 reference fights, opening nudge classes equal (fhc0 or fhd0 then fhb0 within 0.1 s, fhc0 at 0.1 s, none), no fhb, fhc or fhd clip after release (0 of 16; reference 0 of 10). Neighbouring release-tail and cast-start clip differences are tracked separately in kuluu-next-dwfc.2.14.",
+   "reason": "fhb0 loops 40 frames in both clients (1.325 s at 30 FPS against 1.367 s at the reference frame rate), 0 true mid-fight restarts in 13 Kuluu and 10 reference fights, opening nudge classes equal (fhc0 or fhd0 then fhb0 within 0.1 s, fhc0 at 0.1 s, none), no fhb, fhc or fhd clip after release (0 of 16; reference 0 of 10). Neighbouring release-tail and cast-start clip differences are tracked separately in kuluu-next-dwfc.2.14. Re-checked 2026-12-09 on 292e468c0 (survey-131d-w515): loop 40 frames (1.341 s), 13 fights end at 30.0 s, opening classes unchanged; two fights show an early fhb0 restart at +0.5 s (tracked in kuluu-next-dwfc.2.15).",
    "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: release tail plays fh40 for one pass",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.14",
+   "evidence": "docs/fishing-release-tail-retrial-survey-131d-w515-20261209.json (Kuluu half, build/survey-131d-w515/kuluu-bin from main db24ca13e including 292e468c0, local slot 0, 17 releases, 18 casts, 13 fights); reference half reused from the w499 data (pin 4cb22de baseline, game 30261102_0), starts counted only with loops_completed 0",
+   "reason": "17 of 17 Kuluu releases have one fh40 pass (start +0.54 to +0.64 s, finish +2.59 to +2.71 s, no second finish); reference 14 of 15 the same, one 0.15 s stub start at +2.08 s. Kuluu had a second pass in 9 of 15 before 292e468c0.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: idle clip idl0 starts after the release tail",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.14",
+   "evidence": "docs/fishing-release-tail-retrial-survey-131d-w515-20261209.json (Kuluu half, build/survey-131d-w515/kuluu-bin from main db24ca13e including 292e468c0, local slot 0, 17 releases, 18 casts, 13 fights); reference half reused from the w499 data (pin 4cb22de baseline, game 30261102_0), starts counted only with loops_completed 0",
+   "reason": "idl0 starts at +3.5 to +3.6 s after the fh90 start in 17 of 17 releases; reference +3.6 to +3.9 s in 15 of 15 (0.05 to 0.3 s earlier, inside 0.5 s; the runs differ in frame rate). Before 292e468c0 7 of 15 had none before the next cast.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: cast starts with fh00 and no fh10 flash before it",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.14",
+   "evidence": "docs/fishing-release-tail-retrial-survey-131d-w515-20261209.json (Kuluu half, build/survey-131d-w515/kuluu-bin from main db24ca13e including 292e468c0, local slot 0, 17 releases, 18 casts, 13 fights); reference half reused from the w499 data (pin 4cb22de baseline, game 30261102_0), starts counted only with loops_completed 0",
+   "reason": "0 of 21 fh00 starts have an fh10 start in the 1 s before; reference 0 of 20. Before 292e468c0 13 of 19 casts had a two-frame fh10.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: wait clip fh10 plays during the cast wait",
+   "status": "matched",
+   "bead": "kuluu-next-dwfc.2.14",
+   "evidence": "docs/fishing-release-tail-retrial-survey-131d-w515-20261209.json (Kuluu half, build/survey-131d-w515/kuluu-bin from main db24ca13e including 292e468c0, local slot 0, 17 releases, 18 casts, 13 fights); reference half reused from the w499 data (pin 4cb22de baseline, game 30261102_0), starts counted only with loops_completed 0",
+   "reason": "fh10 starts 2.24 to 2.26 s after the fh00 start in 18 of 18 casts and loops until the fight; reference 2.28 to 2.30 s in 19 of 19. The angler does not stay idle while the cast is pending.",
+   "identity": "november"
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: wait and fight clips start once without an early restart",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.2.15",
+   "evidence": "docs/fishing-release-tail-retrial-survey-131d-w515-20261209.json (Kuluu half, build/survey-131d-w515/kuluu-bin from main db24ca13e including 292e468c0, local slot 0, 17 releases, 18 casts, 13 fights); reference half reused from the w499 data (pin 4cb22de baseline, game 30261102_0), starts counted only with loops_completed 0",
+   "reason": "A second fh10 start (loops_completed 0) at +3.10 to +3.15 s after the fh00 start in 6 of 21 Kuluu casts (reference 0 of 19), and a second fhb0 start at +0.44 s and +0.51 s in 2 of 13 fights (w513 Kuluu 0 of 13, reference 0 of 12). Both clips then loop normally. Cause not established.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }
