@@ -3880,7 +3880,7 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: different, needs-fix: implement-cc5-p39 2026-12-07 (docs/event-vm-opcodes-readback-paired-implement-cc5-p39-20261207.json): readout live. Zone 231 !cs 9, three reference runs, one paired: reference wind a=4 b=10 at rest, a=0 b=1 with saved slot active from about 5 s into the event, back to a=4 b=10 the moment the scene ends and 10 s later; Kuluu env.wind reads not_modelled. Scored different, needs-fix (kuluu-next-f6s0.67.12). Weather half (0xAE sub 0) still unpaired: zone 17 event 32001 and zone 210 event 191 show no reference weather change from the readout (tag, objects, server globals unchanged over 26 to 40 s); zone 231 server weather changed on its own and is not event weather. Kuluu env.weather reads not_modelled, server fields not_exposed. Earlier: open: survey-131d-w269 2026-12-07 (docs/event-opcode-witness-paired-survey-131d-w269-20261207.json): 0x97 paired at zone 231 event 9. Reference wind pair is a=0 b=1 with the saved slot active during the event and a=4 b=10 after; Kuluu does not model wind. Different, needs-fix (kuluu-next-f6s0.67.12). 0xAE sub 0 weather still unpaired. | survey-131d-w282 2026-12-07: 0xAE sub 0 tried at zone 210 event 191 and zone 17 event 32001; both events differ in larger ways (race scene, teleport cutscene) and no weather readout exists, so the weather part is not isolated. Still unpaired. | survey-131d-w287 2026-12-07: weather half still unpaired; no readout in either client (Kuluu world_input has no weather field, the reference weather global has no control-port reader). Route: add the weather readback next to the wind readout (kuluu-next-f6s0.67.6), then run a bare event.",
+   "state": "partial: 0x97 override leg scored 2026-12-08 (survey-131d-w480, local slot 3, reference pin build/reference-november, Kuluu main 59484a75d, kuluu-next-f6s0.67.12 landed): zone 231 !cs 9 env.wind.a=0 b=1 and saved.active=true match in both clients while the event runs, and saved.active returns to false at event end. The zone wind pair itself differs (reference a=4 b=10 and saved.a=4 saved.b=10; Kuluu not_modelled): residual gap 'world-render: Zone scene wind pair source for the 0x97 save slot and rest reads' (needs-fix, kuluu-next-f6s0.67.28). Weather half (0xAE sub 0) still unpaired: zone 17 event 32001 and zone 210 event 191 show no reference weather change; a witness search is the next step. Earlier: implement-cc5-p39 2026-12-07 and survey-131d-w269/w282/w287 (docs/event-vm-opcodes-readback-paired-implement-cc5-p39-20261207.json).",
    "basis": "The reference saves the zone wind values for restore at event end and sets them from two operands (97), and changes zone weather (AE sub 0). Kuluu steps over both. The 0x77/0x78 weather override is scored separately. Opcodes: 0x97 0xAE.",
    "reachability": "Fixture event-vm-wind-ev9-z231; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 1. Waits for the wind readout kuluu-next-f6s0.67.6. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md.",
    "scorecard_rows": [],
@@ -3892,9 +3892,7 @@
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "feature_id": "world-render.event-wind-override-event-opcode-0x97-an-52d31d",
-   "needs": "kuluu-next-f6s0.67.12",
-   "blocker_note": "Wind leg is paired and waits for the Kuluu defect kuluu-next-f6s0.67.12. Weather leg: the readout works; no known event changes the weather in the reference (zone 17 ev 32001 and zone 210 ev 191 did not). A witness search is the next step."
+   "feature_id": "world-render.event-wind-override-event-opcode-0x97-an-52d31d"
   },
   {
    "family": "world-render",
@@ -4220,6 +4218,26 @@
     "provider": "synthetic-provider",
     "staging": "Local lock server slot; harness build/survey-131d-w397/run.py (render, motion_trace and particle census in both clients); add a sound log on both clients for the sound branch."
    }
+  },
+  {
+   "family": "world-render",
+   "owner_bead": "kuluu-next-f6s0.67",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Zone scene wind pair source for the 0x97 save slot and rest reads",
+   "basis": "Residual of the 0x97 wind override gap after its override leg was scored 2026-12-08 (survey-131d-w480).",
+   "existing_row": null,
+   "residual_of": "world-render: Event wind override (event opcode 0x97) and event weather change (0xAE sub 0) apply during the event and restore after it",
+   "state": "open: needs-fix, paired 2026-12-08 (survey-131d-w480): zone 231 reference env.wind reads a=4 b=10 at rest and after the event, and saved.a=4 saved.b=10 during it; Kuluu reads not_modelled because no zone source sets the pair. Goldens docs/trial-goldens/event-vm-wind-ev9-z231-rest.json and -during.json.",
+   "reachability": "Fixture event-vm-wind-ev9-z231; golden event-vm-wind-ev9-z231-rest.",
+   "triage": {
+    "fixture_group": "event-vm-opcodes",
+    "provider": "lsb"
+   },
+   "scorecard_rows": [],
+   "feature_id": "world-render.zone-scene-wind-pair-source-0x97-save-slot",
+   "needs": "kuluu-next-f6s0.67.28",
+   "blocker_note": "Kuluu has no zone wind pair source; the reference source is not yet recorded (kuluu-next-f6s0.67.28)."
   }
  ]
 }
