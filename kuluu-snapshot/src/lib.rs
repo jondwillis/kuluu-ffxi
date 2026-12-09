@@ -2261,10 +2261,11 @@ impl EventActorFlags {
     ///
     /// The reference sets the blink byte back to 1 in its event-end pass. It
     /// clears +0x12C bit 0x10000 (0x92) at event end, as a paired reading
-    /// shows, while 0x94's bit 0x20000 stays. The routine that clears it also
-    /// clears +0x120 bits 0x200000 (0x33 hold) and 0x80000 (0x2F), so those
-    /// go with it. No paired reading yet confirms those two. The same routine
-    /// releases the talk state as 0x7B does.
+    /// shows, while 0x94's bit 0x20000 stays. The same pass clears +0x120 bit
+    /// 0x200000 (0x33 hold) and releases the talk state as 0x7B does. It keeps
+    /// bit 0x80000 (0x2F): a paired reading (zone 102 event 209, indexes 672
+    /// and 673) shows the bit still set 10 s after event end. A zone change
+    /// clears it.
     ///
     /// The event-end pass that resets the blink byte also sets +0x128 bits
     /// 0x1 and 0x20000 again, undoing 0x61 and 0x7C, and clears +0x12C bits
@@ -2283,7 +2284,6 @@ impl EventActorFlags {
         self.blink_held = false;
         self.extra_a = false;
         self.floor_snap_hold = false;
-        self.op_2f = false;
     }
 
     /// The height a placement opcode leaves the actor at: the height it set
@@ -3795,6 +3795,18 @@ mod tests {
         assert_eq!(flags, EventActorFlags::default());
     }
 
+    /// 0x2F's +0x120 bit 0x80000 outlives the event, and the 0x33 hold does not
+    /// (zone 102 event 209 reads 0x40cf4000 on indexes 672 and 673 after end).
+    #[test]
+    fn event_end_keeps_the_0x2f_bit_and_drops_the_hold() {
+        let mut flags = EventActorFlags::default();
+        flags.assign(EventActorFlag::Op2f, true);
+        flags.assign(EventActorFlag::FloorSnapHold, true);
+        flags.end_event();
+        assert!(flags.op_2f);
+        assert!(!flags.floor_snap_hold);
+    }
+
     /// 0x84's rebuild request leaves +0x12C bit 0x1 clear and keeps the other bits.
     #[test]
     fn model_rebuild_leaves_no_bit() {
@@ -3846,7 +3858,7 @@ mod tests {
     }
 
     /// Event end turns +0x12C 0x30000 into 0x20000 (zone 87 event 164),
-    /// clears the 0x33 hold and the 0x2F bit at +0x120, and clears the 0x86
+    /// clears the 0x33 hold at +0x120 but keeps the 0x2F bit, and clears the 0x86
     /// bit (zone 245 event 10013: 0x20300108 to 0x20300000) with the 0xA4 and
     /// 0xA5 bits. 0x94's bit 0x20000 and 0xC0's bit 0x1000 stay.
     #[test]
@@ -3867,7 +3879,7 @@ mod tests {
         assert_eq!(flags.word_12c(), 0x403_1808);
         flags.end_event();
         assert_eq!(flags.word_12c(), 0x2_1000);
-        assert_eq!(flags.word_120(), 0);
+        assert_eq!(flags.word_120(), 0x8_0000);
     }
 
     /// The event variant reads only while 0x95's model mode holds.
