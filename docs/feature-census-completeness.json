@@ -15,9 +15,9 @@
       "candidates": 1836,
       "by_disposition": {
         "alias": 345,
-        "excluded": 301,
-        "gap": 28,
-        "observed": 907,
+        "excluded": 303,
+        "gap": 7,
+        "observed": 926,
         "shared-mechanism": 255
       },
       "by_surface": {
