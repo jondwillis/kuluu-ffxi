@@ -1,0 +1,54 @@
+{
+ "actor": "survey-8d0c-w105",
+ "date": "2026-12-09",
+ "bead": "kuluu-next-f6s0.27.9",
+ "gap": "content: Chacharoon (Mog Garden) result scenes presets 6 to 18 (events 2047 to 2074, zero parameters)",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "predecessor": "docs/monster-rearing-hold-survey-8d0c-w102-20261208.json (preset 6 paired, hold mechanism matched)",
+ "identity": {
+  "host": "JonathaMini8044.lan, 8 CPUs, load 5 to 75 during the runs (other workers)",
+  "reference": "reference/xi-on-anything pin 4cb22de1 baseline, game 30261102_0, control port 54840, --accept-agreement",
+  "kuluu_exe": "build/survey-8d0c-w105/target/release/kuluu from main 16a5481d (cargo reported sources changed during the build), sha256 2a8786124eb9098512fe81f9b5486138fc6efa4c183ef885a6350ef06a561ba0, baseline menu profile, key-drive 54841",
+  "server": "ephemeral local slot 0 (--from trial), staged fixtures include Chacharoon.lua (mog-garden-chacharoon-1075); no Breeding_Monster overlay was needed",
+  "pair": "Surveyref / Surveynat on local accounts xssvref1111 / xssvnat1111, gmlevel 5",
+  "method": "Per preset: !pos on both sides (real re-zone to Mog Garden), 60 s wait, setLocalVar synS N and setStatus(0) on 17924231, target Chacharoon (reference index 135, Kuluu id 17924231), press Enter. Text lines read from the chat log; status from the control state (reference) and world_input (Kuluu). Enter pressed every 2 s while a dialog showed. Both sides ran concurrently for the main sweep and sequentially for a light-load check.",
+  "scripts": "build/survey-8d0c-w105/{rz.sh,run1.sh,reft.py,kult.py,runref.sh,runkul.sh,refcont.py,sum.py} (ignored, not in Git)"
+ },
+ "scene_content": {
+  "result": "Presets 7 to 18 show the same lines in the same order in both clients; each scene ends within about 1 to 13 s of the last line (long scenes ran to the last line in both).",
+  "presets": [
+   {"synS": 7, "event": 2048, "lines": 2, "first": "...Everything go in-ear and stay in-ear? Be geeentle and stuff happen! That all need know.", "second": "Chief, tell moogle of Chacharoon's graaand feat! Much due for kind-words!"},
+   {"synS": 8, "event": 2050, "lines": 1, "first": "What a terrific time to test tag utility, kupo!"},
+   {"synS": 9, "event": 2051, "lines": "1 line from 5 speakers", "note": "reference prints it once per speaker (Breeding Monster, 01, 02, 03, 00); Kuluu logs 5 bare lines"},
+   {"synS": 10, "event": 2052, "lines": 1, "first": "What a terrific time to test tag utility, kupo!"},
+   {"synS": 11, "event": 2055, "lines": 1, "first": "Chief can get La Theine cabbage for Chacharoon and feed to scaaaredy lamb?"},
+   {"synS": 12, "event": 2056, "lines": 1, "first": "<player> so very much loving! ... Chacharoon be gloating to moogle in soon-times.", "note": "player name substituted in both clients"},
+   {"synS": 13, "event": 2057, "lines": 1, "first": "Chief, tell moogle of Chacharoon's graaand feat! Much due for kind-words!"},
+   {"synS": 14, "event": 2058, "lines": 1, "first": "Please be paaassing spool of cotton thread to moogle. Is Chacharoon's dearerest wish."},
+   {"synS": 15, "event": 2059, "lines": 27, "note": "Aboook! through He will likely listen to the laundry list of laudable requests of a wandering warrior; same 27 lines, same order in both. The reference waits 10 to 13 s between lines 4 and 5 (Kuluu 10 s)"},
+   {"synS": 16, "event": 2061, "lines": 17, "note": "same 17 lines in order in both, including the system line 'The lamb memento satisfies the monster and triggers the Cheer: Lamb.' and the Green Thumb Moogle closing lines; reference 69 s, Kuluu 70 s from first to last line"},
+   {"synS": 17, "event": 2066, "lines": 2, "first": "You have thing-tell to Chacharoon?", "second": "Then go to rearing grounds to make tongue-wiggle!"},
+   {"synS": 18, "event": 2074, "lines": 2, "first": "Oooooo! Chief go all the faraway-way to Jeuno? Biiiiiig thank you!", "second": "Let's take these creature-crunchies to the back-cave rearing place."}
+  ]
+ },
+ "hold_first_text_s": {
+  "note": "Seconds from Enter to the first scene text line. Concurrent runs share one saturated map server (112 percent CPU) and the hold grows with server and host load in both clients.",
+  "light_load_sequential_load_6": [
+   {"synS": 11, "kuluu_s": 31.3, "reference_s": 31.7},
+   {"synS": 12, "kuluu_s": 31.5, "reference_s": 33.2}
+  ],
+  "concurrent_reference_vs_kuluu_s": {
+   "7": [32.3, 32.9], "8": [74.4, 73.7], "9": [139.8, 196.2], "10": [96.0, 228.9], "11": [208.4, 214.2], "12": [164.1, 203.1],
+   "13": [107.8, 236.6], "14": [249.9, 252.5], "15": [110.7, 486.4], "16": [277.7, 420.1], "17": [208.1, 386.0], "18": [376.3, 514.9]
+  },
+  "note_pairing": "Concurrent pairs were not always run in the same pass: 10, 13 and 15 reference values come from later reference-only reruns after a driver fault, so only the sequential light-load pairs and presets 7, 8, 11, 12, 14 compare like with like."
+ },
+ "findings": [
+  "All presets 7 to 18 start, hold, show the same text in the same order, and end in both clients. No stuck hold; no preset needed a second scene.",
+  "At light load (6) the hold is 31 to 33 s in both clients, as the reference holds in w102 and w15 (30.7 to 32.0 s). Under host load of 25 to 75 both lengthen to 75 to 515 s, and Kuluu was longer in 8 of 12 concurrent pairs (up to 1.9 times at n=1). That matches the w102 finding that the same participant list and request order run slower when the host is starved.",
+  "Kuluu prints event text lines bare in chat mode 9; the reference prints 'Speaker : text' in mode 150 once and mode 152 twice. That difference is already row npc.json 'Event dialogue message lines ... Speaker prefix' under open Bead kuluu-next-f6s0.67.19 and is not re-scored here.",
+  "Driver faults corrected during the run: pressing Enter while Kuluu showed no dialog started a second Talk event (repeats of one line in the first preset 10 and 18 Kuluu runs); the reference dialog waited 10 to 13 s between lines of preset 15, so the first reference run stopped early and was continued by hand (22 more lines); a retry rule ended preset 13 and 10 reference runs, which were rerun."
+ ],
+ "scorecard_row": "content: Chacharoon (Mog Garden) result scenes presets 6 to 18 (events 2047 to 2074, zero parameters, synthetic provider): matched",
+ "cleanup": "both clients /shutdown after dialogs were dismissed; local 0 lock release; account, reference-port, key-drive, server leases released; host reservation had expired"
+}
