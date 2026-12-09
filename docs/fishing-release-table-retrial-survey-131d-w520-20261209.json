@@ -1,0 +1,63 @@
+{
+ "actor": "survey-131d-w520",
+ "date": "2026-12-09",
+ "bead": "kuluu-next-dwfc.2.5",
+ "scenario": "Fishing release table and fight clock: natural rod break (59), natural monster (61), line break (60) release, and the warning moment, paired on one local slot",
+ "identity": {
+  "kuluu": "build/survey-131d-w520/kuluu-bin, a copy of build/survey-131d-w515/kuluu-bin (sha256 ceb937bafc880220, main db24ca13e). kuluu-session/src/fishing.rs is unchanged between db24ca13e and cc0af4579. Baseline menu profile, minimal-ui 30 FPS, RUST_LOG kuluu_session::fishing=debug.",
+  "reference": "run-reference.py baseline pin 4cb22de, game 30261102_0, --skip-agreement, control port 54300. Tap build/survey-131d-w520/ftap.py (c2s 0x110, s2c 0x037 and 0x115, player Status and StatusServer per frame). Arrows and Enter through reference_fishing_arrow_clock.py fight --plan c150 --enter-after-zero-ms 1000; warning fights used --plan n with no Enter.",
+  "fixture": "Local slot 0 (xi-local). Elvaan M, Lobbyrtwo (char 27, reference) and Lobbyktwo (char 29, Kuluu), accounts xssv8ref1128 and xssv8nat1128, only those two characters staged. fishing-stage apply prep (both) and apply monster (both), then SQL on the slot: chars pos West Ronfaure (-367.755, -9.64, -448.463) rot 55, char_skills 48 = 200, fishing_mob ranking 20 for mobids 17186817 to 17186821, fishing_rod 17391 size_type 1 min_rank 0 max_rank 0, map container restarted. Willow Fishing Rod and Little Worm equipped with /equip. Same fixture as survey-131d-w496. Sides ran one after the other. All results are rolled by LSB; none is injected.",
+  "host": "MacBookPro, reservation held by survey-131d-w520; other workers' clients ran on the host."
+ },
+ "warning_moment": {
+  "method": "Fights with no input until the server timeout (status 62). Time zero is the s2c 0x115 receipt. Reference: tap record of s2c 0x115 and the c2s 0x110 with mode 5 (para 6). Kuluu: the 'recv ... sub_opcodes ... 0x115' session log stamp and the 'fishing request sent mode=PotentialTimeout' debug line.",
+  "reference_warning_s": [23.34, 22.85, 22.92, 23.09, 22.91],
+  "reference_warning_mean_s": 23.02,
+  "kuluu_warning_s": [23.0, 23.0, 22.99, 23.0, 23.03, 22.98, 23.0],
+  "kuluu_warning_mean_s": 23.0,
+  "reference_timeout_mode3_s": [29.9, 29.81, 30.11, 30.06, 29.86],
+  "kuluu_timeout_EndMiniGame_s": [30.03, 30.03, 30.02, 30.03, 30.03, 30.01, 30.03],
+  "reference_status62_s": [30.85, 30.26, 30.56, 30.51, 30.41],
+  "reference_release_after_timeout_s": [34.06, 33.5, 33.81, 33.57, 33.54],
+  "kuluu_release_after_0x115_s": "33.6 to 33.8 (from the debug log, 7 fights)",
+  "verdict": "matched: warning differs by 0.02 s in the means (acceptance: within 0.3 s). The earlier Kuluu figure of about 22.7 s measured from the render 'phase 1' log line lags the session receipt; the session receipt stamp is the right zero."
+ },
+ "natural_results": {
+  "method": "Time zero is the result status: reference tap StatusServer change to 58..62 (s2c 0x037); Kuluu bot-side self_server_status receipt. Release is the last c2s 0x110 after the result (reference) or the 'fishing request sent mode=Release' debug line (Kuluu), one per result on both sides. Status 0 is the server status returning to 0.",
+  "kuluu_casts": {"total": 32, "59": 3, "60": 21, "61": 6, "58": 1, "no_result": 1},
+  "reference_casts": {"fights_with_result": 42, "59": 3, "60": 28, "61": 11},
+  "rod_break_59": {
+   "kuluu_release_s": [4.84, 4.83, 4.85],
+   "kuluu_status0_s": [5.15, 5.18, 5.22],
+   "reference_release_s": [4.47, 4.47, 4.47],
+   "reference_status0_s": [5.02, 4.92, 4.92],
+   "difference": "release 0.37 s, status 0 0.2 to 0.3 s; inside 0.5 s",
+   "verdict": "matched"
+  },
+  "monster_61": {
+   "kuluu_release_s": [3.75, 3.75, 3.74, 3.76, 3.76, 3.74],
+   "kuluu_status0_s": [2.8, 2.77, 2.83, 2.82, 2.83, 2.75],
+   "reference_release_s": [3.55, 3.64, 3.58, 3.72, 3.58, 3.65, 3.65, 3.54, 3.48, 3.64, 4.09],
+   "reference_status0_s": [2.43, 2.56, 2.8, 2.53, 2.83, 2.87, 2.56, 2.76, 2.8, 2.86, 2.8],
+   "difference": "release about 0.1 s on the median (3.64 s against 3.75 s); status 0 inside 0.15 s. One reference release at 4.09 s (cast 34) is the last c2s 0x110 and may include an early pre-cast tap; it is kept and does not change the verdict.",
+   "verdict": "matched"
+  },
+  "line_break_60": {
+   "kuluu_release_s": "4.62 to 4.66 (n=21)",
+   "kuluu_status0_s": "4.77 to 5.20 (n=21; five reads at 5.15 to 5.20 are server-turnaround stalls)",
+   "reference_release_s": "4.29 to 4.67, mean 4.43 (n=28)",
+   "reference_status0_s": "4.74 to 5.12, mean 4.90 (n=28)",
+   "difference": "release 0.2 s, status 0 about 0.1 s; inside 0.5 s",
+   "verdict": "matched (unchanged)"
+  },
+  "caught_58": "Kuluu 1 cast: release 5.49 s, status 0 6.03 s. No reference 58 in this run; the Hume M and Galka rows stay as scored."
+ },
+ "limits": [
+  "Sequential sides on one slot with a raised mob ranking and size-1 rod; the routes are LSB's own rolls but not stock odds.",
+  "Kuluu 59 n=3 and reference 59 n=3: small, but the spread is within 0.02 s on each side.",
+  "No race beyond Elvaan M was run here; earlier rows cover Hume M and Galka M.",
+  "Two Kuluu casts at the start overlapped a second cast loop for a few seconds (a warning loop still held its last cast); their results were clean single-CheckHook fights."
+ ],
+ "cleanup": "Reference tap removed; Kuluu left by /shutdown (pid 40926 confirmed exited with wait_for); reference left by /shutdown, port 54300 free, no w520 processes; local slot 0 released (database removed); leases for sv8nat1128, sv8ref1128, reference-port 54300, key-drive port 57920 and local-server released; host reservation released.",
+ "scratch": "build/survey-131d-w520/ (kA.jsonl, kul.log, rloop.jsonl, rt*.json, wt*.json)"
+}

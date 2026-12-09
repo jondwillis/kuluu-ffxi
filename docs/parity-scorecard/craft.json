@@ -90,7 +90,7 @@
    "bead": "kuluu-next-f6s0.29.3",
    "evidence": "docs/selbina-fishing-location-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "On the Selbina transect at z \u221244.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions. | FI-C1 2026-12-02: re-trial after the f6s0.29.3 fix.",
+   "reason": "On the Selbina transect at z −44.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions. | FI-C1 2026-12-02: re-trial after the f6s0.29.3 fix.",
    "identity": "november"
   },
   {
@@ -600,8 +600,8 @@
    "scenario": "Fishing fight: the 'You don't know how much longer' warning moment",
    "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w5-warning-timeout; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03; shim fishing-0x115-fight-serve-known; earlier pair: docs/fishing-paired-observations-20261202.json case F2 (survey-fish1)",
-   "reason": "Re-trial with four reference samples: warning 22.95-23.57 s after the 0x115; Kuluu 23.08-23.45 s. The single 24.74 s reference sample of survey-fish1 was not repeated.",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w98-20261203.json scenario w5-warning-timeout; ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu (built 2026-12-03 02:23, main near 2c88a3e4), baseline, Minimum 30 FPS; lock server xi-survey (synthetic provider, not LSB-produced behaviour); survey-f8a8-w98 2026-12-03; shim fishing-0x115-fight-serve-known; earlier pair: docs/fishing-paired-observations-20261202.json case F2 (survey-fish1); docs/fishing-release-table-retrial-survey-131d-w520-20261209.json",
+   "reason": "Re-trial with four reference samples: warning 22.95-23.57 s after the 0x115; Kuluu 23.08-23.45 s. The single 24.74 s reference sample of survey-fish1 was not repeated. | Re-trial survey-131d-w520 2026-12-09 on Kuluu db24ca13e (fishing.rs unchanged since) and the pinned reference, same local slot: warning after the 0x115 receipt reference 22.85-23.34 s (mean 23.02, n=5), Kuluu 22.98-23.03 s (mean 23.00, n=7); timeout 29.8-30.1 vs 30.01-30.03 s. Evidence docs/fishing-release-table-retrial-survey-131d-w520-20261209.json.",
    "identity": "november"
   },
   {
@@ -1160,8 +1160,8 @@
    "scenario": "Fishing: Release packet and idle timing after a natural monster result (status 61), Elvaan M",
    "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/fishing-natural-61-release-elvaan-m-survey-131d-w491-20261209.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w491/kuluu-bin (main ba9a69624), local slot 1 monster route, Elvaan M, survey-131d-w491 2026-12-09",
-   "reason": "Natural 61, n=3 each. Kuluu sends one c2s 0x110 mode 4 at +3.73-3.75 s after the result; reference +3.62-3.67 s (inside 0.5 s). Status 0: Kuluu 2.76-2.85 s, reference server 2.54-2.87 s. Same ranges as Hume M, so race does not change the timing.",
+   "evidence": "docs/fishing-natural-61-release-elvaan-m-survey-131d-w491-20261209.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w491/kuluu-bin (main ba9a69624), local slot 1 monster route, Elvaan M, survey-131d-w491 2026-12-09; docs/fishing-release-table-retrial-survey-131d-w520-20261209.json",
+   "reason": "Natural 61, n=3 each. Kuluu sends one c2s 0x110 mode 4 at +3.73-3.75 s after the result; reference +3.62-3.67 s (inside 0.5 s). Status 0: Kuluu 2.76-2.85 s, reference server 2.54-2.87 s. Same ranges as Hume M, so race does not change the timing. | Re-trial survey-131d-w520 2026-12-09: Kuluu Release +3.74-3.76 s (n=6), status 0 2.75-2.83 s; reference Release median 3.64 s (n=11, 3.48-3.72 and one 4.09), status 0 2.43-2.87 s. Evidence docs/fishing-release-table-retrial-survey-131d-w520-20261209.json.",
    "identity": "november"
   },
   {
@@ -1169,8 +1169,8 @@
    "scenario": "Fishing: Release packet and idle timing after a natural rod break (status 59), Elvaan M",
    "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/fishing-natural-59-release-elvaan-m-survey-131d-w496-20261209.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w496/kuluu-bin (main dd0e18c9c), local slot 0 monster route with raised mob ranking and size-1 rod, Elvaan M, survey-131d-w496 2026-12-09",
-   "reason": "Natural 59 rolled by LSB, Kuluu n=4, reference n=3. One Release (mode 4) per 59: Kuluu +4.82-4.86 s, reference +4.40-4.48 s (about 0.42 s apart, inside 0.5 s). Status 0: Kuluu 5.17-5.43 s, reference 4.86-5.09 s. Inside the Hume M natural 59 range, so race does not change the timing.",
+   "evidence": "docs/fishing-natural-59-release-elvaan-m-survey-131d-w496-20261209.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w496/kuluu-bin (main dd0e18c9c), local slot 0 monster route with raised mob ranking and size-1 rod, Elvaan M, survey-131d-w496 2026-12-09; docs/fishing-release-table-retrial-survey-131d-w520-20261209.json",
+   "reason": "Natural 59 rolled by LSB, Kuluu n=4, reference n=3. One Release (mode 4) per 59: Kuluu +4.82-4.86 s, reference +4.40-4.48 s (about 0.42 s apart, inside 0.5 s). Status 0: Kuluu 5.17-5.43 s, reference 4.86-5.09 s. Inside the Hume M natural 59 range, so race does not change the timing. | Re-trial survey-131d-w520 2026-12-09: Kuluu Release +4.83-4.85 s, status 0 5.15-5.22 s (n=3); reference Release +4.47 s, status 0 4.92-5.02 s (n=3); 0.37 s apart, inside 0.5 s. Evidence docs/fishing-release-table-retrial-survey-131d-w520-20261209.json.",
    "identity": "november"
   },
   {
