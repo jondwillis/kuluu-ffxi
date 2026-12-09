@@ -10445,9 +10445,9 @@ pub(crate) const EVENT_TICK_PERIOD: std::time::Duration =
 
 const MOVE_EMISSION_PERIOD: std::time::Duration = std::time::Duration::from_millis(100);
 
-/// How long a participant request goes unanswered before it is sent again.
-/// The reference counts 120 frame ticks; the tick unit (1/60 s) is inferred.
-const EVENT_ACTOR_RETRY_PERIOD: std::time::Duration = std::time::Duration::from_secs(2);
+/// Spacing of participant requests. The reference sends one per 12-frame step
+/// at 30 FPS, measured as a 0.41 s median (docs/event-gate-request-pacing-survey-131d-w481-20261208.json).
+const EVENT_ACTOR_STEP_PERIOD: std::time::Duration = std::time::Duration::from_millis(410);
 
 /// Update flags an entity must have received since it appeared to count as
 /// loaded: position, status and general (HP) data. The reference's exact
@@ -10470,7 +10470,7 @@ fn entity_present(
 enum EventLoadStep {
     /// Send a request for the entity at this index.
     Request(u16),
-    /// A requested participant has not answered yet.
+    /// The current step has not ended.
     Waiting,
     /// Every participant is present; the event runs.
     Ready,
@@ -10480,14 +10480,15 @@ enum EventLoadStep {
 
 /// An event held until every participant the event DAT names is present
 /// (docs/event-participant-load-gate-static-research-20261207.json). The
-/// walk follows DAT order and requests only the first absent participant, so
-/// each answer is awaited before the next request. The hold has no timeout.
+/// walk follows DAT order and sends at most one request per step, for the
+/// first absent participant, whether or not the previous one was answered.
+/// The hold has no timeout.
 struct EventActorLoad {
     trigger: EventTrigger,
     /// `None` is the local player.
     participants: Vec<Option<u16>>,
-    requested: std::collections::HashSet<u16>,
-    retry_at: std::time::Instant,
+    /// When the next request may go out.
+    next_at: std::time::Instant,
 }
 
 impl EventActorLoad {
@@ -10495,8 +10496,7 @@ impl EventActorLoad {
         Self {
             trigger,
             participants,
-            requested: Default::default(),
-            retry_at: now + EVENT_ACTOR_RETRY_PERIOD,
+            next_at: now,
         }
     }
 
@@ -10506,30 +10506,34 @@ impl EventActorLoad {
             .all(|participant| present(participant.unwrap_or(own)))
     }
 
-    /// Advances the walk. After a silent retry period the requested set clears,
-    /// so the first absent participant is requested again.
+    /// Advances the walk. A request goes out when its step has begun, and an
+    /// absent participant is requested again at the next step. The step
+    /// deadline advances from the previous deadline, so the coarse session
+    /// tick does not stretch the median spacing.
     fn step(
         &mut self,
         now: std::time::Instant,
         own: u16,
         present: impl Fn(u16) -> bool,
     ) -> EventLoadStep {
-        if now >= self.retry_at {
-            self.requested.clear();
-            self.retry_at = now + EVENT_ACTOR_RETRY_PERIOD;
-        }
-        for participant in &self.participants {
-            let index = participant.unwrap_or(own);
-            if present(index) {
-                continue;
-            }
-            if self.requested.insert(index) {
-                self.retry_at = now + EVENT_ACTOR_RETRY_PERIOD;
-                return EventLoadStep::Request(index);
-            }
+        let Some(index) = self
+            .participants
+            .iter()
+            .map(|participant| participant.unwrap_or(own))
+            .find(|&index| !present(index))
+        else {
+            return EventLoadStep::Ready;
+        };
+        if now < self.next_at {
             return EventLoadStep::Waiting;
         }
-        EventLoadStep::Ready
+        let due = self.next_at + EVENT_ACTOR_STEP_PERIOD;
+        self.next_at = if due > now {
+            due
+        } else {
+            now + EVENT_ACTOR_STEP_PERIOD
+        };
+        EventLoadStep::Request(index)
     }
 }
 
