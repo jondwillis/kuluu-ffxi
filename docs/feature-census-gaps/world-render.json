@@ -3886,7 +3886,11 @@
    "state": "scored 2026-12-09 (implement-cc-wxv, local slot 1, main cfe2ab3a incl 5fb2f67e layer and 63ccfcdc readout, baseline profile, ref pin 4cb22de1, game 30261102_0): wind half matched earlier (w486). Weather half paired: zone 10 !setweather 3 then !cs 2 env.weather.tag/weather/objects duration read dark/19 (duration 0), clod/2 (duration 5400), mist/3 restored at 0x78 on both clients, server weather stays mist/3 on both; zone 85 !cs 2 after !setweather 1 reads thdr/14 duration 21600 on both, no restore, server stays suny/1. Fade weights track within a few percent. Goldens docs/trial-goldens/event-weather-ae-sub0-z85-ev2.json and event-weather-ae-sub0-z10-ev2-restored.json. Not observed: layer drop at event end without 0x78, a 0x057 during the event.",
    "basis": "The reference saves the zone wind values for restore at event end and sets them from two operands (97), and changes zone weather (AE sub 0). Kuluu steps over both. The 0x77/0x78 weather override is scored separately. Opcodes: 0x97 0xAE.",
    "reachability": "Fixture event-vm-wind-ev9-z231; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 1. Waits for the wind readout kuluu-next-f6s0.67.6. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md.",
-   "scorecard_rows": "[\"world-render: Event wind override (opcode 0x97): zone 231 event 9 rest, during and after pair\",\"world-render: Event weather change (opcode 0xAE sub 0) applies during the event and restores on 0x78: Shrouded Maw event 2\"]",
+   "scorecard_rows": [
+    "world-render: Event wind pair (opcode 0x97): rest pair, override during the event, saved pair and restore at event end (zone 231 event 9, zone 230 rest)",
+    "world-render: Event weather change (opcode 0xAE sub 0) applies during the event and restores on 0x78: Shrouded Maw event 2",
+    "world-render: Event wind override (opcode 0x97): zone 231 event 9 rest, during and after pair"
+   ],
    "related_rows": [
     "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard"
    ],
