@@ -3238,7 +3238,8 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial"
-   }
+   },
+   "needs": "kuluu-next-bqqm"
   },
   {
    "family": "world-render",
