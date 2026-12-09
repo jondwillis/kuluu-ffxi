@@ -2011,7 +2011,7 @@
    "confidence": "exists",
    "scenario": "Spell casting animation and aura for remaining magic schools",
    "reachability": "LSB upstream (checked 2026-11-29): !addallspells plus a low mob. Blue magic needs set_blue_spells staging (kuluu-next-xfr0). Align capture start to the cast-start packet.",
-   "state": "scored 2026-12-01 (all remaining schools paired by survey-485f-w28; per-spell variants stay with kuluu-next-ptu4). Earlier: partial: scored 2026-12-01 divine (Banish), enfeebling (Paralyze), ninjutsu (Katon: Ichi) and blue (Sandspin) matched; dark (Drain) differs in the resolution burst; summoning, songs, geomancy, enhancing, healing and black magic were earlier rows. Not observed: other ninjutsu, self-targeted blue spells, other enfeebling spells, saved-profile timing pair",
+   "state": "scored 2026-12-09 (all four branches paired by survey-131d-w544 with scripts/cast_capture.py: Raiton: Ichi, Slow/Blind/Sleep, self-targeted Metallic Body, saved-profile timing pair; docs/spell-cast-residual-survey-131d-w544-20261209.json). Earlier: partial: scored 2026-12-01 divine (Banish), enfeebling (Paralyze), ninjutsu (Katon: Ichi) and blue (Sandspin) matched; dark (Drain) differs in the resolution burst; summoning, songs, geomancy, enhancing, healing and black magic were earlier rows. Only the aura phase before the hit is paired; hit and damage phases need a view of the target.",
    "reason": "Cure, Stone, and Utsusemi are sampled. Identify remaining player-visible magic schools and compare cast motion and aura for each.",
    "residual_of": "world-render: Spell casting samples: white magic, black magic and Utsusemi aura",
    "related_rows": [
@@ -2024,7 +2024,7 @@
     "reachable_on_xi_trial": "yes: !addallspells",
     "provider": "reachable"
    },
-   "evidence": "docs/combat-attack-spell-aura-paired-observations-20261201.json",
+   "evidence": "docs/spell-cast-residual-survey-131d-w544-20261209.json",
    "scorecard_rows": [
     "world-render: Spell casting animation and aura: summoning magic (Carbuncle)",
     "world-render: Spell casting animation and aura: songs (Valor Minuet)",
@@ -2037,10 +2037,14 @@
     "world-render: Spell casting animation and aura: ninjutsu (Katon: Ichi)",
     "world-render: Spell casting animation and aura: blue magic (Sandspin)",
     "world-render: Spell casting animation and aura: dark magic (Drain)",
-    "jobs: Ninjutsu: Utsusemi cast effect"
-   ],
-   "needs": "kuluu-next-f6s0.27.93",
-   "blocker_note": "survey-131d-n542 2026-12-09: residual pairs (kuluu-next-ekhs) need aligned 10-20 fps frames on both clients during a 2-4 s cast; no route gave them in survey-131d-w538. Harness kuluu-next-f6s0.27.93 (scripts/cast_capture.py) awaits a live paired run."
+    "jobs: Ninjutsu: Utsusemi cast effect",
+    "world-render: Spell casting animation and aura: ninjutsu (Raiton: Ichi)",
+    "world-render: Spell casting animation and aura: enfeebling magic (Slow)",
+    "world-render: Spell casting animation and aura: enfeebling magic (Blind)",
+    "world-render: Spell casting animation and aura: enfeebling magic (Sleep)",
+    "world-render: Spell casting animation and aura: blue magic, self-targeted (Metallic Body)",
+    "world-render: Spell casting animation and aura: saved-profile timing pair (Metallic Body, Kuluu --graphics-profile saved)"
+   ]
   },
   {
    "family": "world-render",

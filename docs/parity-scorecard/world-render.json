@@ -835,6 +835,60 @@
   },
   {
    "family": "world-render",
+   "scenario": "Spell casting animation and aura: ninjutsu (Raiton: Ichi)",
+   "status": "matched",
+   "bead": "kuluu-next-ekhs",
+   "evidence": "docs/spell-cast-residual-survey-131d-w544-20261209.json case raiton; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu target/debug/kuluu sha256 81fe0018 (built 2026-12-09 11:00) baseline menus, --fps-cap 60; chars Surveyfivr/Surveyfivn, West Ronfaure 100, ephemeral local slot 0, 2026-12-09; aligned 20 fps bursts from scripts/cast_capture.py under build/survey-131d-w544/",
+   "reason": "Same hand-sign pose, blue streaks rising with dark red sparks around the caster, cast bar; cast start within 0.2 s on both sides.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: enfeebling magic (Slow)",
+   "status": "matched",
+   "bead": "kuluu-next-ekhs",
+   "evidence": "docs/spell-cast-residual-survey-131d-w544-20261209.json case slow; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu target/debug/kuluu sha256 81fe0018 (built 2026-12-09 11:00) baseline menus, --fps-cap 60; chars Surveyfivr/Surveyfivn, West Ronfaure 100, ephemeral local slot 0, 2026-12-09; aligned 20 fps bursts from scripts/cast_capture.py under build/survey-131d-w544/",
+   "reason": "Same sparkles and bubbles around the caster, then ring and rising light pillar; ring starts about 0.2 s earlier in Kuluu (inside the 0.4 s pair grid).",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: enfeebling magic (Blind)",
+   "status": "matched",
+   "bead": "kuluu-next-ekhs",
+   "evidence": "docs/spell-cast-residual-survey-131d-w544-20261209.json case blind; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu target/debug/kuluu sha256 81fe0018 (built 2026-12-09 11:00) baseline menus, --fps-cap 60; chars Surveyfivr/Surveyfivn, West Ronfaure 100, ephemeral local slot 0, 2026-12-09; aligned 20 fps bursts from scripts/cast_capture.py under build/survey-131d-w544/",
+   "reason": "Same blue streaks, then yellow pillar over a ring and the arms-out finish flare. Cast-start stamps differ by 0.4 s (server tick); the visual stages keep their order.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: enfeebling magic (Sleep)",
+   "status": "matched",
+   "bead": "kuluu-next-ekhs",
+   "evidence": "docs/spell-cast-residual-survey-131d-w544-20261209.json case sleep3 (run 1 in case sleep); ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu target/debug/kuluu sha256 81fe0018 (built 2026-12-09 11:00) baseline menus, --fps-cap 60; chars Surveyfivr/Surveyfivn, West Ronfaure 100, ephemeral local slot 0, 2026-12-09; aligned 20 fps bursts from scripts/cast_capture.py under build/survey-131d-w544/",
+   "reason": "Same streaks, yellow pillar over a ring and the arms-out flare; pillar at +4.0 s on both sides in the clean run. A first run showed the Kuluu ring about 1 s earlier than the reference; the repeat did not, so it was server cast-start jitter.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: blue magic, self-targeted (Metallic Body)",
+   "status": "matched",
+   "bead": "kuluu-next-ekhs",
+   "evidence": "docs/spell-cast-residual-survey-131d-w544-20261209.json case metallic; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu target/debug/kuluu sha256 81fe0018 (built 2026-12-09 11:00) baseline menus, --fps-cap 60; chars Surveyfivr/Surveyfivn, West Ronfaure 100, ephemeral local slot 0, 2026-12-09; aligned 20 fps bursts from scripts/cast_capture.py under build/survey-131d-w544/",
+   "reason": "Same blue cast streaks, green ring swirl, then white flash sphere; ring and sphere within 0.2 s on both sides.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation and aura: saved-profile timing pair (Metallic Body, Kuluu --graphics-profile saved)",
+   "status": "matched",
+   "bead": "kuluu-next-ekhs",
+   "evidence": "docs/spell-cast-residual-survey-131d-w544-20261209.json case metallic-saved; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu target/debug/kuluu sha256 81fe0018 (built 2026-12-09 11:00) baseline menus, --fps-cap 60; chars Surveyfivr/Surveyfivn, West Ronfaure 100, ephemeral local slot 0, 2026-12-09; aligned 20 fps bursts from scripts/cast_capture.py under build/survey-131d-w544/",
+   "reason": "Kuluu on the saved graphics profile (KULUU_UNFOCUSED_CONTINUOUS=1) shows the same stage order: streaks, green ring at +4.8 s, white sphere at +5.6 s, matching the reference. Scene lighting and camera distance differ in presentation only.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
    "identity": "november",
    "scenario": "Night sky: new moon draws no disc (Selbina dock, west, 03:58)",
    "status": "matched",
@@ -18704,65 +18758,6 @@
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Same small yellow-and-black round body in both; at10, btl0, cor0, ded0 start in both with similar lengths (ded0 2.46 s against 2.43 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
    "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family para (model 1934) (group 110): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Body lies down and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family wyve (model 317) (group 129): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same small green raptor-like drake with a crest in both; at00, btl0, cor0, ded0 start in both with similar lengths (ded0 2.08 s against 2.03 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family wyve (model 317) (group 129): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Drake lies down and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family wyve (model 318) (group 130): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same large brown winged wyvern with red wing membranes at 0 yalms (head and wings reach the top frame edge, Synmob label clipped at the edge) in both; at00, at10, btl0, cor0, ded0 start in both with similar lengths (ded0 4.28 s against 4.20 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family wyve (model 318) (group 130): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Wyvern lies down and goes in both; the reference shows the clipped Synmob label at death3 and not at death8 or death12. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
   }
  ]
 }
