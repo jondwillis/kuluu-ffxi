@@ -1,0 +1,52 @@
+{
+  "id": "event-actor-12c-bits20-21-live-read-survey-131d-w511-20261209",
+  "beads": ["kuluu-next-f6s0.67.37"],
+  "author": "survey-131d-w511",
+  "date": "2026-12-09",
+  "follows": "docs/event-vm-talk-start-stop-variant-spec-impl-131d-i13-20261208.json (variant_bits_at_spawn, live_read)",
+  "setup": {
+    "reference": "build/reference-november, pin 4cb22de1, game 30261102_0, baseline launch profile (scripts/run-reference.py --reference-profile baseline), control port 54960",
+    "server": "ephemeral local lock server, slot 0, MacBook host, baseline database",
+    "character": "Surveythrr (account xssv3ref1114), start zone 103",
+    "kuluu": "not run; reference-only live read"
+  },
+  "method": "A read-only Lua frame listener (xi.events 'frame', xi.memory reads only) scanned the 0x900-slot actor table every frame. It logged each record allocation, free and address reuse, each +0x12C change of slots 465 and 644, each change of bits 0x380002 on any slot, and each event task's thread, PC and opcode byte. It also kept a copy of guest heap 0xE700000-0xE900000 from the previous frame, so each new record's +0x12C was read from the frame before the actor init. Event bytecode was copied on first task sighting and walked with Kuluu's own opcode width table (ffxi-event/src/opcode_meta.rs). Scratch: build/survey-131d-w511/ (trace12c.py, decode.py, raw traces); not tracked.",
+  "layout_contract": {
+    "provenance": "Static read of the pinned generated C as evidence; confirmed live by the trace below.",
+    "actor_record": "+0xD4 = event task pointer, or 0. The actor update runs the task when +0x120 bit 0x80 is set.",
+    "event_task": "+0x02 u16 = owning actor slot. +0x20 = bytecode base. +0x256 u16 = current PC. +0x258 u16 = current thread. 16 threads of 0x20 bytes at +0x24 (s16 priority, then u16 saved PC).",
+    "opcode_0x95": "Width 3. Writes bits 20-21 from its work operand and sets bit 0x80000 in the same store. Acts on the task's own actor.",
+    "opcode_0x96": "Width 1. Clears bit 0x80000 only."
+  },
+  "runs": [
+    {"name": "zone 87, first entry from 103, then !cs 164", "frames": 1486,
+     "slot_465": "Not loaded at zone-in. Allocated at event start (frame 352, server id 17134033). Heap word before init 0x3ED80000 (bits 20-21 = 1). After init 0x20100000. During the event 0x20130100, 0x20130102, 0x20130000. After the event 0x20120000. Bits 20-21 stayed 1."},
+    {"name": "zone 87, second !cs 164 in the same zone", "frames": 1199,
+     "slot_465": "Kept its record from the first run. 0x20120000, then 0x20130100, 0x20130102, 0x20130100, 0x20130000, then 0x20120000. Bits 20-21 stayed 1."},
+    {"name": "zone 87 to 103 to 87, then !cs 164", "frames": 2547,
+     "slot_465": "Freed at zone-out. Reallocated at the next event start at a new address. Heap word before init 0x3ED80000, after init 0x20100000. Same event sequence as above. Bits 20-21 stayed 1.",
+     "other_slots": "The same zone 87 NPCs read bits 20-21 = 2, 0, 0, 3, 0, 1, 2, 0, 0 on the first entry and all 0 on the re-entry. The heap copy was not running on the first entry. On the re-entry their heap words before init read 0 in those bits."},
+    {"name": "zone 87 to 102, then !cs 205", "frames": 1989,
+     "slot_644": "Allocated at event start (frame 860, server id 17195652). Heap word before init 0x3F2EA8B1 (bits 20-21 = 2). After init 0x20200000. During the event 0x20210000, with 0x20210102 and 0x20210100 at each talk start. Bits 20-21 stayed 2. The cutscene was still at its dialogue when the run ended, so event end was not reached."}
+  ],
+  "findings": {
+    "writer": "Leftover heap memory. In all 20 record allocations with a readable heap word, bits 20-21 after init equal the bits in the heap word from the frame before. That includes 4 nonzero cases: slot 465 = 1 twice, slot 644 = 2, slot 649 = 1. Actor init keeps these bits and does not write them.",
+    "no_event_writer": "Across 4 event runs and about 7200 frames, no live record changed bits 20-21 and no record set bit 0x80000. The cutscene event tasks executed no 0x95 or 0x96. The cs 164 path (player task PC 13711-14220) and the cs 205 path (player task PC 7866-8321, slot 644 task PC 0-81) contain no 0x95 or 0x96 bytes. The slot 465 task stayed at PC 214.",
+    "nondeterminism": "The value depends on the heap contents. The same NPC reads different values on different zone entries: zone 87 slot 471 read 3 and then 0. Slot 644 read 3 in w488, 0 in w493 and 2 here. Slot 465 read 1 here and in w488's first run, 3 in a later w488 run, and 0 in w493. So the w488 change from 1 to 3 was a new record after re-spawn, not an event write.",
+    "visible_effect": "None. The model variant reader uses bits 20-21 only while bit 0x80000 is set. A scan of every store to a +0x12C dword in the image finds one store that sets 0x80000: the 0x95 helper, which writes bits 20-21 from its operand in the same store. So leftover bits are always replaced before any reader can use them. While 0x80000 is clear the reader uses +0x124 bits 13-14.",
+    "bit_0x2_side_note": "Not this Bead's scope. Bit 0x2 is set for 4 to 18 frames at each talk start on the speaker and on the player, then cleared. Slot 659 had heap bit 1 = 1 before init and 0 after, so bit 1 is not simply kept from the heap, unlike bits 20-21."
+  },
+  "kuluu_difference": {
+    "observation": "Kuluu reads bits 20-21 = 0. The reference reads any of 0 to 3 at spawn, from uninitialised heap memory, with no visible effect.",
+    "reason_class": "intentional",
+    "intent": "reference-defect",
+    "reasoning": "The reference leaves uninitialised heap bits in a flag word. The value changes between zone entries and has no reader while 0x80000 is clear. Kuluu cannot derive it from the wire and should not copy it.",
+    "comparison_rule": "Compare words.0x12c under mask 0x20300000 while bit 0x80000 is clear. Compare bits 20-21 exactly while 0x80000 is set, because 0x95 has then written them.",
+    "decision_owner": "Human confirmation of the reason class. The mask follows from the evidence."
+  },
+  "uncertain": [
+    "Event end of cs 205 was not observed in this run. w488 and w493 did not report bits 20-21 changing at that event end.",
+    "Only records inside heap window 0xE700000-0xE900000 had a heap word from before init. All 20 traced allocations after the copy started fell inside it.",
+    "No event that runs 0x95 was traced. The 0x80000-set window is covered by the static reading only."
+  ]
+}
