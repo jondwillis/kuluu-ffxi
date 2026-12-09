@@ -3742,6 +3742,44 @@
    "reason_class": null,
    "reason": "Both run event 60 as a short scene (player.status 4 for under 1 s, no dialogue) and keep +0x120 bit 0x200000 clear in every slot before, during and after (reference 0x402200, Kuluu 0). Clear of a set bit not witnessed: no slot starts with the bit set.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "identity": "november",
+   "evidence": "docs/event-visibility-survey-131d-w542-20261209.json (paired 2026-12-09, survey-131d-w542, local slot 3 synthetic provider, reference pin 4cb22de1 build/reference-november, Kuluu target/debug/kuluu built Dec 9 11:00 before commit 6f673e76, baseline menu profile; frames only)",
+   "scenario": "Event visibility: a non-participant NPC beside the listener is hidden while the local player is in an event and drawn after it: zone 53 event 300",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.53",
+   "reason_class": "needs-fix",
+   "reason": "Stock NPC Sajhra (id 16994321, index 17) stood 2 m from the listener at (27.9,-83.2). Reference in event 300: absent in the event camera (B_pre2, F_ev3, C_ev3), drawn in the normal camera before and after (A2_end8, F_end0). Kuluu in event 300 at the same relative position: drawn beside the listener (G_ev3, G_end0). Static rule predicted bit 0x10; observed."
+  },
+  {
+   "family": "npc",
+   "identity": "november",
+   "evidence": "docs/event-visibility-survey-131d-w542-20261209.json (paired 2026-12-09, survey-131d-w542, local slot 3 synthetic provider, reference pin 4cb22de1 build/reference-november, Kuluu target/debug/kuluu built Dec 9 11:00 before commit 6f673e76, baseline menu profile; frames only)",
+   "scenario": "Event visibility: the event player's own pet is hidden while the local player is in an event and drawn after it: zone 53 event 300",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.53",
+   "reason_class": "needs-fix",
+   "reason": "FunguarFamiliar (jug pet, id 16996358) owned by the event player, 1.9 m from the listener. Reference: absent in the event camera (J_ev3, J_ev13), drawn before (I_pre) and after (K_end0). Kuluu with its own pet in the event: drawn (G_end0, event camera frame with the pet at left). The reference gives its own pet no exemption."
+  },
+  {
+   "family": "npc",
+   "identity": "november",
+   "evidence": "docs/event-visibility-survey-131d-w542-20261209.json (paired 2026-12-09, survey-131d-w542, local slot 3 synthetic provider, reference pin 4cb22de1 build/reference-november, Kuluu target/debug/kuluu built Dec 9 11:00 before commit 6f673e76, baseline menu profile; frames only)",
+   "scenario": "Event visibility: NPC and pets are drawn again once the event has ended (state after the event): zone 53 event 300",
+   "status": "matched",
+   "bead": "kuluu-next-jwz8",
+   "reason": "After the event the reference draws the NPC and pets in the first capture after the end (F_end0, K_end0); only the other PC lagged about 1 s (F_end0 vs F_end1). Kuluu draws them throughout and after (H_end0). End state equal; the hidden interval is scored in the two rows above."
+  },
+  {
+   "family": "npc",
+   "identity": "november",
+   "evidence": "docs/event-visibility-survey-131d-w542-20261209.json (paired 2026-12-09, survey-131d-w542, local slot 3 synthetic provider, reference pin 4cb22de1 build/reference-november, Kuluu target/debug/kuluu built Dec 9 11:00 before commit 6f673e76, baseline menu profile; frames only)",
+   "scenario": "Event visibility: a client that is not in the event draws the NPC and pets: zone 53 event 300",
+   "status": "matched",
+   "bead": "kuluu-next-jwz8",
+   "reason": "With the other client in event 300, the client not in the event draws the NPC and the pets in the normal camera: reference E_pre, G_pre, I_pre; Kuluu A_pre, C_pre and G_pre2."
   }
  ]
 }
