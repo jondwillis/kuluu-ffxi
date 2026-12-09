@@ -125,6 +125,10 @@ struct Angler {
 #[derive(Resource, Debug, Default)]
 pub struct FishingAnglers {
     by_angler: HashMap<u32, Angler>,
+    /// Anglers whose last fight already ended in a result phase. A fight byte reported for one
+    /// of them is stale, such as the local machine still fighting after the server released the
+    /// line. It does not start a fight until the next cast reports phase 0.
+    settled: std::collections::HashSet<u32>,
 }
 
 impl FishingAnglers {
@@ -141,7 +145,21 @@ impl FishingAnglers {
     /// Records this snapshot's phases. Returns the anglers that just stopped fishing.
     fn observe(&mut self, seen: &HashMap<u32, (u8, Option<u32>)>) -> Vec<u32> {
         let mut ended = Vec::new();
-        for (&id, &(phase, rod_file)) in seen {
+        let mut seen = seen.clone();
+        seen.retain(|id, (phase, _)| match *phase {
+            0 => {
+                self.settled.remove(id);
+                true
+            }
+            2..=6 => {
+                self.settled.insert(*id);
+                true
+            }
+            // A stale fight byte is dropped, so the angler counts as released.
+            _ if self.settled.contains(id) => false,
+            _ => true,
+        });
+        for (&id, &(phase, rod_file)) in &seen {
             let angler = self.by_angler.entry(id).or_insert(Angler {
                 phase,
                 fishing: true,
@@ -157,10 +175,15 @@ impl FishingAnglers {
             {
                 info!("fishing: angler={id} phase {phase}");
             }
+            let phase_before = angler.phase;
             if angler.phase != phase || !angler.fishing {
                 angler.phase = phase;
                 angler.started = None;
                 angler.waited = 0.0;
+            }
+            // The plan outlives a brief loss of the fishing byte, so its clock and its one
+            // restart carry on. Only a phase change ends the fight.
+            if phase != phase_before {
                 angler.fight = None;
             }
             angler.fishing = true;
@@ -284,10 +307,12 @@ fn reconcile_fishing_anglers(
         }
         for angler_id in anglers.observe(&seen) {
             // The looping routines would hold the fishing stance after the server lets go.
-            if let Some(&angler_e) = tracked.by_id.get(&angler_id) {
-                if let Ok(mut active) = scheds.get_mut(angler_e) {
-                    for name in &LOOPING_ROUTINES {
-                        active.remove_routine_named(name);
+            for id in [angler_id, rod_actor_id(angler_id)] {
+                if let Some(&e) = tracked.by_id.get(&id) {
+                    if let Ok(mut active) = scheds.get_mut(e) {
+                        for name in &LOOPING_ROUTINES {
+                            active.remove_routine_named(name);
+                        }
                     }
                 }
             }
@@ -446,8 +471,10 @@ fn start_fishing_routines(
             continue;
         }
         let end_frames = if angler.phase == 1 {
-            let seed = time.elapsed().as_nanos() as u64 ^ u64::from(angler_id).rotate_left(32);
-            angler.fight = Some(FightPlan::roll(&mut Draws::new(seed)));
+            if angler.fight.is_none() {
+                let seed = time.elapsed().as_nanos() as u64 ^ u64::from(angler_id).rotate_left(32);
+                angler.fight = Some(FightPlan::roll(&mut Draws::new(seed)));
+            }
             queue_fight_routine(&name, models, &mut scheds, &mut commands)
         } else {
             // A result routine does not stop the fight routines itself.
@@ -573,6 +600,42 @@ mod tests {
         assert!(anglers.by_angler[&5].fight.is_some(), "same phase keeps it");
         anglers.observe(&HashMap::from([(5, (2u8, None))]));
         assert!(anglers.by_angler[&5].fight.is_none());
+    }
+
+    #[test]
+    fn a_stale_fight_byte_after_the_result_does_not_start_a_fight() {
+        let mut anglers = FishingAnglers::default();
+        anglers.observe(&HashMap::from([(5, (1u8, None))]));
+        anglers.observe(&HashMap::from([(5, (6u8, None))]));
+        anglers.observe(&HashMap::new());
+        // The local machine still says fighting after the server let go.
+        anglers.observe(&HashMap::from([(5, (1u8, None))]));
+        let angler = &anglers.by_angler[&5];
+        assert!(!angler.fishing, "stays released");
+        assert_eq!(angler.phase, 6);
+        assert!(angler.fight.is_none());
+        // A retired angler is not recreated by the stale byte either.
+        anglers.by_angler.clear();
+        anglers.observe(&HashMap::from([(5, (1u8, None))]));
+        assert!(anglers.by_angler.is_empty());
+        // The next cast clears the latch.
+        anglers.observe(&HashMap::from([(5, (0u8, None))]));
+        anglers.observe(&HashMap::from([(5, (1u8, None))]));
+        assert_eq!(anglers.by_angler[&5].phase, 1);
+    }
+
+    #[test]
+    fn losing_and_regaining_the_fight_byte_keeps_one_plan() {
+        let mut anglers = FishingAnglers::default();
+        anglers.observe(&HashMap::from([(5, (1u8, None))]));
+        let angler = anglers.by_angler.get_mut(&5).unwrap();
+        angler.started = Some(1);
+        let mut plan = FightPlan::roll(&mut Draws::new(11));
+        plan.advance(5.0);
+        angler.fight = Some(plan.clone());
+        anglers.observe(&HashMap::new());
+        anglers.observe(&HashMap::from([(5, (1u8, None))]));
+        assert_eq!(anglers.by_angler[&5].fight, Some(plan), "no reroll, clock kept");
     }
 
     fn snapshot_with(entity: WireEntity, self_id: Option<u32>) -> SceneSnapshot {
