@@ -1,0 +1,16 @@
+{
+  "id": "event-actor-flags-survey-8d0c-w94-20261208",
+  "author": "survey-8d0c-w94",
+  "date": "2026-12-08",
+  "result": "no branch paired; stopped at the first fixture failure",
+  "gap": "Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set)",
+  "failures": [
+    "Reference launch inside the sandbox exited with a WindowServer error but still left an app running (the error text is misleading). A second launch then lost the control-port bind and logged in the same account twice. The extra PID was ended by SIGTERM. The first app stayed at the lobby agreement menu (no --accept-agreement) and timed out entering the world (character_launch.error 'launch timed out').",
+    "Reference stop of that app was a forced exit. The relaunch with --accept-agreement then stopped at the lobby error menu 'ok' (login_status 0), so the account sv7ref1114 / Surveysevr kept a stale session or disconnecting flag. Clearing it needs char_flags.disconnecting reset and an accounts_sessions check (reference_stop.py reset-sql 22). Not done: survey rule is to stop on the first fixture failure.",
+    "The newest Kuluu binary on disk (target/debug/kuluu, 15:23) predates ccdb6320 and answers no event_state query, so pair_state actors[index=N].* fails with 'no reply to key-drive query event_state'. A rebuild at main queued behind the host (0 to 0.4 idle cores, load above capacity) and never got a slot. It was cancelled."
+  ],
+  "kuluu_expectation": "Source at ccdb6320 keeps only the 0x33, 0x92 and 0x94 bits (pair_state.kuluu_actors). Words for 0x2F, 0x61, 0x7B, 0x7C, 0x84, 0x86, 0x95, 0x96, 0xA4, 0xA5 and 0xC0 read 0 on Kuluu, and 0x81 has no field. This is static only, not a paired trial.",
+  "scored_rows": [],
+  "cleanup": "Both clients ended by recorded PID (reference 2044 and 96944 by reference_stop.py, Kuluu 97875 by SIGTERM, cargo wrapper 98824 by SIGTERM). Leases released: accounts sv7ref1114 and sv7nat1114, reference-port 54940, kuluu-port 54941, build idx-pool-1. Host reservation released. Account sv7ref1114 (charid 22) needs the disconnecting reset before reuse.",
+  "next": "Reset char 22 flags, rebuild Kuluu at main when a slot is free (CARGO_TARGET_DIR=target/idx-pool-1 python3 scripts/cargo.py build -p kuluu --features native-window), launch the reference with --accept-agreement once, then run build/survey-8d0c-w94-style pair_run per witness in docs/gap-witness-search-survey-8d0c-w90-20261208.md section 2."
+}

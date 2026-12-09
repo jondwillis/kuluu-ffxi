@@ -161,3 +161,55 @@ fn census_reports_the_distance_fade_the_draw_applies() {
     assert_eq!(plain.distance_alpha, Some(1.0));
     assert_eq!(plain.fade_near_far, None);
 }
+
+/// Reference observation: each element's 0x27/0x28 offset is payload x its own age in frames.
+fn uv_scroll_generator(payload: [f32; 2]) -> LiveGenerator {
+    let mut d = def(400.0, 4.0, 1);
+    d.uv_scroll = payload;
+    live(d, 1.0e9)
+}
+
+#[test]
+fn late_spawned_element_uv_starts_at_zero() {
+    let mut g = uv_scroll_generator([-0.01, 0.0]);
+    for _ in 0..40 {
+        advance(&mut g, 1.0);
+    }
+    assert!(g.particles.len() > 2, "several elements spawned");
+    let first = g.particles[0].uv;
+    assert!(first.x < -0.2, "the first element has scrolled: {first}");
+    let newest = g.particles.last().unwrap();
+    assert!(
+        newest.age_frames < 5.0 && newest.uv.x.abs() < 0.05 * 0.01 + 1e-6,
+        "newest element age {} uv {}",
+        newest.age_frames,
+        newest.uv
+    );
+    assert!(newest.uv.x.abs() < first.x.abs());
+}
+
+#[test]
+fn census_uv_equals_payload_times_age_frames() {
+    // Blink g000 scrolls -0.01 per frame; g001 to g003 scroll -0.05 per frame, U only.
+    for rate in [-0.01f32, -0.05] {
+        let mut g = uv_scroll_generator([rate, 0.0]);
+        for _ in 0..90 {
+            advance(&mut g, 1.0);
+        }
+        let sim = ParticleSimulator {
+            generators: vec![g],
+            ..Default::default()
+        };
+        let elements = &sim.generator_census(None)[0].elements;
+        assert!(elements.len() > 3);
+        for e in elements {
+            assert!(
+                (e.uv.x - rate * e.age_frames).abs() < 1e-3,
+                "rate {rate} age {} uv {}",
+                e.age_frames,
+                e.uv.x
+            );
+            assert_eq!(e.uv.y, 0.0);
+        }
+    }
+}
