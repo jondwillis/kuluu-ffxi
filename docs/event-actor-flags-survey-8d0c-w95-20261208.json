@@ -1,0 +1,23 @@
+{
+  "id": "event-actor-flags-survey-8d0c-w95-20261208",
+  "author": "survey-8d0c-w95",
+  "date": "2026-12-08",
+  "gap": "Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set)",
+  "fixture": "sv8 pair, reference Lobbyrtwo (27) and Kuluu Lobbyktwo (29), shared xi-trial, GM !zone and !cs. Kuluu binary build/survey-8d0c-w92/kuluu (main 368491b0). Reference launched once with --accept-agreement.",
+  "paired": {
+    "0x7C": {
+      "witness": "zone 50 event 3036, Cacaroon index 236",
+      "reference": "rest 0x120 0x40400200, 0x128 0xa0020001, 0x12c 0x20000000. From +2 s to +14 s: 0x120 0x40400380, 0x128 0xa0000001 (bit 0x20000 cleared, as 0x7C sub 0 expects), 0x12c 0x20000100. At scene end (after Enter taps) and 10 s later all three words are back to rest. Same slot-236 words held for 12 s while the scene waited at its dialog.",
+      "kuluu": "actors[index=236] 0x120 and 0x12c read 0 at every sample; no 0x128 field. Not modelled.",
+      "score": "different, needs-fix, kuluu-next-f6s0.67.16",
+      "limits": "0x81 (blink byte at +0x8B4 of the model object) has no readout; the 0x12c bit 0x100 change is not mapped to a single opcode. Frames not compared."
+    }
+  },
+  "unpaired": {
+    "0x2F": "zone 273 (Woh Gates) event 7: reference slots 460 and 459 never loaded at rest or during 14 s; at the end the reference showed lobby error FFXI-3305 'Unable to connect to world server' (zone 273 not served by the trial map server). Fixture failure; run stopped there as instructed.",
+    "others": "0x61, 0x7B, 0x84, 0x86, 0x95, 0x96, 0xA4, 0xA5, 0xC0 and 0x81 not run (stopped at the first fixture failure). Witnesses stay as in docs/gap-witness-search-survey-8d0c-w90-20261208.md section 2."
+  },
+  "tooling_notes": "Scripts in build/survey-8d0c-w95 (pair_run.py, w.sh, diff.py) read reference --actor-flags and Kuluu actors every few seconds. Event actors with loaded-by-event slots need no --index. Zone choice must be a served zone: check the zone loads before the event. pd.sh chat fails with 'input_mode dialog' once the Kuluu client shows an error dialog; that client then needs SIGTERM by PID.",
+  "scored_rows": ["Event actor flag opcode 0x7C ... Cacaroon zone 50 event 3036 (different, needs-fix)"],
+  "cleanup": "Reference pid 17883 ended by reference_stop.py (forced exit; char 27 may keep disconnecting flag, check accounts_sessions before reuse). Kuluu pid 18632 ended by SIGTERM after the error dialog blocked /shutdown. Leases released."
+}
