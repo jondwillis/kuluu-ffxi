@@ -3584,8 +3584,8 @@
    "bead": "kuluu-next-f6s0.67.43",
    "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference build/reference-november, Kuluu main 9827769e8 with e76540f71, baseline menu profile)",
    "identity": "november",
-   "reason": "Reference +0x128 reads 0x20001 at first sight and 0xa0020001 about 1 s later in every witness zone; Kuluu reports 0x20001 only. Which behaviour depends on these bits is unknown, so the reason class waits for a static read of their readers.",
-   "reason_class": "undecided"
+   "reason": "Reference +0x128 reads 0x20001 at first sight and 0xa0020001 about 1 s later in every witness zone; Kuluu reports 0x20001 only. Static read survey-8d0c-w118 (docs/actor-128-high-bits-static-survey-8d0c-w118-20261209.json): the per-actor model-ready step 0x1008c480 sets bit 31 after weapon routine re-evaluation and bit 29 after the status initial motion, once the model resources load; each model build clears both. Readers only defer motion changes and 0x077 attached-routine suspend until then; nothing draws or targets on the bits. Needs-fix: Kuluu applies the status initial motion on model ready and after rebuild, and reports its own model-ready state as these bits.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "npc",
