@@ -600,7 +600,7 @@
   {
    "confidence": "exists",
    "priority": 3,
-   "state": "scored 2026-12-08 (survey-8d0c): paired by survey-8d0c-w77 and survey-131d-w159 in Mog Garden 7592; all 3 scorecard_rows different/needs-fix kuluu-next-yxn4.78 (gil source is the last basic-message parameter). Other 0xB4 entries use the same formatter; zone 580 has no stock LSB script, so 7592 is the paired sample. No unpaired branch.",
+   "state": "scored 2026-12-08 (survey-8d0c): paired by survey-8d0c-w77 and survey-131d-w159 in Mog Garden 7592; all 3 scorecard_rows different/needs-fix kuluu-next-yxn4.78 (gil source is the last basic-message parameter). Other 0xB4 entries use the same formatter; zone 580 has no stock LSB script, so 7592 is the paired sample. Every branch is paired.",
    "scorecard_rows": [
     "chat: Zone dialog 7F B4 gil amount from the basic-message parameter (Mog Garden 7592 after basic 565)",
     "chat: Zone dialog 7F B4 gil amount 1 (Mog Garden 7592 after basic 565 with parameter 1)",
@@ -982,7 +982,7 @@
    "scenario": "Assist muted Kuluu sender: own /assistj and /assiste echo",
    "basis": "Residual of the Assist channel gap from the muted-sender gap (depth 2 there): survey-131d-w78 saw the reference muted sender echo its own lines but could not read the Kuluu echo, because the Kuluu send path (kuluu-next-1yjl.46) was open. It is closed now.",
    "existing_row": null,
-   "residual_of": "chat: Assist channel (/assistj, /assiste) delivery and Assist chat warnings",
+   "residual_of": "chat: Assist muted sender (char_flags.muted and [ASSIST]Muted): receivers see nothing and the sender gets no refusal line",
    "state": "scored 2026-12-08 (survey-131d-w392): muted Kuluu sender echoes Name(J)/Name(E) lines on itself; receiver sees nothing; matches the w78 reference control.",
    "reachability": "Reachable now on a local LSB lock server slot with the w78 staging; Kuluu sends Assist text since kuluu-next-1yjl.46 closed.",
    "scorecard_rows": [

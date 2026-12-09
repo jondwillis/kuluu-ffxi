@@ -122,7 +122,8 @@
     "npc: Event script 0x5C song change: old track fade-out, gap and new-track level (cs 22, cs 70, cs 17, cs 33, cs 104)",
     "npc: Lower Jeuno cs 104 end-of-event music restore at the current time of day (110, 127, 110)",
     "npc: Lower Jeuno cs 104 music at the other time of day (0x5D fade branch)"
-   ]
+   ],
+   "branch_review": "2026-12-09 survey-131d-n526: the cs 104 time-of-day branch was paired later in the state (survey-vw15-w54, all four hours); the 'not run' sentence is superseded history, not an open branch. Differences stay on zm81.30, 4srj, x9qz."
   },
   {
    "family": "audio",
@@ -360,7 +361,8 @@
    "needs": "kuluu-next-zm81.32",
    "scorecard_rows": [
     "audio: Orchestrion song list: Next page and Previous page open pages 2 to 4 (16 tracks per page, page 4 has 5 named tracks and 11 locked rows)"
-   ]
+   ],
+   "branch_review": "2026-12-09 survey-131d-n526: track selection on pages 2 to 4 is split to residual gap 'Orchestrion track selection and playback from pages 2 to 4 of the song list' (kuluu-next-h2ww, residual of the first-page gap because this chain is already at depth 2)."
   },
   {
    "family": "audio",
@@ -465,6 +467,23 @@
    "triage": {
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
+   },
+   "residual_of": "audio: Event sound-effect concurrency raise (event opcode 0xD9) lets up to 20 sound effects play at once"
+  },
+  {
+   "family": "audio",
+   "scenario": "Orchestrion track selection and playback from pages 2 to 4 of the song list",
+   "basis": "Square Enix Starlight Celebration documentation: https://www.playonline.com/pcd2/topics/ff11us/detail/14409/detail.html",
+   "reachability": "LSB scripts/globals/symphonic_curator.lua plus charutils.cpp:7749 isOrchestrionPlaced; moghouse.lua offers songs only for Spinet and Nanaa statues when no Orchestrion is placed; visitor playback is unverified",
+   "owner_bead": "kuluu-next-h2ww",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture Mog House Orchestrion placed and Orchestrion key items staged as in the pages 2 to 4 contents survey.",
+   "residual_of": "audio: Mog House Orchestrion: select music and play it for visiting players (first song-list page)",
+   "triage": {
+    "fixture_group": "mog-house-furnished",
+    "reachable_on_xi_trial": "partly: /server/scripts/globals/moghouse.lua selects songs when an Orchestrion/Spinet is installed; visitor playback unverified",
+    "provider": "reachable-with-staging"
    }
   }
  ]

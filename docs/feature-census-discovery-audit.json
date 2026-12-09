@@ -23,9 +23,9 @@
   "candidates": 1836,
   "by_disposition": {
    "alias": 345,
-   "excluded": 301,
-   "gap": 28,
-   "observed": 907,
+   "excluded": 303,
+   "gap": 7,
+   "observed": 926,
    "shared-mechanism": 255
   }
  },
@@ -17833,7 +17833,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "items: Contest fish item description shows size and weight '<80[Im]/60[Pz]>' and the '(Ranking:×)' mark",
+       "ref": "items: Contest fish item description shows size and weight '<80[Im]/60[Pz]>' and the '(Ranking:\u00d7)' mark",
        "status": "missing"
       },
       {
@@ -27899,7 +27899,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.lockstyle, command.lockstyleset, command.displayhead, command.sitchair, command.jobemote, command.emote — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.lockstyle, command.lockstyleset, command.displayhead, command.sitchair, command.jobemote, command.emote \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.lockstyle",
       "command.lockstyleset",
@@ -27950,7 +27950,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.pet, command.bstpet, command.returnfaith, command.returntrust, command.hidefaith, command.hidetrust, command.ignorepet — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.pet, command.bstpet, command.returnfaith, command.returntrust, command.hidefaith, command.hidetrust, command.ignorepet \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.pet",
       "command.bstpet",
@@ -27992,7 +27992,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.layout, command.layoutctrl, command.remodel, command.garden, command.furcc — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.layout, command.layoutctrl, command.remodel, command.garden, command.furcc \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.layout",
       "command.layoutctrl",
@@ -28062,7 +28062,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.befriend, command.friendlist, command.blacklist, command.mutelist, command.seacom, command.seacomup, command.nominate, command.vote, command.volunteer, command.mentor, command.blockaid — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.befriend, command.friendlist, command.blacklist, command.mutelist, command.seacom, command.seacomup, command.nominate, command.vote, command.volunteer, command.mentor, command.blockaid \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.befriend",
       "command.friendlist",
@@ -28108,7 +28108,7 @@
        "status": "missing"
       }
      ],
-     "evidence": "Binary command groups command.makelinkshell, command.breaklinkshell, command.makelinkshell2, command.linkshellmes, command.linkshell2mes — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.makelinkshell, command.breaklinkshell, command.makelinkshell2, command.linkshellmes, command.linkshell2mes \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.makelinkshell",
       "command.breaklinkshell",
@@ -28148,7 +28148,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.dig, command.quarry, command.scout, command.sprint, command.bell — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.dig, command.quarry, command.scout, command.sprint, command.bell \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.dig",
       "command.quarry",
@@ -29807,7 +29807,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "npc: Ambleon’s Gold World Pass price quote and purchase confirmation",
+       "ref": "npc: Ambleon\u2019s Gold World Pass price quote and purchase confirmation",
        "status": "missing"
       },
       {
@@ -29832,7 +29832,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "npc: Ambleon’s Gold World Pass benefits require the inviter and invitee in a two-person party",
+       "ref": "npc: Ambleon\u2019s Gold World Pass benefits require the inviter and invitee in a two-person party",
        "status": "matched"
       },
       {
@@ -29926,7 +29926,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "hud: Region Info: eligible Southern San d’Oria Conquest control",
+       "ref": "hud: Region Info: eligible Southern San d\u2019Oria Conquest control",
        "status": "matched"
       },
       {
@@ -31755,7 +31755,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana’Bout: active objectives, Plaudits, objective detail and removal prompt",
+       "ref": "quests-roe: Vana\u2019Bout: active objectives, Plaudits, objective detail and removal prompt",
        "owner_bead": "kuluu-next-f6s0.21.4"
       },
       {
@@ -32316,7 +32316,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "npc: Ambleon’s Gold World Pass price quote and purchase confirmation",
+       "ref": "npc: Ambleon\u2019s Gold World Pass price quote and purchase confirmation",
        "status": "missing"
       },
       {
@@ -33029,7 +33029,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "hud: Region Info: eligible Southern San d’Oria Conquest control",
+       "ref": "hud: Region Info: eligible Southern San d\u2019Oria Conquest control",
        "status": "matched"
       }
      ],
@@ -35000,7 +35000,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana’Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
+       "ref": "quests-roe: Vana\u2019Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
        "owner_bead": "kuluu-next-f6s0.21.4"
       }
      ],
@@ -35025,7 +35025,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana’Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
+       "ref": "quests-roe: Vana\u2019Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
        "owner_bead": "kuluu-next-f6s0.21.4"
       },
       {
@@ -35846,8 +35846,18 @@
      "label": "event opcode 0x2F",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor opcode 0x2F sets +0x120 bit 0x80000 from the sub byte on the named actor: zone 53 event 325, block index 64",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor opcode 0x2F set keeps +0x120 bit 0x80000 after event end: zone 102 event 209, indexes 672 and 673",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
@@ -35855,7 +35865,7 @@
        "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
-     "evidence": "Sets or clears one render flag bit on actor @2 from byte @1."
+     "evidence": "Sets or clears one render flag bit on actor @2 from byte @1. Promoted from gap 2026-12-09 (survey-131d-n525): the linked gap and its residuals are scored; the linked rows are the paired scenarios."
     },
     {
      "id": "event-op.30",
@@ -35924,9 +35934,15 @@
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
        "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "npc: Event actor opcodes 0x33 and 0x94 set +0x120 bit 0x200000 and +0x12C bit 0x20000 as in the reference",
+       "owner_bead": "kuluu-next-f6s0.67",
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-09 (survey-131d-n525)"
       }
      ],
-     "evidence": "Sets or clears one render flag bit on the event's own actor from byte @1."
+     "evidence": "Sets or clears one render flag bit on the event's own actor from byte @1. Re-read 2026-12-09 (survey-131d-n525): no scorecard row names this opcode; residual gap filed."
     },
     {
      "id": "event-op.34",
@@ -36701,8 +36717,13 @@
      "label": "event opcode 0x61",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor opcode 0x61 sets +0x128 bit 0x1 from the sub byte on event actors: zone 26 event 544",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
@@ -36710,7 +36731,7 @@
        "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
-     "evidence": "Sets or clears one render flag bit on the own actor from byte @1."
+     "evidence": "Sets or clears one render flag bit on the own actor from byte @1. Promoted from gap 2026-12-09 (survey-131d-n525): the linked gap and its residuals are scored; the linked rows are the paired scenarios."
     },
     {
      "id": "event-op.62",
@@ -37035,16 +37056,10 @@
      "label": "event opcode 0x74",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
-     "links": [
-      {
-       "kind": "census_gap",
-       "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
-       "owner_bead": "kuluu-next-f6s0.67",
-       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
-      }
-     ],
-     "evidence": "Sets or clears one render flag bit on the own actor from byte @1."
+     "disposition": "excluded",
+     "links": [],
+     "evidence": "Sets or clears one render flag bit on the own actor from byte @1. Excluded 2026-12-09 (survey-131d-n525): No decoded event in game 30261102_0 uses opcode 0x74 (w245 control-flow walk, w280 extension scan, runsheet 2026-12-06): it needs asset edits to reach, and no synthetic-provider route selects it.",
+     "reason": "No decoded event in game 30261102_0 uses opcode 0x74 (w245 control-flow walk, w280 extension scan, runsheet 2026-12-06): it needs asset edits to reach, and no synthetic-provider route selects it."
     },
     {
      "id": "event-op.75",
@@ -37139,8 +37154,13 @@
      "label": "event opcode 0x7B",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor opcode 0x7B clears +0x12C bits 0x300 and sets the speech frame 0xFFFF on the named actor: zone 241 event 524, index 118",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
@@ -37148,15 +37168,20 @@
        "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
-     "evidence": "Stops the talking (speech frame) animation on actor @1 when its model is loaded."
+     "evidence": "Stops the talking (speech frame) animation on actor @1 when its model is loaded. Promoted from gap 2026-12-09 (survey-131d-n525): the linked gap and its residuals are scored; the linked rows are the paired scenarios."
     },
     {
      "id": "event-op.7c",
      "label": "event opcode 0x7C",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor flag opcode 0x7C sub 0 sets and sub 1 restores the +0x128 bit 0x20000 on the target NPC: Cacaroon, zone 50 event 3036",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
@@ -37164,7 +37189,7 @@
        "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
-     "evidence": "Sets or clears one render flag bit on actor @2 from byte @1 when loaded."
+     "evidence": "Sets or clears one render flag bit on actor @2 from byte @1 when loaded. Promoted from gap 2026-12-09 (survey-131d-n525): the linked gap and its residuals are scored; the linked rows are the paired scenarios."
     },
     {
      "id": "event-op.7d",
@@ -37235,8 +37260,13 @@
      "label": "event opcode 0x81",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor opcode 0x81 sets the blink byte +0x8B4 of the NPC model object: zone 50 event 3036, Cacaroon index 236",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
@@ -37244,7 +37274,7 @@
        "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
-     "evidence": "Sets the blink control byte on actor @2's model from byte @1."
+     "evidence": "Sets the blink control byte on actor @2's model from byte @1. Promoted from gap 2026-12-09 (survey-131d-n525): the linked gap and its residuals are scored; the linked rows are the paired scenarios."
     },
     {
      "id": "event-op.82",
@@ -37300,8 +37330,13 @@
      "label": "event opcode 0x84",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor opcode 0x84 sets +0x12C bit 0x1 for one frame update: zone 233 event 0, Claidie index 6",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
@@ -37309,7 +37344,7 @@
        "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
-     "evidence": "Sets bit 0 of the own actor's Flags3."
+     "evidence": "Sets bit 0 of the own actor's Flags3. Promoted from gap 2026-12-09 (survey-131d-n525): the linked gap and its residuals are scored; the linked rows are the paired scenarios."
     },
     {
      "id": "event-op.85",
@@ -37352,8 +37387,13 @@
      "label": "event opcode 0x86",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor opcode 0x86 sets +0x12C bit 0x8 from the sub byte on the named actor: zone 230 event 510, Glenne index 32",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
@@ -37361,7 +37401,7 @@
        "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
-     "evidence": "Sets or clears one render flag bit on actor @2 from byte @1."
+     "evidence": "Sets or clears one render flag bit on actor @2 from byte @1. Promoted from gap 2026-12-09 (survey-131d-n525): the linked gap and its residuals are scored; the linked rows are the paired scenarios."
     },
     {
      "id": "event-op.87",
@@ -37412,12 +37452,12 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       },
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
+       "ref": "map: Rumoie\u2019s landmark tour keeps the event marker list read-only while confirming dialogue",
        "status": "different"
       },
       {
@@ -37457,7 +37497,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -37472,12 +37512,12 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       },
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
+       "ref": "map: Rumoie\u2019s landmark tour keeps the event marker list read-only while confirming dialogue",
        "status": "different"
       },
       {
@@ -37537,7 +37577,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -37598,24 +37638,23 @@
      "label": "event opcode 0x91",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
-     "links": [
-      {
-       "kind": "census_gap",
-       "ref": "npc: Event actor motion and orientation setters (event opcodes 0x91, 0xD3, 0xD8 and 0xAE subs 1 to 10) take effect on the actor",
-       "owner_bead": "kuluu-next-f6s0.67",
-       "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
-      }
-     ],
-     "evidence": "Sets the own actor's movement speed base from value @1 times a scale."
+     "disposition": "excluded",
+     "links": [],
+     "evidence": "Sets the own actor's movement speed base from value @1 times a scale. Excluded 2026-12-09 (survey-131d-n525): No shipped event uses opcode 0x91 (gap 'Event actor setters opcode 0x91 and opcode 0xAE sub 2', excluded 2026-12-07 by user decision, w245 scan and w280 extension).",
+     "reason": "No shipped event uses opcode 0x91 (gap 'Event actor setters opcode 0x91 and opcode 0xAE sub 2', excluded 2026-12-07 by user decision, w245 scan and w280 extension)."
     },
     {
      "id": "event-op.92",
      "label": "event opcode 0x92",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor floor snap hold and +0x12C 0x10000 event-end clear: zone 87 event 164, actor 465",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
@@ -37623,7 +37662,7 @@
        "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
-     "evidence": "Sets or clears one render flag bit on actor @2 from byte @1."
+     "evidence": "Sets or clears one render flag bit on actor @2 from byte @1. Promoted from gap 2026-12-09 (survey-131d-n525): the linked gap and its residuals are scored; the linked rows are the paired scenarios."
     },
     {
      "id": "event-op.93",
@@ -37658,17 +37697,28 @@
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
        "owner_bead": "kuluu-next-f6s0.67",
        "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "npc: Event actor opcodes 0x33 and 0x94 set +0x120 bit 0x200000 and +0x12C bit 0x20000 as in the reference",
+       "owner_bead": "kuluu-next-f6s0.67",
+       "filed": "kuluu-next-f6s0.67 filing 2026-12-09 (survey-131d-n525)"
       }
      ],
-     "evidence": "Sets or clears one render flag bit on actor @2 from byte @1."
+     "evidence": "Sets or clears one render flag bit on actor @2 from byte @1. Re-read 2026-12-09 (survey-131d-n525): no scorecard row names this opcode; residual gap filed."
     },
     {
      "id": "event-op.95",
      "label": "event opcode 0x95",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor opcode 0x95/0x96 sets then clears +0x12C bit 0x80000 and reloads the model: zone 252 event 189, Ryoma index 58",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
@@ -37676,15 +37726,20 @@
        "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
-     "evidence": "Puts the own actor in event-model mode with variant @1 and forces a model reload."
+     "evidence": "Puts the own actor in event-model mode with variant @1 and forces a model reload. Promoted from gap 2026-12-09 (survey-131d-n525): the linked gap and its residuals are scored; the linked rows are the paired scenarios."
     },
     {
      "id": "event-op.96",
      "label": "event opcode 0x96",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor opcode 0x95/0x96 sets then clears +0x12C bit 0x80000 and reloads the model: zone 252 event 189, Ryoma index 58",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
@@ -37692,15 +37747,20 @@
        "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
-     "evidence": "Leaves event-model mode and forces a model reload."
+     "evidence": "Leaves event-model mode and forces a model reload. Promoted from gap 2026-12-09 (survey-131d-n525): the linked gap and its residuals are scored; the linked rows are the paired scenarios."
     },
     {
      "id": "event-op.97",
      "label": "event opcode 0x97",
      "category": "clock-and-weather",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Event wind pair (opcode 0x97): rest pair, override during the event, saved pair and restore at event end (zone 231 event 9, zone 230 rest)",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "world-render: Event wind override (event opcode 0x97) and event weather change (0xAE sub 0) apply during the event and restore after it",
@@ -37708,7 +37768,7 @@
        "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
-     "evidence": "Saves the zone wind values for event-end restore, then sets them from @1 and @3."
+     "evidence": "Saves the zone wind values for event-end restore, then sets them from @1 and @3. Promoted from gap 2026-12-09 (survey-131d-n525): the linked gap and its residuals are scored; the linked rows are the paired scenarios."
     },
     {
      "id": "event-op.98",
@@ -37934,8 +37994,13 @@
      "label": "event opcode 0xA4",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor opcode 0xA4 sets +0x12C bit 0x4000000 from the sub byte on event actors: zone 238 event 886, Leepe-Hoppe index 48 (zone 87 event 19 slots 453 and 576 never listed)",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
@@ -37943,15 +38008,20 @@
        "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
-     "evidence": "Sets or clears one render flag bit on the own actor from byte @1."
+     "evidence": "Sets or clears one render flag bit on the own actor from byte @1. Promoted from gap 2026-12-09 (survey-131d-n525): the linked gap and its residuals are scored; the linked rows are the paired scenarios."
     },
     {
      "id": "event-op.a5",
      "label": "event opcode 0xA5",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor opcode 0xA5 sets +0x12C bit 0x800 from the sub byte on event actors: zone 245 event 10050, Klafaan index 187",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
@@ -37959,7 +38029,7 @@
        "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
-     "evidence": "Sets or clears one render flag bit on the own actor from byte @1."
+     "evidence": "Sets or clears one render flag bit on the own actor from byte @1. Promoted from gap 2026-12-09 (survey-131d-n525): the linked gap and its residuals are scored; the linked rows are the paired scenarios."
     },
     {
      "id": "event-op.a6",
@@ -37970,7 +38040,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -38036,15 +38106,20 @@
      "label": "event opcode 0xAA",
      "category": "clock-and-weather",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Chocobo raising: event 823 scene clock hold readback",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "activities: Chocobo raising: report scene clock hour (event 823)",
        "owner_bead": "kuluu-next-f6s0.27.7.9"
       }
      ],
-     "evidence": "Splits a timestamp into Vana'diel date parts; the scene-clock gap owns the check."
+     "evidence": "Splits a timestamp into Vana'diel date parts; the scene-clock gap owns the check. Promoted from gap 2026-12-09 (survey-131d-n525): the linked gap and its residuals are scored; the linked rows are the paired scenarios."
     },
     {
      "id": "event-op.ab",
@@ -38142,8 +38217,33 @@
      "label": "event opcode 0xAE",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor name colour set (event opcode 0xAE sub 1): Metalworks event 930",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor motion tag set (event opcode 0xAE subs 3 and 4): Arrapago Reef event 13",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor link set and cleared (event opcode 0xAE subs 5 and 6): Celennia Memorial Library event 7",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor word +0x20C set and cleared (event opcode 0xAE subs 7 and 8): Empyreal Paradox event 100",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "world-render: Event weather change (opcode 0xAE sub 0) applies during the event and restores on 0x78: Shrouded Maw event 2",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "npc: Event actor motion and orientation setters (event opcodes 0x91, 0xD3, 0xD8 and 0xAE subs 1 to 10) take effect on the actor",
@@ -38157,7 +38257,7 @@
        "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
-     "evidence": "Sub 0 changes zone weather (6); 1/2 set or reset name colour (8); 3/4 set +0x168 from a table (8); 5/6 link/unlink models (10/6); 7/8 set or clear +0x20c (10/6); sub>8 stalls."
+     "evidence": "Sub 0 changes zone weather (6); 1/2 set or reset name colour (8); 3/4 set +0x168 from a table (8); 5/6 link/unlink models (10/6); 7/8 set or clear +0x20c (10/6); sub>8 stalls. Promoted from gap 2026-12-09 (survey-131d-n525): the linked gap and its residuals are scored; the linked rows are the paired scenarios."
     },
     {
      "id": "event-op.af",
@@ -38306,7 +38406,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -38458,8 +38558,13 @@
      "label": "event opcode 0xC0",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor opcode 0xC0 sets +0x12C bit 0x1000 from operand bit 0 on event actors: zone 165 event 32000, index 281",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
@@ -38467,7 +38572,7 @@
        "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
-     "evidence": "Sets or clears one render flag bit on the own actor from value @1 bit 0."
+     "evidence": "Sets or clears one render flag bit on the own actor from value @1 bit 0. Promoted from gap 2026-12-09 (survey-131d-n525): the linked gap and its residuals are scored; the linked rows are the paired scenarios."
     },
     {
      "id": "event-op.c1",
@@ -38602,7 +38707,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -38757,8 +38862,13 @@
      "label": "event opcode 0xD3",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor motion setters (event opcode 0xD3): Ru'Lude Gardens event 10098 after a clean login",
+       "status": "different"
+      },
       {
        "kind": "census_gap",
        "ref": "npc: Event actor motion and orientation setters (event opcodes 0x91, 0xD3, 0xD8 and 0xAE subs 1 to 10) take effect on the actor",
@@ -38766,7 +38876,7 @@
        "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
-     "evidence": "Sub 0 clears actor @2's motion queue; other subs stall."
+     "evidence": "Sub 0 clears actor @2's motion queue; other subs stall. Promoted from gap 2026-12-09 (survey-131d-n525): the linked gap and its residuals are scored; the linked rows are the paired scenarios."
     },
     {
      "id": "event-op.d4",
@@ -38777,7 +38887,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -38848,8 +38958,13 @@
      "label": "event opcode 0xD8",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event actor rotation by axis (event opcode 0xD8): Upper Jeuno event 10235",
+       "status": "different"
+      },
       {
        "kind": "census_gap",
        "ref": "npc: Event actor motion and orientation setters (event opcodes 0x91, 0xD3, 0xD8 and 0xAE subs 1 to 10) take effect on the actor",
@@ -38857,7 +38972,7 @@
        "filed": "kuluu-next-f6s0.67 filing 2026-12-04"
       }
      ],
-     "evidence": "Sub 0 copies the actor rotation (6); 1-3 set one axis (8); 4 sets all three (12); an invalid actor or sub>4 advances 6."
+     "evidence": "Sub 0 copies the actor rotation (6); 1-3 set one axis (8); 4 sets all three (12); an invalid actor or sub>4 advances 6. Promoted from gap 2026-12-09 (survey-131d-n525): the linked gap and its residuals are scored; the linked rows are the paired scenarios."
     },
     {
      "id": "event-op.d9",
@@ -38906,9 +39021,9 @@
     }
    ],
    "counts_by_disposition": {
-    "excluded": 3,
-    "gap": 23,
-    "observed": 24,
+    "excluded": 5,
+    "gap": 3,
+    "observed": 42,
     "shared-mechanism": 166
    },
    "candidate_count": 216
@@ -42215,8 +42330,13 @@
     {
      "id": "pair.later.config-menu-open-during-combat",
      "label": "Config menu open during combat",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "config: Interaction pair: Config menu opened and a setting changed while engaged (menu key over the engaged list, Equipment swap, Config > Gameplay Auto-target, Esc back)",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "config: Interaction pair: Config menu opened and a setting changed while engaged in combat (menu stack, combat state and effect scope)",
@@ -42225,7 +42345,7 @@
       }
      ],
      "category": "later pair",
-     "evidence": "Config rows cover effects gating during battle with the menu closed.",
+     "evidence": "Config rows cover effects gating during battle with the menu closed. Promoted from gap 2026-12-09 (survey-131d-n525): the linked gap and its residuals are scored; the linked rows are the paired scenarios.",
      "owner_bead": "kuluu-next-f6s0.72.16"
     },
     {
@@ -42365,8 +42485,7 @@
    "counts_by_disposition": {
     "alias": 2,
     "excluded": 1,
-    "gap": 1,
-    "observed": 22
+    "observed": 23
    },
    "candidate_count": 26
   }

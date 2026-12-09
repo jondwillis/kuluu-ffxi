@@ -254,7 +254,7 @@
    "owner_bead": "kuluu-next-f6s0.28.17",
    "priority": 4,
    "confidence": "exists",
-   "state": "scored 2026-12-03 survey-4ce9-w38 (docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 536): synS 11, first-visit lines and rows 0/1/8 replies match; list layout and help pane stay on the existing rows | open: residual of 2026-12-03 survey-5ef9-w1 lock-copy hold (not run)",
+   "state": "scored 2026-12-03 survey-4ce9-w38 (docs/lock-bundle-mixed2-paired-observations-20261203-w38.json member 536): synS 11, first-visit lines and rows 0/1/8 replies match; list layout and help pane stay on the existing rows | Earlier: open: residual of 2026-12-03 survey-5ef9-w1 lock-copy hold (not run)",
    "residual_of": "Erudite Moogle: exchange Elite Adventurer points for rewards",
    "reachability": "synthetic-provider: fixture erudite-moogle-talk-3637-3638 on actor 17719720 (lock bundle kuluu-next-9mxi)",
    "triage": {
@@ -368,7 +368,8 @@
     "vendor: Mog Cowboy event 72 trade: prize rows 3 (red sash) and 7 (buffalo cap), options 1001 and 1201, refusal with 0 brands and exchange lines (synthetic provider, leg L)",
     "vendor: Mog Cowboy event 72 trade: refusal with too few brands (synCost 2, 1 card), option 701 (synthetic provider, leg L)",
     "vendor: Mog Cowboy (event 72, p0=12): brand count line 'You've got yerself 12 bovine brands, pardner.' (synthetic provider)"
-   ]
+   ],
+   "residual_of": "vendor: Mog Cowboy: exchange bovine brands for rewards"
   },
   {
    "family": "vendor",
@@ -390,7 +391,8 @@
     "vendor: Mog Cowboy event 72 trade: prize row 8 (vaquero hat), option 1301 and exchange lines (synthetic provider, leg L2)",
     "vendor: Mog Cowboy event 72 trade: prize row 9 (FES gobbiedial key), confirm 'Trade 10 brands for an FES gobbiedial key?', option 1401 and exchange lines (synthetic provider, leg L2)",
     "vendor: Mog Cowboy event 72 trade: Not now cancel returns option 0 with no exchange (synthetic provider, leg L2)"
-   ]
+   ],
+   "residual_of": "vendor: Mog Cowboy: prize rows 3 and 7, refusal with too few brand cards and the 12-brand count line"
   },
   {
    "family": "vendor",
@@ -461,7 +463,8 @@
    "triage": {
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
-   }
+   },
+   "branch_review": "2026-12-09 survey-131d-n526: misread: 'stay open' describes the windows in both clients, not an unpaired branch."
   }
  ]
 }

@@ -93,7 +93,8 @@
    "scorecard_rows": [
     "movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): slide path around the convex rim",
     "movement: Hold W into the Southern San d'Oria fountain basin (zone 230, from 109.2, 86.0, heading 0): published heading follows the slide tangent"
-   ]
+   ],
+   "branch_review": "2026-12-09 survey-131d-n526: the residual gaps (rendered facing, 90-degree tangent, seam kick) exist as 'Convex wall contact: request yaw and slide at the zone 232 stepped rims' and its children under 0cy.13; linking them would pass depth 2."
   },
   {
    "family": "movement",

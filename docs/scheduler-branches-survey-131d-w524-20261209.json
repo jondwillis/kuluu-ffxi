@@ -1,0 +1,8730 @@
+{
+ "bead": "kuluu-next-f6s0.66.8",
+ "actor": "survey-131d-w524",
+ "date": "2026-12-09",
+ "label": "synthetic provider (not LSB-produced behaviour); s2c 0x038 and 0x03A injected with !inject on each client",
+ "identity": "ref pin 4cb22de1 on the instrumented root /Volumes/Kuluu/src/xi-ref-audio (FFXI_SOUND_LOG=1, --silent-audio, baseline profile), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-09 11:00 (main f3a0d979b plus later commits), run-client.py --sound --graphics-profile saved, private HOME audio.json master 0.0, --menu-profile baseline; local server slot 0 (synthetic provider), MacBookPro.lan; chars Surveythrr id 13 index 1025 (reference) and Surveythrn id 14 index 1024 (Kuluu), Valkurm Dunes 103, La Theine Plateau 102 (mobs Akbaba 17195021, Rock Eater 17195052, Goblin Thug 17195059, Gale Bats 17195062 via !spawnmob), Bastok Mines 234 (NPCs Proud Beard 17735795 Galka, Phara 17735787 model 94, Explorer Moogle 17735856 model 981, Treasure Coffer 17735873 model 962). The reference process exited once without a crash report between Goblin Thug type 4 runs (not reproduced in 2 repeats; a prior unreproduced exit is in the w410 record).",
+ "method": "scripts/synthetic_provider.py local 0 render magic-sched-0x03a-cast or sched-0x038-routine with --set (0x038 key as u32 little endian of the four characters; keys are the 119 kind-7 names of system DAT 0 (ROM/0/0.DAT, read with a throwaway chunk scanner) not already tried in w397/w410); reference injected through pair_drive chat, Kuluu through its agent socket chat (one connection). One run per case: scripts/motion_trace.py clips on ids 13/14 (or 14 and the NPC or mob id), particle census polled during the injection (reference scripts/reference_particle_census.py --routines about every 1 s, Kuluu agent particle_census every 0.2 s), sound log slices (reference [sound] play lines named through the open lines, Kuluu 'sfx requested'). Ids are scored. Counts of 1 to 3 are poll-bound and not scored. Ambient sounds of the reference in La Theine (se115006 and unnamed buffers) have no Kuluu counterpart in the log and are not scheduler output. Scratch build/survey-131d-w524 (run2.py, out/<tag>-res.json hold every run).",
+ "results": {
+  "keys_matched": {
+   "keys": [
+    "nm10",
+    "nm00",
+    "stnm",
+    "nerm",
+    "spte",
+    "hit9",
+    "hit8",
+    "hit7",
+    "hit6",
+    "hit4",
+    "hit3",
+    "hi14",
+    "eis1",
+    "hit2",
+    "hi12",
+    "hi13",
+    "spbk",
+    "ner1",
+    "stbk",
+    "eis2",
+    "eis4",
+    "hi15",
+    "hi17",
+    "hi18",
+    "hi19",
+    "hi20",
+    "hi21",
+    "hi22",
+    "hi23",
+    "hi24",
+    "hi25",
+    "hi27",
+    "hi28",
+    "hi29",
+    "ner3",
+    "spnj",
+    "stnj",
+    "sei5",
+    "spsm",
+    "ner4",
+    "stsm",
+    "eis6",
+    "spso",
+    "ner5",
+    "stso",
+    "ner2",
+    "hi30",
+    "hi26",
+    "sb00",
+    "sb01",
+    "sb04",
+    "neao",
+    "stbl",
+    "spbl",
+    "shao",
+    "sb02",
+    "sb03",
+    "dmmg",
+    "igi0",
+    "hi31",
+    "sb05",
+    "tgt0",
+    "cst0",
+    "sb06",
+    "sb07",
+    "sb08",
+    "sb09",
+    "stge",
+    "negc",
+    "eigc",
+    "stgc",
+    "spgc",
+    "eigh",
+    "negh",
+    "spgh",
+    "stgh",
+    "spge",
+    "stfa",
+    "spfa",
+    "nefa",
+    "eifa",
+    "hov1",
+    "crtl",
+    "atpr",
+    "klbt",
+    "bntg",
+    "splg",
+    "stte",
+    "stlg",
+    "hwpc",
+    "hwat",
+    "waso",
+    "wash",
+    "aloc",
+    "mloc",
+    "kesu",
+    "chai",
+    "atkx",
+    "mdam",
+    "wa_p",
+    "wapr",
+    "deru",
+    "mprc",
+    "hwmg",
+    "hwso",
+    "sefl",
+    "sehp",
+    "proc",
+    "waot",
+    "chih"
+   ],
+   "count": 110,
+   "result": "No clip difference, same sound ids (random se5010xx voices one class), same census ids except the reference one-particle companion generators (below). 62 of these keys start nothing in either client. Matched."
+  },
+  "companion_generators": "In about 45 of the matched keys (hit2-hit9, hi14-hi25, hi29, eis1/2/4/6, ner1-4, sei5, sb00-sb09, nm00, nerm, negc, negh, nefa, eifa; also gs26, gs30, kam1, se50, and ge4s/ge3s on every 0x03A type 0) the reference census holds one extra generator with one live particle at local origin (g09s, ge1s, gn1s, numeric ids 5053 5055 5057-5062 and the like, directory = the key). Each case has exactly one sound and its id equals the generator (hit9: se5002 ... negc: se5055 with generator 5055; 0x03A fileNum 999 ids 0032, 2006, 7072 with se20032, se42006, se17072). Kuluu plays the same sounds and registers no generator. These are sound-carrying generators with no visible output: scored matched, Bead f6s0.66.16 closed as not a difference.",
+  "dam0_daml_ldad_dada": "Reference: target clip dbi6 slot 5 (dfi6 on NPC, goblin) at 0.0 s, sounds se6002 (+se6029, se6063, se6035, or a random se5010xx voice) and, for dam0 and dada, generators g010-g013 (g020-g023 on the Goblin Thug mob caster). Kuluu: nothing (2 of 2 repeats each, PC, Galka, Phara, Explorer Moogle, Treasure Coffer, Goblin Thug casters). Different, needs-fix: kuluu-next-f6s0.66.17.",
+  "hi16_dcnt_damh": "Reference clip dbi6 slot 5; Kuluu dfm1 slot 1 (3 of 3 keys, repeated). Sounds equal. Same clip and slot difference appears for 0x03A type 0 fileNum 21, 30, 40, 150 and 999 (the effect hit reaction on the target; ref at +2.7 to +3.6 s, Kuluu at +1.5 to +2.4 s). Different, needs-fix: kuluu-next-f6s0.66.18.",
+  "sdep_spop": "Reference census adds ds00 (24 to 32 particles); Kuluu none (3 of 3 runs). Same generator as 0x03A fileNum 99 (2 of 2) and fileNum 500 (w397). Different, needs-fix: comment on kuluu-next-f6s0.66.11.",
+  "fileNum_type0": "fileNum 13 to 19, 300, 600, 2000 (PC caster 13, target 14): same clips (mw10-12 then mw20-22, pp00 for 600, none for 2000) and same sound ids (se5017 plus the effect ids se14080, se3097-se3102, se3060+se18254, se32063, se12039, se32073); 600 sil0/sil1 did not reproduce. Matched (effect sound start delay is the open row f6s0.66.12). fileNum 150 uses mb10-mb22 and 999 ma10-ma22 clips in both. fileNum 21, 30, 40, 150, 999: target clip row above. fileNum 99 and 21: generators ds00, g010 (ds00 reproduced; g010 poll count 1).",
+  "mob_casters": "Real mobs in La Theine Plateau. Akbaba (bird) and Gale Bats (flier): 0x03A types 0, 1, 4 and 0x038 sswh, gur1 play nothing in both. Rock Eater: types 0, 1, 4 play ma10/ma20 and po00/po10 equally and se5017 + se3037 x2; the mob's own sp00/sp10 and se17024/17025 occur in both without any injection (control zzzz). Goblin Thug: type 0 ma10/ma20, type 1 ma10/ma20 + se11009, type 4 po00/po10 + se16094 + se101001 x2 equal; 0x038 sswh, gur1, hit1 nothing in both. Matched except: Goblin Thug type 0 voice (reference plays only se3037 x2, Kuluu adds se5017: comment on f6s0.66.14) and 0x038 dam0 (row above).",
+  "npc_families": "Bastok Mines. Phara (model 94), Explorer Moogle (981), Treasure Coffer (962): 0x03A type 0 (se3037 x2), type 1 (se11009), type 4 (po00/po10, se16094, se101001 x2), 0x038 sswh and gur1 equal (no clips; type 0 and 1 give no cast clips for these models in either client). Matched. Galka Proud Beard (race 8): type 4 equal; types 0, 1 and sswh: Kuluu also plays the third layer slot 2 (comment on f6s0.66.9); gur1: Kuluu adds clip gdi6 (slot 6) and se534009 (comment on f6s0.66.14)."
+ },
+ "runs": {
+  "fn2_t0_600": {
+   "inject": "!inject synthetic/w524-fn2_t0_600.bin",
+   "clips_ref": [
+    [
+     13,
+     0,
+     "pp00",
+     0.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     0,
+     "pp00",
+     0.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.7,
+     "se32073"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.2,
+     "se32073"
+    ]
+   ],
+   "census_ref": {
+    "po01": 1,
+    "nam0": 4,
+    "nam1": 1,
+    "sil1": 3,
+    "po00": 1,
+    "mjn0": 1,
+    "mjn1": 1,
+    "sil0": 2,
+    "po02": 1,
+    "sil2": 3,
+    "juj0": 19,
+    "juj1": 15,
+    "juj4": 3,
+    "pou3": 1,
+    "rng0": 1,
+    "juj3": 1,
+    "juj2": 5
+   },
+   "census_kul": {
+    "po01": 1,
+    "nam0": 4,
+    "nam1": 1,
+    "mjn0": 1,
+    "mjn1": 1,
+    "sil0": 2,
+    "po00": 1,
+    "sil1": 4,
+    "po02": 1,
+    "juj0": 20,
+    "sil2": 3,
+    "juj1": 11,
+    "juj3": 1,
+    "juj4": 3,
+    "rng0": 1,
+    "pou3": 1,
+    "juj2": 5
+   }
+  },
+  "fn2_t0_99": {
+   "inject": "!inject synthetic/w524-fn2_t0_99.bin",
+   "clips_ref": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.4,
+     "se5017"
+    ],
+    [
+     1.6,
+     "se12042"
+    ],
+    [
+     2.7,
+     "se12043"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5017"
+    ],
+    [
+     0.1,
+     "se12042"
+    ],
+    [
+     1.2,
+     "se12043"
+    ]
+   ],
+   "census_ref": {
+    "ge40": 4,
+    "ge42": 15,
+    "ge4s": 1,
+    "ge43": 11,
+    "ge41": 11,
+    "sh00": 8,
+    "fg00": 8,
+    "nr02": 1,
+    "nr00": 1,
+    "nr01": 1,
+    "ri00": 1,
+    "ri04": 1,
+    "rg00": 1,
+    "pk00": 1,
+    "ni00": 1,
+    "fs00": 1,
+    "fs01": 1,
+    "fr00": 1,
+    "ri20": 1,
+    "ds00": 1,
+    "sr00": 1,
+    "ni20": 1,
+    "rn00": 1,
+    "sr01": 1,
+    "go02": 1,
+    "kr00": 3
+   },
+   "census_kul": {
+    "ge42": 15,
+    "ge40": 5,
+    "sh00": 8,
+    "fg00": 8,
+    "ge43": 12,
+    "nr01": 1,
+    "nr02": 1,
+    "nr00": 1,
+    "ge41": 11,
+    "ri00": 1,
+    "ri04": 1,
+    "pk00": 1,
+    "ni00": 1,
+    "rg00": 1,
+    "fr00": 1,
+    "fs00": 1,
+    "fs01": 1,
+    "ri20": 1,
+    "go02": 1,
+    "rn00": 1,
+    "sr01": 1,
+    "sr00": 1,
+    "ni20": 1,
+    "kr00": 4
+   }
+  },
+  "fn_t0_13": {
+   "inject": "!inject synthetic/w524-fn_t0_13.bin",
+   "clips_ref": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     1.0,
+     "se5017"
+    ],
+    [
+     2.2,
+     "se14080"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5017"
+    ],
+    [
+     0.1,
+     "se14080"
+    ]
+   ],
+   "census_ref": {
+    "ge40": 5,
+    "ge42": 15,
+    "ge4s": 1,
+    "ge43": 12,
+    "ge41": 11,
+    "gl00": 12,
+    "ob00": 6,
+    "gp00": 1,
+    "gr00": 1,
+    "kr00": 13,
+    "nl01": 3,
+    "nl00": 3,
+    "pk00": 3
+   },
+   "census_kul": {
+    "ge42": 15,
+    "ge40": 4,
+    "gl00": 13,
+    "ge43": 12,
+    "ob00": 6,
+    "gr00": 1,
+    "gp00": 1,
+    "ge41": 11,
+    "kr00": 14,
+    "nl01": 3,
+    "nl00": 3,
+    "pk00": 3
+   }
+  },
+  "fn_t0_14": {
+   "inject": "!inject synthetic/w524-fn_t0_14.bin",
+   "clips_ref": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.4,
+     "se5017"
+    ],
+    [
+     1.7,
+     "se3097"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5017"
+    ],
+    [
+     0.3,
+     "se3097"
+    ]
+   ],
+   "census_ref": {
+    "ge40": 4,
+    "ge42": 15,
+    "ge4s": 1,
+    "ge43": 12,
+    "ge41": 11,
+    "rin0": 4,
+    "tm00": 6,
+    "rin1": 3,
+    "ptm2": 4,
+    "un01": 1,
+    "pk01": 3,
+    "pk00": 4,
+    "un00": 1
+   },
+   "census_kul": {
+    "ge42": 15,
+    "ge40": 4,
+    "rin0": 4,
+    "ge43": 12,
+    "ge41": 11,
+    "tm00": 7,
+    "rin1": 3,
+    "ptm2": 4,
+    "un01": 1,
+    "pk01": 3,
+    "pk00": 5,
+    "un00": 1
+   }
+  },
+  "fn_t0_15": {
+   "inject": "!inject synthetic/w524-fn_t0_15.bin",
+   "clips_ref": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.5,
+     "se5017"
+    ],
+    [
+     2.0,
+     "se3098"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5017"
+    ],
+    [
+     0.5,
+     "se3098"
+    ]
+   ],
+   "census_ref": {
+    "ge43": 12,
+    "ge40": 4,
+    "ge42": 15,
+    "ge4s": 1,
+    "ge41": 11,
+    "kk00": 16,
+    "krs0": 7,
+    "nr00": 5,
+    "pr00": 1,
+    "pr01": 3,
+    "pr02": 5,
+    "pk10": 6,
+    "rn00": 1,
+    "pk22": 3
+   },
+   "census_kul": {
+    "ge42": 15,
+    "ge40": 4,
+    "kk00": 16,
+    "ge43": 12,
+    "ge41": 11,
+    "krs0": 8,
+    "nr00": 5,
+    "pk22": 3,
+    "pr00": 1,
+    "pk10": 10,
+    "rn00": 1,
+    "pr01": 2
+   }
+  },
+  "fn_t0_150": {
+   "inject": "!inject synthetic/w524-fn_t0_150.bin",
+   "clips_ref": [
+    [
+     13,
+     0,
+     "mb10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mb11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mb12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mb20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mb21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mb22",
+     1.0
+    ],
+    [
+     14,
+     5,
+     "dbi6",
+     3.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     0,
+     "mb10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mb11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mb12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mb20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mb21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mb22",
+     1.0
+    ],
+    [
+     14,
+     1,
+     "dfm1",
+     1.8
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.4,
+     "se5009"
+    ],
+    [
+     1.6,
+     "se3001"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.2,
+     "se5009"
+    ],
+    [
+     0.2,
+     "se3001"
+    ]
+   ],
+   "census_ref": {
+    "ge30": 6,
+    "ge3s": 1,
+    "ge31": 3,
+    "ge32": 24,
+    "ge34": 2,
+    "kr00": 20,
+    "pkm0": 4,
+    "ge33": 3,
+    "gr00": 1,
+    "ice0": 1,
+    "vib0": 1,
+    "kem0": 22,
+    "rin0": 1,
+    "kir0": 12,
+    "gr10": 1,
+    "kem1": 12,
+    "kr01": 8
+   },
+   "census_kul": {
+    "ge30": 6,
+    "kr00": 18,
+    "pkm0": 4,
+    "ge34": 2,
+    "ge31": 3,
+    "ge32": 24,
+    "vib0": 1,
+    "gr00": 1,
+    "ice0": 1,
+    "kem0": 22,
+    "fls0": 1,
+    "rin0": 1,
+    "gr10": 1,
+    "kir0": 12,
+    "ge33": 3,
+    "kem1": 11,
+    "kr01": 8
+   }
+  },
+  "fn_t0_16": {
+   "inject": "!inject synthetic/w524-fn_t0_16.bin",
+   "clips_ref": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.6,
+     "se5017"
+    ],
+    [
+     1.9,
+     "se3099"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5017"
+    ],
+    [
+     0.2,
+     "se3099"
+    ]
+   ],
+   "census_ref": {
+    "ge40": 4,
+    "ge42": 15,
+    "ge4s": 1,
+    "ge43": 11,
+    "ge41": 11,
+    "nrn0": 5,
+    "tm00": 1,
+    "kir4": 3,
+    "lin0": 16,
+    "gr00": 1,
+    "kir3": 2,
+    "kir2": 3
+   },
+   "census_kul": {
+    "ge42": 15,
+    "ge40": 5,
+    "nrn0": 5,
+    "ge43": 13,
+    "ge41": 11,
+    "tm00": 1,
+    "kir4": 3,
+    "gr00": 1,
+    "lin0": 17,
+    "kir3": 2,
+    "kir2": 3
+   }
+  },
+  "fn_t0_17": {
+   "inject": "!inject synthetic/w524-fn_t0_17.bin",
+   "clips_ref": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.5,
+     "se5017"
+    ],
+    [
+     2.1,
+     "se3100"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5017"
+    ],
+    [
+     0.6,
+     "se3100"
+    ]
+   ],
+   "census_ref": {
+    "ge43": 12,
+    "ge40": 4,
+    "ge42": 15,
+    "ge4s": 1,
+    "ge41": 11,
+    "g001": 8,
+    "g000": 5,
+    "pk02": 2,
+    "rin0": 3,
+    "kn00": 1,
+    "rin1": 2,
+    "pk01": 3,
+    "pk00": 2
+   },
+   "census_kul": {
+    "ge42": 15,
+    "ge40": 5,
+    "g001": 7,
+    "ge43": 13,
+    "ge41": 11,
+    "g000": 6,
+    "pk02": 2,
+    "rin0": 3,
+    "kn00": 1,
+    "rin1": 2,
+    "pk01": 3,
+    "pk00": 2
+   }
+  },
+  "fn_t0_18": {
+   "inject": "!inject synthetic/w524-fn_t0_18.bin",
+   "clips_ref": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.6,
+     "se5017"
+    ],
+    [
+     1.9,
+     "se3101"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.2,
+     "se5017"
+    ],
+    [
+     0.4,
+     "se3101"
+    ]
+   ],
+   "census_ref": {
+    "ge40": 4,
+    "ge42": 15,
+    "ge4s": 1,
+    "ge43": 12,
+    "ge41": 11,
+    "pk00": 2,
+    "gro0": 1,
+    "nl01": 7,
+    "rin0": 1,
+    "stp0": 2,
+    "gr20": 1,
+    "iwa0": 12,
+    "km00": 17,
+    "kn00": 4
+   },
+   "census_kul": {
+    "ge42": 15,
+    "ge40": 4,
+    "pk00": 2,
+    "ge43": 12,
+    "gro0": 1,
+    "nl01": 7,
+    "ge41": 11,
+    "rin0": 1,
+    "stp0": 2,
+    "gr20": 1,
+    "iwa0": 12,
+    "km00": 15,
+    "kn00": 4
+   }
+  },
+  "fn_t0_19": {
+   "inject": "!inject synthetic/w524-fn_t0_19.bin",
+   "clips_ref": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.6,
+     "se5017"
+    ],
+    [
+     1.9,
+     "se3102"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5017"
+    ],
+    [
+     0.2,
+     "se3102"
+    ]
+   ],
+   "census_ref": {
+    "ge40": 4,
+    "ge42": 15,
+    "ge4s": 1,
+    "ge43": 12,
+    "ge41": 11,
+    "un01": 1,
+    "un00": 1,
+    "pps0": 1,
+    "sh01": 1,
+    "sh00": 1,
+    "sid1": 1,
+    "sid0": 1,
+    "tm00": 1,
+    "kir0": 3,
+    "kir1": 2
+   },
+   "census_kul": {
+    "ge42": 15,
+    "ge40": 5,
+    "un00": 1,
+    "un01": 1,
+    "ge43": 12,
+    "ge41": 11,
+    "pps0": 1,
+    "sh01": 1,
+    "sh00": 1,
+    "sid1": 1,
+    "sid0": 1,
+    "tm00": 1,
+    "kir1": 3,
+    "kir0": 3
+   }
+  },
+  "fn_t0_2000": {
+   "inject": "!inject synthetic/w524-fn_t0_2000.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "fn_t0_21": {
+   "inject": "!inject synthetic/w524-fn_t0_21.bin",
+   "clips_ref": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ],
+    [
+     14,
+     5,
+     "dfi6",
+     2.7
+    ],
+    [
+     14,
+     5,
+     "dbi6",
+     3.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ],
+    [
+     14,
+     1,
+     "dfm1",
+     1.6
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.8,
+     "se5017"
+    ],
+    [
+     2.0,
+     "se3025"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.2,
+     "se5017"
+    ],
+    [
+     0.2,
+     "se3025"
+    ]
+   ],
+   "census_ref": {
+    "ge40": 4,
+    "ge42": 15,
+    "ge4s": 1,
+    "ge43": 12,
+    "ge41": 11,
+    "g000": 35,
+    "g001": 3,
+    "g0s0": 1,
+    "g010": 1,
+    "g003": 12,
+    "g002": 12,
+    "g004": 14,
+    "g006": 3,
+    "g007": 1,
+    "g005": 34,
+    "g008": 1,
+    "g009": 15
+   },
+   "census_kul": {
+    "ge42": 15,
+    "ge40": 4,
+    "g000": 35,
+    "g001": 3,
+    "ge43": 12,
+    "ge41": 11,
+    "g003": 12,
+    "g002": 12,
+    "g004": 16,
+    "g006": 3,
+    "g009": 15,
+    "g007": 1,
+    "g008": 1,
+    "g005": 34
+   }
+  },
+  "fn_t0_30": {
+   "inject": "!inject synthetic/w524-fn_t0_30.bin",
+   "clips_ref": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ],
+    [
+     14,
+     5,
+     "dbi6",
+     3.6
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ],
+    [
+     14,
+     1,
+     "dfm1",
+     2.4
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.6,
+     "se5017"
+    ],
+    [
+     1.9,
+     "se12010"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5017"
+    ],
+    [
+     0.3,
+     "se12010"
+    ]
+   ],
+   "census_ref": {
+    "ge43": 12,
+    "ge40": 5,
+    "ge42": 15,
+    "ge4s": 1,
+    "ge41": 11,
+    "sr01": 1,
+    "sr00": 1,
+    "sp01": 1,
+    "sp00": 1,
+    "pp00": 1,
+    "nr01": 1,
+    "nr00": 1,
+    "ho01": 1,
+    "gr00": 1,
+    "vib0": 1,
+    "fls0": 1,
+    "wa01": 1,
+    "ho00": 1,
+    "kn01": 1,
+    "kn00": 1,
+    "hy00": 1,
+    "wa00": 1,
+    "hy01": 1,
+    "pp10": 3,
+    "tp00": 2
+   },
+   "census_kul": {
+    "ge42": 15,
+    "ge40": 5,
+    "sr00": 1,
+    "sr01": 1,
+    "ge43": 13,
+    "ge41": 11,
+    "sp00": 1,
+    "sp01": 1,
+    "pp00": 1,
+    "nr00": 1,
+    "nr01": 1,
+    "fls0": 1,
+    "kn01": 1,
+    "gr00": 1,
+    "kn00": 1,
+    "ho01": 1,
+    "ho00": 1,
+    "vib0": 1,
+    "hy01": 1,
+    "hy00": 1,
+    "pp10": 3,
+    "tp00": 3
+   }
+  },
+  "fn_t0_300": {
+   "inject": "!inject synthetic/w524-fn_t0_300.bin",
+   "clips_ref": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.4,
+     "se5017"
+    ],
+    [
+     1.6,
+     "se3060"
+    ],
+    [
+     1.6,
+     "se18254"
+    ],
+    [
+     3.1,
+     "se32063"
+    ],
+    [
+     3.2,
+     "se12039"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5017"
+    ],
+    [
+     0.1,
+     "se18254"
+    ],
+    [
+     0.1,
+     "se3060"
+    ],
+    [
+     1.6,
+     "se32063"
+    ],
+    [
+     1.8,
+     "se12039"
+    ]
+   ],
+   "census_ref": {
+    "ge43": 11,
+    "ge40": 5,
+    "ge42": 15,
+    "ge4s": 1,
+    "ge41": 11,
+    "bp00": 1,
+    "glw0": 1,
+    "ccl0": 4,
+    "pk00": 8,
+    "ccl1": 4,
+    "ccl2": 1,
+    "isi0": 4,
+    "njw2": 1,
+    "sh00": 3,
+    "kr00": 16,
+    "pk01": 1,
+    "glw1": 1,
+    "pk02": 3,
+    "ccl5": 2,
+    "kr03": 6,
+    "ccl4": 2,
+    "bp01": 1,
+    "ccl3": 2,
+    "njw0": 3,
+    "kr04": 12,
+    "ccl8": 2,
+    "ccl7": 2,
+    "njw1": 3,
+    "ccl6": 2,
+    "glw2": 1,
+    "pk03": 7
+   },
+   "census_kul": {
+    "ge42": 15,
+    "ge40": 5,
+    "bp00": 1,
+    "glw0": 1,
+    "ge43": 13,
+    "ccl2": 1,
+    "pk00": 8,
+    "ccl0": 4,
+    "ccl1": 4,
+    "ge41": 11,
+    "isi0": 4,
+    "njw2": 1,
+    "sh00": 3,
+    "kr00": 14,
+    "pk01": 1,
+    "glw1": 1,
+    "pk02": 3,
+    "bp01": 1,
+    "ccl3": 2,
+    "ccl4": 2,
+    "ccl5": 2,
+    "kr03": 5,
+    "njw0": 3,
+    "ccl6": 2,
+    "ccl7": 2,
+    "ccl8": 2,
+    "njw1": 3,
+    "glw2": 1,
+    "kr04": 10,
+    "pk03": 4
+   }
+  },
+  "fn_t0_40": {
+   "inject": "!inject synthetic/w524-fn_t0_40.bin",
+   "clips_ref": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ],
+    [
+     14,
+     5,
+     "dbi6",
+     2.8
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ],
+    [
+     14,
+     1,
+     "dfm1",
+     1.7
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.4,
+     "se5017"
+    ],
+    [
+     1.6,
+     "se12024"
+    ],
+    [
+     2.8,
+     "se12025"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5017"
+    ],
+    [
+     0.2,
+     "se12024"
+    ],
+    [
+     1.4,
+     "se12025"
+    ]
+   ],
+   "census_ref": {
+    "ge40": 4,
+    "ge42": 15,
+    "ge4s": 1,
+    "ge43": 11,
+    "ge41": 11,
+    "sr01": 1,
+    "sr00": 1,
+    "pp00": 1,
+    "sp01": 1,
+    "sp00": 1,
+    "nr01": 1,
+    "nr00": 1,
+    "gr00": 1,
+    "wa00": 1,
+    "wa01": 1,
+    "ho00": 1,
+    "pp01": 1,
+    "wa02": 2,
+    "wa03": 1,
+    "hy00": 1,
+    "hy01": 1,
+    "vib0": 1,
+    "gr01": 1,
+    "pp02": 1,
+    "pt00": 2,
+    "pt01": 1
+   },
+   "census_kul": {
+    "ge42": 15,
+    "ge40": 5,
+    "sr01": 1,
+    "sr00": 1,
+    "pp00": 1,
+    "sp00": 1,
+    "sp01": 1,
+    "nr01": 1,
+    "nr00": 1,
+    "ge43": 13,
+    "ge41": 11,
+    "pp01": 1,
+    "fls0": 1,
+    "gr00": 1,
+    "ho00": 1,
+    "wa02": 2,
+    "wa03": 1,
+    "vib0": 1,
+    "pp02": 1,
+    "fls1": 1,
+    "gr01": 1,
+    "hy00": 1,
+    "hy01": 1,
+    "pt00": 2,
+    "pt01": 2
+   }
+  },
+  "fn_t0_600": {
+   "inject": "!inject synthetic/w524-fn_t0_600.bin",
+   "clips_ref": [
+    [
+     13,
+     0,
+     "pp00",
+     0.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     0,
+     "pp00",
+     0.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.6,
+     "se32073"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.3,
+     "se32073"
+    ]
+   ],
+   "census_ref": {
+    "po01": 1,
+    "nam0": 4,
+    "nam1": 1,
+    "mjn1": 1,
+    "mjn0": 1,
+    "sil0": 2,
+    "sil1": 3,
+    "po00": 1,
+    "po02": 1,
+    "juj0": 19,
+    "sil2": 3,
+    "juj1": 15,
+    "juj4": 3,
+    "juj3": 1,
+    "pou3": 1,
+    "rng0": 1,
+    "juj2": 4
+   },
+   "census_kul": {
+    "po01": 1,
+    "nam0": 4,
+    "nam1": 1,
+    "mjn0": 1,
+    "mjn1": 1,
+    "po00": 1,
+    "po02": 1,
+    "juj0": 20,
+    "sil2": 3,
+    "juj1": 11,
+    "juj3": 1,
+    "juj4": 3,
+    "rng0": 1,
+    "pou3": 1,
+    "juj2": 5
+   }
+  },
+  "fn_t0_99": {
+   "inject": "!inject synthetic/w524-fn_t0_99.bin",
+   "clips_ref": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.7,
+     "se5017"
+    ],
+    [
+     1.9,
+     "se12042"
+    ],
+    [
+     3.0,
+     "se12043"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5017"
+    ],
+    [
+     0.2,
+     "se12042"
+    ],
+    [
+     1.3,
+     "se12043"
+    ]
+   ],
+   "census_ref": {
+    "ge40": 4,
+    "ge42": 15,
+    "ge4s": 1,
+    "ge43": 12,
+    "ge41": 11,
+    "fg00": 8,
+    "sh00": 8,
+    "nr02": 1,
+    "nr01": 1,
+    "nr00": 1,
+    "ri00": 1,
+    "pk00": 1,
+    "ri04": 1,
+    "ni00": 1,
+    "rg00": 1,
+    "fs00": 1,
+    "fs01": 1,
+    "fr00": 1,
+    "ri20": 1,
+    "go02": 1,
+    "ds00": 2,
+    "sr00": 1,
+    "sr01": 1,
+    "ni20": 1,
+    "rn00": 1,
+    "kr00": 3
+   },
+   "census_kul": {
+    "ge42": 15,
+    "ge40": 5,
+    "sh00": 8,
+    "fg00": 8,
+    "ge43": 13,
+    "nr01": 1,
+    "nr02": 1,
+    "nr00": 1,
+    "ge41": 11,
+    "ri00": 1,
+    "ri04": 1,
+    "pk00": 1,
+    "ni00": 1,
+    "rg00": 1,
+    "fr00": 1,
+    "fs00": 1,
+    "fs01": 1,
+    "ri20": 1,
+    "go02": 1,
+    "rn00": 1,
+    "sr01": 1,
+    "sr00": 1,
+    "ni20": 1,
+    "kr00": 4
+   }
+  },
+  "fn_t0_999": {
+   "inject": "!inject synthetic/w524-fn_t0_999.bin",
+   "clips_ref": [
+    [
+     13,
+     0,
+     "ma10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "ma11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "ma12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "ma20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "ma21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "ma22",
+     1.0
+    ],
+    [
+     14,
+     5,
+     "dbi6",
+     2.7
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     0,
+     "ma10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "ma11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "ma12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "ma20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "ma21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "ma22",
+     1.0
+    ],
+    [
+     14,
+     1,
+     "dfm1",
+     1.5
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.6,
+     "se5051"
+    ],
+    [
+     1.7,
+     "se20032"
+    ],
+    [
+     1.8,
+     "se42006"
+    ],
+    [
+     2.6,
+     "se42012"
+    ],
+    [
+     2.8,
+     "se17116"
+    ],
+    [
+     3.0,
+     "se17072"
+    ],
+    [
+     3.4,
+     "se5003"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5051"
+    ],
+    [
+     0.2,
+     "se20032"
+    ],
+    [
+     0.3,
+     "se42006"
+    ],
+    [
+     1.0,
+     "se42012"
+    ],
+    [
+     1.3,
+     "se17116"
+    ],
+    [
+     1.4,
+     "se17072"
+    ],
+    [
+     1.8,
+     "se5003"
+    ]
+   ],
+   "census_ref": {
+    "ln00": 6,
+    "rr00": 4,
+    "gp00": 1,
+    "sh00": 8,
+    "sd00": 3,
+    "sd01": 3,
+    "gp01": 1,
+    "uz00": 2,
+    "ht12": 6,
+    "0032": 1,
+    "2006": 1,
+    "vib0": 1,
+    "dsc2": 2,
+    "dsc1": 3,
+    "gl03": 1,
+    "iw01": 5,
+    "vib1": 1,
+    "sm01": 8,
+    "rc01": 8,
+    "kiw1": 2,
+    "fla1": 1,
+    "tkm3": 4,
+    "mgl5": 4,
+    "dsc3": 4,
+    "7072": 1
+   },
+   "census_kul": {
+    "ln00": 8,
+    "rr00": 5,
+    "vib0": 1,
+    "sd00": 3,
+    "sh00": 8,
+    "ht12": 5,
+    "dsc2": 2,
+    "gp00": 1,
+    "gl03": 1,
+    "dsc1": 3,
+    "sd01": 3,
+    "iw01": 5,
+    "sm01": 6,
+    "kiw1": 2,
+    "rc01": 8,
+    "fla1": 1,
+    "uz00": 2,
+    "gp01": 1,
+    "vib1": 1,
+    "dsc3": 4,
+    "mgl5": 4,
+    "tkm3": 4
+   }
+  },
+  "kk_aloc": {
+   "inject": "!inject synthetic/w524-kk_aloc.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_atkx": {
+   "inject": "!inject synthetic/w524-kk_atkx.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_atpr": {
+   "inject": "!inject synthetic/w524-kk_atpr.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_bntg": {
+   "inject": "!inject synthetic/w524-kk_bntg.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_chai": {
+   "inject": "!inject synthetic/w524-kk_chai.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_chih": {
+   "inject": "!inject synthetic/w524-kk_chih.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_crtl": {
+   "inject": "!inject synthetic/w524-kk_crtl.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_cst0": {
+   "inject": "!inject synthetic/w524-kk_cst0.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {
+    "nul0": 1,
+    "fir0": 106,
+    "wa00": 2,
+    "cri0": 1,
+    "wa01": 1
+   },
+   "census_kul": {
+    "wa00": 2,
+    "wa01": 1,
+    "cri0": 1,
+    "nul0": 1,
+    "fir0": 93
+   }
+  },
+  "kk_dada": {
+   "inject": "!inject synthetic/w524-kk_dada.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.4,
+     "se501010"
+    ],
+    [
+     0.4,
+     "se6002"
+    ],
+    [
+     0.4,
+     "se6029"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {
+    "g013": 12,
+    "g012": 20,
+    "g011": 1,
+    "g010": 12
+   },
+   "census_kul": {}
+  },
+  "kk_dam0": {
+   "inject": "!inject synthetic/w524-kk_dam0.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.4,
+     "se501009"
+    ],
+    [
+     0.4,
+     "se6002"
+    ],
+    [
+     0.4,
+     "se6029"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {
+    "g013": 12,
+    "g012": 20,
+    "g011": 1,
+    "g010": 12
+   },
+   "census_kul": {}
+  },
+  "kk_damh": {
+   "inject": "!inject synthetic/w524-kk_damh.bin",
+   "clips_ref": [
+    [
+     13,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     1,
+     "dfm1",
+     0.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.5,
+     "se6002"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se6002"
+    ],
+    [
+     0.2,
+     "se501009"
+    ],
+    [
+     7.1,
+     "se2109"
+    ]
+   ],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_daml": {
+   "inject": "!inject synthetic/w524-kk_daml.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.5,
+     "se6002"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_dcnt": {
+   "inject": "!inject synthetic/w524-kk_dcnt.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     14,
+     1,
+     "dfm1",
+     0.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.3,
+     "se501010"
+    ],
+    [
+     0.3,
+     "se6002"
+    ],
+    [
+     0.3,
+     "se6029"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.2,
+     "se6002"
+    ],
+    [
+     0.2,
+     "se6029"
+    ],
+    [
+     0.2,
+     "se501010"
+    ]
+   ],
+   "census_ref": {
+    "g013": 12,
+    "g012": 20,
+    "g011": 1,
+    "g010": 12
+   },
+   "census_kul": {
+    "g012": 20,
+    "g010": 12,
+    "g011": 1,
+    "g013": 12
+   }
+  },
+  "kk_deru": {
+   "inject": "!inject synthetic/w524-kk_deru.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_dmmg": {
+   "inject": "!inject synthetic/w524-kk_dmmg.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {
+    "g000": 12,
+    "g010": 12,
+    "g001": 12,
+    "g011": 12
+   },
+   "census_kul": {
+    "g011": 12,
+    "g001": 12,
+    "g010": 12,
+    "g000": 12
+   }
+  },
+  "kk_eifa": {
+   "inject": "!inject synthetic/w524-kk_eifa.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se5062"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5062"
+    ]
+   ],
+   "census_ref": {
+    "fa12": 7,
+    "fa15": 8,
+    "5062": 1,
+    "fa13": 1,
+    "fa14": 1,
+    "fa11": 3
+   },
+   "census_kul": {
+    "fa12": 7,
+    "fa15": 8,
+    "fa14": 1,
+    "fa13": 1,
+    "fa11": 3
+   }
+  },
+  "kk_eigc": {
+   "inject": "!inject synthetic/w524-kk_eigc.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se5056"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.3,
+     "se5056"
+    ]
+   ],
+   "census_ref": {
+    "gcs0": 12,
+    "gct1": 13,
+    "gcr1": 1,
+    "gcr0": 1,
+    "gct4": 14,
+    "gct3": 1,
+    "gct2": 1,
+    "gcw0": 1,
+    "gcr2": 1,
+    "gcd0": 2
+   },
+   "census_kul": {
+    "gct4": 11,
+    "gcr0": 1,
+    "gcs0": 12,
+    "gcr1": 1,
+    "gct1": 11,
+    "gcw0": 1,
+    "gcd0": 2,
+    "gcr2": 1,
+    "gct2": 1,
+    "gct3": 1
+   }
+  },
+  "kk_eigh": {
+   "inject": "!inject synthetic/w524-kk_eigh.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.4,
+     "se5054"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5054"
+    ]
+   ],
+   "census_ref": {
+    "gcs0": 12,
+    "gct1": 13,
+    "gcr1": 1,
+    "gcr0": 1,
+    "gct3": 1,
+    "gct2": 1,
+    "gcw0": 1,
+    "gcr2": 1,
+    "gcd0": 2
+   },
+   "census_kul": {
+    "gcr0": 1,
+    "gcs0": 12,
+    "gcr1": 1,
+    "gct1": 10,
+    "gcw0": 1,
+    "gcd0": 2,
+    "gcr2": 1,
+    "gct2": 1,
+    "gct3": 1
+   }
+  },
+  "kk_eis1": {
+   "inject": "!inject synthetic/w524-kk_eis1.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.5,
+     "se5010"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5010"
+    ]
+   ],
+   "census_ref": {
+    "ge1s": 1,
+    "ge17": 1,
+    "ge16": 1,
+    "ge15": 1,
+    "ge14": 1,
+    "ge13": 1,
+    "ge11": 20,
+    "ge12": 1,
+    "ge10": 12,
+    "g018": 30,
+    "g019": 30
+   },
+   "census_kul": {
+    "ge11": 20,
+    "ge10": 12,
+    "g018": 29,
+    "g019": 29,
+    "ge17": 1,
+    "ge16": 1,
+    "ge14": 1,
+    "ge15": 1,
+    "ge12": 1,
+    "ge13": 1
+   }
+  },
+  "kk_eis2": {
+   "inject": "!inject synthetic/w524-kk_eis2.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se5016"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.2,
+     "se5016"
+    ]
+   ],
+   "census_ref": {
+    "ge22": 25,
+    "ge2s": 1,
+    "ge23": 24,
+    "ge20": 3,
+    "ge21": 6,
+    "ge24": 3
+   },
+   "census_kul": {
+    "ge22": 25,
+    "ge20": 3,
+    "ge23": 24,
+    "ge21": 6,
+    "ge24": 3
+   }
+  },
+  "kk_eis4": {
+   "inject": "!inject synthetic/w524-kk_eis4.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.7,
+     "se5017"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5017"
+    ]
+   ],
+   "census_ref": {
+    "ge43": 11,
+    "ge40": 4,
+    "ge42": 15,
+    "ge4s": 1,
+    "ge41": 11
+   },
+   "census_kul": {
+    "ge42": 15,
+    "ge40": 5,
+    "ge43": 13,
+    "ge41": 11
+   }
+  },
+  "kk_eis6": {
+   "inject": "!inject synthetic/w524-kk_eis6.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se5038"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5038"
+    ]
+   ],
+   "census_ref": {
+    "ge6s": 1,
+    "ge60": 1,
+    "ge61": 1,
+    "ge62": 1,
+    "ge63": 3,
+    "ge64": 3,
+    "ge65": 3,
+    "ge66": 2,
+    "ge67": 2,
+    "ge68": 2,
+    "ge69": 2,
+    "e610": 2,
+    "e611": 2
+   },
+   "census_kul": {
+    "ge60": 1,
+    "ge62": 1,
+    "ge61": 1,
+    "ge64": 3,
+    "ge63": 3,
+    "ge65": 3,
+    "ge68": 2,
+    "ge67": 2,
+    "ge66": 2,
+    "e611": 2,
+    "e610": 2,
+    "ge69": 2
+   }
+  },
+  "kk_hi12": {
+   "inject": "!inject synthetic/w524-kk_hi12.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {
+    "g124": 12,
+    "g122": 8,
+    "g121": 8,
+    "g120": 1,
+    "g123": 3
+   },
+   "census_kul": {
+    "g121": 8,
+    "g120": 1,
+    "g122": 8,
+    "g123": 3,
+    "g124": 12
+   }
+  },
+  "kk_hi13": {
+   "inject": "!inject synthetic/w524-kk_hi13.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {
+    "g132": 15,
+    "g131": 3,
+    "g130": 1,
+    "g133": 1
+   },
+   "census_kul": {
+    "g132": 15,
+    "g130": 1,
+    "g133": 1,
+    "g131": 3
+   }
+  },
+  "kk_hi14": {
+   "inject": "!inject synthetic/w524-kk_hi14.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.7,
+     "se5008"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5008"
+    ]
+   ],
+   "census_ref": {
+    "g141": 3,
+    "g140": 15,
+    "g143": 15,
+    "g14s": 1,
+    "g144": 1,
+    "g142": 8
+   },
+   "census_kul": {
+    "g140": 15,
+    "g143": 15,
+    "g141": 3
+   }
+  },
+  "kk_hi15": {
+   "inject": "!inject synthetic/w524-kk_hi15.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.5,
+     "se5018"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5018"
+    ]
+   ],
+   "census_ref": {
+    "g15s": 1,
+    "g150": 15,
+    "g151": 15,
+    "g152": 1,
+    "g153": 1,
+    "g154": 1
+   },
+   "census_kul": {
+    "g152": 1,
+    "g151": 15,
+    "g150": 15,
+    "g153": 1,
+    "g154": 1
+   }
+  },
+  "kk_hi16": {
+   "inject": "!inject synthetic/w524-kk_hi16.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     14,
+     1,
+     "dfm1",
+     0.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.6,
+     "se5019"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.3,
+     "se5019"
+    ]
+   ],
+   "census_ref": {
+    "g161": 10,
+    "g160": 2,
+    "g162": 10,
+    "g16s": 1,
+    "g163": 15
+   },
+   "census_kul": {
+    "g160": 2,
+    "g161": 10,
+    "g162": 10,
+    "g163": 15
+   }
+  },
+  "kk_hi17": {
+   "inject": "!inject synthetic/w524-kk_hi17.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se5020"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.2,
+     "se5020"
+    ]
+   ],
+   "census_ref": {
+    "g17s": 1,
+    "g172": 14,
+    "g170": 15,
+    "g171": 1
+   },
+   "census_kul": {
+    "g172": 13,
+    "g171": 1,
+    "g170": 15
+   }
+  },
+  "kk_hi18": {
+   "inject": "!inject synthetic/w524-kk_hi18.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.4,
+     "se5021"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5021"
+    ]
+   ],
+   "census_ref": {
+    "g18s": 1,
+    "g181": 30,
+    "g180": 8
+   },
+   "census_kul": {
+    "g181": 30,
+    "g180": 8
+   }
+  },
+  "kk_hi19": {
+   "inject": "!inject synthetic/w524-kk_hi19.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se5022"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5022"
+    ]
+   ],
+   "census_ref": {
+    "g19s": 1,
+    "g191": 9,
+    "g190": 20,
+    "g192": 2
+   },
+   "census_kul": {
+    "g190": 20,
+    "g191": 10,
+    "g192": 2
+   }
+  },
+  "kk_hi20": {
+   "inject": "!inject synthetic/w524-kk_hi20.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se5023"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5023"
+    ]
+   ],
+   "census_ref": {
+    "g201": 20,
+    "g200": 8,
+    "g20s": 1,
+    "g202": 8
+   },
+   "census_kul": {
+    "g201": 20,
+    "g200": 8,
+    "g202": 8
+   }
+  },
+  "kk_hi21": {
+   "inject": "!inject synthetic/w524-kk_hi21.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.5,
+     "se5024"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.2,
+     "se5024"
+    ]
+   ],
+   "census_ref": {
+    "g212": 1,
+    "g211": 1,
+    "g210": 15,
+    "g213": 20,
+    "g21s": 1
+   },
+   "census_kul": {
+    "g213": 20,
+    "g212": 1,
+    "g211": 1,
+    "g210": 15
+   }
+  },
+  "kk_hi22": {
+   "inject": "!inject synthetic/w524-kk_hi22.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.5,
+     "se5025"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.2,
+     "se5025"
+    ]
+   ],
+   "census_ref": {
+    "g223": 12,
+    "g221": 30,
+    "g220": 15,
+    "g22s": 1,
+    "g222": 15
+   },
+   "census_kul": {
+    "g220": 15,
+    "g221": 29,
+    "g223": 12,
+    "g222": 15
+   }
+  },
+  "kk_hi23": {
+   "inject": "!inject synthetic/w524-kk_hi23.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se5026"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5026"
+    ]
+   ],
+   "census_ref": {
+    "g23s": 1,
+    "g230": 4,
+    "g232": 10,
+    "g231": 15
+   },
+   "census_kul": {
+    "g230": 4,
+    "g232": 10,
+    "g231": 15
+   }
+  },
+  "kk_hi24": {
+   "inject": "!inject synthetic/w524-kk_hi24.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.7,
+     "se5027"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5027"
+    ]
+   ],
+   "census_ref": {
+    "g241": 38,
+    "g240": 14,
+    "g242": 11,
+    "g24s": 1
+   },
+   "census_kul": {
+    "g242": 11,
+    "g241": 39,
+    "g240": 13
+   }
+  },
+  "kk_hi25": {
+   "inject": "!inject synthetic/w524-kk_hi25.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.4,
+     "se5028"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5028"
+    ],
+    [
+     6.3,
+     "se2109"
+    ]
+   ],
+   "census_ref": {
+    "g25s": 1,
+    "g252": 10,
+    "g251": 28,
+    "g250": 14
+   },
+   "census_kul": {
+    "g251": 30,
+    "g250": 13,
+    "g252": 10
+   }
+  },
+  "kk_hi26": {
+   "inject": "!inject synthetic/w524-kk_hi26.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.4,
+     "se5040"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5040"
+    ]
+   ],
+   "census_ref": {
+    "g261": 1,
+    "g260": 30,
+    "gs26": 1,
+    "g262": 18,
+    "g263": 18
+   },
+   "census_kul": {
+    "g261": 1,
+    "g260": 30,
+    "g263": 20,
+    "g262": 20
+   }
+  },
+  "kk_hi27": {
+   "inject": "!inject synthetic/w524-kk_hi27.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {
+    "g272": 1,
+    "g270": 3,
+    "g271": 1,
+    "g273": 15,
+    "g274": 15
+   },
+   "census_kul": {
+    "g272": 1,
+    "g273": 15,
+    "g271": 1,
+    "g270": 3,
+    "g274": 15
+   }
+  },
+  "kk_hi28": {
+   "inject": "!inject synthetic/w524-kk_hi28.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {
+    "g284": 10,
+    "g283": 15,
+    "g282": 10,
+    "g281": 1,
+    "g280": 1
+   },
+   "census_kul": {
+    "g284": 10,
+    "g283": 15,
+    "g282": 10,
+    "g281": 1,
+    "g280": 1
+   }
+  },
+  "kk_hi29": {
+   "inject": "!inject synthetic/w524-kk_hi29.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se5031"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5031"
+    ]
+   ],
+   "census_ref": {
+    "g29s": 1,
+    "g290": 1,
+    "g291": 1,
+    "g292": 1,
+    "g293": 1,
+    "g294": 1,
+    "g295": 5,
+    "g296": 20,
+    "g297": 30
+   },
+   "census_kul": {
+    "g294": 1,
+    "g295": 5,
+    "g293": 1,
+    "g292": 1,
+    "g291": 1,
+    "g290": 1,
+    "g296": 20
+   }
+  },
+  "kk_hi30": {
+   "inject": "!inject synthetic/w524-kk_hi30.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se5041"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5041"
+    ]
+   ],
+   "census_ref": {
+    "g300": 30,
+    "g301": 1,
+    "gs30": 1,
+    "g302": 19,
+    "g303": 19
+   },
+   "census_kul": {
+    "g301": 1,
+    "g300": 30,
+    "g302": 20,
+    "g303": 20
+   }
+  },
+  "kk_hi31": {
+   "inject": "!inject synthetic/w524-kk_hi31.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.5,
+     "se7129"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se7129"
+    ]
+   ],
+   "census_ref": {
+    "gr00": 1,
+    "kam0": 6,
+    "gr02": 1,
+    "gr01": 1,
+    "kam1": 6,
+    "wa00": 1
+   },
+   "census_kul": {
+    "kam0": 6,
+    "gr00": 1,
+    "gr02": 1,
+    "gr01": 1,
+    "wa00": 1
+   }
+  },
+  "kk_hit2": {
+   "inject": "!inject synthetic/w524-kk_hit2.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {
+    "g023": 15,
+    "g020": 1,
+    "g022": 10
+   },
+   "census_kul": {
+    "g021": 15,
+    "g020": 1,
+    "g023": 15,
+    "g022": 10
+   }
+  },
+  "kk_hit3": {
+   "inject": "!inject synthetic/w524-kk_hit3.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.7,
+     "se5033"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5033"
+    ]
+   ],
+   "census_ref": {
+    "g03s": 1,
+    "g032": 17,
+    "g030": 18,
+    "g031": 17,
+    "g033": 6
+   },
+   "census_kul": {
+    "g030": 19,
+    "g031": 17,
+    "g032": 17,
+    "g033": 7
+   }
+  },
+  "kk_hit4": {
+   "inject": "!inject synthetic/w524-kk_hit4.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se5007"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5007"
+    ]
+   ],
+   "census_ref": {
+    "g04s": 1,
+    "g041": 16,
+    "g040": 16,
+    "g042": 4,
+    "g043": 4
+   },
+   "census_kul": {
+    "g041": 14,
+    "g040": 15,
+    "g042": 4,
+    "g043": 4
+   }
+  },
+  "kk_hit6": {
+   "inject": "!inject synthetic/w524-kk_hit6.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se5005"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.2,
+     "se5005"
+    ]
+   ],
+   "census_ref": {
+    "g061": 16,
+    "g060": 15,
+    "g062": 15,
+    "g06s": 1,
+    "g063": 5
+   },
+   "census_kul": {
+    "g062": 15,
+    "g061": 16,
+    "g060": 15
+   }
+  },
+  "kk_hit7": {
+   "inject": "!inject synthetic/w524-kk_hit7.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se5004"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.2,
+     "se5004"
+    ]
+   ],
+   "census_ref": {
+    "g072": 15,
+    "g07s": 1,
+    "g073": 4,
+    "g071": 10,
+    "g070": 15
+   },
+   "census_kul": {
+    "g072": 15,
+    "g070": 15,
+    "g071": 9
+   }
+  },
+  "kk_hit8": {
+   "inject": "!inject synthetic/w524-kk_hit8.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.7,
+     "se5003"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5003"
+    ]
+   ],
+   "census_ref": {
+    "g080": 20,
+    "g081": 30,
+    "g082": 24,
+    "g08s": 1,
+    "g083": 9
+   },
+   "census_kul": {
+    "g081": 30,
+    "g082": 22,
+    "g080": 18,
+    "g083": 8
+   }
+  },
+  "kk_hit9": {
+   "inject": "!inject synthetic/w524-kk_hit9.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.4,
+     "se5002"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.3,
+     "se5002"
+    ]
+   ],
+   "census_ref": {
+    "g093": 8,
+    "g092": 20,
+    "g091": 10,
+    "g09s": 1
+   },
+   "census_kul": {
+    "g092": 16,
+    "g091": 8,
+    "g093": 9
+   }
+  },
+  "kk_hov1": {
+   "inject": "!inject synthetic/w524-kk_hov1.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {
+    "g003": 11,
+    "g000": 3,
+    "g002": 10,
+    "g001": 3
+   },
+   "census_kul": {
+    "g001": 3,
+    "g002": 10,
+    "g003": 10,
+    "g000": 3
+   }
+  },
+  "kk_hwat": {
+   "inject": "!inject synthetic/w524-kk_hwat.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_hwmg": {
+   "inject": "!inject synthetic/w524-kk_hwmg.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_hwpc": {
+   "inject": "!inject synthetic/w524-kk_hwpc.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_hwso": {
+   "inject": "!inject synthetic/w524-kk_hwso.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_igi0": {
+   "inject": "!inject synthetic/w524-kk_igi0.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {
+    "g000": 2,
+    "g001": 1
+   },
+   "census_kul": {
+    "g000": 2,
+    "g001": 1
+   }
+  },
+  "kk_kesu": {
+   "inject": "!inject synthetic/w524-kk_kesu.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_klbt": {
+   "inject": "!inject synthetic/w524-kk_klbt.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_ldad": {
+   "inject": "!inject synthetic/w524-kk_ldad.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se6002"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_mdam": {
+   "inject": "!inject synthetic/w524-kk_mdam.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_mloc": {
+   "inject": "!inject synthetic/w524-kk_mloc.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_mprc": {
+   "inject": "!inject synthetic/w524-kk_mprc.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_neao": {
+   "inject": "!inject synthetic/w524-kk_neao.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se5050"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.2,
+     "se5050"
+    ]
+   ],
+   "census_ref": {
+    "am00": 12,
+    "am10": 18,
+    "se50": 1
+   },
+   "census_kul": {
+    "am10": 20,
+    "am00": 14
+   }
+  },
+  "kk_nefa": {
+   "inject": "!inject synthetic/w524-kk_nefa.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.8,
+     "se5061"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.2,
+     "se5061"
+    ]
+   ],
+   "census_ref": {
+    "fa01": 7,
+    "fa02": 12,
+    "5061": 1
+   },
+   "census_kul": {
+    "fa01": 8,
+    "fa02": 13
+   }
+  },
+  "kk_negc": {
+   "inject": "!inject synthetic/w524-kk_negc.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se5055"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5055"
+    ]
+   ],
+   "census_ref": {
+    "gcn0": 5,
+    "gct0": 6,
+    "5055": 1,
+    "gcw1": 3
+   },
+   "census_kul": {
+    "gct0": 7,
+    "gcn0": 6,
+    "gcw1": 3
+   }
+  },
+  "kk_negh": {
+   "inject": "!inject synthetic/w524-kk_negh.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se5053"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5053"
+    ]
+   ],
+   "census_ref": {
+    "gcn0": 5,
+    "gct0": 6,
+    "5053": 1
+   },
+   "census_kul": {
+    "gct0": 7,
+    "gcn0": 6
+   }
+  },
+  "kk_ner1": {
+   "inject": "!inject synthetic/w524-kk_ner1.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.4,
+     "se5015"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5015"
+    ]
+   ],
+   "census_ref": {
+    "gn10": 2,
+    "gn11": 2,
+    "gn12": 2,
+    "gn1s": 1,
+    "gn13": 4
+   },
+   "census_kul": {
+    "gn12": 2,
+    "gn11": 2,
+    "gn10": 2,
+    "gn13": 5
+   }
+  },
+  "kk_ner2": {
+   "inject": "!inject synthetic/w524-kk_ner2.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.5,
+     "se5032"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5032"
+    ]
+   ],
+   "census_ref": {
+    "gn2s": 1,
+    "gn23": 12,
+    "gn21": 2,
+    "gn20": 3
+   },
+   "census_kul": {
+    "gn20": 4,
+    "gn21": 3,
+    "gn23": 13
+   }
+  },
+  "kk_ner3": {
+   "inject": "!inject synthetic/w524-kk_ner3.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se5035"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5035"
+    ]
+   ],
+   "census_ref": {
+    "gn34": 3,
+    "gn30": 3,
+    "gn3s": 1,
+    "gn31": 3,
+    "gn32": 3,
+    "gn33": 3
+   },
+   "census_kul": {
+    "gn30": 3,
+    "gn34": 3,
+    "gn31": 3,
+    "gn32": 3,
+    "gn33": 3
+   }
+  },
+  "kk_ner4": {
+   "inject": "!inject synthetic/w524-kk_ner4.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se5037"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5037"
+    ]
+   ],
+   "census_ref": {
+    "gn42": 12,
+    "gn41": 4,
+    "gn4s": 1,
+    "gn40": 4
+   },
+   "census_kul": {
+    "gn42": 13,
+    "gn41": 5,
+    "gn40": 4
+   }
+  },
+  "kk_ner5": {
+   "inject": "!inject synthetic/w524-kk_ner5.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {
+    "gn52": 3,
+    "gn51": 3,
+    "gn50": 3
+   },
+   "census_kul": {
+    "gn50": 3,
+    "gn51": 3,
+    "gn52": 3
+   }
+  },
+  "kk_nerm": {
+   "inject": "!inject synthetic/w524-kk_nerm.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.4,
+     "se5048"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.2,
+     "se5048"
+    ]
+   ],
+   "census_ref": {
+    "sgnm": 1,
+    "gnm1": 12,
+    "gnm0": 18
+   },
+   "census_kul": {
+    "gnm1": 14,
+    "gnm0": 20
+   }
+  },
+  "kk_nm00": {
+   "inject": "!inject synthetic/w524-kk_nm00.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     1.3,
+     "se5048"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.5,
+     "se5048"
+    ]
+   ],
+   "census_ref": {
+    "sgnm": 1,
+    "gnm1": 12,
+    "gnm0": 18
+   },
+   "census_kul": {
+    "gnm1": 14,
+    "gnm0": 18
+   }
+  },
+  "kk_nm10": {
+   "inject": "!inject synthetic/w524-kk_nm10.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_proc": {
+   "inject": "!inject synthetic/w524-kk_proc.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_sb00": {
+   "inject": "!inject synthetic/w524-kk_sb00.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se5045"
+    ],
+    [
+     0.9,
+     "se5033"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5045"
+    ],
+    [
+     0.7,
+     "se5033"
+    ]
+   ],
+   "census_ref": {
+    "gs00": 3,
+    "gs02": 1,
+    "gs01": 90,
+    "g03s": 1,
+    "g032": 17,
+    "g030": 20,
+    "g031": 17,
+    "g033": 6
+   },
+   "census_kul": {
+    "gs00": 3,
+    "gs02": 1,
+    "gs01": 81,
+    "g030": 19,
+    "g031": 17,
+    "g032": 17,
+    "g033": 6
+   }
+  },
+  "kk_sb01": {
+   "inject": "!inject synthetic/w524-kk_sb01.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se5046"
+    ],
+    [
+     1.2,
+     "se5006"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5046"
+    ],
+    [
+     0.7,
+     "se5006"
+    ]
+   ],
+   "census_ref": {
+    "gs12": 1,
+    "gs11": 30,
+    "gs10": 3,
+    "g051": 15,
+    "g050": 3,
+    "g052": 1,
+    "g05s": 1,
+    "g053": 11
+   },
+   "census_kul": {
+    "gs10": 3,
+    "gs12": 1,
+    "gs11": 30,
+    "g050": 3,
+    "g051": 15,
+    "g052": 1,
+    "g053": 10
+   }
+  },
+  "kk_sb02": {
+   "inject": "!inject synthetic/w524-kk_sb02.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.9,
+     "se5041"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.7,
+     "se5041"
+    ]
+   ],
+   "census_ref": {
+    "g000": 12,
+    "g010": 12,
+    "g001": 12,
+    "g011": 12,
+    "g300": 30,
+    "g301": 1,
+    "gs30": 1,
+    "g302": 17,
+    "g303": 17
+   },
+   "census_kul": {
+    "g011": 12,
+    "g001": 12,
+    "g010": 12,
+    "g000": 12,
+    "g301": 1,
+    "g300": 31,
+    "g302": 18,
+    "g303": 18
+   }
+  },
+  "kk_sb03": {
+   "inject": "!inject synthetic/w524-kk_sb03.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.9,
+     "se5025"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.7,
+     "se5025"
+    ]
+   ],
+   "census_ref": {
+    "g001": 1,
+    "g000": 2,
+    "g220": 15,
+    "g22s": 1,
+    "g221": 30,
+    "g223": 12,
+    "g222": 15
+   },
+   "census_kul": {
+    "g000": 2,
+    "g001": 1,
+    "g220": 15,
+    "g221": 29,
+    "g223": 12,
+    "g222": 15
+   }
+  },
+  "kk_sb04": {
+   "inject": "!inject synthetic/w524-kk_sb04.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.5,
+     "se5047"
+    ],
+    [
+     1.1,
+     "se5007"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5047"
+    ],
+    [
+     0.8,
+     "se5007"
+    ]
+   ],
+   "census_ref": {
+    "gs40": 3,
+    "gs42": 1,
+    "gs41": 45,
+    "g04s": 1,
+    "g041": 16,
+    "g040": 16,
+    "g042": 4,
+    "g043": 4
+   },
+   "census_kul": {
+    "gs40": 3,
+    "gs42": 1,
+    "gs41": 45,
+    "g041": 14,
+    "g040": 15,
+    "g042": 4,
+    "g043": 4
+   }
+  },
+  "kk_sb05": {
+   "inject": "!inject synthetic/w524-kk_sb05.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se35136"
+    ],
+    [
+     0.3,
+     "?b59af11c"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se35136"
+    ],
+    [
+     0.1,
+     "se32178"
+    ]
+   ],
+   "census_ref": {
+    "wa00": 2,
+    "wa01": 1,
+    "nul0": 1,
+    "fir0": 113,
+    "cri0": 1,
+    "fir1": 29,
+    "tub0": 29,
+    "fir2": 15
+   },
+   "census_kul": {
+    "wa00": 2,
+    "wa01": 1,
+    "cri0": 1,
+    "nul0": 1,
+    "fir0": 93,
+    "fir1": 29,
+    "tub0": 27,
+    "fir2": 15
+   }
+  },
+  "kk_sb06": {
+   "inject": "!inject synthetic/w524-kk_sb06.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.5,
+     "se5057"
+    ],
+    [
+     1.1,
+     "se5002"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5057"
+    ],
+    [
+     0.7,
+     "se5002"
+    ]
+   ],
+   "census_ref": {
+    "5057": 1,
+    "gs60": 3,
+    "gs61": 1,
+    "gs62": 8,
+    "g093": 8,
+    "g092": 20,
+    "g091": 10,
+    "g09s": 1
+   },
+   "census_kul": {
+    "gs60": 3,
+    "gs61": 1,
+    "gs62": 7,
+    "g092": 18,
+    "g091": 9,
+    "g093": 8
+   }
+  },
+  "kk_sb07": {
+   "inject": "!inject synthetic/w524-kk_sb07.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se5058"
+    ],
+    [
+     1.2,
+     "se5003"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5058"
+    ],
+    [
+     0.7,
+     "se5003"
+    ]
+   ],
+   "census_ref": {
+    "5058": 1,
+    "gs70": 3,
+    "gs71": 30,
+    "gs72": 1,
+    "g081": 30,
+    "g082": 24,
+    "g08s": 1,
+    "g080": 20,
+    "g083": 8
+   },
+   "census_kul": {
+    "gs70": 3,
+    "gs72": 1,
+    "gs71": 27,
+    "g081": 30,
+    "g082": 22,
+    "g080": 18,
+    "g083": 8
+   }
+  },
+  "kk_sb08": {
+   "inject": "!inject synthetic/w524-kk_sb08.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.7,
+     "se5059"
+    ],
+    [
+     1.3,
+     "se5001"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5059"
+    ],
+    [
+     0.7,
+     "se5001"
+    ]
+   ],
+   "census_ref": {
+    "5059": 1,
+    "gs80": 3,
+    "gs82": 1,
+    "gs81": 36,
+    "g103": 11,
+    "g101": 20,
+    "g100": 15,
+    "g102": 1,
+    "g10s": 1,
+    "g104": 7
+   },
+   "census_kul": {
+    "gs80": 3,
+    "gs82": 1,
+    "gs81": 29,
+    "g102": 1,
+    "g100": 15,
+    "g101": 18,
+    "g103": 11,
+    "g104": 6
+   }
+  },
+  "kk_sb09": {
+   "inject": "!inject synthetic/w524-kk_sb09.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.4,
+     "se5060"
+    ],
+    [
+     1.0,
+     "se5004"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5060"
+    ],
+    [
+     0.7,
+     "se5004"
+    ]
+   ],
+   "census_ref": {
+    "5060": 1,
+    "gs90": 3,
+    "gs91": 90,
+    "gs92": 1,
+    "gs93": 48,
+    "gs94": 1,
+    "g072": 15,
+    "g07s": 1,
+    "g073": 5,
+    "g071": 10,
+    "g070": 15,
+    "kam1": 1
+   },
+   "census_kul": {
+    "gs90": 3,
+    "gs94": 1,
+    "gs92": 1,
+    "gs93": 45,
+    "gs91": 87,
+    "g072": 15,
+    "g070": 15,
+    "g071": 9
+   }
+  },
+  "kk_sdep": {
+   "inject": "!inject synthetic/w524-kk_sdep.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se7089"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se7089"
+    ]
+   ],
+   "census_ref": {
+    "ln00": 8,
+    "ds00": 32,
+    "gp00": 4
+   },
+   "census_kul": {
+    "ln00": 8,
+    "gp00": 4
+   }
+  },
+  "kk_sefl": {
+   "inject": "!inject synthetic/w524-kk_sefl.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.5,
+     "se21001"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se21001"
+    ]
+   ],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_sehp": {
+   "inject": "!inject synthetic/w524-kk_sehp.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_sei5": {
+   "inject": "!inject synthetic/w524-kk_sei5.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.4,
+     "se5036"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5036"
+    ]
+   ],
+   "census_ref": {
+    "ge50": 3,
+    "ge51": 3,
+    "ge54": 7,
+    "ge5s": 1,
+    "ge52": 3,
+    "ge53": 3
+   },
+   "census_kul": {
+    "ge54": 8,
+    "ge50": 3,
+    "ge51": 3,
+    "ge52": 3,
+    "ge53": 3
+   }
+  },
+  "kk_shao": {
+   "inject": "!inject synthetic/w524-kk_shao.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se5051"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.2,
+     "se5051"
+    ]
+   ],
+   "census_ref": {
+    "ln00": 6,
+    "sd00": 3,
+    "rr00": 4,
+    "gp00": 1,
+    "sh00": 8,
+    "sd01": 3,
+    "gp01": 1,
+    "uz00": 2
+   },
+   "census_kul": {
+    "ln00": 7,
+    "rr00": 5,
+    "sd00": 3,
+    "sh00": 8,
+    "gp00": 1,
+    "sd01": 3,
+    "uz00": 2,
+    "gp01": 1
+   }
+  },
+  "kk_spbk": {
+   "inject": "!inject synthetic/w524-kk_spbk.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_spbl": {
+   "inject": "!inject synthetic/w524-kk_spbl.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_spfa": {
+   "inject": "!inject synthetic/w524-kk_spfa.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_spgc": {
+   "inject": "!inject synthetic/w524-kk_spgc.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_spge": {
+   "inject": "!inject synthetic/w524-kk_spge.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_spgh": {
+   "inject": "!inject synthetic/w524-kk_spgh.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_splg": {
+   "inject": "!inject synthetic/w524-kk_splg.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_spnj": {
+   "inject": "!inject synthetic/w524-kk_spnj.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_spop": {
+   "inject": "!inject synthetic/w524-kk_spop.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.4,
+     "se7088"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se7088"
+    ]
+   ],
+   "census_ref": {
+    "ds00": 24,
+    "ln00": 7,
+    "gp00": 4
+   },
+   "census_kul": {
+    "ln00": 8,
+    "gp00": 4
+   }
+  },
+  "kk_spsm": {
+   "inject": "!inject synthetic/w524-kk_spsm.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_spso": {
+   "inject": "!inject synthetic/w524-kk_spso.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_spte": {
+   "inject": "!inject synthetic/w524-kk_spte.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_stbk": {
+   "inject": "!inject synthetic/w524-kk_stbk.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_stbl": {
+   "inject": "!inject synthetic/w524-kk_stbl.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_stfa": {
+   "inject": "!inject synthetic/w524-kk_stfa.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_stgc": {
+   "inject": "!inject synthetic/w524-kk_stgc.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_stge": {
+   "inject": "!inject synthetic/w524-kk_stge.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_stgh": {
+   "inject": "!inject synthetic/w524-kk_stgh.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_stlg": {
+   "inject": "!inject synthetic/w524-kk_stlg.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_stnj": {
+   "inject": "!inject synthetic/w524-kk_stnj.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_stnm": {
+   "inject": "!inject synthetic/w524-kk_stnm.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_stsm": {
+   "inject": "!inject synthetic/w524-kk_stsm.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_stso": {
+   "inject": "!inject synthetic/w524-kk_stso.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_stte": {
+   "inject": "!inject synthetic/w524-kk_stte.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_tgt0": {
+   "inject": "!inject synthetic/w524-kk_tgt0.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {
+    "fir1": 30,
+    "tub0": 30,
+    "fir2": 15
+   },
+   "census_kul": {
+    "fir1": 27,
+    "tub0": 23,
+    "fir2": 15
+   }
+  },
+  "kk_wa_p": {
+   "inject": "!inject synthetic/w524-kk_wa_p.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_waot": {
+   "inject": "!inject synthetic/w524-kk_waot.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_wapr": {
+   "inject": "!inject synthetic/w524-kk_wapr.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_wash": {
+   "inject": "!inject synthetic/w524-kk_wash.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "kk_waso": {
+   "inject": "!inject synthetic/w524-kk_waso.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "m2_gb_dam0": {
+   "inject": "!inject synthetic/w524-m2_gb_dam0.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     1.2,
+     "?b220a10d"
+    ],
+    [
+     2.6,
+     "?810ea0e6"
+    ],
+    [
+     5.3,
+     "?810ea0e6"
+    ],
+    [
+     6.1,
+     "?6b5e0ad7"
+    ],
+    [
+     7.9,
+     "?810ea0e6"
+    ]
+   ],
+   "snd_kul": [
+    [
+     5.9,
+     "se17024"
+    ]
+   ],
+   "census_ref": {
+    "dis0": 4,
+    "kak1": 8,
+    "mok1": 10,
+    "mok0": 13,
+    "kak0": 5
+   },
+   "census_kul": {
+    "mok1": 8,
+    "kak1": 7,
+    "kak0": 6,
+    "mok0": 14
+   }
+  },
+  "m2_gb_gur1": {
+   "inject": "!inject synthetic/w524-m2_gb_gur1.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.7,
+     "?810ea0e6"
+    ],
+    [
+     1.5,
+     "?810ea0e6"
+    ],
+    [
+     2.4,
+     "?810ea0e6"
+    ],
+    [
+     2.6,
+     "se17025"
+    ],
+    [
+     3.2,
+     "?810ea0e6"
+    ],
+    [
+     3.9,
+     "?810ea0e6"
+    ],
+    [
+     5.8,
+     "?b220a10d"
+    ],
+    [
+     7.1,
+     "?b220a10d"
+    ]
+   ],
+   "snd_kul": [
+    [
+     2.4,
+     "se17025"
+    ]
+   ],
+   "census_ref": {
+    "mok0": 13,
+    "kak0": 6,
+    "dis0": 4,
+    "mok1": 4
+   },
+   "census_kul": {
+    "kak0": 6,
+    "mok0": 13,
+    "mok1": 1
+   }
+  },
+  "m2_gb_sswh": {
+   "inject": "!inject synthetic/w524-m2_gb_sswh.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     4.2,
+     "?b220a10d"
+    ],
+    [
+     6.8,
+     "?b220a10d"
+    ],
+    [
+     7.4,
+     "?810ea0e6"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "m2_gb_t0": {
+   "inject": "!inject synthetic/w524-m2_gb_t0.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.2,
+     "?810ea0e6"
+    ],
+    [
+     0.9,
+     "?810ea0e6"
+    ],
+    [
+     1.6,
+     "?b220a10d"
+    ],
+    [
+     2.8,
+     "?b220a10d"
+    ],
+    [
+     4.1,
+     "?810ea0e6"
+    ],
+    [
+     4.7,
+     "?810ea0e6"
+    ],
+    [
+     4.9,
+     "?b220a10d"
+    ],
+    [
+     5.7,
+     "?b220a10d"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "m2_gb_t1": {
+   "inject": "!inject synthetic/w524-m2_gb_t1.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.1,
+     "se115006"
+    ],
+    [
+     0.6,
+     "se115006"
+    ],
+    [
+     1.1,
+     "?810ea0e6"
+    ],
+    [
+     1.2,
+     "se115006"
+    ],
+    [
+     1.9,
+     "se115006"
+    ],
+    [
+     5.2,
+     "?b220a10d"
+    ],
+    [
+     5.4,
+     "se115006"
+    ],
+    [
+     5.9,
+     "se115006"
+    ],
+    [
+     6.5,
+     "?810ea0e6"
+    ],
+    [
+     6.6,
+     "se115006"
+    ],
+    [
+     7.2,
+     "se115006"
+    ],
+    [
+     7.4,
+     "se115006"
+    ],
+    [
+     7.8,
+     "?b220a10d"
+    ],
+    [
+     7.9,
+     "se115006"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "m2_gb_t4": {
+   "inject": "!inject synthetic/w524-m2_gb_t4.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se115006"
+    ],
+    [
+     1.1,
+     "?b220a10d"
+    ],
+    [
+     1.2,
+     "se115006"
+    ],
+    [
+     1.2,
+     "se115006"
+    ],
+    [
+     1.5,
+     "se115006"
+    ],
+    [
+     2.1,
+     "se115006"
+    ],
+    [
+     2.3,
+     "se115006"
+    ],
+    [
+     3.1,
+     "se115006"
+    ],
+    [
+     3.3,
+     "?810ea0e6"
+    ],
+    [
+     3.7,
+     "se115006"
+    ],
+    [
+     4.1,
+     "?810ea0e6"
+    ],
+    [
+     4.5,
+     "se115006"
+    ],
+    [
+     5.0,
+     "?b220a10d"
+    ],
+    [
+     5.1,
+     "?810ea0e6"
+    ],
+    [
+     5.7,
+     "?810ea0e6"
+    ],
+    [
+     7.9,
+     "?b220a10d"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "m2_gt_dam0": {
+   "inject": "!inject synthetic/w524-m2_gt_dam0.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dfi6",
+     0.0
+    ],
+    [
+     17195059,
+     0,
+     "wlk0",
+     6.4
+    ]
+   ],
+   "clips_kul": [
+    [
+     17195059,
+     0,
+     "wlk0",
+     0.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.4,
+     "se6002"
+    ],
+    [
+     0.4,
+     "se6035"
+    ],
+    [
+     2.6,
+     "?810ea0e6"
+    ],
+    [
+     4.2,
+     "?6b5e0ad7"
+    ],
+    [
+     6.4,
+     "?810ea0e6"
+    ],
+    [
+     7.5,
+     "se115006"
+    ],
+    [
+     8.0,
+     "?810ea0e6"
+    ],
+    [
+     8.1,
+     "se115006"
+    ]
+   ],
+   "snd_kul": [
+    [
+     3.9,
+     "se17024"
+    ]
+   ],
+   "census_ref": {
+    "g023": 15,
+    "g020": 1,
+    "g021": 15,
+    "g022": 10,
+    "kak1": 8
+   },
+   "census_kul": {
+    "kak1": 7
+   }
+  },
+  "m2_gt_gur1": {
+   "inject": "!inject synthetic/w524-m2_gt_gur1.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     1.3,
+     "?810ea0e6"
+    ],
+    [
+     2.2,
+     "?b220a10d"
+    ],
+    [
+     3.0,
+     "?810ea0e6"
+    ],
+    [
+     4.0,
+     "?810ea0e6"
+    ],
+    [
+     4.9,
+     "?b220a10d"
+    ],
+    [
+     6.6,
+     "?810ea0e6"
+    ],
+    [
+     8.3,
+     "?810ea0e6"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "m2_gt_hit1": {
+   "inject": "!inject synthetic/w524-m2_gt_hit1.bin",
+   "clips_ref": [
+    [
+     17195059,
+     0,
+     "wlk0",
+     0.0
+    ],
+    [
+     17195059,
+     0,
+     "run0",
+     0.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     17195059,
+     0,
+     "wlk0",
+     0.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     1.9,
+     "?b220a10d"
+    ],
+    [
+     3.0,
+     "?810ea0e6"
+    ],
+    [
+     3.9,
+     "?b220a10d"
+    ],
+    [
+     5.1,
+     "?b220a10d"
+    ],
+    [
+     6.2,
+     "?b220a10d"
+    ],
+    [
+     6.7,
+     "?810ea0e6"
+    ],
+    [
+     7.3,
+     "?b220a10d"
+    ],
+    [
+     8.4,
+     "?b220a10d"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {
+    "g013": 12,
+    "g012": 20,
+    "g011": 1,
+    "g010": 12
+   },
+   "census_kul": {
+    "g012": 20,
+    "g010": 12,
+    "g011": 1,
+    "g013": 12
+   }
+  },
+  "m2_gt_sswh": {
+   "inject": "!inject synthetic/w524-m2_gt_sswh.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "?810ea0e6"
+    ],
+    [
+     2.2,
+     "?810ea0e6"
+    ],
+    [
+     3.4,
+     "?810ea0e6"
+    ],
+    [
+     3.9,
+     "?b220a10d"
+    ],
+    [
+     4.2,
+     "?810ea0e6"
+    ],
+    [
+     6.2,
+     "?810ea0e6"
+    ],
+    [
+     7.1,
+     "?810ea0e6"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "m2_gt_t4": {
+   "inject": "!inject synthetic/w524-m2_gt_t4.bin",
+   "clips_ref": [
+    [
+     17195059,
+     0,
+     "run0",
+     0.0
+    ],
+    [
+     17195059,
+     0,
+     "wlk0",
+     1.0
+    ],
+    [
+     17195059,
+     0,
+     "po00",
+     2.8
+    ],
+    [
+     17195059,
+     0,
+     "po10",
+     4.8
+    ]
+   ],
+   "clips_kul": [
+    [
+     17195059,
+     0,
+     "wlk0",
+     0.0
+    ],
+    [
+     17195059,
+     0,
+     "po00",
+     2.7
+    ],
+    [
+     17195059,
+     0,
+     "po10",
+     4.7
+    ]
+   ],
+   "snd_ref": [
+    [
+     3.0,
+     "?810ea0e6"
+    ],
+    [
+     3.4,
+     "se16094"
+    ],
+    [
+     3.5,
+     "?810ea0e6"
+    ],
+    [
+     4.7,
+     "se101001"
+    ],
+    [
+     6.4,
+     "se101001"
+    ],
+    [
+     6.6,
+     "?b220a10d"
+    ]
+   ],
+   "snd_kul": [
+    [
+     3.0,
+     "se16094"
+    ],
+    [
+     4.2,
+     "se101001"
+    ],
+    [
+     5.9,
+     "se101001"
+    ]
+   ],
+   "census_ref": {
+    "ch00": 12,
+    "rn00": 1,
+    "kk01": 1,
+    "kk00": 1,
+    "so00": 1,
+    "so01": 1,
+    "gr00": 1,
+    "wa00": 1,
+    "pk00": 4,
+    "gr01": 1,
+    "ds00": 12
+   },
+   "census_kul": {
+    "kk01": 1,
+    "ch00": 12,
+    "rn00": 1,
+    "kk00": 1,
+    "so00": 1,
+    "gr00": 1,
+    "gr01": 1,
+    "so01": 1,
+    "pk00": 4,
+    "wa00": 1,
+    "ds00": 18
+   }
+  },
+  "m2_re_t1": {
+   "inject": "!inject synthetic/w524-m2_re_t1.bin",
+   "clips_ref": [
+    [
+     17195052,
+     0,
+     "ma10",
+     0.0
+    ],
+    [
+     17195052,
+     0,
+     "ma20",
+     0.8
+    ]
+   ],
+   "clips_kul": [
+    [
+     17195052,
+     0,
+     "ma10",
+     0.0
+    ],
+    [
+     17195052,
+     0,
+     "ma20",
+     0.8
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.1,
+     "?b220a10d"
+    ],
+    [
+     1.3,
+     "?b220a10d"
+    ],
+    [
+     1.7,
+     "se11009"
+    ],
+    [
+     1.7,
+     "?810ea0e6"
+    ],
+    [
+     2.7,
+     "?b220a10d"
+    ],
+    [
+     3.6,
+     "?810ea0e6"
+    ],
+    [
+     4.5,
+     "?b220a10d"
+    ],
+    [
+     5.9,
+     "?b220a10d"
+    ],
+    [
+     7.3,
+     "?810ea0e6"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.2,
+     "se11009"
+    ]
+   ],
+   "census_ref": {
+    "ptm0": 5,
+    "rin0": 3,
+    "tm00": 5,
+    "pk01": 2,
+    "pk00": 3
+   },
+   "census_kul": {
+    "ptm0": 6,
+    "rin0": 3,
+    "tm00": 6,
+    "pk01": 2,
+    "pk00": 3
+   }
+  },
+  "m2_re_zzzz": {
+   "inject": "!inject synthetic/w524-m2_re_zzzz.bin",
+   "clips_ref": [
+    [
+     17195052,
+     0,
+     "sp10",
+     0.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     17195052,
+     0,
+     "sp10",
+     0.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.2,
+     "?b220a10d"
+    ],
+    [
+     0.7,
+     "se115006"
+    ],
+    [
+     1.4,
+     "se115006"
+    ],
+    [
+     2.1,
+     "se115006"
+    ],
+    [
+     2.7,
+     "se115006"
+    ],
+    [
+     2.9,
+     "se115006"
+    ],
+    [
+     3.3,
+     "se115006"
+    ],
+    [
+     3.7,
+     "?810ea0e6"
+    ],
+    [
+     3.8,
+     "se115006"
+    ],
+    [
+     4.4,
+     "se115006"
+    ],
+    [
+     5.1,
+     "se115006"
+    ],
+    [
+     5.7,
+     "se115006"
+    ],
+    [
+     6.3,
+     "se17025"
+    ],
+    [
+     6.3,
+     "se115006"
+    ],
+    [
+     7.0,
+     "se115006"
+    ],
+    [
+     8.0,
+     "?b220a10d"
+    ],
+    [
+     8.4,
+     "?810ea0e6"
+    ]
+   ],
+   "snd_kul": [
+    [
+     6.0,
+     "se17025"
+    ]
+   ],
+   "census_ref": {
+    "mok0": 14,
+    "kak0": 5,
+    "mok1": 3,
+    "dis0": 1
+   },
+   "census_kul": {
+    "kak0": 5,
+    "mok0": 14,
+    "mok1": 1
+   }
+  },
+  "mob_ak_dam0": {
+   "inject": "!inject synthetic/w524-mob_ak_dam0.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.2,
+     "?b220a10d"
+    ],
+    [
+     1.1,
+     "?810ea0e6"
+    ],
+    [
+     1.3,
+     "?b220a10d"
+    ],
+    [
+     4.9,
+     "?810ea0e6"
+    ],
+    [
+     5.4,
+     "?810ea0e6"
+    ],
+    [
+     6.3,
+     "?b220a10d"
+    ],
+    [
+     7.0,
+     "?810ea0e6"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "mob_ak_gur1": {
+   "inject": "!inject synthetic/w524-mob_ak_gur1.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     1.8,
+     "?b220a10d"
+    ],
+    [
+     2.7,
+     "?810ea0e6"
+    ],
+    [
+     3.6,
+     "?b220a10d"
+    ],
+    [
+     3.6,
+     "?810ea0e6"
+    ],
+    [
+     4.5,
+     "?b220a10d"
+    ],
+    [
+     7.0,
+     "?b220a10d"
+    ],
+    [
+     8.2,
+     "?810ea0e6"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "mob_ak_hit1": {
+   "inject": "!inject synthetic/w524-mob_ak_hit1.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.8,
+     "?810ea0e6"
+    ],
+    [
+     5.2,
+     "?b220a10d"
+    ],
+    [
+     7.0,
+     "?810ea0e6"
+    ],
+    [
+     7.8,
+     "?810ea0e6"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "mob_ak_sswh": {
+   "inject": "!inject synthetic/w524-mob_ak_sswh.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     1.1,
+     "?810ea0e6"
+    ],
+    [
+     4.1,
+     "?b220a10d"
+    ],
+    [
+     5.4,
+     "?b220a10d"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "mob_ak_t0": {
+   "inject": "!inject synthetic/w524-mob_ak_t0.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.4,
+     "?b220a10d"
+    ],
+    [
+     2.1,
+     "?810ea0e6"
+    ],
+    [
+     5.9,
+     "?810ea0e6"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "mob_ak_t1": {
+   "inject": "!inject synthetic/w524-mob_ak_t1.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     1.0,
+     "?b220a10d"
+    ],
+    [
+     2.5,
+     "?810ea0e6"
+    ],
+    [
+     3.0,
+     "?b220a10d"
+    ],
+    [
+     5.2,
+     "?b220a10d"
+    ],
+    [
+     6.0,
+     "?810ea0e6"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "mob_ak_t4": {
+   "inject": "!inject synthetic/w524-mob_ak_t4.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     1.1,
+     "?b220a10d"
+    ],
+    [
+     1.9,
+     "?810ea0e6"
+    ],
+    [
+     2.6,
+     "?b220a10d"
+    ],
+    [
+     6.1,
+     "?810ea0e6"
+    ],
+    [
+     6.9,
+     "?810ea0e6"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "mob_gt_t0": {
+   "inject": "!inject synthetic/w524-mob_gt_t0.bin",
+   "clips_ref": [
+    [
+     17195059,
+     0,
+     "ma10",
+     0.0
+    ],
+    [
+     17195059,
+     0,
+     "ma20",
+     0.8
+    ]
+   ],
+   "clips_kul": [
+    [
+     17195059,
+     0,
+     "ma10",
+     0.0
+    ],
+    [
+     17195059,
+     0,
+     "ma20",
+     0.8
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.3,
+     "?810ea0e6"
+    ],
+    [
+     1.0,
+     "?810ea0e6"
+    ],
+    [
+     1.8,
+     "se3037"
+    ],
+    [
+     1.8,
+     "se3037"
+    ],
+    [
+     3.0,
+     "?b220a10d"
+    ],
+    [
+     6.2,
+     "?b220a10d"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.2,
+     "se5017"
+    ],
+    [
+     0.2,
+     "se3037"
+    ],
+    [
+     0.2,
+     "se3037"
+    ]
+   ],
+   "census_ref": {
+    "ge40": 4,
+    "ge42": 15,
+    "ge43": 12,
+    "ge41": 11,
+    "prn1": 6,
+    "kr11": 13,
+    "prn0": 6,
+    "kr12": 4,
+    "kr10": 5,
+    "kr30": 7,
+    "gr00": 1
+   },
+   "census_kul": {
+    "ge42": 15,
+    "ge40": 4,
+    "kr11": 12,
+    "ge43": 12,
+    "prn1": 7,
+    "prn0": 7,
+    "ge41": 11,
+    "kr12": 4,
+    "kr10": 4,
+    "gr00": 1,
+    "kr30": 8
+   }
+  },
+  "mob_gt_t1": {
+   "inject": "!inject synthetic/w524-mob_gt_t1.bin",
+   "clips_ref": [
+    [
+     17195059,
+     0,
+     "ma10",
+     0.0
+    ],
+    [
+     17195059,
+     0,
+     "ma20",
+     0.9
+    ]
+   ],
+   "clips_kul": [
+    [
+     17195059,
+     0,
+     "ma10",
+     0.0
+    ],
+    [
+     17195059,
+     0,
+     "ma20",
+     0.8
+    ]
+   ],
+   "snd_ref": [
+    [
+     1.5,
+     "se11009"
+    ],
+    [
+     2.0,
+     "?810ea0e6"
+    ],
+    [
+     2.2,
+     "?b220a10d"
+    ],
+    [
+     3.7,
+     "?b220a10d"
+    ],
+    [
+     4.6,
+     "?b220a10d"
+    ],
+    [
+     7.8,
+     "?810ea0e6"
+    ],
+    [
+     8.4,
+     "?810ea0e6"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se11009"
+    ]
+   ],
+   "census_ref": {
+    "ptm0": 5,
+    "rin0": 3,
+    "tm00": 5,
+    "pk01": 2,
+    "pk00": 3
+   },
+   "census_kul": {
+    "ptm0": 6,
+    "rin0": 3,
+    "tm00": 6,
+    "pk01": 1,
+    "pk00": 3
+   }
+  },
+  "mob_re_dam0": {
+   "inject": "!inject synthetic/w524-mob_re_dam0.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.5,
+     "se501007"
+    ],
+    [
+     0.5,
+     "se6002"
+    ],
+    [
+     0.5,
+     "se6063"
+    ],
+    [
+     0.5,
+     "?810ea0e6"
+    ],
+    [
+     3.5,
+     "?810ea0e6"
+    ],
+    [
+     4.6,
+     "?b220a10d"
+    ],
+    [
+     4.9,
+     "?810ea0e6"
+    ],
+    [
+     7.3,
+     "?b220a10d"
+    ],
+    [
+     7.4,
+     "?810ea0e6"
+    ],
+    [
+     8.3,
+     "?810ea0e6"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {
+    "g023": 15,
+    "g020": 1,
+    "g021": 15,
+    "g022": 10
+   },
+   "census_kul": {}
+  },
+  "mob_re_gur1": {
+   "inject": "!inject synthetic/w524-mob_re_gur1.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "?b220a10d"
+    ],
+    [
+     2.5,
+     "?b220a10d"
+    ],
+    [
+     2.7,
+     "?810ea0e6"
+    ],
+    [
+     5.2,
+     "?b220a10d"
+    ],
+    [
+     5.3,
+     "?810ea0e6"
+    ],
+    [
+     6.5,
+     "?810ea0e6"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "mob_re_hit1": {
+   "inject": "!inject synthetic/w524-mob_re_hit1.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "?810ea0e6"
+    ],
+    [
+     1.5,
+     "?b220a10d"
+    ],
+    [
+     3.8,
+     "?b220a10d"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {
+    "g013": 12,
+    "g012": 20,
+    "g011": 1,
+    "g010": 12
+   },
+   "census_kul": {
+    "g012": 20,
+    "g010": 12,
+    "g011": 1,
+    "g013": 12
+   }
+  },
+  "mob_re_sswh": {
+   "inject": "!inject synthetic/w524-mob_re_sswh.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.2,
+     "?810ea0e6"
+    ],
+    [
+     3.5,
+     "?810ea0e6"
+    ],
+    [
+     4.3,
+     "?810ea0e6"
+    ],
+    [
+     5.3,
+     "?810ea0e6"
+    ],
+    [
+     7.2,
+     "?810ea0e6"
+    ],
+    [
+     8.0,
+     "?810ea0e6"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "mob_re_t0": {
+   "inject": "!inject synthetic/w524-mob_re_t0.bin",
+   "clips_ref": [
+    [
+     17195052,
+     0,
+     "ma10",
+     0.0
+    ],
+    [
+     17195052,
+     0,
+     "ma20",
+     0.8
+    ],
+    [
+     17195052,
+     0,
+     "sp10",
+     4.9
+    ]
+   ],
+   "clips_kul": [
+    [
+     17195052,
+     0,
+     "ma10",
+     0.0
+    ],
+    [
+     17195052,
+     0,
+     "ma20",
+     0.8
+    ],
+    [
+     17195052,
+     0,
+     "sp10",
+     5.2
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.6,
+     "se5017"
+    ],
+    [
+     1.7,
+     "se3037"
+    ],
+    [
+     1.7,
+     "se3037"
+    ],
+    [
+     3.7,
+     "?810ea0e6"
+    ],
+    [
+     5.7,
+     "?8d7d6916"
+    ],
+    [
+     6.3,
+     "?810ea0e6"
+    ],
+    [
+     6.9,
+     "?b220a10d"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5017"
+    ],
+    [
+     0.1,
+     "se3037"
+    ],
+    [
+     0.1,
+     "se3037"
+    ],
+    [
+     5.6,
+     "se17025"
+    ]
+   ],
+   "census_ref": {
+    "ge43": 11,
+    "ge40": 4,
+    "ge42": 15,
+    "ge4s": 1,
+    "ge41": 11,
+    "prn1": 6,
+    "kr11": 11,
+    "prn0": 6,
+    "kr12": 4,
+    "kr10": 5,
+    "kr30": 7,
+    "gr00": 1,
+    "mok0": 15,
+    "kak0": 6,
+    "mok1": 4,
+    "dis0": 4
+   },
+   "census_kul": {
+    "ge42": 15,
+    "ge40": 4,
+    "kr11": 12,
+    "ge43": 12,
+    "prn1": 6,
+    "prn0": 7,
+    "ge41": 11,
+    "kr12": 4,
+    "kr10": 5,
+    "gr00": 1,
+    "kr30": 8,
+    "kak0": 6,
+    "mok0": 14,
+    "mok1": 1
+   }
+  },
+  "mob_re_t1": {
+   "inject": "!inject synthetic/w524-mob_re_t1.bin",
+   "clips_ref": [
+    [
+     17195052,
+     0,
+     "sp00",
+     0.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     17195052,
+     0,
+     "sp10",
+     0.0
+    ],
+    [
+     17195052,
+     0,
+     "ma10",
+     2.8
+    ],
+    [
+     17195052,
+     0,
+     "ma20",
+     3.6
+    ],
+    [
+     17195052,
+     0,
+     "sp00",
+     7.8
+    ]
+   ],
+   "snd_ref": [
+    [
+     1.9,
+     "?810ea0e6"
+    ],
+    [
+     2.0,
+     "?b220a10d"
+    ],
+    [
+     3.7,
+     "?810ea0e6"
+    ],
+    [
+     5.2,
+     "?b220a10d"
+    ],
+    [
+     5.3,
+     "?810ea0e6"
+    ],
+    [
+     6.5,
+     "?6b5e0ad7"
+    ],
+    [
+     6.8,
+     "?b220a10d"
+    ],
+    [
+     7.0,
+     "?810ea0e6"
+    ],
+    [
+     7.7,
+     "?b220a10d"
+    ],
+    [
+     7.9,
+     "?810ea0e6"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se11009"
+    ],
+    [
+     5.6,
+     "se17024"
+    ]
+   ],
+   "census_ref": {
+    "dis0": 4,
+    "mok1": 8,
+    "kak1": 8,
+    "mok0": 7,
+    "kak0": 4
+   },
+   "census_kul": {
+    "ptm0": 6,
+    "rin0": 3,
+    "tm00": 6,
+    "pk01": 1,
+    "pk00": 3,
+    "mok1": 8,
+    "kak1": 7,
+    "kak0": 6,
+    "mok0": 13
+   }
+  },
+  "mob_re_t4": {
+   "inject": "!inject synthetic/w524-mob_re_t4.bin",
+   "clips_ref": [
+    [
+     17195052,
+     0,
+     "sp00",
+     0.0
+    ],
+    [
+     17195052,
+     0,
+     "po00",
+     2.7
+    ],
+    [
+     17195052,
+     0,
+     "po10",
+     4.8
+    ]
+   ],
+   "clips_kul": [
+    [
+     17195052,
+     0,
+     "po00",
+     0.0
+    ],
+    [
+     17195052,
+     0,
+     "po10",
+     2.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.4,
+     "?b220a10d"
+    ],
+    [
+     1.5,
+     "?810ea0e6"
+    ],
+    [
+     1.5,
+     "?b220a10d"
+    ],
+    [
+     2.9,
+     "?810ea0e6"
+    ],
+    [
+     3.4,
+     "se16094"
+    ],
+    [
+     4.4,
+     "?810ea0e6"
+    ],
+    [
+     4.6,
+     "se101001"
+    ],
+    [
+     6.2,
+     "?810ea0e6"
+    ],
+    [
+     6.4,
+     "se101001"
+    ],
+    [
+     7.3,
+     "?b220a10d"
+    ]
+   ],
+   "snd_kul": [
+    [
+     3.1,
+     "se16094"
+    ],
+    [
+     4.3,
+     "se101001"
+    ],
+    [
+     5.9,
+     "se101001"
+    ]
+   ],
+   "census_ref": {
+    "kk01": 1,
+    "rn00": 1,
+    "ch00": 12,
+    "kk00": 1,
+    "so01": 1,
+    "gr00": 1,
+    "so00": 1,
+    "pk00": 4,
+    "gr01": 1,
+    "wa00": 1,
+    "ds00": 12
+   },
+   "census_kul": {
+    "kk01": 1,
+    "ch00": 12,
+    "rn00": 1,
+    "kk00": 1,
+    "so00": 1,
+    "gr00": 1,
+    "gr01": 1,
+    "so01": 1,
+    "pk00": 4,
+    "wa00": 1,
+    "ds00": 12
+   }
+  },
+  "n_cof_dam0": {
+   "inject": "!inject synthetic/w524-n_cof_dam0.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dfi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.7,
+     "se501009"
+    ],
+    [
+     0.7,
+     "se6002"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "n_cof_gur1": {
+   "inject": "!inject synthetic/w524-n_cof_gur1.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "n_cof_sswh": {
+   "inject": "!inject synthetic/w524-n_cof_sswh.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "n_cof_t0": {
+   "inject": "!inject synthetic/w524-n_cof_t0.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.5,
+     "se3037"
+    ],
+    [
+     0.5,
+     "se3037"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se3037"
+    ],
+    [
+     0.1,
+     "se3037"
+    ]
+   ],
+   "census_ref": {
+    "kr11": 13,
+    "prn1": 6,
+    "prn0": 6,
+    "kr12": 4,
+    "kr10": 5,
+    "kr30": 7,
+    "gr00": 1
+   },
+   "census_kul": {
+    "kr11": 14,
+    "prn1": 6,
+    "prn0": 7,
+    "kr12": 4,
+    "kr10": 4,
+    "gr00": 1,
+    "kr30": 8
+   }
+  },
+  "n_cof_t1": {
+   "inject": "!inject synthetic/w524-n_cof_t1.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se11009"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se11009"
+    ]
+   ],
+   "census_ref": {
+    "ptm0": 5,
+    "rin0": 3,
+    "tm00": 5,
+    "pk01": 2,
+    "pk00": 3
+   },
+   "census_kul": {
+    "ptm0": 6,
+    "rin0": 3,
+    "tm00": 6,
+    "pk01": 2,
+    "pk00": 3
+   }
+  },
+  "n_cof_t4": {
+   "inject": "!inject synthetic/w524-n_cof_t4.bin",
+   "clips_ref": [
+    [
+     17735873,
+     0,
+     "po00",
+     0.0
+    ],
+    [
+     17735873,
+     0,
+     "po10",
+     2.1
+    ]
+   ],
+   "clips_kul": [
+    [
+     17735873,
+     0,
+     "po00",
+     0.0
+    ],
+    [
+     17735873,
+     0,
+     "po10",
+     2.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     3.4,
+     "se16094"
+    ],
+    [
+     4.6,
+     "se101001"
+    ],
+    [
+     6.4,
+     "se101001"
+    ]
+   ],
+   "snd_kul": [
+    [
+     3.1,
+     "se16094"
+    ],
+    [
+     4.2,
+     "se101001"
+    ],
+    [
+     5.9,
+     "se101001"
+    ]
+   ],
+   "census_ref": {
+    "ch00": 12,
+    "rn00": 1,
+    "kk01": 1,
+    "kk00": 1,
+    "gr00": 1,
+    "so00": 1,
+    "so01": 1,
+    "wa00": 1,
+    "pk00": 4,
+    "gr01": 1,
+    "ds00": 12
+   },
+   "census_kul": {
+    "kk01": 1,
+    "ch00": 12,
+    "rn00": 1,
+    "kk00": 1,
+    "so00": 1,
+    "gr00": 1,
+    "gr01": 1,
+    "so01": 1,
+    "pk00": 4,
+    "ds00": 18
+   }
+  },
+  "n_gal_dam0": {
+   "inject": "!inject synthetic/w524-n_gal_dam0.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dfi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se6002"
+    ],
+    [
+     0.3,
+     "se6029"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {
+    "g013": 12,
+    "g012": 20,
+    "g011": 1,
+    "g010": 12
+   },
+   "census_kul": {}
+  },
+  "n_gal_gur1": {
+   "inject": "!inject synthetic/w524-n_gal_gur1.bin",
+   "clips_ref": [],
+   "clips_kul": [
+    [
+     17735795,
+     6,
+     "gdi6",
+     0.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.5,
+     "se6001"
+    ],
+    [
+     0.5,
+     "se6029"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.2,
+     "se6001"
+    ],
+    [
+     0.2,
+     "se534009"
+    ],
+    [
+     0.2,
+     "se6029"
+    ]
+   ],
+   "census_ref": {
+    "g013": 12,
+    "g012": 20,
+    "g011": 1,
+    "g010": 12
+   },
+   "census_kul": {
+    "g012": 20,
+    "g010": 12,
+    "g011": 1,
+    "g013": 12
+   }
+  },
+  "n_gal_sswh": {
+   "inject": "!inject synthetic/w524-n_gal_sswh.bin",
+   "clips_ref": [
+    [
+     17735795,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     17735795,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     17735795,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     17735795,
+     1,
+     "mw21",
+     1.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     17735795,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     17735795,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     17735795,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     17735795,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     17735795,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     17735795,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "n_gal_t0": {
+   "inject": "!inject synthetic/w524-n_gal_t0.bin",
+   "clips_ref": [
+    [
+     17735795,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     17735795,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     17735795,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     17735795,
+     1,
+     "mw21",
+     1.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     17735795,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     17735795,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     17735795,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     17735795,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     17735795,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     17735795,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.3,
+     "se5017"
+    ],
+    [
+     1.5,
+     "se3037"
+    ],
+    [
+     1.5,
+     "se3037"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5017"
+    ],
+    [
+     0.1,
+     "se3037"
+    ],
+    [
+     0.1,
+     "se3037"
+    ]
+   ],
+   "census_ref": {
+    "ge40": 5,
+    "ge42": 15,
+    "ge4s": 1,
+    "ge43": 11,
+    "ge41": 11,
+    "kr11": 13,
+    "prn1": 6,
+    "prn0": 6,
+    "kr12": 4,
+    "kr10": 5,
+    "kr30": 7,
+    "gr00": 1
+   },
+   "census_kul": {
+    "ge42": 15,
+    "ge40": 5,
+    "kr11": 14,
+    "ge43": 12,
+    "prn1": 6,
+    "prn0": 7,
+    "ge41": 11,
+    "kr12": 4,
+    "kr10": 4,
+    "gr00": 1,
+    "kr30": 8
+   }
+  },
+  "n_gal_t1": {
+   "inject": "!inject synthetic/w524-n_gal_t1.bin",
+   "clips_ref": [
+    [
+     17735795,
+     0,
+     "mi20",
+     0.0
+    ],
+    [
+     17735795,
+     1,
+     "mi21",
+     0.0
+    ],
+    [
+     17735795,
+     0,
+     "mi30",
+     0.6
+    ],
+    [
+     17735795,
+     1,
+     "mi31",
+     0.6
+    ]
+   ],
+   "clips_kul": [
+    [
+     17735795,
+     0,
+     "mi20",
+     0.0
+    ],
+    [
+     17735795,
+     1,
+     "mi21",
+     0.0
+    ],
+    [
+     17735795,
+     2,
+     "mi22",
+     0.0
+    ],
+    [
+     17735795,
+     0,
+     "mi30",
+     0.6
+    ],
+    [
+     17735795,
+     1,
+     "mi31",
+     0.6
+    ],
+    [
+     17735795,
+     2,
+     "mi32",
+     0.6
+    ]
+   ],
+   "snd_ref": [
+    [
+     1.9,
+     "se11009"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se11009"
+    ]
+   ],
+   "census_ref": {
+    "ptm0": 5,
+    "rin0": 3,
+    "tm00": 5,
+    "pk01": 2,
+    "pk00": 3
+   },
+   "census_kul": {
+    "ptm0": 6,
+    "rin0": 3,
+    "tm00": 6,
+    "pk01": 2,
+    "pk00": 3
+   }
+  },
+  "n_gal_t4": {
+   "inject": "!inject synthetic/w524-n_gal_t4.bin",
+   "clips_ref": [
+    [
+     17735795,
+     0,
+     "po00",
+     0.0
+    ],
+    [
+     17735795,
+     0,
+     "po10",
+     2.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     17735795,
+     0,
+     "po00",
+     0.0
+    ],
+    [
+     17735795,
+     0,
+     "po10",
+     2.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     3.4,
+     "se16094"
+    ],
+    [
+     4.6,
+     "se101001"
+    ],
+    [
+     6.3,
+     "se101001"
+    ]
+   ],
+   "snd_kul": [
+    [
+     3.2,
+     "se16094"
+    ],
+    [
+     4.3,
+     "se101001"
+    ],
+    [
+     6.0,
+     "se101001"
+    ]
+   ],
+   "census_ref": {
+    "ch00": 12,
+    "kk01": 1,
+    "rn00": 1,
+    "kk00": 1,
+    "so00": 1,
+    "so01": 1,
+    "gr00": 1,
+    "pk00": 4,
+    "gr01": 1,
+    "wa00": 1,
+    "ds00": 12
+   },
+   "census_kul": {
+    "kk01": 1,
+    "ch00": 12,
+    "rn00": 1,
+    "kk00": 1,
+    "so00": 1,
+    "gr00": 1,
+    "gr01": 1,
+    "so01": 1,
+    "pk00": 4,
+    "ds00": 18
+   }
+  },
+  "n_mog_dam0": {
+   "inject": "!inject synthetic/w524-n_mog_dam0.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dfi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se6002"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "n_mog_gur1": {
+   "inject": "!inject synthetic/w524-n_mog_gur1.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "n_mog_sswh": {
+   "inject": "!inject synthetic/w524-n_mog_sswh.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "n_mog_t0": {
+   "inject": "!inject synthetic/w524-n_mog_t0.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se3037"
+    ],
+    [
+     0.6,
+     "se3037"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se3037"
+    ],
+    [
+     0.1,
+     "se3037"
+    ]
+   ],
+   "census_ref": {
+    "kr11": 11,
+    "prn1": 6,
+    "prn0": 6,
+    "kr12": 4,
+    "kr10": 5,
+    "kr30": 7,
+    "gr00": 1
+   },
+   "census_kul": {
+    "kr11": 14,
+    "prn1": 6,
+    "prn0": 7,
+    "kr12": 4,
+    "kr10": 4,
+    "gr00": 1,
+    "kr30": 8
+   }
+  },
+  "n_mog_t1": {
+   "inject": "!inject synthetic/w524-n_mog_t1.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se11009"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se11009"
+    ]
+   ],
+   "census_ref": {
+    "ptm0": 6,
+    "rin0": 3,
+    "tm00": 5,
+    "pk01": 1,
+    "pk00": 3
+   },
+   "census_kul": {
+    "ptm0": 6,
+    "rin0": 3,
+    "tm00": 6,
+    "pk01": 1,
+    "pk00": 3
+   }
+  },
+  "n_mog_t4": {
+   "inject": "!inject synthetic/w524-n_mog_t4.bin",
+   "clips_ref": [
+    [
+     17735856,
+     0,
+     "po00",
+     0.0
+    ],
+    [
+     17735856,
+     0,
+     "po10",
+     2.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     17735856,
+     0,
+     "po00",
+     0.0
+    ],
+    [
+     17735856,
+     0,
+     "po10",
+     2.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     3.5,
+     "se16094"
+    ],
+    [
+     4.7,
+     "se101001"
+    ],
+    [
+     6.5,
+     "se101001"
+    ]
+   ],
+   "snd_kul": [
+    [
+     3.0,
+     "se16094"
+    ],
+    [
+     4.2,
+     "se101001"
+    ],
+    [
+     5.9,
+     "se101001"
+    ]
+   ],
+   "census_ref": {
+    "ch00": 12,
+    "rn00": 1,
+    "kk01": 1,
+    "kk00": 1,
+    "so00": 1,
+    "so01": 1,
+    "gr00": 1,
+    "pk00": 4,
+    "gr01": 1,
+    "wa00": 1,
+    "ds00": 12
+   },
+   "census_kul": {
+    "kk01": 1,
+    "ch00": 12,
+    "rn00": 1,
+    "kk00": 1,
+    "so00": 1,
+    "gr00": 1,
+    "gr01": 1,
+    "so01": 1,
+    "pk00": 4,
+    "ds00": 18
+   }
+  },
+  "n_p94_dam0": {
+   "inject": "!inject synthetic/w524-n_p94_dam0.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dfi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.4,
+     "se6002"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "n_p94_gur1": {
+   "inject": "!inject synthetic/w524-n_p94_gur1.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "n_p94_sswh": {
+   "inject": "!inject synthetic/w524-n_p94_sswh.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "n_p94_t0": {
+   "inject": "!inject synthetic/w524-n_p94_t0.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se3037"
+    ],
+    [
+     0.3,
+     "se3037"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se3037"
+    ],
+    [
+     0.1,
+     "se3037"
+    ]
+   ],
+   "census_ref": {
+    "prn1": 6,
+    "kr11": 13,
+    "prn0": 6,
+    "kr12": 4,
+    "kr10": 5,
+    "kr30": 7,
+    "gr00": 1
+   },
+   "census_kul": {
+    "kr11": 14,
+    "prn1": 6,
+    "prn0": 7,
+    "kr12": 4,
+    "kr10": 4,
+    "gr00": 1,
+    "kr30": 8
+   }
+  },
+  "n_p94_t1": {
+   "inject": "!inject synthetic/w524-n_p94_t1.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se11009"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se11009"
+    ]
+   ],
+   "census_ref": {
+    "ptm0": 5,
+    "tm00": 5,
+    "rin0": 3,
+    "pk01": 2,
+    "pk00": 3
+   },
+   "census_kul": {
+    "ptm0": 6,
+    "rin0": 3,
+    "tm00": 6,
+    "pk01": 2,
+    "pk00": 3
+   }
+  },
+  "n_p94_t4": {
+   "inject": "!inject synthetic/w524-n_p94_t4.bin",
+   "clips_ref": [
+    [
+     17735787,
+     0,
+     "po00",
+     0.0
+    ],
+    [
+     17735787,
+     0,
+     "po10",
+     2.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     17735787,
+     0,
+     "po00",
+     0.0
+    ],
+    [
+     17735787,
+     0,
+     "po10",
+     2.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     3.3,
+     "se16094"
+    ],
+    [
+     4.5,
+     "se101001"
+    ],
+    [
+     6.3,
+     "se101001"
+    ]
+   ],
+   "snd_kul": [
+    [
+     3.1,
+     "se16094"
+    ],
+    [
+     4.3,
+     "se101001"
+    ],
+    [
+     6.0,
+     "se101001"
+    ]
+   ],
+   "census_ref": {
+    "ch00": 12,
+    "rn00": 1,
+    "kk01": 1,
+    "kk00": 1,
+    "gr00": 1,
+    "so00": 1,
+    "so01": 1,
+    "wa00": 1,
+    "pk00": 4,
+    "gr01": 1,
+    "ds00": 12
+   },
+   "census_kul": {
+    "kk01": 1,
+    "ch00": 12,
+    "rn00": 1,
+    "kk00": 1,
+    "so00": 1,
+    "gr00": 1,
+    "gr01": 1,
+    "so01": 1,
+    "pk00": 4,
+    "ds00": 18
+   }
+  },
+  "r1_dada": {
+   "inject": "!inject synthetic/w524-r1_dada.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.4,
+     "se501007"
+    ],
+    [
+     0.4,
+     "se6002"
+    ],
+    [
+     0.4,
+     "se6029"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {
+    "g013": 12,
+    "g012": 20,
+    "g011": 1,
+    "g010": 12
+   },
+   "census_kul": {}
+  },
+  "r1_dam0": {
+   "inject": "!inject synthetic/w524-r1_dam0.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se501007"
+    ],
+    [
+     0.6,
+     "se6002"
+    ],
+    [
+     0.6,
+     "se6029"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {
+    "g013": 12,
+    "g012": 20,
+    "g011": 1,
+    "g010": 12
+   },
+   "census_kul": {}
+  },
+  "r1_damh": {
+   "inject": "!inject synthetic/w524-r1_damh.bin",
+   "clips_ref": [
+    [
+     13,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     1,
+     "dfm1",
+     0.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.3,
+     "se501007"
+    ],
+    [
+     0.3,
+     "se6002"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se6002"
+    ],
+    [
+     0.1,
+     "se501009"
+    ]
+   ],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "r1_daml": {
+   "inject": "!inject synthetic/w524-r1_daml.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.4,
+     "se501010"
+    ],
+    [
+     0.4,
+     "se6002"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "r1_dcnt": {
+   "inject": "!inject synthetic/w524-r1_dcnt.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     14,
+     1,
+     "dfm1",
+     0.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.5,
+     "se6002"
+    ],
+    [
+     0.5,
+     "se6029"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se6002"
+    ],
+    [
+     0.1,
+     "se6029"
+    ],
+    [
+     0.1,
+     "se501009"
+    ]
+   ],
+   "census_ref": {
+    "g013": 12,
+    "g012": 20,
+    "g011": 1,
+    "g010": 12
+   },
+   "census_kul": {
+    "g012": 20,
+    "g010": 12,
+    "g011": 1,
+    "g013": 12
+   }
+  },
+  "r1_hi16": {
+   "inject": "!inject synthetic/w524-r1_hi16.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     14,
+     1,
+     "dfm1",
+     0.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.4,
+     "se5019"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5019"
+    ]
+   ],
+   "census_ref": {
+    "g161": 10,
+    "g160": 2,
+    "g162": 10,
+    "g16s": 1,
+    "g163": 15
+   },
+   "census_kul": {
+    "g160": 2,
+    "g161": 10,
+    "g162": 10,
+    "g163": 15
+   }
+  },
+  "r1_ldad": {
+   "inject": "!inject synthetic/w524-r1_ldad.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.5,
+     "se6002"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "r1_negc": {
+   "inject": "!inject synthetic/w524-r1_negc.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se5055"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5055"
+    ]
+   ],
+   "census_ref": {
+    "gcn0": 5,
+    "gct0": 7,
+    "5055": 1,
+    "gcw1": 3
+   },
+   "census_kul": {
+    "gct0": 7,
+    "gcn0": 5,
+    "gcw1": 3
+   }
+  },
+  "r1_sb05": {
+   "inject": "!inject synthetic/w524-r1_sb05.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.2,
+     "se35136"
+    ],
+    [
+     0.3,
+     "?b59af11c"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se35136"
+    ],
+    [
+     0.1,
+     "se32178"
+    ]
+   ],
+   "census_ref": {
+    "wa00": 2,
+    "cri0": 1,
+    "wa01": 1,
+    "nul0": 1,
+    "fir0": 105,
+    "fir1": 30,
+    "tub0": 29,
+    "fir2": 15
+   },
+   "census_kul": {
+    "wa00": 2,
+    "wa01": 1,
+    "cri0": 1,
+    "nul0": 1,
+    "fir0": 87,
+    "fir1": 29,
+    "tub0": 25,
+    "fir2": 15
+   }
+  },
+  "r1_sdep": {
+   "inject": "!inject synthetic/w524-r1_sdep.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se7089"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se7089"
+    ]
+   ],
+   "census_ref": {
+    "ln00": 8,
+    "ds00": 32,
+    "gp00": 4
+   },
+   "census_kul": {
+    "ln00": 8,
+    "gp00": 4
+   }
+  },
+  "r2_dada": {
+   "inject": "!inject synthetic/w524-r2_dada.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se6002"
+    ],
+    [
+     0.3,
+     "se6029"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {
+    "g013": 12,
+    "g012": 20,
+    "g011": 1,
+    "g010": 12
+   },
+   "census_kul": {}
+  },
+  "r2_dam0": {
+   "inject": "!inject synthetic/w524-r2_dam0.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se6002"
+    ],
+    [
+     0.3,
+     "se6029"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {
+    "g013": 12,
+    "g012": 20,
+    "g011": 1,
+    "g010": 12
+   },
+   "census_kul": {}
+  },
+  "r2_damh": {
+   "inject": "!inject synthetic/w524-r2_damh.bin",
+   "clips_ref": [
+    [
+     13,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     1,
+     "dfm1",
+     0.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.2,
+     "se501007"
+    ],
+    [
+     0.2,
+     "se6002"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se6002"
+    ]
+   ],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "r2_daml": {
+   "inject": "!inject synthetic/w524-r2_daml.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se501009"
+    ],
+    [
+     0.3,
+     "se6002"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "r2_dcnt": {
+   "inject": "!inject synthetic/w524-r2_dcnt.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     14,
+     1,
+     "dfm1",
+     0.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.5,
+     "se501007"
+    ],
+    [
+     0.5,
+     "se6002"
+    ],
+    [
+     0.5,
+     "se6029"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se6002"
+    ],
+    [
+     0.1,
+     "se6029"
+    ],
+    [
+     0.1,
+     "se501008"
+    ]
+   ],
+   "census_ref": {
+    "g013": 12,
+    "g012": 20,
+    "g011": 1,
+    "g010": 12
+   },
+   "census_kul": {
+    "g012": 20,
+    "g010": 12,
+    "g011": 1,
+    "g013": 12
+   }
+  },
+  "r2_hi16": {
+   "inject": "!inject synthetic/w524-r2_hi16.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     14,
+     1,
+     "dfm1",
+     0.0
+    ]
+   ],
+   "snd_ref": [
+    [
+     0.3,
+     "se5019"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5019"
+    ]
+   ],
+   "census_ref": {
+    "g161": 10,
+    "g160": 2,
+    "g162": 10,
+    "g16s": 1,
+    "g163": 15
+   },
+   "census_kul": {
+    "g160": 2,
+    "g161": 10,
+    "g162": 10,
+    "g163": 15
+   }
+  },
+  "r2_ldad": {
+   "inject": "!inject synthetic/w524-r2_ldad.bin",
+   "clips_ref": [
+    [
+     14,
+     5,
+     "dbi6",
+     0.0
+    ]
+   ],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.6,
+     "se6002"
+    ],
+    [
+     2.4,
+     "se1015"
+    ]
+   ],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  },
+  "r2_negc": {
+   "inject": "!inject synthetic/w524-r2_negc.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.4,
+     "se5055"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se5055"
+    ]
+   ],
+   "census_ref": {
+    "gcn0": 5,
+    "gct0": 6,
+    "5055": 1,
+    "gcw1": 3
+   },
+   "census_kul": {
+    "gct0": 7,
+    "gcn0": 6,
+    "gcw1": 3
+   }
+  },
+  "r2_sb05": {
+   "inject": "!inject synthetic/w524-r2_sb05.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.5,
+     "se35136"
+    ],
+    [
+     0.5,
+     "?b59af11c"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se35136"
+    ],
+    [
+     0.1,
+     "se32178"
+    ]
+   ],
+   "census_ref": {
+    "nul0": 1,
+    "fir0": 109,
+    "wa00": 2,
+    "cri0": 1,
+    "wa01": 1,
+    "fir1": 28,
+    "tub0": 29,
+    "fir2": 15
+   },
+   "census_kul": {
+    "wa00": 2,
+    "wa01": 1,
+    "cri0": 1,
+    "nul0": 1,
+    "fir0": 81,
+    "fir1": 29,
+    "tub0": 23,
+    "fir2": 15
+   }
+  },
+  "r2_sdep": {
+   "inject": "!inject synthetic/w524-r2_sdep.bin",
+   "clips_ref": [],
+   "clips_kul": [],
+   "snd_ref": [
+    [
+     0.3,
+     "se7089"
+    ]
+   ],
+   "snd_kul": [
+    [
+     0.1,
+     "se7089"
+    ]
+   ],
+   "census_ref": {
+    "ln00": 8,
+    "ds00": 24,
+    "gp00": 4
+   },
+   "census_kul": {
+    "ln00": 9,
+    "gp00": 4
+   }
+  },
+  "t_sswh": {
+   "inject": "!inject synthetic/w524-t_sswh.bin",
+   "clips_ref": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "clips_kul": [
+    [
+     13,
+     0,
+     "mw10",
+     0.0
+    ],
+    [
+     13,
+     1,
+     "mw11",
+     0.0
+    ],
+    [
+     13,
+     2,
+     "mw12",
+     0.0
+    ],
+    [
+     13,
+     0,
+     "mw20",
+     1.0
+    ],
+    [
+     13,
+     1,
+     "mw21",
+     1.0
+    ],
+    [
+     13,
+     2,
+     "mw22",
+     1.0
+    ]
+   ],
+   "snd_ref": [],
+   "snd_kul": [],
+   "census_ref": {},
+   "census_kul": {}
+  }
+ },
+ "unpaired": [
+  "NPC families Tarutaru and Type 7 doors; Elvaan, Mithra, Galka family models of Windurst/Jeuno",
+  "0x038 keys that exist only in model or zone DATs (not in system DAT 0)",
+  "0x03A fileNum values between those tried (1-12, 13-19, 20, 21, 30, 40, 50, 99, 100, 150, 200, 300, 500, 600, 999, 1000, 2000 are paired)",
+  "types 6 and 9 (f6s0.66.6), 0x03A on mob casters with cast clips other than Rock Eater and Goblin Thug"
+ ]
+}

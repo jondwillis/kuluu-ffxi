@@ -366,6 +366,21 @@
     "provider": "lock-server",
     "staging": "Local lock server slot with real LSB lobby (not lobby_provider); reference and Kuluu on separate fresh accounts; Create Character (Hume male Warrior, San d'Oria), Register, then frame the screen between Register and the first zone at 1 s steps; compare backdrop and progress text; release the slot (database reset) or delete the created characters by SQL."
    }
+  },
+  {
+   "family": "lobby",
+   "scenario": "Character race change: event 833 Yes c2s payload, menu cancel with edits, per-race scale table, overlap and side placements",
+   "basis": "Official service page and issue notice: https://www.playonline.com/ff11us/envi/racechange/ and https://www.playonline.com/ff11us/polnews/news27721.shtml",
+   "reachability": "Ancestry Moogle (scripts/globals/ancestry_moogle.lua). Events: San d'Oria 833/832, Bastok 480/479, Windurst Walls 580/579. !racechange (permission 3) grants eligibility without a purchase. The server only receives the final option, and cancel is a non-destructive event cancel. Never confirm.",
+   "owner_bead": "kuluu-next-4ied",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture Race change service fixture of f6s0.32.7.",
+   "residual_of": "lobby: Character race change: preview appearance and cancel the service flow",
+   "triage": {
+    "fixture_group": "lobby-roster / npc event",
+    "provider": "reachable-with-staging"
+   }
   }
  ]
 }

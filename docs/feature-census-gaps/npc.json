@@ -1345,7 +1345,8 @@
     "npc: Bastok Mines event 1 loop actor 29 shuttles between the same two points",
     "npc: Bastok Mines event 1 NPC walk height follows the ground (Mydon, Drangord, Gerbaum)",
     "npc: Bastok Mines event 1 NPC walks Detzo and Wyvern Tail"
-   ]
+   ],
+   "branch_review": "2026-12-09 survey-131d-n526: 0x5A MOVE2 and the second request before arrival are owned by defect Bead kuluu-next-f6s0.18.11.8.5 (open); this event cannot reach them, so a residual would repeat that blocker."
   },
   {
    "family": "npc",
@@ -1485,6 +1486,36 @@
     "npc: Event other-player visibility: the reference hides other player characters while its own player is in an event and draws them again about 1 s after the event camera ends: zone 53 event 300",
     "npc: Event other-player visibility: a client that is not in the event still draws the other player, whichever client is in it (both directions): zone 53 event 300"
    ]
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor opcodes 0x33 and 0x94 set +0x120 bit 0x200000 and +0x12C bit 0x20000 as in the reference",
+   "owner_bead": "kuluu-next-f6s0.67",
+   "priority": 4,
+   "confidence": "exists",
+   "basis": "Residual of the event actor render flags gap, filed 2026-12-09 by survey-131d-n525 in the discovery audit gate 6 re-read. No scorecard row names opcode 0x33 or 0x94. The w45 survey saw 0x33 set +0x120 bit 0x200000 at zone 102 event 205 on the reference only; the 0x20000 bit of 0x94 persists in the zone 87 event 164 flag-word reads (w511) but no row scores it.",
+   "residual_of": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
+   "state": "open: pair 0x33 (zone 102 !cs 205, actor 644 +0x120 bit 0x200000; zone 143 event 60 clear branch) and 0x94 (zone 87 !cs 164, actor 465 +0x12C bit 0x20000) on both clients and add rows.",
+   "reachability": "Fixtures event-vm-renderflag-ev164-z87-actor465, zone 102 !cs 205 and event-vm-renderflag-ev60-z143.",
+   "triage": {
+    "fixture_group": "event-vm-opcodes",
+    "provider": "lsb"
+   },
+   "scorecard_rows": []
+  },
+  {
+   "family": "npc",
+   "scenario": "Event other-player visibility: NPCs and pets while the local player is in an event",
+   "basis": "Observed in the pinned reference by survey-8d0c-w122 (docs/event-head-look-0x79-2-survey-8d0c-w122-20261209.json): zone 53 event 300 hides the second PC; Kuluu draws it.",
+   "reachability": "Reachable on a local slot: zone 53 Halshaob event 300 via addDefaultHandlers (w122 fixture), two leased characters in view.",
+   "owner_bead": "kuluu-next-jwz8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture event-actor-zone53 fixture with a pet and NPC placed in the camera.",
+   "residual_of": "npc: Event other-player visibility: other player characters are hidden while the local player is in an event and shown again after it",
+   "triage": {
+    "fixture_group": "event-actor-zone53"
+   }
   }
  ]
 }

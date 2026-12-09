@@ -50,7 +50,8 @@
     "config: Config > Misc.: Damage Display Both self Cure cast and recovery lines",
     "config: Config > Misc.: Damage Display Screen choice persists across a client relaunch of the same character"
    ],
-   "evidence": "artifacts/parity-survey-61fc/g3/notes.md; ref1/pg_misc.png; current selector source kuluu-render/src/hud/config_page/pages/misc.rs."
+   "evidence": "artifacts/parity-survey-61fc/g3/notes.md; ref1/pg_misc.png; current selector source kuluu-render/src/hud/config_page/pages/misc.rs.",
+   "branch_review": "2026-12-09 survey-131d-n526: unpaired PC-vs-PC cells need a Ballista or Conflict route that no Bead records; they stay named in the state under owner ptu4.3, and the matching Damage Display matrix gap holds the same cells."
   },
   {
    "family": "config",
@@ -1084,7 +1085,8 @@
     "config: Config > Effects: Monster->party OFF and ON with Damage Display Screen show incoming hit and Miss! popups on a party member and keep the log free of battle lines",
     "config: Config > Effects: Monster->you ON removes the hare's hit burst and keeps the damage popup and lines under Damage Display Both",
     "config: Config > Effects: Monster->you OFF with Damage Display Screen keeps the hare's Miss! popups and keeps its lines out of the rendered log"
-   ]
+   ],
+   "branch_review": "2026-12-09 survey-131d-n526: the unreached Monster->party popup (partner never in view) is a framing retry under owner vxne.26; every paired cell has its own row and the branch stays named in the state."
   },
   {
    "family": "config",
@@ -1396,7 +1398,7 @@
    "existing_row": null,
    "residual_of": "config: Controller vibration during effects and its on/off setting",
    "reachability": "Client-local. Reference: vpad build with FFXI_RUMBLELOG, local synthetic server. Kuluu: key-drive rumble query (kuluu-next-wuti, closed).",
-   "state": "scored 2026-12-07 (survey-131d-w330): weapon skill (Fast Blade), spell (Stone) and critical-hit rumble paired with force feedback on (all different needs-fix: same source and timing, Kuluu level 1.5 to 3 times the reference); force feedback off observed in the reference (no XInputSetState call) and unreachable in Kuluu (kuluu-next-6fme.2, different needs-fix). Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); waited for the Kuluu rumble readback kuluu-next-wuti.",
+   "state": "scored 2026-12-07 (survey-131d-w330): weapon skill (Fast Blade), spell (Stone) and critical-hit rumble paired with force feedback on (all different needs-fix: same source and timing, Kuluu level 1.5 to 3 times the reference); force feedback off observed in the reference (no XInputSetState call) and unreachable in Kuluu (kuluu-next-6fme.2, different needs-fix). | Earlier: open: residual split 2026-12-03 (survey-5ef9-w5); waited for the Kuluu rumble readback kuluu-next-wuti.",
    "triage": {
     "fixture_group": "gamepad",
     "provider": "client-local",
@@ -1787,7 +1789,7 @@
    "confidence": "exists",
    "reachability": "reachable",
    "scenario": "Config > Log Window 1/Window 2 routing of For Others 'Actions others evade' and 'HP/MP others recover'",
-   "state": "scored: survey-f8a8-w99 2026-12-03 (docs/config-chat-filters-foes-w99-20261203.json): reference moves monster misses on another player and the Cure cast and recover lines to Window 2; Kuluu draws them in both windows (different, kuluu-next-vxne.14). | earlier: open: residual of the routing-effects gap scored by survey-f8a8-w78 2026-12-03; only For Others 'HP/MP others lose' and For Self 'Actions you evade' were moved.",
+   "state": "scored: survey-f8a8-w99 2026-12-03 (docs/config-chat-filters-foes-w99-20261203.json): reference moves monster misses on another player and the Cure cast and recover lines to Window 2; Kuluu draws them in both windows (different, kuluu-next-vxne.14). | Earlier: open: residual of the routing-effects gap scored by survey-f8a8-w78 2026-12-03; only For Others 'HP/MP others lose' and For Self 'Actions you evade' were moved.",
    "reason": "Move each remaining For Others row (recover, beneficial, detrimental, resist, evade), each For Self row other than evade, and the System rows, and compare which window draws the matching lines.",
    "residual_of": "Config > Log Window 1/Window 2 routing effects for chat, battle and system lines",
    "evidence": "docs/config-chat-filters-foes-w99-20261203.json",

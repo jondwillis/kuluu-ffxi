@@ -2068,7 +2068,7 @@
    "basis": "Residual of 'Limbus: inspect and open matter treasure chests under different tally states' after its paired rows were scored (survey-5ef9-w5 2026-12-03).",
    "residual_of": "content: Limbus matter coffer open path and reward feedback under different tally states",
    "reachability": "Needs the server route for the battlefield coffer open request and reward events (kuluu-next-f6s0.27.41.1).",
-   "state": "scored 2026-12-04 (survey-a0a0-w26, docs/lock-bundle-4y3c-paired-observations-w26-20261204.json): Apollyon Coffer #1 base, improved, no-data tallies, second Talk and open-motion timing paired: 5 matched, 2 different (7304 {Choice:1} unresolved, kuluu-next-yxn4.99; coffer rest pose, kuluu-next-xl2p). | open: residual split 2026-12-04 (survey-a0a0-w8).",
+   "state": "scored 2026-12-04 (survey-a0a0-w26, docs/lock-bundle-4y3c-paired-observations-w26-20261204.json): Apollyon Coffer #1 base, improved, no-data tallies, second Talk and open-motion timing paired: 5 matched, 2 different (7304 {Choice:1} unresolved, kuluu-next-yxn4.99; coffer rest pose, kuluu-next-xl2p). | Earlier: open: residual split 2026-12-04 (survey-a0a0-w8).",
    "triage": {
     "fixture_group": "unsupported-content-provider",
     "provider": "synthetic-provider",
@@ -2136,7 +2136,8 @@
    "scorecard_rows": [
     "content: Domain Invasion: Elvorseal ribbon icon (status 603) appears after the !syndomain grant and clears after clean in both clients (synthetic provider)"
    ],
-   "bundle": "kuluu-next-jo28"
+   "bundle": "kuluu-next-jo28",
+   "branch_review": "2026-12-09 survey-131d-n526: misread: 'residual' matches only the evidence file name domain-invasion-residuals-survey; the state has no unpaired branch."
   },
   {
    "family": "content",
@@ -2157,7 +2158,8 @@
     "content: Domain Invasion: Dremi area blessings list shows 11 blessings with the default mask and only the staged ones with a mask, and the pick prints the blessing line (synthetic provider)",
     "content: Domain Invasion: Dremi explanations menu rows, the unusual monster submenu rows and the defeat answer lines (synthetic provider)"
    ],
-   "bundle": "kuluu-next-jo28"
+   "bundle": "kuluu-next-jo28",
+   "branch_review": "2026-12-09 survey-131d-n526: misread: 'residual' matches only the evidence file name domain-invasion-residuals-survey; the state has no unpaired branch."
   },
   {
    "family": "content",
@@ -2229,6 +2231,71 @@
     "content: Escha Ru'Aun Vorseal: glow line and status 602 about 5 s after zone entry for a purchased vorseal (synthetic provider)",
     "content: Escha Ru'Aun Vorseal: free reactivation after expiry on re-entry (synthetic provider)"
    ]
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion Zurim vendor: inventory-full refusal, list paging rows and the tier 1200 list",
+   "basis": "Pinned Norg ROM2/13/49.DAT event 9512 (Zurim 0x010fc090).",
+   "reachability": "Norg Zurim: talk once (busy 9510), confirm with Enter, retarget and talk again in the same session; fallback npcs/Zurim.lua opens 9512 vendor with Domain Points (see Bead notes runsheet).",
+   "owner_bead": "kuluu-next-bjbk",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture Zurim vendor fixture of survey-131d-w474 with Domain Points staged.",
+   "residual_of": "content: Domain Invasion: Zurim Domain Points vendor, tier menu and item list",
+   "triage": {
+    "fixture_group": "escha-provider",
+    "provider": "synthetic-provider"
+   }
+  },
+  {
+   "family": "content",
+   "scenario": "Geas Fete: kill by a character own attack and monster removal frame on loss",
+   "basis": "Square Enix May and June 2015 updates and the pinned November Zi’Tah actor archive ROM/332/109.DAT.",
+   "reachability": "LSB upstream: no Grimslight script and no geas, tribulens or grisly logic.",
+   "owner_bead": "kuluu-next-zfrm",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture Geas Fete ??? fixture with the dragons cleared (fixture Bead f6s0.27.84 closed).",
+   "residual_of": "content: Geas Fete: Grimslight admission, key-item costs, encounter start and bead rewards",
+   "triage": {
+    "fixture_group": "escha-provider",
+    "reachable_on_xi_trial": "no: Grimslight in npcs.yaml (escha_zitah, escha_ruaun, reisenjima) but no script under /server/scripts/zones.",
+    "staging": "Provider with Geas Fete dispatch.",
+    "kuluu_state": "absent",
+    "provider": "event-overlay (admission); not-yet-producible (encounter, rewards)",
+    "client_contract": "Pinned ROM/332/106.DAT 7708-7714 vocabulary and the ROM/332/104.DAT actor entries (prior notes); the event-to-text link is unidentified.",
+    "route_w83": "survey-f8a8-w83 2026-12-03: payout is producible. Overlays Zi_qm, Ru_qm_tribulens and Reis_qm take gfReward 2: after the success lines they call addCurrency escha_silt (gfSilt, default 100) and escha_beads (gfBeads, default 5), the same call the image's bead_pouch item uses, and print 7713 and 7715 with the real totals. Stage a start balance with !addcurrency escha_silt N. Reopen Status > Currencies 2 to read the totals. Amounts are probes; mob-kill award is not staged. Bundle kuluu-next-9mxi."
+   }
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion Dremi: Teleport to the target monster landing and the Kuluu-only effect-wears-off chat line",
+   "basis": "Square Enix December 2019 update; Affi and Shiftrix run the same script with Zi'Tah and Reisenjima ids.",
+   "reachability": "Reachable: overlays geas-fete-qm-affi-register-9200-9708 and vorseal-shiftrix-9700-9704; DI probes may need adding.",
+   "owner_bead": "kuluu-next-of1q",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture Dremi fixture of survey-67d9-p65.",
+   "residual_of": "content: Domain Invasion: Affi and Shiftrix id variants of the Dremi menu",
+   "triage": {
+    "fixture_group": "escha-provider",
+    "provider": "synthetic-provider"
+   }
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: chest open animation, tier-line sizes, hints, final chest look, mimic, Ka-thwack, pool order and gil line",
+   "basis": "Pinned Horlais text and official November 2025 update: https://forum.square-enix.com/ffxi/threads/63504-November-10-2025-%28JST%29-Version-Update",
+   "reachability": "LSB upstream aman_trove.lua: chest open sends tier lines 7989-7992 to the arena, can switch a chest to gold or rainbow (UPDATE_ALL_MOB), mimic reveal and Ka-thwack, coffer awards best tier first via the treasure pool plus gil bonus 7993; the remaining-outcome hints 7994-7999 are not sent.",
+   "owner_bead": "kuluu-next-xdka",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture Trove fixture of lock bundle 4y3c w20; chest Talk blocked by kuluu-next-f6s0.27.22.4.",
+   "residual_of": "content: A.M.A.N. Trove: chest feedback, appearance, rewards and failure",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "reachable-with-staging"
+   }
   }
  ]
 }

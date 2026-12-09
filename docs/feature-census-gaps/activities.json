@@ -326,7 +326,8 @@
     "activities: Mog Garden furrow event 1012: garden plant and basket models hidden from the first line until a zone reload"
    ],
    "needs": "kuluu-next-43ya",
-   "alias_sample": "activities: Mog Garden arboreal grove (rank 2, synS 1): rank and harvests-left line then 'What will you do?' Prune the trees./Multiple prunings./Nothing. query"
+   "alias_sample": "activities: Mog Garden arboreal grove (rank 2, synS 1): rank and harvests-left line then 'What will you do?' Prune the trees./Multiple prunings./Nothing. query",
+   "residual_of": "activities: Mog Garden: entry, Pond/Coppice/Mineral vein gathering and Garden furrows"
   },
   {
    "family": "activities",
@@ -480,7 +481,8 @@
    ],
    "bundle": "kuluu-next-43ya",
    "blocker_note": "Kuluu marker-save warnings land in chat at startup and spoil chat captures (w26,w27)",
-   "evidence": "docs/mog-garden-paired-observations-survey-67d9-p34-20261205.json"
+   "evidence": "docs/mog-garden-paired-observations-survey-67d9-p34-20261205.json",
+   "residual_of": "activities: Mog Garden: collect shoreline flotsam and inspect the shore after collection"
   },
   {
    "family": "activities",

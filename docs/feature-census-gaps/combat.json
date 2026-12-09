@@ -902,7 +902,8 @@
     "fixture_group": "interaction-pairs",
     "provider": "lsb",
     "staging": "Local LSB slot 1, WHM20; (a) menu closed, !givexp 3000 on Kuluu, read for the 'attains level' line; (b) Items list open, reduce exp below the level threshold (GM delExp by !exec, or a natural defeat as in the matched 'falls to level' row); record menu state and lines on both clients."
-   }
+   },
+   "branch_review": "2026-12-09 survey-131d-n526: both paired branches carry needs-fix kuluu-next-f6s0.72.32; the lost-job prompt has no local trigger and no blocker Bead exists, so it stays named in the state and under owner f6s0.72.16."
   }
  ]
 }
