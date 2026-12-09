@@ -1,0 +1,110 @@
+{
+ "id": "event-vm-0x2f-set-witnesses-r2-survey-131d-r507-20261209",
+ "author": "survey-131d-r507",
+ "date": "2026-12-09",
+ "kind": "non-client research; no client launched; DAT bytecode scan plus recomp reading (evidence only, nothing copied)",
+ "gap": "npc: Event actor flag opcode handlers 0x2F 0x61 0x84 0x86 0xA4 0xA5 0xC0",
+ "method": "Same container, opcode width table and sub-byte widths as survey-131d-r505, applied to every zone 1..255 (event DAT fid 5820+Z). Each block entry was walked from its TagOffset to the next entry offset, and every 0x2F was recorded with value (byte +1 bit 0), target (u32 at +2), ops before it, branch ops before it, whether a 0x24, 0x25 or 0x7F choice op precedes it, and later same-entry clears. Zone NPC-name lists (file id 6720+Z) were read through NpcNameTable to name literal targets. An event id is attached to an entry only when its TagOffset equals that entry offset.",
+ "correction_of_r505": "r505 attached event ids to the wrong entries. Event 360 in zone 87 block 0x010572C2 has TagOffset 1 and its bytecode is a single yield (00). The 0x2F set at offset 40..42 belongs to an entry with id 0xFFFF (bytes 22 01 2F 01 F8 FF FF 7F), which !cs 360 never enters. Zone 233 block 0x010E9020 holds its only 0x2F set at entry 44 (id 0xFFFF), not in event 120. This explains why w504 never saw the bit. Do not reuse those witnesses.",
+ "population": {
+  "0x2F_ops_total": 11930,
+  "set_ops": 2863,
+  "set_on_event_entity_0x7FFFFFF8": 1947,
+  "of_which_in_entries_with_id_0xFFFF_only": 1946,
+  "note": "Almost every event-entity set sits in an id 0xFFFF scene entry (pattern 22 xx 2F xx F8 FF FF 7F). These are entered through scheduler or request tags, not by !cs <id>. Only 5 sets in named-id entries target the event entity or the actor's own literal id; the rest target another actor by literal server id (654 sets in 379 no-choice cases)."
+ },
+ "reference_clear_evidence": {
+  "handler": "The 0x2F handler computes new = (old & ~0x80000) | ((byte1 << 19) & 0x80000) on actors[idx].+0x120, where idx is the u16 at operand +2 looked up in the actor table (recomp function around guest 0x100b3629, funcs_012.c). Only bit 0 of the value byte reaches the word.",
+  "clear_site": "The only clear of +0x120 bit 0x80000 found by scanning every 'and ... 0xfff7ffff' site is in guest routine 0x100bd1a0 (funcs_012.c f_100bd1a0, called from f_1008edc0 in funcs_010.c). It clears +0x120 bits 0x200000 and 0x80000 and +0x12C bit 0x10000, then zeroes +0x1EC and +0x1F4 on the actor selected by the block's actor index. The other 0xfff7ffff sites act on +0x12C, +0x134 or +0x13C.",
+  "timing_open": "That routine also initialises the event-block object (+0x25C, +0x260, header fields), so it may run at event or block start, not event end. Kuluu EventActorFlags.end_event assumes the clear runs at event end because w493 saw +0x12C bit 0x10000 clear at event end. Both fit one routine only if it runs at both points. Not settled by recomp alone.",
+  "consequence": "No separate event-end clear of +0x120 bit 0x80000 was found. If the routine runs at event start only, the bit set by 0x2F persists after event end until the next event on that actor or a later 0x2F clear, so a readback AFTER the event ends can still see it. The paired worker should sample before, during and 10 s after the event, and record whether bit 0x80000 survives event end.",
+  "source_note": "Reading only. No generated code was copied."
+ },
+ "ranked_0x2F_set_witnesses": [
+  {
+   "rank": 1,
+   "zone": 244, "bang_cs": 10038, "event_ids_in_block": [10171, 10036, 10038, 10054],
+   "block_actor": "0x010F408F", "block_actor_index": 143,
+   "target": "0x010F408F (literal id equal to the event actor itself, so the target is always the listed event actor)",
+   "set_ops": [{"entry_offset": 3, "op_rel": 554, "ops_before": 78, "branch_ops_before": 3, "value": 1}, {"entry_offset": 3, "op_rel": 341, "ops_before": 51, "target": "0x010F408E (index 142)", "note": "second set, other actor"}],
+   "choice_prompt_before": false,
+   "clear_ops_in_entry": "0x2F clears at rel 0 and 6 (before the set); no clear after it",
+   "persistence": "No later clear in the event, so the bit should persist from the set through event end and possibly beyond",
+   "why_ranked_first": "Only no-choice, named-id event whose set targets its own event actor (readable by index like w504 idx 107). The 3 branch ops mean the set may be reached through a branch, so the time to reach it is unknown.",
+   "risk": "Entry shares offset 3 with several ids in the block; confirm !cs 10038 resolves to this entry. Op 554 is late. Block 0x010F408F has an empty name in the zone NPC list, like zone 233 idx 32 which still read fine in w493."
+  },
+  {
+   "rank": 2,
+   "zone": 102, "bang_cs": 209, "block_actor": "0x0106629F", "block_actor_index": 671,
+   "target": "0x010662A0 (index 672, NPC list name 'Chocobo'); second set at op_rel 452 targets 0x010662A1 (index 673, unnamed)",
+   "set_ops": [{"entry_offset": 1, "op_rel": 440, "ops_before": 50, "branch_ops_before": 0, "value": 1}, {"entry_offset": 1, "op_rel": 452, "ops_before": 52, "branch_ops_before": 0, "value": 1}],
+   "choice_prompt_before": false,
+   "clear_ops_in_entry": "0x2F clears at rel 38 and 56 (same targets are likely cleared first, then set); no clear after",
+   "persistence": "No clear after the sets",
+   "risk": "Chocobo targets may not be spawned on the trial server (zone 87 and 245 targets read null in w504). Check actors[index=672] null state first with a plain read before the event starts."
+  },
+  {
+   "rank": 3,
+   "zone": 184, "bang_cs": 28, "block_actor": "0x7FFFFFF0 (zone master block)",
+   "targets": ["0x010B8155 (index 341, '???')", "0x010B8151 (337)", "0x010B8150 (336, 'Luto Mewrilah')", "0x010B8154 (340, 'Miledo-Shiraddo')"],
+   "set_ops": [{"entry_offset": 12898, "op_rel": 491, "ops_before": 61}, {"op_rel": 821, "ops_before": 94}, {"op_rel": 833, "ops_before": 96}, {"op_rel": 845, "ops_before": 98}],
+   "branch_ops_before": 0, "choice_prompt_before": false,
+   "clear_ops_in_entry": "clear at rel 503 (after the first set, for another target); earlier clears at 38, 69, 81, 99",
+   "persistence": "Sets at 821..845 have no clear after them",
+   "risk": "Master-block event, so the event actor is the player. Targets are named zone NPCs (Luto Mewrilah, Miledo-Shiraddo) that the trial server may not spawn."
+  },
+  {
+   "rank": 4,
+   "zone": 230, "bang_cs": 820, "block_actor": "0x7FFFFFF0",
+   "targets": ["0x010E6121 (index 289, 'Chocobo')", "0x010E6122 (290, 'Chocobo')"],
+   "set_ops": [{"entry_offset": 46850, "op_rel": 517, "ops_before": 57}, {"op_rel": 721, "ops_before": 83}],
+   "branch_ops_before": 0, "choice_prompt_before": false,
+   "clear_ops_in_entry": "clears at 38 and 228 before the sets; none after",
+   "persistence": "No clear after",
+   "risk": "Zone 230 is the w493 zone (0x86 clear read fine there), so the fixture works. Chocobo targets may be unspawned."
+  },
+  {
+   "rank": 5,
+   "zone": 244, "bang_cs": 10095, "block_actor": "0x010F40A2", "block_actor_index": 162,
+   "target": "0x010F40B2 (index 178, 'Hantileon')",
+   "set_ops": [{"entry_offset": 52973, "op_rel": 659, "ops_before": 79, "branch_ops_before": 0}],
+   "choice_prompt_before": false,
+   "clear_ops_in_entry": "clears at 60 and 72 before; none after",
+   "note": "Event 10109 in the same block sets the same target three times from op_rel 1180. Hantileon is a named NPC listed in the zone NPC list; spawn unverified."
+  },
+  {
+   "rank": 6,
+   "zone": 243, "bang_cs": 10070, "block_actor": "0x7FFFFFF0",
+   "targets": ["0x010F30BC (index 188, 'Miledo-Shiraddo')", "0x010F30BB (index 187) at op_rel 2127"],
+   "set_ops": [{"op_rel": 735, "ops_before": 91}],
+   "branch_ops_before": 0, "choice_prompt_before": false,
+   "clear_ops_in_entry": "clears at 61 and 396 before; none after"
+  },
+  {
+   "rank": 7,
+   "zone": 232, "bang_cs": 745, "block_actor": "0x010E8083", "block_actor_index": 131,
+   "target": "0x010E8083 (own id)",
+   "set_ops": [{"entry_offset": 1, "op_rel": 1574, "ops_before": 247, "branch_ops_before": 70}],
+   "choice_prompt_before": false,
+   "note": "Self target but 247 ops and 70 branch ops before the set. Use only after ranks 1 to 3 fail."
+  },
+  {
+   "rank": 8,
+   "zone": 87, "bang_cs": 60, "block_actor": "0x01057256", "target": "0x010571F5 ('Dieter')",
+   "set_ops": [{"op_rel": 956, "ops_before": null}],
+   "clear_ops_in_entry": "clears at 1068 and 1080 after the set, so the bit is cleared inside the event",
+   "note": "Listed for completeness. Zone 87 NPC targets read null in w504 (Nicolaus, Zeid), so skip."
+  }
+ ],
+ "excluded": {
+  "choice_before": "251 non-master sets and 23 master sets have a 0x24, 0x25 or 0x7F op before them. Zone 243 !cs 10241 (event-entity target, op_rel 9095) is the only named-id event-entity set and is excluded for its choice prompt and 246 branch ops.",
+  "zone_87_245_targets_in_w504": "Targets 0x010571F3, 0x010571B3 and 0x01057244 are listed in the zone 87 NPC list yet read null. Being listed in the NPC-name DAT does not mean the trial server spawns them; only the event actor itself (index read worked for idx 107, 530, 706, 32, 64) was reliably readable.",
+  "id_0xFFFF_scene_entries": "The 1946 event-entity sets in id 0xFFFF entries (for example zone 87 block 0x010572C1 offset 42, zone 233 block 0x010E9020 offset 44) are the cleanest by operand but have no !cs id. A route would be to run a master event that schedules them and then read the actor; not identified here."
+ },
+ "limits": [
+  "op_rel counts bytes from the entry start, ops_before counts opcodes in a linear walk that ignores branches, so neither gives time. Branch ops before the set mean the set may not be reached on every path.",
+  "Spawn state of literal targets cannot be checked from DATs. No client was launched.",
+  "The recomp routine's call timing (event start or end) was not traced; see reference_clear_evidence.timing_open."
+ ],
+ "paired_run_instruction": "For each rank run !zone, read actors[index=target] +0x120 on both sides before the event (null check), then !cs <id>, sample every 0.5 s through the event and for 10 s after. Record bit 0x80000 on the reference and Kuluu. Skip a rank when the target reads null before the event."
+}
