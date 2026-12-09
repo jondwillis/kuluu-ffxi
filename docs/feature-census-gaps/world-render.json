@@ -3882,7 +3882,7 @@
    "state": "partial: 0x97 override leg scored 2026-12-08 (survey-131d-w480, kuluu-next-f6s0.67.12); zone wind pair residual kuluu-next-f6s0.67.28. Weather half (0xAE sub 0) re-tried 2026-12-08 (survey-131d-w482, local slot 1, pin build/reference-november): zone 17 !cs 32001 (60 s, no dialogue stop) and zone 210 !cs 191 (reference holds a 'query' prompt that Enter does not advance) leave reference env.weather.weather at 1 (suny) throughout; Kuluu env.weather reads not_modelled. No witness reached op 0xAE sub 0 on either client, so the branch stays unpaired. Next: find a witness whose event reaches the opcode (work-variable branch), and a Kuluu weather readback.",
    "basis": "The reference saves the zone wind values for restore at event end and sets them from two operands (97), and changes zone weather (AE sub 0). Kuluu steps over both. The 0x77/0x78 weather override is scored separately. Opcodes: 0x97 0xAE.",
    "reachability": "Fixture event-vm-wind-ev9-z231; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 1. Waits for the wind readout kuluu-next-f6s0.67.6. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md.",
-   "scorecard_rows": [],
+   "scorecard_rows": "[\"world-render: Event wind override (opcode 0x97): zone 231 event 9 rest, during and after pair\",\"world-render: Event weather change (opcode 0xAE sub 0) applies during the event and restores on 0x78: Shrouded Maw event 2\"]",
    "related_rows": [
     "world-render: Cutscene weather override with opcode 0x77 and restore with 0x78: Beaucedine event 151 blizzard"
    ],
@@ -3891,7 +3891,8 @@
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "feature_id": "world-render.event-wind-override-event-opcode-0x97-an-52d31d"
+   "feature_id": "world-render.event-wind-override-event-opcode-0x97-an-52d31d",
+   "needs": "[\"kuluu-next-f6s0.67.28\",\"kuluu-next-f6s0.67.34\"]"
   },
   {
    "family": "world-render",
