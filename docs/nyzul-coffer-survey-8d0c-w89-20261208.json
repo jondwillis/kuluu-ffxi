@@ -1,0 +1,20 @@
+{
+ "bead": "kuluu-next-yxn4.102, kuluu-next-xl2p",
+ "worker": "survey-8d0c-w89",
+ "date": "2026-12-08",
+ "identity": "ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0, run-reference.py baseline, --reference-root reference/xi-on-anything, 1280x720, control port 54389; Kuluu build/survey-8d0c-w89/kuluu-bin (copy of target/debug/kuluu built 2026-12-08 15:23, main 2a9931a1) sha256 237a7ff0c3c4bd64bca203b0cf273ae14f68c398afb383c1226087ef62c8774b, --graphics-profile saved, --menu-profile baseline, 1280x720; local synthetic server slot 0 on JonathaMini8044 (lock-server copy --from trial, xs accounts xssv7ref1114/xssv7nat1114, chars Surveysevr 22 / Surveysevn 23, level 99, gmlevel 5, not LSB-produced Limbus behaviour), leased pair sv7ref1114/sv7nat1114, 2026-12-08 survey-8d0c-w89",
+ "evidence_dir": "artifacts/survey-8d0c-w89/ (git-ignored; frames a1..a5, b0, c0..c3, d1, e3..e44, t0..t20, z1 as _ref.png/_kuluu.png)",
+ "fixture": "Ephemeral local server only; nothing on xi-trial changed. No SELECT-saved state needed: the slot was released (database removed). Pair leased: account:sv7ref1114, account:sv7nat1114, reference-port:54389.",
+ "nyzul_rune": {
+  "inputs": "!changejob RDM 75, !instance 7704 on both; !pos -20 -4 -8 77 (3 yalms from the Rune of Transfer, index 822, id 17093430 in Kuluu); reference_target.py then Enter on the reference, agent talk on Kuluu; first click, second click, Enter to continue, floor menu.",
+  "observations": "Reference and Kuluu both: first click prints 'New user confirmed. Issuing runic disc.' and 'Obtained key item: Runic disc.' (mode 142) in the chat log with no dialog window; second click prints 'Runic disc confirmed. Please select a floor number.' in the log with the continue marker; after Enter the 'Select a floor.' menu draws bottom-left (None. / 1.) above the log. Frames a3-a5. No centred dialog window in either client. Kuluu log mode of the page is 9 versus reference 151/190 (log filter modes; same text and placement).",
+  "score": "matched (Rune half); Abyssea half already matched by survey-0a90-w22",
+  "side_observation": "Kuluu logged 'Cutscene error: event 51 in zone 77 stalled at 0x43 (offset 178, server did not answer), cancelled' about 5 s after !instance 7704 entry (kuluu.log 02:28:01-06). Reference printed no such line. Not scored here; the row 'Nyzul Isle instance entry' notes the start lines only."
+ },
+ "apollyon_coffer": {
+  "inputs": "!zone 38; !pos -212 0 539.5 38 (five-argument !pos is refused); coffer actor 16933563 index 699, 2.5 yalms away, synTally left at the default cycle (silent open event 124, no Obtained line; the setLocalVar line did not change the route). Kuluu talk then reference target + Enter. Reference needed a second target+Enter before the lid opened (the first Enter after reference_target did nothing, the known Enter retarget quirk).",
+  "observations": "Fresh coffer: both closed before the open. Kuluu opened twice (event ScriptEnded after about 4-5 s each). Third open timed: Kuluu lid open with glow at +6 s, closed at +15 s, closed at +27 s, +45 s and +62 s. Reference open at about 21 s before that; closed at +27 s from its own open and at every later capture. Coffer entity animation fields: Kuluu entities[].anim stayed 0 and reference entities[].anim stayed 'idl' throughout (neither exposes the lid state; the lid pose is visible only in frames). Temenos Coffer #3 (zone 37, actor 16929364 index 596): both open at +5 s, both closed at +24 s from the open. Zone reload: after !zone 37 then !zone 38 (reentering Apollyon after earlier opens) both coffers rest closed. The earlier w26 difference (Kuluu holding the open pose) did not reproduce on this build.",
+  "limits": "Frames at 5-15 s steps, not per frame; the close time in Kuluu is between 6 and 15 s after the open, the reference close time is below 27 s. The reference open and Kuluu open were not simultaneous (about 21 s apart on the timed capture). Possible cause of the earlier difference: the w26 Kuluu build; no code change was identified.",
+  "score": "matched"
+ }
+}

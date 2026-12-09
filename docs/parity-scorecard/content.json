@@ -1322,11 +1322,11 @@
   {
    "family": "content",
    "scenario": "Abyssea and Nyzul: NPC page text shown in a centred dialog window versus the reference log-only pages",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-yxn4.102",
-   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/k_a2.png, k_a3.png, k_n5.png, r_a2.png, r_a3.png, r_n3.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial); Abyssea Atma Infusionist pages in log: build/survey-0a90-w22/b1c.png..b4c.png. survey-0a90-w22 2026-12-04 re-trial: Kuluu target/debug/kuluu sha256 cecfb080 (main plus other sessions' uncommitted work), --menu-profile baseline, local synthetic server slot 0 (lock-server copy, xs accounts), game 30261102_0; reference half reused from the observation cited in this row (pin 4cb22de1), not re-captured; frames build/survey-0a90-w22/evidence and build/survey-0a90-w22/*.png (git-ignored)",
-   "reason_class": "needs-fix",
-   "reason": "Abyssea half re-trialed: Atma Infusionist pages now print in the chat log with the continue marker and the choice menu draws bottom-left, matching the recorded reference (a3 b1-b6 frames). The Nyzul Rune pages were not re-run, so the row stays different until they are. Follow-up kuluu-next-yxn4.102. Decided needs-fix (survey-0a90): the Nyzul Rune half still carries the recorded centred-dialog difference from survey-ic1 (k_n5 vs r_n3), a Kuluu defect owned by kuluu-next-yxn4.102.",
+   "evidence": "docs/instance-nyzul-atma-paired-observations-20261203.json; artifacts/survey-ic1/k_a2.png, k_a3.png, k_n5.png, r_a2.png, r_a3.png, r_n3.png (survey-ic1 2026-12-02, reference 4cb22de baseline, Kuluu target/debug/kuluu saved profile, xi-trial); Abyssea Atma Infusionist pages in log: build/survey-0a90-w22/b1c.png..b4c.png. survey-0a90-w22 2026-12-04 re-trial: Kuluu target/debug/kuluu sha256 cecfb080 (main plus other sessions' uncommitted work), --menu-profile baseline, local synthetic server slot 0 (lock-server copy, xs accounts), game 30261102_0; reference half reused from the observation cited in this row (pin 4cb22de1), not re-captured; frames build/survey-0a90-w22/evidence and build/survey-0a90-w22/*.png (git-ignored) ; Nyzul Rune re-trial: docs/nyzul-coffer-survey-8d0c-w89-20261208.json, artifacts/survey-8d0c-w89/a3..a5 (survey-8d0c-w89 2026-12-08, Kuluu sha256 237a7ff0c3c4, local synthetic server slot 0, reference 4cb22de1 baseline)",
+   "reason_class": null,
+   "reason": "Both halves re-trialed. Abyssea Atma Infusionist pages print in the chat log with the continue marker and the choice menu draws bottom-left (w22). Nyzul Rune of Transfer (!instance 7704): the runic disc lines and 'Runic disc confirmed. Please select a floor number.' print in the log with the continue marker in both clients, then 'Select a floor.' draws bottom-left in both; no centred dialog window in Kuluu (w89 frames a3-a5). The earlier centred-dialog difference no longer reproduces.",
    "identity": "november"
   },
   {
@@ -2191,11 +2191,11 @@
   {
    "family": "content",
    "scenario": "Limbus Apollyon Coffer rest pose after a previous open (synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-xl2p",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json (identity block in file)",
-   "reason_class": "needs-fix",
-   "reason": "Before a reopen the reference coffer rests closed; Kuluu shows the open pose with the pink interior until the next open event. Not checked on a fresh coffer or after a zone reload.",
+   "evidence": "docs/lock-bundle-4y3c-paired-observations-w26-20261204.json (identity block in file) ; re-trial docs/nyzul-coffer-survey-8d0c-w89-20261208.json, artifacts/survey-8d0c-w89/e3..e44, t5..t20, z1 (survey-8d0c-w89 2026-12-08, Kuluu sha256 237a7ff0c3c4, local synthetic server slot 0, reference 4cb22de1 baseline)",
+   "reason_class": null,
+   "reason": "Re-trial on Apollyon Coffer #1: Kuluu opens (lid up, glow at +6 s) and rests closed by +15 s and at +27, +45 and +62 s; the reference rests closed by +27 s. Temenos Coffer #3 also opens then rests closed in both by +24 s. After leaving and re-entering Apollyon both coffers rest closed. The w26 Kuluu open-pose hold did not reproduce on this build. Close time is coarse (5-15 s steps).",
    "identity": "november"
   },
   {
