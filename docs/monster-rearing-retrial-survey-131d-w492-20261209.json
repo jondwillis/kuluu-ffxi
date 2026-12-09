@@ -1,0 +1,38 @@
+{
+ "actor": "survey-131d-w492",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.27.9.1",
+ "gap": "activities: Monster rearing: choose a creature and parenting style, then observe its growth",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "MacBookPro.lan",
+  "reference": "reference/xi-on-anything pin 4cb22de1 baseline profile, game 30261102_0, control port 54992 (reference half captured fresh: the w96 frames were on another host)",
+  "kuluu_exe": "build/survey-131d-w492/kuluu from local main a988e10ee (includes e2909c173, U+30FB folded to U+00B7), --menu-profile baseline, --fps-cap 15, key-drive 54993",
+  "server": "ephemeral local slot 0, ports 57431,57430,57001",
+  "pair": "jwref1102 (Shadecheck, 7) / jwnat1102 (Shadenative, 8) as xsjwref1102 / xsjwnat1102",
+  "frames": "build/survey-131d-w492/frames/A (ignored, not in Git)"
+ },
+ "fixture": "Same route as survey-8d0c-w96: Breeding_Monster.lua overlay (onTrigger startEvent(1076, 0, synA, synB, 0,0,0,0,0)) and a slot copy of mog_garden/npcs.yaml with script: Breeding_Monster on 17924233, both mounted by hand into the slot overlays.compose.yaml and the map container recreated. After !pos x y z 280: setStatus(0), setLocalVar synA/synB, Escape, Tab to Breeding Monster, Enter, wait about 40 s, Down, Enter, Enter per page.",
+ "presets": [
+  {
+   "name": "A growth 0",
+   "synA": 1, "synB": 0,
+   "reference": "Creature type: Lamb. / looks like it wants absolutely nothing... / Moreover, ... / Current growth level: three middle dots (U+30FB, full width spacing) .",
+   "kuluu": "same four lines; growth line draws three middle dots, no empty box (frames A/c4_kuluu.png vs A/c4_ref.png)",
+   "chat_log_text": "both chat logs hold 'Current growth level: ・・・.' (key-drive chat_log mode 9 on Kuluu, control chat mode 190 on the reference)"
+  },
+  {
+   "name": "B growth 3",
+   "synA": 13132802, "synB": 196608,
+   "reference": "Creature type: Sheep. / 's practically bursting with joy! / However, it exudes a slight aura of discontent. / Current growth level: filled star, outline star, middle dot.",
+   "kuluu": "same four lines; star, outline star, middle dot, no empty box (frames A/m3, m4)",
+   "chat_log_drawn": "Kuluu chat log box (frames A/chat_crop.png) draws 'Current growth level: star outline-star middle-dot.'"
+  }
+ ],
+ "difference_noted": "The Kuluu dot is the narrow U+00B7 glyph, so the dots sit closer than the reference full-width spacing. Same information, order and position; inside the 0.9 tolerance.",
+ "verdict": "matched: Kuluu draws a middle dot where the reference does, in the dialog window and the chat log, with no empty box.",
+ "scorecard_rows": [
+  "activities: Monster rearing: Breeding Monster (17924233) See how the critter's doing lines for stage, mood, contentment and growth stars, event 1076 presets 1, 2 and 60 (synthetic provider)"
+ ],
+ "cleanup": "Both clients exited by /shutdown (no PID left), local slot 0 released, account, port and host leases released."
+}

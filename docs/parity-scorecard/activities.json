@@ -823,12 +823,11 @@
   {
    "family": "activities",
    "identity": "november",
-   "evidence": "docs/monster-rearing-survey-8d0c-w96-20261208.json; synthetic provider (not LSB-produced behaviour), local slot 0 Mac mini; reference 4cb22de1 baseline game 30261102_0; Kuluu build/survey-8d0c-w96/kuluu (main 368491b0) baseline profile; 2026-12-08 survey-8d0c-w96; frames build/survey-8d0c-w96/frames",
+   "evidence": "docs/monster-rearing-retrial-survey-131d-w492-20261209.json; synthetic provider (not LSB-produced behaviour), local slot 0 MacBook; reference 4cb22de1 baseline game 30261102_0; Kuluu build/survey-131d-w492/kuluu (main a988e10ee) baseline profile; 2026-12-08 survey-131d-w492; line texts from docs/monster-rearing-survey-8d0c-w96-20261208.json",
    "scenario": "Monster rearing: Breeding Monster (17924233) See how the critter's doing lines for stage, mood, contentment and growth stars, event 1076 presets 1, 2 and 60 (synthetic provider)",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.27.9.1",
-   "reason_class": "needs-fix",
-   "reason": "Lines, menu rows and stars match on 3 presets. The reference draws U+30FB in the growth line as a middle dot; Kuluu draws an empty box."
+   "status": "matched",
+   "bead": null,
+   "reason": "Paired re-trial with growth 0 and 3: same four lines and star glyphs; Kuluu now draws U+30FB as a middle dot (narrower than the reference full-width dot) in the dialog window and chat log, no empty box."
   },
   {
    "family": "activities",
