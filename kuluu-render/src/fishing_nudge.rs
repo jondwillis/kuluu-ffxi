@@ -204,6 +204,25 @@ mod tests {
     }
 
     #[test]
+    fn a_fight_restarts_at_most_once_and_never_before_the_observed_minimum() {
+        let mut draws = Draws::new(0x77);
+        for _ in 0..2000 {
+            let mut plan = FightPlan::roll(&mut draws);
+            let (mut clock, mut restarts) = (0.0f32, 0);
+            while clock < 60.0 {
+                clock += 1.0 / 30.0;
+                for routine in plan.advance(1.0 / 30.0) {
+                    if clock > START_NUDGE_SECS + 0.05 {
+                        assert!(clock >= RESTART_SECS.0, "restart at {clock} ({routine:?})");
+                        restarts += 1;
+                    }
+                }
+            }
+            assert!(restarts <= 1, "{restarts} restarts");
+        }
+    }
+
+    #[test]
     fn a_default_plan_is_idle() {
         let mut plan = FightPlan::default();
         assert!(plan.advance(100.0).is_empty());
