@@ -1282,7 +1282,7 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: different, needs-fix for the flag word: implement-cc5-p39 2026-12-07 (docs/event-vm-opcodes-readback-paired-implement-cc5-p39-20261207.json): readout live. Zone 102 !cs 205: event loads actor 644; op 0x33 sets +0x120 bit 0x200000 (event_bit true, stays set after the event); floor_snap_hold already true via 0x100000 so no floor effect. Zone 87 !cs 164: actor 465 +0x12C gains 0x10000 (op 0x92) and 0x20000 (op 0x94). Zone 143 !cs 60: no event_bit change (clear op). Kuluu actors[index=N].* reads not_modelled. No frame shows a visible actor change. Other branches (0x2F, 0x61, 0x7C, 0x84, 0x86, 0xA4, 0xA5, 0xC0, 0x7B, 0x81, 0x95, 0x96) unpaired. Earlier: open: filed 2026-12-04 from census surface kuluu-next-f6s0.67 (docs/census/event-vm-opcodes.md); no paired trial yet.",
+   "state": "partial: flag-word leg scored 2026-12-08 (survey-131d-w480, local slot 3, reference pin build/reference-november, Kuluu main 59484a75d, kuluu-next-f6s0.67.16 landed): zone 102 !cs 205 actors[index=644] event_bit true, floor_snap_hold true and bit 0x200000 of +0x120 set in both clients; zone 87 !cs 164 actors[index=465] +0x12C carries 0x30000 in both (reference 0x20030000), floor_snap_hold and event_bit false in both. Kuluu words hold only the event bits, and Kuluu has no consumer of the floor-snap hold: residual gap 'npc: Event actor floor snap consumption and flag-word base bits' (needs-fix, kuluu-next-f6s0.67.29). Other branches (0x2F, 0x61, 0x7C, 0x84, 0x86, 0xA4, 0xA5, 0xC0, 0x7B, 0x81, 0x95, 0x96) still unpaired. Earlier: implement-cc5-p39 2026-12-07 (docs/event-vm-opcodes-readback-paired-implement-cc5-p39-20261207.json).",
    "basis": "Reference handlers set or clear actor render flag bits (2F 33 61 74 7C 84 86 92 94 A4 A5 C0), set the blink byte (81), stop the speech-frame animation (7B), and enter or leave event-model mode with a reload (95, 96). Kuluu only steps over these opcodes by width. Opcodes: 0x2F 0x33 0x61 0x74 0x7B 0x7C 0x81 0x84 0x86 0x92 0x94 0x95 0x96 0xA4 0xA5 0xC0.",
    "reachability": "Fixture event-vm-renderflag-ev164-z87; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 2. Waits for the flag readout kuluu-next-f6s0.67.7. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md. 2026-12-06 (survey-131d-w262): Opcode 0x74 (render set) has no reachable game-data witness: no decoded event entry uses it (survey-131d-w245 control-flow walk). Proposed, not applied: record it as excluded unreachable once docs/feature-census.md defines that case.",
    "scorecard_rows": [],
@@ -1294,9 +1294,7 @@
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "feature_id": "npc.event-actor-render-flags-blink-speech-fr-97b7e4",
-   "needs": "kuluu-next-f6s0.67.16",
-   "blocker_note": "Flag word paired and waits for the Kuluu defect kuluu-next-f6s0.67.16. Other branches stay open and unscored. Dead branch 0x74 excluded 2026-12-07 (user decision): see gap 'Event actor flag opcode 0x74 (no shipped event uses it)'."
+   "feature_id": "npc.event-actor-render-flags-blink-speech-fr-97b7e4"
   },
   {
    "family": "npc",
@@ -1367,6 +1365,26 @@
    "parent": "Event actor motion and orientation setters (event opcodes 0x91, 0xD3, 0xD8 and 0xAE subs 1 to 10) take effect on the actor",
    "reason": "Excluded 2026-12-07 by user decision (survey-131d session): no shipped event uses this branch. The w245 opcode scan and the survey-131d-w280 extension found no event script in game 30261102_0 that reaches it, and no event parameter or synthetic-provider route selects it; only a patched event DAT outside Git could run it. Kuluu may still implement the handler; this gap no longer blocks --check-census.",
    "evidence": "Split from the parent gap; scan evidence in the parent blocker_note (survey-131d-w280)."
+  },
+  {
+   "family": "npc",
+   "owner_bead": "kuluu-next-f6s0.67",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Event actor floor snap consumption and flag-word base bits",
+   "basis": "Residual of the event actor render flags gap after its flag-word leg was scored 2026-12-08 (survey-131d-w480).",
+   "existing_row": null,
+   "residual_of": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
+   "state": "open: needs-fix, paired 2026-12-08 (survey-131d-w480): Kuluu keeps the event flag bits, but no render path consumes the floor-snap hold, the words carry only event bits (reference +0x12C 0x20030000, Kuluu 0x30000; reference +0x120 0x40774380, Kuluu 0x200000), and after the zone 87 event ended the reference read 0x20020000 (0x10000 gone, single reading) while Kuluu kept 0x30000. No frame shows an actor height difference yet; a visible witness is the first step.",
+   "reachability": "Fixtures event-vm-renderflag-ev164-z87-actor465 and zone 102 !cs 205 (actor 644).",
+   "triage": {
+    "fixture_group": "event-vm-opcodes",
+    "provider": "lsb"
+   },
+   "scorecard_rows": [],
+   "feature_id": "npc.event-actor-floor-snap-consumption-flag-word-base-bits",
+   "needs": "kuluu-next-f6s0.67.29",
+   "blocker_note": "Kuluu has no event-actor floor snap to hold (kuluu-next-f6s0.67.29)."
   }
  ]
 }
