@@ -210,6 +210,25 @@
    "reason_class": "needs-fix",
    "reason": "Reference pad north opens Options (Copy Line focused); Kuluu pad north does nothing.",
    "identity": "november"
+  },
+  {
+   "family": "macros",
+   "scenario": "Edit Macros line editor: no route copies a chat draft into a macro line",
+   "status": "matched",
+   "bead": "kuluu-next-dg2r",
+   "evidence": "docs/macro-chat-draft-survey-8d0c-w135-20261209.json; reference xi-ref-vpad baseline, Kuluu target/debug/kuluu baseline profile, Surveythrr/Surveythrn xi-trial, 2026-12-09, scratch build/survey-8d0c-w135",
+   "identity": "november",
+   "reason": "Reference: Ctrl chords verified delivered; Ctrl+A, Ctrl+C and Ctrl+V neither copy nor paste in the chat line (with a '{All right!}' draft) or the macro line editor, the Options window has no chat-draft entry, and Escape clears the draft. Kuluu has no such route either."
+  },
+  {
+   "family": "macros",
+   "scenario": "Chat line: a Ctrl chord (Ctrl+V) leaves the draft unchanged",
+   "status": "different",
+   "bead": "kuluu-next-ei2j",
+   "evidence": "docs/macro-chat-draft-survey-8d0c-w135-20261209.json; reference xi-ref-vpad baseline, Kuluu target/debug/kuluu baseline profile, Surveythrr/Surveythrn xi-trial, 2026-12-09, scratch build/survey-8d0c-w135",
+   "identity": "november",
+   "reason_class": "needs-fix",
+   "reason": "Reference: draft 'abc' stays 'abc' after Ctrl+V. Kuluu: draft becomes 'abcv'."
   }
  ]
 }

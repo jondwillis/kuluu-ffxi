@@ -1,0 +1,37 @@
+{
+ "id": "macro-chat-draft-survey-8d0c-w135-20261209",
+ "date": "2026-12-09",
+ "worker": "survey-8d0c-w135",
+ "bead": "kuluu-next-dg2r",
+ "gap": "macros: Macro lines: auto-translate phrase picker by gamepad or copy from a chat draft",
+ "outcome": "chat-draft copy branch paired: the reference has no route from a chat draft to a macro line, and Kuluu has none; one new Kuluu difference found (Ctrl chord types its letter, kuluu-next-ei2j)",
+ "settings": "Reference: /Volumes/Kuluu/src/xi-ref-vpad (run-reference.py --virtual-gamepad --controller-trial-seed --padmode-xinput 1, baseline profile), control port 54360, Surveythrr (sv3ref1114), Northern San d'Oria. Kuluu: target/debug/kuluu (built 2026-12-09 06:33, baseline menu profile), key-drive 54361, Surveythrn (sv3nat1114), same zone. Shared xi-trial server. Software Keyboard set Full on the reference for part of the run and restored to Off.",
+ "observations": {
+  "chord_delivery_check": "Holding ctrl+5 through pair_drive key shows the Macro Set Book01 palette bar (captures ctrl5_ref.png vs noctrl_ref.png). Ctrl chords reach the reference, so the negative results below are valid (w549 left this unverified).",
+  "reference_tab_picker": "pair_drive key tab does not open the picker in the chat line. reference_text.py keys tab does: '/s ' then Tab shows the category list (1/44), Enter and Enter give the draft '{All right!}' (chat_input readback).",
+  "reference_chat_draft_with_token": "With the draft '{All right!}' and host clipboard 'QQQ': Ctrl+A then Ctrl+C leave the clipboard 'QQQ' (no copy); Ctrl+V leaves the draft unchanged (no paste).",
+  "reference_plain_draft": "Draft 'abc', clipboard 'ZZZ': Ctrl+V, Ctrl+A, Ctrl+C, Ctrl+V leave the draft 'abc'.",
+  "reference_macro_line_editor": "Edit Macros, Ctrl 5, line 1 active: Ctrl+V with clipboard 'ZZZ' inserts nothing; Tab opens no picker. Options window rows are Line Edit, Copy Line, Paste Line, Delete Line, with no chat-draft entry (also w532).",
+  "reference_software_keyboard_in_chat_line": "Software Keyboard Full, chat line open, pad right_trigger: no keyboard window. The keyboard opens only in the macro line editor (w532).",
+  "reference_draft_lifetime": "Escape closes the chat line and clears the draft (chat_input empty); the menu cannot open while a draft is typed, so a draft cannot be carried into Edit Macros.",
+  "kuluu": "Chat line with draft 'abc', Ctrl+V by key-drive: the draft became 'abcv' (capture kcv_kuluu.png). Kuluu Tab opens no picker and has no token (kuluu-next-3l5b). Macro line editor not run: no draft source exists."
+ },
+ "rows": {
+  "chat_draft_copy_to_macro_line": {
+   "reference": "No route: no chord copy or paste, no Options entry, no draft carried into the macro editor.",
+   "kuluu": "No route either.",
+   "result": "matched (both lack the route)",
+   "note": "Reference-absent feature, so nothing for Kuluu to add."
+  },
+  "ctrl_chord_in_chat_line": {
+   "reference": "Ctrl+V leaves the draft unchanged.",
+   "kuluu": "Ctrl+V appends 'v'.",
+   "result": "differs",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-ei2j"
+  }
+ },
+ "gap_scoring": "Picker by gamepad: paired by w532 (differs, vxne.8.9, 3l5b, vxne.8.11). Chat-draft copy: paired here. Every branch of the gap is now paired.",
+ "fixture": "Reference Config Misc. 4 Software Keyboard restored to Off (verified by capture r9_ref.png). A stray Misc. page Damage Display change was set back to Both, the page default. Macro Ctrl 5 left empty. Host clipboard overwritten with test text. Both clients ended with /shutdown; ports 54360 and 54361 closed and no reference process remained.",
+ "scratch": "build/survey-8d0c-w135"
+}

@@ -239,17 +239,22 @@
    "family": "macros",
    "scenario": "Macro lines: auto-translate phrase picker by gamepad or copy from a chat draft",
    "basis": "docs/feature-census-macros.json unverified (auto-translate, line byte limits)",
-   "reachability": "client-local; picker route unresolved",
+   "reachability": "client-local; routes paired",
    "owner_bead": "kuluu-next-dg2r",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-09 survey-131d-w549: chat-draft copy route not paired. Reference Tab and Ctrl+V in the chat line showed no picker and no paste (chord delivery unverified); Options window has no chat-draft entry; Kuluu cannot make a token (3l5b). Earlier w532 state kept: Software Keyboard and pad Options differ needs-fix (vxne.8.9, 3l5b, vxne.8.11). Evidence docs/macro-chat-draft-survey-131d-w549-20261209.json. Next: build a draft with a token by the vpad keyboard, then try verified Ctrl chords.",
+   "state": "scored 2026-12-09 survey-8d0c-w135: chat-draft copy paired; the reference has no copy or paste from a chat draft to a macro line (Ctrl chord delivery verified, Tab picker only in the chat line, no Options entry) and Kuluu has none: matched. Ctrl+V in the Kuluu chat line types 'v', the reference ignores it: differs needs-fix kuluu-next-ei2j. Earlier w532 pair kept: Software Keyboard and pad Options differ needs-fix (vxne.8.9, 3l5b, vxne.8.11). Evidence docs/macro-chat-draft-survey-8d0c-w135-20261209.json.",
    "residual_of": "macros: Auto-translate phrases and non-ASCII text inside macro lines",
    "triage": {
     "fixture_group": "config-client-local",
     "reachable_on_xi_trial": "yes: client-local macro storage; sending needs the server",
     "provider": "client-local"
-   }
+   },
+   "evidence": "docs/macro-chat-draft-survey-8d0c-w135-20261209.json",
+   "scorecard_rows": [
+    "macros: Edit Macros line editor: no route copies a chat draft into a macro line",
+    "macros: Chat line: a Ctrl chord (Ctrl+V) leaves the draft unchanged"
+   ]
   }
  ]
 }
