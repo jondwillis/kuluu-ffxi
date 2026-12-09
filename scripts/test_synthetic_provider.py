@@ -2093,7 +2093,7 @@ local function log(...) local t = {{}} for i = 1, select('#', ...) do t[i] = tos
 package.preload['scripts/globals/battlefield'] = function() return true end
 xi = {{ msg={{channel={{SYSTEM_3=1}}}}, entityUpdate={{ENTITY_UPDATE=2}}, updateType={{UPDATE_ALL_MOB=15}},
   animationString={{OPEN_CRATE_GLOW='open',STATUS_DISAPPEAR='kesu'}}, status={{NORMAL=0,UPDATE=1,DISAPPEAR=2}},
-  allegiance={{PLAYER=1,MOB=0}}, behavior={{NO_ASSIST=1}}, mobMod={{NO_MOVE=1}}, title={{MIMIC_MASHER=1031}},
+  allegiance={{PLAYER=1,MOB=0}}, behavior={{NO_ASSIST=1}}, mobMod={{NO_MOVE=1,NO_LINK=2}}, title={{MIMIC_MASHER=1031}},
   battlefield={{status={{WON=2}}, contents={{[24]={{delayToExit=4}}}}}} }}
 bit = {{ bor=function(a,b) return a+b end }}
 utils = {{ minutes=function(n) return n*60000 end }}
@@ -2111,7 +2111,7 @@ local function entity(id, name, vars)
   e.getID=function() return id end e.getName=function() return name end e.isSpawned=function() return true end
   e.getLocalVar=function(_,k) return e._v[k] or 0 end e.setLocalVar=function(_,k,v) e._v[k]=v end
   e.getBattlefield=function() return e.bf end
-  for _, m in ipairs({{'setModelId','setAnimationSub','setAggressive','setStatus','setAllegiance','setUnkillable','hideHP','setMobMod','updateClaim','updateEnmity','useMobAbility','lookAt','entityAnimationPacket','timer'}}) do
+  for _, m in ipairs({{'setModelId','setMobFlags','setAnimationSub','setAggressive','setStatus','setAllegiance','setUnkillable','hideHP','setMobMod','updateClaim','updateEnmity','useMobAbility','lookAt','entityAnimationPacket','timer'}}) do
     e[m]=function(_, ...) log(name, m, ...) end end
   e.getBehavior=function() return 0 end e.setBehavior=function() end e.getPos=function() return {{x=0}} end
   return e
@@ -2133,6 +2133,11 @@ local player = {{ getBattlefield=function() return bf end, getLocalVar=function(
 players[1] = player
 dofile('{module}')
 local content = xi.amanTrove.newContent(139, 24, 24, 9275, 7547, 7548)
+local ids = content.groups[1].mobIds
+log('groups', #ids, ids[1][1], ids[1][10], ids[2][1], ids[2][10], ids[3][1], ids[3][10], tostring(content.groups[1].mobs))
+local venus = xi.amanTrove.newContent(139, 25, 25, 9276, 7547, 7548).groups[1].mobIds
+log('venus groups', venus[1][1], venus[2][1], venus[2][10], venus[3][10])
+xi.amanTrove.onChestSpawn(chestA)
 xi.amanTrove.setupBattlefield(bf)
 log('mimic', bfv.MimicId)
 pv.synTier = 3
@@ -2146,7 +2151,16 @@ print(table.concat(out, '|'))
         self.assertEqual(done.returncode, 0, done.stderr)
         got = done.stdout.strip().split('|')
         self.assertTrue(any(item.endswith('new 24 24 1800000 9275') for item in got), got)
-        self.assertTrue(any('area 1: 2 chests' in item for item in got), got)
+        self.assertTrue(any('area 1: 2 chests, ids 17347035-17347036' in item for item in got), got)
+        # kuluu-next-f6s0.27.22.4: ten chest ids per area, skipping each Terminal Coffer id.
+        self.assertIn('groups 3 17347035 17347044 17347046 17347055 17347057 17347066 nil', got)
+        self.assertIn('venus groups 17347068 17347079 17347088 17347099', got)
+        # A Talk-able chest keeps allegiance MOB with status NORMAL; PLAYER made Enter open Commands.
+        self.assertIn('Chest_OPlenty setMobFlags 4227', got)
+        self.assertIn('Chest_OPlenty setStatus 0', got)
+        self.assertIn('Chest_OPlenty setAllegiance 0', got)
+        self.assertNotIn('Chest_OPlenty setAllegiance 1', got)
+        self.assertIn('Chest_OPlenty setMobMod 2 1', got)
         self.assertIn('mimic 17347035', got)
         self.assertIn('msg 7990', got)
         self.assertIn('msg 7989', got)
