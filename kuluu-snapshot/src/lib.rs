@@ -2261,16 +2261,11 @@ impl EventActorFlags {
     ///
     /// The reference sets the blink byte back to 1 in its event-end pass. It
     /// clears +0x12C bit 0x10000 (0x92) at event end, as a paired reading
-    /// shows, while 0x94's bit 0x20000 stays. The routine that clears it also
-    /// clears +0x120 bit 0x200000 (0x33 hold), so that goes with it. No paired
-    /// reading yet confirms it. The same routine releases the talk state as
-    /// 0x7B does.
-    ///
-    /// +0x120 bit 0x80000 (0x2F) stays after event end: zone 102 event 209
-    /// reads it set on both actors 10 s after the end. It lasts until a zone
-    /// change or an explicit 0x2F clear. The reference may also clear it when
-    /// the next event starts on the actor. The session event carries no actor
-    /// at event start, so that clear is not modelled.
+    /// shows, while 0x94's bit 0x20000 stays. The same pass clears +0x120 bit
+    /// 0x200000 (0x33 hold) and releases the talk state as 0x7B does. It keeps
+    /// bit 0x80000 (0x2F): a paired reading (zone 102 event 209, indexes 672
+    /// and 673) shows the bit still set 10 s after event end. A zone change
+    /// clears it.
     ///
     /// The event-end pass that resets the blink byte also sets +0x128 bits
     /// 0x1 and 0x20000 again, undoing 0x61 and 0x7C, and clears +0x12C bits
@@ -3786,17 +3781,6 @@ mod tests {
         }
     }
 
-    /// 0x2F's +0x120 bit 0x80000 survives event end (zone 102 event 209).
-    #[test]
-    fn event_end_keeps_the_0x2f_bit() {
-        let mut flags = EventActorFlags::default();
-        flags.assign(EventActorFlag::Op2f, true);
-        flags.end_event();
-        assert_eq!(flags.word_120(), 0x8_0000);
-        flags.assign(EventActorFlag::Op2f, false);
-        assert_eq!(flags.word_120(), 0);
-    }
-
     /// 0x61 and 0x7C sub 0 clear +0x128 bits 0x1 and 0x20000; event end sets
     /// both again (zone 50 event 3036 reads 0xa0000001 during, 0xa0020001 after).
     #[test]
@@ -3809,6 +3793,18 @@ mod tests {
         flags.end_event();
         assert_eq!(flags.word_128(), 0x2_0001);
         assert_eq!(flags, EventActorFlags::default());
+    }
+
+    /// 0x2F's +0x120 bit 0x80000 outlives the event, and the 0x33 hold does not
+    /// (zone 102 event 209 reads 0x40cf4000 on indexes 672 and 673 after end).
+    #[test]
+    fn event_end_keeps_the_0x2f_bit_and_drops_the_hold() {
+        let mut flags = EventActorFlags::default();
+        flags.assign(EventActorFlag::Op2f, true);
+        flags.assign(EventActorFlag::FloorSnapHold, true);
+        flags.end_event();
+        assert!(flags.op_2f);
+        assert!(!flags.floor_snap_hold);
     }
 
     /// 0x84's rebuild request leaves +0x12C bit 0x1 clear and keeps the other bits.

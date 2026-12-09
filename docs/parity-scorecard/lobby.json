@@ -676,11 +676,12 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle race rows swap the preview model and show a Previous Race ghost",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.32.7.5",
-   "evidence": "docs/ancestry-moogle-preview-retrial-survey-131d-w494-20261209.json (survey-131d-w494 2026-12-09, local ephemeral lock-server slot 1, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu local main 9b22d1c31 build sha256 45649c30)",
-   "reason": "Paired live: Enter on Galka swaps the preview model on both with the same framing; cursor moves leave it unchanged on both. Ghost modes are scored on the display-settings row.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.11",
+   "evidence": "docs/ancestry-preview-retrial-survey-8d0c-w112-20261209.json (survey-8d0c-w112 2026-12-09, local ephemeral lock-server slot 0, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu build/survey-8d0c-w105 release sha256 2a878612 (predates 44540c50))",
+   "reason": "Galka swap matched; the ghost lacks the Previous Race nameplate in Kuluu (reference draws it).",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "lobby",
@@ -714,10 +715,12 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle display settings 12241: Previous Race ghost translucent, hidden, overlapped or side by side",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.32.7.6",
-   "evidence": "docs/ancestry-moogle-ghost-depth-aspect-impl-anc-depth-20261208.json rows 5 and 6 (impl-anc-depth, local synthetic server slot 2; reference pin 4cb22de baseline, game 30261102_0; Kuluu impl-anc-depth with ReferenceProjectionAspectPlugin); rows 0-4 in docs/ancestry-moogle-ghost-display-impl-anc-ghost-20261208.json",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.11",
+   "evidence": "docs/ancestry-preview-retrial-survey-8d0c-w112-20261209.json (survey-8d0c-w112 2026-12-09, local ephemeral lock-server slot 0, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu build/survey-8d0c-w105 release sha256 2a878612 (predates 44540c50))",
+   "identity": "november",
+   "reason": "all modes swap the ghost on both, but the reference draws the Previous Race nameplate and Kuluu does not; Kuluu draws the translucent edit fainter and fades its shadow. Rows g1 to g6 viewed (2 and 4 only by cursor state).",
+   "reason_class": "needs-fix"
   },
   {
    "family": "lobby",
@@ -1042,18 +1045,19 @@
    "scenario": "Ancestry Moogle scene backdrop and noon lighting while the menu runs",
    "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.5",
-   "evidence": "docs/ancestry-moogle-preview-retrial-survey-131d-w494-20261209.json (survey-131d-w494 2026-12-09, local ephemeral lock-server slot 1, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu local main 9b22d1c31 build sha256 45649c30)",
+   "evidence": "docs/ancestry-preview-retrial-survey-8d0c-w112-20261209.json (survey-8d0c-w112 2026-12-09, local ephemeral lock-server slot 0, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu build/survey-8d0c-w105 release sha256 2a878612 (predates 44540c50))",
    "identity": "november",
-   "reason": "Paired live: meadow, cloud sky, mesas and daylight match with the player in frame. The player shadow is absent in Kuluu (kuluu-next-f6s0.32.7.9)."
+   "reason": "Paired live: meadow, cloud sky, mesas, daylight and the player ground shadow present in both (m2, r1). The earlier missing-shadow gap kuluu-next-f6s0.32.7.9 is not seen on this build."
   },
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle face submenu closes the camera in on the head",
-   "status": "matched",
-   "bead": "kuluu-next-f6s0.32.7.7",
-   "evidence": "docs/ancestry-moogle-preview-retrial-survey-131d-w494-20261209.json (survey-131d-w494 2026-12-09, local ephemeral lock-server slot 1, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu local main 9b22d1c31 build sha256 45649c30)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.11",
+   "evidence": "docs/ancestry-preview-retrial-survey-8d0c-w112-20261209.json (survey-8d0c-w112 2026-12-09, local ephemeral lock-server slot 0, synthetic provider; reference pin 4cb22de1 baseline, game 30261102_0; Kuluu build/survey-8d0c-w105 release sha256 2a878612 (predates 44540c50))",
    "identity": "november",
-   "reason": "Paired live: face and hair submenus close the camera in on the head on both with the same framing."
+   "reason": "with Display old to the side active the reference closes in on the head at Face type; Kuluu stays full body. Not isolated from the build date; earlier w494 pair matched under the default display setting.",
+   "reason_class": "needs-fix"
   },
   {
    "family": "lobby",

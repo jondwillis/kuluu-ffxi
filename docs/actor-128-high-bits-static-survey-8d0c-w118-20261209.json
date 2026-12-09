@@ -1,0 +1,80 @@
+{
+ "id": "actor-128-high-bits-static-survey-8d0c-w118-20261209",
+ "beads": [
+  "kuluu-next-f6s0.67.43"
+ ],
+ "author": "survey-8d0c-w118",
+ "date": "2026-12-09",
+ "method": "Static reading of the pinned reference generated C (reference/xi-on-anything submodule 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, generated/all, build.json build 2026-11-02, game 30261102_0) as evidence only. The generated C carries the original instruction text in comments; no code was copied. Jump tables and the packet registration were read from generated/FFXiMain.unpacked.dll. A scan of every function for actor +0x128 reads, writes, sign tests, shifts and masks touching bits 29 and 31 found the sites below. Offsets are actor record offsets unless another object is named. Static only: no client or server was launched.",
+ "reuses": "Repeats and extends survey-131d-r512 (Bead notes only; its evidence file docs/event-actor-128-high-bits-static-survey-131d-r512-20261209.json is not in the repository). This survey confirms every r512 site and identifies the r512 'model refresh for +0x13C bit 23 actors' reader as the s2c 0x077 visibility-list gate.",
+ "paired_witness": "survey-131d-w509, docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json: reference +0x128 reads 0x20001 at first sight and 0xa0020001 0.5 to 1.5 s later in zones 102, 244, 245, 87, 252, 50, 241; Kuluu reads 0x20001.",
+ "writers": {
+  "set_0x80000000": {
+   "function": "0x1008c480 (per-actor model-ready step), called twice from the per-actor frame update 0x1008e9a0 (0x1008ec48, 0x1008ec5a)",
+   "site": "0x1008c4bb, generated/all/funcs_010.c:32517",
+   "rule": "While bit 31 is clear and actor kind byte +0xEE is not 3, 4 or 5, and the model object (+0xA0) reports all its resources loaded (0x100d12d0), the step re-evaluates weapon effect routines (0x100cf100 with argument 0, funcs_010.c:32512) and then sets bit 31. The guard is a sign test at 0x1008c485 (funcs_010.c:32399)."
+  },
+  "set_0x20000000": {
+   "function": "0x1008c480",
+   "site": "0x1008c604..0x1008c612, funcs_010.c:32981-33004",
+   "rule": "While bit 29 is clear: kinds 3/4/5 set it at once. Other kinds wait until the model reports loaded, then apply the initial motion for the status word +0x170 once, then set bit 29. Status dispatch (byte table 0x1008c670, statuses 6..0x53): 6, 0x32, 0x38 replay the status transition (0x1008c6c0, funcs_010.c:32745); 0x22 plays motion 'init' then 'inte' (funcs_010.c:32768, 32795); 0x3F..0x53 run the sheathe/seated path 0x100d60c0 (funcs_010.c:32828); every other status (including 0 and 1) saves the stance, sets the stance from +0x124 bits 1-3, plays 'init', runs the model's idle routine selection 0x100cf060, then restores the stance (funcs_010.c:32919). After setting bit 29, a pending bit 30 plays motion 'hen0' once (kinds other than 3/4/5, model loaded) and bit 30 is cleared (0x1008c652, funcs_010.c:33130)."
+  },
+  "clear_both": {
+   "function": "0x1008f740 (actor model builder)",
+   "sites": [
+    "0x1008f7f5/0x1008f80b, funcs_010.c:55176: first build (when +0x120 bit 0x200 is still clear) masks +0x128 with 0x5fffffff and sets +0x120 bit 0x200",
+    "0x10090c9d, funcs_010.c:63553: the builder's +0x10C pose branch masks +0x128 with 0x5fffffff"
+   ],
+   "rule": "Each model build clears bits 29 and 31, so the next frames repeat the model-ready step. No other writer of bits 29 or 31 exists."
+  }
+ },
+ "readers": {
+  "0x80000000": "Only the guard in 0x1008c480. Nothing else reads bit 31.",
+  "0x20000000": [
+   {
+    "site": "0x1008b48b and 0x1008b678 in 0x1008b460 (motion-state step), funcs_010.c:25383, 26335",
+    "effect": "For actor kinds 6 and 7, the motion-state step runs only after +0x120 bit 0x200 and +0x128 bit 29; before that it returns without changing motion. The 0x1008b678 branch starts the seated path 0x100d60c0 and sets model +0xB2 bit 0x40."
+   },
+   {
+    "site": "0x1008ca4e in 0x1008c6c0 (status transition), funcs_010.c:34652",
+    "effect": "A transition into status 6, 0x32 or 0x38 checks 0x100d65b0 only after bit 29; if that check fails the status word is stored without a motion. Before bit 29 the normal transition runs."
+   },
+   {
+    "site": "0x1008f0d6 in 0x1008ef60, funcs_010.c:51689",
+    "effect": "A stance change (+0x124 bits 1-3 versus the model's current stance) is applied only after bit 29."
+   },
+   {
+    "site": "0x1008f273 in 0x1008f250, funcs_010.c:52532",
+    "effect": "For status other than 0x22 and actor class 3 (0x10087dc0), motion '@scd' plays only after bit 29; the function returns true either way."
+   },
+   {
+    "site": "0x10097420 in 0x100973f0, funcs_010.c:108655",
+    "effect": "Weapon routine re-evaluation for player-class actors (+0x78 high byte 0) runs only after bit 29."
+   },
+   {
+    "site": "0x100cd35f in 0x100cd040, funcs_013.c:102561 (called from the model draw preparation 0x100c63d0 at 0x100c7d8d, funcs_013.c:67771)",
+    "effect": "For actors with +0x13C bit 23 while the s2c 0x077 visibility list is active, the model hide flag +0xB2 bit 0x80 is cleared when the actor id +0x78 is in the 32-entry list and set otherwise, whatever bit 29 holds. Only when bit 29 is set does the reader also suspend (0x10085b10) or resume (0x10085ad0) the model's attached routines through model +0xB3 bit 0. Before bit 29 the attached routines do not exist yet, so only the draw flag changes."
+   }
+  ]
+ },
+ "packet_0x077": {
+  "provenance": "Handler 0x10098f30 (funcs_010.c:123361) registered for s2c 0x077 at 0x1009469a (funcs_010.c:87131). It copies 32 u32 ids from packet offset 8 into 0x10481ab0 and marks the list active when packet byte 4 bit 0 is set (0x10087ae0, funcs_010.c:422). Layout agrees with the LSB header src/map/packets/s2c/0x077_entity_vis.h (Flags u8, 3 pad, UniqueNo[32]); interoperability contract only.",
+  "census": "world-render gap 'Server visibility list (s2c 0x077) hides zone actors outside the list and releases them when the list changes' owns the visible effect."
+ },
+ "observable_spec": [
+  "Neither bit draws, hit-tests, targets, names or collides an actor by itself. Both are one-shot guards of the per-actor model-ready step.",
+  "On the first frame after an actor model is built and all its resources are loaded, the reference applies the status initial motion once (dispatch above) and, for kinds other than 3/4/5, re-evaluates weapon effect routines once. Every model rebuild repeats both.",
+  "Until that frame, stance changes, the kind 6/7 motion-state step, '@scd', player weapon re-evaluation and 0x077 attached-routine suspend/resume are skipped; the status word still updates.",
+  "The 0.5 to 1.5 s delay in w509 is model resource load time, a platform property. The bit transition time is not a fidelity target; the order (load, initial motion, ready) is.",
+  "Prediction, not yet paired: kind 3/4/5 actors read 0x20020001 and never bit 31; a model rebuild (event opcodes 0x84, 0x95, 0x96) reads bits 29 and 31 clear until the rebuilt model loads."
+ ],
+ "kuluu": {
+  "owner": "kuluu-snapshot EventActorFlags::word_128 (kuluu-snapshot/src/lib.rs) reports only session-owned bits 0x1 and 0x20000; key_drive event_state readback (kuluu/src/view_native/key_drive/event_state.rs) prints it per actor.",
+  "model_ready": "kuluu-render loads the NPC model and runs its 'init' scheduler once after load (kuluu-render/src/ffxi_actor_render/npc.rs). Status-dependent initial motions (0x22 init+inte, 0x3F..0x53 seated path, 6/0x32/0x38 replay), the stance set around 'init', and repeating the step after a model rebuild were not found. Weapon routines are kuluu-next-vxne.6.9."
+ },
+ "decision": {
+  "reason_class": "needs-fix",
+  "why": "The bits mark a state Kuluu has: model loaded and initial motion applied. The guarded behaviour (status initial motion at model ready, repeat after rebuild, deferral of motion changes until ready) is observable and only partly in Kuluu. Kuluu reports its own model-ready state in the readback with the reference bit layout, so the row compares like with like without masking guest words.",
+  "not_intentional": "No intentional intent fits: the step is reference behaviour, not presentation, an addition, or a defect."
+ }
+}

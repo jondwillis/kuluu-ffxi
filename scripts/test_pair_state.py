@@ -266,6 +266,16 @@ class EventReadbackTest(unittest.TestCase):
         weather = ps.kuluu_env(self.kuluu_query(weather=event))["weather"]
         self.assertEqual((weather["weather"], weather["server"]["weather"]), (2, 12))
 
+    def test_kuluu_weather_reads_the_sky_blend(self):
+        objects = [{"tag": "clod", "weather": 2, "remaining": 4050, "duration": 5400, "weight": 0.25},
+                   {"tag": "mist", "weather": 3, "remaining": 0, "duration": 0, "weight": 0.75}]
+        blend = {"active": True, "weather": 2, "fade_seconds": 90, "server": 3, "server_offset": 0,
+                 "tag": "clod", "weight": 0.25, "objects": objects}
+        weather = ps.kuluu_env(self.kuluu_query(weather=blend))["weather"]
+        self.assertEqual((weather["tag"], weather["weight"]), ("clod", 0.25))
+        self.assertEqual(weather["objects"][0]["duration"], 5400)
+        self.assertEqual(weather["server"]["pending"], "not_exposed")
+
     def test_kuluu_wind_reads_the_event_override(self):
         override = {"active": True, "base": 0, "width": 1, "saved": {"base": 4, "width": 10}}
         wind = ps.kuluu_wind(self.kuluu_query(wind=override))

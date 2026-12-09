@@ -1,0 +1,14 @@
+{
+ "name": "event-blink-0x81-zone50-cs3036-w114-after",
+ "specs": [
+  "actors[index=236].blink"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796823460,
+ "ref": {
+  "actors[index=236].blink": 1
+ },
+ "ref_missing": []
+}

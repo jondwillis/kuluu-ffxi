@@ -1,0 +1,22 @@
+{
+ "name": "event-weather-ae-sub0-z10-ev2-restored",
+ "specs": [
+  "env.weather.tag",
+  "env.weather.weather",
+  "env.weather.objects[0].tag",
+  "env.weather.objects[0].duration",
+  "env.weather.server.weather"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796827428,
+ "ref": {
+  "env.weather.tag": "mist",
+  "env.weather.weather": 3,
+  "env.weather.objects[0].tag": "mist",
+  "env.weather.objects[0].duration": 0,
+  "env.weather.server.weather": 3
+ },
+ "ref_missing": []
+}

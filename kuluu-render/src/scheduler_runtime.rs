@@ -4342,6 +4342,15 @@ pub struct CutsceneActorState {
     /// crate::ffxi_actor_render::CutsceneTranspar and CutsceneOpacity
     /// components); cleared at CutsceneEnded.
     faded: std::collections::HashSet<u32>,
+    /// Event flag bits the running cutscene set, by server id. The session's
+    /// `event_actor_flags` is the readout owner, but its snapshot reaches the
+    /// renderer on a separate channel from the cues. This copy applies the
+    /// ActorFlag cues in stream order, so a placement reads the floor-snap hold
+    /// as of its own opcode. Cleared at CutsceneEnded.
+    event_flags: HashMap<u32, kuluu_snapshot::EventActorFlags>,
+    /// Server ids whose current event walk is an 0x5A spatial move. That handler
+    /// runs no ground query, so its steps keep their height. Cleared at CutsceneEnded.
+    spatial_walk: HashSet<u32>,
 }
 
 /// A model root hidden by a running cutscene's ActorHide cue (ffxi-event/src/cue.rs).
@@ -4394,6 +4403,24 @@ impl CutsceneActorState {
             && self.hidden.is_empty()
             && self.model_held.is_empty()
             && self.faded.is_empty()
+            && self.event_flags.is_empty()
+            && self.spatial_walk.is_empty()
+    }
+
+    /// Apply one ActorFlag cue to the cutscene's flag copy for `id`.
+    pub fn assign_event_flag(&mut self, id: u32, flag: kuluu_snapshot::EventActorFlag, set: bool) {
+        self.event_flags
+            .entry(id)
+            .or_insert_with(|| kuluu_snapshot::EventActorFlags {
+                id,
+                ..Default::default()
+            })
+            .assign(flag, set);
+    }
+
+    /// The flag bits the running cutscene's ActorFlag cues left on `id`, if any.
+    pub fn event_flags_of(&self, id: u32) -> Option<kuluu_snapshot::EventActorFlags> {
+        self.event_flags.get(&id).copied()
     }
 }
 
@@ -4501,14 +4528,19 @@ pub fn apply_cutscene_actor_cues(
     let self_id = table.self_id();
     let snapshot = scene.as_ref().map(|scene| &scene.snapshot);
     let window = crate::dat_mzb::RemoteGroundWindow::for_zone(snapshot.and_then(|s| s.zone_id));
-    let placed = |id: u32, x: i32, y: i32, z: i32| {
-        let flags = snapshot.map_or_else(
-            || kuluu_snapshot::EventActorFlags {
-                id,
-                ..Default::default()
-            },
-            |s| s.event_actor_flags_of(id),
-        );
+    // The snapshot reaches the renderer on a separate channel from the cues and can lag
+    // them. So the flags an ActorFlag cue of this cutscene set come from the cue-ordered
+    // copy, and the snapshot supplies only the flags of actors no cue has touched yet.
+    let placed = |state: &CutsceneActorState, id: u32, x: i32, y: i32, z: i32| {
+        let flags = state.event_flags_of(id).unwrap_or_else(|| {
+            snapshot.map_or_else(
+                || kuluu_snapshot::EventActorFlags {
+                    id,
+                    ..Default::default()
+                },
+                |s| s.event_actor_flags_of(id),
+            )
+        });
         event_placed_translation(collision.as_deref(), window, flags, event_to_world(x, y, z))
     };
     for ev in events.recent.iter().rev().take(new_count).rev() {
@@ -4527,14 +4559,29 @@ pub fn apply_cutscene_actor_cues(
             // A move request carries the task's goal, not a position the actor has
             // reached. The event VM walks the actor and reports each step as an
             // ActorTransform cue, so the renderer starts no walk of its own.
-            CutsceneCue::ActorMove { actor, speed, .. } => {
+            CutsceneCue::ActorMove {
+                actor,
+                speed,
+                spatial,
+                ..
+            } => {
                 if let Some(id) = moved(actor) {
+                    if spatial {
+                        state.spatial_walk.insert(id);
+                    } else {
+                        state.spatial_walk.remove(&id);
+                    }
                     tracing::debug!(
                         target: "kuluu_render::scheduler_runtime",
                         id,
                         speed,
                         "cutscene actor move request"
                     );
+                }
+            }
+            CutsceneCue::ActorFlag { target, flag, set } => {
+                if let Some(id) = moved(target) {
+                    state.assign_event_flag(id, flag, set);
                 }
             }
             CutsceneCue::ActorTransform {
@@ -4550,8 +4597,14 @@ pub fn apply_cutscene_actor_cues(
                 let Some(&entity) = tracked.by_id.get(&id) else {
                     continue;
                 };
+                // An 0x5A spatial walk runs no ground query, so its steps keep their height.
+                let translation = if state.spatial_walk.contains(&id) {
+                    event_to_world(x, y, z)
+                } else {
+                    placed(&state, id, x, y, z)
+                };
                 if let Ok(mut t) = q_xform.get_mut(entity) {
-                    t.translation = placed(id, x, y, z);
+                    t.translation = translation;
                     t.rotation = event_heading_to_quat(heading);
                     state.touch(id);
                 }
@@ -4569,8 +4622,9 @@ pub fn apply_cutscene_actor_cues(
                 let Some(&entity) = tracked.by_id.get(&id) else {
                     continue;
                 };
+                let translation = placed(&state, id, x, y, z);
                 if let Ok(mut t) = q_xform.get_mut(entity) {
-                    t.translation = placed(id, x, y, z);
+                    t.translation = translation;
                     t.rotation = event_heading_to_quat(heading);
                     state.touch(id);
                     tracing::debug!(
@@ -4864,6 +4918,8 @@ pub fn release_cutscene_actors(
     state.hidden.clear();
     state.model_held.clear();
     state.faded.clear();
+    state.event_flags.clear();
+    state.spatial_walk.clear();
 }
 
 // The routine the caster's cast-start effects were flattened from, so an interrupt can stop the
@@ -11973,6 +12029,171 @@ mod tests {
         let height = |e: Entity| app.world().get::<Transform>(e).unwrap().translation.y;
         assert_eq!(height(held), placed.y);
         assert_eq!(height(free), 0.25);
+    }
+
+    /// An NPC tracked over a one-slab floor at world height `FLOOR_Y`, centred
+    /// on the event x/z that the floor-snap tests place it at.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn floor_snap_app() -> (App, Entity) {
+        let mut app = actor_cue_app();
+        let floor = crate::dat_mzb::ground_tests::slab_block_at(
+            Vec2::new(SNAP_X as f32, -(SNAP_Z as f32)),
+            FLOOR_Y,
+        );
+        app.insert_resource(crate::dat_mzb::MzbCollisionGeometry::from_block(floor))
+            .add_systems(
+                Update,
+                release_cutscene_actors.after(apply_cutscene_actor_cues),
+            )
+            .init_resource::<crate::snapshot::SceneState>();
+        let npc = spawn_tracked_actor(&mut app, SNAP_NPC);
+        (app, npc)
+    }
+
+    const SNAP_NPC: u32 = 0x010E_60D6;
+    const SNAP_X: i32 = 2;
+    const SNAP_Z: i32 = 3;
+    const FLOOR_Y: f32 = 0.5;
+
+    fn push_cue(app: &mut App, cue: CutsceneCue) {
+        app.world_mut()
+            .resource_mut::<crate::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::Cutscene { cue });
+    }
+
+    fn snap_actor() -> kuluu_snapshot::CutsceneActor {
+        kuluu_snapshot::CutsceneActor::Entity {
+            server_id: SNAP_NPC,
+        }
+    }
+
+    /// A placement at world height `height` over the test floor.
+    fn snap_place(height: f32) -> CutsceneCue {
+        let yalm = EVENT_COORD_UNITS;
+        CutsceneCue::ActorPlace {
+            actor: snap_actor(),
+            x: SNAP_X * yalm as i32,
+            y: (-height * yalm) as i32,
+            z: SNAP_Z * yalm as i32,
+            heading: 0,
+        }
+    }
+
+    fn snap_hold(set: bool) -> CutsceneCue {
+        CutsceneCue::ActorFlag {
+            target: snap_actor(),
+            flag: kuluu_snapshot::EventActorFlag::FloorSnapHold,
+            set,
+        }
+    }
+
+    fn drawn_height(app: &App, npc: Entity) -> f32 {
+        app.world().get::<Transform>(npc).unwrap().translation.y
+    }
+
+    /// With the hold clear a placement lands on the floor under it; the hold
+    /// set before the placement, in the same frame, keeps the written height.
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn event_placement_snaps_to_the_floor_unless_the_hold_is_set() {
+        let (mut app, npc) = floor_snap_app();
+        push_cue(&mut app, snap_place(1.5));
+        app.update();
+        assert!((drawn_height(&app, npc) - FLOOR_Y).abs() < 1e-3);
+
+        push_cue(&mut app, snap_hold(true));
+        push_cue(&mut app, snap_place(1.5));
+        app.update();
+        assert!((drawn_height(&app, npc) - 1.5).abs() < 1e-3);
+
+        push_cue(&mut app, snap_hold(false));
+        push_cue(&mut app, snap_place(1.0));
+        app.update();
+        assert!((drawn_height(&app, npc) - FLOOR_Y).abs() < 1e-3);
+    }
+
+    /// The hold is read at the placement, so a hold set after it in the same
+    /// frame does not undo the snap.
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn event_placement_reads_the_hold_in_cue_order() {
+        let (mut app, npc) = floor_snap_app();
+        push_cue(&mut app, snap_place(1.5));
+        push_cue(&mut app, snap_hold(true));
+        app.update();
+        assert!((drawn_height(&app, npc) - FLOOR_Y).abs() < 1e-3);
+    }
+
+    /// A cue that clears the hold wins over a snapshot that still shows it set.
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn event_placement_prefers_the_cue_hold_over_a_lagging_snapshot() {
+        let (mut app, npc) = floor_snap_app();
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot
+            .event_actor_flags = vec![kuluu_snapshot::EventActorFlags {
+            id: SNAP_NPC,
+            floor_snap_hold: true,
+            ..Default::default()
+        }];
+        push_cue(&mut app, snap_place(1.5));
+        app.update();
+        assert!((drawn_height(&app, npc) - 1.5).abs() < 1e-3);
+
+        push_cue(&mut app, snap_hold(false));
+        push_cue(&mut app, snap_place(1.5));
+        app.update();
+        assert!((drawn_height(&app, npc) - FLOOR_Y).abs() < 1e-3);
+    }
+
+    /// 0x1F walk steps snap; 0x5A spatial walk steps keep their height.
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn walk_steps_snap_unless_the_walk_is_spatial() {
+        let (mut app, npc) = floor_snap_app();
+        let yalm = EVENT_COORD_UNITS as i32;
+        let step = |height: f32| CutsceneCue::ActorTransform {
+            actor: snap_actor(),
+            x: SNAP_X * yalm,
+            y: (-height * EVENT_COORD_UNITS) as i32,
+            z: SNAP_Z * yalm,
+            heading: 0,
+        };
+        let walk = |spatial| CutsceneCue::ActorMove {
+            actor: snap_actor(),
+            x: SNAP_X * yalm,
+            y: 0,
+            z: SNAP_Z * yalm,
+            heading: 0,
+            speed: 10,
+            spatial,
+        };
+        push_cue(&mut app, walk(false));
+        push_cue(&mut app, step(1.5));
+        app.update();
+        assert!((drawn_height(&app, npc) - FLOOR_Y).abs() < 1e-3);
+
+        push_cue(&mut app, walk(true));
+        push_cue(&mut app, step(1.5));
+        app.update();
+        assert!((drawn_height(&app, npc) - 1.5).abs() < 1e-3);
+    }
+
+    /// The event end drops the flag copy and the spatial walk marks, so the
+    /// next event's placements start with the hold clear.
+    #[test]
+    #[cfg(not(target_arch = "wasm32"))]
+    fn cutscene_end_clears_the_floor_snap_state() {
+        let (mut app, _) = floor_snap_app();
+        push_cue(&mut app, snap_hold(true));
+        app.update();
+        assert!(!app.world().resource::<CutsceneActorState>().is_empty());
+        app.world_mut()
+            .resource_mut::<crate::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
+        app.update();
+        assert!(app.world().resource::<CutsceneActorState>().is_empty());
     }
 
     #[test]

@@ -1,0 +1,14 @@
+{
+ "id": "event-opcode-gaps-retrial-survey-8d0c-w116-20261209",
+ "author": "survey-8d0c-w116",
+ "date": "2026-12-09",
+ "mode": "bookkeeping from existing paired evidence; no client launched",
+ "reason_no_trial": "main d5770f77 contains e76540f7 (kuluu-next-f6s0.67.38) and b1ce3cb8 (.67.40), and the paired re-trials already ran on builds that include them: survey-131d-w500 (0x61, 0x84), survey-131d-w509 (0x7B, 0x7C, 0x86, 0x95/0x96, 0xA4, 0xA5, 0xC0, 0x2F) and survey-8d0c-w114 (0x81, floor snap). No code changed since, so a re-run would repeat them.",
+ "gaps": {
+  "Event actor render flags, blink, speech-frame stop and event-model swap": "scored. needs removed. Rows (all matched): 0x61 zone 26 !cs 544 (w500, after .67.40), 0x81 zone 50 !cs 3036 (w114), floor snap zone 102 !cs 205 and zone 87 !cs 164 (w114).",
+  "Event actor flag opcode handlers 0x2F 0x61 0x84 0x86 0xA4 0xA5 0xC0": "unchanged, still needs kuluu-next-f6s0.67.42. That Bead is closed but its fix is not on main: kuluu-snapshot EventActorFlags::end_event still sets op_2f = false (kuluu-snapshot/src/lib.rs, git log shows no commit naming .67.42). The 0x2F keep-after-end row stays different needs-fix until the fix lands and a pair runs.",
+  "Event actor blink, speech-frame stop and model swap handlers 0x81 0x7B 0x95 0x96": "still open. The zone 241 !cs 524 idx 118 0x7B row stays different after .67.38 landed (w509 build includes e76540f71): reference +0x148 0xFFFF for one sample at first sight, Kuluu 0. Row re-pointed to new Bead kuluu-next-f6s0.67.44 and the gap needs now names it. Dialogue-end release remains unpaired."
+ },
+ "rows_scored": 0,
+ "beads_created": ["kuluu-next-f6s0.67.44"]
+}

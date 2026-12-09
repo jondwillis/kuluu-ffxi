@@ -572,7 +572,7 @@ fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::V
         StateQuery::MenuStack => menu_stack::response(None, None, false, None),
         StateQuery::Recasts => recasts::response(None, 0),
         StateQuery::Entities => entities::response(None),
-        StateQuery::EventState => event_state::response(None),
+        StateQuery::EventState => event_state::response(None, None),
         StateQuery::ChatLog { since, limit } => chat_log::response(None, since, limit),
         StateQuery::Config => config::response(None),
         StateQuery::WorldInput => {
@@ -761,6 +761,7 @@ pub struct HostControlRequests<'w, 's> {
     vana_clock: Option<Res<'w, kuluu_render::vana_time::VanaClock>>,
     models: model_draws::Scene<'w, 's>,
     weather: Option<Res<'w, kuluu_render::weather::ZoneWeather>>,
+    weather_transition: Option<Res<'w, kuluu_render::weather_transition::WeatherTransition>>,
     zone_lighting: Option<Res<'w, kuluu_render::ffxi_zone_material::ZoneGlobalLighting>>,
     clipping: Option<Res<'w, kuluu_render::dat_mzb::ClippingPlane>>,
     transports: Query<

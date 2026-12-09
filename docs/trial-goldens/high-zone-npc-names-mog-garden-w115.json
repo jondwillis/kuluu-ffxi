@@ -1,0 +1,16 @@
+{
+ "name": "high-zone-npc-names-mog-garden-w115",
+ "specs": [
+  "entities[id=17924125].name",
+  "entities[id=17924221].name"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796824149,
+ "ref": {
+  "entities[id=17924125].name": "Green Thumb Moogle",
+  "entities[id=17924221].name": "Porter Moogle"
+ },
+ "ref_missing": []
+}

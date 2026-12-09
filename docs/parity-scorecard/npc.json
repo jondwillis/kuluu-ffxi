@@ -829,12 +829,12 @@
   {
    "family": "npc",
    "scenario": "Green Thumb Moogle: resolve full NPC speaker name in Mog Garden",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.15",
    "identity": "november",
-   "evidence": "artifacts/survey-u60/ref/star-count.png; artifacts/survey-root-43/garden60/star-count.png; kuluu-next-f6s0.24.15",
-   "reason_class": "needs-fix",
-   "reason": "Paired November GM-warped Mog Garden trial, reference pin 4cb22de and Kuluu 2d765263 binary be28b1e6; fixture, inputs, settings and cleanup are recorded in kuluu-next-f6s0.24.15. Reference displays Green Thumb Moogle while Kuluu displays Green Thumb Moog."
+   "evidence": "docs/high-zone-npc-names-retrial-survey-8d0c-w115-20261209.json (paired 2026-12-09, survey-8d0c-w115, local slot 0, pin 4cb22de1 via reference/xi-on-anything, Kuluu main d5770f77 release build)",
+   "reason_class": null,
+   "reason": "Reference and Kuluu both name entity 17924125 'Green Thumb Moogle' and draw that nameplate; Kuluu dialog speaker is the full name. The reference dialog was not re-captured."
   },
   {
    "family": "npc",
@@ -848,12 +848,12 @@
   {
    "family": "npc",
    "scenario": "Ruth speaker name during staged Ionis quest",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.15",
    "identity": "november",
-   "evidence": "artifacts/survey-u62b/ref-ruth7.png; artifacts/survey-u62b/ionis/ruth-final.png; kuluu-next-f6s0.35.11",
-   "reason_class": "needs-fix",
-   "reason": "Paired November actor-bound Ruth fixture; exact identities, prerequisites and inputs are recorded in kuluu-next-f6s0.35.11. Reference displays Ruth while Kuluu displays ??? in zone 256."
+   "evidence": "docs/high-zone-npc-names-retrial-survey-8d0c-w115-20261209.json (paired 2026-12-09, survey-8d0c-w115, local slot 0, pin 4cb22de1 via reference/xi-on-anything, Kuluu main d5770f77 release build)",
+   "reason_class": null,
+   "reason": "Both dialogs open with 'Ruth :' and the same line; entity name Ruth on both."
   },
   {
    "family": "npc",
@@ -1136,12 +1136,12 @@
   {
    "family": "npc",
    "scenario": "Dangueubert: Mog Garden event speaker name",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.15",
-   "evidence": "artifacts/garden-entry94/{ref3,kuluu2}/; reference pin 4cb22de, game 30261102_0, 36/36 live FX; Kuluu be28b1e6 from 2d765263. Fixture and settings: kuluu-next-f6s0.24.15.",
+   "evidence": "docs/high-zone-npc-names-retrial-survey-8d0c-w115-20261209.json (paired 2026-12-09, survey-8d0c-w115, local slot 0, pin 4cb22de1 via reference/xi-on-anything, Kuluu main d5770f77 release build)",
    "identity": "november",
-   "reason": "The reference identifies Dangueubert as the speaker; Kuluu shows ???. Mission completion and badge were staged; eligibility and remaining scrolled choices are untested.",
-   "reason_class": "needs-fix"
+   "reason": "Both show 'Dangueubert :' with the same first line; entity name matches.",
+   "reason_class": null
   },
   {
    "family": "npc",
@@ -3413,12 +3413,12 @@
   {
    "family": "npc",
    "scenario": "Event actor opcode 0x7B clears +0x12C bits 0x300 and sets the speech frame 0xFFFF on the named actor: zone 241 event 524, index 118",
-   "status": "different",
-   "bead": "kuluu-next-f6s0.67.38",
-   "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference build/reference-november, Kuluu main 9827769e8 with e76540f71, baseline menu profile); earlier docs/event-vm-opcode-0x61-and-7b-paired-survey-131d-w498-202",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.44",
+   "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference pin 4cb22de1, Kuluu main 9827769e8 with e76540f71, baseline menu profile); docs/event-0x7b-148-static-survey-8d0c-w119-20261209.json (static, survey-8d0c-w119)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial with 0.17 s sampling on a fresh zone entry: bits 0x300 of +0x12C are clear on both sides. The reference reads +0x148 0xFFFF for one sample (about 0.2 s) at first sight of the slot, with +0x170 reading 0 (not 0x31), then 0; Kuluu spawned the actor 0.5 s earlier and read 0 from its first sample, so the speech-frame set is still unobserved on Kuluu. The window is shorter than one drawn frame pair at 30 FPS; the visible effect is not established."
+   "reason_class": null,
+   "reason": "Paired w509: +0x12C bits 0x300 clear on both and +0x148 0 on both after first sight. The reference shows 0xFFFF for one sample while the model loads; its only reader, the frame look step, clears a model head-look bit that a fresh model already holds clear, so nothing drawn changes (static w119). Kuluu's immediate 0 is observably identical."
   },
   {
    "family": "npc",
@@ -3504,12 +3504,12 @@
   {
    "family": "npc",
    "scenario": "Event actor opcode 0x81 sets the blink byte +0x8B4 of the NPC model object: zone 50 event 3036, Cacaroon index 236",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.33",
-   "evidence": "docs/event-actor-flags-survey-8d0c-w99-20261208.json (paired 2026-12-08, reference 4cb22de1 baseline, Kuluu build/survey-8d0c-w92/kuluu, sv8 chars 27 and 29)",
+   "evidence": "docs/event-floor-blink-retrial-survey-8d0c-w114-20261209.json (paired 2026-12-09, survey-8d0c-w114, local slot 1, pin 4cb22de1 via reference/xi-on-anything, Kuluu main d5770f77 release build); docs/trial-goldens/event-blink-0x81-zone50-cs3036-w114-after.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "No readout of the model byte exists in either client, so the opcode is unobserved. Same event run as 0x7C: reference slot 236 words change (+0x120 0x40400380, +0x128 0xa0000001, +0x12C 0x20100100) after the scene; Kuluu reads 0. Frames not compared."
+   "reason_class": null,
+   "reason": "actors[index=236].blink reads 1 at event start, 0 after op 3 and 1 after op 18 through event end on both clients. The reference slot is not loaded at rest, so the rest read is Kuluu only."
   },
   {
    "family": "npc",
@@ -3570,12 +3570,12 @@
   {
    "family": "npc",
    "scenario": "Event actor opcode 0x2F set keeps +0x120 bit 0x80000 after event end: zone 102 event 209, indexes 672 and 673",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.42",
-   "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference build/reference-november, Kuluu main 9827769e8 with e76540f71, baseline menu profile)",
+   "evidence": "docs/event-op2f-end-retrial-survey-8d0c-w117-20261209.json (paired 2026-12-09, survey-8d0c-w117, local slot 0 on JonathaMini8044.lan, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu main ae611246 release build, baseline menu profile)",
    "identity": "november",
-   "reason": "Reference keeps bit 0x80000 on both actors for 10 s past event end (0x40cf4000). Kuluu clears it about 1 s after the set (0x0), because end_event resets the 0x2F flag. Static reading found no event-end clear in the reference (docs/event-vm-0x2f-set-witnesses-r2-survey-131d-r507-20261209.json). Golden event-op2f-zone102-cs209-idx672-673-w509-after.",
-   "reason_class": "needs-fix"
+   "reason": "Both clients keep bit 0x80000 set on indexes 672 and 673 from the set to 10 s after event end: reference 0x40cf4000, Kuluu 0x80000 (+0x148 0 on both at that point). Kuluu now keeps the 0x2F bit past end_event (kuluu-next-f6s0.67.42). Goldens event-op2f-end-zone102-cs209-idx672-w117 and idx673-w117 hold the reference values; their other +0x120 bits differ and are outside the mask.",
+   "reason_class": null
   },
   {
    "family": "npc",
@@ -3584,8 +3584,48 @@
    "bead": "kuluu-next-f6s0.67.43",
    "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference build/reference-november, Kuluu main 9827769e8 with e76540f71, baseline menu profile)",
    "identity": "november",
-   "reason": "Reference +0x128 reads 0x20001 at first sight and 0xa0020001 about 1 s later in every witness zone; Kuluu reports 0x20001 only. Static read survey-131d-r512 (docs/event-actor-128-high-bits-static-survey-131d-r512-20261209.json): the bits are one-shot guards set on the first frame after a model build when the model is ready (0x80000000: weapon routine re-evaluation done; 0x20000000: status initial motion applied) and cleared at each model build. No reader has a direct visible effect; the guarded behaviours belong on their own rows (weapon reload kuluu-next-vxne.6.9). Question for the user: mask these guest-internal bits out of +0x128 readbacks and retire this row, or have the Kuluu snapshot synthesize them from its model-ready state?",
-   "reason_class": "undecided"
+   "reason": "Reference +0x128 reads 0x20001 at first sight and 0xa0020001 about 1 s later in every witness zone; Kuluu reports 0x20001 only. Static read survey-8d0c-w118 (docs/actor-128-high-bits-static-survey-8d0c-w118-20261209.json): the per-actor model-ready step 0x1008c480 sets bit 31 after weapon routine re-evaluation and bit 29 after the status initial motion, once the model resources load; each model build clears both. Readers only defer motion changes and 0x077 attached-routine suspend until then; nothing draws or targets on the bits. Needs-fix: Kuluu applies the status initial motion on model ready and after rebuild, and reports its own model-ready state as these bits.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event placement floor snap: held actor keeps its height while the hold flag is set: zone 102 event 205, Carbuncle index 644",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.29",
+   "evidence": "docs/event-floor-blink-retrial-survey-8d0c-w114-20261209.json (paired 2026-12-09, survey-8d0c-w114, local slot 1, pin 4cb22de1 via reference/xi-on-anything, Kuluu main d5770f77 release build)",
+   "reason_class": null,
+   "reason": "Both clients keep x -30.873 y 285.545 z -57 over the event and read floor_snap_hold true.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event placement floor snap: actor without hold stands on the floor: zone 87 event 164, Engelhart index 465",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.29",
+   "evidence": "docs/event-floor-blink-retrial-survey-8d0c-w114-20261209.json (paired 2026-12-09, survey-8d0c-w114, local slot 1, pin 4cb22de1 via reference/xi-on-anything, Kuluu main d5770f77 release build)",
+   "reason_class": null,
+   "reason": "Reference z -4.42469, Kuluu z -4.425 (within 0.001), floor_snap_hold false on both.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "identity": "november",
+   "evidence": "docs/event-op2f-end-retrial-survey-8d0c-w117-20261209.json (paired 2026-12-09, survey-8d0c-w117, local slot 0 on JonathaMini8044.lan, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu main ae611246 release build, baseline menu profile)",
+   "scenario": "Event actor talk release clears +0x148 and +0x12C bits 0x300 when the dialogue ends: zone 102 event 205, Carbuncle index 644",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.44",
+   "reason_class": null,
+   "reason": "Talk start sets +0x148 6 and +0x12C bit 0x100 on both sides. At event end both read +0x148 0 and +0x12C bits 0x300 clear (reference 0x20100000, Kuluu 0). Kuluu also drops and re-raises the talk state between dialogue pages. +0x170 is not read by the harness. +0x12C bits 20-21 differ (kuluu-next-f6s0.67.37)."
+  },
+  {
+   "family": "npc",
+   "identity": "november",
+   "evidence": "docs/event-op2f-end-retrial-survey-8d0c-w117-20261209.json (paired 2026-12-09, survey-8d0c-w117, local slot 0 on JonathaMini8044.lan, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu main ae611246 release build, baseline menu profile)",
+   "scenario": "Event actor head look: the talk speaker head turns toward the listener during dialogue: zone 102 event 205, Carbuncle index 644",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.45",
+   "reason_class": "needs-fix",
+   "reason": "Paired frames at talk start (same fixed camera, build/survey-8d0c-w117/shots/talk_ref.png and talk_kuluu.png): the reference head sits turned and lowered relative to the body, Kuluu draws the head aligned with the body. Kuluu draws no head turn (static survey w119). No pre-talk baseline frame was taken, so the size of the turn is not measured."
   },
   {
    "family": "npc",

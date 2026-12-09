@@ -1,0 +1,15 @@
+{
+ "id": "event-op2f-end-retrial-survey-8d0c-w117-20261209",
+ "author": "survey-8d0c-w117",
+ "date": "2026-12-09",
+ "fixture": "Local synthetic slot 0 (JonathaMini8044.lan), private accounts xsjwref1102 (reference, Shadecheck) and xsjwnat1102 (Kuluu, Shadenative). Reference reference/xi-on-anything pin 4cb22de1, game 30261102_0. Kuluu release build of main with ae611246 (kuluu-next-f6s0.67.42), baseline menu profile. GM !zone 102 then !cs <event> on both; Enter taps; actors[index=N].words read per side.",
+ "compare_masks": "+0x120 compared on bit 0x80000; +0x12C compared on bits 0x300; +0x148 compared whole.",
+ "results": {
+  "0x2F_end_zone102_cs209_idx672_673": "matched. Set on both actors on both sides; 10 s after event end (+0x148 0) the reference reads 0x40cf4000 and Kuluu 0x80000 on indexes 672 and 673. Bit 0x80000 stays set on both. Other +0x120 bits differ (golden event-op2f-end-zone102-cs209-idx672-w117 and idx673-w117 record the reference values).",
+  "0x2F_end_zone244_cs10038_idx142_143": "Not run: the 70 s sample in w509 never reached event end and the zone 102 pair already decides the branch.",
+  "talk_release_zone102_cs205_idx644": "matched. Talk start +0x148 6 and +0x12C bit 0x100 on both. Event end: reference +0x148 0 and +0x12C 0x20100000, Kuluu +0x148 0 and +0x12C 0. Bits 0x300 clear on both. Kuluu drops and re-raises talk between dialogue pages. +0x170 not read. Dialogue pacing differs: the reference ended its event 4 taps earlier than Kuluu.",
+  "head_look_zone102_cs205_idx644": "different (needs-fix kuluu-next-f6s0.67.45). Paired frames at talk start, build/survey-8d0c-w117/shots/talk_ref.png and talk_kuluu.png: the reference head is turned and lowered relative to the body, Kuluu draws it aligned. No pre-talk baseline frame, so the angle is not measured."
+ },
+ "scratch": "build/survey-8d0c-w117/",
+ "cleanup": "Kuluu exited by /shutdown, reference pid 94360 stopped with reference_stop.py, local slot 0, reference ports 54317 and 54417 and the reservation released."
+}

@@ -1,0 +1,14 @@
+{
+ "name": "event-op2f-end-zone102-cs209-idx672-w117",
+ "specs": [
+  "actors[index=672].words.0x120"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796829895,
+ "ref": {
+  "actors[index=672].words.0x120": 1087324160
+ },
+ "ref_missing": []
+}

@@ -832,12 +832,12 @@
   {
    "family": "transport",
    "scenario": "Ru'Aun Droplet point and nearby NPC names (???, Register of Deeds)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-n2df.15",
-   "evidence": "docs/transport-paired-observations-20261128.json case ruaun-droplet; artifacts/survey-8409-f/cases/ru/03-droplet-pickup",
+   "evidence": "docs/high-zone-npc-names-retrial-survey-8d0c-w115-20261209.json (paired 2026-12-09, survey-8d0c-w115, local slot 0, pin 4cb22de1 via reference/xi-on-anything, Kuluu main d5770f77 release build)",
    "identity": "november",
-   "reason": "Reference names the point '???' and shows 'Register of Deeds'; Kuluu shows 'qm droplet' and 'Register of Deed' (wire names).",
-   "reason_class": "needs-fix"
+   "reason": "Entity names '???', 'Register of Deeds' and 'Dremi' match on both; Kuluu target box reads '???' and the nameplates read Register of Deeds and Dremi.",
+   "reason_class": null
   },
   {
    "family": "transport",

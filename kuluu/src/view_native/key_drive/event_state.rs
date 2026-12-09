@@ -5,14 +5,46 @@
 //! override replaced, and null without one. `weather.active` is true while an event weather (0xAE
 //! sub 0, 0x77) holds; `weather` and `fade_seconds` read null otherwise. `weather.server` and
 //! `server_offset` are the last packet 0x057 number and offset field, null before one arrives.
+//! `weather.tag`, `weight` and `objects` read the render sky blend, null without one. `objects`
+//! lists each weather with a share of the sky, newest first, with its 0x057 number, fade length
+//! and fade time left in ticks (1500 a real second) and its weight rounded to five decimals.
 //! Each `actors` entry carries the server id, the 0x33/0x92/0x94 booleans, the 0x81 blink hold,
 //! the talk state (0x1E/0x4A/0x79 start, 0x7B stop), the 0x95 event model variant (null outside
 //! model mode) and the owned bits of each reference word. `rest_words` holds those words for an
 //! actor no event touched, which the `actors` list omits. The reading reports state only.
 
+use kuluu_render::weather_transition::{WeatherObject, WeatherTransition};
 use kuluu_snapshot::{EventActorFlags, EventWind, SceneSnapshot};
 
-pub(super) fn response(snapshot: Option<&SceneSnapshot>) -> serde_json::Value {
+/// Ticks in one real second, the unit of the reference weather object timers.
+const TICKS_PER_REAL_SECOND: f32 = 1500.0;
+
+/// The reply from the published scene and the render sky blend, when the app has one.
+pub(super) fn reading(
+    snapshot: Option<&SceneSnapshot>,
+    controls: &super::HostControlRequests,
+) -> serde_json::Value {
+    response(snapshot, controls.weather_transition.as_deref())
+}
+
+fn tag_text(tag: [u8; 4]) -> String {
+    String::from_utf8_lossy(&tag).into_owned()
+}
+
+fn object_json(object: WeatherObject) -> serde_json::Value {
+    serde_json::json!({
+        "tag": tag_text(object.weather),
+        "weather": ffxi_dat::weather::weather_number(object.weather),
+        "remaining": (object.remaining_secs * TICKS_PER_REAL_SECOND).round() as u32,
+        "duration": (object.duration_secs * TICKS_PER_REAL_SECOND).round() as u32,
+        "weight": (f64::from(object.weight) * 1e5).round() / 1e5,
+    })
+}
+
+pub(super) fn response(
+    snapshot: Option<&SceneSnapshot>,
+    sky: Option<&WeatherTransition>,
+) -> serde_json::Value {
     let Some(snapshot) = snapshot else {
         return serde_json::json!({"query": "event_state", "status": "scene_unavailable"});
     };
@@ -36,6 +68,9 @@ pub(super) fn response(snapshot: Option<&SceneSnapshot>) -> serde_json::Value {
             "fade_seconds": weather.map(|w| w.fade_seconds),
             "server": snapshot.weather.map(|w| w.to_lsb()),
             "server_offset": snapshot.weather.map(|_| snapshot.weather_transition_minutes),
+            "tag": sky.and_then(WeatherTransition::to).map(tag_text),
+            "weight": sky.map(|sky| (f64::from(sky.w()) * 1e5).round() / 1e5),
+            "objects": sky.map(|sky| sky.objects().map(object_json).collect::<Vec<_>>()),
         },
         "rest_words": {
             "0x120": rest.word_120(),
@@ -80,13 +115,13 @@ mod tests {
 
     #[test]
     fn missing_scene_is_reported() {
-        assert_eq!(response(None)["status"], "scene_unavailable");
+        assert_eq!(response(None, None)["status"], "scene_unavailable");
     }
 
     #[test]
     fn reports_the_override_and_the_flag_bits() {
         let mut snapshot = SceneSnapshot::default();
-        let rest = response(Some(&snapshot));
+        let rest = response(Some(&snapshot), None);
         assert_eq!(rest["wind"]["active"], false);
         assert_eq!(rest["wind"]["base"], 4);
         assert_eq!(rest["wind"]["width"], 10);
@@ -100,7 +135,7 @@ mod tests {
             op_a5: true,
             ..Default::default()
         }];
-        let reading = response(Some(&snapshot));
+        let reading = response(Some(&snapshot), None);
         assert_eq!(reading["wind"]["active"], true);
         assert_eq!(reading["wind"]["base"], 0);
         assert_eq!(reading["wind"]["width"], 1);
@@ -123,19 +158,44 @@ mod tests {
             weather_transition_minutes: 5,
             ..Default::default()
         };
-        let reading = response(Some(&snapshot));
+        let reading = response(Some(&snapshot), None);
         assert_eq!(reading["weather"]["active"], false);
         assert!(reading["weather"]["weather"].is_null());
+        assert!(reading["weather"]["objects"].is_null());
         assert_eq!(reading["weather"]["server"], 12);
         assert_eq!(reading["weather"]["server_offset"], 5);
         snapshot.event_weather = Some(EventWeather {
             weather: 2,
             fade_seconds: 30,
         });
-        let reading = response(Some(&snapshot));
+        let reading = response(Some(&snapshot), None);
         assert_eq!(reading["weather"]["active"], true);
         assert_eq!(reading["weather"]["weather"], 2);
         assert_eq!(reading["weather"]["fade_seconds"], 30);
+    }
+
+    /// A 90 Vana'diel second fade lasts 3.6 real seconds, 5400 ticks.
+    #[test]
+    fn reports_the_sky_blend_in_ticks_newest_first() {
+        let snapshot = SceneSnapshot::default();
+        let mut sky = WeatherTransition::default();
+        sky.snap(*b"mist");
+        sky.begin(*b"clod", 10.0, 3.6);
+        sky.advance(10.9);
+        let weather = &response(Some(&snapshot), Some(&sky))["weather"];
+        assert_eq!(weather["tag"], "clod");
+        assert_eq!(weather["weight"], 0.25);
+        let objects = weather["objects"].as_array().unwrap();
+        assert_eq!(objects.len(), 2);
+        assert_eq!(objects[0]["tag"], "clod");
+        assert_eq!(objects[0]["weather"], 2);
+        assert_eq!(objects[0]["duration"], 5400);
+        assert_eq!(objects[0]["remaining"], 4050);
+        assert_eq!(objects[0]["weight"], 0.25);
+        assert_eq!(objects[1]["tag"], "mist");
+        assert_eq!(objects[1]["weather"], 3);
+        assert_eq!(objects[1]["duration"], 0);
+        assert_eq!(objects[1]["weight"], 0.75);
     }
 
     #[test]
@@ -151,7 +211,7 @@ mod tests {
             }],
             ..Default::default()
         };
-        let actor = &response(Some(&snapshot))["actors"][0];
+        let actor = &response(Some(&snapshot), None)["actors"][0];
         assert_eq!(actor["blink_held"], true);
         assert_eq!(actor["talking"], true);
         assert_eq!(actor["looking_at_point"], false);

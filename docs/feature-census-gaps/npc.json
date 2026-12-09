@@ -1282,11 +1282,14 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: flag-word leg scored 2026-12-08 (survey-131d-w480, kuluu-next-f6s0.67.16): zone 102 !cs 205 idx 644 and zone 87 !cs 164 idx 465 paired for 0x33/0x92/0x94 (residual kuluu-next-f6s0.67.29). Flag setters 0xA5, 0xC0, 0x84 and 0x86/0x95/0x96 paired 2026-12-08 (survey-131d-w482, local slot 1, pin build/reference-november): zone 245 !cs 10050 idx 187, zone 165 !cs 32000 idx 281, zone 233 !cs 0 idx 6 and zone 252 !cs 189 idx 58 show nonzero reference flag words, Kuluu 0; needs-fix kuluu-next-f6s0.67.30. Blink 0x81, speech-frame stop 0x7B and model swap 0x95/0x96 paired 2026-12-08 (survey-131d-w485, local slot 0, pin build/reference-november) by dumping the reference actor record: zone 50 !cs 3036 slot 236 record +0x144 0xf00 to 0x4010f00 (blink byte not isolated) with flag words set and restored; zone 87 !cs 164 slot 465 speech words +0x14C/+0x150 cycle during dialogue and clear at the stop; zone 252 !cs 189 slot 58 model object pointer +0xA0 changes twice (swap and restore) while +0xF4, +0xFC and +0x166 stay. Kuluu has no handler or readback: needs-fix kuluu-next-f6s0.67.32 (residual gap 'npc: Event actor blink, speech-frame stop and model swap handlers 0x81 0x7B 0x95 0x96'). Still unpaired: 0x2F and 0x61 effect (zone 273 ev 7, zone 26 ev 544 not run), 0x7C, 0xA4 (zone 87 ev 19). Earlier: implement-cc5-p39 2026-12-07. 2026-12-09 (survey-131d-w498, local slot 2, Kuluu main c1dad0a18): opcode 0x61 at zone 26 !cs 544 idx 11-13 paired at 0.6 s sampling: reference +0x128 bit 0x1 set about 2 s to 8 s, Kuluu 0 throughout, different needs-fix kuluu-next-f6s0.67.40. Docs: docs/event-vm-opcode-0x61-and-7b-paired-survey-131d-w498-20261209.json.",
+   "state": "scored 2026-12-09 (survey-8d0c-w116): every row is matched. 0x61 at zone 26 !cs 544 idx 11-13 matched after kuluu-next-f6s0.67.40 (survey-131d-w500); 0x81 and the floor-snap rows matched (survey-8d0c-w114); 0x2F, 0x7B, 0x84, 0x86, 0x95/0x96, 0xA4, 0xA5, 0xC0 and 0x7C rows live in the residual gaps. Earlier trial history: flag-word leg 2026-12-08 (survey-131d-w480, w482, w485), 0x74 excluded.",
    "basis": "Reference handlers set or clear actor render flag bits (2F 33 61 74 7C 84 86 92 94 A4 A5 C0), set the blink byte (81), stop the speech-frame animation (7B), and enter or leave event-model mode with a reload (95, 96). Kuluu only steps over these opcodes by width. Opcodes: 0x2F 0x33 0x61 0x74 0x7B 0x7C 0x81 0x84 0x86 0x92 0x94 0x95 0x96 0xA4 0xA5 0xC0.",
    "reachability": "Fixture event-vm-renderflag-ev164-z87; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 2. Waits for the flag readout kuluu-next-f6s0.67.7. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md. 2026-12-06 (survey-131d-w262): Opcode 0x74 (render set) has no reachable game-data witness: no decoded event entry uses it (survey-131d-w245 control-flow walk). Proposed, not applied: record it as excluded unreachable once docs/feature-census.md defines that case.",
    "scorecard_rows": [
-    "npc: Event actor opcode 0x61 sets +0x128 bit 0x1 from the sub byte on event actors: zone 26 event 544"
+    "npc: Event actor opcode 0x61 sets +0x128 bit 0x1 from the sub byte on event actors: zone 26 event 544",
+    "npc: Event actor opcode 0x81 sets the blink byte +0x8B4 of the NPC model object: zone 50 event 3036, Cacaroon index 236",
+    "npc: Event placement floor snap: held actor keeps its height while the hold flag is set: zone 102 event 205, Carbuncle index 644",
+    "npc: Event placement floor snap: actor without hold stands on the floor: zone 87 event 164, Engelhart index 465"
    ],
    "related_rows": [
     "npc: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
@@ -1296,8 +1299,7 @@
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "feature_id": "npc.event-actor-render-flags-blink-speech-fr-97b7e4",
-   "needs": "kuluu-next-f6s0.67.40"
+   "feature_id": "npc.event-actor-render-flags-blink-speech-fr-97b7e4"
   },
   {
    "family": "npc",
@@ -1399,16 +1401,26 @@
    "basis": "Residual of the event actor render flags gap, paired 2026-12-08 (survey-131d-w482).",
    "existing_row": null,
    "residual_of": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
-   "state": "partial 2026-12-09 (survey-131d-w509, local slot 1, Kuluu main 9827769e8): 0x86 set and end clear matched (zone 245 !cs 10013 idx 107); 0xA5 and 0xA4 end clears matched (zone 245 !cs 10050, zone 87 !cs 19); 0xC0 stays set after end, matched; 0x95/0x96 and 0x7C matched. 0x2F set paired (zone 244 !cs 10038 idx 142/143, zone 102 !cs 209 idx 672/673) but Kuluu clears bit 0x80000 at event end while the reference keeps it (kuluu-next-f6s0.67.42). 0x84 and 0x61 as in the w493 and w500 rows. +0x128 bits 0xA0000000 unmodelled (kuluu-next-f6s0.67.43, undecided). Evidence docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json.",
+   "state": "scored 2026-12-09 (survey-8d0c-w117): every row is matched. The 0x2F bit now stays set past event end on both clients (zone 102 !cs 209, kuluu-next-f6s0.67.42, docs/event-op2f-end-retrial-survey-8d0c-w117-20261209.json). 0x61, 0x84, 0x86, 0xA4, 0xA5 and 0xC0 matched in earlier re-trials (w493, w500, w509). The +0x128 bits 0xA0000000 difference is tracked separately in kuluu-next-f6s0.67.43.",
    "reachability": "Zone 245 !cs 10050, zone 165 !cs 32000, zone 233 !cs 0, zone 252 !cs 189 on a local slot.",
    "triage": {
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "scorecard_rows": [],
-   "feature_id": "npc.event-actor-flag-opcode-handlers-0x2f-0x61-0x84-0x86-0xa4-0xa5-0xc0",
-   "blocker_note": "0x2F set paired; the end-of-event clear differs, needs-fix kuluu-next-f6s0.67.42. 0x86 closed by the w509 re-trial.",
-   "needs": "kuluu-next-f6s0.67.42"
+   "scorecard_rows": [
+    "npc: Event actor opcode 0x2F sets +0x120 bit 0x80000 from the sub byte on the named actor: zone 53 event 325, block index 64",
+    "npc: Event actor opcode 0x2F set raises +0x120 bit 0x80000 on the named actors during the event: zone 244 event 10038 (indexes 142 and 143) and zone 102 event 209 (indexes 672 and 673)",
+    "npc: Event actor opcode 0x2F set keeps +0x120 bit 0x80000 after event end: zone 102 event 209, indexes 672 and 673",
+    "npc: Event actor opcode 0x61 sets +0x128 bit 0x1 from the sub byte on event actors: zone 26 event 544",
+    "npc: Event actor opcode 0x84 sets +0x12C bit 0x1 for one frame update: zone 233 event 0, Claidie index 6",
+    "npc: Event actor opcode 0x86 sets +0x12C bit 0x8 from the sub byte on the named actor: zone 230 event 510, Glenne index 32",
+    "npc: Event actor opcode 0x86 set branch holds +0x12C bit 0x8 from the first frames to event end and clears it there: zone 245 event 10013, index 107",
+    "npc: Event actor opcode 0xA4 sets +0x12C bit 0x4000000 from the sub byte on event actors: zone 238 event 886, Leepe-Hoppe index 48 (zone 87 event 19 slots 453 and 576 never listed)",
+    "npc: Event actor opcode 0xA5 sets +0x12C bit 0x800 from the sub byte on event actors: zone 245 event 10050, Klafaan index 187",
+    "npc: Event actor opcode 0xC0 sets +0x12C bit 0x1000 from operand bit 0 on event actors: zone 165 event 32000, index 281",
+    "npc: Event actor opcode 0xC0 bit 0x1000 stays set after event end: zone 165 event 32000, index 281"
+   ],
+   "feature_id": "npc.event-actor-flag-opcode-handlers-0x2f-0x61-0x84-0x86-0xa4-0xa5-0xc0"
   },
   {
    "family": "npc",
@@ -1419,17 +1431,38 @@
    "basis": "Residual of the event actor render flags gap, paired 2026-12-08 (survey-131d-w485).",
    "existing_row": null,
    "residual_of": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
-   "state": "partial 2026-12-09 (survey-131d-w493, local slot 2, Kuluu main 9b22d1c31): 0x81 and 0x95/0x96 matched earlier (w488). 0x7B and talk start now matched: zone 87 !cs 164 actor 465 +0x148 0 then 6 with +0x12C bit 0x100 at 1.6 s then 0 with the bit clear, equal in every 0.5 s sample on both sides, never 0xFFFF; zone 102 !cs 205 actor 644 +0x148 6 with bit 0x100 during dialogue on both. Remaining: the zone 241 event 524 named-actor 0x7B row and dialogue-end release are unpaired; +0x12C bits 20-21 and bit 0x2 are not modelled (kuluu-next-f6s0.67.37). Goldens event-talkstop-zone87-cs164-w493-*, event-talkstart-zone102-cs205-w493-during. Residual 2026-12-09 (survey-131d-w498): zone 241 event 524 idx 118 paired: bits 0x300 clear on both, +0x148 0 on both after 9.3 s; reference showed 0xFFFF once at first sight and Kuluu spawned the actor about 1 s later, so the set is unconfirmed; row different needs-fix kuluu-next-f6s0.67.38. Dialogue-end release remains unpaired.",
-   "reachability": "Zone 50 !cs 3036, zone 87 !cs 164, zone 252 !cs 189 on a local slot.",
+   "state": "scored 2026-12-09 (survey-8d0c-w117): every row is matched. 0x81 and 0x95/0x96 matched (w488, w509); 0x7B zone 241 row matched (w509, static w119); the talk release at dialogue end matched at zone 102 !cs 205 actor 644 (+0x148 0 and +0x12C bits 0x300 clear on both). +0x12C bits 20-21 and bit 0x2 are tracked in kuluu-next-f6s0.67.37. Head turn drawing is the separate gap owned by kuluu-next-f6s0.67.45.",
+   "reachability": "Zone 102 !cs 205 actor 644 on a local slot (dialogue-end release); zone 50 !cs 3036, zone 87 !cs 164, zone 252 !cs 189 for re-checks.",
    "triage": {
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
    "scorecard_rows": [
-    "npc: Event actor opcode 0x7B clears +0x12C bits 0x300 and sets the speech frame 0xFFFF on the named actor: zone 241 event 524, index 118"
+    "npc: Event actor opcode 0x7B clears +0x12C bits 0x300 and sets the speech frame 0xFFFF on the named actor: zone 241 event 524, index 118",
+    "npc: Event actor opcode 0x81 sets the blink byte +0x8B4 of the NPC model object: zone 50 event 3036, Cacaroon index 236",
+    "npc: Event actor opcode 0x95/0x96 sets then clears +0x12C bit 0x80000 and reloads the model: zone 252 event 189, Ryoma index 58",
+    "npc: Event actor talk release clears +0x148 and +0x12C bits 0x300 when the dialogue ends: zone 102 event 205, Carbuncle index 644"
    ],
-   "feature_id": "npc.event-actor-blink-speech-frame-stop-and-model-swap-handlers-0x81-0x7b-0x95-0x96",
-   "needs": "kuluu-next-f6s0.67.38"
+   "feature_id": "npc.event-actor-blink-speech-frame-stop-and-model-swap-handlers-0x81-0x7b-0x95-0x96"
+  },
+  {
+   "family": "npc",
+   "owner_bead": "kuluu-next-f6s0.67.45",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Event actor head look: talk start turns the speaker head toward the listener, 0x79 sub 2 toward a point, release returns it",
+   "basis": "Static recomp survey 2026-12-09 (survey-8d0c-w119, docs/event-0x7b-148-static-survey-8d0c-w119-20261209.json, pin 4cb22de1) and docs/event-vm-talk-start-stop-variant-spec-impl-131d-i13-20261208.json: the per-frame look step aims a built skeleton model's head at the listener point or a fixed point; Kuluu tracks the flag words but draws no head turn.",
+   "existing_row": null,
+   "state": "open 2026-12-09 (survey-8d0c-w117): paired frames at talk start differ, needs-fix kuluu-next-f6s0.67.45. Reference head turned and lowered, Kuluu head aligned with the body.",
+   "reachability": "Zone 87 !cs 164 actor 465 (talk start at about 1.6 s) and zone 102 !cs 205 actor 644 (talk during dialogue) on a local slot; frames of the speaker head from a fixed camera on both clients.",
+   "triage": {
+    "fixture_group": "event-vm-opcodes",
+    "provider": "lsb"
+   },
+   "scorecard_rows": [
+    "npc: Event actor head look: the talk speaker head turns toward the listener during dialogue: zone 102 event 205, Carbuncle index 644"
+   ],
+   "feature_id": "npc.event-actor-head-look-talk-start-turns-the-speaker-head-toward-the-listener-0x79-sub-2-toward-a-point-release-returns-it"
   }
  ]
 }

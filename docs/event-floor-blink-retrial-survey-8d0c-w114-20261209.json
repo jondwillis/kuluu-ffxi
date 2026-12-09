@@ -1,0 +1,29 @@
+{
+ "id": "event-floor-blink-retrial-survey-8d0c-w114-20261209",
+ "author": "survey-8d0c-w114",
+ "date": "2026-12-09",
+ "fixture": "Local synthetic slot 1 (host JonathaMini8044.lan), pair jwref1102 (reference Shadecheck) and jwnat1102 (Kuluu Shadenative). Reference: reference/xi-on-anything pin 4cb22de1 via --reference-root (build/reference-november is absent on the mini), baseline profile, game 30261102_0. Kuluu: release build of main d5770f77 (contains f9ead759, 79b121f5 and 5fb2f67e), baseline menus, hidden window. GM !zone then !cs, Enter taps, pair_drive state/compare/golden. Reference positions from the control port entities command (radius 5000); Kuluu from key-drive entities.",
+ "floor_snap_f6s0_67_29": {
+  "zone102_cs205_actor644": {
+   "reference": "Carbuncle id 17195652 stays at x -30.873 y 285.545 z -57 (heading 5.71851) from 3 s to 25 s of the event. Slot flags: event_bit true, floor_snap_hold true (+0x120 0x40774380).",
+   "kuluu": "Same id at x -30.87299919128418 y 285.5450134277344 z -57.0, unchanged over the same samples. event_bit true, floor_snap_hold true (+0x120 0x200000).",
+   "verdict": "matched: held actor keeps height -57 on both"
+  },
+  "zone87_cs164_actor465": {
+   "reference": "Engelhart id 17134033 at x -80.085 y -125.327 z -4.42469, event_bit false, floor_snap_hold false, steady across 5 samples.",
+   "kuluu": "x -80.08499908447266 y -125.3270034790039 z -4.425000190734863, event_bit false, floor_snap_hold false.",
+   "verdict": "matched: grounded actor sits at -4.425 on both, within 0.001",
+   "limits": "Kuluu +0x12C 0 at the first sample then 0x30000 (reference 0x20030000 from the first); the position is the same in every sample."
+  }
+ },
+ "blink_f6s0_67_33": {
+  "zone50_cs3036_idx236": {
+   "samples": "Reference slot 236 is not loaded before the event (blink null); Kuluu reads 1 at rest. Event start: reference 1 (05:36:15), Kuluu 1. After op 3 (0x81 sub 0): reference 0 (05:36:16), Kuluu 0 (05:36:17, one 0.5 s sample later). Held 0 on both through the dialogue until Enter taps reached op 18; then 1 on both (05:36:44) and 1 through event end and 40 s after.",
+   "also": "+0x12C: reference 0x20000000, 0x20000102 while talk starts, 0x20000100 while blink 0; Kuluu 0, 0x100 while blink 0 (talk bit only), 0 after. Bit 0x100 follows blink on both.",
+   "verdict": "matched: actors[index=236].blink goes 1, 0, 1 on both at the same ops and ends at 1; final compare match true",
+   "limits": "The reference slot is absent at rest, so the rest read is Kuluu only. Visible blink frames depend on kuluu-next-ji98."
+  }
+ },
+ "golden": "docs/trial-goldens/event-blink-0x81-zone50-cs3036-w114-after.json",
+ "gap": "npc.event-actor-render-flags-blink-speech-fr-97b7e4 still needs kuluu-next-f6s0.67.40 (not .29 or .33), so it stays open. Its scorecard_rows gain the new rows."
+}
