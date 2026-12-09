@@ -1150,9 +1150,9 @@
    "family": "craft",
    "scenario": "Fishing: Release packet after a natural monster result (status 61), Hume M",
    "status": "different",
-   "bead": "kuluu-next-f6s0.29.23",
-   "evidence": "docs/fishing-paired-observations-survey-131d-w479-20261208.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w479/kuluu-bin sha256 877232767bbda2d1 (main 50bc31171, includes 4a9e7dd6), local slot 0, Hume M, survey-131d-w479 2026-12-08",
-   "reason": "Both natural. Reference c2s 0x110 tap sent a Release (mode 4) 3.7-4.0 s after the result in both natural 61 casts (n=2). Kuluu sent none in 5 of 5 (status cleared by the server at 2.61-2.87 s). Contradicts the w257 static rule. needs-fix, owner kuluu-next-f6s0.29.23. Reference status-0 time in these two casts not read; n=2.",
+   "bead": "kuluu-next-ymeh",
+   "evidence": "docs/fishing-natural-61-release-retrial-survey-131d-w487-20261208.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w487/kuluu-bin sha256 9ab917667e388314 (main 53cbbd3c1, includes f5ab6804f), local slot 1 monster route, Hume M, survey-131d-w487 2026-12-08; earlier docs/fishing-paired-observations-survey-131d-w479-20261208.json",
+   "reason": "Natural 61, n=3 each. Reference sends c2s 0x110 mode 4 at +3.52-3.66 s after the result (server status 0 at +2.78-2.88 s). Kuluu status 0 at +2.77-2.86 s (matched) but sends no Release in 3 of 3 after fix f5ab6804f. Lead: s2c 0x052 FISHING end calls FishingMachine::abort(). needs-fix, owner kuluu-next-ymeh.",
    "identity": "november",
    "reason_class": "needs-fix"
   }

@@ -1,0 +1,59 @@
+{
+ "bead": "kuluu-next-f6s0.29.23",
+ "actor": "survey-131d-w487",
+ "date": "2026-12-08",
+ "label": "synthetic provider monster route (real LSB mob rows; not stock odds)",
+ "identity": {
+  "kuluu": "build/survey-131d-w487/kuluu-bin (main 53cbbd3c1, contains f5ab6804f / 4b6650a22), sha256 9ab917667e388314..., RUST_LOG kuluu_session::fishing=debug, baseline menu profile, 30 FPS",
+  "reference": "run-reference.py baseline pin 4cb22de, game 30261102_0; tap build/survey-131d-w487/ftap.py: c2s 0x110, s2c 0x037/0x115 and per-frame player Status/StatusServer; arrows via reference_fishing_arrow_clock.py fight --plan c150 --enter-after-zero-ms 1000",
+  "fixture": "local slot 1; Hume M Surveyref (char 9) and Surveynat (char 10); West Ronfaure bank pos_rot 55; skill 48 = 200; Willow Rod 17391 stock ranks (fishing_rod unchanged); Little Worm 17396; fishing-stage apply prep for both, fishing-stage apply monster (every enabled zone 100 fishing_mob row becomes a quest NM, ranking 0), bag size 70. Deviation from w479: stock odds give about 4 percent natural 61; the monster stage gave 3 of 3 and 3 of 3 casts, so n=3 came in 3 casts per client. Fish 5474 not inserted.",
+  "host_load": "1-min load about 9 to 12 on 10 CPUs"
+ },
+ "reference_natural_61": [
+  {
+   "cast": 0,
+   "result_s": 0,
+   "server_status0_s": 2.88,
+   "client_status0_s": 3.46,
+   "release_mode4_s": 3.66
+  },
+  {
+   "cast": 1,
+   "result_s": 0,
+   "server_status0_s": 2.8,
+   "client_status0_s": 3.6,
+   "release_mode4_s": 3.52
+  },
+  {
+   "cast": 2,
+   "result_s": 0,
+   "server_status0_s": 2.78,
+   "client_status0_s": 3.43,
+   "release_mode4_s": 3.56
+  }
+ ],
+ "kuluu_natural_61": [
+  {
+   "cast": 0,
+   "result_to_status0_s": 2.77,
+   "release": "none"
+  },
+  {
+   "cast": 1,
+   "result_to_status0_s": 2.86,
+   "release": "none"
+  },
+  {
+   "cast": 2,
+   "result_to_status0_s": 2.81,
+   "release": "none"
+  }
+ ],
+ "notes": "Reference mode 3 (EndMiniGame) came 4.0, 3.6 and 3.3 s after mode 2 (CheckHook); the 61 result 0.4 to 0.5 s after mode 3; one mode 4 per cast. Kuluu log (kul2.log) shows CheckHook then EndMiniGame for each cast and the next CheckHook only at the following cast, no Release. Idle timing (server status 0 about 2.8 s after the result) matches in both clients.",
+ "diagnosis_lead": "reactor.rs routes AgentEvent::FishingEnded (s2c 0x052 mode FISHING, handle_eventucoff in session/mod.rs) to FishingMachine::abort(), which drops State::Finishing. f5ab6804f only keeps the timer through on_phase(None).",
+ "verdicts": {
+  "status0_timing": "matched: Kuluu 2.77-2.86 s, reference server status 0 at 2.78-2.88 s (client Status 0 at 3.43-3.60 s)",
+  "release_packet": "different, needs-fix: reference sends mode 4 at +3.52-3.66 s (n=3), Kuluu none (n=3). kuluu-next-ymeh"
+ },
+ "cleanup": "both clients /shutdown and exited normally; reference tap removed; slot 1 released (database reset, fishing-stage state discarded); accounts and reference-port leases released."
+}

@@ -851,12 +851,12 @@
   {
    "family": "activities",
    "identity": "november",
-   "evidence": "docs/monster-rearing-survey-8d0c-w96-20261208.json; synthetic provider (not LSB-produced behaviour), local slot 0 Mac mini; reference 4cb22de1 baseline game 30261102_0; Kuluu build/survey-8d0c-w96/kuluu (main 368491b0) baseline profile; 2026-12-08 survey-8d0c-w96; frames build/survey-8d0c-w96/frames",
+   "evidence": "docs/event-gate-request-pacing-retrial-survey-131d-w487-20261208.json; synthetic provider (not LSB-produced behaviour), local slot 1, reference 4cb22de1 baseline game 30261102_0, Kuluu build/survey-131d-w487/kuluu-bin sha256 9ab917667e388314 (main 53cbbd3c1, includes 024ee36d6), baseline profile, survey-131d-w487 2026-12-08",
    "scenario": "Monster rearing: Talk on the Breeding Monster holds the event about 33 s in the reference before the menu (synthetic provider)",
    "status": "different",
-   "bead": "kuluu-next-f6s0.18.61",
+   "bead": "kuluu-next-q8r2",
    "reason_class": "needs-fix",
-   "reason": "Reference status 4 for about 33 s before the first menu (32 s and 33 s). Kuluu showed the menu within the first 7 s poll on two presets. Coarse timing; binary predates the cadence commit 32b97ca9. Re-trial after that bead."
+   "reason": "Hold 3 absent set, both clients live. Same 31 0x016 list and median spacing 0.400 against 0.410 s (matched). Different: Kuluu first request +0.58/+0.83 s against +0.41 s, a 2.1 s stall after request 9 in both runs, first text +16.1/+16.4 s against reference +14.3 s. needs-fix, owner kuluu-next-q8r2."
   }
  ]
 }

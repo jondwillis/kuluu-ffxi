@@ -1,0 +1,112 @@
+{
+ "bead": "kuluu-next-f6s0.18.61",
+ "actor": "survey-131d-w487",
+ "date": "2026-12-08",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "kuluu": "build/survey-131d-w487/kuluu-bin (copy of target/debug/kuluu built at main 53cbbd3c1, contains 024ee36d6), sha256 9ab917667e388314..., menu-profile baseline, 30 FPS, KULUU_TRACE_IN_IDS=0x00E KULUU_TRACE_OUT_IDS=0x016",
+  "reference": "run-reference.py baseline, pin 4cb22de, game 30261102_0, 30 FPS; live this run (first text was unmeasured in w481). Tap build/survey-131d-w481/hold_tap.py; first text from control chat_log polled every 0.2 s (mode 152 line 'Chacharoon : Talk to sheep good.')",
+  "server": "local slot 1 fresh DB, fixture mog-garden-chacharoon-1075, Surveyref char 9 / Surveynat char 10 (accounts svref1111/svnat1111)",
+  "host_load": "1-min load 8.9 at reference launch, 11.0 to 11.4 during the Kuluu runs, 15.5 at the end of run 2, on 10 CPUs"
+ },
+ "inputs": "!pos 231, reveal 17924097..300 (setStatus 0), hide 17924105..124 (DISAPPEAR, indices 9-28), !pos 280, synS=6, talk 17924231 index 135 (reference: control target 135 then Enter; Kuluu: agent action talk). Same script both sides (build/survey-131d-w487/refdrive.py, kdrive.py)",
+ "reference": {
+  "requests": 31,
+  "unique": 31,
+  "gap_s": {
+   "min": 0.274,
+   "median": 0.41,
+   "max": 1.236
+  },
+  "first_req_s": 0.41,
+  "second_req_s": 1.65,
+  "last_req_s": 13.37,
+  "first_text_s": 14.29,
+  "list": [
+   1024,
+   "9-28",
+   128,
+   129,
+   130,
+   131,
+   132,
+   136,
+   138,
+   139,
+   140,
+   141
+  ],
+  "note": "second request +1.65 here against +2.054 in w481 hold 3 (the present-participant pass differs by run)"
+ },
+ "kuluu_runs": [
+  {
+   "run": 1,
+   "requests": 32,
+   "unique": 31,
+   "gap_s": {
+    "min": 0.398,
+    "median": 0.4,
+    "max": 2.2
+   },
+   "first_req_s": 0.83,
+   "second_req_s": 1.23,
+   "third_req_s": 3.43,
+   "last_req_s": 15.53,
+   "first_text_s": 16.13,
+   "repeats": [
+    15
+   ],
+   "list": [
+    1024,
+    "9-28",
+    128,
+    129,
+    130,
+    131,
+    132,
+    136,
+    138,
+    139,
+    140,
+    141
+   ]
+  },
+  {
+   "run": 2,
+   "requests": 34,
+   "unique": 31,
+   "gap_s": {
+    "min": 0.398,
+    "median": 0.4,
+    "max": 2.1
+   },
+   "first_req_s": 0.58,
+   "second_req_s": 0.98,
+   "third_req_s": 3.08,
+   "last_req_s": 15.98,
+   "first_text_s": 16.39,
+   "repeats": [
+    19,
+    129,
+    138
+   ],
+   "long_gaps_s": [
+    2.1,
+    0.5,
+    0.5,
+    0.5,
+    0.6
+   ]
+  }
+ ],
+ "diagnostic": "In both runs the 0x00E for index 9 arrived 0.35 s after its request, yet request 10 left 2.1 s after request 9. All later steps are 0.40 s (0.5-0.6 s after a repeat).",
+ "verdicts": {
+  "request_list": "matched: same 31 unique 0x016 in the same order (player slot 1024)",
+  "median_spacing": "matched: 0.400 against 0.410 (tolerance 0.05)",
+  "first_request": "different: +0.58 and +0.83 s against +0.41 s",
+  "second_request": "different: +0.98 and +1.23 s against +1.65 s (w481 +2.05 s); present-participant pass not visible",
+  "first_text": "different: +16.1 and +16.4 s against +14.3 s (+1.8 to +2.1 s), caused by the 2.1 s stall after request 9",
+  "overall": "different, needs-fix: kuluu-next-q8r2"
+ },
+ "cleanup": "reference first /shutdown did not exit; reference_stop.py stop forced SIGTERM of PID 75426 after 90 s, then char_flags.disconnecting reset and accounts_sessions row for char 9 deleted on the private slot. Kuluu PID 93241 needed end_event/cancel on the agent socket to leave the dialog before /shutdown; it exited. Slot released (database reset)."
+}
