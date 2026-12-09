@@ -29,11 +29,29 @@ pub trait ContactSource {
     fn ground_below(&self, _feet: Vec3, _ceiling: f32) -> Option<f32> {
         None
     }
+
+    /// Whether the frame-commit probe finds any face from `GATE_ABOVE` over the feet
+    /// to `GATE_DEPTH` under them. A source without this probe always has ground.
+    fn ground_gate(&self, _feet: Vec3) -> bool {
+        true
+    }
 }
+
+/// Height over the feet where the frame-commit ground probe starts.
+pub const GATE_ABOVE: f32 = 0.5;
+/// Depth under the feet that the frame-commit ground probe reaches.
+/// The reference uses its own depths in zone 42 and zones 185-188; Kuluu uses this
+/// default there too until those zones are surveyed (kuluu-next-0cy.16).
+pub const GATE_DEPTH: f32 = 40.0;
 
 impl ContactSource for MzbCollisionGeometry {
     fn ground_below(&self, feet: Vec3, ceiling: f32) -> Option<f32> {
         self.ground_raycast(Vec2::new(feet.x, feet.z), feet.y + ceiling)
+    }
+
+    fn ground_gate(&self, feet: Vec3) -> bool {
+        self.terrain_ground_probe(feet, GATE_ABOVE, GATE_DEPTH)
+            .is_some()
     }
 
     fn candidates(&self, start: Vec3, end: Vec3) -> Option<Vec<ContactFace>> {

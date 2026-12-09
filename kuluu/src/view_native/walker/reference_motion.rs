@@ -248,6 +248,13 @@ impl ReferenceMotion {
                 horizontal.feet - Vec3::Y * self.fall_step,
             );
             feet = vertical.feet;
+            // The reference commits a frame only when a face lies under the resolved feet.
+            // Otherwise the actor keeps its frame-start position and its fall speed returns
+            // to zero, so an actor over a floor hole stands still (kuluu-next-0cy.16).
+            if !source.ground_gate(feet) {
+                feet = start;
+                self.fall_step = 0.0;
+            }
             // An idle actor that an edge push moved while it fell is not queried again for the rest
             // of an elevated hold, though it is still above the floor. The hold-end probe then
             // drops it, as the rows after a dt 4 or longer placement stall show. The push that
@@ -369,6 +376,36 @@ mod tests {
         motion.reset();
         motion.advance(&floor, Vec3::ZERO, Vec3::ZERO, 1.0 / 30.0);
         assert!(floor.0.get() > moved, "a reset refreshes");
+    }
+    /// Contacts like [`Empty`], with ground under the feet only while `x` is below the edge.
+    struct HoleBeyond(f32);
+    impl ContactSource for HoleBeyond {
+        fn candidates(&self, _: Vec3, _: Vec3) -> Option<Vec<ContactFace>> {
+            Some(vec![])
+        }
+        fn ground_gate(&self, feet: Vec3) -> bool {
+            feet.x < self.0
+        }
+    }
+    #[test]
+    fn a_frame_without_ground_under_the_feet_keeps_the_frame_start() {
+        let mut motion = ReferenceMotion::default();
+        let mut feet = Vec3::ZERO;
+        for _ in 0..60 {
+            feet = motion
+                .advance(&HoleBeyond(1.0), feet, Vec3::X * (5.0 / 30.0), 1.0 / 30.0)
+                .0;
+        }
+        assert!(feet.x < 1.0 && feet.x > 1.0 - 5.0 / 30.0, "{feet:?}");
+        let held = feet;
+        let next = motion
+            .advance(&HoleBeyond(1.0), feet, Vec3::X * (5.0 / 30.0), 1.0 / 30.0)
+            .0;
+        assert_eq!(next, held, "each rejected frame leaves the actor where it stood");
+        let start = Vec3::new(5.0, 12.0, 0.0);
+        let mut motion = ReferenceMotion::default();
+        let (frozen, _, _) = motion.advance(&HoleBeyond(1.0), start, Vec3::NEG_Z, 1.0 / 30.0);
+        assert_eq!(frozen, start, "an actor placed over a hole neither falls nor walks");
     }
     #[test]
     fn reset_discards_pending_input_and_fall() {
