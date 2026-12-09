@@ -2011,7 +2011,7 @@ pub struct EventWind {
 pub enum EventActorFlag {
     /// 0x33: placement opcodes keep their height instead of snapping to the floor.
     FloorSnapHold,
-    /// 0x92: a second event bit with no observed effect.
+    /// 0x92: while an event runs, the actor shows no overhead name.
     ExtraA,
     /// 0x94: a third event bit with no observed effect.
     ExtraB,

@@ -292,6 +292,13 @@ pub struct ActiveScheduler {
 }
 
 impl ActiveScheduler {
+    /// Whether any stage is a camera route, which the camera tasks run instead.
+    fn has_camera_route(&self) -> bool {
+        self.stages
+            .iter()
+            .any(|t| t.stage.kind == StageKind::CameraRoute)
+    }
+
     /// Identity belongs to the running routine, not to the data it was built from. An entry enqueued here
     /// may already carry an id handed out elsewhere - a clone, or a scheduler built before its turn - and
     /// two entries sharing one id also share `(instance, slot)`, so their look-lock tasks merge into one
@@ -2747,11 +2754,7 @@ pub fn poll_action_dat_tasks(
                     }
                     continue;
                 };
-                if active
-                    .stages
-                    .iter()
-                    .any(|t| t.stage.kind == StageKind::CameraRoute)
-                {
+                if active.has_camera_route() {
                     start_cutscene_camera_tasks(
                         &parsed,
                         &active,
@@ -2865,11 +2868,7 @@ pub fn poll_action_dat_tasks(
                 } else {
                     (*parsed.assets).clone()
                 };
-                if active
-                    .stages
-                    .iter()
-                    .any(|t| t.stage.kind == StageKind::CameraRoute)
-                {
+                if active.has_camera_route() {
                     start_cutscene_camera_tasks(
                         &parsed,
                         &active,

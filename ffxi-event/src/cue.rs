@@ -327,7 +327,8 @@ pub enum EventActorFlag {
     /// 0x33: while set, placement opcodes keep the height they set instead of
     /// snapping the actor to the collision floor.
     FloorSnapHold,
-    /// 0x92: a second per-actor event bit; its effect is not observed.
+    /// 0x92: while an event runs, the actor shows no overhead name
+    /// (docs/ancestry-moogle-ghost-display-impl-anc-ghost-20261208.json).
     ExtraA,
     /// 0x94: a third per-actor event bit; its effect is not observed.
     ExtraB,
