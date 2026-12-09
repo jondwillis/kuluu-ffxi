@@ -3238,7 +3238,11 @@
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial"
-   }
+   },
+   "scorecard_rows": [
+    "world-render: Spell effect particles: Blink swirl ribbons and rings (UV scroll op 0x27)",
+    "world-render: Spell effect particles: Stoneskin rock slabs and swirl (UV scroll op 0x28)"
+   ]
   },
   {
    "family": "world-render",
@@ -3892,7 +3896,8 @@
     "provider": "lsb"
    },
    "feature_id": "world-render.event-wind-override-event-opcode-0x97-an-52d31d",
-   "needs": "[\"kuluu-next-f6s0.67.28\",\"kuluu-next-f6s0.67.34\"]"
+   "needs": "kuluu-next-f6s0.67.34",
+   "blocker_note": "Weather 0xAE sub 0 waits on f6s0.67.34; the wind rest pair is the residual gap that names f6s0.67.28"
   },
   {
    "family": "world-render",
