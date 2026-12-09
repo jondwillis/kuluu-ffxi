@@ -3732,6 +3732,16 @@
    "reason_class": null,
    "reason": "Both set it during the event (reference 0x20030000, Kuluu 0x30000) and keep it after (0x20020000, 0x20000).",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0x33 operand 0 on a clear bit leaves it clear and the event runs and ends: zone 143 event 60",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67",
+   "evidence": "docs/event-op-33-clear-survey-131d-w540-20261209.json (paired 2026-12-09, survey-131d-w540, local slot 1, pin 4cb22de1, Kuluu debug build of main)",
+   "reason_class": null,
+   "reason": "Both run event 60 as a short scene (player.status 4 for under 1 s, no dialogue) and keep +0x120 bit 0x200000 clear in every slot before, during and after (reference 0x402200, Kuluu 0). Clear of a set bit not witnessed: no slot starts with the bit set.",
+   "identity": "november"
   }
  ]
 }

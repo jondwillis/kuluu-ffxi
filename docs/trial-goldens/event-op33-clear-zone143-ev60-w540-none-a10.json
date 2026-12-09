@@ -1,0 +1,14 @@
+{
+ "name": "event-op33-clear-zone143-ev60-w540-none-a10",
+ "specs": [
+  "actors[index=10].event_bit"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "survey-131d-w540: event 60 zone 143 after run, event_bit false on both; reference slot words 0x120 sampled 0x402200 (bit 0x200000 clear) across 3 runs",
+ "recorded_at": 1796854409,
+ "ref": {
+  "actors[index=10].event_bit": false
+ },
+ "ref_missing": []
+}

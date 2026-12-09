@@ -1,0 +1,39 @@
+{
+  "id": "event-op-33-clear-survey-131d-w540-20261209",
+  "beads": ["kuluu-next-f6s0.67"],
+  "author": "survey-131d-w540",
+  "date": "2026-12-09",
+  "gap": "npc: Event actor opcodes 0x33 and 0x94 set +0x120 bit 0x200000 and +0x12C bit 0x20000 as in the reference",
+  "setup": {
+    "host": "MacBookPro.lan",
+    "server": "ephemeral local lock server, slot 1, baseline database, released after the run",
+    "reference": "pin 4cb22de1 via --reference-root build/reference-november, baseline profile, game 30261102_0, character Shadecheck (account jwref1102)",
+    "kuluu": "target/debug/kuluu built 2026-12-09 11:00, baseline menus, key-drive and agent socket, character Shadenative (account jwnat1102)",
+    "label": "event 60 is an LSB player:startEvent with no overlay (not a synthetic provider fixture)",
+    "method": "Leg A reference only: !zone 143, 15 s wait, !cs 60, flag words of every loaded slot (reference_readback.py --actor-flags and --event-ae) plus player.status about every 0.7 s, three runs (runs 2 and 3 after a zone hop to 102 and back). Event-run signature calibrated on zone 102 !cs 205. Leg C paired pair_drive.py script: both clients hop 102 then 143, !cs 60, ten compares of player.status and actors[index=N].words.0x120.",
+    "scratch": "build/survey-131d-w540/ (not tracked)"
+  },
+  "results": {
+    "leg_A_reference_event_run": {
+      "observation": "Event 60 runs on the reference as a short scene with no dialogue. player.status reads 4 (event) in one sample about 1.5 to 3 s after !cs, then 0 again within 0.7 s. The player word +0x120 gains bit 0x100 for the same sample in runs 1 and 2. Calibration: zone 102 !cs 205 shows status 4 in one sample, then new actor slots (644, 660), +0x120 bit 0x200000 on slot 644, and cutscene-wide NPC changes.",
+      "slots": "Actors 6, 8, 10, 16, 17 are zone 143 NPCs present before the event in some runs (index set varies between runs), not event-loaded actors. All read +0x120 0x402200 (bit 0x200000 clear) at baseline.",
+      "bit_0x200000": "Clear in every slot at every sample in three runs (about 40 samples). No slot ever held it, so no witness for a clear exists on the reference. Slot 16 flips to 0x406000 and drawn=false in two runs; that is an NPC hide, not bit 0x200000.",
+      "verdict": "event run confirmed (status 4 seen in all three runs); the clear of an already clear bit leaves it clear"
+    },
+    "leg_B_witness": "not run: no slot holds 0x200000 before the clear in any sample",
+    "leg_C_paired_no_change": {
+      "reference": "player.status 4 in one compare; +0x120 of loaded slots 0x402200 before, during and after (bit clear).",
+      "kuluu": "player.status 4 in one compare; nat.log: cutscene session opened, event program 60 resolved on actor 0x00000008 of zone 143, session closed ScriptEnded about 0.5 s later. event_bit false and +0x120 0 for every actor.",
+      "verdict": "matched under mask 0x200000: bit clear before, during and after on both; event runs and ends on both without a dialogue",
+      "goldens": ["docs/trial-goldens/event-op33-clear-zone143-ev60-w540-none-a10.json"],
+      "frames": "build/survey-131d-w540/cap/ev60-pre and ev60-post (not tracked); no visible change on either side"
+    }
+  },
+  "limits": [
+    "The operand 0 clear is scored as no change only. The clear of a set bit is still untested: no event or slot found starts with the bit set. LSB event 60 clears a clear bit.",
+    "The reference has no event task read; event presence is read from player.status 4, which lasts under 1 s here. A sample interval of 0.7 s caught it in 3 of 3 reference runs and 2 of 2 Kuluu compares.",
+    "Kuluu reports edited bits only (event_bit, words 0x120), so whole-word equality is not tested."
+  ],
+  "different_rows": [],
+  "cleanup": "chars rows 7 and 8 restored by UPDATE (pos_zone, pos_prevzone, pos_prevzonelineid, pos_rot, pos_x/y/z, moghouse, boundary) and re-read equal to the saved values; char_flags unchanged. Both clients ended with /shutdown, pids 22229 and 22763 confirmed exited with wait_for.py. Local slot 1 released, accounts jwref1102 and jwnat1102, ports and host reservation released."
+}
