@@ -2520,6 +2520,26 @@ fn frame_to_dialog(
     let names_item = |t: &String| markers.iter().any(|m| t.contains(m.as_str()));
     let contains_item = names_item(&text) || choices.iter().any(names_item);
     let choices_empty = choices.is_empty();
+    let (choices, choice_colors): (Vec<String>, Vec<Vec<ffxi_event::ColorRun>>) = choices
+        .into_iter()
+        .map(|choice| ffxi_event::split_color_runs(&substitute(choice)))
+        .unzip();
+    let choice_colors = if choice_colors.iter().any(|runs| !runs.is_empty()) {
+        choice_colors
+            .into_iter()
+            .map(|runs| {
+                runs.into_iter()
+                    .map(|run| kuluu_snapshot::ChoiceColorRun {
+                        start: run.start as u32,
+                        end: run.end as u32,
+                        code: run.code,
+                    })
+                    .collect()
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
     DialogState {
         event_id: active.agent_event_id,
         npc_id: active.unique_no,
@@ -2533,7 +2553,7 @@ fn frame_to_dialog(
         strings: Vec::new(),
         nums: params.clone(),
         prompt: Some(substitute(text)),
-        choices: choices.into_iter().map(substitute).collect(),
+        choices,
         text_entry: false,
         grid: None,
         custom_menu: false,
@@ -2553,6 +2573,7 @@ fn frame_to_dialog(
             })
             .collect(),
         item_rows,
+        choice_colors,
     }
 }
 
