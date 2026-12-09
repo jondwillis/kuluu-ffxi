@@ -90,7 +90,7 @@
    "bead": "kuluu-next-f6s0.29.3",
    "evidence": "docs/selbina-fishing-location-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "On the Selbina transect at z −44.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions. | FI-C1 2026-12-02: re-trial after the f6s0.29.3 fix.",
+   "reason": "On the Selbina transect at z \u221244.5, the reference refused at x40 and x43 and accepted at x44.5 and x45. Kuluu accepted all four positions. | FI-C1 2026-12-02: re-trial after the f6s0.29.3 fix.",
    "identity": "november"
   },
   {
@@ -1221,12 +1221,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: wait and fight clips start once without an early restart",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.2.15",
-   "evidence": "docs/fishing-release-tail-retrial-survey-131d-w515-20261209.json (Kuluu half, build/survey-131d-w515/kuluu-bin from main db24ca13e including 292e468c0, local slot 0, 17 releases, 18 casts, 13 fights); reference half reused from the w499 data (pin 4cb22de baseline, game 30261102_0), starts counted only with loops_completed 0",
-   "reason": "A second fh10 start (loops_completed 0) at +3.10 to +3.15 s after the fh00 start in 6 of 21 Kuluu casts (reference 0 of 19), and a second fhb0 start at +0.44 s and +0.51 s in 2 of 13 fights (w513 Kuluu 0 of 13, reference 0 of 12). Both clips then loop normally. Cause not established.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-restart-retrial-survey-131d-w517-20261209.json (Kuluu half: build/survey-131d-w515/kuluu-bin from main db24ca13e, motion_trace.py from ac75fcf56, local slot 0, 17 casts, 14 fights); reference half reused from the w499 data (pin 4cb22de baseline, game 30261102_0). Genuine starts (loops_completed 0, seen_at_start false): fh10 once in 17 of 17 casts, fhb0 once in 14 of 14 fights, 0 restart:true events.",
+   "reason": "The earlier second fh10 and fhb0 starts were read-boundary trace artifacts (kuluu-next-dwfc.2.15), not Kuluu restarts.",
+   "identity": "november"
   }
  ]
 }

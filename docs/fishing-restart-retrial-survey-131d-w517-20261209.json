@@ -1,0 +1,44 @@
+{
+ "actor": "survey-131d-w517",
+ "date": "2026-12-09",
+ "bead": "kuluu-next-dwfc.2.15",
+ "scenario": "Fishing wait clip (fh10) and fight clip (fhb0) start once without an early restart, re-trial with the corrected motion_trace.py (ac75fcf56)",
+ "reference_half": "reused from docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json and docs/fishing-release-tail-retrial-survey-131d-w515-20261209.json (pin 4cb22de, game 30261102_0, baseline profile): fh10 single start at +2.28 to +2.30 s after fh00 in 19 of 19, 0 early fhb0 restarts in 12 fights. Reference not relaunched.",
+ "identity": {
+  "kuluu": "build/survey-131d-w515/kuluu-bin reused unchanged (built from main db24ca13e, includes 292e468c0; the fix in ac75fcf56 is tooling only), debug, baseline menu profile, minimal-ui 30 FPS, hidden window",
+  "tooling": "scripts/motion_trace.py from main ac75fcf56 (seen_at_start and restart fields)",
+  "fixture": "local slot 0 (stock odds), Lobbyktwo (char 29, account sv8nat1128): fishing-stage apply prep --rod 17391 --bait 17396, /equip range Willow Rod and ammo Little Worm, !setskill 48 200, !pos -367.755 -9.64 -448.463 100, agent fish command repeated on status 0 (build/survey-131d-w517/kpoll.py, same as w515 with new socket/port), no input during fights, 660 s poll, trace reads every 20 s",
+  "counting": "A start counts only with loops_completed 0 and seen_at_start false; restart:true events counted separately."
+ },
+ "results": {
+  "casts": 17,
+  "fights": 14,
+  "releases": 16,
+  "casts_without_fight": "2 (fh00, fh10, then fh90 about 7.3 s later with no fhb0; poller recast)",
+  "fh10_starts_per_cast": "1 in 17 of 17 casts (genuine starts within 8 s after each fh00); extra fh10 starts: 0. Offset after fh00 2.24 to 2.26 s (reference 2.28 to 2.30).",
+  "fhb0_starts_per_fight": "1 in 14 of 14 fights; genuine fhb0 starts more than 0.2 s after the first: 0 (reference 0 of 12). No fhc0 or fhd0 opening clips in this run.",
+  "restart_true_events": 0,
+  "read_boundary_artifacts": "Still present in the raw trace and now flagged seen_at_start true: 5 fh10, 3 fh00, 4 fh90 and 1 loops_completed 0 fhb0 start at +0.34 s after the fight start (frame split at a read). All excluded by the flag; none carries restart true.",
+  "fight_length_s": "29.9 to 30.1 in 14 of 14 (server timeout)",
+  "fhb0_loop_period_s": "median 1.342 (n 294, 1.287 to 1.374)"
+ },
+ "regression_matched_rows": {
+  "fh40_single_pass": "16 of 16 releases: one fh40 start at +0.63 to +0.64 s, one finish at +2.67 to +2.69 s (reference 14 of 15 the same). Holds.",
+  "idl0_start": "+3.49 to +3.63 s after the fh90 start in 16 of 16 (reference +3.6 to +3.9). Holds.",
+  "fh00_directly_at_cast_start": "0 of 17 casts have an fh10 start in the 1 s before fh00 (reference 0 of 20). Holds.",
+  "wait_clip_during_cast_wait": "fh10 shown 2.25 s after fh00 in 17 of 17, no idle clip while pending. Holds."
+ },
+ "verdicts": {
+  "wait clip and fight clip start once without an early restart": "matched",
+  "fh40 single pass": "matched (unchanged)",
+  "idl0 start": "matched (unchanged)",
+  "fh00 directly": "matched (unchanged)",
+  "wait clip shown during cast wait": "matched (unchanged)"
+ },
+ "limits": [
+  "Reference half is stored data under one pin; not rerun.",
+  "No fight input, so arrow-phase nudges are not covered.",
+  "The earlier w515 and w513 'restarts' are explained by the read-boundary artifact (kuluu-next-dwfc.2.15)."
+ ],
+ "cleanup": "motion_trace stopped; Kuluu pid 96846 exited after /shutdown (wait_for pid-exit); fishing prep reverted for Lobbyktwo; local slot 0 server lock released and server removed; account:sv8nat1128 lease released; host reservation released at hand-back."
+}
