@@ -15,6 +15,7 @@ use bevy::prelude::*;
 use bevy::tasks::futures_lite::future;
 use bevy::tasks::{AsyncComputeTaskPool, Task};
 
+use crate::event_head_look::{self, EventHeadLook, EventLookTarget};
 use crate::look_at_gates::{self as look_at_gates, LockLookAtInterval, LookAtLockTask};
 use ffxi_actor::actor_state::{self, ActorAnimInputs, RestKind};
 use ffxi_actor::animation::{
@@ -1768,6 +1769,8 @@ pub struct FfxiRenderActor {
     action_clips: Vec<SkeletonAnimation>,
 
     head_look: HeadLook,
+    /// The point an event talk or look state aims the head at (`crate::event_head_look`).
+    event_head_look: EventHeadLook,
 
     /// Locked on and moving this frame (self only): the walker aimed the body at the target, so a side step's
     /// look-at turns each record from the bone it carries ([`Correction::Held`]).
@@ -1940,6 +1943,7 @@ impl FfxiRenderActor {
         self.engage = EngageMachine::NotEngaged;
         self.weapon_holds = WeaponHolds::default();
         self.head_look = HeadLook::default();
+        self.event_head_look.reset();
         self.side_step_latch = actor_state::SideStepFlipLatch::default();
     }
 
@@ -3148,6 +3152,7 @@ pub fn make_render_actor(
         event_idle: None,
         action_clips: Vec::new(),
         head_look: HeadLook::default(),
+        event_head_look: EventHeadLook::default(),
         locked_on: false,
         skeleton_authority: SkeletonAuthority::of(&loaded.skeleton),
         side_step_latch: actor_state::SideStepFlipLatch::default(),
@@ -3995,6 +4000,7 @@ fn reset_actor_pose_state(actor: &mut FfxiRenderActor, elapsed_frames: f32, name
     actor.weapon_holds = WeaponHolds::default();
     actor.knockback = None;
     actor.look_at_tasks.clear();
+    actor.event_head_look.reset();
     actor.wire_animation = ffxi_proto::decode::animation::NONE;
     actor.coordinator.clear();
     if let Some(prepared) = actor.prepared_motion.as_mut() {
@@ -6733,6 +6739,9 @@ pub struct FrameScratch {
     /// Each rendered actor's attach point 3 in world space — the look-at target (FFXiMain.dll
     /// retail-2026-09 RVA 0xD5C86 reads `[target_vt + 0x1C4](3)`).
     neck_look_point: HashMap<u32, Vec3>,
+    /// Each talking actor's listener point in world space, keyed by the talker's id
+    /// (`crate::event_head_look`).
+    event_listener_point: HashMap<u32, Vec3>,
     mount_attach: HashMap<u32, MountAttach>,
     /// The entity hp_pct last observed per entity id. A 0 -> >0 transition on the next snapshot
     /// is a Raise and clears that entity's Defeated latch (DeadFromAction).
@@ -7140,6 +7149,31 @@ pub fn tick_live_ffxi_actors(
     }
     let look_point_by_id: &HashMap<u32, Vec3> = neck_look_scratch;
 
+    // A talker looks at the skeleton point its talk word names on the listener. When that point is
+    // missing, Kuluu takes the listener's look-at point (an assumption: the reference's fallback is
+    // a position it adjusts in Y, which Kuluu has not recorded).
+    let event_listener_scratch = &mut frame_scratch.event_listener_point;
+    event_listener_scratch.clear();
+    for flags in &state.snapshot.event_actor_flags {
+        let Some(EventLookTarget::Listener { id, point }) =
+            event_head_look::event_look_target(flags)
+        else {
+            continue;
+        };
+        let Some((_, listener, gt, _, _)) = q_actors.iter().find(|(_, a, ..)| a.world_id == id)
+        else {
+            continue;
+        };
+        let listener_point =
+            standard_joint_world_position(&listener.world_pose, &listener.skeleton, point)
+                .map(|local| gt.to_matrix().transform_point3(local))
+                .or_else(|| look_point_by_id.get(&id).copied());
+        if let Some(listener_point) = listener_point {
+            event_listener_scratch.insert(flags.id, listener_point);
+        }
+    }
+    let event_listener_point_by_id: &HashMap<u32, Vec3> = event_listener_scratch;
+
     // Where each rider's body has to be pinned, for the mounts that pin one.
     // Read off the mount actor's posed skeleton, which shares the rider's root
     // transform exactly (scene.rs pins the mount entity to the rider's), so the
@@ -7481,7 +7515,7 @@ pub fn tick_live_ffxi_actors(
             // Retail aims nothing until both look-at gates pass: the wire status byte alone can drop the
             // target, and a live 0x89 LockLookAt task does the same from an action (crate::look_at_gates).
             let wire_animation = actor.wire_animation;
-            let look_at_suppressed = look_at_gates::advance_look_at_suppression(
+            let look_at_suppression = look_at_gates::advance_look_at_suppression(
                 &mut actor.look_at_tasks,
                 lock_look_at_intervals
                     .get(&world_id)
@@ -7489,6 +7523,24 @@ pub fn tick_live_ffxi_actors(
                 Vec2::new(actor_global.translation().x, actor_global.translation().z),
                 wire_animation,
             );
+            // An event talk or look point replaces the face target. Only a LockLookAt task holds it
+            // off; the status byte and the target's record Type do not (crate::event_head_look).
+            let event_look = actor.event_head_look.advance(
+                state
+                    .snapshot
+                    .event_actor_flags
+                    .iter()
+                    .find(|flags| flags.id == world_id)
+                    .and_then(event_head_look::event_look_target),
+                event_listener_point_by_id.get(&world_id).copied(),
+                actor_global.rotation(),
+                actor_global.translation(),
+            );
+            let look_gates_open = if event_look.is_some() {
+                !look_at_suppression.locked
+            } else {
+                !look_at_suppression.any()
+            };
 
             let look_target_id = if is_self {
                 self_target_id
@@ -7500,16 +7552,19 @@ pub fn tick_live_ffxi_actors(
             // The target's own record Type is the second half of retail's gate chain: a door, lift or
             // ship releases the aim exactly like a status gate miss does (it does not abort the pass -
             // the weight still ramps down), so it filters here rather than suppressing the whole actor.
-            let look = (!look_at_suppressed)
+            let look = look_gates_open
                 .then(|| {
-                    look_target_id
-                        .filter(|&tid| tid != world_id)
-                        .filter(|&tid| {
-                            index.by_id.get(&tid).is_some_and(|target_state| {
-                                target_state.look_at_target_record_allowed
-                            })
+                    event_look
+                        .or_else(|| {
+                            look_target_id
+                                .filter(|&tid| tid != world_id)
+                                .filter(|&tid| {
+                                    index.by_id.get(&tid).is_some_and(|target_state| {
+                                        target_state.look_at_target_record_allowed
+                                    })
+                                })
+                                .and_then(|tid| look_point_by_id.get(&tid).copied())
                         })
-                        .and_then(|tid| look_point_by_id.get(&tid).copied())
                         // Retail's yaw removal must use the orientation the renderer composes this actor's pose with;
                         // that is this transform, not `FfxiRenderActor::facing_dir`.
                         .map(|target_world| LookAtInput {
@@ -7522,7 +7577,7 @@ pub fn tick_live_ffxi_actors(
             // Which of retail's three look-at states this frame is, decided from the current state alone:
             // no resolved point ⇒ IdleNoTarget (the actor's own animation states keep their bones), gates
             // closed ⇒ Suppressed, otherwise Aiming.
-            let look_state = look_at_gates::look_state_of(!look_at_suppressed, look.is_some());
+            let look_state = look_at_gates::look_state_of(look_gates_open, look.is_some());
 
             if is_self && actor.action.map(|a| a.cast_pose).unwrap_or(false) && !self_casting {
                 actor.action = None;

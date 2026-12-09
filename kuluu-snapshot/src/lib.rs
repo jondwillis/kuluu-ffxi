@@ -213,7 +213,9 @@ pub use self_chat::*;
 // set at spawn); EventActorFlag::Op84 becomes ModelRebuild, a request with no lasting state.
 // v123: EventActorFlags.op_7c_cleared and EventActorFlag::Op7c (+0x128 bit 0x20000 reads set at
 // spawn); end_event also clears the 0x86, 0xA4 and 0xA5 bits.
-pub const PROTOCOL_VERSION: u32 = 123;
+// v124: EventActorFlag::Talk carries its listener and LookAtPoint its two angles;
+// EventActorFlags.talk_listener, look_pitch and look_yaw hold them for the head look.
+pub const PROTOCOL_VERSION: u32 = 124;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2101,12 +2103,13 @@ pub enum EventActorFlag {
     /// 0x81 holds the actor's blink; event end releases it.
     BlinkHeld,
     /// 0x1E, 0x4A and 0x79 sub 0 and 1 start the actor's talk state toward
-    /// another actor, with `word` as the reference +0x148 value. Clearing it
-    /// releases the talk state.
-    Talk { word: u16 },
-    /// 0x79 sub 2 starts the actor's look toward a point. Clearing it releases
-    /// the talk state.
-    LookAtPoint,
+    /// the actor with server id `listener`, with `word` as the reference
+    /// +0x148 value. Clearing it releases the talk state.
+    Talk { word: u16, listener: u32 },
+    /// 0x79 sub 2 starts the actor's look toward a point, given as the angles
+    /// the reference keeps at +0x14A and +0x14C. Clearing it releases the talk
+    /// state.
+    LookAtPoint { pitch: i16, yaw: i16 },
     /// 0x7B releases the actor's talk or look state. Its `set` value is not read.
     TalkStopped,
 }
@@ -2150,6 +2153,17 @@ pub struct EventActorFlags {
     /// sets it back to 0. A look toward a point leaves it in place.
     #[serde(default)]
     pub talk_word: u16,
+    /// The server id of the actor talk start named as listener. The
+    /// reference keeps the listener's actor table index at +0x146 instead.
+    /// Read only while `talking` is set.
+    #[serde(default)]
+    pub talk_listener: u32,
+    /// The look angles of 0x79 sub 2, in 1/4096 turn: reference +0x14A and
+    /// +0x14C. Read only while `looking_at_point` is set.
+    #[serde(default)]
+    pub look_pitch: i16,
+    #[serde(default)]
+    pub look_yaw: i16,
 }
 
 impl EventActorFlags {
@@ -2177,11 +2191,16 @@ impl EventActorFlags {
         u32::from(self.talk_word)
     }
 
-    /// Return to the spawn talk state, as a reference release does.
+    /// Return to the spawn talk state, as a reference release does. The
+    /// reference leaves +0x146, +0x14A and +0x14C in place, but nothing reads
+    /// them while both talk bits are clear, so Kuluu clears them too.
     fn release_talk(&mut self) {
         self.talking = false;
         self.looking_at_point = false;
         self.talk_word = 0;
+        self.talk_listener = 0;
+        self.look_pitch = 0;
+        self.look_yaw = 0;
     }
 
     /// The model variant the reference rebuilds the model with while 0x95's
@@ -2213,7 +2232,9 @@ impl EventActorFlags {
         ]
         .into_iter()
         .filter(|(on, _)| *on)
-        .fold(u32::from(self.model_variant & 3) << 20, |w, (_, bit)| w | bit)
+        .fold(u32::from(self.model_variant & 3) << 20, |w, (_, bit)| {
+            w | bit
+        })
     }
 
     /// Set or clear one bit.
@@ -2240,17 +2261,20 @@ impl EventActorFlags {
                 self.model_variant = self.model_variant & !2 | u8::from(set) << 1;
             }
             EventActorFlag::BlinkHeld => self.blink_held = set,
-            EventActorFlag::Talk { word } if set => {
+            EventActorFlag::Talk { word, listener } if set => {
                 self.talking = true;
                 self.looking_at_point = false;
                 self.talk_word = word;
+                self.talk_listener = listener;
             }
-            EventActorFlag::LookAtPoint if set => {
+            EventActorFlag::LookAtPoint { pitch, yaw } if set => {
                 self.talking = false;
                 self.looking_at_point = true;
+                self.look_pitch = pitch;
+                self.look_yaw = yaw;
             }
             EventActorFlag::Talk { .. }
-            | EventActorFlag::LookAtPoint
+            | EventActorFlag::LookAtPoint { .. }
             | EventActorFlag::TalkStopped => {
                 self.release_talk();
             }
@@ -3811,7 +3835,13 @@ mod tests {
     #[test]
     fn model_rebuild_leaves_no_bit() {
         let mut flags = EventActorFlags::default();
-        flags.assign(EventActorFlag::Talk { word: 6 }, true);
+        flags.assign(
+            EventActorFlag::Talk {
+                word: 6,
+                listener: 7,
+            },
+            true,
+        );
         let before = flags;
         flags.assign(EventActorFlag::ModelRebuild, true);
         assert_eq!(flags, before);
@@ -3896,13 +3926,25 @@ mod tests {
     #[test]
     fn talk_start_stop_and_event_end_drive_words_12c_and_148() {
         let mut flags = EventActorFlags::default();
-        flags.assign(EventActorFlag::Talk { word: 6 }, true);
+        flags.assign(
+            EventActorFlag::Talk {
+                word: 6,
+                listener: 7,
+            },
+            true,
+        );
         assert_eq!((flags.word_12c(), flags.word_148()), (0x100, 6));
         flags.assign(EventActorFlag::TalkStopped, true);
         assert_eq!((flags.word_12c(), flags.word_148()), (0, 0));
         assert_eq!(flags, EventActorFlags::default());
 
-        flags.assign(EventActorFlag::Talk { word: 9 }, true);
+        flags.assign(
+            EventActorFlag::Talk {
+                word: 9,
+                listener: 7,
+            },
+            true,
+        );
         flags.assign(EventActorFlag::BlinkHeld, true);
         flags.end_event();
         assert_eq!(flags, EventActorFlags::default());
@@ -3912,12 +3954,26 @@ mod tests {
     #[test]
     fn look_at_point_keeps_the_talk_word() {
         let mut flags = EventActorFlags::default();
-        flags.assign(EventActorFlag::Talk { word: 6 }, true);
-        flags.assign(EventActorFlag::LookAtPoint, true);
+        flags.assign(
+            EventActorFlag::Talk {
+                word: 6,
+                listener: 7,
+            },
+            true,
+        );
+        flags.assign(EventActorFlag::LookAtPoint { pitch: -3, yaw: 5 }, true);
         assert_eq!((flags.word_12c(), flags.word_148()), (0x200, 6));
-        flags.assign(EventActorFlag::Talk { word: 4 }, true);
+        assert_eq!((flags.look_pitch, flags.look_yaw), (-3, 5));
+        flags.assign(
+            EventActorFlag::Talk {
+                word: 4,
+                listener: 8,
+            },
+            true,
+        );
         assert_eq!((flags.word_12c(), flags.word_148()), (0x100, 4));
-        flags.assign(EventActorFlag::LookAtPoint, false);
+        assert_eq!(flags.talk_listener, 8);
+        flags.assign(EventActorFlag::LookAtPoint { pitch: 0, yaw: 0 }, false);
         assert_eq!(flags, EventActorFlags::default());
     }
 
@@ -4430,7 +4486,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 123;
+        const VERSION: u32 = 124;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
