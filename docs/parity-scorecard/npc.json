@@ -3674,6 +3674,25 @@
    "reason_class": "intentional",
    "intent": "reference-defect",
    "reason": "The reference keeps bits 20-21 from uninitialised heap memory at actor init (20 of 20 allocations equal the pre-init heap word); values change between runs (slot 644 read 3, 0, 2). No event wrote them; the only writer (0x95) sets 0x80000 and overwrites them in the same store, and the only reader uses them only while 0x80000 is set, so they have no visible effect. Kuluu leaves them zero. User decision 2026-12-09: intentional reference-defect; compare +0x12C under mask 0x20300000 while 0x80000 is clear."
+  },
+  {
+   "family": "npc",
+   "identity": "november",
+   "evidence": "docs/event-other-pc-visibility-survey-8d0c-w123-20261209.json (paired 2026-12-09, survey-8d0c-w123, local slot 0, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu release build of 1a4c7736 with no Rust change since, baseline menu profile; frames only)",
+   "scenario": "Event other-player visibility: the reference hides other player characters while its own player is in an event and draws them again about 1 s after the event camera ends: zone 53 event 300",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.50",
+   "reason_class": "needs-fix",
+   "reason": "Paired survey-8d0c-w123 with one character in the event. Reference in event 300: the second PC and its nameplate are absent from the event camera (E_r_ev3, E_r_n12), and absent for the first 1.5 s after the camera returns (F_r_end1.5), then drawn (F_r_end2.5 on). Kuluu in event 300: the second PC is drawn as a small far figure with its nameplate at the same camera spot (D_k_ev). Hidden set seen: other PCs only; NPCs and pets not observed. Fix kuluu-next-f6s0.67.50."
+  },
+  {
+   "family": "npc",
+   "identity": "november",
+   "evidence": "docs/event-other-pc-visibility-survey-8d0c-w123-20261209.json (paired 2026-12-09, survey-8d0c-w123, local slot 0, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu release build of 1a4c7736 with no Rust change since, baseline menu profile; frames only)",
+   "scenario": "Event other-player visibility: a client that is not in the event still draws the other player, whichever client is in it (both directions): zone 53 event 300",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.50",
+   "reason": "With the reference character in event 300 the Kuluu client, not in an event, drew that character in every capture (F_ev3_kuluu, F_r_end1.5_kuluu). With the Kuluu character in event 300 the reference client, not in an event, drew the other character before and after (pre2_ref, post_test2_ref, F_pre_ref). The event state of the viewing client decides hiding; the other client's event state does not."
   }
  ]
 }

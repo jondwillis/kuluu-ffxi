@@ -1,0 +1,29 @@
+{
+ "id": "event-other-pc-visibility-survey-8d0c-w123-20261209",
+ "bead": "kuluu-next-f6s0.67.50",
+ "author": "survey-8d0c-w123",
+ "date": "2026-12-09",
+ "fixture": "w122 fixture on local synthetic slot 0 (reference Shadecheck charid 7, Kuluu Shadenative charid 8, accounts jwref1102 and jwnat1102). Reference reference/xi-on-anything pin 4cb22de1 (run-reference.py --reference-root reference/xi-on-anything --accept-agreement, control port 54328). Kuluu release build build/survey-8d0c-w120/target (1a4c7736, no Rust change since), baseline menu profile. Zone 53 Nashmau by GM !exec player:setPos(x,-6,z,27,53) (the 4-argument form of w122 notes does not change zone). Halshaob index 123 event 300 via !exec InteractionGlobal.lookup:addDefaultHandlers(53,{Halshaob={event=300}}), reverted with !reloaddefaultactions. Talk: Kuluu agent action talk target_id 16994427 target_index 123; reference reference_target.py --index 123 then Enter. Enter pressed with 1.8 s gaps until 'I'll be here when you make up yer mind.' (27 presses, then one more ends the event).",
+ "probe": "Frames only. No pair_drive path exposes per-entity render or visibility state: reference event_actors[].drawn covers event-AE slots only, and reference_model_draws.py needs a patched build. Kuluu scene queries list the entity but not its draw state. Frames at 1280x720 from pair_drive capture.",
+ "layout": "In the event camera the first spot used by w122 (both PCs at one point) shows the second PC only by its nameplate. Spot O = setPos(23.4,-6,-82.0): it lands in the event camera background, left of the listener, as a small far figure (server snaps it to floor z 0). Spot L = setPos(25.9,-6,-83.9) is the listener. Spot M = setPos(28.5,-6,-83.9) is beside Halshaob (28.5,-85.25) and is in view in the normal camera.",
+ "trials": {
+  "ref_only_event": "Reference char at L in event 300, Kuluu char at O (E_r_*) and at M (F_r_*); the Kuluu client never talks. Reference pre-event frame F_pre_ref: both PCs drawn, nameplates shown. During the event (E_r_ev3 at about 3 s, E_r_n12 at about 25 s): no figure and no nameplate at spot O; the listener, Halshaob and the event camera are drawn. Spot O in the same camera is the Kuluu D_k_ev crop below. After the final Enter: F_r_end0.5 is the fade-in with no second PC; F_r_end1.5 has the camera back and still no second PC at M; F_r_end2.5, 3.5, 4.5, 6.5 show the second PC at M with nameplate. The second PC returns about 1 s after the event camera ends.",
+  "kuluu_client_when_ref_in_event": "The Kuluu client, not in an event, draws the other PC (Shadecheck, in event on the reference) at every capture of the run (F_ev3_kuluu, F_r_end1.5_kuluu). The reference client not in an event does the same (pre2_ref, post_test2_ref, F_pre_ref). Which client is in the event decides whether it hides other PCs.",
+  "kuluu_only_event": "Kuluu char at L in event 300, reference char at O (D_k_*). D_k_ev_kuluu (3 s): a small far figure with a nameplate at the left background, where the reference shows nothing in E_r_ev3_ref (crops build/survey-8d0c-w123/cropK.png and cropR.png). Kuluu draws the other PC during the event. D_k_n6 to n18 use later event cameras where spot O is out of frame. The Kuluu client keeps the other PC in its entity table throughout.",
+  "post_event_kuluu": "Kuluu never hid it, so nothing returns. Frames D_k_end1 to end8 were captured; spot O is out of the normal camera, so they were not read. Not a timing observation.",
+  "w122_overlap_run": "Both clients in the event at spot L with both PCs on one point (A_ev3, pre-tooling): the Kuluu frame shows a second, tiny nameplate over the listener's head; the reference frame shows one. Same finding as w122."
+ },
+ "hidden_set": {
+  "other_pcs": "Hidden on the reference while its own player is in the event.",
+  "npcs": "Not observed: no other NPC stood in the event camera. Halshaob and the listener are drawn.",
+  "pets": "Not observed: no pet in the fixture."
+ },
+ "score": {
+  "npc: Event other-player visibility: the reference hides other player characters while its own player is in an event and draws them again about 1 s after the event camera ends: zone 53 event 300": "different, needs-fix kuluu-next-f6s0.67.50",
+  "npc: Event other-player visibility: a client that is not in the event still draws the other player, whichever client is in it (both directions): zone 53 event 300": "matched",
+  "census_gap": "npc 'Event other-player visibility...': paired. Open on needs-fix kuluu-next-f6s0.67.50. Hidden NPCs and pets stay unobserved."
+ },
+ "design_for_fix": "Owner plugin: the render or session visibility owner of other-player entities, with the event state read from the same event-in-progress flag the camera plugin uses (the flag that holds the event camera). While the local player is in an event, skip drawing other PC entities (kind PC, not self) and their nameplates; leave NPCs and pets as they are until observed. Clear on event end, zone change and disconnect; the reference redraws the PCs about 1 s after the event camera returns (frame bound, not a timing contract).",
+ "scratch": "build/survey-8d0c-w123/shots (pre2, A_*, B_ev3, C_ref_only_ev, D_k_*, E_r_*, F_pre, F_ev3, F_r_*), runside.sh, runside2.sh, startA.sh, pd.sh.",
+ "cleanup": "!reloaddefaultactions sent on the reference. Kuluu client and reference pid 31246 stopped (reference_stop.py exited). Positions restored by UPDATE chars: old charid 7 zone 107 prevzone 231 (293.022,-1.461,-232.034,54), charid 8 zone 107 prevzone 107 (293,-1.478,-231.5,0); char_flags.disconnecting 0 for both; the slot database was then reset by local 0 lock release. All leases and the host reservation released."
+}
