@@ -2300,12 +2300,13 @@
    "owner_bead": "kuluu-next-xdka",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture Trove fixture of lock bundle 4y3c w20; chest Talk blocked by kuluu-next-f6s0.27.22.4.",
+   "state": "blocked 2026-12-09 survey-8d0c-w131: no trial run. Fixture unbuilt: Trove chests are mob-class with allegiance PLAYER, so Enter opens the Commands menu and no open event starts; area 2 spawns 9 of 10. Blocker kuluu-next-f6s0.27.22.4 (and kuluu-next-wn9a) is open and needs a non-client fixture worker. Branches stay unpaired in this gap until it is repaired.",
    "residual_of": "content: A.M.A.N. Trove: chest feedback, appearance, rewards and failure",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging"
-   }
+   },
+   "needs": "kuluu-next-f6s0.27.22.4"
   },
   {
    "family": "content",
