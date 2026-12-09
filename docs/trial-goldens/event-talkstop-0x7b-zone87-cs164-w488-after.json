@@ -1,0 +1,18 @@
+{
+ "name": "event-talkstop-0x7b-zone87-cs164-w488-after",
+ "specs": [
+  "actors[index=465].floor_snap_hold",
+  "actors[index=465].words.0x12c",
+  "actors[index=465].words.0x148"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796798748,
+ "ref": {
+  "actors[index=465].floor_snap_hold": false,
+  "actors[index=465].words.0x12c": 540147712,
+  "actors[index=465].words.0x148": 0
+ },
+ "ref_missing": []
+}

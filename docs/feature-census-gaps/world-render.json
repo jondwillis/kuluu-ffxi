@@ -4248,16 +4248,14 @@
    "basis": "Residual of the event wind and weather gap, weather half paired 2026-12-08 (survey-131d-w485).",
    "existing_row": null,
    "residual_of": "world-render: Event wind override (event opcode 0x97) and event weather change (0xAE sub 0) apply during the event and restore after it",
-   "state": "open: needs-fix, paired 2026-12-08 (survey-131d-w485): zone 10 !cs 2 reference weather 12 to 19 to 2 to 12; Kuluu env.weather not_modelled and no handler.",
+   "state": "scored 2026-12-08 (survey-131d-w488, local slot 1, code 7c29b03e4): zone 10 !cs 2 env.weather.weather 12 to 19 to 2 to 12 on both clients, env.weather.server.weather stays 12 on both. Goldens docs/trial-goldens/event-weather-0xae-zone10-cs2-w488-{19,2,end}.json. Not observed: a server weather packet during the event.",
    "reachability": "Zone 10 !cs 2 on a local slot, Enter through the dialogue.",
    "triage": {
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
    "scorecard_rows": [],
-   "feature_id": "world-render.event-weather-change-0xae-sub-0-handler-and-kuluu-weather-readback",
-   "needs": "kuluu-next-f6s0.67.31",
-   "blocker_note": "Kuluu has no 0xAE sub 0 handler or weather readback (kuluu-next-f6s0.67.31)."
+   "feature_id": "world-render.event-weather-change-0xae-sub-0-handler-and-kuluu-weather-readback"
   }
  ]
 }

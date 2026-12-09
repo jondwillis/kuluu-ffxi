@@ -1,0 +1,16 @@
+{
+ "name": "event-weather-0xae-zone10-cs2-w488-19",
+ "specs": [
+  "env.weather.weather",
+  "env.weather.server.weather"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796798427,
+ "ref": {
+  "env.weather.weather": 19,
+  "env.weather.server.weather": 12
+ },
+ "ref_missing": []
+}

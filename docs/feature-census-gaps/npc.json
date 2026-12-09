@@ -1375,7 +1375,7 @@
    "basis": "Residual of the event actor render flags gap after its flag-word leg was scored 2026-12-08 (survey-131d-w480).",
    "existing_row": null,
    "residual_of": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
-   "state": "partial 2026-12-08 (survey-131d-w486, kuluu-next-f6s0.67.29): floor_snap_hold and held height match in zone 102 !cs 205 actor 644 (height -57 both) and zone 87 !cs 164 actor 465 (hold false, height -4.425 both); +0x12C equal during the event with 0x20000000 masked (0x20030000 vs 0x30000). Differs at event end: reference clears 0x10000 (0x20030000 to 0x20020000, held +10 s), Kuluu keeps 0x30000; zone 102 words ref 0x20310000, Kuluu 0x10000. Needs-fix kuluu-next-f6s0.67.35.",
+   "state": "partial 2026-12-08 (survey-131d-w488, local slot 1, code 7c29b03e4): floor_snap_hold matches (false both, zone 87 actor 465). Event-end clear of 0x10000 now matches: Kuluu 0x30000 during and 0x20000 after under mask 0x20000000, reference clears 0x10000 the same way. Differs by bits 20-21 only: reference has them from spawn (zone 102 actor 644 0x20300000 before the event; zone 87 actor 465 0x20330000 during, 0x20320000 after) and Kuluu has none; needs-fix kuluu-next-f6s0.67.37. Goldens event-talkstop-0x7b-zone87-cs164-w488-*.",
    "reachability": "Fixtures event-vm-renderflag-ev164-z87-actor465 and zone 102 !cs 205 (actor 644).",
    "triage": {
     "fixture_group": "event-vm-opcodes",
@@ -1383,8 +1383,8 @@
    },
    "scorecard_rows": [],
    "feature_id": "npc.event-actor-floor-snap-consumption-flag-word-base-bits",
-   "needs": "kuluu-next-f6s0.67.35",
-   "blocker_note": "Kuluu keeps 0x10000 in +0x12C after event end and lacks the 0x200000/0x100000 base bits (kuluu-next-f6s0.67.35)."
+   "needs": "kuluu-next-f6s0.67.37",
+   "blocker_note": "Kuluu words carry no +0x12C bits 20-21 (kuluu-next-f6s0.67.37)."
   },
   {
    "family": "npc",
@@ -1415,7 +1415,7 @@
    "basis": "Residual of the event actor render flags gap, paired 2026-12-08 (survey-131d-w485).",
    "existing_row": null,
    "residual_of": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
-   "state": "open: needs-fix, paired 2026-12-08 (survey-131d-w485): the reference actor record changes during zone 50 !cs 3036 (slot 236), zone 87 !cs 164 (slot 465) and zone 252 !cs 189 (slot 58); Kuluu steps over the opcodes and has no readback.",
+   "state": "partial 2026-12-08 (survey-131d-w488, local slot 1, code 7c29b03e4): 0x81 blink matched (zone 50 !cs 3036 actor 236 blink 0 during, 1 after, both); 0x95/0x96 matched (zone 252 !cs 189 actor 58 model_variant 0 during on both, Kuluu event_model_variant 0 then None, reference 1 to 0 to 1; Kuluu model_variant reads not_modelled after by design). 0x7B differs: zone 87 !cs 164 actor 465 reference +0x148 is 6 at talk start then 0 (never 0xFFFF at 50 ms sampling), Kuluu holds 0xFFFF; needs-fix kuluu-next-f6s0.67.36. Goldens event-blink-0x81-zone50-cs3036-w488-*, event-model-0x95-zone252-cs189-w488-*, event-talkstop-0x7b-zone87-cs164-w488-*.",
    "reachability": "Zone 50 !cs 3036, zone 87 !cs 164, zone 252 !cs 189 on a local slot.",
    "triage": {
     "fixture_group": "event-vm-opcodes",
@@ -1423,8 +1423,8 @@
    },
    "scorecard_rows": [],
    "feature_id": "npc.event-actor-blink-speech-frame-stop-and-model-swap-handlers-0x81-0x7b-0x95-0x96",
-   "needs": "kuluu-next-f6s0.67.32",
-   "blocker_note": "Kuluu does not run the blink, speech-stop or model swap opcodes (kuluu-next-f6s0.67.32)."
+   "needs": "kuluu-next-f6s0.67.36",
+   "blocker_note": "Kuluu holds +0x148 0xFFFF after 0x7B and models no talk start; reference ends at 0 (kuluu-next-f6s0.67.36)."
   }
  ]
 }

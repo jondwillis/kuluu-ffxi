@@ -1,0 +1,16 @@
+{
+ "name": "event-model-0x96-zone252-cs189-w488-after",
+ "specs": [
+  "actors[index=58].model_variant",
+  "actors[index=58].event_model_variant"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796798957,
+ "ref": {
+  "actors[index=58].model_variant": 1,
+  "actors[index=58].event_model_variant": null
+ },
+ "ref_missing": []
+}
