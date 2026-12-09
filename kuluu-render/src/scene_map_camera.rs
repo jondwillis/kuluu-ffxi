@@ -1,14 +1,21 @@
 //! Frames the local player while an event draws its own scene map (0x34).
 //!
 //! The Ancestry Moogle event (832) loads scene map 744, locks the camera with
-//! 0x46 case 1 and runs no camera route. It places the player at the scene
-//! origin with 0xBA. The reference camera then frames the player from the
-//! front at a height that follows the preview race. A new race row eases the
-//! camera to that race's framing over 15 frames on a quarter sine. Size rows do
-//! not move the camera. Reference motion log, game 30261102_0
+//! 0x46 case 1 and places the player at the scene origin with 0xBA. The
+//! reference camera then frames the player from the front at a height that
+//! follows the preview race. A new race row eases the camera to that race's
+//! framing over 15 frames on a quarter sine. Size rows do not move the camera.
+//! Reference motion log, game 30261102_0
 //! (docs/ancestry-moogle-scene-camera-impl-anc-cam-20261208.json).
 //!
-//! Without this framing the lock holds the zone chase frame. The placed player
+//! The event draws these framings with 0x45 camera routes on the player: one
+//! body route per race, and one head route per race and size for the face and
+//! hair rows (docs/ancestry-moogle-ghost-display-impl-anc-ghost-20261208.json).
+//! This plugin draws the race framing only until the first route of the scene
+//! starts. After that the route's held frame owns the camera, so a head
+//! close-up stays when its route ends.
+//!
+//! Without a framing the lock holds the zone chase frame. The placed player
 //! is then out of view.
 //!
 //! When the event restores the zone map (0x35), the placement is gone and the
@@ -107,12 +114,13 @@ struct ChaseRig {
     distance: f32,
 }
 
-/// The framing the scene camera shows, its running ease, and the chase rig to
-/// restore at the scene's end.
+/// The framing the scene camera shows, its running ease, whether a camera
+/// route has taken over, and the chase rig to restore at the scene's end.
 #[derive(Resource, Debug, Default)]
 pub struct SceneMapCamera {
     shown: Option<SceneFraming>,
     ease: Option<FramingEase>,
+    route_owns_camera: bool,
     saved_chase: Option<ChaseRig>,
 }
 
@@ -157,6 +165,13 @@ impl SceneMapCamera {
         self.shown = None;
         self.ease = None;
     }
+
+    /// Ends the scene: the next scene draws the race framing again until its
+    /// own first route.
+    fn end_scene(&mut self) {
+        self.reset_framing();
+        self.route_owns_camera = false;
+    }
 }
 
 /// Owns [`SceneMapCamera`]. Its system writes the operator camera after the
@@ -187,9 +202,10 @@ pub struct SceneFramingSources<'w> {
     placement: Option<Res<'w, CutsceneSelfPlacement>>,
 }
 
-/// While a scene map is loaded, the camera is locked, no route runs and the
-/// player is placed: draws the race framing around the placed player and
-/// makes it the held frame. Restores the chase rig when the scene ends.
+/// While a scene map is loaded, the camera is locked, the player is placed and
+/// no camera route has run in this scene: draws the race framing around the
+/// placed player and makes it the held frame. Restores the chase rig when the
+/// scene ends.
 pub fn frame_scene_map_camera(
     sources: SceneFramingSources,
     mut state: ResMut<SceneMapCamera>,
@@ -226,7 +242,7 @@ pub fn frame_scene_map_camera(
                 cue: CutsceneCue::SceneMapRestore,
             }
             | ViewerEvent::CutsceneEnded => {
-                state.reset_framing();
+                state.end_scene();
                 if let (Some(rig), Some(chase)) = (state.saved_chase.take(), chase.as_deref_mut()) {
                     chase.yaw = rig.yaw;
                     chase.pitch = rig.pitch;
@@ -236,7 +252,7 @@ pub fn frame_scene_map_camera(
                 }
             }
             ViewerEvent::ZoneChanged { .. } | ViewerEvent::Disconnected { .. } => {
-                state.reset_framing();
+                state.end_scene();
                 state.saved_chase = None;
             }
             _ => {}
@@ -247,11 +263,16 @@ pub fn frame_scene_map_camera(
     let scene_loaded = scene
         .as_deref()
         .is_some_and(|s| s.snapshot.event_scene_zone.is_some());
+    if !scene_loaded {
+        state.end_scene();
+        return;
+    }
+    if tasks.as_deref().is_some_and(|t| t.is_active()) {
+        state.route_owns_camera = true;
+    }
     let locked = mode.as_deref().is_some_and(|m| m.camera_locked);
-    let route_running = tasks.as_deref().is_some_and(|t| t.is_active());
     let placed = placement.as_deref().and_then(|p| p.held());
-    let (true, true, false, Some((translation, rotation))) =
-        (scene_loaded, locked, route_running, placed)
+    let (true, false, Some((translation, rotation))) = (locked, state.route_owns_camera, placed)
     else {
         state.reset_framing();
         return;
@@ -500,6 +521,76 @@ mod tests {
             .snapshot
             .event_scene_zone = None;
         app
+    }
+
+    /// A one-point world-space route that ends after `frames` frames.
+    fn route(frames: f32) -> crate::cutscene_camera::CutsceneCameraTask {
+        let resource = ffxi_dat::camera::CameraResource {
+            name: *b"chm3",
+            attachment_info: 0,
+            interp_factor: 0,
+            flags: ffxi_dat::camera::CameraFlags::from_u16(0),
+            smoothing: ffxi_dat::camera::CameraSmoothType::Linear,
+            points: vec![ffxi_dat::camera::CameraControlPoint {
+                position: [0.8, -1.6, 0.0],
+                focal_length: 350.0,
+                target: [0.0, -1.6, 0.0],
+                roll: 0.0,
+                param: [0.0; 3],
+            }],
+        };
+        let current = crate::cutscene_camera::CurrentCameraState {
+            eye: Vec3::ZERO,
+            target: Vec3::X,
+            roll: 0.0,
+            focal_length: 350.0,
+        };
+        let chase =
+            crate::cutscene_camera::default_chase_endpoint(&Transform::default(), None, false);
+        crate::cutscene_camera::CutsceneCameraTask::start(&resource, frames, current, chase, None)
+    }
+
+    #[test]
+    fn a_camera_route_owns_the_scene_camera_until_the_scene_ends() {
+        let mut app = app(8);
+        enter_scene(&mut app);
+        assert!(approx(
+            camera(&mut app).translation,
+            race_framing(Some(8)).eye
+        ));
+
+        // A head route starts, runs out, and leaves its close-up as the held frame.
+        app.world_mut()
+            .resource_mut::<CutsceneCameraTasks>()
+            .start(route(30.0));
+        app.update();
+        let close_up = Vec3::new(0.8, 1.6, 0.0);
+        {
+            let mut tasks = app.world_mut().resource_mut::<CutsceneCameraTasks>();
+            while tasks.is_active() {
+                tasks.advance(1.0, None);
+            }
+        }
+        app.world_mut()
+            .query_filtered::<&mut Transform, With<OperatorCamera>>()
+            .single_mut(app.world_mut())
+            .unwrap()
+            .translation = close_up;
+        app.update();
+        assert!(
+            approx(camera(&mut app).translation, close_up),
+            "the race framing must not replace the route's close-up"
+        );
+
+        // The next scene draws the race framing again until its own route.
+        app.world_mut().resource_mut::<CutsceneMode>().camera_locked = false;
+        push(&mut app, CutsceneCue::SceneMapRestore);
+        app.update();
+        enter_scene(&mut app);
+        assert!(approx(
+            camera(&mut app).translation,
+            race_framing(Some(8)).eye
+        ));
     }
 
     #[test]
