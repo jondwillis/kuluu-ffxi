@@ -1027,6 +1027,24 @@
     "fixture_group": "interaction-pairs",
     "provider": "lsb"
    }
+  },
+  {
+   "family": "craft",
+   "owner_bead": "kuluu-next-dwfc.2.5",
+   "priority": 4,
+   "confidence": "exists",
+   "scenario": "Fishing idle and nudge motions fsh7, fsh8 and fsh9 while the line waits (client-local)",
+   "basis": "Static read of reference 4cb22de generated/all/funcs_010.c by survey-131d-w496 2026-12-09: tick f_10088bd0 starts fsh7/fsh8/fsh9 through the actor motion vtable +0x298 after a random timer passes 6000, picked by a 0/1 table at 0x1035b568; neutral fsh7 restart at 10089bb8/10089c05. No 0x037 status or packet.",
+   "existing_row": null,
+   "residual_of": null,
+   "state": "open 2026-12-09: not observed live on either client. Pair the motion choice, timing and clip look while waiting for a bite.",
+   "reachability": "Fishing route of docs/fishing-natural-59-release-elvaan-m-survey-131d-w496-20261209.json; wait on the line without a bite and record motion_trace on both clients.",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial"
+   },
+   "scorecard_rows": [],
+   "feature_id": "craft.fishing-idle-and-nudge-motions-fsh7-fsh8-and-fsh9"
   }
  ]
 }
