@@ -1367,8 +1367,10 @@ pub fn dispatch_movement_system(
                 .dialog_walk
                 .get_or_insert_with(|| DialogWalk::new(current));
             let (position, speed) = walk.advance(current, target, time.delta_secs());
-            let zone_ready = kuluu_render::snapshot::effective_zone_file_id(&state.snapshot)
-                .is_some_and(|file| env.collision.source_file_id() == Some(file))
+            // An event scene map is a stage, and the server pose stays in the zone below it.
+            let zone_ready = state.snapshot.event_scene_zone.is_none()
+                && kuluu_render::snapshot::effective_zone_file_id(&state.snapshot)
+                    .is_some_and(|file| env.collision.source_file_id() == Some(file))
                 && !(env
                     .mzb_in_flight
                     .pending_in_slot(kuluu_render::dat_mzb::ZONE_SLOT_SUB_AREA)
@@ -1931,8 +1933,11 @@ pub fn dispatch_movement_system(
     // actor spawns behind and the loading overlay lifts on. A zone with no DAT
     // mapping (effective id None) also holds: with no geometry there is nothing
     // to fall onto, so standing at the server's z is the retail answer.
-    let geometry_ready = kuluu_render::snapshot::effective_zone_file_id(&state.snapshot)
-        .is_some_and(|file| env.collision.source_file_id() == Some(file));
+    // An event scene map does not ground the wire pose. Its floor would move the player in
+    // the zone, as the Ancestry Moogle meadow lies 14.2 yalms above the Port Bastok pose.
+    let geometry_ready = state.snapshot.event_scene_zone.is_none()
+        && kuluu_render::snapshot::effective_zone_file_id(&state.snapshot)
+            .is_some_and(|file| env.collision.source_file_id() == Some(file));
     let mut basis_pos = basis_pos;
     // The exterior roof is not valid support while an interior handoff is incomplete.
     if geometry_ready
@@ -2412,9 +2417,13 @@ pub(crate) fn recover_self_ground_system(
     placement: Option<Res<DispatchLocals>>,
     mut tracker: Local<GroundRecoveryTracker>,
 ) {
-    if placement
-        .as_ref()
-        .is_some_and(|locals| locals.ground_seed || locals.floorless_hold)
+    // An event scene map replaces the zone collision, but the server pose stays in the zone.
+    // A floor of the scene map above that pose is not a wedge. The Ancestry Moogle meadow
+    // lies 14.2 yalms above the Port Bastok pose.
+    if state.snapshot.event_scene_zone.is_some()
+        || placement
+            .as_ref()
+            .is_some_and(|locals| locals.ground_seed || locals.floorless_hold)
     {
         tracker.observe(None, time.delta_secs());
         return;
@@ -4334,6 +4343,47 @@ mod tests {
     }
 
     #[test]
+    fn an_event_scene_map_floor_does_not_move_the_wire_pose() {
+        let mut drive = MoveDrive::new();
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .event_scene_zone = Some(744);
+        let file_id = kuluu_render::snapshot::effective_zone_file_id(
+            &drive.app.world().resource::<SceneState>().snapshot,
+        );
+        drive
+            .app
+            .insert_resource(zone_slab_collision(-3.6, file_id));
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id = file_id;
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos
+            .z = 7.5;
+        drive.tick();
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<LocalPlayerPrediction>()
+            .server_reposition = Some((Vec3::new(0.0, 0.0, 7.5), 0));
+        for _ in 0..60 {
+            drive.tick();
+            let scene = drive.app.world().resource::<SceneState>();
+            assert_eq!(scene.snapshot.self_pos.pos.z, 7.5);
+        }
+    }
+
+    #[test]
     fn recovery_waits_for_fresh_placement_and_restarts_its_debounce() {
         let mut app = App::new();
         let (tx, mut commands) = mpsc::channel(8);
@@ -4374,6 +4424,48 @@ mod tests {
             AgentCommand::GroundCorrection { z, .. } => assert!((z + 7.0).abs() < 1e-3),
             other => panic!("expected post-placement recovery, got {other:?}"),
         }
+    }
+
+    #[test]
+    fn recovery_waits_while_an_event_scene_map_replaces_the_zone() {
+        let mut app = App::new();
+        let (tx, mut commands) = mpsc::channel(8);
+        app.init_resource::<Time<Fixed>>()
+            .init_resource::<SceneState>()
+            .init_resource::<DispatchLocals>()
+            .init_resource::<kuluu_render::dat_mzb::LoadMzbInFlight>()
+            .init_resource::<kuluu_render::elevators::ZoneElevators>()
+            .insert_resource(CommandTx(tx))
+            .insert_resource(slab_collision(7.0))
+            .add_systems(Update, recover_self_ground_system);
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.zone_id = Some(100);
+            scene.snapshot.self_char_id = Some(1);
+            scene.snapshot.entities.push(ent(1, 0.0, 0.0));
+            scene.snapshot.event_scene_zone = Some(744);
+        }
+        for _ in 0..4 {
+            app.world_mut()
+                .resource_mut::<Time<Fixed>>()
+                .advance_by(Duration::from_secs_f32(UNDER_FLOOR_RECOVERY_SECS));
+            app.update();
+            assert!(commands.try_recv().is_err());
+        }
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .event_scene_zone = None;
+        for _ in 0..2 {
+            app.world_mut()
+                .resource_mut::<Time<Fixed>>()
+                .advance_by(Duration::from_secs_f32(UNDER_FLOOR_RECOVERY_SECS));
+            app.update();
+        }
+        assert!(matches!(
+            commands.try_recv(),
+            Ok(AgentCommand::GroundCorrection { .. })
+        ));
     }
 
     #[test]
