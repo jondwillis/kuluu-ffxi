@@ -1,0 +1,23 @@
+{
+ "actor": "survey-8d0c-w103",
+ "date": "2026-12-08",
+ "gap": "world-render: UV scroll rate and direction of a single Blink or Stoneskin element at 30 fps or faster on a quiet host",
+ "bead": "kuluu-next-dwfc.4.6",
+ "fix_bead": "kuluu-next-bqqm (closed; code 7e2c5e65 and e92a830e on main)",
+ "identity": {
+  "kuluu": "build/survey-8d0c-w103/target/debug/kuluu built from main 8609a81d, run-client.py --menu-profile baseline --fps-cap 60 --graphics-profile minimal-ui, key-drive 54831, FFXI_DAT_PATH default game 30261102_0",
+  "character": "sv5nat1114 Surveyfivn (charid 18) on xi-trial, !changejob 3 gave WHM99/RDM49, !addspell 53 and 54; zone 230. Job change left in place (prior state COR/RUN 99).",
+  "reference_half": "reused, not re-run: docs/effects-particle-uvscroll-survey-131d-w472-20261208.json (pin 4cb22de, same game 30261102_0, enm4 Stoneskin g003 to g005 op 0x28 V +0.05 per frame, U 0, each element 0 at spawn). The reference does not change under one pin."
+ },
+ "method": "particle_census with elements:true on key-drive, one connection per request (about 28 polls per second, 1183 polls over 40 s), while the character cast /ma Stoneskin <me> (cast after !deleffect 37 cleared a prior Stoneskin that made the first recast 'no effect'). Elements tracked by (generator, instance, index). Raw: build/survey-8d0c-w103/k7.json (git-ignored).",
+ "kuluu_result": {
+  "g003": {"elements": 1, "samples": 31, "payload_per_frame_v": 0.05, "u": 0, "start_uv": [0, 0], "last_v": 2.948, "last_age_frames": 59.0, "max_residual": 1.05e-06},
+  "g004": {"elements": 1, "samples": 31, "payload_per_frame_v": 0.05, "u": 0, "start_uv": [0, 0], "last_v": 2.972, "last_age_frames": 59.4, "max_residual": 1.38e-06},
+  "g005": {"elements": 1, "samples": 32, "payload_per_frame_v": 0.05, "u": 0, "start_uv": [0, 0], "last_v": 2.900, "last_age_frames": 58.0, "max_residual": 6.4e-07},
+  "law": "uv equals (0, 0.05 x age_frames), tolerance 1e-3"
+ },
+ "compare": "Reference (w472): V = +0.05 x element age in frames, U 0, start 0, g003 to g005. Kuluu: same law, same generators, same start phase. Blink half already matched in docs/effects-particle-uvscroll-kuluu-bqqm-implement-cc-bqv-20261208.json. Both ops 0x27 and 0x28 match for rate, direction and per-element phase.",
+ "not_covered": "Image-level paired frames: UV scroll cannot be resolved from stills (w467). Reference was not re-run. Scorecard rows for Blink (op 0x27) and Stoneskin (op 0x28) stay different needs-fix on colour and size, dwfc.4.6.",
+ "verdict": "matched; gap UV scroll rate and direction scored",
+ "cleanup": "client closed with /shutdown; leases released"
+}

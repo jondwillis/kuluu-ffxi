@@ -1168,7 +1168,7 @@
    "bead": "kuluu-next-dwfc.4.6",
    "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_uv_scroll_multi_element_0x27_0x28; artifacts/survey-485f/w50/pairs/E_blink.png, artifacts/survey-485f/w50/pairs/E_blink2.png, artifacts/survey-485f/w50/pairs/r_bl2.png, artifacts/survey-485f/w50/pairs/k_bl2.png",
    "reason_class": "needs-fix",
-   "reason": "Sequence and ribbon phase (2.2-2.3 s) match. Kuluu ribbons are dimmer and narrower, and the end rings are pale where the reference rings are green. Scroll motion was not judged from stills.",
+   "reason": "Sequence and ribbon phase (2.2-2.3 s) match. Kuluu ribbons are dimmer and narrower, and the end rings are pale where the reference rings are green. Scroll motion was not judged from stills. UV scroll rate, direction and per-element phase matched in readbacks (docs/uv-scroll-retrial-survey-8d0c-w103-20261208.json); the row stays different for colour and width.",
    "identity": "november"
   },
   {
@@ -1178,7 +1178,7 @@
    "bead": "kuluu-next-dwfc.4.6",
    "evidence": "docs/effects-particle-paired-observations-20261202.json cases.E_uv_scroll_multi_element_0x27_0x28; artifacts/survey-485f/w50/pairs/E_stoneskin.png, artifacts/survey-485f/w50/pairs/E_stoneskin2.png, artifacts/survey-485f/w50/pairs/r_ss2.png, artifacts/survey-485f/w50/pairs/k_ss2.png",
    "reason_class": "needs-fix",
-   "reason": "Glow, slabs, swirl and sparkle circles match in order and timing. Kuluu slabs are tan where the reference slabs are grey, and the swirl is pale pink-white against gold. Scroll motion was not judged.",
+   "reason": "Glow, slabs, swirl and sparkle circles match in order and timing. Kuluu slabs are tan where the reference slabs are grey, and the swirl is pale pink-white against gold. Scroll motion was not judged from stills. UV scroll rate, direction and per-element phase matched in readbacks (docs/uv-scroll-retrial-survey-8d0c-w103-20261208.json); the row stays different for colour.",
    "identity": "november"
   },
   {
