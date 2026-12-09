@@ -659,12 +659,11 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle event 832 entry: welcome, time-left and warning lines, then the race-change scene",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.32.7.3",
-   "evidence": "docs/ancestry-moogle-chocobo-debug-retrial-survey-131d-w213-20261206.json (survey-131d-w213 re-trial 2026-12-06)",
-   "reason_class": "needs-fix",
-   "reason": "The 0xB6 stall is fixed (ce613b75): the four entry lines match and the menu opens. Kuluu stays in Port Bastok with the camera on a wall; the reference fades to the daylight meadow scene. Scene, preview model and camera are owned by kuluu-next-f6s0.32.7.3.",
-   "identity": "november"
+   "evidence": "docs/ancestry-moogle-preview-retrial-impl-anc-check-20261208.json (impl-anc-check, local synthetic server slot 1; reference pin 4cb22de baseline, game 30261102_0; Kuluu main c00cca2b6 with f6b62b875 and f626e845f)",
+   "identity": "november",
+   "reason": "Four lines identical in both clients, then fade to the meadow scene and the service menu."
   },
   {
    "family": "lobby",
@@ -677,51 +676,51 @@
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle race rows swap the preview model and show a Previous Race ghost",
-   "status": "missing",
-   "bead": "kuluu-next-f6s0.32.7.3",
-   "evidence": "docs/ancestry-moogle-survey-131d-w140-20261205.json (survey-131d-w140, local synthetic server, reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu 482eb05b8696, baseline minimal-ui) race-submenu",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.5",
+   "evidence": "docs/ancestry-moogle-preview-retrial-impl-anc-check-20261208.json (impl-anc-check, local synthetic server slot 1; reference pin 4cb22de baseline, game 30261102_0; Kuluu main c00cca2b6 with f6b62b875 and f626e845f)",
    "reason_class": "needs-fix",
-   "reason": "Kuluu stalls event 479 at opcode 0xB6 (offset 3174, unsupported) after the four entry lines and cancels it, so no preview appears. Reference: Galka pick swaps the model in default armour and marks the row Selected.",
+   "reason": "Menu text, markers and entity look change match the reference, but no preview model is visible. Kuluu loads the meadow scene but its camera stays at the zone chase position at ground level; the player is not in frame (kuluu-next-f6s0.32.7.5).",
    "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle face and hair rows swap the preview head with a Selected marker",
-   "status": "missing",
-   "bead": "kuluu-next-f6s0.32.7.3",
-   "evidence": "docs/ancestry-moogle-survey-131d-w140-20261205.json (survey-131d-w140, local synthetic server, reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu 482eb05b8696, baseline minimal-ui) face-hair-size",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.5",
+   "evidence": "docs/ancestry-moogle-preview-retrial-impl-anc-check-20261208.json (impl-anc-check, local synthetic server slot 1; reference pin 4cb22de baseline, game 30261102_0; Kuluu main c00cca2b6 with f6b62b875 and f626e845f)",
    "reason_class": "needs-fix",
-   "reason": "Kuluu stalls event 479 at opcode 0xB6 (offset 3174, unsupported) after the four entry lines and cancels it, so no preview appears. Reference: face and hair picks swap the head and the camera closes in on it.",
+   "reason": "Menu and Selected markers match; no head is visible. Kuluu loads the meadow scene but its camera stays at the zone chase position at ground level; the player is not in frame (kuluu-next-f6s0.32.7.5).",
    "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle size rows rescale the preview model",
-   "status": "missing",
-   "bead": "kuluu-next-f6s0.32.7.3",
-   "evidence": "docs/ancestry-moogle-survey-131d-w140-20261205.json (survey-131d-w140, local synthetic server, reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu 482eb05b8696, baseline minimal-ui) face-hair-size",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.5",
+   "evidence": "docs/ancestry-moogle-preview-retrial-impl-anc-check-20261208.json (impl-anc-check, local synthetic server slot 1; reference pin 4cb22de baseline, game 30261102_0; Kuluu main c00cca2b6 with f6b62b875 and f626e845f)",
    "reason_class": "needs-fix",
-   "reason": "Kuluu stalls event 479 at opcode 0xB6 (offset 3174, unsupported) after the four entry lines and cancels it, so no preview appears. Reference: Small, Medium and Large rescale the model; Medium carries (size before change).",
+   "reason": "Menu matches; no model visible to rescale. Kuluu loads the meadow scene but its camera stays at the zone chase position at ground level; the player is not in frame (kuluu-next-f6s0.32.7.5).",
    "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle camera row (hint 12234) offsets a free camera and toggles back",
-   "status": "missing",
-   "bead": "kuluu-next-f6s0.32.7.3",
-   "evidence": "docs/ancestry-moogle-survey-131d-w140-20261205.json (survey-131d-w140, local synthetic server, reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu 482eb05b8696, baseline minimal-ui) camera-toggle",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.5",
+   "evidence": "docs/ancestry-moogle-preview-retrial-impl-anc-check-20261208.json (impl-anc-check, local synthetic server slot 1; reference pin 4cb22de baseline, game 30261102_0; Kuluu main c00cca2b6 with f6b62b875 and f626e845f)",
    "reason_class": "needs-fix",
-   "reason": "Kuluu stalls event 479 at opcode 0xB6 (offset 3174, unsupported) after the four entry lines and cancels it, so no camera mode appears. Reference: hint 12234 prints and the view pulls back to full body.",
+   "reason": "Hint text matches and the view shifts and returns, but the full-body view of the player never shows. Kuluu loads the meadow scene but its camera stays at the zone chase position at ground level; the player is not in frame (kuluu-next-f6s0.32.7.5).",
    "identity": "november"
   },
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle display settings 12241: Previous Race ghost translucent, hidden, overlapped or side by side",
-   "status": "missing",
-   "bead": "kuluu-next-f6s0.32.7.3",
-   "evidence": "docs/ancestry-moogle-survey-131d-w140-20261205.json (survey-131d-w140, local synthetic server, reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu 482eb05b8696, baseline minimal-ui) display-settings",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.6",
+   "evidence": "docs/ancestry-moogle-preview-retrial-impl-anc-check-20261208.json (impl-anc-check, local synthetic server slot 1; reference pin 4cb22de baseline, game 30261102_0; Kuluu main c00cca2b6 with f6b62b875 and f626e845f)",
    "reason_class": "needs-fix",
-   "reason": "Kuluu stalls event 479 at opcode 0xB6 (offset 3174, unsupported) after the four entry lines and cancels it, so no display settings appear. Reference: translucent edits make a ghost and Display old shows the Previous Race actor beside it.",
+   "reason": "Menu rows and markers match; the reference shows a translucent player and a Previous Race ghost, Kuluu shows neither.",
    "identity": "november"
   },
   {
@@ -1046,21 +1045,21 @@
    "family": "lobby",
    "scenario": "Ancestry Moogle scene backdrop and noon lighting while the menu runs",
    "status": "different",
-   "bead": "kuluu-next-f6s0.32.7.4",
-   "evidence": "docs/ancestry-moogle-scene-clock-retrial-survey-131d-w220-20261206.json (survey-131d-w220, local synthetic server, Kuluu target/debug/kuluu after ce613b75, baseline minimal-ui); reference half docs/ancestry-moogle-survey-131d-w140-20261205.json (pin 4cb22de, game 30261102_0)",
+   "bead": "kuluu-next-f6s0.32.7.5",
+   "evidence": "docs/ancestry-moogle-preview-retrial-impl-anc-check-20261208.json (impl-anc-check, local synthetic server slot 1; reference pin 4cb22de baseline, game 30261102_0; Kuluu main c00cca2b6 with f6b62b875 and f626e845f)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference shows a daylight meadow scene (scene map 744 via 0x34) with the player alone while the menu runs. Kuluu no longer stalls: it holds the clock at 11:00 (zone lit bright) and shows the menu, but the view is still Port Bastok with the camera on a wall and no scene map is loaded. Map 744 identity is open."
+   "reason": "Backdrop and bright daylight now match (meadow, cloud sky, mesas). Kuluu loads the meadow scene but its camera stays at the zone chase position at ground level; the player is not in frame (kuluu-next-f6s0.32.7.5)."
   },
   {
    "family": "lobby",
    "scenario": "Ancestry Moogle face submenu closes the camera in on the head",
-   "status": "missing",
-   "bead": "kuluu-next-f6s0.32.7.3",
-   "evidence": "docs/ancestry-moogle-survey-131d-w140-20261205.json (survey-131d-w140, local synthetic server, reference pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu 482eb05b8696, baseline minimal-ui) face-hair-size",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.32.7.7",
+   "evidence": "docs/ancestry-moogle-preview-retrial-impl-anc-check-20261208.json (impl-anc-check, local synthetic server slot 1; reference pin 4cb22de baseline, game 30261102_0; Kuluu main c00cca2b6 with f6b62b875 and f626e845f)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference pulls the camera in on the head in the face and hair submenus and back out for size and the camera toggle. Kuluu stalls event 479 at opcode 0xB6 (offset 3174, unsupported) after the four entry lines and cancels it, so no preview camera appears."
+   "reason": "Reference closes in on the head for the face and hair submenus; Kuluu camera does not move."
   },
   {
    "family": "lobby",
