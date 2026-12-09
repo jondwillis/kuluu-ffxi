@@ -310,6 +310,7 @@ impl PluginGroup for WorldPresentationPlugins {
     fn build(self) -> bevy::app::PluginGroupBuilder {
         bevy::app::PluginGroupBuilder::start::<Self>()
             .add(camera::CameraPresentationPlugin)
+            .add(camera::ReferenceProjectionAspectPlugin)
             .add(near_camera_fade::NearCameraFadePlugin)
             .add_group(NameplatePlugins)
             .add(target_cursor::TargetCursorPlugin)

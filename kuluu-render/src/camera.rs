@@ -888,6 +888,69 @@ impl Plugin for CameraPresentationPlugin {
     }
 }
 
+/// The reference projection's horizontal aspect over the window aspect.
+///
+/// The reference camera divides its x scale by `(4/3) / window_aspect` and by a constant 0.791.
+/// Its effective aspect is therefore `window_aspect / ((4/3) * 0.791)`, about 0.948 of the window.
+/// Scene geometry is drawn about 5.5% wider than square pixels at every window size.
+/// At 1280x720 and focal 350 the reference matrix reads x 1.08145, y 1.82292.
+/// See docs/reference-camera-focal-research-20261201.md.
+pub const REFERENCE_ASPECT_FACTOR: f32 = 1.0 / (4.0 / 3.0 * 0.791);
+
+/// The aspect the operator camera projects with: the window aspect times
+/// [`REFERENCE_ASPECT_FACTOR`]. Screen-space sizing of world quads uses it to match the drawn scale.
+pub fn reference_projection_aspect(window_aspect: f32) -> f32 {
+    window_aspect * REFERENCE_ASPECT_FACTOR
+}
+
+/// Projects the operator camera with the reference horizontal aspect.
+///
+/// The [`Projection`] component keeps the window aspect, so its frustum stays a conservative
+/// superset of the drawn view. Only the camera's computed `clip_from_view` changes. Bevy rewrites
+/// that matrix whenever the projection or the target size changes, so this runs after it each
+/// frame. Disable this plugin to draw with square pixels.
+pub struct ReferenceProjectionAspectPlugin;
+
+impl Plugin for ReferenceProjectionAspectPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            PostUpdate,
+            reference_projection_aspect_system.after(bevy::camera::CameraUpdateSystems),
+        );
+    }
+}
+
+/// The reference clip matrix for a perspective projection that Bevy has already sized to its
+/// target.
+pub fn reference_clip_from_view(
+    perspective: &PerspectiveProjection,
+    sub_view: Option<&bevy::camera::SubCameraView>,
+) -> Mat4 {
+    use bevy::camera::CameraProjection;
+    let mut drawn = perspective.clone();
+    drawn.aspect_ratio = reference_projection_aspect(perspective.aspect_ratio);
+    match sub_view {
+        Some(sub_view) => drawn.get_clip_from_view_for_sub(sub_view),
+        None => drawn.get_clip_from_view(),
+    }
+}
+
+/// Writes the reference clip matrix only when it differs, so `Camera` change ticks stay quiet on
+/// frames where Bevy left the matrix alone.
+pub fn reference_projection_aspect_system(
+    mut cameras: Query<(&mut Camera, &Projection), With<OperatorCamera>>,
+) {
+    for (mut camera, projection) in &mut cameras {
+        let Projection::Perspective(perspective) = projection else {
+            continue;
+        };
+        let clip = reference_clip_from_view(perspective, camera.sub_camera_view.as_ref());
+        if camera.computed.clip_from_view != clip {
+            camera.computed.clip_from_view = clip;
+        }
+    }
+}
+
 /// Native camera collision owns the transform; this retains its shared
 /// scheduling anchor.
 #[cfg(not(target_arch = "wasm32"))]
@@ -1846,6 +1909,49 @@ mod tests {
         }
         assert!(settled, "the ease must settle within a few dozen frames");
         assert_eq!(focal, crate::graphics_settings::RETAIL_DEFAULT_FOCAL_LENGTH);
+    }
+
+    /// The reference camera at 1280x720 and focal 350 reads x 1.08145 and y 1.82292
+    /// (docs/reference-camera-focal-research-20261201.md). The drawn matrix must match it while
+    /// the projection component keeps the window aspect.
+    #[test]
+    fn operator_camera_draws_with_the_reference_aspect() {
+        let mut app = App::new();
+        app.add_systems(Update, reference_projection_aspect_system);
+        let window_aspect = 1280.0 / 720.0;
+        let cam = app
+            .world_mut()
+            .spawn((
+                OperatorCamera,
+                Camera::default(),
+                Projection::from(PerspectiveProjection {
+                    fov: ViewFov::deg_for_focal(350.0).to_radians(),
+                    aspect_ratio: window_aspect,
+                    ..default()
+                }),
+            ))
+            .id();
+        app.update();
+        let clip = app
+            .world()
+            .get::<Camera>(cam)
+            .unwrap()
+            .computed
+            .clip_from_view;
+        assert!(
+            (clip.x_axis.x - 1.08145).abs() < 1e-4,
+            "x scale {}",
+            clip.x_axis.x
+        );
+        assert!(
+            (clip.y_axis.y - 1.82292).abs() < 1e-4,
+            "y scale {}",
+            clip.y_axis.y
+        );
+        let Projection::Perspective(p) = app.world().get::<Projection>(cam).unwrap() else {
+            panic!("perspective projection expected")
+        };
+        assert_eq!(p.aspect_ratio, window_aspect);
     }
 
     #[test]
