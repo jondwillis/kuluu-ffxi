@@ -8025,11 +8025,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family sage (Glyphweaver_Sikool_Ja 17051802, jade_sepulcher, model 1625): idle, approach, melee, damage and death (synmob in Cirdas Caverns 270, mob 7 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "bead": "kuluu-next-w7r7.32",
-   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Same horned armoured figure with a blue-grey cloak in idle, chase and death. One Kuluu melee frame draws the whole figure solid white; the reference shows the figure and a magenta burst.",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-silhouette-baseline-retrial-paired-observations-20261208-survey-131d-w475.json | Kuluu half local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/debug/kuluu sha256 2a293e92 (main 9b7e21529) --menu-profile baseline, reference half reused from the stored p138/p145 observation (reference baseline game 30261102_0), survey-131d-w475 2026-12-08",
+   "reason_class": null,
+   "reason": "Same horned armoured figure in idle, melee and death. Baseline Kuluu draws no white frame in 14 dense hit frames (whitescan 0.0, contact sheet by eye); the earlier white frame was the enhanced-profile target pulse. The corpse is gone about 11 s after death.",
    "identity": "november"
   },
   {
@@ -9197,11 +9197,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family matamata variant (synmob model 2562, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
-   "bead": "kuluu-next-w7r7.32",
-   "evidence": "docs/monster-family-variants2-paired-observations-20261206-survey-67d9-p145.json | local slot 2 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p145 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "A large pale yellow tortoise body. Same body, chase, melee and collapse. Kuluu draws the whole mob as a flat white silhouette from the first melee hit for about 1 to 2 s, while the damage number shows; the reference draws the normal body with the hit burst (kuluu-next-w7r7.32).",
+   "status": "matched",
+   "bead": "kuluu-next-w7r7",
+   "evidence": "docs/monster-silhouette-baseline-retrial-paired-observations-20261208-survey-131d-w475.json | Kuluu half local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), Kuluu target/debug/kuluu sha256 2a293e92 (main 9b7e21529) --menu-profile baseline, reference half reused from the stored p138/p145 observation (reference baseline game 30261102_0), survey-131d-w475 2026-12-08",
+   "reason_class": null,
+   "reason": "Same pale yellow tortoise body, melee and collapse. Baseline Kuluu draws no white silhouette in 14 dense hit frames (whitescan 0.0, contact sheet by eye); the earlier silhouette was the enhanced-profile target pulse. The corpse is gone about 11 s after death.",
    "identity": "november"
   },
   {

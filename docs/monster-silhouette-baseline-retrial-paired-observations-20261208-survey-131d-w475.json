@@ -1,0 +1,37 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.32",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.18"
+ ],
+ "actor": "survey-131d-w475",
+ "recorded": "2026-12-08",
+ "label": "synthetic provider (local slot 1, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "kuluu": "target/debug/kuluu sha256 2a293e92 built before main 9b7e21529 (no render change since; later commits touch docs only), --menu-profile baseline --graphics-profile saved --keyboard Compact2, key-drive 59475",
+  "reference": "stored halves reused: docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json (pot 413, sage 1625) and docs/monster-family-variants2-paired-observations-20261206-survey-67d9-p145.json (matamata 2562): reference baseline game 30261102_0 draws the normal body with the magenta hit burst and removes the corpse",
+  "account": "local slot 1 account xssv3nat1114, character Surveythrn; one Kuluu client, no reference client launched"
+ },
+ "method": "Per model: synmob in Cirdas Caverns 270 (UPDATE mob_pools modelid, zone hop 230 to 270), mob unkillable and NO_MOVE at 1.7 yalms, player HP 30000, disengaged, /target Synmob, three idle frames, then /attack <t> with 14 pair_drive captures (about 2.7 per second) from the engage, then setUnkillable(false) and setHP(0) and 8 captures about 1.9 s apart. Whitescan counts pixels with all channels above 225 in the central crop; frames checked by eye on a contact sheet (build/survey-131d-w475/f/<tag>/sheet2.jpg, git-ignored).",
+ "finding": "On the baseline menu profile Kuluu shows no white silhouette at engage or melee on three models (whitescan 0.0 in all 25 frames each; contact sheets show the normal body with Miss and damage numbers). The earlier silhouette is the enhanced-profile TargetHighlightPlugin pulse that the 67d9 runs launched with (kuluu-next-w7r7.32 close reason). Corpses are removed by the end of the death window on sage 1625 and matamata 2562. The pot 413 run did not record the mob animation after setHP(0), and its body was still drawn upright in the death frames, so its death phase is not scored.",
+ "groups": {
+  "magic_pot 413": {
+   "status": "unverified",
+   "reason_class": null,
+   "observation": "No white frame in 14 hit frames; normal pot with lid and eye. Death phase not scored: the run did not read the mob animation after setHP(0) and the pot still stands in all 8 death frames. Model 415 not run.",
+   "bead": "kuluu-next-w7r7.32"
+  },
+  "sage 1625": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "Normal armoured figure in idle and melee, no white frame in 14 hit frames; body gone by about 11 s after death with the nameplate dim.",
+   "bead": "kuluu-next-w7r7.32"
+  },
+  "matamata 2562": {
+   "status": "matched",
+   "reason_class": null,
+   "observation": "Pale yellow tortoise drawn normally through melee with Miss and damage numbers; collapses and is gone by about 11 s after death. No white silhouette in 14 hit frames.",
+   "bead": "kuluu-next-w7r7.32"
+  }
+ }
+}
