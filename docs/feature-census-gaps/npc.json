@@ -1282,7 +1282,7 @@
    "owner_bead": "kuluu-next-f6s0.67",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial: flag-word leg scored 2026-12-08 (survey-131d-w480, local slot 3, reference pin build/reference-november, Kuluu main 59484a75d, kuluu-next-f6s0.67.16 landed): zone 102 !cs 205 actors[index=644] event_bit true, floor_snap_hold true and bit 0x200000 of +0x120 set in both clients; zone 87 !cs 164 actors[index=465] +0x12C carries 0x30000 in both (reference 0x20030000), floor_snap_hold and event_bit false in both. Kuluu words hold only the event bits, and Kuluu has no consumer of the floor-snap hold: residual gap 'npc: Event actor floor snap consumption and flag-word base bits' (needs-fix, kuluu-next-f6s0.67.29). Other branches (0x2F, 0x61, 0x7C, 0x84, 0x86, 0xA4, 0xA5, 0xC0, 0x7B, 0x81, 0x95, 0x96) still unpaired. Earlier: implement-cc5-p39 2026-12-07 (docs/event-vm-opcodes-readback-paired-implement-cc5-p39-20261207.json).",
+   "state": "partial: flag-word leg scored 2026-12-08 (survey-131d-w480, kuluu-next-f6s0.67.16): zone 102 !cs 205 idx 644 and zone 87 !cs 164 idx 465 paired for 0x33/0x92/0x94 (residual kuluu-next-f6s0.67.29). Flag setters 0xA5, 0xC0, 0x84 and 0x86/0x95/0x96 paired 2026-12-08 (survey-131d-w482, local slot 1, pin build/reference-november): zone 245 !cs 10050 idx 187 ref flags 0x40...81 and +0x12C 0x20300000-class nonzero, Kuluu flags 0; zone 165 !cs 32000 idx 281 ref nonzero, Kuluu 0; zone 233 !cs 0 idx 6 ref nonzero, Kuluu 0; zone 252 !cs 189 idx 58 ref nonzero, Kuluu 0. Kuluu has no handler: needs-fix kuluu-next-f6s0.67.30 (residual gap 'npc: Event actor flag opcode handlers 0x2F 0x61 0x84 0x86 0xA4 0xA5 0xC0'). Still unpaired: 0x2F and 0x61 effect (zone 273 ev 7, zone 26 ev 544 not run), 0x7C, 0xA4 (zone 87 ev 19), blink 0x81, speech-frame stop 0x7B and the 0x95/0x96 model swap (reference model not readable; Kuluu model readout has no change). Earlier: implement-cc5-p39 2026-12-07.",
    "basis": "Reference handlers set or clear actor render flag bits (2F 33 61 74 7C 84 86 92 94 A4 A5 C0), set the blink byte (81), stop the speech-frame animation (7B), and enter or leave event-model mode with a reload (95, 96). Kuluu only steps over these opcodes by width. Opcodes: 0x2F 0x33 0x61 0x74 0x7B 0x7C 0x81 0x84 0x86 0x92 0x94 0x95 0x96 0xA4 0xA5 0xC0.",
    "reachability": "Fixture event-vm-renderflag-ev164-z87; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 2. Waits for the flag readout kuluu-next-f6s0.67.7. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md. 2026-12-06 (survey-131d-w262): Opcode 0x74 (render set) has no reachable game-data witness: no decoded event entry uses it (survey-131d-w245 control-flow walk). Proposed, not applied: record it as excluded unreachable once docs/feature-census.md defines that case.",
    "scorecard_rows": [],
@@ -1385,6 +1385,26 @@
    "feature_id": "npc.event-actor-floor-snap-consumption-flag-word-base-bits",
    "needs": "kuluu-next-f6s0.67.29",
    "blocker_note": "Kuluu has no event-actor floor snap to hold (kuluu-next-f6s0.67.29)."
+  },
+  {
+   "family": "npc",
+   "owner_bead": "kuluu-next-f6s0.67",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Event actor flag opcode handlers 0x2F 0x61 0x84 0x86 0xA4 0xA5 0xC0",
+   "basis": "Residual of the event actor render flags gap, paired 2026-12-08 (survey-131d-w482).",
+   "existing_row": null,
+   "residual_of": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
+   "state": "open: needs-fix, paired 2026-12-08 (survey-131d-w482): reference actor flag words are nonzero during events 10050 (idx 187), 32000 (idx 281), 0 (idx 6) and 189 (idx 58); Kuluu reads 0 because it steps over these opcodes.",
+   "reachability": "Zone 245 !cs 10050, zone 165 !cs 32000, zone 233 !cs 0, zone 252 !cs 189 on a local slot.",
+   "triage": {
+    "fixture_group": "event-vm-opcodes",
+    "provider": "lsb"
+   },
+   "scorecard_rows": [],
+   "feature_id": "npc.event-actor-flag-opcode-handlers-0x2f-0x61-0x84-0x86-0xa4-0xa5-0xc0",
+   "needs": "kuluu-next-f6s0.67.30",
+   "blocker_note": "Kuluu does not run the flag opcodes (kuluu-next-f6s0.67.30)."
   }
  ]
 }
