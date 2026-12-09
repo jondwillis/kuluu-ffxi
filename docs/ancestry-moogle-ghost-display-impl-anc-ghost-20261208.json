@@ -1,0 +1,170 @@
+{
+  "actor": "impl-anc-ghost",
+  "date": "2026-12-08",
+  "beads": [
+    "kuluu-next-f6s0.32.7.6",
+    "kuluu-next-f6s0.32.7.7"
+  ],
+  "label": "synthetic provider (not LSB-produced behaviour)",
+  "identities": {
+    "reference": "build/reference-november, pin 4cb22de1, game 30261102_0, baseline profile, control port 54590, character Surveyfour (char 15)",
+    "kuluu": "branch worktree-agent-a10a9e780ec42c3b6; paired display rows on 50bc31171 plus the alpha curve, target/debug/kuluu; re-check build listed under recheck. --menu-profile baseline, saved graphics profile, KULUU_UNFOCUSED_CONTINUOUS=1, key drive 54591, 2560x1440 captures, character Surveyfoun (char 16)",
+    "server": "local ephemeral lock-server copy slot 2 (ports 57451, 57450, 57021, 57022), overlay ancestry-moogle-talk-479-480, selector synS 4, Port Bastok, Ancestry Moogle index 367 (actor 17744239). Previous Race ghost actor 17744241.",
+    "fixture": "No race change was confirmed. char_look rows for chars 15 and 16 read back race 1, face 0, size 1."
+  },
+  "coordinates": "FFXI event coordinates around the 0xBA placement (origin, heading 0); y is height, negative up. Kuluu Bevy = (x, -y, -z).",
+  "display_rows_7_6": {
+    "preview": "Galka preview, size Large. Reference eye (3.3172, -1.3253, -0.0053) equals Kuluu (3.317, 1.325, 0.005) in every row; no display row moves the camera, the side row included.",
+    "rows": {
+      "0_display_edits": "matched: current appearance only on both sides.",
+      "1_display_translucently": "matched within tolerance: the edited preview draws translucent on both sides.",
+      "2_dont_display_old": "matched: no ghost on both sides.",
+      "3_display_old": "matched after the change: Previous Race drawn over the ghost on both sides, same place.",
+      "4_display_old_translucently": "matched after the change: ghost, translucency and the Previous Race label agree.",
+      "5_overlap": "differs (needs-fix, cause not established): the reference draws the translucent Tarutaru ghost in front of the Galka legs and loincloth; Kuluu draws it partly behind. The label is matched: both draw it behind the Galka body.",
+      "6_side_by_side": "label matched after the change; ghost placement within tolerance. The reference ghost is about 5% larger, consistent with standing about 0.2 m nearer the camera (part of the row 5 needs-fix)."
+    },
+    "translucency_fits": {
+      "method": "per-pixel fit of the translucent frame against the opaque frame and the background, display space; noisy because the background is estimated.",
+      "reference_display": {
+        "player": 0.449,
+        "ghost": 0.422,
+        "mean": 0.43
+      },
+      "reference_linear": 0.57,
+      "kuluu_before": "blend alpha 0.375 in linear light, visibly fainter than the reference",
+      "change": "0x6C value 48 of 128 (opacity 0.375) now blends as 0.375^0.57 = 0.572 in linear light.",
+      "kuluu_after_display": {
+        "player": 0.387,
+        "ghost": 0.47
+      },
+      "verdict": "within tolerance; the fits differ by less than their background noise."
+    },
+    "name_rule": "Static research on the pinned binary (Bead note impl-anc-ghost-r): the camera lock plays no part. During a loaded event an actor whose block lists the event shows its name unless its 0x92 name-hide flag or its 0x4E hide flag is set; the server hidden and name-hide flags do not apply. Other actors follow the server flags. Event 479 has no 0x92, so Previous Race shows once 0x4E 00 shows the ghost. csid 758 withholds the friar's name with its own 92 01.",
+    "kuluu_change": "The camera-lock blanket rule is gone. While an event runs, an actor with an event show or hide cue follows that cue, and an actor with the 0x92 bit has no name. Kuluu has no participant list; the cues mark the actors the event decides.",
+    "text_window": "Separate difference, not in scope: the reference clears the explanation text when the display list opens; Kuluu keeps the stale text."
+  },
+  "head_close_up_7_7": {
+    "mechanism": "Event 479 draws its framings with 0x45 camera routes on the local player from DAT 71168 (ROM/352/59.DAT). L25 holds the camera mode (0 body, 1 head, -1 free). Subroutine 0x0D72 picks a body route per race or a head route s<race><size>. Each route has one point, delay 30 and duration 30 ticks (shf0 delay 60), Decelerate curve, focal 350, attach mode 1, locator 0. Face and hair picks do not rerun 0x0D72; a race pick reruns it in the current mode.",
+    "ease": "The close-up starts 0.27 to 0.31 s after Enter and eases over 15 frames on a quarter sine.",
+    "close_up_eye_target_size_large": {
+      "hume_male": [
+        [
+          0.8392,
+          -1.604,
+          -0.068
+        ],
+        [
+          -0.0312,
+          -1.6027,
+          -0.0707
+        ]
+      ],
+      "hume_female": [
+        [
+          0.6351,
+          -1.5488,
+          -0.0451
+        ],
+        [
+          0.0001,
+          -1.5478,
+          -0.0471
+        ]
+      ],
+      "elvaan_male": [
+        [
+          0.839,
+          -1.9415,
+          -0.0209
+        ],
+        [
+          -0.1882,
+          -1.94,
+          -0.0241
+        ]
+      ],
+      "elvaan_female": [
+        [
+          0.6978,
+          -1.8156,
+          -0.0213
+        ],
+        [
+          -0.0391,
+          -1.8145,
+          -0.0237
+        ]
+      ],
+      "tarutaru_male_and_female": [
+        [
+          0.7526,
+          -0.6549,
+          0.0024
+        ],
+        [
+          -0.0314,
+          -0.6537,
+          -0.0001
+        ]
+      ],
+      "mithra": [
+        [
+          0.6348,
+          -1.4311,
+          0.0177
+        ],
+        [
+          0.0,
+          -1.4302,
+          0.0157
+        ]
+      ],
+      "galka": [
+        [
+          0.8387,
+          -2.0432,
+          -0.0131
+        ],
+        [
+          0.0,
+          -2.0419,
+          -0.0157
+        ]
+      ]
+    },
+    "hume_male_small": "eye y -1.4550, target y -1.4537.",
+    "persistence": "The close-up stays through Back and through View current appearance. The race and size submenus ease back to the body framing. The player's own name is not drawn in the close-up.",
+    "kuluu_cause": "Kuluu ran the routes but attached the player at its zone position, not the 0xBA placement, and the scene map camera re-imposed the body framing when a route ended.",
+    "kuluu_change": "A route attaches the player at its event placement. The first route of a scene owns the camera until the scene ends.",
+    "close_up_eye_target_size_small": {
+      "galka": [
+        [
+          0.8387,
+          -1.8628,
+          -0.0131
+        ],
+        [
+          0.0,
+          -1.8616,
+          -0.0157
+        ]
+      ]
+    }
+  },
+  "recheck": {
+    "kuluu_build": "target/debug/kuluu sha256 f3583f0f..., branch worktree-agent-a10a9e780ec42c3b6 on 85349e49d plus the has_camera_route refactor (behaviour unchanged)",
+    "face_close_up": "matched. The reference preview had size Small selected (the text window's Size: L is the size before change), so its eye was the Galka S route (0.8387, -1.8628, -0.0131). Kuluu at Large showed the L route (0.839, -2.043, -0.013). With Small selected on both, both show eye (0.8387, -1.8628, -0.0131).",
+    "hair_submenu": "matched: the head close-up holds with the hair list open on both sides.",
+    "persistence": "matched: the close-up holds through Back and through View current appearance on both sides.",
+    "size_resets": "matched: opening the size list eases both sides back to the body eye (3.3172, -1.3253, -0.0053).",
+    "display_rows": "rows 0 to 4 and 6 matched; row 5 ghost depth differs (needs-fix). Previous Race shows in rows 3 to 6 on both sides.",
+    "remaining": [
+      "row 5 overlap ghost depth and the side-row ghost size (needs-fix, cause not established)",
+      "name rule approximation: a participant with no 0x4E cue that is server name-hidden shows no name; a 0x92 bit from an earlier event persists until zone change (needs-fix, low)",
+      "the reference clears the explanation text when the display list opens; Kuluu keeps it (needs-fix, separate)",
+      "the preview state differed between sides at start (reference hair and size marked Changing); a fixture difference, not a Kuluu defect"
+    ],
+    "exit": "Exit row, Yes at 'Are you finished making changes?' (the restore prompt) on both sides; no confirm row opened. char_look for chars 15 and 16 read back race 1, face 0, size 1."
+  }
+}

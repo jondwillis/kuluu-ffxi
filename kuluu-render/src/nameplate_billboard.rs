@@ -386,9 +386,36 @@ pub struct RasterInputs<'w> {
     /// record's name while set.
     pub name_overrides: Res<'w, crate::cutscene::EventNameOverrides>,
     pub overhead_names: Option<Res<'w, OverheadNames>>,
-    /// A camera-locked event withholds every name but players'
+    /// A running event decides its own actors' names
     /// ([`crate::cutscene::CutsceneNameplatePlugin`]).
     pub event_nameplates: Option<Res<'w, crate::cutscene::EventNameplates>>,
+}
+
+/// Whether another actor's overhead name is withheld.
+///
+/// Some models never carry a name. Outside an event, the server hidden and
+/// name-hide flags withhold it. While an event runs, an actor the event marked
+/// with 0x92 has no name, and an actor the event showed or hid (0x4E) follows
+/// that cue whatever its server flags say
+/// (docs/ancestry-moogle-ghost-display-impl-anc-ghost-20261208.json). The
+/// reference decides this for each actor block that lists the event. Kuluu has
+/// no participant list, so the event's own cues mark the actors it decides.
+fn other_name_withheld(
+    record: &crate::entity_table::EntityRecord,
+    event_loaded: bool,
+    event_name_hidden: bool,
+) -> bool {
+    if crate::nameplate::model_suppresses_name(record.entity.look.as_ref()) {
+        return true;
+    }
+    let server_rule = || record.is_invisible() || record.entity.overhead_name_hidden();
+    if !event_loaded {
+        return server_rule();
+    }
+    if event_name_hidden {
+        return true;
+    }
+    record.event_shown().map_or_else(server_rule, |shown| !shown)
 }
 
 /// The `/names` switch: whether any overhead name is drawn. The reference
@@ -460,8 +487,8 @@ impl Plugin for NameplateBillboardPlugin {
 /// players on those bytes, and a stray byte must not delete our own plate
 /// (same exemption as the model); InvisFlag is not exempt — the server sets
 /// it for self too (m_isGMHidden), and retail hides the local player's name
-/// with it. While [`crate::cutscene::EventNameplates`] asks for it, every
-/// plate but a player's is hidden the same way.
+/// with it. While [`crate::cutscene::EventNameplates`] reports a loaded event,
+/// [`other_name_withheld`] lets the event decide the names of its actors.
 ///
 /// View-depth gate: behind the camera forward plane (or inside
 /// MIN_VIEW_DEPTH_YALMS) the plate is hidden and its transform/pulse are
@@ -612,10 +639,21 @@ pub fn update_nameplate_billboards_system(
         .overhead_names
         .as_deref()
         .is_none_or(|names| names.shown);
-    let event_hides_non_players = raster
+    let event_loaded = raster
         .event_nameplates
         .as_deref()
-        .is_some_and(|plates| plates.hide_non_players);
+        .is_some_and(|plates| plates.event_loaded);
+    let event_name_hidden: std::collections::HashSet<u32> = if event_loaded {
+        state
+            .snapshot
+            .event_actor_flags
+            .iter()
+            .filter(|flags| flags.extra_a)
+            .map(|flags| flags.id)
+            .collect()
+    } else {
+        std::collections::HashSet::new()
+    };
     // The Mog House Layout view hides the player and the player's plate.
     let layout_view = state
         .snapshot
@@ -639,10 +677,11 @@ pub fn update_nameplate_billboards_system(
         if table.get(np.entity_id).is_some_and(|r| {
             r.invis_flag()
                 || (!is_self
-                    && (r.is_invisible()
-                        || r.entity.overhead_name_hidden()
-                        || crate::nameplate::model_suppresses_name(r.entity.look.as_ref())))
-                || (event_hides_non_players && r.entity.kind != kuluu_snapshot::EntityKind::Pc)
+                    && other_name_withheld(
+                        r,
+                        event_loaded,
+                        event_name_hidden.contains(&np.entity_id),
+                    ))
         }) {
             hidden_status += 1;
             *vis = Visibility::Hidden;
@@ -2372,31 +2411,56 @@ mod tests {
         }
     }
 
+    /// A running event decides the names of the actors it shows, hides or
+    /// marks with 0x92; a bystander keeps the server rule, camera lock or not.
     #[test]
-    fn a_camera_locked_event_hides_npc_and_mob_plates_but_not_player_plates() {
+    fn a_running_event_decides_the_names_of_its_own_actors() {
         let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -10.0), Some(100));
         let mut record = keyed_entity(0, Some(100));
-        for (kind, hide, expected) in [
-            (EntityKind::Mob, true, Visibility::Hidden),
-            (EntityKind::Npc, true, Visibility::Hidden),
-            (EntityKind::Pc, true, Visibility::Visible),
-            (EntityKind::Npc, false, Visibility::Visible),
-        ] {
-            record.kind = kind;
-            app.world_mut()
-                .resource_mut::<crate::entity_table::EntityTable>()
-                .upsert(&record);
-            app.insert_resource(crate::cutscene::EventNameplates {
-                hide_non_players: hide,
-            });
-            advance_one_frame(&mut app);
-            advance_one_frame(&mut app);
-            assert_eq!(
-                app.world().get::<Visibility>(plate),
-                Some(&expected),
-                "{kind:?} with names withheld: {hide}"
-            );
-        }
+        record.kind = EntityKind::Npc;
+        record.look = Some(kuluu_snapshot::EntityLook::Standard { modelid: 2321 });
+        record.name_vis = Some(0x20);
+        app.world_mut()
+            .resource_mut::<crate::entity_table::EntityTable>()
+            .upsert(&record);
+        let check = |app: &mut App, expected: Visibility, why: &str| {
+            advance_one_frame(app);
+            advance_one_frame(app);
+            assert_eq!(app.world().get::<Visibility>(plate), Some(&expected), "{why}");
+        };
+        check(&mut app, Visibility::Hidden, "no event: the server name-hide flag");
+        app.insert_resource(crate::cutscene::EventNameplates { event_loaded: true });
+        check(&mut app, Visibility::Hidden, "a bystander keeps the server rule");
+        app.world_mut()
+            .resource_mut::<crate::entity_table::EntityTable>()
+            .set_cutscene_shown(1, true);
+        check(&mut app, Visibility::Visible, "an actor the event shows is named");
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .event_actor_flags = vec![kuluu_snapshot::EventActorFlags {
+            id: 1,
+            extra_a: true,
+            ..Default::default()
+        }];
+        check(&mut app, Visibility::Hidden, "0x92 withholds the name");
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .event_actor_flags
+            .clear();
+        app.world_mut()
+            .resource_mut::<crate::entity_table::EntityTable>()
+            .set_cutscene_shown(1, false);
+        check(&mut app, Visibility::Hidden, "an actor the event hides has no name");
+        record.name_vis = Some(0);
+        app.world_mut()
+            .resource_mut::<crate::entity_table::EntityTable>()
+            .upsert(&record);
+        app.world_mut()
+            .resource_mut::<crate::entity_table::EntityTable>()
+            .clear_cutscene_shown();
+        check(&mut app, Visibility::Visible, "a bystander NPC keeps its name");
     }
 
     #[test]

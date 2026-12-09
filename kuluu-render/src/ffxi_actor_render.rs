@@ -6105,6 +6105,24 @@ pub fn poll_load_actor_tasks(
 #[derive(Component, Debug, Clone, Copy, PartialEq)]
 pub struct CutsceneOpacity(pub f32);
 
+/// Exponent that turns an event opacity into the alpha Kuluu blends with.
+///
+/// The reference blends display-encoded colours and Kuluu blends linear light, so the same
+/// alpha looks much fainter in Kuluu. Paired frames of the Ancestry Moogle "Display
+/// translucently" row (0x6C value 48, opacity 0.375) fit alpha 0.43 in display values and
+/// 0.57 in linear light on the reference, against 0.37 linear in Kuluu
+/// (docs/ancestry-moogle-ghost-display-impl-anc-ghost-20261208.json). `0.375^0.57` is 0.57,
+/// and the curve keeps 0 and 1 fixed. Only that one value is measured; intermediate fade
+/// frames follow the same curve.
+const EVENT_OPACITY_BLEND_EXPONENT: f32 = 0.57;
+
+impl CutsceneOpacity {
+    /// The linear-light blend alpha that draws this event opacity at the reference strength.
+    pub fn blend_alpha(self) -> f32 {
+        self.0.clamp(0.0, 1.0).powf(EVENT_OPACITY_BLEND_EXPONENT)
+    }
+}
+
 /// A 0x6C TRANSPAR fade running on a wire entity: drives its
 /// [`CutsceneOpacity`] to `end` over `total_secs`. The fade starts from the
 /// entity's current event opacity, or opaque when it has none. Removed on completion.
@@ -6196,7 +6214,7 @@ pub fn apply_self_body_fade(
         let camera = if is_self || rides_self { fade.opacity } else { 1.0 };
         let opacity = camera
             * near.map_or(1.0, |near| near.0)
-            * event.map_or(1.0, |event| event.0.clamp(0.0, 1.0));
+            * event.map_or(1.0, |event| event.blend_alpha());
         // Opaque parts already match their spawn state, so only the frame that ends a fade writes.
         let last = applied.get(&root.0).copied().unwrap_or(1.0);
         if opacity >= 1.0 && last >= 1.0 {
@@ -6433,10 +6451,9 @@ mod self_body_fade_tests {
         assert_eq!(registry.instance_opacity(self_slot), 0.25);
         assert_eq!(registry.instance_opacity(npc_slot), 0.25);
         assert_eq!(registry.instance_opacity(far_slot), 1.0);
-        assert_eq!(
-            registry.instance_opacity(event_slot),
-            0.375,
-            "a 0x6C event opacity draws through the same blended path"
+        assert!(
+            (registry.instance_opacity(event_slot) - 0.375f32.powf(0.57)).abs() < 1e-6,
+            "a 0x6C event opacity draws through the same blended path at its linear-light alpha"
         );
     }
 }

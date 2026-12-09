@@ -82,6 +82,12 @@ impl EntityRecord {
             .unwrap_or(!self.event_scene && self.revealed && !self.is_disappeared_npc())
     }
 
+    /// The last show (`true`) or hide (`false`) cue of the running event for
+    /// this actor, or `None` when the event has not shown or hidden it.
+    pub fn event_shown(&self) -> Option<bool> {
+        self.cutscene_shown
+    }
+
     /// Mobs are left out: their `DISAPPEAR` follows a death, whose fade has its
     /// own owner.
     fn is_disappeared_npc(&self) -> bool {

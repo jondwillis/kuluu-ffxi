@@ -292,6 +292,13 @@ pub struct ActiveScheduler {
 }
 
 impl ActiveScheduler {
+    /// Whether any stage is a camera route, which the camera tasks run instead.
+    fn has_camera_route(&self) -> bool {
+        self.stages
+            .iter()
+            .any(|t| t.stage.kind == StageKind::CameraRoute)
+    }
+
     /// Identity belongs to the running routine, not to the data it was built from. An entry enqueued here
     /// may already carry an id handed out elsewhere - a clone, or a scheduler built before its turn - and
     /// two entries sharing one id also share `(instance, slot)`, so their look-lock tasks merge into one
@@ -2406,7 +2413,7 @@ fn start_cutscene_camera_tasks(
     mode: &crate::camera::CameraMode,
     tasks: &mut ResMut<CutsceneCameraTasks>,
     actor_entity: Entity,
-    self_pos: &kuluu_snapshot::Position,
+    self_attach: Transform,
     q_attach: &Query<
         (&Transform, Option<&BakedActor>),
         (
@@ -2505,18 +2512,11 @@ fn start_cutscene_camera_tasks(
                         children.iter().find_map(|child| q_render.get(child).ok())
                     });
                     let locator = cam.attach_locator_index();
-                    // For the local player the event script's position/heading (the
-                    // snapshot's self_pos, updated in the same ingest before this cue is
-                    // processed) is authoritative at this instant; the rendered Transform
-                    // lags it (the walker walks to it, the heading slerps at
-                    // SELF_VISUAL_YAW_RATE), and a zero-interp attach freezes the matrix at
-                    // start, so build it from the snapshot instead of the stale Transform.
+                    // The local player's rendered Transform lags its pose, and a
+                    // zero-interp attach freezes the matrix at start, so the player
+                    // attaches at `self_attach` instead (see self_attach_transform).
                     let attach_xform = if q_self.get(actor).is_ok() {
-                        Transform {
-                            translation: crate::scene::ffxi_to_bevy(self_pos.pos),
-                            rotation: crate::scene::heading_to_quat(self_pos.heading),
-                            ..Default::default()
-                        }
+                        self_attach
                     } else {
                         *xform
                     };
@@ -2576,6 +2576,34 @@ fn start_cutscene_camera_tasks(
     }
 }
 
+/// The local player's frame for a camera route that attaches to it.
+///
+/// An event placement (0xBA) is where the player is drawn, so it wins. The
+/// Ancestry Moogle scene map places the player at the scene origin, far from
+/// the server pose, and its routes frame that spot
+/// (docs/ancestry-moogle-ghost-display-impl-anc-ghost-20261208.json).
+/// Otherwise the snapshot pose is the event's position and heading at this
+/// instant. The rendered Transform still lags it: the walker walks to it and
+/// the heading slerps at SELF_VISUAL_YAW_RATE.
+#[cfg(not(target_arch = "wasm32"))]
+fn self_attach_transform(
+    placement: Option<&crate::cutscene_self_placement::CutsceneSelfPlacement>,
+    self_pos: &kuluu_snapshot::Position,
+) -> Transform {
+    match placement.and_then(|p| p.held()) {
+        Some((translation, rotation)) => Transform {
+            translation,
+            rotation,
+            ..Default::default()
+        },
+        None => Transform {
+            translation: crate::scene::ffxi_to_bevy(self_pos.pos),
+            rotation: crate::scene::heading_to_quat(self_pos.heading),
+            ..Default::default()
+        },
+    }
+}
+
 // Applies dispatches whose action-DAT parse has landed. A cache miss therefore delays the
 // completion effect by the load's frames-in-flight instead of stalling the frame it arrived on;
 // the routine's internal timeline (motion + particles + SE) shifts as one unit.
@@ -2599,7 +2627,10 @@ pub fn poll_action_dat_tasks(
             Without<crate::camera::OperatorCamera>,
         ),
     >,
-    mode: Res<crate::camera::CameraMode>,
+    (mode, placement): (
+        Res<crate::camera::CameraMode>,
+        Option<Res<crate::cutscene_self_placement::CutsceneSelfPlacement>>,
+    ),
     state: Res<crate::snapshot::SceneState>,
     trace: Option<Res<VfxTrace>>,
     mut q_scheds: Query<&mut ActiveSchedulers>,
@@ -2609,6 +2640,7 @@ pub fn poll_action_dat_tasks(
 ) {
     use bevy::tasks::futures_lite::future;
     let tracing = trace.is_some_and(|t| t.0);
+    let self_attach = self_attach_transform(placement.as_deref(), &state.snapshot.self_pos);
     if cache.tasks.is_empty() && cache.pending.is_empty() {
         return;
     }
@@ -2722,11 +2754,7 @@ pub fn poll_action_dat_tasks(
                     }
                     continue;
                 };
-                if active
-                    .stages
-                    .iter()
-                    .any(|t| t.stage.kind == StageKind::CameraRoute)
-                {
+                if active.has_camera_route() {
                     start_cutscene_camera_tasks(
                         &parsed,
                         &active,
@@ -2736,7 +2764,7 @@ pub fn poll_action_dat_tasks(
                         &mode,
                         &mut tasks,
                         actor_entity,
-                        &state.snapshot.self_pos,
+                        self_attach,
                         &q_attach,
                         &q_children,
                         &q_actors,
@@ -2840,11 +2868,7 @@ pub fn poll_action_dat_tasks(
                 } else {
                     (*parsed.assets).clone()
                 };
-                if active
-                    .stages
-                    .iter()
-                    .any(|t| t.stage.kind == StageKind::CameraRoute)
-                {
+                if active.has_camera_route() {
                     start_cutscene_camera_tasks(
                         &parsed,
                         &active,
@@ -2854,7 +2878,7 @@ pub fn poll_action_dat_tasks(
                         &mode,
                         &mut tasks,
                         actor_entity,
-                        &state.snapshot.self_pos,
+                        self_attach,
                         &q_attach,
                         &q_children,
                         &q_actors,
@@ -12461,6 +12485,93 @@ mod tests {
                 focal(&mut app)
             );
         }
+    }
+
+    /// The Ancestry Moogle face row runs routine shm3 of DAT 71168 on the
+    /// player. Its route attaches to the player, and the event has placed the
+    /// player at the scene origin, far from the server pose. The camera must
+    /// close in on the placed player at the reference Hume male Large head
+    /// framing. Self-skips without a real install (ROM/352/59.DAT).
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn an_attached_route_frames_the_player_where_the_event_placed_it() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        const ANCESTRY_ROUTES_DAT: u32 = 71168;
+        if root.resolve(ANCESTRY_ROUTES_DAT).is_err() {
+            return;
+        }
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let mut app = camera_route_app(Arc::new(root), 1, Vec3::new(52.0, 8.5, 223.5));
+        app.init_resource::<crate::cutscene_self_placement::CutsceneSelfPlacement>()
+            .add_systems(
+                Update,
+                crate::cutscene_self_placement::hold_cutscene_self_placement
+                    .before(dispatch_cutscene_motion),
+            );
+        let step = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(1.0 / ROUTINE_FPS));
+            app.update();
+        };
+        let push = |app: &mut App, cue| {
+            app.world_mut()
+                .resource_mut::<crate::snapshot::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::Cutscene { cue });
+        };
+        app.world_mut()
+            .resource_mut::<crate::snapshot::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 479 });
+        push(
+            &mut app,
+            kuluu_snapshot::CutsceneCue::CameraLock { lock: true },
+        );
+        push(
+            &mut app,
+            kuluu_snapshot::CutsceneCue::ActorPlace {
+                actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                x: 0,
+                y: 0,
+                z: 0,
+                heading: 0,
+            },
+        );
+        step(&mut app);
+        push(
+            &mut app,
+            kuluu_snapshot::CutsceneCue::Scheduler {
+                dat_id: ANCESTRY_ROUTES_DAT,
+                actor: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                partner: kuluu_snapshot::CutsceneActor::LocalPlayer,
+                tag: *b"shm3",
+                duration: 0,
+            },
+        );
+        for _ in 0..120 {
+            step(&mut app);
+            if app.world().resource::<CutsceneCameraTasks>().is_active() {
+                break;
+            }
+        }
+        assert!(app.world().resource::<CutsceneCameraTasks>().is_active());
+        // The route waits 30 frames and then eases over 30; sample after both.
+        for _ in 0..90 {
+            step(&mut app);
+        }
+        let eye = app
+            .world_mut()
+            .query_filtered::<&Transform, With<crate::camera::OperatorCamera>>()
+            .single(app.world())
+            .expect("one operator camera")
+            .translation;
+        // Reference motion log eye (0.8392, -1.6040, -0.0680), Y down, in Bevy axes.
+        let want = Vec3::new(0.8392, 1.6040, 0.0680);
+        assert!(
+            (eye - want).length() < 0.01,
+            "the head route put the camera at {eye:?}, not at {want:?}"
+        );
     }
 
     /// The airborne byte is the second gate in front of retail's facing integrator (`FFXiMain.dll
