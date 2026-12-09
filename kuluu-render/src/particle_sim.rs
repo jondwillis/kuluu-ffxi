@@ -751,9 +751,6 @@ struct LiveGenerator {
     // The mesh entity is a child of the actor root, so vertex positions are
     // built in the actor's FFXI-local frame instead of world space.
     actor_local: bool,
-    // Accumulated UV-translate (def.uv_scroll integrated over life) added to every
-    // template UV so a scrolling water sheet/cascade slides its texture.
-    tex_translate: Vec2,
     // Per-axis sign applied to init_velocity/accel. Actor-local generators integrate
     // in the DAT frame (ONE); world-space generators build positions directly in Bevy
     // space, so velocity gets the same mzb->bevy basis (x,-y,-z) as the origin.
@@ -1054,7 +1051,6 @@ impl LiveGenerator {
             auto_run: false,
             orientation: None,
             actor_local: false,
-            tex_translate: Vec2::ZERO,
             // World-space origin, so DAT velocities integrate through the mzb->bevy basis:
             // retail steps elements in FFXI space (CYyGenerator.cpp ElemIdle case 0x02) and
             // the attach matrix carries them to world at draw time.
@@ -1216,6 +1212,8 @@ struct Particle {
     child_gens: Vec<usize>,
     // Child-factory indices awaiting entity spawn, drained by the tick system after emit.
     pending_child_factories: Vec<usize>,
+    // The sec3 0x27/0x28 UV-translate: payload x this element's age in frames, from 0 at spawn.
+    uv: Vec2,
     // The drawn sub-particles of a batched sheet element (`is_batched_sheet`); empty otherwise.
     cloud: Vec<SubParticle>,
 }
@@ -3792,10 +3790,6 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
         }
     }
 
-    // research/xim ParticleUpdaters TextureCoordinateUpdater: scroll velocity is
-    // per-generator (frames of life advance the shared UV offset), not per-particle.
-    g.tex_translate += Vec2::from_array(g.def.uv_scroll) * frames;
-
     let accel = g
         .def
         .accel
@@ -3808,8 +3802,13 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
     // the block never moves the particle (research/xim ParticleUpdaters.kt PositionUpdater is
     // the only integrator of the position transform's velocity).
     let position_updater = g.def.position_updater;
+    let uv_scroll = Vec2::from_array(g.def.uv_scroll);
     for p in g.particles.iter_mut().take(pre_emit_len) {
         p.age_frames += frames;
+        // Reference observation (docs/effects-particle-uvscroll-survey-131d-w472-20261208.json):
+        // the 0x27/0x28 offset is payload x the element's own frames since spawn, so each
+        // element's offset starts at zero when it spawns rather than at generator start.
+        p.uv += uv_scroll * frames;
         // A batched element's sec3 0x03 acceleration drives its sub-particles
         // (`SubParticle::at`), not the element.
         if let (Some(a), true) = (accel, p.cloud.is_empty()) {
@@ -4442,6 +4441,7 @@ fn emit(g: &mut LiveGenerator, life_frames: f32) {
         child_gens: Vec::new(),
         pending_child_factories,
         cloud,
+        uv: Vec2::ZERO,
     });
 }
 
@@ -4953,7 +4953,6 @@ enum MeshKey {
         // it puts the camera translation in the key; every other generator would rebuild on
         // every step the camera takes.
         cam_pos: Option<[i32; 3]>,
-        uv_scroll: [i32; 2],
         // Only a lit element's colours move with the area light.
         light: Option<[i32; 15]>,
         particles: Vec<ParticleKey>,
@@ -4982,6 +4981,8 @@ struct ParticleKey {
     rotation: [i32; 3],
     // A batched element's age: its sub-particles move with it while the element stays put.
     cloud_age: Option<i32>,
+    // The element's own UV-translate: it scrolls per element, so it keys per element.
+    uv: [i32; 2],
     weights: Option<[i32; ffxi_dat::particle_gen::WEIGHTED_MESH_WEIGHTS]>,
 }
 
@@ -5027,7 +5028,6 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
     MeshKey::Live {
         rot: cam.rot.to_array().map(spatial),
         cam_pos: is_axial_camera_billboard(g).then(|| cam.pos.to_array().map(spatial)),
-        uv_scroll: [spatial(g.tex_translate.x), spatial(g.tex_translate.y)],
         light: g.def.lit.then(|| clock.element_light.key()),
         particles: g
             .particles
@@ -5049,6 +5049,7 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
                     factor_alpha: color(draw.factor_alpha * m),
                     rotation: p.rotation.to_array().map(spatial),
                     cloud_age: (!p.cloud.is_empty()).then(|| spatial(p.age_frames)),
+                    uv: p.uv.to_array().map(spatial),
                 }
             })
             .collect(),
@@ -5348,7 +5349,7 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
                 } * g.model_fit;
                 let oriented = orient(local);
                 positions.push((centre + oriented).to_array());
-                uvs.push([uv[0] + g.tex_translate.x, uv[1] + g.tex_translate.y]);
+                uvs.push([uv[0] + p.uv.x, uv[1] + p.uv.y]);
                 let color = match normal.filter(|_| g.def.lit) {
                     Some(n) => {
                         let world_n = g.entity_world.affine().transform_vector3(orient(n));
@@ -6005,7 +6006,6 @@ mod tests {
             orientation: None,
             solid_mesh: false,
             actor_local: false,
-            tex_translate: Vec2::ZERO,
             vel_basis: Vec3::ONE,
             origin_routine: None,
             auto_owner: None,
@@ -7691,6 +7691,7 @@ mod tests {
                 child_gens: Vec::new(),
                 pending_child_factories: Vec::new(),
                 cloud: Vec::new(),
+                uv: Vec2::ZERO,
             });
             g
         }
@@ -8663,6 +8664,7 @@ mod tests {
             child_gens: Vec::new(),
             pending_child_factories: Vec::new(),
             cloud: Vec::new(),
+            uv: Vec2::ZERO,
         });
         for _ in 0..90 {
             advance(&mut g, 1.0);
@@ -8706,15 +8708,15 @@ mod tests {
                 child_gens: Vec::new(),
                 pending_child_factories: Vec::new(),
                 cloud: Vec::new(),
+                uv: Vec2::ZERO,
             });
             g
         }
 
         #[test]
         fn idle_generator_never_rebuilds_whatever_the_camera_does() {
-            let mut g = live(def(100.0, 1.0, 1), 100.0);
+            let g = live(def(100.0, 1.0, 1), 100.0);
             assert!(g.particles.is_empty());
-            g.tex_translate = Vec2::new(3.7, -1.2);
             for rot in [
                 Quat::IDENTITY,
                 Quat::from_rotation_y(1.3),
@@ -8784,7 +8786,7 @@ mod tests {
         fn uv_scroll_change_rebuilds() {
             let mut g = one_particle_gen();
             let built = mesh_key(&g, view(Quat::IDENTITY), &CelestialClock::default());
-            g.tex_translate.x += MESH_KEY_SPATIAL_QUANTUM * 2.0;
+            g.particles[0].uv.x += MESH_KEY_SPATIAL_QUANTUM * 2.0;
             assert!(needs_rebuild(
                 &built,
                 &mesh_key(&g, view(Quat::IDENTITY), &CelestialClock::default())
@@ -9706,6 +9708,7 @@ mod tests {
             child_gens: Vec::new(),
             pending_child_factories: Vec::new(),
             cloud: Vec::new(),
+            uv: Vec2::ZERO,
         });
         g
     }
@@ -11038,6 +11041,7 @@ mod tests {
             child_gens: Vec::new(),
             pending_child_factories: Vec::new(),
             cloud: Vec::new(),
+            uv: Vec2::ZERO,
         };
         cont.particles = vec![particle(3.0)];
         spray.particles = vec![particle(3.0)];

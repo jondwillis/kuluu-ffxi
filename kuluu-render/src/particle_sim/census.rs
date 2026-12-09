@@ -87,6 +87,8 @@ pub struct CensusElement {
     /// The bounding-radius term added to the camera distance: the linked resource's half
     /// extent after this element's scale. Zero for a generator with no linked mesh.
     pub fade_radius: f32,
+    /// The sec3 0x27/0x28 UV-translate this element adds to its template UVs.
+    pub uv: Vec2,
 }
 
 /// The fade fields of one element, from the same computation the mesh rebuild uses.
@@ -200,6 +202,7 @@ impl ParticleSimulator {
                         drawn: distance_alpha.map(|m| m != 0.0),
                         fade_near_far: g.def.draw_distance_near.zip(g.def.draw_distance_far),
                         fade_radius,
+                        uv: p.uv,
                     }
                 }));
         }
