@@ -1,0 +1,16 @@
+{
+ "name": "event-op2f-zone102-cs209-idx672-673-w509-after",
+ "specs": [
+  "actors[index=672].words.0x120",
+  "actors[index=673].words.0x120"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "w509: 10 s after event end ref +0x120 bit 0x80000 still set on both (0x40cf4000); Kuluu 0 (end_event clears op_2f at ~1 s after the set)",
+ "recorded_at": 1796816265,
+ "ref": {
+  "actors[index=672].words.0x120": 1087324160,
+  "actors[index=673].words.0x120": 1087324160
+ },
+ "ref_missing": []
+}

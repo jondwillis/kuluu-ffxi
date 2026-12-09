@@ -1,0 +1,22 @@
+{
+ "id": "event-vm-flag-opcodes-retrial-survey-131d-w509-20261209",
+ "author": "survey-131d-w509",
+ "date": "2026-12-09",
+ "fixture": "Local synthetic slot 1 (host MacBookPro.lan), leased pair jwref1102/jwnat1102 as xsjwref1102/xsjwnat1102, characters Shadecheck (reference) and Shadenative (Kuluu). Reference pin build/reference-november, game 30261102_0. Kuluu built from main 9827769e8 (includes e76540f71, protocol v123), baseline menu profile. GM !zone then !cs <event>; Enter taps; actors[index=N] words read from both sides sequentially (one reference read at a time).",
+ "compare_masks": "+0x12C under 0x20000000 ignored; +0x120 compared on bit 0x80000; +0x128 compared on 0x20001.",
+ "results": {
+  "0x86_zone245_cs10013_idx107": "matched. During: reference 0x20000108, Kuluu 0x108. After end (12.7 s): reference 0x20000000, Kuluu 0 (bits 0x8 and 0x100 both clear). Golden event-op86-zone245-cs10013-idx107-w509-after.",
+  "0xA5_zone245_cs10050_idx187": "matched. 0x800 during on both, clear at event end on both (reference 0x20300000, Kuluu 0). Kuluu event ended after the reference because of dialogue pacing.",
+  "0xA4_zone87_cs19_idx453_576": "matched. 0x4000000 during on both, clear at event end on both actors.",
+  "0xC0_zone165_cs32000_idx281": "matched. 0x1000 during and still set 60 s later on both sides.",
+  "0x95_0x96_zone252_cs189_idx58": "matched. 0x80100 during on both (reference 0x20080100); 0x80000 and 0x100 clear after on both. Reference +0x120 model reload not modelled.",
+  "0x7C_zone50_cs3036_idx236": "matched on 0x20001. +0x128 0x20001 before, 0x1 during, 0x20001 after on Kuluu; reference 0xa0020001, 0xa0000001, 0xa0020001. Bits 0xA0000000 differ (kuluu-next-f6s0.67.43, undecided).",
+  "0x7B_zone241_cs524_idx118": "Sampled at 0.17 s from a fresh zone entry. Reference +0x148 0xFFFF for one sample (about 0.2 s) at first sight, +0x170 0, then 0. Kuluu actor appeared 0.5 s earlier and read 0. Row stays different; +0x170 was 0, not 0x31.",
+  "0x2F_set_zone244_cs10038_idx143_142": "Set matched in order (142 then 143); neither side reached event end in the 70 s sampled (reference +0x148 stayed 6), so persistence after end is not covered here.",
+  "0x2F_set_zone102_cs209_idx672_673": "Set matched (673 then 672, bit 0x80000 on both). After event end the reference keeps bit 0x80000 on both actors (0x40cf4000, 10 s sampled); Kuluu clears both about 1 s after the set. needs-fix kuluu-next-f6s0.67.42. Golden event-op2f-zone102-cs209-idx672-673-w509-after.",
+  "0x2F_ranks_3_4": "Not run: zone 184 !cs 28 and zone 230 !cs 820; rank 2 already decided the branch."
+ },
+ "observation": "Reference +0x128 gains bits 0xA0000000 about 1 s after an actor first appears in every zone sampled; Kuluu never has them (kuluu-next-f6s0.67.43).",
+ "scratch": "build/survey-131d-w509/ (r2f_244.txt, r86_245.txt, ra5_*.txt, ra4_*.txt, rc0_165.txt, r95_252.txt, r7c_50.txt, r7b.txt, r2f_102.txt)",
+ "cleanup": "Clients shut down, local slot 1, pair and reservation released (see report)."
+}

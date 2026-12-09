@@ -1,0 +1,14 @@
+{
+ "name": "event-opc0-zone165-cs32000-idx281-w509-after",
+ "specs": [
+  "actors[index=281].words.0x12c"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "w509: bit 0x1000 set during and still set 60 s after on both sides (ref 0x20301000, Kuluu 0x1000)",
+ "recorded_at": 1796815736,
+ "ref": {
+  "actors[index=281].words.0x12c": 540020736
+ },
+ "ref_missing": []
+}

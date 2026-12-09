@@ -1398,7 +1398,7 @@
    "basis": "Residual of the event actor render flags gap, paired 2026-12-08 (survey-131d-w482).",
    "existing_row": null,
    "residual_of": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
-   "state": "partial 2026-12-09 (survey-131d-w493, local slot 2, Kuluu main 9b22d1c31): matched 0xC0 (zone 165 !cs 32000 idx 281 bit 0x1000), 0xA5 (zone 245 !cs 10050 idx 187 bit 0x800), 0xA4 (zone 87 !cs 19 idx 453 and 576 bit 0x4000000). 0x84 differs: Kuluu holds +0x12C bit 0x1 after the opcode while the reference clears it in one frame; needs-fix kuluu-next-f6s0.67.39. 0x86 and 0x2F: bit clear on both sides, set branch not observed. 0x61: bit 0x1 clear on both after the event, set phase not shown in Kuluu in early samples; unresolved. Evidence docs/event-vm-talk-start-stop-and-flag-opcodes-paired-survey-131d-w493-20261209.json.",
+   "state": "partial 2026-12-09 (survey-131d-w509, local slot 1, Kuluu main 9827769e8): 0x86 set and end clear matched (zone 245 !cs 10013 idx 107); 0xA5 and 0xA4 end clears matched (zone 245 !cs 10050, zone 87 !cs 19); 0xC0 stays set after end, matched; 0x95/0x96 and 0x7C matched. 0x2F set paired (zone 244 !cs 10038 idx 142/143, zone 102 !cs 209 idx 672/673) but Kuluu clears bit 0x80000 at event end while the reference keeps it (kuluu-next-f6s0.67.42). 0x84 and 0x61 as in the w493 and w500 rows. +0x128 bits 0xA0000000 unmodelled (kuluu-next-f6s0.67.43, undecided). Evidence docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json.",
    "reachability": "Zone 245 !cs 10050, zone 165 !cs 32000, zone 233 !cs 0, zone 252 !cs 189 on a local slot.",
    "triage": {
     "fixture_group": "event-vm-opcodes",
@@ -1406,8 +1406,8 @@
    },
    "scorecard_rows": [],
    "feature_id": "npc.event-actor-flag-opcode-handlers-0x2f-0x61-0x84-0x86-0xa4-0xa5-0xc0",
-   "blocker_note": "0x86 set matches but Kuluu never clears bit 0x8 at event end (kuluu-next-f6s0.67.41). 0x2F set branch still needs a witness with a listed target actor.",
-   "needs": "kuluu-next-f6s0.67.41"
+   "blocker_note": "0x2F set paired; the end-of-event clear differs, needs-fix kuluu-next-f6s0.67.42. 0x86 closed by the w509 re-trial.",
+   "needs": "kuluu-next-f6s0.67.42"
   },
   {
    "family": "npc",

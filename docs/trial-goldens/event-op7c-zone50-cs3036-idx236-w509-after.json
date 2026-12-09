@@ -1,0 +1,14 @@
+{
+ "name": "event-op7c-zone50-cs3036-idx236-w509-after",
+ "specs": [
+  "actors[index=236].words.0x128"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "w509: +0x128 ref 0xa0020001 before, 0xa0000001 during, 0xa0020001 after; Kuluu 0x20001, 0x1, 0x20001. Bits 0xA0000000 are set by the reference on loaded actors; Kuluu never sets them.",
+ "recorded_at": 1796815890,
+ "ref": {
+  "actors[index=236].words.0x128": 2684485633
+ },
+ "ref_missing": []
+}

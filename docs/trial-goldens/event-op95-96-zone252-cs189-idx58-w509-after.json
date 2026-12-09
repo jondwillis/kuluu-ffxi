@@ -1,0 +1,14 @@
+{
+ "name": "event-op95-96-zone252-cs189-idx58-w509-after",
+ "specs": [
+  "actors[index=58].words.0x12c"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "w509: 0x80100 during both; after end 0x80000 and 0x100 clear on both (ref 0x20000000, Kuluu 0)",
+ "recorded_at": 1796815819,
+ "ref": {
+  "actors[index=58].words.0x12c": 536870912
+ },
+ "ref_missing": []
+}

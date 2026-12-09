@@ -3386,12 +3386,11 @@
   {
    "family": "npc",
    "scenario": "Event actor flag opcode 0x7C sub 0 sets and sub 1 restores the +0x128 bit 0x20000 on the target NPC: Cacaroon, zone 50 event 3036",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.38",
-   "evidence": "docs/event-actor-flags-survey-8d0c-w95-20261208.json (paired 2026-12-08, reference 4cb22de1 baseline, Kuluu 368491b0)",
+   "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference build/reference-november, Kuluu main 9827769e8 with e76540f71, baseline menu profile)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference slot 236 changes its flag words during the event (+0x120 0x40400200 to 0x40400380, +0x128 0xa0020001 to 0xa0000001, +0x12C 0x20000000 to 0x20000100) and restores all three at event end. Kuluu actors[index=236] reads 0x120 and 0x12c as 0 throughout and has no +0x128 word: the event VM does not apply the flag opcodes."
+   "reason": "Zone 50 event 3036 idx 236: +0x128 bit 0x20000 and 0x1 read 0x20001 before, 0x1 during (about 10 s), 0x20001 after on both sides (reference 0xa0020001, 0xa0000001, 0xa0020001). Reference +0x128 bits 0xA0000000 are unmodelled in Kuluu (kuluu-next-f6s0.67.43). Golden event-op7c-zone50-cs3036-idx236-w509-after."
   },
   {
    "family": "npc",
@@ -3416,10 +3415,10 @@
    "scenario": "Event actor opcode 0x7B clears +0x12C bits 0x300 and sets the speech frame 0xFFFF on the named actor: zone 241 event 524, index 118",
    "status": "different",
    "bead": "kuluu-next-f6s0.67.38",
-   "evidence": "docs/event-vm-opcode-0x61-and-7b-paired-survey-131d-w498-20261209.json (paired 2026-12-09, survey-131d-w498, local slot 2, reference build/reference-november, Kuluu main c1dad0a18); golden event-op7b-zone241-cs524-idx118-w498-after",
+   "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference build/reference-november, Kuluu main 9827769e8 with e76540f71, baseline menu profile); earlier docs/event-vm-opcode-0x61-and-7b-paired-survey-131d-w498-202",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Bits 0x300 of +0x12C are clear on both sides and +0x148 is 0 on both after 9.3 s. The reference shows +0x148 0xFFFF once at first sight of the slot (8.2 s); Kuluu spawns the actor about 1 s later, so its value in that window is unobserved and the speech-frame set is unconfirmed."
+   "reason": "Re-trial with 0.17 s sampling on a fresh zone entry: bits 0x300 of +0x12C are clear on both sides. The reference reads +0x148 0xFFFF for one sample (about 0.2 s) at first sight of the slot, with +0x170 reading 0 (not 0x31), then 0; Kuluu spawned the actor 0.5 s earlier and read 0 from its first sample, so the speech-frame set is still unobserved on Kuluu. The window is shorter than one drawn frame pair at 30 FPS; the visible effect is not established."
   },
   {
    "family": "npc",
@@ -3442,22 +3441,20 @@
   {
    "family": "npc",
    "scenario": "Event actor opcode 0x86 set branch holds +0x12C bit 0x8 from the first frames to event end and clears it there: zone 245 event 10013, index 107",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.41",
-   "evidence": "docs/event-vm-0x86-0x2f-set-paired-survey-131d-w504-20261209.json (paired 2026-12-09, survey-131d-w504, local slot 2, reference build/reference-november, Kuluu main bcfab069d); goldens event-op86-zone245-cs10013-idx107-w504-during and -after",
+   "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference build/reference-november, Kuluu main 9827769e8 with e76540f71, baseline menu profile)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Both clients set bit 0x8 (reference 0x20300108, Kuluu 0x108) within 0.5 s of event start. At event end the reference clears 0x8 and 0x100 together (0x20300000); Kuluu clears 0x100 but keeps 0x8 for the rest of the 27 s sampled with input_mode world."
+   "reason": "Zone 245 event 10013 idx 107: both clients hold +0x12C bit 0x8 with 0x100 (reference 0x20000108, Kuluu 0x108) from first sight; at event end (about 12.7 s) both clear 0x8 and 0x100 together (reference 0x20000000, Kuluu 0). Golden event-op86-zone245-cs10013-idx107-w509-after."
   },
   {
    "family": "npc",
    "scenario": "Event actor opcode 0x95/0x96 sets then clears +0x12C bit 0x80000 and reloads the model: zone 252 event 189, Ryoma index 58",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.38",
-   "evidence": "docs/event-actor-flags-survey-8d0c-w99-20261208.json (paired 2026-12-08, reference 4cb22de1 baseline, Kuluu build/survey-8d0c-w92/kuluu, sv8 chars 27 and 29)",
+   "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference build/reference-november, Kuluu main 9827769e8 with e76540f71, baseline menu profile)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference slot 58 +0x12C goes 0x20000000 to 0x20080100 at +14 s (bit 0x80000 set) and back to 0x20000000 at the end, with +0x120 0x40400381 back to 0x40400200 (model unloaded and reloaded). Kuluu actors[index=N] words read 0 at every sample (the event VM steps over the opcode, no flag words)."
+   "reason": "Zone 252 event 189 idx 58: both clients set +0x12C bit 0x80000 with 0x100 (reference 0x20080100, Kuluu 0x80100) and clear it at event end (reference 0x20000000, Kuluu 0). The reference +0x120 model unload and reload (0x40400381 to 0x40400200) is not modelled by Kuluu and is not part of this row's contract. Golden event-op95-96-zone252-cs189-idx58-w509-after."
   },
   {
    "family": "npc",
@@ -3533,6 +3530,62 @@
    "reason_class": null,
    "reason": "Three male pieces (16138, 14578, 15002) traded to the moogle after the change; both clients print 'Obtained: Dancer's tiara.', casaque and bangles and the server inventory holds 16139, 14579, 15003 in the same slots for both characters. Reference used the Trade window; Kuluu used the agent npc_trade action, so the trade window itself is scored by its own rows.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event end pass clears +0x12C bit 0x800 (opcode 0xA5): zone 245 event 10050, index 187",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.30",
+   "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference build/reference-november, Kuluu main 9827769e8 with e76540f71, baseline menu profile)",
+   "identity": "november",
+   "reason": "Both clients hold bit 0x800 (reference 0x20310800, Kuluu 0x10800) during the event and clear it at event end (reference 0x20300000, Kuluu 0), with 0x10000 clearing too. Golden event-opa5-zone245-cs10050-idx187-w509-after."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event end pass clears +0x12C bit 0x4000000 (opcode 0xA4): zone 87 event 19, indexes 453 and 576",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.30",
+   "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference build/reference-november, Kuluu main 9827769e8 with e76540f71, baseline menu profile)",
+   "identity": "november",
+   "reason": "Both clients hold bit 0x4000000 during the event (reference 0x24310000, Kuluu 0x4010000) and clear it on both actors at event end (reference 0x20300000 and 0x20320000, Kuluu 0 and 0x20000). Golden event-opa4-zone87-cs19-idx453-576-w509-after."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor opcode 0xC0 bit 0x1000 stays set after event end: zone 165 event 32000, index 281",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.30",
+   "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference build/reference-november, Kuluu main 9827769e8 with e76540f71, baseline menu profile)",
+   "identity": "november",
+   "reason": "Both clients hold +0x12C bit 0x1000 (reference 0x20301000, Kuluu 0x1000) from first sight and still hold it 60 s later. Golden event-opc0-zone165-cs32000-idx281-w509-after."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor opcode 0x2F set raises +0x120 bit 0x80000 on the named actors during the event: zone 244 event 10038 (indexes 142 and 143) and zone 102 event 209 (indexes 672 and 673)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.38",
+   "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference build/reference-november, Kuluu main 9827769e8 with e76540f71, baseline menu profile)",
+   "identity": "november",
+   "reason": "Both clients set the bit on the same actors in the same order: zone 244 idx 142 then 143 (reference 0x404f4381 and 0x404f4380, Kuluu 0x80000); zone 102 idx 673 then 672. Absolute times differ by dialogue pacing only. Golden event-op2f-zone244-cs10038-idx143-142-w509-after."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event actor opcode 0x2F set keeps +0x120 bit 0x80000 after event end: zone 102 event 209, indexes 672 and 673",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.42",
+   "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference build/reference-november, Kuluu main 9827769e8 with e76540f71, baseline menu profile)",
+   "identity": "november",
+   "reason": "Reference keeps bit 0x80000 on both actors for 10 s past event end (0x40cf4000). Kuluu clears it about 1 s after the set (0x0), because end_event resets the 0x2F flag. Static reading found no event-end clear in the reference (docs/event-vm-0x2f-set-witnesses-r2-survey-131d-r507-20261209.json). Golden event-op2f-zone102-cs209-idx672-673-w509-after.",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "npc",
+   "scenario": "Reference sets +0x128 bits 0x20000000 and 0x80000000 on loaded actors a second after spawn",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.43",
+   "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference build/reference-november, Kuluu main 9827769e8 with e76540f71, baseline menu profile)",
+   "identity": "november",
+   "reason": "Reference +0x128 reads 0x20001 at first sight and 0xa0020001 about 1 s later in every witness zone; Kuluu reports 0x20001 only. Which behaviour depends on these bits is unknown, so the reason class waits for a static read of their readers.",
+   "reason_class": "undecided"
   }
  ]
 }

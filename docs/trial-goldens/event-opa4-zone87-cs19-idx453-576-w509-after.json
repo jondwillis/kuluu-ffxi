@@ -1,0 +1,16 @@
+{
+ "name": "event-opa4-zone87-cs19-idx453-576-w509-after",
+ "specs": [
+  "actors[index=453].words.0x12c",
+  "actors[index=576].words.0x12c"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "w509: after event end bit 0x4000000 clear on both sides for idx 453 and 576 (ref 0x20300000/0x20320000, Kuluu 0/0x20000); during both set",
+ "recorded_at": 1796815642,
+ "ref": {
+  "actors[index=453].words.0x12c": 540016640,
+  "actors[index=576].words.0x12c": 540147712
+ },
+ "ref_missing": []
+}

@@ -1,0 +1,14 @@
+{
+ "name": "event-op86-zone245-cs10013-idx107-w509-after",
+ "specs": [
+  "actors[index=107].words.0x12c"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "w509 retrial on main e76540f71: after event end both 0x8 and 0x100 clear; ref 0x20000000 Kuluu 0 (mask 0x20000000 ignored); during both 0x108",
+ "recorded_at": 1796814624,
+ "ref": {
+  "actors[index=107].words.0x12c": 536870912
+ },
+ "ref_missing": []
+}

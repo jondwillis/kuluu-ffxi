@@ -1,0 +1,16 @@
+{
+ "name": "event-op2f-zone244-cs10038-idx143-142-w509-after",
+ "specs": [
+  "actors[index=143].words.0x120",
+  "actors[index=142].words.0x120"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "w509: after event end +30 s; ref 0x404f4380/0x404f4381, bit 0x80000 set and persists; Kuluu 0x80000/0x80000 (compare under mask 0x80000)",
+ "recorded_at": 1796814563,
+ "ref": {
+  "actors[index=143].words.0x120": 1078936448,
+  "actors[index=142].words.0x120": 1078936449
+ },
+ "ref_missing": []
+}

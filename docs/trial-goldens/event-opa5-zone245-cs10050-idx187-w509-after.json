@@ -1,0 +1,14 @@
+{
+ "name": "event-opa5-zone245-cs10050-idx187-w509-after",
+ "specs": [
+  "actors[index=187].words.0x12c"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "w509: after event end both 0x800 clear (ref 0x20300000, Kuluu 0); during both 0x800 set",
+ "recorded_at": 1796814947,
+ "ref": {
+  "actors[index=187].words.0x12c": 540016640
+ },
+ "ref_missing": []
+}
