@@ -1495,7 +1495,7 @@
    "confidence": "exists",
    "basis": "Residual of the event actor render flags gap, filed 2026-12-09 by survey-131d-n525 in the discovery audit gate 6 re-read. No scorecard row names opcode 0x33 or 0x94. The w45 survey saw 0x33 set +0x120 bit 0x200000 at zone 102 event 205 on the reference only; the 0x20000 bit of 0x94 persists in the zone 87 event 164 flag-word reads (w511) but no row scores it.",
    "residual_of": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
-   "state": "open: 0x33 set, its event-end clear, 0x94 set-and-keep and the zone 143 event 60 operand-0 clear of a clear bit (no change) are matched (survey-131d-w527, survey-131d-w540). Untested: the clear of a SET bit. No event or slot found starts with 0x200000 set; event 60 itself clears a clear bit. Pair that only if a witness event is found.",
+   "state": "open: 0x33 set, its event-end clear, 0x94 set-and-keep and the zone 143 event 60 operand-0 clear of a clear bit (no change) are matched (survey-131d-w527, survey-131d-w540). Untested: the clear of a SET bit. Static scan survey-8d0c-w129 (docs/event-op-33-94-clear-witness-scan-survey-8d0c-w129-20261209.json) found no decoded event with a set then a clear on one entity, and no 0x94 clear whose bit another event sets; 9338 skipped entries and the reference write path are untested. Pair only if a witness event is found.",
    "reachability": "Fixtures event-vm-renderflag-ev164-z87-actor465, zone 102 !cs 205 and event-vm-renderflag-ev60-z143.",
    "triage": {
     "fixture_group": "event-vm-opcodes",
