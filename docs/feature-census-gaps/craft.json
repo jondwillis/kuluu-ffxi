@@ -1057,15 +1057,21 @@
    "basis": "Paired motion_trace re-trial survey-131d-w513 2026-12-09: Kuluu replays fh40 a second pass in 9 of 15 releases and starts no idl0 before the next cast in 7 of 15, and shows fh10 for two frames before fh00 in 13 of 19 casts; the reference starts idl0 at +3.6 to +3.9 s in 15 of 15 and fh00 directly in 20 of 20. docs/fishing-idle-nudge-fsh7-9-retrial-survey-131d-w513-20261209.json",
    "existing_row": null,
    "residual_of": null,
-   "state": "different, needs-fix kuluu-next-dwfc.2.14 (filed 2026-12-09, survey-131d-w513); no scorecard row yet",
+   "state": "scored 2026-12-09 (survey-131d-w515) after 292e468c0: release tail and cast start matched (fh40 one pass 17 of 17, idl0 at +3.5 to +3.6 s in 17 of 17, fh00 directly in 21 of 21, fh10 wait clip at +2.25 s in 18 of 18). Remaining: second fh10 start in 6 of 21 casts and early fhb0 restart in 2 of 13 fights, needs-fix kuluu-next-dwfc.2.15. docs/fishing-release-tail-retrial-survey-131d-w515-20261209.json",
    "reachability": "Fishing route of the w513 evidence doc; cast and release with no input and record motion_trace on both clients.",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial"
    },
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "craft: Fishing: release tail plays fh40 for one pass",
+    "craft: Fishing: idle clip idl0 starts after the release tail",
+    "craft: Fishing: cast starts with fh00 and no fh10 flash before it",
+    "craft: Fishing: wait clip fh10 plays during the cast wait",
+    "craft: Fishing: wait and fight clips start once without an early restart"
+   ],
    "feature_id": "craft.fishing-release-tail-and-cast-start-clips",
-   "needs": "kuluu-next-dwfc.2.14"
+   "needs": "kuluu-next-dwfc.2.15"
   }
  ]
 }
