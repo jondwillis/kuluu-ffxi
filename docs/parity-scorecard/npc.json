@@ -3620,12 +3620,21 @@
   {
    "family": "npc",
    "identity": "november",
-   "evidence": "docs/event-head-look-retrial-survey-8d0c-w120-20261209.json (paired 2026-12-09, survey-8d0c-w120, local slot 0 on JonathaMini8044.lan, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu main 1a4c7736 release build, baseline menu profile)",
+   "evidence": "docs/event-head-look-retrial-survey-8d0c-w121-20261209.json (paired 2026-12-09, survey-8d0c-w121, local slot 0, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu main 1a4c7736 release build, baseline menu profile)",
    "scenario": "Event actor head look: the talk speaker head turns toward the listener during dialogue: zone 102 event 205, Carbuncle index 644",
    "status": "different",
+   "bead": "kuluu-next-f6s0.67.46",
+   "reason_class": "needs-fix",
+   "reason": "Re-trial survey-8d0c-w121 on main 1a4c7736: +0x148 6 and +0x12C bit 0x100 on both from the first sample; settled talk frames from about 7 s match within tolerance. Still different: in frames at about 0 and 1.8 s the reference head is lowered and yawed about 15 to 20 degrees off the listener while the actor walks in, and Kuluu's head already faces the listener (w120 frame b6 showed the same). Release words clear on both at event end; the actor leaves the frame, so the zone 230 sibling row scores the release. Fix kuluu-next-f6s0.67.46."
+  },
+  {
+   "family": "npc",
+   "identity": "november",
+   "evidence": "docs/event-head-look-retrial-survey-8d0c-w121-20261209.json (paired 2026-12-09, survey-8d0c-w121, local slot 0, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu main 1a4c7736 release build, baseline menu profile)",
+   "scenario": "Event actor head look: plain NPC talk sets and releases the speaker head look in view (event end and mid-event 0x7B): zone 230 Daggao index 207, events 60 and 73",
+   "status": "matched",
    "bead": "kuluu-next-qy6f",
-   "reason_class": "undecided",
-   "reason": "Re-trial survey-8d0c-w120 on main 1a4c7736: settled talk-start frames match within tolerance (both heads face the camera and listener, slightly lowered). Still different: the reference head yaws about 20 degrees early in talk and Kuluu was not captured at that phase, and head return after release is not observed because the actor leaves the frame at event end. Pre-talk baseline has no posed actor in view. Follow-up kuluu-next-qy6f."
+   "reason": "Paired survey-8d0c-w121: pre-talk +0x148 0 and bit 0x100 clear on both; talk start +0x148 6 and bit 0x100 set on both at 1, 2.5 and 6 s; event 73 second choice runs 0x7B with the dialogue still open, and +0x148 0 and bit 0x100 clear on both at 1, 3 and 10 s; event 60 end clears both words on both at 1, 3 and 10 s. Frames at the player camera show Daggao turned to the listener during talk and back to his spawn heading after release on both clients, within tolerance. Compare mask ignores reference base bits 0x20100000."
   },
   {
    "family": "npc",

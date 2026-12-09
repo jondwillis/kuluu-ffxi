@@ -1447,22 +1447,24 @@
   },
   {
    "family": "npc",
-   "owner_bead": "kuluu-next-f6s0.67.45",
+   "owner_bead": "kuluu-next-f6s0.67.48",
    "priority": 3,
    "confidence": "exists",
    "scenario": "Event actor head look: talk start turns the speaker head toward the listener, 0x79 sub 2 toward a point, release returns it",
    "basis": "Static recomp survey 2026-12-09 (survey-8d0c-w119, docs/event-0x7b-148-static-survey-8d0c-w119-20261209.json, pin 4cb22de1) and docs/event-vm-talk-start-stop-variant-spec-impl-131d-i13-20261208.json: the per-frame look step aims a built skeleton model's head at the listener point or a fixed point; Kuluu tracks the flag words but draws no head turn.",
    "existing_row": null,
-   "state": "open 2026-12-09 (survey-8d0c-w120): after f6s0.67.45 landed, settled talk-start frames match within tolerance on zone 102 !cs 205. Release return and the early-talk ramp are unobserved (actor leaves frame at event end); zone 87 !cs 164 never sets +0x148. Row different, undecided, follow-up kuluu-next-qy6f.",
-   "reachability": "Zone 87 !cs 164 actor 465 (talk start at about 1.6 s) and zone 102 !cs 205 actor 644 (talk during dialogue) on a local slot; frames of the speaker head from a fixed camera on both clients.",
+   "state": "open 2026-12-09 (survey-8d0c-w121): talk start and release are paired. Zone 230 Daggao events 60 and 73 match for talk start, event-end release and mid-event 0x7B release. Zone 102 !cs 205 is different, needs-fix kuluu-next-f6s0.67.46 (reference head lags about 2 s early in talk). Unpaired branch: 0x79 sub 2 fixed-point look, kuluu-next-f6s0.67.48.",
+   "reachability": "Zone 87 !cs 164 actor 465 (talk start at about 1.6 s) and zone 102 !cs 205 actor 644 (talk during dialogue) on a local slot; frames of the speaker head from a fixed camera on both clients. Zone 230 Daggao index 207 (server id 17719503) events 60 and 73 from setPos(91.8,0.5,118.3,192).",
    "triage": {
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
    "scorecard_rows": [
-    "npc: Event actor head look: the talk speaker head turns toward the listener during dialogue: zone 102 event 205, Carbuncle index 644"
+    "npc: Event actor head look: the talk speaker head turns toward the listener during dialogue: zone 102 event 205, Carbuncle index 644",
+    "npc: Event actor head look: plain NPC talk sets and releases the speaker head look in view (event end and mid-event 0x7B): zone 230 Daggao index 207, events 60 and 73"
    ],
-   "feature_id": "npc.event-actor-head-look-talk-start-turns-the-speaker-head-toward-the-listener-0x79-sub-2-toward-a-point-release-returns-it"
+   "feature_id": "npc.event-actor-head-look-talk-start-turns-the-speaker-head-toward-the-listener-0x79-sub-2-toward-a-point-release-returns-it",
+   "evidence": "docs/event-head-look-retrial-survey-8d0c-w121-20261209.json"
   }
  ]
 }

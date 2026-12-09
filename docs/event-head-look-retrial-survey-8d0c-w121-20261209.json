@@ -1,0 +1,33 @@
+{
+ "id": "event-head-look-retrial-survey-8d0c-w121-20261209",
+ "bead": "kuluu-next-qy6f",
+ "author": "survey-8d0c-w121",
+ "date": "2026-12-09",
+ "fixture": "Local synthetic slot 0, accounts of w120 (Shadecheck charid 7 on the reference, Shadenative charid 8 on Kuluu). Reference reference/xi-on-anything pin 4cb22de1, game 30261102_0. Kuluu release build of main 1a4c7736 (build/survey-8d0c-w120/target), baseline menu profile, hidden window. Zone 230: !exec player:setPos(91.8,0.5,118.3,192) on both, so Daggao stands in view at the player camera. Talk: Kuluu agent action talk target_id 17719503 target_index 207; reference scripts/reference_target.py --index 207 then Enter. Event 73 needs charvar peaceForTheSpiritCS=5 (set by GM !exec, reverted by SQL after the run). Zone 102: !zone 102 then !cs 205 on both. Words read with pair_drive state actors[index=N].words.0x148 and .words.0x12c after each step.",
+ "fixture_choice": "Static scan of event DATs with a scratch probe (ffxi-dat and ffxi-event, evidence only). Daggao event 60 (default talk): 1E listener player, 6F, 70, 66 motion, 1D, 23, 21, 00; release at event-end teardown, no camera opcodes. Event 73: 1E at 77, query 24 at 112; the second choice ('Uh, no.') reaches 7B at 158, then message 0x0B and a wait, so the dialogue stays open after the release.",
+ "results": {
+  "zone230_event60_idx207": {
+   "pre_talk": "+0x148 0 on both; +0x12C ref 0x20100000, Kuluu 0 (talk bits 0x300 clear on both).",
+   "talk": "At 0.3, 1.2, 2.1 and 6 s after talk: +0x148 6 on both; +0x12C ref 0x20100100, Kuluu 0x100. Frames q1, q2: Daggao turned to face the player on both. The '?' event marker covers the reference head at this camera, so head-only yaw is not separable from body facing; the listener stands straight ahead.",
+   "release": "Enter on both ends the event. At 0.6, 3.7 and 11.9 s: +0x148 0 and bit 0x100 clear on both. Frames r1, r3, r10: Daggao back at his spawn heading (west) on both."
+  },
+  "zone230_event73_idx207_0x7B": {
+   "first_choice": "'Haha, yes.' takes the branch without 0x7B: words stay 6 / 0x100 on both until event end, then clear on both.",
+   "second_choice": "'Uh, no.' runs 0x7B with 'You have so sense of humor.' still open with its prompt (frames n3). At 0.8, 4.5 and 22.8 s after the choice: +0x148 0 and bit 0x100 clear on both; Daggao back at his spawn heading on both while the dialogue is open. After event end: words unchanged on both (n13)."
+  },
+  "zone102_cs205_idx644": {
+   "talk": "+0x148 6 on both from the first sample (z1, about 0 s) to the last Enter. Settled frames from z5 (about 7 s) match: head faces the listener, same pitch.",
+   "early_phase": "Frames z1 (about 0 s) and z2 (about 1.8 s): the reference head is lowered (z1) and yawed about 15 to 20 degrees off the listener (z2) while the actor walks away from the camera; Kuluu's head faces the listener upright in both. Kuluu also leads the walk by about 0.5 to 1 s. w120 frame b6 showed the same reference yaw. Repeated, so not a phase-alignment artefact.",
+   "release": "Event end clears +0x148 and bit 0x100 on both (Kuluu one Enter later in time). The actor leaves the frame, as in w120."
+  },
+  "other": "Kuluu Daggao keeps an arm-out pose for 20+ s after event 60 (frames p4, q0, r1, r10); the reference shows arms down. Not head look; filed kuluu-next-f6s0.67.47."
+ },
+ "score": {
+  "npc: Event actor head look: plain NPC talk sets and releases the speaker head look in view (event end and mid-event 0x7B): zone 230 Daggao index 207, events 60 and 73": "matched (new sibling row)",
+  "npc: Event actor head look: the talk speaker head turns toward the listener during dialogue: zone 102 event 205, Carbuncle index 644": "different, needs-fix kuluu-next-f6s0.67.46 (early-talk head lag)",
+  "census_gap": "npc 'Event actor head look...' stays open: 0x79 sub 2 branch unpaired, kuluu-next-f6s0.67.48."
+ },
+ "golden": "None added. Talk-word goldens from w493 already cover +0x148 and +0x12C; no state path reads head yaw or pitch.",
+ "scratch": "build/survey-8d0c-w121/shots (p*, q*, r* event 60; s*, m0, n* event 73; z* zone 102), scan.txt, probe.",
+ "cleanup": "Kuluu exited by /shutdown (pid 97107). Reference pid 98828 stopped with reference_stop.py. No accounts_sessions rows; char_flags.disconnecting 0 for charids 7 and 8. Charvar peaceForTheSpiritCS deleted for charids 7 and 8. Both characters left in zone 102. The first reference launch (pid 97093, no --accept-agreement) needed a forced reference_stop.py exit and an UPDATE char_flags SET disconnecting=0 WHERE charid=7."
+}
