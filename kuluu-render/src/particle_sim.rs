@@ -2524,12 +2524,15 @@ impl ActorAutoStart {
 /// The most generators one actor starts when its model finishes loading.
 const ACTOR_MODEL_LOAD_CAP: usize = 128;
 
-/// Whether an actor's auto-run effects must stay off because the reference
-/// suspends it (see `kuluu_snapshot::Entity::visibility_gated`).
+/// Whether an actor's auto-run effects must stay off. The reference suspends a gated
+/// actor (see `kuluu_snapshot::Entity::visibility_gated`). A corpse whose despawn sequence
+/// has reached [`crate::corpse_fade::DespawnPhase::Gone`] draws nothing, so its effects
+/// stop with its body.
 #[derive(bevy::ecs::system::SystemParam)]
 pub struct AutoRunSuspension<'w, 's> {
     q_parent: Query<'w, 's, &'static ChildOf>,
     q_world: Query<'w, 's, &'static crate::components::WorldEntity>,
+    q_sequence: Query<'w, 's, &'static crate::corpse_fade::ActorDespawnSequence>,
     table: Option<Res<'w, crate::entity_table::EntityTable>>,
 }
 
@@ -2539,6 +2542,13 @@ impl AutoRunSuspension<'_, '_> {
         let Ok(owner) = self.q_parent.get(actor_root) else {
             return false;
         };
+        if self
+            .q_sequence
+            .get(owner.parent())
+            .is_ok_and(|sequence| sequence.phase == crate::corpse_fade::DespawnPhase::Gone)
+        {
+            return true;
+        }
         let Ok(world) = self.q_world.get(owner.parent()) else {
             return false;
         };
@@ -12614,6 +12624,61 @@ mod tests {
             .all(|g| g.particles.is_empty()));
     }
 
+    // A corpse keeps its auto-run generators through the hold and the fade. They stop and
+    // clear when the body is gone, and a raise that ends the sequence starts them again.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_gone_corpse_stops_its_auto_run_generators() {
+        use crate::corpse_fade::{ActorDespawnSequence, DespawnPhase};
+        let mut generator = synthetic_attached_def();
+        generator.auto_run = true;
+        let assets = synthetic_assets(generator, *b"glow");
+        let mut app = particle_app();
+        app.add_systems(Update, spawn_actor_auto_run_particles);
+        let wire = app.world_mut().spawn(Transform::IDENTITY).id();
+        app.world_mut().spawn((
+            Transform::IDENTITY,
+            ChildOf(wire),
+            ActorAutoRunEffects {
+                assets: std::sync::Arc::new(assets),
+            },
+        ));
+        let running = |app: &App| {
+            app.world()
+                .resource::<ParticleSimulator>()
+                .generators
+                .iter()
+                .filter(|g| !g.stopped && g.auto_owner.is_some())
+                .count()
+        };
+        let set_phase = |app: &mut App, phase: Option<DespawnPhase>| {
+            let mut entity = app.world_mut().entity_mut(wire);
+            match phase {
+                Some(phase) => entity.insert(ActorDespawnSequence {
+                    elapsed: 0.0,
+                    phase,
+                }),
+                None => entity.remove::<ActorDespawnSequence>(),
+            };
+            app.update();
+        };
+
+        set_phase(&mut app, Some(DespawnPhase::Hold));
+        assert_eq!(running(&app), 1, "the held corpse keeps its effect");
+        set_phase(&mut app, Some(DespawnPhase::Fade));
+        assert_eq!(running(&app), 1, "the fading corpse keeps its effect");
+        set_phase(&mut app, Some(DespawnPhase::Gone));
+        assert_eq!(running(&app), 0, "the effect stops with the body");
+        assert!(app
+            .world()
+            .resource::<ParticleSimulator>()
+            .generators
+            .iter()
+            .all(|g| g.particles.is_empty()));
+        set_phase(&mut app, None);
+        assert_eq!(running(&app), 1, "a raise starts the effect again");
+    }
+
     #[cfg(not(target_arch = "wasm32"))]
     fn particle_app() -> App {
         let mut app = App::new();
@@ -13072,10 +13137,9 @@ mod tests {
             SYNTHETIC_SEP,
             ffxi_dat::sep::Sep::parse(SYNTHETIC_SEP, &sep).unwrap(),
         );
-        app.world_mut().entity_mut(caster).insert((
-            assets,
-            crate::scheduler_runtime::ActionTarget(Some(target)),
-        ));
+        app.world_mut()
+            .entity_mut(caster)
+            .insert((assets, crate::scheduler_runtime::ActionTarget(Some(target))));
         app.world_mut().write_message(SchedulerStageEvent {
             identity: Default::default(),
             actor: caster,
