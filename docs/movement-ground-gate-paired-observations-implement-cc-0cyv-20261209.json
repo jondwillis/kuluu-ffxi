@@ -1,0 +1,90 @@
+{
+ "bead": "kuluu-next-0cy.16",
+ "actor": "implement-cc-0cyv",
+ "recorded": "2026-12-09",
+ "identities": {
+  "host": "JonathaMini8044.lan",
+  "game": "30261102_0 (FFXI_DAT_PATH build/game-installs/30261102_0)",
+  "reference": "reference/xi-on-anything pin 4cb22de, baseline profile, control 54710, FFXI_MOTIONLOG camera loop",
+  "kuluu": "target/debug/kuluu built from main 00e50dbb, --menu-profile baseline, sha256 prefix 1a61c8c83d3ab826",
+  "accounts": "svref1111 Surveyref (9), svnat1111 Surveynat (10), xi-trial"
+ },
+ "method": "!pos X -12 -93.84 232 on both clients (zone reload, 20 s wait), camera_view look-rot 64 pitch 0.3 on both, pair_drive key w --hold 4, read position 2 s later. Positions are x and depth (y); height z. Fixture: chars 9 and 10 restored by UPDATE to zone 231 (2.5,0.5,26). Reference was relaunched once after FFXI-3101 at first lobby login; forced stop via reference_stop, disconnecting flag was 0.",
+ "runs": {
+  "F1 x51.8": {
+   "reference": [
+    51.8,
+    -93.84,
+    -12.0
+   ],
+   "kuluu": [
+    51.8,
+    -93.84,
+    -12.0
+   ]
+  },
+  "F2 x51.8": {
+   "reference": [
+    51.8,
+    -93.84,
+    -12.0
+   ],
+   "kuluu": [
+    51.8,
+    -93.84,
+    -12.0
+   ]
+  },
+  "F3 x51.8": {
+   "reference": [
+    51.8,
+    -93.84,
+    -12.0
+   ],
+   "kuluu": [
+    51.8,
+    -93.84,
+    -12.0
+   ]
+  },
+  "C1 x53.5": {
+   "reference": [
+    69.9148,
+    -90.6454,
+    -9.25
+   ],
+   "kuluu": [
+    54.4969,
+    -113.2272,
+    -12.05
+   ]
+  },
+  "C2 x53.5": {
+   "reference": [
+    69.7694,
+    -90.6547,
+    -9.25
+   ],
+   "kuluu": [
+    54.5132,
+    -113.3218,
+    -12.05
+   ]
+  },
+  "C3 x53.5": {
+   "reference": [
+    69.858,
+    -90.7171,
+    -9.25
+   ],
+   "kuluu": [
+    54.1937,
+    -108.5269,
+    -12.0
+   ]
+  }
+ },
+ "result": "Case F matched: both clients stay at the start in 3 of 3 runs (heading turns to the view). Control x53.5: both walk. Control end points differ (reference ends near (69.9,-90.7) heading -1.0 rad; Kuluu walks -z to about -108..-113). The reference camera loop landed off 64 in these runs (reference heading varied 1.46..1.82 rad in F, -0.98..-1.24 in C), so the control path difference is camera heading, not the gate. A control path pairing is not claimed.",
+ "not_rerun": "x52.5 and facing +x variants of the 2026-12-04 case F.",
+ "raw": "build/implement-cc-0cyv/F1.txt F2.txt F3.txt C1.txt C2.txt C3.txt (untracked)"
+}
