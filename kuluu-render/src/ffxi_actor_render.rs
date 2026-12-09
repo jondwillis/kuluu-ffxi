@@ -3628,6 +3628,19 @@ fn routine_motion_lookup(
     }
 }
 
+/// Whether `clip` is named by a Motion stage of one of the fishing routines `fsh0` to `fsh9`.
+fn is_fishing_routine_motion(routines: &HashMap<DatId, Scheduler>, clip: DatId) -> bool {
+    (b'0'..=b'9').any(|digit| {
+        routines
+            .get(&DatId::from_name(&[b'f', b's', b'h', digit]))
+            .is_some_and(|sched| {
+                sched.stages.iter().any(|t| {
+                    t.stage.kind == StageKind::Motion && DatId::from_name(&t.stage.id) == clip
+                })
+            })
+    })
+}
+
 fn routine_motion_clip(
     routines: &HashMap<DatId, Scheduler>,
     rejected_routines: &[ffxi_dat::resource_dir::RejectedRoutine],
@@ -4198,8 +4211,18 @@ fn advance_actor_pose(
     // the routine's first Motion stage names the real `fh<n>?` animation. Looking
     // the routine id up in `animations` directly matches nothing, which is why the
     // pose never played.
+    //
+    // The tier only follows a fishing routine; it never starts the pose. A cast queues `fsh0`
+    // before this pass, and its first Motion stage `fh0?` starts after it. Taking the tier
+    // from idle would show the wait clip `fh1?` for a few frames before `fh00`. The reference
+    // goes from idle straight to `fh00`
+    // (docs/fishing-idle-nudge-fsh7-9-retrial-survey-131d-w513-20261209.json). A model that
+    // has just loaded has no clip yet and takes the tier at once.
+    let follows_fishing_routine =
+        current_clip.is_none_or(|(held, _)| is_fishing_routine_motion(routines, held));
     let fishing = inputs
         .fishing_phase
+        .filter(|_| follows_fishing_routine)
         .and_then(actor_state::fishing_clip)
         .and_then(|fc| {
             // crate::fishing_rod queues the whole `fsh<n>` routine on the angler and its rod,
@@ -4293,6 +4316,14 @@ fn advance_actor_pose(
     // The layer that has played out restarts, and replays the fall under the corpse pose.
     if let (Some(collapse), Some((held, held_battle))) = (collapse_id, *current_clip) {
         if held == collapse {
+            use_battle = held_battle;
+        }
+    }
+    // The fishing tier keeps the clip set of the Motion stage it follows, for the same reason.
+    // When a result routine's action ends, the set flips but the tier asks for the same clip.
+    // A one-shot that has already played out would then replay a whole second pass.
+    if let (Some(fc), Some((held, held_battle))) = (fishing, *current_clip) {
+        if held == fc.id {
             use_battle = held_battle;
         }
     }
@@ -15554,18 +15585,11 @@ mod pose_resolution_tests {
         );
     }
 
-    /// A fitted Motion stage plays one loop of its primary clip per stage duration. The Elvaan
-    /// male fight stage loops `fhb?` (60 frames) in 80 routine units, 40 skeleton frames, so its
-    /// rate is 1.5 and each loop ends 40 frames after the last, as the reference trace shows
-    /// (docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json `motion_rates`).
-    /// A completion motion of the same stage loops at the clip's natural 60 frames.
-    #[test]
-    fn fitted_motion_loops_the_fight_clip_once_per_stage_duration() {
+    /// The Elvaan male model and the clips of its fishing DAT, or `None` without an install.
+    fn load_elvaan_m_fishing() -> Option<(LoadedActor, Vec<SkeletonAnimation>)> {
         use ffxi_dat::main_dll::{MainDll, ACTION_ANIM_FISHING_OFFSET};
         const ELVAAN_M: u8 = 3;
-        let Some(root) = ffxi_dat::archive::open_test_install() else {
-            return;
-        };
+        let root = ffxi_dat::archive::open_test_install()?;
         let loaded = load_pc(&root, ELVAAN_M, false, &[], None, None, None).expect("load Elvaan M");
         let dll = MainDll::load(root.root()).expect("main dll");
         let base = dll
@@ -15577,7 +15601,122 @@ mod pose_resolution_tests {
         let dir = ffxi_dat::resource_dir::ResourceDir::from_bytes(
             std::fs::read(loc.path_under(&root)).expect("read fishing DAT"),
         );
-        let clips = dir.collect_animations();
+        Some((loaded, dir.collect_animations()))
+    }
+
+    /// A one-loop fishing Motion stage, with its duration and transitions in routine units.
+    fn fishing_stage(
+        clips: &[SkeletonAnimation],
+        duration_frames: f32,
+        transition_in: u16,
+        transition_out: u16,
+    ) -> CompletionMotion<'_> {
+        CompletionMotion {
+            local_clips: clips,
+            duration_frames,
+            max_loops: 1,
+            transition_in: HalfFrames(transition_in),
+            transition_out: HalfFrames(transition_out),
+        }
+    }
+
+    /// The clip, completed loops and finished flag of coordinator slot 0.
+    fn body_layer(actor: &FfxiRenderActor) -> Option<(String, u32, bool)> {
+        actor
+            .motion_playback()
+            .layers
+            .into_iter()
+            .find(|l| l.slot == 0)
+            .map(|l| (l.clip.as_str().to_string(), l.loops_completed, l.finished))
+    }
+
+    fn body_clip(actor: &FfxiRenderActor) -> Option<String> {
+        body_layer(actor).map(|(clip, _, _)| clip)
+    }
+
+    /// The stop result `fsh6` plays `fh9?` for 40 routine units, then `fh4?` for 124, under one
+    /// AnimationLock. If `fh40` ends before the lock lapses, the fishing tier holds the same
+    /// clip after the Motion stage ends. It must not replay it. A replay is a second `fh40`
+    /// pass that refuses idle until it ends. The re-trial saw it in 9 of 15 Kuluu releases and
+    /// in no reference release
+    /// (docs/fishing-idle-nudge-fsh7-9-retrial-survey-131d-w513-20261209.json). Idle starts on
+    /// the frame the fishing status clears.
+    #[test]
+    fn a_finished_result_clip_holds_after_its_stage_and_yields_to_idle() {
+        let Some((loaded, clips)) = load_elvaan_m_fishing() else {
+            return;
+        };
+        let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        actor.inputs.fishing_phase = Some(6);
+        actor.begin_fitted_motion(DatId::from_str("fh9?"), fishing_stage(&clips, 40.0, 8, 0));
+        let mut finished_at = None;
+        for frame in 0..110u32 {
+            if frame == 20 {
+                actor.begin_fitted_motion(
+                    DatId::from_str("fh4?"),
+                    fishing_stage(&clips, 124.0, 0, 8),
+                );
+            }
+            advance_actor_pose_standalone_locked(&mut actor, 1.0, frame < 86);
+            if frame < 20 {
+                continue;
+            }
+            let (clip, loops, finished) = body_layer(&actor).expect("a body layer");
+            assert_eq!(clip, "fh40", "frame {frame}");
+            match finished_at {
+                None if finished => finished_at = Some(frame),
+                None => {}
+                Some(_) => assert!(finished && loops == 1, "fh40 replayed at frame {frame}"),
+            }
+        }
+        assert!(
+            finished_at.is_some_and(|f| f < 85),
+            "fh40 ends inside the lock: {finished_at:?}"
+        );
+
+        actor.inputs.fishing_phase = None;
+        advance_actor_pose_standalone(&mut actor, 1.0, None);
+        assert_eq!(body_clip(&actor).as_deref(), Some("idl0"));
+    }
+
+    /// A cast queues the `fsh0` routine before the pose pass, but its first Motion stage
+    /// `fh0?` starts after it. Until then the fishing tier must not start the wait clip `fh1?`
+    /// itself. The same re-trial saw `fh10` before `fh00` in 13 of 19 Kuluu casts and in no
+    /// reference cast.
+    #[test]
+    fn a_cast_keeps_idle_until_the_cast_stage_starts() {
+        let Some((loaded, clips)) = load_elvaan_m_fishing() else {
+            return;
+        };
+        let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
+        for _ in 0..5 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+        }
+        assert_eq!(body_clip(&actor).as_deref(), Some("idl0"));
+
+        actor.inputs.fishing_phase = Some(0);
+        for frame in 0..3 {
+            advance_actor_pose_standalone(&mut actor, 1.0, None);
+            assert_eq!(body_clip(&actor).as_deref(), Some("idl0"), "frame {frame}");
+        }
+        actor.begin_fitted_motion(
+            DatId::from_str("fh0?"),
+            fishing_stage(&clips, 136.0, 16, 16),
+        );
+        advance_actor_pose_standalone_locked(&mut actor, 1.0, true);
+        assert_eq!(body_clip(&actor).as_deref(), Some("fh00"));
+    }
+
+    /// A fitted Motion stage plays one loop of its primary clip per stage duration. The Elvaan
+    /// male fight stage loops `fhb?` (60 frames) in 80 routine units, 40 skeleton frames, so its
+    /// rate is 1.5 and each loop ends 40 frames after the last, as the reference trace shows
+    /// (docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json `motion_rates`).
+    /// A completion motion of the same stage loops at the clip's natural 60 frames.
+    #[test]
+    fn fitted_motion_loops_the_fight_clip_once_per_stage_duration() {
+        let Some((loaded, clips)) = load_elvaan_m_fishing() else {
+            return;
+        };
         let clip_id = DatId::from_str("fhb?");
         let stage = || CompletionMotion {
             local_clips: &clips,
