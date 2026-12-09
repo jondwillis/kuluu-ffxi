@@ -1,0 +1,44 @@
+{
+ "date": "2026-12-08",
+ "bead": "kuluu-next-w7r7.39",
+ "observer": "implement-cc-w7a",
+ "scope": "Whether an actor DAT's D3m meshes (chunk 0x1F) are drawn as static actor parts, or only as elements of the particle generators that link them. Behavior descriptions only; no recomp output is reproduced.",
+ "game": "30261102_0",
+ "sources": {
+  "reference_static": [
+   "docs/particle-mesh-stage-tables-observations-20261129.json: a D3m reaches a draw through a particle generator element whose creation op 0x01 links its name (link kinds 0x0B, 0x0C, 0x1F).",
+   "docs/particle-mesh-lookup-order-observations-20261129.json: the link resolves by widening from the generator's directory to the DAT root, then the global tree (DAT 0)."
+  ],
+  "paired_observations": [
+   "kuluu-next-w7r7.29: Dynamis statues 1056, 1060, 1062. Kuluu draws a flat black gradient quad beside the body; the reference draws none.",
+   "kuluu-next-w7r7.25: Morimar 2671. Kuluu draws a flat opaque quad at the weapon; the reference draws a thin spear only.",
+   "kuluu-next-w7r7.6: Seed Mandragora 2352. Kuluu draws the body inside a black and white quad; the reference draws none.",
+   "kuluu-next-w7r7.21: lamia 1640 and kuluu-next-w7r7.33: plated troll 1680. Kuluu draws a flat white quad; the reference draws none."
+  ]
+ },
+ "kuluu_census": {
+  "method": "Scratch test over NPC models 0..3999 through look_resolver::npc_dat_id and load_npc, before the change. A D3m counted when it had more than 2 triangles and no parsed generator mesh_id named it.",
+  "models_loaded": 2788,
+  "models_with_static_d3m": 164,
+  "members": {
+   "1056, 1058, 1059, 1060, 1062": "gr (texture 'sork_pk gr', 8 triangles)",
+   "1640, 1680": "bp (texture 'hajik_1 bp', 8 triangles)",
+   "2068": "gp (texture 'grimoiregp', 8 triangles)",
+   "2352": "pp (texture 'eve_monsgp', 16 triangles)",
+   "2671": "gp (texture 'mrm_eff gp', 8 triangles)"
+  },
+  "name_scan": "A byte scan of each DAT sorted the 200 static D3m entries by where else the 4-char name occurs. 57 occur nowhere else. 15 occur in a generator body at the op 0x01 link field with link kind 0x0B (gl03 in models 3645 to 3651, wa1 in model 53). The other 128 occur only in other chunks, mostly texture names. Of these, six (sil1 in 55 and 57, aur2 in 2140 and 2144, tm00 in 2941, iwa0 in 2300) share their name with a generator chunk that scheduler routines start with stage 0x02 or 0x1E."
+ },
+ "contract": [
+  "An actor D3m is drawn only as an element of a particle generator that links it. Kuluu draws no D3m as a static, always-visible actor part.",
+  "The members above have no generator link in their DAT. The reference drew none of them in the paired observations above, and Kuluu now draws none."
+ ],
+ "kuluu_differences": [
+  {
+   "item": "D3m names a parsed generator does not record as mesh_id (gl03, wa1, and the six generator-named meshes)",
+   "reason_class": "undecided",
+   "note": "Before the change Kuluu drew them as static masked parts at all times. Now Kuluu draws them only if its generator path resolves them. Whether the generator path draws them as the reference does is not checked."
+  }
+ ],
+ "next_check": "Paired re-trial with Kuluu --menu-profile baseline: synmob 1056, 1060, 1062 idle and melee (w7r7.29); 2671 idle (w7r7.25); 2352 idle (w7r7.6); 1680 chase and melee (w7r7.33); 1640 idle (w7r7.21)."
+}
