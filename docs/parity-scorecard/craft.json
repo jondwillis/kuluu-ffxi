@@ -1176,11 +1176,10 @@
   {
    "family": "craft",
    "scenario": "Fishing: idle and nudge motions fsh7-9 while the line waits",
-   "status": "different",
-   "reason_class": "needs-fix",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.2.13",
-   "evidence": "docs/fishing-idle-nudge-fsh7-9-retrial-survey-131d-w510-20261209.json (Kuluu half, build/survey-131d-w510/kuluu-bin from main b3b48a635, local slot 2, 10 complete fights); reference half reused from docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json (pin 4cb22de baseline)",
-   "reason": "After bb7de7294 the opening nudge rate matches (fhc0 3, fhd0 1 of 10, as the reference), the fight loop, release and cast wait match, and fhb0 no longer persists into idle. Differences: fhb0 restarts at +5.8 to +6.2 s in 3 of 10 fights (reference minimum +11.8 s), 3 of 10 restart twice (reference never), no fight is restart-free (reference 2 of 10), the loop period is 2.0 s against 1.37 s, and fhb0 flashes one frame after release in 2 of 22 releases.",
+   "evidence": "docs/fishing-idle-nudge-fsh7-9-retrial-survey-131d-w513-20261209.json (Kuluu half, build/survey-131d-w513/kuluu-bin from main d81d24544 including 40d7f7d3f, local slot 0, 13 complete fights); reference half reused from docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json (pin 4cb22de baseline), re-analysed counting only starts with loops_completed 0",
+   "reason": "fhb0 loops 40 frames in both clients (1.325 s at 30 FPS against 1.367 s at the reference frame rate), 0 true mid-fight restarts in 13 Kuluu and 10 reference fights, opening nudge classes equal (fhc0 or fhd0 then fhb0 within 0.1 s, fhc0 at 0.1 s, none), no fhb, fhc or fhd clip after release (0 of 16; reference 0 of 10). Neighbouring release-tail and cast-start clip differences are tracked separately in kuluu-next-dwfc.2.14.",
    "identity": "november"
   }
  ]

@@ -1,0 +1,45 @@
+{
+ "actor": "survey-131d-w513",
+ "date": "2026-12-09",
+ "bead": "kuluu-next-dwfc.2.13",
+ "scenario": "Fishing: idle and nudge motions fsh7-9 while the line waits",
+ "reference_half": "reused from docs/fishing-idle-nudge-fsh7-9-paired-survey-131d-w499-20261209.json (pin 4cb22de, game 30261102_0, baseline profile; 12 casts per run file, 10 complete fights). Re-read per the trace-method fix: the stored merged lists (build/survey-131d-w499/ref_run.json and ref_run2.json, not committed) were re-analysed counting only starts with loops_completed 0 as restarts; the unmerged per-read data was not kept, and the reference was not relaunched. One pin; settings and scenario unchanged.",
+ "identity": {
+  "kuluu": "build/survey-131d-w513/kuluu-bin built with scripts/cargo.py from local main d81d24544 (includes 40d7f7d3f), debug-optimized, baseline menu profile, minimal-ui 30 FPS, motion_trace.py kuluu start --ids 29",
+  "fixture": "local slot 0 (stock odds). Elvaan M Lobbyktwo (char 29): fishing-stage apply prep (--rod 17391 --bait 17396), Willow Rod and Little Worm equipped, !setskill 48 200, !pos -367.755 -9.64 -448.463 100 (West Ronfaure bank), agent fish command repeated on status 0. No input during fights. 620 s run, 19 casts.",
+  "host_load": "1-min load about 9 at launch",
+  "trace_method": "Reads every 20 s were merged for the transition list, but a restart is counted only for a start with loops_completed 0. Each read is also kept unmerged in build/survey-131d-w513/run.json.raw (not committed). Analysis script build/survey-131d-w513/an.py."
+ },
+ "kuluu_fights": {
+  "count": 13,
+  "true_restarts": "0 of 13 fights have an fhb0, fhc0 or fhd0 start with loops_completed 0 after the opening. Each fight has exactly one start with loops_completed above 0 at a read boundary, which is the first-sample artifact. Reference: 0 of 10 true restarts, the same artifact in 8 of 10.",
+  "fight_length": "fhb0 start to fh90 start 30.0 to 30.1 s in all 13. Reference 30.8 to 31.6 s. The end is the server timeout (status 62); not a motion rule.",
+  "opening_nudge": "fhc0 then fhb0 within 0.1 s in 3 of 13, fhd0 then fhb0 in 1 of 13, fhc0 at 0.1 s after fhb0 in 1 of 13, none in 8 of 13. Reference: fhc0 then fhb0 in 3 of 10, fhd0 then fhb0 in 1 of 10, fhc0 at 0.1 s after fhb0 in 1 of 10 (w499 per_fight), none in 5 of 10. Same classes at similar rates (5 of 13 against 5 of 10, small samples)."
+ },
+ "loop_period": {
+  "kuluu": "fhb0 loop median 1.325 s, mean 1.333 s (n 252, min 1.312, max 1.364); 40 frames at 30 FPS",
+  "reference": "fhb0 loop median 1.367 and 1.368 s (n 114 and 89, 1.334 to 1.417); 40 frames (frame 1022 to 1062) at a frame rate of about 29.3",
+  "reading": "Both loops are 40 frames. The 3 percent time difference is the host frame rate of the two runs, not a motion rate. The 2.0 s loop of w510 is gone."
+ },
+ "release_fhb": "16 Kuluu releases (fh90 starts, 13 after a fight): no fhb0, fhc0 or fhd0 start within 8 s after any fh90. Reference: 0 of 10. The one-frame fhb0 flash of w510 is gone.",
+ "release_tail": {
+  "common": "fh90 -> fh40 at +0.60 to +0.70 s, fh40 loop_limit 1, first finish at +2.7 s in both clients.",
+  "reference": "idl0 starts at +3.6 to +3.9 s in every release (15 of 15); fh40 never replays (one 0.15 s fh40 start at +2.08 in 1 of 15).",
+  "kuluu": "fh40 replays a second pass with finish at +4.8 s in 9 of 15 releases (finish list [2.7], [2.7, 4.8]); idl0 starts at +3.6 in 6 of 15, at +4.8 to +4.9 in 4 of 15, and not before the next cast in 7 of 15 (the next fh10 and fh00 start at about +4.8 to +5.1 s)."
+ },
+ "cast_start": {
+  "reference": "fh00 starts directly, then fh10 (0 of 20 casts have an fh10 start before fh00)",
+  "kuluu": "fh10 starts, then fh00 starts 0.06 s later and ends it, in 13 of 19 casts (a two-frame fh10 pose before the cast clip). The w499 and w510 records did not report this."
+ },
+ "verdict": {
+  "status": "matched",
+  "reason": "The fsh7-9 behaviour of the row now matches within tolerance: fhb0 loops every 40 frames in both clients, no mid-fight restart in either, the opening nudge classes and rates agree, and no fhb/fhc/fhd clip plays after release. The fight ends at the server timeout in both. The differences seen next to the row (fh40 second pass and missing idl0 after release, a two-frame fh10 before fh00) are in other routines and are filed as kuluu-next-dwfc.2.14 with a new census gap.",
+  "bead_for_remaining": "kuluu-next-dwfc.2.14"
+ },
+ "limits": [
+  "Reference half is the w499 data re-analysed; unmerged reference reads were not kept, so the reference true-restart count rests on loops_completed 0 filtering of the merged list.",
+  "The static read names a random timer that restarts fsh7 neutral; no true restart was seen in 23 fights across both clients, so that timer path is unobserved.",
+  "No fight input, so arrow-phase nudges are not covered."
+ ],
+ "cleanup": "motion_trace stopped; Kuluu client pid 11045: key-drive /shutdown was refused (connection refused); the pid was gone at the next wait check; local slot 0 lock released and server removed; host reservation released."
+}

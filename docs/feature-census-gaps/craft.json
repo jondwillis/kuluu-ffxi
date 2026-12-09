@@ -1037,7 +1037,7 @@
    "basis": "Static read of reference 4cb22de generated/all/funcs_010.c by survey-131d-w496 2026-12-09: tick f_10088bd0 starts fsh7/fsh8/fsh9 through the actor motion vtable +0x298 after a random timer passes 6000, picked by a 0/1 table at 0x1035b568; neutral fsh7 restart at 10089bb8/10089c05. No 0x037 status or packet.",
    "existing_row": null,
    "residual_of": null,
-   "state": "re-scored 2026-12-09 (survey-131d-w510) after bb7de7294: still different, needs-fix kuluu-next-dwfc.2.13. Opening nudge rate now equals the reference (fhc0 3, fhd0 1 of 10); fhb0 no longer persists into idle (one-frame flash in 2 of 22 releases). Early restarts +5.8 to +6.2 s in 3 of 10, double restarts in 3 of 10, loop 2.0 s vs 1.37 s. docs/fishing-idle-nudge-fsh7-9-retrial-survey-131d-w510-20261209.json",
+   "state": "scored 2026-12-09 (survey-131d-w513) after 40d7f7d3f: matched. fhb0 loops 40 frames in both clients, no true mid-fight restart in 13 Kuluu and 10 reference fights, opening nudge classes equal, no fhb/fhc/fhd clip after release. docs/fishing-idle-nudge-fsh7-9-retrial-survey-131d-w513-20261209.json. Neighbouring release-tail and cast-start differences: kuluu-next-dwfc.2.14.",
    "reachability": "Fishing route of docs/fishing-natural-59-release-elvaan-m-survey-131d-w496-20261209.json; wait on the line without a bite and record motion_trace on both clients.",
    "triage": {
     "fixture_group": "fishing",
@@ -1046,8 +1046,26 @@
    "scorecard_rows": [
     "craft: Fishing: idle and nudge motions fsh7-9 while the line waits"
    ],
-   "feature_id": "craft.fishing-idle-and-nudge-motions-fsh7-fsh8-and-fsh9",
-   "needs": "kuluu-next-dwfc.2.13"
+   "feature_id": "craft.fishing-idle-and-nudge-motions-fsh7-fsh8-and-fsh9"
+  },
+  {
+   "family": "craft",
+   "owner_bead": "kuluu-next-dwfc.2.14",
+   "priority": 4,
+   "confidence": "exists",
+   "scenario": "Fishing release tail and cast start clips (fh40 second pass, idl0, fh10 before fh00) (client-local)",
+   "basis": "Paired motion_trace re-trial survey-131d-w513 2026-12-09: Kuluu replays fh40 a second pass in 9 of 15 releases and starts no idl0 before the next cast in 7 of 15, and shows fh10 for two frames before fh00 in 13 of 19 casts; the reference starts idl0 at +3.6 to +3.9 s in 15 of 15 and fh00 directly in 20 of 20. docs/fishing-idle-nudge-fsh7-9-retrial-survey-131d-w513-20261209.json",
+   "existing_row": null,
+   "residual_of": null,
+   "state": "different, needs-fix kuluu-next-dwfc.2.14 (filed 2026-12-09, survey-131d-w513); no scorecard row yet",
+   "reachability": "Fishing route of the w513 evidence doc; cast and release with no input and record motion_trace on both clients.",
+   "triage": {
+    "fixture_group": "fishing",
+    "provider": "xi-trial"
+   },
+   "scorecard_rows": [],
+   "feature_id": "craft.fishing-release-tail-and-cast-start-clips",
+   "needs": "kuluu-next-dwfc.2.14"
   }
  ]
 }
