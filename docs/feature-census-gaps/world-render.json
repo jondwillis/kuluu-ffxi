@@ -4381,13 +4381,13 @@
    "owner_bead": "kuluu-next-ypv7",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-09 (survey-8d0c-w128): paired on local slot 0 (synthetic provider); Tarutaru male and female NPCs, 19+9 DAT-only keys, 11 untried fileNum values and the door's motion clips are scored. The door leaf and effect response is split to a residual gap (owner kuluu-next-s1pb). Different rows: kuluu-next-f6s0.66.9, .66.10, kuluu-next-03c1, kuluu-next-adg9.",
+   "state": "scored 2026-12-09 (survey-8d0c-w128): paired on local slot 0 (synthetic provider); Tarutaru male and female NPCs, 19+9 DAT-only keys, 11 untried fileNum values and the door's motion clips are scored. The door leaf and effect response is split to a residual gap (owner kuluu-next-s1pb). Different rows: kuluu-next-f6s0.66.9, .66.10, kuluu-next-03c1, kuluu-next-adg9. | survey-131d-w546 2026-12-09 second pass (local slot 1): agrees with w128 where they overlap; adds two different rows (fileNum 99, 499, 501, 200 census ids on kuluu-next-f6s0.66.11; skeleton keys caso, corp, shlg, cage silent in Kuluu on kuluu-next-f6s0.66.19). Unpaired: 19 skeleton keys, single-run same-clip keys, door census (kuluu-next-s1pb), Tarutaru PC-race caster.",
    "residual_of": "world-render: Server-triggered scheduler routines (s2c 0x038 actor routine on a target, 0x03A cast or use animation by action type) play on the named actor and target",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "lsb"
    },
-   "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md",
+   "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md ; docs/sched-0x038-families-survey-131d-w546-20261209.json",
    "scorecard_rows": [
     "world-render: Server-triggered cast animation (s2c 0x03A types 0, 1, 2, 3, 4 and 5, fileNum 1 to 3) on a Tarutaru male NPC caster plays the same clips (synthetic provider)",
     "world-render: Server-triggered cast animation (s2c 0x03A types 0, 1) on a Tarutaru female NPC caster plays the same motion layers (synthetic provider)",
@@ -4401,7 +4401,9 @@
     "world-render: Server-triggered cast animation (s2c 0x03A type 0, fileNum 11, 12, 20, 50, 99, 101, 200, 300, 499, 501 and 1000) plays the same caster clips (synthetic provider)",
     "world-render: Server-triggered cast animation (s2c 0x03A type 0, fileNum 65535) is silent in both clients (synthetic provider)",
     "world-render: Server-triggered cast animation (s2c 0x03A type 0 fileNum 200 and 1000) plays the same target clips (synthetic provider)",
-    "world-render: Server-triggered scheduler routines (s2c 0x038 open, clos, wk0s, hits, sswh and 0x03A types 0, 1, 4) on the zone 16 door _0g1 start no motion clip (synthetic provider)"
+    "world-render: Server-triggered scheduler routines (s2c 0x038 open, clos, wk0s, hits, sswh and 0x03A types 0, 1, 4) on the zone 16 door _0g1 start no motion clip (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A type 0 fileNum 99, 499, 501 and 200) starts the same effect generators (synthetic provider)",
+    "world-render: Server-triggered scheduler routine (s2c 0x038 skeleton DAT keys caso, corp, shlg and cage) on a Tarutaru NPC plays the same clips (synthetic provider)"
    ]
   },
   {

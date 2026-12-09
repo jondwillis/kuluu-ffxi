@@ -10044,6 +10044,26 @@
   },
   {
    "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 skeleton DAT keys caso, corp, shlg and cage) on a Tarutaru NPC plays the same clips (synthetic provider)",
+   "status": "different",
+   "evidence": "docs/sched-0x038-families-survey-131d-w546-20261209.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-09 11:00, baseline menu profile; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; survey-131d-w546 2026-12-09",
+   "reason": "Reference plays sk10-12, cor0-2, sk20-22 and gh00-12 (plus census gcn0, gct0 for cage); Kuluu starts no clip. 3 of 3 runs on the male NPC, 2 to 3 on the female NPC.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.66.19",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A type 0 fileNum 99, 499, 501 and 200) starts the same effect generators (synthetic provider)",
+   "status": "different",
+   "evidence": "docs/sched-0x038-families-survey-131d-w546-20261209.json | ref 4cb22de1 baseline profile (build/reference-november), game 30261102_0; Kuluu target/debug/kuluu built 2026-12-09 11:00, baseline menu profile; local server slot 1 (synthetic provider, not LSB-produced behaviour); MacBookPro.lan; survey-131d-w546 2026-12-09",
+   "reason": "Caster clips equal. Reference census adds ds00 (99, 501), dis0 (499) and dis1 with pou4 (200); Kuluu starts none. 3 of 3 runs each.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.66.11",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
    "scenario": "Server-triggered cast animation (s2c 0x03A type 0, fileNum 11, 12, 20, 50, 99, 101, 200, 300, 499, 501 and 1000) plays the same caster clips (synthetic provider)",
    "status": "matched",
    "evidence": "docs/sched-0x038-0x03a-taru-door-paired-survey-8d0c-w128-20261209.md | ref 4cb22de1 baseline profile, game 30261102_0; Kuluu build/survey-8d0c-w99/kuluu (built 2026-12-08, main 45a2e4901 or near; the current-main build did not finish) --menu-profile baseline; local server slot 0 (synthetic provider, not LSB-produced behaviour); JonathaMini8044.lan; motion_trace in both clients; survey-8d0c-w128 2026-12-09",
