@@ -1,0 +1,17 @@
+{
+ "beads": ["kuluu-next-w7r7.32", "kuluu-next-w7r7.29", "kuluu-next-w7r7.18"],
+ "actor": "survey-131d-w490",
+ "recorded": "2026-12-08",
+ "label": "synthetic provider (local slot 0, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "kuluu": "build/survey-131d-w490/target/debug/kuluu from local main 7c29b03e4, --menu-profile baseline, minimal-ui graphics, key-drive 59490, one client, host MacBookPro",
+  "reference": "stored halves reused from the 67d9 survey observations named in each row (reference baseline game 30261102_0); no reference client launched",
+  "account": "local slot 0 account xssv3nat1114, character Surveythrn"
+ },
+ "method": "Driver of survey-131d-w477 (leg3.py short leg) with the mob placed 3.5 yalms ahead of the player. 9 hit frames and 3 death frames per model; whitescan plus zoomed contact sheets checked by eye (build/survey-131d-w490/f/, git-ignored).",
+ "matched_models": {"wamoura": 1809},
+ "different_models": {"bomb 283": "no silhouette; plate row (w7r7.18) not read", "general 3572": "no silhouette; flat quad (w7r7.29) not read"},
+ "finding": "No white hit silhouette on bomb 283, wamoura 1809 and general 3572 (whitescan 0.0). One row matched (wamoura 1809). Bomb 283 and general 3572 stay different for their plate and quad rows.",
+ "stop": "Model 2551 returned NO MOB: the client was still loading a zone at the fixed 12 s and 16 s zone-hop waits because the host ran at load 17 and above. Six legs failed this way before the runner was stopped; no row was scored for models 2551, 2552, 2704, 2556, 2557, 64, 200, 1834. Resume from 2551 with longer zone-hop waits.",
+ "rows_left": "Models from 2551 in build/survey-131d-w477/q.json order: 2551, 2552, 2704, 2556, 2557, 64, 200, 1834, 1581, 1820, 1839, 2065, 2506, 2507, 2611, 2103, 2541, 2561, 2037, 2077, 627, 2823, 2105, 2111, 2946, 1840, 2070, 2751, 1735, 3630, 2804, 2780, 2777, 2806 (skip 2395, w7r7.66)."
+}
