@@ -2170,9 +2170,9 @@
    "owner_bead": "kuluu-next-f6s0.27.90",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored 2026-12-05 survey-131d-w86 (docs/affi-remainder-survey-131d-w86-20261205.json): Affi explanations rows after temporary items, the unusual-monster DI submenu with its four-line answer, the Receive elvorseal answer and teleport query, and the seal-held main menu paired: 4 matched, 0 different. Kuluu menu cancel did not recur in short frame-gated presses. Earlier survey-131d-w81: Shiftrix menus and Affi main menu matched. Unpaired: Teleport to the target monster landing, one Kuluu-only effect-wears-off chat line. | corroborated 2026-12-05 survey-67d9-p65 (docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json): independent paired run agrees on Dremi blessings, explanations, ribbon icon, Affi menus and the Shiftrix main menu. Kuluu cancels zone 291 events when server replies exceed 2 s (map at 111 percent CPU, replies 3 s), so Shiftrix list legs need a quiet server.",
+   "state": "scored 2026-12-09 survey-131d-w539 (docs/dremi-residual-survey-131d-w539-20261209.json): Teleport to the target monster landing re-run on both clients: same landing pose (0, -238, -43.7781), second-run reference c2s 0x05C bytes read (coordinates repeat the first run, direction byte 191 against Kuluu 192, existing row f6s0.27.16.3), no extra chat line at landing in either client for 55 s (new matched row). The 'Kuluu-only wears-off line' was not observed: both clients print the Vorseal wears-off line when status 602 is removed; they differ in order (reference wanes then wears off, Kuluu the reverse), already the different needs-fix row 'Escha Ru'Aun Vorseal: effect wears-off line after the power wanes' (kuluu-next-f6s0.27.17.5, fourth observation). Nothing unpaired remains for this gap. | scored 2026-12-05 survey-131d-w86 (docs/affi-remainder-survey-131d-w86-20261205.json): Affi explanations rows after temporary items, the unusual-monster DI submenu with its four-line answer, the Receive elvorseal answer and teleport query, and the seal-held main menu paired: 4 matched, 0 different. Kuluu menu cancel did not recur in short frame-gated presses. Earlier survey-131d-w81: Shiftrix menus and Affi main menu matched. Unpaired: Teleport to the target monster landing, one Kuluu-only effect-wears-off chat line. | corroborated 2026-12-05 survey-67d9-p65 (docs/domain-invasion-dremi-menus-survey-67d9-p65-20261205.json): independent paired run agrees on Dremi blessings, explanations, ribbon icon, Affi menus and the Shiftrix main menu. Kuluu cancels zone 291 events when server replies exceed 2 s (map at 111 percent CPU, replies 3 s), so Shiftrix list legs need a quiet server.",
    "residual_of": "content: Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
-   "evidence": "docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
+   "evidence": "docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json; docs/dremi-residual-survey-131d-w539-20261209.json",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider"
@@ -2183,7 +2183,8 @@
     "content: Domain Invasion: Affi explanations menu rows after temporary items (the book, unusual monster) and book answer lines (synthetic provider)",
     "content: Domain Invasion: Affi unusual-monster submenu rows and four-line defeat answer (synthetic provider)",
     "content: Domain Invasion: Affi Receive elvorseal answer lines and Teleport to the target query default cursor (synthetic provider)",
-    "content: Domain Invasion: Affi seal-held main menu has eleven rows with default cursor on Return elvorseal (synthetic provider)"
+    "content: Domain Invasion: Affi seal-held main menu has eleven rows with default cursor on Return elvorseal (synthetic provider)",
+    "content: Domain Invasion: teleport landing prints no vorseal wears-off line in either client within 55 s (synthetic provider)"
    ],
    "bundle": "kuluu-next-jo28"
   },
