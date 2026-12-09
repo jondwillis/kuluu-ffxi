@@ -1467,6 +1467,21 @@
    ],
    "feature_id": "npc.event-actor-head-look-talk-start-turns-the-speaker-head-toward-the-listener-0x79-sub-2-toward-a-point-release-returns-it",
    "evidence": "docs/event-head-look-0x79-2-survey-8d0c-w122-20261209.json; docs/event-head-look-retrial-survey-8d0c-w121-20261209.json"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event other-player visibility: other player characters are hidden while the local player is in an event and shown again after it",
+   "owner_bead": "kuluu-next-f6s0.67.50",
+   "priority": 3,
+   "confidence": "exists",
+   "basis": "Observed in the pinned reference by survey-8d0c-w122 (docs/event-head-look-0x79-2-survey-8d0c-w122-20261209.json): zone 53 event 300 hides the second PC; Kuluu draws it.",
+   "existing_row": null,
+   "state": "open 2026-12-09 (survey-8d0c): unpaired; observed incidentally, no row yet.",
+   "reachability": "Reachable on a local slot: zone 53 Halshaob event 300 via addDefaultHandlers (w122 fixture), two leased characters in view.",
+   "triage": {
+    "fixture_group": "event-actor-zone53"
+   },
+   "scorecard_rows": []
   }
  ]
 }
