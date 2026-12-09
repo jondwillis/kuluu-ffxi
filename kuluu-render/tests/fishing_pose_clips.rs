@@ -85,6 +85,56 @@ fn every_race_resolves_every_fishing_phase_to_a_real_clip() {
     }
 }
 
+/// The fight and nudge routines read their clips from the DAT: `fsh7`, `fsh8` and `fsh9` loop
+/// `fhb?`, `fhc?` and `fhd?`, and each stops the other fight routines.
+#[test]
+fn every_race_maps_fsh7_to_fsh9_to_fhb_fhc_fhd_and_they_stop_each_other() {
+    let Some(root) = install() else { return };
+    let want = [("fsh7", "fhb?"), ("fsh8", "fhc?"), ("fsh9", "fhd?")];
+    for race in PC_LOOK_RACES {
+        let Some(dir) = fishing_dir(&root, race) else {
+            panic!("race {race}: no fishing DAT")
+        };
+        let routines = dir.collect_schedulers();
+        let clips: Vec<String> = dir
+            .collect_animations()
+            .iter()
+            .map(|a| a.id.as_str().to_string())
+            .collect();
+        for (routine, clip) in want {
+            let r = routines
+                .iter()
+                .find(|s| String::from_utf8_lossy(&s.name).trim_end() == routine)
+                .unwrap_or_else(|| panic!("race {race}: no `{routine}`"));
+            let motion = r
+                .stages
+                .iter()
+                .find(|t| t.stage.kind == ffxi_dat::scheduler::StageKind::Motion)
+                .unwrap_or_else(|| panic!("race {race} `{routine}`: no Motion stage"));
+            assert_eq!(String::from_utf8_lossy(&motion.stage.id), clip, "{routine}");
+            assert!(
+                // The count differs per race (84 to 106 observed), so only a long loop is asserted.
+                motion.stage.max_loops >= 50,
+                "race {race} {routine} loops {}",
+                motion.stage.max_loops
+            );
+            assert!(
+                clips.iter().any(|c| c.starts_with(clip.trim_end_matches('?'))),
+                "race {race}: no clip {clip} in {clips:?}"
+            );
+            let stops: Vec<String> = r
+                .stages
+                .iter()
+                .filter(|t| t.stage.kind == ffxi_dat::scheduler::StageKind::StopRoutine)
+                .map(|t| String::from_utf8_lossy(&t.stage.id).to_string())
+                .collect();
+            for (other, _) in want.iter().filter(|(o, _)| *o != routine) {
+                assert!(stops.iter().any(|s| s == other), "`{routine}` stops {other}");
+            }
+        }
+    }
+}
+
 /// The sweat routines s2c 0x038 SCHEDULOR names during a fight ride in the same
 /// DAT, so loading it is what makes that packet actionable too (kuluu-t5ru).
 #[test]
