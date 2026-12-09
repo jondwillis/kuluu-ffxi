@@ -643,13 +643,19 @@ const ACTOR_BLINK_VALUE_OFS: usize = 1;
 const ACTOR_TALK_STOP_TARGET_OFS: usize = 1;
 /// Talk start writes this to actor +0x148 for 0x1E, 0x4A and 0x79 sub 0.
 const TALK_START_WORD: u16 = 6;
-/// 0x4A names the talking actor at +1. 0x79 takes its sub at +1 and names the
-/// talking actor at +2. Sub 1 takes its +0x148 word from the work operand at
-/// +10.
+/// 0x1E names the listener at +1. 0x4A names the talking actor at +1 and the
+/// listener at +5. 0x79 takes its sub at +1, names the talking actor at +2 and
+/// the listener at +6. Sub 1 takes its +0x148 word from the work operand at
+/// +10. Sub 2 takes the look angles from the work operands at +6 and +8.
+const TALK_LOOK_AND_TALK_LISTENER_OFS: usize = 1;
 const TALK_DTURA_ACTOR_OFS: usize = 1;
+const TALK_DTURA_LISTENER_OFS: usize = 5;
 const TALK_LOOKAT_SUB_OFS: usize = 1;
 const TALK_LOOKAT_ACTOR_OFS: usize = 2;
+const TALK_LOOKAT_LISTENER_OFS: usize = 6;
 const TALK_LOOKAT_WORD_OFS: usize = 10;
+const TALK_LOOKAT_PITCH_OFS: usize = 6;
+const TALK_LOOKAT_YAW_OFS: usize = 8;
 /// 0xA9's day operand: the clock jumps to Vana day `7 * work[1]` at 00:30
 /// (research/XiEvents/OpCodes/0x00A9.md).
 const SET_CLOCK_DATE_DAY_OFS: usize = 1;
@@ -4112,19 +4118,30 @@ impl EventVm {
     /// scene; the scene path adds its own turn cues. 0x1E names the event's
     /// own actor as the talker. 0x79 subs above 2 change nothing.
     fn talk_start_cue(&self, op: u8) -> Option<EventCue> {
-        let talk = EventActorFlag::Talk {
+        let talk = |listener_ofs| EventActorFlag::Talk {
             word: TALK_START_WORD,
+            listener: ActorLookup(self.eventgetcode2(listener_ofs)),
         };
         let (target, flag) = match op {
-            OP_TALK_LOOK_AND_TALK => (ActorLookup::EVENT_ENTITY, talk),
-            OP_TALK_DTURA => (ActorLookup(self.eventgetcode2(TALK_DTURA_ACTOR_OFS)), talk),
+            OP_TALK_LOOK_AND_TALK => (
+                ActorLookup::EVENT_ENTITY,
+                talk(TALK_LOOK_AND_TALK_LISTENER_OFS),
+            ),
+            OP_TALK_DTURA => (
+                ActorLookup(self.eventgetcode2(TALK_DTURA_ACTOR_OFS)),
+                talk(TALK_DTURA_LISTENER_OFS),
+            ),
             OP_TALK_LOOKAT => {
                 let flag = match self.byte_at(TALK_LOOKAT_SUB_OFS) {
-                    0 => talk,
+                    0 => talk(TALK_LOOKAT_LISTENER_OFS),
                     1 => EventActorFlag::Talk {
                         word: self.getworkofs(TALK_LOOKAT_WORD_OFS, 0) as u16,
+                        listener: ActorLookup(self.eventgetcode2(TALK_LOOKAT_LISTENER_OFS)),
                     },
-                    2 => EventActorFlag::LookAtPoint,
+                    2 => EventActorFlag::LookAtPoint {
+                        pitch: self.getworkofs(TALK_LOOKAT_PITCH_OFS, 0) as i16,
+                        yaw: self.getworkofs(TALK_LOOKAT_YAW_OFS, 0) as i16,
+                    },
                     _ => return None,
                 };
                 (ActorLookup(self.eventgetcode2(TALK_LOOKAT_ACTOR_OFS)), flag)
@@ -8446,43 +8463,51 @@ mod tests {
     }
 
     /// 0x1E, 0x4A and 0x79 sub 0 start the talk state with word 6, 0x79 sub 1
-    /// takes the word from its work operand and sub 2 looks at a point.
+    /// takes the word from its work operand and sub 2 looks at a point. Each
+    /// talk start names its listener; sub 2 carries two signed work angles.
     #[test]
     fn talk_start_opcodes_set_the_talk_state() {
         let npc = NPC_SERVER_ID.to_le_bytes();
         let other = [0x22, 0x01, 0x00, 0x01];
-        let talk = |target, word| {
+        let other_lookup = ActorLookup(0x0100_0122);
+        let talk = |target, word, listener| {
             vec![EventCue::ActorFlag {
                 target,
-                flag: EventActorFlag::Talk { word },
+                flag: EventActorFlag::Talk { word, listener },
                 set: true,
             }]
         };
         assert_eq!(
             cues_of(OP_TALK_LOOK_AND_TALK, &npc, vec![]),
-            talk(ActorLookup::EVENT_ENTITY, 6)
+            talk(ActorLookup::EVENT_ENTITY, 6, ActorLookup(NPC_SERVER_ID))
         );
         let dtura: Vec<u8> = [npc, other].concat();
         assert_eq!(
             cues_of(OP_TALK_DTURA, &dtura, vec![]),
-            talk(ActorLookup(NPC_SERVER_ID), 6)
+            talk(ActorLookup(NPC_SERVER_ID), 6, other_lookup)
         );
-        let lookat = |sub: u8, tail: &[u8]| {
+        let lookat = |sub: u8, tail: &[u8], references: Vec<u32>| {
             let mut operands = vec![sub];
             operands.extend_from_slice(&npc);
             operands.extend_from_slice(tail);
-            cues_of(OP_TALK_LOOKAT, &operands, vec![9])
+            cues_of(OP_TALK_LOOKAT, &operands, references)
         };
-        assert_eq!(lookat(0, &other), talk(ActorLookup(NPC_SERVER_ID), 6));
         assert_eq!(
-            lookat(1, &[0x22, 0x01, 0x00, 0x01, 0x00, 0x80]),
-            talk(ActorLookup(NPC_SERVER_ID), 9)
+            lookat(0, &other, vec![9]),
+            talk(ActorLookup(NPC_SERVER_ID), 6, other_lookup)
         );
         assert_eq!(
-            lookat(2, &[0, 0, 0, 0]),
+            lookat(1, &[0x22, 0x01, 0x00, 0x01, 0x00, 0x80], vec![9]),
+            talk(ActorLookup(NPC_SERVER_ID), 9, other_lookup)
+        );
+        assert_eq!(
+            lookat(2, &[0x00, 0x80, 0x01, 0x80], vec![256, (-512i32) as u32]),
             [EventCue::ActorFlag {
                 target: ActorLookup(NPC_SERVER_ID),
-                flag: EventActorFlag::LookAtPoint,
+                flag: EventActorFlag::LookAtPoint {
+                    pitch: 256,
+                    yaw: -512
+                },
                 set: true,
             }]
         );

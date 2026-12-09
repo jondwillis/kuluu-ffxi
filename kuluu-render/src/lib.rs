@@ -70,6 +70,7 @@ pub mod element_sort;
 pub mod entity_table;
 pub mod env_flags;
 pub mod equip_slot;
+mod event_head_look;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod ffxi_actor_render;
 #[cfg(not(target_arch = "wasm32"))]
