@@ -8812,28 +8812,34 @@ fn event_load_first_request_waits_one_step() {
     );
 }
 
-/// Each present participant passed between two requests adds one event
-/// frame to the step.
+/// The present participants the walk passes delay the request that follows
+/// them, not the one before. Event 2047 passes 51 between the player and
+/// index 9: the reference took 1.2 to 1.65 s there, not 0.41 s.
 #[test]
-fn event_load_present_participants_cost_a_frame_each() {
+fn event_load_present_participants_delay_the_next_request() {
     let start = std::time::Instant::now();
     let step = std::time::Duration::from_millis(410);
-    let participants = vec![Some(1), Some(2), Some(3), Some(4), Some(5)];
+    let mut participants = vec![None];
+    participants.extend((100..151).map(Some));
+    participants.push(Some(9));
     let mut load = EventActorLoad::new(load_trigger(), participants, start);
-    let present = |index: u16| (2..=4).contains(&index);
+    let absent = |index: u16| index == 0x400 || index == 9;
+    let present = |index: u16| !absent(index);
     assert_eq!(
-        load.step(start + step, 0x400, present),
-        EventLoadStep::Request(1)
+        load.step(start + step, 0x400, |index| present(index)),
+        EventLoadStep::Request(0x400)
     );
-    let first_due = load.next_at;
-    assert_eq!(first_due, start + step * 2);
-    // Participant 1 answers; 2 to 4 are present and 5 is next.
-    let after = |index: u16| index != 5;
+    let answered = |index: u16| index != 9;
+    let ready_at = start + step * 2 + EVENT_PRESENT_PASS_COST * 51;
     assert_eq!(
-        load.step(first_due, 0x400, after),
-        EventLoadStep::Request(5)
+        load.step(ready_at - std::time::Duration::from_millis(1), 0x400, answered),
+        EventLoadStep::Waiting
     );
-    assert_eq!(load.next_at, first_due + step + EVENT_TICK_PERIOD * 3);
+    assert_eq!(load.step(ready_at, 0x400, answered), EventLoadStep::Request(9));
+    let gap = (ready_at - (start + step)).as_secs_f64();
+    assert!((1.2..=1.7).contains(&gap), "gap {gap}");
+    // The pass is charged once: the request after it keeps the plain step.
+    assert_eq!(load.next_at, ready_at + step);
 }
 
 /// A load that outlives its zone is dropped by the tick; a new event start
