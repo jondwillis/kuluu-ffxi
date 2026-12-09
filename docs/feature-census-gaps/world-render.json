@@ -4254,7 +4254,9 @@
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "world-render: Event weather change (opcode 0xAE sub 0) applies during the event and restores on 0x78: Shrouded Maw event 2"
+   ],
    "feature_id": "world-render.event-weather-change-0xae-sub-0-handler-and-kuluu-weather-readback"
   }
  ]
