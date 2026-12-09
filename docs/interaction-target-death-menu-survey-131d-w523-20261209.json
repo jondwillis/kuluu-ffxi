@@ -1,0 +1,16 @@
+{
+  "actor": "survey-131d-w523",
+  "bead": "kuluu-next-f6s0.72.3",
+  "date": "2026-12-09",
+  "live_trial": false,
+  "reason_no_live_trial": "Every branch is already paired and scored. No commit since 2026-12-05 touches the spell target prompt, sub_target.rs, input_mode.rs target-loss handling or target_panel.rs in a way that affects it, so a re-trial would repeat the recorded difference. The defect Bead kuluu-next-f6s0.72.3.1 is still open.",
+  "check": "git log --since=2026-12-05 on kuluu-render/src/sub_target.rs (last change 2026-12-02), input_mode.rs (two Link menu commits 675d59f30 and c8831a827, unrelated) and hud/target_panel.rs (none).",
+  "cases": [
+    {"case": "engaged command menu open, target dies", "status": "matched", "evidence": "docs/interaction-pairs-paired-observations-survey-67d9-p12-20261205.json", "row": "targeting: Interaction pair: engaged target dies with the engaged command menu open (menu closure, target lock and disengage)"},
+    {"case": "Switch Target highlighted on engaged menu, target dies", "status": "matched", "evidence": "docs/interaction-pairs-switch-target-paired-observations-survey-131d-w39-20261205.json", "row": "targeting: Interaction pair: engaged target dies with Switch Target highlighted on the engaged command menu (menu closure, target lock and disengage)"},
+    {"case": "Magic spell list open, target dies", "status": "matched", "evidence": "docs/interaction-pairs-residuals-survey-67d9-p24-20261205.json", "row": "targeting: Interaction pair: engaged target dies with the Magic spell list open (list stays open, target clears, engagement ends)"},
+    {"case": "spell target prompt open, target dies", "status": "different", "reason_class": "needs-fix", "bead": "kuluu-next-f6s0.72.3.1", "evidence": "docs/interaction-pairs-spell-prompt-paired-observations-survey-131d-w23-20261205.json", "row": "targeting: Interaction pair: engaged target dies with the spell target prompt open (prompt closure, spell list and target box)", "difference": "Reference closes the prompt and returns to the Magic list with the Target box cleared. Kuluu stays in sub_target for 5 s with the help line and Target box."}
+  ],
+  "defect_bead_handoff": "kuluu-next-f6s0.72.3.1 carries observation, design (owner, target plugin, contracts, ordering, profile), acceptance and the paired re-trial scenario.",
+  "next": "Re-trial the spell prompt row after .72.3.1 lands."
+}
