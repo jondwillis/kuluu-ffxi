@@ -1,0 +1,383 @@
+{
+ "bead": "kuluu-next-zdd.23.5.11",
+ "actor": "survey-8d0c-w86",
+ "date": "2026-12-08",
+ "mode": "survey, reference only",
+ "identity": {
+  "reference": "reference/xi-on-anything pin (submodule HEAD), baseline profile, game 30261102_0 (patch.30261102_0.ver), control port 54386, --skip-agreement",
+  "server": "shared xi-trial, character Lobbyrtwo (charid 27, zone 280 Mog Garden), account sv8ref1128; pair sv8nat1128 leased, Kuluu not launched",
+  "kuluu": "not launched; Kuluu order is the code's stable sort by item id (wire_order), taken from the earlier w25 log"
+ },
+ "method": "Reference c2s tap (reference_packet_tap.py install --direction c2s --ids 0x096 --payload). Grid driven with pair_drive and a closed loop on the list cursor row. Layout of the 0x096 payload: ItemNo u16le x8 at offset 10, TableNo u8 x8 at offset 26. Recipe 41514 (dark crystal, 3 winter tea, 3 ram skin, vat 2129, water 4509); a recipe with fewer items cancels with 'That combination of materials cannot be synthesized.' and keeps the materials, so ties can be probed without consuming stock.",
+ "fixture": {
+  "staged": "char_inventory rows slots 41-49 (dark crystal 4103, 635 x3 stacks, 859 x3 stacks, 2129, 4509) for chars 27 and 29, char_storage.inventory 30->80, char_skills leathercraft(53)=400 row, !addkeyitem 2018 on char 27; distinct stack quantities (tea 4,5,6; skin 7,8,9) for samples C-G so the list row identifies the stack",
+  "restored": "after the run: DELETE of the rows I inserted (slots 31 and 41-49, skill 53 rows; slot>30 and skill 53 had no rows before), UPDATE inventory=30 and UPDATE keyitems from the saved hex; selects confirm zero extra rows. Prior state in build/survey-8d0c-w86/prior-state.txt",
+  "note": "char 29 was staged and restored but never launched"
+ },
+ "samples": [
+  {
+   "name": "prior_w25",
+   "note": "recorded 2026-12-05 by impl-syn-w25 (not re-run)",
+   "grid_bag_slots_in_grid_order": [
+    46,
+    43,
+    47,
+    44,
+    48,
+    45,
+    42,
+    49
+   ],
+   "c2s_0x096_hex": null,
+   "reference_ItemNo": null,
+   "reference_TableNo": [
+    42,
+    43,
+    44,
+    47,
+    46,
+    45,
+    48,
+    49
+   ],
+   "comb_sort_prediction": [
+    42,
+    43,
+    44,
+    47,
+    46,
+    45,
+    48,
+    49
+   ],
+   "matches_comb": true,
+   "stable_sort_by_id_order": [
+    43,
+    44,
+    42,
+    46,
+    47,
+    45,
+    48,
+    49
+   ],
+   "matches_stable": false
+  },
+  {
+   "name": "A",
+   "note": "natural order; 8 items; synthesized 3 squares of ram leather",
+   "grid_bag_slots_in_grid_order": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+   ],
+   "c2s_0x096_hex": "9612b90a0c00071029087b027b027b025b035b035b0351089d112a2b2c2d2e2f30310000",
+   "reference_ItemNo": [
+    635,
+    635,
+    635,
+    859,
+    859,
+    859,
+    2129,
+    4509
+   ],
+   "reference_TableNo": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+   ],
+   "comb_sort_prediction": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+   ],
+   "matches_comb": true,
+   "stable_sort_by_id_order": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49
+   ],
+   "matches_stable": true
+  },
+  {
+   "name": "B",
+   "note": "8 items; the bottom-anchored list row was one row off after the ram leather landed at the list end, so the grid held ram leather (slot 31), water, vat, skin 47,46,45, tea 44,43 (recovered from the row arithmetic; the sorted packet confirms the id set); canceled, nothing consumed",
+   "grid_bag_slots_in_grid_order": [
+    31,
+    49,
+    48,
+    47,
+    46,
+    45,
+    44,
+    43
+   ],
+   "c2s_0x096_hex": "9612480d0c00071029087b027b0253035b035b035b0351089d112c2b1f2f2e2d30310000",
+   "reference_ItemNo": [
+    635,
+    635,
+    851,
+    859,
+    859,
+    859,
+    2129,
+    4509
+   ],
+   "reference_TableNo": [
+    44,
+    43,
+    31,
+    47,
+    46,
+    45,
+    48,
+    49
+   ],
+   "comb_sort_prediction": [
+    44,
+    43,
+    31,
+    47,
+    46,
+    45,
+    48,
+    49
+   ],
+   "matches_comb": true,
+   "stable_sort_by_id_order": [
+    44,
+    43,
+    31,
+    47,
+    46,
+    45,
+    48,
+    49
+   ],
+   "matches_stable": true
+  },
+  {
+   "name": "C",
+   "note": "6 items, no vat or water: wrong recipe canceled, materials kept; grid verified by screenshot",
+   "grid_bag_slots_in_grid_order": [
+    46,
+    43,
+    47,
+    44,
+    45,
+    42
+   ],
+   "c2s_0x096_hex": "961217013b00071029067b027b027b025b035b035b03000000002a2b2c2f2d2e00000000",
+   "reference_ItemNo": [
+    635,
+    635,
+    635,
+    859,
+    859,
+    859
+   ],
+   "reference_TableNo": [
+    42,
+    43,
+    44,
+    47,
+    45,
+    46
+   ],
+   "comb_sort_prediction": [
+    42,
+    43,
+    44,
+    47,
+    45,
+    46
+   ],
+   "matches_comb": true,
+   "stable_sort_by_id_order": [
+    43,
+    44,
+    42,
+    46,
+    47,
+    45
+   ],
+   "matches_stable": false
+  },
+  {
+   "name": "D",
+   "note": "6 items, canceled",
+   "grid_bag_slots_in_grid_order": [
+    44,
+    47,
+    42,
+    45,
+    43,
+    46
+   ],
+   "c2s_0x096_hex": "961254023b00071029067b027b027b025b035b035b03000000002c2b2a2d2f2e00000000",
+   "reference_ItemNo": [
+    635,
+    635,
+    635,
+    859,
+    859,
+    859
+   ],
+   "reference_TableNo": [
+    44,
+    43,
+    42,
+    45,
+    47,
+    46
+   ],
+   "comb_sort_prediction": [
+    44,
+    43,
+    42,
+    45,
+    47,
+    46
+   ],
+   "matches_comb": true,
+   "stable_sort_by_id_order": [
+    44,
+    42,
+    43,
+    47,
+    45,
+    46
+   ],
+   "matches_stable": false
+  },
+  {
+   "name": "E",
+   "note": "6 items, canceled",
+   "grid_bag_slots_in_grid_order": [
+    47,
+    42,
+    45,
+    44,
+    46,
+    43
+   ],
+   "c2s_0x096_hex": "96123c033b00071029067b027b027b025b035b035b03000000002b2a2c2d2e2f00000000",
+   "reference_ItemNo": [
+    635,
+    635,
+    635,
+    859,
+    859,
+    859
+   ],
+   "reference_TableNo": [
+    43,
+    42,
+    44,
+    45,
+    46,
+    47
+   ],
+   "comb_sort_prediction": [
+    43,
+    42,
+    44,
+    45,
+    46,
+    47
+   ],
+   "matches_comb": true,
+   "stable_sort_by_id_order": [
+    42,
+    44,
+    43,
+    47,
+    45,
+    46
+   ],
+   "matches_stable": false
+  },
+  {
+   "name": "G",
+   "note": "7 items with the vat, canceled; chosen after the fit so that the candidate rule, stable order and two shell-sort gap sets predicted four different outputs",
+   "grid_bag_slots_in_grid_order": [
+    48,
+    45,
+    43,
+    42,
+    47,
+    44,
+    46
+   ],
+   "c2s_0x096_hex": "961233066300071029077b027b027b025b035b035b03510800002c2a2b2d2f2e30000000",
+   "reference_ItemNo": [
+    635,
+    635,
+    635,
+    859,
+    859,
+    859,
+    2129
+   ],
+   "reference_TableNo": [
+    44,
+    42,
+    43,
+    45,
+    47,
+    46,
+    48
+   ],
+   "comb_sort_prediction": [
+    44,
+    42,
+    43,
+    45,
+    47,
+    46,
+    48
+   ],
+   "matches_comb": true,
+   "stable_sort_by_id_order": [
+    43,
+    42,
+    44,
+    45,
+    47,
+    46,
+    48
+   ],
+   "matches_stable": false
+  }
+ ],
+ "rule": {
+  "candidate": "The reference orders the eight grid cells with a comb sort on item id: start gap = count; repeat { gap = floor(gap / 1.2) (min 1); for i in 0..count-gap-1: if id[i] > id[i+gap] swap the two cells; } until gap is 1 and a pass makes no swap. Cells keep the TableNo (bag slot) with their item. Strict greater-than, so equal ids are never swapped directly, but a gap swap can reorder them. Shrink factor fits from 1.15 to 1.2; the gap sequence is 5,4,3,2,1 for 6 items and 6,5,4,3,2,1 for 8.",
+  "fit": "All six non-trivial samples (prior w25, A, B, C, D, E) match; G was predicted before it was run and matched (TableNo 44,42,43 | 45,47,46 | 48). A stable sort by id, shell sort with gaps 5,3,1 or 4,2,1, heap sort, selection sort, MSVC-style shortsort, and quicksort variants (Hoare, Lomuto, four pivots) each fail at least one sample.",
+  "confidence": "Strong on the observable outputs for 6 to 8 items with ids 635, 859, 2129, 4509; the real sort may be another algorithm with the same outputs for these sizes. Static research of the request builder (survey-8d0c-w84) can confirm the algorithm and its constants.",
+  "implication": "Kuluu's stable order matches only when the grid is already ascending in bag slot within each id (sample A) or when comb sort happens not to move equal ids. Samples C, D, E and G differ from stable order."
+ },
+ "kuluu_side": "No live Kuluu sample this pass; wire_order is a stable sort, so for placements C, D, E, G it would send tea/skin in grid order, which differs from the reference output above (see stable_sort_by_id_order).",
+ "cleanup": "Reference exited on its own while the menus were being closed, so pair_drive /shutdown met a closed port (log: addons unloaded, GameStart returned 00000000, exit code -14); launcher PID gone, no accounts_sessions row for charid 27. The first reference run exited the same way after /shutdown (PID 15553 gone).",
+ "scorecard": "Row 'Synthesis request c2s 0x096 orders materials of equal item id (separate bag stacks) as the reference does' stays different / needs-fix; reason updated with the rule."
+}
