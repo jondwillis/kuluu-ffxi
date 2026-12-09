@@ -231,6 +231,8 @@ enum State {
     /// Resolution animation playing; counts down, then sends mode 4 (Release).
     Finishing {
         remaining: f32,
+        /// Result was a monster (phase 5). A server clear does not cancel its Release.
+        monster: bool,
     },
     /// Sent mode 4 (Release); awaiting the server clearing the fishing animation.
     Releasing,
@@ -350,6 +352,10 @@ impl FishingMachine {
     /// Explicit server release uses [`Self::abort`]; original-client interleavings remain unverified.
     pub fn on_phase(&mut self, phase: Option<u8>) {
         match (phase, &self.state) {
+            // The reference sends Release about 3.7-4.0 s after a natural monster result
+            // although the server clears the status earlier (n=2, Hume M, bead
+            // kuluu-next-f6s0.29.23), so a clear keeps that timer running.
+            (None, State::Finishing { monster: true, .. }) => {}
             (
                 None,
                 State::CheckingHook | State::Ending | State::Finishing { .. } | State::Releasing,
@@ -359,6 +365,7 @@ impl FishingMachine {
             (Some(p), State::CheckingHook | State::Ending) if (2..=6).contains(&p) => {
                 self.state = State::Finishing {
                     remaining: finish_delay(p),
+                    monster: p == 5,
                 };
             }
             // A server-set result while casting or fighting abandons the fight at once.
@@ -367,6 +374,7 @@ impl FishingMachine {
             (Some(p), State::Waiting { .. } | State::Fighting(_)) if (2..=6).contains(&p) => {
                 self.state = State::Finishing {
                     remaining: finish_delay(p),
+                    monster: p == 5,
                 };
             }
             _ => {}
@@ -491,7 +499,7 @@ impl FishingMachine {
                 }
             }
             State::Fighting(_) => self.tick_fight(dt, recovery_ticks, prompt_units),
-            State::Finishing { remaining } => {
+            State::Finishing { remaining, .. } => {
                 *remaining -= dt;
                 if *remaining <= 0.0 {
                     self.state = State::Releasing;
@@ -1591,7 +1599,7 @@ mod tests {
     }
 
     #[test]
-    fn natural_clear_before_timer_sends_no_release() {
+    fn natural_monster_clear_before_timer_still_sends_release() {
         let mut m = FishingMachine::with_seed(false, 0);
         m.start();
         m.on_cast(0);
@@ -1599,6 +1607,21 @@ mod tests {
         m.on_hooked(fish(50, 0));
         m.on_phase(Some(5));
         m.tick(2.8);
+        m.on_phase(None);
+        assert!(m.is_active());
+        let reqs = requests(&m.tick(1.0));
+        assert!(reqs.contains(&(FishingMode::Release, 0, 0)));
+    }
+
+    #[test]
+    fn natural_clear_after_non_monster_result_sends_no_release() {
+        let mut m = FishingMachine::with_seed(false, 0);
+        m.start();
+        m.on_cast(0);
+        m.tick(0.1);
+        m.on_hooked(fish(50, 0));
+        m.on_phase(Some(4));
+        m.tick(1.0);
         m.on_phase(None);
         assert!(!m.is_active());
         assert!(requests(&m.tick(5.0)).is_empty());
