@@ -1,0 +1,19 @@
+{
+ "worker": "survey-131d-w537",
+ "date": "2026-12-09",
+ "host": "MacBookPro.lan",
+ "bead": "kuluu-next-bjbk",
+ "label": "local lock-server copy, slot 1; Shadecheck (charid 7, reference) and Shadenative (charid 8, Kuluu) at Norg 20.5 -0.23 23.41, domain_points 5000, inventory untouched",
+ "result": "stopped at first fixture failure; no rows scored, gap not closed",
+ "members": [
+  {
+   "id": "Item list paging in the 10-point tier",
+   "verdict": "not paired",
+   "reference": "Reference fixture reached the Zurim busy line (first Enter); its second interaction never started in the scripted run.",
+   "kuluu": "Kuluu showed the busy line, then after the retarget and Enter showed 'Heya! Got some domain points for me?' but menu_stack.open stayed false.",
+   "finding": "The two sides fell out of step at the second interaction, and run sheet section 2 script cannot run as written: 'menu-seek' is not a pair_drive script verb (step error 'unknown step verb'), the 'menu_stack.open==true' wait after the first Enter can never hold because the busy line opens no menu, and the reference has no retarget step inside the script. The reference also needed an Enter on the user agreement before the lobby launch passed (launch without --accept-agreement stalled at the lobby, then 'launch timed out' although the zone loaded)."
+  }
+ ],
+ "next": "Fix the sheet script: use the pair_drive 'menu-goto' verb or key steps in a script, add a retarget (reference_target.py before the script, Kuluu slash) between the two interactions, launch the reference with --accept-agreement, and gate the second Enter on the 'Heya' chat line per side.",
+ "restored": "char_points and chars position rows of charids 7 and 8 restored by UPDATE and verified by diff against build/survey-131d-w537/save-*.tsv (inventory rows unchanged; chars login-time columns differ on a throwaway local slot). Both clients exited; slot, leases and reservation released."
+}
