@@ -1,0 +1,33 @@
+{
+ "bead": "kuluu-next-f6s0.24.1.2",
+ "worker": "survey-8d0c-w85",
+ "date": "2026-12-08",
+ "setup": "Pair sv7ref1114/sv7nat1114 (chars 22 reference, 23 Kuluu), own Mog House staged by UPDATE, reference pin baseline with --reference-root reference/xi-on-anything, Kuluu target/debug/kuluu baseline menu, Minimum graphics. Fresh logins. Shots untracked at build/survey-8d0c-w85/shots.",
+ "reference_inventory_pane_rows_in_order": [
+  "Linkshell (slot 9)", "Willow Fish. Rod (11)", "Linkpearl (14)", "Rabbit Hide (16)", "Troll Gun (17)", "Arrowwood Log (18)",
+  "Scroll of Stone (20)", "Potion (21)", "Bronze Bullet x95 (22)", "Salmon Eggs x6 (24)", "Judge's Arrow x98 (28)", "Fire Crystal x1 (29)",
+  "Hatchling Shield (30)", "Vegetable Seeds x2 (26)", "Hume M Boots (1)", "Hume Slacks (2)", "Hume Tunic (3)", "Hume M Gloves (4)",
+  "Apple Pie (5)", "Adventurer Cpn. (6)", "Arrowwood Log (10)", "Little Worm x9 (12)", "Hare Meat (13)", "Beastmen's Seal (19)",
+  "Dyer's Woad (23)", "Chakram (25)", "Judge's Bow (27)", "Rabbit Hide (7)", "Wind Crystal (15)", "Fire Crystal x9 (8)"
+ ],
+ "reference_items_menu": "The Items menu lists the same 30 rows in the same order, 30/30. The Sort options (Auto, Manual, Recycle Bin) were not pressed because Auto rewrites the stored order.",
+ "reference_mog_safe_pane_rows": "Simple Bed (slot 2), Maple Table (3), Brass Flowerpot (4), Herb Seeds x2 (5), Fire Crystal x3 (7), Fire Crystal x6 (1). The pane shows 6/50.",
+ "kuluu_inventory_pane": "Server slot order, slot 1 Hume M Boots through slot 30 Hatchling Shield (char 23: slot 7 Fire Crystal x12, slot 8 Rabbit Hide). The Items menu has the same order. Safe pane: Fire Crystal x6 (slot 1), Simple Bed, Maple Table, Brass Flowerpot, Herb Seeds.",
+ "db_order": "char_inventory SELECT for char 22 location 0 is slot 1 to 30 with no gap and primary key (charid, location, slot). Reference order differs from it, so the reference does not display slot order.",
+ "hypotheses": {
+  "item_id": "Rejected for the inventory (ids 513, 17391, 515, 856, 21272, 688 ...). The safe rows happen to ascend (2, 23, 217, 572, 4096, 4096), but Adventurer Cpn. (536) landed after 4096.",
+  "item_type_or_category": "Rejected: Linkshell, rod, Linkpearl, hide, gun, log, scroll, potion are mixed.",
+  "items_menu_sort_button": "Not the cause: Items menu and pane show the identical order and no sort was run.",
+  "server_slot": "Rejected: safe shows slot 7 before slot 1; inventory is two interleaved ascending slot runs.",
+  "arrival_order": "Supported: a moved item is appended at the end of the target list."
+ },
+ "confirming_move": {
+  "predict": "Moving Adventurer Cpn. (id 536, slot 6) to the safe: id order would put it before Herb Seeds (572); slot order would put it after slot 5; arrival order puts it last.",
+  "observed_to_safe": "Reference: last safe row, after Fire Crystal x6 (DB safe slot 6). Kuluu: after Herb Seeds (slot 6, also last there).",
+  "observed_back": "Reference: row 30 of the inventory, after Fire Crystal x9 (DB inventory slot 6). Kuluu: back at slot 6 position, row 6.",
+  "verdict": "Rule holds in two placements. Kuluu differs because it places by slot."
+ },
+ "unresolved": "The order the server sends at login is not derived. The inventory shows slots 9,11,14,16,17,18,20,21,22,24,28,29,30,26 then 1 to 6,10,12,13,19,23,25,27,7,15,8. The probable source is the order of the first item packets; a packet tap at login would settle it.",
+ "restore": "Both moves reversed in game. char_inventory rows for chars 22 and 23 equal the prior SELECT (build/survey-8d0c-w85/prior_state.txt vs post_state.txt). chars position and moghouse restored by UPDATE and verified. No DELETE or INSERT.",
+ "scorecard": "docs/parity-scorecard/mog-house.json row 'Mog Safe: inventory pane row order' reason rewritten, status different, reason class needs-fix."
+}
