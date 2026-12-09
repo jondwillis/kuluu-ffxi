@@ -1,0 +1,85 @@
+{
+ "actor": "survey-8d0c-w96",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.27.9",
+ "gap": "activities: Monster rearing: choose a creature and parenting style, then observe its growth",
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "host": "JonathaMini8044.lan",
+  "reference": "reference/xi-on-anything pin 4cb22de1 baseline, game 30261102_0, control port 54960",
+  "kuluu_exe": "build/survey-8d0c-w96/kuluu (copy of build/survey-8d0c-w92/kuluu, main 368491b0, not rebuilt), --menu-profile baseline, key-drive 54961",
+  "server": "ephemeral local slot 0 (--from trial), table checksum 294189202fb8e7617322ae872835fec00f0e1f3a6ad15ac104d23902ad3c114f, ports 57431,57430,57001",
+  "pair": "svref1111 / svnat1111, characters Surveyref (9) and Surveynat (10), level 99, private logins xssvref1111 and xssvnat1111",
+  "frames": "build/survey-8d0c-w96/frames/{A,B,B2,Ck,Cr,D} (ignored, not in Git)"
+ },
+ "fixture": {
+  "overlay": "Breeding_Monster.lua mounted at /server/scripts/zones/Mog_Garden/npcs/Breeding_Monster.lua; onTrigger = player:startEvent(1076, 0, synA, synB, 0,0,0,0,0) with synA and synB from player local vars",
+  "yaml": "slot copy of data/zones/mog_garden/npcs.yaml mounted over the image file, one added line `script: Breeding_Monster` on actor 17924233 (no repo file changed; both mounts appended by hand to the slot's overlays.compose.yaml and the map container recreated)",
+  "reveal": "!exec GetNPCByID(17924233):setStatus(0) once; !exec GetNPCByID(17924233):setModelId(N) between presets",
+  "position": "!pos -11.5 0.2 11 280 (reference), !pos -11.2 0.2 10.8 (Kuluu)",
+  "cleanup": "both clients /shutdown (exited), local 0 lock release, all leases and host reservation released",
+  "gotchas": [
+   "Local vars clear at zone-in: on the reference set synA and synB after the re-zone, not before.",
+   "The reference loses the pen NPCs after each event (as the 131d fixture noted): re-zone (!pos x y z 280) before every preset and wait about 55 s for the NPCs to load.",
+   "After a chat or GM line the reference chat input stays open and swallows the first Tab: send Escape, then Tab. Tab order is Green Thumb Moogle then Breeding Monster.",
+   "The reference control entity list shows look zeros for every NPC (Green Thumb Moogle too), so the reference model is read from frames; Kuluu entities[].model.look is exact."
+  ]
+ },
+ "presets": [
+  {
+   "name": "A",
+   "p1": 1, "p2": 0, "model": 340,
+   "fields": "species index 1 (Lamb), contentment 0, mood 0, flags 0, growth 0",
+   "reference_lines": ["Creature type: Lamb.", " looks like it wants absolutely nothing to do with anyone.", "Moreover, it seems thoroughly depressed about the abysmal conditions under which it lives.", "Current growth level: ・・・."],
+   "kuluu_lines": "same four lines",
+   "menu": "What will you do? Nothing. / See how the critter's doing. / Interact with the beast. in both",
+   "verdict": "text matches; Kuluu draws the three U+30FB glyphs as empty boxes (frame A/a1_kuluu.png, A/pair_kuluu.png), reference draws middle dots"
+  },
+  {
+   "name": "B",
+   "p1": 13132802, "p2": 196608, "model": 340,
+   "fields": "species 2 (Sheep), contentment 100, mood 200, flags 0, growth 3",
+   "reference_lines": ["Creature type: Sheep.", "'s practically bursting with joy!", "However, it exudes a slight aura of discontent.", "Current growth level: ★☆・."],
+   "kuluu_lines": "same four lines",
+   "verdict": "text matches; Kuluu draws the middle dot as an empty box (B/l3_kuluu.png vs B2/l3_ref.png); stars match; creature model drawn alike (sheep 340)"
+  },
+  {
+   "name": "C",
+   "p1": 23382019, "p2": 458752, "model": 341,
+   "fields": "species 3 (Karakul), contentment 200, mood 100, flags 1 (darkened heart), growth 7",
+   "reference_lines": ["Green Thumb Moogle : Pardon my perilous proclamation, but your bestial buddy has become a blight on this backyard of bounties! At this rate, you'll be hard-pressed to have a harvest at all, kupo!", "'s heart is shrouded in darkness, turning the creature against you! Leaving  in this state could spell doom for your garden."],
+   "kuluu_lines": "same two lines (the chat log omits the speaker prefix; the dialog window shows 'Green Thumb Moogle :')",
+   "query": "Whatever will you do!? Not a thing. / Hope moogle magic does the trick. / Put the creature down. in both",
+   "scene": "both: close-up on the Moogle with the dark creature and a darkness ring over its head, creature tinted dark (Cr/ref_02.png, Ck/pair_kuluu.png)",
+   "verdict": "matched. Growth and mood lines are not shown on this branch."
+  },
+  {
+   "name": "D",
+   "p1": 3315260, "p2": 327680, "model": 340,
+   "fields": "species index 60 (third list), contentment 150, mood 50, flags 0, growth 5",
+   "reference_lines": ["Creature type: Behemoth Cub.", " seems to be pouting slightly.", "However, it seems to be duly satisfied with its lot in life.", "Current growth level: ★★☆."],
+   "kuluu_lines": "same four lines",
+   "verdict": "matched (D/l3_ref.png, D/l3_kuluu.png): same text, same star glyphs, four-line window in both"
+  }
+ ],
+ "model_readback": {
+  "kuluu": "entities[id=17924233].model.look: [340] -> [341] after !exec setModelId(341) within 5 s -> [340] after setModelId(340)",
+  "reference": "control entity look is zeros for all NPCs; frames show the sheep model drawn for 340 and the 341 creature in the C scene on both sides"
+ },
+ "hold": {
+  "reference": "status 4 for about 33 s before the first menu on the first Talk after a zone-in (A about 32 s, D 33 s), the known participant wait",
+  "kuluu": "menu ready within the first 7 s poll on B and D; one 60 s case on A right after zone-in. Not timed per preset; the pacing row stays with kuluu-next-f6s0.18.61 (binary 368491b0 predates 32b97ca9)."
+ },
+ "findings": [
+  "Growth stage, mood, contentment, darkness flag and growth stars are producible: the client shows them only from event 1076 start parameters p1 and p2 (checked on 4 presets).",
+  "Text, menus, query rows and the darkened-heart scene match.",
+  "Difference: U+30FB draws as an empty box in the Kuluu dialog window. Bead kuluu-next-f6s0.27.9.1.",
+  "A real day-by-day growth sequence is server behaviour and stays outside client fidelity."
+ ],
+ "scorecard_rows": [
+  "activities: Monster rearing: Breeding Monster (17924233) See how the critter's doing lines for stage, mood, contentment and growth stars, event 1076 presets 1, 2 and 60 (synthetic provider)",
+  "activities: Monster rearing: Breeding Monster darkened-heart branch (p1 flag bit 24): Green Thumb Moogle close-up, two lines, Whatever will you do!? query (synthetic provider)",
+  "activities: Monster rearing: Breeding Monster model in the pen follows setModelId 340 and 341 (synthetic provider)",
+  "activities: Monster rearing: Talk on the Breeding Monster holds the event about 33 s in the reference before the menu (synthetic provider)"
+ ]
+}
