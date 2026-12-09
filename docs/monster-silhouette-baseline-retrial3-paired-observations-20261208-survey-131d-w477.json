@@ -1,0 +1,38 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.32",
+  "kuluu-next-w7r7.12",
+  "kuluu-next-w7r7.66",
+  "kuluu-next-w7r7.29",
+  "kuluu-next-w7r7.18"
+ ],
+ "actor": "survey-131d-w477",
+ "recorded": "2026-12-09",
+ "label": "synthetic provider (local slot 1, seeded from baseline; not LSB-produced behaviour)",
+ "identity": {
+  "kuluu": "target/debug/kuluu, --menu-profile baseline --graphics-profile saved, key-drive 59477, one client, host MacBookPro",
+  "reference": "stored halves reused from the 67d9 survey observations named in each row (reference baseline game 30261102_0); no reference client launched",
+  "account": "local slot 1 account xssv3nat1114, character Surveythrn"
+ },
+ "method": "Driver of survey-131d-w476 (leg3.py short leg, leg2.py full leg for iron_giant) with the mob placed at 3.5 yalms ahead of the player (setPos -176.5 against player -180) so small bodies show. 9 hit frames and 3 death frames per model; whitescan plus zoomed contact sheets of the hit frames checked by eye (build/survey-131d-w477/f/, git-ignored).",
+ "matched_models": {
+  "shadow": 42,
+  "mosquito": 2919,
+  "snapweed": 2550,
+  "craklaw": 2555,
+  "rockfin": 2505,
+  "yagudo_s": 2076,
+  "orc_s": 2036,
+  "lucani": 2943,
+  "siren": 2610,
+  "skeleton": 2100,
+  "matamata": 2560,
+  "panopt": 517,
+  "humes": 762,
+  "gigas": 274,
+  "manifest": 781,
+  "ruszor": 2206
+ },
+ "finding": "No white hit silhouette on 16 more models (whitescan 0.0, sheets by eye); 16 world-render rows matched. Iron_giant models 2138 and 2395 draw no body at all at 3.5 yalms (ahead or beside), while bahamut 1307 draws at the same stand: new kuluu-next-w7r7.66. Dynamis statues 1058 and 1059 lose the silhouette but keep the flat quad (w7r7.29). blue_sahagin variant 3184 has no silhouette but keeps the plate row (w7r7.18). Eft 1350 stays behind the player and is not scored.",
+ "rows_left": "Models after 3184 in build/survey-131d-w477/q.json order: 283, 1809, 3572, 2551, 2552, 2704, 2556, 2557, 64, 200, 1834, 1581, 1820, 1839, 2065, 2506, 2507, 2611, 2103, 2541, 2561, 2037, 2077, 627, 2823, 2105, 2111, 2946, 1840, 2070, 2751, 1735, 3630, 2804, 2780, 2777, 2806; 1784 re-ran, still different (w7r7.33)."
+}
