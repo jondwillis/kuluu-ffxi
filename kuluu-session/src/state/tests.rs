@@ -3551,7 +3551,7 @@ fn event_weather_hides_the_server_weather_until_restore_end_or_zone_change() {
     assert_eq!(s.event_weather, None);
 }
 
-/// Event end releases the 0x81 blink hold and the 0x92 bit and keeps the 0x7B talk stop.
+/// Event end releases the 0x81 blink hold, the 0x92 bit and the talk state.
 #[test]
 fn event_end_releases_the_event_scoped_bits() {
     const NPC: u32 = 0x0103_20EC;
@@ -3564,12 +3564,13 @@ fn event_end_releases_the_event_scoped_bits() {
     };
     let mut s = SessionState::default();
     s.apply_event(&cue(kuluu_snapshot::EventActorFlag::BlinkHeld));
-    s.apply_event(&cue(kuluu_snapshot::EventActorFlag::TalkStopped));
+    s.apply_event(&cue(kuluu_snapshot::EventActorFlag::Talk { word: 6 }));
     s.apply_event(&cue(kuluu_snapshot::EventActorFlag::ExtraA));
+    assert_eq!(s.event_actor_flags[&NPC].word_148(), 6);
     assert!(s.apply_event(&AgentEvent::CutsceneEnded));
     let flags = s.event_actor_flags[&NPC];
     assert!(!flags.blink_held && !flags.extra_a);
-    assert!(flags.talk_stopped);
+    assert_eq!((flags.word_12c() & 0x300, flags.word_148()), (0, 0));
 }
 
 /// 0x34 shows the zone-300 scene map and 0x35, event end and a zone change

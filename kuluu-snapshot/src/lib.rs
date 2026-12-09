@@ -206,7 +206,9 @@ pub use self_chat::*;
 // and the matching EventActorFlag variants.
 // v119: SceneSnapshot.event_weather, CutsceneCue::WeatherOverride and WeatherRestore
 // (0xAE sub 0, 0x77, 0x78), and the EventActorFlags blink_held and talk_stopped bits (0x81, 0x7B).
-pub const PROTOCOL_VERSION: u32 = 119;
+// v120: EventActorFlags talking, looking_at_point and talk_word replace talk_stopped, with the
+// EventActorFlag::Talk and LookAtPoint variants (0x1E, 0x4A, 0x79 talk start; 0x7B stop).
+pub const PROTOCOL_VERSION: u32 = 120;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2087,7 +2089,14 @@ pub enum EventActorFlag {
     ModelVariantHigh,
     /// 0x81 holds the actor's blink; event end releases it.
     BlinkHeld,
-    /// 0x7B stopped the actor's talk state.
+    /// 0x1E, 0x4A and 0x79 sub 0 and 1 start the actor's talk state toward
+    /// another actor, with `word` as the reference +0x148 value. Clearing it
+    /// releases the talk state.
+    Talk { word: u16 },
+    /// 0x79 sub 2 starts the actor's look toward a point. Clearing it releases
+    /// the talk state.
+    LookAtPoint,
+    /// 0x7B releases the actor's talk or look state. Its `set` value is not read.
     TalkStopped,
 }
 
@@ -2114,10 +2123,16 @@ pub struct EventActorFlags {
     /// to 1 at event end.
     #[serde(default)]
     pub blink_held: bool,
-    /// 0x7B: the talk state is stopped, which leaves the u16 at reference
-    /// actor +0x148 at 0xFFFF. What event end does to that word is not settled.
+    /// The talk state toward another actor: reference +0x12C bit 0x100.
     #[serde(default)]
-    pub talk_stopped: bool,
+    pub talking: bool,
+    /// The look toward a point (0x79 sub 2): reference +0x12C bit 0x200.
+    #[serde(default)]
+    pub looking_at_point: bool,
+    /// The u16 at reference actor +0x148. Talk start writes it and a release
+    /// sets it back to 0. A look toward a point leaves it in place.
+    #[serde(default)]
+    pub talk_word: u16,
 }
 
 impl EventActorFlags {
@@ -2133,14 +2148,23 @@ impl EventActorFlags {
         word
     }
 
-    /// The low half of the reference actor word at +0x148: 0xFFFF after 0x7B,
-    /// else 0, the spawn value the witnesses show. The high half is not owned.
+    /// The low half of the reference actor word at +0x148. The high half is
+    /// not owned.
+    ///
+    /// A release (0x7B or event end) writes 0xFFFF in the reference. The
+    /// actor's next frame update turns the look off and writes 0, so 50 ms
+    /// samples never show 0xFFFF. Kuluu writes the 0 at once. The frame update
+    /// does this only for a `CXiSkeletonActor` model, and Kuluu treats every
+    /// actor as one.
     pub fn word_148(&self) -> u32 {
-        if self.talk_stopped {
-            0xFFFF
-        } else {
-            0
-        }
+        u32::from(self.talk_word)
+    }
+
+    /// Return to the spawn talk state, as a reference release does.
+    fn release_talk(&mut self) {
+        self.talking = false;
+        self.looking_at_point = false;
+        self.talk_word = 0;
     }
 
     /// The model variant the reference rebuilds the model with while 0x95's
@@ -2166,6 +2190,8 @@ impl EventActorFlags {
             (self.op_a5, 0x800),
             (self.op_c0, 0x1000),
             (self.model_mode, 0x8_0000),
+            (self.talking, 0x100),
+            (self.looking_at_point, 0x200),
         ]
         .into_iter()
         .filter(|(on, _)| *on)
@@ -2193,7 +2219,20 @@ impl EventActorFlags {
                 self.model_variant = self.model_variant & !2 | u8::from(set) << 1;
             }
             EventActorFlag::BlinkHeld => self.blink_held = set,
-            EventActorFlag::TalkStopped => self.talk_stopped = set,
+            EventActorFlag::Talk { word } if set => {
+                self.talking = true;
+                self.looking_at_point = false;
+                self.talk_word = word;
+            }
+            EventActorFlag::LookAtPoint if set => {
+                self.talking = false;
+                self.looking_at_point = true;
+            }
+            EventActorFlag::Talk { .. }
+            | EventActorFlag::LookAtPoint
+            | EventActorFlag::TalkStopped => {
+                self.release_talk();
+            }
         }
     }
 
@@ -2203,8 +2242,10 @@ impl EventActorFlags {
     /// clears +0x12C bit 0x10000 (0x92) at event end, as a paired reading
     /// shows, while 0x94's bit 0x20000 stays. The routine that clears it also
     /// clears +0x120 bits 0x200000 (0x33 hold) and 0x80000 (0x2F), so those
-    /// go with it. No paired reading yet confirms those two.
+    /// go with it. No paired reading yet confirms those two. The same routine
+    /// releases the talk state as 0x7B does.
     pub fn end_event(&mut self) {
+        self.release_talk();
         self.blink_held = false;
         self.extra_a = false;
         self.floor_snap_hold = false;
@@ -3755,18 +3796,32 @@ mod tests {
         assert_eq!(flags.event_model_variant(), Some(1));
     }
 
-    /// 0x7B owns the low half of +0x148 and outlives the event; the blink hold does not.
+    /// Talk start sets +0x12C bit 0x100 and +0x148; 0x7B and event end return both to 0.
     #[test]
-    fn talk_stop_and_blink_hold_follow_their_lifetimes() {
+    fn talk_start_stop_and_event_end_drive_words_12c_and_148() {
         let mut flags = EventActorFlags::default();
+        flags.assign(EventActorFlag::Talk { word: 6 }, true);
+        assert_eq!((flags.word_12c(), flags.word_148()), (0x100, 6));
         flags.assign(EventActorFlag::TalkStopped, true);
+        assert_eq!((flags.word_12c(), flags.word_148()), (0, 0));
+        assert_eq!(flags, EventActorFlags::default());
+
+        flags.assign(EventActorFlag::Talk { word: 9 }, true);
         flags.assign(EventActorFlag::BlinkHeld, true);
-        assert_eq!(flags.word_148(), 0xFFFF);
         flags.end_event();
-        assert!(!flags.blink_held);
-        assert!(flags.talk_stopped);
-        flags.assign(EventActorFlag::TalkStopped, false);
-        assert_eq!(flags.word_148(), 0);
+        assert_eq!(flags, EventActorFlags::default());
+    }
+
+    /// A look toward a point swaps bit 0x100 for 0x200 and keeps the +0x148 word.
+    #[test]
+    fn look_at_point_keeps_the_talk_word() {
+        let mut flags = EventActorFlags::default();
+        flags.assign(EventActorFlag::Talk { word: 6 }, true);
+        flags.assign(EventActorFlag::LookAtPoint, true);
+        assert_eq!((flags.word_12c(), flags.word_148()), (0x200, 6));
+        flags.assign(EventActorFlag::Talk { word: 4 }, true);
+        assert_eq!((flags.word_12c(), flags.word_148()), (0x100, 4));
+        flags.assign(EventActorFlag::LookAtPoint, false);
         assert_eq!(flags, EventActorFlags::default());
     }
 
@@ -4279,7 +4334,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 119;
+        const VERSION: u32 = 120;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
