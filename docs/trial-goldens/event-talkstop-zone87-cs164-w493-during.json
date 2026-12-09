@@ -1,0 +1,14 @@
+{
+ "name": "event-talkstop-zone87-cs164-w493-during",
+ "specs": [
+  "actors[index=465].words.0x148"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "w493 reference value 6 during talk (0.5 s sampling); 0x12c bit 0x100 set",
+ "recorded_at": 1796803647,
+ "ref": {
+  "actors[index=465].words.0x148": 6
+ },
+ "ref_missing": []
+}

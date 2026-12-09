@@ -1395,7 +1395,7 @@
    "basis": "Residual of the event actor render flags gap, paired 2026-12-08 (survey-131d-w482).",
    "existing_row": null,
    "residual_of": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
-   "state": "open: needs-fix, paired 2026-12-08 (survey-131d-w482): reference actor flag words are nonzero during events 10050 (idx 187), 32000 (idx 281), 0 (idx 6) and 189 (idx 58); Kuluu reads 0 because it steps over these opcodes.",
+   "state": "partial 2026-12-09 (survey-131d-w493, local slot 2, Kuluu main 9b22d1c31): matched 0xC0 (zone 165 !cs 32000 idx 281 bit 0x1000), 0xA5 (zone 245 !cs 10050 idx 187 bit 0x800), 0xA4 (zone 87 !cs 19 idx 453 and 576 bit 0x4000000). 0x84 differs: Kuluu holds +0x12C bit 0x1 after the opcode while the reference clears it in one frame; needs-fix kuluu-next-f6s0.67.39. 0x86 and 0x2F: bit clear on both sides, set branch not observed. 0x61: bit 0x1 clear on both after the event, set phase not shown in Kuluu in early samples; unresolved. Evidence docs/event-vm-talk-start-stop-and-flag-opcodes-paired-survey-131d-w493-20261209.json.",
    "reachability": "Zone 245 !cs 10050, zone 165 !cs 32000, zone 233 !cs 0, zone 252 !cs 189 on a local slot.",
    "triage": {
     "fixture_group": "event-vm-opcodes",
@@ -1403,8 +1403,8 @@
    },
    "scorecard_rows": [],
    "feature_id": "npc.event-actor-flag-opcode-handlers-0x2f-0x61-0x84-0x86-0xa4-0xa5-0xc0",
-   "needs": "kuluu-next-f6s0.67.30",
-   "blocker_note": "Kuluu does not run the flag opcodes (kuluu-next-f6s0.67.30)."
+   "needs": "kuluu-next-f6s0.67.39",
+   "blocker_note": "Kuluu never clears the 0x84 one-frame bit (kuluu-next-f6s0.67.39). 0x2F and 0x86 are matched for the clear branch only; their set branches need a nonzero-sub witness (zone 273 event 7 is not served by the reference, FFXI-3305). 0x61 set phase is unresolved."
   },
   {
    "family": "npc",
@@ -1415,7 +1415,7 @@
    "basis": "Residual of the event actor render flags gap, paired 2026-12-08 (survey-131d-w485).",
    "existing_row": null,
    "residual_of": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
-   "state": "partial 2026-12-08 (survey-131d-w488, local slot 1, code 7c29b03e4): 0x81 blink matched (zone 50 !cs 3036 actor 236 blink 0 during, 1 after, both); 0x95/0x96 matched (zone 252 !cs 189 actor 58 model_variant 0 during on both, Kuluu event_model_variant 0 then None, reference 1 to 0 to 1; Kuluu model_variant reads not_modelled after by design). 0x7B differs: zone 87 !cs 164 actor 465 reference +0x148 is 6 at talk start then 0 (never 0xFFFF at 50 ms sampling), Kuluu holds 0xFFFF; needs-fix kuluu-next-f6s0.67.36. Goldens event-blink-0x81-zone50-cs3036-w488-*, event-model-0x95-zone252-cs189-w488-*, event-talkstop-0x7b-zone87-cs164-w488-*.",
+   "state": "partial 2026-12-09 (survey-131d-w493, local slot 2, Kuluu main 9b22d1c31): 0x81 and 0x95/0x96 matched earlier (w488). 0x7B and talk start now matched: zone 87 !cs 164 actor 465 +0x148 0 then 6 with +0x12C bit 0x100 at 1.6 s then 0 with the bit clear, equal in every 0.5 s sample on both sides, never 0xFFFF; zone 102 !cs 205 actor 644 +0x148 6 with bit 0x100 during dialogue on both. Remaining: the zone 241 event 524 named-actor 0x7B row and dialogue-end release are unpaired; +0x12C bits 20-21 and bit 0x2 are not modelled (kuluu-next-f6s0.67.37). Goldens event-talkstop-zone87-cs164-w493-*, event-talkstart-zone102-cs205-w493-during.",
    "reachability": "Zone 50 !cs 3036, zone 87 !cs 164, zone 252 !cs 189 on a local slot.",
    "triage": {
     "fixture_group": "event-vm-opcodes",
@@ -1423,8 +1423,8 @@
    },
    "scorecard_rows": [],
    "feature_id": "npc.event-actor-blink-speech-frame-stop-and-model-swap-handlers-0x81-0x7b-0x95-0x96",
-   "needs": "kuluu-next-f6s0.67.36",
-   "blocker_note": "Kuluu holds +0x148 0xFFFF after 0x7B and models no talk start; reference ends at 0 (kuluu-next-f6s0.67.36)."
+   "needs": "kuluu-next-f6s0.67.37",
+   "blocker_note": "Unpaired branches wait on the +0x12C bits 20-21 and bit 0x2 base (kuluu-next-f6s0.67.37); the 0x7B named-actor zone 241 row is unpaired."
   }
  ]
 }

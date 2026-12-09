@@ -1,0 +1,28 @@
+{
+ "id": "event-vm-talk-start-stop-and-flag-opcodes-paired-survey-131d-w493-20261209",
+ "author": "survey-131d-w493",
+ "date": "2026-12-09",
+ "fixture": "Local synthetic slot 2 (host MacBookPro.lan), pair sv4 (reference Surveyfour, Kuluu Surveyfoun), reference pin build/reference-november, Kuluu built from main 9b22d1c31 (includes impl-131d-i13 talk start and stop, snapshot v120). GM !zone then !cs <event>, Enter taps every 3-4 s, pair_drive state --path actors[index=N] (both sides in one command, about 0.5 s per sample).",
+ "talk_word": {
+  "zone87_cs164_actor465": {
+   "samples": "0.5 s: both 0x148=0, 12c ref 0x20020000 / Kuluu 0x20000. 1.0 s same. 1.6 s: ref 0x148=6 12c 0x20030102, Kuluu 0x148=6 12c 0x30100. 2.1 s onward: both 0x148=0, bit 0x100 clear on both (ref 0x20030000, Kuluu 0x30000). 0x148 never 0xFFFF; 0 through event end (45 s).",
+   "verdict": "matched: 0x148 and 0x12C bit 0x100 equal in every sample, under mask 0x300000 and base bit 0x20000000",
+   "residuals": "Reference sets 0x12C bit 0x2 with talk start (0x102); Kuluu does not model it. Bit 0x10000 clears on Kuluu at 18.3 s, reference at 22.2 s (Enter timing, one run, not a defect claim). Goldens event-talkstop-zone87-cs164-w493-{during,after}.json (the during golden records the reference value 6 and a later Kuluu read of 0 because its two reads are sequential)."
+  },
+  "zone102_cs205_actor644": {
+   "samples": "1.5 s ref 0x20000000 / Kuluu 0 (spawn baseline, bits 20-21 aside), 5.0 s both 0x148=6 with bit 0x100 (ref 0x20010102, Kuluu 0x10100); 5.5 s to 54 s both 0x148=6, 12c ref 0x20010100, Kuluu 0x10100 during the open dialogue.",
+   "verdict": "matched: 0x148=6 and bit 0x100 equal during dialogue on both sides",
+   "residuals": "Dialogue text diverged after Enter taps (the clients were on different lines), so the release at dialogue end was not sampled here. Golden event-talkstart-zone102-cs205-w493-during.json."
+  }
+ },
+ "flag_opcodes": {
+  "0xC0": "zone 165 !cs 32000 idx 281: +0x12C bit 0x1000 set on both from first sight to end (ref 0x20001000, Kuluu 0x1000). matched.",
+  "0xA5": "zone 245 !cs 10050 idx 187: +0x12C bit 0x800 set on both (ref 0x20110800, Kuluu 0x10800). matched.",
+  "0xA4": "zone 87 !cs 19 idx 453 and 576: +0x12C bit 0x4000000 set on both (ref 0x24300000, Kuluu 0x4000000), 0x10000 follows on both at 17.8 s. matched.",
+  "0x86": "zone 230 !cs 510 idx 32: bit 0x8 clear on both throughout (ref 0x20300104, Kuluu 0x100). The set branch was not observed; no divergence. Scored matched for the clear (sub 0) branch only.",
+  "0x2F": "zone 53 !cs 325 idx 64: +0x120 bit 0x80000 clear on both (ref 0x40444380, Kuluu 0). The set branch was not observed; no divergence. Zone 165 !cs 32000 idx 253 (Shadow Lord block): +0x120 0x40c74380 then 0x40c54000, bit 0x80000 clear on both. Scored matched for the clear branch only; set branch needs zone 273 ev 7 (reference FFXI-3305).",
+  "0x61": "zone 26 !cs 544 idx 11-13: +0x128 bit 0x1 clear on both after the event (ref 0xa0020000, Kuluu 0). First run: reference slot 13 read 0x20001 and slot 12 0xa0020001 early, Kuluu 0 on both at the same samples; Kuluu may be ahead or may miss the set phase. A rerun after the event saw only the rest state. Unresolved.",
+  "0x84": "zone 233 !cs 0 idx 6: reference +0x12C never shows bit 0x1 (0x20300000 then 0x20300100); Kuluu reads 0x1 from 2.0 s then 0x101 from 2.9 s to 20 s, the bit never clears. different, needs-fix kuluu-next-f6s0.67.39."
+ },
+ "evidence_files": "build/survey-131d-w493/run164b.txt run205.txt run_c0.txt run_a5.txt run_86.txt run_a4.txt run_61.txt run_61b.txt run_2f.txt run_84.txt (scratch)"
+}
