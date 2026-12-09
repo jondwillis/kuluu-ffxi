@@ -2192,14 +2192,21 @@
    "owner_bead": "kuluu-next-f6s0.27.16.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-08 survey-131d-w473: gate identified as the UseFallback second interaction, not a balance or key item gate; item rows modeled by closed yxn4.66; vendor, tiers and item list still need a paired trial.",
+   "state": "scored 2026-12-08 survey-131d-w474: vendor entry, tier menu, item list first page, purchase balance and item delta, insufficient refusal and cancel paired on a local slot (docs/domain-invasion-zurim-vendor-survey-131d-w474-20261208.json). Confirm header item name colour and equipment help-pane stat lines differ (needs-fix kuluu-next-yxn4.108). Unpaired and kept here: inventory-full refusal, list paging rows, tier 1200 list; one Kuluu Enter after Up onto Yes was ignored (unresolved).",
    "residual_of": "content: Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
-   "evidence": "docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
+   "evidence": "docs/domain-invasion-zurim-vendor-survey-131d-w474-20261208.json; docs/domain-invasion-syndomain-survey-131d-w77-20261205.json",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "content: Domain Invasion: Zurim vendor opens on the second interaction and shows the Domain Points query",
+    "content: Domain Invasion: Zurim tier menu header and rows",
+    "content: Domain Invasion: Zurim item list first page, help pane and purchase balance and item delta",
+    "content: Domain Invasion: Zurim insufficient points refusal and cancel",
+    "content: Domain Invasion: Zurim confirm header colours the item name green",
+    "content: Domain Invasion: Zurim item help pane shows equipment stat lines"
+   ]
   },
   {
    "family": "content",

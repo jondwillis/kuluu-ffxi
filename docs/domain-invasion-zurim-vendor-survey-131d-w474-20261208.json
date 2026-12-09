@@ -1,0 +1,24 @@
+{
+ "worker": "survey-131d-w474",
+ "date": "2026-12-08",
+ "host": "MacBookPro.lan",
+ "label": "local lock-server copy, slot 1 (ports 57441,57440,57011,57012); real Norg Zurim.lua through the UseFallback second interaction, no overlay (not LSB-produced behaviour for Domain Invasion)",
+ "identity": {
+  "reference": "pinned xi-on-anything baseline, game 30261102_0, control port 54474",
+  "kuluu": "build/survey-131d-w474/kuluu (copy of target/debug/kuluu, sha256 2a293e92bf384284f69f62b27f1a9835cc171e79dfacac92d714136212fe4508, built after 0cdb0aa61), baseline menu profile, KULUU_WINDOW_HIDDEN=1 (frames real, not black)",
+  "pair": "Shadecheck (reference, charid 7) and Shadenative (Kuluu, charid 8), placed at Norg 20.5 -0.23 23.41; char_points.domain_points set to 500"
+ },
+ "fixture": "Zurim comes from the zone npcs.yaml (no npc_list row needed). Reference target by scripts/reference_target.py --name Zurim (index 144); Kuluu by chat '/target Zurim' ('/targetnpc' picked Magephaud). Enter, Enter on the busy line, retarget, Enter.",
+ "members": [
+  {"id": "Zurim vendor entry via second interaction", "reference": "Busy line 'Can't cha see I'm busy? Come back later.', Enter, retarget, Enter: 'Heya! Got some domain points for me?' then query 'Whadda ya need? (500 domain points)' with Check the rewards list. / Hear about Domain Points. / Tell me about yourself.", "kuluu": "Same lines and rows, same order.", "verdict": "matched", "frames": "build/survey-131d-w474/cap/b1_busy, c1_vendor, d1_menu (git-ignored)"},
+  {"id": "Tier menu", "reference": "'Which list do ya want? (500 points)' rows 10, 40, 80 points visible.", "kuluu": "Same header and first rows.", "verdict": "matched", "frames": "cap/e1_tier"},
+  {"id": "Item list page 1 of the 10-point tier", "reference": "'What'll it be? (500 Domain Points)', rows Eschalixir +2., Frayed sack of fecundity., Frayed sack of plenty. in green, help pane icon, name, 2 description lines.", "kuluu": "Same rows, colour and help text.", "verdict": "matched", "frames": "cap/f1_items"},
+  {"id": "Confirm and purchase", "reference": "'Trade for the eschalixir +2? (500 Domain Points)', Yes. (Spend 10 pt.) / No. with cursor on No; Yes gives 'Obtained: Eschalixir +2.', balance 490, item 9086 in a free slot, list redrawn with 490.", "kuluu": "Same prompt text, default No, same result (balance 490, item 9086, 'Obtained' line, list redrawn). Item name in the header is white, green in the reference. One Enter right after Up onto Yes did nothing in Kuluu; the second Enter bought (harness timing or input defect, unresolved).", "verdict": "purchase deltas matched; header name colour differs (kuluu-next-yxn4.108)", "frames": "cap/g1_confirm, h1_bought, h2"},
+  {"id": "Insufficient points", "reference": "Tier 600 with 490 points opens the list; choosing Hretha earring prints 'Ya don't got enough Domain Points.' and sends nothing (balance stays 490).", "kuluu": "Same line, balance stays 490.", "verdict": "matched", "frames": "cap/l1_refuse"},
+  {"id": "Item help pane for equipment", "reference": "Hretha earring pane: name, [Ear]All Races, DEF:20, Guarding skill +10, Lv.99 All Jobs, Rare and Ex badges.", "kuluu": "Name, [Ear]All Races, DEF:20, badges only; pane shorter.", "verdict": "different, needs-fix kuluu-next-yxn4.108", "frames": "cap/k2_refuse, l1_refuse"},
+  {"id": "Cancel", "reference": "Escape in the item list ends the event (no step back to the tier menu).", "kuluu": "Same.", "verdict": "matched", "frames": "cap/i1_back"}
+ ],
+ "not_run": "Inventory-full refusal, list paging (previous/next rows) and the tier 1200 list.",
+ "golden": "docs/trial-goldens/zurim-vendor-item-list-w474.json (reference values only; Kuluu does not expose the event query in menu_stack)",
+ "restored": "Domain Points set back to 0 and item 9086 deleted on chars 7 and 8; local slot 1 released (database reset); both clients ended (PID 92746 Kuluu exited, reference exited on /shutdown); leases and reservation released."
+}
