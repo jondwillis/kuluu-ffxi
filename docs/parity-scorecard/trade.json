@@ -14,8 +14,8 @@
    "scenario": "Trade window layout: panes, slots, buttons, item list, gil",
    "status": "matched",
    "bead": null,
-   "evidence": "Paired frames, survey trials ref-g1 and nat-g1, 2026-11-11 (kuluu-next-27cp notes)",
-   "identity": "october"
+   "evidence": "docs/party-trade-nov-retrial-survey-131d-w470a-20261208.json (survey-131d-w470a)",
+   "identity": "november"
   },
   {
    "family": "trade",
@@ -42,8 +42,8 @@
    "scenario": "Empty trade: confirmation highlight and completion line",
    "status": "matched",
    "bead": null,
-   "evidence": "Paired frames, survey trials ref-i1 and nat-i1, 2026-11-11 (kuluu-next-18or and kuluu-next-8nu9 comments)",
-   "identity": "october"
+   "evidence": "docs/party-trade-nov-retrial-survey-131d-w470a-20261208.json (survey-131d-w470a)",
+   "identity": "november"
   },
   {
    "family": "trade",

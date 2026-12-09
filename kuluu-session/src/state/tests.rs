@@ -3109,6 +3109,8 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::CutsceneStarted { .. } => (),
         AgentEvent::CutsceneCue { .. } => (),
         AgentEvent::CutsceneEnded { .. } => (),
+        AgentEvent::EventActorLook { .. } => (),
+        AgentEvent::EventActorScale { .. } => (),
         AgentEvent::ShopUpdated { .. } => (),
         AgentEvent::ShopSellAppraisal { .. } => (),
         AgentEvent::ShopClosed { .. } => (),
@@ -3446,6 +3448,83 @@ fn legacy_clock_hold_event_uses_hour_only_defaults() {
             }
         }
     ));
+}
+
+/// 0x34 shows the zone-300 scene map and 0x35, event end and a zone change
+/// each give the zone back.
+#[test]
+fn event_scene_map_tracks_load_restore_end_and_zone_change() {
+    let load = AgentEvent::CutsceneCue {
+        cue: CutsceneCue::SceneMapLoad { map: 744 },
+    };
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&load));
+    assert_eq!(s.event_scene_zone, Some(300));
+    assert!(!s.apply_event(&load), "a repeat load changes nothing");
+    assert!(s.apply_event(&AgentEvent::CutsceneCue {
+        cue: CutsceneCue::SceneMapRestore
+    }));
+    assert_eq!(s.event_scene_zone, None);
+
+    s.apply_event(&load);
+    s.apply_event(&AgentEvent::CutsceneEnded);
+    assert_eq!(s.event_scene_zone, None);
+
+    s.apply_event(&load);
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(236),
+        to: 237,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert_eq!(s.event_scene_zone, None);
+}
+
+/// The Ancestry Moogle preview look and size name the local player, and the
+/// ghost's look names an event NPC. Both hold until the event ends.
+#[test]
+fn event_actor_looks_and_scales_hold_until_the_event_ends() {
+    const PLAYER: u32 = 0x0001_0203;
+    const GHOST: u32 = 17_727_689;
+    let preview = ffxi_proto::decode::LookData::Equipped {
+        face: 5,
+        race: 3,
+        head: 8,
+        body: 8,
+        hands: 8,
+        legs: 8,
+        feet: 8,
+        main: 0,
+        sub: 0,
+        ranged: 0,
+    };
+    let mut s = SessionState::default();
+    let player_look = AgentEvent::EventActorLook {
+        actor: CutsceneActor::LocalPlayer,
+        look: preview,
+    };
+    assert!(
+        !s.apply_event(&player_look),
+        "the local player has no id yet"
+    );
+    s.char_id = Some(PLAYER);
+    assert!(s.apply_event(&player_look));
+    assert!(!s.apply_event(&player_look), "a repeat look changes nothing");
+    assert!(s.apply_event(&AgentEvent::EventActorScale {
+        actor: CutsceneActor::LocalPlayer,
+        percent: 93,
+    }));
+    assert!(s.apply_event(&AgentEvent::EventActorLook {
+        actor: CutsceneActor::Entity { server_id: GHOST },
+        look: preview,
+    }));
+    assert_eq!(s.event_looks.get(&PLAYER), Some(&preview));
+    assert_eq!(s.event_looks.get(&GHOST), Some(&preview));
+    assert_eq!(s.event_scales.get(&PLAYER), Some(&93));
+
+    assert!(s.apply_event(&AgentEvent::CutsceneEnded));
+    assert!(s.event_looks.is_empty());
+    assert!(s.event_scales.is_empty());
 }
 
 /// A session holding an NPC frame, vendor stock, and an owned pet index.

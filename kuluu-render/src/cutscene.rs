@@ -598,6 +598,51 @@ pub fn drain_cutscene_clock(
     *cursor = total;
 }
 
+/// Seats the free camera at the offset a 0x46 case 3 cue names. The Ancestry Moogle event
+/// releases the camera lock and then sends (4000, -1200, 0) thousandths
+/// (docs/ancestry-moogle-event832-operand-trace-survey-131d-w259-20261206.md, "Camera").
+///
+/// The offset is read as event coordinates around the player: x and z on the ground and y as
+/// height, negative up, as 0xBA placement reads them. Whether it is in world axes or turns with
+/// the player is not yet observed; this applies it in world axes. The chase rig re-seats its eye
+/// from the yaw, pitch and standoff written here.
+pub fn apply_cutscene_camera_offset(
+    events: Res<EventLog>,
+    mut cursor: Local<u64>,
+    chase: Option<ResMut<crate::camera::ChaseCamera>>,
+) {
+    let total = events.pushed_total;
+    let first_global = total.saturating_sub(events.recent.len() as u64);
+    let latest = ((*cursor).max(first_global)..total)
+        .rev()
+        .find_map(|g| match events.recent[(g - first_global) as usize] {
+            ViewerEvent::Cutscene {
+                cue:
+                    CutsceneCue::CameraOffset {
+                        x_milli,
+                        y_milli,
+                        z_milli,
+                    },
+            } => Some((x_milli, y_milli, z_milli)),
+            _ => None,
+        });
+    *cursor = total;
+    let (Some((x, y, z)), Some(mut chase)) = (latest, chase) else {
+        return;
+    };
+    const EVENT_UNITS: f32 = 1000.0;
+    let offset = Vec3::new(x as f32, -(y as f32), -(z as f32)) / EVENT_UNITS;
+    let ground = Vec2::new(offset.x, offset.z);
+    if ground.length() <= f32::EPSILON {
+        return;
+    }
+    chase.yaw = ground.x.atan2(ground.y);
+    chase.pitch = offset.y.atan2(ground.length());
+    chase.distance = ground.length();
+    chase.turn_owed = 0.0;
+    chase.snap_to_anchor = true;
+}
+
 fn fade_total_frames(program: &FadeProgram) -> u32 {
     (program.total_secs() * ROUTINE_FPS).round() as u32
 }
@@ -699,6 +744,7 @@ impl Plugin for CutsceneEventPlugin {
                     drain_cutscene_events,
                     tick_screen_fade,
                     drain_cutscene_clock,
+                    apply_cutscene_camera_offset,
                 )
                     .chain()
                     .in_set(CutsceneSet::Control),
@@ -1098,6 +1144,32 @@ mod tests {
             .insert_resource(VanaClock::anchored_at_hour(12.0))
             .add_systems(Update, drain_cutscene_clock);
         app
+    }
+
+    /// The Ancestry Moogle's (4000, -1200, 0) offset seats the eye 4 yalms out
+    /// on +x and 1.2 yalms up, and re-seats the chase rig there.
+    #[test]
+    fn a_camera_offset_cue_seats_the_chase_eye_at_the_event_offset() {
+        let mut app = App::new();
+        app.init_resource::<EventLog>()
+            .insert_resource(crate::camera::ChaseCamera::default())
+            .add_systems(Update, apply_cutscene_camera_offset);
+        push(
+            &mut app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::CameraOffset {
+                    x_milli: 4000,
+                    y_milli: -1200,
+                    z_milli: 0,
+                },
+            },
+        );
+        app.update();
+        let chase = app.world().resource::<crate::camera::ChaseCamera>();
+        assert!((chase.yaw - std::f32::consts::FRAC_PI_2).abs() < 1e-6);
+        assert!((chase.pitch - 1.2f32.atan2(4.0)).abs() < 1e-6);
+        assert!((chase.distance - 4.0).abs() < 1e-6);
+        assert!(chase.snap_to_anchor);
     }
 
     fn clock_hold(stop: bool, hour: Option<u32>) -> ViewerEvent {

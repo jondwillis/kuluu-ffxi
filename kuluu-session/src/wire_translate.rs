@@ -162,6 +162,13 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
             sub_map: m.sub_map,
         }),
 
+        event_scene_zone: s.event_scene_zone,
+        event_actor_scales: s
+            .event_scales
+            .iter()
+            .map(|(&id, &percent)| wire::EventActorScale { id, percent })
+            .collect(),
+
         mh_2f_unlocked: s.mh_2f_unlocked,
         mh_guest: s.mh_guest,
 
@@ -769,6 +776,17 @@ fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::CutsceneCue {
         Cue::LocalMode { mode } => wire::CutsceneCue::LocalMode { mode },
         Cue::PlayerControl { locked } => wire::CutsceneCue::PlayerControl { locked },
         Cue::HudHide { hide } => wire::CutsceneCue::HudHide { hide },
+        Cue::CameraOffset {
+            x_milli,
+            y_milli,
+            z_milli,
+        } => wire::CutsceneCue::CameraOffset {
+            x_milli,
+            y_milli,
+            z_milli,
+        },
+        Cue::SceneMapLoad { map } => wire::CutsceneCue::SceneMapLoad { map },
+        Cue::SceneMapRestore => wire::CutsceneCue::SceneMapRestore,
         Cue::ClockHold {
             stop,
             hour,
@@ -972,6 +990,9 @@ pub fn mount_to_wire(animation: u8, mount_id: u8) -> Option<wire::Mount> {
 /// [`entity_to_wire`] plus the facts the session holds outside the entity record.
 pub fn entity_to_wire_in(s: &SessionState, e: &Entity) -> wire::Entity {
     let mut wire = entity_to_wire(e);
+    if let Some(&look) = s.event_looks.get(&e.id) {
+        wire.look = Some(look_to_wire(look));
+    }
     wire.char_flags.visibility_listed = s
         .visibility_list
         .as_ref()

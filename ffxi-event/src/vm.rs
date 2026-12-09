@@ -441,6 +441,9 @@ const OP_QUERYWAIT2: u8 = 0x7F;
 // 0x0076.md, 0x006C.md).
 const LOADWAIT_SIZE: usize = 5;
 const TRANSPAR_SIZE: usize = 9;
+const TRANSPAR_ACTOR_OFS: usize = 1;
+const TRANSPAR_ALPHA_OFS: usize = 5;
+const TRANSPAR_FRAMES_OFS: usize = 7;
 /// 0x0034.md (and 0x0035.md, the same handler without the zone close) spreads
 /// its zone load over three `EventIdle` ticks driven by two file-scope counters,
 /// advancing only on the last; the net effect of the sequence is +3, and this VM
@@ -567,8 +570,13 @@ const MAPSCHEDULOR_ACTOR2_OFS: usize = 5; // 0x002D partner slot of that layout
 const PLAYER_CONTROL_FLAG_OFS: usize = 1;
 
 const DEFCAMERA_CASE_OFS: usize = 1; // 0x0046
+const LOOKSET_ACTOR_LOOK: u8 = 0x0B;
+const LOOKSET_ACTOR_SCALE: u8 = 0x0F;
+const LOOKSET_PLAYER_LOOK: u8 = 0x16;
+const LOOKSET_PLAYER_SCALE: u8 = 0x17;
 const DEFCAMERA_CASE_UNLOCK: u8 = 0;
 const DEFCAMERA_CASE_LOCK: u8 = 1;
+const DEFCAMERA_CASE_OFFSET: u8 = 3;
 const EVENTHIDE_FLAG_OFS: usize = 1; // 0x004E
 const EVENTHIDE_FLAG_MASK: u8 = 1;
 const EVENTHIDE_TARGET_OFS: usize = 2;
@@ -3185,6 +3193,11 @@ impl EventVm {
                         DEFCAMERA_CASE_UNLOCK => {
                             self.cues.push(EventCue::CameraLock { lock: false })
                         }
+                        DEFCAMERA_CASE_OFFSET => self.cues.push(EventCue::CameraOffset {
+                            x_milli: self.getworkofs(2, 0),
+                            y_milli: self.getworkofs(4, 0),
+                            z_milli: self.getworkofs(6, 0),
+                        }),
                         _ => {}
                     }
                     self.advance(op);
@@ -3457,8 +3470,23 @@ impl EventVm {
                 // actors, so each takes its own "no such entity" advance
                 // (research/XiEvents/OpCodes/0x0080.md, 0x0076.md).
                 OP_LOADWAIT | OP_TURNCHECK => self.exec_pointer += LOADWAIT_SIZE,
-                OP_TRANSPAR => self.exec_pointer += TRANSPAR_SIZE,
-                OP_MAPLOAD | OP_MAPLOAD_KEEP => self.exec_pointer += MAPLOAD_SIZE,
+                OP_TRANSPAR => {
+                    self.cues.push(EventCue::Transpar {
+                        actor: ActorLookup(self.eventgetcode2(TRANSPAR_ACTOR_OFS)),
+                        end_alpha: self.getworkofs(TRANSPAR_ALPHA_OFS, 0),
+                        duration_frames: self.getworkofs(TRANSPAR_FRAMES_OFS, 0).max(1),
+                    });
+                    self.exec_pointer += TRANSPAR_SIZE;
+                }
+                OP_MAPLOAD => {
+                    let map = self.eventgetcode(1);
+                    self.cues.push(EventCue::SceneMapLoad { map });
+                    self.exec_pointer += MAPLOAD_SIZE;
+                }
+                OP_MAPLOAD_KEEP => {
+                    self.cues.push(EventCue::SceneMapRestore);
+                    self.exec_pointer += MAPLOAD_SIZE;
+                }
                 OP_MUSICREADWAIT | OP_YIELD => self.exec_pointer += YIELD_SIZE,
                 // 0x98 yields while the zone is reading ext data; an event
                 // never starts before the zone is resident, so only the
@@ -3543,6 +3571,35 @@ impl EventVm {
                             self.cues.push(EventCue::ActorModel {
                                 actor: ActorLookup::EVENT_ENTITY,
                                 model: self.getworkofs(2, 0) as u16,
+                            });
+                        }
+                        // Race, face word and the look words, one work operand
+                        // each from +2. Case 0x0B carries no ranged word.
+                        (OP_LOOKSET, LOOKSET_ACTOR_LOOK | LOOKSET_PLAYER_LOOK) => {
+                            let (actor, words) = if sub == LOOKSET_PLAYER_LOOK {
+                                (ActorLookup::LOCAL_PLAYER, 8)
+                            } else {
+                                (ActorLookup::EVENT_ENTITY, 7)
+                            };
+                            let mut equipment = [0u16; 8];
+                            for (slot, word) in equipment.iter_mut().take(words).enumerate() {
+                                *word = self.getworkofs(6 + 2 * slot, 0) as u16;
+                            }
+                            self.cues.push(EventCue::ActorLook {
+                                actor,
+                                race: self.getworkofs(2, 0) as u8,
+                                face: self.getworkofs(4, 0) as u8,
+                                equipment,
+                            });
+                        }
+                        (OP_LOOKSET, LOOKSET_ACTOR_SCALE | LOOKSET_PLAYER_SCALE) => {
+                            self.cues.push(EventCue::ActorScale {
+                                actor: if sub == LOOKSET_PLAYER_SCALE {
+                                    ActorLookup::LOCAL_PLAYER
+                                } else {
+                                    ActorLookup::EVENT_ENTITY
+                                },
+                                percent: self.getworkofs(2, 0) as u16,
                             });
                         }
                         (OP_STATUSSET, 2..=4) => self.update_actor_retention(sub),
@@ -5936,16 +5993,45 @@ mod tests {
         }
     }
 
+    /// 0x34 names the event's scene map by its script operand and 0x35 gives
+    /// the zone back (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
     #[test]
-    fn unsupported_transparency_keeps_baseline_skip_without_wait() {
+    fn map_load_opcodes_emit_scene_map_cues() {
+        let mut data = vec![OP_MAPLOAD];
+        data.extend_from_slice(&744u16.to_le_bytes());
+        data.push(OP_MAPLOAD_KEEP);
+        data.extend_from_slice(&0u16.to_le_bytes());
+        data.push(OP_END);
+        let mut event = vm(data, vec![]);
+        assert_eq!(event.step(), StepResult::Done);
+        assert_eq!(
+            event.take_cues(),
+            [
+                EventCue::SceneMapLoad { map: 744 },
+                EventCue::SceneMapRestore
+            ]
+        );
+    }
+
+    /// 0x6C fades its actor and does not park the script: the Ancestry Moogle
+    /// "Display translucently" row writes 48 over 30 frames.
+    #[test]
+    fn transparency_emits_its_fade_without_wait() {
         let mut data = vec![OP_TRANSPAR];
         data.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
         data.extend_from_slice(&REF0);
         data.extend_from_slice(&REF1);
         data.push(OP_END);
-        let mut event = vm(data, vec![128, 60]);
+        let mut event = vm(data, vec![48, 30]);
         assert_eq!(event.step(), StepResult::Done);
-        assert!(event.take_cues().is_empty());
+        assert_eq!(
+            event.take_cues(),
+            [EventCue::Transpar {
+                actor: ActorLookup(NPC_SERVER_ID),
+                end_alpha: 48,
+                duration_frames: 30,
+            }]
+        );
     }
 
     /// 0x3E BITTEST program: bit index from References[1], work word named by
@@ -8001,8 +8087,19 @@ mod tests {
             [EventCue::CameraLock { lock: false }]
         );
         assert!(cues_of(OP_DEFCAMERA, &[2, 0x0A, 0x00], vec![]).is_empty());
-        // Case 3's player-relative offset has no cue yet; it only steps its 8 bytes.
-        assert!(cues_of(OP_DEFCAMERA, &[3, 0, 0x80, 0, 0x80, 0, 0x80], vec![0]).is_empty());
+        // The Ancestry Moogle camera row: R31 = 4000, R32 = -1200 as a u32, R1 = 0.
+        assert_eq!(
+            cues_of(
+                OP_DEFCAMERA,
+                &[3, 0, 0x80, 1, 0x80, 2, 0x80],
+                vec![4000, (-1200i32) as u32, 0]
+            ),
+            [EventCue::CameraOffset {
+                x_milli: 4000,
+                y_milli: -1200,
+                z_milli: 0,
+            }]
+        );
     }
 
     /// 0x38 writes the operand's high byte with 0x20 forced: retail's Ailevia
@@ -9225,6 +9322,78 @@ mod tests {
             };
             assert_eq!(m.params, params, "op 0x{op:02X} dropped event params");
         }
+    }
+
+    /// 0xB6 case 0x16 gives the local player a whole look and case 0x17 a
+    /// scale. The Ancestry Moogle preview runs them with a Mithra (race 7),
+    /// face 3 and hair 1 (face word 7), armour words 8, weapon words 0 and
+    /// 93 percent.
+    #[test]
+    fn lookset_player_cases_set_the_local_player_look_and_scale() {
+        // References: 0 = race, 1 = face word, 2 = armour, 3 = weapon, 4 = percent.
+        let refs = vec![7, 7, 8, 0, 93];
+        let mut data = vec![OP_LOOKSET, LOOKSET_PLAYER_LOOK, 0, 0x80, 1, 0x80];
+        for _ in 0..5 {
+            data.extend_from_slice(&[2, 0x80]);
+        }
+        for _ in 0..3 {
+            data.extend_from_slice(&[3, 0x80]);
+        }
+        data.extend_from_slice(&[OP_LOOKSET, LOOKSET_PLAYER_SCALE, 4, 0x80]);
+        data.push(OP_END);
+        let mut e = vm(data, refs);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer(), 26);
+        assert_eq!(
+            e.take_cues(),
+            vec![
+                EventCue::ActorLook {
+                    actor: ActorLookup::LOCAL_PLAYER,
+                    race: 7,
+                    face: 7,
+                    equipment: [8, 8, 8, 8, 8, 0, 0, 0],
+                },
+                EventCue::ActorScale {
+                    actor: ActorLookup::LOCAL_PLAYER,
+                    percent: 93,
+                },
+            ]
+        );
+    }
+
+    /// 0xB6 cases 0x0B and 0x0F set the event actor's own look and scale; the
+    /// Previous Race ghost runs them from its request routine. Case 0x0B has no
+    /// ranged word.
+    #[test]
+    fn lookset_actor_cases_set_the_event_actor_look_and_scale() {
+        let refs = vec![2, 3, 8, 0, 100];
+        let mut data = vec![OP_LOOKSET, LOOKSET_ACTOR_LOOK, 0, 0x80, 1, 0x80];
+        for _ in 0..5 {
+            data.extend_from_slice(&[2, 0x80]);
+        }
+        for _ in 0..2 {
+            data.extend_from_slice(&[3, 0x80]);
+        }
+        data.extend_from_slice(&[OP_LOOKSET, LOOKSET_ACTOR_SCALE, 4, 0x80]);
+        data.push(OP_END);
+        let mut e = vm(data, refs);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.exec_pointer(), 24);
+        assert_eq!(
+            e.take_cues(),
+            vec![
+                EventCue::ActorLook {
+                    actor: ActorLookup::EVENT_ENTITY,
+                    race: 2,
+                    face: 3,
+                    equipment: [8, 8, 8, 8, 8, 0, 0, 0],
+                },
+                EventCue::ActorScale {
+                    actor: ActorLookup::EVENT_ENTITY,
+                    percent: 100,
+                },
+            ]
+        );
     }
 
     /// 0xB4 case 0: the inline 16-byte literal at +4 fills the work string the

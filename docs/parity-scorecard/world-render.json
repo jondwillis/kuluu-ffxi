@@ -2178,12 +2178,11 @@
   {
    "family": "world-render",
    "scenario": "Spell effect particles: Blink self-cast effect phase",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.4.6",
-   "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_blink.png",
+   "evidence": "Paired 2026-12-08 (survey-131d-w467), xi-trial pair svref1111/svnat1111, zone 231, reference-november baseline (control 54511), Kuluu target/debug/kuluu --fps-cap 60 (key-drive burst 30 fps), both heading 0 away from camera, Kuluu chase distance 4.0, host load 17-19; docs/effects-particle-paired-observations-survey-131d-w467-20261208.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Swirl onset matches (1.8 s after finish 0x028); reference bubble has bright rings, a white burst at 2.4 s and ends ~4 s; Kuluu is thinner, has no burst and is empty by 3.0 s."
+   "reason": "Same stage order: swirl rings, vertical beams, bubble ring. Beam-to-bubble 0.80 s Kuluu against 0.70 s reference; swirl peak to end 1.54 s against 1.42 s. The 2026-12-03 gaps (no burst, empty by 3.0 s) did not reproduce at 30 fps. One trial under host load; scroll rate not extracted (gap UV scroll rate and direction stays open)."
   },
   {
    "family": "world-render",
@@ -2193,7 +2192,7 @@
    "evidence": "docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json; artifacts/survey-5ef9-w2/sheet_stoneskin.png",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Same stage order and timing; Kuluu draws one large shard where the reference draws several, and the swirl is more orange."
+   "reason": "Same stage order and timing; Kuluu draws one large shard where the reference draws several, and the swirl is more orange. Re-trial 2026-12-08 at 30 fps (survey-131d-w467, docs/effects-particle-paired-observations-survey-131d-w467-20261208.json): Kuluu shard fills the frame for about 1 s while the reference shows several smaller slabs; final bubble stage 0.67 s Kuluu against 1.0 s reference."
   },
   {
    "family": "world-render",

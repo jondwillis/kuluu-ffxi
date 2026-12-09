@@ -1,5 +1,5 @@
 mod equipment_detail;
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::sync::OnceLock;
 use std::time::Instant;
 
@@ -462,6 +462,11 @@ pub struct CharStatsRaw {
     pub exemplar_next: u32,
 }
 
+/// The zone model an event scene map (opcode 0x34) shows. The reference loads
+/// the zone-300 model for operand 744 and ignores the operand for geometry
+/// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
+const EVENT_SCENE_MAP_ZONE: u16 = 300;
+
 /// s2c 0x00A myroom cluster; present only while inside a Mog House. `model`
 /// is an interior model id, not a zone id
 /// (vendor/server/src/map/packets/s2c/0x00a_login.cpp GetMogHouseModelID).
@@ -805,6 +810,23 @@ pub struct SessionState {
 
     #[serde(default)]
     pub myroom: Option<MyRoomInfo>,
+
+    /// The zone whose model an event scene map (opcode 0x34) shows in place of
+    /// the current zone's. Cleared by 0x35, event end and zone change.
+    #[serde(default)]
+    pub event_scene_zone: Option<u16>,
+
+    /// Looks a running event gave its actors (opcode 0xB6 cases 0x0B and
+    /// 0x16), by server id. The snapshot draws each in place of the
+    /// server's look until the event ends or the zone changes.
+    #[serde(default)]
+    pub event_looks: BTreeMap<u32, ffxi_proto::decode::LookData>,
+
+    /// Model scale percents a running event gave its actors (opcode 0xB6
+    /// cases 0x0F and 0x17), by server id, with the same lifetime as
+    /// [`Self::event_looks`].
+    #[serde(default)]
+    pub event_scales: BTreeMap<u32, u16>,
 
     /// `SubMapNumber` the server reported in 0x00A LOGIN
     /// (`PChar->loc.boundary`): which sub-area interior the character is
@@ -1455,8 +1477,8 @@ pub enum CutsceneCue {
         target: CutsceneActor,
         hidden: bool,
     },
-    /// 0x6C TRANSPAR: fade `target`'s alpha to `end_alpha` (0..=255) over
-    /// `duration_frames` frames (research/XiEvents/OpCodes/0x006C.md).
+    /// 0x6C TRANSPAR: fade `target`'s alpha to `end_alpha` (128 opaque, 48
+    /// translucent) over `duration_frames` frames (ffxi-event/src/cue.rs Transpar).
     Transpar {
         target: CutsceneActor,
         end_alpha: i32,
@@ -1464,6 +1486,13 @@ pub enum CutsceneCue {
     },
     CameraLock {
         lock: bool,
+    },
+    /// 0x46 case 3: the free camera's offset from the player, in thousandths
+    /// of a yalm, in the script's operand order.
+    CameraOffset {
+        x_milli: i32,
+        y_milli: i32,
+        z_milli: i32,
     },
     /// The decoded 0x38 mode word; visibility policy is unresolved.
     LocalMode {
@@ -1493,6 +1522,12 @@ pub enum CutsceneCue {
         #[serde(default)]
         day_from_epoch: Option<u32>,
     },
+    /// 0x34: the event shows its own scene map in place of the zone. The
+    /// operand is kept; the geometry is the zone-300 model for operand 744
+    /// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
+    SceneMapLoad { map: u16 },
+    /// 0x35: the zone map the event replaced comes back.
+    SceneMapRestore,
     Mount {
         target: CutsceneActor,
         status_event: u8,
@@ -2177,6 +2212,7 @@ impl SessionState {
             || !self.entity_masters.is_empty()
             || trade.partner.is_some()
             || trade.request_from.is_some();
+        let changed = self.clear_event_actor_overrides() | changed;
         self.dialog = None;
         // The search answers a query of the zone being left.
         self.player_search = PlayerSearch::Idle;
@@ -2192,6 +2228,23 @@ impl SessionState {
             ..Default::default()
         };
         changed
+    }
+
+    /// Drops the looks and scales a running event gave its actors.
+    fn clear_event_actor_overrides(&mut self) -> bool {
+        let changed = !self.event_looks.is_empty() || !self.event_scales.is_empty();
+        self.event_looks.clear();
+        self.event_scales.clear();
+        changed
+    }
+
+    /// The server id an event actor names, or `None` before the local
+    /// player's id is known.
+    fn event_actor_id(&self, actor: CutsceneActor) -> Option<u32> {
+        match actor {
+            CutsceneActor::LocalPlayer => self.char_id.filter(|&id| id != 0),
+            CutsceneActor::Entity { server_id } => Some(server_id),
+        }
     }
 
     fn clear_entity_master(&mut self, act_index: u16) -> bool {
@@ -2351,6 +2404,7 @@ impl SessionState {
                 self.zone_id = if *to == 0 { None } else { Some(*to) };
 
                 self.myroom = *myroom;
+                self.event_scene_zone = None;
                 self.mog_zone_flag = *mog_zone_flag;
                 // Invalidate access conservatively; reference transition behavior remains unverified.
                 // Legacy inventory caches retain their existing lifecycle,
@@ -3525,7 +3579,6 @@ impl SessionState {
             AgentEvent::EventStart { .. }
             | AgentEvent::KeyRotated { .. }
             | AgentEvent::CutsceneStarted { .. }
-            | AgentEvent::CutsceneCue { .. }
             | AgentEvent::MapOpen { .. }
             | AgentEvent::MapMarkerPlaced { .. }
             | AgentEvent::MapClosed => false,
@@ -3554,10 +3607,32 @@ impl SessionState {
                 entity.look = look;
                 true
             }
+            AgentEvent::CutsceneCue { cue } => match cue {
+                CutsceneCue::SceneMapLoad { .. } => {
+                    let changed = self.event_scene_zone != Some(EVENT_SCENE_MAP_ZONE);
+                    self.event_scene_zone = Some(EVENT_SCENE_MAP_ZONE);
+                    changed
+                }
+                CutsceneCue::SceneMapRestore => self.event_scene_zone.take().is_some(),
+                _ => false,
+            },
+            AgentEvent::EventActorLook { actor, look } => {
+                let Some(id) = self.event_actor_id(*actor) else {
+                    return false;
+                };
+                self.event_looks.insert(id, *look) != Some(*look)
+            }
+            AgentEvent::EventActorScale { actor, percent } => {
+                let Some(id) = self.event_actor_id(*actor) else {
+                    return false;
+                };
+                self.event_scales.insert(id, *percent) != Some(*percent)
+            }
             AgentEvent::CutsceneEnded => {
-                let changed = self.cs_mount_armed;
+                let changed = self.cs_mount_armed || self.event_scene_zone.is_some();
                 self.cs_mount_armed = false;
-                changed
+                self.event_scene_zone = None;
+                self.clear_event_actor_overrides() || changed
             }
             AgentEvent::EventDialog { dialog } => {
                 let changed = self.dialog.as_ref() != Some(dialog);
@@ -4400,6 +4475,20 @@ pub enum AgentEvent {
     EventActorModel {
         id: u32,
         modelid: u16,
+    },
+
+    /// An event script gave an actor a whole PC look (0xB6 cases 0x0B and
+    /// 0x16). It holds until the event ends or the zone changes.
+    EventActorLook {
+        actor: CutsceneActor,
+        look: ffxi_proto::decode::LookData,
+    },
+
+    /// An event script set an actor's model scale percent (0xB6 cases 0x0F
+    /// and 0x17), with the lifetime of [`AgentEvent::EventActorLook`].
+    EventActorScale {
+        actor: CutsceneActor,
+        percent: u16,
     },
 
     ShopUpdated {

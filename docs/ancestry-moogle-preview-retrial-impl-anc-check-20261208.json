@@ -1,0 +1,27 @@
+{
+ "actor": "impl-anc-check",
+ "date": "2026-12-08",
+ "beads": ["kuluu-next-f6s0.32.7.4", "kuluu-next-f6s0.32.7.3", "kuluu-next-j5tt (leg L5)"],
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identities": {
+  "host": "MacBookPro.lan",
+  "reference": "build/reference-november, pin 4cb22de1, game 30261102_0, baseline profile, control port 54580, --accept-agreement, character Surveyfour (char 15)",
+  "kuluu": "main c00cca2b6 (includes f6b62b875 and f626e845f), target/debug/kuluu sha256 e04527ab09b83d75eb19efbd151152b330318e50ba0395175ad3b7d897144f8b, minimal-ui baseline menu, saved graphics profile, KULUU_UNFOCUSED_CONTINUOUS=1, 2560x1440 captures, character Surveyfoun (char 16)",
+  "server": "local ephemeral lock-server copy slot 1 (overlay ancestry-moogle-talk-479-480, selector synS 4: event 479 with race 5, face 3, size 2, hair 1, 3600 s left), Port Bastok (52, 8.5, -223.5), Ancestry Moogle index 367 (actor 17744239). Released afterwards.",
+  "fixture": "char_look rows for chars 15 and 16 read back unchanged after the run (race 1, face 0, size 1). Confirm rows were not opened; Yes at 12250 and 12251 never chosen. Exit with edits answered Yes at 12236 (restore)."
+ },
+ "scratch_frames": "build/impl-anc-check/shots (private, not committed): a*, b*, c*, d*, e*, g*, h*, i* pairs (_ref.png, _kuluu.png, _pair.png)",
+ "steps": [
+  {"id": "L5.1 entry and scene", "result": "matched", "detail": "Same four lines in both clients (welcome, '1 hour 0 minutes 0 seconds remaining', Careful though!, Also as a general rule). Then Kuluu fades to a daylight meadow (grass, cloud sky, rocky mesas, trees) with the 'Character Race Change Service Menu' lower left, as the reference does. Backdrop frames a2/a4 against a3."},
+  {"id": "L5.1 scene camera", "result": "different", "detail": "Reference camera sits 3.2 yalms in front of the player at chest height and shows the player alone on the meadow. Kuluu camera stays at the Port Bastok chase position (view_translation 55.3, 7.0, 223.5) at ground level looking across the grass; the player is not in frame."},
+  {"id": "L5.2 race rows", "result": "different", "detail": "Reference swaps the model per row (Tarutaru, Galka shown, default armour, no weapon, Selected marker). Kuluu menu text, markers and (race before change) match, and the player entity look changes (entities query: race 3 then 8, armour words 8, weapon words 0, as the operand trace says), but no preview model is visible in any frame."},
+  {"id": "L5.3 face and hair rows", "result": "different", "detail": "Menu text and markers match. Reference closes the camera in on the head for both the face and the hair submenus (Hair A brown to grey, face types change the head). Kuluu draws no head and does not move the camera."},
+  {"id": "L5.4 size rows", "result": "different", "detail": "Reference rescales the Galka (Large taller, Small shorter). Kuluu menu matches; no model visible to rescale."},
+  {"id": "L5.5 display settings 12241", "result": "different", "detail": "Menu rows and (*) markers match. Reference: Display old translucently and Display old to the side show the translucent Galka and a Tarutaru ghost labelled Previous Race at the side. Kuluu shows neither the translucent player nor any ghost."},
+  {"id": "L5.6 camera row", "result": "different", "detail": "Hint 12234 text matches ('You can move the camera to check your character's appearance. If using a keyboard...'). Reference pulls back to a full-body view and returns on toggle off. Kuluu view shifts when on and returns when off, but frames never show the player, so the full-body view cannot match."},
+  {"id": "L5.7 confirm", "result": "not run", "detail": "Rows already matched (w140). Not repeated; the fixture must stay unchanged."},
+  {"id": "L5.8 exit with edits", "result": "matched", "detail": "12236 'Are you finished making changes?' Yes/No with the cursor on No in both. Yes ends the event: both return to the Port Bastok zone view. Kuluu player look restored to race 1 (entities query), golden docs/trial-goldens/ancestry-moogle-832-exit-restore-look.json (race). Kuluu chase camera after exit sits higher and farther than the reference (pitch default reset; known, within the earlier exit row)."}
+ ],
+ "cleanup": "Both clients /shutdown; PIDs 23270, 23429 (reference) and 23685 (Kuluu) confirmed gone with ps. Local slot 1 released, leases and host reservation released.",
+ "result": "Backdrop and menu matched; every preview-dependent row differs because the preview player, ghost and camera are not in view. Neither Bead meets acceptance."
+}

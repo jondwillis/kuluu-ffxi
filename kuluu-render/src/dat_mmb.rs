@@ -229,7 +229,11 @@ impl Plugin for DatOverlayPlugin {
             .init_resource::<crate::camera::SelfBodyFade>()
             .add_systems(
                 Update,
-                crate::ffxi_actor_render::apply_self_body_fade
+                (
+                    crate::ffxi_actor_render::tick_cutscene_transpar,
+                    crate::ffxi_actor_render::apply_self_body_fade,
+                )
+                    .chain()
                     .after(crate::camera::self_body_fade_system)
                     .after(crate::near_camera_fade::NearCameraFadeSet)
                     .after(crate::ffxi_actor_render::poll_load_actor_tasks),

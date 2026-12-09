@@ -1,0 +1,14 @@
+{
+ "name": "ancestry-moogle-832-exit-restore-look",
+ "specs": [
+  "entities[0].model.race"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796775641,
+ "ref": {
+  "entities[0].model.race": 1
+ },
+ "ref_missing": []
+}

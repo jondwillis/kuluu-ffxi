@@ -3377,6 +3377,15 @@
    "evidence": "docs/area-cursor-monster-pulse-paired-observations-20261208.json (survey-131d-w445, pin 4cb22de, game 30261102_0 baseline, local server slot 3, 2026-12-08)",
    "scenario": "Config > Misc. 3: Target Expressions ON does not pulse a monster inside the friendly area cursor (Curaga <stpc>, Forest Hare at 6.4 yalms)",
    "reason": "Reference red range 2.8 ON and 2.2 OFF; Kuluu 2.6 and 1.9. Only PCs pulse under the friendly cursor in the reference (caster 17.6 ON, 0.4 OFF; see the pulse row for PCs)."
+  },
+  {
+   "family": "config",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.72.16",
+   "status": "matched",
+   "evidence": "docs/interaction-pairs-config-engaged-survey-131d-w471-20261208.json; golden docs/trial-goldens/config-engaged-menu-key-w471.json (survey-131d-w471, pin 4cb22de1 baseline game 30261102_0, local slot 0, Kuluu build of main 5fd0fbe22, 2026-12-08)",
+   "scenario": "Interaction pair: Config menu opened and a setting changed while engaged (menu key over the engaged list, Equipment swap, Config > Gameplay Auto-target, Esc back)",
+   "reason": "Both engaged (status 1). The menu key opens Commands beside the engaged list; Equipment swap and the Auto-target OFF change with the same help text complete, and Esc returns to the engaged list on both. Presentation differences only (page title and hint)."
   }
  ]
 }

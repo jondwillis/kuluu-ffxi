@@ -2188,20 +2188,18 @@
    "family": "content",
    "scenario": "Domain Invasion: Zurim Domain Points vendor, tier menu and item list",
    "basis": "Pinned Norg ROM2/13/49.DAT event 9512 (Zurim 0x010fc090).",
-   "reachability": "Norg Zurim talk ends in a busy line (9512 gate unidentified); item rows need event VM 0xD4 sub-case 3.",
+   "reachability": "Norg Zurim: talk once (busy 9510), confirm with Enter, retarget and talk again in the same session; fallback npcs/Zurim.lua opens 9512 vendor with Domain Points (see Bead notes runsheet).",
    "owner_bead": "kuluu-next-f6s0.27.16.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-05 survey-131d-n66: split from the parent gap; p36 reached only the busy line; the vendor, tiers and item list are unreached.",
+   "state": "open 2026-12-08 survey-131d-w473: gate identified as the UseFallback second interaction, not a balance or key item gate; item rows modeled by closed yxn4.66; vendor, tiers and item list still need a paired trial.",
    "residual_of": "content: Domain Invasion elvorseal admission, Unity notices, battle phases and Domain Points",
    "evidence": "docs/domain-invasion-syndomain-survey-131d-w77-20261205.json; docs/domain-invasion-dremi-survey-67d9-p48-20261205.json",
    "triage": {
     "fixture_group": "escha-provider",
     "provider": "synthetic-provider"
    },
-   "scorecard_rows": [],
-   "needs": "kuluu-next-yxn4.66",
-   "blocker_note": "Item-row presentation observed (survey-131d-w340); yxn4.66 models item colour and the item help window. The Zurim 9512 vendor gate stays unidentified and unpaired."
+   "scorecard_rows": []
   },
   {
    "family": "content",

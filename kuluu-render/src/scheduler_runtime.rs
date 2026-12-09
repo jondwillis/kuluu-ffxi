@@ -4275,6 +4275,9 @@ pub fn dispatch_cutscene_motion(
     flush_active_scheduler_inserts(&mut pending_inserts, &mut q_scheds, &mut commands);
 }
 
+/// The 0x6C TRANSPAR value that draws an actor opaque.
+const TRANSPAR_OPAQUE: f32 = 128.0;
+
 /// Tracks actors changed by the event VM. At event end, the session snapshot
 /// supplies each actor's retained event pose or its server pose.
 #[derive(Resource, Debug, Default)]
@@ -4285,9 +4288,9 @@ pub struct CutsceneActorState {
     /// Server ids whose model a running cutscene holds undrawn (the 0x59 case 5
     /// cue, ffxi-event/src/cue.rs ActorModelHidden); cleared at CutsceneEnded.
     model_held: std::collections::HashSet<u32>,
-    /// Server ids with a running 0x6C TRANSPAR fade (the
-    /// crate::ffxi_actor_render::CutsceneTranspar component,
-    /// research/XiEvents/OpCodes/0x006C.md); cleared at CutsceneEnded.
+    /// Server ids a running cutscene faded with 0x6C TRANSPAR (the
+    /// crate::ffxi_actor_render::CutsceneTranspar and CutsceneOpacity
+    /// components); cleared at CutsceneEnded.
     faded: std::collections::HashSet<u32>,
 }
 
@@ -4616,16 +4619,18 @@ pub fn apply_cutscene_actor_cues(
                 state.hold_model(id, hidden);
                 apply_cutscene_hidden(&mut commands, &mut q_vis, &state, entity, id);
             }
-            // 0x6C: drive the target's opacity to the authored byte over the
-            // authored frames; the fade stops at CutsceneEnded at whatever
-            // value it has reached (ffxi-event/src/cue.rs Transpar).
+            // 0x6C: drive the target's opacity to the authored value over the
+            // authored frames. The value is on a 128 scale: the Ancestry Moogle
+            // event uses 128 for normal and 48 for translucent
+            // (docs/ancestry-moogle-event832-operand-trace-survey-131d-w259-20261206.md,
+            // "Ghost display modes"). Values above 128 clamp to opaque.
             CutsceneCue::Transpar {
                 target,
                 end_alpha,
                 duration_frames,
             } => {
-                // Fading the local player model is a valid ask, so resolve
-                // without excluding self (research/XiEvents/OpCodes/0x006C.md).
+                // The same event fades the local player on its "Display edits"
+                // rows, so resolve without excluding self.
                 let Some(id) = cutscene_actor_server_id(self_id, target) else {
                     continue;
                 };
@@ -4635,7 +4640,7 @@ pub fn apply_cutscene_actor_cues(
                 commands
                     .entity(entity)
                     .insert(crate::ffxi_actor_render::CutsceneTranspar::new(
-                        (end_alpha as f32 / 255.0).clamp(0.0, 1.0),
+                        (end_alpha as f32 / TRANSPAR_OPAQUE).clamp(0.0, 1.0),
                         (duration_frames as f32).max(1.0) / 60.0,
                     ));
                 state.fade(id);
@@ -4672,7 +4677,13 @@ pub fn release_cutscene_actors(
     mut q_xform: Query<&mut Transform, With<WorldEntity>>,
     mut table: ResMut<crate::entity_table::EntityTable>,
     q_hidden: Query<Entity, With<CutsceneHidden>>,
-    q_faded: Query<Entity, With<crate::ffxi_actor_render::CutsceneTranspar>>,
+    q_faded: Query<
+        Entity,
+        Or<(
+            With<crate::ffxi_actor_render::CutsceneTranspar>,
+            With<crate::ffxi_actor_render::CutsceneOpacity>,
+        )>,
+    >,
     mut q_scheds: Query<(Entity, &mut ActiveSchedulers), With<WorldEntity>>,
     q_children: Query<&Children>,
     mut q_actors: Query<&mut crate::ffxi_actor_render::FfxiRenderActor>,
@@ -4757,13 +4768,14 @@ pub fn release_cutscene_actors(
     for e in q_hidden.iter() {
         commands.entity(e).remove::<CutsceneHidden>();
     }
-    // Stop every running 0x6C fade at its current value: retail drops the
-    // fade's driver with the event's own ExtData
-    // (research/XiEvents/OpCodes/0x006C.md).
+    // Drop every 0x6C fade and the opacity it set, so the actors draw opaque
+    // again, as the session drops the event look and scale overrides. The
+    // reference opacity after an event ends is not observed yet.
     for e in q_faded.iter() {
-        commands
-            .entity(e)
-            .remove::<crate::ffxi_actor_render::CutsceneTranspar>();
+        commands.entity(e).remove::<(
+            crate::ffxi_actor_render::CutsceneTranspar,
+            crate::ffxi_actor_render::CutsceneOpacity,
+        )>();
     }
     state.touched.clear();
     state.hidden.clear();
@@ -12084,12 +12096,11 @@ mod tests {
         assert!(state.is_empty());
     }
 
-    /// 0x6C inserts the fade component on the target and stops it, at whatever
-    /// value it reached, on CutsceneEnded
-    /// (research/XiEvents/OpCodes/0x006C.md).
+    /// 0x6C inserts the fade component on the target on the 128 scale, and
+    /// CutsceneEnded drops the fade and the opacity it set.
     #[test]
     #[cfg(not(target_arch = "wasm32"))]
-    fn transpar_cue_inserts_the_fade_and_end_stops_it() {
+    fn transpar_cue_inserts_the_fade_and_end_drops_it() {
         const NPC: u32 = 0x010E_60D5;
         let mut app = actor_cue_app();
         app.init_resource::<crate::snapshot::SceneState>()
@@ -12099,7 +12110,7 @@ mod tests {
         push_transpar(
             &mut app,
             kuluu_snapshot::CutsceneActor::Entity { server_id: NPC },
-            0,
+            48,
             60,
         );
         app.update();
@@ -12108,8 +12119,8 @@ mod tests {
             .get::<crate::ffxi_actor_render::CutsceneTranspar>(npc)
             .expect("the cue must insert the fade");
         assert!(
-            (fade.end - 0.0).abs() < f32::EPSILON,
-            "alpha byte 0 is fully transparent"
+            (fade.end - 0.375).abs() < 1e-6,
+            "48 is the Ancestry Moogle's translucent value on the 128 scale"
         );
         assert!(
             (fade.total_secs - 1.0).abs() < 1e-6,
@@ -12122,6 +12133,9 @@ mod tests {
         );
 
         app.world_mut()
+            .entity_mut(npc)
+            .insert(crate::ffxi_actor_render::CutsceneOpacity(0.5));
+        app.world_mut()
             .resource_mut::<crate::snapshot::EventLog>()
             .push(kuluu_snapshot::ViewerEvent::CutsceneEnded);
         app.update();
@@ -12129,7 +12143,13 @@ mod tests {
             app.world()
                 .get::<crate::ffxi_actor_render::CutsceneTranspar>(npc)
                 .is_none(),
-            "ended must stop the fade at its current value"
+            "ended must drop the fade"
+        );
+        assert!(
+            app.world()
+                .get::<crate::ffxi_actor_render::CutsceneOpacity>(npc)
+                .is_none(),
+            "ended must drop the event opacity"
         );
         assert!(app.world().resource::<CutsceneActorState>().is_empty());
     }

@@ -1,0 +1,48 @@
+{
+ "schema_version": 1,
+ "worker": "survey-131d-w470a",
+ "date": "2026-12-08",
+ "bead": "kuluu-next-f6s0.83.6",
+ "identity": {
+  "reference": "pin 4cb22de1, game 30261102_0, baseline profile, two clients: control ports 54471 (Surveyref, charid 9) and 54472 (Surveythrr, charid 13)",
+  "kuluu": "target/debug/kuluu copy sha256 b4b01dd7e2b6 (repo c00cca2b6), minimal-ui fps cap 20, baseline menus, two clients: Surveynat (charid 10), Surveythrn (charid 14)",
+  "server": "ephemeral local slot 0 on MacBookPro (synthetic provider, not LSB-produced behaviour); all four characters in Bastok Mines (234) at 118..120,1,-72 rot 192; one side at a time, A to B"
+ },
+ "cases": [
+  {
+   "row": "party: Invite by command and join: party forms in both clients",
+   "result": "A /pcmd add <B>, B /join. Reference (control chat route send) and Kuluu (typed route) both show a two-row Party box on A and B with the leader marker (yellow dot) on A's own row; the Solo caption becomes Party. Matched.",
+   "frames": "build/survey-131d-w470a/cap rA_party, rB_party, kA_party, kB_party (scratch)"
+  },
+  {
+   "row": "party: Pending invitation icon and inviter feedback line",
+   "result": "After /pcmd add, B's Solo box shows the same small green icon at its top-left corner on both sides. Neither side prints an inviter feedback line on A (reference chat_log and Kuluu chat state show no new line). Matched.",
+   "frames": "rB_inv_ref.png, kB_inv_kuluu.png"
+  },
+  {
+   "row": "party: Leader disbands the party: both panels return to Solo",
+   "result": "A /pcmd breakup. Both A and B boxes return to Solo with a single own row on both sides. Matched.",
+   "frames": "rA_dis, rB_dis, kA_dis, kB_dis"
+  },
+  {
+   "row": "party: Invitation line colour",
+   "result": "Line text is 'Surveyref invites you to join a party.' on both (reference mode 135). Dominant bright pixels: reference (240,240,224) cream-white; Kuluu (224,224,128) yellow, the single Kuluu log colour. Still different, needs-fix kuluu-next-ynvc (colour by message class).",
+   "frames": "rB_inv_ref.png, kB_inv_kuluu.png"
+  },
+  {
+   "row": "trade: Trade window layout: panes, slots, buttons, item list, gil",
+   "result": "A targets B (/target by name), Commands > Trade, row Trade, Enter. A prints 'You offer to trade with <B>.' (mode 121 ref) and B 'X wishes to trade with you.'; B repeats toward A and both windows open: own 2x4 grid with OK and Cancel at the right, partner 2x4 grid below, gil fields on both name rows, item list at the right with equipped items greyed, Current Gil block at the bottom. Same panes, order and placement; Kuluu list pane is wider and item rows differ by character state. Matched.",
+   "frames": "rA_tr3, rB_tr3, kA_tr3, kB_tr3"
+  },
+  {
+   "row": "trade: Empty trade: confirmation highlight and completion line",
+   "result": "A moves right x4 to OK and presses Enter: A's own name turns orange with OK highlighted on both sides. B does the same: 'Trade complete.' prints in yellow (ref mode 138), the window closes and the Commands menu is back with Trade selected on both. Matched.",
+   "frames": "rA_tr5, rA_tr6, rB_tr7, kA_tr5, kA_tr6"
+  }
+ ],
+ "fixture_notes": [
+  "Reference /pcmd and /join work through control chat route send; /trade and /target need route type with lowercase text. /trade <name> with no target does nothing; use /target <name> then Commands > Trade.",
+  "Reference actor A camera sits at the head (own body fills the view); party and trade windows still read.",
+  "Kuluu and reference characters share the zone, so each side sees four players; targeting by name avoided mixups."
+ ]
+}
