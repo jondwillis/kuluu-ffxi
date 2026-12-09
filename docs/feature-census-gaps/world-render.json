@@ -2048,6 +2048,24 @@
   },
   {
    "family": "world-render",
+   "basis": "knowledge of the retail client",
+   "owner_bead": "kuluu-next-f6s0.27.94",
+   "priority": 3,
+   "confidence": "exists",
+   "scenario": "Spell cast target hit phase and the Silence, Bind, Dia and Bio casts",
+   "reachability": "LSB upstream (checked 2026-12-09): !addallspells on RDM99 or BLM99 plus a low synmob target. The hit phase needs the camera to face the target.",
+   "state": "open: w544 paired the aura phase only. The hit and damage phases on the target and the Silence, Bind, Dia and Bio casts are unpaired.",
+   "reason": "Residual of the parent. Silence, Bind, Dia and Bio were not cast. Enfeebling needs an RDM or BLM main.",
+   "residual_of": "world-render: Spell casting animation and aura for remaining magic schools",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "reachable_on_xi_trial": "yes: !addallspells",
+    "provider": "reachable"
+   },
+   "evidence": "docs/spell-cast-residual-survey-131d-w544-20261209.json"
+  },
+  {
+   "family": "world-render",
    "scenario": "Al Zahbi crowd: render active characters without the former display cap",
    "basis": "Square Enix Aug. 12, 2025 version update: https://www.playonline.com/ff11eu/topics/backnumber/202508/development.html. Retail lead only; verify the pinned build.",
    "existing_row": null,
@@ -4319,13 +4337,34 @@
    "owner_bead": "kuluu-next-5j7f",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture NPCs with the e1cl, pkid, llll and s004 routines placed in view.",
+   "state": "scored 2026-12-09 survey-131d-w543: !entityvisual <key> (s2c 0x039) starts pkid, llll, s004 and e1cl in both clients; pkid and llll differ (needs-fix dwfc.5.8: Kuluu keeps pah5 alive and never starts the s104 stage), s004 and the e1cl generator timeline match. Kuluu routine end is not observable by census (e1cl static end about 36 min). Unpaired branch: Outer Ra'Kaznar d1s1 (zones 133, 189, 275) in kuluu-next-l99n. Evidence docs/negative-delay-routines-survey-131d-w543-20261209.json",
    "residual_of": "world-render: Scheduler routine with a negative stage delay or duration (for example ROM4/0/1.DAT into)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial",
     "route_w26": "docs/world-render-gap-routes-20261202.md section 'Negative stage delay' (survey-f8a8-w26)",
     "route_w35": "survey-f8a8-w35 2026-12-02, static. Negative stage values (signed 16-bit delay or duration >= 0x8000) in 9 shipped routines: zone 47 Open sea route to Mhaura /s_gg/door/_1b0/into (file 147 ROM4/0/1.DAT sha a7ea8f68829e34550e63bd1848e235daa81e59b31bc3e67ecda4bfab734a4a12; ModelRotation delay -5400, Kuluu reads 60136 frames so the stage never fires); 9 Pso'Xja pne4/pkid (file 109 ROM3/0/8.DAT, dur -224 and 0x3F delay -234); 54 Arrapago Reef 1pba/llll (file 154 ROM4/0/7.DAT, 0x3F dur -820, 0x03 delay -1020); 79 Caedarva Mire 2pbb/s004 (file 179 ROM4/0/32.DAT, delay -1819); 133, 189, 275 Outer Ra'Kaznar door/m_up/d1s1 (same file ROM9/0/22.DAT sha de2548fdcf1148bb17449dbe0a865194df2210b85ceb7ae43670785919356caf, 0x03 d1kl delay -195); 267 Kamihr Drifts iced/e1cl (file 83902 ROM9/0/14.DAT, km25 delay -440). Only `into` has a traced trigger: Kuluu plays it when a door entity arrives with animation byte OpenDoor (kuluu-render/src/zone_doors.rs ROUTINE_OPEN_ON_ARRIVAL, an inference, not a citation); no other negative routine key is named in the zone event DATs. Route: `!zone 47`, stand at the Cargo Ship Door _1b0 (npc 16969768, at 0.345 -8.694 -0.5, door_id 811741535, starts close_door). The door must be open when it first comes into view, so zone in during the docked phase or relog while it is open; watch the fourth rotation leaf of _1b0 in both clients: expected reference open at once, Kuluu stuck closed. Record the routine key the reference starts. Needs the ship door phase, which follows the server clock, so it is on lock bundle 8nbt (the phase rule is unverified; ship.cpp is not vendored). Statically a unit test of the signed parse closes the format half without any trial."
+   },
+   "scorecard_rows": [
+    "world-render: s2c 0x039 !entityvisual pkid in Pso'Xja (zone 9) pne4/pkid: routine span and generator census",
+    "world-render: s2c 0x039 !entityvisual llll in Arrapago Reef (zone 54) 1pba/llll: routine end and following generators",
+    "world-render: s2c 0x039 !entityvisual s004 in Caedarva Mire (zone 79) 2pbb/s004: generator timeline",
+    "world-render: s2c 0x039 !entityvisual e1cl in Kamihr Drifts (zone 267) starts the iced/e1cl routine and its km2x generators"
+   ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Outer Ra'Kaznar door d1s1 routine with a negative d1kl delay (zones 133, 189, 275)",
+   "basis": "Residual of the walked negative-delay routines gap: d1s1 (file ROM9/0/22.DAT, 0x03 d1kl delay -195) is the only shipped negative-delay routine not walked in survey-131d-w543.",
+   "reachability": "client-local",
+   "owner_bead": "kuluu-next-l99n",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-09 survey-131d-w543: !entityvisual d1s1 in zone 133, 189 or 275 is untried; the same route started pkid, llll, s004 and e1cl.",
+   "residual_of": "world-render: Walked scheduler routines with a negative delay (e1cl, pkid, llll, s004)",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "synthetic-provider"
    }
   },
   {
