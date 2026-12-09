@@ -1,0 +1,25 @@
+{
+  "worker": "survey-8d0c-w110",
+  "date": "2026-12-09",
+  "result": "no new trial needed; both landed-check items already paired and scored by earlier workers",
+  "items": [
+    {
+      "bead": "kuluu-next-f6s0.67.28",
+      "code_commit_on_main": "f9ead759 (ancestor of HEAD); score commit d445eddb",
+      "evidence": "survey-131d-w486 paired re-trial: zone 231 rest 4/10, !cs 9 during 0/1 saved 4/10, restored; zone 230 rest 4/10; goldens clean with --require-match",
+      "gap": "world-render: Zone scene wind pair source for the 0x97 save slot and rest reads",
+      "gap_state": "already scored",
+      "scorecard_row": "world-render: Event wind pair (opcode 0x97) ... matched"
+    },
+    {
+      "bead": "kuluu-next-f6s0.27.9.1",
+      "code_commit_on_main": "e2909c17; re-trial commit 9b22d1c3 (survey-131d-w492)",
+      "evidence": "Kuluu draws U+30FB as a middle dot in dialog and chat log; growth-lines row matched",
+      "gap": "activities: Monster rearing: choose a creature and parenting style, then observe its growth",
+      "gap_state": "stays open; the glyph blocker is cleared; the remaining need is kuluu-next-n2df.15 (reference status-4 participant hold in result scenes)",
+      "scorecard_row": "activities: Monster rearing: Breeding Monster (17924233) See how the critter's doing lines ... matched"
+    }
+  ],
+  "census_check": "parity_scorecard.py --check-census --summary: 0 ERROR lines",
+  "launches": "none"
+}
