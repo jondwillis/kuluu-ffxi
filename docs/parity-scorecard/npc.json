@@ -3693,6 +3693,36 @@
    "status": "matched",
    "bead": "kuluu-next-f6s0.67.50",
    "reason": "With the reference character in event 300 the Kuluu client, not in an event, drew that character in every capture (F_ev3_kuluu, F_r_end1.5_kuluu). With the Kuluu character in event 300 the reference client, not in an event, drew the other character before and after (pre2_ref, post_test2_ref, F_pre_ref). The event state of the viewing client decides hiding; the other client's event state does not."
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0x33 sets +0x120 bit 0x200000 on the event actor: zone 102 event 205, actor 644",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67",
+   "evidence": "docs/event-op-33-94-flags-survey-131d-w527-20261209.json (paired 2026-12-09, survey-131d-w527, local slot 0, pin 4cb22de1, Kuluu debug build of main)",
+   "reason_class": null,
+   "reason": "Both set the bit from +4 s and hold it through the dialogue (reference 0x40744380, Kuluu 0x200000).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event end clears +0x120 bit 0x200000 set by opcode 0x33: zone 102 event 205, actor 644",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67",
+   "evidence": "docs/event-op-33-94-flags-survey-131d-w527-20261209.json (paired 2026-12-09, survey-131d-w527, local slot 0, pin 4cb22de1, Kuluu debug build of main)",
+   "reason_class": null,
+   "reason": "Both read the bit clear after the last Enter (reference 0x40d74000, Kuluu 0).",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event opcode 0x94 sets +0x12C bit 0x20000 and event end keeps it: zone 87 event 164, actor 465",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67",
+   "evidence": "docs/event-op-33-94-flags-survey-131d-w527-20261209.json (paired 2026-12-09, survey-131d-w527, local slot 0, pin 4cb22de1, Kuluu debug build of main)",
+   "reason_class": null,
+   "reason": "Both set it during the event (reference 0x20030000, Kuluu 0x30000) and keep it after (0x20020000, 0x20000).",
+   "identity": "november"
   }
  ]
 }

@@ -1,0 +1,18 @@
+{
+ "name": "event-op94-zone87-cs164-w527-during",
+ "specs": [
+  "actors[index=465].words.0x120",
+  "actors[index=465].words.0x12c",
+  "actors[index=465].floor_snap_hold"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "w527 read: mask 0x20000 on +0x12C and 0x200000 on +0x120; other bits are not Kuluu-modelled. Golden recorded with the reference attached.",
+ "recorded_at": 1796851124,
+ "ref": {
+  "actors[index=465].words.0x120": 1077937025,
+  "actors[index=465].words.0x12c": 540213248,
+  "actors[index=465].floor_snap_hold": false
+ },
+ "ref_missing": []
+}

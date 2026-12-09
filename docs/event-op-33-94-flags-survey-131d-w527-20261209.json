@@ -1,0 +1,50 @@
+{
+  "id": "event-op-33-94-flags-survey-131d-w527-20261209",
+  "beads": ["kuluu-next-f6s0.67"],
+  "author": "survey-131d-w527",
+  "date": "2026-12-09",
+  "gap": "npc: Event actor opcodes 0x33 and 0x94 set +0x120 bit 0x200000 and +0x12C bit 0x20000 as in the reference",
+  "setup": {
+    "host": "MacBookPro.lan",
+    "server": "ephemeral local lock server, slot 0, baseline database, released after the run",
+    "reference": "reference/xi-on-anything pin 4cb22de1 via --reference-root build/reference-november, baseline profile, game 30261102_0, account xssvref1111 (Surveyref)",
+    "kuluu": "target/debug/kuluu built 2026-12-09 11:00, baseline menus, key-drive and agent socket, account xssvnat1111 (Surveynat)",
+    "driver": "scripts/pair_drive.py script and compare steps; paths actors[index=N].words.0x120|0x12c|floor_snap_hold. Reference reads the flag words of the loaded actor slot. Kuluu reports only the bits that the event actor flag opcodes edit, at the reference word offsets.",
+    "method": "Both clients stayed logged in. GM !zone to the fixture zone, 30 s wait, GM !cs N, samples every 3 to 4 s, Enter taps every 2.5 s until the event ended, then a sample 6 s later. Mask the comparison: +0x120 under 0x200000, +0x12C under 0x20000. Other bits are reference-native and not modelled in Kuluu.",
+    "scratch": "build/survey-131d-w527/ (not tracked)"
+  },
+  "results": {
+    "op_0x33_set_zone102_cs205_actor644": {
+      "reference": "+0x120 reads 0x40774380 at +4 s, then 0x40744380 for the rest of the event (bit 0x200000 set both times). In the repeat run the recorded golden reads 0x40744380.",
+      "kuluu": "+0x120 reads 0x200000 from +4 s to the end of the dialogue.",
+      "verdict": "matched under mask 0x200000: set on both from the first sample",
+      "golden": "docs/trial-goldens/event-op33-zone102-cs205-w527-during.json"
+    },
+    "op_0x33_event_end_clear_zone102_cs205_actor644": {
+      "reference": "After the last Enter, +0x120 reads 0x40d74000 (bit 0x200000 clear, 0x100000 native bit kept).",
+      "kuluu": "+0x120 reads 0.",
+      "verdict": "matched under mask 0x200000: clear on both at event end",
+      "golden": "docs/trial-goldens/event-op33-zone102-cs205-w527-after.json",
+      "note": "The reference floor_snap_hold union stays true after the event because +0x120 bit 0x100000 is a native bit of Carbuncle. Kuluu reads false. That union is not this gap; the placement rows already match during the event."
+    },
+    "op_0x94_set_and_persist_zone87_cs164_actor465": {
+      "reference": "+0x12C reads 0x20030000 from +3 s through the dialogue (bits 0x10000 and 0x20000), then 0x20020000 after event end (0x20000 kept). The repeat golden reads 0x20130000 during and 0x20120000 after; bit 0x200000 and bits 20-21 vary per run and are masked.",
+      "kuluu": "+0x12C reads 0x30000 during and 0x20000 after.",
+      "verdict": "matched under mask 0x20000: set on both and kept after event end on both",
+      "goldens": ["docs/trial-goldens/event-op94-zone87-cs164-w527-during.json", "docs/trial-goldens/event-op94-zone87-cs164-w527-after.json"]
+    },
+    "op_0x94_not_set_zone102_cs205_actor644": {
+      "observation": "+0x12C bit 0x20000 stayed clear on both clients throughout event 205 (reference 0x20010000, 0x20010100, 0x20000000; Kuluu 0x10000, 0x10100, 0). Event 205 does not set it on this actor."
+    },
+    "op_0x33_clear_branch_zone143_ev60": {
+      "observation": "Kuluu resolved event 60 and opened its cutscene session on all 4 sends (nat.log). No actor slot on either client showed +0x120 bit 0x200000 at any sample (reference slots 7 and 10 are the two player characters, 0x406000; Kuluu no flagged actor). Event actors 6, 8 and 17 never took a slot. The reference run of event 60 was not independently confirmed (no visible effect, no slot change). A clear of a bit that is already clear has no readable change.",
+      "verdict": "not scored. The branch stays in the gap state: the operand-0 clear has no witness that starts with the bit set, and the reference event run is unconfirmed."
+    }
+  },
+  "different_rows": [],
+  "limits": [
+    "Kuluu reports edited bits only, so whole-word equality is not tested; the masks above are the compared contract.",
+    "Debug Kuluu build; flag state does not depend on frame rate."
+  ],
+  "cleanup": "Both clients ended with /shutdown, pids 81351 and 81354 confirmed exited with wait_for.py. Local slot 0 released, accounts svref1111 and svnat1111 released, host reservation released."
+}
