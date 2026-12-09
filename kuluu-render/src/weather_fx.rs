@@ -16,15 +16,24 @@ pub fn sync_current_weather_from_snapshot(
     state: Res<SceneState>,
     mut current: ResMut<CurrentWeather>,
 ) {
-    // LSB sends the surrounding town's weather in the MH 0x00A
-    // (vendor/server/src/map/packets/s2c/0x00a_login.cpp GP_SERV_COMMAND_LOGIN::GP_SERV_COMMAND_LOGIN); interiors show none.
-    let next = if state.snapshot.myroom.is_some() {
-        None
-    } else {
-        state.snapshot.weather
-    };
+    let next = scene_weather(&state.snapshot);
     if next != current.0 {
         current.0 = next;
+    }
+}
+
+/// The weather the scene shows. An event weather (0xAE sub 0, 0x77) replaces
+/// the server weather while it holds.
+fn scene_weather(snapshot: &kuluu_snapshot::SceneSnapshot) -> Option<Weather> {
+    if let Some(event) = snapshot.event_weather {
+        return Some(Weather::from_lsb(event.weather));
+    }
+    // LSB sends the surrounding town's weather in the MH 0x00A
+    // (vendor/server/src/map/packets/s2c/0x00a_login.cpp GP_SERV_COMMAND_LOGIN::GP_SERV_COMMAND_LOGIN); interiors show none.
+    if snapshot.myroom.is_some() {
+        None
+    } else {
+        snapshot.weather
     }
 }
 
@@ -419,6 +428,22 @@ pub fn apply_weather_to_sun_system(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The event weather shows over the server weather, and the server
+    /// weather returns once it clears.
+    #[test]
+    fn scene_weather_prefers_the_event_weather() {
+        let mut snapshot = kuluu_snapshot::SceneSnapshot {
+            weather: Some(Weather::Snow),
+            ..Default::default()
+        };
+        assert_eq!(scene_weather(&snapshot), Some(Weather::Snow));
+        snapshot.event_weather = Some(kuluu_snapshot::EventWeather {
+            weather: 2,
+            fade_seconds: 30,
+        });
+        assert_eq!(scene_weather(&snapshot), Some(Weather::Clouds));
+    }
 
     #[test]
     fn distance_fog_eq_matches_identical_and_rejects_different() {

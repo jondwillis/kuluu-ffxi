@@ -204,7 +204,9 @@ pub use self_chat::*;
 // (0x97, 0x33, 0x92, 0x94).
 // v118: EventActorFlags bits for 0x2F, 0x61, 0x84, 0x86, 0x95, 0x96, 0xA4, 0xA5 and 0xC0,
 // and the matching EventActorFlag variants.
-pub const PROTOCOL_VERSION: u32 = 118;
+// v119: SceneSnapshot.event_weather, CutsceneCue::WeatherOverride and WeatherRestore
+// (0xAE sub 0, 0x77, 0x78), and the EventActorFlags blink_held and talk_stopped bits (0x81, 0x7B).
+pub const PROTOCOL_VERSION: u32 = 119;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -334,6 +336,12 @@ impl Weather {
         // weather.h Weather notes a repeating 0x14-0x27 set whose usage is unknown;
         // do not fabricate a real weather for undefined ids.
         TABLE.get(n as usize).copied().unwrap_or(Weather::None)
+    }
+
+    /// The packet 0x057 number, the inverse of [`Self::from_lsb`]. The
+    /// variants are declared in that numbering.
+    pub fn to_lsb(self) -> u16 {
+        self as u16
     }
 }
 
@@ -1445,8 +1453,14 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub event_wind: Option<EventWind>,
 
-    /// Per-actor event flag bits (opcodes 0x33, 0x92, 0x94). They outlive the
-    /// event and clear on a zone change.
+    /// The scene weather a running event set (opcode 0xAE sub 0 or 0x77).
+    /// While set it replaces [`Self::weather`] in the scene; `weather` keeps
+    /// the server value that 0x78, event end and a zone change return to.
+    #[serde(default)]
+    pub event_weather: Option<EventWeather>,
+
+    /// Per-actor event flag bits (the actor flag opcodes). Most outlive the
+    /// event; see [`EventActorFlags::end_event`] for the ones event end clears.
     #[serde(default)]
     pub event_actor_flags: Vec<EventActorFlags>,
 
@@ -2033,6 +2047,15 @@ impl EventWind {
     pub const REST: Self = Self { base: 4, width: 10 };
 }
 
+/// The scene weather an event shows in place of the server weather.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EventWeather {
+    /// The weather number, in the packet 0x057 numbering.
+    pub weather: u16,
+    /// How long the change fades, in Vana'diel seconds. Zero shows it at once.
+    pub fade_seconds: u32,
+}
+
 /// One per-actor event flag bit that the actor flag opcodes write.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum EventActorFlag {
@@ -2062,9 +2085,14 @@ pub enum EventActorFlag {
     ModelVariantLow,
     /// 0x95 event-model variant, high bit.
     ModelVariantHigh,
+    /// 0x81 holds the actor's blink; event end releases it.
+    BlinkHeld,
+    /// 0x7B stopped the actor's talk state.
+    TalkStopped,
 }
 
-/// The event flag bits of one actor, by server id.
+/// The event flag bits of one actor, by server id. Most bits last until a zone
+/// change; [`Self::end_event`] lists the ones that event end clears.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EventActorFlags {
     pub id: u32,
@@ -2081,6 +2109,15 @@ pub struct EventActorFlags {
     pub model_mode: bool,
     /// The two-bit event-model variant 0x95 writes; 0x96 leaves it in place.
     pub model_variant: u8,
+    /// 0x81 with a zero operand: the eyes stop blinking. The reference keeps
+    /// this as a byte on the model object (1 blinks, 0 holds) and sets it back
+    /// to 1 at event end.
+    #[serde(default)]
+    pub blink_held: bool,
+    /// 0x7B: the talk state is stopped, which leaves the u16 at reference
+    /// actor +0x148 at 0xFFFF. What event end does to that word is not settled.
+    #[serde(default)]
+    pub talk_stopped: bool,
 }
 
 impl EventActorFlags {
@@ -2094,6 +2131,23 @@ impl EventActorFlags {
             word |= 0x8_0000;
         }
         word
+    }
+
+    /// The low half of the reference actor word at +0x148: 0xFFFF after 0x7B,
+    /// else 0, the spawn value the witnesses show. The high half is not owned.
+    pub fn word_148(&self) -> u32 {
+        if self.talk_stopped {
+            0xFFFF
+        } else {
+            0
+        }
+    }
+
+    /// The model variant the reference rebuilds the model with while 0x95's
+    /// event-model mode holds. Outside it the reference uses the actor's own
+    /// variant, which Kuluu does not hold, so this reads `None`.
+    pub fn event_model_variant(&self) -> Option<u8> {
+        self.model_mode.then_some(self.model_variant & 3)
     }
 
     /// The bits this state owns in the reference actor word at +0x128.
@@ -2138,7 +2192,23 @@ impl EventActorFlags {
             EventActorFlag::ModelVariantHigh => {
                 self.model_variant = self.model_variant & !2 | u8::from(set) << 1;
             }
+            EventActorFlag::BlinkHeld => self.blink_held = set,
+            EventActorFlag::TalkStopped => self.talk_stopped = set,
         }
+    }
+
+    /// Release the bits that last only for the event; event end calls this.
+    ///
+    /// The reference sets the blink byte back to 1 in its event-end pass. It
+    /// clears +0x12C bit 0x10000 (0x92) at event end, as a paired reading
+    /// shows, while 0x94's bit 0x20000 stays. The routine that clears it also
+    /// clears +0x120 bits 0x200000 (0x33 hold) and 0x80000 (0x2F), so those
+    /// go with it. No paired reading yet confirms those two.
+    pub fn end_event(&mut self) {
+        self.blink_held = false;
+        self.extra_a = false;
+        self.floor_snap_hold = false;
+        self.op_2f = false;
     }
 
     /// The height a placement opcode leaves the actor at: the height it set
@@ -3026,7 +3096,12 @@ pub enum CutsceneCue {
     SceneMapRestore,
     /// 0x97: set the scene wind pair for the rest of the event.
     WindOverride { base: i32, width: i32 },
-    /// 0x33/0x92/0x94: set or clear one event flag bit on `target`.
+    /// 0xAE sub 0 and 0x77: show `weather` for the event, fading over
+    /// `fade_seconds` Vana'diel seconds.
+    WeatherOverride { weather: u16, fade_seconds: u32 },
+    /// 0x78: return to the server weather at once.
+    WeatherRestore,
+    /// The actor flag opcodes: set or clear one event flag bit on `target`.
     ActorFlag {
         target: CutsceneActor,
         flag: EventActorFlag,
@@ -3650,6 +3725,51 @@ mod tests {
         assert_eq!(snapshot.scene_wind(), EventWind::REST);
     }
 
+    /// Event end turns +0x12C 0x30000 into 0x20000 (zone 87 event 164) and
+    /// clears the 0x33 hold and the 0x2F bit at +0x120.
+    #[test]
+    fn event_end_clears_the_name_hide_hold_and_0x2f_bits() {
+        let mut flags = EventActorFlags::default();
+        for flag in [
+            EventActorFlag::ExtraA,
+            EventActorFlag::ExtraB,
+            EventActorFlag::FloorSnapHold,
+            EventActorFlag::Op2f,
+            EventActorFlag::OpC0,
+        ] {
+            flags.assign(flag, true);
+        }
+        assert_eq!(flags.word_12c(), 0x3_1000);
+        flags.end_event();
+        assert_eq!(flags.word_12c(), 0x2_1000);
+        assert_eq!(flags.word_120(), 0);
+    }
+
+    /// The event variant reads only while 0x95's model mode holds.
+    #[test]
+    fn event_model_variant_reads_only_in_model_mode() {
+        let mut flags = EventActorFlags::default();
+        flags.assign(EventActorFlag::ModelVariantLow, true);
+        assert_eq!(flags.event_model_variant(), None);
+        flags.assign(EventActorFlag::ModelMode, true);
+        assert_eq!(flags.event_model_variant(), Some(1));
+    }
+
+    /// 0x7B owns the low half of +0x148 and outlives the event; the blink hold does not.
+    #[test]
+    fn talk_stop_and_blink_hold_follow_their_lifetimes() {
+        let mut flags = EventActorFlags::default();
+        flags.assign(EventActorFlag::TalkStopped, true);
+        flags.assign(EventActorFlag::BlinkHeld, true);
+        assert_eq!(flags.word_148(), 0xFFFF);
+        flags.end_event();
+        assert!(!flags.blink_held);
+        assert!(flags.talk_stopped);
+        flags.assign(EventActorFlag::TalkStopped, false);
+        assert_eq!(flags.word_148(), 0);
+        assert_eq!(flags, EventActorFlags::default());
+    }
+
     #[test]
     fn legacy_clock_hold_cue_uses_hour_only_defaults() {
         let cue: super::CutsceneCue = serde_json::from_value(serde_json::json!({
@@ -3883,6 +4003,10 @@ mod tests {
                 percent: 93,
             }],
             event_wind: Some(EventWind { base: 0, width: 1 }),
+            event_weather: Some(EventWeather {
+                weather: 2,
+                fade_seconds: 30,
+            }),
             event_actor_flags: vec![EventActorFlags {
                 id: 0x0100_1234,
                 floor_snap_hold: true,
@@ -4155,7 +4279,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 118;
+        const VERSION: u32 = 119;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -4462,6 +4586,13 @@ mod tests {
     /// The Weather enum's unknown 20-39 ids must not wrap onto real weathers.
     /// vendor/server/data/enums/weather.yaml
     #[test]
+    fn to_lsb_inverts_from_lsb() {
+        for n in 0..20 {
+            assert_eq!(Weather::from_lsb(n).to_lsb(), n);
+        }
+    }
+
+    #[test]
     fn from_lsb_unknown_ids_are_none() {
         assert_eq!(Weather::from_lsb(20), Weather::None);
         assert_eq!(Weather::from_lsb(26), Weather::None);
@@ -4600,6 +4731,7 @@ mod tests {
             "event_scene_zone",
             "event_actor_scales",
             "event_wind",
+            "event_weather",
             "event_actor_flags",
             "mh_2f_unlocked",
             "mh_guest",
@@ -4794,7 +4926,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

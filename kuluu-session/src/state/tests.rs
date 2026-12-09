@@ -3476,7 +3476,7 @@ fn event_wind_override_lasts_until_event_end_or_zone_change() {
     assert_eq!(s.event_wind, None);
 }
 
-/// 0x33 sets a flag bit that survives event end, clears on a rewrite, and
+/// 0x94 sets a flag bit that survives event end, clears on a rewrite, and
 /// drops at a zone change.
 #[test]
 fn event_actor_flags_persist_past_event_end_and_clear_on_zone_change() {
@@ -3484,18 +3484,18 @@ fn event_actor_flags_persist_past_event_end_and_clear_on_zone_change() {
     let cue = |set| AgentEvent::CutsceneCue {
         cue: CutsceneCue::ActorFlag {
             target: CutsceneActor::Entity { server_id: NPC },
-            flag: kuluu_snapshot::EventActorFlag::FloorSnapHold,
+            flag: kuluu_snapshot::EventActorFlag::ExtraB,
             set,
         },
     };
     let mut s = SessionState::default();
     assert!(s.apply_event(&cue(true)));
-    assert!(s.event_actor_flags[&NPC].floor_snap_hold);
+    assert!(s.event_actor_flags[&NPC].extra_b);
     assert!(!s.apply_event(&cue(true)));
     s.apply_event(&AgentEvent::CutsceneEnded);
-    assert!(s.event_actor_flags[&NPC].floor_snap_hold);
+    assert!(s.event_actor_flags[&NPC].extra_b);
     assert!(s.apply_event(&cue(false)));
-    assert!(!s.event_actor_flags[&NPC].floor_snap_hold);
+    assert!(!s.event_actor_flags[&NPC].extra_b);
 
     s.apply_event(&cue(true));
     s.apply_event(&AgentEvent::ZoneChanged {
@@ -3505,6 +3505,71 @@ fn event_actor_flags_persist_past_event_end_and_clear_on_zone_change() {
         mog_zone_flag: false,
     });
     assert!(s.event_actor_flags.is_empty());
+}
+
+/// 0xAE sub 0 shows its weather over the server weather until 0x78, event
+/// end or a zone change; the server weather stays recorded underneath.
+#[test]
+fn event_weather_hides_the_server_weather_until_restore_end_or_zone_change() {
+    let set = AgentEvent::CutsceneCue {
+        cue: CutsceneCue::WeatherOverride {
+            weather: 2,
+            fade_seconds: 30,
+        },
+    };
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::WeatherUpdated {
+        weather_number: 12,
+        transition_minutes: 0,
+    });
+    assert!(s.apply_event(&set));
+    assert_eq!(
+        s.event_weather,
+        Some(kuluu_snapshot::EventWeather {
+            weather: 2,
+            fade_seconds: 30
+        })
+    );
+    assert_eq!(s.current_weather, Some(12));
+    assert!(!s.apply_event(&set), "a repeat write changes nothing");
+    assert!(s.apply_event(&AgentEvent::CutsceneCue {
+        cue: CutsceneCue::WeatherRestore
+    }));
+    assert_eq!(s.event_weather, None);
+
+    s.apply_event(&set);
+    assert!(s.apply_event(&AgentEvent::CutsceneEnded));
+    assert_eq!(s.event_weather, None);
+
+    s.apply_event(&set);
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(10),
+        to: 11,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert_eq!(s.event_weather, None);
+}
+
+/// Event end releases the 0x81 blink hold and the 0x92 bit and keeps the 0x7B talk stop.
+#[test]
+fn event_end_releases_the_event_scoped_bits() {
+    const NPC: u32 = 0x0103_20EC;
+    let cue = |flag| AgentEvent::CutsceneCue {
+        cue: CutsceneCue::ActorFlag {
+            target: CutsceneActor::Entity { server_id: NPC },
+            flag,
+            set: true,
+        },
+    };
+    let mut s = SessionState::default();
+    s.apply_event(&cue(kuluu_snapshot::EventActorFlag::BlinkHeld));
+    s.apply_event(&cue(kuluu_snapshot::EventActorFlag::TalkStopped));
+    s.apply_event(&cue(kuluu_snapshot::EventActorFlag::ExtraA));
+    assert!(s.apply_event(&AgentEvent::CutsceneEnded));
+    let flags = s.event_actor_flags[&NPC];
+    assert!(!flags.blink_held && !flags.extra_a);
+    assert!(flags.talk_stopped);
 }
 
 /// 0x34 shows the zone-300 scene map and 0x35, event end and a zone change

@@ -1,0 +1,61 @@
+{
+ "id": "event-vm-weather-blink-talk-stop-spec-impl-131d-i9-20261208",
+ "beads": [
+  "kuluu-next-f6s0.67.31",
+  "kuluu-next-f6s0.67.32",
+  "kuluu-next-f6s0.67.35"
+ ],
+ "author": "impl-131d-i9",
+ "date": "2026-12-08",
+ "method": "Static reading of the pinned reference generated C (build/reference-november, pin 4cb22de1, game 30261102_0) as evidence only. The event dispatcher indexes its jump table by the opcode value; table entry 0 is the out-of-range exit. Offsets are actor record offsets unless a model object offset is named.",
+ "paired_witnesses": "survey-131d-w485, 2026-12-08, local slot 0: zone 10 cs 2 (weather 12, then 19, then 2, then 12 at event end); zone 50 cs 3036 slot 236 (0x81); zone 87 cs 164 slot 465 (0x7B); zone 252 cs 189 slot 58 (0x95/0x96). Raw dumps in build/survey-131d-w485 (not in Git).",
+ "opcodes": {
+  "0xAE sub 0": {
+   "width": 6,
+   "operands": "weather number = work operand +2; fade = work operand +4 in Vana'diel seconds",
+   "effect": "Starts a change of the scene weather to that number over the fade. The numbering is the one packet 0x057 uses. The stored server weather is not written."
+  },
+  "0x77": {
+   "width": 5,
+   "operands": "hour = work operand +1, weather = work operand +3; 255 in either means no change",
+   "effect": "A weather other than 255 changes the scene weather at once."
+  },
+  "0x78": {
+   "width": 1,
+   "effect": "Besides the clock release, applies the stored server weather again at once, which ends any event weather."
+  },
+  "event end": {
+   "effect": "Witness zone 10 cs 2 shows the server weather again at event end. Whether 0x78 or the event-end pass restores it is not isolated. Kuluu drops the event weather at 0x78, at event end and on zone change.",
+   "gap": "A server weather packet during the event replaces the scene weather in the reference. Kuluu keeps the event weather until the restore. Not observed."
+  },
+  "0x81": {
+   "width": 6,
+   "operands": "target = 4-byte actor lookup at +2; value = byte at +1",
+   "effect": "When the target has a built model, the model object's blink byte becomes 1 for a nonzero value and 0 for zero. The byte is 1 at spawn. 1 lets the eyes blink; 0 holds them.",
+   "cleanup": "The event-end pass sets the byte to 1 on every actor that took part in the event."
+  },
+  "0x7B": {
+   "width": 5,
+   "operands": "target = 4-byte actor lookup at +1",
+   "effect": "When the target has a built model, clears +0x12C bits 0x100 and 0x200 and sets the u16 at +0x148 to 0xFFFF. This stops the talk state that a talk-start helper (called by 0x79 and two other sites) sets: +0x12C bit 0x100 and +0x148 = a word operand. Kuluu runs no talk start yet.",
+   "cleanup": "Undecided. The event-end value of +0x148 differs between witnesses (6 to 0 in one, unchanged in another). Kuluu keeps the stop until zone change."
+  },
+  "0x95 and 0x96": {
+   "effect": "The flag bits already recorded (0x95 sets +0x12C bit 0x80000 and bits 20-21 = operand & 3; 0x96 clears bit 0x80000). Each then destroys and rebuilds the actor model.",
+   "model_variant": "The rebuilt model reads an effective variant: +0x12C bits 20-21 while +0x12C bit 0x80000 is set, else +0x124 bits 13-14. Witness zone 252 cs 189 slot 58: natural variant 1, event variant 0, back to 1 after 0x96.",
+   "transients": "+0x124 bits 0x2800 to 0x2080 and +0x128 bits 0xA0000000 change for about one sample during each rebuild. They are model-load state, not event state.",
+   "gap": "The visible meaning of the variant is not identified.",
+   "writers": "The 0x95 handler is the only writer of +0x12C bits 20-21. Zone 102 cs 205 slot 644 reads 0x20310000 on the reference: 0x20000000 is per-frame scheduler state, and 0x300000 is variant 3 left after an 0x95 operand 3 and an 0x96. Kuluu shows only 0x10000, so it did not run that 0x95 for the actor. Whether event 205 or an earlier event on the reference ran it is not settled."
+  },
+  "event end flag clears": {
+   "observed": "survey-131d-w486, zone 87 cs 164 slot 465: +0x12C 0x20030000 during the event, 0x20020000 at event end and still at +10 s. Bit 0x10000 (0x92) clears; bit 0x20000 (0x94) stays.",
+   "static": "The only clear of +0x12C bit 0x10000 sits in the per-actor event task setup, which also clears +0x120 bits 0x200000 (0x33 hold) and 0x80000 (0x2F).",
+   "kuluu": "Event end clears 0x92, the 0x33 hold and 0x2F with the 0x81 blink hold. The other bits wait for a zone change.",
+   "gap": "The +0x120 clears are inferred from the shared routine, not from a paired reading."
+  }
+ },
+ "kuluu_readback": {
+  "event_state": "weather {active, weather, fade_seconds, server, server_minutes}; actors[] gain blink_held, talk_stopped, model_variant and words 0x148 (low half only).",
+  "pair_state": "env.weather.weather is the event weather while one is active, else the server weather; env.weather.server.weather and offset are the server 0x057 values. actors[] rows gain blink (1 or 0) and model_variant on both sides."
+ }
+}

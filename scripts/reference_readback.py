@@ -225,7 +225,13 @@ PINS = {
             "slots": 0x900,
             "flags": 0x120,  # u32 on the actor record
             "event_bit": 0x200000,
-            "words": (0x120, 0x124, 0x128, 0x12C),  # every u32 flag word the event opcodes edit
+            "words": (0x120, 0x124, 0x128, 0x12C, 0x148),  # every u32 flag word the event opcodes edit
+            "talk": 0x148,  # word whose low u16 opcode 0x7B sets to 0xFFFF
+            "model": 0xA0,  # actor record: pointer to the built model, 0 before one exists
+            "blink": 0x8B4,  # model: u8, 1 lets the eyes blink, 0 holds them (opcode 0x81)
+            # Effective model variant: +0x12C bits 20-21 while +0x12C bit 0x80000 holds, else +0x124 bits 13-14.
+            "event_model": (0x12C, 0x80000, 20),
+            "natural_variant": (0x124, 13),
             # Bits whose union stops event placement from snapping the actor to the floor: (word, bit).
             "floor_snap_hold": ((0x120, 0x200000), (0x120, 0x100000), (0x128, 0x4000)),
             "signature": (
@@ -246,6 +252,10 @@ PINS = {
                 (0x1008464F, 0x00000128),  # ... word +0x128
                 (0x10084658, 0x0B15EAC1),  # ... bit 21 of +0x120
                 (0x1008465D, 0x0B14E9C1),  # ... bit 20 of +0x120
+                (0x100B8FFA, 0x000000A0),  # opcode 0x81: model pointer at +0xA0
+                (0x100B901A, 0x000008B4),  # ... writes the blink byte at model +0x8B4
+                (0x100B8A63, 0x00000148),  # opcode 0x7B: writes 0xFFFF to the u16 at +0x148
+                (0x100AE6DC, 0x000008B4),  # event end: sets the blink byte back to 1
             ),
         },
         "se_concurrency": {
@@ -1030,6 +1040,8 @@ for _, i in ipairs({ @INDEXES@ }) do
   if p ~= 0 then
     local row = { i }
     for _, w in ipairs({ @WORDS@ }) do row[#row + 1] = m.read_uint32(p + w) end
+    local model = m.read_uint32(p + @MODEL@)
+    if model ~= 0 then row[#row + 1] = m.read_uint8(model + @BLINK@) else row[#row + 1] = -1 end
     out.slots[#out.slots + 1] = row
   end
 end
@@ -1047,6 +1059,12 @@ return out
 #   0x100000 and +0x128 bit 0x4000. While it holds, the event placement opcodes leave the actor's
 #   height alone instead of snapping it to the collision floor. `floor_snap_hold` is that union.
 #   The visible effect is inferred from the readers and is not yet confirmed live.
+# - Opcode 0x7B sets the u16 at +0x148 to 0xFFFF; `talk` is that low half.
+# - Opcode 0x81 writes a byte on the built model: 1 lets the eyes blink, 0 holds them. Event end
+#   sets it back to 1. `blink` is that byte, or None before the model exists.
+# - Opcodes 0x95 and 0x96 rebuild the model. The rebuild uses +0x12C bits 20-21 while +0x12C bit
+#   0x80000 holds, else +0x124 bits 13-14. `model_variant` is that value; `event_model_variant` is
+#   the first one, or None outside the 0x95 mode.
 # - A reading lists only slots that hold a record. An empty slot has no entry.
 MAX_ACTOR_READ = 0x900
 
@@ -1197,6 +1215,7 @@ def build_actor_flags_code(pin, indexes=None):
         "@SIGADDRS@": ", ".join(str(a) for a, _ in actors["signature"]),
         "@INDEXES@": ", ".join(str(i) for i in indexes),
         "@TABLE@": actors["table"], "@WORDS@": ", ".join(str(w) for w in actors["words"]),
+        "@MODEL@": actors["model"], "@BLINK@": actors["blink"],
     }
     code = ACTOR_FLAGS_TEMPLATE
     for key, value in subs.items():
@@ -1207,9 +1226,11 @@ def build_actor_flags_code(pin, indexes=None):
 def actor_flags_of(reply, pin):
     """Flag words of the loaded actor slots from one ACTOR_FLAGS_TEMPLATE reply.
 
-    Returns [{"index", "flags", "event_bit", "words", "floor_snap_hold"}] sorted by index. `flags`
-    is the word at +0x120 and `event_bit` is its bit that opcode 0x33 edits. `words` maps each flag
-    word offset ("0x120" ... "0x12c") to its value. Fails closed on a code-signature mismatch.
+    Returns [{"index", "flags", "event_bit", "words", "floor_snap_hold", "talk", "blink",
+    "model_variant", "event_model_variant"}] sorted by index. `flags` is the word at +0x120 and
+    `event_bit` is its bit that opcode 0x33 edits. `words` maps each flag word offset ("0x120" ...
+    "0x148") to its value. ACTOR_FLAGS_RULE defines the rest. Fails closed on a code-signature
+    mismatch.
     """
     if isinstance(reply, str):
         reply = json.loads(reply)
@@ -1220,13 +1241,22 @@ def actor_flags_of(reply, pin):
     offsets = actors["words"]
     rows = []
     for slot in reply["slots"]:
-        if not isinstance(slot, list) or len(slot) != 1 + len(offsets):
+        if not isinstance(slot, list) or len(slot) != 2 + len(offsets):
             raise ReadbackError("actor flags reply holds a malformed slot")
         words = {off: int(v) & 0xFFFFFFFF for off, v in zip(offsets, slot[1:])}
         flags = words[actors["flags"]]
+        blink = int(slot[-1])
+        mode_word, mode_bit, event_shift = actors["event_model"]
+        natural_word, natural_shift = actors["natural_variant"]
+        event_variant = (words[mode_word] >> event_shift) & 3 if words[mode_word] & mode_bit else None
+        natural = (words[natural_word] >> natural_shift) & 3
         rows.append({"index": int(slot[0]), "flags": flags, "event_bit": bool(flags & actors["event_bit"]),
                      "words": {f"{off:#x}": v for off, v in words.items()},
-                     "floor_snap_hold": any(words[off] & bit for off, bit in actors["floor_snap_hold"])})
+                     "floor_snap_hold": any(words[off] & bit for off, bit in actors["floor_snap_hold"]),
+                     "talk": words[actors["talk"]] & 0xFFFF,
+                     "blink": None if blink < 0 else blink,
+                     "model_variant": natural if event_variant is None else event_variant,
+                     "event_model_variant": event_variant})
     return sorted(rows, key=lambda r: r["index"])
 
 

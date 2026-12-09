@@ -375,6 +375,9 @@ const OP_ACTOR_FLAG_C0: u8 = 0xC0;
 const OP_ACTOR_MODEL_ENTER: u8 = 0x95;
 const OP_ACTOR_MODEL_LEAVE: u8 = 0x96;
 const OP_WIND_OVERRIDE: u8 = 0x97;
+const OP_EVENT_WEATHER_FAMILY: u8 = 0xAE;
+const OP_ACTOR_BLINK: u8 = 0x81;
+const OP_ACTOR_TALK_STOP: u8 = 0x7B;
 const OP_CLOSE_MAP: u8 = 0x8A;
 const OP_OPEN_MAP: u8 = 0x89;
 const OP_OPEN_MAP_PROPS: u8 = 0x8D;
@@ -617,11 +620,22 @@ const MUSIC_SONG_VOLUME_OFS: usize = 4;
 // 0x005C's 0x80-0x87 band: the slot is the sub-byte's low three bits
 // (research/XiEvents/OpCodes/0x005C.md).
 const MUSIC_SONG_SLOT_MASK: u8 = 0x07;
-/// 0x77's hour operand (research/XiEvents/OpCodes/0x0077.md); its weather
-/// half is server-driven here, so it has no cue.
+/// 0x77's hour and weather work operands (research/XiEvents/OpCodes/0x0077.md).
 const STOP_CLOCK_HOUR_OFS: usize = 1;
-/// `OP_STOP_CLOCK`'s "no time change" sentinel for the hour operand.
-const STOP_CLOCK_NO_HOUR: i32 = 255;
+const STOP_CLOCK_WEATHER_OFS: usize = 3;
+/// `OP_STOP_CLOCK`'s "no change" sentinel for either operand.
+const STOP_CLOCK_NO_CHANGE: i32 = 255;
+/// 0xAE sub 0: the weather number is work operand +2 and the fade, in
+/// Vana'diel seconds, work operand +4. The other 0xAE subs keep their
+/// width-only step.
+const EVENT_WEATHER_SUB: u8 = 0;
+const EVENT_WEATHER_NUMBER_OFS: usize = 2;
+const EVENT_WEATHER_FADE_OFS: usize = 4;
+/// 0x81 names its target at +2 and takes the byte at +1 (zero holds the
+/// blink); 0x7B names its target at +1.
+const ACTOR_BLINK_TARGET_OFS: usize = 2;
+const ACTOR_BLINK_VALUE_OFS: usize = 1;
+const ACTOR_TALK_STOP_TARGET_OFS: usize = 1;
 /// 0xA9's day operand: the clock jumps to Vana day `7 * work[1]` at 00:30
 /// (research/XiEvents/OpCodes/0x00A9.md).
 const SET_CLOCK_DATE_DAY_OFS: usize = 1;
@@ -3440,12 +3454,13 @@ impl EventVm {
                     self.cues.push(EventCue::HudHide { hide: false });
                     self.advance(op);
                 }
-                // 0x77 holds the game clock at its authored hour; a sentinel operand means no
-                // time change, and the weather half is server-driven here
-                // (research/XiEvents/OpCodes/0x0077.md).
+                // 0x77 holds the game clock at its authored hour and shows its authored
+                // weather at once; 255 in either operand means no change
+                // (research/XiEvents/OpCodes/0x0077.md,
+                // docs/event-vm-weather-blink-talk-stop-spec-impl-131d-i9-20261208.json).
                 OP_STOP_CLOCK => {
                     let hour = self.getworkofs(STOP_CLOCK_HOUR_OFS, 0);
-                    if hour != STOP_CLOCK_NO_HOUR {
+                    if hour != STOP_CLOCK_NO_CHANGE {
                         self.cues.push(EventCue::ClockHold {
                             stop: true,
                             hour: Some(hour.rem_euclid(24) as u32),
@@ -3453,14 +3468,48 @@ impl EventVm {
                             day_from_epoch: None,
                         });
                     }
+                    let weather = self.getworkofs(STOP_CLOCK_WEATHER_OFS, 0);
+                    if weather != STOP_CLOCK_NO_CHANGE {
+                        self.cues.push(EventCue::WeatherOverride {
+                            weather: weather as u16,
+                            fade_seconds: 0,
+                        });
+                    }
                     self.advance(op);
                 }
+                // 0x78 releases the clock and applies the stored server weather again.
                 OP_RESTORE_CLOCK => {
                     self.cues.push(EventCue::ClockHold {
                         stop: false,
                         hour: None,
                         minute: 0,
                         day_from_epoch: None,
+                    });
+                    self.cues.push(EventCue::WeatherRestore);
+                    self.advance(op);
+                }
+                OP_EVENT_WEATHER_FAMILY
+                    if self.byte_at(1) == EVENT_WEATHER_SUB =>
+                {
+                    self.cues.push(EventCue::WeatherOverride {
+                        weather: self.getworkofs(EVENT_WEATHER_NUMBER_OFS, 0) as u16,
+                        fade_seconds: self.getworkofs(EVENT_WEATHER_FADE_OFS, 0).max(0) as u32,
+                    });
+                    self.advance(op);
+                }
+                OP_ACTOR_BLINK => {
+                    self.cues.push(EventCue::ActorFlag {
+                        target: ActorLookup(self.eventgetcode2(ACTOR_BLINK_TARGET_OFS)),
+                        flag: EventActorFlag::BlinkHeld,
+                        set: self.byte_at(ACTOR_BLINK_VALUE_OFS) == 0,
+                    });
+                    self.advance(op);
+                }
+                OP_ACTOR_TALK_STOP => {
+                    self.cues.push(EventCue::ActorFlag {
+                        target: ActorLookup(self.eventgetcode2(ACTOR_TALK_STOP_TARGET_OFS)),
+                        flag: EventActorFlag::TalkStopped,
+                        set: true,
                     });
                     self.advance(op);
                 }
@@ -8226,12 +8275,12 @@ mod tests {
 
     /// `OP_STOP_CLOCK`'s hour operand resolves through References and wraps
     /// the Vana'diel day; the sentinel means no time change. Hour -> refs[1],
-    /// weather -> refs[3] (the latter has no cue).
+    /// weather -> refs[3].
     #[test]
     fn stop_clock_opcode_carries_the_authored_hour() {
         let ops = [0x01u8, 0x80, 0x03, 0x80];
         assert_eq!(
-            cues_of(OP_STOP_CLOCK, &ops, vec![0, 8, 0, 1]),
+            cues_of(OP_STOP_CLOCK, &ops, vec![0, 8, 0, 255]),
             [EventCue::ClockHold {
                 stop: true,
                 hour: Some(8),
@@ -8240,7 +8289,7 @@ mod tests {
             }]
         );
         assert_eq!(
-            cues_of(OP_STOP_CLOCK, &ops, vec![0, 30, 0, 1]),
+            cues_of(OP_STOP_CLOCK, &ops, vec![0, 30, 0, 255]),
             [EventCue::ClockHold {
                 stop: true,
                 hour: Some(6),
@@ -8248,18 +8297,78 @@ mod tests {
                 day_from_epoch: None
             }]
         );
-        assert!(cues_of(OP_STOP_CLOCK, &ops, vec![0, 255, 0, 1]).is_empty());
+        assert!(cues_of(OP_STOP_CLOCK, &ops, vec![0, 255, 0, 255]).is_empty());
+    }
+
+    /// 0x77's weather operand shows that weather at once; the clock and the
+    /// weather halves are independent.
+    #[test]
+    fn stop_clock_opcode_carries_the_authored_weather() {
+        let ops = [0x01u8, 0x80, 0x03, 0x80];
+        assert_eq!(
+            cues_of(OP_STOP_CLOCK, &ops, vec![0, 255, 0, 19]),
+            [EventCue::WeatherOverride {
+                weather: 19,
+                fade_seconds: 0
+            }]
+        );
+        assert_eq!(cues_of(OP_STOP_CLOCK, &ops, vec![0, 8, 0, 19]).len(), 2);
     }
 
     #[test]
-    fn restore_clock_opcode_releases_the_hold() {
+    fn restore_clock_opcode_releases_the_hold_and_the_weather() {
         assert_eq!(
             cues_of(OP_RESTORE_CLOCK, &[], vec![]),
-            [EventCue::ClockHold {
-                stop: false,
-                hour: None,
-                minute: 0,
-                day_from_epoch: None
+            [
+                EventCue::ClockHold {
+                    stop: false,
+                    hour: None,
+                    minute: 0,
+                    day_from_epoch: None
+                },
+                EventCue::WeatherRestore
+            ]
+        );
+    }
+
+    /// 0xAE sub 0 takes the weather from work operand +2 and the fade from +4;
+    /// other subs emit no weather cue.
+    #[test]
+    fn event_weather_sub_zero_sets_the_weather_with_its_fade() {
+        let ops = [0x00u8, 0x01, 0x80, 0x02, 0x80];
+        assert_eq!(
+            cues_of(OP_EVENT_WEATHER_FAMILY, &ops, vec![0, 2, 30]),
+            [EventCue::WeatherOverride {
+                weather: 2,
+                fade_seconds: 30
+            }]
+        );
+        let other = [0x06u8, 0x01, 0x80, 0x02, 0x80];
+        assert!(cues_of(OP_EVENT_WEATHER_FAMILY, &other, vec![0, 2, 30]).is_empty());
+    }
+
+    /// 0x81 names its target at +2; a zero byte at +1 holds the blink and a
+    /// nonzero byte releases it. 0x7B names its target at +1.
+    #[test]
+    fn blink_and_talk_stop_opcodes_set_their_actor_bits() {
+        for (value, held) in [(0u8, true), (1, false), (2, false)] {
+            let mut operands = vec![value];
+            operands.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+            assert_eq!(
+                cues_of(OP_ACTOR_BLINK, &operands, vec![]),
+                [EventCue::ActorFlag {
+                    target: ActorLookup(NPC_SERVER_ID),
+                    flag: EventActorFlag::BlinkHeld,
+                    set: held,
+                }]
+            );
+        }
+        assert_eq!(
+            cues_of(OP_ACTOR_TALK_STOP, &NPC_SERVER_ID.to_le_bytes(), vec![]),
+            [EventCue::ActorFlag {
+                target: ActorLookup(NPC_SERVER_ID),
+                flag: EventActorFlag::TalkStopped,
+                set: true,
             }]
         );
     }
