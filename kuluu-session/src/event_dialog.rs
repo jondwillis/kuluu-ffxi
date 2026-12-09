@@ -1695,13 +1695,7 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::WindOverride { base, width } => CutsceneCue::WindOverride { base, width },
         EventCue::ActorFlag { target, flag, set } => CutsceneCue::ActorFlag {
             target: actor(target),
-            flag: match flag {
-                ffxi_event::EventActorFlag::FloorSnapHold => {
-                    kuluu_snapshot::EventActorFlag::FloorSnapHold
-                }
-                ffxi_event::EventActorFlag::ExtraA => kuluu_snapshot::EventActorFlag::ExtraA,
-                ffxi_event::EventActorFlag::ExtraB => kuluu_snapshot::EventActorFlag::ExtraB,
-            },
+            flag: snapshot_actor_flag(flag),
             set,
         },
         EventCue::ClockHold {
@@ -3874,6 +3868,26 @@ mod zone_text_skew_tests {
         assert_eq!(supplied_param_slots(&[4386, 8, 0, 0]), ITEM_AND_COUNT);
         assert_eq!(supplied_param_slots(&[4386, 0, 0, 0]), ITEM);
         assert_eq!(supplied_param_slots(&[]), NONE);
+    }
+}
+
+fn snapshot_actor_flag(flag: ffxi_event::EventActorFlag) -> kuluu_snapshot::EventActorFlag {
+    use ffxi_event::EventActorFlag as Vm;
+    use kuluu_snapshot::EventActorFlag as Snap;
+    match flag {
+        Vm::FloorSnapHold => Snap::FloorSnapHold,
+        Vm::ExtraA => Snap::ExtraA,
+        Vm::ExtraB => Snap::ExtraB,
+        Vm::Op2f => Snap::Op2f,
+        Vm::Op61 => Snap::Op61,
+        Vm::Op84 => Snap::Op84,
+        Vm::Op86 => Snap::Op86,
+        Vm::OpA4 => Snap::OpA4,
+        Vm::OpA5 => Snap::OpA5,
+        Vm::OpC0 => Snap::OpC0,
+        Vm::ModelMode => Snap::ModelMode,
+        Vm::ModelVariantLow => Snap::ModelVariantLow,
+        Vm::ModelVariantHigh => Snap::ModelVariantHigh,
     }
 }
 

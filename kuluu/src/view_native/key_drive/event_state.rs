@@ -24,6 +24,11 @@ pub(super) fn response(snapshot: Option<&SceneSnapshot>) -> serde_json::Value {
             "floor_snap_hold": f.floor_snap_hold,
             "extra_a": f.extra_a,
             "extra_b": f.extra_b,
+            "words": {
+                "0x120": f.word_120(),
+                "0x128": f.word_128(),
+                "0x12c": f.word_12c(),
+            },
         })).collect::<Vec<_>>(),
     })
 }
@@ -57,6 +62,7 @@ mod tests {
         snapshot.event_actor_flags = vec![EventActorFlags {
             id: 644,
             floor_snap_hold: true,
+            op_a5: true,
             ..Default::default()
         }];
         let reading = response(Some(&snapshot));
@@ -65,5 +71,7 @@ mod tests {
         assert_eq!(reading["actors"][0]["id"], 644);
         assert_eq!(reading["actors"][0]["floor_snap_hold"], true);
         assert_eq!(reading["actors"][0]["extra_a"], false);
+        assert_eq!(reading["actors"][0]["words"]["0x120"], 0x20_0000);
+        assert_eq!(reading["actors"][0]["words"]["0x12c"], 0x800);
     }
 }

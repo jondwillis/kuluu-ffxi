@@ -262,13 +262,15 @@ class EventReadbackTest(unittest.TestCase):
 
     def test_kuluu_actors_read_the_modelled_flag_bits(self):
         entities = [{"id": 0x1000000 + 0x1A5}, {"id": 0x20}, {"id": 644}]
-        actors = [{"id": 644, "floor_snap_hold": True, "extra_a": False, "extra_b": False},
-                  {"id": 0x1000000 + 0x1A5, "floor_snap_hold": False, "extra_a": True, "extra_b": True}]
+        actors = [{"id": 644, "floor_snap_hold": True, "words": {"0x120": 0x200000, "0x128": 0, "0x12c": 0}},
+                  {"id": 0x1000000 + 0x1A5, "floor_snap_hold": False,
+                   "words": {"0x120": 0, "0x128": 1, "0x12c": 0x30800}}]
         rows = ps.kuluu_actors(self.kuluu_query(entities=entities, actors=actors))
         self.assertEqual([r["index"] for r in rows], [0x20, 0x1A5, 644])
-        self.assertEqual(rows[0]["words"], {"0x120": 0, "0x12c": 0})
+        self.assertEqual(rows[0]["words"], {"0x120": 0, "0x128": 0, "0x12c": 0})
         self.assertFalse(rows[0]["floor_snap_hold"])
-        self.assertEqual(rows[1]["words"]["0x12c"], 0x30000)
+        self.assertEqual(rows[1]["words"]["0x12c"], 0x30800)
+        self.assertEqual(rows[1]["words"]["0x128"], 1)
         self.assertEqual(rows[2]["flags"], 0x200000)
         self.assertTrue(rows[2]["event_bit"] and rows[2]["floor_snap_hold"])
 

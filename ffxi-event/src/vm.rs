@@ -365,6 +365,15 @@ const OP_EVENTHIDE: u8 = 0x4E;
 const OP_EVENT_FLAG_SNAP_HOLD: u8 = 0x33;
 const OP_ACTOR_FLAG_A: u8 = 0x92;
 const OP_ACTOR_FLAG_B: u8 = 0x94;
+const OP_ACTOR_FLAG_2F: u8 = 0x2F;
+const OP_ACTOR_FLAG_61: u8 = 0x61;
+const OP_ACTOR_FLAG_84: u8 = 0x84;
+const OP_ACTOR_FLAG_86: u8 = 0x86;
+const OP_ACTOR_FLAG_A4: u8 = 0xA4;
+const OP_ACTOR_FLAG_A5: u8 = 0xA5;
+const OP_ACTOR_FLAG_C0: u8 = 0xC0;
+const OP_ACTOR_MODEL_ENTER: u8 = 0x95;
+const OP_ACTOR_MODEL_LEAVE: u8 = 0x96;
 const OP_WIND_OVERRIDE: u8 = 0x97;
 const OP_CLOSE_MAP: u8 = 0x8A;
 const OP_OPEN_MAP: u8 = 0x89;
@@ -588,6 +597,10 @@ const EVENTHIDE_TARGET_OFS: usize = 2;
 // and 0x94 name their target at +2 like 0x4E, and 0x33 acts on the event entity.
 const ACTOR_FLAG_VALUE_OFS: usize = 1;
 const ACTOR_FLAG_TARGET_OFS: usize = 2;
+// 0x2F and 0x86 take the target at +2 and the value at +1 like 0x92. 0x61, 0xA4
+// and 0xA5 take bit 0 of the byte at +1 on the event actor. 0xC0 takes bit 0 of
+// work operand +1 and 0x95 takes bits 0-1 of it; 0x84 and 0x96 take no operand.
+const ACTOR_FLAG_WORK_OFS: usize = 1;
 // 0x97: the wind base is work operand +1 and the wind width work operand +3.
 const WIND_BASE_OFS: usize = 1;
 const WIND_WIDTH_OFS: usize = 3;
@@ -3239,6 +3252,71 @@ impl EventVm {
                         target,
                         flag,
                         set: self.byte_at(ACTOR_FLAG_VALUE_OFS) & 1 != 0,
+                    });
+                    self.advance(op);
+                }
+                OP_ACTOR_FLAG_2F | OP_ACTOR_FLAG_86 => {
+                    let flag = if op == OP_ACTOR_FLAG_2F {
+                        EventActorFlag::Op2f
+                    } else {
+                        EventActorFlag::Op86
+                    };
+                    self.cues.push(EventCue::ActorFlag {
+                        target: ActorLookup(self.eventgetcode2(ACTOR_FLAG_TARGET_OFS)),
+                        flag,
+                        set: self.byte_at(ACTOR_FLAG_VALUE_OFS) & 1 != 0,
+                    });
+                    self.advance(op);
+                }
+                OP_ACTOR_FLAG_61 | OP_ACTOR_FLAG_A4 | OP_ACTOR_FLAG_A5 => {
+                    let flag = match op {
+                        OP_ACTOR_FLAG_61 => EventActorFlag::Op61,
+                        OP_ACTOR_FLAG_A4 => EventActorFlag::OpA4,
+                        _ => EventActorFlag::OpA5,
+                    };
+                    self.cues.push(EventCue::ActorFlag {
+                        target: ActorLookup::EVENT_ENTITY,
+                        flag,
+                        set: self.byte_at(ACTOR_FLAG_VALUE_OFS) & 1 != 0,
+                    });
+                    self.advance(op);
+                }
+                OP_ACTOR_FLAG_84 => {
+                    self.cues.push(EventCue::ActorFlag {
+                        target: ActorLookup::EVENT_ENTITY,
+                        flag: EventActorFlag::Op84,
+                        set: true,
+                    });
+                    self.advance(op);
+                }
+                OP_ACTOR_FLAG_C0 => {
+                    self.cues.push(EventCue::ActorFlag {
+                        target: ActorLookup::EVENT_ENTITY,
+                        flag: EventActorFlag::OpC0,
+                        set: self.getworkofs(ACTOR_FLAG_WORK_OFS, 0) & 1 != 0,
+                    });
+                    self.advance(op);
+                }
+                OP_ACTOR_MODEL_ENTER => {
+                    let variant = self.getworkofs(ACTOR_FLAG_WORK_OFS, 0);
+                    for (flag, set) in [
+                        (EventActorFlag::ModelMode, true),
+                        (EventActorFlag::ModelVariantLow, variant & 1 != 0),
+                        (EventActorFlag::ModelVariantHigh, variant & 2 != 0),
+                    ] {
+                        self.cues.push(EventCue::ActorFlag {
+                            target: ActorLookup::EVENT_ENTITY,
+                            flag,
+                            set,
+                        });
+                    }
+                    self.advance(op);
+                }
+                OP_ACTOR_MODEL_LEAVE => {
+                    self.cues.push(EventCue::ActorFlag {
+                        target: ActorLookup::EVENT_ENTITY,
+                        flag: EventActorFlag::ModelMode,
+                        set: false,
                     });
                     self.advance(op);
                 }
@@ -7340,6 +7418,95 @@ mod tests {
                 }]
             );
         }
+    }
+
+    /// 0x2F and 0x86 name their target at +2; the rest act on the event actor.
+    #[test]
+    fn render_flag_opcodes_set_their_own_bit() {
+        for (op, flag) in [
+            (OP_ACTOR_FLAG_2F, EventActorFlag::Op2f),
+            (OP_ACTOR_FLAG_86, EventActorFlag::Op86),
+        ] {
+            let mut operands = vec![1u8];
+            operands.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+            assert_eq!(
+                cues_of(op, &operands, vec![]),
+                [EventCue::ActorFlag {
+                    target: ActorLookup(NPC_SERVER_ID),
+                    flag,
+                    set: true,
+                }]
+            );
+        }
+        for (op, flag) in [
+            (OP_ACTOR_FLAG_61, EventActorFlag::Op61),
+            (OP_ACTOR_FLAG_A4, EventActorFlag::OpA4),
+            (OP_ACTOR_FLAG_A5, EventActorFlag::OpA5),
+        ] {
+            for (value, set) in [(1u8, true), (0, false), (2, false)] {
+                assert_eq!(
+                    cues_of(op, &[value], vec![]),
+                    [EventCue::ActorFlag {
+                        target: ActorLookup::EVENT_ENTITY,
+                        flag,
+                        set,
+                    }]
+                );
+            }
+        }
+    }
+
+    /// 0x84 only sets; 0xC0 takes bit 0 of work operand +1.
+    #[test]
+    fn set_only_and_work_operand_flag_opcodes() {
+        assert_eq!(
+            cues_of(OP_ACTOR_FLAG_84, &[], vec![]),
+            [EventCue::ActorFlag {
+                target: ActorLookup::EVENT_ENTITY,
+                flag: EventActorFlag::Op84,
+                set: true,
+            }]
+        );
+        for (value, set) in [(1u32, true), (0, false), (2, false)] {
+            assert_eq!(
+                cues_of(OP_ACTOR_FLAG_C0, &REF0, vec![value]),
+                [EventCue::ActorFlag {
+                    target: ActorLookup::EVENT_ENTITY,
+                    flag: EventActorFlag::OpC0,
+                    set,
+                }]
+            );
+        }
+    }
+
+    /// 0x95 enters event-model mode with a two-bit variant; 0x96 leaves it.
+    #[test]
+    fn model_mode_opcodes_carry_the_variant() {
+        let cue = |flag, set| EventCue::ActorFlag {
+            target: ActorLookup::EVENT_ENTITY,
+            flag,
+            set,
+        };
+        assert_eq!(
+            cues_of(OP_ACTOR_MODEL_ENTER, &REF0, vec![3]),
+            [
+                cue(EventActorFlag::ModelMode, true),
+                cue(EventActorFlag::ModelVariantLow, true),
+                cue(EventActorFlag::ModelVariantHigh, true),
+            ]
+        );
+        assert_eq!(
+            cues_of(OP_ACTOR_MODEL_ENTER, &REF0, vec![2]),
+            [
+                cue(EventActorFlag::ModelMode, true),
+                cue(EventActorFlag::ModelVariantLow, false),
+                cue(EventActorFlag::ModelVariantHigh, true),
+            ]
+        );
+        assert_eq!(
+            cues_of(OP_ACTOR_MODEL_LEAVE, &[], vec![]),
+            [cue(EventActorFlag::ModelMode, false)]
+        );
     }
 
     /// `OP_EVENT_HIDE_SELF` carries no target operand: it hides/shows the

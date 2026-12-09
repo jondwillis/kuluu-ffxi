@@ -202,7 +202,9 @@ pub use self_chat::*;
 // (0x46 case 3).
 // v117: SceneSnapshot.event_wind and event_actor_flags, CutsceneCue::WindOverride and ActorFlag
 // (0x97, 0x33, 0x92, 0x94).
-pub const PROTOCOL_VERSION: u32 = 117;
+// v118: EventActorFlags bits for 0x2F, 0x61, 0x84, 0x86, 0x95, 0x96, 0xA4, 0xA5 and 0xC0,
+// and the matching EventActorFlag variants.
+pub const PROTOCOL_VERSION: u32 = 118;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2006,7 +2008,7 @@ pub struct EventWind {
     pub width: i32,
 }
 
-/// One per-actor event flag bit that opcodes 0x33, 0x92 and 0x94 write.
+/// One per-actor event flag bit that the actor flag opcodes write.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum EventActorFlag {
     /// 0x33: placement opcodes keep their height instead of snapping to the floor.
@@ -2015,6 +2017,26 @@ pub enum EventActorFlag {
     ExtraA,
     /// 0x94: a third event bit with no observed effect.
     ExtraB,
+    /// 0x2F event bit.
+    Op2f,
+    /// 0x61 event bit.
+    Op61,
+    /// 0x84 set-only event bit.
+    Op84,
+    /// 0x86 event bit.
+    Op86,
+    /// 0xA4 event bit.
+    OpA4,
+    /// 0xA5 event bit.
+    OpA5,
+    /// 0xC0 event bit.
+    OpC0,
+    /// 0x95 sets and 0x96 clears event-model mode.
+    ModelMode,
+    /// 0x95 event-model variant, low bit.
+    ModelVariantLow,
+    /// 0x95 event-model variant, high bit.
+    ModelVariantHigh,
 }
 
 /// The event flag bits of one actor, by server id.
@@ -2024,15 +2046,73 @@ pub struct EventActorFlags {
     pub floor_snap_hold: bool,
     pub extra_a: bool,
     pub extra_b: bool,
+    pub op_2f: bool,
+    pub op_61: bool,
+    pub op_84: bool,
+    pub op_86: bool,
+    pub op_a4: bool,
+    pub op_a5: bool,
+    pub op_c0: bool,
+    pub model_mode: bool,
+    /// The two-bit event-model variant 0x95 writes; 0x96 leaves it in place.
+    pub model_variant: u8,
 }
 
 impl EventActorFlags {
+    /// The bits this state owns in the reference actor word at +0x120.
+    pub fn word_120(&self) -> u32 {
+        let mut word = 0;
+        if self.floor_snap_hold {
+            word |= 0x20_0000;
+        }
+        if self.op_2f {
+            word |= 0x8_0000;
+        }
+        word
+    }
+
+    /// The bits this state owns in the reference actor word at +0x128.
+    pub fn word_128(&self) -> u32 {
+        u32::from(self.op_61)
+    }
+
+    /// The bits this state owns in the reference actor word at +0x12C.
+    pub fn word_12c(&self) -> u32 {
+        [
+            (self.extra_a, 0x1_0000),
+            (self.extra_b, 0x2_0000),
+            (self.op_84, 0x1),
+            (self.op_86, 0x8),
+            (self.op_a4, 0x400_0000),
+            (self.op_a5, 0x800),
+            (self.op_c0, 0x1000),
+            (self.model_mode, 0x8_0000),
+        ]
+        .into_iter()
+        .filter(|(on, _)| *on)
+        .fold(u32::from(self.model_variant & 3) << 20, |w, (_, bit)| w | bit)
+    }
+
     /// Set or clear one bit.
     pub fn assign(&mut self, flag: EventActorFlag, set: bool) {
         match flag {
             EventActorFlag::FloorSnapHold => self.floor_snap_hold = set,
             EventActorFlag::ExtraA => self.extra_a = set,
             EventActorFlag::ExtraB => self.extra_b = set,
+            EventActorFlag::Op2f => self.op_2f = set,
+            EventActorFlag::Op61 => self.op_61 = set,
+            EventActorFlag::Op84 => self.op_84 = set,
+            EventActorFlag::Op86 => self.op_86 = set,
+            EventActorFlag::OpA4 => self.op_a4 = set,
+            EventActorFlag::OpA5 => self.op_a5 = set,
+            EventActorFlag::OpC0 => self.op_c0 = set,
+            EventActorFlag::ModelMode => self.model_mode = set,
+            EventActorFlag::ModelVariantLow => {
+                self.model_variant = self.model_variant & !1 | u8::from(set);
+            }
+            EventActorFlag::ModelVariantHigh => {
+                self.model_variant = self.model_variant & !2 | u8::from(set) << 1;
+            }
         }
     }
 
@@ -3475,6 +3555,47 @@ mod tests {
         assert!(flags.extra_a && !flags.extra_b && !flags.floor_snap_hold);
     }
 
+    /// Each opcode bit lands on the reference word and bit recorded for it.
+    #[test]
+    fn flag_bits_map_to_the_reference_words() {
+        let cases = [
+            (EventActorFlag::Op2f, 120, 0x8_0000),
+            (EventActorFlag::Op61, 128, 0x1),
+            (EventActorFlag::Op84, 12, 0x1),
+            (EventActorFlag::Op86, 12, 0x8),
+            (EventActorFlag::OpA4, 12, 0x400_0000),
+            (EventActorFlag::OpA5, 12, 0x800),
+            (EventActorFlag::OpC0, 12, 0x1000),
+            (EventActorFlag::ModelMode, 12, 0x8_0000),
+            (EventActorFlag::ModelVariantLow, 12, 0x10_0000),
+            (EventActorFlag::ModelVariantHigh, 12, 0x20_0000),
+        ];
+        for (flag, word, bit) in cases {
+            let mut flags = EventActorFlags::default();
+            flags.assign(flag, true);
+            let got = (flags.word_120(), flags.word_128(), flags.word_12c());
+            let want = match word {
+                120 => (bit, 0, 0),
+                128 => (0, bit, 0),
+                _ => (0, 0, bit),
+            };
+            assert_eq!(got, want, "{flag:?}");
+            flags.assign(flag, false);
+            assert_eq!(flags, EventActorFlags::default(), "{flag:?}");
+        }
+    }
+
+    /// 0x96 leaves the variant bits that 0x95 wrote.
+    #[test]
+    fn leaving_model_mode_keeps_the_variant() {
+        let mut flags = EventActorFlags::default();
+        flags.assign(EventActorFlag::ModelMode, true);
+        flags.assign(EventActorFlag::ModelVariantHigh, true);
+        assert_eq!(flags.word_12c(), 0x28_0000);
+        flags.assign(EventActorFlag::ModelMode, false);
+        assert_eq!(flags.word_12c(), 0x20_0000);
+    }
+
     #[test]
     fn legacy_clock_hold_cue_uses_hour_only_defaults() {
         let cue: super::CutsceneCue = serde_json::from_value(serde_json::json!({
@@ -3980,7 +4101,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 117;
+        const VERSION: u32 = 118;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();

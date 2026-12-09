@@ -577,16 +577,10 @@ def kuluu_env(query):
                                    "pending": NOT_EXPOSED, "pending_weather": NOT_EXPOSED}}}
 
 
-# The reference words the event flag opcodes edit, and the bit each one owns.
-FLAG_WORD_0X120 = 0x200000
-FLAG_WORD_0X12C_A = 0x10000
-FLAG_WORD_0X12C_B = 0x20000
-
-
 def kuluu_actors(query):
     """One row per Kuluu entity, indexed by the target index (low 12 bits of the id).
 
-    Kuluu keeps only the bits that opcodes 0x33, 0x92 and 0x94 edit, so each row's words hold those
+    Kuluu keeps only the bits that the event actor flag opcodes edit, so each row's words hold those
     bits at the reference word offsets and no others. A reference word with other bits set differs
     by those bits alone.
     """
@@ -596,11 +590,13 @@ def kuluu_actors(query):
         eid = e.get("id")
         known = isinstance(eid, int) and not isinstance(eid, bool)
         f = flags.get(eid, {})
-        word_120 = FLAG_WORD_0X120 if f.get("floor_snap_hold") else 0
-        word_12c = (FLAG_WORD_0X12C_A if f.get("extra_a") else 0) | (FLAG_WORD_0X12C_B if f.get("extra_b") else 0)
+        words = f.get("words", {})
+        word_120 = words.get("0x120", 0)
         rows.append({"index": eid & TARGET_INDEX_MASK if known else None, "flags": word_120,
-                     "event_bit": bool(word_120), "words": {"0x120": word_120, "0x12c": word_12c},
-                     "floor_snap_hold": bool(word_120)})
+                     "event_bit": bool(word_120),
+                     "words": {"0x120": word_120, "0x128": words.get("0x128", 0),
+                               "0x12c": words.get("0x12c", 0)},
+                     "floor_snap_hold": bool(f.get("floor_snap_hold"))})
     return sorted(rows, key=lambda r: (r["index"] is None, r["index"] or 0))
 
 
