@@ -3570,12 +3570,12 @@
   {
    "family": "npc",
    "scenario": "Event actor opcode 0x2F set keeps +0x120 bit 0x80000 after event end: zone 102 event 209, indexes 672 and 673",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.42",
-   "evidence": "docs/event-vm-flag-opcodes-retrial-survey-131d-w509-20261209.json (paired 2026-12-09, survey-131d-w509, local slot 1 on MacBookPro.lan, reference build/reference-november, Kuluu main 9827769e8 with e76540f71, baseline menu profile)",
+   "evidence": "docs/event-op2f-end-retrial-survey-8d0c-w117-20261209.json (paired 2026-12-09, survey-8d0c-w117, local slot 0 on JonathaMini8044.lan, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu main ae611246 release build, baseline menu profile)",
    "identity": "november",
-   "reason": "Reference keeps bit 0x80000 on both actors for 10 s past event end (0x40cf4000). Kuluu clears it about 1 s after the set (0x0), because end_event resets the 0x2F flag. Static reading found no event-end clear in the reference (docs/event-vm-0x2f-set-witnesses-r2-survey-131d-r507-20261209.json). Golden event-op2f-zone102-cs209-idx672-673-w509-after.",
-   "reason_class": "needs-fix"
+   "reason": "Both clients keep bit 0x80000 set on indexes 672 and 673 from the set to 10 s after event end: reference 0x40cf4000, Kuluu 0x80000 (+0x148 0 on both at that point). Kuluu now keeps the 0x2F bit past end_event (kuluu-next-f6s0.67.42). Goldens event-op2f-end-zone102-cs209-idx672-w117 and idx673-w117 hold the reference values; their other +0x120 bits differ and are outside the mask.",
+   "reason_class": null
   },
   {
    "family": "npc",
@@ -3606,6 +3606,26 @@
    "reason_class": null,
    "reason": "Reference z -4.42469, Kuluu z -4.425 (within 0.001), floor_snap_hold false on both.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "identity": "november",
+   "evidence": "docs/event-op2f-end-retrial-survey-8d0c-w117-20261209.json (paired 2026-12-09, survey-8d0c-w117, local slot 0 on JonathaMini8044.lan, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu main ae611246 release build, baseline menu profile)",
+   "scenario": "Event actor talk release clears +0x148 and +0x12C bits 0x300 when the dialogue ends: zone 102 event 205, Carbuncle index 644",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.44",
+   "reason_class": null,
+   "reason": "Talk start sets +0x148 6 and +0x12C bit 0x100 on both sides. At event end both read +0x148 0 and +0x12C bits 0x300 clear (reference 0x20100000, Kuluu 0). Kuluu also drops and re-raises the talk state between dialogue pages. +0x170 is not read by the harness. +0x12C bits 20-21 differ (kuluu-next-f6s0.67.37)."
+  },
+  {
+   "family": "npc",
+   "identity": "november",
+   "evidence": "docs/event-op2f-end-retrial-survey-8d0c-w117-20261209.json (paired 2026-12-09, survey-8d0c-w117, local slot 0 on JonathaMini8044.lan, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu main ae611246 release build, baseline menu profile)",
+   "scenario": "Event actor head look: the talk speaker head turns toward the listener during dialogue: zone 102 event 205, Carbuncle index 644",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.45",
+   "reason_class": "needs-fix",
+   "reason": "Paired frames at talk start (same fixed camera, build/survey-8d0c-w117/shots/talk_ref.png and talk_kuluu.png): the reference head sits turned and lowered relative to the body, Kuluu draws the head aligned with the body. Kuluu draws no head turn (static survey w119). No pre-talk baseline frame was taken, so the size of the turn is not measured."
   }
  ]
 }
