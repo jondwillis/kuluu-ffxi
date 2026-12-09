@@ -1495,13 +1495,17 @@
    "confidence": "exists",
    "basis": "Residual of the event actor render flags gap, filed 2026-12-09 by survey-131d-n525 in the discovery audit gate 6 re-read. No scorecard row names opcode 0x33 or 0x94. The w45 survey saw 0x33 set +0x120 bit 0x200000 at zone 102 event 205 on the reference only; the 0x20000 bit of 0x94 persists in the zone 87 event 164 flag-word reads (w511) but no row scores it.",
    "residual_of": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
-   "state": "open: pair 0x33 (zone 102 !cs 205, actor 644 +0x120 bit 0x200000; zone 143 event 60 clear branch) and 0x94 (zone 87 !cs 164, actor 465 +0x12C bit 0x20000) on both clients and add rows.",
+   "state": "open: 0x33 set, its event-end clear and 0x94 set-and-keep are matched (survey-131d-w527). Unpaired: the 0x33 operand-0 clear at zone 143 event 60. No slot ever holds the bit there and the reference event run is not confirmed, so a clear of a clear bit has no reading. Pair it when a witness starts with the bit set, or confirm the reference run of event 60 (control port event task read) and score no-change.",
    "reachability": "Fixtures event-vm-renderflag-ev164-z87-actor465, zone 102 !cs 205 and event-vm-renderflag-ev60-z143.",
    "triage": {
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "scorecard_rows": []
+   "scorecard_rows": [
+    "npc: Event opcode 0x33 sets +0x120 bit 0x200000 on the event actor: zone 102 event 205, actor 644",
+    "npc: Event end clears +0x120 bit 0x200000 set by opcode 0x33: zone 102 event 205, actor 644",
+    "npc: Event opcode 0x94 sets +0x12C bit 0x20000 and event end keeps it: zone 87 event 164, actor 465"
+   ]
   },
   {
    "family": "npc",

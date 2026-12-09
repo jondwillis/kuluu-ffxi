@@ -1,0 +1,31 @@
+{
+  "id": "macro-picker-gamepad-survey-131d-w529-20261209",
+  "date": "2026-12-09",
+  "worker": "survey-131d-w529",
+  "bead": "kuluu-next-dg2r",
+  "gap": "macros: Macro lines: auto-translate phrase picker by gamepad or copy from a chat draft",
+  "outcome": "not paired; stopped at the first fixture failure (reference gamepad Confirm button not found)",
+  "host": "MacBookPro.lan",
+  "settings": "Reference: patched vpad build /Volumes/Kuluu/src/xi-ref-vpad via run-reference.py --virtual-gamepad --controller-trial-seed --padmode-xinput 0, control port 54300, Shadecheck (jwref1102). Kuluu: run-client.py baseline menu profile, Shadenative (jwnat1102), shared trial server. Leased pair released.",
+  "reached": [
+    "Reference macro editor reached by keyboard: Commands page 2 > Macros > Edit Macro > Book01 > palette > Ctrl 5 (empty button) > Edit Macros screen with line rows and Options (Line Edit, Copy Line, Paste Line, Delete Line)",
+    "gamepad_attach on the reference succeeded and pad input reached the menu system"
+  ],
+  "reference_pad_button_probe": {
+    "note": "SDL virtual pad names; padmode000 seed; Kuluu default (docs/input-bindings-paired-observations-survey-131d-w286-20261206.json) is Confirm A, Cancel B, Soft Keyboard RB",
+    "south": "cancel: backs out one menu level (Edit Macros to palette, palette to book list, Commands menu closes)",
+    "north": "at the Book list opens the book Options menu (Confirm, Change Name, Copy, Paste, Delete); at Edit Macros moved focus to the Prev arrow (Ctrl 5 to Ctrl 4); at the Commands menu opened the full-screen log",
+    "west": "at the Commands menu opened the Log Window shortcut",
+    "east": "no change in the Book list; moved the Commands cursor to Config",
+    "left_trigger_and_right_trigger": "switched the Commands menu page",
+    "start_select_mode_thumbs_and_analog_triggers": "no menu change in the Commands menu",
+    "conclusion": "No tested button acted as Confirm for a row, so the Edit Macros line editor and its Software Keyboard could not be entered by pad. Mapping is not the SDL a/b/x/y order that Kuluu assumes."
+  },
+  "not_observed": [
+    "Reference Software Keyboard (Soft Keyboard) route to an auto-translate phrase in a macro line",
+    "Reference copy of a chat draft with an auto-translate phrase into a macro line (Paste Line)",
+    "Any Kuluu half"
+  ],
+  "next_step": "Read the reference Config > Gamepad Buttons page by keyboard (Config is on Commands page 2) to name the button bound to Select/Confirm, then drive that button; or retry with --padmode-xinput 1 and the default seed.",
+  "fixture": "No character state changed: no macro line was edited, no chat sent. Menus closed; both clients ended with /shutdown and pid exit confirmed."
+}
