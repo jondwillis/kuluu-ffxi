@@ -4078,6 +4078,7 @@ fn advance_actor_pose(
         event_idle,
         action_clips,
         head_look,
+        event_head_look,
         locked_on,
         skeleton_authority,
         side_step_latch,
@@ -4873,7 +4874,14 @@ fn advance_actor_pose(
     // applies once it does.
     let aiming = look_state == crate::look_at_gates::LookState::Aiming
         && target_pose.is_some_and(|p| !look_at_release(p));
-    head_look.advance(aiming, target_pose, elapsed_frames);
+    let pace = event_head_look.pace();
+    head_look.advance(
+        aiming,
+        target_pose,
+        elapsed_frames,
+        pace,
+        look.map(|input| (input.pose_rotation, input.actor_world)),
+    );
     // The chased point is already in the space `world_pose` lives in (yaw removed once at the boundary above), so it
     // reaches the bend untouched and every authored limit opens along this actor's own nose. Locked on a side step the
     // correction runs even under a status that holds the look-at off: the walker keeps the target dead ahead of the
@@ -4898,7 +4906,7 @@ fn advance_actor_pose(
         bend_point.map(|point| Look {
             point,
             weight: head_look.weight,
-            pace: HEAD_LOOK_WEIGHT_PER_FRAME,
+            pace: pace.weight_per_frame(),
             records: look_at_gates::look_at_bend_records(*wire_animation),
             anchor_drop: look_at_gates::look_at_anchor_y_drop(*wire_animation),
         }),
@@ -4993,7 +5001,14 @@ fn advance_prepared_actor_pose(
     });
     let aiming = look_state == crate::look_at_gates::LookState::Aiming
         && target_pose.is_some_and(|point| !look_at_release(point));
-    actor.head_look.advance(aiming, target_pose, elapsed_frames);
+    let pace = actor.event_head_look.pace();
+    actor.head_look.advance(
+        aiming,
+        target_pose,
+        elapsed_frames,
+        pace,
+        look.map(|input| (input.pose_rotation, input.actor_world)),
+    );
     let bend_point = if actor.head_look.weight > 0.0 {
         Some(actor.head_look.chased_pose)
     } else {
@@ -5018,7 +5033,7 @@ fn advance_prepared_actor_pose(
         bend_point.map(|point| Look {
             point,
             weight: actor.head_look.weight,
-            pace: HEAD_LOOK_WEIGHT_PER_FRAME,
+            pace: pace.weight_per_frame(),
             records: look_at_gates::look_at_bend_records(actor.wire_animation),
             anchor_drop: look_at_gates::look_at_anchor_y_drop(actor.wire_animation),
         }),
@@ -5267,9 +5282,48 @@ const HEAD_LOOK_WEIGHT_PER_FRAME: f32 = 1.5 * 0.04;
 /// retail-2026-09`: the bend at RVA 0x2AC60 pushes `0x3d000000` at RVA 0x2AD71); kuluu turns the head half again
 /// as fast, a playtest call that retail's share leaves the head trailing its target.
 const HEAD_LOOK_CHASE_FRACTION: f32 = 1.5 / 32.0;
+/// Retail's weight step and chase share, which an event look keeps (see [`HeadLookPace::Event`]).
+const RETAIL_HEAD_LOOK_WEIGHT_PER_FRAME: f32 = 0.04;
+const RETAIL_HEAD_LOOK_CHASE_FRACTION: f32 = 1.0 / 32.0;
 /// At weight 0 the look point resets to straight ahead on a 20-unit point (`FFXiMain.dll
 /// retail-2026-09` default block at `.rdata`).
 const HEAD_LOOK_NEUTRAL_AHEAD: f32 = 20.0;
+
+/// How a [`HeadLook`] opens and chases this frame.
+///
+/// Retail keeps the chased point (`model+0xB0..B8`) in world space for every target. While the weight is
+/// at or under 0 each update resets it to the default ahead point placed at the actor (RVA 0xD5E5B..0xD5ED6),
+/// and the bend stores it back in world space after each chase step. So when the actor walks or turns,
+/// the point stays put and the head trails until the chase closes the gap. Paired zone 102 event 205
+/// shows that trail: Carbuncle's head stays lowered and off the listener for about 2 s while it walks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum HeadLookPace {
+    /// A face target: the point moves with the actor in pose space, at the playtest pace.
+    Face,
+    /// An event talk or look target (`crate::event_head_look`): the point is held in world space and
+    /// opens and chases at retail's rates, so a cutscene speaker turns on retail's timing.
+    Event,
+}
+
+impl HeadLookPace {
+    fn weight_per_frame(self) -> f32 {
+        match self {
+            Self::Face => HEAD_LOOK_WEIGHT_PER_FRAME,
+            Self::Event => RETAIL_HEAD_LOOK_WEIGHT_PER_FRAME,
+        }
+    }
+
+    fn chase_fraction(self) -> f32 {
+        match self {
+            Self::Face => HEAD_LOOK_CHASE_FRACTION,
+            Self::Event => RETAIL_HEAD_LOOK_CHASE_FRACTION,
+        }
+    }
+}
+
+/// The actor frame a pose-space point is expressed in: the look input's pose rotation and the actor's
+/// world position, the same pair [`look_point_actor_local`] takes.
+type PoseFrame = (Quat, Vec3);
 
 /// The two-stage settle: [`HeadLook::weight`] opens the gate, [`HeadLook::chased_pose`] moves the
 /// point retail keeps at `model+0xB0..B8`.
@@ -5277,6 +5331,9 @@ const HEAD_LOOK_NEUTRAL_AHEAD: f32 = 20.0;
 struct HeadLook {
     weight: f32,
     chased_pose: Vec3,
+    /// The frame `chased_pose` was last expressed in. [`HeadLookPace::Event`] re-expresses the point in
+    /// the new frame so that it keeps its world position.
+    anchor: Option<PoseFrame>,
 }
 
 impl Default for HeadLook {
@@ -5284,20 +5341,41 @@ impl Default for HeadLook {
         Self {
             weight: 0.0,
             chased_pose: POSE_FORWARD * HEAD_LOOK_NEUTRAL_AHEAD,
+            anchor: None,
         }
     }
 }
 
 impl HeadLook {
-    fn advance(&mut self, aiming: bool, target_pose: Option<Vec3>, elapsed_frames: f32) {
-        let step = HEAD_LOOK_WEIGHT_PER_FRAME * elapsed_frames;
+    fn advance(
+        &mut self,
+        aiming: bool,
+        target_pose: Option<Vec3>,
+        elapsed_frames: f32,
+        pace: HeadLookPace,
+        frame: Option<PoseFrame>,
+    ) {
+        match pace {
+            HeadLookPace::Event => {
+                if let (Some((was_rotation, was_world)), Some((rotation, world))) =
+                    (self.anchor, frame)
+                {
+                    let held_world = was_world + was_rotation * self.chased_pose;
+                    self.chased_pose = look_point_actor_local(rotation, world, held_world);
+                }
+                // Without a frame this update the old anchor still places the held point.
+                self.anchor = frame.or(self.anchor);
+            }
+            HeadLookPace::Face => self.anchor = frame,
+        }
+        let step = pace.weight_per_frame() * elapsed_frames;
         self.weight = if aiming {
             (self.weight + step).min(1.0)
         } else {
             (self.weight - step).max(0.0)
         };
         if let Some(target) = target_pose {
-            self.chased_pose += (target - self.chased_pose) * HEAD_LOOK_CHASE_FRACTION;
+            self.chased_pose += (target - self.chased_pose) * pace.chase_fraction();
         }
         if self.weight == 0.0 {
             self.chased_pose = POSE_FORWARD * HEAD_LOOK_NEUTRAL_AHEAD;
@@ -5688,13 +5766,13 @@ mod head_look_tests {
         let mut head = HeadLook::default();
         let mut open_frames = 0;
         while head.weight < 1.0 {
-            head.advance(true, Some(target), 1.0);
+            head.advance(true, Some(target), 1.0, HeadLookPace::Face, None);
             open_frames += 1;
             assert!(open_frames < 60, "weight stuck at {}", head.weight);
         }
         let mut close_frames = 0;
         while head.weight > 0.0 {
-            head.advance(false, None, 1.0);
+            head.advance(false, None, 1.0, HeadLookPace::Face, None);
             close_frames += 1;
             assert!(close_frames < 60, "weight stuck at {}", head.weight);
         }
@@ -5711,7 +5789,7 @@ mod head_look_tests {
         let target = Vec3::new(4.0, 0.0, 0.0);
         let mut head = HeadLook::default();
         let start = head.chased_pose;
-        head.advance(true, Some(target), 1.0);
+        head.advance(true, Some(target), 1.0, HeadLookPace::Face, None);
         let expected_gap = (target - start) * HEAD_LOOK_CHASE_FRACTION;
         assert!(
             (head.chased_pose - (start + expected_gap)).length() < 1e-5,
@@ -5720,7 +5798,7 @@ mod head_look_tests {
         );
         // ... and it converges on the target rather than snapping to it.
         for _ in 0..300 {
-            head.advance(true, Some(target), 1.0);
+            head.advance(true, Some(target), 1.0, HeadLookPace::Face, None);
         }
         assert!(
             (head.chased_pose - target).length() < 0.01,
@@ -5733,11 +5811,17 @@ mod head_look_tests {
     fn a_released_look_point_resets_to_straight_ahead() {
         let mut head = HeadLook::default();
         for _ in 0..200 {
-            head.advance(true, Some(Vec3::new(4.0, 0.3, 1.0)), 1.0);
+            head.advance(
+                true,
+                Some(Vec3::new(4.0, 0.3, 1.0)),
+                1.0,
+                HeadLookPace::Face,
+                None,
+            );
         }
         assert!(head.chased_pose.distance(Vec3::new(4.0, 0.3, 1.0)) < 0.05);
         for _ in 0..60 {
-            head.advance(false, None, 1.0);
+            head.advance(false, None, 1.0, HeadLookPace::Face, None);
         }
         assert_eq!(head.weight, 0.0);
         assert_eq!(
@@ -5745,6 +5829,65 @@ mod head_look_tests {
             POSE_FORWARD * HEAD_LOOK_NEUTRAL_AHEAD,
             "retail resets the point to its straight-ahead default at weight 0"
         );
+    }
+
+    /// An event look opens at retail's 0.04 per frame (25 frames) and chases 1/32 of the gap.
+    #[test]
+    fn an_event_look_opens_and_chases_at_retail_rates() {
+        let target = Vec3::new(4.0, 0.0, 0.0);
+        let mut head = HeadLook::default();
+        let start = head.chased_pose;
+        head.advance(true, Some(target), 1.0, HeadLookPace::Event, None);
+        assert!((head.weight - 0.04).abs() < 1e-6, "weight {}", head.weight);
+        let expected = start + (target - start) / 32.0;
+        assert!((head.chased_pose - expected).length() < 1e-5);
+        let mut open_frames = 1;
+        while head.weight < 1.0 {
+            head.advance(true, Some(target), 1.0, HeadLookPace::Event, None);
+            open_frames += 1;
+            assert!(open_frames < 60, "weight stuck at {}", head.weight);
+        }
+        assert!((24..=26).contains(&open_frames), "opened in {open_frames}");
+    }
+
+    /// An event look holds its chased point in world space: when the actor walks, the point stays where
+    /// it was, so the head trails a still target until the chase closes the gap. A face look keeps the
+    /// point in pose space, so the same walk moves the point with the actor.
+    #[test]
+    fn an_event_look_point_stays_in_world_space_while_the_actor_walks() {
+        let rotation = Quat::from_rotation_y(0.4);
+        let start_world = Vec3::new(2.0, 0.0, 5.0);
+        let walked_world = start_world + rotation * Vec3::new(-1.5, 0.0, 0.0);
+        let mut event = HeadLook::default();
+        event.weight = 1.0;
+        event.chased_pose = Vec3::new(4.0, -1.0, 0.5);
+        let mut face = event.clone();
+        let held_world = start_world + rotation * event.chased_pose;
+        for (head, pace) in [(&mut event, HeadLookPace::Event), (&mut face, HeadLookPace::Face)] {
+            head.advance(true, None, 1.0, pace, Some((rotation, start_world)));
+            head.advance(true, None, 1.0, pace, Some((rotation, walked_world)));
+        }
+        let event_world = walked_world + rotation * event.chased_pose;
+        assert!(
+            (event_world - held_world).length() < 1e-4,
+            "event point moved to {event_world}, held {held_world}"
+        );
+        assert!((face.chased_pose - Vec3::new(4.0, -1.0, 0.5)).length() < 1e-5);
+    }
+
+    /// A turn without a pose frame keeps the old anchor, so the held point is not lost.
+    #[test]
+    fn an_event_look_keeps_its_anchor_through_a_frame_without_input() {
+        let start = (Quat::IDENTITY, Vec3::ZERO);
+        let turned = (Quat::from_rotation_y(std::f32::consts::FRAC_PI_2), Vec3::ZERO);
+        let mut head = HeadLook::default();
+        head.weight = 1.0;
+        head.chased_pose = Vec3::new(4.0, 0.0, 0.0);
+        head.advance(true, None, 1.0, HeadLookPace::Event, Some(start));
+        head.advance(true, None, 1.0, HeadLookPace::Event, None);
+        head.advance(true, None, 1.0, HeadLookPace::Event, Some(turned));
+        let expected = look_point_actor_local(turned.0, turned.1, Vec3::new(4.0, 0.0, 0.0));
+        assert!((head.chased_pose - expected).length() < 1e-4, "{}", head.chased_pose);
     }
 }
 
