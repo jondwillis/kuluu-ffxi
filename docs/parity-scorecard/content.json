@@ -3008,6 +3008,44 @@
    "identity": "november",
    "bead": "kuluu-next-yxn4.108",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Zurim inventory-full refusal",
+   "status": "matched",
+   "evidence": "docs/zurim-vendor-residual-survey-131d-w533-20261209.json; frames build/survey-131d-w533/cap (git-ignored); local lock-server slot 0; reference 4cb22de1 baseline; Kuluu target/debug/kuluu 2026-12-09",
+   "reason": "Full inventory: 'You cannot obtain the pile of wyrm ash.' and 'Come back after sorting your inventory.'; list redraws with 3800 points in both clients.",
+   "identity": "november",
+   "bead": "kuluu-next-bjbk"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Zurim tier 1200 list rows",
+   "status": "matched",
+   "evidence": "docs/zurim-vendor-residual-survey-131d-w533-20261209.json; frames build/survey-131d-w533/cap (git-ignored); local lock-server slot 0; reference 4cb22de1 baseline; Kuluu target/debug/kuluu 2026-12-09",
+   "reason": "'What'll it be? (5000 Domain Points)' with Pile of wyrm ash and Back in both clients.",
+   "identity": "november",
+   "bead": "kuluu-next-bjbk"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Zurim tier 1200 item help pane",
+   "status": "different",
+   "evidence": "docs/zurim-vendor-residual-survey-131d-w533-20261209.json; frames build/survey-131d-w533/cap (git-ignored); local lock-server slot 0; reference 4cb22de1 baseline; Kuluu target/debug/kuluu 2026-12-09",
+   "reason": "Reference shows icon, name and description above the list and confirm; Kuluu shows no help pane.",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4.110",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Zurim tier menu window shows 3 scrolling rows",
+   "status": "different",
+   "evidence": "docs/zurim-vendor-residual-survey-131d-w533-20261209.json; frames build/survey-131d-w533/cap (git-ignored); local lock-server slot 0; reference 4cb22de1 baseline; Kuluu target/debug/kuluu 2026-12-09",
+   "reason": "Reference tier menu shows 3 rows with a scroll bar and pages; Kuluu shows all 11 rows without scrolling.",
+   "identity": "november",
+   "bead": "kuluu-next-yxn4.109",
+   "reason_class": "needs-fix"
   }
  ]
 }

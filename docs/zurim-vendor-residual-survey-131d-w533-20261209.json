@@ -1,0 +1,49 @@
+{
+ "worker": "survey-131d-w533",
+ "date": "2026-12-09",
+ "host": "MacBookPro.lan",
+ "bead": "kuluu-next-bjbk",
+ "label": "local lock-server copy, slot 0; real Norg Zurim.lua through the UseFallback second interaction, no overlay",
+ "identity": {
+  "reference": "pinned xi-on-anything baseline, game 30261102_0, control port 54300",
+  "kuluu": "build/survey-131d-w533/kuluu (copy of target/debug/kuluu dated 2026-12-09 11:00), baseline profile",
+  "pair": "Shadecheck (reference, charid 7) and Shadenative (Kuluu, charid 8) at Norg 20.5 -0.23 23.41, char_points.domain_points 5000, inventory slots 1 to 30 all occupied (potion 4112 filler)"
+ },
+ "members": [
+  {
+   "id": "Inventory-full refusal",
+   "reference": "Tier 1200, Yes (Spend 1200 pt.): 'You cannot obtain the pile of wyrm ash.' and 'Come back after sorting your inventory.'; the list redraws with 3800 Domain Points (the 1200 points are spent although nothing is given).",
+   "kuluu": "Same two lines, list redrawn with 3800 Domain Points. The first Enter after Up onto Yes was ignored again (second Enter acted); same unresolved input behaviour as survey-131d-w474.",
+   "verdict": "matched",
+   "frames": "build/survey-131d-w533/cap/p2, f1, f2 (git-ignored)"
+  },
+  {
+   "id": "Tier 1200 list rows",
+   "reference": "'What'll it be? (5000 Domain Points)' with Pile of wyrm ash (green) and Back.",
+   "kuluu": "Same header and rows.",
+   "verdict": "matched",
+   "frames": "cap/t1"
+  },
+  {
+   "id": "Tier 1200 item help pane",
+   "reference": "Help pane above the list and above the confirm: icon, Pile of wyrm ash, 'A coarse grey powder left behind by a wyrm touched by eschan energies.'",
+   "kuluu": "No help pane in the list or the confirm, also after moving the cursor off and on.",
+   "verdict": "different, needs-fix kuluu-next-yxn4.110",
+   "frames": "cap/t1, t3, p2"
+  },
+  {
+   "id": "Tier menu window rows and scrolling",
+   "reference": "Window shows 3 rows with a scroll bar; Down x9 shows 800, 1000, 1200 with cursor on 1200; one more Down shows 1000, 1200, Back. The 10-point item list also shows 3 rows with a scroll bar.",
+   "kuluu": "Tier menu lists all 11 rows (10 to 1200 and Back) in one window with no scrolling.",
+   "verdict": "different, needs-fix kuluu-next-yxn4.109",
+   "frames": "cap/e1, e2, e3"
+  },
+  {
+   "id": "Item list paging in the 10-point tier",
+   "reference": "Eschalixir +2, Frayed sack of fecundity, Frayed sack of plenty on page 1; paging down shows plenty, opulence, Back (cap/g1, h1).",
+   "kuluu": "Not observed: Kuluu input fell out of step after the refusal (extra Enter reopened the wyrm ash confirm and later Enter and Down were ignored).",
+   "verdict": "not paired"
+  }
+ ],
+ "restored": "Characters 7 and 8: zone, position, Domain Points 0 and inventory rows restored from build/survey-131d-w533/save-*.tsv and verified by diff. Local slot 0 released. Kuluu exited on /shutdown; reference process 27873 ended with TERM after /shutdown left it running and confirmed by wait_for. Reservation released."
+}
