@@ -1693,6 +1693,14 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
         EventCue::SceneMapLoad { map } => CutsceneCue::SceneMapLoad { map },
         EventCue::SceneMapRestore => CutsceneCue::SceneMapRestore,
         EventCue::WindOverride { base, width } => CutsceneCue::WindOverride { base, width },
+        EventCue::WeatherOverride {
+            weather,
+            fade_seconds,
+        } => CutsceneCue::WeatherOverride {
+            weather,
+            fade_seconds,
+        },
+        EventCue::WeatherRestore => CutsceneCue::WeatherRestore,
         EventCue::ActorFlag { target, flag, set } => CutsceneCue::ActorFlag {
             target: actor(target),
             flag: snapshot_actor_flag(flag),
@@ -1859,19 +1867,12 @@ pub fn resolve_cue(cue: EventCue, event_entity: u32, zone: u16, player_id: u32) 
             y_milli,
             name,
         } => {
-            // The map reserves the last byte for its terminator.
-            let display_bytes = &name[..name.len() - 1];
-            let end = display_bytes
-                .iter()
-                .position(|&b| b == 0)
-                .unwrap_or(display_bytes.len());
-            let label = String::from_utf8_lossy(&display_bytes[..end]).into_owned();
             return ResolvedCue::Map(MapOp::Marker {
                 map_id: map_id as u16,
                 slot,
                 x_milli,
                 y_milli,
-                label,
+                label: map_marker_label(&name),
             });
         }
         EventCue::MapClose => return ResolvedCue::Map(MapOp::Close),
@@ -3871,6 +3872,17 @@ mod zone_text_skew_tests {
     }
 }
 
+/// A map marker's label: its name bytes up to the first NUL.
+fn map_marker_label(name: &[u8]) -> String {
+    // The map reserves the last byte for its terminator.
+    let display_bytes = &name[..name.len() - 1];
+    let end = display_bytes
+        .iter()
+        .position(|&b| b == 0)
+        .unwrap_or(display_bytes.len());
+    String::from_utf8_lossy(&display_bytes[..end]).into_owned()
+}
+
 fn snapshot_actor_flag(flag: ffxi_event::EventActorFlag) -> kuluu_snapshot::EventActorFlag {
     use ffxi_event::EventActorFlag as Vm;
     use kuluu_snapshot::EventActorFlag as Snap;
@@ -3888,6 +3900,8 @@ fn snapshot_actor_flag(flag: ffxi_event::EventActorFlag) -> kuluu_snapshot::Even
         Vm::ModelMode => Snap::ModelMode,
         Vm::ModelVariantLow => Snap::ModelVariantLow,
         Vm::ModelVariantHigh => Snap::ModelVariantHigh,
+        Vm::BlinkHeld => Snap::BlinkHeld,
+        Vm::TalkStopped => Snap::TalkStopped,
     }
 }
 

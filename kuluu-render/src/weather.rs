@@ -314,7 +314,11 @@ impl Plugin for WeatherPlugin {
             .configure_sets(Update, WeatherTransitionSet.before(WeatherSampleSet))
             .add_systems(
                 Update,
-                track_weather_transition.in_set(WeatherTransitionSet),
+                // The blend length reads the snapshot event weather, so the
+                // scene weather it blends to must come from the same frame.
+                track_weather_transition
+                    .in_set(WeatherTransitionSet)
+                    .after(crate::weather_fx::sync_current_weather_from_snapshot),
             );
 
         app.init_resource::<ZoneWeather>().add_systems(

@@ -186,13 +186,25 @@ impl WeatherTransition {
         now: f32,
         available: impl Fn(WeatherTypeId) -> bool,
     ) {
+        let duration = f32::from(transition_minutes) * REAL_SECS_PER_VANA_MINUTE;
+        self.observe_over(zone, weather, duration, now, available);
+    }
+
+    /// [`Self::observe`] with the blend length given in real seconds.
+    pub fn observe_over(
+        &mut self,
+        zone: Option<u32>,
+        weather: Option<Weather>,
+        duration: f32,
+        now: f32,
+        available: impl Fn(WeatherTypeId) -> bool,
+    ) {
         let want = crate::weather::weather_type_fourcc(weather);
         let continuous = weather.is_some()
             && matches!(self.observed, Some((prev_zone, Some(_))) if prev_zone == zone);
         self.observed = Some((zone, weather));
         if continuous {
             if available(want) {
-                let duration = f32::from(transition_minutes) * REAL_SECS_PER_VANA_MINUTE;
                 self.begin(want, now, duration);
             }
         } else if self.to() != Some(want) || self.is_transitioning() {
@@ -213,6 +225,7 @@ pub fn track_weather_transition(
     mut transition: ResMut<WeatherTransition>,
     authored: Option<Res<SceneWeather>>,
     mut previous_scene: Local<Option<[u8; 4]>>,
+    mut previous_event: Local<bool>,
 ) {
     if let Some(authored) = authored {
         if *previous_scene != Some(authored.scene) {
@@ -235,19 +248,54 @@ pub fn track_weather_transition(
         return;
     }
     *previous_scene = None;
-    let zone = crate::snapshot::effective_zone_file_id(&scene_state.snapshot);
-    transition.observe(
+    let snapshot = &scene_state.snapshot;
+    let zone = crate::snapshot::effective_zone_file_id(snapshot);
+    let duration = blend_seconds(
+        snapshot.event_weather,
+        *previous_event,
+        snapshot.weather_transition_minutes,
+    );
+    *previous_event = snapshot.event_weather.is_some();
+    transition.observe_over(
         zone,
         current_weather.0,
-        scene_state.snapshot.weather_transition_minutes,
+        duration,
         time.elapsed_secs(),
         |weather| zone_weather.ships_weather(weather),
     );
 }
 
+/// The real-second blend toward the weather the scene shows now. An event
+/// weather fades over its own Vana'diel seconds; the return to the server
+/// weather after one is immediate (0x78); else the server 0x057 minutes apply.
+fn blend_seconds(
+    event: Option<kuluu_snapshot::EventWeather>,
+    event_was_active: bool,
+    server_minutes: u16,
+) -> f32 {
+    match event {
+        Some(event) => event.fade_seconds as f32 * REAL_SECS_PER_VANA_MINUTE / 60.0,
+        None if event_was_active => 0.0,
+        None => f32::from(server_minutes) * REAL_SECS_PER_VANA_MINUTE,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// An event weather fades over its Vana'diel seconds, the return after
+    /// it snaps, and the server weather keeps its 0x057 minutes.
+    #[test]
+    fn blend_length_follows_the_event_weather() {
+        let event = kuluu_snapshot::EventWeather {
+            weather: 2,
+            fade_seconds: 30,
+        };
+        assert!((blend_seconds(Some(event), false, 5) - 1.2).abs() < EPS);
+        assert_eq!(blend_seconds(None, true, 5), 0.0);
+        assert!((blend_seconds(None, false, 5) - 5.0 * REAL_SECS_PER_VANA_MINUTE).abs() < EPS);
+    }
 
     const FINE: WeatherTypeId = *b"fine";
     const CLOD: WeatherTypeId = *b"clod";

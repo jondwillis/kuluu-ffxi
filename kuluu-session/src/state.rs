@@ -833,8 +833,14 @@ pub struct SessionState {
     #[serde(default)]
     pub event_wind: Option<kuluu_snapshot::EventWind>,
 
-    /// Event flag bits by server id (opcodes 0x33, 0x92, 0x94). The reference
-    /// never clears them at event end, so only a zone change drops them.
+    /// The scene weather a running event set (0xAE sub 0 or 0x77). It hides
+    /// [`Self::current_weather`] until 0x78, event end or a zone change.
+    #[serde(default)]
+    pub event_weather: Option<kuluu_snapshot::EventWeather>,
+
+    /// Event flag bits by server id (the actor flag opcodes). A zone change
+    /// drops them; event end clears the few that
+    /// [`kuluu_snapshot::EventActorFlags::end_event`] names.
     #[serde(default)]
     pub event_actor_flags: BTreeMap<u32, kuluu_snapshot::EventActorFlags>,
 
@@ -1543,7 +1549,12 @@ pub enum CutsceneCue {
         base: i32,
         width: i32,
     },
-    /// 0x33/0x92/0x94: set or clear one event flag bit on `target`.
+    /// 0xAE sub 0 and 0x77: show `weather` for the event, fading over
+    /// `fade_seconds` Vana'diel seconds.
+    WeatherOverride { weather: u16, fade_seconds: u32 },
+    /// 0x78: return to the server weather at once.
+    WeatherRestore,
+    /// The actor flag opcodes: set or clear one event flag bit on `target`.
     ActorFlag {
         target: CutsceneActor,
         flag: kuluu_snapshot::EventActorFlag,
@@ -2234,7 +2245,10 @@ impl SessionState {
             || trade.partner.is_some()
             || trade.request_from.is_some();
         let changed = self.clear_event_actor_overrides() | changed;
-        let changed = self.event_wind.take().is_some() | !self.event_actor_flags.is_empty() | changed;
+        let changed = self.event_wind.take().is_some()
+            | self.event_weather.take().is_some()
+            | !self.event_actor_flags.is_empty()
+            | changed;
         self.event_actor_flags.clear();
         self.dialog = None;
         // The search answers a query of the zone being left.
@@ -3644,6 +3658,17 @@ impl SessionState {
                     };
                     self.event_wind.replace(wind) != Some(wind)
                 }
+                CutsceneCue::WeatherOverride {
+                    weather,
+                    fade_seconds,
+                } => {
+                    let weather = kuluu_snapshot::EventWeather {
+                        weather: *weather,
+                        fade_seconds: *fade_seconds,
+                    };
+                    self.event_weather.replace(weather) != Some(weather)
+                }
+                CutsceneCue::WeatherRestore => self.event_weather.take().is_some(),
                 CutsceneCue::ActorFlag { target, flag, set } => {
                     let Some(id) = self.event_actor_id(*target) else {
                         return false;
@@ -3676,11 +3701,19 @@ impl SessionState {
             AgentEvent::CutsceneEnded => {
                 let changed = self.cs_mount_armed
                     || self.event_scene_zone.is_some()
-                    || self.event_wind.is_some();
+                    || self.event_wind.is_some()
+                    || self.event_weather.is_some();
                 self.cs_mount_armed = false;
                 self.event_wind = None;
+                self.event_weather = None;
                 self.event_scene_zone = None;
-                self.clear_event_actor_overrides() || changed
+                let mut released = false;
+                for flags in self.event_actor_flags.values_mut() {
+                    let before = *flags;
+                    flags.end_event();
+                    released |= *flags != before;
+                }
+                self.clear_event_actor_overrides() || changed || released
             }
             AgentEvent::EventDialog { dialog } => {
                 let changed = self.dialog.as_ref() != Some(dialog);

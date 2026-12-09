@@ -164,6 +164,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
 
         event_scene_zone: s.event_scene_zone,
         event_wind: s.event_wind,
+        event_weather: s.event_weather,
         event_actor_flags: s.event_actor_flags.values().copied().collect(),
         event_actor_scales: s
             .event_scales
@@ -790,6 +791,14 @@ fn cutscene_cue_to_wire(cue: crate::state::CutsceneCue) -> wire::CutsceneCue {
         Cue::SceneMapLoad { map } => wire::CutsceneCue::SceneMapLoad { map },
         Cue::SceneMapRestore => wire::CutsceneCue::SceneMapRestore,
         Cue::WindOverride { base, width } => wire::CutsceneCue::WindOverride { base, width },
+        Cue::WeatherOverride {
+            weather,
+            fade_seconds,
+        } => wire::CutsceneCue::WeatherOverride {
+            weather,
+            fade_seconds,
+        },
+        Cue::WeatherRestore => wire::CutsceneCue::WeatherRestore,
         Cue::ActorFlag { target, flag, set } => wire::CutsceneCue::ActorFlag {
             target: cutscene_actor_to_wire(target),
             flag,

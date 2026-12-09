@@ -11,11 +11,15 @@ Both sides map into one schema, so one path reads the same on each:
              "weather": {"tag", "weather", "weight", "objects", "server": {"weather", "tag", "offset", "pending", "pending_weather"}}}
             reference; Kuluu reads its event_state query: during an event a/b are the 0x97 override,
             saved.active is true and saved.a/b are the rest pair; outside one a/b are the rest pair
-            (4, 10) and saved.a/b are "not_modelled". Every event weather field is
-            "not_modelled" and the server fields "not_exposed" (it applies 0x057 but no query reports it)
-  actors    [{"index", "flags", "event_bit", "words", "floor_snap_hold"}]  reference, loaded slots;
-            Kuluu rows carry only the bits it models (0x33, 0x92, 0x94) in flags, event_bit, words and
-            floor_snap_hold; the other bits of each reference word are not reproduced
+            (4, 10) and saved.a/b are "not_modelled". Kuluu weather.weather is the event weather
+            (0xAE sub 0, 0x77) while one holds, else the server weather; server.weather and
+            server.offset are its last 0x057; tag, weight and objects are "not_modelled" and the
+            other server fields "not_exposed"
+  actors    [{"index", "flags", "event_bit", "words", "floor_snap_hold", "talk", "blink", "model_variant",
+            "event_model_variant"}]  reference, loaded slots; Kuluu rows carry only the bits it models
+            (the actor flag opcodes, 0x7B, 0x81, 0x95) in flags, event_bit, words and floor_snap_hold;
+            the other bits of each reference word are not reproduced. Kuluu model_variant is
+            "not_modelled" outside the 0x95 mode, where only the reference knows the actor's own variant
   event_actors [{"index", "server_id", "name_colour", "name_colour_default", "motion_tag", "field_20c",
             "drawn", "link_index"}]  reference, loaded slots: the fields event opcode 0xAE subs 1-8 write;
             Kuluu rows carry its server id and "not_modelled" in every 0xAE field
@@ -535,7 +539,7 @@ TARGET_INDEX_MASK = 0xFFF
 
 
 def kuluu_event_state(query):
-    """The event_state reply: the 0x97 wind override and the 0x33/0x92/0x94 flag bits."""
+    """The event_state reply: the 0x97 wind override, the event weather and the actor flag bits."""
     reply = query("event_state")
     if reply.get("status", "ok") != "ok":
         raise SceneUnavailable(f"Kuluu event_state query status {reply.get('status')!r}")
@@ -569,16 +573,20 @@ def kuluu_wind(query):
 
 
 def kuluu_env(query):
-    """The scene wind pair and explicit markers for the weather fields.
+    """The scene wind pair and the scene weather.
 
-    Kuluu's event VM steps over opcode 0xAE sub 0, so the event weather fields read not_modelled.
-    Kuluu applies the server weather of packet 0x057, but no key-drive query reports it, so the
-    server fields read not_exposed.
+    `weather` is the event weather (0xAE sub 0, 0x77) while one holds, else the last 0x057 weather.
+    Kuluu keeps no environment objects, so tag, weight and objects read not_modelled. It applies a
+    0x057 at once, so the reference pending store and its tag read not_exposed.
     """
+    weather = kuluu_event_state(query).get("weather") or {}
+    server = weather.get("server")
+    scene = weather.get("weather") if weather.get("active") else server
     return {"wind": kuluu_wind(query),
-            "weather": {"tag": NOT_MODELLED, "weather": NOT_MODELLED, "weight": NOT_MODELLED,
+            "weather": {"tag": NOT_MODELLED, "weather": scene, "weight": NOT_MODELLED,
                         "objects": NOT_MODELLED,
-                        "server": {"weather": NOT_EXPOSED, "tag": NOT_EXPOSED, "offset": NOT_EXPOSED,
+                        "server": {"weather": server, "tag": NOT_EXPOSED,
+                                   "offset": weather.get("server_offset"),
                                    "pending": NOT_EXPOSED, "pending_weather": NOT_EXPOSED}}}
 
 
@@ -587,7 +595,8 @@ def kuluu_actors(query):
 
     Kuluu keeps only the bits that the event actor flag opcodes edit, so each row's words hold those
     bits at the reference word offsets and no others. A reference word with other bits set differs
-    by those bits alone.
+    by those bits alone. `blink` is 0 while 0x81 holds the eyes, else 1, so an actor without a built
+    model reads 1 here and None on the reference.
     """
     flags = {a["id"]: a for a in kuluu_event_state(query).get("actors", [])}
     rows = []
@@ -597,11 +606,16 @@ def kuluu_actors(query):
         f = flags.get(eid, {})
         words = f.get("words", {})
         word_120 = words.get("0x120", 0)
+        variant = f.get("model_variant")
         rows.append({"index": eid & TARGET_INDEX_MASK if known else None, "flags": word_120,
                      "event_bit": bool(word_120),
                      "words": {"0x120": word_120, "0x128": words.get("0x128", 0),
-                               "0x12c": words.get("0x12c", 0)},
-                     "floor_snap_hold": bool(f.get("floor_snap_hold"))})
+                               "0x12c": words.get("0x12c", 0), "0x148": words.get("0x148", 0)},
+                     "floor_snap_hold": bool(f.get("floor_snap_hold")),
+                     "talk": words.get("0x148", 0) & 0xFFFF,
+                     "blink": 0 if f.get("blink_held") else 1,
+                     "model_variant": NOT_MODELLED if variant is None else variant,
+                     "event_model_variant": variant})
     return sorted(rows, key=lambda r: (r["index"] is None, r["index"] or 0))
 
 

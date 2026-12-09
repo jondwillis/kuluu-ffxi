@@ -354,6 +354,12 @@ pub enum EventActorFlag {
     ModelVariantLow,
     /// 0x95: high bit of the two-bit event-model variant.
     ModelVariantHigh,
+    /// 0x81 with a zero operand sets and a nonzero operand clears: the actor's
+    /// eyes stop blinking. Event end clears it.
+    BlinkHeld,
+    /// 0x7B sets: the actor's talk state is stopped. Only a zone change
+    /// clears it.
+    TalkStopped,
 }
 
 /// One staging effect the running event asked for. Emitted in execution order.
@@ -451,10 +457,20 @@ pub enum EventCue {
     /// event ends (docs/event-opcode-witness-paired-survey-131d-w269-20261207.json,
     /// scenario 0x97).
     WindOverride { base: i32, width: i32 },
-    /// 0x2F/0x33/0x61/0x84/0x86/0x92/0x94/0x95/0x96/0xA4/0xA5/0xC0: set or clear
-    /// one per-actor event flag bit on `target`.
-    /// Unlike the other cues the bit outlives the event; only a zone change
-    /// clears it (docs/event-vm-opcodes-readback-paired-implement-cc5-p39-20261207.json).
+    /// 0xAE sub 0 and the weather half of 0x77: show `weather` (the packet
+    /// 0x057 numbering) for the event, fading over `fade_seconds` Vana'diel
+    /// seconds; 0x77 fades over 0. The server weather stays stored for the
+    /// restore (docs/event-vm-weather-blink-talk-stop-spec-impl-131d-i9-20261208.json).
+    WeatherOverride { weather: u16, fade_seconds: u32 },
+    /// 0x78: return to the stored server weather at once. The host also drops
+    /// the event weather at event end.
+    WeatherRestore,
+    /// 0x2F/0x33/0x61/0x7B/0x81/0x84/0x86/0x92/0x94/0x95/0x96/0xA4/0xA5/0xC0:
+    /// set or clear one per-actor event flag bit on `target`.
+    /// Unlike the other cues most bits outlive the event; only a zone change
+    /// clears them (docs/event-vm-opcodes-readback-paired-implement-cc5-p39-20261207.json).
+    /// The host clears a few at event end: the 0x81 blink hold, the 0x92 bit,
+    /// the 0x33 hold and the 0x2F bit.
     ActorFlag {
         target: ActorLookup,
         flag: EventActorFlag,

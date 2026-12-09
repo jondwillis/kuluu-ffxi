@@ -302,9 +302,9 @@ def flags_reply(slots, sig=None):
     return {"sig": sig or [w for _, w in PIN["actors"]["signature"]], "slots": slots}
 
 
-def slot(index, flags=0, w124=0, w128=0, w12c=0):
-    """One ACTOR_FLAGS_TEMPLATE row: the index, then the words at +0x120, +0x124, +0x128 and +0x12C."""
-    return [index, flags, w124, w128, w12c]
+def slot(index, flags=0, w124=0, w128=0, w12c=0, w148=0, blink=1):
+    """One ACTOR_FLAGS_TEMPLATE row: the index, the words at +0x120 to +0x148, then the blink byte."""
+    return [index, flags, w124, w128, w12c, w148, blink]
 
 
 class ActorFlagsTest(unittest.TestCase):
@@ -336,13 +336,27 @@ class ActorFlagsTest(unittest.TestCase):
 
     def test_words_and_floor_snap_hold(self):
         row = rb.actor_flags_of(flags_reply([slot(5, w12c=0x4000000)]), PIN)[0]
-        self.assertEqual(row["words"], {"0x120": 0, "0x124": 0, "0x128": 0, "0x12c": 0x4000000})
+        self.assertEqual(row["words"], {"0x120": 0, "0x124": 0, "0x128": 0, "0x12c": 0x4000000, "0x148": 0})
         self.assertFalse(row["floor_snap_hold"])
         for kwargs in ({"flags": 0x200000}, {"flags": 0x100000}, {"w128": 0x4000}):
             row = rb.actor_flags_of(flags_reply([slot(5, **kwargs)]), PIN)[0]
             self.assertTrue(row["floor_snap_hold"], kwargs)
         row = rb.actor_flags_of(flags_reply([slot(5, 0x80000, w128=1)]), PIN)[0]
         self.assertFalse(row["floor_snap_hold"])
+
+    def test_talk_blink_and_model_variant(self):
+        row = rb.actor_flags_of(flags_reply([slot(465, w148=0x1234FFFF, blink=0)]), PIN)[0]
+        self.assertEqual((row["talk"], row["blink"]), (0xFFFF, 0))
+        self.assertIsNone(rb.actor_flags_of(flags_reply([slot(5, blink=-1)]), PIN)[0]["blink"])
+        natural = rb.actor_flags_of(flags_reply([slot(58, w124=1 << 13)]), PIN)[0]
+        self.assertEqual((natural["model_variant"], natural["event_model_variant"]), (1, None))
+        event = rb.actor_flags_of(flags_reply([slot(58, w124=1 << 13, w12c=0x80000)]), PIN)[0]
+        self.assertEqual((event["model_variant"], event["event_model_variant"]), (0, 0))
+
+    def test_template_reads_the_blink_byte_through_the_model(self):
+        code = rb.build_actor_flags_code(PIN, [1])
+        self.assertIn(f"p + {PIN['actors']['model']}", code)
+        self.assertIn(f"model + {PIN['actors']['blink']}", code)
 
     def test_signature_mismatch_and_bad_shape_fail_closed(self):
         with self.assertRaises(rb.ReadbackError):

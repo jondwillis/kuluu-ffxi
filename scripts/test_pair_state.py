@@ -240,10 +240,12 @@ class EventReadbackTest(unittest.TestCase):
             ps.ref_actors(lambda name, args: flags_reply([], sig=[0] * 4), pin=PIN)
 
     @staticmethod
-    def kuluu_query(entities=(), wind=None, actors=()):
+    def kuluu_query(entities=(), wind=None, actors=(), weather=None):
         replies = {"entities": {"status": "ok", "entities": list(entities)},
                    "event_state": {"status": "ok",
                                    "wind": wind or {"active": False, "base": 4, "width": 10, "saved": None},
+                                   "weather": weather or {"active": False, "weather": None, "fade_seconds": None,
+                                                          "server": None, "server_offset": None},
                                    "actors": list(actors)}}
         return lambda name, **kw: replies[name]
 
@@ -252,8 +254,17 @@ class EventReadbackTest(unittest.TestCase):
         wind, weather = env["wind"], env["weather"]
         self.assertEqual((wind["a"], wind["b"]), (4, 10))
         self.assertEqual(wind["saved"], {"active": False, "a": "not_modelled", "b": "not_modelled"})
-        self.assertEqual((weather["tag"], weather["weather"], weather["objects"]), ("not_modelled",) * 3)
-        self.assertEqual(set(weather["server"].values()), {"not_exposed"})
+        self.assertEqual((weather["tag"], weather["weight"], weather["objects"]), ("not_modelled",) * 3)
+        self.assertIsNone(weather["weather"])
+        self.assertEqual((weather["server"]["tag"], weather["server"]["pending"]), ("not_exposed",) * 2)
+
+    def test_kuluu_weather_reads_the_event_weather_over_the_server_weather(self):
+        server = {"active": False, "weather": None, "fade_seconds": None, "server": 12, "server_offset": 0}
+        weather = ps.kuluu_env(self.kuluu_query(weather=server))["weather"]
+        self.assertEqual((weather["weather"], weather["server"]["weather"], weather["server"]["offset"]), (12, 12, 0))
+        event = dict(server, active=True, weather=2, fade_seconds=30)
+        weather = ps.kuluu_env(self.kuluu_query(weather=event))["weather"]
+        self.assertEqual((weather["weather"], weather["server"]["weather"]), (2, 12))
 
     def test_kuluu_wind_reads_the_event_override(self):
         override = {"active": True, "base": 0, "width": 1, "saved": {"base": 4, "width": 10}}
@@ -274,12 +285,20 @@ class EventReadbackTest(unittest.TestCase):
                    "words": {"0x120": 0, "0x128": 1, "0x12c": 0x30800}}]
         rows = ps.kuluu_actors(self.kuluu_query(entities=entities, actors=actors))
         self.assertEqual([r["index"] for r in rows], [0x20, 0x1A5, 644])
-        self.assertEqual(rows[0]["words"], {"0x120": 0, "0x128": 0, "0x12c": 0})
+        self.assertEqual(rows[0]["words"], {"0x120": 0, "0x128": 0, "0x12c": 0, "0x148": 0})
+        self.assertEqual((rows[0]["blink"], rows[0]["model_variant"]), (1, "not_modelled"))
         self.assertFalse(rows[0]["floor_snap_hold"])
         self.assertEqual(rows[1]["words"]["0x12c"], 0x30800)
         self.assertEqual(rows[1]["words"]["0x128"], 1)
         self.assertEqual(rows[2]["flags"], 0x200000)
         self.assertTrue(rows[2]["event_bit"] and rows[2]["floor_snap_hold"])
+
+    def test_kuluu_actors_read_blink_talk_stop_and_model_variant(self):
+        actors = [{"id": 465, "blink_held": True, "talk_stopped": True, "model_variant": 0,
+                   "words": {"0x120": 0, "0x128": 0, "0x12c": 0x80000, "0x148": 0xFFFF}}]
+        row = ps.kuluu_actors(self.kuluu_query(entities=[{"id": 465}], actors=actors))[0]
+        self.assertEqual((row["blink"], row["talk"], row["model_variant"], row["event_model_variant"]),
+                         (0, 0xFFFF, 0, 0))
 
     def test_pair_drive_resolves_the_selector_paths_on_both_sides(self):
         import pair_drive as pd
@@ -290,7 +309,7 @@ class EventReadbackTest(unittest.TestCase):
         self.assertEqual(pd.lookup(kul, path), 0x200000)
         env = {"env": ps.kuluu_env(self.kuluu_query())}
         self.assertEqual(pd.lookup(env, "env.wind.a"), 4)
-        self.assertEqual(pd.lookup(env, "env.weather.server.weather"), "not_exposed")
+        self.assertEqual(pd.lookup(env, "env.weather.server.pending"), "not_exposed")
         self.assertEqual(pd.lookup({"actors": [{"index": 4, "words": {"0x12c": 8}}]}, "actors[index=4].words.0x12c"), 8)
 
 
