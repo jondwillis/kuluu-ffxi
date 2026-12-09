@@ -9725,6 +9725,92 @@
    "evidence": "docs/trial-goldens/event-vm-wind-ev9-z231-rest.json, -during.json; docs/event-wind-weather-retrial-survey-8d0c-w101-20261208.json (reference pair paired by survey-131d-w480 2026-12-08) | matched docs paired by survey-131d-w486 2026-12-08",
    "reason": "Paired on Kuluu main with the event wind model (survey-131d-w486): rest pair, override during the event, saved pair and restore at event end match.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038, 110 further system DAT 0 keys such as nm10, hit2-hit9, hi12-hi31, eis*, ner*, sb00-sb09, st*, sp*, neg*, nef*, hwpc, wash) plays the same clips and sound ids on a PC (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.66.8",
+   "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
+   "reason": "Same clips and sound ids in both clients; the reference one-particle companion generators (g09s, ge1s, 5055 ...) each carry the key's single sound, which Kuluu plays too; no visible output differs.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 keys dam0, daml, ldad, dada) plays the target damage clip, sounds and g01x generators (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.66.17",
+   "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
+   "reason": "Reference plays dbi6 slot 5 (dfi6 on NPC and goblin targets), se6002 plus voices and generators g010-g013; Kuluu plays nothing, on PC, Galka, Phara, Moogle, Coffer and Goblin Thug casters.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 keys hi16, dcnt, damh) and the 0x03A type 0 hit reaction (fileNum 21, 30, 40, 150, 999) play the same target clip and slot (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.66.18",
+   "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
+   "reason": "Reference clip dbi6 slot 5 about 1 s later; Kuluu dfm1 slot 1.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routine (s2c 0x038 keys sdep, spop) and cast fileNum 99 start the ds00 generator (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.66.11",
+   "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
+   "reason": "Reference ds00 24 to 32 particles; Kuluu none (3 of 3 and 2 of 2 runs).",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A type 0, fileNum 13 to 19, 300, 600, 2000) plays the same clips and sound ids (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.66.8",
+   "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
+   "reason": "Clips mw/mb/ma/pp equal and sound ids equal (se5017 plus the effect ids) for 13-19, 300, 600, 2000; effect sound delay is f6s0.66.12.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered casts and routines by real mob casters Akbaba, Gale Bats, Rock Eater and Goblin Thug (0x03A types 0, 1, 4; 0x038 sswh, gur1, hit1) play the same clips and sounds (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.66.8",
+   "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
+   "reason": "Clips and sound ids equal; Akbaba and Gale Bats play nothing in both; mob AI clips occur in both without injection. Exceptions are separate rows (Goblin Thug type 0 voice, dam0).",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast by mob caster Goblin Thug (0x03A type 0) plays only the sounds the reference plays (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.66.14",
+   "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
+   "reason": "Reference plays se3037 x2 without the cast voice se5017; Kuluu adds se5017.",
+   "identity": "november",
+   "reason_class": "needs-fix"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered casts and routines by NPC casters Phara (model 94), Explorer Moogle (981) and Treasure Coffer (962) (0x03A types 0, 1, 4; 0x038 sswh, gur1) play the same clips and sounds (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.66.8",
+   "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
+   "reason": "No clips for types 0 and 1 and same sound ids; type 4 po00/po10, se16094, se101001 x2 equal; sswh and gur1 silent in both.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered casts and routines by a Galka NPC caster (Proud Beard) play the same motion layers and sounds (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.66.9",
+   "evidence": "docs/scheduler-branches-survey-131d-w524-20261209.json (survey-131d-w524; local server slot 0, MacBookPro.lan; ref pin 4cb22de1 instrumented root xi-ref-audio, game 30261102_0; Kuluu target/debug/kuluu --menu-profile baseline; synthetic provider, not LSB-produced behaviour)",
+   "reason": "Type 4 equal. Types 0, 1 and sswh: Kuluu also plays the third layer slot 2 (f6s0.66.9). gur1: Kuluu adds clip gdi6 and se534009 (f6s0.66.14).",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }
