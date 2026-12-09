@@ -556,8 +556,7 @@
    "needs": "kuluu-next-f6s0.18.61",
    "alias_sample": "Chacharoon (Mog Garden) monster rearing query: rows, presets and move-location prompt (synthetic provider)",
    "bundle": "kuluu-next-43ya",
-   "blocker_note": "growth and creature selection effects are not producible; no fixture Bead names the missing state",
-   "observation_2026_12_08": "survey-8d0c-w96 2026-12-08 (docs/monster-rearing-survey-8d0c-w96-20261208.json): growth and creature effects ARE producible with a synthetic overlay on Breeding Monster 17924233 (event 1076, p1 stage/contentment/mood/flags, p2 growth; setModelId 340/341), local slot 0, 4 presets paired. Lines, menu, query rows, darkened-heart Moogle scene and creature model match; different: U+30FB draws as an empty box in Kuluu (kuluu-next-f6s0.27.9.1). Pacing hold row still waits on kuluu-next-f6s0.18.61. A real day-by-day growth sequence is server behaviour, not client fidelity."
+   "blocker_note": "growth and creature selection effects are not producible; no fixture Bead names the missing state"
   },
   {
    "family": "activities",
