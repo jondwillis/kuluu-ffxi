@@ -1043,12 +1043,11 @@
   {
    "family": "craft",
    "scenario": "Fishing: release delay after a natural rod break (status 59), Hume M",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-dwfc.2.5",
-   "evidence": "docs/fishing-paired-observations-survey-131d-w44-20261205.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w44/kuluu sha256 da65a034, local slot 1, Hume M, survey-131d-w44 2026-12-05",
-   "reason": "Both natural (rod ranks 0, Enter 1.0 s after stamina 0). Reference n=5 mean 5.07 s (4.81-5.35), Kuluu n=5 mean 3.57 s (3.49-3.66), 1.5 s apart, outside 0.5 s. Kuluu keeps the 3.25 s default for 59. needs-fix, owner kuluu-next-dwfc.2.5. | Re-trial survey-131d-w236 2026-12-06 on build 895d5bdb: reference natural 5.02, 5.02 and 4.88 s (n=3), Kuluu 3.78 and 3.65 s (n=2), still 1.26 s apart. Evidence docs/fishing-release-delay-paired-survey-131d-w236-20261206.json.",
-   "identity": "november",
-   "reason_class": "needs-fix"
+   "evidence": "docs/fishing-paired-observations-survey-131d-w479-20261208.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w479/kuluu-bin sha256 877232767bbda2d1 (main 50bc31171, includes 4a9e7dd6), local slot 0, Hume M, survey-131d-w479 2026-12-08",
+   "reason": "Both natural (rod ranks 0, Enter 1.0 s after stamina 0). Reference n=5 mean 5.07 s (4.81-5.35), Kuluu n=5 mean 3.57 s (3.49-3.66), 1.5 s apart, outside 0.5 s. Kuluu keeps the 3.25 s default for 59. needs-fix, owner kuluu-next-dwfc.2.5. | Re-trial survey-131d-w236 2026-12-06 on build 895d5bdb: reference natural 5.02, 5.02 and 4.88 s (n=3), Kuluu 3.78 and 3.65 s (n=2), still 1.26 s apart. Evidence docs/fishing-release-delay-paired-survey-131d-w236-20261206.json. | Re-trial survey-131d-w479 2026-12-08 after fix 4a9e7dd6: Kuluu natural n=9, Release 4.82-4.86 s after the result (mean 4.84), status 0 at 5.17-5.59 s (mean 5.26). Reference natural 5.07 s (w44 n=5) and 4.88-5.02 s (w236 n=3), 0.19-0.38 s apart, inside 0.5 s. No new natural reference 59 in about 55 casts; the reference side is the earlier natural cells. Host load 8-29.",
+   "identity": "november"
   },
   {
    "family": "craft",
@@ -1146,6 +1145,16 @@
    "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Reference opens the Synthesis grid (tskill1) from Items > Fire Crystal > Use. Kuluu printed 'Unable to use item.' once and opened no grid; a second attempt ignored Enter at the Use submenu. Kuluu opens the grid through Commands > Synthesis > Crystal Synthesis."
+  },
+  {
+   "family": "craft",
+   "scenario": "Fishing: Release packet after a natural monster result (status 61), Hume M",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.29.23",
+   "evidence": "docs/fishing-paired-observations-survey-131d-w479-20261208.json; pin 4cb22de baseline, game 30261102_0, Kuluu build/survey-131d-w479/kuluu-bin sha256 877232767bbda2d1 (main 50bc31171, includes 4a9e7dd6), local slot 0, Hume M, survey-131d-w479 2026-12-08",
+   "reason": "Both natural. Reference c2s 0x110 tap sent a Release (mode 4) 3.7-4.0 s after the result in both natural 61 casts (n=2). Kuluu sent none in 5 of 5 (status cleared by the server at 2.61-2.87 s). Contradicts the w257 static rule. needs-fix, owner kuluu-next-f6s0.29.23. Reference status-0 time in these two casts not read; n=2.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   }
  ]
 }

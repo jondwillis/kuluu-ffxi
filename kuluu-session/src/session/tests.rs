@@ -8660,7 +8660,7 @@ fn load_trigger() -> crate::event_dialog::EventTrigger {
 }
 
 /// Plays a load against a server that answers each request at once, and
-/// returns the requests in order.
+/// returns the requests in order. Each request waits for its step.
 fn run_load_to_ready(
     participants: Vec<Option<u16>>,
     own: u16,
@@ -8677,6 +8677,7 @@ fn run_load_to_ready(
                 requests.push(index);
                 present.insert(index);
             }
+            EventLoadStep::Waiting => {}
             EventLoadStep::Ready => return requests,
             other => panic!("unexpected step {other:?}"),
         }
@@ -8714,35 +8715,87 @@ fn event_load_with_everyone_present_is_ready_at_once() {
     assert!(!load.all_present(0x400, |index| index == 141));
 }
 
-/// An unanswered request is neither skipped nor followed by the next one. It
-/// is sent again after two seconds, and the hold never times out.
+/// A participant that stays absent is requested again at the next step, and
+/// the hold never times out.
 #[test]
-fn event_load_waits_for_the_answer_and_retries_after_two_seconds() {
+fn event_load_rerequests_an_absent_participant_at_the_next_step() {
     let start = std::time::Instant::now();
     let mut load = EventActorLoad::new(load_trigger(), vec![Some(5), Some(6)], start);
     let none = |_: u16| false;
+    let ms = std::time::Duration::from_millis;
     assert_eq!(load.step(start, 0x400, none), EventLoadStep::Request(5));
     assert_eq!(
-        load.step(start + std::time::Duration::from_millis(1900), 0x400, none),
+        load.step(start + ms(409), 0x400, none),
         EventLoadStep::Waiting
     );
     assert_eq!(
-        load.step(start + std::time::Duration::from_millis(2100), 0x400, none),
+        load.step(start + ms(410), 0x400, none),
         EventLoadStep::Request(5)
     );
     assert_eq!(
-        load.step(start + std::time::Duration::from_millis(3000), 0x400, none),
+        load.step(start + ms(819), 0x400, none),
         EventLoadStep::Waiting
     );
-    // Long silence never ends the hold on its own.
     assert_eq!(
         load.step(start + std::time::Duration::from_secs(600), 0x400, none),
         EventLoadStep::Request(5)
     );
 }
 
+/// A fast answer does not bring the next request forward: the next absent
+/// participant waits for the step to elapse.
+#[test]
+fn event_load_holds_the_next_request_until_the_step_elapses() {
+    let start = std::time::Instant::now();
+    let mut load = EventActorLoad::new(load_trigger(), vec![Some(5), Some(6)], start);
+    let ms = std::time::Duration::from_millis;
+    assert_eq!(
+        load.step(start, 0x400, |_| false),
+        EventLoadStep::Request(5)
+    );
+    let answered = |index: u16| index == 5;
+    assert_eq!(
+        load.step(start + ms(50), 0x400, answered),
+        EventLoadStep::Waiting
+    );
+    assert_eq!(
+        load.step(start + ms(409), 0x400, answered),
+        EventLoadStep::Waiting
+    );
+    assert_eq!(
+        load.step(start + ms(410), 0x400, answered),
+        EventLoadStep::Request(6)
+    );
+}
+
+/// Against the 100 ms session tick the median request spacing stays at the
+/// 0.41 s step, within 0.05 s.
+#[test]
+fn event_load_median_step_is_the_reference_step() {
+    let start = std::time::Instant::now();
+    let mut load = EventActorLoad::new(load_trigger(), vec![Some(5)], start);
+    let mut sent = Vec::new();
+    for tick in 0..200u32 {
+        let now = start + SESSION_TICK_PERIOD * tick;
+        if load.step(now, 0x400, |_| false) == EventLoadStep::Request(5) {
+            sent.push(now);
+        }
+    }
+    let mut gaps: Vec<f64> = sent
+        .windows(2)
+        .map(|pair| (pair[1] - pair[0]).as_secs_f64())
+        .collect();
+    gaps.sort_by(f64::total_cmp);
+    let median = gaps[gaps.len() / 2];
+    assert!((median - 0.41).abs() <= 0.05, "median {median}");
+    // On exact time the step is 0.41 s.
+    let mut exact = EventActorLoad::new(load_trigger(), vec![Some(5)], start);
+    exact.step(start, 0x400, |_| false);
+    assert_eq!(exact.next_at - start, std::time::Duration::from_millis(410));
+}
+
 /// A load that outlives its zone is dropped by the tick; a new event start
-/// builds a fresh load with an empty requested set and a new timer.
+/// builds a fresh load with a new timer.
 #[test]
 fn event_load_starts_with_nothing_requested() {
     let start = std::time::Instant::now();
