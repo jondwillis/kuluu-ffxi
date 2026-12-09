@@ -3700,8 +3700,9 @@
    "scenario": "Event other-player visibility: the reference draws other player characters again about 1 s after the event camera ends; Kuluu draws them at event end: zone 53 event 300",
    "status": "different",
    "bead": "kuluu-next-f6s0.67.50",
-   "reason_class": "undecided",
-   "reason": "Reference return is about 1 s after the camera ends (model reload latency, static finding: no timed rule). Kuluu returns on the frame the event ends. In this run the first Kuluu frame at about +1.1 s is the fade and the PC is drawn by about +3 s; pair_drive capture cadence (1 to 2 s) cannot resolve the delay. Question for the user: keep the immediate return as intentional remaster-presentation, or delay it about 1 s to match?"
+   "reason_class": "intentional",
+   "reason": "User decision 2026-12-09: keep Kuluu's immediate return. Reference returns other PCs about 1 s after the camera ends only because hidden models are released and rebuilt nearest first under a per-frame budget (model load latency, no timed rule). Static check survey-8d0c-r1 (reload_rule, commit 1b1b06995): SAFE, the rebuild applies no state Kuluu misses; Kuluu keeps look, mount, pose and position updates on hidden PCs. One-frame flash lead filed as kuluu-next-f6s0.67.55.",
+   "intent": "remaster-presentation"
   },
   {
    "family": "npc",
@@ -3771,6 +3772,16 @@
    "bead": "kuluu-next-f6s0.67.53",
    "reason_class": "needs-fix",
    "reason": "FunguarFamiliar (jug pet, id 16996358) owned by the event player, 1.9 m from the listener. Reference: absent in the event camera (J_ev3, J_ev13), drawn before (I_pre) and after (K_end0). Kuluu with its own pet in the event: drawn (G_end0, event camera frame with the pet at left). The reference gives its own pet no exemption."
+  },
+  {
+   "family": "npc",
+   "identity": "november",
+   "evidence": "docs/event-other-owned-pet-survey-8d0c-w132-20261209.json (paired 2026-12-09, survey-8d0c-w132, local slot 1 synthetic provider, reference pin 4cb22de1, Kuluu release build of main with the other-PC hide, baseline menu profile; frames and entity-table state)",
+   "scenario": "Event visibility: a pet owned by another player is hidden while the local player is in an event and drawn after it: zone 53 event 300",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.67.53",
+   "reason_class": "needs-fix",
+   "reason": "FunguarFamiliar owned by the other player, about 2.1 m from the listener. Reference in event 300: the pet is absent in the event camera with the other PC (rev3_ref), drawn before (pre3_ref). Kuluu in event 300 with the same placement: the other PC and nameplate are hidden but the pet is drawn at the left of the listener (ev3_kuluu). The pet does not follow the PC hide."
   },
   {
    "family": "npc",

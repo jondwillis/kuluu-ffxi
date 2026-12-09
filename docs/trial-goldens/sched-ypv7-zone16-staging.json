@@ -1,0 +1,14 @@
+{
+ "name": "sched-ypv7-zone16-staging",
+ "specs": [
+  "zone.id"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796857643,
+ "ref": {
+  "zone.id": 16
+ },
+ "ref_missing": []
+}

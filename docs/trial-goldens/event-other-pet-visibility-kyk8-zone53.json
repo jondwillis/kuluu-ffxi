@@ -1,0 +1,16 @@
+{
+ "name": "event-other-pet-visibility-kyk8-zone53",
+ "specs": [
+  "entities[name=FunguarFamiliar].name",
+  "entities[name=Halshaob].name"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796858424,
+ "ref": {
+  "entities[name=FunguarFamiliar].name": "FunguarFamiliar",
+  "entities[name=Halshaob].name": "Halshaob"
+ },
+ "ref_missing": []
+}

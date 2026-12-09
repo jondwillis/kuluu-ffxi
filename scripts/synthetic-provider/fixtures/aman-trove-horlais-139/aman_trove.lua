@@ -61,15 +61,18 @@ local function messageId(arena, horlaisId)
 end
 
 -- Chest ids of one area, from the layout in the zone data: ten chests, then that area's Terminal Coffer.
-local function areaChestIds(battlefield)
-    local arena = arenaOf(battlefield)
-    local first = arena.coffers[1] - 10 + (battlefield:getArea() - 1) * 11
+local function chestIdsOf(arena, area)
+    local first = arena.coffers[1] - 10 + (area - 1) * 11
     local ids   = {}
     for id = first, first + 9 do
         table.insert(ids, id)
     end
 
     return ids
+end
+
+local function areaChestIds(battlefield)
+    return chestIdsOf(arenaOf(battlefield), battlefield:getArea())
 end
 
 local function getChests(battlefield)
@@ -180,7 +183,14 @@ xi.amanTrove.setupBattlefield = function(battlefield)
         end
     end
 
-    print(string.format('[synthetic provider] aman trove battlefield %d area %d: %d chests', battlefield:getID(), battlefield:getArea(), #chests))
+    -- The id range lets a check confirm the area holds only its own chests (kuluu-next-f6s0.27.22.4).
+    local low, high = math.huge, 0
+    for _, chest in ipairs(chests) do
+        low  = math.min(low, chest:getID())
+        high = math.max(high, chest:getID())
+    end
+
+    print(string.format('[synthetic provider] aman trove battlefield %d area %d: %d chests, ids %d-%d', battlefield:getID(), battlefield:getArea(), #chests, #chests > 0 and low or 0, high))
     battlefield:setLocalVar('ChestCount', #chests)
 
     if #chests > 0 and battlefield:getLocalVar('MimicId') == 0 then
@@ -204,8 +214,15 @@ xi.amanTrove.onChestSpawn = function(mob)
     mob:setModelId(orb.chestModel)
     mob:setAnimationSub(4, false)
     mob:setAggressive(false)
+    -- Allegiance goes to 0x00E byte 0x29. PLAYER put the chest on the player's team, and Enter in the
+    -- reference opened the friendly-target Commands menu. The shipped Cursed_Chest (Ilrusi Atoll) is a
+    -- talkable mob chest with these flags, status NORMAL and allegiance MOB. Whether Enter now sends a
+    -- Talk is unverified until the live check (kuluu-next-f6s0.27.22.4). NO_LINK keeps idle chests out
+    -- of the mimic fight.
+    mob:setMobFlags(4227)
     mob:setStatus(xi.status.NORMAL)
-    mob:setAllegiance(xi.allegiance.PLAYER)
+    mob:setAllegiance(xi.allegiance.MOB)
+    mob:setMobMod(xi.mobMod.NO_LINK, 1)
     mob:setBehavior(bit.bor(mob:getBehavior(), xi.behavior.NO_ASSIST))
     mob:setUnkillable(true)
     mob:hideHP(true)
@@ -382,7 +399,16 @@ xi.amanTrove.newContent = function(zoneId, battlefieldId, index, orbItemId, crac
         xi.amanTrove.setupBattlefield(battlefield)
     end
 
-    content.groups = { { mobs = { orbs[arenas[battlefieldId].orb].chestName } } }
+    -- kuluu-next-f6s0.27.22.4: list the chests by id for each area. A name group makes addGroups split the
+    -- 30 chests into equal id ranges from the lowest id. That range for area 2 starts at the area 1 Terminal
+    -- Coffer, so area 2 got 9 chests and area 3 got one chest of area 2.
+    local arena  = arenas[battlefieldId]
+    local mobIds = {}
+    for area = 1, #arena.coffers do
+        mobIds[area] = chestIdsOf(arena, area)
+    end
+
+    content.groups = { { mobIds = mobIds } }
 
     return content
 end
