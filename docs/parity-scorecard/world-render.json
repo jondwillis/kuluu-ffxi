@@ -4205,8 +4205,37 @@
    "scenario": "s2c 0x039 !entityvisual e1cl in Kamihr Drifts (zone 267) starts the iced/e1cl routine and its km2x generators",
    "status": "matched",
    "bead": "kuluu-next-fk50.111",
-   "evidence": "docs/hit-phase-readback-survey-131d-w126-20261206.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu main 594dffed debug build; synthetic provider local slot 2 | paired re-check docs/paired-0x039-waves-geyser-impl-nam5-w95-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu main 162bceac exe sha256 4bad9ccf05a3c6f408a0aef2d148612eeedbf037864f629c86783cf5f0ec2429; synthetic provider local slot 2, impl-nam5-w95 2026-12-06",
-   "reason": "2026-12-06 re-check: reference e1cl routine starts km23/km24 then km20,km22,km27,kh21,kh22 and ends by about 8 s; Kuluu starts the same generators and ends at about 7.5 s. Within tolerance.",
+   "evidence": "docs/hit-phase-readback-survey-131d-w126-20261206.json; ref 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline profile, build/reference-november; Kuluu main 594dffed debug build; synthetic provider local slot 2 | paired re-check docs/paired-0x039-waves-geyser-impl-nam5-w95-20261206.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu main 162bceac exe sha256 4bad9ccf05a3c6f408a0aef2d148612eeedbf037864f629c86783cf5f0ec2429; synthetic provider local slot 2, impl-nam5-w95 2026-12-06 | docs/negative-delay-routines-survey-131d-w543-20261209.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu debug build copy of main (build/survey-131d-w522/kuluu-bin), --menu-profile baseline; private local server slot 1 (synthetic provider, not LSB-produced behaviour); chars Surveythrr/Surveythrn; survey-131d-w543 2026-12-09",
+   "reason": "2026-12-06 re-check: reference e1cl routine starts km23/km24 then km20,km22,km27,kh21,kh22 and ends by about 8 s; Kuluu starts the same generators and ends at about 7.5 s. Within tolerance. 2026-12-09 re-check (2 runs per side): reference e1cl routine lives 3.89 s; generator order km23, km24 +0.6 s, km22 +1.4 s, kh22 +1.7 s, km27 +1.9 s, km20/km25 +3.6 s; Kuluu +0.6, +1.4, +1.7, +2.0, +3.7 s. Kuluu routine end (static frame 65324, about 36 min) is not observable by the census and shows no visible effect.",
+   "identity": "november"
+  },
+  {
+   "scenario": "s2c 0x039 !entityvisual pkid in Pso'Xja (zone 9) pne4/pkid: routine span and generator census",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.8",
+   "evidence": "docs/negative-delay-routines-survey-131d-w543-20261209.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu debug build copy of main (build/survey-131d-w522/kuluu-bin), --menu-profile baseline; private local server slot 1 (synthetic provider, not LSB-produced behaviour); chars Surveythrr/Surveythrn; survey-131d-w543 2026-12-09",
+   "reason_class": "needs-fix",
+   "reason": "Reference pkid routine lives 0.205 s and 0.204 s (2 runs); census lists pah7, pah3, pah1, pna1, pna2 for about 0.7 s and never lists pah5 (duration -224, clamped to 0), also not in a 200 s run. Kuluu starts the same five generators but pah5 stays live at one element to the end of every window (60, 60 and 200 s) because the duration is read as u16. Fix is the signed parse in dwfc.5.8.",
+   "family": "world-render",
+   "identity": "november"
+  },
+  {
+   "scenario": "s2c 0x039 !entityvisual llll in Arrapago Reef (zone 54) 1pba/llll: routine end and following generators",
+   "status": "different",
+   "bead": "kuluu-next-dwfc.5.8",
+   "evidence": "docs/negative-delay-routines-survey-131d-w543-20261209.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu debug build copy of main (build/survey-131d-w522/kuluu-bin), --menu-profile baseline; private local server slot 1 (synthetic provider, not LSB-produced behaviour); chars Surveythrr/Surveythrn; survey-131d-w543 2026-12-09",
+   "reason_class": "needs-fix",
+   "reason": "Reference llll lives 5.11 s and 5.06 s (2 runs); at its end s102, s103 and s104 start, then tw31-34 about 1.1 s later and ll01-ll08 (6 live each) run to the end of the window, with g0b2, g0a2, g0b3 and g0c3 in between. Kuluu starts g0a1, then g0c2 and tw21-24 at the same 5.1 s, but never lists g0b2, g0a2, g0b3, g0c3, tw31-34 or ll01-ll08 in 70 s and 40 s. The missing s104 stage has delay -1020 (dwfc.5.8). The missing s102 and s103 loops (0x73, delay 0) and g0b1 hand-off products are not isolated; recheck after the signed parse lands.",
+   "family": "world-render",
+   "identity": "november"
+  },
+  {
+   "scenario": "s2c 0x039 !entityvisual s004 in Caedarva Mire (zone 79) 2pbb/s004: generator timeline",
+   "status": "matched",
+   "bead": "kuluu-next-5j7f",
+   "evidence": "docs/negative-delay-routines-survey-131d-w543-20261209.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu debug build copy of main (build/survey-131d-w522/kuluu-bin), --menu-profile baseline; private local server slot 1 (synthetic provider, not LSB-produced behaviour); chars Surveythrr/Surveythrn; survey-131d-w543 2026-12-09",
+   "reason": "Two runs per side: crbk, crb0, crbh and r8c1 to r8c4 start together and end within about 0.8 s on both sides (reference 0.55 s and 0.8 s, Kuluu 0.28 s and 0.55 s; 22 to 24 and 29 live elements). The negative delay (-1819) sits on the last particle stage, so only the routine end moves; Kuluu has no routine-end probe and the reference s004 routine was shorter than the 0.05 s poll.",
+   "family": "world-render",
    "identity": "november"
   },
   {
@@ -18704,59 +18733,6 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Body goes in both and no Synmob nameplate is distinguishable at the top frame edge in either client from death3 on, so none lingers.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family ahri (model 2109) (group 102): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same dark ahriman with bat wings in both; at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 2.09 s against 2.04 s). The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family ahri (model 2109) (group 102): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Body goes in both and no Synmob nameplate is distinguishable at the top frame edge in either client from death3 on, so none lingers.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family para (model 277) (group 110): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same small pale teal round body with fins in both; at00, btl0, cor0, ded0 start in both with similar lengths (ded0 2.46 s against 2.44 s). The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family para (model 277) (group 110): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Body lies down and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family para (model 1934) (group 110): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same small yellow-and-black round body in both; at10, btl0, cor0, ded0 start in both with similar lengths (ded0 2.46 s against 2.43 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
    "reason_class": null
   }
  ]
