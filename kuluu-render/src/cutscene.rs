@@ -720,6 +720,7 @@ impl PluginGroup for CutscenePlugins {
             .add(ScreenFadePresentationPlugin)
             .add(CutsceneHudSuppressionPlugin)
             .add(CutsceneNameplatePlugin)
+            .add(crate::event_other_pcs::EventOtherPcPlugin)
             .add(crate::shot_dissolve::ShotDissolvePlugin);
         #[cfg(not(target_arch = "wasm32"))]
         let group = group
@@ -830,6 +831,7 @@ pub fn release_cutscene_control(
     hud_hidden: Option<ResMut<HudHidden>>,
     plates: Option<ResMut<EventNameplates>>,
     dissolve: Option<ResMut<crate::shot_dissolve::ShotDissolve>>,
+    other_pcs: Option<ResMut<crate::event_other_pcs::EventOtherPcHide>>,
 ) {
     *mode = CutsceneMode::default();
     fade.clear();
@@ -842,6 +844,9 @@ pub fn release_cutscene_control(
     }
     if let Some(mut dissolve) = dissolve {
         dissolve.clear();
+    }
+    if let Some(mut other_pcs) = other_pcs {
+        other_pcs.clear();
     }
 }
 
@@ -1130,7 +1135,7 @@ mod tests {
         push(
             &mut app,
             ViewerEvent::Cutscene {
-                cue: CutsceneCue::LocalMode { mode: 0x20 },
+                cue: CutsceneCue::LocalMode { mode: 0x2013 },
             },
         );
         step(&mut app, 1.0);
