@@ -3639,6 +3639,15 @@
   {
    "family": "npc",
    "identity": "november",
+   "evidence": "docs/event-head-look-retrial-survey-8d0c-w125-20261209.json (paired 2026-12-09, survey-8d0c-w125, local slot 0, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu release build of main d0c10ec5 containing 2c7dd0a5, baseline menu profile)",
+   "scenario": "Event actor arm pose after default talk event 60 ends (the 0x66 tlk0 unlimited hold is released): zone 230 Daggao index 207",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.47",
+   "reason": "Paired survey-8d0c-w125, one pair_drive script, both clients talk to Daggao and press Enter on the message. Before talk and during the message (t1, t2) Daggao faces the player with the arms near the body on both. At event end (e0), 1 s (e1), 3 s (e3), 5 s (e5), 10 s (e10) and 20 s (e20) after, both clients show the arms down in the idle stance and Daggao back at his spawn heading. +0x148 reads 6 on both during the message. The w121 Kuluu frames that held the right arm forward for 20+ s no longer reproduce after the orphaned hold release (a609c12b, merged in 2c7dd0a5). The retail release point inside the first second is not separable at this sampling."
+  },
+  {
+   "family": "npc",
+   "identity": "november",
    "evidence": "docs/event-head-look-0x79-2-survey-8d0c-w122-20261209.json (paired 2026-12-09, survey-8d0c-w122, local slot 0, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu release build of 1a4c7736 with no Rust change to main 4aa97d46, baseline menu profile)",
    "scenario": "Event actor head look: 0x79 sub 2 turns the head toward a fixed point (pitch 0, yaw 0) and the next 7B and 1E return it to the listener: zone 53 event 300, Halshaob index 123",
    "status": "matched",

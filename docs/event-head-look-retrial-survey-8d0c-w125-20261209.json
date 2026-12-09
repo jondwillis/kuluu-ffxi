@@ -1,0 +1,17 @@
+{
+ "id": "event-head-look-retrial-survey-8d0c-w125-20261209",
+ "bead": "kuluu-next-f6s0.67.47",
+ "author": "survey-8d0c-w125",
+ "date": "2026-12-09",
+ "fixture": "Local synthetic slot 0, accounts jwref1102 (Shadecheck charid 7, reference) and jwnat1102 (Shadenative charid 8, Kuluu). Reference reference/xi-on-anything pin 4cb22de1. Kuluu release build of main d0c10ec5 (build/survey-8d0c-w124/target, contains 2c7dd0a5 with the orphaned event hold release), baseline menu profile. Both: !exec player:setPos(91.8,0.5,118.3,192,230). Reference targeted with reference_target.py --index 207; Kuluu agent action talk target_id 17719503 target_index 207. One pair_drive script: Enter (reference talk), captures t1 (1.5 s) and t2 (4 s) during the message, Enter on both at event end, captures e0 (0 s), e1, e3, e5, e10, e20 seconds after.",
+ "results": {
+  "during_message": "Frames t1, t2: Daggao faces the player, arms near the body on both. +0x148 reads 6 on both.",
+  "after_event_end": "Frames e0, e1, e3, e5, e10, e20: Kuluu Daggao arms down in the idle stance from e0 on, back at the spawn heading; the reference is the same. The w121 arm-out hold (Kuluu frames p4, q0, r1, r10) does not reproduce.",
+  "limits": "Capture spacing is about 0.5 s per frame; the retail release point inside the first second is not separable."
+ },
+ "score": {
+  "npc: Event actor arm pose after default talk event 60 ends: zone 230 Daggao index 207": "matched (new row, kuluu-next-f6s0.67.47)"
+ },
+ "scratch": "build/survey-8d0c-w125/shots (p0, t1, t2, e0 to e20; not in Git).",
+ "cleanup": "Kuluu exited by /shutdown (pid 60560). Reference pid 60559 stopped with reference_stop.py. Old positions restored by UPDATE: charid 7 zone 102 prev 234 (-559,0,680,73); charid 8 zone 234 prev 69 (117,0.994,-75.46,127). accounts_sessions 0 rows; char_flags.disconnecting 0 for 7 and 8."
+}
