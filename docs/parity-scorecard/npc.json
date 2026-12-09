@@ -3504,12 +3504,12 @@
   {
    "family": "npc",
    "scenario": "Event actor opcode 0x81 sets the blink byte +0x8B4 of the NPC model object: zone 50 event 3036, Cacaroon index 236",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.33",
-   "evidence": "docs/event-actor-flags-survey-8d0c-w99-20261208.json (paired 2026-12-08, reference 4cb22de1 baseline, Kuluu build/survey-8d0c-w92/kuluu, sv8 chars 27 and 29)",
+   "evidence": "docs/event-floor-blink-retrial-survey-8d0c-w114-20261209.json (paired 2026-12-09, survey-8d0c-w114, local slot 1, pin 4cb22de1 via reference/xi-on-anything, Kuluu main d5770f77 release build); docs/trial-goldens/event-blink-0x81-zone50-cs3036-w114-after.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "No readout of the model byte exists in either client, so the opcode is unobserved. Same event run as 0x7C: reference slot 236 words change (+0x120 0x40400380, +0x128 0xa0000001, +0x12C 0x20100100) after the scene; Kuluu reads 0. Frames not compared."
+   "reason_class": null,
+   "reason": "actors[index=236].blink reads 1 at event start, 0 after op 3 and 1 after op 18 through event end on both clients. The reference slot is not loaded at rest, so the rest read is Kuluu only."
   },
   {
    "family": "npc",
@@ -3586,6 +3586,26 @@
    "identity": "november",
    "reason": "Reference +0x128 reads 0x20001 at first sight and 0xa0020001 about 1 s later in every witness zone; Kuluu reports 0x20001 only. Which behaviour depends on these bits is unknown, so the reason class waits for a static read of their readers.",
    "reason_class": "undecided"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event placement floor snap: held actor keeps its height while the hold flag is set: zone 102 event 205, Carbuncle index 644",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.29",
+   "evidence": "docs/event-floor-blink-retrial-survey-8d0c-w114-20261209.json (paired 2026-12-09, survey-8d0c-w114, local slot 1, pin 4cb22de1 via reference/xi-on-anything, Kuluu main d5770f77 release build)",
+   "reason_class": null,
+   "reason": "Both clients keep x -30.873 y 285.545 z -57 over the event and read floor_snap_hold true.",
+   "identity": "november"
+  },
+  {
+   "family": "npc",
+   "scenario": "Event placement floor snap: actor without hold stands on the floor: zone 87 event 164, Engelhart index 465",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.29",
+   "evidence": "docs/event-floor-blink-retrial-survey-8d0c-w114-20261209.json (paired 2026-12-09, survey-8d0c-w114, local slot 1, pin 4cb22de1 via reference/xi-on-anything, Kuluu main d5770f77 release build)",
+   "reason_class": null,
+   "reason": "Reference z -4.42469, Kuluu z -4.425 (within 0.001), floor_snap_hold false on both.",
+   "identity": "november"
   }
  ]
 }

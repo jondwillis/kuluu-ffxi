@@ -1286,7 +1286,10 @@
    "basis": "Reference handlers set or clear actor render flag bits (2F 33 61 74 7C 84 86 92 94 A4 A5 C0), set the blink byte (81), stop the speech-frame animation (7B), and enter or leave event-model mode with a reload (95, 96). Kuluu only steps over these opcodes by width. Opcodes: 0x2F 0x33 0x61 0x74 0x7B 0x7C 0x81 0x84 0x86 0x92 0x94 0x95 0x96 0xA4 0xA5 0xC0.",
    "reachability": "Fixture event-vm-renderflag-ev164-z87; docs/event-vm-opcodes-remaining-runsheet-survey-67d9-w45-20261206.md section 2. Waits for the flag readout kuluu-next-f6s0.67.7. Witness runsheet: docs/event-opcode-witness-runsheet-survey-131d-w245-20261206.md. 2026-12-06 (survey-131d-w262): Opcode 0x74 (render set) has no reachable game-data witness: no decoded event entry uses it (survey-131d-w245 control-flow walk). Proposed, not applied: record it as excluded unreachable once docs/feature-census.md defines that case.",
    "scorecard_rows": [
-    "npc: Event actor opcode 0x61 sets +0x128 bit 0x1 from the sub byte on event actors: zone 26 event 544"
+    "npc: Event actor opcode 0x61 sets +0x128 bit 0x1 from the sub byte on event actors: zone 26 event 544",
+    "npc: Event actor opcode 0x81 sets the blink byte +0x8B4 of the NPC model object: zone 50 event 3036, Cacaroon index 236",
+    "npc: Event placement floor snap: held actor keeps its height while the hold flag is set: zone 102 event 205, Carbuncle index 644",
+    "npc: Event placement floor snap: actor without hold stands on the floor: zone 87 event 164, Engelhart index 465"
    ],
    "related_rows": [
     "npc: Story cutscene: camera paths, fades, actor choreography (CoP Dawn csid 758)"
