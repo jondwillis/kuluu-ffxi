@@ -1,0 +1,24 @@
+{
+ "worker": "survey-131d-w541",
+ "date": "2026-12-09",
+ "host": "MacBookPro.lan",
+ "bead": "kuluu-next-bjbk",
+ "label": "local lock-server copy, slot 0, real Norg Zurim.lua through the second interaction, no overlay; Shadecheck (charid 7, reference, control port 54341) and Shadenative (charid 8, Kuluu); reference 4cb22de1 baseline launched with --accept-agreement, game 30261102_0; Kuluu target/debug/kuluu baseline menus, minimal-ui; domain_points staged to 5000, inventory untouched, nothing bought",
+ "result": "paired; item list paging matched; gap closes",
+ "members": [
+  {
+   "id": "Item list paging in the 10-point tier",
+   "verdict": "matched",
+   "reference": "Page 1 shows Eschalixir +2, Frayed sack of fecundity, Frayed sack of plenty with a scroll bar. Down x3 puts the cursor on the sack of opulence and the window scrolls to fecundity, plenty, opulence (three rows). One more Down shows plenty, opulence, Back with the cursor on Back. Up x1 returns to plenty, opulence, Back with the cursor on opulence, and Up x3 more returns to page 1 with the cursor on Eschalixir +2. Escape ends the event. The help pane above the list follows the cursor item. Header reads 5000 Domain Points throughout.",
+   "kuluu": "Same rows, same three-row window, same scroll-bar thumb positions and same cursor rows after every key. Same help pane item per cursor row. Header 5000 throughout. Escape ends the event.",
+   "frames": "build/survey-131d-w541/cap/q2-p1, q3-d3, q4-d4, q5-u1, q6-u4, q7-esc (_ref and _kuluu, git-ignored); pair sheets pair_*.png"
+  }
+ ],
+ "findings": [
+  "The earlier 'Kuluu menu stays closed after Heya' is a probe gap, not a client defect: pair_drive state menu_stack.open stays false for Kuluu event menus, while the frames show the query menu open. After the Heya line both clients needed one more Enter to advance to the query (the Heya line carries the continue marker); gating on menu_stack.open==true never holds on Kuluu. Gate on the Heya chat line, then Enter, then read frames. No defect Bead is filed.",
+  "Reference second interaction needs a fresh reference_target.py immediately before the Enter. Script B's first Enter alone produced the busy line again on the reference (the target was lost after the busy event); a further reference_target.py then Enter gave Heya. The run sheet's Script B should retarget the reference again before its first Enter.",
+  "Kuluu tier menu (10, 40, 80 points) also showed three rows with a scroll bar in the q1-tier frame. Scorecard row 'tier menu window shows 3 scrolling rows' (kuluu-next-yxn4.109, needs-fix, w533: Kuluu showed all 11 rows) was not rescored here; queue it for a re-trial that pages the tier menu."
+ ],
+ "scorecard": "Added row 'Domain Invasion: Zurim item list paging in the 10-point tier' (matched).",
+ "restored": "char_points.domain_points of charids 7 and 8 and chars position rows restored by UPDATE and verified by diff against build/survey-131d-w541/save-*.tsv (char_points, position columns and char_inventory all zero diff). Both clients exited (Kuluu PID 32121 confirmed gone; reference port closed). Slot, leases and reservation released."
+}

@@ -3054,6 +3054,15 @@
    "bead": "kuluu-next-zfrm",
    "evidence": "docs/geas-fete-residual-survey-131d-w536-20261209.json member Loss: monster removal frame; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w536/kuluu baseline profile, local lock server slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w536 2026-12-09",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "Domain Invasion: Zurim item list paging in the 10-point tier",
+   "status": "matched",
+   "bead": "kuluu-next-bjbk",
+   "evidence": "docs/zurim-paging-survey-131d-w541-20261209.json; frames build/survey-131d-w541/cap (git-ignored); local lock-server slot 0; reference 4cb22de1 baseline game 30261102_0 with --accept-agreement; Kuluu target/debug/kuluu baseline menus, target/debug/kuluu sha256 81fe0018c331d503, repo main 4f6ab2567 at launch",
+   "reason": "Down x3 then Down shows fecundity, plenty, opulence then plenty, opulence, Back in a three-row window with the same scroll bar and cursor rows in both clients; Up returns to page 1; same help pane per row; balance 5000 throughout; Escape ends the event.",
+   "identity": "november"
   }
  ]
 }
