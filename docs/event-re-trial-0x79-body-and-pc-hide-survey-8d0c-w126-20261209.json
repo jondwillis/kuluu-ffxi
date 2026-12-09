@@ -1,0 +1,28 @@
+{
+ "id": "event-re-trial-0x79-body-and-pc-hide-survey-8d0c-w126-20261209",
+ "bead": "kuluu-next-f6s0.67.49, kuluu-next-f6s0.67.50",
+ "author": "survey-8d0c-w126",
+ "date": "2026-12-09",
+ "fixture": "Local synthetic slot 1 (slot 0 held by another worker), accounts sv4ref1114 (reference, Surveyfour charid 15) and sv4nat1114 (Kuluu, Surveyfoun charid 16). Reference reference/xi-on-anything pin 4cb22de1 (run-reference.py --reference-root reference/xi-on-anything --accept-agreement, control port 54328, pid 12482). Kuluu release build of main 8bc267bb0 (includes merges 36d948c41 for .49 and b65fe701c for .50) in build/survey-8d0c-shared/target, baseline menu profile; one control run used the pre-fix release build 1a4c7736 (build/survey-8d0c-w120/target, pid 20758). Zone 53 Nashmau by GM !exec player:setPos(x,-6,z,27,53). Halshaob index 123 event 300 via !exec InteractionGlobal.lookup:addDefaultHandlers(53,{Halshaob={event=300}}), reverted with !reloaddefaultactions. Talk: Kuluu agent action talk target_id 16994427 target_index 123; reference scripts/reference_target.py --name Halshaob (--index 123 failed to target once with a nearer PC) then Enter.",
+ "trial_49": {
+  "script": "build/survey-8d0c-w126/run.jsonl (w122 run sheet, one pair_drive.py script, output run.out). Both clients at setPos(25.9,-6,-83.9,27). Words matched at every read as in w122.",
+  "frames": "shots r1, r3, r10 after E12 and p1, p3, p10 after E14 (build/survey-8d0c-w126/shots).",
+  "result": "At r3, r10 and p10 the reference body is turned toward the listener (narrow, near profile, facing right). The Kuluu body is still frontal, facing the event camera, and holds it unchanged from r3 to p10 (about 10 s). The head yaw points to the listener on both. The fix did not close the gap and it is not a turn-rate difference: Kuluu does not turn further at 10 s.",
+  "score": "different, needs-fix kuluu-next-f6s0.67.49 (kept open)"
+ },
+ "trial_50": {
+  "kuluu_only_event": "Kuluu char at L (25.9,-83.9) in event 300; reference char moved to spot O (23.4,-82.0), L, (26.6,-82.6) and (25.2,-85.2) in turn. Post-fix frames A_ev3 (O), B_ev3 (L), C1 and C2: no other-player figure and no 'Surveyfour' nameplate in the event camera (entity table holds the PC at each spot). Control with the pre-fix build 1a4c7736, same placement (26.6,-82.6): H3_ev3_old shows the other PC drawn left of the listener with its nameplate. Reference at the same camera with the other PC at (26.6,-82.6): I_ev9_ref shows no PC (the reference hides it). The w123 'small far figure' at spot O is a far NPC with a green nameplate (also in w123 D_k_ev); it is present in the Kuluu frames before and after the fix and absent in the reference frames, which matches event word bit 0x10 (NPC hide), not implemented.",
+  "ref_only_event": "Reference char at L in event 300, Kuluu char at M (28.5,-83.9) and at (26.6,-82.6), Kuluu client not in an event: F2_ev3_kuluu, F2_n6_kuluu and I_ev3_kuluu draw the reference PC with nameplate. Reference side in event: PCs hidden (I_ev9_ref). Other direction stays matched.",
+  "reappear_timing": "Reference returns the PC about 1 s after the event camera ends (w123 F_r_end frames, stored). Kuluu returns it at event end (design). This run: after the last Enter the first Kuluu frame at about +1.1 s is the black fade, and the PC and nameplate are drawn at about +3 s (D_end0.8_kuluu). Frame cadence of pair_drive capture (1 to 2 s) cannot resolve the difference. Row recorded as undecided with a question for the user."
+ },
+ "question_for_user": "Reference redraws other player characters about 1 s after an event ends (model reload latency of the reference). Kuluu redraws them on the frame the event ends. Keep the immediate return (intentional remaster-presentation), or add a delay of about 1 s to match?",
+ "score": {
+  "npc: Event actor body heading after the 0x79 sub 2 look: the reference turns Halshaob to face the listener within 10 s; Kuluu stays about 45 degrees short: zone 53 event 300, index 123": "different, needs-fix kuluu-next-f6s0.67.49",
+  "npc: Event other-player visibility: the reference hides other player characters while its own player is in an event: zone 53 event 300": "matched",
+  "npc: Event other-player visibility: the reference draws other player characters again about 1 s after the event camera ends; Kuluu draws them at event end: zone 53 event 300": "different, undecided",
+  "npc: Event other-player visibility: a client that is not in the event still draws the other player, whichever client is in it (both directions): zone 53 event 300": "matched (re-confirmed)",
+  "npc: Event non-participant NPC visibility: the reference hides NPCs while the event mode word has bit 0x10; Kuluu draws them: zone 53 event 300": "different, needs-fix kuluu-next-f6s0.67.54"
+ },
+ "scratch": "build/survey-8d0c-w126 (run.jsonl, run.out, run_c.jsonl, run_c.out, shots, pd.sh, ag.py, creds).",
+ "cleanup": "!reloaddefaultactions sent on the reference. Kuluu clients exited by /shutdown (pids 14601, 20758). Reference pid 12482 stopped with reference_stop.py (exited). No accounts_sessions rows. Positions restored by UPDATE chars: old charid 15 zone 230 prevzone 231 (159.4,-2,159.1,0), charid 16 zone 230 prevzone 231 (70,2,-0.5,0), char_flags.disconnecting set to 0 for both (charid 16 was 1 when found); slot 1 then released (local 1 lock release). Leases, ports, accounts and the host reservation released."
+}
