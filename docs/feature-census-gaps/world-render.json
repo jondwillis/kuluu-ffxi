@@ -4234,7 +4234,9 @@
     "fixture_group": "event-vm-opcodes",
     "provider": "lsb"
    },
-   "scorecard_rows": [],
+   "scorecard_rows": [
+    "world-render: Event wind pair (opcode 0x97): rest pair, override during the event, saved pair and restore at event end (zone 231 event 9, zone 230 rest)"
+   ],
    "feature_id": "world-render.zone-scene-wind-pair-source-0x97-save-slot"
   },
   {

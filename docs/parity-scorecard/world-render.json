@@ -19130,6 +19130,16 @@
    "needs": [
     "kuluu-next-w7r7.18"
    ]
+  },
+  {
+   "family": "world-render",
+   "bead": "kuluu-next-f6s0.67.28",
+   "identity": "november",
+   "scenario": "Event wind pair (opcode 0x97): rest pair, override during the event, saved pair and restore at event end (zone 231 event 9, zone 230 rest)",
+   "status": "matched",
+   "evidence": "commit d445eddbe; survey-131d-w486 2026-12-09, local slot 0, Kuluu main 53cbbd3c1, pin build/reference-november; key-drive event_state vs reference readback through scripts/pair_state.py; goldens event-vm-wind-ev9-z231-rest and event-vm-wind-ev9-z231-during clean with --require-match",
+   "reason": "Both read env.wind 4/10 at rest in zones 230 and 231, 0/1 with saved 4/10 during event 9 (+8 to +20 s), and 4/10 again at end+10 s.",
+   "reason_class": null
   }
  ]
 }
