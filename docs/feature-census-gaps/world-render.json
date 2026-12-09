@@ -4302,7 +4302,8 @@
     "fixture_group": "solo-combat-gm",
     "reachable_on_xi_trial": "yes: !addallspells",
     "provider": "reachable"
-   }
+   },
+   "needs": "kuluu-next-f6s0.27.93"
   },
   {
    "family": "world-render",
