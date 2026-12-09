@@ -253,10 +253,11 @@ const OP_MESSAGE_ACTOR_PAIR: u8 = 0xB0;
 const OP_EXECEND: u8 = 0x21;
 const OP_EVENT_HIDE_SELF: u8 = 0x22;
 const OP_LOCAL_MODE: u8 = 0x38;
-// 0x0038's operand high byte and the bit the handler forces into it
-// (research/XiEvents/OpCodes/0x0038.md).
-const LOCAL_MODE_BYTE_MASK: i32 = 0xFF;
-const LOCAL_MODE_FORCED_BIT: u16 = 0x20;
+// 0x0038 keeps its operand's low word and forces 0x2000 into it
+// (docs/event-other-pc-visibility-survey-8d0c-w123-20261209.json,
+// "reference_rule").
+const LOCAL_MODE_WORD_MASK: u32 = 0xFFFF;
+const LOCAL_MODE_FORCED_BIT: u16 = 0x2000;
 pub(crate) const OP_MESWAIT: u8 = 0x23;
 // 0x42 clears CliEventCancelSetData/CliEventCancelFlag and 0x2E sets them:
 // whether ESC may cancel this event. Cutscenes that lock you in disarm it in
@@ -2463,14 +2464,13 @@ impl EventVm {
                     });
                     self.advance(op);
                 }
-                // The handler writes the operand's high byte with 0x20 forced
-                // into CliEventModeLocal's lower word; retail's Ailevia tour
-                // stores 0x2003, which applies as 0x20
-                // (research/XiEvents/OpCodes/0x0038.md).
+                // The event's mode word is the operand's low word with 0x2000
+                // forced. The pinned reference reads the low word, not the
+                // high byte that research/XiEvents/OpCodes/0x0038.md gives.
                 OP_LOCAL_MODE => {
-                    let val = self.getworkofs(1, 0);
+                    let val = self.getworkofs(1, 0) as u32;
                     self.cues.push(EventCue::LocalMode {
-                        mode: ((val >> 8) & LOCAL_MODE_BYTE_MASK) as u16 | LOCAL_MODE_FORCED_BIT,
+                        mode: (val & LOCAL_MODE_WORD_MASK) as u16 | LOCAL_MODE_FORCED_BIT,
                     });
                     self.advance(op);
                 }
@@ -8603,17 +8603,17 @@ mod tests {
         );
     }
 
-    /// 0x38 writes the operand's high byte with 0x20 forced: retail's Ailevia
-    /// tour stores 0x2003, which applies as 0x20, as does the 0x0013 default
-    /// that covers most of the retail corpus
-    /// (research/XiEvents/OpCodes/0x0038.md).
+    /// 0x38 keeps the operand's low word with 0x2000 forced. Zone 53 event
+    /// 300 stores 0x0013, which applies as 0x2013; bits above the low word
+    /// drop.
     #[test]
-    fn local_mode_opcode_carries_the_high_byte_with_the_cinematic_bit() {
+    fn local_mode_opcode_keeps_the_low_word_with_the_event_bit() {
         for (stored, applied) in [
-            (0x2003u32, 0x20u16),
-            (0x0013, 0x20),
-            (0x0413, 0x24),
-            (0, 0x20),
+            (0x2003u32, 0x2003u16),
+            (0x0013, 0x2013),
+            (0x8413, 0xa413),
+            (0x0001_0002, 0x2002),
+            (0, 0x2000),
         ] {
             assert_eq!(
                 cues_of(OP_LOCAL_MODE, &[0x01, 0x80], vec![0, stored]),

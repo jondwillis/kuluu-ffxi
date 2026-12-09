@@ -12526,12 +12526,12 @@ mod tests {
         app.world_mut()
             .resource_mut::<crate::snapshot::EventLog>()
             .push(kuluu_snapshot::ViewerEvent::Cutscene {
-                cue: CutsceneCue::LocalMode { mode: 0x20 },
+                cue: CutsceneCue::LocalMode { mode: 0x2013 },
             });
         app.update();
         assert!(
             app.world().get::<CutsceneHidden>(player).is_none(),
-            "unresolved local-mode policy must not hide the actor"
+            "the event mode word never hides the local player"
         );
         assert_eq!(
             *app.world().get::<Visibility>(player).unwrap(),

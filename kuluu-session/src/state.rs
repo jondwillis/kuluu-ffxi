@@ -1515,7 +1515,9 @@ pub enum CutsceneCue {
         y_milli: i32,
         z_milli: i32,
     },
-    /// The decoded 0x38 mode word; visibility policy is unresolved.
+    /// The event's 0x38 mode word: the operand's low word with 0x2000 set.
+    /// Bit 0x02 hides other player characters, and 0x8000 returns moved actors
+    /// at the event's end. Kuluu gives the other bits no policy yet.
     LocalMode {
         mode: u16,
     },

@@ -404,6 +404,9 @@ pub struct RasterInputs<'w> {
     /// A running event decides its own actors' names
     /// ([`crate::cutscene::CutsceneNameplatePlugin`]).
     pub event_nameplates: Option<Res<'w, crate::cutscene::EventNameplates>>,
+    /// Withholds other player characters' names while the local player's event
+    /// mode withholds them ([`crate::event_other_pcs::EventOtherPcPlugin`]).
+    pub event_other_pcs: Option<Res<'w, crate::event_other_pcs::EventOtherPcHide>>,
 }
 
 /// Whether another actor's overhead name is withheld.
@@ -504,7 +507,9 @@ impl Plugin for NameplateBillboardPlugin {
 /// (same exemption as the model); InvisFlag is not exempt — the server sets
 /// it for self too (m_isGMHidden), and retail hides the local player's name
 /// with it. While [`crate::cutscene::EventNameplates`] reports a loaded event,
-/// [`other_name_withheld`] lets the event decide the names of its actors. A dead
+/// [`other_name_withheld`] lets the event decide the names of its actors, and
+/// [`crate::event_other_pcs::EventOtherPcHide`] withholds every other player
+/// character's name while the local player's event mode says so. A dead
 /// mob keeps its plate through the corpse hold and fade; the plate goes when its
 /// despawn sequence ([`crate::corpse_fade::ActorDespawnSequence`]) stops drawing
 /// it or the despawn removes the actor.
@@ -702,6 +707,10 @@ pub fn update_nameplate_billboards_system(
 
         if table.get(np.entity_id).is_some_and(|r| {
             r.invis_flag()
+                || raster
+                    .event_other_pcs
+                    .as_deref()
+                    .is_some_and(|hide| hide.withholds(&table, np.entity_id, r.entity.kind))
                 || (!is_self
                     && other_name_withheld(
                         r,
@@ -2530,6 +2539,56 @@ mod tests {
             .resource_mut::<crate::entity_table::EntityTable>()
             .clear_cutscene_shown();
         check(&mut app, Visibility::Visible, "a bystander NPC keeps its name");
+    }
+
+    /// The local player's event withholds another player's name, not the
+    /// local player's own or an NPC's, and the name returns when the hide ends.
+    #[test]
+    fn the_local_players_event_withholds_other_player_names() {
+        use crate::event_other_pcs::EventOtherPcHide;
+        let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -10.0), Some(100));
+        let mut record = keyed_entity(0, Some(100));
+        record.kind = EntityKind::Pc;
+        record.look = Some(kuluu_snapshot::EntityLook::Standard { modelid: 2321 });
+        app.world_mut()
+            .resource_mut::<crate::entity_table::EntityTable>()
+            .upsert(&record);
+        let check = |app: &mut App, expected: Visibility, why: &str| {
+            advance_one_frame(app);
+            advance_one_frame(app);
+            assert_eq!(app.world().get::<Visibility>(plate), Some(&expected), "{why}");
+        };
+        let set_self = |app: &mut App, id: u32| {
+            app.world_mut()
+                .resource_mut::<crate::entity_table::EntityTable>()
+                .set_self_id(Some(id));
+        };
+        set_self(&mut app, 2);
+        check(&mut app, Visibility::Visible, "no event");
+        app.insert_resource(EventOtherPcHide::with_mode(0x2013));
+        check(&mut app, Visibility::Hidden, "another player in the event");
+        record.kind = EntityKind::Npc;
+        app.world_mut()
+            .resource_mut::<crate::entity_table::EntityTable>()
+            .upsert(&record);
+        check(&mut app, Visibility::Visible, "an NPC keeps its name");
+        record.kind = EntityKind::Pc;
+        app.world_mut()
+            .resource_mut::<crate::entity_table::EntityTable>()
+            .upsert(&record);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(1);
+        set_self(&mut app, 1);
+        check(&mut app, Visibility::Visible, "the local player keeps its name");
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(2);
+        set_self(&mut app, 2);
+        app.insert_resource(EventOtherPcHide::default());
+        check(&mut app, Visibility::Visible, "the hide ended");
     }
 
     #[test]
