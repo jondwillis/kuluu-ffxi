@@ -420,6 +420,32 @@ mod tests {
         }
     }
 
+    /// High-block NPCs that the reference names in paired trials on game
+    /// 30261102_0, where Kuluu showed the wire name or `???` (kuluu-next-n2df.15).
+    /// The list holds the full name, past the 16-byte wire field.
+    #[test]
+    fn retail_high_zone_lists_give_the_names_the_reference_draws() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        for (zone, npc_id, name) in [
+            (289, 17_961_728, "???"),
+            (289, 17_961_712, "Register of Deeds"),
+            (289, 17_961_711, "Dremi"),
+            (280, 17_924_125, "Green Thumb Moogle"),
+            (256, 17_826_044, "Ruth"),
+            (256, 17_826_074, "Dangueubert"),
+        ] {
+            assert_eq!(
+                npc_list_file_id(zone),
+                NPC_LIST_HIGH_FILE_ID_BASE + u32::from(zone)
+            );
+            let table = NpcNameTable::open(&root, zone)
+                .unwrap_or_else(|err| panic!("zone {zone} list: {err}"));
+            assert_eq!(table.lookup_by_id(npc_id), Some(name), "npc {npc_id}");
+        }
+    }
+
     #[test]
     fn retail_lists_embed_their_own_zone_ids_on_both_sides_of_the_threshold() {
         let Some(root) = crate::archive::open_test_install() else {
