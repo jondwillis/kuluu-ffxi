@@ -265,7 +265,8 @@
    },
    "scorecard_rows": [
     "party: Party > Alarm Type: Enter opens a list OFF, 1 to 7 with the default OFF selected"
-   ]
+   ],
+   "branch_review": "2026-12-09 survey-131d-n526: the alliance invitation and Kuluu non-Off sound wait on the owner Bead kuluu-next-8s0 (Alarm Type list); a residual would repeat the parent blocker."
   },
   {
    "family": "party",

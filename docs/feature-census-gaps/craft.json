@@ -769,7 +769,7 @@
    "confidence": "exists",
    "state": "scored 2026-12-04 (survey-5ef9-w73): matched, Kuluu killed at status 62 + 1.2 s arrives idle after relogin and casts | Earlier: open",
    "reason": "Kill the Kuluu client in status 62, wait out the relogin block (12-15 min), relog and recast; reference done.",
-   "residual_of": "craft: Fishing cleanup at zone change and /logout in the wait phase",
+   "residual_of": "craft: Fishing cleanup: disconnect in each phase",
    "triage": {
     "fixture_group": "fishing",
     "provider": "xi-trial"

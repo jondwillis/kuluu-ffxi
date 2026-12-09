@@ -234,6 +234,22 @@
    "scorecard_rows": [
     "macros: Macro set corruption: a 0 to 24 byte set file reached by /macro set prints 'Macro Book 1 Set 2 contains invalid data and has been reset.' to the chat log, clears the set and rewrites the file"
    ]
+  },
+  {
+   "family": "macros",
+   "scenario": "Macro lines: auto-translate phrase picker by gamepad or copy from a chat draft",
+   "basis": "docs/feature-census-macros.json unverified (auto-translate, line byte limits)",
+   "reachability": "client-local; picker route unresolved",
+   "owner_bead": "kuluu-next-dg2r",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture Macro editor reachable on both clients; reference gamepad input needed.",
+   "residual_of": "macros: Auto-translate phrases and non-ASCII text inside macro lines",
+   "triage": {
+    "fixture_group": "config-client-local",
+    "reachable_on_xi_trial": "yes: client-local macro storage; sending needs the server",
+    "provider": "client-local"
+   }
   }
  ]
 }

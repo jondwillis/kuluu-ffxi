@@ -141,7 +141,8 @@
     "world-render: Meriphataud Mountains [S] Indescript Markings hour-gated actor (visible 07:00 to 17:00) draws nothing in either client",
     "world-render: Lower Jeuno streetlamp lights when Vhana Ehgaklywha reaches it after the 01:00 Vana hour trigger",
     "world-render: Lower Jeuno streetlamp turns off at the 05:00 Vana hour trigger"
-   ]
+   ],
+   "branch_review": "2026-12-09 survey-131d-n526: the Selbina dock glare difference is a paired row (needs-fix kuluu-next-ycuz); no branch is unpaired."
   },
   {
    "family": "world-render",
@@ -317,7 +318,8 @@
     "world-render: North San d'Oria lamp glass fades out between 06:40 and 07:00 Vana (30 fps paired)",
     "world-render: North San d'Oria lamp glass switches on near 18:00 Vana (30 fps paired)",
     "world-render: North San d'Oria lamp at 05:20-06:00 Vana: glass panes and wall glow"
-   ]
+   ],
+   "branch_review": "2026-12-09 survey-131d-n526: the North San d'Oria lamp framing retries (legs w327, w334) are owned by 45l.1 and each failed on framing, not a blocker; the branch stays named in the state under 45l.1."
   },
   {
    "family": "world-render",
@@ -2431,7 +2433,8 @@
    },
    "scorecard_rows": [
     "world-render: Cloud layer drift speed at a matched sky view (West Ronfaure, 4 s decorrelation)"
-   ]
+   ],
+   "branch_review": "2026-12-09 survey-131d-n526: per-layer UV rate and direction and cld1/cld2 identity stay named in the state under owner dwfc.8.6; the sibling gap 'Distant fog under overcast cld2' covers cld2 identity."
   },
   {
    "family": "world-render",
@@ -2453,7 +2456,8 @@
     "world-render: Fog end difference between clouds and sunshine on the far cliff (La Theine, 11:00, pitch 0, matched camera, re-trial): reference 1.03, Kuluu 1.00",
     "world-render: La Theine whole frame brightness at 11:00 with sunshine and with clouds at matched camera: Kuluu 0.93 and 0.88 of the reference"
    ],
-   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json"
+   "evidence": "docs/lock-bundle-8nbt-paired-observations-w90-20261203.json",
+   "branch_review": "2026-12-09 survey-131d-n526: the far-cliff delta is matched and the overcast sky difference is a paired row (kuluu-next-y6mp); 'residual' text is a stale Earlier segment."
   },
   {
    "family": "world-render",
@@ -2874,7 +2878,8 @@
    ],
    "needs": "kuluu-next-dwfc.5.6.2",
    "bundle": "kuluu-next-sgqb",
-   "blocker_note": "no reference trigger starts kan1 (wave 0x2C unreached); 0x23 Heavens Tower block not reached"
+   "blocker_note": "no reference trigger starts kan1 (wave 0x2C unreached); 0x23 Heavens Tower block not reached",
+   "branch_review": "2026-12-09 survey-131d-n526: the 0x2C wave comparison and the kan1 trigger search stay under owner dwfc.5.6; no blocker Bead exists and the trigger is unknown."
   },
   {
    "family": "world-render",
@@ -3031,7 +3036,8 @@
     "world-render: Title screen loop: one random 0xAF member per group, played in group order mov, ex1, ex2, ex3 each cycle",
     "world-render: Title screen loop: clip start-to-start durations per routine"
    ],
-   "resource_done": "title idle driver scripts/title_idle_capture.py built and verified 2026-12-02 (survey-res4); paired recordings and clip identification still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py"
+   "resource_done": "title idle driver scripts/title_idle_capture.py built and verified 2026-12-02 (survey-res4); paired recordings and clip identification still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py",
+   "branch_review": "2026-12-09 survey-131d-n526: reading the reference title scheduler routine name needs a control-port or hook source that no Bead records; the branch stays named in the state under owner dwfc.5.9."
   },
   {
    "family": "world-render",
@@ -3042,7 +3048,7 @@
    "owner_bead": "kuluu-next-dwfc.5.9",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored: 2026-12-03 survey-5ef9-w2 paired (docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json); onset medians 1.65 s vs 1.57 s with 0.5 s spread; predicted one-tick (17 ms) offset is inside 0.9:1, no residual. Sphere difference stays on kuluu-next-fk50.31.",
+   "state": "scored: 2026-12-03 survey-5ef9-w2 paired (docs/effects-particle-paired-observations-survey-5ef9-w2-20261203.json); onset medians 1.65 s vs 1.57 s with 0.5 s spread; predicted one-tick (17 ms) offset is inside 0.9:1, nothing is left unpaired. Sphere difference stays on kuluu-next-fk50.31.",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "xi-trial"
@@ -3050,7 +3056,8 @@
    "scorecard_rows": [
     "world-render: Marine Bliss use: first effect after the finish packet"
    ],
-   "resource_done": "packet tap scripts/reference_packet_tap.py built and verified 2026-12-02 (survey-res4); paired trial still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py"
+   "resource_done": "packet tap scripts/reference_packet_tap.py built and verified 2026-12-02 (survey-res4); paired trial still open; frame-stamped Kuluu capture route verified 2026-12-03 (survey-cap1, kuluu-next-qjb7): scripts/capture_windows.py gave 33 fps non-blank frames from an unfocused saved-profile client, with fallback scripts/capture_keydrive.py",
+   "branch_review": "2026-12-09 survey-131d-n526: misread: the state says no residual remains; the 17 ms offset is inside tolerance."
   },
   {
    "family": "world-render",
@@ -3110,7 +3117,8 @@
    ],
    "needs": "kuluu-next-fk50.95",
    "bundle": "kuluu-next-8nbt",
-   "blocker_note": "Kuluu fogs every mesh with one range; the per-weather Kuluu fog distance needs kuluu-next-fk50.95 | survey-131d-w256: fk50.95 per-area fog code landed (df7d75d3, 5a6d2b84), not live-checked. Kuluu has no fog log, so its half is a haze pixel comparison. The id-to-record caller trace is 7m8.22. | survey-131d-w325: reference per-zone tables read for 5 zones; Kuluu half paired by luminance for ids 2, 3, 6 in La Theine (docs/lock-bundle-8nbt-paired-observations-survey-131d-w325-20261207.json)."
+   "blocker_note": "Kuluu fogs every mesh with one range; the per-weather Kuluu fog distance needs kuluu-next-fk50.95 | survey-131d-w256: fk50.95 per-area fog code landed (df7d75d3, 5a6d2b84), not live-checked. Kuluu has no fog log, so its half is a haze pixel comparison. The id-to-record caller trace is 7m8.22. | survey-131d-w325: reference per-zone tables read for 5 zones; Kuluu half paired by luminance for ids 2, 3, 6 in La Theine (docs/lock-bundle-8nbt-paired-observations-survey-131d-w325-20261207.json).",
+   "branch_review": "2026-12-09 survey-131d-n526: the Kuluu fog distance and id-to-record caller stay under owner 7m8.22; Kuluu exposes no weather tag or fog log, a Kuluu readback gap that no Bead records yet."
   },
   {
    "family": "world-render",
@@ -3148,7 +3156,8 @@
    },
    "scorecard_rows": [
     "world-render: Scheduler timing: walk-cycle cadence at 30 FPS, Kuluu saved-profile cap against reference baseline"
-   ]
+   ],
+   "branch_review": "2026-12-09 survey-131d-n526: the swing branch is the existing gap 'Scheduler timing: auto-attack swing (at00) duration matches at 30 FPS in both clients' (dwfc.4.15)."
   },
   {
    "family": "world-render",
@@ -3167,7 +3176,8 @@
    },
    "scorecard_rows": [
     "world-render: Scheduler timing: world speed with reference FFXI_FPS_LIMIT=24 against Kuluu (non-baseline reference arm)"
-   ]
+   ],
+   "branch_review": "2026-12-09 survey-131d-n526: the swing branch is the existing gap 'Scheduler timing: auto-attack swing (at00) duration matches at 30 FPS in both clients' (dwfc.4.15)."
   },
   {
    "family": "world-render",
@@ -3186,7 +3196,8 @@
    },
    "scorecard_rows": [
     "world-render: Scheduler timing: walk-cycle cadence at 120 FPS, Kuluu cap against reference --fps-limit 120 (non-baseline)"
-   ]
+   ],
+   "branch_review": "2026-12-09 survey-131d-n526: the swing branch is the existing gap 'Scheduler timing: auto-attack swing (at00) duration matches at 30 FPS in both clients' (dwfc.4.15)."
   },
   {
    "family": "world-render",
@@ -3242,7 +3253,8 @@
    "scorecard_rows": [
     "world-render: Spell effect particles: Blink swirl ribbons and rings (UV scroll op 0x27)",
     "world-render: Spell effect particles: Stoneskin rock slabs and swirl (UV scroll op 0x28)"
-   ]
+   ],
+   "branch_review": "2026-12-09 survey-131d-n526: misread: the scorecard rows that stay different are paired differences (dwfc.4.6); no branch is unpaired."
   },
   {
    "family": "world-render",
@@ -3302,7 +3314,8 @@
    "disposition": "scored",
    "scorecard_rows": [
     "world-render: Promyvion - Holla door _0g1, GM !exec openDoor(20) (animation 8 then 9), camera facing the door: mar1 and mawa routine instances from the open routine and their 0x2D stop on clos"
-   ]
+   ],
+   "branch_review": "2026-12-09 survey-131d-n526: this gap is itself a residual of 'Effect dampen (0x1E) tail on a live generator'; the 0x1E-versus-0x2D A/B stays with that parent."
   },
   {
    "family": "world-render",
@@ -3340,7 +3353,8 @@
    "scorecard_rows": [
     "world-render: Item use (Konron Hassen) by a moving caster: effect pose and pillar",
     "world-render: Spell cast (Curaga, 0x16 proxy) on a moving party member: effect follows the target"
-   ]
+   ],
+   "residual_of": "world-render: Effect attached through a 0x15 or 0x22 position proxy while the caster moves: stays or follows"
   },
   {
    "family": "world-render",
@@ -3415,7 +3429,8 @@
    "triage": {
     "fixture_group": "solo-event-scene",
     "provider": "xi-trial"
-   }
+   },
+   "branch_review": "2026-12-09 survey-131d-n526: Bastok 10012, Kazham 10013 and further zones are unpaired by choice: the equal-value finding of survey-19ec-air1 covers them, and they stay named in the state."
   },
   {
    "family": "world-render",
@@ -3453,7 +3468,8 @@
    "scorecard_rows": [
     "world-render: Southern San d'Oria [S] !cs 175 80 72: scene camera shots and dialog timing"
    ],
-   "evidence": "docs/solo-event-scene-supplement-paired-observations-20261202.json"
+   "evidence": "docs/solo-event-scene-supplement-paired-observations-20261202.json",
+   "branch_review": "2026-12-09 survey-131d-n526: the mode-6 shots are the existing gap 'Camera route attach mode 6 shots (e094, e098, e161) after the third Mayakov line' and its framing child; linking would pass depth 2."
   },
   {
    "family": "world-render",
@@ -3494,7 +3510,8 @@
     "world-render: Southern San d'Oria [S] !cs 175 80 72: scene camera shots and dialog timing",
     "world-render: Southern San d'Oria [S] !cs 175 80 72: scene end state (player pose and view restored)"
    ],
-   "evidence": "docs/event-175-scene-framing-paired-observations-survey-131d-w261-20261206.json"
+   "evidence": "docs/event-175-scene-framing-paired-observations-survey-131d-w261-20261206.json",
+   "branch_review": "2026-12-09 survey-131d-n526: cue-level framing is blocked because reference cue names are not observable and Kuluu never cues e098/e161 (p157); the chain is at depth 2 so the branch stays named here under dwfc.5.1.4."
   },
   {
    "family": "world-render",
@@ -3574,7 +3591,8 @@
     "world-render: Breakga (spell 365) cast by a monster: stage timing and sphere phase at 25-30 fps (synthetic provider, not LSB-produced behaviour)"
    ],
    "blocker_note": "Kuluu never starts ge33, ge34 and vib0 (w208); dwfc.4.7 colour fix does not cover it, so defect dwfc.4.19 was filed; re-pair after it lands.",
-   "needs": "kuluu-next-dwfc.4.19"
+   "needs": "kuluu-next-dwfc.4.19",
+   "branch_review": "2026-12-09 survey-131d-n526: the remaining items (zone NUL-id generator, violet sphere, ring warp draw, option 0x92 rumble skip) stay under owner dwfc.4.7; the census-by-id rows await the re-trial pass."
   },
   {
    "family": "world-render",
@@ -3646,7 +3664,7 @@
    "owner_bead": "kuluu-next-fk50.46.1",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored survey-a0a0-w29 2026-12-04 (local slot 2, docs/lock-bundle-ak76-paired-observations-20261204-w29.json, camera at (591,60) two yalms from the marker): reference swaps amber for blue (2424) and green (2422); Kuluu shows the new colour with the amber generator still running at 3 s and 8 s; anim1 and despawn match (different needs-fix, kuluu-next-fk50.46.3). Earlier: open: w54 hold survey-5ef9-w60 2026-12-03: both clients register the ??? actor; neither showed a sparkle at 3 s or 8 s for 2423, the 2424 and 2422 in-place changes, 2423-anim1 or despawn (furnace filled the Kuluu view). Unpaired; re-hold with the camera facing (590,62) at close range (kuluu-next-ak76). Evidence docs/lock-bundle-ak76-paired-observations-20261203-w54.json | Earlier: open: split survey-f8a8-w103 2026-12-03; not run in the w103 hold",
+   "state": "scored survey-a0a0-w29 2026-12-04 (local slot 2, docs/lock-bundle-ak76-paired-observations-20261204-w29.json, camera at (591,60) two yalms from the marker): reference swaps amber for blue (2424) and green (2422); Kuluu shows the new colour with the amber generator still running at 3 s and 8 s; anim1 and despawn match (different needs-fix, kuluu-next-fk50.46.3). | Earlier: open: w54 hold survey-5ef9-w60 2026-12-03: both clients register the ??? actor; neither showed a sparkle at 3 s or 8 s for 2423, the 2424 and 2422 in-place changes, 2423-anim1 or despawn (furnace filled the Kuluu view). Unpaired; re-hold with the camera facing (590,62) at close range (kuluu-next-ak76). Evidence docs/lock-bundle-ak76-paired-observations-20261203-w54.json | Earlier: open: split survey-f8a8-w103 2026-12-03; not run in the w103 hold",
    "reason": "Inject marker-gate-0x00e models 2424 and 2422 and an in-place 2423 to 2424 change; record sparkle colour and targeting on both clients.",
    "residual_of": "world-render: Temenos Limbus: display the updated color for ??? markers",
    "scorecard_rows": [
@@ -3976,7 +3994,8 @@
    "state": "scored 2026-12-05 (survey-67d9-p43, kuluu-next-fk50.101.4): state readback pair at equal sun direction in zone 291 -250 -85 430. Sun direction matched (1.2e-5, tilt applied in both; the w42 6 deg right and 3 deg higher is a camera difference, not a direction). Sun screen position different needs-fix kuluu-next-fk50.90 (aspect 1.0546) with kuluu-next-ray3 (reference zoom focal 410 against 350). Flare presence and disc pixels still unpaired (white-out). Residual: re-read screen position after fk50.90 and ray3 land. 2026-12-08 survey-131d-w391: needs moved from kuluu-next-fk50.101.4 (closed harness) to kuluu-next-fk50.90, the open FOV Bead the screen-position re-read waits on (kuluu-next-ray3 also applies). | Earlier: partial: scored 2026-12-05 (survey-131d-w42) sun beside the body: tilt position different needs-fix kuluu-next-fk50.101.2 (Kuluu sun about 6 deg right and 3 deg higher); flare presence unpaired (reference glow saturated). | Earlier: open: open-sky pose -250 -85 430 framed 2026-12-05 (survey-67d9-p35), HUD 16:46 weather 0 and 16:47 weather 1, camera pitch matched within 0.006 (slope-clamped to 0.13). Reference sky white-clips around the sun, Kuluu does not (row different needs-fix fk50.94). Disc position and 36 degree tilt unpaired: no disc separable in either frame, and Kuluu draws the character larger so the horizon sits 40 px higher. Next: a weather id or hour that dims the sky (try 2 clouds at 15:00 to 16:00), or the reference sun projection readback.",
    "evidence": "docs/sun-flare-residual-paired-observations-survey-67d9-p35-20261205.json | docs/sun-flare-residual-paired-observations-survey-131d-w31-20261205.json; docs/sun-residual-paired-observations-survey-131d-w42-20261205.json | docs/sun-screen-readback-paired-observations-survey-67d9-p43-20261205.json",
    "needs": "kuluu-next-fk50.90",
-   "blocker_note": "Sun screen position waits on kuluu-next-fk50.90 (aspect) and kuluu-next-ray3 (saved zoom focal); flare and disc pixels stay unpaired behind the reference white-out"
+   "blocker_note": "Sun screen position waits on kuluu-next-fk50.90 (aspect) and kuluu-next-ray3 (saved zoom focal); flare and disc pixels stay unpaired behind the reference white-out",
+   "branch_review": "2026-12-09 survey-131d-n526: flare presence and disc pixels wait on kuluu-next-fk50.90, which is this gap's own needs; a residual would repeat that blocker."
   },
   {
    "family": "world-render",
@@ -4166,7 +4185,8 @@
     "fixture_group": "outdoor-daytime-sky",
     "provider": "lock-server",
     "staging": "Local lock server, server:lock lease; outdoor pose of the w31 record; match camera pitch and yaw by readback; (a) step the camera so a ridge covers about 25, 50 and 100 percent of the disc; (b) pitch down until the disc is just above the frame top; (c) !setweather rain with the sun up; one reference then one Kuluu frame each; 6-minute clear window per Vana day."
-   }
+   },
+   "branch_review": "2026-12-09 survey-131d-n526: fractions 0.3, 0.5 and 1.0 are paired; the remaining top glow and rim glow differences carry needs-fix fk50.94 rows."
   },
   {
    "family": "world-render",
@@ -4224,7 +4244,8 @@
     "fixture_group": "packet-handlers",
     "provider": "synthetic-provider",
     "staging": "Local lock server slot; harness build/survey-131d-w397/run.py (render, motion_trace and particle census in both clients); add a sound log on both clients for the sound branch."
-   }
+   },
+   "branch_review": "2026-12-09 survey-131d-n526: Tarutaru and door NPC families, DAT-only keys and untried fileNum values are split to residual gap 'Scheduler routines 0x038/0x03A: Tarutaru and door NPC families' (kuluu-next-ypv7, residual of the root because this chain is at depth 2)."
   },
   {
    "family": "world-render",
@@ -4264,7 +4285,56 @@
    "scorecard_rows": [
     "world-render: Event weather change (opcode 0xAE sub 0) applies during the event and restores on 0x78: Shrouded Maw event 2"
    ],
-   "feature_id": "world-render.event-weather-change-0xae-sub-0-handler-and-kuluu-weather-readback"
+   "feature_id": "world-render.event-weather-change-0xae-sub-0-handler-and-kuluu-weather-readback",
+   "branch_review": "2026-12-09 survey-131d-n526: a server weather packet during the event is the existing gap 'Interaction pair: server-pushed weather change while a playable event runs' (f6s0.72.17)."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Spell casting animation: other ninjutsu, self-targeted blue spells, other enfeebling spells and saved-profile timing",
+   "basis": "knowledge of the retail client",
+   "reachability": "LSB upstream (checked 2026-11-29): !addallspells plus a low mob. Blue magic needs set_blue_spells staging (kuluu-next-xfr0). Align capture start to the cast-start packet.",
+   "owner_bead": "kuluu-next-ekhs",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture Spell casting fixture of survey-5ef9 casting samples.",
+   "residual_of": "world-render: Spell casting animation and aura for remaining magic schools",
+   "triage": {
+    "fixture_group": "solo-combat-gm",
+    "reachable_on_xi_trial": "yes: !addallspells",
+    "provider": "reachable"
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Walked scheduler routines with a negative delay (e1cl, pkid, llll, s004)",
+   "basis": "FM-C4 formats audit docs/reference-citation-formats-scheduler-contracts.json: reference reads delay and duration as signed 16-bit; Kuluu reads unsigned, so 11 shipped negative stages stall",
+   "reachability": "client-local",
+   "owner_bead": "kuluu-next-5j7f",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture NPCs with the e1cl, pkid, llll and s004 routines placed in view.",
+   "residual_of": "world-render: Scheduler routine with a negative stage delay or duration (for example ROM4/0/1.DAT into)",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "xi-trial",
+    "route_w26": "docs/world-render-gap-routes-20261202.md section 'Negative stage delay' (survey-f8a8-w26)",
+    "route_w35": "survey-f8a8-w35 2026-12-02, static. Negative stage values (signed 16-bit delay or duration >= 0x8000) in 9 shipped routines: zone 47 Open sea route to Mhaura /s_gg/door/_1b0/into (file 147 ROM4/0/1.DAT sha a7ea8f68829e34550e63bd1848e235daa81e59b31bc3e67ecda4bfab734a4a12; ModelRotation delay -5400, Kuluu reads 60136 frames so the stage never fires); 9 Pso'Xja pne4/pkid (file 109 ROM3/0/8.DAT, dur -224 and 0x3F delay -234); 54 Arrapago Reef 1pba/llll (file 154 ROM4/0/7.DAT, 0x3F dur -820, 0x03 delay -1020); 79 Caedarva Mire 2pbb/s004 (file 179 ROM4/0/32.DAT, delay -1819); 133, 189, 275 Outer Ra'Kaznar door/m_up/d1s1 (same file ROM9/0/22.DAT sha de2548fdcf1148bb17449dbe0a865194df2210b85ceb7ae43670785919356caf, 0x03 d1kl delay -195); 267 Kamihr Drifts iced/e1cl (file 83902 ROM9/0/14.DAT, km25 delay -440). Only `into` has a traced trigger: Kuluu plays it when a door entity arrives with animation byte OpenDoor (kuluu-render/src/zone_doors.rs ROUTINE_OPEN_ON_ARRIVAL, an inference, not a citation); no other negative routine key is named in the zone event DATs. Route: `!zone 47`, stand at the Cargo Ship Door _1b0 (npc 16969768, at 0.345 -8.694 -0.5, door_id 811741535, starts close_door). The door must be open when it first comes into view, so zone in during the docked phase or relog while it is open; watch the fourth rotation leaf of _1b0 in both clients: expected reference open at once, Kuluu stuck closed. Record the routine key the reference starts. Needs the ship door phase, which follows the server clock, so it is on lock bundle 8nbt (the phase rule is unverified; ship.cpp is not vendored). Statically a unit test of the signed parse closes the format half without any trial."
+   }
+  },
+  {
+   "family": "world-render",
+   "scenario": "Scheduler routines 0x038/0x03A: Tarutaru and door NPC families, DAT-only keys and untried fileNum values",
+   "basis": "The reference makes one actor play a named four-character scheduler routine aimed at a second actor (0x038, for example the fishing hits/hitl routines during a fight) and plays a cast or use animation by action type (0x03A). Event-driven scheduler links are scored separately. Packets: s2c 0x038, s2c 0x03A.",
+   "reachability": "0x038 during a fishing fight on LSB; 0x03A needs a trigger trace or a synthetic-provider recipe.",
+   "owner_bead": "kuluu-next-ypv7",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture Synthetic provider 0x038/0x03A harness of f6s0.66.",
+   "residual_of": "world-render: Server-triggered scheduler routines (s2c 0x038 actor routine on a target, 0x03A cast or use animation by action type) play on the named actor and target",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "lsb"
+   }
   }
  ]
 }

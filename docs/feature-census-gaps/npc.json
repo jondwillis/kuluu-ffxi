@@ -1345,7 +1345,8 @@
     "npc: Bastok Mines event 1 loop actor 29 shuttles between the same two points",
     "npc: Bastok Mines event 1 NPC walk height follows the ground (Mydon, Drangord, Gerbaum)",
     "npc: Bastok Mines event 1 NPC walks Detzo and Wyvern Tail"
-   ]
+   ],
+   "branch_review": "2026-12-09 survey-131d-n526: 0x5A MOVE2 and the second request before arrival are owned by defect Bead kuluu-next-f6s0.18.11.8.5 (open); this event cannot reach them, so a residual would repeat that blocker."
   },
   {
    "family": "npc",
@@ -1501,6 +1502,20 @@
     "provider": "lsb"
    },
    "scorecard_rows": []
+  },
+  {
+   "family": "npc",
+   "scenario": "Event other-player visibility: NPCs and pets while the local player is in an event",
+   "basis": "Observed in the pinned reference by survey-8d0c-w122 (docs/event-head-look-0x79-2-survey-8d0c-w122-20261209.json): zone 53 event 300 hides the second PC; Kuluu draws it.",
+   "reachability": "Reachable on a local slot: zone 53 Halshaob event 300 via addDefaultHandlers (w122 fixture), two leased characters in view.",
+   "owner_bead": "kuluu-next-jwz8",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-09 survey-131d-n526: residual of the parent gap; unpaired branch split off. Fixture event-actor-zone53 fixture with a pet and NPC placed in the camera.",
+   "residual_of": "npc: Event other-player visibility: other player characters are hidden while the local player is in an event and shown again after it",
+   "triage": {
+    "fixture_group": "event-actor-zone53"
+   }
   }
  ]
 }

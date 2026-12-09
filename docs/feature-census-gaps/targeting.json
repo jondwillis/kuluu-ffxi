@@ -216,7 +216,8 @@
    },
    "scorecard_rows": [
     "targeting: Targeting: F9-F12 in a three-party alliance (own party, two allied parties)"
-   ]
+   ],
+   "branch_review": "2026-12-09 survey-131d-n526: misread: 'stays open' refers to the owner Bead, not an unpaired branch; the paired row is different needs-fix under kuluu-next-m3lx."
   },
   {
    "confidence": "exists",
