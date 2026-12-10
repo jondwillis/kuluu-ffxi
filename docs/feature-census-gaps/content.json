@@ -2307,10 +2307,10 @@
    "scenario": "A.M.A.N. Trove: chest open animation, tier-line sizes, hints, final chest look, mimic, Ka-thwack, pool order and gil line",
    "basis": "Pinned Horlais text and official November 2025 update: https://forum.square-enix.com/ffxi/threads/63504-November-10-2025-%28JST%29-Version-Update",
    "reachability": "LSB upstream aman_trove.lua: chest open sends tier lines 7989-7992 to the arena, can switch a chest to gold or rainbow (UPDATE_ALL_MOB), mimic reveal and Ka-thwack, coffer awards best tier first via the treasure pool plus gil bonus 7993; the remaining-outcome hints 7994-7999 are not sent.",
-   "owner_bead": "kuluu-next-x9li",
+   "owner_bead": "kuluu-next-f6s0.27.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-09 survey-8d0c-w137 (kuluu-next-36yc) and survey-131d-w557: open animation, tier lines 1-4, hint line, gold and rainbow final look, mimic reveal and engagement and the gil line paired matched; coffer pool-line order and mimic attack lines chat log paired different (undecided, kuluu-next-p3kb, kuluu-next-htdd). Unpaired and kept here: mimic model close-up, Ka-thwack action text, Venus mimic look, unopened chests vanishing and Terminal Coffer hide on reveal (kuluu-next-x9li). Evidence docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json, docs/trove-chest-gap-survey-131d-w557-20261209.json. | partial 2026-12-09 survey-131d-w558 (docs/trove-chest-residual-survey-131d-w558-20261209.json): final rainbow chest look matched; opened-chest vanish different needs-fix (kuluu-next-f6s0.27.22.9); coffer pool-line order needs-fix (kuluu-next-f6s0.27.22.6). Hint lines 7994-8001: render already matched (gil bonus and hint lines row); no server path sends them on this server (upstream aman_trove.lua has only a TODO, overlay sends them via synHint probe), retail trigger unknown, needs a retail capture. Still unpaired: Ka-thwack HP steps (overlay has no hook, kuluu-next-f6s0.27.22.8; forced use printed no line in either client) and Venus mimic look (Venus coffers do not open, kuluu-next-f6s0.27.22.7).",
+   "state": "partial 2026-12-09 survey-8d0c-w137 (kuluu-next-36yc) and survey-131d-w557: open animation, tier lines 1-4, hint line, gold and rainbow final look, mimic reveal and engagement and the gil line paired matched; coffer pool-line order and mimic attack lines chat log paired different (undecided, kuluu-next-p3kb, kuluu-next-htdd). Unpaired and kept here: mimic model close-up, Ka-thwack action text, Venus mimic look, unopened chests vanishing and Terminal Coffer hide on reveal (kuluu-next-x9li). Evidence docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json, docs/trove-chest-gap-survey-131d-w557-20261209.json. | partial 2026-12-09 survey-131d-w558 (docs/trove-chest-residual-survey-131d-w558-20261209.json): final rainbow chest look matched; opened-chest vanish different needs-fix (kuluu-next-f6s0.27.22.9); coffer pool-line order needs-fix (kuluu-next-f6s0.27.22.6). Hint lines 7994-8001: render already matched (gil bonus and hint lines row); no server path sends them on this server (upstream aman_trove.lua has only a TODO, overlay sends them via synHint probe), retail trigger unknown, needs a retail capture. Still unpaired: Ka-thwack HP steps (overlay has no hook, kuluu-next-f6s0.27.22.8; forced use printed no line in either client) and Venus mimic look (Venus coffers do not open, kuluu-next-f6s0.27.22.7). | partial 2026-12-10 survey-8d0c-w139 (kuluu-next-x9li, docs/trove-chest-residual-survey-8d0c-w139-20261210.json): mimic look close-up different needs-fix (kuluu-next-a4p0); unopened chests vanish at the reveal different needs-fix (kuluu-next-8g2j); Terminal Coffer hidden after the reveal matched; coffer drawn before the reveal different needs-fix (kuluu-next-uenc). Ka-thwack reconfirmed unreachable: no ability packet reached either client, the overlay needs the HP-step hook (kuluu-next-f6s0.27.22.8). Still unpaired: Ka-thwack and Venus mimic look (Venus coffers do not open, kuluu-next-f6s0.27.22.7).",
    "residual_of": "content: A.M.A.N. Trove: chest feedback, appearance, rewards and failure",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -2326,10 +2326,15 @@
     "content: A.M.A.N. Trove: mimic attack lines in the chat log (hits and misses) (synthetic provider, not LSB-produced behaviour)",
     "content: A.M.A.N. Trove: chest tier lines 1 to 4 in order (noise, thud, loud thud, impossible-to-gauge thud) set by synTier (synthetic provider, not LSB-produced behaviour)",
     "content: A.M.A.N. Trove: mimic chest reveal and engagement after Talk/Enter (MimicId set to the last chest) (synthetic provider, not LSB-produced behaviour)",
-    "content: A.M.A.N. Trove: Terminal Coffer open with tier 4 and gil bonus: order of pool lines against tier and gil lines (synthetic provider, not LSB-produced behaviour)"
+    "content: A.M.A.N. Trove: Terminal Coffer open with tier 4 and gil bonus: order of pool lines against tier and gil lines (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: mimic model look close-up after the reveal (open toothed mouth and chomp in the reference) (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: unopened chests vanish at the mimic reveal (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: Terminal Coffer hidden after the mimic reveal (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: Terminal Coffer drawn before the reveal (synthetic provider, not LSB-produced behaviour)"
    ],
    "evidence": "docs/trove-chest-gap-survey-131d-w557-20261209.json; docs/trove-chest-residual-survey-131d-w558-20261209.json",
-   "needs": "kuluu-next-f6s0.27.22.7"
+   "needs": "kuluu-next-f6s0.27.22.8",
+   "blocker_note": "Ka-thwack needs the overlay HP-step hook; the Venus mimic look also waits on kuluu-next-f6s0.27.22.7."
   },
   {
    "family": "content",

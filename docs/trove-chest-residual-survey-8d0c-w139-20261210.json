@@ -1,0 +1,52 @@
+{
+ "identity": {
+  "date": "2026-12-10",
+  "worker": "survey-8d0c-w139",
+  "bead": "kuluu-next-x9li",
+  "label": "synthetic provider (local slot 0, snapshot trove-chests, fixture aman-trove-horlais-139); not LSB-produced behaviour",
+  "builds": "reference pin 4cb22de1 baseline game 30261102_0; Kuluu build/survey-8d0c-shared/target/release/kuluu, no .rs diff to origin/kuluu-main",
+  "characters": "reference Shadecheck (charid 7) in area 1, Kuluu Shadenative (charid 8) in area 2, WAR99",
+  "evidence_dir": "build/survey-8d0c-w139/runs/ (git-ignored): m1b and m2b 20 fps bursts with burst.json, m1c and m1d close-up pairs, m3 coffer pairs, ref_tap*.json packet taps",
+  "method": "Mimic reveal started by GM exec on each side of xi.amanTrove.onChestTrigger on the MimicId chest (same code path as Talk, burst_capture.py times it). Players raised to about 10000 HP with addMod(HP). Reference packet tap on s2c 0x028, 0x038, 0x00E. Kuluu map_packet TRACE with KULUU_TRACE_IN_IDS=0x028,0x038. Cameras: reference pitch by camera_view.py (open loop, not exact), Kuluu by key-drive camera."
+ },
+ "scenarios": [
+  {
+   "scenario": "mimic model 258 look close-up after the reveal",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-a4p0",
+   "evidence": "runs m1c and m1d, player 3.5 yalms from the mimic. Reference: lid wide open, pink toothed interior, chomp cycle across six frames. Kuluu: closed lid with pink trim; the body tilts on hits and nothing opens."
+  },
+  {
+   "scenario": "unopened chests vanish at the mimic reveal",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-8g2j",
+   "evidence": "Reference tap: 0x038 for the unopened chests at +4.3 s after the GM line and chests gone in frames at +5 s (run m2b); +1.5 s in run m1b. Kuluu trace: 9 kesu receipts at the same moment and a second batch 3.7 s later, yet frames draw the chests for 6 s (m1b) to over 12 s (m2b)."
+  },
+  {
+   "scenario": "Terminal Coffer hidden after the mimic reveal",
+   "status": "matched",
+   "evidence": "After the reveal neither client draws the coffer (Kuluu hides it within a frame of the packet; the reference ring centre is empty). After the mimic is killed (setHP 0, 'falls to the ground' in the reference) neither client shows it again (run m3)."
+  },
+  {
+   "scenario": "Terminal Coffer drawn before the reveal",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-uenc",
+   "evidence": "Kuluu draws a gold chest at the ring centre before the reveal (m1b -0.5 s, m2 pre). The reference ring centre is empty in every frame at the same range, though its entity table lists 17347045."
+  },
+  {
+   "scenario": "Ka-thwack action text and animation",
+   "status": "unpaired",
+   "bead": "kuluu-next-f6s0.27.22.8",
+   "evidence": "No ability action reached either client. Reference tap on 0x028 over the reveal saw no packet (run m2b). Forced useMobAbility(4167) on the engaged mimic gave only 36-byte melee-round 0x028 packets in the reference and no 'uses Ka-thwack' line in either log. Same finding as survey-131d-w558. The overlay needs the HP-step hook."
+  }
+ ],
+ "fixture_notes": [
+  "Both characters die in the arena when HP is not raised; the stored HP is 0 at the next login and the next enter fails ('You cannot use that command while unconscious.'). Raise with !exec GetPlayerByName(name):sendRaise(3) from the other client, then press Enter on the revival prompt.",
+  "Kuluu keeps a lying (dead) pose for the character after a raise and a zone-in, while the server status is 0 and HP full. Unfiled side observation.",
+  "Reference ability pitch by camera_view.py is open loop and drifts. Use setPos with the chest in the line of sight and offset x by 3 to 4 yalms so the player body does not hide the chest.",
+  "GM !exec lines over 115 bytes are refused by pair_drive. burst_capture.py --line takes the exec trigger so one stamp covers both clients."
+ ]
+}

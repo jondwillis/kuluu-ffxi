@@ -3172,6 +3172,44 @@
    "reason_class": "needs-fix",
    "reason": "Kuluu prints mode 28 and 29 lines for each mimic hit and miss. The reference log shows none while its HP falls. Cause unknown (chat filter default or lines never emitted). Decided needs-fix (survey-8d0c, 2026-12-10): on baseline settings the reference output is the target; Kuluu differs, so Kuluu changes to match. The Bead resolves the cause before it implements.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: mimic model look close-up after the reveal (open toothed mouth and chomp in the reference) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-a4p0",
+   "evidence": "docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference mimic has the lid wide open with a pink toothed interior and a chomp cycle. Kuluu draws a closed lid. Reference output is the target.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: unopened chests vanish at the mimic reveal (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-8g2j",
+   "evidence": "docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
+   "reason_class": "needs-fix",
+   "reason": "The reference hides the chests when the kesu packet arrives. Kuluu receives it and keeps drawing the chests for 6 s or more.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: Terminal Coffer hidden after the mimic reveal (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-x9li",
+   "evidence": "docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: Terminal Coffer drawn before the reveal (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-uenc",
+   "evidence": "docs/trove-chest-residual-survey-8d0c-w139-20261210.json",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu draws a gold chest at the ring centre. The reference draws nothing there at the same range. Cause unknown; the Bead reads the reference actor fields first.",
+   "identity": "november"
   }
  ]
 }
