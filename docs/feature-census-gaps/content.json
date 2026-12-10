@@ -2310,13 +2310,18 @@
    "owner_bead": "kuluu-next-xdka",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-09 survey-131d-n546: unpaired. Chest fixture cause found statically (allegiance PLAYER and group stride loss, kuluu-next-f6s0.27.22.4 notes); the fix needs a live check before the open event can pair.",
+   "state": "partial 2026-12-09 survey-131d-w557 (docs/trove-chest-gap-survey-131d-w557-20261209.json): open animation, tier lines 1-4 and mimic reveal matched; coffer pool-line order different (undecided). Still unpaired: final chest gold/rainbow look (reference look unobserved), Ka-thwack, Venus mimic look, reference chest vanish, hints 7994-7999 (no provider).",
    "residual_of": "content: A.M.A.N. Trove: chest feedback, appearance, rewards and failure",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging"
    },
-   "needs": "kuluu-next-f6s0.27.22.5"
+   "scorecard_rows": [
+    "content: A.M.A.N. Trove: chest tier lines 1 to 4 in order (noise, thud, loud thud, impossible-to-gauge thud) set by synTier (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: mimic chest reveal and engagement after Talk/Enter (MimicId set to the last chest) (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: Terminal Coffer open with tier 4 and gil bonus: order of pool lines against tier and gil lines (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "evidence": "docs/trove-chest-gap-survey-131d-w557-20261209.json"
   },
   {
    "family": "content",

@@ -1,0 +1,30 @@
+{
+ "identity": {
+  "date": "2026-12-09", "worker": "survey-131d-w557", "bead": "kuluu-next-f6s0.27.22",
+  "label": "synthetic provider (local slot 0, snapshot trove-chests); not LSB-produced behaviour",
+  "reference": "pinned baseline build (control port 54330), char Surveythrr", "kuluu": "target/debug/kuluu (key-drive 54430), char Surveythrn",
+  "map_log": ["aman trove battlefield 24 area 1: 10 chests, ids 17347035-17347044", "aman trove battlefield 24 area 2: 10 chests, ids 17347046-17347055"],
+  "evidence_dir": "build/survey-131d-w557/ (git-ignored)",
+  "limits": "Single frames at 1 s and 3 s, chat logs; no packet tap, no 30 fps burst. Reference chat read from the control log (pre-filter). Reference and Kuluu were in areas 1 and 2 of one battlefield."
+ },
+ "scenarios": [
+  {"scenario": "chest tier lines 1 to 4 via synTier", "status": "matched", "reason": "Both clients print the same four texts in mode 121, one per open."},
+  {"scenario": "chest open animation", "status": "matched", "reason": "Lid opens with a glow in both frames at 1 s. The reference interior reads pink, the Kuluu one gold-white; inside tolerance, not scored apart from the existing matched row."},
+  {"scenario": "mimic reveal and engagement", "status": "matched", "reason": "Both mimic chests attack at once; Kuluu model 258. Ka-thwack unpaired: setHP to 70 percent fired no line, the skill needs a damage event."},
+  {"scenario": "Terminal Coffer tier 4 plus gil bonus, pool line order", "status": "different", "reason_class": "undecided", "reason": "Kuluu prints the pool lines before the tier and gil lines; the reference prints them after."},
+  {"scenario": "win exit clear time lines", "status": "different", "reason_class": "needs-fix", "reason": "Existing row (modes 151/190 in the reference, say in Kuluu) reconfirmed: reference 151 and two 190 copies per line, Kuluu one mode-9 line each."}
+ ],
+ "unpaired": [
+  "final-chest gold/rainbow look (synUpgrade 4): Kuluu changed chest 17347051 to model 2426; the reference chest was off screen, so its look is unobserved",
+  "remaining-outcome hint lines 7994-8001: not sent by upstream, no provider",
+  "Ka-thwack at 75/50/25 percent, Venus mimic look, chest vanish at 15 s in the reference",
+  "exit prompt and time-up expulsion: matched in earlier work (w8, w20), not repeated"
+ ],
+ "fixture_notes": [
+  "getWornUses reads the first orb of the item id: a cracked orb earlier in the inventory (extra byte 01) makes every trade print 'There is a crack in the Mars orb'. Run !delitem 9275 once to delete the first (cracked) orb.",
+  "Reference trade index is the entity index from the control entities call (circle 17347120 is index 560), not id & 0xFFF. Item row 25 was the first Mars orb with 3 orbs held.",
+  "A default mimic is random per arena (area 1 chest 17347037, area 2 17347054 in the first run). Set MimicId straight after entry with !exec player:getBattlefield():setLocalVar('MimicId',17347044) (area 2: 17347055), else an open can reveal the mimic and vanish the other chests.",
+  "Reference actor distance goes stale after a setPos. Call reference_target.py until called is true (Esc first); a Terminal Coffer open by Enter then works.",
+  "Mimic hits 170-250 per swing; set HP with !exec player:setHP(1223) when needed."
+ ]
+}

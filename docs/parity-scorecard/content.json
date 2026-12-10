@@ -2130,6 +2130,36 @@
   },
   {
    "family": "content",
+   "scenario": "A.M.A.N. Trove: chest tier lines 1 to 4 in order (noise, thud, loud thud, impossible-to-gauge thud) set by synTier (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.2",
+   "evidence": "docs/trove-chest-gap-survey-131d-w557-20261209.json (identity block in file)",
+   "reason_class": null,
+   "reason": "Four chests per client, synTier 1 to 4: both print the four lines of the same texts in log mode 121, one per open, to the arena. Open glow and lid open seen in both at 1 s.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: mimic chest reveal and engagement after Talk/Enter (MimicId set to the last chest) (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.2",
+   "evidence": "docs/trove-chest-gap-survey-131d-w557-20261209.json (identity block in file)",
+   "reason_class": null,
+   "reason": "Both clients: the chest turns into the mimic (Kuluu model 258, anim 1), other chests leave the Kuluu list, the mimic attacks at once (hits 170 to 250 damage each side). Ka-thwack, Venus mimic look and the reference-side chest vanish were not observed.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: Terminal Coffer open with tier 4 and gil bonus: order of pool lines against tier and gil lines (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.22.2",
+   "evidence": "docs/trove-chest-gap-survey-131d-w557-20261209.json (identity block in file)",
+   "reason_class": "undecided",
+   "reason": "Same texts and modes in both (You find ... in the Terminal Coffer 121, obtains 127, tier line 121, 'You receive 5000000 gil as a bonus reward!' 142). Order differs: Kuluu prints the pool lines before the tier and gil lines, the reference prints tier and gil first and the pool lines after. Reference control log is a pre-filter buffer, so the visible-window order is unchecked.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
    "scenario": "Limbus Apollyon Coffer #1, base tally (synTally 1): open event starts and 'Obtained: Fistful of murky matter.' line follows (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-f6s0.27.41.1",
