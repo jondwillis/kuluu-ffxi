@@ -2121,11 +2121,11 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: open a chest with Enter on the target (chest as a mob-class actor, chest open animation, chest tier line) (synthetic provider, not LSB-produced behaviour)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.22.4",
-   "evidence": "docs/lock-bundle-4y3c-paired-observations-w20-20261204.json (identity block in file)",
-   "reason_class": "needs-fix",
-   "reason": "Reference: Enter on a chest at 2 yalms opens the friendly-target Commands menu (Magic, Abilities, Trust, Items); no Talk and no open. The Terminal Coffer (NPC) opens on Enter. Kuluu: agent Talk action on a chest gives the tier line. The fixture is the suspect (chests are mob-class with allegiance PLAYER). Hint lines 7994-8001, chest look change (gold, rainbow), mimic reveal and Ka-thwack could not run. Follow-up fixture Bead filed.",
+   "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w134-20261209.json (identity block in file)",
+   "reason_class": null,
+   "reason": "Same flow in both clients after the fixture repair (allegiance MOB): Enter on chest 17347036 at 2 yalms opens no Commands menu, the chest opens and one tier line goes to the arena (reference thud, Kuluu noise, mode 121). Kuluu shows actor_routine_start open. Tier word is random per open.",
    "identity": "november"
   },
   {

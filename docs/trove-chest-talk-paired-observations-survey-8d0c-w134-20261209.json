@@ -1,0 +1,34 @@
+{
+ "identity": {
+  "date": "2026-12-09",
+  "worker": "survey-8d0c-w134",
+  "host": "JonathaMini8044.lan",
+  "bead": "kuluu-next-f6s0.27.22.4",
+  "server": "local lock server slot 0 (synthetic provider, not LSB-produced behaviour), fixture aman-trove-horlais-139 at commit 974527508 plus its sql_staging, saved as snapshot trove-chests; ref pin 4cb22de1 baseline game 30261102_0; Kuluu build/survey-8d0c-shared/target/release/kuluu, no .rs diff to origin/kuluu-main",
+  "characters": "reference Shadecheck (charid 7), Kuluu Shadenative (charid 8), both WAR99 via !changejob",
+  "evidence_dir": "build/survey-8d0c-w134/ (git-ignored): shots/, maplog.txt, ref_area2_scene.json, k_area1_scene.json, k_area2_scene.json",
+  "limits": "Single frames and chat logs, no packet tap: reference c2s 0x01A is inferred from the chest opening and no Commands menu. Entry ran through the orb trade on both sides, so the Kuluu and reference characters were in different areas of the same battlefield. The tier word is random per open (reference thud, Kuluu noise). Effective enhancement settings not dumped."
+ },
+ "live_check": {
+  "map_log": [
+   "aman trove battlefield 24 area 1: 10 chests, ids 17347035-17347044",
+   "aman trove battlefield 24 area 2: 10 chests, ids 17347046-17347055"
+  ],
+  "reference_enter_on_chest_17347036": "setPos(-397.5,94.2,-71.5,64), target chest 17347036 (index 476), Enter: no Commands menu, chest open glow, system line 'You hear a thud, as if a large amount of spoils spontaneously appeared.' (mode 121).",
+  "reference_area_2": "17347046-17347055 listed; 17347055 at (-151.8, 122.5, -25.83) with the player at (-151.8,120.5).",
+  "kuluu_area_2": "Kuluu entered area 2 as the second entrant and lists 17347055 at (-151.8, 122.5, -26.33); the Terminal Coffer is 17347056.",
+  "result": "pass"
+ },
+ "scenarios": [
+  {
+   "scenario": "A.M.A.N. Trove: open a chest with Enter on the target (chest as a mob-class actor, chest open animation, chest tier line) (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.4",
+   "reason": "Same flow in both clients after the fixture repair (allegiance MOB): Tab or control target on chest 17347036 at 2 yalms, Enter opens no Commands menu, the chest plays its open routine and the arena gets one tier line (reference thud, Kuluu noise, both mode 121). Kuluu agent events show actor_routine_start key 'open' on the chest. Open glow seen in the reference frame; the Kuluu frame faced away from the opened chest."
+  }
+ ],
+ "observations_not_scored": [
+  "Kuluu's first entry attempt (two failed tries while the reference held area 1) ended the event with no battlefield and no map log line; one try used a hand-built end_event_choice that stalled the cutscene 'event 32000 in zone 139 stalled at 0x00 (offset 1, animation never finished); cancelled'. Later attempts entered area 1 and area 2 normally. Cause not isolated; a used orb left in the bag makes later trades print 'There is a crack in the Mars orb' in both clients, so delete the used orb with !exec player:delItem(9275,1) before the next trade.",
+  "A reference trade of a used orb leaves the item InTransaction until relog; delItem then fails ('busy item')."
+ ]
+}
