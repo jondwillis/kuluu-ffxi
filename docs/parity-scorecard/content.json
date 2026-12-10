@@ -3109,6 +3109,10 @@
    "evidence": "docs/trove-chest-residual-survey-131d-w558-20261209.json",
    "reason_class": null,
    "reason": "Reference chest 17347035 and Kuluu chest 17347046 both turn to the same rainbow-patterned chest after the preceding open; frames up_4s and up_k3. Gold (model 969, synUpgrade 3) not repeated: 969 already matched in the Port Jeuno look row.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
    "scenario": "A.M.A.N. Trove: chest open glow and arena-wide tier line in four sizes (noise, thud, loud thud, impossible to gauge) forced by synTier (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-36yc",
@@ -3123,6 +3127,10 @@
    "evidence": "docs/trove-chest-residual-survey-131d-w558-20261209.json",
    "reason_class": "needs-fix",
    "reason": "Reference hides the opened chest between 15.8 s and 18.9 s after Enter. Kuluu still draws the opened chest at 21.6 s and keeps an opened chest in its entity table 200 s after the open. Capture latency is 1 to 3 s.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
    "scenario": "A.M.A.N. Trove: hint line 7994 after a chest open (synHint 1, mode 142) (synthetic provider, not LSB-produced behaviour)",
    "status": "matched",
    "bead": "kuluu-next-36yc",
@@ -3210,6 +3218,16 @@
    "reason_class": "needs-fix",
    "reason": "Kuluu draws a gold chest at the ring centre. The reference draws nothing there at the same range. Cause unknown; the Bead reads the reference actor fields first.",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove Venus: Ka-thwack name in ready and use lines (synthetic provider)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.22.11",
+   "evidence": "docs/trove-venus-recovery-survey-84df-w1.json, members.ka_thwack",
+   "identity": "november",
+   "reason": "The reference names Ka-thwack. Kuluu publishes the fallback skill #4167 in ready and use lines.",
+   "reason_class": "needs-fix"
   }
  ]
 }

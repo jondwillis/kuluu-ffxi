@@ -1,0 +1,263 @@
+{
+ "actor": "survey-84df-w1",
+ "date": "2026-12-10",
+ "host": "MacBookPro.lan",
+ "provider": "Isolated Horlais Peak slot 0, synthetic trove-chests snapshot; repaired fixture from 4cf13c429 and a05b45ed4.",
+ "identity": {
+  "reference": {
+   "source_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "game": "30261102_0",
+   "profile": "baseline",
+   "audio_mode": "no-device"
+  },
+  "kuluu": "Log confirms baseline menu, reference-minimum UI, 30 fps and the 30261102_0 install. The interrupted worker did not preserve the Kuluu executable hash."
+ },
+ "members": {
+  "venus_talk": {
+   "inputs": "Venus orb 9276, enter battlefield 25 in areas 1 and 2, Talk to a non-mimic Coffer O'Plenty.",
+   "paired_compare_step": {
+    "match": false,
+    "paths": 2,
+    "diffs": [
+     {
+      "path": "chat[-1].text",
+      "ref": "yYou hear a noise, as if a large amount of spoils spontaneously appeared.1",
+      "kuluu": "You hear a noise, as if a large amount of spoils spontaneously appeared.",
+      "missing": []
+     }
+    ]
+   },
+   "observation": "Both published the ordinary chest tier message. The reference control record retains formatting artifacts y and 1."
+  },
+  "venus_mimic_model": {
+   "reference_receipt": {
+    "actor": 17347077,
+    "packet": "0x00E",
+    "packet_seq": 1,
+    "model_word_offset": "0x32",
+    "model_id": 259
+   },
+   "kuluu_publication": {
+    "actor": 17347088,
+    "model_id": 259
+   },
+   "paired_compare_step": {
+    "match": false,
+    "paths": 1,
+    "diffs": [
+     {
+      "path": "Venus mimic look",
+      "ref": {
+       "race": 0,
+       "look": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      },
+      "kuluu": {
+       "race": null,
+       "look": [
+        259
+       ]
+      },
+      "missing": []
+     }
+    ]
+   },
+   "limit": "The reference mob is decoded through the adapter’s equipped-look fallback. The zero words are not a renderer observation."
+  },
+  "ka_thwack": {
+   "inputs": "Talk on the designated mimic in each arena, then set HP to the 70%, 45%, and 20% probes. The floored fixture reports 69%, 44%, and 19%.",
+   "arena_server_log": [
+    "[12/10/26 03:25:45:893][map][lua] [synthetic provider] aman trove battlefield 25 area 1: 10 chests, ids 17347068-17347077 (lua_print:229)",
+    "[12/10/26 03:25:55:120][map][lua] [synthetic provider] aman trove battlefield 25 area 2: 10 chests, ids 17347079-17347088 (lua_print:229)",
+    "[12/10/26 03:30:13:280][map][lua] [synthetic provider] mimic 17347088 Ka-thwack step 1 at 69 percent HP (lua_print:229)",
+    "[12/10/26 03:30:13:722][map][lua] [synthetic provider] mimic 17347077 Ka-thwack step 1 at 69 percent HP (lua_print:229)",
+    "[12/10/26 03:30:18:894][map][lua] [synthetic provider] mimic 17347077 Ka-thwack step 2 at 44 percent HP (lua_print:229)",
+    "[12/10/26 03:30:18:894][map][lua] [synthetic provider] mimic 17347088 Ka-thwack step 2 at 44 percent HP (lua_print:229)",
+    "[12/10/26 03:30:24:100][map][lua] [synthetic provider] mimic 17347088 Ka-thwack step 3 at 19 percent HP (lua_print:229)",
+    "[12/10/26 03:30:24:502][map][lua] [synthetic provider] mimic 17347077 Ka-thwack step 3 at 19 percent HP (lua_print:229)"
+   ],
+   "chat_by_pair_step": {
+    "12": {
+     "ref": [
+      {
+       "mode": 100,
+       "text": "The Coffer O'Plenty readies Ka-thwack.1"
+      }
+     ],
+     "kuluu": [
+      {
+       "mode": null,
+       "text": "The Coffer O'Plenty readies skill #4167."
+      },
+      {
+       "mode": 28,
+       "text": "The Coffer O'Plenty uses skill #4167."
+      }
+     ]
+    },
+    "15": {
+     "ref": [
+      {
+       "mode": 100,
+       "text": "The Coffer O'Plenty readies Ka-thwack.1"
+      },
+      {
+       "mode": 100,
+       "text": "The Coffer O'Plenty readies Ka-thwack.1"
+      },
+      {
+       "mode": 28,
+       "text": "The Coffer O'Plenty uses Ka-thwack.\nSurveythrr takes 497 points of damage.1"
+      }
+     ],
+     "kuluu": [
+      {
+       "mode": null,
+       "text": "The Coffer O'Plenty readies skill #4167."
+      },
+      {
+       "mode": 28,
+       "text": "The Coffer O'Plenty uses skill #4167."
+      },
+      {
+       "mode": null,
+       "text": "The Coffer O'Plenty readies skill #4167."
+      },
+      {
+       "mode": 28,
+       "text": "The Coffer O'Plenty uses skill #4167."
+      }
+     ]
+    },
+    "18": {
+     "ref": [
+      {
+       "mode": 100,
+       "text": "The Coffer O'Plenty readies Ka-thwack.1"
+      },
+      {
+       "mode": 100,
+       "text": "The Coffer O'Plenty readies Ka-thwack.1"
+      },
+      {
+       "mode": 28,
+       "text": "The Coffer O'Plenty uses Ka-thwack.\nSurveythrr takes 497 points of damage.1"
+      },
+      {
+       "mode": 100,
+       "text": "The Coffer O'Plenty readies Ka-thwack.1"
+      },
+      {
+       "mode": 28,
+       "text": "The Coffer O'Plenty uses Ka-thwack.\nSurveythrr takes 338 points of damage.1"
+      }
+     ],
+     "kuluu": [
+      {
+       "mode": null,
+       "text": "The Coffer O'Plenty readies skill #4167."
+      },
+      {
+       "mode": 28,
+       "text": "The Coffer O'Plenty uses skill #4167."
+      },
+      {
+       "mode": null,
+       "text": "The Coffer O'Plenty readies skill #4167."
+      },
+      {
+       "mode": 28,
+       "text": "The Coffer O'Plenty uses skill #4167."
+      },
+      {
+       "mode": null,
+       "text": "The Coffer O'Plenty readies skill #4167."
+      },
+      {
+       "mode": 28,
+       "text": "The Coffer O'Plenty uses skill #4167."
+      }
+     ]
+    },
+    "21": {
+     "ref": [
+      {
+       "mode": 100,
+       "text": "The Coffer O'Plenty readies Ka-thwack.1"
+      },
+      {
+       "mode": 100,
+       "text": "The Coffer O'Plenty readies Ka-thwack.1"
+      },
+      {
+       "mode": 28,
+       "text": "The Coffer O'Plenty uses Ka-thwack.\nSurveythrr takes 497 points of damage.1"
+      },
+      {
+       "mode": 100,
+       "text": "The Coffer O'Plenty readies Ka-thwack.1"
+      },
+      {
+       "mode": 28,
+       "text": "The Coffer O'Plenty uses Ka-thwack.\nSurveythrr takes 338 points of damage.1"
+      },
+      {
+       "mode": 100,
+       "text": "The Coffer O'Plenty readies Ka-thwack.1"
+      },
+      {
+       "mode": 28,
+       "text": "The Coffer O'Plenty uses Ka-thwack.\nSurveythrr takes 345 points of damage.1"
+      }
+     ],
+     "kuluu": [
+      {
+       "mode": null,
+       "text": "The Coffer O'Plenty readies skill #4167."
+      },
+      {
+       "mode": 28,
+       "text": "The Coffer O'Plenty uses skill #4167."
+      },
+      {
+       "mode": null,
+       "text": "The Coffer O'Plenty readies skill #4167."
+      },
+      {
+       "mode": 28,
+       "text": "The Coffer O'Plenty uses skill #4167."
+      },
+      {
+       "mode": null,
+       "text": "The Coffer O'Plenty readies skill #4167."
+      },
+      {
+       "mode": 28,
+       "text": "The Coffer O'Plenty uses skill #4167."
+      },
+      {
+       "mode": null,
+       "text": "The Coffer O'Plenty readies skill #4167."
+      },
+      {
+       "mode": 28,
+       "text": "The Coffer O'Plenty uses skill #4167."
+      }
+     ]
+    }
+   },
+   "results": "Each mimic reached all three steps. Reference chat named Ka-thwack and gave a damage result; Kuluu emitted the numeric fallback in ready and use lines.",
+   "limit": "These HP thresholds and damage are fixture inputs. Text was recorded as state in the interrupted script; no exact normalized chat golden was saved."
+  }
+ }
+}

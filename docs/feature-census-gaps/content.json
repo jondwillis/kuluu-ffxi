@@ -2314,7 +2314,7 @@
    "owner_bead": "kuluu-next-f6s0.27.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-09 survey-8d0c-w137 (kuluu-next-36yc) and survey-131d-w557: open animation, tier lines 1-4, hint line, gold and rainbow final look, mimic reveal and engagement and the gil line paired matched; coffer pool-line order and mimic attack lines chat log paired different (undecided, kuluu-next-p3kb, kuluu-next-htdd). Unpaired and kept here: mimic model close-up, Ka-thwack action text, Venus mimic look, unopened chests vanishing and Terminal Coffer hide on reveal (kuluu-next-x9li). Evidence docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json, docs/trove-chest-gap-survey-131d-w557-20261209.json. | partial 2026-12-09 survey-131d-w558 (docs/trove-chest-residual-survey-131d-w558-20261209.json): final rainbow chest look matched; opened-chest vanish different needs-fix (kuluu-next-f6s0.27.22.9); coffer pool-line order needs-fix (kuluu-next-f6s0.27.22.6). Hint lines 7994-8001: render already matched (gil bonus and hint lines row); no server path sends them on this server (upstream aman_trove.lua has only a TODO, overlay sends them via synHint probe), retail trigger unknown, needs a retail capture. Still unpaired: Ka-thwack HP steps (overlay has no hook, kuluu-next-f6s0.27.22.8; forced use printed no line in either client) and Venus mimic look (Venus coffers do not open, kuluu-next-f6s0.27.22.7). | partial 2026-12-10 survey-8d0c-w139 (kuluu-next-x9li, docs/trove-chest-residual-survey-8d0c-w139-20261210.json): mimic look close-up different needs-fix (kuluu-next-a4p0); unopened chests vanish at the reveal different needs-fix (kuluu-next-8g2j); Terminal Coffer hidden after the reveal matched; coffer drawn before the reveal different needs-fix (kuluu-next-uenc). Ka-thwack reconfirmed unreachable: no ability packet reached either client, the overlay needs the HP-step hook (kuluu-next-f6s0.27.22.8). Still unpaired: Ka-thwack and Venus mimic look (Venus coffers do not open, kuluu-next-f6s0.27.22.7).",
+   "state": "partial 2026-12-10: paired Venus Talk and Ka-thwack text. Venus model 259 reached the reference wire and Kuluu state. The reference mob readback cannot qualify decoded model or rendered appearance. The remaining branch checks Venus mimic look; the retail hint trigger has its own disposition. Earlier: partial 2026-12-09 survey-8d0c-w137 (kuluu-next-36yc) and survey-131d-w557: open animation, tier lines 1-4, hint line, gold and rainbow final look, mimic reveal and engagement and the gil line paired matched; coffer pool-line order and mimic attack lines chat log paired different (undecided, kuluu-next-p3kb, kuluu-next-htdd). Unpaired and kept here: mimic model close-up, Ka-thwack action text, Venus mimic look, unopened chests vanishing and Terminal Coffer hide on reveal (kuluu-next-x9li). Evidence docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json, docs/trove-chest-gap-survey-131d-w557-20261209.json. | partial 2026-12-09 survey-131d-w558 (docs/trove-chest-residual-survey-131d-w558-20261209.json): final rainbow chest look matched; opened-chest vanish different needs-fix (kuluu-next-f6s0.27.22.9); coffer pool-line order needs-fix (kuluu-next-f6s0.27.22.6). Hint lines 7994-8001: render already matched (gil bonus and hint lines row); no server path sends them on this server (upstream aman_trove.lua has only a TODO, overlay sends them via synHint probe), retail trigger unknown, needs a retail capture. Still unpaired: Ka-thwack HP steps (overlay has no hook, kuluu-next-f6s0.27.22.8; forced use printed no line in either client) and Venus mimic look (Venus coffers do not open, kuluu-next-f6s0.27.22.7). | partial 2026-12-10 survey-8d0c-w139 (kuluu-next-x9li, docs/trove-chest-residual-survey-8d0c-w139-20261210.json): mimic look close-up different needs-fix (kuluu-next-a4p0); unopened chests vanish at the reveal different needs-fix (kuluu-next-8g2j); Terminal Coffer hidden after the reveal matched; coffer drawn before the reveal different needs-fix (kuluu-next-uenc). Ka-thwack reconfirmed unreachable: no ability packet reached either client, the overlay needs the HP-step hook (kuluu-next-f6s0.27.22.8). Still unpaired: Ka-thwack and Venus mimic look (Venus coffers do not open, kuluu-next-f6s0.27.22.7).",
    "residual_of": "content: A.M.A.N. Trove: chest feedback, appearance, rewards and failure",
    "triage": {
     "fixture_group": "trial-instance-content",
@@ -2334,11 +2334,14 @@
     "content: A.M.A.N. Trove: mimic model look close-up after the reveal (open toothed mouth and chomp in the reference) (synthetic provider, not LSB-produced behaviour)",
     "content: A.M.A.N. Trove: unopened chests vanish at the mimic reveal (synthetic provider, not LSB-produced behaviour)",
     "content: A.M.A.N. Trove: Terminal Coffer hidden after the mimic reveal (synthetic provider, not LSB-produced behaviour)",
-    "content: A.M.A.N. Trove: Terminal Coffer drawn before the reveal (synthetic provider, not LSB-produced behaviour)"
+    "content: A.M.A.N. Trove: Terminal Coffer drawn before the reveal (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove Venus: Ka-thwack name in ready and use lines (synthetic provider)",
+    "content: A.M.A.N. Trove: final chest rainbow look (synUpgrade 4, model 2426) kept on screen in both clients (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: opened chest vanishes about 15 s after the open (synthetic provider, not LSB-produced behaviour)"
    ],
-   "evidence": "docs/trove-chest-gap-survey-131d-w557-20261209.json; docs/trove-chest-residual-survey-131d-w558-20261209.json",
-   "needs": "kuluu-next-f6s0.27.22.8",
-   "blocker_note": "Ka-thwack needs the overlay HP-step hook; the Venus mimic look also waits on kuluu-next-f6s0.27.22.7."
+   "evidence": "docs/trove-chest-gap-survey-131d-w557-20261209.json; docs/trove-chest-residual-survey-131d-w558-20261209.json; docs/trove-venus-recovery-survey-84df-w1.json",
+   "needs": "kuluu-next-f6s0.80",
+   "blocker_note": "The reference adapter reads a Venus mob look as an equipped-PC record, so model 259 cannot be compared before checking appearance."
   },
   {
    "family": "content",
@@ -2371,6 +2374,18 @@
    "evidence": "docs/aman-trove-research-20261202.md, Horlais text and M6; docs/lock-bundle-limbus-trove-runsheet-20261203.md, B4; https://forum.square-enix.com/ffxi/threads/63504-November-10-2025-%28JST%29-Version-Update",
    "needs": "kuluu-next-f6s0.27.22.10.1",
    "blocker_note": "The existing audio log normalizers need scoped paired compare and golden support to qualify the cue in one run."
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: retail conditions for remaining-outcome hint lines",
+   "owner_bead": "kuluu-next-f6s0.27.22.12",
+   "priority": 4,
+   "confidence": "exists",
+   "state": "retail-only",
+   "residual_of": "content: A.M.A.N. Trove: chest feedback, appearance, rewards and failure",
+   "basis": "Square Enix November 10, 2025 update revises hint timing and probability. Horlais messages 7994–8001 are known.",
+   "evidence": "docs/9mxi-lock-bundle-paired-observations-20261202.json, aman-hint-lines-7993-8001; docs/aman-trove-research-20261202.md, Horlais text and open question 5.",
+   "reason": "The unknown input is which chest outcomes and sequence make the retail server send each hint. Synthetic injection already pairs the known text. Reopen after a retail run records orb, ordered chest opens and results, and timestamped hint message IDs."
   }
  ]
 }

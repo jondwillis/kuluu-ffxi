@@ -4453,13 +4453,19 @@
    "owner_bead": "kuluu-next-fk50.134",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-10 survey-84df-w2: w550 scored d1s1 and the d1kl hand-off with no live loop; this residual tests the player-visible cleanup with lop1 emitting.",
+   "state": "partial 2026-12-10: d1s0 activation differs, and direct d1kl clears active lop1 state within the bounded comparison. Natural d1s1 cleanup remains open until Kuluu starts the d1s0 loop.",
    "residual_of": "world-render: Walked scheduler routines with a negative delay (e1cl, pkid, llll, s004)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/outer-rakaznar-d1kl-cleanup-runsheet-20261210.md and docs/negative-delay-d1s1-survey-131d-w550-20261209.json"
+   "evidence": "docs/outer-rakaznar-d1kl-cleanup-runsheet-20261210.md and docs/negative-delay-d1s1-survey-131d-w550-20261209.json; docs/outer-rakaznar-d1kl-paired-survey-84df-w6.json",
+   "scorecard_rows": [
+    "world-render: Outer Ra'Kaznar: d1s0 activates the lop1 generators up10 and up20 (synthetic provider)",
+    "world-render: Outer Ra'Kaznar: direct d1kl clears the active lop1 particle state (synthetic provider)"
+   ],
+   "needs": "kuluu-next-fk50.134.2",
+   "blocker_note": "Kuluu receives d1s0 but does not start the loop; begin the cleanup comparison after the loop starts on both sides."
   }
  ]
 }

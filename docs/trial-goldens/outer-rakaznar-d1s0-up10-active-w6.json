@@ -1,0 +1,16 @@
+{
+ "name": "outer-rakaznar-d1s0-up10-active-w6",
+ "specs": [
+  "particles.m_up.up10.running",
+  "particles.m_up.up10.live"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Zone 133 d1s0 start, sampled while the reference up10 generator is live.",
+ "recorded_at": 1796883851,
+ "ref": {
+  "particles.m_up.up10.running": true,
+  "particles.m_up.up10.live": true
+ },
+ "ref_missing": []
+}

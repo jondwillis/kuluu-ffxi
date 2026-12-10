@@ -273,7 +273,7 @@
     "Record longitudinal branch outcomes, especially role, prior quest, target, refusal, cancellation and transitions. Journal triggers, travel gates and external service eligibility cannot be inferred from labels. Open on 2026-12-08: python3 scripts/census_audit_gates.py --gate 3 counts 15 open gaps, 68 dangling residual_of links and 62 scored states with an unlinked branch (kuluu-next-f6s0.83).",
     "Link each feature to exact-build evidence and independent native/paired status; dirty/source-only implementation cannot substitute for runtime. Prior September captures need dependency reconciliation or replay. Open on 2026-12-08: python3 scripts/census_audit_gates.py --gate 4 counts 271 rows with no identity, 315 October-only rows and 0 September-only layout witnesses (kuluu-next-f6s0.83).",
     "Maintain separate totals for observed semantics versus matched implementation. A spec can be complete for a declared scenario while paired implementation remains open.",
-    "Only close an explicitly bounded scope once every candidate has an evidenced disposition and each outstanding gated branch has a named fixture/owner. Global all-features closure needs a justified completeness argument covering non-menu, server and event triggers. Open on 2026-12-08: python3 scripts/census_audit_gates.py --gate 6 counts 73 gap candidates, 50 of them due a re-read; no closure argument exists yet (kuluu-next-f6s0.83.11)."
+    "The closure_argument records the bounded enumeration and outstanding branches. Complete the layout witness and paired census checks before declaring the discovery audit complete."
   ],
   "small_queue_policy": "Prioritize evidence that unblocks existing player workflows. Avoid separate speculative tasks for every layout, command alias or expansion label. Current Conquest and combat-menu handoffs take precedence over opening another live batch.",
   "direct_observation_summary": {
@@ -311,5 +311,265 @@
       "docs/party-membership-observations.md": "ab39ecccf242265ba9d24e0254c412a0d6fe2a52ce99eb40bf31ef6f1b747ce3"
     },
     "review_note": "Source digests identify the reviewed files. The overview includes the November baseline and paired combat trials. Recheck tracker status before closing any gap."
+  },
+  "closure_argument": {
+    "as_of": "2026-12-10",
+    "bead": "kuluu-next-f6s0.83.11",
+    "scope": "English observations on the pinned FFXiMain.dll and data build 30261102_0. Apply the exclusions in docs/feature-census.md.",
+    "coverage_rule": [
+      "Menu openings enter through command or input dispatch, a server stimulus, or an event. Layout and text registers independently inventory the candidate outputs.",
+      "Non-menu actions enter through the command, input, or server dispatch surfaces. Settings and interaction pairs track how existing actions behave in different states.",
+      "Packet and event enumerations bound the tested dispatch mechanisms. Named census gaps track player-visible branches beyond a handler or opcode label.",
+      "The audit reconciliation joins both directions. An unmatched candidate needs a reason, a scenario with evidence, or a gap with a named owner.",
+      "A retail-only branch names the unknown server input and the capture needed. Synthetic checks qualify responses to known input.",
+      "Menu names without a current witness still require a witness or an evidenced reachability reason. Layout Bead kuluu-next-f6s0.83.9 owns that check.",
+      "This argument covers the enumerated sources. Completion still requires the census, witness, reason-class and handoff gates."
+    ],
+    "surfaces": {
+      "outdoor-commands": {
+        "source": "docs/feature-census-roots.json",
+        "enumerates": "Ordered Outdoor Commands pages and own-house variant.",
+        "candidates": 25,
+        "dispositions": {
+          "observed": 25
+        },
+        "recount": "python3 scripts/discovery_audit_totals.py --check"
+      },
+      "command-names": {
+        "source": "docs/feature-census-commands.json",
+        "enumerates": "Original command dispatch tables, aliases and distinct Kuluu-only commands.",
+        "candidates": 283,
+        "dispositions": {
+          "excluded": 73,
+          "observed": 210
+        },
+        "recount": "python3 scripts/discovery_audit_totals.py --check"
+      },
+      "menu-help-and-labels": {
+        "source": "docs/feature-census-menu-data.json + docs/feature-census-menu-data-remainder.json",
+        "enumerates": "English menu help and label tables, including empty ranges.",
+        "candidates": 107,
+        "dispositions": {
+          "alias": 27,
+          "excluded": 8,
+          "observed": 66,
+          "shared-mechanism": 6
+        },
+        "recount": "python3 scripts/discovery_audit_totals.py --check"
+      },
+      "action-resources": {
+        "source": "docs/feature-census-action-data.json + docs/feature-census-ability-names.json",
+        "enumerates": "Spell and command resource records, name ordinals and resource markers.",
+        "candidates": 37,
+        "dispositions": {
+          "alias": 11,
+          "excluded": 4,
+          "observed": 22
+        },
+        "recount": "python3 scripts/discovery_audit_totals.py --check"
+      },
+      "layout-names": {
+        "source": "docs/feature-census-layout-data.json + docs/feature-census-layout-extension.json + docs/feature-census-menu-telemetry.json + docs/feature-census-layout-witnesses-t2.json",
+        "enumerates": "English layout archives, binary descriptor literals and reference window states.",
+        "candidates": 502,
+        "dispositions": {
+          "alias": 275,
+          "excluded": 109,
+          "gap": 2,
+          "observed": 107,
+          "shared-mechanism": 9
+        },
+        "recount": "python3 scripts/discovery_audit_totals.py --check"
+      },
+      "system-messages": {
+        "source": "docs/feature-census-system-messages.json",
+        "enumerates": "English system-message positions and their trigger families.",
+        "candidates": 56,
+        "dispositions": {
+          "alias": 4,
+          "excluded": 16,
+          "observed": 24,
+          "shared-mechanism": 12
+        },
+        "recount": "python3 scripts/discovery_audit_totals.py --check"
+      },
+      "battle-feedback": {
+        "source": "docs/feature-census-battle-messages.json",
+        "enumerates": "English battle-message positions and their trigger families.",
+        "candidates": 80,
+        "dispositions": {
+          "alias": 2,
+          "excluded": 26,
+          "gap": 1,
+          "observed": 28,
+          "shared-mechanism": 23
+        },
+        "recount": "python3 scripts/discovery_audit_totals.py --check"
+      },
+      "native-composition": {
+        "source": "docs/feature-census-native-composition.json",
+        "enumerates": "Kuluu registrations and outside-composition areas used to identify port-only behavior.",
+        "candidates": 67,
+        "dispositions": {
+          "alias": 6,
+          "excluded": 9,
+          "observed": 43,
+          "shared-mechanism": 9
+        },
+        "recount": "python3 scripts/discovery_audit_totals.py --check"
+      },
+      "packet-handlers": {
+        "source": "docs/census/packet-handlers.json",
+        "enumerates": "Pinned map receive dispatch table and client send sites.",
+        "candidates": 325,
+        "dispositions": {
+          "alias": 11,
+          "excluded": 47,
+          "gap": 1,
+          "observed": 239,
+          "shared-mechanism": 27
+        },
+        "recount": "python3 scripts/discovery_audit_totals.py --check"
+      },
+      "event-vm-opcodes": {
+        "source": "docs/census/event-vm-opcodes.md",
+        "enumerates": "Pinned event VM dispatch handlers and event script witnesses.",
+        "candidates": 216,
+        "dispositions": {
+          "excluded": 5,
+          "gap": 1,
+          "observed": 44,
+          "shared-mechanism": 166
+        },
+        "recount": "python3 scripts/discovery_audit_totals.py --check"
+      },
+      "settings-and-bindings": {
+        "source": "docs/census/settings-and-bindings.md",
+        "enumerates": "Config field tables and bindable input actions.",
+        "candidates": 112,
+        "dispositions": {
+          "alias": 7,
+          "excluded": 5,
+          "observed": 97,
+          "shared-mechanism": 3
+        },
+        "recount": "python3 scripts/discovery_audit_totals.py --check"
+      },
+      "interaction-pairs": {
+        "source": "docs/census/interaction-pairs.md",
+        "enumerates": "Documented combinations of player and world states that change available actions.",
+        "candidates": 26,
+        "dispositions": {
+          "alias": 2,
+          "excluded": 1,
+          "observed": 23
+        },
+        "recount": "python3 scripts/discovery_audit_totals.py --check"
+      }
+    },
+    "branch_snapshot": {
+      "open": [
+        {
+          "gap": "content: A.M.A.N. Trove: chest open animation, tier-line sizes, hints, final chest look, mimic, Ka-thwack, pool order and gil line",
+          "owner": "kuluu-next-f6s0.27.22",
+          "needs": "kuluu-next-f6s0.80"
+        },
+        {
+          "gap": "content: A.M.A.N. Trove: chest-open sound by spoils tier",
+          "owner": "kuluu-next-f6s0.27.22.10",
+          "needs": "kuluu-next-f6s0.27.22.10.1"
+        },
+        {
+          "gap": "world-render: Outer Ra'Kaznar: d1kl cleanup after the d1s0 particle loop starts",
+          "owner": "kuluu-next-fk50.134",
+          "needs": "kuluu-next-fk50.134.2"
+        }
+      ],
+      "retail-only": [
+        {
+          "gap": "activities: National Chocobo Races: Official and Private Race registration result and race start",
+          "owner": "kuluu-next-f6s0.27.8"
+        },
+        {
+          "gap": "activities: Chocobo Racing: engraved trophy display item after combining same-type trophies",
+          "owner": "kuluu-next-f6s0.27.19"
+        },
+        {
+          "gap": "config: Config > Global: Chat Language Filter in the message viewer (From, Title and Message of PlayOnline mail)",
+          "owner": "kuluu-next-vxne.37"
+        },
+        {
+          "gap": "config: Config > Chat Filters: Campaign-Related Data (row 48) suppresses Campaign lines",
+          "owner": "kuluu-next-1yjl.20"
+        },
+        {
+          "gap": "content: Odyssey: Pilgrim Moogle purchase settlement and Gaol foray reinforcement points",
+          "owner": "kuluu-next-f6s0.27.10"
+        },
+        {
+          "gap": "content: Dynamis-Divergence: enter the shared area through the solo entrance",
+          "owner": "kuluu-next-f6s0.27"
+        },
+        {
+          "gap": "content: Adoulin notorious monsters: reward-box eligibility, opening and expiry",
+          "owner": "kuluu-next-f6s0.27.27"
+        },
+        {
+          "gap": "content: Adventuring Fellow: Allied Tag summon refusal message",
+          "owner": "kuluu-next-f6s0.27.2"
+        },
+        {
+          "gap": "content: Adventuring Fellow: eligible past-area list for summoning",
+          "owner": "kuluu-next-f6s0.27.2"
+        },
+        {
+          "gap": "content: Odyssey: Sheol zone text line 7249 at the Otherworldly Vortex",
+          "owner": "kuluu-next-f6s0.27.10"
+        },
+        {
+          "gap": "content: Limbus: renewed multi-player entry and renewed-entry rules",
+          "owner": "kuluu-next-f6s0.27.74"
+        },
+        {
+          "gap": "content: Pankration participation: cage entry, match registration and match flow",
+          "owner": "kuluu-next-f6s0.27.24"
+        },
+        {
+          "gap": "content: Besieged: morale gauge and battle HUD during an attack",
+          "owner": "kuluu-next-f6s0.27.60"
+        },
+        {
+          "gap": "content: Besieged: Level 12 Besieged-specific battle behaviour",
+          "owner": "kuluu-next-f6s0.27.60"
+        },
+        {
+          "gap": "content: Odyssey: three-battle reinforcement-point counter and the enhanced amplifier item id",
+          "owner": "kuluu-next-f6s0.27.10"
+        },
+        {
+          "gap": "content: Geas Fete: retail silt and bead payout amounts and loss order",
+          "owner": "kuluu-next-f6s0.27.18"
+        },
+        {
+          "gap": "content: A.M.A.N. Trove: retail conditions for remaining-outcome hint lines",
+          "owner": "kuluu-next-f6s0.27.22.12"
+        },
+        {
+          "gap": "instances: Ballista: Petra-held server decision choosing 7389 or 7390 for Sprint and Scout",
+          "owner": "kuluu-next-f6s0.27.2.2"
+        },
+        {
+          "gap": "trust: Trust automatic dismissal when another player joins the party",
+          "owner": "kuluu-next-f6s0.51"
+        }
+      ]
+    },
+    "current_branch_checks": [
+      "python3 scripts/parity_scorecard.py --check-census --summary",
+      "python3 scripts/census_audit_gates.py --gate 3 --list",
+      "python3 scripts/census_audit_gates.py --gate 4 --list",
+      "python3 scripts/census_audit_gates.py --gate 6 --list",
+      "python3 scripts/census_audit_gates.py --gate layouts"
+    ]
   }
 }

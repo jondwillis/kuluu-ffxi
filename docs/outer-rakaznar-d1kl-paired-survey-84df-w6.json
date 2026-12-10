@@ -1,0 +1,474 @@
+{
+ "actor": "survey-84df-w6",
+ "date": "2026-12-10",
+ "host": "MacBookPro.lan",
+ "provider": "Ephemeral local slot 0, baseline checksum verified. 0x039 stimulus from !entityvisual; both clients entered zone 133 by !zone.",
+ "identity": {
+  "reference": {
+   "source_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb",
+   "game": "30261102_0",
+   "profile": "baseline",
+   "audio_mode": "no-device"
+  },
+  "kuluu_executable_sha256": "bb84f422440dd2ffe5b648f14cd0f14897fd24f47e88ab53fcdbb0cf49c16aeb",
+  "kuluu_profile": "baseline menu; saved graphics profile",
+  "driver_commit": "2c3530a22"
+ },
+ "members": {
+  "d1s0_activation": {
+   "steps": [
+    {
+     "step": 7,
+     "do": "compare",
+     "ok": true,
+     "compare": {
+      "match": true,
+      "paths": 4,
+      "diffs": []
+     },
+     "dt": 0.362
+    },
+    {
+     "step": 8,
+     "do": "wait",
+     "ok": true,
+     "met": {
+      "ref": {
+       "expr": "particles.m_up.up10.running==false",
+       "value": false,
+       "elapsed_s": 0.176
+      },
+      "kuluu": {
+       "expr": "particles.m_up.up10.running==false",
+       "value": false,
+       "elapsed_s": 0.106
+      }
+     },
+     "dt": 0.282
+    },
+    {
+     "step": 9,
+     "do": "wait",
+     "ok": true,
+     "met": {
+      "ref": {
+       "expr": "particles.m_up.up10.live==false",
+       "value": false,
+       "elapsed_s": 0.201
+      },
+      "kuluu": {
+       "expr": "particles.m_up.up10.live==false",
+       "value": false,
+       "elapsed_s": 0.107
+      }
+     },
+     "dt": 0.309
+    },
+    {
+     "step": 10,
+     "do": "wait",
+     "ok": true,
+     "met": {
+      "ref": {
+       "expr": "particles.m_up.up20.running==false",
+       "value": false,
+       "elapsed_s": 0.2
+      },
+      "kuluu": {
+       "expr": "particles.m_up.up20.running==false",
+       "value": false,
+       "elapsed_s": 0.105
+      }
+     },
+     "dt": 0.305
+    },
+    {
+     "step": 11,
+     "do": "wait",
+     "ok": true,
+     "met": {
+      "ref": {
+       "expr": "particles.m_up.up20.live==false",
+       "value": false,
+       "elapsed_s": 0.201
+      },
+      "kuluu": {
+       "expr": "particles.m_up.up20.live==false",
+       "value": false,
+       "elapsed_s": 0.11
+      }
+     },
+     "dt": 0.311
+    },
+    {
+     "step": 12,
+     "do": "chat",
+     "ok": true,
+     "routes": {
+      "ref": "send",
+      "kuluu": "agent"
+     },
+     "dt": 0.111
+    },
+    {
+     "step": 14,
+     "do": "compare",
+     "ok": true,
+     "compare": {
+      "match": false,
+      "paths": 4,
+      "diffs": [
+       {
+        "path": "particles.m_up.up10.running",
+        "ref": true,
+        "kuluu": false,
+        "missing": []
+       },
+       {
+        "path": "particles.m_up.up10.live",
+        "ref": true,
+        "kuluu": false,
+        "missing": []
+       },
+       {
+        "path": "particles.m_up.up20.running",
+        "ref": true,
+        "kuluu": false,
+        "missing": []
+       },
+       {
+        "path": "particles.m_up.up20.live",
+        "ref": true,
+        "kuluu": false,
+        "missing": []
+       }
+      ]
+     },
+     "dt": 0.363
+    },
+    {
+     "step": 15,
+     "do": "wait",
+     "ok": false,
+     "error": "timeout after 6.81529s waiting for 'particles.m_up.up20.live==true'; last value False",
+     "dt": 7.113
+    }
+   ],
+   "reference_routines": [
+    {
+     "event": "start",
+     "task": "e86e150",
+     "routine": "lop1",
+     "t_mono": 537177.088,
+     "present_at_start": false,
+     "clock": "537170.774669",
+     "t_err": 0.024
+    }
+   ],
+   "golden": "docs/trial-goldens/outer-rakaznar-d1s0-up10-active-w6.json",
+   "observation": "The quiet baseline passed. After d1s0 the reference had both generators running and live. Kuluu had neither; the up20 guard timed out."
+  },
+  "direct_controls": {
+   "steps": [
+    {
+     "step": 1,
+     "do": "chat",
+     "ok": true,
+     "routes": {
+      "ref": "send",
+      "kuluu": "agent"
+     },
+     "dt": 0.106
+    },
+    {
+     "step": 2,
+     "do": "wait",
+     "ok": true,
+     "met": {
+      "ref": {
+       "expr": "particles.m_up.up10.live==true",
+       "value": true,
+       "elapsed_s": 0.188
+      },
+      "kuluu": {
+       "expr": "particles.m_up.up10.live==true",
+       "value": true,
+       "elapsed_s": 1.934
+      }
+     },
+     "dt": 2.122
+    },
+    {
+     "step": 3,
+     "do": "compare",
+     "ok": true,
+     "compare": {
+      "match": true,
+      "paths": 4,
+      "diffs": []
+     },
+     "dt": 0.341
+    },
+    {
+     "step": 4,
+     "do": "chat",
+     "ok": true,
+     "routes": {
+      "ref": "send",
+      "kuluu": "agent"
+     },
+     "dt": 0.093
+    },
+    {
+     "step": 5,
+     "do": "compare",
+     "ok": true,
+     "compare": {
+      "match": true,
+      "paths": 4,
+      "diffs": []
+     },
+     "dt": 0.345
+    },
+    {
+     "step": 7,
+     "do": "compare",
+     "ok": true,
+     "compare": {
+      "match": true,
+      "paths": 4,
+      "diffs": []
+     },
+     "dt": 0.362
+    },
+    {
+     "step": 43,
+     "do": "compare",
+     "ok": true,
+     "compare": {
+      "match": true,
+      "paths": 4,
+      "diffs": []
+     },
+     "dt": 0.365
+    },
+    {
+     "step": 45,
+     "do": "golden",
+     "ok": true,
+     "golden": {
+      "mode": "record",
+      "golden": "build/survey-84df-w6/goldens/outer-rakaznar-direct-d1kl-w6.json",
+      "match": true,
+      "paths": 4,
+      "diffs": []
+     },
+     "dt": 0.36
+    }
+   ],
+   "paired_quiet_samples": 20,
+   "reference_routines": [
+    {
+     "event": "start",
+     "task": "e86e150",
+     "routine": "lop1",
+     "t_mono": 537262.705,
+     "present_at_start": true,
+     "clock": "537256.387449",
+     "t_err": 0.021
+    },
+    {
+     "event": "start",
+     "task": "e86dfc0",
+     "routine": "lop1",
+     "t_mono": 537263.111,
+     "present_at_start": false,
+     "clock": "537256.797092",
+     "t_err": 0.024
+    },
+    {
+     "event": "end",
+     "task": "e86e150",
+     "routine": "lop1",
+     "t_mono": 537265.566,
+     "seconds": 2.861,
+     "t_err": 0.024
+    },
+    {
+     "event": "end",
+     "task": "e86dfc0",
+     "routine": "lop1",
+     "t_mono": 537265.566,
+     "seconds": 2.455,
+     "t_err": 0.024
+    }
+   ],
+   "golden": "docs/trial-goldens/outer-rakaznar-direct-d1kl-w6.json",
+   "observation": "Direct lop1 made up10 live on both sides. After direct d1kl the compared generator state agreed through the quiet golden. Kuluu-only golden replay passed."
+  },
+  "d1s1_after_direct_lop1": {
+   "steps": [
+    {
+     "step": 1,
+     "do": "chat",
+     "ok": true,
+     "routes": {
+      "ref": "send",
+      "kuluu": "agent"
+     },
+     "dt": 0.1
+    },
+    {
+     "step": 2,
+     "do": "wait",
+     "ok": true,
+     "met": {
+      "ref": {
+       "expr": "particles.m_up.up10.live==true",
+       "value": true,
+       "elapsed_s": 2.23
+      },
+      "kuluu": {
+       "expr": "particles.m_up.up10.live==true",
+       "value": true,
+       "elapsed_s": 0.111
+      }
+     },
+     "dt": 2.341
+    },
+    {
+     "step": 3,
+     "do": "compare",
+     "ok": true,
+     "compare": {
+      "match": true,
+      "paths": 4,
+      "diffs": []
+     },
+     "dt": 0.356
+    },
+    {
+     "step": 4,
+     "do": "chat",
+     "ok": true,
+     "routes": {
+      "ref": "send",
+      "kuluu": "agent"
+     },
+     "dt": 0.094
+    },
+    {
+     "step": 5,
+     "do": "compare",
+     "ok": true,
+     "compare": {
+      "match": false,
+      "paths": 4,
+      "diffs": [
+       {
+        "path": "particles.m_up.up10.running",
+        "ref": true,
+        "kuluu": false,
+        "missing": []
+       },
+       {
+        "path": "particles.m_up.up10.live",
+        "ref": true,
+        "kuluu": false,
+        "missing": []
+       },
+       {
+        "path": "particles.m_up.up20.running",
+        "ref": true,
+        "kuluu": false,
+        "missing": []
+       },
+       {
+        "path": "particles.m_up.up20.live",
+        "ref": true,
+        "kuluu": false,
+        "missing": []
+       }
+      ]
+     },
+     "dt": 0.35
+    },
+    {
+     "step": 7,
+     "do": "compare",
+     "ok": true,
+     "compare": {
+      "match": true,
+      "paths": 4,
+      "diffs": []
+     },
+     "dt": 0.358
+    },
+    {
+     "step": 43,
+     "do": "compare",
+     "ok": true,
+     "compare": {
+      "match": true,
+      "paths": 4,
+      "diffs": []
+     },
+     "dt": 0.361
+    },
+    {
+     "step": 45,
+     "do": "golden",
+     "ok": true,
+     "golden": {
+      "mode": "record",
+      "golden": "build/survey-84df-w6/goldens/outer-rakaznar-d1s1-after-lop1-w6.json",
+      "match": true,
+      "paths": 4,
+      "diffs": []
+     },
+     "dt": 0.358
+    }
+   ],
+   "reference_routines": [
+    {
+     "event": "start",
+     "task": "e86e2e0",
+     "routine": "lop1",
+     "t_mono": 537307.741,
+     "present_at_start": false,
+     "clock": "537301.427508",
+     "t_err": 0.024
+    },
+    {
+     "event": "start",
+     "task": "e86e050",
+     "routine": "d1s1",
+     "t_mono": 537310.604,
+     "present_at_start": false,
+     "clock": "537304.291662",
+     "t_err": 0.025
+    },
+    {
+     "event": "end",
+     "task": "e86e2e0",
+     "routine": "lop1",
+     "t_mono": 537310.808,
+     "seconds": 3.067,
+     "t_err": 0.026
+    },
+    {
+     "event": "end",
+     "task": "e86e050",
+     "routine": "d1s1",
+     "t_mono": 537310.808,
+     "seconds": 0.204,
+     "t_err": 0.026
+    }
+   ],
+   "limit": "First post-trigger read differs and the later quiet state agrees. The direct loop trigger does not establish the natural d1s0 to d1s1 chain."
+  }
+ },
+ "cleanup": "Both exact clients exited following shutdown. The owned ephemeral slot and leased ports were released."
+}
