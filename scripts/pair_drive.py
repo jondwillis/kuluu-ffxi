@@ -71,6 +71,8 @@ optional "side". Fields by verb:
   {"do":"state","path":"menu"}   {"do":"wait","expr":"menu==handover","timeout":20}
   {"do":"capture","name":"a1","out":"DIR","expect_change":true,"max_skew":0.5}
   {"do":"compare","paths":["menu","cursor=ui.cursor"],"loose":true,"require_match":false}
+  {"do":"compare","paths":[{"name":"readies","path":"chat","contains":"readies Ka-thwack"}]}
+     The same projection works in golden. It checks a literal fragment in any text row.
   {"do":"golden","name":"equip-menu-open","paths":["menu"]}   (records with the reference attached, checks without)
   {"do":"audio","phase":"calibrate","logs":{"ref":"REF.log","kuluu":"KULUU.log"},
    "health":{"ref":"1234abcd","kuluu":2},"cue":{"ref":"8765abcd","kuluu":3}}
@@ -292,6 +294,18 @@ def parse_path_spec(spec):
         if ch == "=" and depth == 0:
             return text[:i], text[:i], text[i + 1:] or text[:i]
     return text, text, text
+
+
+def contains_text(rows, fragment):
+    """Project a complete text array to presence, preserving unavailable input."""
+    if not isinstance(fragment, str) or not fragment:
+        raise DriveError("contains requires a nonempty literal string")
+    if not isinstance(rows, list) or any(
+        not isinstance(row, dict) or not isinstance(row.get("text"), str)
+        for row in rows
+    ):
+        return MISSING
+    return any(fragment in row["text"] for row in rows)
 
 
 def _norm(value, loose):
@@ -1241,8 +1255,15 @@ class Pair:
 
     def side_values(self, side, specs):
         index = 1 if side == "ref" else 2
-        state = self.state_for_paths(side, [parse_path_spec(spec)[index] for spec in specs])[side]
-        return {parse_path_spec(sp)[0]: lookup(state, parse_path_spec(sp)[index]) for sp in specs}
+        paths = [parse_path_spec(spec) for spec in specs]
+        state = self.state_for_paths(side, [path[index] for path in paths])[side]
+        values = {}
+        for spec, path in zip(specs, paths):
+            value = lookup(state, path[index])
+            if isinstance(spec, dict) and "contains" in spec:
+                value = contains_text(value, spec["contains"])
+            values[path[0]] = value
+        return values
 
     def compare(self, specs, loose=False, require_match=False, tol=0.0):
         """Read each path on both sides now and report the differences. `tol` is the allowed numeric gap."""

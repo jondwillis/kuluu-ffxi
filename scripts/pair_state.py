@@ -164,9 +164,15 @@ def ref_entities(call):
     return out
 
 
+def chat_lines(reply, side):
+    lines = reply.get("lines") if isinstance(reply, dict) else None
+    if not isinstance(lines, list) or any(not isinstance(line, dict) for line in lines):
+        raise SceneUnavailable(f"{side} chat_log reply has no valid lines array")
+    return [{"mode": line.get("mode"), "text": line.get("text")} for line in lines]
+
+
 def ref_chat(call, limit=CHAT_LINES):
-    reply = call("chat_log", {"since": 0, "limit": limit}) or {}
-    return [{"mode": line.get("mode"), "text": line.get("text")} for line in reply.get("lines", [])]
+    return chat_lines(call("chat_log", {"since": 0, "limit": limit}), "reference")
 
 
 def _level(title, row=None, label=None, length=None):
@@ -522,9 +528,9 @@ def kuluu_entities(query):
 
 def kuluu_chat(query, limit=CHAT_LINES):
     reply = query("chat_log", since=0, limit=limit)
-    if reply.get("status", "ok") != "ok":
+    if isinstance(reply, dict) and reply.get("status", "ok") != "ok":
         raise SceneUnavailable(f"Kuluu chat_log query status {reply.get('status')!r}")
-    return [{"mode": line.get("mode"), "text": line.get("text")} for line in reply.get("lines", [])][-limit:]
+    return chat_lines(reply, "Kuluu")[-limit:]
 
 
 def kuluu_config(query):

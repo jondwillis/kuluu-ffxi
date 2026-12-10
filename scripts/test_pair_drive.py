@@ -1120,6 +1120,64 @@ class SceneStateTest(unittest.TestCase):
         self.assertFalse(self.pair.compare(pos)["match"])
         self.assertTrue(self.pair.compare(pos, tol=0.01)["match"])
 
+    def test_literal_chat_fragments_compare_and_replay(self):
+        paths = [
+            {"name": verb, "path": "chat", "contains": f"{verb} Ka-thwack"}
+            for verb in ("readies", "uses")
+        ]
+        self.ref.replies = {**REF_REPLIES, "chat_log": {"lines": [
+            {"mode": 20, "text": "Coffer readies Ka-thwack 1"},
+            {"mode": 20, "text": "Coffer uses Ka-thwack 1"},
+        ]}}
+        self.kuluu.replies = {**KULUU_REPLIES, "chat_log": {"status": "ok", "lines": [
+            {"mode": 21, "text": "Mimic uses Ka-thwack."},
+            {"mode": 21, "text": "Mimic readies Ka-thwack."},
+        ]}}
+        compare = pd.run_step(self.pair, {"do": "compare", "paths": paths, "require_match": True})
+        self.assertTrue(compare["compare"]["match"])
+        step = {"do": "golden", "name": "fragments", "paths": paths, "dir": self.tmp}
+        self.assertTrue(pd.run_step(self.pair, step)["golden"]["match"])
+        recorded = json.loads((Path(self.tmp) / "fragments.json").read_text())
+        self.assertEqual(recorded["ref"], {"readies": True, "uses": True})
+        alone = pd.Pair(kuluu=self.kuluu)
+        self.assertTrue(pd.run_step(alone, step)["golden"]["match"])
+        self.kuluu.replies["chat_log"] = {"status": "ok", "lines": [{"text": "uses KA-THWACK"}]}
+        out = alone.golden("fragments", directory=self.tmp, loose=True)
+        self.assertEqual(out["diffs"], [
+            {"path": "readies", "ref": True, "kuluu": False, "missing": []},
+            {"path": "uses", "ref": True, "kuluu": False, "missing": []},
+        ])
+
+    def test_missing_and_malformed_text_arrays_stay_unavailable(self):
+        path = {"name": "cue", "path": "log", "contains": "cue"}
+        ref = StubSide({"log": []})
+        for state in ({}, {"log": None}, {"log": [{"text": "cue"}, {"text": None}]}):
+            with self.subTest(state=state):
+                out = pd.Pair(ref, StubSide(state)).compare([path])
+                self.assertEqual(out["diffs"], [
+                    {"path": "cue", "ref": False, "kuluu": None, "missing": ["kuluu"]},
+                ])
+
+    def test_contains_requires_a_nonempty_string(self):
+        pair = pd.Pair(StubSide({"log": []}), StubSide({"log": []}))
+        for fragment in ("", None, 3):
+            with self.subTest(fragment=fragment), self.assertRaises(pd.DriveError):
+                pair.compare([{"path": "log", "contains": fragment}])
+
+    def test_chat_readers_distinguish_empty_and_malformed_replies(self):
+        spec = {"name": "cue", "path": "chat", "contains": "cue"}
+        for side, client in (("ref", self.ref), ("kuluu", self.kuluu)):
+            for reply in (None, {}, {"status": "ok"}, {"lines": {}}, {"lines": [None]}):
+                with self.subTest(side=side, reply=reply):
+                    client.replies = {**client.replies, "chat_log": reply}
+                    with self.assertRaisesRegex((pd.DriveError, pd.pair_state.SceneUnavailable),
+                                                "no valid lines array"):
+                        self.pair.side_values(side, [spec])
+            client.replies["chat_log"] = {"status": "ok", "lines": []}
+            self.assertEqual(self.pair.side_values(side, [spec]), {"cue": False})
+            client.replies["chat_log"]["lines"] = [{"mode": None, "text": "cue"}]
+            self.assertEqual(self.pair.side_values(side, [spec]), {"cue": True})
+
     def test_compare_reports_a_missing_config_value_on_the_reference(self):
         # A checkout with a reference stamp resolves a pin and the fake lua reply is no readback; pin the unstamped case.
         with mock.patch.object(pd.pair_state, "_default_pin", side_effect=OSError("no stamp")):
