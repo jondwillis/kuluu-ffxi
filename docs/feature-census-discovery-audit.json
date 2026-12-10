@@ -22,8 +22,8 @@
  "totals": {
   "candidates": 1836,
   "by_disposition": {
-   "alias": 345,
-   "excluded": 303,
+   "alias": 334,
+   "excluded": 314,
    "gap": 5,
    "observed": 928,
    "shared-mechanism": 255
@@ -10099,7 +10099,7 @@
     {
      "id": "layout.hnwarnin",
      "label": "hnwarnin",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -10127,7 +10127,7 @@
        "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Dormant on pin 4cb22de, game 30261102_0. The window manager scan found only a close call. No layout or broadcast handler opens it. The POL-stub checks also left it closed. See docs/pol-stub-handle-research-20261202.md, Layout-DAT chaining, and kuluu-next-f6s0.32.1.3.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10139,7 +10139,7 @@
     {
      "id": "layout.hn3exist",
      "label": "hn3exist",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -10167,7 +10167,7 @@
        "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Dormant on pin 4cb22de, game 30261102_0. The window manager scan found only a close call. No layout or broadcast handler opens it. The POL-stub checks also left it closed. See docs/pol-stub-handle-research-20261202.md, Layout-DAT chaining, and kuluu-next-f6s0.32.1.3.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10179,7 +10179,7 @@
     {
      "id": "layout.hn3blank",
      "label": "hn3blank",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -10207,7 +10207,7 @@
        "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Dormant on pin 4cb22de, game 30261102_0. The window manager scan found only a close call. No layout or broadcast handler opens it. The POL-stub checks also left it closed. See docs/pol-stub-handle-research-20261202.md, Layout-DAT chaining, and kuluu-next-f6s0.32.1.3.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10219,7 +10219,7 @@
     {
      "id": "layout.hn2blank",
      "label": "hn2blank",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -10247,7 +10247,7 @@
        "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Dormant on pin 4cb22de, game 30261102_0. The window manager scan found only a close call. No layout or broadcast handler opens it. The POL-stub checks also left it closed. See docs/pol-stub-handle-research-20261202.md, Layout-DAT chaining, and kuluu-next-f6s0.32.1.3.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10259,7 +10259,7 @@
     {
      "id": "layout.hn2exist",
      "label": "hn2exist",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -10287,7 +10287,7 @@
        "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Dormant on pin 4cb22de, game 30261102_0. The window manager scan found only a close call. No layout or broadcast handler opens it. The POL-stub checks also left it closed. See docs/pol-stub-handle-research-20261202.md, Layout-DAT chaining, and kuluu-next-f6s0.32.1.3.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10299,7 +10299,7 @@
     {
      "id": "layout.hn1exist",
      "label": "hn1exist",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -10327,7 +10327,7 @@
        "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Dormant on pin 4cb22de, game 30261102_0. The window manager scan found only a close call. No layout or broadcast handler opens it. The POL-stub checks also left it closed. See docs/pol-stub-handle-research-20261202.md, Layout-DAT chaining, and kuluu-next-f6s0.32.1.3.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10339,7 +10339,7 @@
     {
      "id": "layout.hn1blank",
      "label": "hn1blank",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -10367,7 +10367,7 @@
        "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Dormant on pin 4cb22de, game 30261102_0. The window manager scan found only a close call. No layout or broadcast handler opens it. The POL-stub checks also left it closed. See docs/pol-stub-handle-research-20261202.md, Layout-DAT chaining, and kuluu-next-f6s0.32.1.3.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10379,7 +10379,7 @@
     {
      "id": "layout.hnhead",
      "label": "hnhead",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -10407,7 +10407,7 @@
        "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Dormant on pin 4cb22de, game 30261102_0. The window manager scan found only a close call. No layout or broadcast handler opens it. The POL-stub checks also left it closed. See docs/pol-stub-handle-research-20261202.md, Layout-DAT chaining, and kuluu-next-f6s0.32.1.3.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10419,7 +10419,7 @@
     {
      "id": "layout.hnyesno",
      "label": "hnyesno",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -10447,7 +10447,7 @@
        "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Dormant on pin 4cb22de, game 30261102_0. The window manager scan found only a close call. No layout or broadcast handler opens it. The POL-stub checks also left it closed. See docs/pol-stub-handle-research-20261202.md, Layout-DAT chaining, and kuluu-next-f6s0.32.1.3.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10459,7 +10459,7 @@
     {
      "id": "layout.hncansel",
      "label": "hncansel",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -10487,7 +10487,7 @@
        "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Dormant on pin 4cb22de, game 30261102_0. The window manager scan found only a close call. No layout or broadcast handler opens it. The POL-stub checks also left it closed. See docs/pol-stub-handle-research-20261202.md, Layout-DAT chaining, and kuluu-next-f6s0.32.1.3.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -10499,7 +10499,7 @@
     {
      "id": "layout.hnnaming",
      "label": "hnnaming",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -10527,7 +10527,7 @@
        "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). Reachable only through the retail PlayOnline service; the proposed census gap records that staging. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Dormant on pin 4cb22de, game 30261102_0. The window manager scan found only a close call. No layout or broadcast handler opens it. The POL-stub checks also left it closed. See docs/pol-stub-handle-research-20261202.md, Layout-DAT chaining, and kuluu-next-f6s0.32.1.3.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
@@ -22356,8 +22356,8 @@
     }
    ],
    "counts_by_disposition": {
-    "alias": 275,
-    "excluded": 109,
+    "alias": 264,
+    "excluded": 120,
     "gap": 2,
     "observed": 107,
     "shared-mechanism": 9
