@@ -1,0 +1,39 @@
+{
+ "id": "event-op-94-clear-survey-131d-w556-20261209",
+ "beads": [
+  "kuluu-next-f6s0.67"
+ ],
+ "author": "survey-131d-w556",
+ "date": "2026-12-09",
+ "gap": "npc: Event actor opcodes 0x33 and 0x94 set +0x120 bit 0x200000 and +0x12C bit 0x20000 as in the reference",
+ "verdict": "matched: set edge and operand-0 clear edge of +0x12C bit 0x20000 agree at zone 245 event 20070 (player operand)",
+ "setup": {
+  "server": "ephemeral local server slot 1, baseline database, no overlay",
+  "reference": "pin 4cb22de1 via --reference-root build/reference-november, baseline profile, Surveyref (char 9)",
+  "kuluu": "target/debug/kuluu built Dec 9 15:39, baseline menus, key-drive and agent socket, Surveynat (char 10)",
+  "method": "Sampler started before the event on both sides every 0.25 s: reference reference_readback.py --actor-flags --index 1025 (+0x12C), Kuluu actors[index=10].words.0x12c. !zone 245, then !cs 20070 on both. Each Enter was sent on both clients and gated on the last chat line changing on both sides to the same box text (names normalised). The stepper stopped on any mismatch or missing line.",
+  "scratch": "build/survey-131d-w556/ (not tracked): samp.py, step.py, samp.out, step.log"
+ },
+ "static": {
+  "source": "docs/event-op-sub-widths-survey-131d-n545-20261209.json",
+  "set_pc": "0x1B3B",
+  "clear_pc": "0x25B0",
+  "scan": "scripts/event_dat_flag_scan.py reports set at 6971 and clear at 9648 in the actor 17780811 block; walk from the clear: 0x94 then ops 0x46, 0x45, 0x20, 0x21, 0x00 (end), no message box between the clear and the end. Zone 182 event 124 has the same shape (clear, then 0x5C 0x5C 0x9A ... 0x46 0x45 0x20 0x21 0x00), so it was not run."
+ },
+ "results": {
+  "baseline": "Both sides read the bit clear for 65 samples (16 s) before !cs 20070 (reference 0x20000000, Kuluu 0).",
+  "set_edge": "Kuluu first reads 0x20000 at 797.06, the reference 0x20020000 at 797.31 (same event start, one 0.25 s sample apart). The set came before the first box was dismissed on both; both read SET through every box.",
+  "boxes": "29 message boxes shown on both sides: the Stinknix greeting (box 0, shown before any Enter) then Enter 1 to 28 each opened the next box. Every Enter was gated; the box texts were equal on both sides at all 28 steps (the reference prefixes the speaker name, Kuluu does not). Static count: 29 boxes from the entry to the clear.",
+  "clear_edge": "Enter 29 (at 953.15) dismissed the last box (box 28, 'Now that the family's gettin' back together ...'). Both sides then read the bit clear in the same sample (955.91: reference 0x20000000, Kuluu 0) and stayed clear. The clear is at box index 28 on both, immediately before the event end; there is no later box.",
+  "operand_0_vs_event_end": "The bit is cleared at the last box, not between boxes, so box index cannot separate the operand from end cleanup. The earlier paired row (w527, zone 87 event 164) shows event end keeps +0x12C bit 0x20000 on both clients, so the clear here comes from operand 0 and not from end cleanup.",
+  "other_bits": "The reference also shows 0x2/0x100 toggles in the low bits (0x20020102 vs 0x20020100) that Kuluu does not report; Kuluu reports edited bits only and the 0x20000 mask is the scored bit."
+ },
+ "frames": "build/survey-131d-w556/cap/s1 (greeting box) and s2 (after the event) pair_ref.png and pair_kuluu.png (not tracked)",
+ "limits": [
+  "Edges are sampled every 0.25 s on both sides; a sub-sample ordering difference is not excluded.",
+  "The target is the player (operand 0x7FFFFFF0 class). The actor-id operand path (zone 53 events 290 and 291, unspawned on the local server) is not exercised.",
+  "Only +0x12C bit 0x20000 is scored; whole-word equality is not tested."
+ ],
+ "different_rows": [],
+ "cleanup": "chars rows 9 and 10 position columns restored by UPDATE (re-read equals the saved values); char_vars and char_flags diff zero; the time columns change at login and reset with the ephemeral server at lock release. Kuluu (pid 95588) and reference (pid 95587) ended by /shutdown, both exits confirmed. Sampler ended by its own PID. Local slot 1, accounts, ports and host reservation released."
+}

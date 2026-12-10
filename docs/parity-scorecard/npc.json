@@ -3810,6 +3810,26 @@
    "reason_class": null,
    "reason": "Both set bit 0x200000 on Hilda's slot within about 0.5 s of the Enter after the third message box, hold it through the walks, and clear it at about 8 s, before the next box is dismissed. Bit stays clear through the later boxes and after the end. Sampled every 0.44 s, so edges agree within one sample. Event ran by !cs 133 with a fallback actor (unique_no 0x8); see the evidence file limits.",
    "identity": "november"
+  },
+  {
+   "family": "npc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67",
+   "reason_class": null,
+   "identity": "november",
+   "evidence": "docs/event-op-94-clear-survey-131d-w556-20261209.json (paired 2026-12-09, survey-131d-w556, local slot 1, pin 4cb22de1, Kuluu debug build of main)",
+   "scenario": "Event opcode 0x94 sets +0x12C bit 0x20000 on the player before the first box is dismissed and holds it through the boxes: zone 245 event 20070",
+   "reason": "Both read the bit clear for 16 s before !cs 20070, set it at event start (Kuluu 0x20000, reference 0x20020000, one 0.25 s sample apart) and hold it through all 29 gated boxes."
+  },
+  {
+   "family": "npc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67",
+   "reason_class": null,
+   "identity": "november",
+   "evidence": "docs/event-op-94-clear-survey-131d-w556-20261209.json (paired 2026-12-09, survey-131d-w556, local slot 1, pin 4cb22de1, Kuluu debug build of main)",
+   "scenario": "Event opcode 0x94 operand 0 clears a set +0x12C bit 0x20000 on the player at the last message box, which is the same box index on both clients: zone 245 event 20070",
+   "reason": "Enter 29 dismisses the last of 29 boxes; both clients read the bit clear in the same 0.25 s sample and keep it clear. Event end keeps the bit (zone 87 event 164 row), so the clear is the operand. Player operand only."
   }
  ]
 }

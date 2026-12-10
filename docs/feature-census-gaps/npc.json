@@ -1495,7 +1495,7 @@
    "confidence": "exists",
    "basis": "Residual of the event actor render flags gap, filed 2026-12-09 by survey-131d-n525 in the discovery audit gate 6 re-read. No scorecard row names opcode 0x33 or 0x94. The w45 survey saw 0x33 set +0x120 bit 0x200000 at zone 102 event 205 on the reference only; the 0x20000 bit of 0x94 persists in the zone 87 event 164 flag-word reads (w511) but no row scores it.",
    "residual_of": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
-   "state": "open: 0x33 set, its event-end clear, 0x94 set-and-keep and the zone 143 event 60 operand-0 clear of a clear bit (no change) are matched (survey-131d-w527, survey-131d-w540). The operand-0 clear of a SET bit is matched at zone 236 event 133 on Hilda, index 64 (survey-131d-w545, docs/event-op-33-setclear-survey-131d-w545-20261209.json; ran with the fallback actor unique_no 0x8). Remaining untested: a 0x94 clear of a set bit. A full DAT rescan names a reachable witness, zone 53 event 291 (survey-131d-n545, docs/event-op-sub-widths-survey-131d-n545-20261209.json); it needs a paired trial.",
+   "state": "scored 2026-12-09 survey-131d-w556: 0x33 set, clear and end clear, and 0x94 set, keep and operand-0 clear of a SET bit are all matched. The 0x94 clear is paired on the player operand at zone 245 event 20070 with every Enter gated (docs/event-op-94-clear-survey-131d-w556-20261209.json). Not exercised: the actor-id operand (zone 53 events 290 and 291 are unspawned on the local server).",
    "reachability": "Fixtures event-vm-renderflag-ev164-z87-actor465, zone 102 !cs 205 and event-vm-renderflag-ev60-z143. 0x94 clear: zone 53 !cs 291 (read +0x12C of index 111).",
    "triage": {
     "fixture_group": "event-vm-opcodes",
@@ -1506,9 +1506,12 @@
     "npc: Event end clears +0x120 bit 0x200000 set by opcode 0x33: zone 102 event 205, actor 644",
     "npc: Event opcode 0x94 sets +0x12C bit 0x20000 and event end keeps it: zone 87 event 164, actor 465",
     "npc: Event opcode 0x33 operand 0 on a clear bit leaves it clear and the event runs and ends: zone 143 event 60",
-    "npc: Event opcode 0x33 operand 0 clears a set +0x120 bit 0x200000 before the next message box: zone 236 event 133, Hilda index 64"
+    "npc: Event opcode 0x33 operand 0 clears a set +0x120 bit 0x200000 before the next message box: zone 236 event 133, Hilda index 64",
+    "npc: Event opcode 0x94 sets +0x12C bit 0x20000 on the player before the first box is dismissed and holds it through the boxes: zone 245 event 20070",
+    "npc: Event opcode 0x94 operand 0 clears a set +0x12C bit 0x20000 on the player at the last message box, which is the same box index on both clients: zone 245 event 20070"
    ],
-   "observation": "survey-131d-n545 2026-12-09: rescan of all 299 event DATs with the corrected Kuluu width table (0x5F, 0x82, 0x9D, 0xD4 decoded from the reference handlers; 208794 of 209146 entries walked clean). The 0x94 operand is a u32 actor, not a u16 work operand. 26 events set then clear +0x12C bit 0x20000 on one entity. Primary witness: zone 53 (Nashmau) event 291 in the zone block, !cs 291. 0x94 01 at 0x2E83 sets actor 0x0103506F (index 111), 0x94 00 at 0x2F34 clears it. 32 boxes and no branch to the set, then 3 boxes and no branch to the clear. Secondary: zone 53 event 290 on Galiwao (index 112). Player-target fallbacks: zone 182 event 124 (index 657), zone 245 event 20070 (index 75). Risk: if index 111 is not spawned, the reference skips the write. Not run."
+   "observation": "survey-131d-n545 2026-12-09: rescan of all 299 event DATs with the corrected Kuluu width table (0x5F, 0x82, 0x9D, 0xD4 decoded from the reference handlers; 208794 of 209146 entries walked clean). The 0x94 operand is a u32 actor, not a u16 work operand. 26 events set then clear +0x12C bit 0x20000 on one entity. Primary witness: zone 53 (Nashmau) event 291 in the zone block, !cs 291. 0x94 01 at 0x2E83 sets actor 0x0103506F (index 111), 0x94 00 at 0x2F34 clears it. 32 boxes and no branch to the set, then 3 boxes and no branch to the clear. Secondary: zone 53 event 290 on Galiwao (index 112). Player-target fallbacks: zone 182 event 124 (index 657), zone 245 event 20070 (index 75). Risk: if index 111 is not spawned, the reference skips the write. Not run.",
+   "evidence": "docs/event-op-94-clear-survey-131d-w556-20261209.json"
   },
   {
    "family": "npc",
