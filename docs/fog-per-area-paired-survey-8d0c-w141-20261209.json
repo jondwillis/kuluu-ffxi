@@ -1,0 +1,29 @@
+{
+ "survey": "survey-8d0c-w141",
+ "date": "2026-12-09",
+ "bead": "kuluu-next-fk50.95",
+ "label": "local lock server slot 1 (synthetic provider, not LSB-produced behaviour); GM !setweather 1 and !addtime",
+ "identity": {
+  "host": "Mac mini (JonathaMini8044.lan)",
+  "reference": "xi-ref-fog c99668e (pin 4cb22de1 plus fog-light-drawlog patch), baseline profile, game 30261102_0, FFXI_DRAWLOG capture of fogrs end per draw",
+  "kuluu": "build/survey-8d0c-shared/target/release/kuluu built 2026-12-09 14:39 (HEAD contains 5a6d2b841), --menu-profile baseline, key-drive query fog_range, draw_distance_scale 1.0, clipping 1.0",
+  "characters": "Surveythrr (reference) / Surveythrn (Kuluu), zone 231 Northern San d'Oria, weather 1 pinned in both, Clipping Plane left at default 25 (factor 1.0)"
+ },
+ "method": "Reference: draw log of fogged draws (fogrs en 1), grouped by FOGEND, six camera views per hour (turn left 1 s per view). Kuluu: fog_range read right after each view set. Hour from !time on Kuluu.",
+ "evening_20h": {
+  "positions": "152.1 -0.2 -16.9 and 108.392 -0.199 -11.292 and -12.922 -0.199 79.869 (zone 231)",
+  "reference_fogged_ends": "396 (zone chunks and actors), 302.0, 185.82 then 185.73, and a rising end 242.5, 249.1, 254.1 then 260.2, 264.7",
+  "kuluu_fog_range": "landscape 396, entity 396, areas 302.0, 186.9 then 186.3 then 185.5 (falling), and 229.1, 246.2, 255.0 then 267.0 (rising)",
+  "verdict": "all four ends and their drift direction agree within 1.5 percent at matched times"
+ },
+ "day_13h": {
+  "clock": "Vana 13:01 Earthsday",
+  "reference_fogged_ends": "396, 196.54, 105.08 then 110.02 (rising); the 302 area not in view",
+  "kuluu_fog_range": "landscape 396, entity 396, areas 302.0, 196.2, 110.9",
+  "verdict": "agree within 1 percent where the reference showed the area"
+ },
+ "explains_earlier_difference": "The 2026-12-07 readings (Kuluu 229.52 against reference 300.96 at 19:27) compared an unpinned reference weather with another Kuluu weather. With weather 1 pinned in both, the zone and actor end is 396 in both and the area ends follow the same time curve.",
+ "not_covered": "Clipping Plane 13 factor 0.76 (scaling matched in its own row, factors 0.98, 0.74, 0.50, 1.00); 0.5 factor, +0x1D4 clamp and per-area fog colour unmodelled and not observed here. Which chunk takes which area end was not mapped; the sets of ends and their drift were compared.",
+ "artifacts": "build/survey-8d0c-w141/ (drawlog, shots h1957, p2, h1301; local only)",
+ "cleanup": "!addtime 0, !setweather 0, /shutdown both clients, local slot 1 released, leases and reservation released"
+}

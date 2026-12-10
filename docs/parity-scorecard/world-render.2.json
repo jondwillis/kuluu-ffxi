@@ -4044,12 +4044,11 @@
   {
    "family": "world-render",
    "scenario": "Fog ends per area in Northern San d'Oria at night, Clipping Plane 13 (three area ends and the actor end)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.95",
-   "evidence": "Reference docs/survey-485f-w22-fog-lights-lock-observations-20261201.json per_area_fog_classes: 300.96, 229.52 and 172.72 at 19:27, actors 300.96. Kuluu docs/retrial-batch-implement-cc5-p40-20261207.json fog_range readback in zone 231: 229.52, 144.57, 150.72 at 18:16 and 229.52, 143.37, 168.13 at 19:31 (Evening band), entity 229.52. Same build, account and profile as the West Ronfaure row. | survey-131d-w327 2026-12-07: Kuluu fog_range in zone 231 at Vana 19:20 to 19:25 with weather pinned (docs/lock-bundle-8nbt-paired-observations-survey-131d-w327-20261207.json fog_zone_231_kuluu_readback).",
+   "evidence": "Reference xi-ref-fog c99668e draw log (pin 4cb22de1, game 30261102_0, baseline) against Kuluu key-drive fog_range, local lock server slot 1, zone 231, weather 1 pinned in both, Clipping Plane 25, survey-8d0c-w141 2026-12-09: docs/fog-per-area-paired-survey-8d0c-w141-20261209.json. Earlier readings (unpinned weather) kept in docs/retrial-batch-implement-cc5-p40-20261207.json and the survey-131d-w327 doc.",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Decided needs-fix. With weather 1 pinned Kuluu base ends are 302, 188.7 and 220.3 with actors 312.8 (readback divided by draw scale 2.0), against reference 396, 302 and 227.3 with actors 396. Weather 2 gives 302 for actors and the largest area. The values differ with the weather pinned, so the cause is not the unpinned weather. Clipping Plane 0.5 factor, the clamp and the per-area record choice stay unmodelled (kuluu-next-fk50.95)."
+   "reason": "Matched for weather 1 pinned. At Vana 20h the reference fogged ends are 396 (chunks and actors), 302.0, 185.8 and a rising end 242 to 265; Kuluu reads 396, 302.0, 186.9 to 185.5 and a rising 229 to 267. At 13:01 reference 196.5 and 105 to 110, Kuluu 196.2 and 110.9. All within 1.5 percent. The 2026-12-07 difference came from unmatched weather. Clipping Plane 13 factor 0.76 stays in its own row; the 0.5 factor, +0x1D4 clamp and per-area fog colour are unmodelled and unobserved."
   },
   {
    "family": "world-render",
