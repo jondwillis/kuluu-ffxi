@@ -2155,7 +2155,7 @@
    "bead": "kuluu-next-f6s0.27.22.6",
    "evidence": "docs/trove-chest-gap-survey-131d-w557-20261209.json (identity block in file)",
    "reason_class": "needs-fix",
-   "reason": "Same texts and modes in both (You find ... in the Terminal Coffer 121, obtains 127, tier line 121, 'You receive 5000000 gil as a bonus reward!' 142). Order differs: Kuluu prints the pool lines before the tier and gil lines, the reference prints tier and gil first and the pool lines after. Reference control log is a pre-filter buffer, so the visible-window order is unchecked. Reason class needs-fix: message order is behaviour (2026-12-09 survey-131d-w558); fix Bead kuluu-next-f6s0.27.22.6.",
+   "reason": "Same texts and modes in both (You find ... in the Terminal Coffer 121, obtains 127, tier line 121, 'You receive 5000000 gil as a bonus reward!' 142). Order differs: Kuluu prints the pool lines before the tier and gil lines, the reference prints tier and gil first and the pool lines after. Reference control log is a pre-filter buffer, so the visible-window order is unchecked. Decided needs-fix (survey-8d0c, 2026-12-10): on baseline settings the reference output is the target; Kuluu differs, so Kuluu changes to match. The Bead resolves the cause before it implements.",
    "identity": "november"
   },
   {
@@ -3109,6 +3109,10 @@
    "evidence": "docs/trove-chest-residual-survey-131d-w558-20261209.json",
    "reason_class": null,
    "reason": "Reference chest 17347035 and Kuluu chest 17347046 both turn to the same rainbow-patterned chest after the preceding open; frames up_4s and up_k3. Gold (model 969, synUpgrade 3) not repeated: 969 already matched in the Port Jeuno look row.",
+   "scenario": "A.M.A.N. Trove: chest open glow and arena-wide tier line in four sizes (noise, thud, loud thud, impossible to gauge) forced by synTier (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-36yc",
+   "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json scenario 'chest open glow and tier line for four sizes (synTier 1..4)' (survey-8d0c-w137, local slot 0, ref pin 4cb22de1, Kuluu release build)",
    "identity": "november"
   },
   {
@@ -3119,6 +3123,54 @@
    "evidence": "docs/trove-chest-residual-survey-131d-w558-20261209.json",
    "reason_class": "needs-fix",
    "reason": "Reference hides the opened chest between 15.8 s and 18.9 s after Enter. Kuluu still draws the opened chest at 21.6 s and keeps an opened chest in its entity table 200 s after the open. Capture latency is 1 to 3 s.",
+   "scenario": "A.M.A.N. Trove: hint line 7994 after a chest open (synHint 1, mode 142) (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-36yc",
+   "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json scenario 'hint line after an open (synHint 1)'",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: a closed chest turns gold then rainbow after an open (synUpgrade 3 and 4) (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-36yc",
+   "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json scenario 'final chest look: closed chest turns gold then rainbow (synUpgrade 3 then 4)'",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: mimic Talk engages and attacks the player, !hp 0 ends the mimic (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-36yc",
+   "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json scenario 'mimic Talk engages and attacks; !hp 0 on the mimic ends it' (model look, Ka-thwack text and chest vanish stay in kuluu-next-x9li)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: Terminal Coffer gil bonus line 7993 (synGil 1) (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-36yc",
+   "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json scenario 'Terminal Coffer gil bonus line 7993 with synGil 1'",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: Terminal Coffer pool lines come after the gil bonus line in the reference, before it in Kuluu (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-p3kb",
+   "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json scenario 'Terminal Coffer pool lines order versus the gil line'",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the nine 'You find X in the Terminal Coffer' pairs from about +14 s as the win fade begins, after the gil line. Kuluu prints them within 4 s, before the gil line. Text and best-tier-first order match. Whether the reference holds them behind the open event is unverified. Decided needs-fix (survey-8d0c, 2026-12-10): on baseline settings the reference output is the target; Kuluu differs, so Kuluu changes to match. The Bead resolves the cause before it implements.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: mimic attack lines in the chat log (hits and misses) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-htdd",
+   "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json scenario 'monster attack lines in the chat log'",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints mode 28 and 29 lines for each mimic hit and miss. The reference log shows none while its HP falls. Cause unknown (chat filter default or lines never emitted). Decided needs-fix (survey-8d0c, 2026-12-10): on baseline settings the reference output is the target; Kuluu differs, so Kuluu changes to match. The Bead resolves the cause before it implements.",
    "identity": "november"
   }
  ]
