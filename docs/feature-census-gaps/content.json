@@ -1414,8 +1414,8 @@
    "owner_bead": "kuluu-next-f6s0.27.22",
    "priority": 3,
    "confidence": "exists",
-   "state": "scored partial 2026-12-04 (survey-a0a0-w20, docs/lock-bundle-4y3c-paired-observations-w20-20261204.json): Terminal Coffer tier and pool lines matched; win clear-time lines different (undecided); chest Talk missing: the reference cannot Talk to the mob-class chests (kuluu-next-f6s0.27.22.4). Residual: chest open animation, tier-line sizes, hints, final chest look, mimic, Ka-thwack, pool order, gil line.",
-   "evidence": "Pinned Horlais dialog contains distinct chest feedback and remaining-outcome hints; official update nominates visual and sound cases. No live chest, reward or failure has been observed. See kuluu-next-f6s0.27.22.",
+   "state": "scored 2026-12-09 (survey-8d0c-w134, docs/trove-chest-talk-paired-observations-survey-8d0c-w134-20261209.json): chest Enter paired matched after the fixture repair (kuluu-next-f6s0.27.22.4); Terminal Coffer lines matched (2026-12-04); time-limit box different needs-fix (ucg3.18). Residual filed as kuluu-next-xdka.",
+   "evidence": "Local fixture trove-chests: chest Enter, area 1 and 2 chest counts and ids paired in both clients. See docs/trove-chest-talk-paired-observations-survey-8d0c-w134-20261209.json and kuluu-next-f6s0.27.22.",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging"
@@ -1424,8 +1424,7 @@
     "content: A.M.A.N. Trove: 30-minute time-limit box in the arena (synthetic provider, not LSB-produced behaviour)",
     "content: A.M.A.N. Trove: Terminal Coffer open by Talk: arena tier line and 'You find X in the Terminal Coffer' pool lines (synthetic provider, not LSB-produced behaviour)",
     "content: A.M.A.N. Trove: open a chest with Enter on the target (chest as a mob-class actor, chest open animation, chest tier line) (synthetic provider, not LSB-produced behaviour)"
-   ],
-   "needs": "kuluu-next-f6s0.27.22.4"
+   ]
   },
   {
    "family": "content",
