@@ -19069,10 +19069,11 @@
        "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t9.json. Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
-      "dll-literal"
+      "dll-literal",
+      "witness"
      ],
      "feature_group": "monstrosity"
     },
@@ -19241,10 +19242,11 @@
        "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t9.json. Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
-      "dll-literal"
+      "dll-literal",
+      "witness"
      ],
      "feature_group": "monstrosity"
     },
@@ -19406,10 +19408,11 @@
        "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t9.json. Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
-      "dll-literal"
+      "dll-literal",
+      "witness"
      ],
      "feature_group": "monstrosity"
     },
@@ -19715,10 +19718,11 @@
        "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t9.json. Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
-      "dll-literal"
+      "dll-literal",
+      "witness"
      ],
      "feature_group": "monstrosity"
     },
@@ -20168,11 +20172,12 @@
        "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
       }
      ],
-     "evidence": "Character menu for a selected full-screen log line. 10139630 and 10138c40 open it with fulllog; 10139f50 holds the /tell and /target strings. Rows from help 18 (Tell), 908 (Search), 909 (Target), 954/955 (party request), 1043, 1044 (Assist), 1051 (thumbs up), 1091 (copy). No scorecard row; the proposed census gap owns the trial. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t9.json. Character menu for a selected full-screen log line. 10139630 and 10138c40 open it with fulllog; 10139f50 holds the /tell and /target strings. Rows from help 18 (Tell), 908 (Search), 909 (Target), 954/955 (party request), 1043, 1044 (Assist), 1051 (thumbs up), 1091 (copy). No scorecard row; the proposed census gap owns the trial. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
-      "caller"
+      "caller",
+      "witness"
      ],
      "feature_group": "opaque",
      "caller": "10139630 / 10138c40 (fulllog line select); 10139f50"
@@ -21407,10 +21412,11 @@
        "owner_bead": "kuluu-next-f6s0.27.2"
       }
      ],
-     "evidence": "Alter ego point allocation (help 1096-1098 \"alter ego points may be spent\"); DLL neighbours ut_point/jbpcat. No scorecard row covers this feature; the linked census gap owns it. Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t9.json. Alter ego point allocation (help 1096-1098 \"alter ego points may be spent\"); DLL neighbours ut_point/jbpcat. No scorecard row covers this feature; the linked census gap owns it. Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
      "category": "status-jobs-and-progression",
      "binding": [
-      "dll-literal"
+      "dll-literal",
+      "witness"
      ],
      "feature_group": "aep"
     },
@@ -22033,11 +22039,12 @@
        "owner_bead": "kuluu-next-f6s0.27"
       }
      ],
-     "evidence": "Maze Monger companion of prvdunsi. Opened from the event path 100b93e0 and the item path 101fe570. No scorecard row; the linked census gap owns the trial. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t9.json. Maze Monger companion of prvdunsi. Opened from the event path 100b93e0 and the item path 101fe570. No scorecard row; the linked census gap owns the trial. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
      "category": null,
      "binding": [
       "dll-literal",
-      "caller"
+      "caller",
+      "witness"
      ],
      "feature_group": "prvd",
      "caller": "100b93e0 (event VM); 101fe570 (item use)"
@@ -22238,10 +22245,11 @@
        "split_from": "status: Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion (survey-f8a8-w103 2026-12-03 split)"
       }
      ],
-     "evidence": "November-only layouts (51.DAT 30261102_0 adds them; help 1099-1111 \"View Faith Points and change Celestite\"); DLL neighbours levmerit/ut_menu. No scorecard row covers this feature; the linked census gap owns it. Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t9.json. November-only layouts (51.DAT 30261102_0 adds them; help 1099-1111 \"View Faith Points and change Celestite\"); DLL neighbours levmerit/ut_menu. No scorecard row covers this feature; the linked census gap owns it. Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
      "category": "november-addition",
      "binding": [
-      "dll-literal"
+      "dll-literal",
+      "witness"
      ],
      "feature_group": "ascension"
     },
@@ -22338,10 +22346,11 @@
        "split_from": "status: Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion (survey-f8a8-w103 2026-12-03 split)"
       }
      ],
-     "evidence": "November-only layouts (51.DAT 30261102_0 adds them; help 1099-1111 \"View Faith Points and change Celestite\"); DLL neighbours levmerit/ut_menu. No scorecard row covers this feature; the linked census gap owns it. Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t9.json. November-only layouts (51.DAT 30261102_0 adds them; help 1099-1111 \"View Faith Points and change Celestite\"); DLL neighbours levmerit/ut_menu. No scorecard row covers this feature; the linked census gap owns it. Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
      "category": "november-addition",
      "binding": [
-      "dll-literal"
+      "dll-literal",
+      "witness"
      ],
      "feature_group": "ascension"
     }

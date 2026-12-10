@@ -54,17 +54,17 @@
   },
   "layouts": {
     "distinct": 502,
-    "current_selected_witnesses": 180,
+    "current_selected_witnesses": 214,
     "historical_only": 0,
-    "no_witness_in_bounded_sources": 322,
+    "no_witness_in_bounded_sources": 288,
     "startup_archive_names": 463,
-    "limit": "Names can identify shared rendering, unrelated state or unused resources. No name-to-feature bijection. Witnesses come from menu identifiers in recorded reference states (October and November) and September telemetry; 0 names have only September witnesses (4 names paired in feature-census-layout-witnesses-t6.json; 27 names rebound to local November or October states in feature-census-layout-witnesses-t3.json; 49 names witnessed from the windows list of one logged-in November session in feature-census-layout-witnesses-t4.json; 24 names from a second session on a local server covering macro edit, Config and status pages, Mog House, shop and Status merit windows in feature-census-layout-witnesses-t5.json). 30261102_0 adds fe_main, fe_inven and fe_equip to the English menu archive (463 startup names). Aliases bind by name family and FFXiMain.dll literal neighbourhood, not by a captured layout id.",
+    "limit": "The 502 names include layouts shared by several features and unreferenced records. Witnesses come from recorded menu identifiers and reference window lists. See feature-census-layout-witnesses-t3.json through feature-census-layout-witnesses-t9.json for rebinds and live sweeps. Static aliases name their shared mechanism and retain the same disposition after a witness.",
     "ffximain_descriptor_literals": 407,
     "dispositions": {
-      "alias": 253,
+      "alias": 275,
       "excluded": 109,
-      "gap": 25,
-      "observed": 106,
+      "gap": 2,
+      "observed": 107,
       "shared-mechanism": 9,
       "unresolved": 0
     }

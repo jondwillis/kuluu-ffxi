@@ -1,0 +1,70 @@
+{
+ "bead": "kuluu-next-f6s0.83.9",
+ "scope": "Exact layout names recorded during November reference trials of the chat link menu, Maze Tabula, Trust Ascension and Monstrosity.",
+ "limit": "Each observation names an opened layout. The linked comparison rows retain their own paired scope. Other layouts still need a witness or a reachability decision.",
+ "witnesses": [
+  {
+   "menu": "mp_pmode",
+   "classification": "November",
+   "evidence": "docs/monstrosity-paired-observations-20261202.json",
+   "json_pointer": "/steps/6/reference",
+   "identity_pointer": "/identities"
+  },
+  {
+   "menu": "mp_mnnm",
+   "classification": "November",
+   "evidence": "docs/monstrosity-paired-observations-20261202.json",
+   "json_pointer": "/steps/9/reference",
+   "identity_pointer": "/identities"
+  },
+  {
+   "menu": "mp_stat",
+   "classification": "November",
+   "evidence": "docs/monstrosity-paired-observations-20261202.json",
+   "json_pointer": "/steps/4/reference",
+   "identity_pointer": "/identities"
+  },
+  {
+   "menu": "mp_kncst",
+   "classification": "November",
+   "evidence": "docs/monstrosity-paired-observations-20261202.json",
+   "json_pointer": "/steps/8/reference",
+   "identity_pointer": "/identities"
+  },
+  {
+   "menu": "charlnk",
+   "classification": "November",
+   "evidence": "docs/two-client-social-paired-observations-20261201-w8.json",
+   "json_pointer": "/cases/full_screen_log_character_menu/reference",
+   "identity_pointer": "/identities/reference"
+  },
+  {
+   "menu": "fp_cat",
+   "classification": "November",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json",
+   "json_pointer": "/scenarios/0/observation",
+   "identity_pointer": "/identities/reference"
+  },
+  {
+   "menu": "prvdungp",
+   "classification": "November",
+   "evidence": "docs/maze-monger-paired-observations-20261202.json",
+   "json_pointer": "/reference_steps/0/observed",
+   "identity_pointer": "/identity"
+  },
+  {
+   "menu": "fe_main",
+   "classification": "November",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json",
+   "json_pointer": "/scenarios/0/observation",
+   "identity_pointer": "/identities/reference"
+  },
+  {
+   "menu": "fe_equip",
+   "classification": "November",
+   "evidence": "docs/lock-bundle-ak76-paired-observations-20261203-w54.json",
+   "json_pointer": "/scenarios/0/observation",
+   "identity_pointer": "/identities/reference"
+  }
+ ]
+}
