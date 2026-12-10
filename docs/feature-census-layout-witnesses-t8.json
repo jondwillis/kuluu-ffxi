@@ -1,0 +1,50 @@
+{
+ "bead": "kuluu-next-f6s0.83.9",
+ "scope": "Five existing November reference layouts rebound from archived control output and one exact paired observation report.",
+ "limit": "Only menu identity is established. Existing comparison rows own player-visible outcomes. The October ptc8lice observation remains historical.",
+ "witnesses": [
+  {
+   "menu": "netbar",
+   "classification": "November",
+   "state_file": "artifacts/compact-keyboard-survey-portal/ref-menu.json",
+   "state_sha256": "c630a9a844d32b98392d7901e9ef90608fb4f85cd4eee8aee2a8d2477bc2387e",
+   "json_pointer": "/menu",
+   "identity": "artifacts/compact-keyboard-survey-portal/identity.sha256"
+  },
+  {
+   "menu": "mapv2",
+   "classification": "November",
+   "state_file": "artifacts/d353-marker/empty-menu.json",
+   "state_sha256": "51ec3233598ebd50fa9fbb220db33b7a9da4443452f3f6707a65a188137e2c2e",
+   "json_pointer": "/menu",
+   "identity": "docs/sandoria-map-marker-interaction-observations.md, opening identity"
+  },
+  {
+   "menu": "mcr1long",
+   "classification": "November",
+   "state_file": "build/survey-131d-w271/D-menu.jsonl",
+   "state_sha256": "54b978523735ecf975c18bb1cbf8ddfc5fcd7a4862fe38b8d8c98f9c3b173941",
+   "json_pointer": "/after/ref/menu",
+   "identity": "docs/input-bindings-paired-observations-survey-131d-w271-20261206.json, identity and D_pad",
+   "line": 7
+  },
+  {
+   "menu": "mcr2long",
+   "classification": "November",
+   "state_file": "build/survey-131d-w271/D-menu.jsonl",
+   "state_sha256": "54b978523735ecf975c18bb1cbf8ddfc5fcd7a4862fe38b8d8c98f9c3b173941",
+   "json_pointer": "/after/ref/menu",
+   "identity": "docs/input-bindings-paired-observations-survey-131d-w271-20261206.json, identity and D_pad",
+   "line": 8
+  },
+  {
+   "menu": "passinpu",
+   "classification": "November",
+   "evidence": "docs/retrial-yxn4-7-paired-observations-implement-cc5-p22-20261207.json",
+   "json_pointer": "/scenarios/chocobet_quill_label/reference",
+   "corroboration": "docs/event-opcode-witness-paired-survey-131d-w343-20261208.json, scenarios[0].reference"
+  }
+ ],
+ "shared_artifact": "artifacts/survey-84df-layout-t8",
+ "archive_sha256": "d1eeea4ebc48c73835c150b657bdcd2ffad072b87b166d803bd1674700e9c863"
+}

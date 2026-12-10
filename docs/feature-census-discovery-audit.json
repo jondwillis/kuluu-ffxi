@@ -12795,11 +12795,12 @@
        "status": "matched"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t8.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "travel-regions-and-activities",
      "binding": [
       "dll-literal",
-      "caller"
+      "caller",
+      "witness"
      ],
      "feature_group": "map",
      "caller": "opened by 101fd680; entry: mapv3 window handler (vtable 0x1033b970 slot 6, 101fd680); same call or class graph as witnessed map0 via 101fba30",
@@ -14699,11 +14700,12 @@
        "owner_bead": "kuluu-next-yxn4"
       }
      ],
-     "evidence": "Event string entry. Event VM opcode 0x71 (jump table 0x100bc960) handler 100b7e10 subop 0 calls 10207b50, which opens passinpu. No scorecard row; the linked census gap owns the trial. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t8.json. Event string entry. Event VM opcode 0x71 (jump table 0x100bc960) handler 100b7e10 subop 0 calls 10207b50, which opens passinpu. No scorecard row; the linked census gap owns the trial. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
      "category": "unclassified_names",
      "binding": [
       "dll-literal",
-      "caller"
+      "caller",
+      "witness"
      ],
      "feature_group": "opaque",
      "caller": "event opcode 0x71 subop 0 -> 100b7e10 -> 10207b50"
@@ -15077,11 +15079,12 @@
        "status": "different"
       }
      ],
-     "evidence": "Network status indicator. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t8.json. Network status indicator. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "heads-up-controls-and-prompts",
      "binding": [
       "dll-literal",
-      "caller"
+      "caller",
+      "witness"
      ],
      "feature_group": "net",
      "caller": "opened by 1023cb60, 1023d220, 102460b0",
@@ -18880,11 +18883,12 @@
        "status": "matched"
       }
      ],
-     "evidence": "Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t8.json. Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
-      "caller"
+      "caller",
+      "witness"
      ],
      "feature_group": "macro",
      "caller": "referenced by 10161d30; entry: socialme window handler (vtable 0x10337520 slot 6, 1014fd80); same call or class graph as witnessed mcrmenu via 10161d30 caller:1015f920 caller:1014fd80",
@@ -18911,11 +18915,12 @@
        "status": "matched"
       }
      ],
-     "evidence": "Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t8.json. Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
-      "caller"
+      "caller",
+      "witness"
      ],
      "feature_group": "macro",
      "caller": "referenced by 10161d30; entry: socialme window handler (vtable 0x10337520 slot 6, 1014fd80); same call or class graph as witnessed mcrmenu via 10161d30 caller:1015f920 caller:1014fd80",
