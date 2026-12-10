@@ -3830,6 +3830,16 @@
    "evidence": "docs/event-op-94-clear-survey-131d-w556-20261209.json (paired 2026-12-09, survey-131d-w556, local slot 1, pin 4cb22de1, Kuluu debug build of main)",
    "scenario": "Event opcode 0x94 operand 0 clears a set +0x12C bit 0x20000 on the player at the last message box, which is the same box index on both clients: zone 245 event 20070",
    "reason": "Enter 29 dismisses the last of 29 boxes; both clients read the bit clear in the same 0.25 s sample and keep it clear. Event end keeps the bit (zone 87 event 164 row), so the clear is the operand. Player operand only."
+  },
+  {
+   "family": "npc",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.67.56",
+   "reason_class": null,
+   "identity": "november",
+   "evidence": "docs/event-op-94-actor-operand-survey-8d0c-w138-20261210.json (paired 2026-12-10, survey-8d0c-w138, local slot 1, pin 4cb22de1, Kuluu release build of main)",
+   "scenario": "Event opcode 0x94 sets and clears +0x12C bit 0x20000 on a spawned actor operand, set mid-event and cleared two boxes later: zone 53 event 291, Elisabeth index 111",
+   "reason": "Both read the bit clear before the event, set it at the same step after Enter 34 (reference 0x20230100, Kuluu 0x30100) and clear it at the same step after Enter 37, with 46 gated Enters on the same boxes and the event still running."
   }
  ]
 }

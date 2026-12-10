@@ -1,0 +1,33 @@
+{
+ "id": "event-op-94-actor-operand-survey-8d0c-w138-20261210",
+ "beads": [
+  "kuluu-next-f6s0.67.56",
+  "kuluu-next-f6s0.67"
+ ],
+ "author": "survey-8d0c-w138",
+ "date": "2026-12-10",
+ "gap": "npc: Event actor opcodes 0x33 and 0x94 set +0x120 bit 0x200000 and +0x12C bit 0x20000 as in the reference",
+ "witness_scan": "scripts/event_dat_flag_scan.py over game 30261102_0 (all 299 zones): 121 in-event set-then-clear events, zone 53 events 290 and 291 among them. Zone 53 event 291 sets actor 0x0103506F (index 111) at 0x2E83 and clears it at 0x2F34. The earlier survey w555 found that index unspawned on the local server.",
+ "setup": {
+  "server": "ephemeral local server slot 1, baseline database, no overlay (synthetic_provider local)",
+  "reference": "pin 4cb22de1 via --reference-root reference/xi-on-anything, baseline profile, Surveythrr (account xssv3ref1114)",
+  "kuluu": "build/survey-8d0c-shared/target/release/kuluu, baseline menus, key-drive and agent socket, Surveythrn; no .rs diff in the worktree",
+  "staging": "!zone 53 on both. The NPC at index 111 (Elisabeth, id 16994415) has no coordinates in the server table, so one line placed it: !exec local n=GetNPCByID(16994415) n:setPos(44,-24,-6,0) n:setStatus(0). Both clients then held index 111 (reference actor slot and Kuluu entity). The reference word +0x12C was 0x20200000 and Kuluu 0 before the event.",
+  "method": "!cs 291 on both. One pair_drive.py script per chunk: Enter on both, 0.7 s sleep, compare actors[index=111].words.0x12c, capture a frame pair that must change (expect_change), compare again. Scripts and logs in build/survey-8d0c-w138/ (not tracked)."
+ },
+ "results": {
+  "box_alignment": "46 Enters. Every frame pair held the same message box on both clients (checked at e7, e40, e45; each capture needed a changed frame on both sides). No Enter was dropped on one side.",
+  "set_edge": "Both clients read bit 0x20000 clear through Enter 33 and set at the same step after Enter 34 (reference 0x20230100, Kuluu 0x30100). Bit 0x10000 and 0x100 changes earlier in the event also occur on both at the same steps.",
+  "hold": "Set on both through the two boxes after the set (Enters 35 and 36).",
+  "clear_edge": "Both clients read the bit clear at the same step after Enter 37 (reference 0x20210100, Kuluu 0x10100) and stay clear through Enter 46 with the event still running. The set sits mid-event, so event end cleanup does not explain the clear.",
+  "verdict": "matched under mask 0x20000"
+ },
+ "limits": [
+  "Whole-word equality is not tested. The reference shows bits that Kuluu does not model (0x20200000 base); Kuluu reports edited bits only. No golden was recorded because the stored reference word would never equal Kuluu's.",
+  "Edges are read at step granularity (about 0.7 s after each Enter), not per frame.",
+  "The event was left running at Enter 46 (later boxes, camera cut on both) and ended by shutdown. Only +0x12C bit 0x20000 on the actor-id operand is scored.",
+  "Index 111 was placed by a GM !exec because the baseline table gives the NPC no coordinates. The placement is the same on both clients."
+ ],
+ "different_rows": [],
+ "cleanup": "Local server slot 1 was ephemeral and reset on lock release; no leased account rows were edited. Kuluu pid 60262 ended by /shutdown after the event finished (exit confirmed). The reference took /shutdown from a mistyped chat line but did not exit; reference_stop.py terminated pid 60260 (forced exit; the ephemeral server was released). Leases, ports and host reservation released."
+}
