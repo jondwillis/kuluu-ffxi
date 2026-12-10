@@ -1,0 +1,29 @@
+{
+ "identity": {
+  "date": "2026-12-09", "worker": "survey-131d-w558", "bead": "kuluu-next-f6s0.27.22",
+  "label": "synthetic provider (local slot 0, snapshot trove-chests); not LSB-produced behaviour",
+  "reference": "pinned baseline build, control port 54340, char Surveythrr (area 1)",
+  "kuluu": "target/debug/kuluu (built 2026-12-09 15:39), key-drive 54440, char Surveythrn (area 2)",
+  "host": "MacBookPro",
+  "evidence_dir": "build/survey-131d-w558/ (git-ignored; frames in cap/)",
+  "limits": "Frame pairs with 1 to 3 s capture latency; no packet tap. Servers and clients shut down and released at hand-back."
+ },
+ "task1": {"bead": "kuluu-next-f6s0.27.22.6", "row": "Terminal Coffer pool-line order", "reason_class": "needs-fix"},
+ "scenarios": [
+  {"scenario": "final chest rainbow look (synUpgrade 4)", "status": "matched",
+   "reason": "After a chest open with synUpgrade 4, reference chest 17347035 (model 2426) and Kuluu chest 17347046 both show the same rainbow-patterned chest (frames up_4s_ref, up_k3_kuluu). Reference chest stayed on screen from before the open."},
+  {"scenario": "opened chest vanish", "status": "different", "reason_class": "needs-fix", "bead": "kuluu-next-f6s0.27.22.9",
+   "reason": "Reference opened chest drawn at 12.8 s and 15.8 s, hidden at 18.9 s (van_m_ref). Kuluu opened chest drawn at 11.7, 15.8, 18.6 and 21.6 s (vk_m); entity 17347054 still listed 200 s after its open."},
+  {"scenario": "Ka-thwack", "status": "unpaired",
+   "server_research": "Upstream aman_trove.lua (LandSandBoat base, 650 lines) fires Ka-thwack at the reveal and again from onMimicFight when HPP <= 75 - 25*stage for stages 0 to 2 (comment: JP wiki 25 percent steps, BG 69/39/9). The overlay has no onMobFight, so setHP 70 percent never fires it. Forcing useMobAbility(4167) by !exec printed no ability line in either client; both showed only mimic melee lines.",
+   "bead": "kuluu-next-f6s0.27.22.8"},
+  {"scenario": "Venus mimic look", "status": "unpaired",
+   "reason": "Fixture failure: Venus arena (battlefield 25) coffers 17347077 and 17347087/88 did not open on Talk in either client (no line, no animation). Both clients draw Coffer O'Plenty chest models alike. Stopped at the first fixture failure.",
+   "bead": "kuluu-next-f6s0.27.22.7"},
+  {"scenario": "hint lines 7994-8001", "status": "no server path",
+   "reason": "Upstream aman_trove.lua has only a TODO for the 'left to be made' hints and sends none. The overlay sends them only through the synHint probe. Render of the lines is already a matched row (gil bonus and hint lines 7993-8001). The retail trigger needs a retail capture. Recorded in the gap state, not as retail-only, because other branches stay open."},
+  {"scenario": "mimic reveal on Mars (repeat)", "status": "matched", "reason": "Both mimics attack at once with the 258 look; same as the w557 row."}
+ ],
+ "gap_state": "open (partial); needs kuluu-next-f6s0.27.22.7",
+ "fixture_notes": ["Venus orb trade slot: reference row 26 after the Mars orb row 25; Kuluu agent npc_trade offer [[slot,1]] with the inventory slot (16).", "Kuluu agent command {\"cmd\":\"npc_trade\",\"target_id\":17347120,\"target_index\":560,\"offer\":[[13,1]]} opens the Burning Circle menu; row 2 picks the Trove.", "Face the chests with setPos rotation 192 for a camera view of the arena; 64 faces away.", "Venus arena mimic ids: area 1 17347077, area 2 17347088."]
+}

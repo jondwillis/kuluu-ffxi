@@ -2152,10 +2152,10 @@
    "family": "content",
    "scenario": "A.M.A.N. Trove: Terminal Coffer open with tier 4 and gil bonus: order of pool lines against tier and gil lines (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.22.2",
+   "bead": "kuluu-next-f6s0.27.22.6",
    "evidence": "docs/trove-chest-gap-survey-131d-w557-20261209.json (identity block in file)",
-   "reason_class": "undecided",
-   "reason": "Same texts and modes in both (You find ... in the Terminal Coffer 121, obtains 127, tier line 121, 'You receive 5000000 gil as a bonus reward!' 142). Order differs: Kuluu prints the pool lines before the tier and gil lines, the reference prints tier and gil first and the pool lines after. Reference control log is a pre-filter buffer, so the visible-window order is unchecked.",
+   "reason_class": "needs-fix",
+   "reason": "Same texts and modes in both (You find ... in the Terminal Coffer 121, obtains 127, tier line 121, 'You receive 5000000 gil as a bonus reward!' 142). Order differs: Kuluu prints the pool lines before the tier and gil lines, the reference prints tier and gil first and the pool lines after. Reference control log is a pre-filter buffer, so the visible-window order is unchecked. Reason class needs-fix: message order is behaviour (2026-12-09 survey-131d-w558); fix Bead kuluu-next-f6s0.27.22.6.",
    "identity": "november"
   },
   {
@@ -3099,6 +3099,26 @@
    "status": "matched",
    "bead": "kuluu-next-of1q",
    "evidence": "docs/dremi-residual-survey-131d-w539-20261209.json member teleport_landing_chat; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w539/kuluu baseline profile, local lock server slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w539 2026-12-09",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: final chest rainbow look (synUpgrade 4, model 2426) kept on screen in both clients (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.2",
+   "evidence": "docs/trove-chest-residual-survey-131d-w558-20261209.json",
+   "reason_class": null,
+   "reason": "Reference chest 17347035 and Kuluu chest 17347046 both turn to the same rainbow-patterned chest after the preceding open; frames up_4s and up_k3. Gold (model 969, synUpgrade 3) not repeated: 969 already matched in the Port Jeuno look row.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: opened chest vanishes about 15 s after the open (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-f6s0.27.22.9",
+   "evidence": "docs/trove-chest-residual-survey-131d-w558-20261209.json",
+   "reason_class": "needs-fix",
+   "reason": "Reference hides the opened chest between 15.8 s and 18.9 s after Enter. Kuluu still draws the opened chest at 21.6 s and keeps an opened chest in its entity table 200 s after the open. Capture latency is 1 to 3 s.",
    "identity": "november"
   }
  ]
