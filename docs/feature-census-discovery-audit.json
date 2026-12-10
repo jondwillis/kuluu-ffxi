@@ -24,8 +24,8 @@
   "by_disposition": {
    "alias": 345,
    "excluded": 303,
-   "gap": 7,
-   "observed": 926,
+   "gap": 5,
+   "observed": 928,
    "shared-mechanism": 255
   }
  },
@@ -35927,8 +35927,28 @@
      "label": "event opcode 0x33",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event opcode 0x33 sets +0x120 bit 0x200000 on the event actor: zone 102 event 205, actor 644",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event end clears +0x120 bit 0x200000 set by opcode 0x33: zone 102 event 205, actor 644",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event opcode 0x33 operand 0 on a clear bit leaves it clear and the event runs and ends: zone 143 event 60",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event opcode 0x33 operand 0 clears a set +0x120 bit 0x200000 before the next message box: zone 236 event 133, Hilda index 64",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
@@ -35942,7 +35962,7 @@
        "filed": "kuluu-next-f6s0.67 filing 2026-12-09 (survey-131d-n525)"
       }
      ],
-     "evidence": "Sets or clears one render flag bit on the event's own actor from byte @1. Re-read 2026-12-09 (survey-131d-n525): no scorecard row names this opcode; residual gap filed."
+     "evidence": "Paired actor-flag reads show the opcode sets bit 0x200000 in +0x120 on the event actor. Operand 0 clears the bit or leaves it clear. Event exit clears the set bit."
     },
     {
      "id": "event-op.34",
@@ -37690,8 +37710,28 @@
      "label": "event opcode 0x94",
      "category": "actor-choreography",
      "kuluu_class": "list-b",
-     "disposition": "gap",
+     "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event opcode 0x94 sets +0x12C bit 0x20000 and event end keeps it: zone 87 event 164, actor 465",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event opcode 0x94 sets +0x12C bit 0x20000 on the player before the first box is dismissed and holds it through the boxes: zone 245 event 20070",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event opcode 0x94 operand 0 clears a set +0x12C bit 0x20000 on the player at the last message box, which is the same box index on both clients: zone 245 event 20070",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "npc: Event opcode 0x94 sets and clears +0x12C bit 0x20000 on a spawned actor operand, set mid-event and cleared two boxes later: zone 53 event 291, Elisabeth index 111",
+       "status": "matched"
+      },
       {
        "kind": "census_gap",
        "ref": "npc: Event actor render flags, blink, speech-frame stop and event-model swap (event opcodes 0x2F to 0xC0 set) change the actor as in the reference",
@@ -37705,7 +37745,7 @@
        "filed": "kuluu-next-f6s0.67 filing 2026-12-09 (survey-131d-n525)"
       }
      ],
-     "evidence": "Sets or clears one render flag bit on actor @2 from byte @1. Re-read 2026-12-09 (survey-131d-n525): no scorecard row names this opcode; residual gap filed."
+     "evidence": "Paired actor-flag reads show operand 1 sets bit 0x20000 in +0x12C and operand 0 clears it. The handler supports the player and a spawned actor operand. Event exit alone preserves the bit."
     },
     {
      "id": "event-op.95",
@@ -39022,8 +39062,8 @@
    ],
    "counts_by_disposition": {
     "excluded": 5,
-    "gap": 3,
-    "observed": 42,
+    "gap": 1,
+    "observed": 44,
     "shared-mechanism": 166
    },
    "candidate_count": 216
