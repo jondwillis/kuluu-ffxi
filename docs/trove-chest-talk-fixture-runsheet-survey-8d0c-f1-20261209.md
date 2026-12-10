@@ -55,6 +55,17 @@ Lease gate: acquire the leases alone, and stop on `held by` before any launch.
 10. If 6, 8 and 9 pass, save the state: log both clients out, then `local N snapshot save trove-chests --force`.
 11. Release: `local N lock release`.
 
+## Ka-thwack trigger (kuluu-next-f6s0.27.22.8, fixture staging, not retail truth)
+
+The reveal and each HP step call `useMobAbility(4167, target)`. The server prints `mimic <id> Ka-thwack step <n> at <hpp> percent HP` per step.
+The stage (local var `KaThwackStage`, 0 to 3) resets at the reveal and when the mimic disengages. The steps 75, 50 and 25 percent are a probe: retail steps are unverified (JP wiki 25 percent, BG 69/39/9).
+Cause of the earlier silence: the staged `mob_skills` row 4167 had valid targets 3 (self and party), so the skill state refused an enemy target without a message. The row is now `REPLACE INTO` with valid targets 4 (enemy) and flag 0. A restored snapshot keeps the old row, so run the `sql_staging` statement and restart the map.
+
+1. After step 7, open the mimic chest (Enter). Expect Ka-thwack at the reveal and a map log line for the reveal.
+2. `!exec GetMobByID(<mimicId>):setHP(math.floor(GetMobByID(<mimicId>):getMaxHP()*0.70))`. Expect one `step 1` line and one Ka-thwack.
+3. Repeat at 0.45 (step 2) and 0.20 (step 3). Setting the same HP again must not repeat a step.
+4. Capture both clients' chat log for the ability line, or its absence.
+
 ## Results to record
 
 - Map log lines of step 6, verbatim.
