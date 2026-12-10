@@ -623,7 +623,8 @@ pub mod cli {
     #[derive(Debug, Subcommand)]
     pub enum Action {
         /// Add or update the Kuluu entry in Steam's non-Steam shortcuts, so
-        /// Game Mode can launch this binary. Run with Steam closed.
+        /// Game Mode can launch this binary. Steam must be closed; the command
+        /// offers to quit it and start it again.
         Install {
             /// Hand the path to the running Steam client instead of editing
             /// its files; no name or layout control, no restart needed.
@@ -635,6 +636,9 @@ pub mod cli {
             /// Write even if Steam looks like it is running.
             #[arg(long)]
             force: bool,
+            /// Quit Steam, and start it again afterwards, without asking.
+            #[arg(short = 'y', long)]
+            yes: bool,
             #[arg(long)]
             steam_dir: Option<PathBuf>,
             #[arg(long)]
@@ -648,10 +652,13 @@ pub mod cli {
             #[arg(long)]
             account: Option<u32>,
         },
-        /// Remove the Kuluu shortcut. Run with Steam closed.
+        /// Remove the Kuluu shortcut. Steam must be closed; the command offers to quit it.
         Remove {
             #[arg(long)]
             force: bool,
+            /// Quit Steam, and start it again afterwards, without asking.
+            #[arg(short = 'y', long)]
+            yes: bool,
             #[arg(long)]
             steam_dir: Option<PathBuf>,
             #[arg(long)]
@@ -665,38 +672,168 @@ pub mod cli {
                 live,
                 layout,
                 force,
+                yes,
                 steam_dir,
                 account,
             } => install(
                 *live,
                 layout.as_deref(),
                 *force,
+                *yes,
                 steam_dir.as_deref(),
                 *account,
             ),
             Action::Status { steam_dir, account } => status(steam_dir.as_deref(), *account),
             Action::Remove {
                 force,
+                yes,
                 steam_dir,
                 account,
-            } => remove(*force, steam_dir.as_deref(), *account),
+            } => remove(*force, *yes, steam_dir.as_deref(), *account),
         }
     }
 
-    fn guard_running(force: bool) -> Result<()> {
-        if steam_is_running() && !force {
-            bail!(
-                "Steam is running; it rewrites {SHORTCUTS_FILE} on exit and would discard this change. \
-                 Quit Steam fully (Steam > Exit) and rerun, or pass --force."
-            );
+    /// What to do about a running Steam before editing its files.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub(super) enum SteamGate {
+        /// Steam is closed, or the caller accepted the risk with `--force`.
+        Proceed,
+        /// Ask the user, then quit Steam.
+        Ask,
+        /// Quit Steam without asking.
+        Quit,
+        /// Steam is the running Game Mode session; quitting it ends the session.
+        RefuseGameMode,
+        /// No terminal to ask on and no `--yes`.
+        RefuseNonInteractive,
+    }
+
+    pub(super) fn steam_gate(
+        running: bool,
+        force: bool,
+        yes: bool,
+        interactive: bool,
+        game_mode: bool,
+    ) -> SteamGate {
+        match (running && !force, game_mode, yes, interactive) {
+            (false, ..) => SteamGate::Proceed,
+            (true, true, ..) => SteamGate::RefuseGameMode,
+            (true, false, true, _) => SteamGate::Quit,
+            (true, false, false, true) => SteamGate::Ask,
+            (true, false, false, false) => SteamGate::RefuseNonInteractive,
         }
-        Ok(())
+    }
+
+    /// Game Mode runs Steam inside the gamescope session, so a shutdown here
+    /// would end the session instead of just closing a window.
+    fn in_game_mode() -> bool {
+        std::env::var_os("GAMESCOPE_WAYLAND_DISPLAY").is_some()
+            || std::env::var("XDG_CURRENT_DESKTOP").is_ok_and(|d| d.eq_ignore_ascii_case("gamescope"))
+    }
+
+    fn ask(question: &str, default_yes: bool) -> bool {
+        use std::io::{BufRead, Write};
+        print!("{question} {} ", if default_yes { "[Y/n]" } else { "[y/N]" });
+        let _ = std::io::stdout().flush();
+        let mut line = String::new();
+        if std::io::stdin().lock().read_line(&mut line).is_err() {
+            return false;
+        }
+        match line.trim().to_ascii_lowercase().as_str() {
+            "" => default_yes,
+            answer => matches!(answer, "y" | "yes"),
+        }
+    }
+
+    /// Asks Steam to shut down cleanly, so it saves `shortcuts.vdf` first, then
+    /// waits for the process to exit.
+    fn quit_steam() -> Result<()> {
+        use std::process::Command;
+        let requested = if cfg!(target_os = "macos") {
+            Command::new("osascript")
+                .args(["-e", "quit app \"Steam\""])
+                .status()
+        } else {
+            Command::new("steam").arg("-shutdown").status()
+        };
+        match requested {
+            Ok(status) if status.success() => {}
+            Ok(status) => bail!("asking Steam to quit failed ({status}); quit it by hand and rerun"),
+            Err(err) => bail!("could not ask Steam to quit ({err}); quit it by hand and rerun"),
+        }
+        for _ in 0..60 {
+            if !steam_is_running() {
+                return Ok(());
+            }
+            std::thread::sleep(std::time::Duration::from_millis(500));
+        }
+        bail!("Steam did not exit within 30 seconds; quit it by hand and rerun")
+    }
+
+    fn restart_steam() {
+        use std::process::{Command, Stdio};
+        let started = if cfg!(target_os = "macos") {
+            Command::new("open").args(["-a", "Steam"]).status().map(|_| ())
+        } else {
+            Command::new("steam")
+                .arg("-silent")
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .spawn()
+                .map(|_| ())
+        };
+        match started {
+            Ok(()) => println!("started Steam again"),
+            Err(err) => println!("could not start Steam ({err}); start it yourself"),
+        }
+    }
+
+    /// Returns true when this call quit Steam, so the caller offers a restart.
+    fn ensure_steam_closed(force: bool, yes: bool) -> Result<bool> {
+        use std::io::IsTerminal;
+        let interactive = std::io::stdin().is_terminal();
+        match steam_gate(steam_is_running(), force, yes, interactive, in_game_mode()) {
+            SteamGate::Proceed => Ok(false),
+            SteamGate::RefuseGameMode => bail!(
+                "this is the Game Mode session, and quitting Steam would end it. \
+                 Switch to Desktop Mode (Steam button > Power > Switch to Desktop) and rerun"
+            ),
+            SteamGate::RefuseNonInteractive => bail!(
+                "Steam is running; it rewrites {SHORTCUTS_FILE} on exit and would discard this change. \
+                 Rerun with --yes to let this command quit and restart Steam, or quit Steam yourself"
+            ),
+            SteamGate::Ask => {
+                if !ask(
+                    "Steam is running and would discard this change when it exits. Quit Steam now?",
+                    false,
+                ) {
+                    bail!("Steam is still running; nothing changed");
+                }
+                quit_steam()?;
+                Ok(true)
+            }
+            SteamGate::Quit => {
+                quit_steam()?;
+                Ok(true)
+            }
+        }
+    }
+
+    fn offer_restart(quit_it: bool, yes: bool) {
+        if !quit_it {
+            return;
+        }
+        if yes || ask("Start Steam again?", true) {
+            restart_steam();
+        }
     }
 
     fn install(
         live: bool,
         layout: Option<&Path>,
         force: bool,
+        yes: bool,
         steam_dir: Option<&Path>,
         account: Option<u32>,
     ) -> Result<()> {
@@ -714,7 +851,7 @@ pub mod cli {
             return Ok(());
         }
         let paths = SteamPaths::resolve(steam_dir, account)?;
-        guard_running(force)?;
+        let quit_it = ensure_steam_closed(force, yes)?;
         let file = paths.shortcuts_file();
         let mut root = load_shortcuts(&file)?;
         let updated = upsert_shortcut(&mut root, &spec);
@@ -743,6 +880,7 @@ pub mod cli {
             "Next: start Steam (or switch to Game Mode) and launch {SHORTCUT_NAME} from the \
              Non-Steam library section."
         );
+        offer_restart(quit_it, yes);
         Ok(())
     }
 
@@ -793,14 +931,15 @@ pub mod cli {
         Ok(())
     }
 
-    fn remove(force: bool, steam_dir: Option<&Path>, account: Option<u32>) -> Result<()> {
+    fn remove(force: bool, yes: bool, steam_dir: Option<&Path>, account: Option<u32>) -> Result<()> {
         let paths = SteamPaths::resolve(steam_dir, account)?;
-        guard_running(force)?;
+        let quit_it = ensure_steam_closed(force, yes)?;
         let file = paths.shortcuts_file();
         let mut root = load_shortcuts(&file)?;
         let removed = remove_shortcut(&mut root);
         if removed == 0 {
             println!("no {SHORTCUT_NAME} entry in {}", file.display());
+            offer_restart(quit_it, yes);
             return Ok(());
         }
         save_shortcuts(&file, &root)?;
@@ -813,12 +952,42 @@ pub mod cli {
         if layout.is_file() {
             println!("left the controller layout at {}", layout.display());
         }
+        offer_restart(quit_it, yes);
         Ok(())
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use super::cli::{steam_gate, SteamGate};
+
+    #[test]
+    fn a_closed_or_forced_steam_needs_no_prompt() {
+        assert_eq!(steam_gate(false, false, false, false, false), SteamGate::Proceed);
+        assert_eq!(steam_gate(true, true, false, false, false), SteamGate::Proceed);
+    }
+
+    #[test]
+    fn a_running_steam_is_quit_only_with_consent() {
+        assert_eq!(steam_gate(true, false, false, true, false), SteamGate::Ask);
+        assert_eq!(steam_gate(true, false, true, true, false), SteamGate::Quit);
+        assert_eq!(steam_gate(true, false, true, false, false), SteamGate::Quit);
+        assert_eq!(
+            steam_gate(true, false, false, false, false),
+            SteamGate::RefuseNonInteractive
+        );
+    }
+
+    #[test]
+    fn game_mode_never_quits_its_own_steam() {
+        for yes in [false, true] {
+            assert_eq!(
+                steam_gate(true, false, yes, true, true),
+                SteamGate::RefuseGameMode
+            );
+        }
+    }
+
     use super::*;
     use vdf::Value;
 

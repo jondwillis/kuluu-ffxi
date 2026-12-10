@@ -67,6 +67,12 @@ pub(super) fn track_primary_gamepad_system(
     mut connections: MessageReader<GamepadConnectionEvent>,
 ) {
     for ev in connections.read() {
+        tracing::info!(
+            target: "launcher_input",
+            gamepad = ?ev.gamepad,
+            connected = ev.connected(),
+            "gamepad connection"
+        );
         if ev.connected() {
             if !primary.connected.contains(&ev.gamepad) {
                 primary.connected.push(ev.gamepad);

@@ -666,6 +666,7 @@ pub(super) fn launcher_focus_nav_system(
     windows: Query<Entity, With<PrimaryWindow>>,
     mut keys: MessageWriter<KeyboardInput>,
     mut commands: Commands,
+    mut keyboard: Local<super::steam_keyboard::SteamKeyboardRequests>,
 ) {
     let Ok(window) = windows.single() else {
         return;
@@ -674,7 +675,13 @@ pub(super) fn launcher_focus_nav_system(
     for msg in nav.read() {
         let focused = focus.get();
         let is_field = focused.is_some_and(|e| q_fields.contains(e));
-        match resolve_intent(&mode, is_field, msg) {
+        let outcome = resolve_intent(&mode, is_field, msg);
+        tracing::info!(
+            target: "launcher_input",
+            ?msg, ?outcome, ?focused, is_field, mode = ?*mode,
+            "pad intent"
+        );
+        match outcome {
             NavOutcome::Nothing | NavOutcome::Page(_) => {}
             NavOutcome::MoveFocus(dir) => {
                 if moved {
@@ -726,6 +733,7 @@ pub(super) fn launcher_focus_nav_system(
             }
             NavOutcome::EnterTextEntry => {
                 if let Some(e) = focused {
+                    super::steam_keyboard::request(&mut keyboard);
                     *mode = LauncherFocusMode::TextEntry(e);
                     commands.entity(e).try_insert(TextEntryActive);
                     visible.0 = true;
@@ -752,6 +760,55 @@ pub(super) fn launcher_focus_nav_system(
                 }
             }
         }
+    }
+}
+
+/// Logs each focus change under the `launcher_input` target. A run that
+/// cannot focus a field shows no line for it, which separates "the input never
+/// arrived" from "it arrived and nothing took focus".
+pub(super) fn log_focus_changes_system(
+    focus: Res<InputFocus>,
+    fields: Query<(), With<TextField>>,
+    mut last: Local<Option<Entity>>,
+) {
+    if focus.get() == *last {
+        return;
+    }
+    *last = focus.get();
+    tracing::info!(
+        target: "launcher_input",
+        focused = ?*last,
+        text_field = last.is_some_and(|e| fields.contains(e)),
+        "focus changed"
+    );
+}
+
+/// Logs a primary-button press with the widget under it, from any pointer:
+/// mouse, trackpad, or touch. A press inside a text field also asks Steam for
+/// its on-screen keyboard.
+pub(super) fn on_pointer_press(
+    ev: On<PointerPress>,
+    fields: Query<(), With<TextField>>,
+    buttons: Query<(), With<Button>>,
+    parents: Query<&ChildOf>,
+    mut keyboard: Local<super::steam_keyboard::SteamKeyboardRequests>,
+) {
+    if ev.button != PointerButton::Primary {
+        return;
+    }
+    let in_field = fields.contains(ev.entity)
+        || parents
+            .iter_ancestors(ev.entity)
+            .any(|ancestor| fields.contains(ancestor));
+    tracing::info!(
+        target: "launcher_input",
+        entity = ?ev.entity,
+        text_field = in_field,
+        button = buttons.contains(ev.entity),
+        "pointer press"
+    );
+    if in_field {
+        super::steam_keyboard::request(&mut keyboard);
     }
 }
 

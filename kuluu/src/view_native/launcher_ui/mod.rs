@@ -20,6 +20,7 @@ mod server_select;
 mod server_version_check;
 mod settings;
 mod settings_mgmt;
+mod steam_keyboard;
 mod updater;
 
 use std::sync::{Arc, Mutex};
@@ -739,6 +740,8 @@ pub(crate) fn register(
             .run_if(in_state(AppPhase::Launcher)),
     );
 
+    app.add_observer(common::on_pointer_press);
+
     app.add_message::<super::gamepad_input::LauncherNav>()
         .init_resource::<super::gamepad_input::LauncherNavRepeat>()
         .init_resource::<common::LauncherFocusMode>()
@@ -750,6 +753,7 @@ pub(crate) fn register(
                 common::launcher_focus_nav_system,
                 common::launcher_page_scroll_system,
                 common::scroll_focus_into_view_system,
+                common::log_focus_changes_system,
             )
                 .chain()
                 .after(super::gamepad_input::gamepad_launcher_nav_system)
