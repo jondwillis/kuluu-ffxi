@@ -2114,6 +2114,9 @@ local function entity(id, name, vars)
   for _, m in ipairs({{'setModelId','setMobFlags','setAnimationSub','setAggressive','setStatus','setAllegiance','setUnkillable','hideHP','setMobMod','updateClaim','updateEnmity','useMobAbility','lookAt','entityAnimationPacket','timer'}}) do
     e[m]=function(_, ...) log(name, m, ...) end end
   e.getBehavior=function() return 0 end e.setBehavior=function() end e.getPos=function() return {{x=0}} end
+  e.lvl = 0 e.hpp = 100
+  e.getMainLvl=function() return e.lvl end e.setMobLevel=function(_, l) e.lvl = l log(name, 'setMobLevel', l) end
+  e.getHPP=function() return e.hpp end
   return e
 end
 local chestA, chestB = entity(17347035, 'Chest_OPlenty'), entity(17347036, 'Chest_OPlenty')
@@ -2138,6 +2141,19 @@ log('groups', #ids, ids[1][1], ids[1][10], ids[2][1], ids[2][10], ids[3][1], ids
 local venus = xi.amanTrove.newContent(139, 25, 25, 9276, 7547, 7548).groups[1].mobIds
 log('venus groups', venus[1][1], venus[2][1], venus[2][10], venus[3][10])
 xi.amanTrove.onChestSpawn(chestA)
+-- kuluu-next-f6s0.27.22.7: Venus coffers spawn at level 0 in mobs.yaml; the spawn hook raises them to 99.
+local venusChest = entity(17347077, 'Coffer_OPlenty')
+xi.amanTrove.onChestSpawn(venusChest)
+log('venus level', venusChest.lvl)
+-- kuluu-next-f6s0.27.22.8: Ka-thwack fires once at 75, 50 and 25 percent HP once the mimic is revealed.
+local fighter = entity(17347044, 'Chest_OPlenty', {{opened = 1}})
+for _, hpp in ipairs({{100, 80, 70, 70, 45, 45, 20, 20}}) do
+  fighter.hpp = hpp
+  xi.amanTrove.onMimicFight(fighter, player)
+end
+xi.amanTrove.onMimicDisengage(fighter)
+fighter.hpp = 70
+xi.amanTrove.onMimicFight(fighter, player)
 xi.amanTrove.setupBattlefield(bf)
 log('mimic', bfv.MimicId)
 pv.synTier = 3
@@ -2156,6 +2172,8 @@ print(table.concat(out, '|'))
         self.assertIn('groups 3 17347035 17347044 17347046 17347055 17347057 17347066 nil', got)
         self.assertIn('venus groups 17347068 17347079 17347088 17347099', got)
         # A Talk-able chest keeps allegiance MOB with status NORMAL; PLAYER made Enter open Commands.
+        self.assertIn('venus level 99', got)
+        self.assertEqual(len([i for i in got if i.startswith('Chest_OPlenty useMobAbility 4167')]), 5, got)  # four steps and the reveal
         self.assertIn('Chest_OPlenty setMobFlags 4227', got)
         self.assertIn('Chest_OPlenty setStatus 0', got)
         self.assertIn('Chest_OPlenty setAllegiance 0', got)
