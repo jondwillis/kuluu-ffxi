@@ -9,7 +9,7 @@ use bevy::prelude::*;
 use bevy::ui_widgets::Activate;
 
 use super::common::{
-    chip_group, hint, panel_node, row, screen_root, spawn_back_titlebar, spawn_breadcrumb, Crumb,
+    chip_group, hint, row, screen_root, spawn_back_titlebar, spawn_breadcrumb, spawn_panel, Crumb,
     DefaultFocusTarget,
 };
 use super::{
@@ -132,7 +132,7 @@ pub(super) fn spawn_char_list_ui(
                 Some(creds.user.clone())
             };
             spawn_breadcrumb(root, &server, &[Crumb::Sign(sign_label), Crumb::Characters]);
-            root.spawn(panel_node(420.0)).with_children(|panel| {
+            spawn_panel(root, 420.0, |panel| {
                 spawn_back_titlebar(panel, "Select character");
                 if let Some(line) = expansions.as_deref() {
                     panel.spawn(hint(line.to_string()));
@@ -465,7 +465,7 @@ pub(super) fn delete_stage_ui_system(
     commands
         .spawn((DeleteConfirmRoot, screen_root()))
         .with_children(|root| {
-            root.spawn(panel_node(520.0)).with_children(|panel| {
+            spawn_panel(root, 520.0, |panel| {
                 let mut text = panel.spawn((
                     Text::new(message),
                     TextFont {

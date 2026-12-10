@@ -12,7 +12,7 @@ use ffxi_proto::login::{VerLock, LSB_CLIENT_VER, LSB_DEFAULT_VER_LOCK};
 use kuluu_session::auth_client;
 
 use super::common::{
-    hint, panel_node_capped, row, screen_root, spawn_breadcrumb, title, Crumb, DefaultFocusTarget,
+    hint, panel_node_capped, row, screen_root, spawn_scroll_area, spawn_breadcrumb, title, Crumb, DefaultFocusTarget,
 };
 use crate::view_native::widgets::text_field::text_field;
 use crate::view_native::widgets::{TextFieldDisplay, TextFieldProps};
@@ -115,14 +115,11 @@ fn build_ui(commands: &mut Commands, form: &ServerEditForm, server: &ServerInfo)
         spawn_breadcrumb(root, server, &[Crumb::Server, leaf]);
         root.spawn(panel_node_capped(PANEL_WIDTH_PX, Val::Percent(100.0))).with_children(|panel| {
             panel.spawn(title(if editing { "Edit server" } else { "New server" }));
-            panel.spawn(Node {
+            spawn_scroll_area(panel, Node { min_height: Val::ZERO, ..default() }, Node {
                 flex_direction: FlexDirection::Column,
-                flex_shrink: 1.0,
-                min_height: Val::Px(0.0),
-                overflow: Overflow::scroll_y(),
                 row_gap: Val::Px(FORM_ROW_GAP_PX),
                 ..default()
-            }).with_children(|body| {
+            }, |body| {
                 if !editing {
                     spawn_template_row(body);
                 }

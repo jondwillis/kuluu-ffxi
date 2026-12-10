@@ -734,6 +734,7 @@ pub(crate) fn register(
             sync_window_title,
             common::update_server_chips,
             common::scroll_region_wheel_system,
+            common::update_panel_scrollbar_visibility,
         )
             .run_if(in_state(AppPhase::Launcher)),
     );

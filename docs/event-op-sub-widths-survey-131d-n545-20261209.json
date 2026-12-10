@@ -1,0 +1,63 @@
+{
+ "id": "event-op-sub-widths-survey-131d-n545-20261209",
+ "beads": ["kuluu-next-f6s0.67.52", "kuluu-next-f6s0.67"],
+ "author": "survey-131d-n545",
+ "date": "2026-12-09",
+ "gap": "npc: Event actor opcodes 0x33 and 0x94 set +0x120 bit 0x200000 and +0x12C bit 0x20000 as in the reference",
+ "reference": {
+  "pin": "reference/xi-on-anything 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "image": "generated/FFXiMain.unpacked.dll, sha256 prefix 5c6c462ba3d316c0",
+  "method": "Read the event VM dispatcher jump table and each handler's case table from the image, then read the handler bodies in the generated C as evidence of how far ExecPointer advances. No code was copied into Kuluu.",
+  "dispatcher": "f_100bc280, jump table 0x100bc960"
+ },
+ "widths": {
+  "0x5F": {
+   "handler": "f_100b72c0, case table 0x100b73c4",
+   "sub_widths": {"0x00": 2, "0x01": 2, "0x02": 6, "0x03": 16, "0x04": 16, "0x05": 18, "0x06": 18, "0x07": 14},
+   "notes": "Cases 0x02 to 0x07 set ExecPointer to pc+1 and call a delegate that advances the rest; a delegate that returns 0 restores pc, so the op polls. Sub above 0x07 leaves ExecPointer unchanged. Cases 3/4 advance 17 instead of 16 when the delegate's third argument is 1. Kuluu already matched."
+  },
+  "0x82": {
+   "handler": "f_100b9040",
+   "layout": "[op][actor u32 @1][target u16 @5]",
+   "notes": "Not a sub-selector opcode. In range advances 7; out of range sets ExecPointer to the u16 at +5. Kuluu already models it as RANGE_RECT."
+  },
+  "0x9D": {
+   "handler": "f_100ba190, case table 0x100ba858 (cases 0x00 to 0x10)",
+   "sub_widths": {"0x00": 8, "0x01": 8, "0x02": 6, "0x03": 8, "0x04": 8, "0x05": 8, "0x06": 8, "0x07": "call", "0x08": "23 or jump", "0x09": "9 or jump", "0x0A": 10, "0x0B": 10, "0x0C": 8, "0x0D": 10, "0x0E": 10, "0x0F": 10, "0x10": 10},
+   "notes": "0x07 is an indexed call: table offset u16 at +2, index work operand at +4, return address pc+6. 0x08 compares strings: pass advances 23, otherwise jumps to the u16 at +21. 0x09 compares two work strings: pass advances 9, otherwise jumps to the u16 at +7. Each case 0x0A to 0x10 is case (sub - 0x0A) with a bound operand, so it is 2 bytes wider. Case 2 (and so 0x0C) advances 6 on an index of 0x40 or more. 0x0D and 0x0E advance only 8 when the string-table slot is empty or the index is 0x40 or more. Sub above 0x10 leaves ExecPointer unchanged. Kuluu had 0x0C as 10 and 0x0E as 8; both are corrected."
+  },
+  "0xD4": {
+   "handler": "f_100b2280, case table 0x100b2534",
+   "sub_widths": {"0x00": 8, "0x01": 8, "0x02": 8, "0x03": 6, "0x04": 12, "0x05": 12},
+   "notes": "Sub above 0x05 leaves ExecPointer unchanged. Kuluu already matched."
+  },
+  "0x33": {
+   "handler": "f_100b5a40",
+   "layout": "[op][value]",
+   "notes": "Width 2. Writes bit 0 of value to +0x120 bit 0x200000 of the event entity."
+  },
+  "0x94": {
+   "handler": "f_100b9cb0",
+   "layout": "[op][value][actor u32 @2]",
+   "notes": "Width 6. Writes bit 0 of value to +0x12C bit 0x20000 of the resolved actor. 0x7FFFFFF8 or a value with top byte 0 is the event entity; 0x7FFFFFC0, 0x7FFFFFF0 and 0x7FFFFFF9 are the player; 0x7FFFFFF1 to 0x7FFFFFF5 are party slots; any other value of 0x01000000 or more is an actor id (index = id & 0x3FF). An actor that does not resolve skips the write. survey-8d0c-w129 read this operand as a u16 work operand; it is a u32 actor operand."
+  }
+ },
+ "scan": {
+  "tool": "scripts/event_dat_flag_scan.py (tests: scripts/tests/test_event_dat_flag_scan.py)",
+  "widths_source": "ffxi-event/examples/event-op-widths.rs, which prints the Kuluu width table",
+  "game": "build/game-installs/30261102_0",
+  "method": "Depth-first walk of every event entry over both sides of each branch (0x01, 0x02, 0x1A/0x1B, 0x3E, 0x44, 0x82, 0x9D 0x07/0x08/0x09), tracking held set writes per flag and entity. A clear of a held set on the same entity is a set-then-clear.",
+  "coverage": {"zones": 299, "entries": 209146, "placeholder_entries": 146313, "clean": 208794, "incomplete": 352},
+  "incomplete_reasons": "286 pc outside the event data, 76 invalid opcodes, 20 no-width subs (all outside 0x5F/0x9D/0xD4), 23 state limit, 13 call depth (an entry can have more than one)",
+  "results": {"in_event_set_then_clear_events": 121, "with_0x33": 95, "with_0x94": 26, "with_0x94_on_player": 5, "zones_with_0x94": 12, "cross_event_0x94_pairs": 28},
+  "validation": "The scan reproduces the matched w545 witness: zone 236 event 133, Hilda index 64, 0x33 set at 0x138 and clear at 0x15B, and the zone 173 event 15 fallback."
+ },
+ "witnesses_0x94_clear": [
+  {"rank": "primary", "zone": 53, "event": 291, "block": "zone block (actor 0x7FFFFFF0), entry 0x27AB", "target": "actor 0x0103506F, zone 53 index 111 (no name in the name table)", "set_pc": "0x2E83", "clear_pc": "0x2F34", "route": "!cs 291 in zone 53. 32 message boxes and no conditional branch from the entry to the set; 3 boxes and no branch from the set to the clear."},
+  {"rank": "secondary", "zone": 53, "event": 290, "block": "zone block, entry 0x12ED", "target": "Galiwao, actor 0x01035070, index 112", "set_pc": "0x2225", "clear_pc": "0x22A0", "route": "!cs 290 in zone 53. 7 branches and 53 boxes to the set; 3 boxes and no branch from the set to the clear."},
+  {"rank": "player fallback", "zone": 182, "event": 124, "block": "actor 17523345, index 657", "target": "player", "set_pc": "0xC90", "clear_pc": "0x198C", "route": "17 branches between set and clear."},
+  {"rank": "player fallback", "zone": 245, "event": 20070, "block": "actor 17780811, index 75", "target": "player", "set_pc": "0x1B3B", "clear_pc": "0x25B0"}
+ ],
+ "risk": "If the target actor is not spawned on the trial server, the reference skips the write. The paired trial must read +0x12C of index 111 before the set. The player fallbacks avoid this risk.",
+ "not_run": "No client was launched. The witnesses are static; a paired trial must score the row."
+}

@@ -1,0 +1,34 @@
+{
+ "id": "event-op-94-clear-survey-131d-w555-20261209",
+ "beads": ["kuluu-next-f6s0.67"],
+ "author": "survey-131d-w555",
+ "date": "2026-12-09",
+ "gap": "npc: Event actor opcodes 0x33 and 0x94 set +0x120 bit 0x200000 and +0x12C bit 0x20000 as in the reference",
+ "verdict": "inconclusive: no row scored, gap stays open",
+ "setup": {
+  "server": "ephemeral local server slot 1, baseline database, no overlay",
+  "reference": "pin 4cb22de1 via --reference-root build/reference-november, baseline profile, Surveyref (char 9)",
+  "kuluu": "target/debug/kuluu, baseline menus, key-drive and agent socket, Surveynat (char 10)",
+  "scratch": "build/survey-131d-w555/ (not tracked)"
+ },
+ "results": {
+  "primary_zone53_event291_and_secondary_event290": "Not runnable on the local server. Reference actors in zone 53 hold no index 111 or 112 slot. The server answers '!gotoid 16994415' with 'Elisabeth (16994415) has not been given coordinates' and the same for 16994416 (Iruki-Waraki): both NPCs exist in the server table but are never placed or spawned. The reference skips the 0x94 write for an unspawned actor, so the witness has no readable +0x12C. A server-side placement of those NPCs would be needed.",
+  "fallback_zone245_event20070": {
+   "route": "!zone 245 on both, then !cs 20070 (the 0x94 operand is the player). Reference player slot 1025 +0x12c read through reference_readback.py --actor-flags; Kuluu actors[index=10].words.0x12c (Kuluu keys actors by character id). Scan path: 17 steps and no branch to the set, 298 steps with 18 branches and 29 boxes to the clear.",
+   "observation": "Both sides already held bit 0x20000 at the first sample (reference 0x20020100, Kuluu 0x20100) after the Stinknix greeting box opened. Both stayed set through about 24 Enter taps spaced 3.5 s. Kuluu read 0 from t=87.2 s; the reference read 0x20000000 (clear) from t=89.0 s after the next tap.",
+   "why_not_scored": [
+    "Enter taps were timed, not gated on frames or chat lines. Frames after the run show the clients had left the event on different screens (reference: field view with 'Target out of range' lines; Kuluu: Stinknix shop menu). The two clients did not take the same branches or boxes, so the clear edge is not aligned to the same bytecode step.",
+    "Whether the clear was the 0x94 operand 0 or event-end cleanup was not separated. The set-to-clear path ends near the event end, and w527 already showed event end clears the bit.",
+    "The set edge was missed on both sides (the bit was set before sampling began)."
+   ],
+   "partial_signal": "Both clients set the bit during the event and both cleared it after about 24 boxes. No difference was seen, but this is not a paired edge trial."
+  }
+ },
+ "next_steps": [
+  "Rerun zone 245 event 20070 with each Enter gated on a frame capture of the box text on both sides, sample from the moment of !cs, and capture at the box before the clear and the box after it.",
+  "Or place index 111 in zone 53 on the local server (the npc has no coordinates) to run the primary witness.",
+  "Alternative: zone 182 event 124 (player operand, 17 branches before the clear; entity 0x10b6292 also written)."
+ ],
+ "different_rows": [],
+ "cleanup": "chars rows 9 and 10 restored by UPDATE of pos_zone, pos_prevzone, pos_rot, pos_x/y/z, zones, playtime, isstylelocked, last_logout and lastupdate; re-read equals the saved file (cmp zero), char_flags and char_vars unchanged. Kuluu ended by /shutdown (pid 71961), reference by /shutdown (pid 71959); both exits confirmed. Local server slot 1, accounts, ports and host reservation released."
+}

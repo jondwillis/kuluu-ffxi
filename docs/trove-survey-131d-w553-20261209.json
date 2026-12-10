@@ -1,0 +1,13 @@
+{
+ "actor": "survey-131d-w553", "date": "2026-12-09", "bead": "kuluu-next-f6s0.27.22.5",
+ "label": "synthetic provider (local slot 0, from snapshot trove-chests); not LSB-produced behaviour",
+ "identities": {"reference": "pinned baseline build, control port 54320, char Surveythrr", "kuluu": "target/debug/kuluu, key-drive 54420, char Surveythrn"},
+ "map_log": [
+  "[synthetic provider] aman trove battlefield 24 area 1: 10 chests, ids 17347035-17347044",
+  "[synthetic provider] aman trove battlefield 24 area 2: 10 chests, ids 17347046-17347055"],
+ "reference_enter_on_chest": {"target": 17347036, "index": 476, "c2s": "0x01A, 28 bytes, hex 1a0e1803dcb10801dc01..., id 0x0108B1DC, index 476", "commands_menu": false, "result": "open glow and tier line 'You hear a loud thud...' shown"},
+ "kuluu_area2": {"entity_17347055": {"x": -151.8, "y": 122.5, "z": -26.33}, "chests_listed": 10, "talk_on_17347054": "open glow and tier line 'You hear a noise...' shown"},
+ "notes": "Tier lines differ between the two opens because synTier was not set; not a defect. The orb was missing from the reference client inventory until a second !zone 139 reloaded it (!additem sent during zone-in was lost). Trade row index equals Items list index (orb was the last row, 25). !pos takes x y z zone only; a heading argument is read as a player name.",
+ "fixture": "passed; snapshot trove-chests saved with --force",
+ "census_gap_pairing": "not scored this run: only one open per client observed, no tier-state, mimic, coffer or exit branches paired; no scorecard or gap rows changed"
+}

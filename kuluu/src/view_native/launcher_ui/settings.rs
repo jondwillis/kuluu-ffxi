@@ -12,7 +12,7 @@ use std::sync::Arc;
 use crate::launcher_store::{self, EnvOverride, Settings};
 
 use super::common::{
-    hint, panel_node, row, screen_root, spawn_breadcrumb, title, Crumb, DefaultFocusTarget,
+    hint, row, screen_root, spawn_breadcrumb, spawn_panel, title, Crumb, DefaultFocusTarget,
 };
 use super::{DatSetupReturn, LauncherState, ServerInfo};
 use crate::view_native::widgets::text_field::text_field;
@@ -123,7 +123,7 @@ fn build_ui(commands: &mut Commands, form: &SettingsForm, server: &ServerInfo) {
         .spawn((SettingsRoot, screen_root()))
         .with_children(|root| {
             spawn_breadcrumb(root, server, &[Crumb::Other("Settings".to_string())]);
-            root.spawn(panel_node(640.0)).with_children(|panel| {
+            spawn_panel(root, 640.0, |panel| {
                 panel.spawn(title("Settings"));
                 panel.spawn(hint(
                     "Override the install paths the client reads from. Tick \

@@ -170,7 +170,7 @@
   "val_px_lines": {
    "description": "Lines that use Val::Px",
    "crates": {
-    "kuluu": 179,
+    "kuluu": 178,
     "kuluu-render": 859
    },
    "files": {
@@ -258,7 +258,7 @@
     "kuluu/src/view_native/launcher_ui/footer.rs": 13,
     "kuluu/src/view_native/launcher_ui/graphics.rs": 13,
     "kuluu/src/view_native/launcher_ui/login.rs": 13,
-    "kuluu/src/view_native/launcher_ui/server_edit.rs": 5,
+    "kuluu/src/view_native/launcher_ui/server_edit.rs": 4,
     "kuluu/src/view_native/launcher_ui/settings.rs": 2,
     "kuluu/src/view_native/launcher_ui/updater.rs": 6,
     "kuluu/src/view_native/model_viewer/panel.rs": 13,
@@ -327,10 +327,10 @@
     "kuluu/src/view_native/launcher_ui/change_password.rs": 2,
     "kuluu/src/view_native/launcher_ui/char_create.rs": 4,
     "kuluu/src/view_native/launcher_ui/char_create_preview.rs": 1,
-    "kuluu/src/view_native/launcher_ui/common.rs": 9,
+    "kuluu/src/view_native/launcher_ui/common.rs": 11,
     "kuluu/src/view_native/launcher_ui/dat_setup.rs": 10,
     "kuluu/src/view_native/launcher_ui/footer.rs": 1,
-    "kuluu/src/view_native/launcher_ui/graphics.rs": 4,
+    "kuluu/src/view_native/launcher_ui/graphics.rs": 2,
     "kuluu/src/view_native/launcher_ui/login.rs": 7,
     "kuluu/src/view_native/launcher_ui/server_edit.rs": 1,
     "kuluu/src/view_native/launcher_ui/settings.rs": 3,

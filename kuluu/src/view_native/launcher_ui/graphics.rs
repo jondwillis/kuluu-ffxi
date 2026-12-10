@@ -14,6 +14,7 @@ use kuluu_render::{GraphicsField, GraphicsLevers, GraphicsSettings};
 
 use super::common::{
     hint, panel_node_capped, row, screen_root, spawn_breadcrumb, title, Crumb, DefaultFocusTarget,
+    SCROLLBAR_THUMB_COLOR, SCROLLBAR_TRACK_COLOR,
     ScrollRegion,
 };
 use super::{LauncherState, ServerInfo};
@@ -40,8 +41,6 @@ const PANEL_MAX_VH: f32 = 90.0;
 const SCROLLBAR_WIDTH: f32 = 6.0;
 /// Shortest the thumb shrinks to on a long list, so it stays grabbable.
 const SCROLLBAR_MIN_THUMB: f32 = 28.0;
-const SCROLLBAR_TRACK_COLOR: Color = Color::srgba(1.0, 1.0, 1.0, 0.06);
-const SCROLLBAR_THUMB_COLOR: Color = Color::srgba(0.62, 0.62, 0.68, 0.9);
 
 #[derive(Component)]
 pub(super) struct GraphicsRoot;

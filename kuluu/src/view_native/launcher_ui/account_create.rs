@@ -7,7 +7,7 @@ use bevy::prelude::*;
 use bevy::ui_widgets::{Activate, ValueChange};
 
 use super::common::{
-    hint, panel_node, row, screen_root, spawn_breadcrumb, title, Crumb, DefaultFocusTarget,
+    hint, row, screen_root, spawn_breadcrumb, spawn_panel, title, Crumb, DefaultFocusTarget,
 };
 use crate::view_native::widgets::text_field::{text_field, TextFieldSubmitted};
 use crate::view_native::widgets::{TextFieldDisplay, TextFieldProps};
@@ -40,7 +40,7 @@ pub(super) fn spawn_ui(
                 &server,
                 &[Crumb::Sign(None), Crumb::Other("New account".to_string())],
             );
-            root.spawn(panel_node(480.0)).with_children(|panel| {
+            spawn_panel(root, 480.0, |panel| {
                 panel.spawn(title("Create account"));
                 panel.spawn(hint("Tab cycles fields. Esc cancels back to login."));
 
@@ -228,7 +228,7 @@ pub(super) fn spawn_error_ui(mut commands: Commands, msg: Res<CreateAccountError
     commands
         .spawn((CreateAccountErrorRoot, screen_root()))
         .with_children(|root| {
-            root.spawn(panel_node(520.0)).with_children(|panel| {
+            spawn_panel(root, 520.0, |panel| {
                 panel.spawn((
                     Text::new("Account creation failed"),
                     TextFont {

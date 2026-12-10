@@ -10,7 +10,7 @@ use bevy::feathers::theme::ThemedText;
 use bevy::prelude::*;
 use bevy::ui_widgets::Activate;
 
-use super::common::{panel_node, row, screen_root, DefaultFocusTarget};
+use super::common::{row, screen_root, spawn_panel, DefaultFocusTarget};
 use super::lobby_dialog::{lobby_text, DialogChoice};
 use super::LauncherState;
 use crate::view_native::DatRootRes;
@@ -62,7 +62,7 @@ pub(super) fn spawn_ui(mut commands: Commands, dat: Option<Res<DatRootRes>>) {
     commands
         .spawn((AgreementRoot, screen_root()))
         .with_children(|root| {
-            root.spawn(panel_node(560.0)).with_children(|panel| {
+            spawn_panel(root, 560.0, |panel| {
                 panel.spawn((
                     Text::new(text),
                     TextFont {

@@ -1354,9 +1354,9 @@ pub const OPCODE_META: &[OpMeta] = &[
 /// `OpCodes/*.md` — never its `OpCode Size` header row, which is incomplete
 /// (0x0071.md lists `2,4,6,8,10` and omits its case 0x20's 16). Only opcodes
 /// whose dispatch is decided by the sub byte alone appear here. 0x9D case
-/// 0x07 is listed with its return width, but it is a call the VM dispatches;
-/// case 0x0C has a width entangled with a runtime value, so it is left to the
-/// wider VM work rather than guessed at.
+/// 0x07 is listed with its return width, but it is a call the VM dispatches.
+/// The 0x5F, 0x9D and 0xD4 widths are checked against the reference
+/// handlers (docs/event-op-sub-widths-survey-131d-n545-20261209.json).
 pub fn sub_size(op: u8, sub: u8) -> Option<u8> {
     match op {
         // 0x0046.md: sub 2 reads a work offset (4); sub 3 reads a three-operand
@@ -1638,20 +1638,20 @@ pub fn sub_size(op: u8, sub: u8) -> Option<u8> {
             0x08 => Some(6),
             _ => None,
         },
-        // 0x009D.md: the string/indirect-work family. The cases that consult
-        // `PTR_Ptr_Work_Zone` (0x0D, 0x0E) take the branch for an unpopulated
-        // slot, and the string-compare cases (0x08, 0x09) take their
-        // fall-through, because this VM models neither store. Case 0x07 is an
-        // indexed call: 6 is the width of its operands and of the return
-        // address it pushes, but the VM must dispatch it rather than step over
-        // it. Case 0x0C's width depends on a runtime value, so it is absent and
-        // keeps stopping the VM.
+        // 0x009D.md: the string/indirect-work family. Case 0x0A + n is case n
+        // with a bound operand, 2 bytes wider. The reference advances 0x0D and
+        // 0x0E only 8 when their string-table slot is empty; these are the
+        // populated-slot widths. The string-compare cases (0x08, 0x09) take
+        // their fall-through, because this VM models no work strings. Case 0x07
+        // is an indexed call: 6 is the width of its operands and of the return
+        // address it pushes, but the VM must dispatch it. Any sub above 0x10
+        // leaves `ExecPointer` unchanged in the reference.
         OP_STRINGOPS => match sub {
-            0x00 | 0x01 | 0x03 | 0x04 | 0x05 | 0x06 | 0x0E => Some(8),
+            0x00 | 0x01 | 0x03 | 0x04 | 0x05 | 0x06 | 0x0C => Some(8),
             0x02 | 0x07 => Some(6),
             0x08 => Some(23),
             0x09 => Some(9),
-            0x0A | 0x0B | 0x0D | 0x0F | 0x10 => Some(10),
+            0x0A | 0x0B | 0x0D | 0x0E | 0x0F | 0x10 => Some(10),
             _ => None,
         },
         _ => None,
@@ -1895,15 +1895,18 @@ mod tests {
         assert_eq!(sub_size(0x5F, 5), Some(18));
         assert_eq!(sub_size(0x5F, 7), Some(14));
         assert_eq!(sub_size(0x5F, 8), None);
-        // 0x009D.md — 0x07's 6 is its return width; 0x0C's is runtime-decided.
+        // 0x009D.md — 0x07's 6 is its return width. 0x0C and 0x0E are
+        // cases 2 and 4 with a bound operand.
         assert_eq!(sub_size(0x9D, 0x00), Some(8));
         assert_eq!(sub_size(0x9D, 0x02), Some(6));
+        assert_eq!(sub_size(0x9D, 0x04), Some(8));
         assert_eq!(sub_size(0x9D, 0x07), Some(6));
         assert_eq!(sub_size(0x9D, 0x08), Some(23));
         assert_eq!(sub_size(0x9D, 0x09), Some(9));
         assert_eq!(sub_size(0x9D, 0x0A), Some(10));
-        assert_eq!(sub_size(0x9D, 0x0C), None);
-        assert_eq!(sub_size(0x9D, 0x0E), Some(8));
+        assert_eq!(sub_size(0x9D, 0x0C), Some(8));
+        assert_eq!(sub_size(0x9D, 0x0E), Some(10));
+        assert_eq!(sub_size(0x9D, 0x10), Some(10));
         assert_eq!(sub_size(0x9D, 0x11), None);
         // 0x00AC.md
         assert_eq!(sub_size(0xAC, 0), Some(4));

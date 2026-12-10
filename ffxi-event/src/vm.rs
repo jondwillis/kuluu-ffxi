@@ -6470,7 +6470,7 @@ mod tests {
     /// instruction and start executing operands as opcodes.
     #[test]
     fn sub_width_opcodes_stop_rather_than_falling_back_to_the_fixed_size() {
-        for (op, sub) in [(OP_LOOKSET, 0x18u8), (OP_STRINGOPS, 0x0C)] {
+        for (op, sub) in [(OP_LOOKSET, 0x18u8), (OP_STRINGOPS, 0x11)] {
             let mut data = vec![op, sub];
             data.extend(std::iter::repeat_n(
                 0u8,

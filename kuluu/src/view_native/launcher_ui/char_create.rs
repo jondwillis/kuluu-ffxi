@@ -7,7 +7,7 @@ use bevy::prelude::*;
 use bevy::ui_widgets::{Activate, ValueChange};
 
 use super::common::{
-    hint, panel_node, row, screen_root, spawn_breadcrumb, title, Crumb, DefaultFocusTarget,
+    hint, row, screen_root, spawn_breadcrumb, spawn_panel, title, Crumb, DefaultFocusTarget,
 };
 use crate::view_native::widgets::text_field::text_field;
 use crate::view_native::widgets::{TextField, TextFieldDisplay, TextFieldProps};
@@ -125,7 +125,7 @@ pub(super) fn spawn_ui(
                 &server,
                 &[Crumb::Characters, Crumb::Other("New character".to_string())],
             );
-            root.spawn(panel_node(560.0)).with_children(|panel| {
+            spawn_panel(root, 560.0, |panel| {
                 panel.spawn(title("Create character"));
                 panel.spawn(hint(
                     "Tab cycles fields. Click a value to set it. Esc returns to char list.",
@@ -374,7 +374,7 @@ pub(super) fn spawn_error_ui(mut commands: Commands, err: Res<CharCreateError>) 
     commands
         .spawn((CharCreateErrorRoot, screen_root()))
         .with_children(|root| {
-            root.spawn(panel_node(520.0)).with_children(|panel| {
+            spawn_panel(root, 520.0, |panel| {
                 panel.spawn((
                     Text::new("Character creation failed"),
                     TextFont {

@@ -15,7 +15,7 @@ use ffxi_dat::xistring::{
     fill_text_fields, lobby_text as entry, XiStringTable, LOBBY_TEXT_FILE_ID,
 };
 
-use super::common::{panel_node, row, screen_root, DefaultFocusTarget};
+use super::common::{row, screen_root, spawn_panel, DefaultFocusTarget};
 use super::{CharCreateForm, CharListData, LauncherState, SelectedChar};
 use crate::view_native::DatRootRes;
 
@@ -156,7 +156,7 @@ pub(super) fn spawn_register_prompt(
     commands
         .spawn((LobbyDialogRoot, screen_root()))
         .with_children(|root| {
-            root.spawn(panel_node(420.0)).with_children(|panel| {
+            spawn_panel(root, 420.0, |panel| {
                 panel.spawn(dialog_text(prompt));
                 panel.spawn(row()).with_children(|r| {
                     r.spawn_empty()
@@ -207,7 +207,7 @@ pub(super) fn spawn_notice(mut commands: Commands, notice: Res<PendingLobbyNotic
     commands
         .spawn((LobbyDialogRoot, screen_root()))
         .with_children(|root| {
-            root.spawn(panel_node(540.0)).with_children(|panel| {
+            spawn_panel(root, 540.0, |panel| {
                 panel.spawn(dialog_text(text));
                 panel.spawn(row()).with_children(|r| {
                     r.spawn_empty()

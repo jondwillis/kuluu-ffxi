@@ -11,7 +11,7 @@ use crate::secret_store::SecretStore;
 
 use super::brand::{spawn_brand_mark, BrandMark};
 use super::common::{
-    chip_group, hint, panel_node, row, screen_root, spawn_settings_close_titlebar,
+    chip_group, hint, row, screen_root, spawn_panel, spawn_settings_close_titlebar,
     DefaultFocusTarget,
 };
 use super::{LauncherState, ServerSelectCursor, ServerSelectForm};
@@ -53,7 +53,7 @@ pub(super) fn spawn_ui(
         .spawn((ServerSelectRoot, screen_root()))
         .with_children(|root| {
             spawn_brand_mark(root, &mark);
-            root.spawn(panel_node(620.0)).with_children(|panel| {
+            spawn_panel(root, 620.0, |panel| {
                 spawn_settings_close_titlebar(panel, "Servers");
                 if n == 0 {
                     panel.spawn(hint("No servers saved yet - click '+ Add server' below."));
