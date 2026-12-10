@@ -2353,6 +2353,24 @@
    "scorecard_rows": [],
    "reason": "Unknown input: the real silt and bead amounts per Geas Fete tier and the order of the payout lines against the defeat line on a retail server. The overlay pays probe values, so no synthetic provider can supply them. A retail capture of one Geas Fete win and one loss would supply it. Reopen when the capture exists.",
    "reachability": "retail-only: LSB has no Geas Fete logic."
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: chest-open sound by spoils tier",
+   "basis": "Square Enix November 10, 2025 update confirms size-dependent chest sounds. Horlais messages 7989–7992 carry 0E 00; the trigger remains a hypothesis.",
+   "reachability": "Use the isolated trove-chests fixture, synTier 1 through 4 and the working audio pair from the 4y3c runsheet. Compare normal open, line alone and animation alone.",
+   "owner_bead": "kuluu-next-f6s0.27.22.10",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-10: earlier tier-line and animation trials omitted audio. The Venus recovery launch has no audio device; a new sound-log pair is required.",
+   "residual_of": "content: A.M.A.N. Trove: chest feedback, appearance, rewards and failure",
+   "triage": {
+    "fixture_group": "trial-instance-content",
+    "provider": "reachable-with-staging"
+   },
+   "evidence": "docs/aman-trove-research-20261202.md, Horlais text and M6; docs/lock-bundle-limbus-trove-runsheet-20261203.md, B4; https://forum.square-enix.com/ffxi/threads/63504-November-10-2025-%28JST%29-Version-Update",
+   "needs": "kuluu-next-f6s0.27.22.10.1",
+   "blocker_note": "The existing audio log normalizers need scoped paired compare and golden support to qualify the cue in one run."
   }
  ]
 }
