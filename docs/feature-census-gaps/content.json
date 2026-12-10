@@ -2339,9 +2339,7 @@
     "content: A.M.A.N. Trove: final chest rainbow look (synUpgrade 4, model 2426) kept on screen in both clients (synthetic provider, not LSB-produced behaviour)",
     "content: A.M.A.N. Trove: opened chest vanishes about 15 s after the open (synthetic provider, not LSB-produced behaviour)"
    ],
-   "evidence": "docs/trove-chest-gap-survey-131d-w557-20261209.json; docs/trove-chest-residual-survey-131d-w558-20261209.json; docs/trove-venus-recovery-survey-84df-w1.json",
-   "needs": "kuluu-next-f6s0.80",
-   "blocker_note": "The reference adapter reads a Venus mob look as an equipped-PC record, so model 259 cannot be compared before checking appearance."
+   "evidence": "docs/trove-chest-gap-survey-131d-w557-20261209.json; docs/trove-chest-residual-survey-131d-w558-20261209.json; docs/trove-venus-recovery-survey-84df-w1.json"
   },
   {
    "family": "content",

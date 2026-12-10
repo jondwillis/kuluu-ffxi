@@ -77,17 +77,26 @@ class EntityTest(unittest.TestCase):
             return [dict(extra, index=5)]
         return ps.ref_entities(call)[0]
 
-    def test_type7_model_strips_flag(self):
-        e = self.read({"type": 7, "race": 0, "look": [0] * 8, "npc_model": 0x9000 | 0x123})
-        self.assertEqual(e["model"], {"race": None, "look": [0x123]})
+    def test_standard_model_uses_hair_word(self):
+        e = self.read({"type": 2, "race": 0, "look": [0] * 8, "standard_model": 259})
+        self.assertEqual(e["model"], {"race": None, "look": [259]})
 
-    def test_type7_model_from_byte_pair(self):
-        e = self.read({"type": 7, "npc_model": [0x23, 0x91]})
-        self.assertEqual(e["model"]["look"], [0x123])
+    def test_tagged_models_strip_flags(self):
+        for actor_type in (6, 7):
+            with self.subTest(actor_type=actor_type):
+                e = self.read({"type": actor_type, "npc_model": 0x9123})
+                self.assertEqual(e["model"], {"race": None, "look": [0x123]})
 
-    def test_pc_keeps_race_and_look(self):
-        e = self.read({"type": 0, "race": 3, "look": [1, 2], "npc_model": 5})
-        self.assertEqual(e["model"], {"race": 3, "look": [1, 2]})
+    def test_missing_or_uninitialised_model_stays_unknown(self):
+        for extra in ({"type": 2}, {"type": 7}, {"type": 6, "npc_model": 0}):
+            with self.subTest(extra=extra):
+                self.assertEqual(self.read(extra)["model"], {"race": None, "look": [None]})
+
+    def test_equipped_actors_keep_race_and_look(self):
+        for actor_type in (0, 1, 8):
+            with self.subTest(actor_type=actor_type):
+                e = self.read({"type": actor_type, "race": 3, "look": [1, 2], "standard_model": 5})
+                self.assertEqual(e["model"], {"race": 3, "look": [1, 2]})
 
     def test_anim_is_base_idle_and_set_has_ten_tags(self):
         tags = ["idl", "si1", "wlk", "run", "ci1", "idl", "idl", "idl", "wlk", "run"]

@@ -54,7 +54,8 @@ CHAT_LINES = 50
 ENTITY_RADIUS = 50
 ENTITY_LIMIT = 200
 ANIM_SLOTS = 10
-NPC_MODEL_TYPE = 7
+STANDARD_MODEL_TYPE = 2
+TAGGED_MODEL_TYPES = (6, 7)
 NPC_MODEL_FLAG = 0x9000
 LOOK_SLOTS = ("Head", "Body", "Hands", "Legs", "Feet", "Main", "Sub", "Ranged")
 
@@ -62,15 +63,25 @@ LOOK_SLOTS = ("Head", "Body", "Hands", "Legs", "Feet", "Main", "Sub", "Ranged")
 # guarded, so a field the host does not expose becomes null (a missing value), not a failure.
 REF_EXTRAS_LUA = """
 local ids, out = %s, {}
-local function get(i, f) local ok, v = pcall(xi.game.entity, i, f) if ok then return v end end
+local function get(i, f, sub) local ok, v = pcall(xi.game.entity, i, f, sub) if ok then return v end end
 for _, i in ipairs(ids) do
-  local look = {}
-  for n, slot in ipairs(%s) do look[n] = get(i, 'Look.' .. slot) end
+  local actor_type = get(i, 'Type')
+  local race, look, standard_model, npc_model
+  if actor_type == 2 then
+    standard_model = get(i, 'Look.Hair')
+  elseif actor_type == 6 or actor_type == 7 then
+    local lo = get(i, 'Look.unknown0012', 0)
+    local hi = get(i, 'Look.unknown0012', 1)
+    if lo and hi then npc_model = lo + hi * 256 end
+  else
+    race, look = get(i, 'Race'), {}
+    for n, slot in ipairs(%s) do look[n] = get(i, 'Look.' .. slot) end
+  end
   local set = {}
   local anim = get(i, 'Animations')
   if type(anim) == 'table' then for n = 1, 10 do set[n] = anim[n] end end
-  out[#out + 1] = {index = i, type = get(i, 'Type'), race = get(i, 'Race'), look = look, anim_set = set,
-                   npc_model = get(i, 'Look.unknown0012')}
+  out[#out + 1] = {index = i, type = actor_type, race = race, look = look, anim_set = set,
+                   standard_model = standard_model, npc_model = npc_model}
 end
 return out
 """
@@ -116,13 +127,10 @@ def decode_tag(word):
 
 
 def npc_model(raw):
-    """The model number of a Type 7 NPC from the word at +0x10E with its 0x9000 flag stripped, or None."""
-    if isinstance(raw, list):
-        raw = (raw[0] or 0) | ((raw[1] or 0) << 8) if len(raw) >= 2 else None
-    if not isinstance(raw, int) or isinstance(raw, bool):
+    """Strip the tagged model word's flags after a successful read."""
+    if type(raw) is not int or not 0 <= raw <= 0xFFFF or raw & NPC_MODEL_FLAG != NPC_MODEL_FLAG:
         return None
-    word = raw & 0xFFFF
-    return word & ~NPC_MODEL_FLAG if word & NPC_MODEL_FLAG else word
+    return raw & ~NPC_MODEL_FLAG
 
 
 def _pos(raw):
@@ -142,8 +150,11 @@ def ref_entities(call):
     for r in rows:
         extra = by_index.get(r.get("index"), {})
         tags = [decode_tag(t) for t in (extra.get("anim_set") or [])]
-        if extra.get("type") == NPC_MODEL_TYPE:
-            # A model-only NPC has no PC look block; its model number replaces race and look.
+        actor_type = extra.get("type")
+        # The pinned CHAR_NPC look dispatch stores Type 2 in Look.Hair and Types 6/7 in the tagged word.
+        if actor_type == STANDARD_MODEL_TYPE:
+            model = {"race": None, "look": [extra.get("standard_model")]}
+        elif actor_type in TAGGED_MODEL_TYPES:
             model = {"race": None, "look": [npc_model(extra.get("npc_model"))]}
         else:
             model = {"race": extra.get("race"), "look": extra.get("look")}
