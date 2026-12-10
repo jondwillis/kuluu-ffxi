@@ -17,6 +17,14 @@ entity.onMobEngage = function(mob, target)
     xi.amanTrove.onChestEngage(mob, target)
 end
 
+entity.onMobFight = function(mob, target)
+    xi.amanTrove.onMimicFight(mob, target)
+end
+
+entity.onMobDisengage = function(mob)
+    xi.amanTrove.onMimicDisengage(mob)
+end
+
 entity.onMobDeath = function(mob, player, optParams)
     xi.amanTrove.onMimicDeath(mob, player, optParams)
 end

@@ -211,6 +211,13 @@ xi.amanTrove.onChestSpawn = function(mob)
         orb = orbs.venus
     end
 
+    -- mobs.yaml lists the Venus Coffer_OPlenty spawns without a level, so they spawn at level 0 and the server
+    -- logs "level is 0". A level 0 mob has no HP and dies at once, so Talk found no spawned entity
+    -- (kuluu-next-f6s0.27.22.7). The Mars chests carry level 99 in the data.
+    if mob:getMainLvl() < 99 then
+        mob:setMobLevel(99)
+    end
+
     mob:setModelId(orb.chestModel)
     mob:setAnimationSub(4, false)
     mob:setAggressive(false)
@@ -252,6 +259,7 @@ local function revealMimic(battlefield, mob, player)
 
     mob:updateClaim(player)
     mob:updateEnmity(player)
+    mob:setLocalVar('KaThwackStage', 0)
     mob:useMobAbility(KA_THWACK, player)
 end
 
@@ -318,6 +326,25 @@ xi.amanTrove.onChestEngage = function(mob, target)
     if mimic then
         revealMimic(battlefield, mimic, target:getMaster() or target)
     end
+end
+
+-- Probe of the upstream step rule: Ka-thwack again at 75, 50 and 25 percent HP, one stage per use. Retail steps are
+-- unverified (JP wiki 25 percent, BG 69/39/9). The stage resets when the mimic disengages.
+xi.amanTrove.onMimicFight = function(mob, target)
+    if mob:getLocalVar('opened') ~= 1 then
+        return
+    end
+
+    local stage = mob:getLocalVar('KaThwackStage')
+    if stage < 3 and mob:getHPP() <= 75 - stage * 25 then
+        mob:setLocalVar('KaThwackStage', stage + 1)
+        mob:useMobAbility(KA_THWACK, target)
+        print(string.format('[synthetic provider] mimic %d Ka-thwack step %d at %d percent HP', mob:getID(), stage + 1, mob:getHPP()))
+    end
+end
+
+xi.amanTrove.onMimicDisengage = function(mob)
+    mob:setLocalVar('KaThwackStage', 0)
 end
 
 xi.amanTrove.onMimicDeath = function(mob, player, optParams)
