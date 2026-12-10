@@ -2152,7 +2152,7 @@
    "family": "content",
    "scenario": "A.M.A.N. Trove: Terminal Coffer open with tier 4 and gil bonus: order of pool lines against tier and gil lines (synthetic provider, not LSB-produced behaviour)",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.22.6",
+   "bead": "kuluu-next-p3kb",
    "evidence": "docs/trove-chest-gap-survey-131d-w557-20261209.json (identity block in file)",
    "reason_class": "needs-fix",
    "reason": "Same texts and modes in both (You find ... in the Terminal Coffer 121, obtains 127, tier line 121, 'You receive 5000000 gil as a bonus reward!' 142). Order differs: Kuluu prints the pool lines before the tier and gil lines, the reference prints tier and gil first and the pool lines after. Reference control log is a pre-filter buffer, so the visible-window order is unchecked. Decided needs-fix (survey-8d0c, 2026-12-10): on baseline settings the reference output is the target; Kuluu differs, so Kuluu changes to match. The Bead resolves the cause before it implements.",
