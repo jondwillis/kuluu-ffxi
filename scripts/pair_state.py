@@ -26,6 +26,9 @@ Both sides map into one schema, so one path reads the same on each:
   clock_hold {"active", "override_ticks", "hour", "minute"}  held scene clock; override_ticks is 1/60 Vana-second
             since midnight, -1 when the clock runs; Kuluu adds "origin" (cutscene, debug_row, ...)
   recasts   {"spells": [{"id","remaining_seconds"}], "abilities": [...]}  running timers, sorted by id
+  particles.<directory>.<id>.running|live  running/emitting generator and live element presence
+            request both four-byte tags explicitly, for example particles.m_up.up10.running.
+            The Kuluu emitting counter excludes distance-culled instances.
 
 The reference menu_stack comes from reference_menu.py, which owns the window-manager addresses and
 reads every focusable window with its cursor row (from 0), row text and row count. That layout is
@@ -41,8 +44,12 @@ reference_readback.py, which owns the guest addresses and the code-signature che
 A query the client lacks raises SceneUnavailable, which pair_drive reports as a drive error.
 """
 
+from dataclasses import dataclass
+import re
+
 SECTIONS = ("entities", "chat", "config", "menu_stack", "cursor", "recasts", "effect_draws", "sun_screen", "clock_hold", "env", "actors",
             "event_actors")
+PARTICLE_PATH = re.compile(r"^!?particles\.([A-Za-z0-9_]{4})\.([A-Za-z0-9_]{4})(?=\.|\s|$)")
 CHAT_LINES = 50
 ENTITY_RADIUS = 50
 ENTITY_LIMIT = 200
@@ -73,10 +80,25 @@ class SceneUnavailable(Exception):
     """The side cannot answer this scene query."""
 
 
+@dataclass(frozen=True)
+class ParticleSection:
+    directory: str
+    ids: tuple[str, ...]
+
+
 def sections_for(paths):
-    """The scene sections the given dotted paths read, in SECTIONS order."""
-    heads = {p.replace("[", ".").split(".", 1)[0].lstrip("!") for p in paths}
-    return [s for s in SECTIONS if s in heads]
+    """Request only the scene sections and particle IDs named by the paths."""
+    heads = set()
+    particle_ids = {}
+    for path in paths:
+        path = path.lstrip()
+        heads.add(path.replace("[", ".").split(".", 1)[0].lstrip("!"))
+        if match := PARTICLE_PATH.match(path):
+            directory, generator = match.groups()
+            particle_ids.setdefault(directory, set()).add(generator)
+    return [s for s in SECTIONS if s in heads] + [
+        ParticleSection(directory, tuple(sorted(ids))) for directory, ids in particle_ids.items()
+    ]
 
 
 def _lua_list(items):
@@ -340,6 +362,52 @@ def ref_effect_draws(call):
     raise SceneUnavailable("effect_draws has no reference scene reader; read the reference draw log")
 
 
+def particle_presence(rows, section, running_field, include_unlabelled_routines=False):
+    """Fold census groups by ID. A requested ID with no qualifying rows is quiet."""
+    if not isinstance(rows, list):
+        raise SceneUnavailable("particle census has no generator array")
+    out = {generator: {"running": False, "live": False} for generator in section.ids}
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("id"), str) or "directory" not in row:
+            raise SceneUnavailable("malformed particle census row")
+        generator, directory = row["id"], row["directory"]
+        if directory is not None and not isinstance(directory, str):
+            raise SceneUnavailable("invalid particle census directory")
+        if generator not in out:
+            continue
+        if include_unlabelled_routines and directory is None and not isinstance(row.get("kind"), str):
+            raise SceneUnavailable(f"missing particle census kind for {generator}")
+        same_directory = directory == section.directory
+        # Kuluu's routine rows have no directory. The paired fixture must start quiet.
+        unlabelled_routine = include_unlabelled_routines and directory is None and row.get("kind") == "routine"
+        if not (same_directory or unlabelled_routine):
+            continue
+        running, live = row.get(running_field), row.get("live_particles")
+        if any(type(count) not in (int, float) or count < 0 or count % 1 for count in (running, live)):
+            raise SceneUnavailable(f"invalid particle census counts for {generator}")
+        out[generator]["running"] |= running > 0
+        out[generator]["live"] |= live > 0
+    return out
+
+
+def _default_particle_pin():
+    import os
+    import reference_particle_census as pc
+    root = os.environ.get("XI_REFERENCE_ROOT") or pc.REPO / "reference/xi-on-anything"
+    return pc.lookup_pin(pc.read_stamp_commit(root), "30261102_0")
+
+
+def ref_particles(call, section, pin=None):
+    import reference_particle_census as pc
+    try:
+        pin = pin or _default_particle_pin()
+        reply = call("lua", {"code": pc.build_code(pin, section.directory)})
+        rows = pc.census_of(reply, pin)["generators"]
+    except (pc.ReadbackError, OSError, KeyError, ValueError, TypeError, AttributeError, IndexError) as err:
+        raise SceneUnavailable(f"reference particle census failed: {err}") from err
+    return particle_presence(rows, section, "running")
+
+
 def ref_sun_screen(call, pin=None):
     """The sun disc screen anchor read through reference_readback (the adapter that owns guest addresses).
 
@@ -421,7 +489,7 @@ REF_READERS = {"entities": ref_entities, "chat": ref_chat, "config": ref_config,
                "menu_stack": ref_menu_stack, "cursor": ref_cursor, "recasts": ref_recasts,
                "effect_draws": ref_effect_draws, "sun_screen": ref_sun_screen, "clock_hold": ref_clock_hold,
                "env": ref_env, "actors": ref_actors,
-               "event_actors": ref_event_actors}
+               "event_actors": ref_event_actors, "particles": ref_particles}
 
 
 # --- Kuluu adapter --------------------------------------------------------------------------------
@@ -507,6 +575,19 @@ def kuluu_effect_draws(query):
     elements = sorted(reply.get("elements") or [],
                       key=lambda e: (e.get("class") or "", e.get("effect_id") or "", e.get("age_secs") or 0))
     return {"screen_copy_draw_seq": reply.get("screen_copy_draw_seq"), "elements": elements}
+
+
+def kuluu_particles(query, section):
+    rows = []
+    for generator in section.ids:
+        reply = query("particle_census", id=generator)
+        if not isinstance(reply, dict) or reply.get("status") != "ok":
+            raise SceneUnavailable(f"Kuluu particle census unavailable for {generator}")
+        generators = reply.get("generators")
+        if not isinstance(generators, list):
+            raise SceneUnavailable(f"Kuluu particle census has no generator array for {generator}")
+        rows.extend(generators)
+    return particle_presence(rows, section, "emitting", include_unlabelled_routines=True)
 
 
 def kuluu_sun_screen(query):
@@ -648,7 +729,7 @@ KULUU_READERS = {"entities": kuluu_entities, "chat": kuluu_chat, "config": kuluu
                  "menu_stack": kuluu_menu_stack, "cursor": kuluu_cursor, "recasts": kuluu_recasts,
                  "effect_draws": kuluu_effect_draws, "sun_screen": kuluu_sun_screen, "clock_hold": kuluu_clock_hold,
                  "env": kuluu_env, "actors": kuluu_actors,
-                 "event_actors": kuluu_event_actors}
+                 "event_actors": kuluu_event_actors, "particles": kuluu_particles}
 
 
 def read_sections(readers, transport, sections, degrade=False):
@@ -658,11 +739,17 @@ def read_sections(readers, transport, sections, degrade=False):
     reader does not hide the others. Without it the failure propagates.
     """
     out = {}
-    for name in sections:
+    for section in sections:
+        if isinstance(section, ParticleSection):
+            target, name = out.setdefault("particles", {}), section.directory
+            reader, args = "particles", (transport, section)
+        else:
+            target, name = out, section
+            reader, args = name, (transport,)
         try:
-            out[name] = readers[name](transport)
+            target[name] = readers[reader](*args)
         except Exception as err:
             if not degrade:
                 raise
-            out[name] = {"unavailable": f"{type(err).__name__}: {err}"}
+            target[name] = {"unavailable": f"{type(err).__name__}: {err}"}
     return out

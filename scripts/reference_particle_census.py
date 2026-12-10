@@ -457,15 +457,17 @@ def decode_effect_filter(value):
     }
 
 
-def census(ctl, pin, filter_id=None, want_elements=False, want_routines=False, config_pin=None):
-    res = ctl.lua(build_code(pin, filter_id, want_elements, want_routines))
+def census_of(res, pin, want_elements=False, want_routines=False):
     if isinstance(res, str):
         res = json.loads(res)
     check_signatures(pin, res["sig"])
     if not res.get("root"):
         raise ReadbackError("the resource manager is not allocated; is the game past the title?")
+    rows = res.get("rows")
+    if not isinstance(rows, (list, dict)):
+        raise ReadbackError("particle census has no generator rows table")
     generators = []
-    for row in _seq(res.get("rows")):
+    for row in _seq(rows):
         out = {
             "id": row["id"],
             "directory": row["directory"] or None,
@@ -522,9 +524,15 @@ def census(ctl, pin, filter_id=None, want_elements=False, want_routines=False, c
             }
             for r in _seq(res.get("routines"))
         ]
-        if config_pin is not None:
-            value = reference_readback.readback(ctl, config_pin, [EFFECT_FILTER_OPTION], models=False)
-            result["effect_filter"] = decode_effect_filter(value["options"][f"{EFFECT_FILTER_OPTION:#x}"])
+    return result
+
+
+def census(ctl, pin, filter_id=None, want_elements=False, want_routines=False, config_pin=None):
+    res = ctl.lua(build_code(pin, filter_id, want_elements, want_routines))
+    result = census_of(res, pin, want_elements, want_routines)
+    if want_routines and config_pin is not None:
+        value = reference_readback.readback(ctl, config_pin, [EFFECT_FILTER_OPTION], models=False)
+        result["effect_filter"] = decode_effect_filter(value["options"][f"{EFFECT_FILTER_OPTION:#x}"])
     return result
 
 

@@ -4459,9 +4459,7 @@
     "fixture_group": "effects-particle",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/outer-rakaznar-d1kl-cleanup-runsheet-20261210.md and docs/negative-delay-d1s1-survey-131d-w550-20261209.json",
-   "needs": "kuluu-next-fk50.134.1",
-   "blocker_note": "pair_drive needs paired particle census paths to gate loop activation and compare and save the cleanup states."
+   "evidence": "docs/outer-rakaznar-d1kl-cleanup-runsheet-20261210.md and docs/negative-delay-d1s1-survey-131d-w550-20261209.json"
   }
  ]
 }

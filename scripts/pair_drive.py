@@ -54,7 +54,9 @@ Scene paths (read on both sides through scripts/pair_state.py, only when a path 
   event_actors[index=N].name_colour|field_20c|link_index|motion_tag   reference: event 0xAE sub-effect fields (reference_readback.py --event-ae, unchecked live); Kuluu: not_modelled
   Reference menu rows come from reference_menu.py and are unchecked live; an unknown build gives the name only.
   [i] is an index, -1 (the last item), or FIELD=VALUE, for example entities[name=Funguar].anim
-  or chat[mode=20].text. compare and golden take --tol N for numbers such as positions.
+  or chat[mode=20].text. Particle paths name a directory and generator ID, for example
+  particles.m_up.up10.running and particles.m_up.up10.live. compare and golden take --tol N
+  for numbers such as positions.
 
 Predicates for wait: PATH, !PATH, PATH==V, PATH!=V, PATH~=REGEX, PATH>=N, PATH<=N, PATH>N, PATH<N.
 PATH is dotted with [i] indexes, for example menu or player.zone. V is JSON or a bare string.
@@ -368,7 +370,7 @@ def wait_until(getter, expr, timeout, interval=0.5, pids=(), clock=time.monotoni
     while True:
         try:
             met, last = check(getter())
-        except (OSError, DriveError) as err:
+        except (OSError, DriveError, pair_state.SceneUnavailable) as err:
             met, last = False, f"unreadable: {err}"
         if met:
             return {"expr": expr, "value": last, "elapsed_s": round(clock() - start, 3)}
@@ -1422,7 +1424,7 @@ def run_script(pair, lines, emit=print):
         except (ValueError, KeyError, TypeError, AttributeError) as err:
             step, result = {}, {"step": number, "ok": False, "error": f"bad step: {err!r}"}
             code = EXIT_USAGE
-        except DriveError as err:
+        except (DriveError, pair_state.SceneUnavailable) as err:
             result = {"step": number, "do": step.get("do"), "ok": False, "error": str(err)}
             code = error_code(err)
         result["dt"] = round(time.monotonic() - t0, 3)
@@ -1579,7 +1581,7 @@ def main(argv=None):
         elif args.verb == "script":
             lines = sys.stdin if args.file == "-" else Path(args.file).read_text().splitlines()
             return run_script(pair, lines)
-    except DriveError as err:
+    except (DriveError, pair_state.SceneUnavailable) as err:
         print(f"pair_drive: {err}", file=sys.stderr)
         return error_code(err)
     return EXIT_OK
