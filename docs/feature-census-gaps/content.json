@@ -2280,7 +2280,8 @@
     "content: Geas Fete: loss removes the monster within about 3 s of the fade lines, no corpse remains (synthetic provider, current overlay)",
     "content: Geas Fete: real combat kill pays silt 100 and beads 5 receipt lines (synthetic provider)",
     "content: Geas Fete: real combat kill prints the silt and beads lines in the same order as the hit and defeat lines (synthetic provider)"
-   ]
+   ],
+   "branch_review": "2026-12-10 survey-84df-w2: Exact retail payouts and loss-line order are tracked in the sibling gap “Geas Fete: retail silt and bead payout amounts and loss order”."
   },
   {
    "family": "content",
@@ -2299,8 +2300,11 @@
    "evidence": "docs/dremi-residual-survey-131d-w539-20261209.json",
    "scorecard_rows": [
     "content: Domain Invasion: teleport landing prints no vorseal wears-off line in either client within 55 s (synthetic provider)",
-    "content: Domain Invasion: teleport landing at the Ru'Aun site and server-logged option 12 position (synthetic provider)"
-   ]
+    "content: Domain Invasion: teleport landing at the Ru'Aun site and server-logged option 12 position (synthetic provider)",
+    "content: Domain Invasion: teleport option 12 c2s 0x05C heading byte (synthetic provider)",
+    "content: Escha Ru'Aun Vorseal: effect wears-off line after the power wanes (synthetic provider)"
+   ],
+   "branch_review": "2026-12-10 survey-84df-w2: Dremi landing and 55-second chat silence matched, and the two linked needs-fix rows own heading and wears-off ordering."
   },
   {
    "family": "content",

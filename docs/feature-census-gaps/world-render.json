@@ -4333,15 +4333,20 @@
     "reachable_on_xi_trial": "yes: !addallspells",
     "provider": "reachable"
    },
-   "evidence": "docs/spell-cast-residual-survey-131d-w544-20261209.json",
+   "evidence": "docs/spell-cast-residual-survey-131d-w544-20261209.json, docs/spell-cast-residual-survey-131d-w547-20261209.json",
    "scorecard_rows": [
     "world-render: Spell casting animation and aura: ninjutsu (Raiton: Ichi)",
     "world-render: Spell casting animation and aura: enfeebling magic (Slow)",
     "world-render: Spell casting animation and aura: enfeebling magic (Blind)",
     "world-render: Spell casting animation and aura: enfeebling magic (Sleep)",
     "world-render: Spell casting animation and aura: blue magic, self-targeted (Metallic Body)",
-    "world-render: Spell casting animation and aura: saved-profile timing pair (Metallic Body, Kuluu --graphics-profile saved)"
-   ]
+    "world-render: Spell casting animation and aura: saved-profile timing pair (Metallic Body, Kuluu --graphics-profile saved)",
+    "world-render: Spell cast hit phase on the target: Dia (enfeebling and damage over time)",
+    "world-render: Spell cast hit phase on the target: Silence",
+    "world-render: Spell cast hit phase on the target: Bio",
+    "world-render: Spell cast hit phase on the target: Bind"
+   ],
+   "branch_review": "2026-12-10 survey-84df-w2: The four linked w547 hit-phase rows complete the spell-cast comparison begun by w544."
   },
   {
    "family": "world-render",
@@ -4384,7 +4389,8 @@
     "world-render: s2c 0x039 !entityvisual d1s1 in Outer Ra'Kaznar (zones 133, 189, 275): up11 and up21 generator timeline",
     "world-render: s2c 0x039 !entityvisual d1s1 in Outer Ra'Kaznar (zone 133): d1kl hand-off after the negative delay -195"
    ],
-   "evidence": "docs/negative-delay-d1s1-survey-131d-w550-20261209.json"
+   "evidence": "docs/negative-delay-d1s1-survey-131d-w550-20261209.json",
+   "branch_review": "2026-12-10 survey-84df-w2: The hand-off row covers timing, and the sibling residual “Outer Ra’Kaznar: d1kl cleanup after the d1s0 particle loop starts” owns the active loop."
   },
   {
    "family": "world-render",
@@ -4438,6 +4444,24 @@
     "world-render: Server-triggered scheduler routines (s2c 0x038 open and clos) on the zone 16 door _0g1 show the leaf and effect shimmer sheet appear and fade (synthetic provider)",
     "world-render: Server-triggered cast animation (s2c 0x03A type 0) on the zone 16 door _0g1 changes nothing visible (synthetic provider)"
    ]
+  },
+  {
+   "family": "world-render",
+   "scenario": "Outer Ra'Kaznar: d1kl cleanup after the d1s0 particle loop starts",
+   "basis": "Pinned game 30261102_0 ROM9/0/22.DAT, SHA-256 de2548fdcf1148bb17449dbe0a865194df2210b85ceb7ae43670785919356caf: d1s0 starts lop1; d1kl stops lop1 and dampens up20/up10.",
+   "reachability": "Synthetic provider. Zone 133 on an ephemeral local server. Send !entityvisual d1s0 via the same MAPSCHEDULOR 0x039 path that w550 used for d1s1, then !entityvisual d1s1. Confirm both loop generators start before scoring cleanup.",
+   "owner_bead": "kuluu-next-fk50.134",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-10 survey-84df-w2: w550 scored d1s1 and the d1kl hand-off with no live loop; this residual tests the player-visible cleanup with lop1 emitting.",
+   "residual_of": "world-render: Walked scheduler routines with a negative delay (e1cl, pkid, llll, s004)",
+   "triage": {
+    "fixture_group": "effects-particle",
+    "provider": "synthetic-provider"
+   },
+   "evidence": "docs/outer-rakaznar-d1kl-cleanup-runsheet-20261210.md and docs/negative-delay-d1s1-survey-131d-w550-20261209.json",
+   "needs": "kuluu-next-fk50.134.1",
+   "blocker_note": "pair_drive needs paired particle census paths to gate loop activation and compare and save the cleanup states."
   }
  ]
 }
