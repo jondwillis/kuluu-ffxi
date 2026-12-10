@@ -3070,6 +3070,66 @@
    "bead": "kuluu-next-of1q",
    "evidence": "docs/dremi-residual-survey-131d-w539-20261209.json member teleport_landing_chat; ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build/survey-131d-w539/kuluu baseline profile, local lock server slot 2 (synthetic provider, not LSB-produced behaviour), survey-131d-w539 2026-12-09",
    "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: chest open glow and arena-wide tier line in four sizes (noise, thud, loud thud, impossible to gauge) forced by synTier (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-36yc",
+   "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json scenario 'chest open glow and tier line for four sizes (synTier 1..4)' (survey-8d0c-w137, local slot 0, ref pin 4cb22de1, Kuluu release build)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: hint line 7994 after a chest open (synHint 1, mode 142) (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-36yc",
+   "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json scenario 'hint line after an open (synHint 1)'",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: a closed chest turns gold then rainbow after an open (synUpgrade 3 and 4) (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-36yc",
+   "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json scenario 'final chest look: closed chest turns gold then rainbow (synUpgrade 3 then 4)'",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: mimic Talk engages and attacks the player, !hp 0 ends the mimic (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-36yc",
+   "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json scenario 'mimic Talk engages and attacks; !hp 0 on the mimic ends it' (model look, Ka-thwack text and chest vanish stay in kuluu-next-x9li)",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: Terminal Coffer gil bonus line 7993 (synGil 1) (synthetic provider, not LSB-produced behaviour)",
+   "status": "matched",
+   "bead": "kuluu-next-36yc",
+   "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json scenario 'Terminal Coffer gil bonus line 7993 with synGil 1'",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: Terminal Coffer pool lines come after the gil bonus line in the reference, before it in Kuluu (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-p3kb",
+   "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json scenario 'Terminal Coffer pool lines order versus the gil line'",
+   "reason_class": "undecided",
+   "reason": "Reference prints the nine 'You find X in the Terminal Coffer' pairs from about +14 s as the win fade begins, after the gil line. Kuluu prints them within 4 s, before the gil line. Text and best-tier-first order match. Whether the reference holds them behind the open event is unverified.",
+   "identity": "november"
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: mimic attack lines in the chat log (hits and misses) (synthetic provider, not LSB-produced behaviour)",
+   "status": "different",
+   "bead": "kuluu-next-htdd",
+   "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json scenario 'monster attack lines in the chat log'",
+   "reason_class": "undecided",
+   "reason": "Kuluu prints mode 28 and 29 lines for each mimic hit and miss. The reference log shows none while its HP falls. Cause unknown (chat filter default or lines never emitted).",
+   "identity": "november"
   }
  ]
 }

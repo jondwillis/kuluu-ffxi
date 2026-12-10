@@ -1,0 +1,67 @@
+{
+ "identity": {
+  "date": "2026-12-09",
+  "worker": "survey-8d0c-w137",
+  "host": "JonathaMini8044.lan",
+  "bead": "kuluu-next-36yc",
+  "label": "synthetic provider (local slot 0, snapshot trove-chests, fixture aman-trove-horlais-139); not LSB-produced behaviour",
+  "builds": "reference pin 4cb22de1 baseline game 30261102_0; Kuluu build/survey-8d0c-shared/target/release/kuluu with no .rs diff to origin/kuluu-main (4af2d8827 merged)",
+  "characters": "reference Shadecheck (charid 7), Kuluu Shadenative (charid 8), WAR99; reference in area 1 (chests 17347035-044, coffer 17347045), Kuluu in area 2 (chests 17347046-055, coffer 17347056); chest n pairs with chest n+11",
+  "evidence_dir": "build/survey-8d0c-w137/runs/<block>/ (git-ignored): per-step JSON scene state and paired PNG frames (pre, t1.. per block)",
+  "method": "scripted per block: GM synTier/synHint/synUpgrade/synGil on both, setPos 2 yalms from the chest (heading 192), target (reference control index, Kuluu Tab until the id matches), one Enter on each client, then state --scene plus a paired capture at fixed offsets",
+  "limits": "Chat state read from pair_drive state --scene (reference log lags by seconds and carries a 'y' prefix and a trailing '1', both log artifacts). No packet tap. Tier lines forced with synTier except the first Kuluu open. pair_drive compare and golden steps were not run (clients were shut down before the evidence was written); comparisons are from the stored state JSON. Chest tiers in the pool differ between areas because opens were random for 35, 36 and Kuluu 46.",
+  "setup_findings": [
+   "Orb trade: a used Mars orb stays flagged. Later trades print 'There is a crack in the Mars orb' even for a newly added orb. delItem fails with 'kept item in slot N' on the used orb (InTransaction). Working route: log the client out, DELETE FROM char_inventory WHERE charid=N AND itemid=9275 through synthetic_provider.py local 0 sql, log in, !additem 9275, trade.",
+   "reference_trade.py --slot 99 --no-ok selects the last Trade list row; the OK press then needs right x4, Enter. A target made before the Commands menu opens may drop; 'No trade targets in range' follows.",
+   "Kuluu set_cursor_target did not change the selected entity; Tab until selected_entity.id matches works. Reference Tab did not take; reference_target.py --index (id - 17346560) does.",
+   "The mimic hits for 160-390 per hit at WAR99 1634 HP. Both clients died in about 15 s in the first run; !hp 0 on the mimic from Kuluu and sendRaise(3) from a Kuluu !exec recovered both. A reference dead character refuses GM lines ('You cannot use that command while unconscious.')."
+  ]
+ },
+ "scenarios": [
+  {
+   "scenario": "chest open glow and tier line for four sizes (synTier 1..4)",
+   "status": "matched",
+   "evidence": "runs b4_tier1 .. b4_tier4: Enter on chest 17347037..040 (reference) and 048..051 (Kuluu). Both clients play the open glow on the chest in front of the player and print one mode 121 line: noise, thud, loud thud, 'an impossible to gauge thud of massive spoils!'. Text identical in all four sizes; log colour identical in the frames (white). First pair also noise/noise (synTier 1 on 17347036 and 047). The reference line sits about 3 to 4 s later in the state than in Kuluu because of its log lag."
+  },
+  {
+   "scenario": "hint line after an open (synHint 1)",
+   "status": "matched",
+   "evidence": "run b5b6_hint_gold: both print mode 142 \"You feel like there's an impossible-to-gauge thud left to be made!\" after the tier line."
+  },
+  {
+   "scenario": "final chest look: closed chest turns gold then rainbow (synUpgrade 3 then 4)",
+   "status": "matched",
+   "evidence": "runs b5b6_hint_gold and b6_rainbow: gold chest (969) in both after the first open, rainbow chest (2426) in both after the second; the upgraded chest opens with the forced tier (loud thud). Frames t6 in both runs show the same look next to the player."
+  },
+  {
+   "scenario": "mimic Talk engages and attacks; !hp 0 on the mimic ends it",
+   "status": "matched",
+   "evidence": "runs b7_mimic, b7_mimic3, b8_kill: after Enter on the MimicId chest both players take mimic hits (reference HP 1634 to 533 in b7_mimic3, Kuluu to death in b7_mimic) and the reference and Kuluu both died once. !hp 0 prints \"The Chest O'Plenty falls to the ground.\" in both. Look of the mimic (model 258), the Ka-thwack action text and the 3 s chest vanish are not paired (see residual kuluu-next-x9li)."
+  },
+  {
+   "scenario": "Terminal Coffer gil bonus line 7993 with synGil 1",
+   "status": "matched",
+   "evidence": "run b8_coffer: both print the synthetic line (mode 121) then 'You receive 5000000 gil as a bonus reward!' (mode 142); Kuluu gil 5005000 in the bag."
+  },
+  {
+   "scenario": "Terminal Coffer pool lines order versus the gil line",
+   "status": "different",
+   "reason_class": "undecided",
+   "bead": "kuluu-next-p3kb",
+   "evidence": "run b8_coffer, t1..t26: reference prints tier line, synthetic line, gil line at about +4 s and the nine 'You find X in the Terminal Coffer' and 'obtains' pairs only from about +14 s, as the win fade begins. Kuluu prints the same nine pairs (x-potion x2, hi-potion x2, potions, antidotes, best tier first) within 4 s, then the gil line. Items and best-tier-first order are the same."
+  },
+  {
+   "scenario": "monster attack lines in the chat log",
+   "status": "different",
+   "reason_class": "undecided",
+   "bead": "kuluu-next-htdd",
+   "evidence": "runs b7_mimic, b7_mimic3: Kuluu prints mode 28/29 'The Chest O'Plenty hits Shadenative for N points of damage' and 'misses'; the reference log shows none (only mode 129 evasion lines and the defeat line) although its HP fell from 1634 to 533."
+  },
+  {
+   "scenario": "arena time box (not scored here)",
+   "status": "observed",
+   "evidence": "Reference arena frames carry the countdown box (for example 26:18); Kuluu frames carry none. An existing row covers it."
+  }
+ ],
+ "residual": "kuluu-next-x9li: mimic look close-up, Ka-thwack action, unopened chests vanish 3 s after reveal and Terminal Coffer hide in the reference."
+}

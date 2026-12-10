@@ -2307,16 +2307,25 @@
    "scenario": "A.M.A.N. Trove: chest open animation, tier-line sizes, hints, final chest look, mimic, Ka-thwack, pool order and gil line",
    "basis": "Pinned Horlais text and official November 2025 update: https://forum.square-enix.com/ffxi/threads/63504-November-10-2025-%28JST%29-Version-Update",
    "reachability": "LSB upstream aman_trove.lua: chest open sends tier lines 7989-7992 to the arena, can switch a chest to gold or rainbow (UPDATE_ALL_MOB), mimic reveal and Ka-thwack, coffer awards best tier first via the treasure pool plus gil bonus 7993; the remaining-outcome hints 7994-7999 are not sent.",
-   "owner_bead": "kuluu-next-xdka",
+   "owner_bead": "kuluu-next-x9li",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-09 survey-131d-n546: unpaired. Chest fixture cause found statically (allegiance PLAYER and group stride loss, kuluu-next-f6s0.27.22.4 notes); the fix needs a live check before the open event can pair.",
+   "state": "open 2026-12-09 survey-8d0c-w137 (kuluu-next-36yc): chest open glow, four tier-line sizes, hint line, gold and rainbow final look, mimic engagement and the gil line paired matched; pool-line order and mimic attack lines paired different (undecided, kuluu-next-p3kb, kuluu-next-htdd). Unpaired and kept here: mimic model close-up, Ka-thwack action text, unopened chests vanishing and Terminal Coffer hide on reveal (kuluu-next-x9li). Evidence docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json.",
    "residual_of": "content: A.M.A.N. Trove: chest feedback, appearance, rewards and failure",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging"
    },
-   "needs": "kuluu-next-f6s0.27.22.5"
+   "scorecard_rows": [
+    "content: A.M.A.N. Trove: chest open glow and arena-wide tier line in four sizes (noise, thud, loud thud, impossible to gauge) forced by synTier (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: hint line 7994 after a chest open (synHint 1, mode 142) (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: a closed chest turns gold then rainbow after an open (synUpgrade 3 and 4) (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: mimic Talk engages and attacks the player, !hp 0 ends the mimic (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: Terminal Coffer gil bonus line 7993 (synGil 1) (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: Terminal Coffer pool lines come after the gil bonus line in the reference, before it in Kuluu (synthetic provider, not LSB-produced behaviour)",
+    "content: A.M.A.N. Trove: mimic attack lines in the chat log (hits and misses) (synthetic provider, not LSB-produced behaviour)"
+   ],
+   "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json"
   },
   {
    "family": "content",
