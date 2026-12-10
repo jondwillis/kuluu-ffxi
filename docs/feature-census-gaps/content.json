@@ -2370,8 +2370,8 @@
     "provider": "reachable-with-staging"
    },
    "evidence": "docs/aman-trove-research-20261202.md, Horlais text and M6; docs/lock-bundle-limbus-trove-runsheet-20261203.md, B4; https://forum.square-enix.com/ffxi/threads/63504-November-10-2025-%28JST%29-Version-Update",
-   "needs": "kuluu-next-f6s0.27.22.10.1",
-   "blocker_note": "The existing audio log normalizers need scoped paired compare and golden support to qualify the cue in one run."
+   "needs": "kuluu-next-f6s0.27.22.10.1.1",
+   "blocker_note": "The paired log sampler needs a live Kuluu nonempty sound sink signal to distinguish playback from a request."
   },
   {
    "family": "content",

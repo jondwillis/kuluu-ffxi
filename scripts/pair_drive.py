@@ -72,6 +72,16 @@ optional "side". Fields by verb:
   {"do":"capture","name":"a1","out":"DIR","expect_change":true,"max_skew":0.5}
   {"do":"compare","paths":["menu","cursor=ui.cursor"],"loose":true,"require_match":false}
   {"do":"golden","name":"equip-menu-open","paths":["menu"]}   (records with the reference attached, checks without)
+  {"do":"audio","phase":"calibrate","logs":{"ref":"REF.log","kuluu":"KULUU.log"},
+   "health":{"ref":"1234abcd","kuluu":2},"cue":{"ref":"8765abcd","kuluu":3}}
+  {"do":"audio","phase":"start"}   {"do":"audio","phase":"end"}   {"do":"audio","phase":"verify"}
+     Open a window around the action. Play the known health cue before start and after end.
+     After verify, state, compare and golden can read audio.cue_start_count or audio.starts.
+     The reference records buffer fingerprints. Kuluu records IDs from nonempty sound sinks.
+     Omit cue until the reviewed mapping is known. Keep background audio stable.
+     For a request-only Kuluu log, set "kuluu_mode":"request" on calibrate. Its fields
+     have request in their names and count requests only.
+     A golden replay with only Kuluu supplies only the Kuluu log, health cue and target cue.
   {"do":"note","text":"free text for the log"}
   {"do":"walk","waypoints":[[-74,77],[-89,100]],"out":"DIR","name":"w1","motionlog":"F","params":{"radius":1.0}}
      (waypoint_walk.py on each side at once; one trace per side in DIR/NAME_SIDE.json; the result is
@@ -97,6 +107,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
+import pair_audio  # noqa: E402
 import pair_state  # noqa: E402
 import reference_text  # noqa: E402
 import slash_line  # noqa: E402
@@ -842,6 +853,7 @@ class Pair:
         self.ref, self.kuluu, self.clock, self.sleep = ref, kuluu, clock, sleep
         self.last_send = float("-inf")
         self.last_hash = {}
+        self.audio_capture = None
 
     def sides(self, side="both"):
         if side not in ("both", "ref", "kuluu"):
@@ -944,6 +956,31 @@ class Pair:
         With `degrade`, a section a side cannot read reports {"unavailable": reason}.
         """
         return {name: self._side_state(client, sections, degrade) for name, client in self.sides(side)}
+
+    def state_for_paths(self, side, paths):
+        wants_audio = any(path == "audio" or path.startswith("audio.") for path in paths)
+        if not wants_audio:
+            return self.state(side, pair_state.sections_for(paths))
+        if self.audio_capture is None:
+            raise pair_audio.AudioUnavailable("calibrate and verify an audio window first")
+        ordinary = [path for path in paths if path != "audio" and not path.startswith("audio.")]
+        state = self.state(side, pair_state.sections_for(ordinary)) if ordinary else {
+            name: {} for name, _ in self.sides(side)
+        }
+        return {name: {**fields, "audio": self.audio_capture.value(name)} for name, fields in state.items()}
+
+    def audio_mark(self, phase, step):
+        if phase == "calibrate":
+            self.audio_capture = None
+            if set(step["logs"]) != {name for name, _ in self.sides()}:
+                raise ValueError("audio logs must cover the attached sides")
+            self.audio_capture = pair_audio.AudioCapture(
+                step["logs"], step["health"], step.get("cue"), step.get("kuluu_mode", "start"),
+            )
+        elif self.audio_capture is None:
+            raise pair_audio.AudioUnavailable("calibrate the audio window first")
+        else:
+            self.audio_capture.advance(phase)
 
     @staticmethod
     def _side_state(client, sections, degrade=False):
@@ -1203,8 +1240,8 @@ class Pair:
         return presses
 
     def side_values(self, side, specs):
-        state = self.state(side, pair_state.sections_for([parse_path_spec(sp)[1 if side == "ref" else 2] for sp in specs]))[side]
         index = 1 if side == "ref" else 2
+        state = self.state_for_paths(side, [parse_path_spec(spec)[index] for spec in specs])[side]
         return {parse_path_spec(sp)[0]: lookup(state, parse_path_spec(sp)[index]) for sp in specs}
 
     def compare(self, specs, loose=False, require_match=False, tol=0.0):
@@ -1366,8 +1403,10 @@ def run_step(pair, step):
         pair.reset(side)
     elif verb == "sleep":
         pair.sleep(float(step["s"]))
+    elif verb == "audio":
+        pair.audio_mark(step["phase"], step)
     elif verb == "state":
-        state = pair.state(side, pair_state.sections_for([step["path"]] if step.get("path") else []))
+        state = pair.state_for_paths(side, [step["path"]] if step.get("path") else [])
         if step.get("path"):
             state = {k: (None if (v := lookup(s, step["path"])) is MISSING else v) for k, s in state.items()}
         return {"state": state}
@@ -1424,7 +1463,7 @@ def run_script(pair, lines, emit=print):
         except (ValueError, KeyError, TypeError, AttributeError) as err:
             step, result = {}, {"step": number, "ok": False, "error": f"bad step: {err!r}"}
             code = EXIT_USAGE
-        except (DriveError, pair_state.SceneUnavailable) as err:
+        except (DriveError, pair_state.SceneUnavailable, pair_audio.AudioUnavailable) as err:
             result = {"step": number, "do": step.get("do"), "ok": False, "error": str(err)}
             code = error_code(err)
         result["dt"] = round(time.monotonic() - t0, 3)
