@@ -3223,7 +3223,7 @@
    "family": "content",
    "scenario": "A.M.A.N. Trove Venus: Ka-thwack name in ready and use lines (synthetic provider)",
    "status": "different",
-   "bead": "kuluu-next-f6s0.27.22.11",
+   "bead": "kuluu-next-w7r7.1",
    "evidence": "docs/trove-venus-recovery-survey-84df-w1.json, members.ka_thwack",
    "identity": "november",
    "reason": "The reference names Ka-thwack. Kuluu publishes the fallback skill #4167 in ready and use lines.",
