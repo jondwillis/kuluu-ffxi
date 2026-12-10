@@ -2154,8 +2154,8 @@
    "status": "different",
    "bead": "kuluu-next-f6s0.27.22.2",
    "evidence": "docs/trove-chest-gap-survey-131d-w557-20261209.json (identity block in file)",
-   "reason_class": "undecided",
-   "reason": "Same texts and modes in both (You find ... in the Terminal Coffer 121, obtains 127, tier line 121, 'You receive 5000000 gil as a bonus reward!' 142). Order differs: Kuluu prints the pool lines before the tier and gil lines, the reference prints tier and gil first and the pool lines after. Reference control log is a pre-filter buffer, so the visible-window order is unchecked.",
+   "reason_class": "needs-fix",
+   "reason": "Same texts and modes in both (You find ... in the Terminal Coffer 121, obtains 127, tier line 121, 'You receive 5000000 gil as a bonus reward!' 142). Order differs: Kuluu prints the pool lines before the tier and gil lines, the reference prints tier and gil first and the pool lines after. Reference control log is a pre-filter buffer, so the visible-window order is unchecked. Decided needs-fix (survey-8d0c, 2026-12-10): on baseline settings the reference output is the target; Kuluu differs, so Kuluu changes to match. The Bead resolves the cause before it implements.",
    "identity": "november"
   },
   {
@@ -3147,8 +3147,8 @@
    "status": "different",
    "bead": "kuluu-next-p3kb",
    "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json scenario 'Terminal Coffer pool lines order versus the gil line'",
-   "reason_class": "undecided",
-   "reason": "Reference prints the nine 'You find X in the Terminal Coffer' pairs from about +14 s as the win fade begins, after the gil line. Kuluu prints them within 4 s, before the gil line. Text and best-tier-first order match. Whether the reference holds them behind the open event is unverified.",
+   "reason_class": "needs-fix",
+   "reason": "Reference prints the nine 'You find X in the Terminal Coffer' pairs from about +14 s as the win fade begins, after the gil line. Kuluu prints them within 4 s, before the gil line. Text and best-tier-first order match. Whether the reference holds them behind the open event is unverified. Decided needs-fix (survey-8d0c, 2026-12-10): on baseline settings the reference output is the target; Kuluu differs, so Kuluu changes to match. The Bead resolves the cause before it implements.",
    "identity": "november"
   },
   {
@@ -3157,8 +3157,8 @@
    "status": "different",
    "bead": "kuluu-next-htdd",
    "evidence": "docs/trove-chest-talk-paired-observations-survey-8d0c-w137-20261209.json scenario 'monster attack lines in the chat log'",
-   "reason_class": "undecided",
-   "reason": "Kuluu prints mode 28 and 29 lines for each mimic hit and miss. The reference log shows none while its HP falls. Cause unknown (chat filter default or lines never emitted).",
+   "reason_class": "needs-fix",
+   "reason": "Kuluu prints mode 28 and 29 lines for each mimic hit and miss. The reference log shows none while its HP falls. Cause unknown (chat filter default or lines never emitted). Decided needs-fix (survey-8d0c, 2026-12-10): on baseline settings the reference output is the target; Kuluu differs, so Kuluu changes to match. The Bead resolves the cause before it implements.",
    "identity": "november"
   }
  ]
