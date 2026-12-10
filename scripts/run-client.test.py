@@ -24,6 +24,7 @@ class ClientProfileTests(unittest.TestCase):
                 first = prepare(env, 'minimal-ui')
                 second = prepare(dict(env), 'minimal-ui')
             self.assertNotEqual(first, second)
+            self.assertEqual(first.parent, root / 'build/verification-runtime')
             manifest = json.loads((first / 'verification-profile.json').read_text())
             settings = json.loads(Path(manifest['graphics']).read_text())
             self.assertTrue(Path(manifest['graphics']).is_relative_to(first))
@@ -33,6 +34,23 @@ class ClientProfileTests(unittest.TestCase):
             self.assertEqual(settings['dynamic_lights'], 'Vanilla')
             self.assertFalse(settings['zone_shadow_cast'])
             self.assertEqual(player.read_bytes(), original)
+
+    def test_ui_profile_preserves_the_archived_runtime(self):
+        prepare = LAUNCHER['prepare_graphics_profile']
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            artifacts = root / 'artifacts'
+            artifacts.mkdir()
+            archive = artifacts / 'verification-runtime.tar.zst'
+            archive.write_bytes(b'archived profiles')
+            previous = artifacts / 'verification-runtime'
+            previous.symlink_to(archive.name)
+            with patch.dict(prepare.__globals__, {'ROOT': root}):
+                runtime = prepare({}, 'minimal-ui')
+            self.assertEqual(runtime.parent, root / 'build/verification-runtime')
+            self.assertTrue((runtime / 'verification-profile.json').is_file())
+            self.assertEqual(previous.readlink(), Path(archive.name))
+            self.assertEqual(archive.read_bytes(), b'archived profiles')
 
     def test_ui_profile_writes_the_requested_ui_scale(self):
         prepare = LAUNCHER['prepare_graphics_profile']

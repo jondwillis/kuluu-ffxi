@@ -47,7 +47,8 @@ def prepare_graphics_profile(env, profile, ui_scale=1.0, fps_cap=30, keyboard='S
     chat_char_id seeds Config > Windows so the chat log box stays visible for that character."""
     if profile == 'saved':
         return None
-    base = ROOT / 'artifacts/verification-runtime'
+    # Artifact paths can become archive symlinks. Each live profile needs a writable directory.
+    base = ROOT / 'build/verification-runtime'
     base.mkdir(parents=True, exist_ok=True)
     runtime = Path(tempfile.mkdtemp(prefix='native-ui-', dir=base))
     env['HOME'] = str(runtime)
