@@ -4427,12 +4427,17 @@
    "scenario": "Scheduler routines 0x038 open and clos on door _0g1: leaf motion and effect response",
    "basis": "Residual of 'Scheduler routines 0x038/0x03A: Tarutaru and door NPC families, DAT-only keys and untried fileNum values' after its motion-clip rows were paired (survey-8d0c-w128 split 2026-12-09). A door has no motion layer, so open and clos act on the leaf and effect nodes only.",
    "reachability": "Local slot synthetic provider: zone 16, door 16843054 (index 302) from !pos -279.97 0.54 274.0 16; inject sched-0x038-routine with open and clos on the door; equal camera yaw and pitch toward the door in both clients; 30 fps door-crop frames plus a census of ids new since before the inject.",
-   "state": "open 2026-12-09 survey-8d0c-w128: motion clips paired (none on either side); the captures framed the player, not the door, and the zone 16 census is dominated by ambient generators.",
+   "state": "scored 2026-12-09 (survey-8d0c-w136): paired on local slot 1, doorway framed in both clients. Open and clos show a shimmer sheet in the reference and nothing in Kuluu; different, needs-fix kuluu-next-z8nz. 0x03A type 0 on the door matched.",
    "residual_of": "world-render: Scheduler routines 0x038/0x03A: Tarutaru and door NPC families, DAT-only keys and untried fileNum values",
    "triage": {
     "fixture_group": "packet-handlers",
     "provider": "lsb"
-   }
+   },
+   "evidence": "docs/sched-0x038-door-open-clos-paired-survey-8d0c-w136-20261209.md",
+   "scorecard_rows": [
+    "world-render: Server-triggered scheduler routines (s2c 0x038 open and clos) on the zone 16 door _0g1 show the leaf and effect shimmer sheet appear and fade (synthetic provider)",
+    "world-render: Server-triggered cast animation (s2c 0x03A type 0) on the zone 16 door _0g1 changes nothing visible (synthetic provider)"
+   ]
   }
  ]
 }

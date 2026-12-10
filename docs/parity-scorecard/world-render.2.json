@@ -10114,6 +10114,24 @@
    "reason_class": "needs-fix",
    "reason": "Reference d1s1 lives 0.2 to 0.3 s and starts routine d1kl about 0.2 s after its own start (d1kl lives 0.10 s, 2 runs). Kuluu reads the 0x03 stage delay -195 as u16 65341 frames, so d1kl never starts within any practical time. Kuluu side inferred from the parse, not observed (no routine listing). d1kl shows no generator in either census, so the visible impact is unknown until its content is decoded. Fix is the signed parse in dwfc.5.8.",
    "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered scheduler routines (s2c 0x038 open and clos) on the zone 16 door _0g1 show the leaf and effect shimmer sheet appear and fade (synthetic provider)",
+   "status": "different",
+   "reason_class": "needs-fix",
+   "bead": "kuluu-next-z8nz",
+   "evidence": "docs/sched-0x038-door-open-clos-paired-survey-8d0c-w136-20261209.md | ref 4cb22de1 baseline, game 30261102_0; Kuluu build/survey-8d0c-shared release (2026-12-09 14:39, main 135b99c23) --menu-profile baseline; local slot 1 synthetic provider; survey-8d0c-w136 2026-12-09",
+   "reason": "Reference shows a cyan shimmer sheet fill the doorway after open (luma 70 to 92) and fade after clos; Kuluu shows no change in 2 runs each.",
+   "identity": "november"
+  },
+  {
+   "family": "world-render",
+   "scenario": "Server-triggered cast animation (s2c 0x03A type 0) on the zone 16 door _0g1 changes nothing visible (synthetic provider)",
+   "status": "matched",
+   "evidence": "docs/sched-0x038-door-open-clos-paired-survey-8d0c-w136-20261209.md | ref 4cb22de1 baseline, game 30261102_0; Kuluu build/survey-8d0c-shared release (2026-12-09 14:39, main 135b99c23) --menu-profile baseline; local slot 1 synthetic provider; survey-8d0c-w136 2026-12-09",
+   "reason": "No visible change in either client with the doorway framed.",
+   "identity": "november"
   }
  ]
 }

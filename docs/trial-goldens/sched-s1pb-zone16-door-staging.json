@@ -1,0 +1,16 @@
+{
+ "name": "sched-s1pb-zone16-door-staging",
+ "specs": [
+  "entities[id=16843054].name",
+  "entities[id=16843054].pos.x"
+ ],
+ "loose": false,
+ "tol": 0.05,
+ "note": "",
+ "recorded_at": 1796860346,
+ "ref": {
+  "entities[id=16843054].name": "warp_01",
+  "entities[id=16843054].pos.x": -279.966
+ },
+ "ref_missing": []
+}
