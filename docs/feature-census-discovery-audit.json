@@ -13534,9 +13534,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Search criteria windows (searchma/searchjo/scchar/scname witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t13.json. Search criteria windows (searchma/searchjo/scchar/scname witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "search-and-player-lists",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -13589,9 +13590,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Search criteria windows (searchma/searchjo/scchar/scname witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t13.json. Search criteria windows (searchma/searchjo/scchar/scname witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "search-and-player-lists",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],

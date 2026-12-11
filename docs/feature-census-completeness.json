@@ -54,9 +54,9 @@
   },
   "layouts": {
     "distinct": 502,
-    "current_selected_witnesses": 269,
+    "current_selected_witnesses": 271,
     "historical_only": 0,
-    "no_witness_in_bounded_sources": 233,
+    "no_witness_in_bounded_sources": 231,
     "startup_archive_names": 463,
     "limit": "The 502 names include layouts shared by several features and unreferenced records. Witnesses come from recorded menu identifiers and reference window lists. See feature-census-layout-witnesses-t3.json through feature-census-layout-witnesses-t12.json for rebinds and live sweeps. Static aliases name their shared mechanism and retain the same disposition after a witness.",
     "ffximain_descriptor_literals": 407,
