@@ -9823,9 +9823,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Character creation race and gender stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Character creation race and gender stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "character-creation-and-lobby",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -9843,9 +9844,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Character creation race and gender stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Character creation race and gender stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "character-creation-and-lobby",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -9863,9 +9865,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Character creation race and gender stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Character creation race and gender stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "character-creation-and-lobby",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -9883,9 +9886,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Character creation race and gender stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Character creation race and gender stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "character-creation-and-lobby",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -9903,9 +9907,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Character creation race and gender stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Character creation race and gender stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "character-creation-and-lobby",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -9923,9 +9928,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Character creation race and gender stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Character creation race and gender stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "character-creation-and-lobby",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -9943,9 +9949,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Character creation race and gender stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Character creation race and gender stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "character-creation-and-lobby",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -9963,9 +9970,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Character creation race and gender stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Character creation race and gender stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "character-creation-and-lobby",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -10007,9 +10015,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "World and world-password selection during creation. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. World and world-password selection during creation. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "character-creation-and-lobby",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -10547,9 +10556,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Agreement modal at lobby entry: 1023fc20 calls 1023f830, which opens ptc8lice. The linked row covers this screen. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Agreement modal at lobby entry: 1023fc20 calls 1023f830, which opens ptc8lice. The linked row covers this screen. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "unclassified_names",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -10650,9 +10660,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Nation (starting town) stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Nation (starting town) stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "character-creation-and-lobby",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -10670,9 +10681,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Nation (starting town) stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Nation (starting town) stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "character-creation-and-lobby",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -10690,9 +10702,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Nation (starting town) stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Nation (starting town) stage. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "character-creation-and-lobby",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -10730,9 +10743,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Lobby progress bar windows (ptc1prog/ptc3bar1/ptc4bar2 are DLL neighbours of ptc6yesn). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Lobby progress bar windows (ptc1prog/ptc3bar1/ptc4bar2 are DLL neighbours of ptc6yesn). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "unclassified_names",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -10755,9 +10769,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Lobby title menu and character list windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Lobby title menu and character list windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "character-creation-and-lobby",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -10835,9 +10850,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Lobby title menu and character list windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Lobby title menu and character list windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "character-creation-and-lobby",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -10875,9 +10891,10 @@
        "status": "different"
       }
      ],
-     "evidence": "PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). hnbackwi itself is the world-entry backdrop (record identical to ptcbgwin), opened by 10241200 after the login Yes and Create Character, so it is reachable on the LSB trial; the other hn* windows are only closed there (survey-67d9-w24 static pass, docs/pol-stub-handle-research-20261202.md). (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. PlayOnline handle association screen family (hn*). Opened by 10241200 / 102413f0 with ROM/97/36 XISTRING 63-81 ('Create a new handle.', 'is not linked to a handle', 'Handles:%d'). hnbackwi itself is the world-entry backdrop (record identical to ptcbgwin), opened by 10241200 after the login Yes and Create Character, so it is reachable on the LSB trial; the other hn* windows are only closed there (survey-67d9-w24 static pass, docs/pol-stub-handle-research-20261202.md). (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; the linked rows are the paired scenarios.",
      "category": "unclassified_names",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -10985,9 +11002,10 @@
        "filed": "artifacts/census-triage-8409/survey-8409-i-proposals.json"
       }
      ],
-     "evidence": "Forced rename window: 10244c00 uses ROM/97/36 XISTRING 218 'You need to change this character's name.' and 142. No scorecard row; the proposed census gap owns the trial. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Forced rename window: 10244c00 uses ROM/97/36 XISTRING 218 'You need to change this character's name.' and 142. No scorecard row; the proposed census gap owns the trial. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
      "category": "unclassified_names",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -15111,9 +15129,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Network wait banner during login/zone streaming. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Network wait banner during login/zone streaming. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "heads-up-controls-and-prompts",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
