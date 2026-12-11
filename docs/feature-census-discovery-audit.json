@@ -13296,9 +13296,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Check (inspect) window for another player. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Check (inspect) window for another player. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "unclassified_names",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -16328,9 +16329,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "shop-auction-and-exchange",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18321,9 +18323,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Blue Magic set windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Blue Magic set windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "pet-blue-magic-and-companions",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],

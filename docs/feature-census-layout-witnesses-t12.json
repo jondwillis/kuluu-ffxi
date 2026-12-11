@@ -230,6 +230,42 @@
    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
    "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "auc4",
+   "classification": "November",
+   "state_file": "build/survey-131d-w567/states/170-ss1.json",
+   "state_sha256": "9f6f4ff7ed9c8e65fa75d4b9953dc599f00314f8da387097626ba407a18ae636",
+   "json_pointer": "/windows/9/name",
+   "identity": "build/survey-131d-w567/identity.json",
+   "identity_sha256": "b5d6f3abfe6af0972f70b3de80f2905267c0112d3c61a341759c6ba48a58793c",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "bluinven",
+   "classification": "November",
+   "state_file": "build/survey-131d-w567/states/063-tab2.json",
+   "state_sha256": "01c2b8c830332792a573914cc191913fed43c5d6aadd1a40569e424c649188e8",
+   "json_pointer": "/windows/12/name",
+   "identity": "build/survey-131d-w567/identity.json",
+   "identity_sha256": "b5d6f3abfe6af0972f70b3de80f2905267c0112d3c61a341759c6ba48a58793c",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "inspect",
+   "classification": "November",
+   "state_file": "build/survey-131d-w567/states/065-chk.json",
+   "state_sha256": "74981861d39acfc30d800718b41f388cf02576c525bf0af7652a3dc3b91023c6",
+   "json_pointer": "/windows/6/name",
+   "identity": "build/survey-131d-w567/identity.json",
+   "identity_sha256": "b5d6f3abfe6af0972f70b3de80f2905267c0112d3c61a341759c6ba48a58793c",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
   }
  ]
 }
