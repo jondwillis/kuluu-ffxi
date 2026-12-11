@@ -1,0 +1,50 @@
+{
+  "schema": "kuluu-paired-observation/1",
+  "date": "2026-12-11",
+  "actor": "implement-cc-w3",
+  "beads": ["kuluu-next-f6s0.18.11.8.5", "kuluu-next-f6s0.18.11.8.2.1"],
+  "setup": {
+    "host": "Mac mini (JonathaMini8044), local lock server slot 0",
+    "reference": "reference/xi-on-anything, pin 4cb22de1, game 30261102_0, control port 54331",
+    "kuluu": "HEAD 8dc01d4ec binary built with --features relay, baseline menu profile, saved graphics",
+    "reference_observer": "frame hook reading actor object words +52 x, +56 height, +60 north for entity indexes (build script refhook.py); the control entity command and Movement.LocalPosition do not move during event walks, which is why earlier probes saw static NPCs",
+    "kuluu_observer": "relay_tap.py on the WebSocket relay, Cutscene ActorPlace/ActorMove/ActorTransform cues",
+    "driver": "pair_drive.py !zone N, !exec player:startEvent(E), Enter taps (ref 2.5 s, Kuluu 3.2 s)"
+  },
+  "finding_gating": "Events 240 (Arrapago Reef) and 31 (Jugner Forest) are not gated. The NPC walks only start after about 25 to 60 s of dialogue, and the earlier 100 s probes stopped before them. A second run of the same event on one client takes a shorter branch, so a paired run needs fresh clients.",
+  "arrapago_reef_event_240": {
+    "actors": "611 Imutira, 612 Yazquhl",
+    "move2_0x5A_leg_611": {
+      "goal_milli": [-7779, -24812, 29407],
+      "start_milli": [-7851, -30182, 37912],
+      "reference_steps": 76, "kuluu_steps": 76,
+      "per_step_height_delta": {"reference": 0.0712, "kuluu": 0.071},
+      "per_step_north_delta": {"reference": -0.1127, "kuluu": -0.112},
+      "height_fraction_equals_planar_fraction": {"reference": true, "kuluu": true},
+      "duration_s": {"reference": 2.5, "kuluu": 2.5},
+      "result": "matched: three-axis travel, step size, count and arrival coordinates agree"
+    },
+    "move_0x1F_leg_611": {
+      "goal_milli": [-7142, -22000, 20163],
+      "height": "both clients take the authored height -22.0 on the first step (snap), then hold it",
+      "steps": {"reference": 125, "kuluu": 126},
+      "result": "matched"
+    },
+    "unmatched": "gap between the two legs 1 s shorter on the reference (dialogue timing under different Enter cadence); not scored",
+    "preemption": "no second move arrives before the first arrival for 611 or 612 in this event; each actor gets two sequential moves"
+  },
+  "jugner_forest_event_31": {
+    "actors": "0x10682A9..AD",
+    "second_request_same_actor": "17203882 (index 682) receives the same planar goal twice (Kuluu cues 3 s apart) while its first walk runs; both clients complete the walk at the goal (-157.378, 467.049). The reference reaches it in 61 steps, Kuluu in 60.",
+    "difference_1_start_after_placement": {
+      "reference": "after the script places 682 at (-151.444, 471.662, h 3.224) the MOVE2 walk starts from the placed position (164 steps to goal (-145.511, 469.022, h 4.874))",
+      "kuluu": "Kuluu emits the ActorPlace cue, then starts the MOVE2 walk from the previous walk end (-157.338, 467.055): 297 steps, a 9.9 s walk instead of 5.6 s",
+      "same_for": "actor 683 final planar walk: reference starts at the placed (-154.677, 463.008), Kuluu at the stale (-160.047, 467.176): 56 versus 83 steps",
+      "cause_candidate": "opcodes 0x36 and 0xBA emit ActorPlace without writing the target actor's shared work position (only the scene 0x37 path did)",
+      "reason_class": "needs-fix"
+    },
+    "difference_2_ground_following": "reference NPC height follows the terrain on planar 0x1F walks (682: 0.296 to 0.823); Kuluu holds authored height 0.812. This is child kuluu-next-f6s0.18.11.8.2.1.4, unchanged.",
+    "id_note": "idx 681 and 685 were not hooked on the reference, so their legs are Kuluu-only here"
+  },
+  "evidence_files": "artifacts/implement-cc-w3 (ref240.json, ref240c.json, ref31.json, ku240_cues.json, ku31_cues.json, tap240.jsonl, tap31.jsonl, refhook.py, kusamp.py, gate.py, ops.py); artifact_store publish refused: tier marker mismatch"
+}

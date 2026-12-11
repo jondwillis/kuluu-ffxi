@@ -3231,6 +3231,7 @@ impl EventVm {
                 // heading (research/XiEvents/OpCodes/0x0036.md).
                 OP_SET_EVENT_POS => {
                     let position = self.position_operands(SET_EVENT_POS_X_OFS, false);
+                    self.record_actor_placement(ActorLookup::EVENT_ENTITY, position);
                     self.cues.push(EventCue::ActorPlace {
                         actor: ActorLookup::EVENT_ENTITY,
                         position,
@@ -3242,6 +3243,7 @@ impl EventVm {
                 OP_SET_ACTOR_POS => {
                     let actor = ActorLookup(self.eventgetcode2(SET_ACTOR_POS_ACTOR_OFS));
                     let position = self.position_operands(SET_ACTOR_POS_X_OFS, true);
+                    self.record_actor_placement(actor, position);
                     self.cues.push(EventCue::ActorPlace { actor, position });
                     self.advance(op);
                 }
