@@ -1,0 +1,43 @@
+{
+ "bead": "kuluu-next-f6s0.83.9",
+ "scope": "Layout names read from the windows list of reference states that pair_drive recorded in one reference session on a local lock server (slot 0), character Surveythrr (level 99), survey-131d-w564. One launch of the pinned executable: Equipment compare mode, macro edit rows and config pages. Reference 4cb22de, FFXiMain d809ebe3, game 30261102_0, baseline profile. Each state came from the control port after key presses; the windows list names every open window including HUD windows.",
+ "limit": "A name here proves the reference had that window open at that state; it does not compare visible surfaces and does not tie the name to one feature row. State files are local artifacts and are not in Git; the sha256 values pin them.",
+ "witnesses": [
+  {
+   "menu": "itemxinf",
+   "classification": "November",
+   "state_file": "build/survey-131d-w564/states/010-cmp-ctrl_down.json",
+   "state_sha256": "48d13837867771d51199245be328c6dee9b48da37382bd886ac1d6fe308d6fa8",
+   "json_pointer": "/windows/13/name",
+   "identity": "build/survey-131d-w564/identity.json",
+   "identity_sha256": "5b39ed23050206b63c631488b41e3737f647075a0637dcde351342632430d10c",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "itemyinf",
+   "classification": "November",
+   "state_file": "build/survey-131d-w564/states/010-cmp-ctrl_down.json",
+   "state_sha256": "48d13837867771d51199245be328c6dee9b48da37382bd886ac1d6fe308d6fa8",
+   "json_pointer": "/windows/12/name",
+   "identity": "build/survey-131d-w564/identity.json",
+   "identity_sha256": "5b39ed23050206b63c631488b41e3737f647075a0637dcde351342632430d10c",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "mcresmn",
+   "classification": "November",
+   "state_file": "build/survey-131d-w564/states/069-mp0-0.json",
+   "state_sha256": "47717b74ea76e49f587fabc0e9b65ca01dbbc8d331511018d8f18fa8297bd9ae",
+   "json_pointer": "/windows/9/name",
+   "identity": "build/survey-131d-w564/identity.json",
+   "identity_sha256": "5b39ed23050206b63c631488b41e3737f647075a0637dcde351342632430d10c",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  }
+ ]
+}
