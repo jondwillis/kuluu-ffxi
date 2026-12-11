@@ -1,0 +1,16 @@
+{
+ "name": "trove-arena-same-input-confirm-cue-9",
+ "specs": [
+  "audio.cue_start_count",
+  "audio.cue_start_present"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Derived from the saved paired audio state at step 291. Calibrate with reference 88240246 and Kuluu se_id 9.",
+ "recorded_at": 1797021591,
+ "ref": {
+  "audio.cue_start_count": 1,
+  "audio.cue_start_present": true
+ },
+ "ref_missing": []
+}

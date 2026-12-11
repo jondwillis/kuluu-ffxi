@@ -465,6 +465,34 @@
    "evidence": "docs/orchestrion-pages-survey-131d-w534-20261209.json playback; Kuluu k.log 0x05F slot 6 lines; reference build/survey-131d-w534/ref2.log [sound] open music119.bgw music133.bgw music178.bgw (instrumented root /Volumes/Kuluu/src/xi-ref-audio, FFXI_SOUND_LOG=1, --silent-audio); ref pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2 game 30261102_0 baseline; Kuluu sha256 81fe0018c331d503; host MacBookPro.lan; local server slot 0",
    "reason": "Kuluu logs 0x05F slot 6 tracks 119, 133 and 178 at the preview and again after Yes. The reference, run in a second pass on the instrumented root with the same fixture and key presses, opens music119.bgw, music133.bgw and music178.bgw in the same order. Kuluu and the reference ran in separate passes against the same server fixture; the reference sound log was not read in the first pass.",
    "identity": "november"
+  },
+  {
+   "family": "audio",
+   "scenario": "A.M.A.N. Trove: Venus tier lines alone start no sound in the isolated arena",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.10",
+   "evidence": "docs/trove-venus-audio-paired-20261211.json",
+   "identity": "november-instrumented-audio",
+   "reason": "Horlais zone messages 7992 through 7989 alone start no sound on either client. The quiet control and both health cues qualified each strict window."
+  },
+  {
+   "family": "audio",
+   "scenario": "A.M.A.N. Trove: Venus chest animation sounds on all four forced tiers",
+   "status": "matched",
+   "bead": "kuluu-next-f6s0.27.22.10",
+   "evidence": "docs/trove-venus-audio-paired-20261211.json",
+   "identity": "november-instrumented-audio",
+   "reason": "The isolated open animation and each forced tier open play 8245 once, then 16037 once on both clients. This covers the generic animation cues under the synthetic overlay."
+  },
+  {
+   "family": "audio",
+   "scenario": "World Talk Enter on a Venus chest plays confirmation sound 9",
+   "status": "missing",
+   "bead": "kuluu-next-zm81.38",
+   "evidence": "docs/trove-venus-audio-paired-20261211.json",
+   "identity": "november-instrumented-audio",
+   "reason": "Both clients select an in-range chest and use Enter. Reference plays sound 9 before 8245 and 16037. Kuluu starts neither a sound 9 sink nor another confirmation cue.",
+   "reason_class": "needs-fix"
   }
  ]
 }

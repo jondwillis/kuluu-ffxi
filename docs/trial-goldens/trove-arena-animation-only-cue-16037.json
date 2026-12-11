@@ -1,0 +1,16 @@
+{
+ "name": "trove-arena-animation-only-cue-16037",
+ "specs": [
+  "audio.cue_start_count",
+  "audio.cue_start_present"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Derived from the saved paired audio state at step 189. Calibrate with reference 531e3ed9 and Kuluu se_id 16037.",
+ "recorded_at": 1797021591,
+ "ref": {
+  "audio.cue_start_count": 1,
+  "audio.cue_start_present": true
+ },
+ "ref_missing": []
+}

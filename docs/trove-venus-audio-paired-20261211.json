@@ -1,0 +1,197 @@
+{
+  "actor": "implement-9c70",
+  "date": "2026-12-11",
+  "host": "MacBookPro.lan",
+  "fixture": "Synthetic provider local slot 0, checked trove-chests snapshot, Horlais Peak zone 139, Venus arenas 1 and 2. Single paired script.",
+  "build": {
+    "commit": "28fbb4d49",
+    "executable_sha256": "62c02da69e51b6dfb91fd2b3706f76ab2b489865af673c7db6d2baf686eb0205"
+  },
+  "reference": {
+    "source": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "executable_sha256": "30aaa6257530725e83e6e207b60d704a28255c8ba61519e3e75f1f7f25d94815",
+    "game": "30261102_0",
+    "profile": "baseline",
+    "audio": "FFXI_SOUND_LOG=1, --silent-audio null sink"
+  },
+  "settings": "Kuluu baseline, 30 FPS, --sound. KULUU_SFX_START_LOG=1 for pair, unset for separate default control. Kuluu background music muted.",
+  "diagnostic_controls": {
+    "cue": "hit5 s2c 0x038, se5006, reference fingerprint 4009e7e6",
+    "steps": "28-39",
+    "kuluu_nonempty_counts_audible_muted_unmuted": [
+      1,
+      0,
+      1
+    ],
+    "muted_request_seen": true,
+    "default_controls": {
+      "log_steps": "1-4",
+      "gain": 0.594292163848877,
+      "diagnostic_rows": 0
+    }
+  },
+  "idle": {
+    "step": 120,
+    "reference_fingerprints": [],
+    "kuluu_sound_ids": []
+  },
+  "tier_text_only": [
+    {
+      "step": 134,
+      "reference_fingerprints": [],
+      "kuluu_sound_ids": [],
+      "tier": 1,
+      "zone_message_id": 7992,
+      "golden": "trove-arena-line-only-tier-1.json"
+    },
+    {
+      "step": 148,
+      "reference_fingerprints": [],
+      "kuluu_sound_ids": [],
+      "tier": 2,
+      "zone_message_id": 7991,
+      "golden": "trove-arena-line-only-tier-2.json"
+    },
+    {
+      "step": 162,
+      "reference_fingerprints": [],
+      "kuluu_sound_ids": [],
+      "tier": 3,
+      "zone_message_id": 7990,
+      "golden": "trove-arena-line-only-tier-3.json"
+    },
+    {
+      "step": 176,
+      "reference_fingerprints": [],
+      "kuluu_sound_ids": [],
+      "tier": 4,
+      "zone_message_id": 7989,
+      "golden": "trove-arena-line-only-tier-4.json"
+    }
+  ],
+  "animation_only": {
+    "step": 189,
+    "reference_fingerprints": [
+      "87ade7c4",
+      "531e3ed9"
+    ],
+    "kuluu_sound_ids": [
+      8245,
+      16037
+    ],
+    "goldens": [
+      "trove-arena-animation-only-cue-8245.json",
+      "trove-arena-animation-only-cue-16037.json"
+    ]
+  },
+  "normal_opens": [
+    {
+      "step": 208,
+      "reference_fingerprints": [
+        "88240246",
+        "87ade7c4",
+        "531e3ed9"
+      ],
+      "kuluu_sound_ids": [
+        8245,
+        16037
+      ],
+      "tier": 1,
+      "goldens": [
+        "trove-arena-normal-tier-1-cue-8245.json",
+        "trove-arena-normal-tier-1-cue-16037.json"
+      ],
+      "expected_tier_line_seen_on_both": true
+    },
+    {
+      "step": 228,
+      "reference_fingerprints": [
+        "88240246",
+        "87ade7c4",
+        "531e3ed9"
+      ],
+      "kuluu_sound_ids": [
+        8245,
+        16037
+      ],
+      "tier": 2,
+      "goldens": [
+        "trove-arena-normal-tier-2-cue-8245.json",
+        "trove-arena-normal-tier-2-cue-16037.json"
+      ],
+      "expected_tier_line_seen_on_both": true
+    },
+    {
+      "step": 248,
+      "reference_fingerprints": [
+        "88240246",
+        "87ade7c4",
+        "531e3ed9"
+      ],
+      "kuluu_sound_ids": [
+        8245,
+        16037
+      ],
+      "tier": 3,
+      "goldens": [
+        "trove-arena-normal-tier-3-cue-8245.json",
+        "trove-arena-normal-tier-3-cue-16037.json"
+      ],
+      "expected_tier_line_seen_on_both": true
+    },
+    {
+      "step": 268,
+      "reference_fingerprints": [
+        "88240246",
+        "87ade7c4",
+        "531e3ed9"
+      ],
+      "kuluu_sound_ids": [
+        8245,
+        16037
+      ],
+      "tier": 4,
+      "goldens": [
+        "trove-arena-normal-tier-4-cue-8245.json",
+        "trove-arena-normal-tier-4-cue-16037.json"
+      ],
+      "expected_tier_line_seen_on_both": true
+    }
+  ],
+  "same_input_open": {
+    "step": 291,
+    "reference_fingerprints": [
+      "88240246",
+      "87ade7c4",
+      "531e3ed9"
+    ],
+    "kuluu_sound_ids": [
+      8245,
+      16037
+    ],
+    "confirmation_golden": "trove-arena-same-input-confirm-cue-9.json",
+    "expected_tier_line_seen_on_both": true
+  },
+  "reference_file_associations": [
+    {
+      "sound_id": 8245,
+      "fingerprint": "87ade7c4",
+      "open_before_first_animation_play_ms": 0
+    },
+    {
+      "sound_id": 16037,
+      "fingerprint": "531e3ed9",
+      "open_before_first_animation_play_ms": 11
+    },
+    {
+      "sound_id": 9,
+      "fingerprint": "88240246",
+      "open_before_first_trade_confirmation_play_ms": 1
+    }
+  ],
+  "measurement": "Audio strict start windows used a known live hit5 cue before and after each action. The raw normal-open 3:2 count includes the distinct reference UI confirmation sound. The two chest animation starts match on every forced tier. The exact Kuluu target and matching Enter route were verified for the extra same-input control.",
+  "lobby_exclusion": "Earlier lobby tier-only windows carried periodic reference ambient se2169 (63a923cf). They were superseded by quiet arena tier-line controls. Their total counts are not evidence of a tier cue difference.",
+  "remaining": "This synthetic overlay emits a generic chest glow and forced tier text. Neither side exhibited a size-specific extra cue. Retail-specific tier cue behavior remains unobserved.",
+  "evidence_source": "pair.jsonl, default-pair.jsonl, ref.log and kuluu.log on the MacBook. Only reviewed semantic rows and goldens are candidates for publication.",
+  "retail_source": "https://forum.square-enix.com/ffxi/threads/63504-November-10-2025-%28JST%29-Version-Update"
+}

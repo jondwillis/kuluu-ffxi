@@ -2360,20 +2360,35 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove: chest-open sound by spoils tier",
-   "basis": "Square Enix November 10, 2025 update confirms size-dependent chest sounds. Horlais messages 7989–7992 carry 0E 00; the trigger remains a hypothesis.",
-   "reachability": "Use the isolated trove-chests fixture, synTier 1 through 4 and the working audio pair from the 4y3c runsheet. Compare normal open, line alone and animation alone.",
+   "basis": "Paired coverage of the isolated tier text and generic chest animation at all four forced Venus tiers.",
+   "reachability": "Paired on the isolated Horlais trove-chests fixture. Retail tier-specific cue selection is tracked in the residual.",
    "owner_bead": "kuluu-next-f6s0.27.22.10",
    "priority": 3,
    "confidence": "exists",
-   "state": "open 2026-12-10: earlier tier-line and animation trials omitted audio. The Venus recovery launch has no audio device; a new sound-log pair is required.",
+   "state": "scored",
    "residual_of": "content: A.M.A.N. Trove: chest feedback, appearance, rewards and failure",
    "triage": {
     "fixture_group": "trial-instance-content",
     "provider": "reachable-with-staging"
    },
-   "evidence": "docs/aman-trove-research-20261202.md, Horlais text and M6; docs/lock-bundle-limbus-trove-runsheet-20261203.md, B4; https://forum.square-enix.com/ffxi/threads/63504-November-10-2025-%28JST%29-Version-Update",
-   "needs": "kuluu-next-f6s0.27.22.10.1.1",
-   "blocker_note": "The paired log sampler needs a live Kuluu nonempty sound sink signal to distinguish playback from a request."
+   "evidence": "docs/trove-venus-audio-paired-20261211.json",
+   "scorecard_rows": [
+    "audio: A.M.A.N. Trove: Venus tier lines alone start no sound in the isolated arena",
+    "audio: A.M.A.N. Trove: Venus chest animation sounds on all four forced tiers",
+    "audio: World Talk Enter on a Venus chest plays confirmation sound 9"
+   ]
+  },
+  {
+   "family": "content",
+   "scenario": "A.M.A.N. Trove: retail size-specific chest-open cue selection",
+   "owner_bead": "kuluu-next-f6s0.27.22.10.2",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "retail-only",
+   "residual_of": "content: A.M.A.N. Trove: chest-open sound by spoils tier",
+   "basis": "The Square Enix November 10, 2025 update confirms a size-dependent chest sound.",
+   "reason": "Unknown input: the retail packet or parameter that selects the size cue. The synthetic normal opens and isolated text or animation controls yield only generic animation sounds. Reopen after a retail capture pairs timestamped inbound inputs with sound starts at each tier, or when identified original-binary evidence supplies equivalent input.",
+   "evidence": "docs/trove-venus-audio-paired-20261211.json; https://forum.square-enix.com/ffxi/threads/63504-November-10-2025-%28JST%29-Version-Update"
   },
   {
    "family": "content",

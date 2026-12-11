@@ -1,0 +1,16 @@
+{
+ "name": "trove-arena-normal-tier-2-cue-8245",
+ "specs": [
+  "audio.cue_start_count",
+  "audio.cue_start_present"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Derived from the saved paired audio state at step 228. Calibrate with reference 87ade7c4 and Kuluu se_id 8245.",
+ "recorded_at": 1797021591,
+ "ref": {
+  "audio.cue_start_count": 1,
+  "audio.cue_start_present": true
+ },
+ "ref_missing": []
+}

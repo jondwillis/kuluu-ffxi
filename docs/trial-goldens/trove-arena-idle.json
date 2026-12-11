@@ -1,0 +1,16 @@
+{
+ "name": "trove-arena-idle",
+ "specs": [
+  "audio.start_count",
+  "audio.start_present"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1797021177,
+ "ref": {
+  "audio.start_count": 0,
+  "audio.start_present": false
+ },
+ "ref_missing": []
+}
