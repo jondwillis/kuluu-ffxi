@@ -1,0 +1,55 @@
+{
+ "bead": "kuluu-next-f6s0.83.9",
+ "scope": "Layout names read from the windows list of reference states that pair_drive recorded in one reference session on a local lock server (slot 0), character Surveythrr (level 99), survey-131d-w570. One launch of the patched virtual-gamepad build of the pinned reference (scripts/reference-patches/virtual-gamepad.patch): Config pages (Misc. 2 with Compact keyboard size, Font Colors, Log) and a gamepad R1 software keyboard. Reference 4cb22de, FFXiMain d809ebe3, game 30261102_0, baseline profile. Each state came from the control port after key or pad presses; the windows list names every open window including HUD windows.",
+ "limit": "A name here proves the reference had that window open at that state; it does not compare visible surfaces and does not tie the name to one feature row. The executable is the patched build, not the plain pinned app; the game DLL is the same. State files are local artifacts and are not in Git; the sha256 values pin them.",
+ "witnesses": [
+  {
+   "menu": "conf11s",
+   "classification": "November",
+   "state_file": "build/survey-131d-w570/states/009-log0-0.json",
+   "state_sha256": "f02b83e7c5989962225b43c735506ae7feb4a0ad46cbbe0490235e279fa8709e",
+   "json_pointer": "/windows/10/name",
+   "identity": "build/survey-131d-w570/identity.json",
+   "identity_sha256": "fb24f21a78d2761f4c0123ed35efa7ff39371ffd72d97b8b4a5b9f1df7d42944",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "75b23616045e212a0f69481bfa7ff10518b2cf1dc4aa11d730502f42a2d177bb",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "keylayou",
+   "classification": "November",
+   "state_file": "build/survey-131d-w570/states/005-keylayou.json",
+   "state_sha256": "e916211413b74976e58980a39141c2264c250c67afce8eac60b912668610f143",
+   "json_pointer": "/windows/9/name",
+   "identity": "build/survey-131d-w570/identity.json",
+   "identity_sha256": "fb24f21a78d2761f4c0123ed35efa7ff39371ffd72d97b8b4a5b9f1df7d42944",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "75b23616045e212a0f69481bfa7ff10518b2cf1dc4aa11d730502f42a2d177bb",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "keypadus",
+   "classification": "November",
+   "state_file": "build/survey-131d-w570/states/010-padR1.json",
+   "state_sha256": "4b869f0ac16511461f2c8e2efbf107488bfa8445a71a743e350f80a4b2f13896",
+   "json_pointer": "/windows/7/name",
+   "identity": "build/survey-131d-w570/identity.json",
+   "identity_sha256": "fb24f21a78d2761f4c0123ed35efa7ff39371ffd72d97b8b4a5b9f1df7d42944",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "75b23616045e212a0f69481bfa7ff10518b2cf1dc4aa11d730502f42a2d177bb",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "textcol3",
+   "classification": "November",
+   "state_file": "build/survey-131d-w570/states/007-font1.json",
+   "state_sha256": "9141fa3b354240b006ef5839d8aa45d06e82fea8fc69ed0792e8e7a7196863ac",
+   "json_pointer": "/windows/11/name",
+   "identity": "build/survey-131d-w570/identity.json",
+   "identity_sha256": "fb24f21a78d2761f4c0123ed35efa7ff39371ffd72d97b8b4a5b9f1df7d42944",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "75b23616045e212a0f69481bfa7ff10518b2cf1dc4aa11d730502f42a2d177bb",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  }
+ ]
+}
