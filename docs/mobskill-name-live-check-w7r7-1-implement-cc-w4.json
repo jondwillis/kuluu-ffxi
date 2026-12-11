@@ -1,0 +1,15 @@
+{
+ "bead": "kuluu-next-w7r7.1",
+ "worker": "implement-cc-w4",
+ "date": "2026-12-11",
+ "label": "synthetic provider (not LSB-produced behaviour), local slot 1, Kuluu only",
+ "kuluu": "target/debug/kuluu built from main at 606f82ca9, game 30261102_0, key-drive 57741, agent socket, character Surveynat in Attohwa Chasm",
+ "reference_side": "recorded earlier, not relaunched: docs/lock-bundle-obdg2-legO-paired-observations-20261204-w74.json (Sandblast) and docs/trove-venus-recovery-survey-84df-w1.json members.ka_thwack (Ka-thwack, trailing 1 is a reference control escape)",
+ "recipe": "!pos 324 20 -243 7; Hunter Antlion 16805992 in view; Sandblast: !mobskill 275 16805992. Ka-thwack: REPLACE INTO mob_skills row 4167 (fixture ka-thwack.lua mounted), then !exec setUnkillable and updateEnmity(player) on the mob so it has a target, then !mobskill 4167 16805992. The mob stands in for the Horlais Venus mimic: only the name lookup by action id is compared.",
+ "kuluu_chat": {
+  "skill_275": ["The Hunter Antlion readies Sandblast."],
+  "skill_4167": ["The Hunter Antlion readies Ka-thwack.", "The Hunter Antlion uses Ka-thwack, but misses Surveynat."]
+ },
+ "verdict": "Both names match the reference names. Damage text differs by fixture and is out of scope.",
+ "cleanup": "client stopped by owned PID, local slot 1 released and removed, account svnat1111 lease and host reservation released"
+}

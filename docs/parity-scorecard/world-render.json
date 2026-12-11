@@ -2577,12 +2577,11 @@
   {
    "family": "world-render",
    "scenario": "Monster family antlion: Sand Blast (mobskill 275) ready line text",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.1",
-   "evidence": "docs/lock-bundle-obdg2-legO-paired-observations-20261204-w74.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w74 2026-12-04",
+   "evidence": "docs/lock-bundle-obdg2-legO-paired-observations-20261204-w74.json; ref pin 4cb22de1 baseline game 30261102_0 (build/reference-november), Kuluu target/debug/kuluu built 2026-12-04 02:31 saved graphics profile, local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), single screenshots, survey-a0a0-w74 2026-12-04; docs/mobskill-name-live-check-w7r7-1-implement-cc-w4.json",
    "identity": "november",
-   "reason": "Reference prints 'readies Sandblast.', Kuluu prints 'readies Sand Blast.'",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-11 (Kuluu live, reference result recorded): Kuluu prints 'The Hunter Antlion readies Sandblast.' for skill 275, as the reference does."
   },
   {
    "family": "world-render",
