@@ -11933,9 +11933,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t12.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "residence-furnishing-and-planting",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],

@@ -266,6 +266,18 @@
    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
    "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
    "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "rmlo1",
+   "classification": "November",
+   "state_file": "build/survey-131d-w567/states/204-mh-4-Layout.json",
+   "state_sha256": "ced27a937b479c7eeb7fdee66b14f18483d61d36d23e50bc1b9ed471d47aef84",
+   "json_pointer": "/windows/6/name",
+   "identity": "build/survey-131d-w567/identity.json",
+   "identity_sha256": "b5d6f3abfe6af0972f70b3de80f2905267c0112d3c61a341759c6ba48a58793c",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
   }
  ]
 }
