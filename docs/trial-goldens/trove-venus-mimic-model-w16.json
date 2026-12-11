@@ -1,0 +1,18 @@
+{
+ "name": "trove-venus-mimic-model-w16",
+ "specs": [
+  {
+   "name": "Venus mimic model",
+   "ref": "entities[id=17347077].model.look[0]",
+   "kuluu": "entities[id=17347088].model.look[0]"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Horlais Peak Venus orb, areas 1 and 2. Compare after target Enter/Talk forces each designated mimic to reveal. Synthetic provider.",
+ "recorded_at": 1796955311,
+ "ref": {
+  "Venus mimic model": 259
+ },
+ "ref_missing": []
+}

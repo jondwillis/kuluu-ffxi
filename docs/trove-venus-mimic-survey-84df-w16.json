@@ -1,0 +1,110 @@
+{
+ "actor": "survey-84df-w16",
+ "time_utc": "2026-12-11T02:15Z",
+ "host": "MacBookPro.lan",
+ "fixture": "Isolated local slot 0, trove-chests snapshot checksum verified. Horlais Peak zone 139, Venus orb 9276, battlefield 25. Skill 4167 target flags verified as 4,0.",
+ "reference": {
+  "identity": "november",
+  "source_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+  "display": "baseline, 1280x720"
+ },
+ "kuluu": {
+  "build_commit": "3216f5fa3",
+  "build_provenance": "docs/despawn-retrial-survey-131d-w522-20261209.json",
+  "executable_sha256": "81fe0018c331d5037bbec97cf4c4920c10f1ac84df27cd91e33f460b6e32db7e",
+  "display": "baseline, Reference Minimum, 30 fps"
+ },
+ "recipe": [
+  "Restore trove-chests to one private slot. Stage the two private characters offline. Launch the reference with --reference-profile baseline --accept-agreement.",
+  "Wait for zone 139 and the Burning Circle to load. Send each GM command at least 2.5 seconds apart. Reapply both positions after the circle loads.",
+  "Require the reference NPC index 560, server ID 17347120, and distance under 3 yalms. Verify selection by the target name.",
+  "Trade orb 9276 to the circle. Confirm the reference before Kuluu, so they receive areas 1 and 2. Wait for the map to log Kuluu's entry event 32000 finish.",
+  "Set each arena's MimicId to its last coffer, then move within Talk range. Use reference Enter on actor 17347077 and Kuluu Talk on actor 17347088."
+ ],
+ "arena_confirmation": [
+  "[12/11/26 02:14:42:038][map][lua] [synthetic provider] aman trove battlefield 25 area 1: 10 chests, ids 17347068-17347077 (lua_print:229)",
+  "[12/11/26 02:14:51:263][map][lua] [synthetic provider] aman trove battlefield 25 area 2: 10 chests, ids 17347079-17347088 (lua_print:229)"
+ ],
+ "member_venus_mimic": {
+  "reference_model": 259,
+  "kuluu_model": 259,
+  "comparison": {
+   "match": true,
+   "paths": 1,
+   "diffs": []
+  },
+  "golden": "docs/trial-goldens/trove-venus-mimic-model-w16.json",
+  "frame_pair": {
+   "ref": {
+    "path": "build/survey-84df-w16/venus-reveal-c_ref.png",
+    "sha1": "8a876b5671cc7ab519f4028611c87a50f04ec9aa",
+    "width": 1280,
+    "height": 720
+   },
+   "kuluu": {
+    "path": "build/survey-84df-w16/venus-reveal-c_kuluu.png",
+    "sha1": "218cd5a936d2aef9a8507334cccc9e756f4ef5c4",
+    "width": 2560,
+    "height": 1440
+   }
+  },
+  "frame_skew_s": 0.2808531045448035,
+  "appearance": "Both show the revealed mimic with an upright pink lid and matching chest silhouette. The avatar partly occludes the mouth. This pair assesses the Venus reveal look. It leaves tooth detail and chomp timing unmeasured."
+ },
+ "member_ka_thwack": {
+  "hp_probe": "Use the fixture's 70% HP step after reveal.",
+  "reference_lines": [
+   {
+    "mode": 100,
+    "text": "The Coffer O'Plenty readies Ka-thwack.1"
+   },
+   {
+    "mode": 28,
+    "text": "The Coffer O'Plenty uses Ka-thwack.\nSurveythrr takes 422 points of damage.1"
+   },
+   {
+    "mode": 100,
+    "text": "The Coffer O'Plenty readies Ka-thwack.1"
+   }
+  ],
+  "kuluu_lines": [
+   {
+    "mode": null,
+    "text": "The Coffer O'Plenty readies skill #4167."
+   },
+   {
+    "mode": 28,
+    "text": "The Coffer O'Plenty uses skill #4167."
+   },
+   {
+    "mode": null,
+    "text": "The Coffer O'Plenty readies skill #4167."
+   },
+   {
+    "mode": 28,
+    "text": "The Coffer O'Plenty uses skill #4167."
+   }
+  ],
+  "comparison": {
+   "match": false,
+   "paths": 2,
+   "diffs": [
+    {
+     "path": "readies",
+     "ref": true,
+     "kuluu": false,
+     "missing": []
+    },
+    {
+     "path": "uses",
+     "ref": true,
+     "kuluu": false,
+     "missing": []
+    }
+   ]
+  },
+  "golden": "docs/trial-goldens/trove-venus-ka-thwack-names-w16.json",
+  "owner": "kuluu-next-w7r7.1"
+ }
+}

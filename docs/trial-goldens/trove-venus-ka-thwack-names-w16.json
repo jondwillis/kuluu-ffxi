@@ -1,0 +1,24 @@
+{
+ "name": "trove-venus-ka-thwack-names-w16",
+ "specs": [
+  {
+   "name": "readies",
+   "path": "chat",
+   "contains": "readies Ka-thwack"
+  },
+  {
+   "name": "uses",
+   "path": "chat",
+   "contains": "uses Ka-thwack"
+  }
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Horlais Peak Venus mimic reveal. Each truth value checks literal presence in the published chat, ignoring control escapes and damage values.",
+ "recorded_at": 1796955327,
+ "ref": {
+  "readies": true,
+  "uses": true
+ },
+ "ref_missing": []
+}
