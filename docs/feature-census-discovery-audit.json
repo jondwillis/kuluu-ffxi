@@ -22,8 +22,8 @@
  "totals": {
   "candidates": 1836,
   "by_disposition": {
-   "alias": 302,
-   "excluded": 346,
+   "alias": 295,
+   "excluded": 353,
    "gap": 5,
    "observed": 928,
    "shared-mechanism": 255
@@ -12402,9 +12402,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Linkshell windows (link5 witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t15.json. Linkshell windows (link5 witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "communication-and-social",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -12434,9 +12435,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Linkshell windows (link5 witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t15.json. Linkshell windows (link5 witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "communication-and-social",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -12599,9 +12601,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Linkshell windows (link5 witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t15.json. Linkshell windows (link5 witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "communication-and-social",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -12657,9 +12660,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Linkshell windows (link5 witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t15.json. Linkshell windows (link5 witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "communication-and-social",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -13900,9 +13904,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Blacklist window (blklist witnessed in November command sweeps). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t15.json. Blacklist window (blklist witnessed in November command sweeps). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "communication-and-social",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -14754,7 +14759,7 @@
     {
      "id": "layout.ptw1",
      "label": "ptw1",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -14767,17 +14772,20 @@
        "status": "matched"
       }
      ],
-     "evidence": "Party list window. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource of the party list, not a window. The partywin handler 10205290 takes the party member count, computes 0x10386360 + count*0x20 (ptw1..ptw6 literals sit 0x20 apart from 0x10386380) and calls 1011bd80 at 102055be, which swaps the frame of the open partywin window. No code passes this name to the menu-manager open 1015f920; reference states with a two-member party keep the window name partywin (build/survey-131d-w568/states). (kuluu-next-f6s0.83.9, survey-131d-w571; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "communication-and-social",
      "binding": [
-      "dll-literal"
+      "dll-literal",
+      "caller"
      ],
-     "feature_group": "partylist"
+     "feature_group": "partylist",
+     "reason": "frame variant, not a window",
+     "caller": "10205290 -> 1011bd80 frame swap on partywin"
     },
     {
      "id": "layout.ptw2",
      "label": "ptw2",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -14790,10 +14798,11 @@
        "status": "matched"
       }
      ],
-     "evidence": "Party list window. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource of the party list, not a window. The partywin handler 10205290 takes the party member count, computes 0x10386360 + count*0x20 (ptw1..ptw6 literals sit 0x20 apart from 0x10386380) and calls 1011bd80 at 102055be, which swaps the frame of the open partywin window. No code passes this name to the menu-manager open 1015f920; reference states with a two-member party keep the window name partywin (build/survey-131d-w568/states). (kuluu-next-f6s0.83.9, survey-131d-w571; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "communication-and-social",
      "binding": [
-      "dll-literal"
+      "dll-literal",
+      "caller"
      ],
      "feature_group": "partylist",
      "reaudit": {
@@ -14801,12 +14810,14 @@
       "date": "2026-12-08",
       "result": "repro",
       "note": "Two-member party panel paired: both draw a Party title with self first and a leader mark; Kuluu name text and row height differ in the way the recorded needs-fix row describes (party: Party panel rows: name text, leader mark, row height). Reproduces it."
-     }
+     },
+     "reason": "frame variant, not a window",
+     "caller": "10205290 -> 1011bd80 frame swap on partywin"
     },
     {
      "id": "layout.ptw3",
      "label": "ptw3",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -14819,10 +14830,11 @@
        "status": "matched"
       }
      ],
-     "evidence": "Party list window. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource of the party list, not a window. The partywin handler 10205290 takes the party member count, computes 0x10386360 + count*0x20 (ptw1..ptw6 literals sit 0x20 apart from 0x10386380) and calls 1011bd80 at 102055be, which swaps the frame of the open partywin window. No code passes this name to the menu-manager open 1015f920; reference states with a two-member party keep the window name partywin (build/survey-131d-w568/states). (kuluu-next-f6s0.83.9, survey-131d-w571; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "communication-and-social",
      "binding": [
-      "dll-literal"
+      "dll-literal",
+      "caller"
      ],
      "feature_group": "partylist",
      "reaudit": {
@@ -14830,12 +14842,14 @@
       "date": "2026-12-08",
       "result": "unreachable",
       "note": "Needs a 4 to 6 member party. Only two leased characters exist. Route: provision more pairs (scripts/provision_trial_pair.py) and form a party with several characters in one reference session."
-     }
+     },
+     "reason": "frame variant, not a window",
+     "caller": "10205290 -> 1011bd80 frame swap on partywin"
     },
     {
      "id": "layout.ptw4",
      "label": "ptw4",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -14848,10 +14862,11 @@
        "status": "matched"
       }
      ],
-     "evidence": "Party list window. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource of the party list, not a window. The partywin handler 10205290 takes the party member count, computes 0x10386360 + count*0x20 (ptw1..ptw6 literals sit 0x20 apart from 0x10386380) and calls 1011bd80 at 102055be, which swaps the frame of the open partywin window. No code passes this name to the menu-manager open 1015f920; reference states with a two-member party keep the window name partywin (build/survey-131d-w568/states). (kuluu-next-f6s0.83.9, survey-131d-w571; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "communication-and-social",
      "binding": [
-      "dll-literal"
+      "dll-literal",
+      "caller"
      ],
      "feature_group": "partylist",
      "reaudit": {
@@ -14859,12 +14874,14 @@
       "date": "2026-12-08",
       "result": "unreachable",
       "note": "Needs a 4 to 6 member party. Only two leased characters exist. Route: provision more pairs (scripts/provision_trial_pair.py) and form a party with several characters in one reference session."
-     }
+     },
+     "reason": "frame variant, not a window",
+     "caller": "10205290 -> 1011bd80 frame swap on partywin"
     },
     {
      "id": "layout.ptw5",
      "label": "ptw5",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -14877,10 +14894,11 @@
        "status": "matched"
       }
      ],
-     "evidence": "Party list window. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource of the party list, not a window. The partywin handler 10205290 takes the party member count, computes 0x10386360 + count*0x20 (ptw1..ptw6 literals sit 0x20 apart from 0x10386380) and calls 1011bd80 at 102055be, which swaps the frame of the open partywin window. No code passes this name to the menu-manager open 1015f920; reference states with a two-member party keep the window name partywin (build/survey-131d-w568/states). (kuluu-next-f6s0.83.9, survey-131d-w571; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "communication-and-social",
      "binding": [
-      "dll-literal"
+      "dll-literal",
+      "caller"
      ],
      "feature_group": "partylist",
      "reaudit": {
@@ -14888,12 +14906,14 @@
       "date": "2026-12-08",
       "result": "unreachable",
       "note": "Needs a 4 to 6 member party. Only two leased characters exist. Route: provision more pairs (scripts/provision_trial_pair.py) and form a party with several characters in one reference session."
-     }
+     },
+     "reason": "frame variant, not a window",
+     "caller": "10205290 -> 1011bd80 frame swap on partywin"
     },
     {
      "id": "layout.ptw6",
      "label": "ptw6",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -14906,10 +14926,11 @@
        "status": "matched"
       }
      ],
-     "evidence": "Party list window. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource of the party list, not a window. The partywin handler 10205290 takes the party member count, computes 0x10386360 + count*0x20 (ptw1..ptw6 literals sit 0x20 apart from 0x10386380) and calls 1011bd80 at 102055be, which swaps the frame of the open partywin window. No code passes this name to the menu-manager open 1015f920; reference states with a two-member party keep the window name partywin (build/survey-131d-w568/states). (kuluu-next-f6s0.83.9, survey-131d-w571; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "communication-and-social",
      "binding": [
-      "dll-literal"
+      "dll-literal",
+      "caller"
      ],
      "feature_group": "partylist",
      "reaudit": {
@@ -14917,7 +14938,9 @@
       "date": "2026-12-08",
       "result": "unreachable",
       "note": "Needs a 4 to 6 member party. Only two leased characters exist. Route: provision more pairs (scripts/provision_trial_pair.py) and form a party with several characters in one reference session."
-     }
+     },
+     "reason": "frame variant, not a window",
+     "caller": "10205290 -> 1011bd80 frame swap on partywin"
     },
     {
      "id": "layout.log1",
@@ -15018,7 +15041,7 @@
     {
      "id": "layout.ptw0",
      "label": "ptw0",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -15031,20 +15054,21 @@
        "status": "matched"
       }
      ],
-     "evidence": "Party list window. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource of the party list, not a reachable window. 10205290 passes it to the frame swap 1011bd80 at 102052b0 and 102055be on the open partywin window. Its only open (1015f920 path) is in 1024e260, whose only caller 1024e110 has no direct caller, jump or data pointer in the unpacked image. Reference states with a party keep the window name partywin (build/survey-131d-w568/states). (kuluu-next-f6s0.83.9, survey-131d-w571; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "communication-and-social",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "partylist",
-     "caller": "opened by 1024e260",
+     "caller": "10205290 -> 1011bd80 frame swap on partywin; opener 1024e260 only via 1024e110 (no callers)",
      "reaudit": {
       "worker": "survey-8d0c-w63",
       "date": "2026-12-08",
       "result": "repro",
       "note": "Two-member party panel paired: both draw a Party title with self first and a leader mark; Kuluu name text and row height differ in the way the recorded needs-fix row describes (party: Party panel rows: name text, leader mark, row height). Reproduces it."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.statcom",
@@ -17176,9 +17200,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t15.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "residence-furnishing-and-planting",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -17451,9 +17476,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Title change list (titlehan follows stringdl and precedes targetwi in the DLL; binding by name). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t15.json. Title change list (titlehan follows stringdl and precedes targetwi in the DLL; binding by name). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "status-jobs-and-progression",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18766,9 +18792,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t15.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "status-jobs-and-progression",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -19180,9 +19207,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t15.json. Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
+      "witness",
       "dll-literal"
      ],
      "feature_group": "monstrosity"
@@ -19581,9 +19609,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t15.json. Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
+      "witness",
       "dll-literal"
      ],
      "feature_group": "monstrosity"
@@ -19624,9 +19653,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t15.json. Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
+      "witness",
       "dll-literal"
      ],
      "feature_group": "monstrosity"
@@ -22209,9 +22239,10 @@
        "owner_bead": "kuluu-next-f6s0.27"
       }
      ],
-     "evidence": "Maze Monger rune window: 10200200 uses ROM/165/72 #246 'All Maze Runes will be removed.'. No scorecard row; the linked census gap owns the trial. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t15.json. Maze Monger rune window: 10200200 uses ROM/165/72 #246 'All Maze Runes will be removed.'. No scorecard row; the linked census gap owns the trial. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
      "category": null,
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -22445,8 +22476,8 @@
     }
    ],
    "counts_by_disposition": {
-    "alias": 232,
-    "excluded": 152,
+    "alias": 225,
+    "excluded": 159,
     "gap": 2,
     "observed": 107,
     "shared-mechanism": 9
