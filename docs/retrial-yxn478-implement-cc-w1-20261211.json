@@ -1,0 +1,45 @@
+{
+ "bead": "kuluu-next-yxn4.78",
+ "actor": "implement-cc-w1",
+ "date": "2026-12-11",
+ "kuluu": {
+  "head": "e30216f48 (includes e85b34d6d)",
+  "build": "target/debug/kuluu sha256 da6d83558bca",
+  "profile": "baseline, minimal-ui, 15 FPS",
+  "server": "xi-trial shared",
+  "character": "Surveynat (charid 10), Mog Garden 280 via !zone 280"
+ },
+ "reference": "stored reference results from survey-8d0c-w77 (docs not re-run): plain special 7592 1500 -> 'GIL:0 gil'; basic 565 N 0 then special 7592 77 -> 'GIL:N gil' for N=1500, 1, 1234567",
+ "cases": [
+  {
+   "case": "plain !messagespecial 7592 1500 on fresh login",
+   "kuluu": "GIL:0 gil (mode 142, sent twice, both 'GIL:0 gil')",
+   "result": "matches reference"
+  },
+  {
+   "case": "!messagebasic 565 1500 0 then !messagespecial 7592 77",
+   "kuluu": [
+    "Surveynat obtains 1,500 gil.",
+    "GIL:1,500 gil"
+   ],
+   "result": "matches reference"
+  },
+  {
+   "case": "!messagebasic 565 1 0 then !messagespecial 7592 77",
+   "kuluu": [
+    "Surveynat obtains 1 gil.",
+    "GIL:1 gil"
+   ],
+   "result": "matches reference"
+  },
+  {
+   "case": "!messagebasic 565 1234567 0 then !messagespecial 7592 77",
+   "kuluu": [
+    "Surveynat obtains 1,234,567 gil.",
+    "GIL:1,234,567 gil"
+   ],
+   "result": "matches reference"
+  }
+ ],
+ "notes": "First session: a plain special sent right after zone-in was delayed behind inventory burst and printed 'GIL:1,500 gil' after the following basic message (consistent with latest-basic param); the plain case was therefore redone on a fresh login after settling. Raw log build/implement-cc-w1/ (not committed)."
+}
