@@ -12678,9 +12678,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Auction Bid sort windows for weapons and armor (wepsort/armsort sit with auc* in the DLL). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t11.json. Auction Bid sort windows for weapons and armor (wepsort/armsort sit with auc* in the DLL). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "combat-and-actions",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -12704,9 +12705,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Auction Bid sort windows for weapons and armor (wepsort/armsort sit with auc* in the DLL). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t11.json. Auction Bid sort windows for weapons and armor (wepsort/armsort sit with auc* in the DLL). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "combat-and-actions",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -13198,9 +13200,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Casting Time gauge. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t11.json. Casting Time gauge. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "combat-and-actions",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18040,9 +18043,10 @@
        "owner_bead": "kuluu-next-f6s0.25"
       }
      ],
-     "evidence": "Automaton attachment windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t11.json. Automaton attachment windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "pet-blue-magic-and-companions",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18122,9 +18126,10 @@
        "owner_bead": "kuluu-next-f6s0.25"
       }
      ],
-     "evidence": "Automaton attachment windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t11.json. Automaton attachment windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "pet-blue-magic-and-companions",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18215,9 +18220,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Blue Magic set windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t11.json. Blue Magic set windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "pet-blue-magic-and-companions",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18247,9 +18253,10 @@
        "owner_bead": "kuluu-next-f6s0.25"
       }
      ],
-     "evidence": "Automaton attachment windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t11.json. Automaton attachment windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "status-jobs-and-progression",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18356,9 +18363,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Blue Magic set windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t11.json. Blue Magic set windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "pet-blue-magic-and-companions",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18517,9 +18525,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Merit Points windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t11.json. Merit Points windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "status-jobs-and-progression",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -19933,9 +19942,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Equipment set editor windows (mcres*). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t11.json. Equipment set editor windows (mcres*). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "items-equipment-and-macros",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -21232,9 +21242,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t11.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "status-jobs-and-progression",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -21467,9 +21478,10 @@
        "owner_bead": "kuluu-next-f6s0.27.2"
       }
      ],
-     "evidence": "Alter ego point allocation (help 1096-1098 \"alter ego points may be spent\"); DLL neighbours ut_point/jbpcat. No scorecard row covers this feature; the linked census gap owns it. Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t11.json. Alter ego point allocation (help 1096-1098 \"alter ego points may be spent\"); DLL neighbours ut_point/jbpcat. No scorecard row covers this feature; the linked census gap owns it. Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
      "category": "status-jobs-and-progression",
      "binding": [
+      "witness",
       "dll-literal"
      ],
      "feature_group": "aep"
@@ -21495,9 +21507,10 @@
        "owner_bead": "kuluu-next-f6s0.27.2"
       }
      ],
-     "evidence": "Alter ego point allocation (help 1096-1098 \"alter ego points may be spent\"); DLL neighbours ut_point/jbpcat. No scorecard row covers this feature; the linked census gap owns it. Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t11.json. Alter ego point allocation (help 1096-1098 \"alter ego points may be spent\"); DLL neighbours ut_point/jbpcat. No scorecard row covers this feature; the linked census gap owns it. Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
      "category": "status-jobs-and-progression",
      "binding": [
+      "witness",
       "dll-literal"
      ],
      "feature_group": "aep"
