@@ -17888,7 +17888,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "items: Contest fish item description shows size and weight '<80[Im]/60[Pz]>' and the '(Ranking:×)' mark",
+       "ref": "items: Contest fish item description shows size and weight '<80[Im]/60[Pz]>' and the '(Ranking:\u00d7)' mark",
        "status": "missing"
       },
       {
@@ -28000,7 +28000,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.lockstyle, command.lockstyleset, command.displayhead, command.sitchair, command.jobemote, command.emote — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.lockstyle, command.lockstyleset, command.displayhead, command.sitchair, command.jobemote, command.emote \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.lockstyle",
       "command.lockstyleset",
@@ -28051,7 +28051,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.pet, command.bstpet, command.returnfaith, command.returntrust, command.hidefaith, command.hidetrust, command.ignorepet — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.pet, command.bstpet, command.returnfaith, command.returntrust, command.hidefaith, command.hidetrust, command.ignorepet \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.pet",
       "command.bstpet",
@@ -28093,7 +28093,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.layout, command.layoutctrl, command.remodel, command.garden, command.furcc — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.layout, command.layoutctrl, command.remodel, command.garden, command.furcc \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.layout",
       "command.layoutctrl",
@@ -28163,7 +28163,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.befriend, command.friendlist, command.blacklist, command.mutelist, command.seacom, command.seacomup, command.nominate, command.vote, command.volunteer, command.mentor, command.blockaid — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.befriend, command.friendlist, command.blacklist, command.mutelist, command.seacom, command.seacomup, command.nominate, command.vote, command.volunteer, command.mentor, command.blockaid \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.befriend",
       "command.friendlist",
@@ -28209,7 +28209,7 @@
        "status": "missing"
       }
      ],
-     "evidence": "Binary command groups command.makelinkshell, command.breaklinkshell, command.makelinkshell2, command.linkshellmes, command.linkshell2mes — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.makelinkshell, command.breaklinkshell, command.makelinkshell2, command.linkshellmes, command.linkshell2mes \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.makelinkshell",
       "command.breaklinkshell",
@@ -28249,7 +28249,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.dig, command.quarry, command.scout, command.sprint, command.bell — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.dig, command.quarry, command.scout, command.sprint, command.bell \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.dig",
       "command.quarry",
@@ -29908,7 +29908,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "npc: Ambleon’s Gold World Pass price quote and purchase confirmation",
+       "ref": "npc: Ambleon\u2019s Gold World Pass price quote and purchase confirmation",
        "status": "missing"
       },
       {
@@ -29933,7 +29933,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "npc: Ambleon’s Gold World Pass benefits require the inviter and invitee in a two-person party",
+       "ref": "npc: Ambleon\u2019s Gold World Pass benefits require the inviter and invitee in a two-person party",
        "status": "matched"
       },
       {
@@ -30027,7 +30027,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "hud: Region Info: eligible Southern San d’Oria Conquest control",
+       "ref": "hud: Region Info: eligible Southern San d\u2019Oria Conquest control",
        "status": "matched"
       },
       {
@@ -31856,7 +31856,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana’Bout: active objectives, Plaudits, objective detail and removal prompt",
+       "ref": "quests-roe: Vana\u2019Bout: active objectives, Plaudits, objective detail and removal prompt",
        "owner_bead": "kuluu-next-f6s0.21.4"
       },
       {
@@ -32417,7 +32417,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "npc: Ambleon’s Gold World Pass price quote and purchase confirmation",
+       "ref": "npc: Ambleon\u2019s Gold World Pass price quote and purchase confirmation",
        "status": "missing"
       },
       {
@@ -33130,7 +33130,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "hud: Region Info: eligible Southern San d’Oria Conquest control",
+       "ref": "hud: Region Info: eligible Southern San d\u2019Oria Conquest control",
        "status": "matched"
       }
      ],
@@ -35101,7 +35101,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana’Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
+       "ref": "quests-roe: Vana\u2019Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
        "owner_bead": "kuluu-next-f6s0.21.4"
       }
      ],
@@ -35126,7 +35126,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana’Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
+       "ref": "quests-roe: Vana\u2019Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
        "owner_bead": "kuluu-next-f6s0.21.4"
       },
       {
@@ -37573,12 +37573,12 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       },
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
+       "ref": "map: Rumoie\u2019s landmark tour keeps the event marker list read-only while confirming dialogue",
        "status": "different"
       },
       {
@@ -37618,7 +37618,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -37633,12 +37633,12 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       },
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
+       "ref": "map: Rumoie\u2019s landmark tour keeps the event marker list read-only while confirming dialogue",
        "status": "different"
       },
       {
@@ -37698,7 +37698,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -38181,7 +38181,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -38547,7 +38547,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -38848,7 +38848,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -39028,7 +39028,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
