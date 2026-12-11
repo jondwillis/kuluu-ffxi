@@ -14,8 +14,8 @@
       "register": "docs/feature-census-discovery-audit.json",
       "candidates": 1836,
       "by_disposition": {
-        "alias": 334,
-        "excluded": 314,
+        "alias": 302,
+        "excluded": 346,
         "gap": 5,
         "observed": 928,
         "shared-mechanism": 255
@@ -54,11 +54,11 @@
   },
   "layouts": {
     "distinct": 502,
-    "current_selected_witnesses": 217,
+    "current_selected_witnesses": 253,
     "historical_only": 0,
-    "no_witness_in_bounded_sources": 285,
+    "no_witness_in_bounded_sources": 249,
     "startup_archive_names": 463,
-    "limit": "The 502 names include layouts shared by several features and unreferenced records. Witnesses come from recorded menu identifiers and reference window lists. See feature-census-layout-witnesses-t3.json through feature-census-layout-witnesses-t10.json for rebinds and live sweeps. Static aliases name their shared mechanism and retain the same disposition after a witness.",
+    "limit": "The 502 names include layouts shared by several features and unreferenced records. Witnesses come from recorded menu identifiers and reference window lists. See feature-census-layout-witnesses-t3.json through feature-census-layout-witnesses-t12.json for rebinds and live sweeps. Static aliases name their shared mechanism and retain the same disposition after a witness.",
     "ffximain_descriptor_literals": 407,
     "dispositions": {
       "alias": 264,
