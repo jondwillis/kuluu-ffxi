@@ -8436,8 +8436,11 @@ fn mes_basic_resource_name(
             .or_else(|| ffxi_vocab::skill_names::lookup(id as u8).map(str::to_string))
             .unwrap_or_else(|| format!("skill #{id}")),
         sysmes::MesBasicResource::Spell => tables.spell_log_name(id as u16),
-        sysmes::MesBasicResource::WeaponSkill => ffxi_vocab::tp_move_names::lookup(id as u16)
-            .map(str::to_string)
+        // Monster TP moves read the install table ("Sandblast", "Ka-thwack");
+        // weapon skills and unread installs keep the built-in names.
+        sysmes::MesBasicResource::WeaponSkill => tables
+            .mob_skill_name(id)
+            .or_else(|| ffxi_vocab::tp_move_names::lookup(id as u16).map(str::to_string))
             .unwrap_or_else(|| format!("skill #{id}")),
         sysmes::MesBasicResource::JobAbility => ability_name(id),
         // The install's noun keeps the table's own case ("stun", "Protect").
@@ -8474,6 +8477,8 @@ pub(crate) struct MesBasicTables {
     /// The install's combat-skill name table, whose upper entries are the
     /// `/check` difficulty phrases.
     skill_names: Option<sysmes::SkillNameDat>,
+    /// The install's monster TP move names, for action ids from 256.
+    mob_skill_names: Option<sysmes::MobSkillNameDat>,
 }
 
 /// The install's spell names by spell id, read from the spell catalog.
@@ -8511,6 +8516,7 @@ impl MesBasicTables {
             spell_names: install_spell_names(root),
             status_names: sysmes::StatusNameDat::open(root),
             skill_names: sysmes::SkillNameDat::open(root),
+            mob_skill_names: sysmes::MobSkillNameDat::open(root),
         })
     }
 
@@ -8523,7 +8529,13 @@ impl MesBasicTables {
             spell_names: None,
             status_names: None,
             skill_names: None,
+            mob_skill_names: None,
         }
+    }
+
+    /// A monster TP move's name from the install table.
+    fn mob_skill_name(&self, id: u32) -> Option<String> {
+        self.mob_skill_names.as_ref()?.name(id)
     }
 
     /// The `/check` difficulty phrase the combat-skill tag names for ids
