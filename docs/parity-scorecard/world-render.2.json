@@ -10135,12 +10135,11 @@
   {
    "family": "world-render",
    "scenario": "Outer Ra'Kaznar: d1s0 activates the lop1 generators up10 and up20 (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-fk50.134.2",
-   "evidence": "docs/outer-rakaznar-d1kl-paired-survey-84df-w6.json, members.d1s0_activation, initial compare step 14",
+   "evidence": "docs/outer-rakaznar-d1s0-survey-131d-w565-20261211.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu debug build of main 15a10b7b0 (exe sha256 9badba8a...), --menu-profile baseline; local slot 1 synthetic provider; chars Surveythrr/Surveythrn; survey-131d-w565 2026-12-11",
    "identity": "november",
-   "reason": "Reference up10 and up20 were both running and live; Kuluu reported both absent. Direct lop1 reached live up10 in Kuluu.",
-   "reason_class": "needs-fix"
+   "reason": "After 15a10b7b0 both clients report up10 and up20 running and live after d1s0 (compare matched all 4 paths, 3 runs). Later samples differ by one 0.37 s sample with alternating sign: the generators cycle live and quiet, so this is phase offset, not a persistent difference."
   },
   {
    "family": "world-render",
@@ -10150,6 +10149,15 @@
    "evidence": "docs/outer-rakaznar-d1kl-paired-survey-84df-w6.json, members.direct_controls and quiet golden",
    "identity": "november",
    "reason": "Both sides had live up10 before direct d1kl and agreed through the post-action quiet golden. This row tests direct dispatch."
+  },
+  {
+   "family": "world-render",
+   "scenario": "Outer Ra'Kaznar: d1s1 after the natural d1s0 loop stops up10 and up20 emission and drains them (synthetic provider)",
+   "status": "matched",
+   "bead": "kuluu-next-fk50.134",
+   "evidence": "docs/outer-rakaznar-d1s0-survey-131d-w565-20261211.json; ref 4cb22de1 baseline profile, game 30261102_0, build/reference-november; Kuluu debug build of main 15a10b7b0 (exe sha256 9badba8a...), --menu-profile baseline; local slot 1 synthetic provider; chars Surveythrr/Surveythrn; survey-131d-w565 2026-12-11",
+   "identity": "november",
+   "reason": "Both clients reach quiet running and live for up10 and up20 within 0.7 s of d1s1 and stay quiet over 6 s of 0.25 s samples plus a 4 s tail (no re-emission). The first sample after the trigger differed in 3 runs: reference still live, Kuluu already quiet, consistent with the reference d1kl hand-off starting about 0.2 s after d1s1. That offset is within one sample and stays owned by the d1kl hand-off row (kuluu-next-dwfc.5.8)."
   }
  ]
 }

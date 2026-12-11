@@ -1,0 +1,1135 @@
+{
+ "actor": "survey-131d-w565",
+ "date": "2026-12-11",
+ "host": "MacBookPro.lan",
+ "beads": [
+  "kuluu-next-fk50.134.2",
+  "kuluu-next-fk50.134"
+ ],
+ "provider": "Ephemeral local slot 1 (synthetic provider), accounts xssv3ref1114/xssv3nat1114, chars Surveythrr (13) / Surveythrn (14); ports 57441,57440,57011(,57012). 0x039 stimulus from !entityvisual after !zone 133 on both clients.",
+ "identity": {
+  "reference": {
+   "source_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "game": "30261102_0",
+   "profile": "baseline",
+   "reference_root": "build/reference-november",
+   "control_port": 54565
+  },
+  "kuluu": {
+   "commit": "15a10b7b0 (main, hub in sync) plus other sessions' uncommitted edits in the shared worktree",
+   "executable_sha256": "9badba8aaf021c89e520b808672a192deefee0b32cd5a743df262979713b8ec0",
+   "profile": "baseline menu, KULUU_WINDOW_HIDDEN=1, key-drive 54566"
+  },
+  "driver": "scripts/pair_drive.py script/compare/golden; reference scripts/reference_scheduler_names.py --interval 0.05"
+ },
+ "members": {
+  "d1s0_activation_and_d1s1": {
+   "script": "build/survey-131d-w565/trial.jsonl",
+   "results": [
+    {
+     "step": 1,
+     "do": "chat",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 0.107
+    },
+    {
+     "step": 2,
+     "do": "wait",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 4.461
+    },
+    {
+     "step": 3,
+     "do": "wait",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 0.053
+    },
+    {
+     "step": 5,
+     "do": "chat",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 0.108
+    },
+    {
+     "step": 7,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.348
+    },
+    {
+     "step": 8,
+     "do": "wait",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 0.294
+    },
+    {
+     "step": 9,
+     "do": "wait",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 0.304
+    },
+    {
+     "step": 10,
+     "do": "wait",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 0.305
+    },
+    {
+     "step": 11,
+     "do": "wait",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 0.303
+    },
+    {
+     "step": 12,
+     "do": "chat",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 0.117
+    },
+    {
+     "step": 14,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.353
+    },
+    {
+     "step": 15,
+     "do": "wait",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 0.288
+    },
+    {
+     "step": 16,
+     "do": "wait",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 1.516
+    },
+    {
+     "step": 17,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.36
+    },
+    {
+     "step": 19,
+     "do": "compare",
+     "ok": true,
+     "match": false,
+     "diffs": [
+      [
+       "particles.m_up.up20.running",
+       false,
+       true
+      ],
+      [
+       "particles.m_up.up20.live",
+       false,
+       true
+      ]
+     ],
+     "dt": 0.379
+    },
+    {
+     "step": 20,
+     "do": "golden",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 0.376
+    },
+    {
+     "step": 21,
+     "do": "chat",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 0.116
+    },
+    {
+     "step": 22,
+     "do": "compare",
+     "ok": true,
+     "match": false,
+     "diffs": [
+      [
+       "particles.m_up.up10.running",
+       true,
+       false
+      ],
+      [
+       "particles.m_up.up10.live",
+       true,
+       false
+      ],
+      [
+       "particles.m_up.up20.running",
+       true,
+       false
+      ],
+      [
+       "particles.m_up.up20.live",
+       true,
+       false
+      ]
+     ],
+     "dt": 0.356
+    },
+    {
+     "step": 24,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.35
+    },
+    {
+     "step": 26,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.374
+    },
+    {
+     "step": 28,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.367
+    },
+    {
+     "step": 30,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.353
+    },
+    {
+     "step": 32,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.368
+    },
+    {
+     "step": 34,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.362
+    },
+    {
+     "step": 36,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.35
+    },
+    {
+     "step": 38,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.347
+    },
+    {
+     "step": 40,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.37
+    },
+    {
+     "step": 42,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.354
+    },
+    {
+     "step": 44,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.359
+    },
+    {
+     "step": 46,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.367
+    },
+    {
+     "step": 48,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.346
+    },
+    {
+     "step": 50,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.369
+    },
+    {
+     "step": 52,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.358
+    },
+    {
+     "step": 54,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.348
+    },
+    {
+     "step": 56,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.362
+    },
+    {
+     "step": 58,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.364
+    },
+    {
+     "step": 60,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.35
+    },
+    {
+     "step": 62,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.359
+    },
+    {
+     "step": 64,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.363
+    },
+    {
+     "step": 66,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.364
+    },
+    {
+     "step": 68,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.351
+    },
+    {
+     "step": 70,
+     "do": "golden",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 0.361
+    },
+    {
+     "step": 72,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.349
+    }
+   ],
+   "observation": "Quiet baseline matched (step 7). After !entityvisual d1s0 both clients reported up10 and up20 running and live within 0.2 s and 1.4 s (reference) and 0.11 s (Kuluu) of the wait start; compare steps 14 and 17 matched all 4 paths. Step 19 (3 s later) differed on up20 only: reference false, Kuluu true. Dense run below shows this is a phase offset of the cycling generators, not a persistent difference. After !entityvisual d1s1 the first sample differed (reference still active, Kuluu already quiet); every later sample (24 over 6 s plus a 4 s tail) matched quiet.",
+   "reference_routines": "lop1 start, d1s1 start 6.56 s later, d1kl start 0.208 s after d1s1, lop1 end together with d1kl start (sched.jsonl)",
+   "goldens": [
+    "docs/trial-goldens/outer-rakaznar-d1s0-active-w565.json",
+    "docs/trial-goldens/outer-rakaznar-d1s1-post-stop-w565.json"
+   ]
+  },
+  "dense_cycle": {
+   "script": "build/survey-131d-w565/trial2.jsonl",
+   "results": [
+    {
+     "step": 1,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.373
+    },
+    {
+     "step": 2,
+     "do": "chat",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 0.121
+    },
+    {
+     "step": 3,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.362
+    },
+    {
+     "step": 4,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.375
+    },
+    {
+     "step": 5,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.378
+    },
+    {
+     "step": 6,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.371
+    },
+    {
+     "step": 7,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.383
+    },
+    {
+     "step": 8,
+     "do": "compare",
+     "ok": true,
+     "match": false,
+     "diffs": [
+      [
+       "particles.m_up.up10.running",
+       false,
+       true
+      ],
+      [
+       "particles.m_up.up10.live",
+       false,
+       true
+      ]
+     ],
+     "dt": 0.377
+    },
+    {
+     "step": 9,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.362
+    },
+    {
+     "step": 10,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.355
+    },
+    {
+     "step": 11,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.362
+    },
+    {
+     "step": 12,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.341
+    },
+    {
+     "step": 13,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.351
+    },
+    {
+     "step": 14,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.382
+    },
+    {
+     "step": 15,
+     "do": "compare",
+     "ok": true,
+     "match": false,
+     "diffs": [
+      [
+       "particles.m_up.up20.running",
+       true,
+       false
+      ],
+      [
+       "particles.m_up.up20.live",
+       true,
+       false
+      ]
+     ],
+     "dt": 0.374
+    },
+    {
+     "step": 16,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.375
+    },
+    {
+     "step": 17,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.374
+    },
+    {
+     "step": 18,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.376
+    },
+    {
+     "step": 19,
+     "do": "compare",
+     "ok": true,
+     "match": false,
+     "diffs": [
+      [
+       "particles.m_up.up20.running",
+       false,
+       true
+      ],
+      [
+       "particles.m_up.up20.live",
+       false,
+       true
+      ]
+     ],
+     "dt": 0.372
+    },
+    {
+     "step": 20,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.374
+    },
+    {
+     "step": 21,
+     "do": "compare",
+     "ok": true,
+     "match": false,
+     "diffs": [
+      [
+       "particles.m_up.up10.running",
+       true,
+       false
+      ],
+      [
+       "particles.m_up.up10.live",
+       true,
+       false
+      ]
+     ],
+     "dt": 0.369
+    },
+    {
+     "step": 22,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.347
+    },
+    {
+     "step": 23,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.351
+    },
+    {
+     "step": 24,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.366
+    },
+    {
+     "step": 25,
+     "do": "compare",
+     "ok": true,
+     "match": false,
+     "diffs": [
+      [
+       "particles.m_up.up10.running",
+       false,
+       true
+      ],
+      [
+       "particles.m_up.up10.live",
+       false,
+       true
+      ]
+     ],
+     "dt": 0.35
+    },
+    {
+     "step": 26,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.377
+    },
+    {
+     "step": 27,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.37
+    },
+    {
+     "step": 28,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.376
+    },
+    {
+     "step": 29,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.384
+    },
+    {
+     "step": 30,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.373
+    },
+    {
+     "step": 31,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.368
+    },
+    {
+     "step": 32,
+     "do": "compare",
+     "ok": true,
+     "match": false,
+     "diffs": [
+      [
+       "particles.m_up.up20.running",
+       true,
+       false
+      ],
+      [
+       "particles.m_up.up20.live",
+       true,
+       false
+      ]
+     ],
+     "dt": 0.381
+    },
+    {
+     "step": 33,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.381
+    },
+    {
+     "step": 34,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.377
+    },
+    {
+     "step": 35,
+     "do": "compare",
+     "ok": true,
+     "match": false,
+     "diffs": [
+      [
+       "particles.m_up.up20.running",
+       false,
+       true
+      ],
+      [
+       "particles.m_up.up20.live",
+       false,
+       true
+      ]
+     ],
+     "dt": 0.365
+    },
+    {
+     "step": 36,
+     "do": "compare",
+     "ok": true,
+     "match": false,
+     "diffs": [
+      [
+       "particles.m_up.up20.running",
+       false,
+       true
+      ],
+      [
+       "particles.m_up.up20.live",
+       false,
+       true
+      ]
+     ],
+     "dt": 0.378
+    },
+    {
+     "step": 37,
+     "do": "compare",
+     "ok": true,
+     "match": false,
+     "diffs": [
+      [
+       "particles.m_up.up10.running",
+       true,
+       false
+      ],
+      [
+       "particles.m_up.up10.live",
+       true,
+       false
+      ]
+     ],
+     "dt": 0.376
+    },
+    {
+     "step": 38,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.38
+    },
+    {
+     "step": 39,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.372
+    },
+    {
+     "step": 40,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.384
+    },
+    {
+     "step": 41,
+     "do": "compare",
+     "ok": true,
+     "match": false,
+     "diffs": [
+      [
+       "particles.m_up.up10.running",
+       false,
+       true
+      ],
+      [
+       "particles.m_up.up10.live",
+       false,
+       true
+      ]
+     ],
+     "dt": 0.366
+    },
+    {
+     "step": 42,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.382
+    },
+    {
+     "step": 43,
+     "do": "chat",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 0.117
+    },
+    {
+     "step": 44,
+     "do": "compare",
+     "ok": true,
+     "match": false,
+     "diffs": [
+      [
+       "particles.m_up.up10.running",
+       true,
+       false
+      ],
+      [
+       "particles.m_up.up10.live",
+       true,
+       false
+      ],
+      [
+       "particles.m_up.up20.running",
+       true,
+       false
+      ],
+      [
+       "particles.m_up.up20.live",
+       true,
+       false
+      ]
+     ],
+     "dt": 0.358
+    },
+    {
+     "step": 45,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.376
+    },
+    {
+     "step": 46,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.374
+    },
+    {
+     "step": 47,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.376
+    },
+    {
+     "step": 48,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.38
+    },
+    {
+     "step": 49,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.375
+    },
+    {
+     "step": 50,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.375
+    },
+    {
+     "step": 51,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.383
+    }
+   ],
+   "observation": "40 paired samples (0.37 s apart) after d1s0 without d1s1. up10 and up20 cycle live/quiet in both clients; 9 samples differ by a single sample with alternating sign (Kuluu ahead on step 8, 19, 25, 35, 36, 41; reference ahead on 15, 21, 32, 37), no persistent difference. After d1s1 the first sample differed (reference up10 and up20 still live, Kuluu quiet), then 7 matching quiet samples. Same first-sample difference reproduced in 3 runs.",
+   "reference_routines": "sched2.jsonl: lop1 and d1s0 start together; d1s1 then lop1 end 0.205 s later"
+  },
+  "direct_lop1_control": {
+   "script": "build/survey-131d-w565/trial3.jsonl",
+   "results": [
+    {
+     "step": 1,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.383
+    },
+    {
+     "step": 2,
+     "do": "chat",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 0.119
+    },
+    {
+     "step": 3,
+     "do": "wait",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 2.355
+    },
+    {
+     "step": 4,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.369
+    },
+    {
+     "step": 5,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.374
+    },
+    {
+     "step": 6,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.374
+    },
+    {
+     "step": 7,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.368
+    },
+    {
+     "step": 8,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.386
+    },
+    {
+     "step": 9,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.372
+    },
+    {
+     "step": 10,
+     "do": "chat",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 0.121
+    },
+    {
+     "step": 11,
+     "do": "compare",
+     "ok": true,
+     "match": false,
+     "diffs": [
+      [
+       "particles.m_up.up10.running",
+       true,
+       false
+      ],
+      [
+       "particles.m_up.up10.live",
+       true,
+       false
+      ]
+     ],
+     "dt": 0.355
+    },
+    {
+     "step": 12,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.376
+    },
+    {
+     "step": 13,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.375
+    },
+    {
+     "step": 14,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.372
+    },
+    {
+     "step": 15,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.376
+    },
+    {
+     "step": 16,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.377
+    },
+    {
+     "step": 17,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.381
+    },
+    {
+     "step": 18,
+     "do": "compare",
+     "ok": true,
+     "match": true,
+     "diffs": null,
+     "dt": 0.375
+    },
+    {
+     "step": 19,
+     "do": "golden",
+     "ok": true,
+     "match": null,
+     "diffs": null,
+     "dt": 0.374
+    }
+   ],
+   "observation": "Direct !entityvisual lop1 still makes up10 live on both clients (wait met reference and Kuluu, 6 matching samples). d1s1 after direct lop1: first sample differs as above, then quiet and matching. Golden docs/trial-goldens/outer-rakaznar-d1s1-after-lop1-w565.json."
+  },
+  "lamp_spell_controls": {
+   "live": "not run",
+   "static": "cargo test -p kuluu-render scheduler_runtime; result in the Bead comment"
+  }
+ },
+ "cleanup": "/shutdown to the Kuluu key-drive session and reference_stop.py on pid 19565: both exited (pids 19565 and 19566 gone, no accounts_sessions rows). chars rows restored with UPDATE and diff against build/survey-131d-w565/chars-before.txt clean. Slot 1 released; reference-port, key-drive port and account leases released.",
+ "limits": "Sample cadence is about 0.37 s per paired read, so the d1s1 first-sample difference bounds a stop-timing offset of at most one sample; the 0.2 s d1kl hand-off difference remains owned by kuluu-next-dwfc.5.8. Build included other sessions' uncommitted kuluu/src edits."
+}

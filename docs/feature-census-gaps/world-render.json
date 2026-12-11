@@ -4453,19 +4453,18 @@
    "owner_bead": "kuluu-next-fk50.134",
    "priority": 3,
    "confidence": "exists",
-   "state": "partial 2026-12-10: d1s0 activation differs, and direct d1kl clears active lop1 state within the bounded comparison. Natural d1s1 cleanup remains open until Kuluu starts the d1s0 loop.",
+   "state": "scored 2026-12-11 survey-131d-w565: after 15a10b7b0 d1s0 starts lop1 on both clients (up10 and up20 running and live, matched), and d1s1 from the natural active loop stops and drains both generators on both clients with no re-emission. The first post-trigger sample differs by about the 0.2 s d1kl hand-off, owned by kuluu-next-dwfc.5.8. Evidence docs/outer-rakaznar-d1s0-survey-131d-w565-20261211.json",
    "residual_of": "world-render: Walked scheduler routines with a negative delay (e1cl, pkid, llll, s004)",
    "triage": {
     "fixture_group": "effects-particle",
     "provider": "synthetic-provider"
    },
-   "evidence": "docs/outer-rakaznar-d1kl-cleanup-runsheet-20261210.md and docs/negative-delay-d1s1-survey-131d-w550-20261209.json; docs/outer-rakaznar-d1kl-paired-survey-84df-w6.json",
+   "evidence": "docs/outer-rakaznar-d1s0-survey-131d-w565-20261211.json; docs/outer-rakaznar-d1kl-cleanup-runsheet-20261210.md; docs/outer-rakaznar-d1kl-paired-survey-84df-w6.json",
    "scorecard_rows": [
     "world-render: Outer Ra'Kaznar: d1s0 activates the lop1 generators up10 and up20 (synthetic provider)",
-    "world-render: Outer Ra'Kaznar: direct d1kl clears the active lop1 particle state (synthetic provider)"
-   ],
-   "needs": "kuluu-next-fk50.134.2",
-   "blocker_note": "Kuluu receives d1s0 but does not start the loop; begin the cleanup comparison after the loop starts on both sides."
+    "world-render: Outer Ra'Kaznar: direct d1kl clears the active lop1 particle state (synthetic provider)",
+    "world-render: Outer Ra'Kaznar: d1s1 after the natural d1s0 loop stops up10 and up20 emission and drains them (synthetic provider)"
+   ]
   }
  ]
 }

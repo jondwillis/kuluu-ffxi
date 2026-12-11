@@ -1,0 +1,20 @@
+{
+ "name": "outer-rakaznar-d1s1-post-stop-w565",
+ "specs": [
+  "particles.m_up.up10.running",
+  "particles.m_up.up10.live",
+  "particles.m_up.up20.running",
+  "particles.m_up.up20.live"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1797024728,
+ "ref": {
+  "particles.m_up.up10.running": false,
+  "particles.m_up.up10.live": false,
+  "particles.m_up.up20.running": false,
+  "particles.m_up.up20.live": false
+ },
+ "ref_missing": []
+}

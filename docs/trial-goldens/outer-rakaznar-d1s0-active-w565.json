@@ -1,0 +1,20 @@
+{
+ "name": "outer-rakaznar-d1s0-active-w565",
+ "specs": [
+  "particles.m_up.up10.running",
+  "particles.m_up.up10.live",
+  "particles.m_up.up20.running",
+  "particles.m_up.up20.live"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1797024713,
+ "ref": {
+  "particles.m_up.up10.running": true,
+  "particles.m_up.up10.live": true,
+  "particles.m_up.up20.running": true,
+  "particles.m_up.up20.live": true
+ },
+ "ref_missing": []
+}
