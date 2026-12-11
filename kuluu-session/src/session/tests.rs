@@ -7261,6 +7261,14 @@ fn unity_chat_setting_matches_the_reference_bytes() {
     }
 }
 
+/// The reference sent `1c07d1030a00000000000100` for Cancel Request on the
+/// character with id 10 (kuluu-next-0v2r.5).
+#[test]
+fn link_request_cancel_matches_the_reference_bytes() {
+    let buf = build_subpacket_link_request_cancel(0x03d1, 10);
+    assert_eq!(buf, [0x1c, 0x07, 0xd1, 0x03, 0x0a, 0, 0, 0, 0, 0, 0x01, 0]);
+}
+
 /// kuluu-next-2lr: 0x036 layout per LSB 0x036_item_transfer.h; gil is index 0.
 #[test]
 fn item_transfer_packs_the_offer() {
@@ -8832,10 +8840,17 @@ fn event_load_present_participants_delay_the_next_request() {
     let answered = |index: u16| index != 9;
     let ready_at = start + step * 2 + EVENT_PRESENT_PASS_COST * 51;
     assert_eq!(
-        load.step(ready_at - std::time::Duration::from_millis(1), 0x400, answered),
+        load.step(
+            ready_at - std::time::Duration::from_millis(1),
+            0x400,
+            answered
+        ),
         EventLoadStep::Waiting
     );
-    assert_eq!(load.step(ready_at, 0x400, answered), EventLoadStep::Request(9));
+    assert_eq!(
+        load.step(ready_at, 0x400, answered),
+        EventLoadStep::Request(9)
+    );
     let gap = (ready_at - (start + step)).as_secs_f64();
     assert!((1.2..=1.7).contains(&gap), "gap {gap}");
     // The pass is charged once: the request after it keeps the plain step.
@@ -8849,12 +8864,16 @@ fn event_load_starts_with_nothing_requested() {
     let start = std::time::Instant::now();
     let mut first = EventActorLoad::new(load_trigger(), vec![Some(5)], start);
     assert_eq!(
-        first.step(start + std::time::Duration::from_millis(410), 0x400, |_| false),
+        first.step(start + std::time::Duration::from_millis(410), 0x400, |_| {
+            false
+        }),
         EventLoadStep::Request(5)
     );
     let mut second = EventActorLoad::new(load_trigger(), vec![Some(5)], start);
     assert_eq!(
-        second.step(start + std::time::Duration::from_millis(410), 0x400, |_| false),
+        second.step(start + std::time::Duration::from_millis(410), 0x400, |_| {
+            false
+        }),
         EventLoadStep::Request(5)
     );
 }

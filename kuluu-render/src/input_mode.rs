@@ -1026,6 +1026,11 @@ pub struct PassiveCursorState {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LinkAction {
     Target,
+    /// Request to join the speaker's party.
+    Request,
+    CancelRequest,
+    /// Name search for the speaker.
+    Search,
 }
 
 impl PassiveCursorState {

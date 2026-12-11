@@ -34,6 +34,10 @@ pub mod c2s {
     // (Inactive). The server answers with s2c CLISTATUS carrying the new value.
     pub const UNITY_CHAT_SETTING: u16 = 0x118;
 
+    // Sent by the pinned reference for Cancel Request in the Link character menu
+    // (kuluu-next-0v2r.5): body u32 target character id, then 00 00 01 00.
+    pub const LINK_REQUEST_CANCEL: u16 = 0x11C;
+
     pub const GAMEOK: u16 = 0x00C;
     pub const NETEND: u16 = 0x00D;
     pub const ZONE_TRANSITION: u16 = 0x011;

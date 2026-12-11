@@ -81,8 +81,34 @@ pub const LINK_ROWS: [LinkRow; 9] = [
 
 /// Row index of Tell.
 pub const ROW_TELL: usize = 0;
+/// Row index of Request.
+pub const ROW_REQUEST: usize = 1;
+/// Row index of Cancel Request.
+pub const ROW_CANCEL_REQUEST: usize = 2;
+/// Row index of Search.
+pub const ROW_SEARCH: usize = 4;
 /// Row index of Target.
 pub const ROW_TARGET: usize = 5;
+
+/// The system line of the Request row. The reference prints it for a solo
+/// target and sends no packet. A party leader as target is unobserved.
+pub const REQUEST_REFUSED: &str = "You were unable to make a request to join.";
+/// Chat-log mode of [`REQUEST_REFUSED`].
+pub const REQUEST_REFUSED_LOG_MODE: u8 = 123;
+
+/// Cancel Request on the speaker `target_id`. The map session owner sends
+/// c2s 0x11C for it; the menu stays open.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LinkCancelRequest {
+    pub target_id: u32,
+}
+
+/// Search on the speaker's name. The player search owner runs the query.
+/// The Link menu and the full log are already closed.
+#[derive(Message, Debug, Clone, PartialEq, Eq)]
+pub struct LinkSearchRequest {
+    pub name: String,
+}
 
 /// The row under the cursor while the Link menu is open.
 pub fn open_row(mode: &InputMode) -> Option<usize> {
@@ -177,7 +203,9 @@ impl Plugin for LinkMenuPlugin {
         if !app.is_plugin_added::<menu_list::MenuListPlugin>() {
             app.add_plugins(menu_list::MenuListPlugin);
         }
-        app.add_systems(self.spawn_schedule, spawn_link_panel)
+        app.add_message::<LinkCancelRequest>()
+            .add_message::<LinkSearchRequest>()
+            .add_systems(self.spawn_schedule, spawn_link_panel)
             .add_systems(
                 Update,
                 (
@@ -285,22 +313,27 @@ fn update_link_panel(
     }
 }
 
-/// Carries out the Target row: targets the nearest player of the speaker's
-/// name. The menu stays open, as in the reference.
+/// Carries out the rows that need resources the key handler lacks. Target
+/// targets the nearest player of the speaker's name, Request prints the
+/// refusal line, Cancel Request asks for the packet and Search closes the
+/// menu and the log. Only Search closes the menu; the others leave it open,
+/// as the reference does.
 fn run_link_action(
     mut mode: ResMut<InputMode>,
-    state: Res<SceneState>,
+    mut state: ResMut<SceneState>,
     log: Res<ChatLogSettings>,
     active: Res<ActiveChatTab>,
     graphics: Res<GraphicsSettings>,
     mut target: ResMut<Target>,
+    mut cancels: MessageWriter<LinkCancelRequest>,
+    mut searches: MessageWriter<LinkSearchRequest>,
 ) {
     let InputMode::PassiveCursor(s) = &*mode else {
         return;
     };
-    if s.link_action != Some(LinkAction::Target) {
+    let Some(action) = s.link_action else {
         return;
-    }
+    };
     let name = speaker_for(
         s,
         &state,
@@ -312,15 +345,43 @@ fn run_link_action(
     if let InputMode::PassiveCursor(s) = &mut *mode {
         s.link_action = None;
     }
-    let Some(name) = name else {
-        return;
-    };
+    match action {
+        LinkAction::Request => {
+            state.push_local_toast(ChatLine {
+                channel: ChatChannel::GameMessage {
+                    log_mode: Some(REQUEST_REFUSED_LOG_MODE),
+                },
+                ..crate::snapshot::system_chat_line(REQUEST_REFUSED.into())
+            });
+        }
+        LinkAction::Target => {
+            if let Some(id) = name.and_then(|n| nearest_player(&state, &n)) {
+                target.id = Some(id);
+            }
+        }
+        LinkAction::CancelRequest => {
+            if let Some(id) = name.and_then(|n| nearest_player(&state, &n)) {
+                cancels.write(LinkCancelRequest { target_id: id });
+            }
+        }
+        LinkAction::Search => {
+            let Some(name) = name else {
+                return;
+            };
+            *mode = InputMode::World;
+            searches.write(LinkSearchRequest { name });
+        }
+    }
+}
+
+/// The id of the loaded player called `name` nearest to the character.
+fn nearest_player(state: &SceneState, name: &str) -> Option<u32> {
     let me = state.snapshot.self_pos.pos;
     let dist = |p: kuluu_snapshot::Vec3| {
         let (dx, dy, dz) = (p.x - me.x, p.y - me.y, p.z - me.z);
         dx * dx + dy * dy + dz * dz
     };
-    let found = state
+    state
         .snapshot
         .entities
         .iter()
@@ -328,12 +389,10 @@ fn run_link_action(
             e.kind == kuluu_snapshot::EntityKind::Pc
                 && e.name
                     .as_deref()
-                    .is_some_and(|n| n.eq_ignore_ascii_case(&name))
+                    .is_some_and(|n| n.eq_ignore_ascii_case(name))
         })
-        .min_by(|a, b| dist(a.pos).total_cmp(&dist(b.pos)));
-    if let Some(e) = found {
-        target.id = Some(e.id);
-    }
+        .min_by(|a, b| dist(a.pos).total_cmp(&dist(b.pos)))
+        .map(|e| e.id)
 }
 
 #[cfg(test)]
@@ -372,6 +431,131 @@ mod tests {
             [false, false, false, false, false, false, true, true, true]
         );
         assert_eq!(LINK_ROWS[ROW_TARGET].label, "Target");
+    }
+
+    /// An app holding one Say line from Surveynat, the menu open on its
+    /// line, and Surveynat loaded as entity 10.
+    fn menu_app(action: LinkAction) -> App {
+        let mut scene = SceneState::default();
+        scene.snapshot.chat = vec![ChatLine {
+            sender: "Surveynat".into(),
+            ..line(ChatChannel::Say, "Surveynat")
+        }];
+        scene.snapshot.entities.push(kuluu_snapshot::Entity {
+            id: 10,
+            act_index: 0,
+            kind: kuluu_snapshot::EntityKind::Pc,
+            name: Some("Surveynat".into()),
+            pos: kuluu_snapshot::Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+            name_vis: None,
+        });
+        let mut app = App::new();
+        app.add_message::<LinkCancelRequest>()
+            .add_message::<LinkSearchRequest>()
+            .insert_resource(scene)
+            .init_resource::<ChatLogSettings>()
+            .init_resource::<GraphicsSettings>()
+            .init_resource::<Target>()
+            .insert_resource(ActiveChatTab(ChatKind::Social))
+            .insert_resource(InputMode::PassiveCursor(PassiveCursorState {
+                chat_expanded: true,
+                link_menu: Some(0),
+                link_action: Some(action),
+                ..PassiveCursorState::fresh_chat()
+            }))
+            .add_systems(Update, run_link_action);
+        app
+    }
+
+    #[test]
+    fn request_prints_the_refusal_line_and_keeps_the_menu() {
+        let mut app = menu_app(LinkAction::Request);
+        app.update();
+        let scene = app.world().resource::<SceneState>();
+        let line = scene.local_toasts.last().expect("a line");
+        assert_eq!(line.text, "You were unable to make a request to join.");
+        assert_eq!(
+            line.channel,
+            ChatChannel::GameMessage {
+                log_mode: Some(123)
+            }
+        );
+        let InputMode::PassiveCursor(s) = app.world().resource::<InputMode>() else {
+            panic!("the menu closed");
+        };
+        assert_eq!(s.link_menu, Some(0));
+        assert_eq!(s.link_action, None);
+    }
+
+    #[test]
+    fn cancel_request_names_the_speaker_id_and_keeps_the_menu() {
+        let mut app = menu_app(LinkAction::CancelRequest);
+        app.update();
+        let cancels = app.world().resource::<Messages<LinkCancelRequest>>();
+        let sent: Vec<_> = cancels.iter_current_update_messages().collect();
+        assert_eq!(sent, [&LinkCancelRequest { target_id: 10 }]);
+        assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
+        assert!(open_row(app.world().resource::<InputMode>()).is_some());
+    }
+
+    #[test]
+    fn cancel_request_for_an_unloaded_speaker_sends_nothing() {
+        let mut app = menu_app(LinkAction::CancelRequest);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities
+            .clear();
+        app.update();
+        let cancels = app.world().resource::<Messages<LinkCancelRequest>>();
+        assert_eq!(cancels.iter_current_update_messages().count(), 0);
+    }
+
+    #[test]
+    fn search_closes_the_menu_and_the_log_and_asks_for_the_search() {
+        let mut app = menu_app(LinkAction::Search);
+        app.update();
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        let searches = app.world().resource::<Messages<LinkSearchRequest>>();
+        let sent: Vec<_> = searches.iter_current_update_messages().collect();
+        assert_eq!(sent[0].name, "Surveynat");
+    }
+
+    #[test]
+    fn target_selects_the_loaded_speaker_and_nothing_when_unloaded() {
+        let mut app = menu_app(LinkAction::Target);
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, Some(10));
+        let mut app = menu_app(LinkAction::Target);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities
+            .clear();
+        app.update();
+        assert_eq!(app.world().resource::<Target>().id, None);
     }
 
     #[test]
