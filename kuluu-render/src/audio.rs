@@ -1,10 +1,10 @@
 use std::num::NonZero;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use bevy::asset::Asset;
-use bevy::audio::{AddAudioSource, Decodable, Source as RodioSource};
+use bevy::audio::{AddAudioSource, AudioSink, AudioSinkPlayback, Decodable, Source as RodioSource};
 use bevy::prelude::*;
 use bevy::reflect::TypePath;
 use ffxi_audio::{decode_file, find_audio, AudioKind, DecodedAudio};
@@ -1053,6 +1053,23 @@ impl SfxCache {
     }
 }
 
+#[derive(Component)]
+struct OneShotSfxId(u32);
+
+fn log_sfx_sink_added(event: On<Add<AudioSink>>, sinks: Query<(&OneShotSfxId, &AudioSink)>) {
+    let Ok((sound, sink)) = sinks.get(event.entity) else {
+        return;
+    };
+    info!(
+        target: "audio::diagnostics",
+        diagnostic_schema = 1,
+        event_kind = "sfx_sink_added",
+        se_id = sound.0,
+        empty = sink.empty(),
+        "one-shot sound sink added"
+    );
+}
+
 pub fn play_sfx_system(
     mut events: MessageReader<SfxEvent>,
     slots: Res<BgmSlots>,
@@ -1122,6 +1139,7 @@ pub fn play_sfx_system(
         }
         commands.spawn((
             InGameEntity,
+            OneShotSfxId(ev.se_id),
             AudioPlayer(handle),
             PlaybackSettings::DESPAWN.with_volume(bevy::audio::Volume::Linear(volume)),
         ));
@@ -1517,6 +1535,11 @@ pub struct AudioPlugin;
 
 impl Plugin for AudioPlugin {
     fn build(&self, app: &mut App) {
+        static START_LOG_ENABLED: OnceLock<bool> = OnceLock::new();
+        if crate::env_flags::env_flag(&START_LOG_ENABLED, "KULUU_SFX_START_LOG") {
+            // Bevy adds the sink after queuing the decoded source.
+            app.add_observer(log_sfx_sink_added);
+        }
         app.add_audio_source::<PcmAudio>();
         app.init_resource::<BgmSlots>()
             .init_resource::<BgmPlaybackState>()
