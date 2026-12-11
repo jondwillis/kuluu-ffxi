@@ -884,6 +884,24 @@ impl EventVm {
         }
     }
 
+    /// A placement made by another actor's script (0x36 or 0xBA) moves the
+    /// target's shared work position, so its next walk starts from the place.
+    pub(super) fn record_actor_placement(&mut self, target: ActorLookup, position: EventPosition) {
+        let Some(scene) = self.scene.as_ref() else {
+            return;
+        };
+        let Some(actor) = self.reqset_actor(target) else {
+            return;
+        };
+        if actor == ZONE_PLAYER_ACTOR {
+            return;
+        }
+        if let Some(scheduler) = scene.scheduler.get() {
+            let state = scheduler.lock().unwrap().context(actor);
+            state.lock().unwrap().movement.position = Some(position);
+        }
+    }
+
     /// The scene actor's current work position, seeded at attach time.
     pub(super) fn actor_work_position(&self) -> Option<EventPosition> {
         self.actor_state.lock().unwrap().movement.position

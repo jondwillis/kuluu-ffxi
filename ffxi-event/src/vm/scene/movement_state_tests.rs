@@ -1,5 +1,5 @@
 use super::*;
-use crate::vm::{OP_END, OP_YIELD_FOREVER};
+use crate::vm::{OP_END, OP_SET_ACTOR_POS, OP_YIELD_FOREVER};
 
 const ACTOR: u32 = 0x0100_0001;
 const OTHER: u32 = ACTOR + 1;
@@ -644,4 +644,27 @@ fn npc_walk_without_a_start_position_or_speed_falls_through_unprojected() {
     assert_ne!(vm.step(), StepResult::Waiting, "no speed: the poll passes");
     assert!(transforms(&vm.take_cues()).is_empty());
     assert_eq!(vm.actor_work_position().unwrap().x, 0);
+}
+
+#[test]
+fn npc_walk_starts_from_a_named_actor_placement() {
+    let mut data = vec![OP_SET_ACTOR_POS];
+    data.extend_from_slice(&ACTOR.to_le_bytes());
+    data.extend_from_slice(&[4, 0x80, 2, 0x80, 2, 0x80, 2, 0x80]);
+    data.extend(npc_walk(OP_MOVE, 1, OP_END));
+    let mut refs = WALK_REFS.to_vec();
+    refs.push(5000);
+    let mut vm = controller_at(
+        block(ACTOR, data, vec![0], refs),
+        vec![],
+        &[(ACTOR, -40000)],
+    );
+    assert_eq!(vm.step(), StepResult::Waiting);
+    vm.take_cues();
+    vm.tick(0.1);
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(
+        transforms(&vm.take_cues()),
+        [(ActorLookup(ACTOR), 6000, 3000)]
+    );
 }
