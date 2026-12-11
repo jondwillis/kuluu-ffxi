@@ -1620,6 +1620,13 @@ pub fn parse_action_tree_reporting(
                             })
                             .map(|st| (s.name, st.raw_type, st.stage_words)),
                     );
+                    // Stage 0x73 resolves its routine name nearest-first through the directory
+                    // path the scheduler was read from, so an entity's own tree must hold every
+                    // scheduler with that path, not only the flat by-name list.
+                    assets.routine_tree.push(
+                        ancestry.iter().map(|a| a.name).collect(),
+                        s.clone(),
+                    );
                     schedulers.push(s);
                 }
             }
@@ -8040,6 +8047,42 @@ mod tests {
             .read()
             .filter(|ev| ev.stage.stage.kind == StageKind::Particle)
             .count() as u32;
+    }
+
+    // A zone DAT parsed for a 0x039 effect keeps each scheduler under the directory path it was
+    // read from, so a stage 0x73 in `up10` finds `lop1` in its enclosing directory
+    // (docs/outer-rakaznar-d1kl-paired-survey-84df-w6.json members.d1s0_activation).
+    #[test]
+    fn parsed_action_tree_resolves_routines_by_authored_directory() {
+        let body = vec![0u8; ffxi_dat::scheduler::SCHEDULER_HEADER_LEN];
+        let node = |name: &[u8; 4], kind: ChunkKind, children| ffxi_dat::chunk::ChunkNode {
+            chunk: ffxi_dat::chunk::Chunk {
+                name: *name,
+                kind: kind as u8,
+                data: &body,
+                offset: 0,
+                packed_header: 0,
+            },
+            children,
+        };
+        let sched = |name: &[u8; 4]| node(name, ChunkKind::Scheduler, Vec::new());
+        let root = node(
+            b"d1s0",
+            ChunkKind::Rmp,
+            vec![
+                sched(b"lop1"),
+                node(b"gen1", ChunkKind::Rmp, vec![sched(b"up10")]),
+                node(b"gen2", ChunkKind::Rmp, vec![sched(b"up20")]),
+            ],
+        );
+        let (flat, assets, _cameras) = parse_action_tree(&root);
+        assert_eq!(flat.len(), 3);
+        let tree = &assets.routine_tree;
+        let from = tree.dir_of(b"up10", *b"gen1").expect("up10 directory");
+        assert_eq!(from, [*b"d1s0", *b"gen1"]);
+        assert!(tree.resolve(from, b"lop1").is_some(), "enclosing lop1");
+        assert!(tree.resolve(from, b"up20").is_some(), "sibling subtree");
+        assert!(tree.active(from, b"lop1").is_some());
     }
 
     // Stage 0x73 starts the routine it names as a looping entry that restarts at its end
