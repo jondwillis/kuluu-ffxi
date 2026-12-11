@@ -49,6 +49,8 @@ mod friend_list_menu;
 mod search_menu;
 pub use search_menu::SearchMenuPlugin;
 mod player_search;
+mod link_menu_session;
+pub use link_menu_session::LinkMenuSessionPlugin;
 pub use player_search::{
     PlayerSearchSubmit, PlayerSearchUiPlugin, SearchFilter, SearchOrigin,
 };
@@ -2707,7 +2709,8 @@ fn handle_passive_cursor_key(
 /// Keys of the Link character menu opened on a full-log line. Up and Down
 /// move the row cursor, Escape returns to the log with its line cursor kept,
 /// and confirm acts on the row. Tell leaves the menu for a `/tell` draft and
-/// Target is carried out by the menu owner; the other rows have no effect yet.
+/// Request, Cancel Request, Search and Target are carried out by the menu
+/// owner. Copy and the dimmed rows stay inert.
 fn handle_link_menu_key(
     key: &Key,
     bindings: &Bindings,
@@ -2721,7 +2724,9 @@ fn handle_link_menu_key(
     chat_log: &kuluu_render::hud::chat_log_settings::ChatLogSettings,
     scene_state: &SceneState,
 ) -> Option<InputMode> {
-    use kuluu_render::hud::link_menu::{LINK_ROWS, ROW_TARGET, ROW_TELL};
+    use kuluu_render::hud::link_menu::{
+        LINK_ROWS, ROW_CANCEL_REQUEST, ROW_REQUEST, ROW_SEARCH, ROW_TARGET, ROW_TELL,
+    };
     use kuluu_render::input_mode::LinkAction;
 
     if bindings.matches_logical(Action::NavUp, key) {
@@ -2750,6 +2755,9 @@ fn handle_link_menu_key(
                     )),
                 ));
             }
+            ROW_REQUEST => state.link_action = Some(LinkAction::Request),
+            ROW_CANCEL_REQUEST => state.link_action = Some(LinkAction::CancelRequest),
+            ROW_SEARCH => state.link_action = Some(LinkAction::Search),
             ROW_TARGET => state.link_action = Some(LinkAction::Target),
             _ => {}
         }
@@ -3015,6 +3023,50 @@ mod chat_window_tests {
         match send(&mut state, Key::Enter) {
             Some(InputMode::Chat(buffer)) => assert_eq!(buffer.text, "/tell Surveynat "),
             other => panic!("expected a tell draft, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn link_rows_choose_their_actions_and_inert_rows_choose_none() {
+        use kuluu_render::input_mode::LinkAction;
+        let bindings = kuluu_render::keybinds::presets::compact1();
+        let mut scene = SceneState::default();
+        scene.snapshot.chat = vec![kuluu_snapshot::ChatLine {
+            channel: kuluu_snapshot::ChatChannel::Say,
+            sender: "Surveynat".into(),
+            text: "hello".into(),
+            ..Default::default()
+        }];
+        let chat_log = Default::default();
+        let cases = [
+            (1, Some(LinkAction::Request)),
+            (2, Some(LinkAction::CancelRequest)),
+            (3, None),
+            (4, Some(LinkAction::Search)),
+            (5, Some(LinkAction::Target)),
+            (6, None),
+            (7, None),
+            (8, None),
+        ];
+        for (row, want) in cases {
+            let mut state = PassiveCursorState {
+                chat_expanded: true,
+                link_menu: Some(row),
+                link_row: row,
+                ..PassiveCursorState::fresh_chat()
+            };
+            let out = handle_link_menu_key(
+                &Key::Enter,
+                &bindings,
+                &mut state,
+                row,
+                (ChatKind::Social, ChatLayout::Unified, false),
+                &chat_log,
+                &scene,
+            );
+            assert!(out.is_none(), "row {row}");
+            assert_eq!(state.link_action, want, "row {row}");
+            assert_eq!(state.link_menu, Some(row), "the menu stays on row {row}");
         }
     }
 
