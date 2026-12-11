@@ -198,6 +198,9 @@ pub struct DialogSession {
     cancel_policy_update: Option<bool>,
     dat_root: Option<Arc<DatRoot>>,
     item_wording: ItemWording,
+    /// The first parameter of the latest basic message (0x029), or 0 before
+    /// one arrives. A zone message's gil code prints it, not its own parameter.
+    last_basic_param: i32,
     /// The logged-in character the `{PlayerName}` and `{PlayerGender}` markers name.
     player: DialogPlayer,
     /// The player's server id: the wire id a LocalPlayer emote cue resolves to.
@@ -296,6 +299,7 @@ impl DialogSession {
             published_dialogs: Vec::new(),
             cancel_policy_update: None,
             item_wording: ItemWording::new(dat_root.clone()),
+            last_basic_param: 0,
             dat_root,
             player: DialogPlayer {
                 name: player_name,
@@ -1378,6 +1382,21 @@ impl DialogSession {
     }
 
     /// The install's item and area wording, shared with the zone message log lines.
+    /// Record the first parameter of a basic message for later gil codes.
+    pub fn note_basic_message_param(&mut self, param: i32) {
+        self.last_basic_param = param;
+    }
+
+    /// Resolve the `{Gil:N}` markers of a zone message to the latest basic
+    /// message parameter. The reference prints `GIL:0 gil` before any basic
+    /// message and ignores the zone message's own parameters.
+    pub fn apply_basic_message_gil(&self, text: String) -> String {
+        let amount = self.last_basic_param;
+        substitute_param_marker(text, ffxi_dat::dmsg::MARKER_GIL, &|_| {
+            Some(ffxi_dat::sysmes::format_gil(i64::from(amount)))
+        })
+    }
+
     pub fn item_wording(&self) -> &ItemWording {
         &self.item_wording
     }
@@ -3955,6 +3974,20 @@ pub(crate) mod tests {
         );
         assert_eq!(super::substitute_nums("{Gil:0}".into(), &[1]), "1 gil");
         assert_eq!(super::substitute_nums("{Gil:0}".into(), &[-42]), "-42 gil");
+    }
+
+    #[test]
+    fn zone_gil_code_prints_the_latest_basic_message_parameter() {
+        let mut session = super::DialogSession::new(None, "Tester".into());
+        let zone_line = |session: &super::DialogSession| {
+            super::substitute_nums(session.apply_basic_message_gil("GIL:{Gil:0}".into()), &[1500])
+        };
+        // Before any basic message the reference prints 0, not the zone parameter.
+        assert_eq!(zone_line(&session), "GIL:0 gil");
+        session.note_basic_message_param(77);
+        assert_eq!(zone_line(&session), "GIL:77 gil");
+        session.note_basic_message_param(1_234_567);
+        assert_eq!(zone_line(&session), "GIL:1,234,567 gil");
     }
 
     #[test]

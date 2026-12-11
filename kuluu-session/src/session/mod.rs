@@ -7048,6 +7048,11 @@ async fn keepalive_loop(
 
                             if sub.opcode == ffxi_proto::map::s2c::BATTLE_MESSAGE {
                                 release_refused_cast(self_char_id, sub.data, &mut cast_in_flight);
+                                if let Some(bytes) = sub.data.get(8..12) {
+                                    dialog_session.note_basic_message_param(i32::from_le_bytes(
+                                        bytes.try_into().unwrap(),
+                                    ));
+                                }
                             }
 
                             if sub.opcode == ffxi_proto::map::s2c::BATTLE2 {
@@ -7469,6 +7474,7 @@ fn emit_zone_message_chat(
             if let Some(size) = size {
                 let _ = event_tx.send(AgentEvent::FishHookedSize { size });
             }
+            let zone_text = zone_text.map(|text| dialog_session.apply_basic_message_gil(text));
             let _ = event_tx.send(AgentEvent::ChatLine {
                 line: zone_message_chat_line(
                     &msg,
