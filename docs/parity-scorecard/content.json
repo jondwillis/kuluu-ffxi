@@ -3222,12 +3222,11 @@
   {
    "family": "content",
    "scenario": "A.M.A.N. Trove Venus: Ka-thwack name in ready and use lines (synthetic provider)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.1",
-   "evidence": "docs/trove-venus-recovery-survey-84df-w1.json, members.ka_thwack; docs/trove-venus-mimic-survey-84df-w16.json, member_ka_thwack",
+   "evidence": "docs/trove-venus-recovery-survey-84df-w1.json, members.ka_thwack; docs/trove-venus-mimic-survey-84df-w16.json, member_ka_thwack; docs/mobskill-name-live-check-w7r7-1-implement-cc-w4.json",
    "identity": "november",
-   "reason": "The reference names Ka-thwack. Kuluu publishes the fallback skill #4167 in ready and use lines.",
-   "reason_class": "needs-fix"
+   "reason": "Re-trial 2026-12-11 (Kuluu live, reference result recorded): Kuluu prints 'readies Ka-thwack.' and 'uses Ka-thwack, but misses ...' for skill 4167, as the reference names it."
   },
   {
    "family": "content",
