@@ -316,6 +316,40 @@ impl SkillNameDat {
     }
 }
 
+/// The monster TP move name table, `ROM/27/80.DAT` on game 30261102_0.
+/// Entry `n` names action id `n + MOB_SKILL_FIRST_ID`: ids 275 and 4167 read
+/// "Sandblast" and "Ka-thwack", as the reference prints them.
+pub const MOB_SKILL_NAME_FILE_ID: u32 = 7035;
+/// The first action id the table names; lower ids are weapon skills.
+pub const MOB_SKILL_FIRST_ID: u32 = 256;
+const MOB_SKILL_PROBE_INDEX: usize = 1;
+const MOB_SKILL_PROBE_TEXT: &str = "Foot Kick";
+
+pub struct MobSkillNameDat {
+    dat: StringDat,
+}
+
+impl MobSkillNameDat {
+    pub fn open(root: &crate::DatRoot) -> Option<Self> {
+        let path = root.resolve(MOB_SKILL_NAME_FILE_ID).ok()?.path_under(root);
+        Self::parse(&std::fs::read(path).ok()?)
+    }
+
+    pub fn parse(bytes: &[u8]) -> Option<Self> {
+        let dat = StringDat::parse(bytes).ok()?;
+        (dat.text(MOB_SKILL_PROBE_INDEX)? == MOB_SKILL_PROBE_TEXT).then_some(Self { dat })
+    }
+
+    /// The name of mob action `id`. `None` below [`MOB_SKILL_FIRST_ID`], for an
+    /// absent entry, or for a `#N` placeholder entry.
+    pub fn name(&self, id: u32) -> Option<String> {
+        let index = id.checked_sub(MOB_SKILL_FIRST_ID)? as usize;
+        self.dat
+            .text(index)
+            .filter(|t| !t.is_empty() && !t.starts_with('#'))
+    }
+}
+
 /// One resource name a basic-message entry needs: the id sits in message
 /// parameter `slot`, and its name belongs in [`SysMesParams::names`] at the
 /// same index.
@@ -1012,6 +1046,20 @@ pub fn format_gil(amount: i64) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn mob_skill_names_read_the_install_table() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let names = super::MobSkillNameDat::open(&root).expect("ROM/27/80 mob skill table");
+        assert_eq!(names.name(275).as_deref(), Some("Sandblast"));
+        assert_eq!(names.name(4167).as_deref(), Some("Ka-thwack"));
+        assert_eq!(names.name(257).as_deref(), Some("Foot Kick"));
+        // Weapon-skill ids and placeholder entries stay unnamed here.
+        assert_eq!(names.name(1), None);
+        assert_eq!(names.name(256), None);
+    }
+
     use super::*;
 
     fn spans(text: &str) -> Vec<Span> {
