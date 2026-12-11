@@ -10572,7 +10572,7 @@ fn learned_height(table: &[HeightPin], kind: MenuKind, rows: usize) -> Option<f3
         .map(|held| held.px)
 }
 
-/// ur/144 test switch (Shane). Verdict in: the hidden child flashed exactly like the drawn one,
+/// ur/144 test switch (Cowman). Verdict in: the hidden child flashed exactly like the drawn one,
 /// so drawing is NOT the culprit - OFF by default now, windows draw normally. Re-arm the test
 /// with `KULUU_HIDE_NEW_LEFT_WINDOW=1/on`. Inert under `cargo test`.
 fn hide_new_left_window_test() -> bool {
@@ -10730,7 +10730,7 @@ pub(crate) fn update_menu_stack_windows(
             });
             let mut ordered: Vec<Shown> = Vec::new();
             for &(stack_index, frame) in &records {
-                // ur/144 TEST EVENT (Shane's isolation experiment): the open runs fully - the
+                // ur/144 TEST EVENT (Cowman's isolation experiment): the open runs fully - the
                 // level pushes, rows build, help text updates, the selector drops its mark by
                 // law - but the NEW framed child is never drawn. If the right side still
                 // disturbs with the window invisible, the fault is in the state change, not

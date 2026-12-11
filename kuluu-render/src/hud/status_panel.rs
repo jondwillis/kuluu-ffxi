@@ -153,7 +153,7 @@ pub const ALTER_EGO_POINTS_KEY_ITEM: u16 = 3361;
 /// (`FFXiMain.dll retail-2026-09 `.text 0x148B50`, five `call 0x118B60(win,id,5)`
 /// disables) and re-enables them only when their content exists: each skill family
 /// needs a visible word in s2c 0x062 (which is also why those three stay grey before
-/// the packet — Shane's A1/A2 reading, corroborated by this cycle's re-read of the
+/// the packet — Cowman's A1/A2 reading, corroborated by this cycle's re-read of the
 /// disable/enable sites), and Master Levels needs the mastery flag plus a level-99
 /// main job. A gated row draws grey, its select plays the error blip, and the detail
 /// handler is never called.
