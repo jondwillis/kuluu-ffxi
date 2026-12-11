@@ -22,8 +22,8 @@
  "totals": {
   "candidates": 1836,
   "by_disposition": {
-   "alias": 334,
-   "excluded": 314,
+   "alias": 302,
+   "excluded": 346,
    "gap": 5,
    "observed": 928,
    "shared-mechanism": 255
@@ -11327,7 +11327,7 @@
     {
      "id": "layout.keyselec",
      "label": "keyselec",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -11335,20 +11335,21 @@
        "status": "different"
       }
      ],
-     "evidence": "Keyboard layout and key assignment windows (k1assign/k2assign witnessed in docs/key-assignment-observations-20261124.json). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Compact software keyboard only. 10191f50 opens keyselec with keypad2 or keypad3; the text editor reaches it from 101b29c0 or 101b70e0 only when editor +0xf0f4 == 1. The option observer 101b6650 sets +0xf0f4 = 1 only for option 0xc9 (Software Keyboard) value 2 (Compact); its option-5 case is never registered by 101aa330. The Misc. config handler 1019d2b0 disables row 3 (Compact) when the client language [[0x10457bd8]+8] is not Japanese, and the English client shows Compact greyed (docs/virtual-gamepad-software-keyboard-vibration-observations-20261202.json). The English client opens keypadus (Full) instead. The layout records exist in ROM/119/51.DAT but no English path opens them. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "config-text-and-input",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "keys",
-     "caller": "opened by 10191f50, 10192240, 10193690; entry: keypad2 window handler (vtable 0x10338b30 slot 1, 10193990); same call or class graph as witnessed k1assign via 101940b0 class@10338b30:101171b0 class@10337bc8:10198410",
+     "caller": "10191f50 via 101b29c0/101b70e0, gated by option 0xc9 == 2 (Compact), disabled on non-Japanese clients by 1019d2b0",
      "reaudit": {
       "worker": "survey-8d0c-w64",
       "date": "2026-12-08",
       "result": "pass",
       "note": "Config > Misc. 2 > Key Assignment > Movement opens the Keyboard assign list (Move Up .. Zoom Out, key letters in brackets) in both; Misc.2 field rows same Doc docs/static-alias-reaudit-b2-survey-8d0c-w64-20261208.json."
-     }
+     },
+     "reason": "other-locale"
     },
     {
      "id": "layout.fulllog",
@@ -13369,7 +13370,7 @@
     {
      "id": "layout.keypad2",
      "label": "keypad2",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -13377,25 +13378,26 @@
        "status": "missing"
       }
      ],
-     "evidence": "Chat input, software keypad and auto-translate phrase picker (inline/fep witnessed in docs/feature-census-october-phrase-picker.json). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Compact software keyboard only. 10191f50 opens keyselec with keypad2 or keypad3; the text editor reaches it from 101b29c0 or 101b70e0 only when editor +0xf0f4 == 1. The option observer 101b6650 sets +0xf0f4 = 1 only for option 0xc9 (Software Keyboard) value 2 (Compact); its option-5 case is never registered by 101aa330. The Misc. config handler 1019d2b0 disables row 3 (Compact) when the client language [[0x10457bd8]+8] is not Japanese, and the English client shows Compact greyed (docs/virtual-gamepad-software-keyboard-vibration-observations-20261202.json). The English client opens keypadus (Full) instead. The layout records exist in ROM/119/51.DAT but no English path opens them. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "config-text-and-input",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "keypad",
-     "caller": "opened by 10191f50, 101927c0, 10193690; same call or class graph as witnessed inline via 10192120",
+     "caller": "10191f50 via 101b29c0/101b70e0, gated by option 0xc9 == 2 (Compact), disabled on non-Japanese clients by 1019d2b0",
      "reaudit": {
       "worker": "survey-8d0c-w64",
       "date": "2026-12-08",
       "result": "repro",
       "note": "Tab in the chat line: reference opens the auto-translate phrase picker (fep: [Greetings], [Questions], [Answers], [Check], [Tactics], [Controller], [Keyboard] ... 44 groups) above the chat line; Kuluu Tab does nothing (chat line stays '/s ') Row/Bead: chat: Auto-translate: Tab in the chat line opens the phrase picker (missing). Doc docs/static-alias-reaudit-b2-survey-8d0c-w64-20261208.json."
-     }
+     },
+     "reason": "other-locale"
     },
     {
      "id": "layout.keypad3",
      "label": "keypad3",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -13403,20 +13405,21 @@
        "status": "missing"
       }
      ],
-     "evidence": "Chat input, software keypad and auto-translate phrase picker (inline/fep witnessed in docs/feature-census-october-phrase-picker.json). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Compact software keyboard only. 10191f50 opens keyselec with keypad2 or keypad3; the text editor reaches it from 101b29c0 or 101b70e0 only when editor +0xf0f4 == 1. The option observer 101b6650 sets +0xf0f4 = 1 only for option 0xc9 (Software Keyboard) value 2 (Compact); its option-5 case is never registered by 101aa330. The Misc. config handler 1019d2b0 disables row 3 (Compact) when the client language [[0x10457bd8]+8] is not Japanese, and the English client shows Compact greyed (docs/virtual-gamepad-software-keyboard-vibration-observations-20261202.json). The English client opens keypadus (Full) instead. The layout records exist in ROM/119/51.DAT but no English path opens them. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "config-text-and-input",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "keypad",
-     "caller": "opened by 10191f50, 10192240, 10193690; entry: keypad2 window handler (vtable 0x10338b30 slot 16, 101940b0); same call or class graph as witnessed inline via 10192120",
+     "caller": "10191f50 via 101b29c0/101b70e0, gated by option 0xc9 == 2 (Compact), disabled on non-Japanese clients by 1019d2b0",
      "reaudit": {
       "worker": "survey-8d0c-w64",
       "date": "2026-12-08",
       "result": "repro",
       "note": "Tab in the chat line: reference opens the auto-translate phrase picker (fep: [Greetings], [Questions], [Answers], [Check], [Tactics], [Controller], [Keyboard] ... 44 groups) above the chat line; Kuluu Tab does nothing (chat line stays '/s ') Row/Bead: chat: Auto-translate: Tab in the chat line opens the phrase picker (missing). Doc docs/static-alias-reaudit-b2-survey-8d0c-w64-20261208.json."
-     }
+     },
+     "reason": "other-locale"
     },
     {
      "id": "layout.scindex",
@@ -14274,7 +14277,7 @@
     {
      "id": "layout.item8inf",
      "label": "item8inf",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -14287,25 +14290,26 @@
        "status": "matched"
       }
      ],
-     "evidence": "Item detail card variants (one layout per text-line count). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. 1013d580 clamps the item description line count to 3..12, takes the table base from vtable slot 18 (1013bec0 returns 0x10370aa8, 'iteminfo'), adds (lines-3)*0x20 and calls 1011bd80 at 1013d5bb, which swaps the frame of the open iteminfo window. No code passes this name to the menu-manager open 1015f920; live 12-line item checks keep the window name iteminfo. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 5 by 1013bec0 (vtable 0x10334f20 slot 18)",
+     "caller": "1013d580 -> 1011bd80 frame swap on iteminfo",
      "reaudit": {
       "worker": "survey-8d0c-w66",
       "date": "2026-12-08",
       "result": "pass",
       "note": "paired Menu > Items card after !additem; Adamas (8 lines): rows, order and placement match. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.item7inf",
      "label": "item7inf",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -14318,25 +14322,26 @@
        "status": "matched"
       }
      ],
-     "evidence": "Item detail card variants (one layout per text-line count). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. 1013d580 clamps the item description line count to 3..12, takes the table base from vtable slot 18 (1013bec0 returns 0x10370aa8, 'iteminfo'), adds (lines-3)*0x20 and calls 1011bd80 at 1013d5bb, which swaps the frame of the open iteminfo window. No code passes this name to the menu-manager open 1015f920; live 12-line item checks keep the window name iteminfo. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 4 by 1013bec0 (vtable 0x10334f20 slot 18)",
+     "caller": "1013d580 -> 1011bd80 frame swap on iteminfo",
      "reaudit": {
       "worker": "survey-8d0c-w66",
       "date": "2026-12-08",
       "result": "pass",
       "note": "paired Menu > Items card after !additem; Carnwenhan 75 (7 lines): rows and order match, card placement within tolerance. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.item6inf",
      "label": "item6inf",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -14349,25 +14354,26 @@
        "status": "matched"
       }
      ],
-     "evidence": "Item detail card variants (one layout per text-line count). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. 1013d580 clamps the item description line count to 3..12, takes the table base from vtable slot 18 (1013bec0 returns 0x10370aa8, 'iteminfo'), adds (lines-3)*0x20 and calls 1011bd80 at 1013d5bb, which swaps the frame of the open iteminfo window. No code passes this name to the menu-manager open 1015f920; live 12-line item checks keep the window name iteminfo. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 3 by 1013bec0 (vtable 0x10334f20 slot 18)",
+     "caller": "1013d580 -> 1011bd80 frame swap on iteminfo",
      "reaudit": {
       "worker": "survey-8d0c-w66",
       "date": "2026-12-08",
       "result": "pass",
       "note": "paired Menu > Items card after !additem; Morrigan's coronal (6 lines after the name, no item level): rows, order, wrap and placement match. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.item5inf",
      "label": "item5inf",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -14380,19 +14386,20 @@
        "status": "matched"
       }
      ],
-     "evidence": "Item detail card variants (one layout per text-line count). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. 1013d580 clamps the item description line count to 3..12, takes the table base from vtable slot 18 (1013bec0 returns 0x10370aa8, 'iteminfo'), adds (lines-3)*0x20 and calls 1011bd80 at 1013d5bb, which swaps the frame of the open iteminfo window. No code passes this name to the menu-manager open 1015f920; live 12-line item checks keep the window name iteminfo. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 2 by 1013bec0 (vtable 0x10334f20 slot 18)"
+     "caller": "1013d580 -> 1011bd80 frame swap on iteminfo",
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.item4inf",
      "label": "item4inf",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -14405,20 +14412,21 @@
        "status": "matched"
       }
      ],
-     "evidence": "Item detail card variants (one layout per text-line count). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. 1013d580 clamps the item description line count to 3..12, takes the table base from vtable slot 18 (1013bec0 returns 0x10370aa8, 'iteminfo'), adds (lines-3)*0x20 and calls 1011bd80 at 1013d5bb, which swaps the frame of the open iteminfo window. No code passes this name to the menu-manager open 1015f920; live 12-line item checks keep the window name iteminfo. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 1 by 1013bec0 (vtable 0x10334f20 slot 18)",
+     "caller": "1013d580 -> 1011bd80 frame swap on iteminfo",
      "reaudit": {
       "worker": "survey-8d0c-w62",
       "date": "2026-12-08",
       "result": "pass",
       "note": "4-line card (Hume M boots) paired: matches."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.abiselec",
@@ -15031,7 +15039,7 @@
     {
      "id": "layout.statcom",
      "label": "statcom",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -15044,20 +15052,21 @@
        "status": "matched"
       }
      ],
-     "evidence": "Status list and sidebar (statcom2 witnessed September; level witnessed in currency-status verification). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "No code opens it. The literal 'menu    statcom ' (0x1037410c) occurs only inside its own menu-registry entry (handler global 0x10579598, class vtable 0x10335a28). Code touches that global only to construct the handler (10147740) and destroy it (10148100); no instruction or data pointer passes the name to the menu-manager open 1015f920, and ROM/119/51.DAT names it only in its own record header. The Status menu opens statcom2. Revisit if a capture shows statcom. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "status-jobs-and-progression",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "status",
-     "caller": "registry handler 0x10579598 class vtables 0x10335a28 / 0x10335a70; referenced by 10148100",
+     "caller": "registry entry only; handler built by 10147740, freed by 10148100; no opener",
      "reaudit": {
       "worker": "survey-8d0c-w64",
       "date": "2026-12-08",
       "result": "pass",
       "note": "Status root list: 12 rows, same order, Master Levels dim, Trust Ascension last, sidebar block same lines in both; help bar differs in text only Doc docs/static-alias-reaudit-b2-survey-8d0c-w64-20261208.json."
-     }
+     },
+     "reason": "unreachable (no opener)"
     },
     {
      "id": "layout.profile",
@@ -15792,7 +15801,7 @@
     {
      "id": "layout.actionm7",
      "label": "actionm7",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -15805,25 +15814,26 @@
        "status": "matched"
       }
      ],
-     "evidence": "Target action menu and its Magic/Ability selectors (playermo witnessed Sept/Oct). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. The playermo command-menu handler 1012c8b0 (vtable 0x10334418 slot 10) counts its rows, then passes 'menu    actionmN' (table 0x10370430, stride 0x20, N = row count) to 1011bd80, which swaps the frame of the open playermo window's type-0 primitives. A second table at 0x103710e0 (actionm1..8) is used the same way for mp_pmode by 10142430. No code passes these names to the menu-manager open 1015f920; live walks keep the window name playermo (self-target Commands, 7 rows, uses the actionm7 frame). (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "combat-and-actions",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 6 by 1012c8b0 (vtable 0x10334418 slot 10)",
+     "caller": "1012c8b0 -> 1011bd80 frame swap on playermo; 10142430 on mp_pmode",
      "reaudit": {
       "worker": "survey-8d0c-w63",
       "date": "2026-12-08",
       "result": "pass",
       "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.actionm8",
      "label": "actionm8",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -15836,25 +15846,26 @@
        "status": "matched"
       }
      ],
-     "evidence": "Target action menu and its Magic/Ability selectors (playermo witnessed Sept/Oct). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. The playermo command-menu handler 1012c8b0 (vtable 0x10334418 slot 10) counts its rows, then passes 'menu    actionmN' (table 0x10370430, stride 0x20, N = row count) to 1011bd80, which swaps the frame of the open playermo window's type-0 primitives. A second table at 0x103710e0 (actionm1..8) is used the same way for mp_pmode by 10142430. No code passes these names to the menu-manager open 1015f920; live walks keep the window name playermo (self-target Commands, 7 rows, uses the actionm7 frame). (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "combat-and-actions",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 7 by 1012c8b0 (vtable 0x10334418 slot 10)",
+     "caller": "1012c8b0 -> 1011bd80 frame swap on playermo; 10142430 on mp_pmode",
      "reaudit": {
       "worker": "survey-8d0c-w63",
       "date": "2026-12-08",
       "result": "pass",
       "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.actionm6",
      "label": "actionm6",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -15867,25 +15878,26 @@
        "status": "matched"
       }
      ],
-     "evidence": "Target action menu and its Magic/Ability selectors (playermo witnessed Sept/Oct). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. The playermo command-menu handler 1012c8b0 (vtable 0x10334418 slot 10) counts its rows, then passes 'menu    actionmN' (table 0x10370430, stride 0x20, N = row count) to 1011bd80, which swaps the frame of the open playermo window's type-0 primitives. A second table at 0x103710e0 (actionm1..8) is used the same way for mp_pmode by 10142430. No code passes these names to the menu-manager open 1015f920; live walks keep the window name playermo (self-target Commands, 7 rows, uses the actionm7 frame). (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "combat-and-actions",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 5 by 1012c8b0 (vtable 0x10334418 slot 10)",
+     "caller": "1012c8b0 -> 1011bd80 frame swap on playermo; 10142430 on mp_pmode",
      "reaudit": {
       "worker": "survey-8d0c-w63",
       "date": "2026-12-08",
       "result": "pass",
       "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.actionm5",
      "label": "actionm5",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -15898,25 +15910,26 @@
        "status": "matched"
       }
      ],
-     "evidence": "Target action menu and its Magic/Ability selectors (playermo witnessed Sept/Oct). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. The playermo command-menu handler 1012c8b0 (vtable 0x10334418 slot 10) counts its rows, then passes 'menu    actionmN' (table 0x10370430, stride 0x20, N = row count) to 1011bd80, which swaps the frame of the open playermo window's type-0 primitives. A second table at 0x103710e0 (actionm1..8) is used the same way for mp_pmode by 10142430. No code passes these names to the menu-manager open 1015f920; live walks keep the window name playermo (self-target Commands, 7 rows, uses the actionm7 frame). (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "combat-and-actions",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 4 by 1012c8b0 (vtable 0x10334418 slot 10)",
+     "caller": "1012c8b0 -> 1011bd80 frame swap on playermo; 10142430 on mp_pmode",
      "reaudit": {
       "worker": "survey-8d0c-w63",
       "date": "2026-12-08",
       "result": "pass",
       "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.actionm4",
      "label": "actionm4",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -15929,20 +15942,21 @@
        "status": "matched"
       }
      ],
-     "evidence": "Target action menu and its Magic/Ability selectors (playermo witnessed Sept/Oct). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. The playermo command-menu handler 1012c8b0 (vtable 0x10334418 slot 10) counts its rows, then passes 'menu    actionmN' (table 0x10370430, stride 0x20, N = row count) to 1011bd80, which swaps the frame of the open playermo window's type-0 primitives. A second table at 0x103710e0 (actionm1..8) is used the same way for mp_pmode by 10142430. No code passes these names to the menu-manager open 1015f920; live walks keep the window name playermo (self-target Commands, 7 rows, uses the actionm7 frame). (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "combat-and-actions",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 3 by 1012c8b0 (vtable 0x10334418 slot 10)",
+     "caller": "1012c8b0 -> 1011bd80 frame swap on playermo; 10142430 on mp_pmode",
      "reaudit": {
       "worker": "survey-8d0c-w63",
       "date": "2026-12-08",
       "result": "pass",
       "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.plnt1",
@@ -16619,7 +16633,7 @@
     {
      "id": "layout.actionm3",
      "label": "actionm3",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -16632,20 +16646,21 @@
        "status": "matched"
       }
      ],
-     "evidence": "Target action menu and its Magic/Ability selectors (playermo witnessed Sept/Oct). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. The playermo command-menu handler 1012c8b0 (vtable 0x10334418 slot 10) counts its rows, then passes 'menu    actionmN' (table 0x10370430, stride 0x20, N = row count) to 1011bd80, which swaps the frame of the open playermo window's type-0 primitives. A second table at 0x103710e0 (actionm1..8) is used the same way for mp_pmode by 10142430. No code passes these names to the menu-manager open 1015f920; live walks keep the window name playermo (self-target Commands, 7 rows, uses the actionm7 frame). (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "combat-and-actions",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 2 by 1012c8b0 (vtable 0x10334418 slot 10)",
+     "caller": "1012c8b0 -> 1011bd80 frame swap on playermo; 10142430 on mp_pmode",
      "reaudit": {
       "worker": "survey-8d0c-w63",
       "date": "2026-12-08",
       "result": "pass",
       "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.gmtell",
@@ -16822,7 +16837,7 @@
     {
      "id": "layout.actionm2",
      "label": "actionm2",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -16835,20 +16850,21 @@
        "status": "matched"
       }
      ],
-     "evidence": "Target action menu and its Magic/Ability selectors (playermo witnessed Sept/Oct). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. The playermo command-menu handler 1012c8b0 (vtable 0x10334418 slot 10) counts its rows, then passes 'menu    actionmN' (table 0x10370430, stride 0x20, N = row count) to 1011bd80, which swaps the frame of the open playermo window's type-0 primitives. A second table at 0x103710e0 (actionm1..8) is used the same way for mp_pmode by 10142430. No code passes these names to the menu-manager open 1015f920; live walks keep the window name playermo (self-target Commands, 7 rows, uses the actionm7 frame). (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "combat-and-actions",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 1 by 1012c8b0 (vtable 0x10334418 slot 10)",
+     "caller": "1012c8b0 -> 1011bd80 frame swap on playermo; 10142430 on mp_pmode",
      "reaudit": {
       "worker": "survey-8d0c-w63",
       "date": "2026-12-08",
       "result": "pass",
       "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.aucmater",
@@ -17230,7 +17246,7 @@
     {
      "id": "layout.item9inf",
      "label": "item9inf",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -17243,20 +17259,21 @@
        "status": "matched"
       }
      ],
-     "evidence": "Item detail card variants (one layout per text-line count). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. 1013d580 clamps the item description line count to 3..12, takes the table base from vtable slot 18 (1013bec0 returns 0x10370aa8, 'iteminfo'), adds (lines-3)*0x20 and calls 1011bd80 at 1013d5bb, which swaps the frame of the open iteminfo window. No code passes this name to the menu-manager open 1015f920; live 12-line item checks keep the window name iteminfo. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 6 by 1013bec0 (vtable 0x10334f20 slot 18)",
+     "caller": "1013d580 -> 1011bd80 frame swap on iteminfo",
      "reaudit": {
       "worker": "survey-8d0c-w66",
       "date": "2026-12-08",
       "result": "repro",
       "note": "No 9-line card without an item-level row was found among 30 items. Inyanga dastanas (9 lines plus <Item Level:119>) lacks the item-level row in Kuluu. Reproduces menus-level-2: Items: armor card with a long description (kuluu-next-ucg3.17). Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.prty5us",
@@ -17861,7 +17878,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "items: Contest fish item description shows size and weight '<80[Im]/60[Pz]>' and the '(Ranking:×)' mark",
+       "ref": "items: Contest fish item description shows size and weight '<80[Im]/60[Pz]>' and the '(Ranking:\u00d7)' mark",
        "status": "missing"
       },
       {
@@ -18754,7 +18771,7 @@
     {
      "id": "layout.actionm1",
      "label": "actionm1",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -18767,20 +18784,21 @@
        "status": "matched"
       }
      ],
-     "evidence": "Target action menu and its Magic/Ability selectors (playermo witnessed Sept/Oct). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. The playermo command-menu handler 1012c8b0 (vtable 0x10334418 slot 10) counts its rows, then passes 'menu    actionmN' (table 0x10370430, stride 0x20, N = row count) to 1011bd80, which swaps the frame of the open playermo window's type-0 primitives. A second table at 0x103710e0 (actionm1..8) is used the same way for mp_pmode by 10142430. No code passes these names to the menu-manager open 1015f920; live walks keep the window name playermo (self-target Commands, 7 rows, uses the actionm7 frame). (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "combat-and-actions",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "referenced by 1012c8b0, 10142430; same call or class graph as witnessed playermo via 1012c8b0 class@10334418:101171b0 class@103348e0:10134960",
+     "caller": "1012c8b0 -> 1011bd80 frame swap on playermo; 10142430 on mp_pmode",
      "reaudit": {
       "worker": "survey-8d0c-w63",
       "date": "2026-12-08",
       "result": "pass",
       "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.missionm",
@@ -18809,7 +18827,7 @@
     {
      "id": "layout.item10in",
      "label": "item10in",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -18822,25 +18840,26 @@
        "status": "matched"
       }
      ],
-     "evidence": "Item detail card variants (one layout per text-line count). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. 1013d580 clamps the item description line count to 3..12, takes the table base from vtable slot 18 (1013bec0 returns 0x10370aa8, 'iteminfo'), adds (lines-3)*0x20 and calls 1011bd80 at 1013d5bb, which swaps the frame of the open iteminfo window. No code passes this name to the menu-manager open 1015f920; live 12-line item checks keep the window name iteminfo. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 7 by 1013bec0 (vtable 0x10334f20 slot 18)",
+     "caller": "1013d580 -> 1011bd80 frame swap on iteminfo",
      "reaudit": {
       "worker": "survey-8d0c-w66",
       "date": "2026-12-08",
       "result": "repro",
       "note": "Mpaca's cap (10 lines plus item level and page arrow) in w65 and Mochizuki tekko here: Kuluu drops the <Item Level:N> row. Reproduces kuluu-next-ucg3.17 row. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.item11in",
      "label": "item11in",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -18853,25 +18872,26 @@
        "status": "matched"
       }
      ],
-     "evidence": "Item detail card variants (one layout per text-line count). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. 1013d580 clamps the item description line count to 3..12, takes the table base from vtable slot 18 (1013bec0 returns 0x10370aa8, 'iteminfo'), adds (lines-3)*0x20 and calls 1011bd80 at 1013d5bb, which swaps the frame of the open iteminfo window. No code passes this name to the menu-manager open 1015f920; live 12-line item checks keep the window name iteminfo. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 8 by 1013bec0 (vtable 0x10334f20 slot 18)",
+     "caller": "1013d580 -> 1011bd80 frame swap on iteminfo",
      "reaudit": {
       "worker": "survey-8d0c-w66",
       "date": "2026-12-08",
       "result": "repro",
       "note": "Assimilator's bazubands +4 (11 lines, item level and arrow in the reference): Kuluu has no item-level row or arrow and wraps the Set line to a 12th row. Reproduces kuluu-next-ucg3.17 row. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.item12in",
      "label": "item12in",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -18884,20 +18904,21 @@
        "status": "matched"
       }
      ],
-     "evidence": "Item detail card variants (one layout per text-line count). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. 1013d580 clamps the item description line count to 3..12, takes the table base from vtable slot 18 (1013bec0 returns 0x10370aa8, 'iteminfo'), adds (lines-3)*0x20 and calls 1011bd80 at 1013d5bb, which swaps the frame of the open iteminfo window. No code passes this name to the menu-manager open 1015f920; live 12-line item checks keep the window name iteminfo. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370aa8 (iteminfo) index 9 by 1013bec0 (vtable 0x10334f20 slot 18)",
+     "caller": "1013d580 -> 1011bd80 frame swap on iteminfo",
      "reaudit": {
       "worker": "survey-8d0c-w66",
       "date": "2026-12-08",
       "result": "unreachable",
       "note": "No 12-line card among 30 tested items (ids 10000-27000 sampled). Route: find an item with more than 11 description lines, then !additem and Menu > Items. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.mcr1long",
@@ -20539,7 +20560,7 @@
     {
      "id": "layout.actionm9",
      "label": "actionm9",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -20552,20 +20573,21 @@
        "status": "matched"
       }
      ],
-     "evidence": "Target action menu and its Magic/Ability selectors (playermo witnessed Sept/Oct). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. The playermo command-menu handler 1012c8b0 (vtable 0x10334418 slot 10) counts its rows, then passes 'menu    actionmN' (table 0x10370430, stride 0x20, N = row count) to 1011bd80, which swaps the frame of the open playermo window's type-0 primitives. A second table at 0x103710e0 (actionm1..8) is used the same way for mp_pmode by 10142430. No code passes these names to the menu-manager open 1015f920; live walks keep the window name playermo (self-target Commands, 7 rows, uses the actionm7 frame). (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "combat-and-actions",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 8 by 1012c8b0 (vtable 0x10334418 slot 10)",
+     "caller": "1012c8b0 -> 1011bd80 frame swap on playermo; 10142430 on mp_pmode",
      "reaudit": {
       "worker": "survey-8d0c-w63",
       "date": "2026-12-08",
       "result": "pass",
       "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.commenu",
@@ -20759,7 +20781,7 @@
     {
      "id": "layout.actiom10",
      "label": "actiom10",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -20772,20 +20794,21 @@
        "status": "matched"
       }
      ],
-     "evidence": "Target action menu and its Magic/Ability selectors (playermo witnessed Sept/Oct). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. The playermo command-menu handler 1012c8b0 (vtable 0x10334418 slot 10) counts its rows, then passes 'menu    actionmN' (table 0x10370430, stride 0x20, N = row count) to 1011bd80, which swaps the frame of the open playermo window's type-0 primitives. A second table at 0x103710e0 (actionm1..8) is used the same way for mp_pmode by 10142430. No code passes these names to the menu-manager open 1015f920; live walks keep the window name playermo (self-target Commands, 7 rows, uses the actionm7 frame). (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "combat-and-actions",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "actionmenu",
-     "caller": "indexed 0x20 stride from base literal 0x10370430 (actionm1) index 9 by 1012c8b0 (vtable 0x10334418 slot 10)",
+     "caller": "1012c8b0 -> 1011bd80 frame swap on playermo; 10142430 on mp_pmode",
      "reaudit": {
       "worker": "survey-8d0c-w63",
       "date": "2026-12-08",
       "result": "pass",
       "note": "Commands menu paired (F1 self target, Enter): Chat, Magic, Abilities, Trust, Items, Trade, Check in the same order; Magic list, Abilities (Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command), Trust ('No spells available.') and Check sub-windows match in rows and order. Kuluu list is 2 px denser and the Magic list lacks the scrollbar. The per-label mapping of this window id to one sub-window was not established, so the result holds at family level."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.itemxinf",
@@ -20822,7 +20845,7 @@
     {
      "id": "layout.itemx4in",
      "label": "itemx4in",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -20835,25 +20858,26 @@
        "status": "matched"
       }
      ],
-     "evidence": "Item detail card variants (one layout per text-line count). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. 1013d580 clamps the item description line count to 3..12, takes the table base from vtable slot 18 (1013bf90 returns 0x10370be8, 'itemxinf'), adds (lines-3)*0x20 and calls 1011bd80 at 1013d5bb, which swaps the frame of the open itemxinf window. No code passes this name to the menu-manager open 1015f920; live 12-line item checks keep the window name itemxinf. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 1 by 1013bf90 (vtable 0x10334f70 slot 18)",
+     "caller": "1013d580 -> 1011bd80 frame swap on itemxinf",
      "reaudit": {
       "worker": "survey-8d0c-w72",
       "date": "2026-12-08",
       "result": "repro",
       "note": "Raaz arrow (4 lines, Item Level 113) and Vineslash cesti (4 lines, Item Level 100): Kuluu draws the lines in the same order and no Item Level row. Reproduces kuluu-next-ucg3.17."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.itemx5in",
      "label": "itemx5in",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -20866,25 +20890,26 @@
        "status": "matched"
       }
      ],
-     "evidence": "Item detail card variants (one layout per text-line count). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. 1013d580 clamps the item description line count to 3..12, takes the table base from vtable slot 18 (1013bf90 returns 0x10370be8, 'itemxinf'), adds (lines-3)*0x20 and calls 1011bd80 at 1013d5bb, which swaps the frame of the open itemxinf window. No code passes this name to the menu-manager open 1015f920; live 12-line item checks keep the window name itemxinf. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 2 by 1013bf90 (vtable 0x10334f70 slot 18)",
+     "caller": "1013d580 -> 1011bd80 frame swap on itemxinf",
      "reaudit": {
       "worker": "survey-8d0c-w72",
       "date": "2026-12-08",
       "result": "repro",
       "note": "Alhazen hat +1, Imperial wing hairpin +1 and Hauksbok arrow (5 lines, Item Level 119): same rows and order, no Item Level row in Kuluu. The Unity Ranking range separator draws as a box in Kuluu (existing row kuluu-next-ucg3.23). Reproduces kuluu-next-ucg3.17."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.itemx6in",
      "label": "itemx6in",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -20897,25 +20922,26 @@
        "status": "matched"
       }
      ],
-     "evidence": "Item detail card variants (one layout per text-line count). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. 1013d580 clamps the item description line count to 3..12, takes the table base from vtable slot 18 (1013bf90 returns 0x10370be8, 'itemxinf'), adds (lines-3)*0x20 and calls 1011bd80 at 1013d5bb, which swaps the frame of the open itemxinf window. No code passes this name to the menu-manager open 1015f920; live 12-line item checks keep the window name itemxinf. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 3 by 1013bf90 (vtable 0x10334f70 slot 18)",
+     "caller": "1013d580 -> 1011bd80 frame swap on itemxinf",
      "reaudit": {
       "worker": "survey-8d0c-w66",
       "date": "2026-12-08",
       "result": "repro",
       "note": "Magorokuhocho and Lorg Mor (6 lines plus <Item Level:109/119>): Kuluu has no item-level row. Reproduces kuluu-next-ucg3.17 (weapon form). Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.itemx7in",
      "label": "itemx7in",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -20928,25 +20954,26 @@
        "status": "matched"
       }
      ],
-     "evidence": "Item detail card variants (one layout per text-line count). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. 1013d580 clamps the item description line count to 3..12, takes the table base from vtable slot 18 (1013bf90 returns 0x10370be8, 'itemxinf'), adds (lines-3)*0x20 and calls 1011bd80 at 1013d5bb, which swaps the frame of the open itemxinf window. No code passes this name to the menu-manager open 1015f920; live 12-line item checks keep the window name itemxinf. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 4 by 1013bf90 (vtable 0x10334f70 slot 18)",
+     "caller": "1013d580 -> 1011bd80 frame swap on itemxinf",
      "reaudit": {
       "worker": "survey-8d0c-w72",
       "date": "2026-12-08",
       "result": "repro",
       "note": "Pinion cesti (7 lines, Item Level 109): same rows and order, no Item Level row in Kuluu. Reproduces kuluu-next-ucg3.17."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.itemx8in",
      "label": "itemx8in",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -20959,25 +20986,26 @@
        "status": "matched"
       }
      ],
-     "evidence": "Item detail card variants (one layout per text-line count). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. 1013d580 clamps the item description line count to 3..12, takes the table base from vtable slot 18 (1013bf90 returns 0x10370be8, 'itemxinf'), adds (lines-3)*0x20 and calls 1011bd80 at 1013d5bb, which swaps the frame of the open itemxinf window. No code passes this name to the menu-manager open 1015f920; live 12-line item checks keep the window name itemxinf. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 5 by 1013bf90 (vtable 0x10334f70 slot 18)",
+     "caller": "1013d580 -> 1011bd80 frame swap on itemxinf",
      "reaudit": {
       "worker": "survey-8d0c-w66",
       "date": "2026-12-08",
       "result": "repro",
       "note": "Mochizuki tekko (8 lines plus <Item Level:109>): Kuluu has no item-level row. Reproduces kuluu-next-ucg3.17. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.itemx9in",
      "label": "itemx9in",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -20990,25 +21018,26 @@
        "status": "matched"
       }
      ],
-     "evidence": "Item detail card variants (one layout per text-line count). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. 1013d580 clamps the item description line count to 3..12, takes the table base from vtable slot 18 (1013bf90 returns 0x10370be8, 'itemxinf'), adds (lines-3)*0x20 and calls 1011bd80 at 1013d5bb, which swaps the frame of the open itemxinf window. No code passes this name to the menu-manager open 1015f920; live 12-line item checks keep the window name itemxinf. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 6 by 1013bf90 (vtable 0x10334f70 slot 18)",
+     "caller": "1013d580 -> 1011bd80 frame swap on itemxinf",
      "reaudit": {
       "worker": "survey-8d0c-w66",
       "date": "2026-12-08",
       "result": "repro",
       "note": "Inyanga dastanas (9 lines plus <Item Level:119>): Kuluu has no item-level row. Reproduces kuluu-next-ucg3.17. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.itemx10i",
      "label": "itemx10i",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -21021,25 +21050,26 @@
        "status": "matched"
       }
      ],
-     "evidence": "Item detail card variants (one layout per text-line count). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. 1013d580 clamps the item description line count to 3..12, takes the table base from vtable slot 18 (1013bf90 returns 0x10370be8, 'itemxinf'), adds (lines-3)*0x20 and calls 1011bd80 at 1013d5bb, which swaps the frame of the open itemxinf window. No code passes this name to the menu-manager open 1015f920; live 12-line item checks keep the window name itemxinf. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 7 by 1013bf90 (vtable 0x10334f70 slot 18)",
+     "caller": "1013d580 -> 1011bd80 frame swap on itemxinf",
      "reaudit": {
       "worker": "survey-8d0c-w65",
       "date": "2026-12-08",
       "result": "fail",
       "note": "Retry: Mpaca's cap and Inyanga dastanas paired. Reference 10-line card ends with the Lv./jobs row plus '<Item Level:119>' and a page arrow; Kuluu drops both and shows more description rows. New needs-fix row 'menus-level-2: Items: armor card with a long description', Bead kuluu-next-ucg3.17. Doc docs/static-alias-retry-survey-8d0c-w65-20261208.json."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.itemx11i",
      "label": "itemx11i",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -21052,25 +21082,26 @@
        "status": "matched"
       }
      ],
-     "evidence": "Item detail card variants (one layout per text-line count). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. 1013d580 clamps the item description line count to 3..12, takes the table base from vtable slot 18 (1013bf90 returns 0x10370be8, 'itemxinf'), adds (lines-3)*0x20 and calls 1011bd80 at 1013d5bb, which swaps the frame of the open itemxinf window. No code passes this name to the menu-manager open 1015f920; live 12-line item checks keep the window name itemxinf. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 8 by 1013bf90 (vtable 0x10334f70 slot 18)",
+     "caller": "1013d580 -> 1011bd80 frame swap on itemxinf",
      "reaudit": {
       "worker": "survey-8d0c-w66",
       "date": "2026-12-08",
       "result": "repro",
       "note": "Assimilator's bazubands +4: same as item11in. Reproduces kuluu-next-ucg3.17. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.itemx12i",
      "label": "itemx12i",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -21083,20 +21114,21 @@
        "status": "matched"
       }
      ],
-     "evidence": "Item detail card variants (one layout per text-line count). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Frame resource, not a window. 1013d580 clamps the item description line count to 3..12, takes the table base from vtable slot 18 (1013bf90 returns 0x10370be8, 'itemxinf'), adds (lines-3)*0x20 and calls 1011bd80 at 1013d5bb, which swaps the frame of the open itemxinf window. No code passes this name to the menu-manager open 1015f920; live 12-line item checks keep the window name itemxinf. (kuluu-next-f6s0.83.9, survey-131d-w569; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "items-equipment-and-macros",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "iteminfo",
-     "caller": "indexed 0x20 stride from base literal 0x10370be8 (itemxinf) index 9 by 1013bf90 (vtable 0x10334f70 slot 18)",
+     "caller": "1013d580 -> 1011bd80 frame swap on itemxinf",
      "reaudit": {
       "worker": "survey-8d0c-w72",
       "date": "2026-12-08",
       "result": "unreachable",
       "note": "No card with 12 lines found among about 150 items sampled (ids 11000-28000, ranked by item_mods count). The reference caps a card page at 10 lines and shows a down arrow with Numpad- paging (Runeist coat +3 page 2 shows the remaining lines). Route: find an item whose single card page holds 12 lines, or confirm in the card builder which page height selects the 12-line layout."
-     }
+     },
+     "reason": "frame variant, not a window"
     },
     {
      "id": "layout.itemyinf",
@@ -22395,8 +22427,8 @@
     }
    ],
    "counts_by_disposition": {
-    "alias": 264,
-    "excluded": 120,
+    "alias": 232,
+    "excluded": 152,
     "gap": 2,
     "observed": 107,
     "shared-mechanism": 9
@@ -27952,7 +27984,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.lockstyle, command.lockstyleset, command.displayhead, command.sitchair, command.jobemote, command.emote — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.lockstyle, command.lockstyleset, command.displayhead, command.sitchair, command.jobemote, command.emote \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.lockstyle",
       "command.lockstyleset",
@@ -28003,7 +28035,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.pet, command.bstpet, command.returnfaith, command.returntrust, command.hidefaith, command.hidetrust, command.ignorepet — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.pet, command.bstpet, command.returnfaith, command.returntrust, command.hidefaith, command.hidetrust, command.ignorepet \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.pet",
       "command.bstpet",
@@ -28045,7 +28077,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.layout, command.layoutctrl, command.remodel, command.garden, command.furcc — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.layout, command.layoutctrl, command.remodel, command.garden, command.furcc \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.layout",
       "command.layoutctrl",
@@ -28115,7 +28147,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.befriend, command.friendlist, command.blacklist, command.mutelist, command.seacom, command.seacomup, command.nominate, command.vote, command.volunteer, command.mentor, command.blockaid — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.befriend, command.friendlist, command.blacklist, command.mutelist, command.seacom, command.seacomup, command.nominate, command.vote, command.volunteer, command.mentor, command.blockaid \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.befriend",
       "command.friendlist",
@@ -28161,7 +28193,7 @@
        "status": "missing"
       }
      ],
-     "evidence": "Binary command groups command.makelinkshell, command.breaklinkshell, command.makelinkshell2, command.linkshellmes, command.linkshell2mes — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.makelinkshell, command.breaklinkshell, command.makelinkshell2, command.linkshellmes, command.linkshell2mes \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.makelinkshell",
       "command.breaklinkshell",
@@ -28201,7 +28233,7 @@
        "status": "matched"
       }
      ],
-     "evidence": "Binary command groups command.dig, command.quarry, command.scout, command.sprint, command.bell — each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
+     "evidence": "Binary command groups command.dig, command.quarry, command.scout, command.sprint, command.bell \u2014 each is dispositioned on the command surface with its own scorecard rows; this native-composition entry adds no separate behavior.",
      "command_ids": [
       "command.dig",
       "command.quarry",
@@ -29860,7 +29892,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "npc: Ambleon’s Gold World Pass price quote and purchase confirmation",
+       "ref": "npc: Ambleon\u2019s Gold World Pass price quote and purchase confirmation",
        "status": "missing"
       },
       {
@@ -29885,7 +29917,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "npc: Ambleon’s Gold World Pass benefits require the inviter and invitee in a two-person party",
+       "ref": "npc: Ambleon\u2019s Gold World Pass benefits require the inviter and invitee in a two-person party",
        "status": "matched"
       },
       {
@@ -29979,7 +30011,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "hud: Region Info: eligible Southern San d’Oria Conquest control",
+       "ref": "hud: Region Info: eligible Southern San d\u2019Oria Conquest control",
        "status": "matched"
       },
       {
@@ -31808,7 +31840,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana’Bout: active objectives, Plaudits, objective detail and removal prompt",
+       "ref": "quests-roe: Vana\u2019Bout: active objectives, Plaudits, objective detail and removal prompt",
        "owner_bead": "kuluu-next-f6s0.21.4"
       },
       {
@@ -32369,7 +32401,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "npc: Ambleon’s Gold World Pass price quote and purchase confirmation",
+       "ref": "npc: Ambleon\u2019s Gold World Pass price quote and purchase confirmation",
        "status": "missing"
       },
       {
@@ -33082,7 +33114,7 @@
       },
       {
        "kind": "scorecard_row",
-       "ref": "hud: Region Info: eligible Southern San d’Oria Conquest control",
+       "ref": "hud: Region Info: eligible Southern San d\u2019Oria Conquest control",
        "status": "matched"
       }
      ],
@@ -35053,7 +35085,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana’Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
+       "ref": "quests-roe: Vana\u2019Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
        "owner_bead": "kuluu-next-f6s0.21.4"
       }
      ],
@@ -35078,7 +35110,7 @@
       },
       {
        "kind": "census_gap",
-       "ref": "quests-roe: Vana’Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
+       "ref": "quests-roe: Vana\u2019Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
        "owner_bead": "kuluu-next-f6s0.21.4"
       },
       {
@@ -37525,12 +37557,12 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       },
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
+       "ref": "map: Rumoie\u2019s landmark tour keeps the event marker list read-only while confirming dialogue",
        "status": "different"
       },
       {
@@ -37570,7 +37602,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -37585,12 +37617,12 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       },
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour keeps the event marker list read-only while confirming dialogue",
+       "ref": "map: Rumoie\u2019s landmark tour keeps the event marker list read-only while confirming dialogue",
        "status": "different"
       },
       {
@@ -37650,7 +37682,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -38133,7 +38165,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -38499,7 +38531,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -38800,7 +38832,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
@@ -38980,7 +39012,7 @@
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "map: Rumoie’s landmark tour saves the Southern, Northern and Port San d’Oria marker names",
+       "ref": "map: Rumoie\u2019s landmark tour saves the Southern, Northern and Port San d\u2019Oria marker names",
        "status": "matched"
       }
      ],
