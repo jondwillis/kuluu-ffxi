@@ -48,3 +48,10 @@ Treat these paths as high risk. Read the code around the diff, not only the diff
 - When the review has a Beads connection, file each finding as a Bead with the `review` label and a `discovered-from` link to the reviewed Bead.
 - When it has no Beads connection, fix the finding on a branch, run the checks for that crate, and merge the fix into `kuluu-main`.
 - A proposal for an improvement names a metric, its current value, and the expected value. Without a metric, do not make the proposal.
+
+## Ledger
+
+- The ledger is `ledger.jsonl` on the `review-ledger` branch. That branch holds only the ledger.
+- `python3 scripts/review_triage.py` reads the ledger, starts after its newest `head`, and applies the budget.
+- `python3 scripts/review_ledger.py append` adds rows from standard input and pushes them. It never force-pushes.
+- Add one row for each reviewed unit, then one row with the new `head`. Each row has `time` and `cost_usd`.

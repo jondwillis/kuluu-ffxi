@@ -3,11 +3,13 @@
 
 The triage costs no model tokens. It reads git only.
 
-  python3 scripts/review_triage.py --base SHA [--head REF] [--ledger PATH] [--day-cap USD] [--week-cap USD]
+  python3 scripts/review_triage.py [--base SHA] [--head REF] [--ledger PATH] [--day-cap USD] [--week-cap USD]
 
 A unit is the commits of one worker merge, or the commits that name one Bead, or one other commit.
 The depth of a unit is `none`, `quick` or `deep`, by the rules in REVIEW.md.
-With a ledger, units that do not fit the remaining budget are `deferred`; deep units go first.
+The ledger is read from the `review-ledger` branch (scripts/review_ledger.py) unless --ledger names a file.
+Without --base, the review starts after the newest `head` in the ledger.
+Units that do not fit the remaining budget are `deferred`; deep units go first.
 The output is one JSON object on standard output.
 """
 import argparse
@@ -17,6 +19,8 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+
+import review_ledger
 
 # Estimated model cost of one review in US dollars. Replace them with measured values from the ledger.
 COST = {"none": 0.0, "quick": 0.45, "deep": 3.50}
@@ -121,15 +125,10 @@ def units(base, head):
     return result
 
 
-def spent(ledger, now):
-    """Estimated spend today and in the last seven days, from the ledger."""
+def spent(text, now):
+    """Estimated spend today and in the last seven days, from the ledger text."""
     day = week = 0.0
-    if not ledger or not ledger.exists():
-        return day, week
-    for line in ledger.read_text().splitlines():
-        if not line.strip():
-            continue
-        entry = json.loads(line)
+    for entry in review_ledger.rows(text):
         when = datetime.datetime.fromisoformat(entry["time"])
         cost = float(entry.get("cost_usd", 0))
         if now - when < datetime.timedelta(days=7):
@@ -154,18 +153,24 @@ def budget(found, day_left, week_left):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--base", required=True, help="the last reviewed commit")
+    parser.add_argument("--base", help="the last reviewed commit; default: the newest head in the ledger")
     parser.add_argument("--head", default="origin/kuluu-main")
-    parser.add_argument("--ledger", type=Path)
+    parser.add_argument("--ledger", type=Path, help="a ledger file; default: the review-ledger branch")
     parser.add_argument("--day-cap", type=float, default=75.0)
     parser.add_argument("--week-cap", type=float, default=500.0)
     args = parser.parse_args()
     now = datetime.datetime.now(datetime.timezone.utc)
-    found = units(args.base, args.head)
-    day, week = spent(args.ledger, now)
+    if args.ledger:
+        text = args.ledger.read_text() if args.ledger.exists() else ""
+    else:
+        review_ledger.fetch()
+        text = review_ledger.read()
+    base = args.base or review_ledger.last_head(text)
+    found = units(base, args.head)
+    day, week = spent(text, now)
     left = budget(found, args.day_cap - day, args.week_cap - week)
     head = git("rev-parse", args.head).strip()
-    json.dump({"base": args.base, "head": head, "spent_today_usd": round(day, 2),
+    json.dump({"base": base, "head": head, "spent_today_usd": round(day, 2),
                "spent_week_usd": round(week, 2), "budget_left_after_usd": round(left, 2),
                "units": found}, sys.stdout, indent=1)
     print()
