@@ -7992,9 +7992,9 @@
    "scenario": "Monster family orc (Stubborn_Dredvodd 16781327, phanauet_channel, model 641): idle, approach, melee, damage and death (synmob in Cirdas Caverns 270, mob 5 and 7 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-w7r7.30",
-   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws no body in idle, chase, melee or at death, only the plate, in two 40 s passes. Kuluu draws no body in idle, then a translucent grey orc fades in during chase and a solid orc stands in melee and lies as the corpse.",
+   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06; re-trial docs/monster-synmob-retrial-paired-observations-20261212-implement-0013-w4.json | local slot 2 MacBookPro (synthetic provider via synmob, not LSB-produced behaviour), ref reference-november baseline game 30261102_0, Kuluu main fa5a3155 sha256 5eb3185b baseline profile, implement-0013-w4 2026-12-12",
+   "reason_class": "undecided",
+   "reason": "Reference draws no body in idle, chase, melee or at death, only the plate, in two 40 s passes. Kuluu draws no body in idle, then a translucent grey orc fades in during chase and a solid orc stands in melee and lies as the corpse. Re-trial implement-0013-w4 2026-12-12 (local slot 2): the reference draws no 641 body in Alzadaal 72 after a 115 s settle (wire model 641 confirmed). Base orc 612 draws in both clients in Bastok Mines 234. So the reference omits 641 only, in two zones. No reference load failure is shown yet, so the class is undecided, not reference-defect.",
    "identity": "november"
   },
   {
@@ -9155,9 +9155,9 @@
    "scenario": "Monster family iron_giant (Rakaznar Inner Court Ironclad_Animus 17908120, synmob model 2138, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-w7r7.66",
-   "evidence": "docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06",
+   "evidence": "docs/monster-family-upper-paired-observations-20261206-survey-67d9-p144.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p144 2026-12-06; re-trial docs/monster-synmob-retrial-paired-observations-20261212-implement-0013-w4.json | local slot 2 MacBookPro (synthetic provider via synmob, not LSB-produced behaviour), ref reference-november baseline game 30261102_0, Kuluu main fa5a3155 sha256 5eb3185b baseline profile, implement-0013-w4 2026-12-12",
    "reason_class": "needs-fix",
-   "reason": "A small blue winged armoured body at 10 yalms. Same body, chase, melee burst and collapse pose in both clients. By the end of the 16 s death window the reference has removed the body and Kuluu still shows it lying on the ground (kuluu-next-w7r7.12, corpse lifecycle). Re-trial survey-131d-w476 (baseline, local slot 1): the small winged body was not visible after the first death frame (hidden behind the player at 1.7 yalms), so removal time is not scored. Unchanged. Re-trial survey-131d-w477 (baseline, local slot 1, 3.5 yalms ahead and 3.5 yalms to both sides): Kuluu draws no body at all in idle, 14 hit frames or 8 death frames, only the nameplate and target cursor. Not hidden behind the player as the earlier notes said. See kuluu-next-w7r7.66.",
+   "reason": "A small blue winged armoured body at 10 yalms. Same body, chase, melee burst and collapse pose in both clients. By the end of the 16 s death window the reference has removed the body and Kuluu still shows it lying on the ground (kuluu-next-w7r7.12, corpse lifecycle). Re-trial survey-131d-w476 (baseline, local slot 1): the small winged body was not visible after the first death frame (hidden behind the player at 1.7 yalms), so removal time is not scored. Unchanged. Re-trial survey-131d-w477 (baseline, local slot 1, 3.5 yalms ahead and 3.5 yalms to both sides): Kuluu draws no body at all in idle, 14 hit frames or 8 death frames, only the nameplate and target cursor. Not hidden behind the player as the earlier notes said. See kuluu-next-w7r7.66. Re-trial implement-0013-w4 2026-12-12 (local slot 2, Cirdas 270): wire animationsub is 0 in both clients. Both draw the body only during attack swings and hide it between swings. Death still differs: the reference shows no body from the death line, and Kuluu shows a collapsed body for about 3 s.",
    "identity": "november",
    "needs": [
     "kuluu-next-w7r7.66"
@@ -18639,42 +18639,6 @@
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Same small red balls in both; btl0, cor0, ded0 start in both with similar lengths (ded0 1.20 s against 1.19 s). The random at clip choice differs between the clients over the few samples and is not scored.",
    "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family bomb (model 291) (group 117): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Balls go in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family bat (model 257) (group 98): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same small red bat in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 0.99 s against 0.99 s). The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family bat (model 257) (group 98): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Bat lies down and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
   }
  ]
 }
