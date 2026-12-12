@@ -1021,31 +1021,155 @@ fn count_node() -> Node {
     }
 }
 
-/// Spawns the amount counter's moneyctr art once the menu DAT is readable.
+/// Root of the owned counter chrome under [`TradeSpinnerArt`].
+#[derive(Component)]
+pub(crate) struct TradeCounterOwned;
+
+/// One comparison sprite group under [`TradeSpinnerArt`].
+#[derive(Component)]
+pub(crate) struct TradeCounterDat;
+
+/// One owned spin arrow of the amount counter.
+#[derive(Component)]
+pub(crate) struct TradeCounterArrow(pub(crate) &'static str);
+
+/// Owned counter chrome in the moneyctr layout: gil coin, digit well and four
+/// spin arrows, placed from the same button origins as the retail groups.
+const COUNTER_ARROWS: [(&str, f32, f32); 4] = [
+    ("\u{25c4}", 20.0, 22.0),
+    ("\u{25ba}", 137.0, 22.0),
+    ("\u{25bc}", 60.0, 41.0),
+    ("\u{25b2}", 60.0, 6.0),
+];
+const COUNTER_COIN: (f32, f32) = (36.0, 3.0);
+
+fn spawn_owned_counter(layer: &mut ChildSpawnerCommands) {
+    let at = |x: f32, y: f32| Node {
+        position_type: PositionType::Absolute,
+        left: style::Length::points(x).val(),
+        top: style::Length::points(y).val(),
+        ..default()
+    };
+    layer
+        .spawn((
+            TradeCounterOwned,
+            Pickable::IGNORE,
+            Node {
+                position_type: PositionType::Absolute,
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                ..default()
+            },
+        ))
+        .with_children(|owned| {
+            let (x, y, w, h) = MONEY_DIGITS;
+            owned.spawn((
+                Node {
+                    width: style::Length::points(w + 4.0).val(),
+                    height: style::Length::points(h + 4.0).val(),
+                    border: UiRect::all(style::Length::points(1.0).val()),
+                    border_radius: BorderRadius::all(style::Length::points(3.0).val()),
+                    ..at(x - 2.0, y - 2.0)
+                },
+                BackgroundColor(theme::CELL_BG),
+                BorderColor::all(theme::CELL_EDGE),
+            ));
+            owned
+                .spawn(at(COUNTER_COIN.0, COUNTER_COIN.1))
+                .with_children(|coin| {
+                    coin.spawn(crate::hud::gil_panel::gil_coin());
+                });
+            for (glyph, x, y) in COUNTER_ARROWS {
+                owned
+                    .spawn((
+                        TradeCounterArrow(glyph),
+                        Node {
+                            width: style::Length::points(12.0).val(),
+                            height: style::Length::points(12.0).val(),
+                            align_items: AlignItems::Center,
+                            justify_content: JustifyContent::Center,
+                            ..at(x, y)
+                        },
+                    ))
+                    .with_children(|arrow| {
+                        arrow.spawn((
+                            Text::new(glyph),
+                            style::text_font(9.0),
+                            TextColor(theme::TITLE),
+                        ));
+                    });
+            }
+        });
+}
+
+/// The comparison provider's inputs, all absent when only owned art runs.
+#[derive(bevy::ecs::system::SystemParam)]
+pub(crate) struct CounterDatResources<'w> {
+    atlas: Option<ResMut<'w, crate::ui_element_atlas::UiElementAtlas>>,
+    dat_root: Option<Res<'w, crate::ui_element_atlas::UiElementDatRoot>>,
+    images: Option<ResMut<'w, Assets<Image>>>,
+    additive: Option<ResMut<'w, Assets<crate::ui_element_atlas::UiAdditiveMaterial>>>,
+}
+
+/// Draws the amount counter's chrome for the selected art provider: owned
+/// shapes by default, the menu DAT's moneyctr sprites for the comparison.
+/// Changing the selection removes the other provider's entities.
 pub(crate) fn load_trade_art(
     mut commands: Commands,
-    atlas: Option<ResMut<crate::ui_element_atlas::UiElementAtlas>>,
-    dat_root: Option<Res<crate::ui_element_atlas::UiElementDatRoot>>,
-    mut images: ResMut<Assets<Image>>,
-    mut additive: Option<ResMut<Assets<crate::ui_element_atlas::UiAdditiveMaterial>>>,
-    spinner_art: Query<Entity, (With<TradeSpinnerArt>, Without<TradeArtLoaded>)>,
+    selection: Option<Res<crate::hud::HudCursorArt>>,
+    art: CounterDatResources,
+    spinner_art: Query<(Entity, Has<TradeArtLoaded>, Option<&Children>), With<TradeSpinnerArt>>,
+    owned: Query<(), With<TradeCounterOwned>>,
+    dat_groups: Query<(), With<TradeCounterDat>>,
 ) {
-    let (Some(mut atlas), Some(dat_root)) = (atlas, dat_root) else {
-        return;
+    let comparison =
+        selection.as_deref().copied().unwrap_or_default() == crate::hud::HudCursorArt::ClientDat;
+    let CounterDatResources {
+        atlas,
+        dat_root,
+        images,
+        mut additive,
+    } = art;
+    let mut dat = match (atlas, dat_root, images) {
+        (Some(atlas), Some(root), Some(images)) if root.0.is_some() => Some((atlas, root, images)),
+        _ => None,
     };
-    if dat_root.0.is_none() {
-        return;
-    }
-    for layer in &spinner_art {
+    for (layer, loaded, children) in &spinner_art {
+        let has = |q: &dyn Fn(Entity) -> bool| children.is_some_and(|c| c.iter().any(q));
+        if !comparison {
+            if loaded {
+                for child in children.into_iter().flat_map(|c| c.iter()) {
+                    if dat_groups.contains(child) {
+                        commands.entity(child).despawn();
+                    }
+                }
+                commands.entity(layer).remove::<TradeArtLoaded>();
+            }
+            if !has(&|c| owned.contains(c)) {
+                commands.entity(layer).with_children(spawn_owned_counter);
+            }
+            continue;
+        }
+        for child in children.into_iter().flat_map(|c| c.iter()) {
+            if owned.contains(child) {
+                commands.entity(child).despawn();
+            }
+        }
+        if loaded {
+            continue;
+        }
+        let Some((atlas, dat_root, images)) = dat.as_mut() else {
+            continue;
+        };
         let art: Option<Vec<_>> = MONEY_ART
             .iter()
             .map(|&(group, x, y)| {
-                let mut quads = atlas.ensure_element(NUMCTRL, group, &dat_root, &mut images)?;
+                let mut quads = atlas.ensure_element(NUMCTRL, group, dat_root, images)?;
                 if group == GIL_ART {
                     menu_cell_art::tint(&mut quads, menu_cell_art::FOCUS_TINT);
                 }
                 Some((
-                    crate::ui_element_atlas::merge_flush_quads(quads, &mut images),
+                    crate::ui_element_atlas::merge_flush_quads(quads, images),
                     x,
                     y,
                 ))
@@ -1060,12 +1184,15 @@ pub(crate) fn load_trade_art(
             .with_children(|layer| {
                 for (quads, x, y) in art {
                     layer
-                        .spawn(Node {
-                            position_type: PositionType::Absolute,
-                            left: Val::Px(x),
-                            top: Val::Px(y),
-                            ..default()
-                        })
+                        .spawn((
+                            TradeCounterDat,
+                            Node {
+                                position_type: PositionType::Absolute,
+                                left: Val::Px(x),
+                                top: Val::Px(y),
+                                ..default()
+                            },
+                        ))
                         .with_children(|at| {
                             crate::ui_element_atlas::spawn_element_quads(
                                 at,
@@ -1521,6 +1648,74 @@ mod tests {
         assert_eq!(money_slot(&spin, SpinnerSlot::Cap).0, "/10 G");
         assert!(spin.is_all());
         assert_eq!(money_slot(&spin, SpinnerSlot::All).1, theme::TEXT);
+    }
+
+    fn counter_world(selection: crate::hud::HudCursorArt) -> (World, Entity) {
+        let mut world = World::new();
+        world.insert_resource(selection);
+        let layer = world.spawn(TradeSpinnerArt).id();
+        (world, layer)
+    }
+
+    fn counter_children(world: &mut World) -> (usize, usize) {
+        (
+            world.query::<&TradeCounterOwned>().iter(world).count(),
+            world.query::<&TradeCounterDat>().iter(world).count(),
+        )
+    }
+
+    #[test]
+    fn owned_counter_draws_coin_well_and_arrows_without_an_atlas() {
+        use bevy::ecs::system::RunSystemOnce;
+        // No atlas, DAT root or image resources exist: Owned must not need them.
+        let (mut world, layer) = counter_world(crate::hud::HudCursorArt::Owned);
+        world.run_system_once(load_trade_art).unwrap();
+        world.run_system_once(load_trade_art).unwrap();
+        assert_eq!(counter_children(&mut world), (1, 0));
+        assert!(world.get::<TradeArtLoaded>(layer).is_none());
+        assert_eq!(
+            world
+                .query::<&crate::hud::gil_panel::GilCoin>()
+                .iter(&world)
+                .count(),
+            1
+        );
+        let glyphs: Vec<_> = world
+            .query::<&TradeCounterArrow>()
+            .iter(&world)
+            .map(|a| a.0)
+            .collect();
+        assert_eq!(glyphs.len(), 4);
+        assert_eq!(world.query::<&ImageNode>().iter(&world).count(), 0);
+    }
+
+    #[test]
+    fn counter_arrows_follow_the_existing_spinner_input() {
+        let mut spin = DigitSpinner::new(1000);
+        spin.left();
+        spin.up();
+        let stepped = spin.value;
+        assert!(stepped > 0 && stepped <= 1000);
+        spin.down();
+        assert!(spin.value < stepped);
+        assert_eq!(money_slot(&spin, SpinnerSlot::Cap).0, "/1,000 G");
+    }
+
+    #[test]
+    fn swapping_the_provider_tears_down_the_other_providers_entities() {
+        use bevy::ecs::system::RunSystemOnce;
+        let (mut world, layer) = counter_world(crate::hud::HudCursorArt::Owned);
+        world.run_system_once(load_trade_art).unwrap();
+        world.insert_resource(crate::hud::HudCursorArt::ClientDat);
+        world.run_system_once(load_trade_art).unwrap();
+        assert_eq!(counter_children(&mut world), (0, 0));
+        // A comparison group that already loaded is removed when Owned returns.
+        world.spawn((TradeCounterDat, ChildOf(layer)));
+        world.entity_mut(layer).insert(TradeArtLoaded);
+        world.insert_resource(crate::hud::HudCursorArt::Owned);
+        world.run_system_once(load_trade_art).unwrap();
+        assert_eq!(counter_children(&mut world), (1, 0));
+        assert!(world.get::<TradeArtLoaded>(layer).is_none());
     }
 
     #[test]
