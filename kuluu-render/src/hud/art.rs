@@ -1,5 +1,6 @@
 use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
+use bevy::text::Font;
 
 /// Selects owned or client-install artwork for HUD roles with both providers.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -7,6 +8,61 @@ pub enum HudCursorArt {
     #[default]
     Owned,
     ClientDat,
+}
+
+/// Selects the source of interface lettering: owned scalable type or client-install glyph art.
+///
+/// A world without this resource keeps installed glyph art, so presenters assembled without
+/// a provider behave as before.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum HudLettering {
+    #[default]
+    Owned,
+    ClientDat,
+}
+
+/// Run condition for systems that read client glyph bitmaps for interface lettering.
+pub fn client_dat_lettering(lettering: Option<Res<HudLettering>>) -> bool {
+    lettering.is_none_or(|lettering| *lettering == HudLettering::ClientDat)
+}
+
+/// Typographic roles the owned provider publishes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum FontRole {
+    Body,
+    Title,
+    Number,
+}
+
+/// Bundled open-licence faces by role. Licences are recorded in `assets/fonts/SOURCES.md`.
+#[derive(Resource, Default, Clone, Debug)]
+pub struct HudFonts {
+    body: Handle<Font>,
+    title: Handle<Font>,
+    number: Handle<Font>,
+}
+
+impl HudFonts {
+    pub fn handle(&self, role: FontRole) -> &Handle<Font> {
+        match role {
+            FontRole::Body => &self.body,
+            FontRole::Title => &self.title,
+            FontRole::Number => &self.number,
+        }
+    }
+}
+
+fn publish_fonts(mut fonts: Option<ResMut<Assets<Font>>>, mut published: ResMut<HudFonts>) {
+    let Some(fonts) = fonts.as_mut() else {
+        return;
+    };
+    if published.body != Handle::default() {
+        return;
+    }
+    let body = fonts.add(Font::from_bytes(crate::ui_font::DEJAVU_SANS_MONO.to_vec()));
+    published.number = body.clone();
+    published.body = body;
+    published.title = fonts.add(Font::from_bytes(super::typography::MENU_FONT.to_vec()));
 }
 
 /// Selects installed artwork for compact item slots and supported exchange controls.
@@ -32,7 +88,10 @@ impl Plugin for OwnedVectorArtPlugin {
             "select only one HUD art provider"
         );
         app.world_mut().remove_resource::<ClientDatCellArt>();
-        app.insert_resource(HudCursorArt::Owned);
+        app.insert_resource(HudCursorArt::Owned)
+            .insert_resource(HudLettering::Owned)
+            .init_resource::<HudFonts>()
+            .add_systems(PreStartup, publish_fonts);
     }
 }
 
@@ -47,6 +106,7 @@ impl Plugin for ClientDatArtPlugin {
         );
         app.insert_resource(ClientDatCellArt)
             .insert_resource(HudCursorArt::ClientDat)
+            .insert_resource(HudLettering::ClientDat)
             .add_systems(
                 Update,
                 (
@@ -99,6 +159,42 @@ mod tests {
             *custom.world().resource::<HudCursorArt>(),
             HudCursorArt::ClientDat
         );
+    }
+
+    #[test]
+    fn lettering_follows_the_selected_provider() {
+        let mut baseline = App::new();
+        baseline.add_plugins(HudArtPlugins);
+        assert_eq!(
+            *baseline.world().resource::<HudLettering>(),
+            HudLettering::Owned
+        );
+        let mut comparison = App::new();
+        comparison.add_plugins(
+            HudArtPlugins
+                .build()
+                .disable::<OwnedVectorArtPlugin>()
+                .add(ClientDatArtPlugin),
+        );
+        assert_eq!(
+            *comparison.world().resource::<HudLettering>(),
+            HudLettering::ClientDat
+        );
+        assert!(baseline.world().contains_resource::<HudFonts>());
+        assert!(!comparison.world().contains_resource::<HudFonts>());
+    }
+
+    #[test]
+    fn the_owned_provider_publishes_each_font_role() {
+        let mut app = App::new();
+        app.init_resource::<Assets<Font>>()
+            .add_plugins(HudArtPlugins);
+        app.update();
+        let fonts = app.world().resource::<HudFonts>().clone();
+        let faces = app.world().resource::<Assets<Font>>();
+        for role in [FontRole::Body, FontRole::Title, FontRole::Number] {
+            assert!(faces.get(fonts.handle(role)).is_some(), "{role:?}");
+        }
     }
 
     #[test]
