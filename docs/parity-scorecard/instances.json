@@ -47,12 +47,11 @@
   {
    "family": "instances",
    "scenario": "Ballista: s2c 0x0E6 mode 3 Rook proximity chat lines (Rook and no-Rook)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.3",
-   "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0)",
+   "evidence": "docs/trial-goldens/ballista-scout-rook-north-w-pair-7.json (w-pair-7 2026-12-12, local server slot, synthetic provider, Kuluu baseline profile, commit d049fbf4b + 7149ffd11 + position-axis fix); reference half reused from docs/lock-bundle-ak76-paired-observations-w103-20261203.json ballista-scout-petra (pin 4cb22de, game 30261102_0)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints the Rook and no-Rook chat lines from the 0x0E6 mode 3 fixtures; Kuluu prints neither. Scoreboard fixture visible in neither client (not covered). Re-trial 2026-12-12 (w-retrial-1): owner f6s0.27.2.2 was the observation Bead; no 0x0E6 decoder has landed in the Kuluu source, so no launch. Implementation is kuluu-next-f6s0.27.2.3."
+   "reason": "Kuluu prints 'The nearest Rook is 23[Ym], dir: E.' for Rook +25 X, 'dir: N.' for +25 Z and 'There are no Rooks nearby.' with no Rook, one line per packet, chat mode 121 in the same pale yellow as the reference lines. Mode 1 prints nothing. Scoreboard HUD is covered by f6s0.27.2.4."
   },
   {
    "family": "instances",
@@ -217,12 +216,11 @@
   {
    "family": "instances",
    "scenario": "Ballista: Scout Rook and no-Rook lines with PetraCount 3, PetraCount 0 and allegiance 0 (synthetic provider, not LSB-produced behaviour)",
-   "status": "missing",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.27.2.3",
-   "evidence": "docs/lock-bundle-ak76-paired-observations-w103-20261203.json ballista-scout-petra (synthetic provider, lock server xi-survey, pin 4cb22de, game 30261102_0, Kuluu sha256 8606244a)",
+   "evidence": "docs/trial-goldens/ballista-scout-rook-north-w-pair-7.json (w-pair-7 2026-12-12, local server slot, synthetic provider, Kuluu baseline profile, commit d049fbf4b + 7149ffd11 + position-axis fix); reference half reused from docs/lock-bundle-ak76-paired-observations-w103-20261203.json ballista-scout-petra (pin 4cb22de, game 30261102_0)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints 'The nearest Rook is 23[Ym], dir: E.'/'dir: N.' and 'There are no Rooks nearby.' in all three states; Petra does not gate the line. Kuluu prints none."
+   "reason": "Same three lines in Kuluu under allegiance 3 with PetraCount 3, PetraCount 0 and allegiance 0 (Mob); Petra does not gate the line, as in the reference."
   },
   {
    "family": "instances",

@@ -2950,7 +2950,7 @@ fn handle_sub_packet(
         }
         s2c::BALLISTA => match decode::BallistaPacket::decode(sub.data) {
             Ok(Some(decode::BallistaPacket::Scout(scout))) => {
-                let player = (*self_pos_seeded).then_some((self_pos.pos.x, self_pos.pos.z));
+                let player = (*self_pos_seeded).then_some((self_pos.pos.x, self_pos.pos.y));
                 if let Some(line) = sysmes.ballista_line(&scout, player) {
                     let _ = event_tx.send(AgentEvent::ChatLine { line });
                 }

@@ -1,0 +1,16 @@
+{
+ "name": "ballista-scout-rook-north-w-pair-7",
+ "specs": [
+  "chat[-1].mode",
+  "chat[-1].text"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference half: lock-bundle-ak76 w103 ballista-scout-petra (pin 4cb22de, 30261102_0, synthetic provider): Rook +25 Z prints this line in mode 121. Deciding state: Jugner Forest (-594,-7.76,-442), allegiance 3, mode 3 packet after !inject.",
+ "recorded_at": 1797052504,
+ "ref": {
+  "chat[-1].mode": 121,
+  "chat[-1].text": "The nearest Rook is 23[Ym], dir: N."
+ },
+ "ref_missing": []
+}
