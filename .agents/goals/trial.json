@@ -11,7 +11,7 @@
     "tokens_per_fixed_row": 6197653
   },
   "rules": {
-    "implement_per_host": 2,
+    "implement_per_host": 1,
     "survey_total": 1,
     "survey_requires_due": true
   },
