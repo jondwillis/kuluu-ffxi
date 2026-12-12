@@ -367,7 +367,7 @@ pub(super) fn apply_macro_palette_layout(
 
 /// Publishes the Effects relation rows (rows 2 to 17, source-major) to the
 /// effect scheduler. Row 1 (All effects during battle) scopes them to battle.
-/// The Screen shaking row stays stored only.
+/// Row 18 (Screen shaking) publishes as the shake suppression flag.
 pub(super) fn apply_effect_filter(store: Res<ConfigStoreRes>, mut filter: ResMut<EffectFilter>) {
     let Some(page) = ConfigPageId::Effects.list() else {
         return;
@@ -384,7 +384,13 @@ pub(super) fn apply_effect_filter(store: Res<ConfigStoreRes>, mut filter: ResMut
         .rows
         .first()
         .is_some_and(|row| store.values.get(&row.key).copied().unwrap_or(row.initial) != 0);
-    let next = EffectFilter::from_relations(relations).battle_only(battle_only);
+    let screen_shaking_suppressed = page
+        .rows
+        .get(17)
+        .is_some_and(|row| store.values.get(&row.key).copied().unwrap_or(row.initial) != 0);
+    let next = EffectFilter::from_relations(relations)
+        .battle_only(battle_only)
+        .screen_shaking_suppressed(screen_shaking_suppressed);
     if *filter != next {
         *filter = next;
     }

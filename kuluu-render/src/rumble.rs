@@ -1,7 +1,8 @@
-//! Gamepad vibration for particle generators that carry the sec2 0x82 / sec3 0x5F pair
-//! (research/xim ParticleInitializers.kt CameraShakeSetup, ParticleUpdaters.kt
-//! CameraShakeUpdater). xim labels the pair "camera shake"; no retail observation record yet
-//! settles whether retail drives the pad or the screen from it. The envelope track is PS2-rescaled
+//! Gamepad vibration and camera shake requests for particle generators that carry the
+//! sec2 0x82 / sec3 0x5F pair (research/xim ParticleInitializers.kt CameraShakeSetup,
+//! ParticleUpdaters.kt CameraShakeUpdater). The reference feeds both from the element; the shake
+//! itself lives in `camera_shake.rs`. The Config > Effects Screen shaking row (bit 17) skips the
+//! element, so it silences both. The envelope track is PS2-rescaled
 //! at spawn (ffxi-dat/src/particle_gen.rs ps2_float_rescale); intensity per frame is
 //! `envelope(progress) × falloff(camera distance)` sent through bevy's rumble pipeline —
 //! bevy_gilrs' PostUpdate handler turns the requests into gilrs force feedback.
@@ -15,6 +16,8 @@ use bevy::input::gamepad::{Gamepad, GamepadRumbleIntensity, GamepadRumbleRequest
 use bevy::prelude::*;
 
 use crate::camera::OperatorCamera;
+use crate::camera_shake::CameraShakeState;
+use crate::effect_filter::EffectFilter;
 use crate::graphics_settings::GraphicsSettings;
 use crate::scheduler_runtime::ROUTINE_FPS;
 use ffxi_dat::particle_gen::KeyFrameTrack;
@@ -49,17 +52,26 @@ pub struct RumbleSource {
     pub near: f32,
     /// Zero intensity beyond this camera-to-particle distance (sec3 0x5F far).
     pub far: f32,
+    /// Camera shake factor (sec3 0x5F third word); zero requests no shake.
+    pub camera_factor: f32,
     started_at: Instant,
     duration_secs: f32,
     was_active: bool,
 }
 
 impl RumbleSource {
-    pub fn new(envelope: KeyFrameTrack, near: f32, far: f32, life_frames: f32) -> Self {
+    pub fn new(
+        envelope: KeyFrameTrack,
+        near: f32,
+        far: f32,
+        camera_factor: f32,
+        life_frames: f32,
+    ) -> Self {
         Self {
             envelope,
             near,
             far,
+            camera_factor,
             started_at: Instant::now(),
             duration_secs: (life_frames / ROUTINE_FPS).max(1.0 / ROUTINE_FPS),
             was_active: false,
@@ -69,6 +81,12 @@ impl RumbleSource {
     /// Full inside `near`, linear to zero at `far` — the sec3 0x5F law.
     fn falloff(&self, dist: f32) -> f32 {
         distance_falloff(dist, self.near, self.far)
+    }
+
+    /// The camera shake request: whole strength units (envelope x falloff x 255, truncated)
+    /// times the camera factor. Truncation drops weak requests to zero, as the reference does.
+    fn shake_request(&self, intensity: f32) -> f32 {
+        (intensity.clamp(0.0, 1.0) * 255.0).floor() * self.camera_factor
     }
 
     fn stop(
@@ -90,6 +108,8 @@ impl RumbleSource {
 /// a silent no-op (headless and keyboard-only sessions never touch the message queue).
 pub fn update_rumble_system(
     settings: Res<GraphicsSettings>,
+    filter: Option<Res<EffectFilter>>,
+    mut shake: Option<ResMut<CameraShakeState>>,
     q_cam: Query<&Transform, With<OperatorCamera>>,
     mut q_rumble: Query<(Entity, &Transform, &mut RumbleSource)>,
     q_pads: Query<Entity, With<Gamepad>>,
@@ -99,6 +119,7 @@ pub fn update_rumble_system(
     let Ok(cam) = q_cam.single() else {
         return;
     };
+    let shaking_suppressed = filter.is_some_and(|f| f.is_screen_shaking_suppressed());
     for (entity, xf, mut src) in q_rumble.iter_mut() {
         let progress = src.started_at.elapsed().as_secs_f32() / src.duration_secs;
         if progress >= 1.0 {
@@ -108,6 +129,13 @@ pub fn update_rumble_system(
         }
         let dist = cam.translation.distance(xf.translation);
         let intensity = (src.envelope.sample(progress) * src.falloff(dist)).clamp(0.0, 1.0);
+        if shaking_suppressed {
+            src.stop(&q_pads, &mut requests);
+            continue;
+        }
+        if let Some(shake) = shake.as_mut() {
+            shake.request(src.shake_request(intensity));
+        }
         if settings.vibration && intensity >= RUMBLE_MIN_INTENSITY {
             for pad in q_pads.iter() {
                 requests.write(GamepadRumbleRequest::Stop { gamepad: pad });
@@ -141,7 +169,7 @@ mod tests {
 
     #[test]
     fn falloff_is_full_inside_near_and_zero_beyond_far() {
-        let src = RumbleSource::new(KeyFrameTrack { points: vec![] }, 2.0, 10.0, 60.0);
+        let src = RumbleSource::new(KeyFrameTrack { points: vec![] }, 2.0, 10.0, 0.001, 60.0);
         assert_eq!(src.falloff(0.0), 1.0);
         assert_eq!(src.falloff(2.0), 1.0);
         assert!((src.falloff(6.0) - 0.5).abs() < f32::EPSILON);
@@ -151,7 +179,7 @@ mod tests {
 
     #[test]
     fn falloff_degenerates_to_full_when_far_does_not_exceed_near() {
-        let src = RumbleSource::new(KeyFrameTrack { points: vec![] }, 5.0, 2.0, 60.0);
+        let src = RumbleSource::new(KeyFrameTrack { points: vec![] }, 5.0, 2.0, 0.001, 60.0);
         assert_eq!(src.falloff(100.0), 1.0);
     }
 
@@ -163,10 +191,53 @@ mod tests {
             },
             2.0,
             10.0,
+            0.001,
             60.0,
         );
         // Mid-life envelope ≈ 0.5 at half progress; camera 4 yalms out → falloff 0.75.
         let mid = src.envelope.sample(0.5) * src.falloff(4.0);
         assert!((mid - 0.375).abs() < 1e-6);
+    }
+
+    #[test]
+    fn shake_request_truncates_strength_and_scales_by_the_camera_factor() {
+        let src = RumbleSource::new(KeyFrameTrack { points: vec![] }, 2.0, 10.0, 0.001, 60.0);
+        assert_eq!(src.shake_request(0.003), 0.0);
+        assert!((src.shake_request(0.004) - 0.001).abs() < 1e-9);
+        assert!((src.shake_request(1.0) - 0.255).abs() < 1e-6);
+        let none = RumbleSource::new(KeyFrameTrack { points: vec![] }, 2.0, 10.0, 0.0, 60.0);
+        assert_eq!(none.shake_request(1.0), 0.0);
+    }
+
+    #[test]
+    fn screen_shaking_row_on_requests_no_shake() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<GraphicsSettings>()
+            .init_resource::<CameraShakeState>()
+            .add_message::<GamepadRumbleRequest>()
+            .insert_resource(EffectFilter::default().screen_shaking_suppressed(true))
+            .add_systems(Update, update_rumble_system);
+        let track = KeyFrameTrack {
+            points: vec![(0.0, 1.0), (1.0, 1.0)],
+        };
+        app.world_mut()
+            .spawn((OperatorCamera, Transform::default()));
+        app.world_mut().spawn((
+            Transform::default(),
+            RumbleSource::new(track, 2.0, 10.0, 0.001, 60.0),
+        ));
+        app.update();
+        assert_eq!(
+            *app.world().resource::<CameraShakeState>(),
+            CameraShakeState::default()
+        );
+        app.world_mut().insert_resource(EffectFilter::default());
+        app.update();
+        assert_ne!(
+            *app.world().resource::<CameraShakeState>(),
+            CameraShakeState::default(),
+            "row OFF requests"
+        );
     }
 }

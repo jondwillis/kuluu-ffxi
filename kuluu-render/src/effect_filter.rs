@@ -21,7 +21,10 @@
 //! Casting effects (`ca??` routines) are never removed: the reference keeps
 //! the cast sparkles with the row ON and drops only the result effect.
 //!
-//! Not consumed here: "Screen shaking" (Kuluu draws no screen shake).
+//! "Screen shaking" (bit 17) is the one row that is not a relation. When it is
+//! ON, [`EffectFilter::screen_shaking_suppressed`] tells the particle 0x5F
+//! element to skip, so it requests neither the camera shake nor the
+//! controller vibration. The row hides no other effect.
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
@@ -78,6 +81,7 @@ impl EffectParty {
 pub struct EffectFilter {
     relations: u16,
     battle_only: bool,
+    screen_shaking_suppressed: bool,
 }
 
 impl EffectFilter {
@@ -85,7 +89,20 @@ impl EffectFilter {
         Self {
             relations,
             battle_only: false,
+            screen_shaking_suppressed: false,
         }
+    }
+
+    /// Records the Screen shaking row (bit 17). ON suppresses the particle 0x5F camera shake
+    /// and its vibration.
+    pub const fn screen_shaking_suppressed(mut self, suppressed: bool) -> Self {
+        self.screen_shaking_suppressed = suppressed;
+        self
+    }
+
+    /// Whether the Screen shaking row is ON.
+    pub const fn is_screen_shaking_suppressed(&self) -> bool {
+        self.screen_shaking_suppressed
     }
 
     /// Applies the relations only while the player is engaged, as the
