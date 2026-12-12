@@ -7989,11 +7989,10 @@
   {
    "family": "world-render",
    "scenario": "Monster family orc (Stubborn_Dredvodd 16781327, phanauet_channel, model 641): idle, approach, melee, damage and death (synmob in Cirdas Caverns 270, mob 5 and 7 yalms, 10 fps, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.30",
-   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06; re-trial docs/monster-synmob-retrial-paired-observations-20261212-implement-0013-w4.json | local slot 2 MacBookPro (synthetic provider via synmob, not LSB-produced behaviour), ref reference-november baseline game 30261102_0, Kuluu main fa5a3155 sha256 5eb3185b baseline profile, implement-0013-w4 2026-12-12",
-   "reason_class": "undecided",
-   "reason": "Reference draws no body in idle, chase, melee or at death, only the plate, in two 40 s passes. Kuluu draws no body in idle, then a translucent grey orc fades in during chase and a solid orc stands in melee and lies as the corpse. Re-trial implement-0013-w4 2026-12-12 (local slot 2): the reference draws no 641 body in Alzadaal 72 after a 115 s settle (wire model 641 confirmed). Base orc 612 draws in both clients in Bastok Mines 234. So the reference omits 641 only, in two zones. No reference load failure is shown yet, so the class is undecided, not reference-defect.",
+   "evidence": "docs/monster-family-singles-bottom-paired-observations-20261206-survey-67d9-p138.json | local slot 0 JonathaMini8044 (synthetic provider via synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p138 2026-12-06; re-trial docs/monster-synmob-retrial-paired-observations-20261212-implement-0013-w4.json | local slot 2 MacBookPro (synthetic provider via synmob, not LSB-produced behaviour), ref reference-november baseline game 30261102_0, Kuluu main fa5a3155 sha256 5eb3185b baseline profile, implement-0013-w4 2026-12-12 ; paired docs/monster-paired-implement-0013-w20-20261212.json (local slot 3 MacBookPro, ref reference-november, Kuluu main, idle+chase both nameplate only) + Kuluu death capture implement-0013-w24 2026-12-12 (local slot 1 MacBookPro, Kuluu main ad7e0ea27 baseline relay, build/implement-0013-w24/f/k641) vs w20 reference death (nothing drawn)",
+   "reason": "Matched 2026-12-12: both clients draw only the plate for 641 in idle, chase, melee and death. Kuluu hides the body through the init->mse0->ids0 routine colour (alpha 0 at animationsub 0); test model_641_death_keeps_the_alpha_zero_colour. Earlier Kuluu corpse came from build 03d5aa6a8.",
    "identity": "november"
   },
   {
@@ -18502,16 +18501,6 @@
    "needs": [
     "kuluu-next-w7r7.18"
    ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family liza (model 329) (group 134): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same dark-grey lizard in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 2.43 s against 2.39 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": null
   }
  ]
 }
