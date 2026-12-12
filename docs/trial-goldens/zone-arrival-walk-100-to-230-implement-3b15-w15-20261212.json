@@ -1,0 +1,16 @@
+{
+ "name": "zone-arrival-walk-100-to-230-implement-3b15-w15-20261212",
+ "specs": [
+  "entities[name=Alaune].name",
+  "entities[name=Alaune].pos.x"
+ ],
+ "loose": false,
+ "tol": 1.0,
+ "note": "",
+ "recorded_at": 1797067136,
+ "ref": {
+  "entities[name=Alaune].name": "Alaune",
+  "entities[name=Alaune].pos.x": -92.578
+ },
+ "ref_missing": []
+}
