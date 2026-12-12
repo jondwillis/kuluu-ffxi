@@ -1,0 +1,18 @@
+{
+ "name": "airship-223-route-chart-map-open-f6s0-30-9",
+ "specs": [
+  "zone.id=zone_id",
+  "menu_stack.open",
+  "menu_stack.depth"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "f6s0.30.9 implement-eccc-w12 2026-12-12: San d'Oria-Jeuno airship cabin 223 by GM !zone, /map open. Ref menu_stack.top.title is mapframe (Kuluu: Map). Compass visibility, clock-line position text, chart extent have no pair_state path; see f6s0.30.1 notes.",
+ "recorded_at": 1797096914,
+ "ref": {
+  "zone.id": 223,
+  "menu_stack.open": true,
+  "menu_stack.depth": 1
+ },
+ "ref_missing": []
+}
