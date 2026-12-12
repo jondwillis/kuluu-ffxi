@@ -61,15 +61,14 @@
 //! Wait for the capture output before requesting closure. These are native host controls, not game commands.
 
 mod camera_pose;
+mod camera_set;
 mod chat_log;
 mod clock_hold;
 mod config;
-mod entities;
-mod event_state;
-mod camera_set;
 mod distortion_draws;
 mod effect_draws;
-mod transport_pose;
+mod entities;
+mod event_state;
 mod fog_range;
 mod input_injection;
 mod key_names;
@@ -78,9 +77,10 @@ mod model_draws;
 mod particle_census;
 mod recasts;
 mod resize;
-mod scene_reads;
 mod rumble;
+mod scene_reads;
 mod sun_screen;
+mod transport_pose;
 mod world_input;
 mod zone_lod;
 
@@ -550,7 +550,10 @@ pub enum StateQuery {
     Recasts,
     Entities,
     EventState,
-    ChatLog { since: u64, limit: usize },
+    ChatLog {
+        since: u64,
+        limit: usize,
+    },
     Config,
 }
 

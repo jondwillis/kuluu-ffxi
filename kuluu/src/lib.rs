@@ -9,11 +9,11 @@ pub mod steam_shortcut;
 #[cfg(feature = "native-window")]
 pub mod audio_store;
 #[cfg(feature = "native-window")]
+pub mod config_store;
+#[cfg(feature = "native-window")]
 pub mod graphics_store;
 #[cfg(feature = "native-window")]
 pub mod item_order_store;
-#[cfg(feature = "native-window")]
-pub mod config_store;
 pub mod keybinds_store;
 #[cfg(feature = "native-window")]
 pub mod macro_store;
@@ -24,9 +24,9 @@ pub mod option_store;
 #[cfg(feature = "native-window")]
 pub mod overlay_store;
 #[cfg(feature = "native-window")]
-pub mod settings_backup;
-#[cfg(feature = "native-window")]
 pub mod padbinds_store;
+#[cfg(feature = "native-window")]
+pub mod settings_backup;
 #[cfg(feature = "native-window")]
 pub mod style_lock_store;
 

@@ -606,7 +606,10 @@ pub fn merge_dir(keyboard: i32, pad: f32) -> i32 {
 }
 
 fn mode_blocks_walking(mode: &InputMode) -> bool {
-    matches!(mode, InputMode::Dialog(_) | InputMode::DeliveryBox | InputMode::Shop)
+    matches!(
+        mode,
+        InputMode::Dialog(_) | InputMode::DeliveryBox | InputMode::Shop
+    )
 }
 
 pub fn mode_cancels_autorun(mode: &InputMode) -> bool {
@@ -916,12 +919,9 @@ pub fn handle_input_system(
     };
     if let Some(candidates) = nearest.filter(|_| !target_pinned) {
         if let Ok((camera, cam_t)) = cam_q.single() {
-            if let Some(id) = super::nearest_target::nearest_in_view(
-                &state.snapshot,
-                candidates,
-                camera,
-                cam_t,
-            ) {
+            if let Some(id) =
+                super::nearest_target::nearest_in_view(&state.snapshot, candidates, camera, cam_t)
+            {
                 target.id = Some(id);
             }
         }
@@ -1538,7 +1538,10 @@ pub fn dispatch_movement_system(
 
     if matches!(*camera_mode, CameraMode::Chase)
         && !in_picker
-        && !env.minimap_hover.as_deref().is_some_and(|gate| gate.hovered)
+        && !env
+            .minimap_hover
+            .as_deref()
+            .is_some_and(|gate| gate.hovered)
     {
         // Retail's whole zoom block in one place: two keys (`0x4F` lengthens the focal toward 900,
         // `0x50` shortens it toward 242), then — only if neither key ran — the frames the mouse wheel
@@ -1596,44 +1599,43 @@ pub fn dispatch_movement_system(
 
     let status_lock =
         kuluu_render::movement_lock::MovementLock::from_effects(&state.snapshot.status_icons);
-    let held_in_place = if kuluu_render::hud::death_prompt::is_dead(&state)
-        || status_lock.holds_in_place()
-    {
-        true
-    } else if rest_stance.is_resting() {
-        use kuluu_render::combat_stance::RestKind;
-        let move_actions = [
-            Action::MoveForward,
-            Action::MoveBackward,
-            Action::StrafeLeft,
-            Action::StrafeRight,
-            Action::TurnLeft,
-            Action::TurnRight,
-        ];
-        let pressed_move =
-            move_actions.iter().any(|a| bindings.just_pressed(*a, keys)) || pad_move_started;
-        if pressed_move {
-            let stand = match rest_stance.kind {
-                RestKind::Heal => Some(AgentCommand::Heal {
-                    mode: kuluu_session::state::HealMode::Off,
-                }),
-                RestKind::Sit => Some(AgentCommand::Sit {
-                    mode: kuluu_session::state::HealMode::Off,
-                }),
-                RestKind::None => None,
-            };
-            if let Some(stand) = stand {
-                let _ = cmd_tx.0.try_send(stand);
+    let held_in_place =
+        if kuluu_render::hud::death_prompt::is_dead(&state) || status_lock.holds_in_place() {
+            true
+        } else if rest_stance.is_resting() {
+            use kuluu_render::combat_stance::RestKind;
+            let move_actions = [
+                Action::MoveForward,
+                Action::MoveBackward,
+                Action::StrafeLeft,
+                Action::StrafeRight,
+                Action::TurnLeft,
+                Action::TurnRight,
+            ];
+            let pressed_move =
+                move_actions.iter().any(|a| bindings.just_pressed(*a, keys)) || pad_move_started;
+            if pressed_move {
+                let stand = match rest_stance.kind {
+                    RestKind::Heal => Some(AgentCommand::Heal {
+                        mode: kuluu_session::state::HealMode::Off,
+                    }),
+                    RestKind::Sit => Some(AgentCommand::Sit {
+                        mode: kuluu_session::state::HealMode::Off,
+                    }),
+                    RestKind::None => None,
+                };
+                if let Some(stand) = stand {
+                    let _ = cmd_tx.0.try_send(stand);
+                }
+                rest_stance.begin_exit();
             }
-            rest_stance.begin_exit();
-        }
-        true
-    } else {
-        // The stand-up clip runs before the character moves (retail's cost for
-        // breaking a rest); movement only starts if the keys are still held when it
-        // ends, so this gate reads `pressed` state fresh on the frame it lifts.
-        rest_stance.exit_blocks_movement(time.delta_secs())
-    };
+            true
+        } else {
+            // The stand-up clip runs before the character moves (retail's cost for
+            // breaking a rest); movement only starts if the keys are still held when it
+            // ends, so this gate reads `pressed` state fresh on the frame it lifts.
+            rest_stance.exit_blocks_movement(time.delta_secs())
+        };
     if held_in_place {
         let sweep = qe_sweep(
             qe_dir(rotate_left, rotate_right, locked),
@@ -2984,9 +2986,8 @@ mod tests {
         let prediction = app.world().resource::<LocalPlayerPrediction>();
         assert_eq!(prediction.pos.z, 0.0);
         assert_eq!(prediction.pos.x, 0.0);
-        let falls = std::iter::from_fn(|| commands.try_recv().ok()).any(|command| {
-            matches!(command, AgentCommand::Move { z, .. } if z != 0.0)
-        });
+        let falls = std::iter::from_fn(|| commands.try_recv().ok())
+            .any(|command| matches!(command, AgentCommand::Move { z, .. } if z != 0.0));
         assert!(!falls);
     }
 
@@ -4542,13 +4543,27 @@ mod tests {
         for (_, xy) in drive.run((2.0 * RETAIL_MOVE_TICKS_PER_SEC) as usize) {
             assert_eq!(xy, Vec2::ZERO);
         }
-        let held = drive.app.world().resource::<SceneState>().snapshot.self_pos.pos;
+        let held = drive
+            .app
+            .world()
+            .resource::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos;
         assert_eq!((held.x, held.y, held.z), (0.0, 0.0, 255.0));
         drive.release(KeyCode::KeyW);
 
-        drive.app.insert_resource(zone_slab_collision(-257.0, file_id));
+        drive
+            .app
+            .insert_resource(zone_slab_collision(-257.0, file_id));
         drive.tick();
-        let landed = drive.app.world().resource::<SceneState>().snapshot.self_pos.pos;
+        let landed = drive
+            .app
+            .world()
+            .resource::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos;
         assert!((landed.z - 257.0).abs() < 1e-3);
         assert!(drive
             .app
@@ -6299,7 +6314,10 @@ mod tests {
                 "{key:?} runs along the camera's side: {moved:?}"
             );
             assert_eq!(drive.camera_yaw(), yaw, "{key:?} leaves the camera yaw");
-            assert!(drive.turn_owed().abs() < 1e-4, "{key:?} owes no camera turn");
+            assert!(
+                drive.turn_owed().abs() < 1e-4,
+                "{key:?} owes no camera turn"
+            );
         }
     }
 

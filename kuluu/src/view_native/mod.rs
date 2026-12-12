@@ -2,53 +2,53 @@
 
 mod app_icon;
 mod app_nap;
-mod launch_focus;
 pub mod auto_target;
-pub mod config_pages;
-pub mod config_submenus;
 pub mod bridge;
 pub mod camera_collision;
 mod camera_trace;
 #[cfg(feature = "change-trace")]
 mod change_trace;
-pub mod collision_bvh;
 pub mod client_options;
+pub mod collision_bvh;
 pub mod command_feedback;
-pub mod conquest;
 pub mod command_surface;
+pub mod config_pages;
+pub mod config_submenus;
+pub mod conquest;
+pub mod conquest_area_notice;
+pub mod currencies;
 pub mod cutscene_session;
 mod dat_roots;
 pub mod debug_heights;
-mod dev_event_release;
 pub mod dev_diagnostics;
+mod dev_event_release;
 pub mod diagnostics_plugins;
 pub mod engage;
 pub mod entity_list_hud;
 pub mod equipment_status;
 pub mod exit_watchdog;
 pub mod fishing;
+pub mod focus_target;
 pub mod frame_capture;
-mod particle_census;
-mod motion_trace;
 mod gamepad_input;
-mod menu_right_click;
 mod grounding;
+pub mod idle_disconnect;
 pub mod input;
 pub mod key_drive;
-pub mod currencies;
 pub mod key_items;
+mod launch_focus;
 pub mod launcher_backdrop;
 pub mod launcher_ui;
 pub mod locked_camera;
-pub mod idle_disconnect;
 pub mod logout_flow;
-pub mod conquest_area_notice;
-pub mod focus_target;
 pub mod map_ownership_notice;
+mod menu_right_click;
 pub mod model_viewer;
+mod motion_trace;
 mod navmesh;
 pub mod navmesh_overlay;
 pub mod nearest_target;
+mod particle_census;
 pub mod perf_hud;
 pub mod qos;
 pub mod screenshot;
@@ -197,7 +197,6 @@ pub(crate) struct AgentPaused(pub std::sync::Arc<std::sync::atomic::AtomicBool>)
 pub(crate) struct AgentSessionSwap(
     pub tokio::sync::watch::Sender<Option<kuluu_session::agent_socket::SessionChannels>>,
 );
-
 
 /// Focus-less GUI driving (kuluu-0pof): shared with the agent socket decoder so
 /// remote `debug_drive`/`debug_heights` commands reach the Bevy input path.
@@ -494,8 +493,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         .init_resource::<text_input::CaptureMode>()
         .insert_resource(ports)
         .insert_resource(RelayListen(relay_listen));
-    let zone_names =
-        ZoneNameResolver::from_dat(dat_root.as_deref(), ffxi_zone::zone_name);
+    let zone_names = ZoneNameResolver::from_dat(dat_root.as_deref(), ffxi_zone::zone_name);
     insert_dat_roots(app.world_mut(), dat_root);
     if let Some(store) = crate::overlay_store::default_store() {
         app.insert_resource(crate::overlay_store::OverlayStoreRes { store });
@@ -741,7 +739,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     );
     app.configure_sets(
         Update,
-        kuluu_render::hud::equipment_screen::EquipmentOrderSet.before(text_input::text_input_system),
+        kuluu_render::hud::equipment_screen::EquipmentOrderSet
+            .before(text_input::text_input_system),
     );
     app.configure_sets(
         Update,
@@ -1449,7 +1448,6 @@ mod zone_teardown_tests {
         );
     }
 }
-
 
 #[derive(Resource)]
 pub(crate) struct SessionEventTx(#[allow(dead_code)] pub kuluu_session::event_bus::EventSender);
