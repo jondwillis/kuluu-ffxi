@@ -50,8 +50,10 @@ pub mod navmesh_overlay;
 pub mod nearest_target;
 mod particle_census;
 pub mod perf_hud;
+pub mod player_screenshot;
 pub mod qos;
 pub mod screenshot;
+pub mod screenshot_album;
 mod session_bridge;
 pub mod slash_commands;
 pub mod style_lock;
@@ -601,6 +603,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         .add_plugins((
             slash_commands::ActionShorthandPlugin,
             slash_commands::ItemActionDispatchPlugin,
+            player_screenshot::PlayerScreenshotPlugin,
         ));
     // Feedback is presented in the frame its command ran, before the chat
     // panel reads the log.

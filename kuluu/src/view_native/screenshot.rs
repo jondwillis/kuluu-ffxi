@@ -32,6 +32,9 @@ pub struct ScreenshotRequest {
     pub path: PathBuf,
     pub feedback: ScreenshotFeedback,
     probe_drawable: bool,
+    /// Set for a player album capture: the character name that prefixes the
+    /// album file. The album writer, not `path`, receives the frame.
+    album_character: Option<String>,
 }
 
 impl ScreenshotRequest {
@@ -40,6 +43,18 @@ impl ScreenshotRequest {
             path,
             feedback: ScreenshotFeedback::NotifyUser,
             probe_drawable: false,
+            album_character: None,
+        }
+    }
+
+    /// The player's screenshot action. The frame goes to the album writer and
+    /// the result reaches chat as a [`player_screenshot::PlayerScreenshotResult`].
+    pub(super) fn player_album(character: String) -> Self {
+        Self {
+            path: PathBuf::new(),
+            feedback: ScreenshotFeedback::Quiet,
+            probe_drawable: false,
+            album_character: Some(character),
         }
     }
 
@@ -49,6 +64,7 @@ impl ScreenshotRequest {
             path,
             feedback: ScreenshotFeedback::Quiet,
             probe_drawable: false,
+            album_character: None,
         }
     }
     pub(super) fn keydrive(path: PathBuf) -> Self {
@@ -108,6 +124,8 @@ pub struct OccludedCapture {
     image: Option<Handle<Image>>,
     /// Requests waiting for the retargeted cameras to render one frame.
     waiting: Vec<PathBuf>,
+    /// Album captures waiting for the same frame; each holds a character name.
+    album_waiting: Vec<String>,
     /// Original targets, restored after extraction and any optional burst hold.
     restore: Vec<(Entity, RenderTarget)>,
     captured: bool,
@@ -129,6 +147,7 @@ impl Default for OccludedCapture {
             parked: std::env::var_os("KULUU_WINDOW_HIDDEN").is_some(),
             image: None,
             waiting: Vec::new(),
+            album_waiting: Vec::new(),
             restore: Vec::new(),
             captured: false,
             pinned_ui_camera: None,
@@ -165,6 +184,7 @@ impl OccludedCapture {
             "screenshot targets restored"
         );
         self.waiting.clear();
+        self.album_waiting.clear();
         self.captured = false;
         self.target = None;
         self.target_window = None;
@@ -298,6 +318,13 @@ pub(crate) fn process_screenshot_requests(
                     provenance.as_deref(),
                 );
             }
+            for character in std::mem::take(&mut capture.album_waiting) {
+                super::player_screenshot::spawn_album_capture(
+                    &mut commands,
+                    target.clone(),
+                    character,
+                );
+            }
         }
         capture.captured = true;
     }
@@ -337,6 +364,14 @@ pub(crate) fn process_screenshot_requests(
                 has_window_camera,
                 "screenshot admitted"
             );
+            if let Some(character) = req.album_character.clone() {
+                super::player_screenshot::spawn_album_capture(
+                    &mut commands,
+                    Screenshot::primary_window().0,
+                    character,
+                );
+                continue;
+            }
             provenance::spawn_capture(
                 &mut commands,
                 Screenshot::primary_window().0,
@@ -384,11 +419,16 @@ pub(crate) fn process_screenshot_requests(
         if burst {
             capture.hold_until = Some(now + BURST_IDLE_GRACE);
         }
-        if capture.captured {
+        match (capture.captured, req.album_character.clone()) {
             // The cameras still target the image for this frame's extraction.
-            provenance::spawn_capture(&mut commands, target, path, provenance.as_deref());
-        } else {
-            capture.waiting.push(path);
+            (true, Some(character)) => {
+                super::player_screenshot::spawn_album_capture(&mut commands, target, character);
+            }
+            (true, None) => {
+                provenance::spawn_capture(&mut commands, target, path, provenance.as_deref());
+            }
+            (false, Some(character)) => capture.album_waiting.push(character),
+            (false, None) => capture.waiting.push(path),
         }
         if req.feedback == ScreenshotFeedback::NotifyUser {
             toasts.write(ToastEvent::system(format!(
@@ -707,6 +747,7 @@ mod tests {
                     path: path.clone(),
                     feedback,
                     probe_drawable: false,
+                    album_character: None,
                 });
                 app.update();
                 let notices = app.world().resource::<Messages<ToastEvent>>();

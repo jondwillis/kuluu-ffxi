@@ -144,7 +144,7 @@ pub struct TargetAcquireParams<'w> {
 #[derive(SystemParam)]
 pub struct HudCaptureParams<'w> {
     pub hud_hidden: ResMut<'w, kuluu_render::hud_hide::HudHidden>,
-    pub screenshot: MessageWriter<'w, super::screenshot::ScreenshotRequest>,
+    pub screenshot: MessageWriter<'w, super::player_screenshot::PlayerScreenshotRequest>,
 }
 
 #[derive(SystemParam)]
@@ -812,9 +812,7 @@ pub fn handle_input_system(
         if just(Action::Screenshot) {
             hud_capture
                 .screenshot
-                .write(super::screenshot::ScreenshotRequest::user_requested(
-                    super::screenshot::next_default_path(),
-                ));
+                .write(super::player_screenshot::PlayerScreenshotRequest);
         }
     }
 
