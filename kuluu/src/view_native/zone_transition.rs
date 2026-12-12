@@ -6,7 +6,7 @@ use kuluu_render::dat_mzb::{
 };
 use kuluu_render::zone_arrival::{ZoneArrivalPhase, ZoneArrivalState};
 use kuluu_render::SceneState;
-use kuluu_snapshot::{Stage, Vec3 as WireVec3};
+use kuluu_snapshot::{EntityKind, Stage, Vec3 as WireVec3};
 
 use super::AppPhase;
 
@@ -32,7 +32,8 @@ const STREAMING_MIN_SECS: f32 = 6.5;
 /// Provisional: what ends the reference's stream is not observable from Kuluu.
 const ENTITY_SETTLE_SECS: f32 = 2.0;
 
-/// Backstop for an arrival where no other actor ever arrives. No route has measured this case.
+/// Backstop for an arrival where no zone population actor ever arrives. No route has measured
+/// this case.
 const STREAMING_MAX_SECS: f32 = 45.0;
 
 /// A new character's first CHAR_PC lands at the origin (the pre-cutscene
@@ -136,24 +137,35 @@ struct LoadingDots {
 /// West Ronfaure and about 26 s after it on the walked line into Southern San d'Oria.
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 struct ActorStream {
-    /// Largest count of other actors seen in this arrival.
+    /// Largest population count seen in this arrival.
     peak: usize,
     /// Seconds since `peak` last grew.
     quiet_secs: f32,
 }
 
+/// Whether an actor of `kind` belongs to the zone population that [`ActorStream`] counts.
+/// Characters and their pets are left out. Another player already in the zone can arrive
+/// alone seconds before the zone's actors. On the walked line into Southern San d'Oria one
+/// character arrived about 2 s after the own one, and the NPCs about 14 s after the world
+/// showed (`docs/trial-goldens/zone-arrival-faa5-retrial-implement-3b15-w21-20261212.json`).
+/// Provisional: Kuluu cannot observe which actors the reference waits for.
+fn joins_zone_population(kind: EntityKind) -> bool {
+    !matches!(kind, EntityKind::Pc | EntityKind::Pet)
+}
+
 impl ActorStream {
-    /// Records `others`, the current count of actors other than the own character.
-    fn observe(&mut self, others: usize, dt: f32) {
-        if others > self.peak {
-            self.peak = others;
+    /// Records `population`, the current count of zone population actors.
+    fn observe(&mut self, population: usize, dt: f32) {
+        if population > self.peak {
+            self.peak = population;
             self.quiet_secs = 0.0;
         } else {
             self.quiet_secs += dt;
         }
     }
 
-    /// At least one other actor arrived and none followed within [`ENTITY_SETTLE_SECS`].
+    /// At least one population actor arrived and none followed within
+    /// [`ENTITY_SETTLE_SECS`].
     fn settled(&self) -> bool {
         self.peak > 0 && self.quiet_secs >= ENTITY_SETTLE_SECS
     }
@@ -288,13 +300,13 @@ fn publish_zone_arrival(
         }
         ZoneArrivalPhase::Streaming => {
             arrival.advance_streaming(time.delta());
-            let others = entities.map_or(0, |table| {
+            let population = entities.map_or(0, |table| {
                 table
                     .iter()
-                    .filter(|record| !table.is_self(record.entity.id))
+                    .filter(|record| joins_zone_population(record.entity.kind))
                     .count()
             });
-            stream.observe(others, time.delta_secs());
+            stream.observe(population, time.delta_secs());
             let loads_pending =
                 actor_loads.is_some_and(|loads| loads.diagnostic_counts() != Default::default());
             if streaming_done(arrival.streamed.as_secs_f32(), &stream, loads_pending) {
@@ -503,6 +515,50 @@ mod tests {
         stream.observe(4, ENTITY_SETTLE_SECS);
         assert!(stream.settled());
         assert!(!streaming_done(STREAMING_MIN_SECS - 0.1, &stream, false));
+        assert!(streaming_done(STREAMING_MIN_SECS, &stream, false));
+    }
+
+    /// Population counts of an arrival, sampled every 0.1 s from the first world frame.
+    fn stream_until(stream: &mut ActorStream, from: f32, to: f32, kinds: &[EntityKind]) {
+        let population = kinds.iter().filter(|&&k| joins_zone_population(k)).count();
+        let mut t = from;
+        while t < to {
+            stream.observe(population, 0.1);
+            t += 0.1;
+        }
+    }
+
+    /// The walked line: another character arrives about 2 s after the world shows and the
+    /// NPCs about 14 s after it. The lone character does not end Streaming at the minimum.
+    #[test]
+    fn a_character_arriving_alone_does_not_settle_the_stream() {
+        use EntityKind::{Mob, Npc, Pc, Pet};
+        let mut stream = ActorStream::default();
+        stream_until(&mut stream, 0.0, 2.0, &[Pc]);
+        stream_until(&mut stream, 2.0, 14.0, &[Pc, Pc, Pet]);
+        assert!(!streaming_done(13.9, &stream, false));
+        let zone = [Pc, Pc, Pet, Npc, Npc, Npc, Mob];
+        stream_until(&mut stream, 14.0, 14.0 + ENTITY_SETTLE_SECS - 0.2, &zone);
+        assert!(!streaming_done(15.8, &stream, false));
+        stream_until(&mut stream, 15.8, 16.3, &zone);
+        assert!(streaming_done(16.3, &stream, false));
+    }
+
+    /// The GM route: the NPCs arrive about 1 s after the world shows, so Streaming ends at
+    /// the minimum.
+    #[test]
+    fn early_npcs_end_the_stream_at_the_minimum() {
+        use EntityKind::{Npc, Other, Pc};
+        let mut stream = ActorStream::default();
+        stream_until(&mut stream, 0.0, 1.0, &[Pc]);
+        stream_until(
+            &mut stream,
+            1.0,
+            STREAMING_MIN_SECS - 0.1,
+            &[Pc, Npc, Npc, Other],
+        );
+        assert!(!streaming_done(STREAMING_MIN_SECS - 0.1, &stream, false));
+        assert!(stream.settled());
         assert!(streaming_done(STREAMING_MIN_SECS, &stream, false));
     }
 
