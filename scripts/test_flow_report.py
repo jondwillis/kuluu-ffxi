@@ -251,6 +251,16 @@ class Trial(unittest.TestCase):
         self.assertEqual(status['decision'], 'revert')
         self.assertEqual([rule['pass'] for rule in status['rules']], [True, False, True])
 
+    def test_recorded_changes_split_the_days_into_segments(self):
+        trial = dict(self.TRIAL, changes=[{'date': '2026-12-13', 'change': 'niced builds'}, {'date': '2026-12-01', 'change': 'old'}])
+        days = [self.day('2026-12-12', 40), self.day('2026-12-13', 60), self.day('2026-12-14', 80), self.day('2026-12-15', 1)]
+        with mock.patch.object(flow_report, 'trial_file', return_value=trial):
+            status = flow_report.trial_status({'days': days}, flow_report.datetime.fromisoformat('2026-12-15T12:00:00').timestamp())
+        self.assertEqual([(s['from'], s['change'], s['stats']['fixed_rows_per_day']) for s in status['segments']],
+                         [('2026-12-12', 'trial start', 40.0), ('2026-12-13', 'niced builds', 70.0)])
+        lines, _ = flow_report.verdict_lines({'trial': status}, check_gates=False)
+        self.assertIn('from 2026-12-13 (niced builds): 70.0 fixed/day', '\n'.join(lines))
+
     def test_a_rule_without_a_value_leaves_the_verdict_undecided(self):
         status = self.status([self.day('2026-12-12', 50, 0, 0)], '2026-12-15')
         self.assertTrue(status['decision'].startswith('undecided'))

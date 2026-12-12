@@ -22,6 +22,10 @@
       "survey_per_host": 1
     }
   },
+  "changes": [
+    {"date": "2026-12-12", "change": "Builds run at nice 10 on every core; quiet holds for timing captures; keep-warm Cargo profiles"}
+  ],
   "verdict": null,
+  "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",
   "verdict_format": "{\"decision\": \"keep\" or \"revert\", \"date\": \"YYYY-MM-DD\", \"rules\": optional replacement for rules; copy on_revert.rules to revert}"
 }

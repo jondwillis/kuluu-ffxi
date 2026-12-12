@@ -847,6 +847,20 @@ def window_stats(days, first, last):
             'weighted_tokens_per_day': round(tokens / len(chosen))}
 
 
+def change_segments(days, trial, today):
+    """Per-day means between consecutive recorded changes, so each change shows the rates before and after it.
+
+    The first segment starts at the trial start. The last one runs to today, past the end date.
+    """
+    marks = sorted((entry['date'], entry.get('change', '')) for entry in trial.get('changes') or [])
+    starts = [(trial['start'], 'trial start')] + [mark for mark in marks if mark[0] > trial['start']]
+    segments = []
+    for index, (first, change) in enumerate(starts):
+        last = starts[index + 1][0] if index + 1 < len(starts) else today
+        segments.append({'from': first, 'change': change, 'stats': window_stats(days, first, last)})
+    return segments
+
+
 def trial_status(report, now=None):
     """Apply the trial's keep rule to its complete days. The decision is final only after the end date."""
     trial = trial_file()
@@ -878,7 +892,7 @@ def trial_status(report, now=None):
             'day': max(0, min(elapsed + (not ended), (date.fromisoformat(end) - date.fromisoformat(trial['start'])).days)),
             'length': (date.fromisoformat(end) - date.fromisoformat(trial['start'])).days,
             'stats': stats, 'rules': rules, 'decision': decision, 'final': ended, 'recorded': trial.get('verdict'),
-            'baseline_window': base.get('window')}
+            'baseline_window': base.get('window'), 'segments': change_segments(report['days'], trial, today)}
 
 
 def gates_pass():
@@ -1003,6 +1017,13 @@ def verdict_lines(report, check_gates=True):
     for rule in trial['rules']:
         lines.append(f"  {'pass' if rule['pass'] else 'no value' if rule['pass'] is None else 'FAIL':8} {rule['rule']}: "
                      f"{rule['value']} ({rule['needs']} {rule['baseline']})")
+    if len(trial.get('segments') or []) > 1:
+        lines.append('  Rates between recorded changes (complete days):')
+        for segment in trial['segments']:
+            stats = segment['stats'] or {}
+            lines.append(f"    from {segment['from']} ({segment['change']}): " + (
+                f"{stats['fixed_rows_per_day']} fixed/day, {stats['regressed_rows_per_day']} regressed/day, "
+                f"{stats['tokens_per_fixed_row']} tokens/fixed row over {stats['days']} day(s)" if stats else 'no complete day yet'))
     decision = trial['decision']
     if trial['final'] and check_gates:
         for command, passed in gates_pass():
