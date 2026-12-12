@@ -2259,12 +2259,11 @@
   {
    "family": "npc",
    "scenario": "Event message 7F 34 NN narration: unboxed left subtitle presentation",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.18.60",
    "evidence": "docs/event-narration-7f34-paired-observations-20261202.json",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws the nine lines as unboxed white text at the left with no prompt glyph. Kuluu draws each in the blue boxed centred window (artifacts/w17/kuluu/K7f34d-l1.png, l3, l6) with the HUD visually hidden."
+   "reason": "Paired from stored halves: reference zz56 baseline (pin 4cb22de1, game 30261102_0) draws nine unboxed white left lines; Kuluu baseline menu profile 2026-12-12 (implement-6da8-w15, build/implement-6da8-w15/ev1*.png) draws the same. The earlier boxed window was the enhanced profile."
   },
   {
    "family": "npc",
