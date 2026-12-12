@@ -1,7 +1,7 @@
 #![cfg(not(target_arch = "wasm32"))]
 
 mod npc;
-pub use npc::{load_initialized_npc, load_npc};
+pub use npc::{load_initialized_npc, load_npc, load_npc_init_look};
 
 use std::collections::HashMap;
 use std::fs;
@@ -13191,6 +13191,8 @@ mod pose_resolution_tests {
                             flinch_duration: None,
                             defend_pose: None,
                             model_visibility: None,
+                            look: None,
+                            death_motion_file_scope: None,
                             spell_effect: None,
                         },
                     }],
@@ -13250,6 +13252,8 @@ mod pose_resolution_tests {
                             flinch_duration: None,
                             defend_pose: None,
                             model_visibility: None,
+                            look: None,
+                            death_motion_file_scope: None,
                             spell_effect: None,
                         },
                     })

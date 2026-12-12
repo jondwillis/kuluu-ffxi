@@ -153,6 +153,21 @@ pub const ADDITIONAL_EFFECT_OPCODE: u8 = 0x80;
 /// The global routine whose first stage the client turns into [`ADDITIONAL_EFFECT_OPCODE`]. ROM/0/0.DAT
 /// ships it as one 0x01 stage; weapon-skill and spell `main` routines link it after their hit.
 pub const ADDITIONAL_EFFECT_ROUTINE: [u8; 4] = *b"proc";
+// FFXiMain.dll 4cb22de1 recomp (unpacked sha256 5c6c462b...) handlers VA 0x1005C22B + 0x30 * n, recorded in
+// docs/scheduler-look-opcodes-20261212.json: 0x8D sets the routine actor's look race and 0x8E..0x96 set look slots
+// 0 face .. 8 ranged, each from the +8 dword. NPC models with no skeleton of their own build a PC look this way in
+// their `init` routine. 0x97 sits in the same handler run and does nothing.
+const LOOK_RACE_OPCODE: u8 = 0x8D;
+const LOOK_FIRST_SLOT_OPCODE: u8 = 0x8E;
+const LOOK_LAST_SLOT_OPCODE: u8 = 0x96;
+/// The face, head, body, hands, legs, feet, main, sub and ranged look slots, in opcode order.
+pub const LOOK_SLOT_COUNT: usize = (LOOK_LAST_SLOT_OPCODE - LOOK_FIRST_SLOT_OPCODE + 1) as usize;
+// The slot setter keeps a bare 12-bit model id; the slot comes from the opcode, not from a high nibble.
+const LOOK_MODEL_ID_MASK: u32 = 0x0FFF;
+// Same recomp, handler VA 0x1005CAEF: set (nonzero +8 dword) or clear (zero) a per-actor flag that model creation
+// sets. Only the 0x05 Motion handler reads it, for the wildcard ids `ded?` and `cor?`; see
+// `StageKind::DeathMotionScope`.
+const DEATH_MOTION_SCOPE_OPCODE: u8 = 0xBE;
 
 // research/xim EffectRoutineParser.kt — parseSection2 reads delay(+4) and duration(+6)
 // for EVERY opcode before dispatching, so the shortest stage the encoding admits is 8 bytes.
@@ -386,6 +401,89 @@ pub struct ModelVisibility {
     pub if_engaged: bool,
 }
 
+/// The [`ModelVisibility`] of a [`StageKind::SetModelVisibility`] stage `record`.
+fn model_visibility_payload(kind: StageKind, record: &[u8]) -> Option<ModelVisibility> {
+    if kind != StageKind::SetModelVisibility {
+        return None;
+    }
+    // research/xim EffectRoutineParser.kt parseSection2 0x75 - the payload is
+    // hidden u32, slot u16, ifEngaged u16 straight after delay/duration.
+    let payload = record.get(ID_OFFSET..SET_MODEL_VISIBILITY_PAYLOAD_LEN)?;
+    Some(ModelVisibility {
+        hidden: u32::from_le_bytes([payload[0], payload[1], payload[2], payload[3]]) == 1,
+        slot: u16::from_le_bytes([payload[4], payload[5]]),
+        if_engaged: u16::from_le_bytes([payload[6], payload[7]]) == 1,
+    })
+}
+
+/// The payload of a [`StageKind::LookRace`] or [`StageKind::LookSlot`] stage.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LookStage {
+    /// The PC look race byte, 1 Hume male .. 8 Galka.
+    Race(u8),
+    /// `slot` 0 face, 1 head .. 8 ranged; `model_id` is that slot's bare 12-bit model id.
+    Slot { slot: u8, model_id: u16 },
+}
+
+/// The [`SchedulerStage::look`] and [`SchedulerStage::death_motion_file_scope`] of a stage whose opcode is
+/// `raw_type` and whose +8 dword is `payload`.
+fn look_payload(
+    kind: StageKind,
+    raw_type: u8,
+    payload: Option<[u8; 4]>,
+) -> (Option<LookStage>, Option<bool>) {
+    let Some(value) = payload.map(u32::from_le_bytes) else {
+        return (None, None);
+    };
+    match kind {
+        // The race setter stores a byte; the slot setters keep the low 12 bits.
+        StageKind::LookRace => (Some(LookStage::Race(value as u8)), None),
+        StageKind::LookSlot => {
+            let slot = raw_type - LOOK_FIRST_SLOT_OPCODE;
+            let model_id = (value & LOOK_MODEL_ID_MASK) as u16;
+            (Some(LookStage::Slot { slot, model_id }), None)
+        }
+        StageKind::DeathMotionScope => (None, Some(value != 0)),
+        _ => (None, None),
+    }
+}
+
+/// The PC-style look a routine builds with [`LookStage`] stages, folded in timeline order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RoutineLook {
+    pub race: u8,
+    /// Face, head, body, hands, legs, feet, main, sub, ranged. A slot no stage sets keeps model 0,
+    /// which renders like an empty PC slot.
+    pub slots: [u16; LOOK_SLOT_COUNT],
+    /// The last [`StageKind::DeathMotionScope`] value; model creation starts it set.
+    pub death_motion_file_scope: bool,
+}
+
+impl RoutineLook {
+    /// Folds the look stages of one timeline. `None` when no stage sets the race: a routine that
+    /// only sets slots does not describe a whole look.
+    pub fn from_stages<'a>(stages: impl IntoIterator<Item = &'a SchedulerStage>) -> Option<Self> {
+        let mut race = None;
+        let mut slots = [0; LOOK_SLOT_COUNT];
+        let mut death_motion_file_scope = true;
+        for stage in stages {
+            match stage.look {
+                Some(LookStage::Race(value)) => race = Some(value),
+                Some(LookStage::Slot { slot, model_id }) => slots[usize::from(slot)] = model_id,
+                None => {}
+            }
+            if let Some(value) = stage.death_motion_file_scope {
+                death_motion_file_scope = value;
+            }
+        }
+        Some(Self {
+            race: race?,
+            slots,
+            death_motion_file_scope,
+        })
+    }
+}
+
 /// The pose family a [`StageKind::DefendPoseOnCaster`] or [`StageKind::DefendPoseOnTarget`] stage plays.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DefendMotion {
@@ -557,6 +655,13 @@ pub struct SchedulerStage {
     // u16) occupies the dwords the generic decoder reads `id` from (research/xim
     // EffectRoutineParser.kt parseSection2); `id` is `NO_STAGE_ID` there.
     pub model_visibility: Option<ModelVisibility>,
+
+    /// `Some` exactly for [`StageKind::LookRace`] and [`StageKind::LookSlot`]: the +8 dword is a race or a
+    /// model id, not a DatId.
+    pub look: Option<LookStage>,
+
+    /// `Some` exactly for [`StageKind::DeathMotionScope`]: `true` when the +8 dword is nonzero.
+    pub death_motion_file_scope: Option<bool>,
 
     /// `Some` for [`StageKind::ActorRotation`] stages that carry the full six-dword payload; the
     /// angles are degrees, as authored.
@@ -736,6 +841,19 @@ pub enum StageKind {
     /// getIdleAnimationId`). It is how an equipped weapon's motion group reaches the pose: the weapon-anchor
     /// bones are keyed only by that family's clips.
     AnimationMode,
+
+    /// 0x8D - set the actor's PC look race ([`SchedulerStage::look`]). A changed race rebuilds the look.
+    LookRace,
+
+    /// 0x8E..0x96 - set one PC look slot to a model id ([`SchedulerStage::look`]). A changed slot rebuilds
+    /// that part.
+    LookSlot,
+
+    /// 0xBE - set or clear the actor flag [`SchedulerStage::death_motion_file_scope`]. While it is set, a
+    /// Motion stage with wildcard id `ded?` or `cor?` takes the clip from the routine's own file; while it
+    /// is clear, from the actor's own race motions. Model creation sets it; every shipped stage clears it.
+    /// It does not affect drawing.
+    DeathMotionScope,
 
     /// 0x75 - SetModelVisibility: show or hide one model slot of the actor for the stage's
     /// duration (research/xim EffectRoutineParser.kt parseSection2 SetModelVisibilityRoutine);
@@ -1044,6 +1162,9 @@ impl StageKind {
             {
                 Self::ActorRotation
             }
+            LOOK_RACE_OPCODE => Self::LookRace,
+            LOOK_FIRST_SLOT_OPCODE..=LOOK_LAST_SLOT_OPCODE => Self::LookSlot,
+            DEATH_MOTION_SCOPE_OPCODE => Self::DeathMotionScope,
             _ => Self::Unknown,
         }
     }
@@ -1209,15 +1330,10 @@ impl Scheduler {
                 let idle_transition_time = payload
                     .filter(|_| kind == StageKind::TransitionToIdle)
                     .map(f32::from_le_bytes);
-                // research/xim EffectRoutineParser.kt parseSection2 0x75 - the payload is
-                // hidden u32, slot u16, ifEngaged u16 straight after delay/duration.
-                let model_visibility = (kind == StageKind::SetModelVisibility
-                    && stage_bytes >= SET_MODEL_VISIBILITY_PAYLOAD_LEN)
-                    .then(|| ModelVisibility {
-                        hidden: read_u32(ID_OFFSET) == 1,
-                        slot: read_u16(ID_OFFSET + 4),
-                        if_engaged: read_u16(ID_OFFSET + 6) == 1,
-                    });
+                let model_visibility = body
+                    .get(cursor..cursor + stage_bytes)
+                    .and_then(|record| model_visibility_payload(kind, record));
+                let (look, death_motion_file_scope) = look_payload(kind, raw_type, payload);
                 let actor_rotation = (kind == StageKind::ActorRotation
                     && stage_bytes >= ACTOR_ROTATION_PAYLOAD_LEN)
                     .then(|| ActorRotation {
@@ -1320,6 +1436,8 @@ impl Scheduler {
                     || actor_fade.is_some()
                     || idle_transition_time.is_some()
                     || model_visibility.is_some()
+                    || look.is_some()
+                    || death_motion_file_scope.is_some()
                     || actor_rotation.is_some()
                     || turn_toward_step_degrees.is_some()
                     || animation_mode.is_some()
@@ -1381,6 +1499,8 @@ impl Scheduler {
                         flinch_duration,
                         defend_pose,
                         model_visibility,
+                        look,
+                        death_motion_file_scope,
                         actor_rotation,
                         turn_toward_step_degrees,
                         animation_mode,
@@ -3548,6 +3668,118 @@ mod vehicle_contract_tests {
                 busy.stage.id
             ),
             (0, StageKind::BusyFor, 72, NO_STAGE_ID)
+        );
+    }
+
+    fn look_body(stages: &[(u8, u32)]) -> Vec<u8> {
+        let mut body = vec![0u8; SCHEDULER_HEADER_LEN];
+        for &(opcode, value) in stages {
+            // Three dwords: opcode and length, zero delay and duration, the value.
+            body.extend_from_slice(&[opcode, (STAGE_WITH_ID_LEN / 4) as u8, 0, 0, 0, 0, 0, 0]);
+            body.extend_from_slice(&value.to_le_bytes());
+        }
+        body
+    }
+
+    // The slot comes from the opcode and the value keeps its low 12 bits, so a high nibble in the dword
+    // does not move the model to another slot. 0xBE carries its flag, and none of the three is a DatId.
+    #[test]
+    fn look_stages_carry_race_slot_and_death_motion_flag() {
+        let body = look_body(&[
+            (DEATH_MOTION_SCOPE_OPCODE, 0),
+            (LOOK_RACE_OPCODE, 3),
+            (LOOK_FIRST_SLOT_OPCODE, 28),
+            (LOOK_FIRST_SLOT_OPCODE + 6, 0x6000 | 0x0C9),
+            (LOOK_LAST_SLOT_OPCODE, 82),
+        ]);
+        let s = Scheduler::parse(*b"init", &body).unwrap();
+        let stages: Vec<_> = s.stages.iter().map(|t| t.stage).collect();
+        assert_eq!(stages[0].kind, StageKind::DeathMotionScope);
+        assert_eq!(stages[0].death_motion_file_scope, Some(false));
+        assert_eq!(stages[1].kind, StageKind::LookRace);
+        assert_eq!(stages[1].look, Some(LookStage::Race(3)));
+        assert_eq!(stages[3].kind, StageKind::LookSlot);
+        assert_eq!(
+            stages[3].look,
+            Some(LookStage::Slot {
+                slot: 6,
+                model_id: 0x0C9
+            })
+        );
+        assert!(stages.iter().all(|st| st.id == NO_STAGE_ID));
+
+        let look = RoutineLook::from_stages(&stages).expect("race set");
+        assert_eq!(look.race, 3);
+        assert_eq!(look.slots, [28, 0, 0, 0, 0, 0, 0x0C9, 0, 82]);
+        assert!(!look.death_motion_file_scope);
+
+        let set =
+            Scheduler::parse(*b"init", &look_body(&[(DEATH_MOTION_SCOPE_OPCODE, 1)])).unwrap();
+        assert_eq!(set.stages[0].stage.death_motion_file_scope, Some(true));
+        let slots_only = look_body(&[(LOOK_FIRST_SLOT_OPCODE + 1, 5)]);
+        let slots_only = Scheduler::parse(*b"init", &slots_only).unwrap();
+        assert_eq!(
+            RoutineLook::from_stages(slots_only.stages.iter().map(|t| &t.stage)),
+            None,
+            "slots without a race are not a whole look"
+        );
+    }
+
+    // Retail-byte guard (skips without an install). Model 1012 (file 2312) has no skeleton; its `init` clears the
+    // death-motion flag, calls the common `hwpc`, and builds a Hume male look (docs/scheduler-look-opcodes-20261212.json
+    // `model_1012`). `hwpc` is defined only in file 0, as one permanent hide of model slot 2.
+    #[test]
+    fn model_1012_init_builds_a_hume_male_look_and_calls_file_zero_hwpc() {
+        const MODEL_1012_FILE: u32 = 2312;
+        const HWPC: [u8; 4] = *b"hwpc";
+        const GLOBAL_EFFECT_DIR_FILE: u32 = 0;
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let schedulers = |id: u32| -> Vec<Scheduler> {
+            let loc = root.resolve(id).expect("file resolves");
+            let bytes = std::fs::read(loc.path_under(&root)).expect("file reads");
+            crate::resource_dir::ResourceDir::from_bytes(bytes).collect_schedulers()
+        };
+        let model = schedulers(MODEL_1012_FILE);
+        let init = model
+            .iter()
+            .find(|s| s.name == *b"init")
+            .expect("model 1012 init");
+        let look = RoutineLook::from_stages(init.stages.iter().map(|t| &t.stage)).expect("look");
+        assert_eq!(look.race, 1);
+        assert_eq!(look.slots, [29, 1, 0x11, 0x32, 0x17, 0x11, 0x9B, 0, 0]);
+        assert!(!look.death_motion_file_scope);
+        assert!(init
+            .stages
+            .iter()
+            .any(|t| t.stage.kind == StageKind::SubRoutine && t.stage.id == HWPC));
+        assert!(
+            model.iter().all(|s| s.name != HWPC),
+            "the model DAT lacks hwpc"
+        );
+
+        let global = schedulers(GLOBAL_EFFECT_DIR_FILE);
+        let hwpc = global.iter().find(|s| s.name == HWPC).expect("file 0 hwpc");
+        let hides: Vec<_> = hwpc
+            .stages
+            .iter()
+            .filter_map(|t| {
+                t.stage
+                    .model_visibility
+                    .map(|mv| (t.stage.duration_frames, mv))
+            })
+            .collect();
+        assert_eq!(
+            hides,
+            [(
+                0,
+                ModelVisibility {
+                    hidden: true,
+                    slot: 2,
+                    if_engaged: false
+                }
+            )]
         );
     }
 }
