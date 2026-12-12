@@ -11,7 +11,7 @@ use super::menu::{DynamicMenu, MenuRowActivated};
 use super::menu_navigation::{
     MenuNavigationSet, MenuPageId, MenuProviderHovered, MenuRoute, MenuRowSelection,
 };
-use super::{chrome, list_view, style};
+use super::{chrome, list_view, style, HudCursorArt};
 use crate::ui_element_atlas::{
     spawn_element_quads, UiElementAtlas, UiElementDatRoot, UiElementQuad,
 };
@@ -35,14 +35,38 @@ pub struct HelpDeskPresentationReady(pub bool);
 #[derive(Resource, Default)]
 pub(super) struct HelpDeskArt {
     source: Option<Arc<DatRoot>>,
+    /// The pointer provider these frames belong to; `Owned` draws vector art and loads none.
+    pub(super) provider: HudCursorArt,
     pub(super) frames: Option<Vec<Vec<UiElementQuad>>>,
     pub(super) epoch: u64,
+}
+
+impl HelpDeskArt {
+    /// True when the selected provider can draw the pointer now.
+    pub(super) fn drawable(&self) -> bool {
+        self.provider == HudCursorArt::Owned || self.frames.is_some()
+    }
+}
+
+/// Spawns the owned scalable hand under a node placed at the pointer tip.
+pub(super) fn spawn_owned_hand(hand: &mut ChildSpawnerCommands) {
+    use style::Length;
+    hand.spawn(Node {
+        position_type: PositionType::Absolute,
+        left: Length::points(-28.0).val(),
+        top: Length::points(0.0).val(),
+        width: Length::points(24.0).val(),
+        height: Length::points(14.0).val(),
+        ..default()
+    })
+    .with_children(super::menu_cell_art::spawn_owned_pointer_graphic);
 }
 
 #[cfg(test)]
 impl HelpDeskArt {
     pub(super) fn with_frames(frames: Vec<Vec<UiElementQuad>>) -> Self {
         Self {
+            provider: HudCursorArt::ClientDat,
             frames: Some(frames),
             ..default()
         }
@@ -100,13 +124,38 @@ fn drawable_frames(frames: &[Vec<UiElementQuad>]) -> bool {
 }
 
 fn load_art(
+    selection: Option<Res<HudCursorArt>>,
     root: Option<Res<UiElementDatRoot>>,
     atlas: Option<ResMut<UiElementAtlas>>,
     images: Option<ResMut<Assets<Image>>>,
     mut art: ResMut<HelpDeskArt>,
     mut ready: ResMut<HelpDeskPresentationReady>,
 ) {
+    let selection = selection.as_deref().copied().unwrap_or_default();
+    if selection == HudCursorArt::Owned {
+        // The vector hand needs no installed art, so readiness ignores the DAT source.
+        if art.provider != selection || art.frames.is_some() || art.source.is_some() {
+            art.provider = selection;
+            art.frames = None;
+            art.source = None;
+            art.epoch = art
+                .epoch
+                .checked_add(1)
+                .expect("Help Desk source epoch exhausted");
+        }
+        ready.0 = true;
+        return;
+    }
     let current = root.as_ref().and_then(|root| root.0.as_ref());
+    if art.provider != selection {
+        art.provider = selection;
+        art.source = None;
+        art.frames = None;
+        art.epoch = art
+            .epoch
+            .checked_add(1)
+            .expect("Help Desk source epoch exhausted");
+    }
     if !same_source(art.source.as_ref(), current) {
         art.source = current.cloned();
         art.frames = None;
@@ -242,6 +291,10 @@ fn spawn_surface(commands: &mut Commands, art: &HelpDeskArt) {
                     },
                 ))
                 .with_children(|hand| {
+                    if art.provider == HudCursorArt::Owned {
+                        spawn_owned_hand(hand);
+                        return;
+                    }
                     for (index, quads) in art
                         .frames
                         .as_ref()
@@ -416,9 +469,28 @@ mod tests {
     }
 
     #[test]
+    fn owned_pointer_is_ready_without_installed_art_and_swaps_providers() {
+        let mut app = App::new();
+        app.init_resource::<HudCursorArt>()
+            .add_plugins(HelpDeskPresentationPlugin);
+        app.update();
+        assert!(app.world().resource::<HelpDeskPresentationReady>().0);
+        let art = app.world().resource::<HelpDeskArt>();
+        assert!(art.drawable() && art.frames.is_none());
+        let epoch = art.epoch;
+        *app.world_mut().resource_mut::<HudCursorArt>() = HudCursorArt::ClientDat;
+        app.update();
+        assert!(!app.world().resource::<HelpDeskPresentationReady>().0);
+        let art = app.world().resource::<HelpDeskArt>();
+        assert!(!art.drawable());
+        assert!(art.epoch > epoch, "a provider change rebuilds the surface");
+    }
+
+    #[test]
     fn absent_asset_providers_leave_presentation_unavailable() {
         let mut app = App::new();
-        app.add_plugins(HelpDeskPresentationPlugin);
+        app.insert_resource(HudCursorArt::ClientDat)
+            .add_plugins(HelpDeskPresentationPlugin);
         app.update();
         assert!(!app.world().resource::<HelpDeskPresentationReady>().0);
         assert_eq!(
@@ -475,6 +547,7 @@ mod tests {
         let mut app = App::new();
         app.insert_resource(HelpDeskPresentationReady(true))
             .insert_resource(HelpDeskArt {
+                provider: HudCursorArt::ClientDat,
                 frames: Some(vec![vec![pointer_quad()]; list_view::POINTER_FRAMES]),
                 ..default()
             })

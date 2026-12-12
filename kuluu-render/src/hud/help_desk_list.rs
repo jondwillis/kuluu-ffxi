@@ -21,6 +21,7 @@ use super::menu_navigation::{
     MenuNavigationSet, MenuPageId, MenuProjection, MenuProviderHovered, MenuRoute, MenuRowSelection,
 };
 use super::style::{space, text_size, theme, Length};
+use super::HudCursorArt;
 use super::{chrome, list_view, style};
 use crate::ui_element_atlas::spawn_element_quads;
 use crate::{InputMode, MenuKind};
@@ -223,8 +224,7 @@ fn update_surface(
     surfaces: Query<(Entity, &Surface)>,
 ) {
     let open = list.current();
-    let (Some((page, cursor, projection, drawing)), Some(frames)) = (open, art.frames.as_ref())
-    else {
+    let (Some((page, cursor, projection, drawing)), true) = (open, art.drawable()) else {
         for (entity, _) in &surfaces {
             commands.entity(entity).despawn();
         }
@@ -250,7 +250,7 @@ fn update_surface(
     }
     spawn_surface(
         &mut commands,
-        frames,
+        &art,
         art.epoch,
         key,
         projection,
@@ -261,7 +261,7 @@ fn update_surface(
 
 fn spawn_surface(
     commands: &mut Commands,
-    frames: &[Vec<crate::ui_element_atlas::UiElementQuad>],
+    art: &HelpDeskArt,
     epoch: u64,
     key: DrawKey,
     projection: &MenuProjection,
@@ -388,7 +388,7 @@ fn spawn_surface(
                             },
                         ));
                         if selected {
-                            spawn_hand(line, frames);
+                            spawn_hand(line, art);
                         }
                     });
             }
@@ -459,10 +459,7 @@ fn spawn_scrollbar(panel: &mut ChildSpawnerCommands, start: usize, end: usize, t
         });
 }
 
-fn spawn_hand(
-    row: &mut ChildSpawnerCommands,
-    frames: &[Vec<crate::ui_element_atlas::UiElementQuad>],
-) {
+fn spawn_hand(row: &mut ChildSpawnerCommands, art: &HelpDeskArt) {
     row.spawn(Node {
         position_type: PositionType::Absolute,
         left: HAND_TIP.val(),
@@ -470,6 +467,14 @@ fn spawn_hand(
         ..default()
     })
     .with_children(|hand| {
+        let Some(frames) = art
+            .frames
+            .as_ref()
+            .filter(|_| art.provider != HudCursorArt::Owned)
+        else {
+            super::help_desk::spawn_owned_hand(hand);
+            return;
+        };
         for (index, quads) in frames.iter().enumerate() {
             hand.spawn((
                 HandFrame(index),
@@ -612,6 +617,16 @@ mod tests {
 
     fn count<T: Component>(app: &mut App) -> usize {
         app.world_mut().query::<&T>().iter(app.world()).count()
+    }
+
+    #[test]
+    fn owned_provider_draws_the_vector_hand_with_no_retail_frames() {
+        let mut app = app(12, ListLayout::Entries, Some("Basics"));
+        app.insert_resource(HelpDeskArt::default());
+        app.update();
+        assert_eq!(count::<Surface>(&mut app), 1);
+        assert_eq!(count::<HandFrame>(&mut app), 0);
+        assert_eq!(count::<Row>(&mut app), 8);
     }
 
     #[test]

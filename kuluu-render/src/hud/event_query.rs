@@ -30,7 +30,8 @@ use crate::hud::event_item_help;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::list_view::{self, POINTER_FRAMES, POINTER_FRAME_SECS, POINTER_SIDE};
-use crate::hud::style::{self, theme};
+use crate::hud::style::{self, theme, Length};
+use crate::hud::HudCursorArt;
 use crate::hud_hide::HudHidden;
 use crate::input_mode::InputMode;
 use crate::snapshot::SceneState;
@@ -145,8 +146,9 @@ pub enum EventQueryRowSpan {
 #[derive(Component)]
 pub struct EventQueryPointer;
 
+/// The art provider whose hand the pointer node currently holds.
 #[derive(Component)]
-struct EventQueryPointerArt;
+struct EventQueryPointerProvider(HudCursorArt);
 
 #[derive(Component)]
 struct EventQueryPointerFrame(usize);
@@ -294,7 +296,6 @@ pub fn spawn_event_query_window(mut commands: Commands, mut images: ResMut<Asset
             }
             window.spawn((
                 EventQueryPointer,
-                EventQueryPointerArt,
                 at(Vec2::ZERO),
                 Visibility::Hidden,
                 ZIndex(2),
@@ -325,32 +326,76 @@ fn publish_prompt_line(
     }
 }
 
-/// Fills the hand with its animation groups once the UI DAT is readable.
-/// Without it the window still shows its rows.
+/// Draws the selected hand under the pointer node and replaces it when the
+/// selection changes. The owned hand needs no installed art. The comparison
+/// hand fills in once the UI DAT is readable; until then the window still
+/// shows its rows.
 fn load_event_query_pointer(
     mut commands: Commands,
+    selection: Option<Res<HudCursorArt>>,
     atlas: Option<ResMut<UiElementAtlas>>,
     dat_root: Option<Res<UiElementDatRoot>>,
     images: Option<ResMut<Assets<Image>>>,
     mut additive: Option<ResMut<Assets<UiAdditiveMaterial>>>,
-    pending: Query<Entity, With<EventQueryPointerArt>>,
+    pointers: Query<(Entity, Option<&EventQueryPointerProvider>), With<EventQueryPointer>>,
 ) {
-    let (Some(mut atlas), Some(dat_root), Some(mut images)) = (atlas, dat_root, images) else {
-        return;
-    };
-    if dat_root.0.is_none() || pending.is_empty() {
+    let selection = selection.as_deref().copied().unwrap_or_default();
+    let stale: Vec<Entity> = pointers
+        .iter()
+        .filter(|(_, provider)| provider.map(|p| p.0) != Some(selection))
+        .map(|(entity, _)| entity)
+        .collect();
+    if stale.is_empty() {
         return;
     }
+    if selection == HudCursorArt::Owned {
+        for entity in stale {
+            commands
+                .entity(entity)
+                .despawn_related::<Children>()
+                .insert(EventQueryPointerProvider(selection))
+                .with_children(|pointer| {
+                    pointer
+                        .spawn(Node {
+                            position_type: PositionType::Absolute,
+                            left: Length::points(-26.0).val(),
+                            top: Length::points(2.0).val(),
+                            width: Length::points(24.0).val(),
+                            height: Length::points(14.0).val(),
+                            ..default()
+                        })
+                        .with_children(crate::hud::menu_cell_art::spawn_owned_pointer_graphic);
+                });
+        }
+        return;
+    }
+    let ready = match (&atlas, &dat_root, &images) {
+        (Some(_), Some(root), Some(_)) => root.0.is_some(),
+        _ => false,
+    };
+    let (Some(mut atlas), Some(dat_root), Some(mut images), true) =
+        (atlas, dat_root, images, ready)
+    else {
+        // The previous provider's hand goes now; the new one fills in when readable.
+        for entity in stale {
+            commands
+                .entity(entity)
+                .despawn_related::<Children>()
+                .remove::<EventQueryPointerProvider>();
+        }
+        return;
+    };
     let frames: Option<Vec<_>> = (0..POINTER_FRAMES)
         .map(|i| atlas.ensure_element(POINTER_SIDE, i, &dat_root, &mut images))
         .collect();
     let Some(frames) = frames else {
         return;
     };
-    for entity in &pending {
+    for entity in stale {
         commands
             .entity(entity)
-            .remove::<EventQueryPointerArt>()
+            .despawn_related::<Children>()
+            .insert(EventQueryPointerProvider(selection))
             .with_children(|pointer| {
                 for (i, quads) in frames.iter().cloned().enumerate() {
                     pointer
@@ -1124,5 +1169,46 @@ mod tests {
         show(&mut app, None, 0);
         idle(&mut app);
         assert_eq!(shown(&mut app), 0, "an answered line idles out as before");
+    }
+
+    #[test]
+    fn pointer_uses_owned_hand_without_installed_art_and_swaps_providers() {
+        let mut app = App::new();
+        app.init_resource::<HudCursorArt>()
+            .add_systems(Update, load_event_query_pointer);
+        let pointer = app.world_mut().spawn(EventQueryPointer).id();
+        app.update();
+        let frames = |app: &mut App| {
+            app.world_mut()
+                .query::<&EventQueryPointerFrame>()
+                .iter(app.world())
+                .count()
+        };
+        let children = |app: &App| {
+            app.world()
+                .entity(pointer)
+                .get::<Children>()
+                .map_or(0, |c| c.len())
+        };
+        assert_eq!(frames(&mut app), 0, "owned loads no retail frames");
+        assert_eq!(children(&app), 1);
+        app.update();
+        assert_eq!(children(&app), 1, "an unchanged selection keeps its hand");
+        *app.world_mut().resource_mut::<HudCursorArt>() = HudCursorArt::ClientDat;
+        app.update();
+        app.update();
+        assert_eq!(
+            children(&app),
+            0,
+            "the owned hand is torn down on selection change"
+        );
+        assert!(app
+            .world()
+            .entity(pointer)
+            .get::<EventQueryPointerProvider>()
+            .is_none());
+        *app.world_mut().resource_mut::<HudCursorArt>() = HudCursorArt::Owned;
+        app.update();
+        assert_eq!(children(&app), 1);
     }
 }
