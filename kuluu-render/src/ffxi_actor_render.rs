@@ -7121,6 +7121,9 @@ pub fn tick_live_ffxi_actors(
             if let Some(routine) = step.triggered {
                 special_routines.push((e.id, routine));
             }
+            if let Some(routine) = step.follow_up {
+                special_routines.push((e.id, routine));
+            }
             // A trigger changes the pose (ffxi-actor/src/actor_state.rs SpecialPoseStep), so a
             // changed-and-interesting state is the whole log condition: plain visible entities
             // with no sub do not appear here.
@@ -9731,6 +9734,151 @@ mod pose_resolution_tests {
                 .collect::<Vec<_>>()
                 .join("\n")
         );
+    }
+
+    /// Runs model `file_id` through the live pose pass and the routine scheduler with one mob
+    /// whose wire sub is `animationsub` from its first sighting. Returns the idle animation mode
+    /// the routines selected, the root joint's height, and the routines seen running.
+    #[derive(Resource, Default)]
+    struct StageSchedulers(Vec<[u8; 4]>);
+
+    fn record_stage_schedulers(
+        mut events: MessageReader<crate::scheduler_runtime::SchedulerStageEvent>,
+        mut seen: ResMut<StageSchedulers>,
+    ) {
+        for event in events.read() {
+            if !seen.0.contains(&event.scheduler) {
+                seen.0.push(event.scheduler);
+            }
+        }
+    }
+
+    fn first_sight_model_run(file_id: u32, animationsub: u8) -> Option<(u8, f32, Vec<[u8; 4]>)> {
+        let root = ffxi_dat::archive::open_test_install()?;
+        bevy::tasks::ComputeTaskPool::get_or_init(Default::default);
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let loaded = load_npc(&root, file_id).expect("installed model DAT");
+        let mut app = App::new();
+        app.set_error_handler(bevy::ecs::error::ignore);
+        app.init_resource::<Time>()
+            .init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<combat_stance::EntityMotion>()
+            .init_resource::<combat_stance::RestStance>()
+            .init_resource::<combat_stance::WalkMode>()
+            .init_resource::<combat_stance::SelfMoveIntent>()
+            .init_resource::<FfxiSkinRegistry>()
+            .init_resource::<crate::scene::Target>()
+            .init_resource::<crate::scene::TrackedEntities>()
+            .add_plugins(crate::scheduler_runtime::SchedulerRuntimePlugin)
+            .init_resource::<StageSchedulers>()
+            .add_systems(Update, (tick_live_ffxi_actors, record_stage_schedulers));
+        let skin = app
+            .world_mut()
+            .resource_mut::<FfxiSkinRegistry>()
+            .alloc_skin();
+        let wire = app
+            .world_mut()
+            .spawn((
+                crate::components::WorldEntity {
+                    id: 1,
+                    act_index: 1,
+                    kind: kuluu_snapshot::EntityKind::Mob,
+                },
+                Transform::default(),
+                GlobalTransform::default(),
+                Visibility::Inherited,
+            ))
+            .id();
+        let visual = app
+            .world_mut()
+            .spawn((
+                make_render_actor(&loaded, skin, Vec::new(), 1, 0.0, 1.0),
+                GlobalTransform::default(),
+                Visibility::Inherited,
+                ChildOf(wire),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<crate::scene::TrackedEntities>()
+            .by_id
+            .insert(1, wire);
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot
+            .entities
+            .push(kuluu_snapshot::Entity {
+                id: 1,
+                act_index: 1,
+                kind: kuluu_snapshot::EntityKind::Mob,
+                name: Some("Om'yovra".into()),
+                pos: kuluu_snapshot::Vec3 {
+                    x: 0.0,
+                    y: 0.0,
+                    z: 0.0,
+                },
+                heading: 0,
+                hp_pct: Some(100),
+                bt_target_id: 0,
+                face_target: 0,
+                position_update: None,
+                claim_id: 0,
+                speed: 0,
+                speed_base: 0,
+                look: None,
+                animation: 0,
+                animationsub,
+                mount: None,
+                status: 1,
+                char_flags: Default::default(),
+                monstrosity: false,
+                name_vis: None,
+            });
+        for _ in 0..600 {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(1.0 / FRAME_RATE));
+            app.update();
+        }
+        let fired = app.world().resource::<StageSchedulers>().0.clone();
+        let actor = app.world().get::<FfxiRenderActor>(visual).unwrap();
+        let idle = actor.anim_modes().idle;
+        let y = actor.world_pose()[0].w_axis.y;
+        println!(
+            "sub {animationsub}: idle mode {idle}, root y {y}, fired {:?}, clip {:?}",
+            fired
+                .iter()
+                .map(|n| String::from_utf8_lossy(n).into_owned())
+                .collect::<Vec<_>>(),
+            actor.last_clip
+        );
+        Some((idle, y, fired))
+    }
+
+    #[test]
+    fn om_yovra_first_seen_with_spawn_sub_six_plays_init_then_ini2_and_settles_down() {
+        let Some((idle, y, fired)) =
+            first_sight_model_run(crate::look_resolver::npc_dat_id(1148), 6)
+        else {
+            return;
+        };
+        let position = |name: &[u8; 4]| fired.iter().position(|f| f == name);
+        assert!(
+            position(b"init") < position(b"ini2") && position(b"ini2").is_some(),
+            "{fired:?}"
+        );
+        assert_eq!(idle, 1, "ini2 selects the down mode");
+        assert!((0.0..=8.0).contains(&y), "root y {y}");
+    }
+
+    #[test]
+    fn om_yovra_first_seen_with_sub_zero_stays_in_the_up_mode() {
+        let Some((idle, _, fired)) =
+            first_sight_model_run(crate::look_resolver::npc_dat_id(1148), 0)
+        else {
+            return;
+        };
+        assert_eq!(idle, 0);
+        assert!(!fired.contains(b"ini2"), "{fired:?}");
     }
 
     #[test]
