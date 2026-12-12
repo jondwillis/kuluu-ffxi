@@ -27,7 +27,10 @@ struct CaptionInk {
 pub(super) fn install(app: &mut App) {
     app.add_systems(
         Update,
-        (load_captions, update_selection)
+        (
+            load_captions.run_if(crate::hud::client_dat_lettering),
+            update_selection,
+        )
             .chain()
             .after(super::update_equipment_screen)
             .after(super::load_grid_cell_art),
