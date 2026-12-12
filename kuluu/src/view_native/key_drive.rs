@@ -1330,6 +1330,7 @@ mod tests {
             .init_resource::<kuluu_render::hud_hide::HudHidden>()
             .add_message::<bevy::window::WindowCloseRequested>()
             .add_message::<ScreenshotRequest>()
+            .add_message::<super::super::player_screenshot::PlayerScreenshotRequest>()
             .add_systems(PreUpdate, key_drive_system)
             .add_systems(Update, handle_input_system);
         app.world_mut().spawn(PrimaryWindow);
@@ -1358,6 +1359,7 @@ mod tests {
 
     #[test]
     fn injected_keys_reach_existing_control_handlers() {
+        use super::super::player_screenshot::PlayerScreenshotRequest;
         use super::super::screenshot::ScreenshotRequest;
         use kuluu_render::keybinds::Preset;
         use kuluu_render::{SceneState, Target};
@@ -1409,20 +1411,20 @@ mod tests {
                 app.update();
                 app.update();
                 assert_eq!(app.world().resource::<Target>().id, expected_target);
+                // The screenshot key reaches the player album request; it never asks for a
+                // host capture.
                 assert_eq!(
-                    app.world().resource::<Messages<ScreenshotRequest>>().len(),
+                    app.world()
+                        .resource::<Messages<PlayerScreenshotRequest>>()
+                        .len(),
                     usize::from(expected_target.is_none()),
                 );
-                let captures = app.world().resource::<Messages<ScreenshotRequest>>();
-                let mut cursor = captures.get_cursor();
-                for request in cursor.read(captures) {
-                    assert_eq!(
-                        request.feedback,
-                        super::super::screenshot::ScreenshotFeedback::NotifyUser
-                    );
-                }
+                assert!(app
+                    .world()
+                    .resource::<Messages<ScreenshotRequest>>()
+                    .is_empty());
                 app.world_mut()
-                    .resource_mut::<Messages<ScreenshotRequest>>()
+                    .resource_mut::<Messages<PlayerScreenshotRequest>>()
                     .clear();
                 queue.lock().unwrap().push(KeyMsg::Release(name.to_owned()));
                 app.update();

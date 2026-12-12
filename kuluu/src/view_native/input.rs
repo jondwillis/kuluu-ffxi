@@ -144,7 +144,7 @@ pub struct TargetAcquireParams<'w> {
 #[derive(SystemParam)]
 pub struct HudCaptureParams<'w> {
     pub hud_hidden: ResMut<'w, kuluu_render::hud_hide::HudHidden>,
-    pub screenshot: MessageWriter<'w, super::player_screenshot::PlayerScreenshotRequest>,
+    pub screenshot: Option<ResMut<'w, Messages<super::player_screenshot::PlayerScreenshotRequest>>>,
 }
 
 #[derive(SystemParam)]
@@ -810,9 +810,9 @@ pub fn handle_input_system(
             hud_capture.hud_hidden.manual = !hud_capture.hud_hidden.manual;
         }
         if just(Action::Screenshot) {
-            hud_capture
-                .screenshot
-                .write(super::player_screenshot::PlayerScreenshotRequest);
+            if let Some(requests) = hud_capture.screenshot.as_mut() {
+                requests.write(super::player_screenshot::PlayerScreenshotRequest);
+            }
         }
     }
 
