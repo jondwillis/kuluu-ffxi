@@ -77,18 +77,22 @@ fn editor_json(top: Option<&MenuLevel>, cursors: Option<&ConfigListCursors>) -> 
     serde_json::json!({ "focus": focus, "grabbed": grabbed, "rgb": working })
 }
 
-/// The full-screen log and the Link menu over it as reference-named levels, so a paired trial can
-/// read the same `fulllog` and `charlnk` titles, rows and lengths the reference windows give.
+/// The log window, the full-screen log and the Link menu over it as reference-named levels, so a
+/// paired trial can read the same `logwindo`, `fulllog` and `charlnk` titles, rows and lengths the
+/// reference windows give.
 fn full_log_levels(mode: &InputMode) -> Vec<serde_json::Value> {
     use kuluu_render::hud::link_menu::LINK_ROWS;
+    use kuluu_render::hud::log_view::LogViewMode;
     let Some(state) = mode.passive_cursor() else {
         return Vec::new();
     };
-    if !state.chat_expanded {
-        return Vec::new();
-    }
+    let (kind, title) = match LogViewMode::of(mode) {
+        LogViewMode::Normal => return Vec::new(),
+        LogViewMode::Expanded => ("LogWindow", "logwindo"),
+        LogViewMode::FullScreen => ("FullLog", "fulllog"),
+    };
     let mut levels = vec![serde_json::json!({
-        "depth": 0, "kind": "FullLog", "title": "fulllog", "cursor": 0, "label": null, "length": 1,
+        "depth": 0, "kind": kind, "title": title, "cursor": 0, "label": null, "length": 1,
     })];
     if let Some(row) = state.link_menu {
         let row = row.min(LINK_ROWS.len() - 1);
@@ -244,6 +248,16 @@ mod tests {
         assert_eq!(reading["top"], levels[1]);
         assert_eq!(reading["top"]["title"], menu::menu_title(MenuKind::Status));
         assert_eq!(reading["top"]["cursor"], 0);
+    }
+
+    #[test]
+    fn log_window_mode_reports_logwindo_level() {
+        let dynamic = DynamicMenu::default();
+        let state = kuluu_render::input_mode::PassiveCursorState::fresh_chat();
+        let mode = InputMode::PassiveCursor(state);
+        let reading = response(Some(&mode), Some(&dynamic), false, None);
+        assert_eq!(reading["top"]["title"], "logwindo");
+        assert_eq!(reading["status"], "ok");
     }
 
     #[test]
