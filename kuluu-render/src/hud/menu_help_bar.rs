@@ -233,7 +233,7 @@ pub fn spawn_help_caption(surface: &mut ChildSpawnerCommands) {
 /// retail-style phrasing pending captures (tracked on kuluu-5ndh).
 fn root_entry_help(label: &str) -> &'static str {
     if menu::root_entry_disabled(label) {
-        return "This command is not available yet.";
+        return "";
     }
 
     match label {
@@ -1317,10 +1317,7 @@ mod tests {
             )
             .unwrap();
         let mut dynamic = DynamicMenu::default();
-        assert_eq!(
-            entry_help(MenuKind::Root, 15, &dynamic),
-            "This command is not available yet."
-        );
+        assert_eq!(entry_help(MenuKind::Root, 15, &dynamic), "");
         dynamic.provider_owners.insert(route, owner);
         dynamic.provider_roots.insert(route, key);
         assert_eq!(
@@ -1333,15 +1330,9 @@ mod tests {
         );
         dynamic.provider_roots.clear();
         assert_eq!(dynamic.root_provider_route(15), Some(route));
-        assert_eq!(
-            entry_help(MenuKind::Root, 15, &dynamic),
-            "This command is not available yet."
-        );
+        assert_eq!(entry_help(MenuKind::Root, 15, &dynamic), "");
         dynamic.provider_owners.clear();
-        assert_eq!(
-            entry_help(MenuKind::Root, 15, &dynamic),
-            "This command is not available yet."
-        );
+        assert_eq!(entry_help(MenuKind::Root, 15, &dynamic), "");
     }
 
     #[test]
@@ -1365,10 +1356,7 @@ mod tests {
             .unwrap();
         let mut dynamic = DynamicMenu::default();
         dynamic.provider_owners.insert(route, owner);
-        assert_eq!(
-            entry_help(MenuKind::Root, 19, &dynamic),
-            "This command is not available yet."
-        );
+        assert_eq!(entry_help(MenuKind::Root, 19, &dynamic), "");
         dynamic.provider_roots.insert(route, key);
         assert_eq!(
             entry_help(MenuKind::Root, 19, &dynamic),
@@ -1376,10 +1364,7 @@ mod tests {
         );
         dynamic.provider_roots.clear();
         assert_eq!(dynamic.root_provider_route(19), Some(route));
-        assert_eq!(
-            entry_help(MenuKind::Root, 19, &dynamic),
-            "This command is not available yet."
-        );
+        assert_eq!(entry_help(MenuKind::Root, 19, &dynamic), "");
     }
 
     #[test]
@@ -1843,6 +1828,11 @@ mod tests {
         let dynamic = DynamicMenu::default();
         for idx in 0..menu::entry_count(MenuKind::Root, &dynamic, true) {
             let label = menu::entry_label(MenuKind::Root, idx, &dynamic);
+            // A greyed row has no observed help text, so its line stays empty.
+            if menu::root_entry_disabled(label) {
+                assert!(root_entry_help(label).is_empty(), "{label:?}");
+                continue;
+            }
             assert!(
                 !root_entry_help(label).is_empty(),
                 "root entry {label:?} has no help line"

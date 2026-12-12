@@ -132,7 +132,7 @@ fn confirm_party_row(stack: &mut MenuStack, dynamic: &DynamicMenu, scene_state: 
                     stack.party_request = Some(row.intent);
                 }
                 _ => {
-                    push_system_chat_line(scene_state, format!("[menu] {label} — not implemented"))
+                    kuluu_session::unimplemented::note(&label);
                 }
             }
         }
