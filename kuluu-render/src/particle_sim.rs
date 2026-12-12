@@ -2525,12 +2525,14 @@ const ACTOR_MODEL_LOAD_CAP: usize = 128;
 /// Whether an actor's auto-run effects must stay off. The reference suspends a gated
 /// actor (see `kuluu_snapshot::Entity::visibility_gated`). A corpse whose despawn sequence
 /// no longer draws its body ([`crate::corpse_fade::DespawnPhase::draws_body`]) draws
-/// nothing, so its effects stop with its body.
+/// nothing, so its effects stop with its body. So does an actor whose routine colour has
+/// reached alpha 0 ([`crate::scheduler_runtime::RoutineActorColour::hides_body`]).
 #[derive(bevy::ecs::system::SystemParam)]
 pub struct AutoRunSuspension<'w, 's> {
     q_parent: Query<'w, 's, &'static ChildOf>,
     q_world: Query<'w, 's, &'static crate::components::WorldEntity>,
     q_sequence: Query<'w, 's, &'static crate::corpse_fade::ActorDespawnSequence>,
+    q_colour: Query<'w, 's, &'static crate::scheduler_runtime::RoutineActorColour>,
     table: Option<Res<'w, crate::entity_table::EntityTable>>,
 }
 
@@ -2544,6 +2546,13 @@ impl AutoRunSuspension<'_, '_> {
             .q_sequence
             .get(owner.parent())
             .is_ok_and(|sequence| !sequence.phase.draws_body())
+        {
+            return true;
+        }
+        if self
+            .q_colour
+            .get(owner.parent())
+            .is_ok_and(|colour| colour.hides_body())
         {
             return true;
         }
