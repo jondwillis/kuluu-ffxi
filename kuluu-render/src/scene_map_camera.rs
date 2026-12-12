@@ -412,7 +412,7 @@ mod tests {
         table.upsert(&self_entity(race));
         table.set_self_id(Some(SELF_ID));
         let mut scene = SceneState::default();
-        scene.snapshot.event_scene_zone = Some(300);
+        scene.snapshot.event_scene_zone = Some(744);
         app.init_resource::<Time>()
             .init_resource::<EventLog>()
             .init_resource::<CutsceneMode>()

@@ -499,13 +499,18 @@ pub enum EventCue {
         flag: EventActorFlag,
         set: bool,
     },
-    /// 0x34 map load: show the event's own scene map in place of the zone
+    /// 0x34 map load: show the event's own scene map in place of the zone.
+    /// `map` is the map number the operand reads, usually through a
+    /// reference: a zone id, or 744 for the roster map. Zone 80 event 175
+    /// reads 230 and draws the Southern San d'Oria inn
     /// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
-    /// `map` is the script operand; the reference loads the zone-300 model for
-    /// operand 744 and uses the operand only as an area parameter set.
     SceneMapLoad { map: u16 },
     /// 0x35 map load keeping state: reload the zone map the event replaced.
     SceneMapRestore,
+    /// 0x75 case 0: open the sub-area interior `sub_area`, read from the
+    /// operand at +2. Zone 80 event 175 opens interior 329 of map 230, and
+    /// the reference then reads that interior's DAT (file 429).
+    SceneSubArea { sub_area: u16 },
     /// 0x77/0x78/0xA9/0xC9 game-clock holds: hold the clock at Vana'diel hour
     /// `hour`, minute `minute`, on Vana day `day_from_epoch` from the calendar
     /// epoch when set (else the current day), or release it back to server
