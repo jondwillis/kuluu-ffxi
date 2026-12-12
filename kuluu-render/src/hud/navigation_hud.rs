@@ -38,6 +38,7 @@ impl NavigationHudPlugin {
 impl Plugin for NavigationHudPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<vana_clock::VanaClockVisible>()
+            .init_resource::<compass::CompassMobLatch>()
             .add_systems(
                 self.spawn_schedule,
                 fill_compass_clock_cluster.after(crate::hud::spawn_bottom_left_stack),

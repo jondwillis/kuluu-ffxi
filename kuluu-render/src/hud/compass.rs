@@ -362,12 +362,23 @@ fn camera_facing(camera: &GlobalTransform) -> Option<Vec2> {
 }
 
 /// Dot opacity at a horizontal distance, or `None` beyond the cutoff.
+#[cfg(test)]
 fn radar_opacity(distance: f32) -> Option<f32> {
-    if distance.is_nan() || distance > RADAR_RANGE_YALMS {
+    radar_opacity_within(distance, RADAR_RANGE_YALMS)
+}
+
+/// As [`radar_opacity`] for a dot with its own range. Fading starts at half the
+/// range for monster dots. The player and NPC dots keep their measured 16 yalm start.
+fn radar_opacity_within(distance: f32, range: f32) -> Option<f32> {
+    if distance.is_nan() || distance > range {
         return None;
     }
-    let past = ((distance - RADAR_FADE_START_YALMS) / (RADAR_RANGE_YALMS - RADAR_FADE_START_YALMS))
-        .clamp(0.0, 1.0);
+    let fade_start = if range == RADAR_RANGE_YALMS {
+        RADAR_FADE_START_YALMS
+    } else {
+        range * 0.5
+    };
+    let past = ((distance - fade_start) / (range - fade_start)).clamp(0.0, 1.0);
     Some(1.0 - (1.0 - RADAR_EDGE_OPACITY) * past)
 }
 
@@ -413,6 +424,7 @@ const PARTY_DOT_COLOR: Color = Color::srgb(1.0, 0.3, 0.8);
 const PET_DOT_COLOR: Color = Color::srgb(1.0, 1.0, 0.2);
 const MOB_DOT_COLOR: Color = Color::srgb(1.0, 0.2, 0.2);
 
+/// Jobs whose Compass draws monster dots: THF, BST, RNG, NIN, SMN and BLU.
 fn job_has_enemy_radar(job: u8) -> bool {
     matches!(
         ffxi_vocab::job_names::abbrev(u16::from(job)),
@@ -420,18 +432,95 @@ fn job_has_enemy_radar(job: u8) -> bool {
     )
 }
 
+fn job_is_ninja(job: u8) -> bool {
+    ffxi_vocab::job_names::abbrev(u16::from(job)) == Some("NIN")
+}
+
+/// Range of monster dots for a job without NIN.
+const MOB_RANGE_YALMS: f32 = 28.8;
+const MOB_SCALE: f32 = 0.8;
+/// Range and scale when the main or support job is NIN.
+const NIN_MOB_RANGE_YALMS: f32 = 36.0;
+const NIN_MOB_SCALE: f32 = 1.0;
+/// Dead monster dots take this tint, from the reference binary; not yet seen live.
+const DEAD_MOB_DOT_COLOR: Color = Color::srgba_u8(0x20, 0x60, 0x60, 217);
+
+/// What the Compass decided about monster dots when it last appeared
+/// (docs/alliance-map-marker-research-20261202.md, "Compass monster dots").
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct MobGate {
+    enabled: bool,
+    range: f32,
+    /// Recorded for the Compass scale; its effect on dot placement is not observed yet.
+    #[allow(dead_code)]
+    scale: f32,
+}
+
+impl MobGate {
+    /// The main job counts when it is in the set. The support job counts only with a
+    /// non-zero support level. NIN as main or support, whatever the support level,
+    /// widens the range.
+    fn for_jobs(jobs: crate::snapshot::SelfJobs) -> Self {
+        let enabled = job_has_enemy_radar(jobs.main)
+            || (jobs.sub_level != 0 && job_has_enemy_radar(jobs.sub));
+        let ninja = job_is_ninja(jobs.main) || job_is_ninja(jobs.sub);
+        let (range, scale) = if ninja {
+            (NIN_MOB_RANGE_YALMS, NIN_MOB_SCALE)
+        } else {
+            (MOB_RANGE_YALMS, MOB_SCALE)
+        };
+        Self {
+            enabled,
+            range,
+            scale,
+        }
+    }
+}
+
+/// The monster gate, kept from the moment the Compass appeared. The reference
+/// evaluates the jobs once per appearance, so a job change while the Compass
+/// shows leaves the gate stale until a zone-in or a Map close.
+#[derive(Resource, Default)]
+pub struct CompassMobLatch {
+    gate: Option<MobGate>,
+    zone_generation: u64,
+}
+
+impl CompassMobLatch {
+    /// Update the latch for this frame. `shown` is whether the Compass is on screen.
+    fn step(&mut self, shown: bool, zone_generation: u64, jobs: Option<crate::snapshot::SelfJobs>) {
+        if !shown || self.zone_generation != zone_generation {
+            self.gate = None;
+        }
+        self.zone_generation = zone_generation;
+        if shown && self.gate.is_none() {
+            self.gate = jobs.map(MobGate::for_jobs);
+        }
+    }
+}
+
+/// A dead monster stays on the Compass, dimmed, though it is no longer targetable.
+fn dead_monster(kind: EntityKind, record: &crate::entity_table::EntityRecord) -> bool {
+    kind == EntityKind::Mob && record.is_dead()
+}
+
 fn radar_color(
     kind: EntityKind,
     id: u32,
     party: &[PartyMember],
-    enemies_visible: bool,
+    mobs: Option<MobGate>,
+    dead: bool,
 ) -> Option<Color> {
     match kind {
         EntityKind::Pc if party.iter().any(|m| m.id == id) => Some(PARTY_DOT_COLOR),
         EntityKind::Pc => Some(PC_DOT_COLOR),
         EntityKind::Npc => Some(NPC_DOT_COLOR),
         EntityKind::Pet => Some(PET_DOT_COLOR),
-        EntityKind::Mob if enemies_visible => Some(MOB_DOT_COLOR),
+        EntityKind::Mob if mobs.is_some_and(|gate| gate.enabled) => Some(if dead {
+            DEAD_MOB_DOT_COLOR
+        } else {
+            MOB_DOT_COLOR
+        }),
         EntityKind::Mob | EntityKind::Other => None,
     }
 }
@@ -444,6 +533,8 @@ pub(super) fn update_compass_dots(
     entities: Query<(&Transform, &WorldEntity), Without<IsSelf>>,
     table: Res<EntityTable>,
     scene: Res<SceneState>,
+    input_mode: Option<Res<crate::input_mode::InputMode>>,
+    mut latch: ResMut<CompassMobLatch>,
     mut dots: Query<(Entity, &CompassDot, &mut Node, &mut BackgroundColor)>,
 ) {
     let Ok(parent) = panel.single() else { return };
@@ -453,9 +544,17 @@ pub(super) fn update_compass_dots(
         .and_then(camera_facing)
         .zip(self_position.single().ok());
     let mut pending = HashMap::new();
+    let jobs = crate::snapshot::self_jobs(&scene.snapshot);
+    // The Map hides the Compass; closing it shows the Compass again.
+    let map_hides = input_mode
+        .as_deref()
+        .is_some_and(crate::hud::map_screen::map_open);
+    latch.step(
+        basis.is_some() && jobs.is_some() && !map_hides,
+        scene.snapshot.zone_generation,
+        jobs,
+    );
     if let Some((facing, self_transform)) = basis {
-        let enemies_visible = crate::snapshot::self_jobs(&scene.snapshot)
-            .is_some_and(|jobs| job_has_enemy_radar(jobs.main) || job_has_enemy_radar(jobs.sub));
         for (transform, entity) in &entities {
             let Some(record) = table.get(entity.id) else {
                 continue;
@@ -463,7 +562,7 @@ pub(super) fn update_compass_dots(
             if record.is_invisible()
                 || record.invis_flag()
                 || record.name_hidden()
-                || !record.entity.is_targetable()
+                || !(record.entity.is_targetable() || dead_monster(entity.kind, record))
             {
                 continue;
             }
@@ -471,7 +570,11 @@ pub(super) fn update_compass_dots(
             if !delta.is_finite() {
                 continue;
             }
-            let Some(opacity) = radar_opacity(delta.length()) else {
+            let range = match (entity.kind, latch.gate) {
+                (EntityKind::Mob, Some(gate)) => gate.range,
+                _ => RADAR_RANGE_YALMS,
+            };
+            let Some(opacity) = radar_opacity_within(delta.length(), range) else {
                 continue;
             };
             let offset = radar_offset(facing, delta) * RADAR_PX_PER_YALM;
@@ -479,7 +582,8 @@ pub(super) fn update_compass_dots(
                 entity.kind,
                 entity.id,
                 &scene.snapshot.party,
-                enemies_visible,
+                latch.gate,
+                record.is_dead(),
             ) else {
                 continue;
             };

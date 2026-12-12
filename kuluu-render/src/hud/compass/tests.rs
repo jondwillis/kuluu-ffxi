@@ -74,6 +74,7 @@ fn fixture() -> (World, Entity) {
     let mut world = World::new();
     world.init_resource::<Assets<Image>>();
     world.init_resource::<SceneState>();
+    world.init_resource::<CompassMobLatch>();
     let mut snapshot = world.resource::<SceneState>().snapshot.clone();
     snapshot.self_char_id = Some(SELF_ID);
     snapshot.party = vec![member(SELF_ID), member(PARTY_ID)];
@@ -205,22 +206,121 @@ fn vanilla_colors_and_enemy_job_gate_are_independent_of_terrain_minimap() {
     }
     for code in ["THF", "BST", "RNG", "NIN", "SMN", "BLU"] {
         for support in [false, true] {
-            {
-                let mut scene = world.resource_mut::<SceneState>();
-                let member = &mut scene.snapshot.party[0];
-                member.main_job = if support { job_id("WAR") } else { job_id(code) };
-                member.sub_job = if support { job_id(code) } else { 0 };
-            }
-            world.run_system_once(update_compass_dots).unwrap();
+            set_jobs(&mut world, code, support);
+            relatch(&mut world);
             assert_eq!(dot(&mut world, MOB_ID).unwrap().2, MOB_DOT_COLOR);
         }
     }
-    world.resource_mut::<SceneState>().snapshot.party[0].sub_job = 0;
+    set_jobs_raw(&mut world, "WAR", 0, 0);
+    relatch(&mut world);
+    assert!(dot(&mut world, MOB_ID).is_none(), "no support job");
+}
+
+fn set_jobs_raw(world: &mut World, main: &str, sub: u8, sub_lv: u8) {
+    let mut scene = world.resource_mut::<SceneState>();
+    let member = &mut scene.snapshot.party[0];
+    member.main_job = job_id(main);
+    member.sub_job = sub;
+    member.sub_job_lv = sub_lv;
+}
+
+fn set_jobs(world: &mut World, code: &str, support: bool) {
+    if support {
+        set_jobs_raw(world, "WAR", job_id(code), 1);
+    } else {
+        set_jobs_raw(world, code, 0, 0);
+    }
+}
+
+/// A zone-in: the Compass appears again and evaluates the jobs.
+fn relatch(world: &mut World) {
+    world.resource_mut::<SceneState>().snapshot.zone_generation += 1;
     world.run_system_once(update_compass_dots).unwrap();
+}
+
+#[test]
+fn support_job_counts_only_with_a_support_level() {
+    let (mut world, _) = fixture();
+    add_actor(&mut world, MOB_ID, EntityKind::Mob, Vec3::X);
+    set_jobs_raw(&mut world, "WAR", job_id("THF"), 0);
+    world.run_system_once(update_compass_dots).unwrap();
+    assert!(dot(&mut world, MOB_ID).is_none());
+    set_jobs_raw(&mut world, "WAR", job_id("THF"), 49);
+    relatch(&mut world);
+    assert!(dot(&mut world, MOB_ID).is_some());
+}
+
+#[test]
+fn job_change_while_shown_keeps_the_latched_gate_until_zone_or_map_close() {
+    let (mut world, _) = fixture();
+    world.insert_resource(crate::input_mode::InputMode::default());
+    add_actor(&mut world, MOB_ID, EntityKind::Mob, Vec3::X);
+    set_jobs(&mut world, "THF", false);
+    world.run_system_once(update_compass_dots).unwrap();
+    assert!(dot(&mut world, MOB_ID).is_some());
+    set_jobs(&mut world, "WHM", false);
+    world.run_system_once(update_compass_dots).unwrap();
+    assert!(dot(&mut world, MOB_ID).is_some(), "stale after job change");
+    relatch(&mut world);
+    assert!(dot(&mut world, MOB_ID).is_none(), "zone-in re-evaluates");
+    set_jobs(&mut world, "THF", false);
+    world.run_system_once(update_compass_dots).unwrap();
+    assert!(dot(&mut world, MOB_ID).is_none(), "stale the other way");
+    // Map open hides the Compass; closing it latches again.
+    world.insert_resource(map_mode());
+    world.run_system_once(update_compass_dots).unwrap();
+    world.insert_resource(crate::input_mode::InputMode::default());
+    world.run_system_once(update_compass_dots).unwrap();
+    assert!(dot(&mut world, MOB_ID).is_some(), "map close re-evaluates");
+}
+
+fn map_mode() -> crate::input_mode::InputMode {
+    let mut stack = crate::input_mode::MenuStack::default();
+    stack.push(crate::input_mode::MenuKind::Map);
+    crate::input_mode::InputMode::Menu(stack)
+}
+
+#[test]
+fn ninja_widens_the_monster_range_and_fades_from_half_range() {
+    let (mut world, _) = fixture();
+    add_actor(&mut world, MOB_ID, EntityKind::Mob, Vec3::X * 30.0);
+    add_actor(&mut world, NPC_ID, EntityKind::Npc, Vec3::X * 30.0);
+    set_jobs(&mut world, "THF", false);
+    world.run_system_once(update_compass_dots).unwrap();
+    assert!(dot(&mut world, MOB_ID).is_none(), "30 yalm is past 28.8");
+    assert!(dot(&mut world, NPC_ID).is_none(), "NPC range stays 22");
+    set_jobs_raw(&mut world, "THF", job_id("NIN"), 0);
+    relatch(&mut world);
     assert!(
-        dot(&mut world, MOB_ID).is_none(),
-        "losing eligible support job removes enemy dot"
+        dot(&mut world, MOB_ID).is_some(),
+        "NIN support, level 0: range 36"
     );
+    assert!(dot(&mut world, NPC_ID).is_none());
+    let gate = MobGate::for_jobs(crate::snapshot::SelfJobs {
+        main: job_id("WAR"),
+        main_level: 99,
+        sub: job_id("NIN"),
+        sub_level: 0,
+    });
+    assert_eq!((gate.range, gate.scale, gate.enabled), (36.0, 1.0, false));
+    assert_eq!(radar_opacity_within(18.0, 36.0), Some(1.0));
+    assert!(radar_opacity_within(27.0, 36.0).unwrap() < 1.0);
+    assert!((radar_opacity_within(36.0, 36.0).unwrap() - RADAR_EDGE_OPACITY).abs() < EPSILON);
+    assert_eq!(radar_opacity_within(36.5, 36.0), None);
+}
+
+#[test]
+fn dead_monster_dot_is_dimmed() {
+    let (mut world, _) = fixture();
+    add_actor(&mut world, MOB_ID, EntityKind::Mob, Vec3::X);
+    set_jobs(&mut world, "THF", false);
+    world.run_system_once(update_compass_dots).unwrap();
+    assert_eq!(dot(&mut world, MOB_ID).unwrap().2, MOB_DOT_COLOR);
+    let mut dead = wire_entity(MOB_ID, EntityKind::Mob);
+    dead.hp_pct = Some(0);
+    world.resource_mut::<EntityTable>().upsert(&dead);
+    world.run_system_once(update_compass_dots).unwrap();
+    assert_eq!(dot(&mut world, MOB_ID).unwrap().2, DEAD_MOB_DOT_COLOR);
 }
 
 #[test]
