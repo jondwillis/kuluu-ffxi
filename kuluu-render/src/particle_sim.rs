@@ -12037,6 +12037,8 @@ mod tests {
                 flinch_duration: None,
                 defend_pose: None,
                 model_visibility: None,
+                look: None,
+                death_motion_file_scope: None,
                 spell_effect: None,
                 sound_range: None,
                 control_flow: None,

@@ -187,6 +187,111 @@ pub fn resolve_equipment_model(slot_index: u8, model_id: u16, race: u8) -> Optio
     equipment_dat_id(&*main_dll_from_env()?, slot_index, model_id, race)
 }
 
+/// The PC load for an equipped look. The face and slot parts come from the install's equipment table; body and
+/// weapons are also passed apart for their CIB selectors. `None` for any other look.
+pub(crate) fn equipped_subject(
+    dll: &MainDll,
+    entity_id: u32,
+    look: EntityLook,
+    mounted: bool,
+    graph_size: u8,
+    npc_motion: bool,
+    scale_percent: Option<u16>,
+) -> Option<crate::ffxi_actor_render::ActorSubject> {
+    let EntityLook::Equipped {
+        face,
+        race,
+        head,
+        body,
+        hands,
+        legs,
+        feet,
+        main,
+        sub,
+        ranged,
+    } = look
+    else {
+        return None;
+    };
+    let mut equipment: Vec<u32> = Vec::new();
+    if let Some(file_id) = face_dat_id(dll, face, race) {
+        equipment.push(file_id);
+    } else {
+        warn!(
+            "pc face unresolved (entity {}): race {} has no equipment row (face {}) -- head/hair will not render",
+            entity_id, race, face
+        );
+    }
+
+    let slot_models = [head, body, hands, legs, feet, main, sub, ranged];
+    debug_assert_eq!(slot_models.len(), EQUIP_SLOT_ORDER_LEN);
+    let mut slot_trace: [(u8, u16, Option<u32>); 8] = Default::default();
+    for (i, &model_id) in slot_models.iter().enumerate() {
+        let slot_index = (i + 1) as u8;
+        let file_id = (!(mounted && MOUNTED_OMITTED_SLOTS.contains(&slot_index)))
+            .then(|| equipment_dat_id(dll, slot_index, model_id, race))
+            .flatten();
+        slot_trace[i] = (slot_index, model_id, file_id);
+        if let Some(file_id) = file_id {
+            equipment.push(file_id);
+        }
+    }
+
+    if slot_trace.iter().any(|(_, _, r)| r.is_none()) {
+        info!(
+            "pc equip unresolved (entity {} race {}): {:?}",
+            entity_id, race, slot_trace
+        );
+    }
+
+    let subject = crate::ffxi_actor_render::ActorSubject::Pc {
+        race,
+        graph_size,
+        npc_motion,
+        mounted,
+        equipment,
+        // Slot 2 is the body (SkeletalMeshActor.cpp SkeletalMeshActor::SetEquipModel takes
+        // waist_type from that slot's CIB); `equipment` above drops
+        // slot identity, so pass it separately.
+        body: equipment_dat_id(dll, EQUIP_SLOT_BODY, body, race),
+
+        // Resolved while mounted even when a model is omitted:
+        // load_pc reads their CIBs for the waist/shield motion
+        // selectors, which the seat pose still needs.
+        main_weapon: equipment_dat_id(dll, EQUIP_SLOT_MAIN, main, race),
+        sub_weapon: equipment_dat_id(dll, EQUIP_SLOT_SUB, sub, race),
+        sub_model: Some(sub),
+        ranged_weapon: equipment_dat_id(dll, EQUIP_SLOT_RANGED, ranged, race),
+        scale_percent,
+    };
+    Some(subject)
+}
+
+/// The look an NPC model builds in `init` when it has no skeleton of its own
+/// ([`crate::ffxi_actor_render::load_npc_init_look`]), as the equipped look the PC path loads. `global` holds the
+/// file-0 routines that `init` may call. `None` when the model DAT is unreadable or builds no look.
+pub(crate) fn npc_built_look(
+    root: &ffxi_dat::DatRoot,
+    modelid: u16,
+    global: &[ffxi_dat::scheduler::Scheduler],
+) -> Option<EntityLook> {
+    let look = crate::ffxi_actor_render::load_npc_init_look(root, npc_dat_id(modelid), global)?;
+    let [face, head, body, hands, legs, feet, main, sub, ranged] = look.slots;
+    Some(EntityLook::Equipped {
+        // The face setter keeps 12 bits but the equipped look holds a byte face; a wider id becomes u8::MAX.
+        face: u8::try_from(face).unwrap_or(u8::MAX),
+        race: look.race,
+        head,
+        body,
+        hands,
+        legs,
+        feet,
+        main,
+        sub,
+        ranged,
+    })
+}
+
 /// Loads the model for each ridden mount. Kept apart from
 /// [`dispatch_look_driven_models`] because a mount is not chosen by the rider's
 /// look at all — it is a separate actor whose model comes from the mount id.
@@ -271,6 +376,7 @@ pub fn dispatch_look_driven_models(
     dat_root: Res<crate::dat_root::SharedDatRoot>,
     departures: Option<Res<crate::mount_departure::MountDepartures>>,
     mut in_flight: Option<ResMut<crate::ffxi_actor_render::ActorLoadInFlight>>,
+    global_dir: Option<Res<crate::scheduler_runtime::GlobalEffectDir>>,
 ) {
     let Some(zone_id) = state.snapshot.zone_id else {
         return;
@@ -286,6 +392,10 @@ pub fn dispatch_look_driven_models(
     }
 
     let _ = &settings;
+    // An NPC `init` that builds a look calls file-0 routines; without that file the look itself still resolves.
+    let global_schedulers = global_dir
+        .as_ref()
+        .map_or(&[][..], |dir| dir.schedulers.as_slice());
     let dll: Option<&MainDll> = dll.as_ref().and_then(|dll| dll.0.as_deref());
     // A rider keeps the seated model, and its dismount clips, until its chocobo has left.
     let mounted_riders: std::collections::HashSet<u32> = state
@@ -329,19 +439,21 @@ pub fn dispatch_look_driven_models(
             in_flight.cancel(we.id);
         }
 
-        if let EntityLook::Equipped {
-            face,
-            race,
-            head,
-            body,
-            hands,
-            legs,
-            feet,
-            main,
-            sub,
-            ranged,
-        } = look.0
-        {
+        let npc = resolve_npc_appearance(look.0, graph_size);
+        // Monster/beastmen models nest the skinned mesh under a "mode" subdir
+        // (research/xim NpcModel.getMeshResources), so the gate must recurse
+        // like load_npc's collect_skel_meshes — not just scan top-level chunks.
+        let skinned = npc.as_ref().is_some_and(|(modelid, _)| {
+            crate::dat_vos2::dat_has_skinned_mesh(root, npc_dat_id(*modelid))
+        });
+        // A model with no skinned mesh can still build a PC look in its `init`; it then loads as that look.
+        let built = npc
+            .as_ref()
+            .filter(|_| !skinned)
+            .and_then(|(modelid, _)| npc_built_look(root, *modelid, global_schedulers));
+        let pc_look = built.unwrap_or(look.0);
+
+        if let EntityLook::Equipped { race, .. } = pc_look {
             let Some(dll) = dll else {
                 warn_once!(
                     "pc dispatch deferred: the wired install's FFXiMain.dll has not loaded (entity {})",
@@ -349,65 +461,31 @@ pub fn dispatch_look_driven_models(
                 );
                 continue;
             };
-            let mut equipment: Vec<u32> = Vec::new();
-            if let Some(file_id) = face_dat_id(dll, face, race) {
-                equipment.push(file_id);
-            } else {
-                warn!(
-                    "pc face unresolved (entity {}): race {} has no equipment row (face {}) -- head/hair will not render",
-                    we.id, race, face
-                );
-            }
-
-            let slot_models = [head, body, hands, legs, feet, main, sub, ranged];
-            debug_assert_eq!(slot_models.len(), EQUIP_SLOT_ORDER_LEN);
-            let mut slot_trace: [(u8, u16, Option<u32>); 8] = Default::default();
-            for (i, &model_id) in slot_models.iter().enumerate() {
-                let slot_index = (i + 1) as u8;
-                let file_id = (!(mounted && MOUNTED_OMITTED_SLOTS.contains(&slot_index)))
-                    .then(|| equipment_dat_id(dll, slot_index, model_id, race))
-                    .flatten();
-                slot_trace[i] = (slot_index, model_id, file_id);
-                if let Some(file_id) = file_id {
-                    equipment.push(file_id);
-                }
-            }
-
-            if slot_trace.iter().any(|(_, _, r)| r.is_none()) {
-                info!(
-                    "pc equip unresolved (entity {} race {}): {:?}",
-                    we.id, race, slot_trace
-                );
-            }
-
+            let Some(subject) = equipped_subject(
+                dll,
+                we.id,
+                pc_look,
+                mounted,
+                graph_size,
+                npc_motion,
+                signature.scale_percent,
+            ) else {
+                continue;
+            };
+            let parts = match &subject {
+                crate::ffxi_actor_render::ActorSubject::Pc { equipment, .. } => equipment.len(),
+                _ => 0,
+            };
             load_actor_tx.write(crate::ffxi_actor_render::LoadActorRequest {
                 entity_id: we.id,
-                subject: crate::ffxi_actor_render::ActorSubject::Pc {
-                    race,
-                    graph_size,
-                    npc_motion,
-                    mounted,
-                    equipment: equipment.clone(),
-                    // Slot 2 is the body (SkeletalMeshActor.cpp SkeletalMeshActor::SetEquipModel takes
-                    // waist_type from that slot's CIB); `equipment` above drops
-                    // slot identity, so pass it separately.
-                    body: equipment_dat_id(dll, EQUIP_SLOT_BODY, body, race),
-
-                    // Resolved while mounted even when a model is omitted:
-                    // load_pc reads their CIBs for the waist/shield motion
-                    // selectors, which the seat pose still needs.
-                    main_weapon: equipment_dat_id(dll, EQUIP_SLOT_MAIN, main, race),
-                    sub_weapon: equipment_dat_id(dll, EQUIP_SLOT_SUB, sub, race),
-                    sub_model: Some(sub),
-                    ranged_weapon: equipment_dat_id(dll, EQUIP_SLOT_RANGED, ranged, race),
-                    scale_percent: signature.scale_percent,
-                },
+                subject,
             });
             info!(
-                "actor dispatch (pc): entity_id={} race={} equip={}",
+                "actor dispatch (pc): entity_id={} race={} equip={} npc_built={}",
                 we.id,
                 race,
-                equipment.len()
+                parts,
+                built.is_some()
             );
             if let Some(&bevy_e) = tracked.by_id.get(&we.id) {
                 commands.entity(bevy_e).try_insert(signature);
@@ -415,16 +493,13 @@ pub fn dispatch_look_driven_models(
             continue;
         }
 
-        let Some((modelid, subject)) = resolve_npc_appearance(look.0, graph_size) else {
+        let Some((modelid, subject)) = npc else {
             continue;
         };
 
         let dat_id = npc_dat_id(modelid);
         let _ = zone_id;
-        // Monster/beastmen models nest the skinned mesh under a "mode" subdir
-        // (research/xim NpcModel.getMeshResources), so the gate must recurse
-        // like load_npc's collect_skel_meshes — not just scan top-level chunks.
-        if !crate::dat_vos2::dat_has_skinned_mesh(root, dat_id) {
+        if !skinned {
             warn!(
                 "actor dispatch (npc): no skinned mesh at dat_id={} for modelid={} \
                  (entity_id={}) — spawns as a nameplate with no body",
