@@ -1,0 +1,241 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.4"
+ ],
+ "actor": "implement-0013-w25",
+ "date": "2026-12-12",
+ "kind": "reference seam trial on a local slot plus a Kuluu-only check",
+ "identity": {
+  "reference": "build/reference-november, baseline profile, game 30261102_0",
+  "kuluu": "main ad7e0ea27 debug build"
+ },
+ "method": "Each arrival: !zone 230, wait 14 s, one '!pos X SEED 227 182', read player.position.z at 8, 12 and 20 s. Three fresh arrivals per condition, interleaved. The wire height is the second argument.",
+ "reference_trials": [
+  {
+   "x": "-199.9",
+   "seed": 20.0,
+   "z_at_8_12_20s": [
+    56,
+    56,
+    56
+   ]
+  },
+  {
+   "x": "-200",
+   "seed": 20.0,
+   "z_at_8_12_20s": [
+    56,
+    56,
+    56
+   ]
+  },
+  {
+   "x": "-199.9",
+   "seed": 30.0,
+   "z_at_8_12_20s": [
+    56,
+    56,
+    56
+   ]
+  },
+  {
+   "x": "-200",
+   "seed": 30.0,
+   "z_at_8_12_20s": [
+    56,
+    56,
+    56
+   ]
+  },
+  {
+   "x": "-199.9",
+   "seed": 40.0,
+   "z_at_8_12_20s": [
+    56,
+    56,
+    56
+   ]
+  },
+  {
+   "x": "-200",
+   "seed": 40.0,
+   "z_at_8_12_20s": [
+    40,
+    40,
+    40
+   ]
+  },
+  {
+   "x": "-199.9",
+   "seed": 50.0,
+   "z_at_8_12_20s": [
+    56,
+    56,
+    56
+   ]
+  },
+  {
+   "x": "-200",
+   "seed": 50.0,
+   "z_at_8_12_20s": [
+    50,
+    50,
+    50
+   ]
+  },
+  {
+   "x": "-199.9",
+   "seed": 20.0,
+   "z_at_8_12_20s": [
+    56,
+    56,
+    56
+   ]
+  },
+  {
+   "x": "-200",
+   "seed": 20.0,
+   "z_at_8_12_20s": [
+    56,
+    56,
+    56
+   ]
+  },
+  {
+   "x": "-199.9",
+   "seed": 30.0,
+   "z_at_8_12_20s": [
+    56,
+    56,
+    56
+   ]
+  },
+  {
+   "x": "-200",
+   "seed": 30.0,
+   "z_at_8_12_20s": [
+    56,
+    56,
+    56
+   ]
+  },
+  {
+   "x": "-199.9",
+   "seed": 40.0,
+   "z_at_8_12_20s": [
+    56,
+    56,
+    56
+   ]
+  },
+  {
+   "x": "-200",
+   "seed": 40.0,
+   "z_at_8_12_20s": [
+    40,
+    40,
+    40
+   ]
+  },
+  {
+   "x": "-199.9",
+   "seed": 50.0,
+   "z_at_8_12_20s": [
+    56,
+    56,
+    56
+   ]
+  },
+  {
+   "x": "-200",
+   "seed": 50.0,
+   "z_at_8_12_20s": [
+    50,
+    50,
+    50
+   ]
+  },
+  {
+   "x": "-199.9",
+   "seed": 20.0,
+   "z_at_8_12_20s": [
+    56,
+    56,
+    56
+   ]
+  },
+  {
+   "x": "-200",
+   "seed": 20.0,
+   "z_at_8_12_20s": [
+    20,
+    20,
+    20
+   ]
+  },
+  {
+   "x": "-199.9",
+   "seed": 30.0,
+   "z_at_8_12_20s": [
+    56,
+    56,
+    56
+   ]
+  },
+  {
+   "x": "-200",
+   "seed": 30.0,
+   "z_at_8_12_20s": [
+    56,
+    56,
+    56
+   ]
+  },
+  {
+   "x": "-199.9",
+   "seed": 40.0,
+   "z_at_8_12_20s": [
+    56,
+    56,
+    56
+   ]
+  },
+  {
+   "x": "-200",
+   "seed": 40.0,
+   "z_at_8_12_20s": [
+    40,
+    40,
+    40
+   ]
+  },
+  {
+   "x": "-199.9",
+   "seed": 50.0,
+   "z_at_8_12_20s": [
+    56,
+    56,
+    56
+   ]
+  },
+  {
+   "x": "-200",
+   "seed": 50.0,
+   "z_at_8_12_20s": [
+    50,
+    50,
+    50
+   ]
+  }
+ ],
+ "summary": {
+  "-199.9": "12 of 12 arrivals (seeds 20, 30, 40, 50) settle at 56.",
+  "-200": "seed 20: 56, 56, 20; seed 30: 56, 56, 56; seed 40: 40, 40, 40; seed 50: 50, 50, 50 (final readings)."
+ },
+ "result": "Holds for seeds 40 and 50: off-seam x -199.9 always snaps to 56 and on-seam x -200 holds. At seeds 20 and 30, x -200 snapped in 5 of 6 arrivals and held once (seed 20), so the on-seam hold is not universal. The w26 entity-update versus frame-probe order race may explain the exceptions.",
+ "kuluu": {
+  "seeds_30_50_both_x": "published_self_pose.pos.z is 56 for all four, at 8 and 14 s",
+  "golden": "pair_drive golden woe-182-seed-z12-w17 --require-match exits 6: reference 12, Kuluu 56.0"
+ },
+ "memory_reads": "not taken (optional)"
+}
