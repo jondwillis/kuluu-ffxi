@@ -457,6 +457,16 @@ pub fn open_test_install() -> Option<DatRoot> {
     }
 }
 
+/// True when `root` is one of the retail installs. Tests that assert content
+/// recorded only on retail (a newer patch than the HorizonXI install) return
+/// early when this is false.
+#[doc(hidden)]
+pub fn is_retail_test_install(root: &DatRoot) -> bool {
+    root.profile()
+        .known
+        .is_some_and(|known| known.name.starts_with("retail-"))
+}
+
 /// One row of retail's ROM-presence-to-expansion fold.
 ///
 /// research/XIClient/src/XIClient/source/System/FileIO/FileIOVirtualFileSystem.cpp

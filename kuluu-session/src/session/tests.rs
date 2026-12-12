@@ -8919,6 +8919,10 @@ fn entity_presence_needs_the_complete_spawn_flags() {
 #[test]
 fn mog_garden_event_2047_load_ends_on_index_142() {
     let Some(root) = test_dat_root() else { return };
+    // Event 2047 names 90 participants on retail; the HorizonXI zone 280 event DAT names 88.
+    if !ffxi_dat::archive::is_retail_test_install(&root) {
+        return;
+    }
     let loc = root
         .resolve(ffxi_dat::event_locate::event_dat_file_id(280))
         .expect("event DAT resolves");
@@ -9781,6 +9785,10 @@ fn nameless_npc_spawn_above_zone_255_is_named_from_the_dat_and_targetable() {
         eprintln!("skipping: this install has no Escha - Ru'Aun NPC-name list");
         return;
     }
+    // The Ru'Aun list names these slots on retail 30261102_0; the HorizonXI list differs.
+    if !ffxi_dat::archive::is_retail_test_install(&root) {
+        return;
+    }
     let body = hex_bytes(
         "ef121201ef025700000020c1000008c20000e6c30100000032326400001b0000000000200000\
          00000000000001000a0204102320093009400c5000600070000000000000",
@@ -9825,6 +9833,10 @@ fn named_npc_spawn_above_zone_255_takes_the_dat_name_over_the_wire_name() {
     };
     if root.resolve(RU_AUN_NAME_LIST_FILE_ID).is_err() {
         eprintln!("skipping: this install has no Escha - Ru'Aun NPC-name list");
+        return;
+    }
+    // The Ru'Aun list names these slots on retail 30261102_0; the HorizonXI list differs.
+    if !ffxi_dat::archive::is_retail_test_install(&root) {
         return;
     }
     let mut resolver = NpcNameResolver::new(Some(std::sync::Arc::new(root)));

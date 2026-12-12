@@ -138,6 +138,10 @@ fn mog_house_first_talk_event_names_the_reference_actor_requests() {
 #[test]
 fn mog_garden_event_2047_has_ninety_participants_ending_at_142() {
     let Some(root) = install() else { return };
+    // The HorizonXI zone 280 event DAT names 88 participants, not retail's 90.
+    if !ffxi_dat::archive::is_retail_test_install(&root) {
+        return;
+    }
     let loc = root
         .resolve(ffxi_dat::event_locate::event_dat_file_id(280))
         .expect("event DAT resolves");
