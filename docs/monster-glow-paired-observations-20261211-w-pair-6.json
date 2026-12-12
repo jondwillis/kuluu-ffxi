@@ -1,0 +1,39 @@
+{
+ "actor": "w-pair-6",
+ "date": "2026-12-11",
+ "bead": "kuluu-next-w7r7.69",
+ "label": "synthetic provider (local slot 0, one synmob seen by both clients; not LSB-produced behaviour)",
+ "identity": {
+  "reference": "reference/xi-on-anything pin 4cb22de1a9997df324e0b25e77bd2eda1dac0ef2, baseline profile, game 30261102_0, control port 54910, character Shadecheck",
+  "kuluu": "target/debug/kuluu sha256 f6eaee8c, repository head 3f9dfc95f, --menu-profile baseline --graphics-profile saved, character Shadenative",
+  "scene": "Both characters stood at one spot (-180, -314) in Cirdas Caverns 270, game clock ran from 6:30 to 19:00 during the session (daylight at the 3567 frames; the 2942 act frames fall near dusk). The mob stood 3.5 yalms away (north for 3571, 3572 and 2942, south for the first 3567 frames) and, for 2942, 14 yalms north. Camera framing differs between clients (Kuluu chase camera sits closer)."
+ },
+ "method": "scene.py calm: spawn, NO_MOVE, unkillable, place, 3 paired frames, setHP(0), 3 death frames. eng: same after a 7 s wait so the mob has attacked. act: no NO_MOVE, paired frames through chase and melee. pair_drive capture of both clients per frame. Frames in build/w-pair-6/f<model><mode>/ (git-ignored).",
+ "results": {
+  "3567": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "After the mob engaged: Kuluu draws a large white and blue radial glow over the warrior in idle, chase and melee frames; the reference draws the plain body. No glow after death in either client.",
+   "frames": "build/w-pair-6/f3567/idle0..4, f3567x/d3.5_idle0..2"
+  },
+  "3571": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "Calm mob: no glow in either client. Engaged mob: Kuluu draws a cyan and purple glow on the body and corpse; the reference draws none.",
+   "frames": "build/w-pair-6/f3571calm/d-3.5_idle0..2, f3571eng/d-3.5_idle0..2 and death0..2"
+  },
+  "3572": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "Standing mob: no glow in either client. Chasing and meleeing mob: Kuluu draws a blue and white electric glow on torso and head; the reference draws none.",
+   "frames": "build/w-pair-6/f3572act/act1,act3,act5; f3572eng/d-3.5_idle0..2"
+  },
+  "2942": {
+   "status": "different",
+   "reason_class": "needs-fix",
+   "observation": "3.5 yalms: same teal spiked body in both, no glow, so no body defect. 14 yalms: the reference draws nothing, Kuluu draws spike parts at the frame top. Melee: the reference draws a flat dark quad with purple fringe at the player feet, Kuluu draws purple wisps only (quad reason class undecided).",
+   "frames": "build/w-pair-6/f2942calm/d-3.5_idle0..2, d-14_idle0..2, crop14.png; f2942act/act1,act3,act4"
+  }
+ },
+ "control": "Model 2068 (grimoire) showed no glow in the Kuluu-only run of w-retrial-1 with the same chase, melee and death flow (build/w-retrial-1/g2068). It was not re-run paired."
+}
