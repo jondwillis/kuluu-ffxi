@@ -1,0 +1,79 @@
+{
+ "bead": "kuluu-next-f6s0.83.9",
+ "scope": "Layout names read from the windows list of reference states that survey-721d-w1 recorded from one reference client on a local lock server (slot 2): character Surveysevr (level 99) in its own Mog House 1F (Southern San d'Oria, char_stats.mhflag exit bit 0x01 set, 0x40 clear), through Mog House > Gardening on flowerpots staged in the Mog Safe at growth steps 0, 2, 4 and 10, the Door: Back to Town target, and Mog House > Layout on an installed Hume mannequin. Reference 4cb22de, FFXiMain d809ebe3, game 30261102_0, baseline profile.",
+ "limit": "A name here proves the reference had that window open at that state; it does not compare visible surfaces and does not tie the name to one feature row. State files are local artifacts and are not in Git; the sha256 values pin them. No Kuluu half was recorded.",
+ "witnesses": [
+  {
+   "menu": "plnt1",
+   "classification": "November",
+   "state_file": "build/survey-721d-w1/states/013-A-wit-plnt1.json",
+   "state_sha256": "0ad134d19211bc6d56e33b4d91e598c2ec8fc56e56f27109abc0d19f83bb4282",
+   "json_pointer": "/windows/7/name",
+   "identity": "build/survey-721d-w1/id.json",
+   "identity_sha256": "fa21f39d87e4aaca8a501d3c50088afb2728ba632d559a53293a71f3a2fab121",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "plnt2",
+   "classification": "November",
+   "state_file": "build/survey-721d-w1/states/025-A-wit-plnt2.json",
+   "state_sha256": "f83293cfdc09998f5ad5d59d9991bacce6168dd85f7ff781c4e9d879636ea605",
+   "json_pointer": "/windows/7/name",
+   "identity": "build/survey-721d-w1/id.json",
+   "identity_sha256": "fa21f39d87e4aaca8a501d3c50088afb2728ba632d559a53293a71f3a2fab121",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "plnt3",
+   "classification": "November",
+   "state_file": "build/survey-721d-w1/states/027-A-wit-plnt3.json",
+   "state_sha256": "8f20666e7f6871143041a2b17968950c003d3354799e737db23d2030d04d8b80",
+   "json_pointer": "/windows/7/name",
+   "identity": "build/survey-721d-w1/id.json",
+   "identity_sha256": "fa21f39d87e4aaca8a501d3c50088afb2728ba632d559a53293a71f3a2fab121",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "plnt4",
+   "classification": "November",
+   "state_file": "build/survey-721d-w1/states/029-A-wit-plnt4.json",
+   "state_sha256": "5b35fc2c9317eda5940ed3b726248877a802e3883bb7675ff8db1694f4e1d523",
+   "json_pointer": "/windows/7/name",
+   "identity": "build/survey-721d-w1/id.json",
+   "identity_sha256": "fa21f39d87e4aaca8a501d3c50088afb2728ba632d559a53293a71f3a2fab121",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "mogdoor",
+   "classification": "November",
+   "state_file": "build/survey-721d-w1/states/023-A-wit-mogdoor.json",
+   "state_sha256": "acbcbf99e582217dfd501e1d1bf8a8905c2c4d2ec5a85969db39633cfc4a0b6a",
+   "json_pointer": "/windows/8/name",
+   "identity": "build/survey-721d-w1/id.json",
+   "identity_sha256": "fa21f39d87e4aaca8a501d3c50088afb2728ba632d559a53293a71f3a2fab121",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "rmlo4",
+   "classification": "November",
+   "state_file": "build/survey-721d-w1/states/031-A-wit-rmlo4.json",
+   "state_sha256": "251285746126922343a5d928c0718989cab9fa9f67c82c2f6eb2e057beda5ccd",
+   "json_pointer": "/windows/7/name",
+   "identity": "build/survey-721d-w1/id.json",
+   "identity_sha256": "fa21f39d87e4aaca8a501d3c50088afb2728ba632d559a53293a71f3a2fab121",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  }
+ ]
+}

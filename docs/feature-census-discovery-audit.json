@@ -22,8 +22,8 @@
  "totals": {
   "candidates": 1836,
   "by_disposition": {
-   "alias": 285,
-   "excluded": 360,
+   "alias": 283,
+   "excluded": 362,
    "gap": 8,
    "observed": 928,
    "shared-mechanism": 255
@@ -11901,7 +11901,7 @@
     {
      "id": "layout.rmpost",
      "label": "rmpost",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -11914,20 +11914,21 @@
        "status": "matched"
       }
      ],
-     "evidence": "Delivery Box (mogpost/post1 witnessed in reference-addon-shutdown and storage-command observations). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "No opener on this build. Its registry handler global 0x1057947c (class vtable 0x10335498) is touched only by the constructor 10146160 and the destructor 101464c0, and no code refers to the name literal 0x10374584. The DAT defines a 3-row rmpost layout whose handler 10146f40 would reopen myroom on row 3. Live on the reference, Delivery Box opens mogpost with post1, post2, inventor and money, and the Moogle opens myroom; those windows carry the linked rows. (kuluu-next-f6s0.83.9, survey-721d-w1; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "shop-auction-and-exchange",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "mogpost",
-     "caller": "registry handler 0x1057947c class vtable 0x10335498; referenced by 101464c0",
+     "caller": "registry entry only; handler built by 10146160, freed by 101464c0; no opener",
      "reaudit": {
       "worker": "survey-8d0c-w64",
       "date": "2026-12-08",
       "result": "repro",
       "note": "Delivery Box chooser: reference bottom-left Receive/Send list with help 'Receive items.'; Kuluu centred Moogle dialog 'Use the delivery system.' with Receive, Send, Cancel (recorded needs-fix row) Row/Bead: kuluu-next-smjg.3. Doc docs/static-alias-reaudit-b2-survey-8d0c-w64-20261208.json."
-     }
+     },
+     "reason": "unreachable (no opener)"
     },
     {
      "id": "layout.rmlo1",
@@ -16046,9 +16047,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t19.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "residence-furnishing-and-planting",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -16077,9 +16079,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t19.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "residence-furnishing-and-planting",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -16108,9 +16111,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t19.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "residence-furnishing-and-planting",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -16139,9 +16143,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t19.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "residence-furnishing-and-planting",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -16157,7 +16162,7 @@
     {
      "id": "layout.plnt5",
      "label": "plnt5",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -16170,20 +16175,21 @@
        "status": "missing"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "No opener on this build. The literal 0x1037f350 has five code uses and all close the window: 101cf10c, 10208609, 10208631, 102088d1, 10208bd9. No data pointer targets the literal, and the gardening step table 0x103865bc has no plnt5 entry: step 0 opens plnt1, steps 1 and 11 plnt6, steps 2, 3, 5, 6, 8 and 9 plnt2, steps 4 and 7 plnt3, step 10 plnt4. Its handler 102085d0 is never reached. plnt1 to plnt4 and plnt6 were witnessed live for those steps (feature-census-layout-witnesses-t19.json). (kuluu-next-f6s0.83.9, survey-721d-w1; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "residence-furnishing-and-planting",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "garden",
-     "caller": "referenced by 101cf030, 102085d0, 10208880",
+     "caller": "close only at 101cf10c, 10208609, 10208631, 102088d1, 10208bd9; no opener",
      "reaudit": {
       "worker": "survey-8d0c-w66",
       "date": "2026-12-08",
       "result": "repro",
       "note": "Gardening > Mog Safe: reference lists the Brass Flowerpot (STG:1) with the Moogle's lines; Kuluu stays on the chooser and opens no pot list, so no pot menu or later step is reachable. Reproduces kuluu-next-f6s0.24.4 and f6s0.24.4.1 rows. Label-to-step mapping for plnt2 to plnt6 inferred from the blocked first step. Doc docs/static-alias-reaudit-b0b-survey-8d0c-w66-20261208.json."
-     }
+     },
+     "reason": "unreachable (no opener)"
     },
     {
      "id": "layout.auc1",
@@ -17151,9 +17157,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t19.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "residence-furnishing-and-planting",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -17709,9 +17716,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t19.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "residence-furnishing-and-planting",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -22534,8 +22542,8 @@
     }
    ],
    "counts_by_disposition": {
-    "alias": 215,
-    "excluded": 166,
+    "alias": 213,
+    "excluded": 168,
     "gap": 5,
     "observed": 107,
     "shared-mechanism": 9
