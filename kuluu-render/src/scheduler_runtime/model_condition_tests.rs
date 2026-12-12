@@ -276,3 +276,15 @@ fn ready_spark_field_reads_one_only_for_dynamic_entities() {
     assert_eq!(at(Some(0x700)).field(field), Some(1), "a pet or trust");
     assert_eq!(at(None).field(field), None);
 }
+
+#[test]
+fn the_actors_previous_applied_mode_reaches_the_routine_context() {
+    let mut actor = crate::ffxi_actor_render::render_actor_stub(1);
+    let context = ModelRoutineContext::of_actor(&actor);
+    assert_eq!(context.field(MODEL_FIELD_PREVIOUS_MODE), Some(8));
+    actor.inputs.special.sub = 6;
+    actor.inputs.special.previous_mode = Some(5);
+    let context = ModelRoutineContext::of_actor(&actor);
+    assert_eq!(context.field(MODEL_FIELD_MODE), Some(2));
+    assert_eq!(context.field(MODEL_FIELD_PREVIOUS_MODE), Some(1));
+}
