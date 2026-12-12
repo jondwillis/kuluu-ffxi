@@ -839,16 +839,20 @@ pub fn apply_invis_flag_system(
         Entity,
         &WorldEntity,
         Option<&mut MeshMaterial3d<StandardMaterial>>,
+        Option<&crate::corpse_fade::ActorDespawnSequence>,
     )>,
     #[cfg(not(target_arch = "wasm32"))] model_roots: Query<
         &crate::ffxi_actor_render::FfxiRenderRoot,
     >,
     #[cfg(not(target_arch = "wasm32"))] mut other_vis: Query<&mut Visibility, Without<WorldEntity>>,
 ) {
-    for (_bevy_entity, ent, orb_mat) in &mut q_roots {
+    for (_bevy_entity, ent, orb_mat, sequence) in &mut q_roots {
         let invis = table.get(ent.id).is_some_and(|r| r.invis_flag());
         let event_hide = crate::event_other_pcs::event_withholds(event_pcs.as_deref(), &table, ent);
-        let hide = invis || event_hide;
+        // A dead mob whose body no longer draws also draws no placeholder orb
+        // (kuluu-next-w7r7.18: an unresolved model left the orb after the corpse).
+        let corpse_gone = sequence.is_some_and(|s| !s.phase.draws_body());
+        let hide = invis || event_hide || corpse_gone;
 
         #[cfg(not(target_arch = "wasm32"))]
         if let Ok(rr) = model_roots.get(_bevy_entity) {
@@ -1779,6 +1783,65 @@ mod tests {
             Visibility::default(),
             "flag cleared: the actor root comes back"
         );
+    }
+
+    /// A dead mob whose despawn phase no longer draws its body also loses the placeholder orb
+    /// that stands in for an unresolved model (kuluu-next-w7r7.18).
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_gone_corpse_blanks_its_placeholder_orb() {
+        use crate::corpse_fade::{ActorDespawnSequence, DespawnPhase};
+
+        let mut app = App::new();
+        app.init_resource::<EntityTable>();
+        app.insert_resource(Assets::<StandardMaterial>::default());
+        app.add_systems(Update, apply_invis_flag_system);
+        let (mob_handle, invis_handle) = {
+            let mut assets = app.world_mut().resource_mut::<Assets<StandardMaterial>>();
+            (
+                assets.add(StandardMaterial::default()),
+                assets.add(StandardMaterial::default()),
+            )
+        };
+        app.insert_resource(EntityMaterials {
+            invis_orb: invis_handle.clone(),
+            ..dummy_materials()
+        });
+        let actor = app.world_mut().spawn(Visibility::default()).id();
+        let root = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: 5,
+                    act_index: 0,
+                    kind: EntityKind::Mob,
+                },
+                Visibility::default(),
+                MeshMaterial3d(mob_handle.clone()),
+                crate::ffxi_actor_render::FfxiRenderRoot(actor),
+                ActorDespawnSequence {
+                    elapsed: 1.0,
+                    phase: DespawnPhase::Hold,
+                },
+            ))
+            .id();
+        let orb = |app: &App| {
+            app.world()
+                .get::<MeshMaterial3d<StandardMaterial>>(root)
+                .unwrap()
+                .0
+                .id()
+        };
+        app.update();
+        assert_eq!(orb(&app), mob_handle.id(), "a held corpse keeps its orb");
+        for phase in [DespawnPhase::Gone, DespawnPhase::Disappeared] {
+            app.world_mut()
+                .get_mut::<ActorDespawnSequence>(root)
+                .unwrap()
+                .phase = phase;
+            app.update();
+            assert_eq!(orb(&app), invis_handle.id(), "{phase:?} blanks the orb");
+        }
     }
 
     /// The local player's event hides another player's actor root and placeholder orb.
