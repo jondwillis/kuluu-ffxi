@@ -3161,12 +3161,12 @@
   {
    "family": "world-render",
    "bead": "kuluu-next-w7r7.6",
-   "evidence": "docs/world-zones-paired-observations-20261205-survey-131d-w19.json; frames build/survey-131d-w19 (git-ignored); reference pin 4cb22de baseline game 30261102_0 (xi-ref-vpad); Kuluu exe sha 504a7ded8b9e, local server slot 1 (synthetic provider (not LSB-produced behaviour)); survey-131d-w19 2026-12-05",
+   "evidence": "docs/monster-d3m-quad-paired-observations-20261212-implement-0012-w3.json trials model 2352; frames build/implement-0012-w3/p2352 (git-ignored); local slot 1 (synthetic provider synmob, not LSB-produced behaviour), ref build/reference-november baseline game 30261102_0, Kuluu main 48fbd09f3 sha256 a29e75db baseline, implement-0012-w3 2026-12-12",
    "identity": "november",
    "scenario": "Monster family mandragora (Seed Mandragora 17293643, model 2352): idle, approach and melee (Qufim Island)",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws the body inside a black and white radial-gradient rectangle with a grey slab in idle and chase frames; the reference draws the body alone."
+   "reason": "The gradient rectangle and grey slab are gone since D3m meshes draw only through generators. Kuluu still draws a white glow halo around the body: its actor generators fr00, fr01, gp00, moy0, pp00 and pp01 each run one instance, while the reference runs none. Cause: the HP-0 first arrival and resume rerun the ModelLoad auto-run generators (kuluu-next-w7r7.69)."
   },
   {
    "family": "world-render",
@@ -6923,13 +6923,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family lamia (Experimental_Lamia model 1640): model, idle and melee (Caedarva Mire, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-caedarva-mire-paired-observations-20261206-survey-131d-w192.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w192 2026-12-06",
-   "reason": "Same blue lamia body and pose, but Kuluu draws a large opaque white half-disc where the reference draws a thin curved blade, in idle and melee; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.21"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-d3m-quad-paired-observations-20261212-implement-0012-w3.json trials model 1640; frames build/implement-0012-w3/p1640 c0, c1, e0, e1 (git-ignored); local slot 1 (synthetic provider synmob, not LSB-produced behaviour), ref build/reference-november baseline game 30261102_0, Kuluu main 48fbd09f3 sha256 a29e75db baseline, implement-0012-w3 2026-12-12",
+   "reason": "Same blue lamia body, headdress, jewellery and pose in idle and melee. Kuluu draws no white half-disc; the tail ends in a thin curved blade. Camera framing differs within tolerance."
   },
   {
    "family": "world-render",
@@ -7363,13 +7359,9 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family humes Morimar (model 2671): model, idle and melee (Caedarva Mire 79 stand-in for instance-only Rala Waterways [U], synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-rala-waterways-u-paired-observations-20261206-survey-131d-w195.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w195 2026-12-06",
-   "reason": "Same armoured red and white humanoid with a pole weapon, but Kuluu draws a large opaque white and grey flat quad where the reference draws a thin spear, in idle, melee and on the corpse; synmob spawns the mob 4 yalms away already attacking, so chase-in is not separately observed.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.25"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-d3m-quad-paired-observations-20261212-implement-0012-w3.json trials model 2671 (West Ronfaure 100 stand-in); frames build/implement-0012-w3/p2671 c0, c1 (git-ignored); local slot 1 (synthetic provider synmob, not LSB-produced behaviour), ref build/reference-november baseline game 30261102_0, Kuluu main 48fbd09f3 sha256 a29e75db baseline, implement-0012-w3 2026-12-12",
+   "reason": "Same armoured red and white humanoid and melee stance. Both clients draw a long pole weapon with a winged blade head; Kuluu draws no flat quad. Trialed in West Ronfaure; the corpse was not observed."
   },
   {
    "family": "world-render",
@@ -8203,9 +8195,9 @@
    "scenario": "Monster family plated_troll (Mount Zhayolm Khromasoul_Bhurborlor 17027474, synmob model 1680, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-w7r7.33",
-   "evidence": "docs/monster-family-lower-middle-paired-observations-20261206-survey-67d9-p139.json | local slot 1 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p139 2026-12-06",
+   "evidence": "docs/monster-d3m-quad-paired-observations-20261212-implement-0012-w3.json trials model 1680; frames build/implement-0012-w3/p1680 (git-ignored); local slot 1 (synthetic provider synmob, not LSB-produced behaviour), ref build/reference-november baseline game 30261102_0, Kuluu main 48fbd09f3 sha256 a29e75db baseline, implement-0012-w3 2026-12-12",
    "reason_class": "needs-fix",
-   "reason": "Same green plated body and chase. Kuluu draws a flat white-grey quad over the lower body in chase and melee; the reference draws none. At death Kuluu collapses the body flat while the reference keeps the slumped standing pose for the whole 16 s window.",
+   "reason": "Same green plated body and chase. Kuluu no longer draws the flat white-grey quad over the lower body in chase and melee. Death was not re-trialed: earlier Kuluu collapsed the body flat at death while the reference kept the slumped standing pose for the whole 16 s window.",
    "identity": "november"
   },
   {
