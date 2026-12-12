@@ -127,7 +127,7 @@ class Flags(unittest.TestCase):
         now = 1797030000.0
         hours = [flow_report.datetime.fromtimestamp(now - 3600 * back).strftime('%Y-%m-%dT%H')
                  for back in range(1, flow_report.SPIN_HOURS + 1)]
-        cells = {hour: [flow_report.SPIN_TOKENS, 0, 0] for hour in hours}
+        cells = {hour: [flow_report.SPIN_COST, 0, 0] for hour in hours}
         state = {'sessions': {'s': {'mode': 'implement'}}, 'hours': {'s': cells}}
         self.assertEqual([item['key'] for item in flow_report.session_flags(state, now)], ['spinning:s'])
         cells[hours[2]][2] = 1

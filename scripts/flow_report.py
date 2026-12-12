@@ -60,7 +60,7 @@ ADMIT_SHARE = 0.15
 POLLS_PER_HOUR = 20
 QUESTION_MINUTES = 10
 SPIN_HOURS = 6
-SPIN_TOKENS = 20_000_000
+SPIN_COST = 20_000_000
 RESERVATION_MINUTES = 15
 MERGED_WORKTREES = 20
 
@@ -376,10 +376,10 @@ def session_flags(state, now):
                               polls, POLLS_PER_HOUR))
         window = [cells[hour] for hour in hours if hour in cells]
         spent = sum(cell[0] for cell in window)
-        if len(window) == SPIN_HOURS and spent > SPIN_TOKENS and not any(cell[2] for cell in window):
+        if len(window) == SPIN_HOURS and spent > SPIN_COST and not any(cell[2] for cell in window):
             flags.append(flag(f'spinning:{session[:8]}',
                               f'{name} used {spent / 1e6:.0f}M weighted tokens in {SPIN_HOURS} h '
-                              'with no Bead closed and no commit', round(spent), SPIN_TOKENS))
+                              'with no Bead closed and no commit', round(spent), SPIN_COST))
         asked = record.get('question')
         if asked:
             waited = (now - datetime.fromisoformat(asked.replace('Z', '+00:00')).timestamp()) / 60
