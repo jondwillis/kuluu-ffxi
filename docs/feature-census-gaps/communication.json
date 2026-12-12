@@ -800,6 +800,22 @@
     "provider": "lsb"
    },
    "feature_id": "communication.linkshell-concierge-recruitment-listings-ed6521"
+  },
+  {
+   "family": "communication",
+   "scenario": "Friend List and Messages: PlayOnline friend status and received-message windows (flmes, mes1rcv, mes2frnd)",
+   "basis": "FFXiMain.dll layout names flmes, mes1rcv, mes2frnd (discovery audit layout-names)",
+   "existing_row": null,
+   "owner_bead": "kuluu-next-f6s0.83.9",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "retail-only",
+   "scorecard_rows": [
+    "communication: Friend List > Messages list header",
+    "communication: Friend List > Online Stat. chooser (Online, Away, Invisible)"
+   ],
+   "evidence": "survey-131d-w571 2026-12-11: the pinned runtime stubs friend-list slots 167/169 and status slot 271; flmes opens via 101ecd50, mes1rcv via 10200710, mes2frnd via 10200730. LSB has no PlayOnline service, and no route fills accounts_messages.",
+   "reason": "These windows need PlayOnline friend-list, presence and message data that only the retail PlayOnline service supplies. The reference stubs those slots, so no synthetic provider route exists. Needs a retail capture of a received message and a friend status change. User decision 2026-12-11: retail-only."
   }
  ]
 }

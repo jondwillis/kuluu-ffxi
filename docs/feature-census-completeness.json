@@ -14,9 +14,9 @@
       "register": "docs/feature-census-discovery-audit.json",
       "candidates": 1836,
       "by_disposition": {
-        "alias": 289,
+        "alias": 286,
         "excluded": 359,
-        "gap": 5,
+        "gap": 8,
         "observed": 928,
         "shared-mechanism": 255
       },

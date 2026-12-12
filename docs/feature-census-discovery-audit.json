@@ -22,9 +22,9 @@
  "totals": {
   "candidates": 1836,
   "by_disposition": {
-   "alias": 289,
+   "alias": 286,
    "excluded": 359,
-   "gap": 5,
+   "gap": 8,
    "observed": 928,
    "shared-mechanism": 255
   }
@@ -13128,7 +13128,7 @@
     {
      "id": "layout.flmes",
      "label": "flmes",
-     "disposition": "alias",
+     "disposition": "gap",
      "links": [
       {
        "kind": "scorecard_row",
@@ -13139,9 +13139,15 @@
        "kind": "scorecard_row",
        "ref": "communication: Friend List > Online Stat. chooser (Online, Away, Invisible)",
        "status": "missing"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "communication: Friend List and Messages: PlayOnline friend status and received-message windows (flmes, mes1rcv, mes2frnd)",
+       "owner_bead": "kuluu-next-f6s0.83.9",
+       "retail_only": true
       }
      ],
-     "evidence": "Friend List windows (friend witnessed in November command sweeps). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Friend List windows (friend witnessed in November command sweeps). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature. User decision 2026-12-11: retail-only (PlayOnline data; runtime stubs slots 167/169/271).",
      "category": "communication-and-social",
      "binding": [
       "dll-literal",
@@ -13809,15 +13815,21 @@
     {
      "id": "layout.mes2frnd",
      "label": "mes2frnd",
-     "disposition": "alias",
+     "disposition": "gap",
      "links": [
       {
        "kind": "scorecard_row",
        "ref": "communication: Friend List > Messages list header",
        "status": "missing"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "communication: Friend List and Messages: PlayOnline friend status and received-message windows (flmes, mes1rcv, mes2frnd)",
+       "owner_bead": "kuluu-next-f6s0.83.9",
+       "retail_only": true
       }
      ],
-     "evidence": "Friend List messages windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Friend List messages windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature. User decision 2026-12-11: retail-only (PlayOnline data; runtime stubs slots 167/169/271).",
      "category": "communication-and-social",
      "binding": [
       "dll-literal",
@@ -13829,15 +13841,21 @@
     {
      "id": "layout.mes1rcv",
      "label": "mes1rcv",
-     "disposition": "alias",
+     "disposition": "gap",
      "links": [
       {
        "kind": "scorecard_row",
        "ref": "communication: Friend List > Messages list header",
        "status": "missing"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "communication: Friend List and Messages: PlayOnline friend status and received-message windows (flmes, mes1rcv, mes2frnd)",
+       "owner_bead": "kuluu-next-f6s0.83.9",
+       "retail_only": true
       }
      ],
-     "evidence": "Friend List messages windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Friend List messages windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature. User decision 2026-12-11: retail-only (PlayOnline data; runtime stubs slots 167/169/271).",
      "category": "communication-and-social",
      "binding": [
       "dll-literal",
@@ -22482,9 +22500,9 @@
     }
    ],
    "counts_by_disposition": {
-    "alias": 219,
+    "alias": 216,
     "excluded": 165,
-    "gap": 2,
+    "gap": 5,
     "observed": 107,
     "shared-mechanism": 9
    },
