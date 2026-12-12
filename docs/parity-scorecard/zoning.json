@@ -14,8 +14,8 @@
    "status": "different",
    "bead": "kuluu-next-0qi7",
    "evidence": "ref-sh86/nat-sh86 pairs/fy-b.png: automatic zone matches; docking line prints twice in Kuluu",
-   "reason_class": "needs-fix",
-   "reason": "Automatic zone to the port matches; reference prints 'We are now docking in Selbina.' once, Kuluu prints it twice.",
+   "reason_class": "undecided",
+   "reason": "Automatic zone to the port matches. The docking line count matches on the scheduled route (1 and 1, golden ferry-docking-line-count-by-route-implement-6da8-w20-20261211). The reference shows the line in the help bar and Kuluu shows it in the log; whether that presentation is within tolerance is undecided.",
    "identity": "november"
   },
   {

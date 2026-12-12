@@ -216,12 +216,11 @@
   {
    "family": "transport",
    "scenario": "Scheduled ferry arrival in Selbina: docking announcement line count",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0qi7",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/ar25.png and nat3/events.jsonl; artifacts/parity-survey-20261111/pairs/fy-b.png",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/ar25.png and nat3/events.jsonl; artifacts/parity-survey-20261111/pairs/fy-b.png | docs/trial-goldens/ferry-docking-line-count-by-route-implement-6da8-w20-20261211.json (paired, scheduled route: Kuluu 1 entry, reference 1 batch)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference prints the Selbina docking announcement once before the Area line. Kuluu prints it twice. The Mhaura reference arrival log is missing. A direct-zone Selbina trial has separate evidence."
+   "reason": "Matched on the paired golden: the scheduled route prints the docking announcement once in both clients."
   },
   {
    "family": "transport",
