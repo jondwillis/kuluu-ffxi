@@ -9411,10 +9411,10 @@
    "family": "world-render",
    "scenario": "Monster family unclassified (Outer Ra'Kaznar Amaranth_Barrier 17899796, synmob model 2825, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
    "status": "different",
-   "bead": "kuluu-next-w7r7.41",
+   "bead": "kuluu-next-w7r7.71",
    "evidence": "docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06 | 2026-12-12 implement-3b15-w16, local slot 1 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main incl b05abe594 --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; frames build/implement-3b15-w16/f/m2825_idle*_{ref,kuluu}.png (git-ignored)",
    "reason_class": "needs-fix",
-   "reason": "2026-12-12 re-trial idle: reference draws an orange ember orb with cracks (about 80 px); Kuluu draws no orb, only a thin red streak. Still differs. Approach, damage and death not re-run. Effect-only model class, kuluu-next-w7r7.41.",
+   "reason": "2026-12-12 re-trial idle: reference draws an orange ember orb with cracks (about 80 px); Kuluu draws no orb, only a thin red streak. Still differs. Approach, damage and death not re-run. Effect-only model class, kuluu-next-w7r7.71. Re-trial pass implement-c5c6-w8 2026-12-12: reused the implement-3b15-w16 idle pair (no code change since); owner moved to the open follow-up.",
    "identity": "november"
   },
   {
@@ -9430,20 +9430,20 @@
    "family": "world-render",
    "scenario": "Monster family unclassified (Maquette Abdhaljs Legion B Varanus 17952776, synmob model 2175, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
    "status": "different",
-   "bead": "kuluu-next-w7r7.41",
+   "bead": "kuluu-next-w7r7.72",
    "evidence": "docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06 | 2026-12-12 implement-3b15-w16, local slot 1 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main incl b05abe594 --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; frames build/implement-3b15-w16/f/m2175_idle*_{ref,kuluu}.png (git-ignored)",
    "reason_class": "needs-fix",
-   "reason": "2026-12-12 re-trial idle: sigil scale now close (Kuluu about 0.9 of reference width) and colour near, but the reference draws four tall red columns with bright yellow orbs at the corners that Kuluu draws dim or absent, and Kuluu adds a pink centre ellipse. Still differs. Effect-only model class, kuluu-next-w7r7.41.",
+   "reason": "2026-12-12 re-trial idle: sigil scale now close (Kuluu about 0.9 of reference width) and colour near, but the reference draws four tall red columns with bright yellow orbs at the corners that Kuluu draws dim or absent, and Kuluu adds a pink centre ellipse. Still differs. Effect-only model class, kuluu-next-w7r7.72. Re-trial pass implement-c5c6-w8 2026-12-12: reused the implement-3b15-w16 idle pair (no code change since); owner moved to the open follow-up.",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Monster family cloud_of_darkness (Darkness 17977401, reisenjima_sanctorium, synmob model 2941, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
    "status": "different",
-   "bead": "kuluu-next-w7r7.41",
+   "bead": "kuluu-next-w7r7.73",
    "evidence": "docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06 | 2026-12-12 implement-3b15-w16, local slot 1 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main incl b05abe594 --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; frames build/implement-3b15-w16/f/m2941_idle*_{ref,kuluu}.png (git-ignored)",
    "reason_class": "needs-fix",
-   "reason": "2026-12-12 re-trial idle: reference draws a huge black sphere around the player; Kuluu draws a teal crescent and a cyan vertical beam and no sphere. Still differs. Grey dome gone. Effect-only model class, kuluu-next-w7r7.41.",
+   "reason": "2026-12-12 re-trial idle: reference draws a huge black sphere around the player; Kuluu draws a teal crescent and a cyan vertical beam and no sphere. Still differs. Grey dome gone. Effect-only model class, kuluu-next-w7r7.73. Re-trial pass implement-c5c6-w8 2026-12-12: reused the implement-3b15-w16 idle pair (no code change since); owner moved to the open follow-up.",
    "identity": "november"
   },
   {
