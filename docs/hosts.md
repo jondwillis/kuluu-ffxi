@@ -70,6 +70,10 @@ The mini serves these on its Tailscale address `100.83.177.9`. They are not reac
   git config core.hooksPath "$(pwd)/.githooks"
   ```
 
+  The pre-commit hook formats staged Rust files with rustfmt, and publishing refuses a changed Rust file that is not formatted.
+  `python3 scripts/rust_format.py --fix` formats working files. Do not run `cargo fmt`; it also rewrites `vendor/`.
+  `hub_push.py` defines the `rustfmt` merge driver in each clone, so older branches merge across a format change.
+
 - **Private files:** trial credentials under `reference/xi-on-anything/build/milestone-evidence/` and
   `artifacts/network/login.cert` are ignored files. Copy them between hosts over SSH. Never commit them.
 

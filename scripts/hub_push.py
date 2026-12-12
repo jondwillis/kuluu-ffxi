@@ -5,7 +5,8 @@ GitHub `origin` branch `kuluu-main` is the shared hub for every machine. Local `
 The repository is public, so every push publishes. Publishing:
 
   1. fetches the hub branch and merges it when both sides have new commits;
-  2. scans the outgoing commits for credentials, large files, and game or build output;
+  2. scans the outgoing commits for credentials, large files, game or build output, and Rust files
+     that are not in rustfmt layout (scripts/rust_format.py);
   3. pushes `main` to the hub, and retries the merge when another machine pushed first.
 
 It never force-pushes and never stashes. A merge that would conflict, or touch uncommitted files,
@@ -21,8 +22,12 @@ stops before it changes the tree, so concurrent sessions keep their working file
 import argparse
 import os
 import re
+from pathlib import Path
 import subprocess
 import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rust_format  # noqa: E402
 
 REMOTE, HUB, LOCAL = "origin", "kuluu-main", "main"
 HUB_REF = f"{REMOTE}/{HUB}"
@@ -86,6 +91,8 @@ def scan(base, tip="HEAD"):
             path = line[6:]
         elif line.startswith("+") and any(p.search(line) for p in SECRET_LINES) and not PLACEHOLDER.search(line):
             problems.append(f"possible credential in {path}: {line[1:80].strip()}")
+    problems += [f"not in rustfmt layout: {path} (run `{rust_format.FIX_HINT} {path}`, then commit)"
+                 for path in rust_format.unformatted(base, tip)]
     return problems
 
 
@@ -137,6 +144,7 @@ def require_main():
 
 def publish(check_only):
     require_main()
+    rust_format.install_driver()
     for attempt in range(ATTEMPTS):
         git("fetch", "-q", REMOTE, HUB)
         if is_ancestor("HEAD", HUB_REF):
@@ -163,6 +171,7 @@ def publish(check_only):
 
 def sync():
     require_main()
+    rust_format.install_driver()
     git("fetch", "-q", REMOTE, HUB)
     if is_ancestor(HUB_REF, "HEAD"):
         print(f"{LOCAL} already includes {HUB_REF}")

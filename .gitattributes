@@ -1,2 +1,5 @@
 # Census gap history is append-only. Two hosts that append to one family keep both sets of lines.
 docs/feature-census-gaps/history/*.jsonl merge=union
+# A Rust merge compares rustfmt layouts, so a branch from before a format change merges without layout conflicts.
+# scripts/rust_format.py defines the driver in each clone; without it Git uses its text merge.
+*.rs merge=rustfmt
