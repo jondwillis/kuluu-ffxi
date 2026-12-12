@@ -50,6 +50,27 @@ class NextBatch(unittest.TestCase):
         grouped = next_batch.batches(ready, unsettled)
         self.assertEqual([parent for parent, _ in grouped], ['k-c', 'k-b', 'k-a', ''])
 
+    def test_a_group_that_another_session_works_comes_after_the_free_groups(self):
+        unsettled = collections.Counter({'k-b.1': 3})
+        ready = [bead('k-a.1'), bead('k-b.1'), bead('k-c.1', priority=1), bead('k-solo', priority=0)]
+        grouped = next_batch.batches(ready, unsettled, busy={'k-c': {'implement-2'}})
+        self.assertEqual([parent for parent, _ in grouped], ['k-b', 'k-a', '', 'k-c'])
+
+    def test_busy_parents_skip_own_workers_and_stale_and_free_claims(self):
+        def claim(name, holder, status='in_progress'):
+            return bead(name, assignee=holder, status=status, updated_at='2026-12-11T00:00:00Z')
+        records = {r['id']: r for r in [
+            claim('k-a.1', 'implement-2-i4'), claim('k-b.1', 'implement-1'), claim('k-c.1', 'implement-1-i2'),
+            claim('k-d.1', 'implement-3'), claim('k-e.1', 'implement-2', status='open'), claim('k-solo', 'implement-2')]}
+        live = {'implement-2-i4', 'implement-1'}
+        with mock.patch.object(next_batch.census_wait, 'claim_state',
+                               side_effect=lambda record, actor, live: (
+                                   'free' if record['status'] != 'in_progress' else
+                                   'mine' if record['assignee'] == actor else
+                                   'held' if record['assignee'] in live else 'stale')):
+            busy = next_batch.busy_parents(records, 'implement-1', live)
+        self.assertEqual(busy, {'k-a': {'implement-2-i4'}})
+
     def test_beads_in_a_group_order_by_priority_then_rows(self):
         unsettled = collections.Counter({'k-a.3': 2})
         ready = [bead('k-a.1'), bead('k-a.2', priority=1), bead('k-a.3')]

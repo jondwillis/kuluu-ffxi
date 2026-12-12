@@ -28,6 +28,7 @@ Implement mode also ranks the open implementation Beads that block the most cens
 Waiting and held gaps are counted, not listed; dispatch paired workers only from the reachable groups.
 
 Bead groups are ordered by best priority, then by unsettled scorecard rows, then by size.
+A group where another live session holds a Bead comes after every free group, so sessions spread out without a `--parent`.
 Gap groups are ordered by best priority, then by nearness to closure, then by provider reachability, then by size.
 Nearness to closure: a residual gap (one branch split from a scored gap) comes first.
 The list is advisory. Claim each Bead with `bd update <id> --claim`; another session may win it.
@@ -218,15 +219,30 @@ def candidates(ready, mode, actor, scope=''):
     return kept
 
 
-def batches(beads, unsettled):
-    """Group Beads by parent and order the groups; Beads without a parent form one last group."""
+def busy_parents(records, actor='', live=None):
+    """Return each parent with a child that another session holds, with the holders.
+
+    A claim of this actor or of its workers (`<actor>-...`) does not count, and neither does a stale claim.
+    """
+    busy = collections.defaultdict(set)
+    for record in records.values():
+        holder = record.get('assignee') or ''
+        if actor and holder.startswith(actor + '-'):
+            continue
+        if census_wait.claim_state(record, actor, live) == 'held' and parent_of(record):
+            busy[parent_of(record)].add(holder)
+    return dict(busy)
+
+
+def batches(beads, unsettled, busy=()):
+    """Group Beads by parent and order the groups: free groups, then groups in `busy`, each set ending with the Beads that have no parent."""
     groups = collections.defaultdict(list)
     for bead in beads:
         groups[parent_of(bead)].append(bead)
 
     def group_key(item):
         parent, members = item
-        return (not parent, min(b.get('priority', 4) for b in members),
+        return (parent in busy, not parent, min(b.get('priority', 4) for b in members),
                 -sum(unsettled[b['id']] for b in members), -len(members), parent)
 
     def bead_key(bead):
@@ -477,11 +493,15 @@ def main(argv=None):
 
     ready = ready_beads()
     kept = candidates(ready, args.mode, actor, args.parent)
-    grouped = batches(kept, unsettled)
-    print(f'Ready for {args.mode}: {len(kept)} Beads in {len(grouped)} groups')
+    busy = busy_parents(records, actor, census_wait.live_lease_owners())
+    grouped = batches(kept, unsettled, busy)
+    shared = sum(1 for parent, _ in grouped if parent in busy)
+    print(f'Ready for {args.mode}: {len(kept)} Beads in {len(grouped)} groups; '
+          f'{shared} groups have a Bead that another session holds and come last')
     for parent, members in grouped[:args.batches]:
         total = sum(unsettled[b['id']] for b in members)
-        print(f"Batch {parent or '(no parent)'}: {len(members)} ready, {total} unsettled rows")
+        note = f"; another session works here ({', '.join(sorted(busy[parent]))})" if parent in busy else ''
+        print(f"Batch {parent or '(no parent)'}: {len(members)} ready, {total} unsettled rows{note}")
         for bead in members[:args.limit]:
             print(f"  P{bead.get('priority', '?')} {bead['id']:24} rows {unsettled[bead['id']]:2}  {shown_title(bead)[:70]}")
         if len(members) > args.limit:
