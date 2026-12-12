@@ -129,7 +129,7 @@ refresh_flow() {
 }
 # Backstop for a stopped worker whose client kept running, on any harness. The prefix "$BEADS_ACTOR-w" matches
 # only this session's workers (<actor>-w<N>), never the session itself or another session. The normal grace
-# keeps a live worker, which beats its lease, untouched. scripts/test_goal_reap.py checks the prefix rule.
+# keeps a live worker, which beats its lease, untouched. scripts/test_worker_stop_reap.py checks the prefix rule.
 reap_workers() { nice -n 10 python3 scripts/lease.py reap --owner-prefix "$BEADS_ACTOR-w" --terminate-clients >/dev/null 2>&1 || true; }
 ( refresh_flow; while sleep 900 && kill -0 $$ 2>/dev/null; do hold_session 2>/dev/null || true; reap_workers; refresh_flow; done ) &
 renewer=$!
