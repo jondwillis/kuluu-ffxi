@@ -18,7 +18,7 @@ GOAL = '<command-args>Load the bead-cycle skill in implement mode. Choose work.<
 def claude_line(message_id, stamp, usage=None, command=None, tool=None, effort='medium', model='model-a', extra=None):
     content = [{'type': 'text', 'text': 'x'}]
     if command or tool:
-        content = [{'type': 'tool_use', 'name': tool or 'Bash', 'input': {'command': command} if command else {}}]
+        content = [{'type': 'tool_use', 'id': 'tu-' + message_id, 'name': tool or 'Bash', 'input': {'command': command} if command else {}}]
     message = {'id': message_id, 'model': model, 'content': content}
     if usage:
         message['usage'] = dict(zip(('input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens',
@@ -27,8 +27,8 @@ def claude_line(message_id, stamp, usage=None, command=None, tool=None, effort='
                       separators=(',', ':')).encode() + b'\n'
 
 
-def tool_result(stamp, text):
-    content = [{'type': 'tool_result', 'tool_use_id': 't', 'content': text}]
+def tool_result(stamp, text, use='t', error=False):
+    content = [{'type': 'tool_result', 'tool_use_id': use, 'content': text, 'is_error': error}]
     return json.dumps({'type': 'user', 'timestamp': stamp, 'message': {'role': 'user', 'content': content}},
                       separators=(',', ':')).encode() + b'\n'
 
@@ -308,6 +308,92 @@ class FrictionTest(unittest.TestCase):
             friction.main(['reviewed'])
             self.assertEqual(friction.notes(friction.last_review()), [])
             self.assertEqual(len(friction.notes()), 1)
+
+class Buckets(unittest.TestCase):
+    def meta(self, scratch, name, description):
+        path = Path(scratch) / f'{name}.jsonl'
+        path.with_suffix('.meta.json').write_text(json.dumps({'description': description}))
+        return path
+
+    def worker(self, state, session, name, description, lines):
+        with tempfile.TemporaryDirectory() as scratch:
+            entry = {}
+            flow_report.worker_meta(self.meta(scratch, name, description), entry)
+        flow_report.parse_claude(lines, session, True, entry, flow_report.Sink(state))
+        return entry
+
+    def test_the_tag_that_starts_the_description_sets_the_bucket_and_bead_ids(self):
+        state = {}
+        entry = self.worker(state, 's1', 'agent-a', '[Deep] implement kuluu-next-f6s0.30.9 and fk50.61 view',
+                            [claude_line('m1', '2026-12-10T20:00:00Z', (1, 0, 10, 1))])
+        self.assertEqual((entry['bucket'], entry['ids']), ('deep', ['f6s0.30.9', 'fk50.61']))
+        other = self.worker(state, 's1', 'agent-b', 'reap stopped workers [light]', [])
+        self.assertEqual((other['bucket'], other['ids']), ('untagged', []))
+        cell = state['buckets']['2026-12-10']['deep']
+        self.assertEqual((cell['workers'], cell['turns']), (1, 1))
+
+    def test_a_commit_or_close_counts_only_when_its_result_succeeds(self):
+        state = {}
+        lines = [claude_line('c1', '2026-12-10T20:00:00Z', (1, 0, 10, 1), command='git commit -q -m x'),
+                 tool_result('2026-12-10T20:00:01Z', 'nothing to commit, working tree clean', 'tu-c1'),
+                 claude_line('c2', '2026-12-10T20:01:00Z', (1, 0, 10, 1), command='git commit -q -m y'),
+                 tool_result('2026-12-10T20:01:01Z', '', 'tu-c2'),
+                 claude_line('c3', '2026-12-10T20:02:00Z', (1, 0, 10, 1), command='bd close kuluu-next-abcd'),
+                 tool_result('2026-12-10T20:02:01Z', 'Error: no such issue', 'tu-c3', error=True),
+                 claude_line('c4', '2026-12-10T20:03:00Z', (1, 0, 10, 1), command='bd close kuluu-next-abcd'),
+                 tool_result('2026-12-10T20:03:01Z', '\u2713 Closed kuluu-next-abcd', 'tu-c4'),
+                 claude_line('c5', '2026-12-10T20:04:00Z', (1, 0, 10, 1), command='git commit -q -m z'),
+                 tool_result('2026-12-10T20:04:01Z', '', 'tu-c5')]
+        self.worker(state, 's1', 'agent-a', '[standard] work abcd.1', lines)
+        self.worker(state, 's1', 'agent-b', '[standard] idle abcd.2', [claude_line('d1', '2026-12-10T21:00:00Z', (1, 0, 10, 1))])
+        cell = state['buckets']['2026-12-10']['standard']
+        self.assertEqual([cell[key] for key in ('workers', 'landed', 'closed', 'either')], [2, 1, 1, 1])
+
+    def test_a_later_higher_bucket_worker_on_the_same_bead_marks_the_earlier_one_escalated(self):
+        state = {}
+        line = [claude_line('m1', '2026-12-10T20:00:00Z', (1, 0, 10, 1))]
+        later = [claude_line('m2', '2026-12-10T22:00:00Z', (1, 0, 10, 1))]
+        self.worker(state, 's1', 'agent-a', '[standard] fix zqlo.3.10', line)
+        self.worker(state, 's1', 'agent-b', '[deep] fix kuluu-next-zqlo.3.10', later)
+        self.worker(state, 's2', 'agent-c', '[light] fix zqlo.3.10', line)
+        self.worker(state, 's1', 'agent-d', '[light] fix zqlo.3.10 again', [claude_line('m3', '2026-12-10T23:00:00Z', (1, 0, 10, 1))])
+        days = flow_report.bucket_days(state)['2026-12-10']
+        self.assertEqual({name: cell.get('escalated', 0) for name, cell in days.items()},
+                         {'standard': 1, 'deep': 0, 'light': 0})
+
+
+class Probe(unittest.TestCase):
+    NOW = 1_800_000_000
+
+    def series(self, *samples):
+        return [{'at': self.NOW - age, 'seconds': seconds, 'ok': seconds is not None, 'load1': 1.0}
+                for age, seconds in samples]
+
+    def test_a_day_median_above_three_seconds_is_flagged(self):
+        slow = self.series((100, 4.0), (3000, 5.0), (5000, 0.5))
+        self.assertEqual([item['key'] for item in flow_report.probe_flags(slow, self.NOW)], ['bd-latency'])
+        quick = self.series((100, 3.0), (3000, 2.0), (5000, 9.0))
+        self.assertEqual(flow_report.probe_flags(quick, self.NOW), [])
+        self.assertEqual(flow_report.probe_flags([], self.NOW), [])
+
+    def test_a_timeout_flags_for_six_hours_and_old_probes_leave_the_median(self):
+        recent = self.series((3600, None), (100, 0.4))
+        self.assertEqual([item['key'] for item in flow_report.probe_flags(recent, self.NOW)], ['bd-timeout'])
+        old = self.series((7 * 3600, None), (100, 0.4), (2 * 86400, 30.0))
+        self.assertEqual(flow_report.probe_flags(old, self.NOW), [])
+        self.assertEqual(flow_report.probe_stats(old, self.NOW)['median'], 0.4)
+
+    def test_a_probe_that_cannot_run_is_recorded_as_a_timeout_or_skipped_and_never_raises(self):
+        state = {}
+        with mock.patch.object(flow_report.subprocess, 'run', side_effect=flow_report.subprocess.TimeoutExpired('bd', 20)):
+            flow_report.record_probe(state, self.NOW)
+        self.assertIsNone(state['probes'][0]['seconds'])
+        with mock.patch.object(flow_report.subprocess, 'run', side_effect=FileNotFoundError):
+            flow_report.record_probe(state, self.NOW + 1)
+        with mock.patch.object(flow_report, 'probe_beads', side_effect=RuntimeError):
+            flow_report.record_probe(state, self.NOW + 2)
+        self.assertEqual(len(state['probes']), 1)
+
 
 if __name__ == '__main__':
     unittest.main()
