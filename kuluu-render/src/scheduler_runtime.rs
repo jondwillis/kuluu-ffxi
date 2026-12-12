@@ -1147,8 +1147,8 @@ pub enum EffectFileLoad {
     /// Part of the zone load: the zone DAT and the weather and sky meshes it carries. Its
     /// meshes keep the doubled form that [`ffxi_dat::d3m::D3m::parse`] produces.
     ZoneLoad,
-    /// Read at any other time: the global effect files at startup and the per-action effect
-    /// DATs on demand. Its meshes get the raw D3DCOLOR scale.
+    /// Read at any other time: the global effect files at startup, and the per-action effect
+    /// DATs and actor model DATs on demand. Its meshes get the raw D3DCOLOR scale.
     OutsideZoneLoad,
 }
 
