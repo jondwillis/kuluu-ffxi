@@ -36,9 +36,11 @@
 //! [`crate::actor_arrival::BaselineActorFadePlugin`]. Without that plugin, a corpse stays
 //! opaque until the server ends it.
 //!
-//! Model-attached auto-run effects stop when the body stops drawing (see
-//! `crate::particle_sim::AutoRunSuspension`). That point is inferred: an effect attached
-//! to an invisible body has nothing to draw on. Its reference timing is not observed.
+//! Model-attached auto-run effects hide when the body stops drawing (see
+//! `crate::particle_sim::AutoRunHold::Hidden`). That point is inferred: an effect attached
+//! to an invisible body has nothing to draw on. Its reference timing is not observed. A
+//! hidden effect keeps its started or stopped state, so a raise shows only the effects that
+//! no stop stage ended.
 //!
 //! Unobserved branches: pets, player characters (they lie until a raise or a home point and
 //! are not faded here), corpses already dead when they come into view, a despawn or a
