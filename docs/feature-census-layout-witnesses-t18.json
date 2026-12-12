@@ -1,0 +1,127 @@
+{
+ "bead": "kuluu-next-f6s0.83.9",
+ "scope": "Layout names read from the windows list of reference states that survey-131d-w574 recorded from one reference client on a local lock server (slot 0): character Surveysevr (level 99), through Macros > Edit Equip. Set, Monstrosity Customization (Feretory), Status > Trust Ascension (injected 0x08F), and Region Info > Campaign (injected 0x071 fixtures camp-0x071-z00 and z13). Reference 4cb22de, FFXiMain d809ebe3, game 30261102_0, baseline profile.",
+ "limit": "A name here proves the reference had that window open at that state; it does not compare visible surfaces and does not tie the name to one feature row. State files are local artifacts and are not in Git; the sha256 values pin them. No Kuluu half was recorded.",
+ "witnesses": [
+  {
+   "menu": "mcrmogc",
+   "classification": "November",
+   "state_file": "build/survey-131d-w574/states/000-A-wit-mcrmogc.json",
+   "state_sha256": "3f34e5ed8eb31031e35be15d0df681b2c988ea3c2b056fbc62c84057e08af02b",
+   "json_pointer": "/windows/13/name",
+   "identity": "build/survey-131d-w574/id.json",
+   "identity_sha256": "7dc9c48cd8f04b54fd4b10abe7d67e1dab643d5edb7a3f337a15c12128309084",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "mp_cstm",
+   "classification": "November",
+   "state_file": "build/survey-131d-w574/states/001-A-wit-mp_cstm.json",
+   "state_sha256": "1acb57797e7f47d8c766a9e31bd41f27754642a4a443ca720086c8a26012e3fa",
+   "json_pointer": "/windows/10/name",
+   "identity": "build/survey-131d-w574/id.json",
+   "identity_sha256": "7dc9c48cd8f04b54fd4b10abe7d67e1dab643d5edb7a3f337a15c12128309084",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "mp_mncst",
+   "classification": "November",
+   "state_file": "build/survey-131d-w574/states/002-A-wit-mp_mncst.json",
+   "state_sha256": "1acb57797e7f47d8c766a9e31bd41f27754642a4a443ca720086c8a26012e3fa",
+   "json_pointer": "/windows/11/name",
+   "identity": "build/survey-131d-w574/id.json",
+   "identity_sha256": "7dc9c48cd8f04b54fd4b10abe7d67e1dab643d5edb7a3f337a15c12128309084",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "mp_invnt",
+   "classification": "November",
+   "state_file": "build/survey-131d-w574/states/003-A-wit-mp_invnt.json",
+   "state_sha256": "a43ae727033e15b113a2f13bbfdeeb10a18a11a2ef69454f05b53253a8a3aa77",
+   "json_pointer": "/windows/10/name",
+   "identity": "build/survey-131d-w574/id.json",
+   "identity_sha256": "7dc9c48cd8f04b54fd4b10abe7d67e1dab643d5edb7a3f337a15c12128309084",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "mp_mntp2",
+   "classification": "November",
+   "state_file": "build/survey-131d-w574/states/004-A-wit-mp_mntp2.json",
+   "state_sha256": "245563f4753588e0405fc32cb767a47937d444d5ce1b91de248cdf75de2e9f4e",
+   "json_pointer": "/windows/14/name",
+   "identity": "build/survey-131d-w574/id.json",
+   "identity_sha256": "7dc9c48cd8f04b54fd4b10abe7d67e1dab643d5edb7a3f337a15c12128309084",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "fe_inven",
+   "classification": "November",
+   "state_file": "build/survey-131d-w574/states/005-A-wit-fe_inven.json",
+   "state_sha256": "5581ff77b3a8c52a74f2818865df7656c6bb64d5a9689946915578f37f3d5211",
+   "json_pointer": "/windows/13/name",
+   "identity": "build/survey-131d-w574/id.json",
+   "identity_sha256": "7dc9c48cd8f04b54fd4b10abe7d67e1dab643d5edb7a3f337a15c12128309084",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "campresu",
+   "classification": "November",
+   "state_file": "build/survey-131d-w574/states/006-A-wit-campresu.json",
+   "state_sha256": "f754867cf1f45d1bd287ffdba2c1e5a8d49a0649c580aa055772d6a374cadb28",
+   "json_pointer": "/windows/10/name",
+   "identity": "build/survey-131d-w574/id.json",
+   "identity_sha256": "7dc9c48cd8f04b54fd4b10abe7d67e1dab643d5edb7a3f337a15c12128309084",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "allied",
+   "classification": "November",
+   "state_file": "build/survey-131d-w574/states/007-A-wit-allied.json",
+   "state_sha256": "f754867cf1f45d1bd287ffdba2c1e5a8d49a0649c580aa055772d6a374cadb28",
+   "json_pointer": "/windows/11/name",
+   "identity": "build/survey-131d-w574/id.json",
+   "identity_sha256": "7dc9c48cd8f04b54fd4b10abe7d67e1dab643d5edb7a3f337a15c12128309084",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "camparea",
+   "classification": "November",
+   "state_file": "build/survey-131d-w574/states/008-A-wit-camparea.json",
+   "state_sha256": "9c60722d8b4707883c8faa97de1afd08d0f09d6f047462f9aec882128f3a2e72",
+   "json_pointer": "/windows/10/name",
+   "identity": "build/survey-131d-w574/id.json",
+   "identity_sha256": "7dc9c48cd8f04b54fd4b10abe7d67e1dab643d5edb7a3f337a15c12128309084",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "campsan",
+   "classification": "November",
+   "state_file": "build/survey-131d-w574/states/009-A-wit-campsan.json",
+   "state_sha256": "9caa2114317fe48e221e1a8c93651c04342b193f30df76b49d68beaccb1ec2e5",
+   "json_pointer": "/windows/10/name",
+   "identity": "build/survey-131d-w574/id.json",
+   "identity_sha256": "7dc9c48cd8f04b54fd4b10abe7d67e1dab643d5edb7a3f337a15c12128309084",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  }
+ ]
+}

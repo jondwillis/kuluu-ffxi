@@ -11795,9 +11795,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Alliance list windows (raid1/raid2 follow partywin in the DLL). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t17.json. Alliance list windows (raid1/raid2 follow partywin in the DLL). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "unclassified_names",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -11815,9 +11816,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Alliance list windows (raid1/raid2 follow partywin in the DLL). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t17.json. Alliance list windows (raid1/raid2 follow partywin in the DLL). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "unclassified_names",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -12059,9 +12061,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Party menus (prty1-3 witnessed in docs/party-menu-observations.json). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t17.json. Party menus (prty1-3 witnessed in docs/party-menu-observations.json). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "communication-and-social",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -12220,9 +12223,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Party menus (prty1-3 witnessed in docs/party-menu-observations.json). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t17.json. Party menus (prty1-3 witnessed in docs/party-menu-observations.json). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "communication-and-social",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -13727,9 +13731,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Party menus (prty1-3 witnessed in docs/party-menu-observations.json). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t17.json. Party menus (prty1-3 witnessed in docs/party-menu-observations.json). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "communication-and-social",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -16732,9 +16737,10 @@
        "owner_bead": "kuluu-next-f6s0.32.3"
       }
      ],
-     "evidence": "No scorecard row covers this feature; the linked census gap owns it. Alias: linked census gap 'help-desk: GM tell: incoming GM message window' is an alias (alias 2026-12-01, docs/feature-census-gaps/help-desk.json); disposition changed from gap to alias (survey-131d-w390).",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t17.json. No scorecard row covers this feature; the linked census gap owns it. Alias: linked census gap 'help-desk: GM tell: incoming GM message window' is an alias (alias 2026-12-01, docs/feature-census-gaps/help-desk.json); disposition changed from gap to alias (survey-131d-w390).",
      "category": "communication-and-social",
      "binding": [
+      "witness",
       "dll-literal"
      ],
      "feature_group": "gmtell",
@@ -16884,9 +16890,10 @@
        "split_from": "chat: Speaker message windows (spoolmsg, splmsg2) while the log is hidden or covered (survey-485f-h87 2026-12-02 split)"
       }
      ],
-     "evidence": "Speaker message window (registry handlers 0x1057938c spoolmsg, 0x10579390 splmsg2). Chat display 10128f40/10129090 resolves the '(Name)' speaker entity; attribute 2 sends the line to slot 0x48 of both windows. 10163070 clears them when fulllog opens. Trigger needs a live capture; the proposed census gap owns it. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t17.json. Speaker message window (registry handlers 0x1057938c spoolmsg, 0x10579390 splmsg2). Chat display 10128f40/10129090 resolves the '(Name)' speaker entity; attribute 2 sends the line to slot 0x48 of both windows. 10163070 clears them when fulllog opens. Trigger needs a live capture; the proposed census gap owns it. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
      "category": "unclassified_names",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18707,9 +18714,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t18.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "travel-regions-and-activities",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18727,9 +18735,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t18.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "travel-regions-and-activities",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18747,9 +18756,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t18.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "travel-regions-and-activities",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18767,9 +18777,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t18.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "travel-regions-and-activities",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -19275,9 +19286,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t18.json. Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
+      "witness",
       "dll-literal"
      ],
      "feature_group": "monstrosity"
@@ -19318,9 +19330,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t18.json. Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
+      "witness",
       "dll-literal"
      ],
      "feature_group": "monstrosity"
@@ -19405,9 +19418,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t18.json. Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
+      "witness",
       "dll-literal"
      ],
      "feature_group": "monstrosity"
@@ -19472,9 +19486,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t18.json. Monstrosity (mp_*) windows; DLL neighbours mnstorag/cmbmenu in the lobby-adjacent block. No scorecard row covers this feature; the linked census gap owns it. Re-read survey-131d-w416 2026-12-08 (desk): every linked gap and residual split is scored, alias or retail-only; bound by name family and DLL literal to the feature the linked rows observed; not a recorded layout id.",
      "category": "monster-player-candidate",
      "binding": [
+      "witness",
       "dll-literal"
      ],
      "feature_group": "monstrosity"
@@ -20096,9 +20111,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Equipment set editor windows (mcres*). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t18.json. Equipment set editor windows (mcres*). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "items-equipment-and-macros",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -20573,9 +20589,10 @@
        "split_from": "chat: Speaker message windows (spoolmsg, splmsg2) while the log is hidden or covered (survey-485f-h87 2026-12-02 split)"
       }
      ],
-     "evidence": "Speaker message window (registry handlers 0x1057938c spoolmsg, 0x10579390 splmsg2). Chat display 10128f40/10129090 resolves the '(Name)' speaker entity; attribute 2 sends the line to slot 0x48 of both windows. 10163070 clears them when fulllog opens. Trigger needs a live capture; the proposed census gap owns it. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t17.json. Speaker message window (registry handlers 0x1057938c spoolmsg, 0x10579390 splmsg2). Chat display 10128f40/10129090 resolves the '(Name)' speaker entity; attribute 2 sends the line to slot 0x48 of both windows. 10163070 clears them when fulllog opens. Trigger needs a live capture; the proposed census gap owns it. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
      "category": "unclassified_names",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -22440,9 +22457,10 @@
        "split_from": "status: Trust Ascension: Faith Points, Celestite registration, type equipment and slot expansion (survey-f8a8-w103 2026-12-03 split)"
       }
      ],
-     "evidence": "November-only layouts (51.DAT 30261102_0 adds them; help 1099-1111 \"View Faith Points and change Celestite\"); DLL neighbours levmerit/ut_menu. No scorecard row covers this feature; the linked census gap owns it. Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t18.json. November-only layouts (51.DAT 30261102_0 adds them; help 1099-1111 \"View Faith Points and change Celestite\"); DLL neighbours levmerit/ut_menu. No scorecard row covers this feature; the linked census gap owns it. Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
      "category": "november-addition",
      "binding": [
+      "witness",
       "dll-literal"
      ],
      "feature_group": "ascension"
