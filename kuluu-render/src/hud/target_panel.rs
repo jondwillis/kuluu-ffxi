@@ -463,6 +463,7 @@ pub fn spawn_target_panel(mut commands: Commands) {
         .spawn((
             crate::components::InGameEntity,
             TargetPanel,
+            crate::hud::window_effect::WindowEffectSurface,
             HudPlace::at(HudRegion::RightColumn),
             crate::hud::chrome::PanelChrome::PLAIN,
             Node {
