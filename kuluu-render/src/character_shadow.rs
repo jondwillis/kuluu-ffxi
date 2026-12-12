@@ -557,7 +557,9 @@ fn tag_silhouette_meshes(
 
 /// The light the actors are lit by, as a unit vector toward it. Retail follows that
 /// light's direction even while its colour is black, so the zone's model light is used
-/// whenever the weather records supply one. Zones without records fall back to the lit
+/// whenever the weather records supply one. Inside a building the reference's ranked
+/// light is a black record pointing straight down at every hour (read at the Leathercraft
+/// Guild upper floor, day and night), so the shadow falls straight under the feet. Zones without records fall back to the lit
 /// procedural sun, then moon.
 fn toward_light(
     zone: Option<&ZoneDirectionalLighting>,
@@ -566,6 +568,9 @@ fn toward_light(
         Or<(With<IsSun>, With<IsMoon>)>,
     >,
 ) -> Vec3 {
+    if zone.is_some_and(|z| z.valid && z.indoors) {
+        return Vec3::Y;
+    }
     if let Some(dir) = zone
         .filter(|z| z.valid)
         .and_then(|z| z.model_dir.try_normalize())
@@ -931,6 +936,28 @@ mod tests {
             )
             .unwrap();
         assert_eq!(fallback, Vec3::Y);
+    }
+
+    #[test]
+    fn an_indoor_zone_casts_the_shadow_straight_down() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.insert_resource(ZoneDirectionalLighting {
+            valid: true,
+            indoors: true,
+            model_dir: Vec3::new(-0.966, 0.259, 0.0),
+            ..default()
+        });
+        let dir = world
+            .run_system_once(
+                |zone: Option<Res<ZoneDirectionalLighting>>,
+                 lights: Query<
+                    (&DirectionalLight, &GlobalTransform, Has<IsSun>),
+                    Or<(With<IsSun>, With<IsMoon>)>,
+                >| toward_light(zone.as_deref(), &lights),
+            )
+            .unwrap();
+        assert_eq!(dir, Vec3::Y);
     }
 
     #[test]
