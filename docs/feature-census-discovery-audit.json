@@ -22,8 +22,8 @@
  "totals": {
   "candidates": 1836,
   "by_disposition": {
-   "alias": 290,
-   "excluded": 358,
+   "alias": 289,
+   "excluded": 359,
    "gap": 5,
    "observed": 928,
    "shared-mechanism": 255
@@ -15380,7 +15380,7 @@
     {
      "id": "layout.tskill2",
      "label": "tskill2",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -15393,20 +15393,21 @@
        "status": "matched"
       }
      ],
-     "evidence": "Status skill pages (btlskill combat, mgcskill magic, trdskill craft, tskill1/tskill2 synthesis skill readouts; tskill1 witnessed in the October synthesis trial). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Japanese-client craft skill readout. The 'menu    tskill2 ' literal 0x1038038c has three uses: open at 101e249a (101e2400, Crystal Synthesis from iuse) and 101e264e (101e25d0, Synthesis > History via 101e3f70 row 2), close at 101e2713. Both opens run only when the client language [[0x10457bd8]+8] is 0 (Japanese); values 2 and 3 with the +0x18 bit 7 override fold to English, and English (1) skips the open. The same language field disables Compact keyboard rows on English (keyselec precedent). The English synthesis flow opens tskill1 and the grid only. (kuluu-next-f6s0.83.9, survey-131d-w571; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "status-jobs-and-progression",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "skills",
-     "caller": "opened by 101e2400, 101e25d0; entry: iuse window handler (vtable 0x1033b6d8 slot 6, 101f4970); same call or class graph as witnessed tskill1 via 101e25d0",
+     "caller": "101e2400 (iuse 101e4030/101f209a/101f4aa9) and 101e25d0 (101e3f70 row 2), both gated by client language [[0x10457bd8]+8] == 0 (Japanese)",
      "reaudit": {
       "worker": "survey-8d0c-w64",
       "date": "2026-12-08",
       "result": "pass",
       "note": "Craft Skills page same as trdskill; the synthesis skill readout itself not opened Doc docs/static-alias-reaudit-b2-survey-8d0c-w64-20261208.json."
-     }
+     },
+     "reason": "other-locale"
     },
     {
      "id": "layout.tskill1",
@@ -22481,8 +22482,8 @@
     }
    ],
    "counts_by_disposition": {
-    "alias": 220,
-    "excluded": 164,
+    "alias": 219,
+    "excluded": 165,
     "gap": 2,
     "observed": 107,
     "shared-mechanism": 9
