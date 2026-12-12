@@ -36,6 +36,8 @@ Waits:
 - Exit 75 from a launcher means queue, not failure.
 
 Trials:
+- Build first. Reserve your client slot only when the build is ready: `host_capacity.py reserve --actor <your actor> --pair`.
+  On exit 75, run `host_capacity.py watch --slots 1 --timeout 170` and reserve again. A slot held through a build blocks other trials.
 - Put server-lock work on your own local server: `synthetic_provider.py local any lock acquire`. This covers spawnmob, `!pos`, and `!addtime`.
   Read the printed slot N, then use `local N creds`. Finish with `local N lock release`.
 - Launch Kuluu through `scripts/run-client.py`. It sets `FFXI_AGENT_LISTEN` and `FFXI_KEY_DRIVE` when unset and prints both; never relaunch to add a socket. Drive it with `scripts/pair_drive.py`. Use the baseline profile.

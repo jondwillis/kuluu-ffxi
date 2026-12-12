@@ -186,8 +186,8 @@ Size client-launching workers from the host, not from the backlog. Extra workers
   Claude Code: run it with Bash `run_in_background`, or use Monitor with `watch --stream` for a line per slot change.
   Codex and pi: run it in a background shell, or call it blocking when no other work remains.
 - Tell each worker to shut down its clients between scenario groups, and to treat exit 75 as a queue, not a failure.
-- Reserve before you dispatch a paired worker: `python3 scripts/host_capacity.py reserve --actor <actor> --pair`.
-  Exit 75 means no slot is free now. Dispatch non-client work instead.
+- The worker reserves its slot when its build is ready: `host_capacity.py reserve --actor <actor> --pair`. A reservation held through a build blocks other trials.
+  Count paired workers in the host worker limit. See [Pacing and limits](references/environment.md#pacing-and-limits).
 - Put the actor in the brief. The worker prefixes every launch, `check`, and `release` command with `BEADS_ACTOR=<actor>`. The worker releases the reservation at hand-back. See [Host reservations](references/environment.md#host-reservations).
 - A worker never stages a local server before its reservation or a successful `host_capacity.py check`.
 

@@ -28,7 +28,10 @@
     {"date": "2026-12-12", "change": "A stopped worker's clients are reaped by a SubagentStop hook (Claude Code) and by the scripts/goal lease loop (all harnesses)"},
     {"date": "2026-12-12", "change": "Workers dispatch as the kuluu-worker agent type, which carries the standing worker rules; briefs carry only per-dispatch facts"},
     {"date": "2026-12-12", "change": "flow_report measures worker outcomes per capability bucket and times one bd read per update"},
-    {"date": "2026-12-12", "change": "run-client sets FFXI_AGENT_LISTEN and FFXI_KEY_DRIVE when unset; both launchers wait for a stale server session to time out instead of meeting FFXI-3201"}
+    {"date": "2026-12-12", "change": "run-client sets FFXI_AGENT_LISTEN and FFXI_KEY_DRIVE when unset; both launchers wait for a stale server session to time out instead of meeting FFXI-3201"},
+    {"date": "2026-12-12", "change": "Idle build/<actor> worker directories move to artifacts and tier to the Kuluu store after 24 h (artifact_store.py stage-workers)"},
+    {"date": "2026-12-12", "change": "Worktree reap ignores Beads lock files and the swept target marker, so merged worktrees prune again"},
+    {"date": "2026-12-12", "change": "Workers reserve client slots after their build, not at dispatch; paired workers count in the host worker limit (4 MacBook, 2 mini)"}
   ],
   "verdict": null,
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",
