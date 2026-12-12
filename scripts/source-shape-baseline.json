@@ -273,7 +273,7 @@
    "description": "Color::srgb and Color::srgba calls",
    "crates": {
     "kuluu": 109,
-    "kuluu-render": 226
+    "kuluu-render": 225
    },
    "files": {
     "kuluu-render/src/atmosphere.rs": 8,
@@ -304,7 +304,7 @@
     "kuluu-render/src/hud/stack_count.rs": 2,
     "kuluu-render/src/hud/status_ribbon.rs": 1,
     "kuluu-render/src/hud/style.rs": 22,
-    "kuluu-render/src/hud/target_panel.rs": 8,
+    "kuluu-render/src/hud/target_panel.rs": 7,
     "kuluu-render/src/hud/trade.rs": 2,
     "kuluu-render/src/hud/zone_flash.rs": 1,
     "kuluu-render/src/minimap/overlay.rs": 10,

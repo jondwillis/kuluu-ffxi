@@ -131,10 +131,19 @@ pub(super) struct TargetLockArrow(usize);
 #[derive(Component)]
 pub(super) struct TargetLockArt;
 
+/// The owned rounded border around the Locked label.
+#[derive(Component)]
+pub(super) struct TargetLockTag;
+
 #[derive(Component)]
 pub(super) struct TargetLockArtLoaded;
 
-const LOCK_COLOR: Color = Color::srgb(1.0, 0.25, 0.25);
+/// The owned arrow glyph inside a lock arrow node; the comparison provider's
+/// sprite replaces it.
+#[derive(Component)]
+pub(super) struct TargetLockGlyph;
+
+const LOCK_COLOR: Color = theme::DANGER;
 const LOCK_LABEL: &str = "Locked";
 
 fn load_lock_art(
@@ -209,17 +218,40 @@ fn lock_quad_node(index: usize, rect: Rect) -> Node {
     node
 }
 
-fn spawn_lock_arrow(parent: &mut ChildSpawnerCommands, index: usize) {
-    parent.spawn((
-        TargetLockArrow(index),
-        Node {
-            width: Val::Px(10.0),
-            height: Val::Px(12.0),
-            flex_shrink: 0.0,
-            ..default()
-        },
-        Visibility::Hidden,
+/// The numctrl sprites 1 and 2 point right and left, so the owned glyph
+/// follows the same index to point toward the tag.
+fn lock_arrow_glyph(index: usize) -> &'static str {
+    if index == 1 {
+        "\u{25ba}"
+    } else {
+        "\u{25c4}"
+    }
+}
+
+fn spawn_lock_glyph(arrow: &mut ChildSpawnerCommands, index: usize) {
+    arrow.spawn((
+        TargetLockGlyph,
+        Text::new(lock_arrow_glyph(index)),
+        style::text_font(8.0),
+        TextColor(LOCK_COLOR),
+        Pickable::IGNORE,
     ));
+}
+
+fn spawn_lock_arrow(parent: &mut ChildSpawnerCommands, index: usize) {
+    parent
+        .spawn((
+            TargetLockArrow(index),
+            Node {
+                width: Val::Px(10.0),
+                height: Val::Px(12.0),
+                flex_shrink: 0.0,
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                ..default()
+            },
+        ))
+        .with_children(|arrow| spawn_lock_glyph(arrow, index));
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -229,12 +261,14 @@ pub(super) fn update_target_lock_art_system(
     lock_on: Res<LockOn>,
     mode: Res<crate::InputMode>,
     state: Res<SceneState>,
-    mut atlas: ResMut<crate::ui_element_atlas::UiElementAtlas>,
-    dat_root: Res<crate::ui_element_atlas::UiElementDatRoot>,
-    mut images: ResMut<Assets<Image>>,
+    art_selection: Option<Res<crate::hud::HudCursorArt>>,
+    atlas: Option<ResMut<crate::ui_element_atlas::UiElementAtlas>>,
+    dat_root: Option<Res<crate::ui_element_atlas::UiElementDatRoot>>,
+    images: Option<ResMut<Assets<Image>>>,
     mut materials: Option<ResMut<Assets<crate::ui_element_atlas::UiAdditiveMaterial>>>,
     mut rows: Query<&mut Node, (With<TargetLockRow>, Without<TargetLockArt>)>,
     arrows: Query<(Entity, &TargetLockArrow, Has<ImageNode>)>,
+    glyphs: Query<(Entity, &ChildOf), With<TargetLockGlyph>>,
     mut art: Query<
         (Entity, &mut Node, Has<TargetLockArtLoaded>),
         (With<TargetLockArt>, Without<TargetLockRow>),
@@ -248,12 +282,33 @@ pub(super) fn update_target_lock_art_system(
         && shown_target.is_some_and(|id| {
             lock_on.target_id == Some(id) && state.snapshot.entities.iter().any(|e| e.id == id)
         });
+    let comparison = art_selection.as_deref().copied().unwrap_or_default()
+        == crate::hud::HudCursorArt::ClientDat;
+    let mut dat = match (atlas, dat_root, images) {
+        (Some(atlas), Some(dat_root), Some(images)) => Some((atlas, dat_root, images)),
+        _ => None,
+    };
     let mut use_art = false;
     for (entity, mut node, loaded) in &mut art {
+        if !comparison {
+            // The owned tag draws no frame sprites; drop a previous provider's.
+            if loaded {
+                commands
+                    .entity(entity)
+                    .despawn_related::<Children>()
+                    .remove::<TargetLockArtLoaded>();
+            }
+            if node.display != Display::None {
+                node.display = Display::None;
+            }
+            continue;
+        }
         let mut ready = loaded;
         if locked && !ready {
-            if let Some(materials) = materials.as_deref_mut() {
-                if let Some(quads) = load_lock_art(&mut atlas, &dat_root, &mut images) {
+            if let (Some(materials), Some((atlas, dat_root, images))) =
+                (materials.as_deref_mut(), dat.as_mut())
+            {
+                if let Some(quads) = load_lock_art(atlas, dat_root, images) {
                     commands
                         .entity(entity)
                         .insert(TargetLockArtLoaded)
@@ -302,24 +357,42 @@ pub(super) fn update_target_lock_art_system(
             row.display = display;
         }
     }
+    if !comparison {
+        for (entity, arrow, sprite) in &arrows {
+            if sprite {
+                commands.entity(entity).remove::<ImageNode>();
+            }
+            if !glyphs.iter().any(|(_, parent)| parent.parent() == entity) {
+                commands
+                    .entity(entity)
+                    .with_children(|arrow_node| spawn_lock_glyph(arrow_node, arrow.0));
+            }
+        }
+        return;
+    }
     if !locked || use_art {
         return;
     }
+    let Some((atlas, dat_root, images)) = dat.as_mut() else {
+        return;
+    };
     for (entity, arrow, loaded) in &arrows {
         if loaded {
             continue;
         }
         if let Some(quad) = atlas
-            .ensure_element("menu    numctrl", arrow.0, &dat_root, &mut images)
+            .ensure_element("menu    numctrl", arrow.0, dat_root, images)
             .and_then(|quads| quads.into_iter().next())
         {
-            commands.entity(entity).insert((
-                ImageNode {
-                    color: LOCK_COLOR,
-                    ..ImageNode::new(quad.image)
-                },
-                Visibility::Inherited,
-            ));
+            for (glyph, parent) in &glyphs {
+                if parent.parent() == entity {
+                    commands.entity(glyph).despawn();
+                }
+            }
+            commands.entity(entity).insert(ImageNode {
+                color: LOCK_COLOR,
+                ..ImageNode::new(quad.image)
+            });
         }
     }
 }
@@ -483,7 +556,27 @@ pub fn spawn_target_panel(mut commands: Commands) {
             ))
             .with_children(|row| {
                 spawn_lock_arrow(row, 1);
-                style::spawn_outlined(row, Node::default(), TargetLockBadge, "", 10.0, LOCK_COLOR);
+                row.spawn((
+                    TargetLockTag,
+                    Node {
+                        border: UiRect::all(style::Length::points(1.0).val()),
+                        border_radius: BorderRadius::all(style::Length::points(3.0).val()),
+                        padding: UiRect::horizontal(style::Length::points(3.0).val()),
+                        ..default()
+                    },
+                    BackgroundColor(theme::CELL_BG),
+                    BorderColor::all(LOCK_COLOR),
+                ))
+                .with_children(|tag| {
+                    style::spawn_outlined(
+                        tag,
+                        Node::default(),
+                        TargetLockBadge,
+                        "",
+                        10.0,
+                        LOCK_COLOR,
+                    );
+                });
                 spawn_lock_arrow(row, 2);
             });
 
@@ -961,6 +1054,7 @@ mod plugin_tests {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::ecs::system::RunSystemOnce;
 
     #[test]
     fn target_hp_visibility_follows_flags_models_and_selection_lifecycle() {
@@ -1081,6 +1175,115 @@ mod tests {
         }
     }
 
+    fn owned_lock_world(locked: bool) -> World {
+        let mut world = World::new();
+        world.insert_resource(crate::hud::HudCursorArt::Owned);
+        world.init_resource::<crate::InputMode>();
+        world.insert_resource(Target { id: Some(1) });
+        world.insert_resource(LockOn {
+            target_id: locked.then_some(1),
+        });
+        world.insert_resource(SceneState {
+            snapshot: kuluu_snapshot::SceneSnapshot {
+                stage: kuluu_snapshot::Stage::InZone,
+                entities: vec![ent("Ordinary", EntityKind::Npc, Some(100), 0.0)],
+                ..default()
+            },
+            ..default()
+        });
+        world.run_system_once(spawn_target_panel).unwrap();
+        world
+    }
+
+    #[test]
+    fn owned_tag_shows_only_when_locked_and_loads_no_atlas() {
+        // No atlas, DAT root or image resources exist: the system must not need them.
+        let mut world = owned_lock_world(false);
+        world
+            .run_system_once(update_target_lock_art_system)
+            .unwrap();
+        let row = world
+            .query_filtered::<Entity, With<TargetLockRow>>()
+            .single(&world)
+            .unwrap();
+        assert_eq!(world.get::<Node>(row).unwrap().display, Display::None);
+        world.resource_mut::<LockOn>().target_id = Some(1);
+        world
+            .run_system_once(update_target_lock_art_system)
+            .unwrap();
+        assert_eq!(world.get::<Node>(row).unwrap().display, Display::Flex);
+        let art = world
+            .query_filtered::<&Node, With<TargetLockArt>>()
+            .single(&world)
+            .unwrap();
+        assert_eq!(art.display, Display::None);
+        assert_eq!(world.query::<&ImageNode>().iter(&world).count(), 0);
+        let glyphs: Vec<_> = world
+            .query_filtered::<&Text, With<TargetLockGlyph>>()
+            .iter(&world)
+            .map(|t| t.0.clone())
+            .collect();
+        assert_eq!(glyphs, ["\u{25ba}", "\u{25c4}"]);
+        assert_eq!(world.query::<&TargetLockTag>().iter(&world).count(), 1);
+        world.resource_mut::<LockOn>().target_id = None;
+        world
+            .run_system_once(update_target_lock_art_system)
+            .unwrap();
+        assert_eq!(world.get::<Node>(row).unwrap().display, Display::None);
+    }
+
+    #[test]
+    fn lock_glyphs_are_in_the_bundled_font() {
+        use ab_glyph::Font as _;
+        let font = ab_glyph::FontArc::try_from_slice(crate::ui_font::DEJAVU_SANS_MONO)
+            .expect("bundled font");
+        assert!([1, 2]
+            .iter()
+            .flat_map(|&i| lock_arrow_glyph(i).chars())
+            .all(|c| font.glyph_id(c).0 != 0));
+    }
+
+    #[test]
+    fn selecting_owned_tears_down_the_comparison_sprites() {
+        let mut world = owned_lock_world(true);
+        let art = world
+            .query_filtered::<Entity, With<TargetLockArt>>()
+            .single(&world)
+            .unwrap();
+        let sprite = world
+            .spawn((Node::default(), ImageNode::default(), ChildOf(art)))
+            .id();
+        world.entity_mut(art).insert(TargetLockArtLoaded);
+        let arrows: Vec<_> = world
+            .query_filtered::<Entity, With<TargetLockArrow>>()
+            .iter(&world)
+            .collect();
+        for arrow in &arrows {
+            world.entity_mut(*arrow).insert(ImageNode::default());
+            let glyphs: Vec<_> = world
+                .query_filtered::<(Entity, &ChildOf), With<TargetLockGlyph>>()
+                .iter(&world)
+                .filter(|(_, p)| p.parent() == *arrow)
+                .map(|(e, _)| e)
+                .collect();
+            for glyph in glyphs {
+                world.despawn(glyph);
+            }
+        }
+        world
+            .run_system_once(update_target_lock_art_system)
+            .unwrap();
+        assert!(world.get_entity(sprite).is_err());
+        assert!(world.get::<TargetLockArtLoaded>(art).is_none());
+        assert_eq!(world.query::<&ImageNode>().iter(&world).count(), 0);
+        assert_eq!(world.query::<&TargetLockGlyph>().iter(&world).count(), 2);
+        // A second pass adds nothing.
+        world
+            .run_system_once(update_target_lock_art_system)
+            .unwrap();
+        assert_eq!(world.query::<&TargetLockGlyph>().iter(&world).count(), 2);
+    }
+
     #[test]
     fn lock_label_has_glyphs_in_the_bundled_font() {
         use ab_glyph::Font as _;
@@ -1096,6 +1299,7 @@ mod tests {
             return;
         };
         let mut world = World::new();
+        world.insert_resource(crate::hud::HudCursorArt::ClientDat);
         world.insert_resource(crate::ui_element_atlas::UiElementDatRoot(Some(
             std::sync::Arc::new(root),
         )));
@@ -1168,6 +1372,7 @@ mod tests {
             return;
         };
         let mut world = World::new();
+        world.insert_resource(crate::hud::HudCursorArt::ClientDat);
         world.insert_resource(UiElementDatRoot(Some(std::sync::Arc::new(root))));
         world.init_resource::<UiElementAtlas>();
         world.init_resource::<Assets<Image>>();
@@ -1271,6 +1476,7 @@ mod tests {
         use crate::ui_element_atlas::{UiAdditiveMaterial, UiElementAtlas, UiElementDatRoot};
         use bevy::ecs::system::RunSystemOnce;
         let mut world = World::new();
+        world.insert_resource(crate::hud::HudCursorArt::ClientDat);
         world.init_resource::<UiElementDatRoot>();
         world.init_resource::<UiElementAtlas>();
         world.init_resource::<Assets<Image>>();
