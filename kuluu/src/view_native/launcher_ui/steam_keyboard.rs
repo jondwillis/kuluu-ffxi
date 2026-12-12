@@ -8,8 +8,12 @@
 
 use std::time::{Duration, Instant};
 
+// Only the Linux request path (and the tests) reads the items below; other targets keep them
+// compiled so one definition serves every platform.
+
 /// Steam sets one of these for every game it starts, including non-Steam
 /// shortcuts. `SteamDeck=1` is set on a Deck in both modes.
+#[cfg_attr(not(any(target_os = "linux", test)), allow(dead_code))]
 fn started_by_steam(var: impl Fn(&str) -> Option<String>) -> bool {
     ["SteamGameId", "SteamAppId", "SteamDeck"]
         .iter()
@@ -18,13 +22,16 @@ fn started_by_steam(var: impl Fn(&str) -> Option<String>) -> bool {
 
 /// A click reaches the observer once per ancestor it bubbles through, and a
 /// second request while the keyboard is up would toggle it shut.
+#[cfg_attr(not(any(target_os = "linux", test)), allow(dead_code))]
 const REQUEST_COOLDOWN: Duration = Duration::from_millis(1500);
 
 #[derive(Default)]
 pub(super) struct SteamKeyboardRequests {
+    #[cfg_attr(not(any(target_os = "linux", test)), allow(dead_code))]
     last: Option<Instant>,
 }
 
+#[cfg_attr(not(any(target_os = "linux", test)), allow(dead_code))]
 impl SteamKeyboardRequests {
     fn due(&mut self, now: Instant) -> bool {
         if self

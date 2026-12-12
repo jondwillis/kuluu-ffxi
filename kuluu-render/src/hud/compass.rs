@@ -363,7 +363,7 @@ fn camera_facing(camera: &GlobalTransform) -> Option<Vec2> {
 
 /// Dot opacity at a horizontal distance, or `None` beyond the cutoff.
 fn radar_opacity(distance: f32) -> Option<f32> {
-    if !(distance <= RADAR_RANGE_YALMS) {
+    if distance.is_nan() || distance > RADAR_RANGE_YALMS {
         return None;
     }
     let past = ((distance - RADAR_FADE_START_YALMS) / (RADAR_RANGE_YALMS - RADAR_FADE_START_YALMS))

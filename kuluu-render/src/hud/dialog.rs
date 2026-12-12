@@ -314,7 +314,7 @@ pub fn update_dialog_panel_system(
     state: Res<SceneState>,
     mode: Res<InputMode>,
     scope: Option<Res<CentredDialogScope>>,
-    map: Option<Res<super::map_screen::MapScreenState>>,
+    #[cfg(not(target_arch = "wasm32"))] map: Option<Res<super::map_screen::MapScreenState>>,
     hud_hidden: Option<Res<crate::hud_hide::HudHidden>>,
     house_menu: Option<Res<MogHouseMenuOwned>>,
     raw_frames: Option<Res<RawEventFrameDiagnostics>>,
@@ -325,7 +325,10 @@ pub fn update_dialog_panel_system(
     let hud_changed = hud_hidden
         .as_ref()
         .is_some_and(|hidden| hidden.is_changed());
+    #[cfg(not(target_arch = "wasm32"))]
     let map_changed = map.as_ref().is_some_and(|map| map.is_changed());
+    #[cfg(target_arch = "wasm32")]
+    let map_changed = false;
     if !state.is_changed() && !mode.is_changed() && !hud_changed && !map_changed {
         return;
     }
@@ -339,8 +342,11 @@ pub fn update_dialog_panel_system(
     // the generic dialog panel so a settling Mog-menu frame can't double-render.
     let scope = scope.map(|scope| *scope).unwrap_or_default();
     let hud_hidden = hud_hidden.is_some_and(|hidden| hidden.any());
+    #[cfg(not(target_arch = "wasm32"))]
     let event_map_open =
         super::map_screen::map_open(&mode) && map.is_some_and(|map| map.event_view);
+    #[cfg(target_arch = "wasm32")]
+    let event_map_open = false;
     let dialog = snap.dialog.as_ref().filter(|dialog| {
         !event_map_open
             && snap.delivery_box.is_none()

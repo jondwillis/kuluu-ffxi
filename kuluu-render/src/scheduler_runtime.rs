@@ -751,7 +751,7 @@ impl ActiveSchedulers {
     }
 
     /// A shared handle to the same assets, for a routine started from one of its stages.
-    fn routine_assets_handle(&self, instance: u64) -> Option<Arc<ActionAssets>> {
+    fn routine_assets_handle(&self, instance: u64) -> Option<std::sync::Arc<ActionAssets>> {
         self.routines
             .iter()
             .find(|r| r.instance == instance)

@@ -557,10 +557,12 @@ fn bid_rows_show_counts_for_their_own_sale_form() {
         }],
         ..Default::default()
     });
-    let mut state = AuctionScreenState::default();
-    state.screen = AhScreen::Catalog {
-        cursor: 0,
-        overlay: None,
+    let state = AuctionScreenState {
+        screen: AhScreen::Catalog {
+            cursor: 0,
+            overlay: None,
+        },
+        ..AuctionScreenState::default()
     };
     let model = frame_model(&state, &snap, &AuctionSellInventory::default(), None);
     assert_eq!(

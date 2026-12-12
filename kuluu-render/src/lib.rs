@@ -50,6 +50,7 @@ pub mod dat_root;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod dat_vos2;
 pub mod debug_chat;
+pub mod despawn_sequence;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod distortion_pass;
 pub mod effect_filter;
@@ -57,6 +58,7 @@ pub mod element_sort;
 pub mod entity_table;
 pub mod env_flags;
 pub mod equip_slot;
+#[cfg(not(target_arch = "wasm32"))]
 mod event_head_look;
 pub mod event_other_pcs;
 #[cfg(not(target_arch = "wasm32"))]
@@ -68,6 +70,7 @@ pub mod ffxi_zone_material;
 pub mod first_person_aim;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod fishing_nudge;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod fishing_rod;
 pub mod fishing_spot;
 pub mod gpu_assets;

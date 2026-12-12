@@ -563,8 +563,8 @@ fn cost_icons(p: &mut ChildSpawnerCommands, entry: &PuppetEntry) {
         ..default()
     })
     .with_children(|icons| {
-        for element in 0..8 {
-            for _ in 0..entry.elements[element] {
+        for (element, &count) in entry.elements.iter().enumerate().take(8) {
+            for _ in 0..count {
                 dot(icons, element);
             }
         }

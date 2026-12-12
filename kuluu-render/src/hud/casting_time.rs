@@ -28,12 +28,15 @@ use std::sync::Arc;
 pub struct CastingTimePlugins;
 impl PluginGroup for CastingTimePlugins {
     fn build(self) -> PluginGroupBuilder {
-        PluginGroupBuilder::start::<Self>()
+        let group = PluginGroupBuilder::start::<Self>()
             .add(PreparationGaugePlugin)
             .add(super::preparation_admission::PreparationAdmissionPlugin)
             .add(super::preparation_lifecycle::PreparationLifecyclePlugin)
-            .add(super::item_preparation::LocalItemPreparationPlugin)
-            .add(super::preparation_clock::PreparationClockPlugin)
+            .add(super::item_preparation::LocalItemPreparationPlugin);
+        // The motion clock that feeds the gauge exists only off the browser.
+        #[cfg(not(target_arch = "wasm32"))]
+        let group = group.add(super::preparation_clock::PreparationClockPlugin);
+        group
             .add(super::casting_time_pane::CastingTimePanePlugin)
             .add(CastingTimePresentationPlugin)
             .disable::<CastingTimePresentationPlugin>()

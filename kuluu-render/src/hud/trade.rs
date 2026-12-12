@@ -1031,7 +1031,7 @@ pub(crate) struct TradeCounterDat;
 
 /// One owned spin arrow of the amount counter.
 #[derive(Component)]
-pub(crate) struct TradeCounterArrow(pub(crate) &'static str);
+pub(crate) struct TradeCounterArrow;
 
 /// Owned counter chrome in the moneyctr layout: gil coin, digit well and four
 /// spin arrows, placed from the same button origins as the retail groups.
@@ -1082,7 +1082,7 @@ fn spawn_owned_counter(layer: &mut ChildSpawnerCommands) {
             for (glyph, x, y) in COUNTER_ARROWS {
                 owned
                     .spawn((
-                        TradeCounterArrow(glyph),
+                        TradeCounterArrow,
                         Node {
                             width: style::Length::points(12.0).val(),
                             height: style::Length::points(12.0).val(),
@@ -1680,12 +1680,8 @@ mod tests {
                 .count(),
             1
         );
-        let glyphs: Vec<_> = world
-            .query::<&TradeCounterArrow>()
-            .iter(&world)
-            .map(|a| a.0)
-            .collect();
-        assert_eq!(glyphs.len(), 4);
+        let arrows = world.query::<&TradeCounterArrow>().iter(&world).count();
+        assert_eq!(arrows, 4);
         assert_eq!(world.query::<&ImageNode>().iter(&world).count(), 0);
     }
 

@@ -36,7 +36,7 @@ struct ActiveEvent {
 #[derive(Clone)]
 pub enum Advance {
     /// Show the next frame.
-    Frame(DialogState),
+    Frame(Box<DialogState>),
     /// Stage EVENT_END with `end_para` as its result value.
     /// The result is shared Work_Zone[1], or the cancellation sentinel.
     /// The transport owner releases the event only after successful local submission.
@@ -578,7 +578,7 @@ impl DialogSession {
             DialogStep::Frame(frame) => {
                 let dialog = frame_to_dialog(
                     &active,
-                    frame,
+                    *frame,
                     &self.player,
                     &self.item_wording,
                     runner.cancel_armed(),
@@ -1004,13 +1004,13 @@ impl DialogSession {
             .map(|c| resolve_cue(c, event_entity, zone, self.player_id))
             .collect();
         let advance = match outcome {
-            DialogStep::Frame(frame) => Advance::Frame(frame_to_dialog(
+            DialogStep::Frame(frame) => Advance::Frame(Box::new(frame_to_dialog(
                 active,
-                frame,
+                *frame,
                 &self.player,
                 &self.item_wording,
                 runner.cancel_armed(),
-            )),
+            ))),
             DialogStep::Ended { end_para } => Advance::Ended {
                 end_para,
                 final_position,
@@ -1018,7 +1018,11 @@ impl DialogSession {
             },
             DialogStep::TextInput(input) => {
                 self.text_input_open = true;
-                Advance::Frame(text_input_dialog(active, runner.cancel_armed(), input.kind))
+                Advance::Frame(Box::new(text_input_dialog(
+                    active,
+                    runner.cancel_armed(),
+                    input.kind,
+                )))
             }
             DialogStep::Stopped(op) => {
                 tracing::warn!(

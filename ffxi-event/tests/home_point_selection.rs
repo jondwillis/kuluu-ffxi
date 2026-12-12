@@ -48,7 +48,7 @@ fn next(runner: &mut DialogRunner, choice: Option<u32>, strings: &StringDat) -> 
 
 fn frame(step: DialogStep) -> DialogFrame {
     match step {
-        DialogStep::Frame(frame) => frame,
+        DialogStep::Frame(frame) => *frame,
         other => panic!("expected a frame, got {other:?}"),
     }
 }

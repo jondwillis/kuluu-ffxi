@@ -303,7 +303,7 @@ pub fn update_speaker_panel(
 }
 
 /// Draws the pinned rows and measures the height they take.
-pub fn present_speaker_panel(
+pub(crate) fn present_speaker_panel(
     mut commands: Commands,
     palette: Option<Res<ChatPalette>>,
     mut panels: Query<(&mut SpeakerPanel, &Children), With<ChatPanel>>,

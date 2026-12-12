@@ -45,7 +45,7 @@ fn the_three_letter_word_rows_name_parameters_zero_to_five() {
             DialogStep::AwaitServerAck(_) => runner.ack_server(&strings),
             DialogStep::Frame(frame) => {
                 if frame.text.starts_with("Choose a word.") {
-                    list = Some(frame);
+                    list = Some(*frame);
                     break;
                 }
                 let choice = if frame.choices.is_empty() {

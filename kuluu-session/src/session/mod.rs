@@ -4041,7 +4041,7 @@ async fn keepalive_loop(
                                 crate::event_dialog::Advance::Frame(mut dialog) => {
                                     attribute_event_speaker(&mut dialog, &cutscene, &target_cache, &name_cache);
                                     emit_event_speech_to_chat(&event_tx, &dialog, dialog_session.item_wording());
-                                    let _ = event_tx.send(AgentEvent::EventDialog { dialog });
+                                    let _ = event_tx.send(AgentEvent::EventDialog { dialog: *dialog });
                                 }
                                 crate::event_dialog::Advance::Ended { error, .. } => {
                                     if let Some(line) = error {
@@ -4251,7 +4251,7 @@ async fn keepalive_loop(
                                 crate::event_dialog::Advance::Frame(mut dialog) => {
                                     attribute_event_speaker(&mut dialog, &cutscene, &target_cache, &name_cache);
                                     emit_event_speech_to_chat(&event_tx, &dialog, dialog_session.item_wording());
-                                    let _ = event_tx.send(AgentEvent::EventDialog { dialog });
+                                    let _ = event_tx.send(AgentEvent::EventDialog { dialog: *dialog });
                                 }
                                 crate::event_dialog::Advance::Ended { error, .. } => {
                                     let stalled = error.is_some();
@@ -6154,7 +6154,7 @@ async fn keepalive_loop(
                         crate::event_dialog::Advance::Frame(mut dialog) => {
                             attribute_event_speaker(&mut dialog, &cutscene, &target_cache, &name_cache);
                             emit_event_speech_to_chat(&event_tx, &dialog, dialog_session.item_wording());
-                            let _ = event_tx.send(AgentEvent::EventDialog { dialog });
+                            let _ = event_tx.send(AgentEvent::EventDialog { dialog: *dialog });
                         }
                         crate::event_dialog::Advance::Ended { error, .. } => {
                             // A stalled or stopped event ends with its cancel
@@ -6773,7 +6773,7 @@ async fn keepalive_loop(
                                     crate::event_dialog::Advance::Frame(mut dialog) => {
                                         attribute_event_speaker(&mut dialog, &cutscene, &target_cache, &name_cache);
                                         emit_event_speech_to_chat(&event_tx, &dialog, dialog_session.item_wording());
-                                        let _ = event_tx.send(AgentEvent::EventDialog { dialog });
+                                        let _ = event_tx.send(AgentEvent::EventDialog { dialog: *dialog });
                                     }
                                     crate::event_dialog::Advance::Ended { error, .. } => {
                                         event_transport::finish_server_ack(error, &mut cutscene, &event_tx);
@@ -8746,6 +8746,7 @@ fn std_message_text_params(data: &[u8]) -> StdMessageParams {
 }
 
 /// The first two numeric parameters of an s2c 0x009 body.
+#[cfg(test)]
 fn std_message_params(data: &[u8]) -> [u32; 2] {
     std_message_text_params(data).numbers
 }

@@ -188,7 +188,7 @@ mod tests {
 
     fn started(event: u16) -> ViewerEvent {
         ViewerEvent::CutsceneStarted {
-            event_id: (0x0100_0000u32 << 16) | u32::from(event),
+            event_id: u32::from(event),
         }
     }
 
