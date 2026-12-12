@@ -210,6 +210,9 @@ pub(crate) fn dialog_input_system(
             _ if locked => lock_cursor.reconcile(scene_state.snapshot.dialog.as_ref()),
             _ => return,
         };
+        if ev.repeat && repeat_is_ignored(&ev.logical_key, &bindings, &scene_state) {
+            continue;
+        }
         if let Some(next) = handle_dialog_key(
             &ev.logical_key,
             &bindings,
@@ -222,6 +225,23 @@ pub(crate) fn dialog_input_system(
         }
     }
     warn_unowned_storage_request(&unowned);
+}
+
+/// Whether a key-repeat event is dropped before it reaches a choice frame.
+///
+/// The reference confirms and cancels an event window on a fresh press only.
+/// A held key repeats cursor moves, not answers.
+/// A text-entry frame keeps its own key handling, so repeats still type there.
+/// Spec: `docs/event-cancel-input-implement-0013-w43-20261212.json`, `window_cancel_input`.
+fn repeat_is_ignored(key: &Key, bindings: &Bindings, scene_state: &SceneState) -> bool {
+    let text_entry = scene_state
+        .snapshot
+        .dialog
+        .as_ref()
+        .is_some_and(|d| d.text_entry);
+    !text_entry
+        && (bindings.matches_logical(Action::NavConfirm, key)
+            || bindings.matches_logical(Action::NavCancel, key))
 }
 
 /// The Storage row closed the Mog Menu, but no plugin draws the Moogle's
@@ -529,6 +549,59 @@ mod plugin_tests {
         app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
         app.update();
         assert!(matches!(mode(&app), InputMode::World));
+    }
+
+    fn press_repeat(app: &mut App, key: Key) {
+        app.world_mut()
+            .resource_mut::<Messages<KeyboardInput>>()
+            .write(KeyboardInput {
+                key_code: bevy::input::keyboard::KeyCode::Escape,
+                logical_key: key,
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: true,
+                window: Entity::PLACEHOLDER,
+            });
+        app.update();
+    }
+
+    /// A held key repeats cursor moves but never answers or cancels the
+    /// frame. Only a fresh press of Enter or Escape does.
+    #[test]
+    fn key_repeat_moves_the_cursor_but_never_answers_or_cancels() {
+        let (mut app, mut rx) = app(true);
+        open_frame(&mut app);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .dialog
+            .as_mut()
+            .unwrap()
+            .cancel_armed = true;
+        press_repeat(&mut app, Key::Escape);
+        press_repeat(&mut app, Key::Enter);
+        assert!(sent(&mut rx).is_empty());
+        press_repeat(&mut app, Key::ArrowDown);
+        assert!(matches!(mode(&app), InputMode::Dialog(ref c) if c.cursor == 1));
+        press(&mut app, Key::Enter);
+        assert_eq!(sent(&mut rx), [answer(1)]);
+        press(&mut app, Key::Escape);
+        assert_eq!(sent(&mut rx), [AgentCommand::EndEventBack]);
+    }
+
+    /// A text-entry frame keeps repeated characters.
+    #[test]
+    fn key_repeat_still_types_in_a_text_entry_frame() {
+        let (mut app, _rx) = app(true);
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
+            npc_id: 17,
+            text_entry: true,
+            ..Default::default()
+        });
+        app.update();
+        press_repeat(&mut app, Key::Character("a".into()));
+        press_repeat(&mut app, Key::Character("a".into()));
+        assert!(matches!(mode(&app), InputMode::Dialog(ref c) if c.entry.as_deref() == Some("aa")));
     }
 
     #[test]

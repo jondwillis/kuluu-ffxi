@@ -51,6 +51,21 @@
     "window_open": "When such a window opens while current enable is clear, it clears its own cancel affordance flag.",
     "live_agreement": "The November Home Point Escape and virtual-East trials closed message and choice windows with the message marker set. They match this window path, not the late branch."
   },
+  "window_cancel_input": {
+    "authority": "Static reading of the same November build by implement-0013-w46 (2026-12-12): the window key translator, the logical query, the initialized binding tables and the keyboard acquisition.",
+    "source": "Each frame the menu key translator queries logical binding 148 (window cancel) for a fresh press (mode 1). A true result sends window key code 6 to the focused menu. Binding 15 (the idle late branch) is a separate binding.",
+    "keyboard_slot_1": "N with Ctrl or Alt held (either side) and the same configuration toggle as binding 15. Its initialized value is on. Shift is not checked.",
+    "keyboard_slot_2": "Escape with no modifier condition. Ctrl, Alt and Shift are not checked, so Ctrl+Escape, Alt+Escape and Shift+Escape cancel a window.",
+    "keyboard_slot_3": "Empty.",
+    "contrast_with_binding_15": "Binding 15 rejects Escape while Ctrl or Alt is held. Binding 148 does not. The two bindings share slot 1 and the gamepad callback.",
+    "gamepad": "The same callback as binding 15: the per-frame button-down transition of pad function 5 (FFXiPadConfig Cancel), default B (Bevy East).",
+    "fresh_press": "The keyboard acquisition sets the fresh-press state only on the up-to-down transition. For a held key it clears that state each acquisition and sets only the repeat state on the repeat timer. Window cancel reads the fresh-press state, so a held key cancels once and never repeats.",
+    "confirm": "Window confirm (code 5) is binding 147 in the same fresh-press mode: Y with Ctrl or Alt and the toggle, Enter, or keypad Enter. It does not repeat either.",
+    "cursor_moves": "The four direction codes read the repeat state (mode 0), so a held direction key repeats.",
+    "gates": "The blocked-input gate rejects the query. The binding category excludes the two cursor categories, so cursor modes 4 and 5 do not reject it. When a text-entry object consumes Escape, the acquisition clears that key state first.",
+    "focused_menu": "A menu marked cancel-only accepts code 6 and drops the other codes.",
+    "kuluu_comparison": "Kuluu matches Escape with any held modifiers through matches_logical, which agrees with binding 148. Before implement-0013-w46, Kuluu also answered a key-repeat Enter or Escape at an event frame. The standard Kuluu preset has no Ctrl+N or Alt+N cancel and no Ctrl+Y or Alt+Y confirm."
+  },
   "enable_lifecycle": {
     "state": "Shared event-control state: desired enable, current enable, setup readiness, bootstrap readiness and an end-clears mode.",
     "writers": [
@@ -80,8 +95,8 @@
     "Byte residues in the protector section reference these markers. They are not listed functions and the dispatcher does not reach them.",
     "The optional non-baseline cexi_slots patch overlaps the interaction-request function.",
     "The exact trigger of the client-local locked action is unqualified.",
-    "The physical source of the window key dispatcher's cancel code was not traced. It is a separate path from logical binding 15.",
-    "No live hardware witness exists beyond the earlier Home Point Escape and virtual-East trials."
+    "No live hardware witness exists beyond the earlier Home Point Escape and virtual-East trials.",
+    "Window cancel input was read statically by implement-0013-w46 on the same build. No live trial of Ctrl+Escape, Alt+N or a held key at an event window was run."
   ],
   "kuluu_handoff": {
     "lifecycle": "Model the lifecycle as one pure event-control state shared by all actor tasks. Kuluu completes setup when its event VM starts.",
