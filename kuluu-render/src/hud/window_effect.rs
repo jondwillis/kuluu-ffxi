@@ -1,85 +1,364 @@
-//! The Window Effect: menu windows open as a frame growing from their centre.
+//! The Window Effect: windows open and close as an empty frame that grows
+//! from, and shrinks to, their centre.
 //!
-//! [`WindowEffectPlugin`] watches every menu window body (a panel whose
-//! [`PanelChrome`] is a menu kind) and scales it up from its centre when it
-//! becomes visible while [`WindowPattern::effect`] is on. Only the window's
-//! `UiTransform` scale changes, so layout is untouched. The reference also
-//! plays a closing animation; Kuluu windows hide at once, so none is drawn.
+//! [`WindowEffectPlugin`] is the one owner of transition state. It watches
+//! every menu window body (a panel whose
+//! [`PanelChrome`](crate::hud::chrome::PanelChrome) is a menu kind) and every
+//! panel marked [`WindowEffectSurface`], such as the Target frame.
+//!
+//! Opening: while [`WindowPattern::effect`] is on, the window itself is held
+//! at a vanishing scale, so none of its content shows. An [`EffectGhost`]
+//! draws the chrome in its place. The ghost grows with a larger fading echo
+//! for [`GROW_FRAMES`] frames, then an oversized panel expands for the
+//! remaining frames. After [`EFFECT_FRAMES`] frames the ghost goes and the
+//! window appears at its final size with its content.
+//!
+//! Closing: the owner hides the window at once. The plugin plays the open in
+//! reverse on a ghost at the window's last rectangle. A window that closes
+//! while opening never reverses from its progress; the close always plays in
+//! full. Effect off draws neither phase.
+//!
+//! Frames, not seconds: the reference counts game frames (12, about 400 ms at
+//! its 29 fps). Kuluu steps at a fixed [`FRAME_SECONDS`] on the real clock, so
+//! the duration is the reference's whatever the render rate.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use bevy::prelude::*;
 
+use crate::components::InGameEntity;
 use crate::hud::chrome::PanelChrome;
-use crate::hud::window_pattern::WindowPattern;
+use crate::hud::style::{Length, WINDOW_Z};
+use crate::hud::window_pattern::{ChromeShape, WindowPattern};
 
-/// Time for a window to reach full size.
-pub const OPEN_SECONDS: f32 = 0.2;
-/// Scale of the first drawn frame, so the frame is a thin sliver and not
-/// absent.
-const START_SCALE: f32 = 0.05;
+/// One step of the effect: 1/30 s, near the reference's 34.2 ms frame.
+pub const FRAME_SECONDS: f32 = 1.0 / 30.0;
+/// Frames from the first drawn frame to the window with content.
+pub const EFFECT_FRAMES: u32 = 12;
+/// Frames of the growing panel before the oversized panel.
+pub const GROW_FRAMES: u32 = 9;
+/// Scale held on a window while its ghost stands in for it. Exactly zero
+/// would make the pointer inverse singular.
+const HIDDEN_SCALE: f32 = 1.0e-4;
+/// Ghost scale of the first grow frame.
+const START_SCALE: f32 = 0.12;
+/// Ghost scale at the last grow frame.
+const GROW_END_SCALE: f32 = 0.92;
+/// Oversized panel scales, one per frame after the grow frames.
+const OVERSIZE: [f32; 3] = [1.10, 1.17, 1.25];
+/// How many frames ahead of the panel the echo is.
+const ECHO_LEAD: u32 = 3;
+const ECHO_ALPHA: f32 = 0.4;
+/// The chrome's 1 px border, and the echo's reach over it.
+const EDGE: Val = Length::points(1.0).val();
+const OUTSET: Val = Length::points(-1.0).val();
 
-/// A window that is growing. Removed when it reaches full size.
+/// A measured logical length as a layout value.
+fn px(value: f32) -> Val {
+    Length::points(value).val()
+}
+
+/// Opts a panel that has no menu chrome, such as the Target frame, into the
+/// effect.
 #[derive(Component)]
-pub struct WindowOpening {
+pub struct WindowEffectSurface;
+
+/// The chrome-only stand-in drawn while a window opens or closes.
+#[derive(Component)]
+pub struct EffectGhost {
+    /// The window an open ghost stands in for; a close ghost has none.
+    owner: Option<Entity>,
     elapsed: f32,
+    /// The window rectangle in logical pixels, last seen.
+    rect: Rect,
+}
+
+/// The fading larger copy that leads the ghost panel.
+#[derive(Component)]
+struct EffectEcho;
+
+/// What the plugin knows of one window that is shown.
+struct Tracked {
+    rect: Rect,
+    plain: bool,
+    /// The open ghost, while the window is held back.
+    opening: Option<Entity>,
+}
+
+#[derive(Resource, Default)]
+struct Transitions {
+    windows: HashMap<Entity, Tracked>,
 }
 
 pub struct WindowEffectPlugin;
 
 impl Plugin for WindowEffectPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<WindowPattern>().add_systems(
-            PostUpdate,
-            (start_openings, animate_openings)
-                .chain()
-                .before(bevy::ui::UiSystems::Layout),
-        );
+        app.init_resource::<WindowPattern>()
+            .init_resource::<Transitions>()
+            .add_systems(
+                PostUpdate,
+                (track_windows, advance_ghosts)
+                    .chain()
+                    .before(bevy::ui::UiSystems::Layout),
+            );
     }
+}
+
+/// The ghost panel scale at `frame` of the open (0 is the first frame).
+pub fn panel_scale(frame: u32) -> f32 {
+    if frame < GROW_FRAMES {
+        let t = frame as f32 / (GROW_FRAMES - 1) as f32;
+        START_SCALE + (GROW_END_SCALE - START_SCALE) * (1.0 - (1.0 - t) * (1.0 - t))
+    } else {
+        OVERSIZE[(frame - GROW_FRAMES).min(OVERSIZE.len() as u32 - 1) as usize]
+    }
+}
+
+/// Echo opacity at `frame`: it fades through the grow and is gone for the
+/// oversized frames.
+fn echo_alpha(frame: u32) -> f32 {
+    if frame >= GROW_FRAMES {
+        return 0.0;
+    }
+    ECHO_ALPHA * (1.0 - frame as f32 / GROW_FRAMES as f32)
 }
 
 fn is_shown(node: &Node, visibility: &Visibility) -> bool {
     node.display != Display::None && *visibility != Visibility::Hidden
 }
 
-fn start_openings(
-    mut commands: Commands,
-    pattern: Option<Res<WindowPattern>>,
-    windows: Query<(Entity, &PanelChrome, &Node, &Visibility)>,
-    mut shown: Local<HashSet<Entity>>,
-) {
-    let effect = pattern.map(|p| p.effect).unwrap_or(true);
-    let mut now = HashSet::new();
-    for (entity, chrome, node, visibility) in &windows {
-        if !chrome.is_menu_window() || !is_shown(node, visibility) {
-            continue;
-        }
-        now.insert(entity);
-        if effect && !shown.contains(&entity) {
-            commands
-                .entity(entity)
-                .insert(WindowOpening { elapsed: 0.0 });
-        }
-    }
-    *shown = now;
+fn logical_rect(node: Option<&ComputedNode>, at: Option<&UiGlobalTransform>) -> Rect {
+    let (Some(node), Some(at)) = (node, at) else {
+        return Rect::default();
+    };
+    let inverse = node.inverse_scale_factor();
+    Rect::from_center_size(at.translation * inverse, node.size() * inverse)
 }
 
-fn animate_openings(
+fn spawn_ghost(
+    commands: &mut Commands,
+    pattern: &WindowPattern,
+    plain: bool,
+    rect: Rect,
+    owner: Option<Entity>,
+) -> Entity {
+    let chrome = if plain {
+        PanelChrome::PLAIN
+    } else {
+        PanelChrome::MENU
+    };
+    let echo_fill = pattern
+        .kind
+        .fill_stops(ChromeShape::Plain)
+        .last()
+        .map(|&(color, _)| color)
+        .unwrap_or(Color::WHITE);
+    commands
+        .spawn((
+            InGameEntity,
+            EffectGhost {
+                owner,
+                elapsed: 0.0,
+                rect,
+            },
+            chrome,
+            Pickable::IGNORE,
+            GlobalZIndex(WINDOW_Z + 10),
+            Node {
+                position_type: PositionType::Absolute,
+                border: UiRect::all(EDGE),
+                display: Display::None,
+                ..default()
+            },
+            BackgroundColor(Color::NONE),
+            BorderColor::all(Color::NONE),
+        ))
+        .with_children(|ghost| {
+            ghost.spawn((
+                EffectEcho,
+                Pickable::IGNORE,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: OUTSET,
+                    right: OUTSET,
+                    top: OUTSET,
+                    bottom: OUTSET,
+                    border: UiRect::all(EDGE),
+                    ..default()
+                },
+                BackgroundColor(echo_fill.with_alpha(0.0)),
+                BorderColor::all(Color::NONE),
+            ));
+        })
+        .id()
+}
+
+type Surfaces<'w, 's> = Query<
+    'w,
+    's,
+    (
+        Entity,
+        &'static PanelChrome,
+        &'static Node,
+        &'static Visibility,
+        Option<&'static ComputedNode>,
+        Option<&'static UiGlobalTransform>,
+        Option<&'static WindowEffectSurface>,
+        &'static mut UiTransform,
+    ),
+    Without<EffectGhost>,
+>;
+
+/// Follows which windows are shown. A window that appears is held back and
+/// given an open ghost; one that is hidden or removed gets a close ghost.
+fn track_windows(
+    mut commands: Commands,
+    pattern: Option<Res<WindowPattern>>,
+    mut transitions: ResMut<Transitions>,
+    mut surfaces: Surfaces,
+) {
+    let pattern = pattern.map(|p| *p).unwrap_or_default();
+    let mut present = HashSet::new();
+    for (entity, chrome, node, visibility, computed, at, surface, mut transform) in &mut surfaces {
+        let plain = !chrome.is_menu_window();
+        if plain && surface.is_none() {
+            continue;
+        }
+        present.insert(entity);
+        let rect = logical_rect(computed, at);
+        if is_shown(node, visibility) {
+            if let Some(tracked) = transitions.windows.get_mut(&entity) {
+                if rect.size().x > 0.0 {
+                    tracked.rect = rect;
+                }
+                continue;
+            }
+            let opening = pattern.effect.then(|| {
+                transform.scale = Vec2::splat(HIDDEN_SCALE);
+                spawn_ghost(&mut commands, &pattern, plain, rect, Some(entity))
+            });
+            transitions.windows.insert(
+                entity,
+                Tracked {
+                    rect,
+                    plain,
+                    opening,
+                },
+            );
+        } else if let Some(tracked) = transitions.windows.remove(&entity) {
+            transform.scale = Vec2::ONE;
+            start_close(&mut commands, &pattern, tracked);
+        }
+    }
+    let gone: Vec<Entity> = transitions
+        .windows
+        .keys()
+        .filter(|e| !present.contains(*e))
+        .copied()
+        .collect();
+    for entity in gone {
+        if let Some(tracked) = transitions.windows.remove(&entity) {
+            start_close(&mut commands, &pattern, tracked);
+        }
+    }
+}
+
+/// Drops any open ghost and plays the close in full.
+fn start_close(commands: &mut Commands, pattern: &WindowPattern, tracked: Tracked) {
+    if let Some(open) = tracked.opening {
+        commands.entity(open).despawn();
+    }
+    if pattern.effect && tracked.rect.size().x > 0.0 {
+        spawn_ghost(commands, pattern, tracked.plain, tracked.rect, None);
+    }
+}
+
+type Ghosts<'w, 's> = Query<
+    'w,
+    's,
+    (
+        Entity,
+        &'static mut EffectGhost,
+        &'static mut Node,
+        &'static mut UiTransform,
+        &'static Children,
+    ),
+    Without<EffectEcho>,
+>;
+
+type Echoes<'w, 's> = Query<
+    'w,
+    's,
+    (
+        &'static mut UiTransform,
+        &'static mut BackgroundColor,
+        &'static mut BorderColor,
+    ),
+    (With<EffectEcho>, Without<EffectGhost>),
+>;
+
+/// Steps every ghost and poses it. An open ghost that completes hands the
+/// window back at full scale with its content.
+fn advance_ghosts(
     mut commands: Commands,
     time: Res<Time<Real>>,
     pattern: Option<Res<WindowPattern>>,
-    mut windows: Query<(Entity, &mut WindowOpening, &mut UiTransform)>,
+    mut transitions: ResMut<Transitions>,
+    mut ghosts: Ghosts,
+    mut echoes: Echoes,
+    mut owners: Query<&mut UiTransform, (Without<EffectGhost>, Without<EffectEcho>)>,
 ) {
     let effect = pattern.map(|p| p.effect).unwrap_or(true);
-    for (entity, mut opening, mut transform) in &mut windows {
-        opening.elapsed += time.delta_secs();
-        let t = (opening.elapsed / OPEN_SECONDS).clamp(0.0, 1.0);
-        if t >= 1.0 || !effect {
-            transform.scale = Vec2::ONE;
-            commands.entity(entity).remove::<WindowOpening>();
+    for (entity, mut ghost, mut node, mut transform, children) in &mut ghosts {
+        let step = (ghost.elapsed / FRAME_SECONDS + 1.0e-3) as u32;
+        ghost.elapsed += time.delta_secs();
+        if let Some(owner) = ghost.owner {
+            if let Some(tracked) = transitions.windows.get_mut(&owner) {
+                if tracked.rect.size().x > 0.0 {
+                    ghost.rect = tracked.rect;
+                }
+                if step >= EFFECT_FRAMES || !effect {
+                    tracked.opening = None;
+                    commands.entity(entity).despawn();
+                    if let Ok(mut window) = owners.get_mut(owner) {
+                        window.scale = Vec2::ONE;
+                    }
+                    continue;
+                }
+            } else {
+                commands.entity(entity).despawn();
+                continue;
+            }
+        } else if step >= EFFECT_FRAMES {
+            commands.entity(entity).despawn();
+            continue;
+        }
+        // The close is the open run backwards.
+        let frame = if ghost.owner.is_some() {
+            step
         } else {
-            let eased = 1.0 - (1.0 - t) * (1.0 - t);
-            transform.scale = Vec2::splat(START_SCALE + (1.0 - START_SCALE) * eased);
+            EFFECT_FRAMES - 1 - step
+        };
+        let scale = panel_scale(frame);
+        let rect = ghost.rect;
+        let empty = rect.size().x <= 0.0;
+        node.display = if empty { Display::None } else { Display::Flex };
+        let top_left = rect.min;
+        node.left = px(top_left.x);
+        node.top = px(top_left.y);
+        node.width = px(rect.size().x);
+        node.height = px(rect.size().y);
+        transform.scale = Vec2::splat(scale);
+        let alpha = echo_alpha(frame);
+        let echo_scale = panel_scale((frame + ECHO_LEAD).min(EFFECT_FRAMES - 1)) / scale;
+        for child in children.iter() {
+            if let Ok((mut echo_transform, mut echo_fill, mut echo_border)) = echoes.get_mut(child)
+            {
+                echo_transform.scale = Vec2::splat(echo_scale.max(1.0));
+                echo_fill.0 = echo_fill.0.with_alpha(alpha * 0.5);
+                *echo_border = BorderColor::all(Color::WHITE.with_alpha(alpha));
+            }
         }
     }
 }
@@ -94,67 +373,222 @@ mod tests {
     fn app(effect: bool) -> App {
         let mut app = App::new();
         app.init_resource::<Time<Real>>()
+            .init_resource::<Transitions>()
             .insert_resource(WindowPattern {
                 effect,
                 ..default()
             })
-            .add_systems(Update, (start_openings, animate_openings).chain());
+            .add_systems(Update, (track_windows, advance_ghosts).chain());
         app
     }
 
-    fn tick(app: &mut App, seconds: f32) {
+    /// A menu window with a measured rectangle, so closing has a place to draw.
+    fn window(app: &mut App) -> Entity {
+        app.world_mut()
+            .spawn((
+                menu_frame(),
+                ComputedNode {
+                    size: Vec2::new(200.0, 100.0),
+                    inverse_scale_factor: 1.0,
+                    ..default()
+                },
+                UiGlobalTransform::from(bevy::math::Affine2::from_translation(Vec2::new(
+                    300.0, 200.0,
+                ))),
+            ))
+            .id()
+    }
+
+    /// One game frame of the effect.
+    fn tick(app: &mut App) {
         app.world_mut()
             .resource_mut::<Time<Real>>()
-            .advance_by(Duration::from_secs_f32(seconds));
+            .advance_by(Duration::from_secs_f32(FRAME_SECONDS));
         app.update();
     }
 
-    fn scale(app: &App, window: Entity) -> Vec2 {
-        app.world().get::<UiTransform>(window).unwrap().scale
+    fn scale(app: &App, window: Entity) -> f32 {
+        app.world().get::<UiTransform>(window).unwrap().scale.x
+    }
+
+    /// Each ghost as (is an open ghost, scale).
+    fn ghosts(app: &mut App) -> Vec<(bool, f32)> {
+        let mut query = app.world_mut().query::<(&EffectGhost, &UiTransform)>();
+        query
+            .iter(app.world())
+            .map(|(g, t)| (g.owner.is_some(), t.scale.x))
+            .collect()
+    }
+
+    fn set_display(app: &mut App, window: Entity, display: Display) {
+        app.world_mut().get_mut::<Node>(window).unwrap().display = display;
     }
 
     #[test]
-    fn a_shown_menu_window_grows_from_a_sliver_to_full_size() {
+    fn content_stays_hidden_until_the_final_frame() {
         let mut app = app(true);
-        let window = app.world_mut().spawn(menu_frame()).id();
-        tick(&mut app, 0.02);
-        let early = scale(&app, window);
-        assert!(early.x < 0.5 && early.x > 0.0, "{early:?}");
-        tick(&mut app, 0.05);
-        assert!(scale(&app, window).x > early.x);
-        tick(&mut app, OPEN_SECONDS);
-        assert_eq!(scale(&app, window), Vec2::ONE);
-        assert!(app.world().get::<WindowOpening>(window).is_none());
+        let window = window(&mut app);
+        for frame in 0..EFFECT_FRAMES {
+            tick(&mut app);
+            assert!(scale(&app, window) < 0.01, "content shown at frame {frame}");
+            let open = ghosts(&mut app);
+            assert_eq!(open.len(), 1, "frame {frame}");
+            assert_eq!(open[0].1, panel_scale(frame), "frame {frame}");
+        }
+        tick(&mut app);
+        assert_eq!(scale(&app, window), 1.0);
+        assert!(ghosts(&mut app).is_empty());
     }
 
     #[test]
-    fn effect_off_shows_the_complete_window() {
+    fn the_open_grows_then_oversizes() {
+        let grow: Vec<f32> = (0..GROW_FRAMES).map(panel_scale).collect();
+        assert!(grow.windows(2).all(|w| w[1] > w[0]));
+        assert!(grow[0] < 0.2 && grow[GROW_FRAMES as usize - 1] < 1.0);
+        let over: Vec<f32> = (GROW_FRAMES..EFFECT_FRAMES).map(panel_scale).collect();
+        assert!(over.windows(2).all(|w| w[1] > w[0]));
+        assert!(over[0] > 1.05 && over[2] <= 1.3);
+    }
+
+    #[test]
+    fn the_open_lasts_about_400_ms_at_any_render_rate() {
+        for fps in [30.0f32, 60.0, 144.0] {
+            let mut app = app(true);
+            let window = window(&mut app);
+            let mut seconds = 0.0;
+            loop {
+                app.world_mut()
+                    .resource_mut::<Time<Real>>()
+                    .advance_by(Duration::from_secs_f32(1.0 / fps));
+                app.update();
+                if scale(&app, window) == 1.0 || seconds > 1.0 {
+                    break;
+                }
+                seconds += 1.0 / fps;
+            }
+            assert!((seconds - 0.4).abs() < 0.07, "{fps} fps: {seconds}");
+        }
+    }
+
+    #[test]
+    fn closing_plays_the_open_in_reverse_after_the_window_hides() {
+        let mut app = app(true);
+        let window = window(&mut app);
+        for _ in 0..=EFFECT_FRAMES {
+            tick(&mut app);
+        }
+        set_display(&mut app, window, Display::None);
+        let mut seen = Vec::new();
+        for _ in 0..EFFECT_FRAMES {
+            tick(&mut app);
+            let close = ghosts(&mut app);
+            assert_eq!(close.len(), 1);
+            assert!(!close[0].0);
+            seen.push(close[0].1);
+        }
+        let expected: Vec<f32> = (0..EFFECT_FRAMES).rev().map(panel_scale).collect();
+        assert_eq!(seen, expected);
+        tick(&mut app);
+        assert!(ghosts(&mut app).is_empty());
+    }
+
+    #[test]
+    fn an_interrupted_open_cancels_and_plays_a_full_close() {
+        let mut app = app(true);
+        let window = window(&mut app);
+        for _ in 0..5 {
+            tick(&mut app);
+        }
+        set_display(&mut app, window, Display::None);
+        let mut seen = Vec::new();
+        for _ in 0..EFFECT_FRAMES {
+            tick(&mut app);
+            let close = ghosts(&mut app);
+            assert_eq!(close.len(), 1, "one transition owner per window");
+            assert!(!close[0].0, "the open ghost is gone");
+            seen.push(close[0].1);
+        }
+        assert_eq!(seen[0], panel_scale(EFFECT_FRAMES - 1));
+        assert_eq!(
+            scale(&app, window),
+            1.0,
+            "no stale hold on the hidden window"
+        );
+        tick(&mut app);
+        assert!(ghosts(&mut app).is_empty());
+    }
+
+    #[test]
+    fn reopening_during_a_close_restarts_the_open() {
+        let mut app = app(true);
+        let window = window(&mut app);
+        for _ in 0..=EFFECT_FRAMES {
+            tick(&mut app);
+        }
+        set_display(&mut app, window, Display::None);
+        for _ in 0..3 {
+            tick(&mut app);
+        }
+        set_display(&mut app, window, Display::Flex);
+        tick(&mut app);
+        assert!(scale(&app, window) < 0.01);
+    }
+
+    #[test]
+    fn removing_a_window_releases_its_state() {
+        let mut app = app(true);
+        let window = window(&mut app);
+        for _ in 0..3 {
+            tick(&mut app);
+        }
+        app.world_mut().despawn(window);
+        tick(&mut app);
+        assert!(app.world().resource::<Transitions>().windows.is_empty());
+        // The close still plays, then nothing is left.
+        assert_eq!(ghosts(&mut app).len(), 1);
+        for _ in 0..=EFFECT_FRAMES {
+            tick(&mut app);
+        }
+        assert!(ghosts(&mut app).is_empty());
+    }
+
+    #[test]
+    fn effect_off_shows_and_hides_in_one_frame() {
         let mut app = app(false);
-        let window = app.world_mut().spawn(menu_frame()).id();
-        tick(&mut app, 0.02);
-        assert_eq!(scale(&app, window), Vec2::ONE);
+        let window = window(&mut app);
+        tick(&mut app);
+        assert_eq!(scale(&app, window), 1.0);
+        assert!(ghosts(&mut app).is_empty());
+        set_display(&mut app, window, Display::None);
+        tick(&mut app);
+        assert!(ghosts(&mut app).is_empty());
     }
 
     #[test]
-    fn a_hidden_window_grows_again_when_it_reopens() {
+    fn turning_the_effect_off_mid_open_shows_the_window_at_once() {
         let mut app = app(true);
-        let window = app.world_mut().spawn(menu_frame()).id();
-        tick(&mut app, OPEN_SECONDS * 2.0);
-        app.world_mut().get_mut::<Node>(window).unwrap().display = Display::None;
-        tick(&mut app, 0.02);
-        app.world_mut().get_mut::<Node>(window).unwrap().display = Display::Flex;
-        tick(&mut app, 0.02);
-        assert!(scale(&app, window).x < 0.5);
+        let window = window(&mut app);
+        for _ in 0..3 {
+            tick(&mut app);
+        }
+        app.world_mut().resource_mut::<WindowPattern>().effect = false;
+        tick(&mut app);
+        assert_eq!(scale(&app, window), 1.0);
     }
 
     #[test]
-    fn hud_panels_do_not_animate() {
+    fn marked_panels_animate_and_other_hud_panels_do_not() {
         let mut app = app(true);
-        let panel = app
+        let target = app
+            .world_mut()
+            .spawn((PanelChrome::PLAIN, Node::default(), WindowEffectSurface))
+            .id();
+        let hud = app
             .world_mut()
             .spawn((PanelChrome::PLAIN, Node::default()))
             .id();
-        tick(&mut app, 0.02);
-        assert_eq!(scale(&app, panel), Vec2::ONE);
+        tick(&mut app);
+        assert!(scale(&app, target) < 0.01);
+        assert_eq!(scale(&app, hud), 1.0);
     }
 }
