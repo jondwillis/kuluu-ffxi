@@ -1,0 +1,16 @@
+{
+  "actor": "implement-0013-w39",
+  "recorded": "2026-12-12",
+  "bead": "kuluu-next-w7r7.9",
+  "label": "synthetic provider (local slot 2; not LSB-produced behaviour). Reference pin 4cb22de1, game 30261102_0, baseline profile. Kuluu debug build of main 740d81cf0 (includes e9ec05321, element ambient = min(2*landscape ambient, 1)). Accounts xssv5ref1114/xssv5nat1114, characters Surveyfivr/Surveyfivn.",
+  "recipe": "As the w30 record: synthetic_provider.py local 2 synmob --zone 105 --model 9; !addtime 1980, !zone 105, !pos -720 -17 113 105 twice, !synmob (sent from both clients, so two Synmobs spawned). Both clients list both mobs at the same positions, about 2 yalms east of the player. Frames: build/implement-0013-w39/f (git-ignored): c1..c3, d1 pair, sheet.png, d1sheet.png.",
+  "camera": "Kuluu chase_distance set to 3.0 with camera_view.py; avatar height then matches the reference frame. The Kuluu camera looks east, so the mobs are farther from the camera than in the reference frame, where they stand beside the player.",
+  "reference": "Pale, near-white translucent shards with white edges and sparkle highlights, short, clustered at the player's shoulder.",
+  "kuluu": "Pale translucent blue shards with even shading. The deep saturated blue and opaque look from w30 is gone. Remaining differences: the shard tips are still more blue-saturated than the near-white reference, and the long vertical spikes are about 1.7 times the reference length on screen although the Kuluu mobs are farther from the camera, so the length difference is not a viewpoint effect.",
+  "verdict": "different, needs-fix, improved. The fix e9ec05321 removed the opaque and saturated look. Hue (less white) and shard length remain. Rows not moved and no golden recorded.",
+  "spot_check": {
+    "selbina_sea2": "Paired reference and Kuluu at !pos 46 1.04 -47.5 248 (same dock): same teal water colour and opacity, no over-bright faces. No regression.",
+    "lit_scan_models": "Not checked. build/implement-0013-w4/lit_scan.txt lists effect DAT file ids, not models, and no file-to-model map exists, so the models cannot be placed from it."
+  },
+  "next_check": "Find why Kuluu shards are longer: compare the ele_ mesh scale and the generator scale ops of ROM/97/58..61 against the reference particle census ({query:particle_census,elements:true}) on both sides at one matched camera. Then compare the lit D3m light colour of bit0/bit1 for the pale hue."
+}
