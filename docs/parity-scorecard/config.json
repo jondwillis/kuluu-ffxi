@@ -396,7 +396,7 @@
    "bead": "kuluu-next-zqlo.17",
    "evidence": "Reference artifacts/vxne3-log-research/NOTES.md B.4 (frames2/wt0-wt8; pin 4cb22de, game 30261102_0, baseline, Shadecheck, 2026-11-16); Kuluu main cbd02f54, saved graphics 1280x720: artifacts/zqlo.6-c7a1/t3/type1.png through type8.png (Config page, help bar, log, party); dialog type 1 artifacts/zqlo.6-dialog-c7a1/d1/adv5.png vs survey-568a-title/bard-paid-choice-ref.png",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-11-23: types 1-7 match fill, tone and pattern class across Config page, help bar, log and party frames; the event dialog choice window at type 1 matches. Type 8 draws hard repeating veins where the reference shows soft teal marble. Dialog and target frame at types 2-8 not paired (kuluu-next-zqlo.17).",
+   "reason": "Re-trial 2026-11-23: types 1-7 match fill, tone and pattern class across Config page, help bar, log and party frames; the event dialog choice window at type 1 matches. Type 8 draws hard repeating veins where the reference shows soft teal marble. Dialog and target frame at types 2-8 not paired (kuluu-next-zqlo.17). Re-trial 2026-12-12 (zqlo.17): type 8 is now soft marble with mean RGB 21,34,55 vs reference 19,35,55 but almost flat (channel stddev 2 vs 24-30) with a plain light border where the reference shows visible cloudy teal highlights and a teal edge; target frame at type 8 likewise. Types 2-7 on choice and target not re-paired.",
    "identity": "november"
   },
   {
@@ -406,7 +406,7 @@
    "bead": "kuluu-next-zqlo.17",
    "evidence": "Reference artifacts/vxne3-log-research/NOTES.md B.4 (frames2/we0-we6, effoff*, effon*; pin 4cb22de, game 30261102_0, baseline, 2026-11-16); Kuluu main cbd02f54: artifacts/zqlo.6-c7a1/t1/eoff2.png, eon1.png",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-11-23: OFF shows the complete page on the first frame, as in the reference. ON grows the window from its centre, but Kuluu scales the whole window with its content where the reference grows an empty frame. Reference duration and close animation were not measured (kuluu-next-zqlo.17).",
+   "reason": "Re-trial 2026-11-23: OFF shows the complete page on the first frame, as in the reference. ON grows the window from its centre, but Kuluu scales the whole window with its content where the reference grows an empty frame. Reference duration and close animation were not measured (kuluu-next-zqlo.17). Re-trial 2026-12-12 (zqlo.17, Kuluu main bf19c09ec, baseline, 30 fps burst, artifacts/zqlo.17-w12): Target frame Tab/Escape at Effect ON matches the reference model (empty chrome grows with echo 11 frames, content 371 ms after the first ghost frame; close ghost last visible about 400 ms after Escape); Effect OFF is a one-frame open and close on the main menu and Target frame. The main menu (Commands, Config pages) shows NO open or close animation at Effect ON: its MainMenuPane keeps Display::Flex while the MainMenu root toggles, so window_effect track_windows never sees it. Choice window not reached. Row stays different (needs-fix).",
    "identity": "november"
   },
   {
