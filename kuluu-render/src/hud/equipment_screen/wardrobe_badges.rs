@@ -37,7 +37,11 @@ struct BadgeAssets(Vec<BadgeArt>);
 pub(super) fn install(app: &mut App) {
     app.init_resource::<BadgeAssets>().add_systems(
         Update,
-        (spawn_badges, load_art, update_badges)
+        (
+            spawn_badges,
+            load_art.run_if(crate::hud::client_dat_lettering),
+            update_badges,
+        )
             .chain()
             .after(super::update_equipment_screen),
     );
@@ -423,6 +427,23 @@ mod tests {
             );
         }
         assert_eq!(app.world().get::<Children>(cell).unwrap().len(), 3);
+    }
+
+    #[test]
+    fn baseline_lettering_loads_no_badge_numeral() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut app = App::new();
+        app.init_resource::<BadgeAssets>()
+            .insert_resource(crate::hud::HudLettering::Owned)
+            .init_resource::<UiElementAtlas>()
+            .init_resource::<Assets<Image>>()
+            .insert_resource(UiElementDatRoot(Some(std::sync::Arc::new(root))))
+            .add_systems(Update, load_art.run_if(crate::hud::client_dat_lettering));
+        app.update();
+        assert!(app.world().resource::<BadgeAssets>().0.is_empty());
+        assert_eq!(app.world().resource::<Assets<Image>>().len(), 0);
     }
 
     #[test]

@@ -65,7 +65,10 @@ pub mod region_maps;
 pub mod speaker_panel;
 pub mod synthesis;
 pub mod widescan_tracking;
-pub use art::{ClientDatArtPlugin, HudArtPlugins, HudCursorArt, OwnedVectorArtPlugin};
+pub use art::{
+    client_dat_lettering, ClientDatArtPlugin, FontRole, HudArtPlugins, HudCursorArt, HudFonts,
+    HudLettering, OwnedVectorArtPlugin,
+};
 mod menu_cell_art;
 pub use menu_cell_art::MenuListCursorArt;
 pub mod gauge;

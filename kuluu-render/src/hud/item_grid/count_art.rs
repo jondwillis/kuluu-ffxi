@@ -32,7 +32,10 @@ impl Plugin for StackCountArtPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Numerals>().add_systems(
             PostUpdate,
-            (load_numerals, project_counts)
+            (
+                load_numerals.run_if(crate::hud::client_dat_lettering),
+                project_counts,
+            )
                 .chain()
                 .in_set(StackCountArtSet::Project)
                 .after(super::sync_count_outlines)
@@ -181,6 +184,26 @@ fn project_counts(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn baseline_lettering_loads_no_numeral_bitmap() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let root = std::sync::Arc::new(root);
+        let loaded = |lettering: crate::hud::HudLettering| {
+            let mut app = App::new();
+            app.add_plugins(StackCountArtPlugin)
+                .insert_resource(lettering)
+                .init_resource::<UiElementAtlas>()
+                .init_resource::<Assets<Image>>()
+                .insert_resource(UiElementDatRoot(Some(root.clone())));
+            app.update();
+            app.world().resource::<Numerals>().0.is_some()
+        };
+        assert!(!loaded(crate::hud::HudLettering::Owned));
+        assert!(loaded(crate::hud::HudLettering::ClientDat));
+    }
 
     fn fixture(app: &mut App, scoped: bool) -> (Entity, Entity) {
         let icon = app.world_mut().spawn(Node::default()).id();
