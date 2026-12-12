@@ -26,11 +26,10 @@ use crate::hud::gauge::{Gauge, GaugeKind, GaugePaint};
 use crate::hud::layout::{HudPlace, HudRegion};
 use crate::hud::status_panel::job_abbrev;
 use crate::hud::style::{self, theme};
-use crate::hud::HudPanels;
+use crate::hud::{HudCursorArt, HudPanels};
 use crate::nameplate_color::{ncol, NameColorTable};
 use crate::scene::Target;
 use crate::snapshot::SceneState;
-use crate::ui_element_atlas::{UiElementAtlas, UiElementDatRoot};
 
 /// Pending-invitation icon: `menu    keytops3` element 69, one 12x12 quad
 /// cropping the `menu    ustats` invitation cell. The reference party window
@@ -797,32 +796,53 @@ const ROW_POINTER_AT: Vec2 = Vec2::new(-17.0, 6.0);
 /// The `anc_l` components' DAT vertex colour.
 const ROW_POINTER_VERTEX: u8 = 0x7f;
 
+/// The art provider whose marker a row pointer or invitation icon holds.
+#[derive(Component, Clone, Copy, PartialEq, Eq, Debug)]
+struct PartyArtProvider(HudCursorArt);
+
 /// Shows the row marker on the main target's row and steps it through the
 /// `anc_l` cycle. While the Party menu's member picker is open, the marker
-/// shows the picker's row instead. Without the UI DATs it stays hidden.
-pub fn update_party_row_pointer_system(
+/// shows the picker's row instead. The owned marker needs no installed art.
+/// The comparison marker stays hidden without the UI DATs.
+fn update_party_row_pointer_system(
+    mut commands: Commands,
+    sources: owned_art::PartyArtSources,
+    settings: Option<Res<PartyFrameSettings>>,
     target: Res<Target>,
     mode: Option<Res<crate::InputMode>>,
     time: Res<Time>,
-    mut atlas: ResMut<UiElementAtlas>,
-    dat_root: Res<UiElementDatRoot>,
-    mut images: ResMut<Assets<Image>>,
-    mut pointers: Query<(&PartyRowPointer, &mut ImageNode, &mut Visibility)>,
+    mut pointers: Query<(
+        Entity,
+        &PartyRowPointer,
+        Option<&PartyArtProvider>,
+        Option<&mut ImageNode>,
+        &mut Visibility,
+    )>,
 ) {
     if pointers.is_empty() {
         return;
     }
-    let step = (time.elapsed_secs() / crate::hud::list_view::POINTER_FRAME_SECS) as usize
-        % ROW_POINTER_CELLS.len();
-    let [x, y] = ROW_POINTER_CELLS[step];
-    let [w, h] = ROW_POINTER_CELL;
-    let alpha = crate::nameplate_color::quad_color([ROW_POINTER_VERTEX; 4]).alpha();
-    let region = [x, y, w, h];
-    let frame = match atlas.cached_texture_region(ROW_POINTER_TEXTURE, region, alpha, &dat_root) {
-        Some(frame) => frame,
-        None => {
-            atlas.ensure_texture_region(ROW_POINTER_TEXTURE, region, alpha, &dat_root, &mut images)
+    let selection = sources.selection();
+    let frame = match (selection, sources.atlas, sources.dat_root, sources.images) {
+        (HudCursorArt::ClientDat, Some(mut atlas), Some(dat_root), Some(mut images)) => {
+            let step = (time.elapsed_secs() / crate::hud::list_view::POINTER_FRAME_SECS) as usize
+                % ROW_POINTER_CELLS.len();
+            let [x, y] = ROW_POINTER_CELLS[step];
+            let [w, h] = ROW_POINTER_CELL;
+            let alpha = crate::nameplate_color::quad_color([ROW_POINTER_VERTEX; 4]).alpha();
+            let region = [x, y, w, h];
+            match atlas.cached_texture_region(ROW_POINTER_TEXTURE, region, alpha, &dat_root) {
+                Some(frame) => frame,
+                None => atlas.ensure_texture_region(
+                    ROW_POINTER_TEXTURE,
+                    region,
+                    alpha,
+                    &dat_root,
+                    &mut images,
+                ),
+            }
         }
+        _ => None,
     };
     let marked = match mode.as_deref() {
         Some(crate::InputMode::Menu(stack)) if stack.party_pick.is_some() => {
@@ -830,8 +850,24 @@ pub fn update_party_row_pointer_system(
         }
         _ => target.id,
     };
-    for (pointer, mut image, mut visibility) in &mut pointers {
-        let shown = frame.is_some() && marked == Some(pointer.0);
+    let scale = settings.map_or(1.0, |s| s.scale);
+    for (entity, pointer, provider, image, mut visibility) in &mut pointers {
+        let current = provider.map(|p| p.0) == Some(selection);
+        if !current {
+            let mut entity = commands.entity(entity);
+            entity
+                .despawn_related::<Children>()
+                .remove::<ImageNode>()
+                .insert(PartyArtProvider(selection));
+            if selection == HudCursorArt::Owned {
+                entity.with_children(|marker| owned_art::spawn_row_pointer(marker, scale));
+            }
+        }
+        let ready = match selection {
+            HudCursorArt::Owned => current,
+            HudCursorArt::ClientDat => frame.is_some(),
+        };
+        let shown = ready && marked == Some(pointer.0);
         let want = if shown {
             Visibility::Inherited
         } else {
@@ -841,8 +877,14 @@ pub fn update_party_row_pointer_system(
             *visibility = want;
         }
         if let Some(frame) = frame.as_ref().filter(|_| shown) {
-            if image.image != *frame {
-                image.image = frame.clone();
+            match image.filter(|_| current) {
+                Some(mut image) if image.image != *frame => image.image = frame.clone(),
+                Some(_) => {}
+                None => {
+                    commands
+                        .entity(entity)
+                        .insert(ImageNode::new(frame.clone()));
+                }
             }
         }
     }
@@ -850,32 +892,50 @@ pub fn update_party_row_pointer_system(
 
 /// Shows the invitation icon while `party_invite` is set. The session clears
 /// it when /join or /decline is sent, when a roster includes self, and on zone
-/// change or disconnect. Without the UI DATs the icon stays hidden.
-pub fn update_party_invite_icon_system(
+/// change or disconnect. The owned sign needs no installed art. Without the
+/// UI DATs the comparison icon stays hidden.
+fn update_party_invite_icon_system(
     mut commands: Commands,
     state: Res<SceneState>,
-    mut atlas: ResMut<UiElementAtlas>,
-    dat_root: Res<UiElementDatRoot>,
-    mut images: ResMut<Assets<Image>>,
-    mut icons: Query<(Entity, &mut Node, Has<ImageNode>), With<PartyInviteIcon>>,
+    sources: owned_art::PartyArtSources,
+    mut icons: Query<(Entity, &mut Node, Option<&PartyArtProvider>), With<PartyInviteIcon>>,
 ) {
     let pending = state.snapshot.party_invite.is_some();
-    for (entity, mut node, mut loaded) in &mut icons {
+    let selection = sources.selection();
+    let mut sources = (sources.atlas, sources.dat_root, sources.images);
+    for (entity, mut node, provider) in &mut icons {
+        let mut loaded = provider.map(|p| p.0) == Some(selection);
+        if !loaded && provider.is_some() {
+            commands
+                .entity(entity)
+                .despawn_related::<Children>()
+                .remove::<(ImageNode, PartyArtProvider)>();
+        }
         if pending && !loaded {
-            if let Some(quad) = atlas
-                .ensure_element(
-                    INVITE_ICON_GROUP,
-                    INVITE_ICON_ELEMENT,
-                    &dat_root,
-                    &mut images,
-                )
-                .and_then(|quads| quads.into_iter().next())
-            {
-                commands.entity(entity).insert(ImageNode {
-                    color: quad.color,
-                    ..ImageNode::new(quad.image)
-                });
-                loaded = true;
+            match (selection, &mut sources) {
+                (HudCursorArt::Owned, _) => {
+                    commands
+                        .entity(entity)
+                        .insert(PartyArtProvider(selection))
+                        .with_children(owned_art::spawn_invite_sign);
+                    loaded = true;
+                }
+                (HudCursorArt::ClientDat, (Some(atlas), Some(dat_root), Some(images))) => {
+                    if let Some(quad) = atlas
+                        .ensure_element(INVITE_ICON_GROUP, INVITE_ICON_ELEMENT, dat_root, images)
+                        .and_then(|quads| quads.into_iter().next())
+                    {
+                        commands.entity(entity).insert((
+                            PartyArtProvider(selection),
+                            ImageNode {
+                                color: quad.color,
+                                ..ImageNode::new(quad.image)
+                            },
+                        ));
+                        loaded = true;
+                    }
+                }
+                _ => {}
             }
         }
         let display = if pending && loaded {
@@ -1423,7 +1483,6 @@ fn spawn_row_ref(
                     height: Val::Px(ROW_POINTER_SIZE.y * sc),
                     ..default()
                 },
-                ImageNode::default(),
                 Visibility::Hidden,
             ));
             let value = if out_of_zone {
@@ -2102,5 +2161,6 @@ pub fn ui_settings_click_system(
     }
 }
 
+mod owned_art;
 #[cfg(test)]
 mod tests;
