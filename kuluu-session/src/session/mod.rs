@@ -5601,6 +5601,44 @@ async fn keepalive_loop(
                             }
                         }
                     }
+                    Some(AgentCommand::EditBlueMagicSet {
+                        table,
+                        opaque_prefix,
+                        selected,
+                        slot,
+                        command,
+                    }) => {
+                        let record = ffxi_proto::self_blue_magic::ExtendedJob {
+                            job: ffxi_proto::self_blue_magic::BLUE_MAGE_JOB,
+                            table: usize::from(table),
+                            opaque_prefix,
+                            selected,
+                        };
+                        let request = match slot {
+                            Some(slot) => record.slot_edit(usize::from(slot), command),
+                            None => record.remove_all(),
+                        };
+                        match request {
+                            Ok(request) => {
+                                let payload = build_subpacket_slot_edit(sub_seq, &request);
+                                sub_seq = sub_seq.wrapping_add(1);
+                                if let Err(e) = map
+                                    .send_encrypted(
+                                        &payload,
+                                        datagram_header_id(sub_seq),
+                                        server_last_seq,
+                                    )
+                                    .await
+                                {
+                                    tracing::warn!(error = %e, "blue magic set edit failed");
+                                    let _ = event_tx.send(AgentEvent::Error {
+                                        message: format!("blue magic set edit: {e}"),
+                                    });
+                                }
+                            }
+                            Err(e) => tracing::warn!(error = %e, "blue magic set edit refused"),
+                        }
+                    }
                     Some(AgentCommand::RequestCharacterStatus) => {
                         let payload = build_subpacket_clistatus(sub_seq);
                         sub_seq = sub_seq.wrapping_add(1);

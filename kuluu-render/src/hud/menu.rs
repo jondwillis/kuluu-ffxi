@@ -796,6 +796,8 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::EquipmentChoice => &super::automaton_equipment::CHOICE_ROWS,
         // Drawn by `hud::automaton_equipment`.
         MenuKind::Automaton => &[],
+        // Drawn by `hud::blue_spell_editor`.
+        MenuKind::BlueSpells => &[],
 
         MenuKind::Communication => COMMUNICATION_ENTRIES,
         MenuKind::FriendList => super::friend_list::FRIEND_LIST_ENTRIES,
@@ -840,6 +842,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::Graphics => "Graphics",
         MenuKind::Equipment | MenuKind::EquipmentChoice | MenuKind::Automaton => "Equipment",
         MenuKind::Magic => "Magic",
+        MenuKind::BlueSpells => "Blue Magic",
         MenuKind::Abilities => "Abilities",
         MenuKind::Items => "Items",
         MenuKind::KeyItemCategories | MenuKind::KeyItems { .. } => "Key Items",

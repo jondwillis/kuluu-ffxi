@@ -449,6 +449,7 @@ impl Plugin for MagicMenuPlugin {
                 .run_if(in_state(AppPhase::InGame)),
         )
         .add_systems(OnExit(AppPhase::InGame), clear_magic);
+        super::blue_spells_menu::build(app);
     }
 }
 impl Plugin for AbilityMenuPlugin {
@@ -1345,7 +1346,11 @@ fn publish_magic_pages(
                 empty: "No spells learned.".into(),
                 dim,
                 icons: Some(icons),
-                options: CatalogueOptions::AutoManual,
+                options: if category == MagicCategory::Blue {
+                    CatalogueOptions::AutoManualSetSpells
+                } else {
+                    CatalogueOptions::AutoManual
+                },
                 counters: vec![counter],
                 retain_categories: false,
             },
@@ -1410,7 +1415,7 @@ fn publish_magic_pages(
             models.magic.remove(&page);
         }
     }
-    publish_magic_sort_pages(providers, models, state, mode.as_deref(), art);
+    publish_magic_sort_pages(providers, models, state, snapshot, mode.as_deref(), art);
     publish_contextual_magic(
         snapshot,
         catalog,
@@ -2119,7 +2124,7 @@ fn ability_sort_actions(
     }
 }
 
-fn active_action(
+pub(super) fn active_action(
     providers: &MenuProviders,
     mode: &InputMode,
     selection: MenuRowSelection,
@@ -2205,6 +2210,7 @@ fn publish_magic_sort_pages(
     providers: &mut MenuProviders,
     models: &mut CatalogueModels,
     state: &mut MagicState,
+    snapshot: &SceneSnapshot,
     mode: Option<&InputMode>,
     art: &CatalogueArtAccess,
 ) {
@@ -2238,30 +2244,42 @@ fn publish_magic_sort_pages(
             let cursor = selected_cursor(mode, MenuRoute::Magic, page);
             let (title, rows) = match kind {
                 MagicSortPage::Options => {
+                    let last_option = if category == MagicCategory::Blue { 2 } else { 1 };
                     if matches!(mode, Some(InputMode::Menu(stack)) if stack.current().is_some_and(|level| level.kind == MenuKind::Provided {route:MenuRoute::Magic,page}))
                     {
-                        state.sort.option = cursor.min(1);
+                        state.sort.option = cursor.min(last_option);
+                    }
+                    let mut options = vec![
+                        row(
+                            1,
+                            "Auto",
+                            "Automatically rearrange spells and songs by type.",
+                            MenuRowAction::Domain(MenuActionId(0)),
+                        ),
+                        row(
+                            2,
+                            "Manual",
+                            "Manually rearrange items.",
+                            MenuRowAction::Domain(MenuActionId(1)),
+                        ),
+                    ];
+                    if category == MagicCategory::Blue {
+                        let mut set_spells = row(
+                            3,
+                            kuluu_render::hud::catalogue_menu::SET_SPELLS_LABEL,
+                            "Set blue magic spells.",
+                            MenuRowAction::Domain(MenuActionId(super::blue_spells_menu::SET_SPELLS_ACTION)),
+                        );
+                        set_spells.enabled = super::blue_spells_menu::editable(snapshot);
+                        options.push(set_spells);
                     }
                     (
-                        if cursor == 0 {
-                            "Auto-sort"
-                        } else {
-                            "Manual Sort"
+                        match cursor {
+                            0 => "Auto-sort",
+                            1 => "Manual Sort",
+                            _ => "Set Spells",
                         },
-                        vec![
-                            row(
-                                1,
-                                "Auto",
-                                "Automatically rearrange spells and songs by type.",
-                                MenuRowAction::Domain(MenuActionId(0)),
-                            ),
-                            row(
-                                2,
-                                "Manual",
-                                "Manually rearrange items.",
-                                MenuRowAction::Domain(MenuActionId(1)),
-                            ),
-                        ],
+                        options,
                     )
                 }
                 MagicSortPage::Confirm => (
@@ -2526,6 +2544,9 @@ fn magic_sort_actions(
                         1,
                         false,
                     )
+                } else if request.action.0 != 1 {
+                    // The Set Spells row belongs to the editor opener.
+                    continue;
                 } else {
                     (
                         0,

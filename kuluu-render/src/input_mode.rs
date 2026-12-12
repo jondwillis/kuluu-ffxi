@@ -554,6 +554,10 @@ pub enum MenuKind {
     /// `hud::automaton_equipment::AutomatonScreen`.
     Automaton,
 
+    /// The Blue Magic Set Spells editor, pushed over the Blue Magic Options page. Its
+    /// cursor and data live in `hud::blue_spell_editor::BlueSpellView`.
+    BlueSpells,
+
     Status,
 
     EquipSlot(u8),

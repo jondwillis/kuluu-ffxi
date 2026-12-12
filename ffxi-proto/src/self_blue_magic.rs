@@ -5,6 +5,8 @@ use crate::decode::DecodeError;
 pub const EXTENDED_JOB_OPCODE: u16 = 0x044;
 pub const SLOT_EDIT_OPCODE: u16 = 0x102;
 pub const SLOT_EDIT_BODY_BYTES: usize = 160;
+/// Original job code of Blue Mage, the only job whose record this module edits.
+pub const BLUE_MAGE_JOB: u8 = 16;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ExtendedJob {
@@ -20,7 +22,7 @@ impl ExtendedJob {
     /// Zero removes the previous index; nonzero assigns a relative Blue Magic index.
     /// Callers must separately qualify connection ownership, collection variant and gameplay eligibility.
     pub fn slot_edit(&self, slot: usize, command: u8) -> Result<SlotEditRequest, SlotEditError> {
-        if self.job != 16 {
+        if self.job != BLUE_MAGE_JOB {
             return Err(SlotEditError::NotBlueMagic);
         }
         if self.table > 1 {
@@ -40,6 +42,30 @@ impl ExtendedJob {
             self.opaque_prefix[1],
         ]);
         body[8 + slot] = if command == 0 { previous } else { command };
+        Ok(SlotEditRequest { body })
+    }
+
+    /// Builds the Remove All request: command zero with every retained index in the array.
+    /// The reference sent this as one request, with slot one's index and zeros elsewhere
+    /// when only slot one was set.
+    pub fn remove_all(&self) -> Result<SlotEditRequest, SlotEditError> {
+        if self.job != BLUE_MAGE_JOB {
+            return Err(SlotEditError::NotBlueMagic);
+        }
+        if self.table > 1 {
+            return Err(SlotEditError::InvalidTable);
+        }
+        if self.selected.iter().all(|&index| index == 0) {
+            return Err(SlotEditError::Unchanged);
+        }
+        let mut body = [0; SLOT_EDIT_BODY_BYTES];
+        body[4..8].copy_from_slice(&[
+            self.job,
+            self.table as u8,
+            self.opaque_prefix[0],
+            self.opaque_prefix[1],
+        ]);
+        body[8..28].copy_from_slice(&self.selected);
         Ok(SlotEditRequest { body })
     }
 
@@ -222,6 +248,24 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn remove_all_carries_every_retained_index_and_rejects_an_empty_set() {
+        let mut source = record(1);
+        source.selected = [0; 20];
+        assert_eq!(source.remove_all(), Err(SlotEditError::Unchanged));
+        source.selected[0] = 5;
+        source.selected[19] = 9;
+        let body = *source.remove_all().unwrap().body();
+        assert_eq!(&body[..8], &[0, 0, 0, 0, 16, 1, 0xa5, 0x5a]);
+        assert_eq!(&body[8..28], &source.selected);
+        assert!(body[28..].iter().all(|&b| b == 0));
+        source.job = 1;
+        assert_eq!(source.remove_all(), Err(SlotEditError::NotBlueMagic));
+        source.job = 16;
+        source.table = 2;
+        assert_eq!(source.remove_all(), Err(SlotEditError::InvalidTable));
     }
 
     #[test]
