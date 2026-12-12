@@ -27,6 +27,12 @@ def claude_line(message_id, stamp, usage=None, command=None, tool=None, effort='
                       separators=(',', ':')).encode() + b'\n'
 
 
+def tool_result(stamp, text):
+    content = [{'type': 'tool_result', 'tool_use_id': 't', 'content': text}]
+    return json.dumps({'type': 'user', 'timestamp': stamp, 'message': {'role': 'user', 'content': content}},
+                      separators=(',', ':')).encode() + b'\n'
+
+
 def user_line(text):
     return json.dumps({'type': 'user', 'message': {'role': 'user', 'content': text}}, separators=(',', ':')).encode() + b'\n'
 
@@ -100,6 +106,25 @@ class Transcripts(unittest.TestCase):
         cell = self.state['days'][flow_report.local_day(stamps[0])]['other']
         self.assertEqual(cell['worker_s'], 60 + flow_report.WORKER_GAP)
 
+    def test_worker_wait_turns_large_prompts_moved_commands_and_compactions_are_counted(self):
+        sink = self.sink()
+        flow_report.parse_claude([user_line(GOAL)], 's1', False, {}, sink)
+        boundary = json.dumps({'type': 'system', 'subtype': 'compact_boundary', 'timestamp': '2026-12-10T20:05:00Z'})
+        worker = [claude_line('w1', '2026-12-10T20:00:00Z', (10, 0, 150_000, 5), command='python3 scripts/wait_for.py --timeout 170 x'),
+                  claude_line('w1', '2026-12-10T20:00:00Z', (10, 0, 150_000, 5), command='sleep 30; cat log'),
+                  tool_result('2026-12-10T20:03:00Z', 'Command was moved to the background (ID: b1).'),
+                  tool_result('2026-12-10T20:03:30Z', 'the doc says a command can be moved to the background'),
+                  claude_line('w2', '2026-12-10T20:04:00Z', (10, 0, 210_000, 5), command='cargo build'),
+                  boundary.encode() + b'\n',
+                  claude_line('w3', '2026-12-10T20:06:00Z', (10, 0, 30_000, 5), tool='TaskOutput'),
+                  claude_line('w4', '2026-12-10T20:07:00Z', (10, 0, 220_000, 5), command='bd show x')]
+        flow_report.parse_claude(worker, 's1', True, {}, sink)
+        cell = self.state['days'][flow_report.local_day('2026-12-10T20:00:00Z')]['implement']
+        self.assertEqual([cell[key] for key in ('workers', 'turns', 'wait_n', 'moved', 'compact', 'big')], [1, 4, 2, 1, 1, 1])
+        first, _ = flow_report.weighted({'in': 10, 'cw': 0, 'cr': 150_000, 'out': 5}, 'model-a')
+        third, _ = flow_report.weighted({'in': 10, 'cw': 0, 'cr': 30_000, 'out': 5}, 'model-a')
+        self.assertAlmostEqual(cell['wait_cost'], first + third)
+
     def test_a_session_that_only_reads_a_goal_file_is_not_a_goal_session(self):
         sink, entry = self.sink(), {}
         quoted = user_line('Result of calling the Read tool: 1\tLoad the bead-cycle skill in survey mode.')
@@ -168,6 +193,35 @@ class Flags(unittest.TestCase):
         self.assertEqual([item['key'] for item in flow_report.session_flags(state, now)], ['spinning:s'])
         cells[hours[2]][2] = 1
         self.assertEqual(flow_report.session_flags(state, now), [])
+
+
+class WorkerFlags(unittest.TestCase):
+    NOW = 1765425600.0  # 2026-12-11 04:00 UTC
+
+    def test_wait_turns_large_workers_and_a_build_queue_are_flagged_above_their_thresholds(self):
+        day = flow_report.local_day(self.NOW)
+        state = {'days': {day: {'implement': {'sub': 1000, 'wait_cost': 300, 'wait_n': 40, 'moved': 9, 'big': 2}}}}
+        timing = {day: {'builds': 12, 'build_wait_s': 3000, 'build_s': 4000, 'one_job': 3}}
+        keys = [item['key'] for item in flow_report.worker_flags(state, self.NOW, timing)]
+        self.assertEqual(keys, ['worker-waits', 'big-workers', 'build-queue'])
+        state = {'days': {day: {'implement': {'sub': 1000, 'wait_cost': 150, 'wait_n': 40}}}}
+        timing = {day: {'builds': 12, 'build_wait_s': 600, 'build_s': 4000}}
+        self.assertEqual(flow_report.worker_flags(state, self.NOW, timing), [])
+
+    def test_the_build_log_sums_per_day_and_counts_one_job_builds(self):
+        with tempfile.TemporaryDirectory() as folder:
+            rows = [{'at': self.NOW, 'waited_s': 100.4, 'ran_s': 50, 'jobs': '1'}, {'at': self.NOW, 'waited_s': 0, 'ran_s': 20, 'jobs': '5'},
+                    {'at': self.NOW, 'ran_s': 5}]
+            Path(folder, 'build-times.jsonl').write_text(''.join(json.dumps(row) + '\n' for row in rows) + 'not json\n')
+            days = flow_report.build_days(folder)
+        self.assertEqual(days[flow_report.local_day(self.NOW)], {'builds': 3, 'build_wait_s': 100, 'build_s': 75, 'one_job': 1})
+
+    def test_only_another_host_with_a_live_session_and_old_data_is_stale(self):
+        hosts = {flow_report.HOST: {'updated': 0}, 'mini.lan': {'updated': self.NOW - 3600},
+                 'idle.lan': {'updated': self.NOW - 3600}, 'fresh.lan': {'updated': self.NOW - 60}}
+        sessions = [('implement', flow_report.HOST), ('implement', 'mini.lan'), ('implement', 'fresh.lan')]
+        self.assertEqual([item['key'] for item in flow_report.stale_flags(hosts, sessions, self.NOW)], ['stale-flow:mini.lan'])
+        self.assertEqual(flow_report.stale_flags(hosts, None, self.NOW), [])
 
 
 class Trial(unittest.TestCase):

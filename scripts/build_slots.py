@@ -105,12 +105,13 @@ def record_times(directory, options, environment, waited, ran):
     """Append one line per compilation: how long it queued for a slot and how long it held one.
 
     The log separates slot wait from compile time, so a slow build can be traced to its cause.
+    `jobs` is "1" for a build that a busy host did not admit; such a build holds its slot far longer.
     A failed write never fails the build.
     """
     entry = {
         "at": round(time.time()), "actor": environment.get("BEADS_ACTOR", ""),
         "target": environment.get("CARGO_TARGET_DIR", "target"), "command": " ".join(options)[:120],
-        "waited_s": round(waited, 1), "ran_s": round(ran, 1),
+        "waited_s": round(waited, 1), "ran_s": round(ran, 1), "jobs": environment.get("CARGO_BUILD_JOBS", ""),
     }
     try:
         with open(directory / TIMES, "a", encoding="utf-8") as log:
