@@ -21,9 +21,9 @@
    "scenario": "Zone arrival: Downloading data bar while the world streams",
    "status": "different",
    "bead": "kuluu-next-faa5",
-   "evidence": "docs/trial-goldens/zone-arrival-faa5-retrial-implement-3b15-w21-20261212.json; docs/downloading-data-animation-observations-20261120.json",
+   "evidence": "docs/trial-goldens/zone-arrival-faa5-retrial-implement-3b15-w21-20261212.json; docs/downloading-data-animation-observations-20261120.json (implement-3b15-w23 at 686485983, build/implement-3b15-w23 walk3 and gm1; no committed golden)",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-12 (implement-3b15-w21, main 7423afc87): Kuluu shows a help bar with Downloading data, Help caption and framed Network box, and on the GM route it clears with NPC arrival. On the walked route it clears about 7 s before NPCs arrive (reference stays to about 23.5 s). Dot ornaments differ (faa5.1). | After black loading, the reference repeated its animated centered banner over the arriving world. Kuluu had no corresponding banner.",
+   "reason": "Re-trial 2026-12-12 (implement-3b15-w23, main 686485983, loaded host): walked route matched (Kuluu bar cleared about 1 s after NPCs at 43.8 s, reference about 1.5 s after NPCs at 72.5 s). GM route differs: Kuluu NPCs arrived 1.8 s after the first world frame but the bar stayed to about 6.5 s (4.5-5 s after NPCs, fixed minimum); reference NPCs came 6 s after its world frame and the bar cleared about 1 s later, so the reference minimum is not observed. Dot ornaments still differ (faa5.1). | Re-trial 2026-12-12 (implement-3b15-w21, main 7423afc87): Kuluu shows a help bar with Downloading data, Help caption and framed Network box, and on the GM route it clears with NPC arrival. On the walked route it clears about 7 s before NPCs arrive (reference stays to about 23.5 s). Dot ornaments differ (faa5.1). | After black loading, the reference repeated its animated centered banner over the arriving world. Kuluu had no corresponding banner.",
    "identity": "november"
   },
   {
@@ -31,9 +31,9 @@
    "scenario": "Zone arrival: self fade-in and staged NPC arrival",
    "status": "different",
    "bead": "kuluu-next-faa5",
-   "evidence": "docs/trial-goldens/zone-arrival-faa5-retrial-implement-3b15-w21-20261212.json; Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-faa5)",
+   "evidence": "docs/trial-goldens/zone-arrival-faa5-retrial-implement-3b15-w21-20261212.json; Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-faa5) (implement-3b15-w23 at 686485983, build/implement-3b15-w23 walk3 and gm1; no committed golden)",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-12 (implement-3b15-w21): GM route own model absent then translucent, NPC arrival staged (matches in order, absence not resolved under a client stall). Walked route: Kuluu draws the own model at once (reference absent about 1.9 s). Nameplate new-adventurer mark shows until about 17 s in Kuluu. | Reference fades the own character in and shows zone NPCs about 12 s after the first world frame; Kuluu draws the character solid at once with NPCs present in the first frame. | FM-C4 2026-12-02: screen-colour interpolation and blend are not traced statically.",
+   "reason": "Re-trial 2026-12-12 (implement-3b15-w23, main 686485983): own model withheld then fading in on both routes (walked Kuluu absent about 0.8-1.1 s, translucent 1.15 s, solid 1.55 s; reference absent about 1.2-1.6 s; GM Kuluu translucent 1.5 s, solid 1.9 s, reference about 1.5 s). Still different: Kuluu shows the new-adventurer mark on the own nameplate until NPC arrival, reference shows none (kuluu-next-yxn4.114). | Re-trial 2026-12-12 (implement-3b15-w21): GM route own model absent then translucent, NPC arrival staged (matches in order, absence not resolved under a client stall). Walked route: Kuluu draws the own model at once (reference absent about 1.9 s). Nameplate new-adventurer mark shows until about 17 s in Kuluu. | Reference fades the own character in and shows zone NPCs about 12 s after the first world frame; Kuluu draws the character solid at once with NPCs present in the first frame. | FM-C4 2026-12-02: screen-colour interpolation and blend are not traced statically.",
    "identity": "november"
   },
   {
@@ -41,9 +41,9 @@
    "scenario": "Zone arrival: compass and Network state while streaming",
    "status": "different",
    "bead": "kuluu-next-faa5",
-   "evidence": "docs/trial-goldens/zone-arrival-faa5-retrial-implement-3b15-w21-20261212.json; Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-faa5)",
+   "evidence": "docs/trial-goldens/zone-arrival-faa5-retrial-implement-3b15-w21-20261212.json; Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-faa5) (implement-3b15-w23 at 686485983, build/implement-3b15-w23 walk3 and gm1; no committed golden)",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-12 (implement-3b15-w21): compass hidden while the bar shows on both routes, so it returns early on the walked route. Network box framed and titled but Kuluu shows 67 percent link meter against 100 percent. | While streaming the reference hides the compass and shows the Network box below 100 percent; Kuluu shows the compass at once.",
+   "reason": "Re-trial 2026-12-12 (implement-3b15-w23): compass returns with the bar clearing on the walked route in both clients; on the GM route it returns 4.5-5 s after NPCs in Kuluu. Network box and dots detail unchanged (faa5.1). | Re-trial 2026-12-12 (implement-3b15-w21): compass hidden while the bar shows on both routes, so it returns early on the walked route. Network box framed and titled but Kuluu shows 67 percent link meter against 100 percent. | While streaming the reference hides the compass and shows the Network box below 100 percent; Kuluu shows the compass at once.",
    "identity": "november"
   },
   {
