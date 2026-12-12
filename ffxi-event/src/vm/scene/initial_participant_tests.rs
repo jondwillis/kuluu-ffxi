@@ -162,6 +162,15 @@ fn installed_ordinal_zero_completion_retires_before_its_first_selected_update() 
     let Some(install) = ffxi_dat::archive::open_test_install() else {
         return;
     };
+    // docs/event-bootstrap-handoff-observations.json records this block on the
+    // two retail installs only. The HorizonXI event DAT differs and asks a choice.
+    if install
+        .profile()
+        .known
+        .is_none_or(|known| !known.name.starts_with("retail-"))
+    {
+        return;
+    }
     let zone = 158;
     let actor = 17_424_548;
     let entry = install
