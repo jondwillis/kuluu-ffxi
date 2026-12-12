@@ -42,7 +42,7 @@
    "status": "different",
    "bead": "kuluu-next-zdd.29.28",
    "evidence": "docs/mount-petcommand-observation-implement-0013-w32-20261212.json",
-   "identity": "implement-0013-w32 2026-12-12",
+   "identity": "november",
    "reason_class": "needs-fix",
    "reason": "Paired trial: reference lists Spur..Snarl with icons and help when a pet exists (Stay is job-ability action category 9 id 73); Kuluu shows No abilities available. with a charmed Forest Hare."
   },
