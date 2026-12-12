@@ -8,6 +8,7 @@ description: Run the Kuluu fidelity loop on Beads in `survey` or `implement` mod
 Two roles share one backlog. Each session runs one mode:
 
 - `survey`: observe both clients, research FFXI features, and write implementation-ready Beads. Do not edit client source.
+  It runs only while a census or scorecard gate needs it; see [Survey mode](#survey-mode).
 - `implement`: take ready Beads, implement them, verify them against the recorded reference observation, commit, and close them.
 
 The [handoff contract](#handoff-contract) connects the two modes. Survey writes to it; implement checks against it.
@@ -104,49 +105,12 @@ Harness messaging tools can supplement this. They are not visible to other harne
 
 ## Survey mode
 
-- Observe the reference client and Kuluu in matched scenarios. Explore playfully; unexpected features count toward the census.
-- Record each discovered feature as a census gap. Trial it in the same run when your fixture reaches it.
-  Run `python3 scripts/census_gaps_store.py set "<family>: <scenario>" observation_YYYY_MM_DD=text`. It routes dated notes to history. After a hand edit of a shard, run `python3 scripts/census_gaps_store.py compact`. See `docs/feature-census.md`.
-  See [the census](../../../docs/feature-census.md#completion-audit).
-- Use the reference source, binary research, and web research for FFXI features. Record provenance for each claim.
-- Re-verify rows that are unverified or contentious. Prefer a decided state over a carried-over doubt.
-- For each difference, record the reason class: `needs-fix`, `intentional`, or `undecided`, with the reasoning.
-- Give an `intentional` row an intent: `remaster-presentation`, `port-addition`, or `reference-defect`. State what makes it deliberate.
-- Score a presentation difference inside the 0.9:1 tolerance as matched. State the question for the user on an `undecided` row.
-- Write the architecture into `design`: plugin boundary, semantic contracts, ordering, profile, and layout units.
-- Group findings under epics so the implementer can work related Beads back to back.
-- Audit discovery surfaces and reconcile known gaps before declaring Survey complete. Follow [the census completion audit](../../../docs/feature-census.md#completion-audit).
-- Close open gaps before you start a discovery audit. Start an audit only when no gap or resource work is reachable.
-
-### Closing gaps
-
-A gap closes on a paired observation of both clients. Static research records the reference rule and plans the trial; it does not close a gap.
-`python3 scripts/next_batch.py --mode survey` lists what gaps wait for, then the reachable open gaps by fixture group, residual gaps first.
-A gap is reachable when no open Bead in its `needs` blocks it and no other session holds its owning Bead.
-
-- Dispatch paired workers only from reachable groups. A worker sent to a blocked gap spends its budget rediscovering the block.
-- Give a paired worker one fixture group on a fixture that has worked before. Setup failures cascade, and a fresh fixture is cheaper than a debugged one.
-  The worker stops and reports at the first fixture or setup failure. A non-client worker repairs the fixture, and the group goes back in the queue.
-- When a trial pairs part of a gap, score the paired part and keep the rest in the parent state.
-  Add a residual gap only when the branch is reachable now, or names a blocker that no gap in its chain records.
-  Do not chain residuals deeper than 2. Never drop an unpaired branch: it stays in the parent `state` until it is paired.
-- Name the real blocker in `needs`: a member Bead, a harness or fixture Bead, or a defect Bead. A lock bundle is never a blocker.
-  Put the bundle in `bundle`; it names the fixture and never blocks. When a leg ran and the blocker is unclear, write `needs: unknown-blocker:<bundle>`.
-  `unknown-blocker` gaps are diagnosed first. Do not send the bundle again for them.
-  A non-client worker diagnoses them: read the bundle Bead comments, file the missing harness, fixture, or defect Bead,
-  then set `needs` to that id and record `blocker_note`.
-- A gap with `bundle` and no `needs` is reachable. Start a local server for it, or join an open, unmet bundle hold.
-  Re-apply blocker rewrites with `scripts/census_blockers.py`; see `docs/feature-census.md`.
-- Close a bundle when its acceptance holds. Record `acceptance_met` in `docs/feature-census-bundles.json`.
-- When gaps wait for a Kuluu defect, make the defect Bead meet the handoff contract and raise its priority. Survey cannot close those gaps itself.
-- Edit shared JSON registers by scenario text, not by position, and stage only your own hunks. Concurrent splits and closures shift positions.
-- Pace GM commands. A burst can be dropped or applied twice; [Pacing and limits](references/environment.md#pacing-and-limits) gives the interval.
-- [The census completion audit](../../../docs/feature-census.md#completion-audit) defines the split, `needs`, `alias_sample`, and the `retail-only` state.
-
-Take totals from the `SUMMARY` block of `python3 scripts/parity_scorecard.py --check-census --summary`. Do not count truncated output.
-Its `open by wait` line splits open gaps into reachable, lock bundle, survey resource, implementation, unknown blocker, and other.
-The `census` line gives scored and split counts since a date or revision (`--since`). Report both with the open count.
-An implement session starts from `next_batch.py --mode implement`: it ranks the Beads that block the most gaps.
+A survey run is a triggered run, not a standing session.
+`python3 scripts/next_batch.py --mode survey` prints a `Survey due` block: one count for each gate that only a survey run can clear.
+Start a survey run only while a count is above 0. `scripts/goal` refuses the start otherwise.
+Read [survey mode](references/survey.md) before you work in survey mode. It holds the observation rules and "Closing gaps".
+Work only the triggers above 0. The run is done when the block prints `Survey due: no`; do not fill the session with implement work.
+Implement mode owns re-trials, landed Kuluu checks, and `survey-request` Beads.
 
 ## Implement mode
 
@@ -155,6 +119,7 @@ An implement session starts from `next_batch.py --mode implement`: it ranks the 
    This includes lock-server cases: start an ephemeral local server as [Shared resources](#shared-resources) describes.
    Create a `survey-request` only for a new discovery surface. Never make it block a Bead you can observe yourself.
    `next_batch.py` lists Beads whose only blockers are free `survey-request` Beads. Claim the request, do the observation, close it, then implement.
+   Its batches also hold ready `survey-request` Beads, marked `[observe]`. Each one is evidence to collect, not a fix.
 2. Before editing, consult the relevant sections of [client-plugins](../client-plugins/SKILL.md) and [verify](../verify/SKILL.md).
    Implement through Bevy plugins.
 3. Restructure code the change touches when it improves clarity, performance, or fidelity. Preserve other sessions' work.
@@ -223,7 +188,8 @@ Size client-launching workers from the host, not from the backlog. Extra workers
 Trials spend most of their time waiting for clients, samples, builds, and leases. Fill that time with other reachable work.
 Run this check before you end a turn, start a wait, or answer a goal check-in:
 
-1. Run `python3 scripts/host_capacity.py` and `python3 scripts/next_batch.py` for your mode.
+1. Run `python3 scripts/next_batch.py` for your mode. Its `Capacity` line gives the free paired slots, and its `Scorecard` line gives the totals.
+   One run replaces separate `host_capacity.py` and `parity_scorecard.py` calls; repeated gate calls are flagged as polling.
 2. Fill each free paired-worker slot with a reachable group whose fixture and family leases are free.
 3. Keep a few non-client workers running; [Pacing and limits](references/environment.md#pacing-and-limits) gives the default. Give them work in this order:
    - In survey mode, resources that open gaps wait for: fixtures, characters, harness tools, trial drivers, and lock runsheets.
@@ -268,4 +234,8 @@ Use it to keep long traces and dumps out of the main context. It does not implem
 ## Unattended runs
 
 `scripts/goal` starts a native goal in Claude Code or Codex and supplies the initial task in Pi.
+Before the start it asks `scripts/goal_gate.py`. The rules are in `.agents/goals/trial.json`: session caps per mode, the survey trigger, and the trial end date.
+A refused start prints its reasons. Do not work around a refusal; `-f REASON` is for the user.
+While a session runs, the launcher refreshes `build/flow/` and the parity dashboard. `python3 scripts/flow_report.py` prints the FLOW lines for a batch report.
+Its `--flags` view lists measured waste, such as polling, slot waits, and sessions with no closed Bead. Clear a flag that names your session.
 Report progress by batch. On explicit user invocation, use [wrap-goal](../wrap-goal/SKILL.md) to end the run early.

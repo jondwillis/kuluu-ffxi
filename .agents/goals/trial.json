@@ -1,0 +1,27 @@
+{
+  "name": "implement-only",
+  "question": "Do implement sessions alone, with survey as a triggered run, fix more rows per day at no higher token cost than the 2026-12-06 topology?",
+  "start": "2026-12-12",
+  "end": "2026-12-15",
+  "baseline": {
+    "window": "2026-12-05..2026-12-09",
+    "hosts": ["MacBookPro.lan"],
+    "fixed_rows_per_day": 45.2,
+    "regressed_rows_per_day": 2.2,
+    "tokens_per_fixed_row": 3858314
+  },
+  "rules": {
+    "implement_per_host": 2,
+    "survey_total": 1,
+    "survey_requires_due": true
+  },
+  "keep_if": "fixed_rows_per_day is at least the baseline, regressed_rows_per_day and tokens_per_fixed_row are at most the baseline, and the census and handoff gates pass on the end date",
+  "on_revert": {
+    "rules": {
+      "implement_per_host": 1,
+      "survey_per_host": 1
+    }
+  },
+  "verdict": null,
+  "verdict_format": "{\"decision\": \"keep\" or \"revert\", \"date\": \"YYYY-MM-DD\", \"rules\": optional replacement for rules; copy on_revert.rules to revert}"
+}

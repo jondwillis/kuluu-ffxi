@@ -42,6 +42,7 @@ WINDOWS_FIELD = re.compile(rb'"windows"\s*:\s*\[(.*?)\]', re.S)
 WINDOW_NAME = re.compile(rb'"name"\s*:\s*"([A-Za-z0-9_]{1,12})"')
 MENU_FIELD = re.compile(rb'"(?:menu|menu_before|menu_after|before_menu|after_menu)"\s*:\s*"([A-Za-z0-9_]{1,12})"')
 RESOLVED = ('scored', 'alias', 'excluded', 'retail-only')
+REREAD = 'gap candidates whose linked gaps are all resolved (re-read queue)'
 
 
 def gap_key(gap):
@@ -125,7 +126,7 @@ def gate6(reg, audit):
                     all_resolved.append(f"{name}: {cand['id']}")
     return {'gap candidates': sum(by_states.values()),
             'by linked gap states': {' + '.join(k): v for k, v in by_states.most_common()},
-            'gap candidates whose linked gaps are all resolved (re-read queue)': all_resolved}
+            REREAD: all_resolved}
 
 
 def layout_candidates(audit):
@@ -170,11 +171,17 @@ def scan_menu_names(names, roots=('artifacts', 'build')):
     return hits
 
 
+def unwitnessed_names(audit):
+    """Layout candidates that claim a mechanism (alias, observed, shared) and have no reference witness yet."""
+    return [c for c in layout_candidates(audit) if 'witness' not in c.get('binding', [])
+            and c['disposition'] in ('alias', 'observed', 'shared-mechanism')]
+
+
 def layouts(audit, scan):
     cands = layout_candidates(audit)
     witnessed = collections.Counter(c['disposition'] for c in cands if 'witness' in c.get('binding', []))
     unwitnessed = [c for c in cands if 'witness' not in c.get('binding', [])]
-    need = [c for c in unwitnessed if c['disposition'] in ('alias', 'observed', 'shared-mechanism')]
+    need = unwitnessed_names(audit)
     out = {'names': len(cands),
            'witnessed by disposition': dict(witnessed),
            'unwitnessed by disposition': dict(collections.Counter(c['disposition'] for c in unwitnessed)),

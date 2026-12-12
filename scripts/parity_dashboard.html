@@ -81,6 +81,7 @@ details { margin-top: 8px; } summary { cursor: pointer; color: var(--text-2); }
 .statetext { max-width: 360px; overflow-wrap: anywhere; color: var(--text-2); font-size: 12px; }
 .chain { font-size: 12px; color: var(--text-2); }
 .warn { color: var(--g-unrecognized); }
+#flow-days th { white-space: normal; vertical-align: bottom; }
 </style>
 </head>
 <body>
@@ -91,6 +92,20 @@ details { margin-top: 8px; } summary { cursor: pointer; color: var(--text-2); }
 </header>
 
 <div class="tiles" id="tiles"></div>
+
+<section id="flow-section">
+  <h2>Flow and trial</h2>
+  <p class="sub" id="flow-sub"></p>
+  <div class="tiles" id="flow-tiles" style="margin-top:0"></div>
+  <h3>Flags</h3>
+  <div id="flow-flags"></div>
+  <h3>Per day</h3>
+  <p class="sub">A fixed row moved from different or missing to matched; rows born matched are not fixes. Weighted tokens price each token kind relative to input: <span id="flow-weights"></span>. Hosts are summed when each host file is readable.</p>
+  <div class="scroll" style="max-height:380px"><table id="flow-days"></table></div>
+  <details><summary>Tokens by model, effort, and thread on the latest day</summary>
+    <p class="sub">"worker" is a subagent transcript; "main" is the session thread.</p>
+    <table id="flow-models"></table></details>
+</section>
 
 <section>
   <h2>Where parity stands</h2>
@@ -332,6 +347,58 @@ function renderHeader() {
   tiles.push(`<button class="tile" data-owner="awaiting re-trial"><div class="l">Awaiting re-trial</div><div class="n">${stale}</div><div class="d">Bead closed, row not yet scored</div></button>`);
   tiles.push(`<button class="tile" data-reason="undecided"><div class="l">Undecided</div><div class="n">${undecided}</div><div class="d">needs a human ruling</div></button>`);
   $('tiles').innerHTML = tiles.join('');
+}
+
+// Token counts span six orders of magnitude; one decimal of the largest unit keeps the columns comparable.
+const big = (n) => n == null ? '—' : n >= 1e9 ? `${(n / 1e9).toFixed(2)}G` : n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : String(n);
+
+function renderFlow() {
+  const f = DATA.flow;
+  if (!f) {
+    $('flow-sub').textContent = 'No flow data. Run python3 scripts/flow_report.py --update on each host.';
+    return;
+  }
+  const t = f.trial;
+  const hosts = Object.entries(f.hosts).map(([h, i]) => `${h.split('.')[0]} updated ${i.age_min} min before this page`).join(', ');
+  const stage = !t ? '' : t.ended ? 'ended' : t.started ? `day ${t.day} of ${t.length}` : `starts ${t.start}`;
+  $('flow-sub').textContent = `Host data: ${hosts || 'none'}.` + (t
+    ? ` Trial "${t.name}", ${t.start} to ${t.end}, ${stage}. ${t.final ? 'Verdict' : 'Running verdict'}: ${t.decision}` +
+      (t.recorded ? `; recorded: ${t.recorded.decision || JSON.stringify(t.recorded)}.` : t.final ? '; not recorded yet, so scripts/goal refuses new sessions.' : '.')
+    : ' No trial file.');
+  $('flow-weights').textContent = Object.entries(f.weights).map(([k, w]) => `${{ in: 'input', cw: 'cache write', cr: 'cache read', out: 'output' }[k]} ${w}`).join(', ');
+  const tile = (label, n, detail) => `<div class="tile" style="cursor:default"><div class="l">${esc(label)}</div><div class="n">${esc(n)}</div><div class="d">${esc(detail)}</div></div>`;
+  const verdict = (r) => r.pass == null ? 'no value yet' : r.pass ? 'pass' : 'FAIL';
+  const tiles = (t ? t.rules : []).map((r) =>
+    tile(r.rule[0].toUpperCase() + r.rule.slice(1), big(r.value), `${r.needs} ${big(r.baseline)} · ${verdict(r)}`));
+  tiles.push(tile('Flags', f.flags.length, f.flags.length ? 'measured inefficiencies, listed below' : 'none raised'));
+  $('flow-tiles').innerHTML = tiles.join('');
+  $('flow-flags').innerHTML = f.flags.length
+    ? '<table><tr><th>Host</th><th>Finding</th><th class="num">Value</th><th class="num">Threshold</th></tr>' +
+      f.flags.map((x) => `<tr><td>${esc(x.host.split('.')[0])}</td><td>${esc(x.text)}</td><td class="num">${big(x.value)}</td><td class="num">${big(x.threshold)}</td></tr>`).join('') + '</table>'
+    : '<p class="sub">No flag is raised.</p>';
+  const [b0, b1] = (t && t.baseline_window || '..').split('..');
+  const mark = (d) => t && d >= t.start && d < t.end ? ' <span class="pill">trial</span>' : b0 && d >= b0 && d <= b1 ? ' <span class="pill">baseline</span>' : '';
+  const most = Math.max(1, ...f.days.map((d) => d.fixed));
+  const closed = (d, k) => d.beads ? ((d.beads[k] || {}).closed || 0) : '—';
+  const share = (a, b) => b ? `${Math.round(100 * a / b)}%` : '—';
+  $('flow-days').innerHTML = '<tr><th>Day</th><th>Fixed rows</th><th class="num">Regressed</th><th class="num">Born matched</th><th class="num">Born different or missing</th>' +
+    '<th class="num">Beads closed by implement</th><th class="num">Beads closed by survey</th><th class="num">Weighted tokens</th><th class="num">Per fixed row</th>' +
+    '<th class="num">Worker share</th><th class="num">Scripted trial hours</th><th class="num">Capacity wait</th><th class="num">Commits with Rust</th></tr>' +
+    [...f.days].reverse().map((d) => `<tr><td style="white-space:nowrap">${d.day}${mark(d.day)}</td>
+      <td><div style="display:grid;grid-template-columns:36px 1fr;gap:8px;align-items:center"><span style="text-align:right;font-variant-numeric:tabular-nums">${d.fixed}</span>
+        <div class="meter" data-tip="${d.day}: ${d.fixed} rows fixed"><i style="width:${100 * d.fixed / most}%"></i></div></div></td>
+      <td class="num">${d.regressed}</td><td class="num">${d.born_matched}</td><td class="num">${d.born_open}</td>
+      <td class="num">${closed(d, 'implement')}</td><td class="num">${closed(d, 'survey')}</td>
+      <td class="num">${big(d.weighted_total || null)}</td><td class="num">${big(d.tokens_per_fixed)}</td>
+      <td class="num">${d.worker_share == null ? '—' : Math.round(100 * d.worker_share) + '%'}</td>
+      <td class="num">${(d.trial_s / 3600).toFixed(1)}</td><td class="num">${share(d.admit_s, d.trial_s + d.admit_s)}</td>
+      <td class="num">${share(d.rust, d.commits)}</td></tr>`).join('');
+  const latest = [...f.days].reverse().find((d) => d.weighted_total);
+  const top = latest ? Math.max(1, ...Object.values(latest.models)) : 1;
+  $('flow-models').innerHTML = !latest ? '' : `<tr><th>${latest.day}: model, effort, thread</th><th class="num">Weighted tokens</th><th>Share of the day</th></tr>` +
+    Object.entries(latest.models).map(([name, n]) => `<tr><td class="mono">${esc(name)}</td><td class="num">${big(n)}</td>
+      <td><div style="display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:center"><span style="text-align:right">${share(n, latest.weighted_total)}</span>
+        <div class="meter" data-tip="${esc(name)}: ${big(n)}"><i style="width:${100 * n / top}%"></i></div></div></td></tr>`).join('');
 }
 
 function renderStanding() {
@@ -650,8 +717,14 @@ $('gap-blockers').addEventListener('click', (e) => { const r = e.target.closest(
 $('gap-history-mode').addEventListener('change', renderGapHistory);
 $('history-mode').addEventListener('change', renderHistory);
 
-renderHeader(); renderStanding(); renderHistory(); renderHistoryTable(); renderFamilies(); renderBeads();
+renderHeader(); renderFlow(); renderStanding(); renderHistory(); renderHistoryTable(); renderFamilies(); renderBeads();
 renderEpics(); renderOwners(); renderRows(); renderGaps(); renderGapHistory(); renderBlocked();
+
+// scripts/goal rebuilds this file every 15 minutes. Reload only while nobody reads below the summary, so filters and scroll survive.
+const loaded = Date.now();
+setInterval(() => {
+  if (Date.now() - loaded > 15 * 60 * 1000 && (document.hidden || window.scrollY < 400)) location.reload();
+}, 60 * 1000);
 </script>
 </body>
 </html>

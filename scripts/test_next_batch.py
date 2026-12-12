@@ -32,7 +32,9 @@ class NextBatch(unittest.TestCase):
                  bead('k-a.2', labels=['survey-request']),
                  bead('k-a.3', assignee='implement-2'), bead('k-a.4', assignee='implement-1')]
         take = [b['id'] for b in next_batch.candidates(ready, 'implement', 'implement-1')]
-        self.assertEqual(take, ['k-a.1', 'k-a.4'])
+        self.assertEqual(take, ['k-a.1', 'k-a.2', 'k-a.4'])
+        self.assertEqual(next_batch.shown_title(ready[2]), '[observe] k-a.2')
+        self.assertEqual(next_batch.shown_title(ready[0]), 'k-a.1')
         observe = [b['id'] for b in next_batch.candidates(ready, 'survey', 'survey-1')]
         self.assertEqual(observe, ['k-a.2'])
 
@@ -178,6 +180,7 @@ class NextBatch(unittest.TestCase):
                 mock.patch.object(next_batch.census_gaps_store, 'load_gaps', return_value=gaps), \
                 mock.patch.object(next_batch.census_wait, 'live_lease_owners', return_value=set()), \
                 mock.patch.object(next_batch, 'lock_state', return_value=({'owner': 'w1'}, 1)), \
+                mock.patch.object(next_batch, 'capacity_line', return_value='Capacity: 2 free paired slots'), \
                 contextlib.redirect_stdout(out):
             next_batch.main(['--mode', 'survey'])
         text = out.getvalue()
@@ -188,6 +191,58 @@ class NextBatch(unittest.TestCase):
         self.assertIn('1 ready bundles have no open, unblocked gap', text)
         self.assertIn('k-b.1', text)
         self.assertIn('Reachable open census gaps:', text)
+
+
+class SurveyDue(unittest.TestCase):
+    AUDIT = {'identity': {'reference_commit': 'abc'},
+             'surfaces': {'layout-names': {'candidates': [
+                 {'label': 'menu1', 'disposition': 'alias', 'binding': []},
+                 {'label': 'menu2', 'disposition': 'observed', 'binding': ['witness']},
+                 {'label': 'menu3', 'disposition': 'excluded', 'binding': []}]}}}
+
+    def triggers(self, rows=(), gaps=(), records=None, audit=None, pin='abc'):
+        found = next_batch.survey_triggers(list(rows), list(gaps), records or {}, audit or self.AUDIT, pin, 'me', set())
+        return {label: count for count, label, _ in found}
+
+    def test_each_gate_counts_only_work_that_a_survey_run_can_do(self):
+        records = {'k-fix': {'id': 'k-fix', 'status': 'open', 'issue_type': 'bug', 'title': 'Kuluu: draw the glow'},
+                   'k-tool': {'id': 'k-tool', 'status': 'open', 'issue_type': 'task', 'labels': ['harness'],
+                              'title': 'Fixture for two actors'}}
+        gaps = [{'family': 'f', 'scenario': 'free', 'state': 'open'},
+                {'family': 'f', 'scenario': 'tool', 'state': 'open', 'needs': 'k-tool'},
+                {'family': 'f', 'scenario': 'fix', 'state': 'open', 'needs': 'k-fix'},
+                {'family': 'f', 'scenario': 'done', 'state': 'scored 2026-12-01'}]
+        rows = [{'family': 'f', 'scenario': 'a', 'status': 'unverified'},
+                {'family': 'f', 'scenario': 'b', 'status': 'different', 'reason_class': 'undecided'},
+                {'family': 'f', 'scenario': 'c', 'status': 'missing', 'reason_class': 'needs-fix'},
+                {'family': 'f', 'scenario': 'd', 'status': 'matched'}]
+        counts = self.triggers(rows, gaps, records, pin='def')
+        self.assertEqual(counts['reachable open census gaps'], 1)
+        self.assertEqual(counts['open census gaps that wait for a survey tool or fixture'], 1)
+        self.assertEqual(counts['unverified scorecard rows'], 1)
+        self.assertEqual(counts['rows with an undecided reason class'], 1)
+        self.assertEqual(counts['needs-fix rows that fail the handoff contract'], 1)
+        self.assertEqual(counts['layout names with no reference witness'], 1)
+        self.assertEqual(counts['reference pin newer than the discovery audit'], 1)
+
+    def test_no_survey_is_due_when_every_gate_is_clear(self):
+        audit = {'identity': {'reference_commit': 'abc'}, 'surfaces': {'layout-names': {'candidates': []}}}
+        rows = [{'family': 'f', 'scenario': 'd', 'status': 'matched'}]
+        found = next_batch.survey_triggers(rows, [], {}, audit, 'abc')
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertFalse(next_batch.print_survey_due(found))
+        self.assertIn('Survey due: no', out.getvalue())
+        self.assertTrue(all(count == 0 for count, _, _ in found))
+
+    def test_the_due_view_exits_10_only_when_a_trigger_is_above_zero(self):
+        for found, status in (([(0, 'a', 'x')], 0), ([(0, 'a', 'x'), (3, 'b', 'y')], next_batch.SURVEY_DUE_EXIT)):
+            with mock.patch.object(next_batch, 'survey_triggers', return_value=found), \
+                    mock.patch.object(next_batch.scorecard, 'bead_records', return_value={}), \
+                    mock.patch.object(next_batch.census_gaps_store, 'load_gaps', return_value=[]), \
+                    mock.patch.object(next_batch.census_wait, 'live_lease_owners', return_value=set()), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(next_batch.main(['--mode', 'survey', '--due']), status)
 
 
 class Claims(unittest.TestCase):
