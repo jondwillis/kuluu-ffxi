@@ -126,15 +126,18 @@ impl ElementLight {
     }
 
     /// Direct3D8Manager sets both material sources to D3DMCS_COLOR1, so the vertex colour
-    /// is the ambient and diffuse material and its alpha passes through.
+    /// is the ambient and diffuse material and its alpha passes through. The material is
+    /// the uploaded byte, so a doubled zone-load D3m colour (byte/128) saturates at 1.0
+    /// before the lights scale it.
     fn shade(&self, vertex: Vec4, normal: Vec3) -> Vec4 {
+        let material = vertex.truncate().min(Vec3::ONE);
         let light = self
             .lights
             .iter()
             .fold(self.ambient, |sum, (toward, diffuse)| {
                 sum + *diffuse * normal.dot(*toward).max(0.0)
             });
-        (vertex.truncate() * light).min(Vec3::ONE).extend(vertex.w)
+        (material * light).min(Vec3::ONE).extend(vertex.w)
     }
 
     fn key(&self) -> [i32; 15] {
@@ -427,7 +430,8 @@ struct SpriteTemplate {
     // the black end is what makes an additive plume fade out instead of ending on a lit quad
     // edge. Taking one vertex's colour for the whole mesh flattens all of that.
     colors: Vec<Vec4>,
-    // Per `positions` entry; only MMB meshes carry them, and only lit elements read them.
+    // Per `positions` entry; only lit elements read them. D3m, MMB and weighted meshes carry
+    // vertex normals; sprite sheets carry none and stay unlit.
     normals: Vec<Vec3>,
 }
 
@@ -5546,6 +5550,9 @@ fn push_hidden_primitive(
     indices.extend([base, base + 1, base + 2]);
 }
 
+// The D3m vertex buffer (FVF 0x152) holds a normal per vertex, so an element whose render
+// state enables lighting shades it like an MMB
+// (docs/particle-mesh-stage-tables-observations-20261129.json, d3m_path vertex_diffuse).
 fn sprite_template(d3m: &ffxi_dat::d3m::D3m) -> Option<SpriteTemplate> {
     if d3m.vertices.is_empty() {
         return None;
@@ -5567,7 +5574,11 @@ fn sprite_template(d3m: &ffxi_dat::d3m::D3m) -> Option<SpriteTemplate> {
         uvs,
         indices,
         colors,
-        normals: Vec::new(),
+        normals: d3m
+            .vertices
+            .iter()
+            .map(|v| Vec3::from_array(v.normal))
+            .collect(),
     })
 }
 
@@ -9960,6 +9971,123 @@ mod tests {
         assert!(colours(&g, 0.5)
             .iter()
             .all(|c| c.abs_diff_eq(Vec4::new(0.5, 0.5, 0.5, 0.25), 1e-6)));
+    }
+
+    fn d3m_with_normals(color: [f32; 4], normals: [[f32; 3]; 3]) -> ffxi_dat::d3m::D3m {
+        ffxi_dat::d3m::D3m {
+            name: *b"ele_",
+            num_triangles: 1,
+            texture_name: *b"ele_ice nami    ",
+            vertices: normals
+                .iter()
+                .map(|&normal| ffxi_dat::d3m::D3mVertex {
+                    pos: [0.0; 3],
+                    normal,
+                    color,
+                    uv: [0.0; 2],
+                })
+                .collect(),
+        }
+    }
+
+    // A lit D3m element shades each vertex by its own normal, so faces turned from the light
+    // fall to the ambient share instead of keeping the flat vertex colour.
+    #[test]
+    fn a_lit_d3m_element_shades_its_faces_by_their_normals() {
+        use bevy::mesh::VertexAttributeValues::Float32x4;
+        let raw = 128.0 / 255.0;
+        let mesh = d3m_with_normals(
+            [raw; 4],
+            [[0.0, 1.0, 0.0], [0.0, -1.0, 0.0], [1.0, 0.0, 0.0]],
+        );
+        let template = sprite_template(&mesh).expect("one triangle");
+        assert_eq!(template.normals, vec![Vec3::Y, Vec3::NEG_Y, Vec3::X]);
+
+        let mut g = celestial(ParticleGeneratorDef {
+            lit: true,
+            ..Default::default()
+        });
+        g.vel_basis = Vec3::ONE;
+        g.template = template;
+        let clock = CelestialClock {
+            element_light: ElementLight {
+                ambient: Vec3::splat(0.25),
+                lights: [(Vec3::Y, Vec3::splat(0.75)), (Vec3::Y, Vec3::ZERO)],
+            },
+            ..Default::default()
+        };
+        let mut built = empty_mesh();
+        rebuild_mesh(&g, view(Quat::IDENTITY), &clock, &mut built);
+        let Some(Float32x4(col)) = built.attribute(Mesh::ATTRIBUTE_COLOR) else {
+            panic!("rebuilt mesh has f32x4 colours");
+        };
+        let col: Vec<Vec4> = col.iter().map(|c| Vec4::from_array(*c)).collect();
+        assert!(col[0].abs_diff_eq(Vec4::new(raw, raw, raw, raw), 1e-6));
+        assert!(col[1].abs_diff_eq(Vec4::new(raw * 0.25, raw * 0.25, raw * 0.25, raw), 1e-6));
+        assert!(col[2].abs_diff_eq(col[1], 1e-6));
+    }
+
+    // A zone-load D3m holds its colour doubled (byte/128). The reference clamps the doubled
+    // byte at 0xFF in the vertex buffer, so the light scales 1.0, not the unclamped value.
+    #[test]
+    fn element_light_scales_the_saturated_doubled_d3m_colour() {
+        let light = ElementLight {
+            ambient: Vec3::splat(0.5),
+            lights: [(Vec3::Y, Vec3::ZERO); 2],
+        };
+        let doubled = Vec4::new(1.5, 0.25, 2.0, 1.0);
+        let lit = light.shade(doubled, Vec3::Y);
+        assert!(lit.abs_diff_eq(Vec4::new(0.5, 0.125, 0.5, 1.0), 1e-6));
+    }
+
+    // The Ice Elemental (model 9) draws its crystal body as lit D3m elements. Its resident
+    // `ele0` body generator enables lighting, and the linked `ele_` mesh supplies unit normals
+    // in several directions, so the faces take different shades. Skips without a retail install.
+    #[test]
+    fn real_dat_ice_elemental_body_is_a_lit_d3m_with_normals() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let file_id = crate::look_resolver::npc_dat_id(9);
+        let path = root
+            .resolve(file_id)
+            .expect("model 9 resolves")
+            .path_under(&root);
+        let bytes = std::fs::read(path).expect("installed model 9");
+        let chunk = |kind: ffxi_dat::ChunkKind, name: &[u8; 4]| {
+            ffxi_dat::walk(&bytes)
+                .filter_map(Result::ok)
+                .find(|c| &c.name == name && ffxi_dat::ChunkKind::from_u8(c.kind) == Some(kind))
+        };
+        let ele0 = chunk(ffxi_dat::ChunkKind::Generator, b"ele0")
+            .and_then(|c| ParticleGeneratorDef::parse(c.data).ok().flatten())
+            .expect("model 9 declares ele0");
+        assert!(ele0.lit && ele0.auto_run);
+        assert_eq!(ele0.mesh_id, *b"ele_");
+
+        let mesh = chunk(ffxi_dat::ChunkKind::D3m, b"ele_")
+            .and_then(|c| ffxi_dat::d3m::D3m::parse(c.name, c.data).ok())
+            .expect("model 9 holds the ele_ D3m");
+        let template = sprite_template(&mesh).expect("ele_ has vertices");
+        assert_eq!(template.normals.len(), template.positions.len());
+        assert!(template
+            .normals
+            .iter()
+            .all(|n| (n.length() - 1.0).abs() < 1e-3));
+        let light = ElementLight {
+            ambient: Vec3::splat(0.25),
+            lights: [(Vec3::Y, Vec3::splat(0.75)), (Vec3::Y, Vec3::ZERO)],
+        };
+        let shades: Vec<f32> = template
+            .colors
+            .iter()
+            .zip(&template.normals)
+            .map(|(c, n)| light.shade(*c, *n).x)
+            .collect();
+        let (lo, hi) = shades
+            .iter()
+            .fold((f32::MAX, f32::MIN), |(lo, hi), &v| (lo.min(v), hi.max(v)));
+        assert!(hi - lo > 0.1, "faces shade alike: {lo}..{hi}");
     }
 
     // The same rebuild, reading D (template colour) and F (per-particle factor) as separate
