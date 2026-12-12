@@ -18,6 +18,11 @@ import lease
 import storage_hygiene as hygiene
 
 
+def setUpModule():
+    # Fixture profiles are new, so the keep-warm rule would protect every one of them.
+    unittest.enterModuleContext(patch.dict(storage.DEFAULTS, {'warm_hours': 0}))
+
+
 class StoragePolicy(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -323,6 +328,28 @@ class StoragePolicy(unittest.TestCase):
         self.assertFalse(result['emergency_pressure'])
         self.assertEqual(result['free_target_bytes'], result['min_free_bytes'])
         self.assertEqual([a['kind'] for a in result['profiles'][0]['actions']], ['incremental'])
+
+    def test_recent_profile_keeps_its_caches_under_ordinary_pressure(self):
+        warm = self.profile('target/warm/debug')
+        cold = self.profile('target/cold/debug')
+        old = time.time() - 7200
+        for path in [cold, *cold.iterdir()]:
+            os.utime(path, (old, old), follow_symlinks=False)
+        self.config.update(cap_gib=1, target_gib=1, incremental_cap_gib=1, warm_hours=1)
+        reserve = 10 * hygiene.GIB
+        self.config['min_free_gib'] = reserve / hygiene.GIB
+        ordinary = shutil._ntuple_diskusage(100 * hygiene.GIB, 100 * hygiene.GIB - reserve * 3 // 4, reserve * 3 // 4)
+        with patch.object(storage.shutil, 'disk_usage', return_value=ordinary):
+            result = self.sweep()
+        self.assertEqual(result['kept_warm'], [str(warm)])
+        self.assertTrue((warm / 'incremental/fixture/state').exists())
+        self.assertFalse((cold / 'incremental/fixture/state').exists())
+        emergency = shutil._ntuple_diskusage(100 * hygiene.GIB, 100 * hygiene.GIB - reserve // 4, reserve // 4)
+        with patch.object(storage.shutil, 'disk_usage', return_value=emergency):
+            result = self.sweep()
+        self.assertTrue(result['emergency_pressure'])
+        self.assertEqual(result['kept_warm'], [])
+        self.assertFalse((warm / 'incremental/fixture/state').exists())
 
     def test_emergency_preserves_leased_busy_and_runtime_outputs(self):
         kept = self.profile('target/idx-kept/debug')
@@ -648,6 +675,19 @@ print('granted', flush=True)
         with patch.object(storage, 'ROOT', source), patch.object(hygiene, 'cargo_roots', return_value=[]):
             entries, _, _ = storage.discover(config)
         self.assertEqual(len(entries), 1)
+
+    def test_worker_target_below_the_build_directory_is_enrolled(self):
+        (self.root / 'Cargo.toml').write_text('[workspace]\n')
+        for name in ('target/debug', 'build/worker-1/target/debug', 'build/worker-1/frames'):
+            (self.root / name).mkdir(parents=True)
+        for name in ('target/debug', 'build/worker-1/target/debug'):
+            (self.root / name / '.cargo-lock').touch()
+        config = self.config | {'worktree_sources': []}
+        with patch.object(storage, 'ROOT', self.root), patch.object(hygiene, 'cargo_roots', return_value=[]):
+            entries, roots, _ = storage.discover(config)
+        self.assertEqual(sorted(Path(e['path']).relative_to(self.root).as_posix() for e in entries),
+                         ['build/worker-1/target/debug', 'target/debug'])
+        self.assertEqual(len(roots), 2)
 
     def test_protected_target_profile_and_deep_child_survive_direct_apply(self):
         for index, suffix in enumerate(['', 'debug', 'debug/deps/libfixture.rlib']):

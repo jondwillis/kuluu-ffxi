@@ -39,7 +39,7 @@ LEGACY_LABELS = ('com.kuluu.target-hygiene',)
 INTERMEDIATES = ('incremental', 'deps', '.fingerprint', 'build')
 DEFAULTS = {'cap_gib': 100, 'target_gib': 80, 'min_free_gib': 60,
             'incremental_cap_gib': 16,
-            'retire_idle_hours': 12,
+            'retire_idle_hours': 12, 'warm_hours': 3,
             'artifact_tiering': True, 'artifact_tier': 'kuluu', 'artifact_idle_hours': 6,
             'artifact_jobs': 2, 'artifact_minutes': 60,
             'worktree_sources': [str(PRIMARY), '/Users/jon/src/ffxi'],
@@ -80,7 +80,8 @@ def configuration(state=STATE, overrides=None):
     config['retire_idle_hours'] = float(os.environ.get('KULUU_RETIRE_IDLE_HOURS', config['retire_idle_hours']))
     if config['retire_idle_hours'] < 0:
         raise ValueError('retire_idle_hours must be nonnegative')
-    for key in ('artifact_idle_hours', 'artifact_jobs', 'artifact_minutes'):
+    config['warm_hours'] = float(os.environ.get('KULUU_WARM_HOURS', config['warm_hours']))
+    for key in ('artifact_idle_hours', 'artifact_jobs', 'artifact_minutes', 'warm_hours'):
         if not isinstance(config[key], (int, float)) or config[key] < 0:
             raise ValueError(f'{key} must be nonnegative')
     if config['target_gib'] > config['cap_gib']:
@@ -150,7 +151,8 @@ def discover(config, arguments=None):
     """Enroll Cargo profiles without following worktree target symlinks."""
     owners, skipped = eligible_workspaces(config)
     protected = protected_paths(config)
-    targets_by_owner = {owner: set(owner.glob('target*')) for owner in owners}
+    # A worker can set its target directory to `build/<worker>/target`. No other rule enrolls that directory.
+    targets_by_owner = {owner: {*owner.glob('target*'), *owner.glob('build/*/target*')} for owner in owners}
     for target in hygiene.cargo_roots(arguments or (), owners=owners):
         owner = max((owner for owner in owners if target.is_relative_to(owner)),
                     key=lambda owner: len(owner.parts))
@@ -521,11 +523,19 @@ def sweep(candidates, *, config, state, apply=False, skipped=(), artifact_phase=
             total = max(0, total - earlier_bytes)
             free += earlier_bytes
         planned = set()
+        # A profile built in the last few hours is likely to build again soon, and an evicted one rebuilds cold.
+        # Under ordinary pressure, every build's sweep would otherwise evict the caches of the other active worktrees.
+        warm = time.time() - config.get('warm_hours', 0) * 3600
+        result['kept_warm'] = []
         for phase in ('incremental', 'intermediates'):
             for entry in ordered(entries, state):
                 pressure = pressured and (total > target or free < free_target)
                 need = (incremental > inc_cap or pressure) if phase == 'incremental' else pressure
                 if not need:
+                    continue
+                if not emergency and entry['activity'] > warm:
+                    if entry['path'] not in result['kept_warm']:
+                        result['kept_warm'].append(entry['path'])
                     continue
                 profile, owner = Path(entry['path']), Path(entry['owner'])
                 try:

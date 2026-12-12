@@ -285,7 +285,7 @@ class CargoIntegration(unittest.TestCase):
                 import build_storage
                 result = build_storage.sweep(
                     [{"path": str(target / "debug"), "owner": str(workspace), "rank": 2}],
-                    config=build_storage.DEFAULTS | {"cap_gib": 0, "target_gib": 0, "min_free_gib": 0},
+                    config=build_storage.DEFAULTS | {"cap_gib": 0, "target_gib": 0, "min_free_gib": 0, "warm_hours": 0},
                     state=workspace / "state", apply=True,
                 )
                 self.assertTrue(cache.exists())

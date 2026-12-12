@@ -67,6 +67,9 @@ These include `deps`, `.fingerprint`, `build`, and `incremental`, including rele
 Eviction preserves final executables, bundles, examples, dynamic libraries, and symlinks.
 Dynamic libraries and their ancestor directories remain available for existing runnable outputs.
 The next affected build may require a cold compilation.
+A profile whose activity is newer than `warm_hours` keeps its caches (default 3; `KULUU_WARM_HOURS` overrides it).
+Each build's own sweep would otherwise evict the caches of the other active worktrees. Reports list them as `kept_warm`.
+The rule does not apply in an emergency, when the sweep started below half the reserve.
 
 When free space on the workspace filesystem stays below the reserve after that eviction, the sweep retires whole idle profiles.
 This phase ignores the aggregate cap: a full disk triggers it even when the targets total less than the cap.
@@ -141,6 +144,7 @@ Free space stays below the reserve in that case, so `limits_unmet` is true.
 The tool discovers Git worktrees from explicitly configured repository sources.
 It also checks each source's `.claude/worktrees` for linked worktrees with the same Git common directory.
 Recognizable Cargo profiles below `target*` directories are enrolled, including nested and cross-target outputs.
+Worker target directories at `build/<worker>/target*` are also enrolled.
 The current workspace's Cargo metadata supplies configured target and build directories.
 CLI target overrides are preserved and recognized by the wrapper.
 A linked worktree can share outputs below another explicitly discovered, eligible owner.
@@ -316,7 +320,7 @@ python3 scripts/storage_hygiene.py --cap-gib 100 --target-gib 80 --min-free-gib 
 
 Foreground and background maintenance read `artifacts/target-hygiene/config.json` in the primary Git checkout.
 Installation writes the default configuration when no configuration exists.
-Its fields are `cap_gib`, `target_gib`, `min_free_gib`, `incremental_cap_gib`, `retire_idle_hours`, `worktree_sources`, and `protected`.
+Its fields are `cap_gib`, `target_gib`, `min_free_gib`, `incremental_cap_gib`, `retire_idle_hours`, `warm_hours`, `worktree_sources`, and `protected`.
 Environment overrides are `KULUU_CAP_GIB`, `KULUU_TARGET_GIB`, `KULUU_MIN_FREE_GIB`, and `KULUU_INCREMENTAL_CAP_GIB`.
 Environment values override configuration and command-line thresholds.
 
