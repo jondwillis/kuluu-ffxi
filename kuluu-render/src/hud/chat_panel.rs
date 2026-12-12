@@ -907,16 +907,11 @@ pub fn update_chat_panel(
             ChatKind::Debug => debug_scroll.rows,
         };
 
-        let chat_focused = panel.kind == active.0
-            && matches!(
-                &*mode,
-                InputMode::PassiveCursor(s) if matches!(s.focus, PassiveCursorFocus::Chat)
-            );
-        let chat_expanded = panel.kind == active.0
-            && matches!(
-                &*mode,
-                InputMode::PassiveCursor(s) if s.chat_expanded && matches!(s.focus, PassiveCursorFocus::Chat)
-            );
+        let focus = mode
+            .passive_cursor()
+            .filter(|s| panel.kind == active.0 && s.focus == PassiveCursorFocus::Chat);
+        let chat_focused = focus.is_some();
+        let chat_expanded = focus.is_some_and(|s| s.chat_expanded);
         let focused = scroll_offset != 0 || chat_focused;
         let want_border = crate::hud::chrome::panel_edge(&hud_settings); // no focus outline
         if border.left != want_border {
@@ -951,8 +946,8 @@ pub fn update_chat_panel(
             })
             .count();
 
-        let full_log_tab = match &*mode {
-            InputMode::PassiveCursor(s) if chat_expanded => s.full_log_tab,
+        let full_log_tab = match mode.passive_cursor() {
+            Some(s) if chat_expanded => s.full_log_tab,
             _ => 0,
         };
         let accepts = |l: &ChatLine| {
@@ -1618,7 +1613,7 @@ pub fn apply_chat_layout(
             .iter()
             .map(|node| node.size().y * node.inverse_scale_factor())
             .fold(0.0_f32, f32::max);
-    let expanded = matches!(&*mode, InputMode::PassiveCursor(state) if state.chat_expanded);
+    let expanded = matches!(mode.passive_cursor(), Some(state) if state.chat_expanded);
     // The full-screen log replaces the tab bar with its own strip and covers
     // the tools, so neither takes room from its rows.
     let tabbed = graphics.chat_layout == ChatLayout::Tabbed && !expanded;
@@ -1816,8 +1811,8 @@ fn line_cursor_colour(
     filled: bool,
     scroll: usize,
 ) -> Color {
-    match mode {
-        InputMode::PassiveCursor(s)
+    match mode.passive_cursor() {
+        Some(s)
             if expanded
                 && filled
                 && s.full_log_cursor.checked_sub(scroll) == Some(EXPANDED_ROWS - 1 - slot) =>

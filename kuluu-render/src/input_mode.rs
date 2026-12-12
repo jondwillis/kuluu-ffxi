@@ -149,6 +149,16 @@ pub struct SubTargetState {
 }
 
 impl InputMode {
+    /// The full-log cursor state that is on screen. It is the passive cursor
+    /// itself, or the one a `/tell` line opened from the Link menu sits over.
+    pub fn passive_cursor(&self) -> Option<&PassiveCursorState> {
+        match self {
+            InputMode::PassiveCursor(s) => Some(s),
+            InputMode::Chat(buf) => buf.under_link_menu.as_ref(),
+            _ => None,
+        }
+    }
+
     pub fn menu_presentation(&self) -> &Self {
         match self {
             Self::SubTarget(state) if state.action == SubTargetAction::TypedAttack => {
@@ -260,6 +270,10 @@ pub struct ChatBuffer {
     pub key_transfer: Option<u64>,
     /// The opener supplies this witness; submission cannot infer it from its return mode.
     pub origin: ChatOrigin,
+
+    /// The full log and Link menu that stay on screen under this line. Tell
+    /// from the Link menu sets it; the reference keeps both beneath the line.
+    pub under_link_menu: Option<PassiveCursorState>,
 
     /// A chord's letter key. The editor drops its first press so the chord that
     /// opened the line does not also type its letter.

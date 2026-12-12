@@ -251,9 +251,8 @@ pub fn update_speaker_panel(
         let lifetime = view.settings.secs_per_row();
         let full_log = panel.kind == active.0
             && matches!(
-                &*mode,
-                InputMode::PassiveCursor(s)
-                    if s.chat_expanded && matches!(s.focus, PassiveCursorFocus::Chat)
+                mode.passive_cursor(),
+                Some(s) if s.chat_expanded && matches!(s.focus, PassiveCursorFocus::Chat)
             );
         let entry = ZoneEntry::current(&state.snapshot);
         if full_log || (entry.is_some() && entry != speaker.seen_zone_entry) {

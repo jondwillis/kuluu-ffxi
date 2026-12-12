@@ -2744,10 +2744,11 @@ fn handle_link_menu_key(
                     layout,
                     debug_chat,
                 )?;
-                state.link_menu = None;
-                return Some(InputMode::Chat(
-                    kuluu_render::input_mode::ChatBuffer::with_prefix(&format!("/tell {speaker} ")),
-                ));
+                // The full log and the menu stay on screen under the line.
+                let mut line =
+                    kuluu_render::input_mode::ChatBuffer::with_prefix(&format!("/tell {speaker} "));
+                line.under_link_menu = Some(*state);
+                return Some(InputMode::Chat(line));
             }
             ROW_REQUEST => state.link_action = Some(LinkAction::Request),
             ROW_CANCEL_REQUEST => state.link_action = Some(LinkAction::CancelRequest),
@@ -3015,7 +3016,15 @@ mod chat_window_tests {
             send(&mut state, Key::ArrowUp);
         }
         match send(&mut state, Key::Enter) {
-            Some(InputMode::Chat(buffer)) => assert_eq!(buffer.text, "/tell Surveynat "),
+            Some(InputMode::Chat(buffer)) => {
+                assert_eq!(buffer.text, "/tell Surveynat ");
+                // The menu and the log stay on screen under the line.
+                let under = buffer
+                    .under_link_menu
+                    .expect("the menu stays under the line");
+                assert_eq!(under.link_menu, Some(0));
+                assert!(under.chat_expanded);
+            }
             other => panic!("expected a tell draft, got {other:?}"),
         }
     }

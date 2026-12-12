@@ -47,8 +47,8 @@ pub enum LogViewMode {
 impl LogViewMode {
     /// The mode that an input mode implies.
     pub fn of(mode: &InputMode) -> Self {
-        match mode {
-            InputMode::PassiveCursor(s) if s.focus == PassiveCursorFocus::Chat => {
+        match mode.passive_cursor() {
+            Some(s) if s.focus == PassiveCursorFocus::Chat => {
                 if s.chat_expanded {
                     Self::FullScreen
                 } else {

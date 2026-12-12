@@ -81,7 +81,7 @@ fn editor_json(top: Option<&MenuLevel>, cursors: Option<&ConfigListCursors>) -> 
 /// read the same `fulllog` and `charlnk` titles, rows and lengths the reference windows give.
 fn full_log_levels(mode: &InputMode) -> Vec<serde_json::Value> {
     use kuluu_render::hud::link_menu::LINK_ROWS;
-    let InputMode::PassiveCursor(state) = mode else {
+    let Some(state) = mode.passive_cursor() else {
         return Vec::new();
     };
     if !state.chat_expanded {
@@ -95,6 +95,12 @@ fn full_log_levels(mode: &InputMode) -> Vec<serde_json::Value> {
         levels.push(serde_json::json!({
             "depth": 1, "kind": "LinkMenu", "title": "charlnk", "cursor": row,
             "label": LINK_ROWS[row].label, "length": LINK_ROWS.len(),
+        }));
+    }
+    if matches!(mode, InputMode::Chat(_)) {
+        levels.push(serde_json::json!({
+            "depth": levels.len(), "kind": "Inline", "title": "inline", "cursor": 0,
+            "label": null, "length": 1,
         }));
     }
     levels
