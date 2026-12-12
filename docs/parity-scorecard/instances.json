@@ -48,11 +48,11 @@
    "family": "instances",
    "scenario": "Ballista: s2c 0x0E6 mode 3 Rook proximity chat lines (Rook and no-Rook)",
    "status": "missing",
-   "bead": "kuluu-next-f6s0.27.2.2",
+   "bead": "kuluu-next-f6s0.27.2.3",
    "evidence": "docs/ak76-lock-bundle-paired-observations-20261202.json (commit 85831b37, synthetic provider, xi-survey, pin 4cb22de, game 30261102_0)",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference prints the Rook and no-Rook chat lines from the 0x0E6 mode 3 fixtures; Kuluu prints neither. Scoreboard fixture visible in neither client (not covered)."
+   "reason": "Reference prints the Rook and no-Rook chat lines from the 0x0E6 mode 3 fixtures; Kuluu prints neither. Scoreboard fixture visible in neither client (not covered). Re-trial 2026-12-12 (w-retrial-1): owner f6s0.27.2.2 was the observation Bead; no 0x0E6 decoder has landed in the Kuluu source, so no launch. Implementation is kuluu-next-f6s0.27.2.3."
   },
   {
    "family": "instances",
@@ -268,11 +268,11 @@
    "family": "instances",
    "scenario": "/sprint and /scout at allegiance 3 send c2s 0x01A actions 0x16 and 0x17 regardless of Petra count (synthetic provider, not LSB-produced behaviour)",
    "status": "missing",
-   "bead": "kuluu-next-f6s0.27.2.2",
+   "bead": "kuluu-next-1yjl.24",
    "evidence": "docs/lock-bundle-ak76-c2s-paired-observations-20261204-w10.json t3 | local lock server slot 0 MacBookPro (synthetic provider, not LSB-produced behaviour), ref pin 4cb22de1 baseline game 30261102_0, Kuluu target/debug/kuluu sha256 e98b0c43 HEAD 292a03e1, survey-a0a0-w10 2026-12-04",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Reference: at allegiance 3, Petra 0, 3 and mode3 states, /sprint sends 0x01A action 0x16 and /scout action 0x17 (28 bytes, target self); at allegiance 0 it prints line 123 and sends nothing. Kuluu prints '/sprint: not supported yet' and '/scout: not supported yet' and sends no 0x01A in every state."
+   "reason": "Reference: at allegiance 3, Petra 0, 3 and mode3 states, /sprint sends 0x01A action 0x16 and /scout action 0x17 (28 bytes, target self); at allegiance 0 it prints line 123 and sends nothing. Kuluu prints '/sprint: not supported yet' and '/scout: not supported yet' and sends no 0x01A in every state. Re-trial 2026-12-12 (w-retrial-1): owner f6s0.27.2.2 was the observation Bead; /sprint and /scout are still unregistered in the Kuluu source, so no launch. Implementation is kuluu-next-1yjl.24."
   },
   {
    "family": "instances",
