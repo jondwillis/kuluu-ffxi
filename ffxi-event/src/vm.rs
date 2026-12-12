@@ -8,6 +8,7 @@ use std::time::Duration;
 
 use ffxi_dat::event_dat::EventBlock;
 
+use crate::cancel_enable::CancelEnable;
 use crate::cue::{
     dat_id_helper, event_motion_dat_id, scheduler_twin_base, tpc_motion_packages, ActorLookup,
     EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE,
@@ -1047,8 +1048,8 @@ struct EventSignals {
     message_open: u8,
     send_tag_pending: bool,
     forecast: ForecastResource,
-    /// Shared policy for initialized native events; original bootstrap readiness remains unqualified.
-    cancel_armed: bool,
+    /// One enable state for all actor tasks. Kuluu completes setup when the VM starts.
+    cancel_enable: CancelEnable,
     /// The open text-input window. The reference keeps one window flag and
     /// one reply buffer for the whole client, so every task reads the same.
     text_input: Option<EventTextInput>,
@@ -1073,7 +1074,7 @@ impl Default for EventSignals {
             message_open: 0,
             send_tag_pending: false,
             forecast: ForecastResource::default(),
-            cancel_armed: true,
+            cancel_enable: CancelEnable::started(),
             text_input: None,
             text_reply: [0; TEXT_INPUT_LEN],
             event_strings: [[0; 16]; EVENT_STRING_SLOTS],
@@ -2158,9 +2159,9 @@ impl EventVm {
             || matches!(self.park(), Park::CallStackFull | Park::RequestWait)
     }
 
-    /// The shared cancellation policy for this initialized native event.
+    /// The current cancellation enable that window cancel reads.
     pub fn cancel_armed(&self) -> bool {
-        self.event_signals.lock().unwrap().cancel_armed
+        self.event_signals.lock().unwrap().cancel_enable.current()
     }
 
     /// True while a dialog frame is displayed and unanswered: a message parked
@@ -3929,13 +3930,12 @@ impl EventVm {
                     }
                     self.exec_pointer += width as usize;
                 }
-                // Actor tasks share policy; this preserves native initialization without modeling original readiness.
                 OP_CANCEL_DISARM => {
-                    self.event_signals.lock().unwrap().cancel_armed = false;
+                    self.event_signals.lock().unwrap().cancel_enable.disable();
                     self.advance(op);
                 }
                 OP_CANCEL_ARM => {
-                    self.event_signals.lock().unwrap().cancel_armed = true;
+                    self.event_signals.lock().unwrap().cancel_enable.enable();
                     self.advance(op);
                 }
                 op if op as usize >= OPCODE_META.len() => {

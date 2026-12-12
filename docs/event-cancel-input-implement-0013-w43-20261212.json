@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "topic": "Physical event-cancel inputs and the complete cancellation-enable lifecycle",
+  "bead": "kuluu-next-f6s0.18.22",
+  "authority": "Static reading of identified original November instructions and initialized tables. Earlier original-instruction trials and live trials are cited, not repeated.",
+  "build": {
+    "game_version": "30261102_0",
+    "unpacked_sha256": "9ffe724cc88e61a1a4222c3e31b8c2e89bb3ecd0a0e9a88f4828ec0175143869",
+    "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+    "metadata": "FFXiMain.2026-11-02.meta.json",
+    "metadata_sha256": "598cfe47128e177bf5bf1a041bcf6ed73b7e319ed413ef4ceae451627e779c28",
+    "tools": "capstone and pefile from the pinned reference venv"
+  },
+  "prior_observations": [
+    "docs/event-cancel-binding-observations.json",
+    "docs/event-cancel-keyboard-acquisition-observations.json",
+    "docs/event-cancel-query-service-observations.json",
+    "docs/event-cancel-marker-ownership-observations.json"
+  ],
+  "late_event_cancel": {
+    "guards": "Each driver frame, after other event work, the late branch needs an active event, current enable set, no open event message and bootstrap readiness.",
+    "query": "It then asks logical binding 15 for a fresh press (mode 1) through the first device callback.",
+    "result": "A true query calls the cursor service, then sets the end-request, pass-abort and cancelled result markers. It also clears any pending server cancel.",
+    "server_cancel": "Incoming 0x52 case 2 records a server cancel when an event is active and the event id matches. The next ready pass sets the same three result markers. Current enable is not required."
+  },
+  "logical_query_gates": [
+    "Blocked input rejects the query, except in mode 4.",
+    "The binding category must intersect the current category mask. Binding 15 uses the full category mask.",
+    "Bindings in the two cursor categories are rejected while the cursor manager is in mode 4 or 5. Binding 15 includes those categories.",
+    "The gamepad callback is tried first. A false result falls through to the keyboard slots."
+  ],
+  "physical_keyboard": {
+    "slot_1": "N with Ctrl or Alt held (either side). A configuration toggle must also be on; its initialized value is on.",
+    "slot_2": "Escape. Rejected while either Ctrl or Alt is held. Shift is not checked.",
+    "slot_3": "Empty.",
+    "fresh_press": "Mode 1 reads the per-key fresh-press state. A held key does not repeat the cancel.",
+    "layout": "Escape keeps its scan code through both original layout remap tables.",
+    "configuration": "Two original setters replace slot 1 only. Slot 2 (Escape) stays unchanged."
+  },
+  "physical_gamepad": {
+    "source": "The gamepad callback tests the per-frame button-down state of pad function 5, the FFXiPadConfig Cancel function.",
+    "frame_scope": "That state clears at each acquisition and sets on a button-down transition.",
+    "directinput_default": "The default padsin000 string assigns DirectInput button 0 to Cancel.",
+    "xinput_default": "The original XInput table maps the B button to DirectInput button 0, so the default Cancel is B (Bevy East).",
+    "xinput_table": "A=3, B=0, X=1, Y=2; D-pad up/down/left/right=6/7/5/4; Start=14, Back=15; LThumb=10, RThumb=13; LB=8, RB=11; LT=9, RT=12.",
+    "combination": "While the combination function is held, an alternate padexsin mask table applies."
+  },
+  "window_cancel": {
+    "message_window": "An event message window closes on its cancel key only when current enable is set. It then marks the message as closed by cancel.",
+    "list_window": "A list window with the same key dispatcher cancels with the cancel sound and no selection when current enable is set. Otherwise it plays the refusal sound and stays open.",
+    "window_open": "When such a window opens while current enable is clear, it clears its own cancel affordance flag.",
+    "live_agreement": "The November Home Point Escape and virtual-East trials closed message and choice windows with the message marker set. They match this window path, not the late branch."
+  },
+  "enable_lifecycle": {
+    "state": "Shared event-control state: desired enable, current enable, setup readiness, bootstrap readiness and an end-clears mode.",
+    "writers": [
+      "Full event reset (zone change and scene load): clears active, current, pending request, local lock, flags and all actor event state.",
+      "Player interaction request: needs no active event, no pending request and a valid target. On acceptance it clears current, and it sets pending unless the target opts out.",
+      "Client-local locked action (logical binding 0x75): clears current and sets a local lock.",
+      "Incoming 0x52 case 0: clears pending and sets current, unless the event flags or the secondary flags carry 0x2000.",
+      "Incoming 0x52 case 4: clears the local lock. Cases 1 and 3 clear other markers and do not touch current.",
+      "Event setup entry (incoming 0x32, 0x33 or 0x34, or a client-queued zone-in event): clears current, both readiness flags, the message marker and the secondary flags. It sets desired and end-clears.",
+      "Server event start sets the event flags to the packet flags with 0x2000 added, so 0x52 case 0 cannot enable during a server event. The client-queued path keeps the raw flags.",
+      "Setup completion (each frame while active and not ready, after event resources and actors are ready): sets current to desired and sets setup readiness. Bootstrap readiness takes the completion result, and clears while no event is active.",
+      "Opcode 0x2E: sets desired, and sets current if setup is ready.",
+      "Opcode 0x42: clears desired, and clears current if setup is ready.",
+      "Opcode 0x30: clears end-clears, so current enable survives the event end.",
+      "Opcode 0x38: sets the secondary flags to its operand with 0x2000 added.",
+      "Event end (driver end path or scene teardown): clears active, the flags and bootstrap readiness. If end-clears is set, it also clears pending and current."
+    ],
+    "consequences": [
+      "Every event starts with cancellation enabled once setup completes, unless a pre-readiness 0x42 left desired clear.",
+      "Before setup completes, current enable is clear, so no window or late-branch cancel is possible.",
+      "After an event ends, current enable is clear unless that event ran opcode 0x30.",
+      "Outside events, a 0x52 case 0 release sets current enable when neither flag word carries 0x2000."
+    ]
+  },
+  "limits": [
+    "Static reading only. No new original-instruction trial was run in this session.",
+    "Byte residues in the protector section reference these markers. They are not listed functions and the dispatcher does not reach them.",
+    "The optional non-baseline cexi_slots patch overlaps the interaction-request function.",
+    "The exact trigger of the client-local locked action is unqualified.",
+    "The physical source of the window key dispatcher's cancel code was not traced. It is a separate path from logical binding 15.",
+    "No live hardware witness exists beyond the earlier Home Point Escape and virtual-East trials."
+  ],
+  "kuluu_handoff": {
+    "lifecycle": "Model the lifecycle as one pure event-control state shared by all actor tasks. Kuluu completes setup when its event VM starts.",
+    "consumers": "Keep one logical cancel consumer. Window cancel and the idle late branch both read the same current enable.",
+    "separation": "Keep MAPLOAD pass abortion and server cancel separate from input cancellation.",
+    "open": "Paired live comparison of idle-event, transition and unavailable-provider states stays open."
+  }
+}
