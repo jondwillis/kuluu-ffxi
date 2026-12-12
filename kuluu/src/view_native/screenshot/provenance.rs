@@ -580,7 +580,11 @@ mod tests {
             extract(&mut app);
             let capture = app.world().get::<PendingCapture>(entity).unwrap();
             let id = capture.id;
-            let source = serde_json::to_value(capture.source.as_ref().unwrap()).unwrap();
+            // The receipt is read back from text, so the expected value takes the same text round trip.
+            let source: serde_json::Value = serde_json::from_str(
+                &serde_json::to_string(capture.source.as_ref().unwrap()).unwrap(),
+            )
+            .unwrap();
             let state = app.world().resource::<CaptureProvenance>();
             let pending = state.pending.clone();
             let held: Vec<_> = (1..MAX_PENDING).map(|_| state.admit().unwrap()).collect();
