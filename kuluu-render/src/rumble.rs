@@ -54,6 +54,8 @@ pub struct RumbleSource {
     pub far: f32,
     /// Camera shake factor (sec3 0x5F third word); zero requests no shake.
     pub camera_factor: f32,
+    /// The generator's stored base value, a multiplier on the envelope sample.
+    pub generator_scale: f32,
     started_at: Instant,
     duration_secs: f32,
     was_active: bool,
@@ -72,6 +74,7 @@ impl RumbleSource {
             near,
             far,
             camera_factor,
+            generator_scale: 1.0,
             started_at: Instant::now(),
             duration_secs: (life_frames / ROUTINE_FPS).max(1.0 / ROUTINE_FPS),
             was_active: false,
@@ -83,10 +86,17 @@ impl RumbleSource {
         distance_falloff(dist, self.near, self.far)
     }
 
-    /// The camera shake request: whole strength units (envelope x falloff x 255, truncated)
-    /// times the camera factor. Truncation drops weak requests to zero, as the reference does.
-    fn shake_request(&self, intensity: f32) -> f32 {
-        (intensity.clamp(0.0, 1.0) * 255.0).floor() * self.camera_factor
+    /// Strength in whole units: envelope sample x generator scale x falloff x 255, truncated
+    /// toward zero. A negative result is 0 and there is no upper clamp.
+    fn strength(&self, sample: f32, falloff: f32) -> f32 {
+        (sample * self.generator_scale * falloff * 255.0)
+            .trunc()
+            .max(0.0)
+    }
+
+    /// The camera shake request, or `None` for a source with no camera factor.
+    fn shake_request(&self, strength: f32) -> Option<f32> {
+        (self.camera_factor != 0.0).then(|| strength * self.camera_factor)
     }
 
     fn stop(
@@ -109,6 +119,7 @@ impl RumbleSource {
 pub fn update_rumble_system(
     settings: Res<GraphicsSettings>,
     filter: Option<Res<EffectFilter>>,
+    cutscene: Option<Res<crate::cutscene::CutsceneMode>>,
     mut shake: Option<ResMut<CameraShakeState>>,
     q_cam: Query<&Transform, With<OperatorCamera>>,
     mut q_rumble: Query<(Entity, &Transform, &mut RumbleSource)>,
@@ -119,7 +130,9 @@ pub fn update_rumble_system(
     let Ok(cam) = q_cam.single() else {
         return;
     };
-    let shaking_suppressed = filter.is_some_and(|f| f.is_screen_shaking_suppressed());
+    // An event in progress forces the element to run even with the row ON.
+    let shaking_suppressed = filter.is_some_and(|f| f.is_screen_shaking_suppressed())
+        && !cutscene.is_some_and(|c| c.active);
     for (entity, xf, mut src) in q_rumble.iter_mut() {
         let progress = src.started_at.elapsed().as_secs_f32() / src.duration_secs;
         if progress >= 1.0 {
@@ -128,14 +141,19 @@ pub fn update_rumble_system(
             continue;
         }
         let dist = cam.translation.distance(xf.translation);
-        let intensity = (src.envelope.sample(progress) * src.falloff(dist)).clamp(0.0, 1.0);
         if shaking_suppressed {
             src.stop(&q_pads, &mut requests);
             continue;
         }
-        if let Some(shake) = shake.as_mut() {
-            shake.request(src.shake_request(intensity));
+        let sample = src.envelope.sample(progress);
+        let falloff = src.falloff(dist);
+        if let (Some(shake), Some(request)) = (
+            shake.as_mut(),
+            src.shake_request(src.strength(sample, falloff)),
+        ) {
+            shake.request(request);
         }
+        let intensity = (sample * src.generator_scale * falloff).clamp(0.0, 1.0);
         if settings.vibration && intensity >= RUMBLE_MIN_INTENSITY {
             for pad in q_pads.iter() {
                 requests.write(GamepadRumbleRequest::Stop { gamepad: pad });
@@ -200,13 +218,22 @@ mod tests {
     }
 
     #[test]
-    fn shake_request_truncates_strength_and_scales_by_the_camera_factor() {
+    fn strength_truncates_scales_and_has_no_upper_clamp() {
+        let mut src = RumbleSource::new(KeyFrameTrack { points: vec![] }, 2.0, 10.0, 0.001, 60.0);
+        assert_eq!(src.strength(0.003, 1.0), 0.0);
+        assert_eq!(src.strength(0.004, 1.0), 1.0);
+        assert_eq!(src.strength(-1.0, 1.0), 0.0);
+        src.generator_scale = 4.0;
+        assert_eq!(src.strength(1.0, 1.0), 1020.0);
+        assert_eq!(src.strength(1.0, 0.5), 510.0);
+    }
+
+    #[test]
+    fn shake_request_multiplies_by_the_factor_and_skips_a_zero_factor() {
         let src = RumbleSource::new(KeyFrameTrack { points: vec![] }, 2.0, 10.0, 0.001, 60.0);
-        assert_eq!(src.shake_request(0.003), 0.0);
-        assert!((src.shake_request(0.004) - 0.001).abs() < 1e-9);
-        assert!((src.shake_request(1.0) - 0.255).abs() < 1e-6);
+        assert!((src.shake_request(255.0).unwrap() - 0.255).abs() < 1e-6);
         let none = RumbleSource::new(KeyFrameTrack { points: vec![] }, 2.0, 10.0, 0.0, 60.0);
-        assert_eq!(none.shake_request(1.0), 0.0);
+        assert_eq!(none.shake_request(255.0), None);
     }
 
     #[test]
@@ -232,6 +259,17 @@ mod tests {
             *app.world().resource::<CameraShakeState>(),
             CameraShakeState::default()
         );
+        app.world_mut()
+            .insert_resource(crate::cutscene::CutsceneMode::active_locked());
+        app.update();
+        assert_ne!(
+            *app.world().resource::<CameraShakeState>(),
+            CameraShakeState::default(),
+            "an event in progress exempts the row"
+        );
+        app.world_mut().resource_mut::<CameraShakeState>().reset();
+        app.world_mut()
+            .insert_resource(crate::cutscene::CutsceneMode::default());
         app.world_mut().insert_resource(EffectFilter::default());
         app.update();
         assert_ne!(
