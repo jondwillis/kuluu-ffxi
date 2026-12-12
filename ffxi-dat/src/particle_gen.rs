@@ -486,8 +486,8 @@ impl PositionVariance {
 
 /// sec2 0x1F SphericalPositionVarianceFull: a spherical spawn spread whose ring azimuth is
 /// either a random draw or one of a fixed number of evenly spaced steps; the ring can be
-/// tilted and, with the camera flag, authored in the camera's frame (CYyGenerator.cpp
-/// CYyGenerator::ElemGenerate case 0x1F).
+/// tilted, turned as a whole, and, with the camera flag, authored in the camera's frame
+/// (docs/spherical-variance-full-observations-20261212.json).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SphericalPositionVarianceFull {
     pub radius_variance: f32,
@@ -504,22 +504,43 @@ pub struct SphericalPositionVarianceFull {
 }
 
 impl SphericalPositionVarianceFull {
+    /// The farthest an element can spawn from the ring centre, before the axis scales.
     pub fn max_radius(&self) -> f32 {
         self.radius_variance + self.base_radius
     }
 
-    // `unit_radius` in 0..=1 is retail's `ufrand(A + B)` draw; `azimuth` and `tilt` are the
-    // resolved angles (the caller does the step-or-random azimuth draw and the
-    // `frand(tilt_variance)` tilt draw). The chain is retail's Rz(tilt) x Ry(azimuth) x S on
-    // (r, 0, 0) in the D3D row-vector convention (CYyGenerator.cpp CYyGenerator::ElemGenerate
-    // case 0x1F): the authored outer rotation is identity in every shipped block and only the
-    // x-axis scale can act on an x-axis offset, so neither is observable here.
+    /// The spawn offset for one element (docs/spherical-variance-full-observations-20261212.json).
+    ///
+    /// `unit_radius` in 0..1 is the uniform draw on the radius variance: the radius is
+    /// `base_radius + radius_variance * unit_radius`, so a block with no variance puts every
+    /// element on a ring of exactly `base_radius`. `azimuth` and `tilt` are the resolved angles;
+    /// the caller does the step-or-random azimuth draw and the `tilt_variance` draw.
+    ///
+    /// In the D3D row-vector convention the offset is `(r, 0, 0) * Rz(tilt) * Ry(azimuth) * S *
+    /// Rz(rotation_z) * Ry(rotation_y)`, with `S` the axis scales. The outer rotation turns
+    /// the whole ring, so four steps with `rotation_y` of PI/4 sit on the diagonals.
     pub fn offset(&self, unit_radius: f32, azimuth: f32, tilt: f32) -> [f32; 3] {
-        let r = self.max_radius() * unit_radius * self.axis_scale[0];
-        let (sa, ca) = azimuth.sin_cos();
-        let (st, ct) = tilt.sin_cos();
-        [r * ct * ca, r * st, -r * ct * sa]
+        let r = self.base_radius + self.radius_variance * unit_radius;
+        let ring = rotate_z_then_y([r, 0.0, 0.0], tilt, azimuth);
+        let scaled = [
+            ring[0] * self.axis_scale[0],
+            ring[1] * self.axis_scale[1],
+            ring[2] * self.axis_scale[2],
+        ];
+        rotate_z_then_y(scaled, self.rotation_z, self.rotation_y)
     }
+}
+
+/// `v * Rz(z) * Ry(y)` for a row vector, with the D3D left-handed rotation matrices.
+fn rotate_z_then_y(v: [f32; 3], z: f32, y: f32) -> [f32; 3] {
+    let (sz, cz) = z.sin_cos();
+    let (sy, cy) = y.sin_cos();
+    let turned = [v[0] * cz - v[1] * sz, v[0] * sz + v[1] * cz, v[2]];
+    [
+        turned[0] * cy + turned[2] * sy,
+        turned[1],
+        -turned[0] * sy + turned[2] * cy,
+    ]
 }
 
 // research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp CYyGenerator::ConstructFromData size — the resource
@@ -5919,6 +5940,46 @@ mod tests {
     // 0x1F SphericalPositionVarianceFull: nine floats, the camera flag u32, and the
     // azimuth-step u16, which CYyGenerator.cpp CYyGenerator::ElemGenerate case 0x1F reads as
     // 0 in the random-azimuth case and one higher than the step count otherwise.
+    #[test]
+    fn spherical_full_offset_draws_only_the_variance_and_turns_the_ring() {
+        let close = |a: [f32; 3], b: [f32; 3]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-4);
+        let mut sp = SphericalPositionVarianceFull {
+            radius_variance: 0.5,
+            base_radius: 2.0,
+            axis_scale: [1.0; 3],
+            rotation_z: 0.0,
+            rotation_y: 0.0,
+            tilt: 0.0,
+            tilt_variance: 0.0,
+            camera_oriented: false,
+            azimuth_steps: 4,
+        };
+        assert!(
+            close(sp.offset(0.0, 0.0, 0.0), [2.0, 0.0, 0.0]),
+            "draw 0 is the base"
+        );
+        assert!(close(sp.offset(1.0, 0.0, 0.0), [2.5, 0.0, 0.0]));
+        let half_pi = std::f32::consts::FRAC_PI_2;
+        assert!(close(sp.offset(0.0, half_pi, 0.0), [0.0, 0.0, -2.0]));
+        assert!(close(sp.offset(0.0, 0.0, half_pi), [0.0, 2.0, 0.0]));
+
+        sp.rotation_y = half_pi;
+        assert!(
+            close(sp.offset(0.0, 0.0, 0.0), [0.0, 0.0, -2.0]),
+            "rotation_y turns the ring like a further azimuth"
+        );
+        sp.rotation_y = 0.0;
+        sp.rotation_z = half_pi;
+        assert!(close(sp.offset(0.0, 0.0, 0.0), [0.0, 2.0, 0.0]));
+
+        sp.rotation_z = 0.0;
+        sp.axis_scale = [1.0, 3.0, 1.0];
+        assert!(
+            close(sp.offset(0.0, 0.0, half_pi), [0.0, 6.0, 0.0]),
+            "the axis scales act after the ring rotation"
+        );
+    }
+
     #[test]
     fn spherical_full_reads_the_payload_fields() {
         let payload = |camera: u32, raw_steps: u16| {

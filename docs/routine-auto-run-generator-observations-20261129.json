@@ -41,7 +41,8 @@
   },
   "kuluu_before": "Every routine-started generator used the stage duration as its emit window, so gr10 and gr12 (duration 0) emitted one element. The dampen system ran after the spawn system in one update, so a same-frame dampen also reached the instance a later stage started.",
   "kuluu_after": "A routine Particle stage whose generator has the auto-run bit stops the running instances of that generator on the actor, then starts one with no emit window. Stop and dampen stages reach only the instances that stages written before them started. Owner despawn (also on zone change and disconnect) stops the generator; its finite-life elements play out.",
-  "unimplemented_branch": "Continuous (0x400) and element-life-0 templates also keep their source window in the reference. Kuluu still applies the stage duration to them.",
+  "unimplemented_branch": "Continuous (0x400) templates with a nonzero element life also keep their source window in the reference. Kuluu still applies the stage duration to them.",
+  "life_zero_update": "2026-12-12, kuluu-next-w7r7.71: element-life-0 templates now keep their source window (0 in shipped data), and their one element stands with no life limit until a dampen or stop stage or owner removal. Model 2825's cst1 orb (cba1, cbl1, ey01, ura1, dur 0) stands through the idle in the reference frames and is dampened by kil1 and efkl. Kuluu's own cast teardown (stop_routine), which has no DAT stage, drops such elements.",
   "uncertainty": [
     "Kuluu matches the pre-stop on owner and generator name. The reference also matches the target actor and the template resource.",
     "Whether actor removal deletes live elements at once or lets them play out was not traced. Kuluu keeps its owner-despawn rule: emission stops and elements without a life limit are dropped."
