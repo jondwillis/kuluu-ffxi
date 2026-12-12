@@ -1,0 +1,18 @@
+{
+ "actor": "implement-6da8-w22",
+ "date": "2026-12-11",
+ "bead": "kuluu-next-w7r7.29",
+ "slot": "local 0",
+ "profile": "baseline menu, saved graphics",
+ "frames": "build/implement-6da8-w22/f/m<model>/ (git-ignored)",
+ "whitescan": "all 0.0 except 3572 death 0.002",
+ "results": {
+  "1058": "matched",
+  "1059": "matched",
+  "2068": "matched",
+  "3567": "matched",
+  "2942": "different (body at 3.5 yalms vs reference nothing at 14)",
+  "3571": "different (glow, reference unchecked)",
+  "3572": "different (glow, reference unchecked)"
+ }
+}
