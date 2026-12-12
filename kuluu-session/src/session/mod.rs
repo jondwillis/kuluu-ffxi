@@ -6041,24 +6041,60 @@ async fn keepalive_loop(
                 }
             }
             _ = event_tick.tick() => {
-                // The load deadline is checked at the event tick, not the
-                // coarser session tick, so a request leaves within one event
-                // frame of its time. Ready and Dropped are left to the session
-                // tick, which begins or ends the event.
-                if let (Some(load), Some(own)) = (event_actor_load.as_mut(), self_act_index) {
-                    if load.trigger.event_zone == current_zone_id {
-                        let step = load.step(std::time::Instant::now(), own, |index| {
+                // The participant load runs on the event tick: a request leaves
+                // within one event frame of its time, and the event begins on
+                // the frame its start pass ends rather than on the coarser
+                // session tick.
+                if let Some(mut load) = event_actor_load.take() {
+                    let step = if load.trigger.event_zone != current_zone_id {
+                        EventLoadStep::Dropped
+                    } else if let Some(own) = self_act_index {
+                        load.step(std::time::Instant::now(), own, |index| {
                             entity_present(&kind_cache, index)
-                        });
-                        if let EventLoadStep::Request(index) = step {
+                        })
+                    } else {
+                        EventLoadStep::Waiting
+                    };
+                    match step {
+                        EventLoadStep::Request(index) => {
                             let payload = build_subpacket_actor_request(sub_seq, index);
                             sub_seq = sub_seq.wrapping_add(1);
+                            event_actor_load = Some(load);
                             if let Err(e) = map
                                 .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
                                 .await
                             {
                                 tracing::warn!(error = %e, "event participant request send failed");
                             }
+                        }
+                        EventLoadStep::Waiting => event_actor_load = Some(load),
+                        EventLoadStep::Ready => {
+                            dialog_session
+                                .set_player_position(event_transport::event_position(self_pos));
+                            begin_server_event(
+                                map,
+                                &mut sub_seq,
+                                server_last_seq,
+                                current_zone_id,
+                                &mut self_pos,
+                                &mut dialog_session,
+                                load.trigger,
+                                &event_tx,
+                                &mut cutscene,
+                                &mut pending_event_end,
+                                &mut auto_event_end,
+                                &name_cache,
+                                &target_cache,
+                            )
+                            .await;
+                        }
+                        EventLoadStep::Dropped => {
+                            // A load that outlived its zone never begins; the event
+                            // mode it opened ends with it.
+                            cutscene.end(
+                                crate::event_dialog::EventSessionExit::Cancelled,
+                                &event_tx,
+                            );
                         }
                     }
                 }
@@ -6242,51 +6278,6 @@ async fn keepalive_loop(
 
                 let mut payload = Vec::new();
                 let mut resrdy_in_payload = false;
-
-                if let Some(mut load) = event_actor_load.take() {
-                    let step = if load.trigger.event_zone != current_zone_id {
-                        EventLoadStep::Dropped
-                    } else if let Some(own) = self_act_index {
-                        load.step(std::time::Instant::now(), own, |index| {
-                            entity_present(&kind_cache, index)
-                        })
-                    } else {
-                        EventLoadStep::Waiting
-                    };
-                    if let EventLoadStep::Request(index) = step {
-                        payload.extend(build_subpacket_actor_request(sub_seq, index));
-                        sub_seq = sub_seq.wrapping_add(1);
-                        event_actor_load = Some(load);
-                    } else if matches!(step, EventLoadStep::Waiting) {
-                        event_actor_load = Some(load);
-                    } else if matches!(step, EventLoadStep::Ready) {
-                        dialog_session
-                            .set_player_position(event_transport::event_position(self_pos));
-                        begin_server_event(
-                            map,
-                            &mut sub_seq,
-                            server_last_seq,
-                            current_zone_id,
-                            &mut self_pos,
-                            &mut dialog_session,
-                            load.trigger,
-                            &event_tx,
-                            &mut cutscene,
-                            &mut pending_event_end,
-                            &mut auto_event_end,
-                            &name_cache,
-                            &target_cache,
-                        )
-                        .await;
-                    } else {
-                        // A load that outlived its zone never begins; the event mode
-                        // it opened ends with it.
-                        cutscene.end(
-                            crate::event_dialog::EventSessionExit::Cancelled,
-                            &event_tx,
-                        );
-                    }
-                }
 
                 if self_pos_seeded {
                     if let Some(announcement) = pending_in_zone.take() {
@@ -9523,8 +9514,9 @@ fn named_event_trigger(
 }
 
 /// Start the participant load that precedes an event, whether the server
-/// started it on the player or an NPC did. Returns the trigger when every
-/// participant is already present, so the caller begins it at once.
+/// started it on the player or an NPC did. Returns the trigger only when the
+/// load cannot run, so the caller begins it at once. With every participant
+/// present the load still holds the start pass, and the event tick begins it.
 fn queue_event_actor_load(
     trigger: EventTrigger,
     dialog_session: &mut crate::event_dialog::DialogSession,
@@ -9542,9 +9534,10 @@ fn queue_event_actor_load(
     let Some(own) = self_act_index else {
         return Some(trigger);
     };
-    let load = EventActorLoad::new(trigger, participants, std::time::Instant::now());
+    let now = std::time::Instant::now();
+    let mut load = EventActorLoad::new(trigger, participants, now);
     if load.all_present(own, |index| entity_present(kind_cache, index)) {
-        return Some(load.trigger);
+        load.schedule_start_pass(now);
     }
     // The reference enters event mode on the trigger: it hid the compass and
     // clock within a second of `!cs 758`, while this load ran for six.
@@ -10613,6 +10606,9 @@ struct EventActorLoad {
     /// DAT position after the last requested participant. The walk resumes
     /// there, and each present participant it passes delays the next request.
     cursor: usize,
+    /// When the start pass ends, if every participant was present at the
+    /// trigger. The load is not ready before then.
+    start_at: Option<std::time::Instant>,
 }
 
 impl EventActorLoad {
@@ -10624,7 +10620,19 @@ impl EventActorLoad {
             // (docs/event-gate-request-pacing-retrial-survey-131d-w483-20261208.json).
             next_at: now + EVENT_ACTOR_STEP_PERIOD,
             cursor: 0,
+            start_at: None,
         }
+    }
+
+    /// Holds the start for the pass the reference runs even when every
+    /// participant is loaded: one frame plus one per participant. `!cs 205`
+    /// in zone 102 started its VM on frame 4 after s2c 0x032, with
+    /// participants flagged on frames 2 and 3
+    /// (docs/event-vm-trace-cs205-implement-0013-w2-20261212.json,
+    /// `reference_warm_frames_after_0x032`). The per-participant frame is
+    /// fitted to that one count.
+    fn schedule_start_pass(&mut self, now: std::time::Instant) {
+        self.start_at = Some(now + EVENT_TICK_PERIOD * (1 + self.participants.len() as u32));
     }
 
     fn all_present(&self, own: u16, present: impl Fn(u16) -> bool) -> bool {
@@ -10648,7 +10656,10 @@ impl EventActorLoad {
             .iter()
             .position(|participant| !present(participant.unwrap_or(own)))
         else {
-            return EventLoadStep::Ready;
+            return match self.start_at {
+                Some(start_at) if now < start_at => EventLoadStep::Waiting,
+                _ => EventLoadStep::Ready,
+            };
         };
         let index = self.participants[position].unwrap_or(own);
         // The walk passes the present participants after the last request
