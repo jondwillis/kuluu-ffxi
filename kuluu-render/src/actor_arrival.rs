@@ -174,8 +174,7 @@ pub enum WholeActorFadeKind {
     Withheld,
 }
 
-/// Seconds that a departure fade takes from opaque to invisible.
-pub const CORPSE_FADE_SECS: f32 = 1.0;
+pub use crate::corpse_fade::CORPSE_FADE_SECS;
 /// Composite gain of a finished departure. The shader treats zero gain as opaque, so the
 /// invisible actor keeps the smallest positive gain.
 const DEPARTED_GAIN: f32 = f32::MIN_POSITIVE;

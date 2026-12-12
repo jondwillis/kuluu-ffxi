@@ -32,7 +32,6 @@ pub mod combat_popup;
 pub mod combat_stance;
 pub mod command_text;
 pub mod components;
-#[cfg(not(target_arch = "wasm32"))]
 pub mod corpse_fade;
 pub mod cursor;
 pub mod cutscene;
@@ -57,6 +56,7 @@ pub mod element_sort;
 pub mod entity_table;
 pub mod env_flags;
 pub mod equip_slot;
+#[cfg(not(target_arch = "wasm32"))]
 mod event_head_look;
 pub mod event_other_pcs;
 #[cfg(not(target_arch = "wasm32"))]
@@ -68,6 +68,7 @@ pub mod ffxi_zone_material;
 pub mod first_person_aim;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod fishing_nudge;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod fishing_rod;
 pub mod fishing_spot;
 pub mod gpu_assets;

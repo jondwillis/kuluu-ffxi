@@ -50,21 +50,31 @@
 //! `corpse` debug target.
 
 use bevy::prelude::*;
+#[cfg(not(target_arch = "wasm32"))]
 use kuluu_snapshot::{status_type, EntityKind};
 
-pub use crate::actor_arrival::CORPSE_FADE_SECS;
+#[cfg(not(target_arch = "wasm32"))]
 use crate::actor_arrival::{ActorArrivalSystems, WholeActorFade, WholeActorFadeKind};
+#[cfg(not(target_arch = "wasm32"))]
 use crate::components::WorldEntity;
+#[cfg(not(target_arch = "wasm32"))]
 use crate::entity_table::EntityTable;
+#[cfg(not(target_arch = "wasm32"))]
 use crate::ffxi_actor_render::FfxiRenderRoot;
+#[cfg(not(target_arch = "wasm32"))]
 use crate::scheduler_runtime::DeadFromAction;
 
 /// Seconds that a corpse lies opaque, from the death latch to the start of its fade.
 pub const CORPSE_HOLD_SECS: f32 = 15.5;
 
+/// Seconds that a departure fade takes from opaque to invisible.
+pub const CORPSE_FADE_SECS: f32 = 1.0;
+
 /// Baseline corpse hold and fade for mobs.
+#[cfg(not(target_arch = "wasm32"))]
 pub struct BaselineCorpseFadePlugin;
 
+#[cfg(not(target_arch = "wasm32"))]
 impl Plugin for BaselineCorpseFadePlugin {
     fn build(&self, app: &mut App) {
         app.configure_sets(Update, DespawnSequenceSystems.after(ActorArrivalSystems))
@@ -124,6 +134,7 @@ impl DespawnPhase {
 }
 
 /// The death facts of the wire entity with `id` in the entity table.
+#[cfg(not(target_arch = "wasm32"))]
 #[derive(Debug, Clone, Copy, Default)]
 struct WireDeath {
     /// HP is 0.
@@ -133,6 +144,7 @@ struct WireDeath {
     status: u8,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn wire_death(table: Option<&EntityTable>, id: u32) -> WireDeath {
     table
         .and_then(|table| table.get(id))
@@ -149,6 +161,7 @@ fn wire_death(table: Option<&EntityTable>, id: u32) -> WireDeath {
 }
 
 /// A wire entity with its render root, despawn sequence and whole-actor fade.
+#[cfg(not(target_arch = "wasm32"))]
 type WireActor = (
     Entity,
     &'static WorldEntity,
@@ -157,6 +170,7 @@ type WireActor = (
     Option<&'static WholeActorFade>,
 );
 
+#[cfg(not(target_arch = "wasm32"))]
 fn tick_despawn_sequence(
     time: Res<Time>,
     table: Option<Res<EntityTable>>,
@@ -248,7 +262,7 @@ fn tick_despawn_sequence(
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, not(target_arch = "wasm32")))]
 mod tests {
     use super::*;
     use crate::actor_arrival::BaselineActorFadePlugin;

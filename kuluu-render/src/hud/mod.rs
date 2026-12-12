@@ -93,6 +93,7 @@ pub mod navigation_hud;
 pub mod network_status;
 pub mod overlay;
 pub mod preparation_admission;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod preparation_clock;
 pub mod preparation_gauge;
 pub mod preparation_lifecycle;
