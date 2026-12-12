@@ -112,7 +112,10 @@ def tier_available(tier, config):
         found = (root / MARKER).read_text().strip()
     except OSError:
         return f"{root} has no tier marker (run init)"
-    if not expected or found != expected:
+    if not expected:
+        return (f"this host has no recorded id for the {tier['name']} tier; run `artifact_store.py init {tier['name']}`, "
+                f"which reads the marker in {root} and does not change it")
+    if found != expected:
         return f"{root} tier marker does not match"
     return None
 
@@ -563,8 +566,8 @@ def fetch(name):
 def shared_root():
     """Return the directory of the kuluu tier, where the shared index lives.
 
-    On the Mac mini the tier is a plain local directory, not a mount. Set KULUU_ARTIFACT_SHARED_ROOT to that
-    directory there. The override still needs the tier marker, so a wrong path cannot receive archives.
+    On a host where the tier is a plain local directory, not a mount, set KULUU_ARTIFACT_SHARED_ROOT to that
+    directory. The override still needs the tier marker, so a wrong path cannot receive archives.
     """
     override = os.environ.get('KULUU_ARTIFACT_SHARED_ROOT')
     if override:

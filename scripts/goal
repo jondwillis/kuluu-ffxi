@@ -29,6 +29,7 @@ EOF
 }
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+args=("$@")
 mode=${1:-}
 case "$mode" in survey|implement) shift ;; -h|--help) usage; exit 0 ;; *) usage >&2; exit 2 ;; esac
 
@@ -42,6 +43,16 @@ while getopts "H:t:b:a:x:f:nh" opt; do
 done
 shift $((OPTIND - 1))
 [[ ${1:-} == "--" ]] && shift
+
+# Start from the other machine's latest commits. A conflict or an unpublished local change stops
+# only the sync; the session reports it at start and resolves it before it builds.
+# The sync can replace this script and the goal texts, and bash keeps reading the file it opened.
+# So the launcher starts again from the synced script, once.
+if (( ! dry )) && [[ -z ${KULUU_GOAL_SYNCED:-} ]]; then
+  (cd "$root" && python3 scripts/hub_push.py --sync) >&2 || echo "hub sync did not complete; continuing on the local main" >&2
+  KULUU_GOAL_SYNCED=1 exec "$root/scripts/goal" "${args[@]}"
+fi
+unset KULUU_GOAL_SYNCED
 
 goal_file="$root/.agents/goals/$mode.md"
 style_file="$root/.agents/goals/unattended.md"
@@ -94,10 +105,6 @@ if (( dry )); then
   printf 'BEADS_ACTOR=%q' "$BEADS_ACTOR"; printf ' %q' "${cmd[@]}"; echo
   exit 0
 fi
-
-# Start from the other machine's latest commits. A conflict or an unpublished local change stops
-# only the sync; the session reports it at start and resolves it before it builds.
-python3 scripts/hub_push.py --sync >&2 || echo "hub sync did not complete; continuing on the local main" >&2
 
 # The gate reads the synced scorecard and the live session leases, so it runs after the sync and before this session's lease.
 "${gate[@]}" || exit $?

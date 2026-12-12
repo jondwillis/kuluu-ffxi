@@ -10,6 +10,9 @@ Per day it reports:
   tokens   input, cache write, cache read, and output tokens by session mode, model, and effort,
            from the Claude Code, Codex, and pi transcripts on each host
   slots    paired-trial seconds, admission wait, and admission timeouts, from build/trial-timing/
+  waits    worker turns that run a wait, commands that the harness sent to the background, workers above
+           200K tokens of context, and worker compactions, from the Claude Code worker transcripts
+  builds   compilations, their wait for a build slot, and their run time, from the build log of scripts/cargo.py
 It does not print matched rows divided by recorded rows; AGENTS.md forbids that score.
 
 `--update` reads the bytes that each transcript gained since the last update, then writes
@@ -74,6 +77,13 @@ GOAL_PROMPT_LINES = 60
 # A gate script counts as a poll only when a command runs it. A search, an edit, or its test file does not count.
 POLL = re.compile(r'python3?\s+(?:\S*/)?(host_capacity|parity_scorecard|next_batch)\.py')
 PROGRESS = re.compile(r'\bbd close\b|\bgit commit\b')
+# A command that waits: a sleep, a wait script, a polling loop, or a capacity watch. WAIT_TOOLS read a background task.
+WAIT = re.compile(r'(?:^|[;&|(]\s*)sleep \d|\bwait_for\.py|\buntil \S|host_capacity\.py\s+watch')
+WAIT_TOOLS = ('TaskOutput', 'BashOutput')
+# Claude Code prints this when a foreground command passes its time limit and continues in the background.
+MOVED = re.compile(rb'(?:Command|timeout and) was moved to the background')
+WORKER_COUNTS = ('workers', 'turns', 'wait_n', 'wait_cost', 'moved', 'compact', 'big')
+BUILD_COUNTS = ('builds', 'build_wait_s', 'build_s', 'one_job')
 OPEN = ('different', 'missing')
 # First-update horizon. Older transcripts are skipped, so the first parse stays within minutes.
 HORIZON_DAYS = int(os.environ.get('KULUU_FLOW_HORIZON_DAYS', '21'))
@@ -85,6 +95,12 @@ QUESTION_MINUTES = 10
 SPIN_HOURS = 6
 SPIN_COST = 20_000_000
 RESERVATION_MINUTES = 15
+BIG_CONTEXT = 200_000
+WAIT_SHARE = 0.2
+WAIT_TURNS = 30
+BUILD_WAIT_SHARE = 0.3
+BUILD_WAIT_MINUTES = 30
+STALE_MINUTES = 30
 MERGED_WORKTREES = 20
 
 
@@ -221,6 +237,21 @@ class Sink:
         models = cell.setdefault('models', {})
         models[label] = models.get(label, 0) + cost
         self.hour(session, stamp)[0] += cost
+        return cost
+
+    def worker(self, session, stamp, key, amount=1):
+        cell = self.days.setdefault(local_day(stamp), {}).setdefault(self.mode(session), {})
+        cell[key] = cell.get(key, 0) + amount
+
+    def worker_turn(self, session, stamp, entry, tokens):
+        """Count one worker turn, and the worker itself when its prompt first passes BIG_CONTEXT."""
+        if 'context' not in entry:
+            self.worker(session, stamp, 'workers')
+        self.worker(session, stamp, 'turns')
+        before, context = entry.get('context', 0), tokens['in'] + tokens['cw'] + tokens['cr']
+        entry['context'] = max(before, context)
+        if before < BIG_CONTEXT <= context:
+            self.worker(session, stamp, 'big')
 
     def worker_time(self, session, stamp, entry):
         """Add the time since this worker's previous message, up to WORKER_GAP, to its mode's worker seconds."""
@@ -266,6 +297,8 @@ def parse_claude(lines, session, subagent, entry, sink):
         if not subagent:
             detect_mode(raw, record, entry)
         if b'"type":"assistant"' not in raw:
+            if subagent:
+                worker_event(raw, session, sink)
             continue
         try:
             line = json.loads(raw)
@@ -275,6 +308,16 @@ def parse_claude(lines, session, subagent, entry, sink):
         stamp = line.get('timestamp')
         if line.get('type') != 'assistant' or not stamp:
             continue
+        usage = message.get('usage')
+        if usage and message.get('id') != entry.get('last_id'):
+            entry['last_id'] = message.get('id')
+            tokens = {'in': usage.get('input_tokens', 0), 'cw': usage.get('cache_creation_input_tokens', 0),
+                      'cr': usage.get('cache_read_input_tokens', 0), 'out': usage.get('output_tokens', 0),
+                      'cw1h': (usage.get('cache_creation') or {}).get('ephemeral_1h_input_tokens', 0)}
+            entry['last_cost'] = sink.tokens(session, stamp, tokens, message.get('model'), line.get('effort'), subagent,
+                                             usage.get('speed') == 'fast')
+            if subagent:
+                sink.worker_turn(session, stamp, entry, tokens)
         question = False
         for block in message.get('content') or []:
             if isinstance(block, dict) and block.get('type') == 'tool_use':
@@ -282,18 +325,34 @@ def parse_claude(lines, session, subagent, entry, sink):
                 command = (block.get('input') or {}).get('command')
                 if isinstance(command, str):
                     sink.command(session, stamp, command, subagent)
+                waits = block.get('name') in WAIT_TOOLS or (isinstance(command, str) and WAIT.search(command))
+                if subagent and waits and entry.get('wait_id') != message.get('id'):
+                    entry['wait_id'] = message.get('id')
+                    sink.worker(session, stamp, 'wait_n')
+                    sink.worker(session, stamp, 'wait_cost', entry.get('last_cost', 0))
         if subagent:
             sink.worker_time(session, stamp, entry)
         else:
             sink.seen(session, 'claude', stamp, question)
-        usage = message.get('usage')
-        if usage and message.get('id') != entry.get('last_id'):
-            entry['last_id'] = message.get('id')
-            tokens = {'in': usage.get('input_tokens', 0), 'cw': usage.get('cache_creation_input_tokens', 0),
-                      'cr': usage.get('cache_read_input_tokens', 0), 'out': usage.get('output_tokens', 0),
-                      'cw1h': (usage.get('cache_creation') or {}).get('ephemeral_1h_input_tokens', 0)}
-            sink.tokens(session, stamp, tokens, message.get('model'), line.get('effort'), subagent,
-                        usage.get('speed') == 'fast')
+
+
+def worker_event(raw, session, sink):
+    """Count a worker command that the harness moved to the background, and a worker compaction."""
+    moved = b'"tool_result"' in raw and MOVED.search(raw)
+    compacted = b'"compact_boundary"' in raw
+    if not moved and not compacted:
+        return
+    try:
+        line = json.loads(raw)
+    except ValueError:
+        return
+    stamp = line.get('timestamp')
+    if not stamp:
+        return
+    if line.get('subtype') == 'compact_boundary':
+        sink.worker(session, stamp, 'compact')
+    elif moved and line.get('type') == 'user':
+        sink.worker(session, stamp, 'moved')
 
 
 def parse_codex(lines, session, entry, sink):
@@ -419,6 +478,64 @@ def timing_days(directory=None):
     return {day: {key: round(value, 1) for key, value in cell.items()} for day, cell in days.items()}
 
 
+def build_days(directory=None):
+    """Sum compilations, their wait for a build slot, and their run time per local day from the build log."""
+    if directory is None:
+        try:
+            import build_storage
+            directory = build_storage.build_lease_directory(MAIN)
+        except Exception:  # the build log is optional; a host without it reports no builds
+            return {}
+    days = collections.defaultdict(lambda: dict.fromkeys(BUILD_COUNTS, 0))
+    for raw in read_lines(Path(directory) / 'build-times.jsonl'):
+        try:
+            row = json.loads(raw)
+            cell = days[local_day(float(row['at']))]
+            cell['build_wait_s'] += float(row.get('waited_s') or 0)
+            cell['build_s'] += float(row.get('ran_s') or 0)
+        except (ValueError, KeyError, TypeError):
+            continue
+        cell['builds'] += 1
+        cell['one_job'] += str(row.get('jobs')) == '1'
+    return {day: {key: round(value) for key, value in cell.items()} for day, cell in days.items()}
+
+
+def worker_flags(state, now, timing):
+    """Flag worker turns spent on waits, workers with a large prompt, and compilations that queue."""
+    flags = []
+    today = local_day(now)
+    cells = list((state.get('days', {}).get(today) or {}).values())
+    count = {key: sum(cell.get(key, 0) for cell in cells) for key in (*WORKER_COUNTS, 'sub')}
+    share = count['wait_cost'] / count['sub'] if count['sub'] else 0
+    if share > WAIT_SHARE and count['wait_n'] >= WAIT_TURNS:
+        flags.append(flag('worker-waits', f"workers spent {share:.0%} of their cost on {count['wait_n']} wait turns today; "
+                          f"the harness moved {count['moved']} commands to the background. See Waiting in "
+                          'bead-cycle references/environment.md', round(share, 2), WAIT_SHARE))
+    if count['big']:
+        flags.append(flag('big-workers', f"{count['big']} workers passed {BIG_CONTEXT // 1000}K tokens of context today; "
+                          'check the auto-compact window and split long worker briefs', count['big'], 0))
+    builds = timing.get(today) or {}
+    waited, ran = builds.get('build_wait_s', 0), builds.get('build_s', 0)
+    share = waited / (waited + ran) if waited + ran else 0
+    if share > BUILD_WAIT_SHARE and waited >= BUILD_WAIT_MINUTES * 60:
+        flags.append(flag('build-queue', f"{builds.get('builds', 0)} compilations queued {waited / 60:.0f} min and ran "
+                          f"{ran / 60:.0f} min today; {builds.get('one_job', 0)} ran with one job",
+                          round(share, 2), BUILD_WAIT_SHARE))
+    return flags
+
+
+def stale_flags(hosts, sessions, now):
+    """Flag a host whose flow file is old while it holds a live session lease: its launcher loop does not refresh."""
+    live = {host for _mode, host in sessions or []}
+    flags = []
+    for name, data in hosts.items():
+        age = (now - data.get('updated', 0)) / 60
+        if name != HOST and name in live and age > STALE_MINUTES:
+            flags.append(flag(f'stale-flow:{name}', f"{name.split('.')[0]} runs a session but its flow data is {age:.0f} min "
+                              'old; restart that session with scripts/goal', round(age), STALE_MINUTES))
+    return flags
+
+
 def flag(key, text, value, threshold):
     return {'key': key, 'text': text, 'value': value, 'threshold': threshold, 'host': HOST}
 
@@ -452,7 +569,12 @@ def session_flags(state, now):
 
 def host_flags(state, now, timing):
     """Return the inefficiencies measured on this host."""
-    flags = session_flags(state, now)
+    flags = session_flags(state, now) + worker_flags(state, now, timing)
+    try:
+        import goal_gate
+        flags += stale_flags(host_files(), goal_gate.session_leases(), now)
+    except Exception:  # the lease store is advisory here; the other flags still stand
+        pass
     today = timing.get(local_day(now)) or {}
     busy = today.get('trial_s', 0) + today.get('admit_s', 0)
     share = today.get('admit_s', 0) / busy if busy else 0
@@ -524,6 +646,11 @@ def update(notify=False, now=None):
     for session in list(state.get('hours', {})):
         state['hours'][session] = {hour: cell for hour, cell in state['hours'][session].items() if hour >= oldest}
     timing = timing_days()
+    for day, cell in build_days().items():
+        timing.setdefault(day, {}).update(cell)
+    sample = state.setdefault('load', {}).setdefault(local_day(now), [0.0, 0])
+    sample[0], sample[1] = round(sample[0] + os.getloadavg()[0] / (os.cpu_count() or 1), 3), sample[1] + 1
+    state['load'] = {day: cell for day, cell in state['load'].items() if day >= oldest}
     flags = host_flags(state, now, timing)
     notified = state.setdefault('notified', {})
     today = local_day(now)
@@ -533,7 +660,8 @@ def update(notify=False, now=None):
     write_json(directory / f'{HOST}.state.json', state)
     write_json(directory / f'{HOST}.json', {
         'host': HOST, 'schema': SCHEMA, 'updated': round(now), 'days': state.get('days', {}), 'session_hours': session_hours(state),
-        'timing': timing, 'flags': flags})
+        'timing': timing, 'load': {day: round(total / count, 2) for day, (total, count) in state['load'].items()},
+        'flags': flags})
     if notify and sys.platform == 'darwin':
         for item in fresh[:3]:
             text = item['text'].replace('\\', ' ').replace('"', "'")
@@ -660,7 +788,7 @@ def collect(since, now=None):
                     blind = sum(cell.get(kind, 0) * LEGACY_WEIGHTS[kind] for kind in KINDS)
                     cell = {**cell, 'cost': blind, 'unpriced': blind}
                 tokens.setdefault(mode, collections.Counter()).update(
-                    {key: cell.get(key, 0) for key in (*KINDS, 'sub', 'cost', 'unpriced', 'worker_s')})
+                    {key: cell.get(key, 0) for key in (*KINDS, 'sub', 'cost', 'unpriced', 'worker_s', *WORKER_COUNTS)})
                 models.update(cell.get('models') or {})
             hours.update((host.get('session_hours') or {}).get(day) or {})
             if host.get('schema') == SCHEMA:
@@ -670,6 +798,9 @@ def collect(since, now=None):
         total = sum(cost.values())
         unpriced = sum(cell['unpriced'] for cell in tokens.values())
         fixed = (rows.get(day) or {}).get('fixed', 0)
+        workers = {key: round(sum(cell.get(key, 0) for cell in tokens.values())) for key in (*WORKER_COUNTS, 'sub')}
+        load = {name.split('.')[0]: (host.get('load') or {})[day] for name, host in hosts.items()
+                if day in (host.get('load') or {})}
         days.append({
             'day': day, **{key: (rows.get(day) or {}).get(key, 0)
                            for key in ('fixed', 'regressed', 'born_matched', 'born_open', 'rows')},
@@ -683,7 +814,10 @@ def collect(since, now=None):
             'models': {label: round(value) for label, value in models.most_common()},
             'tokens_per_fixed': round(total / fixed) if fixed and total else None,
             'session_hours': dict(hours), 'trial_s': timing.get('trial_s', 0), 'admit_s': timing.get('admit_s', 0),
-            'timeouts': timing.get('timeouts', 0), **(commits.get(day) or {'commits': 0, 'rust': 0})})
+            'timeouts': timing.get('timeouts', 0), **(commits.get(day) or {'commits': 0, 'rust': 0}),
+            'worker_counts': {key: workers[key] for key in WORKER_COUNTS},
+            'wait_share': round(workers['wait_cost'] / workers['sub'], 3) if workers['sub'] else None,
+            'builds': {key: timing.get(key, 0) for key in BUILD_COUNTS}, 'load': load})
     flags = [item for host in hosts.values() for item in host.get('flags') or []]
     report = {'generated': round(now), 'host': HOST,
               'hosts': {name: {'age_min': round((now - host.get('updated', 0)) / 60),
@@ -781,7 +915,8 @@ def summary_lines(report):
     today = local_day(report['generated'])
     day = next((item for item in report['days'] if item['day'] == today), None) or {
         'fixed': 0, 'regressed': 0, 'born_matched': 0, 'born_open': 0, 'beads': {}, 'weighted': {},
-        'weighted_total': 0, 'worker_share': None, 'tokens_per_fixed': None, 'trial_s': 0, 'admit_s': 0, 'timeouts': 0}
+        'weighted_total': 0, 'worker_share': None, 'tokens_per_fixed': None, 'trial_s': 0, 'admit_s': 0, 'timeouts': 0,
+        'worker_counts': {}, 'wait_share': None, 'builds': {}, 'load': {}}
     base = ((trial_file() or {}).get('baseline') or {})
     ages = ', '.join(f"{name.split('.')[0]} data {info['age_min']} min old"
                      + ('' if info['current'] else ' and model-blind (run flow_report.py --update there)')
@@ -807,6 +942,17 @@ def summary_lines(report):
     busy = day['trial_s'] + day['admit_s']
     lines.append(f"FLOW slots today: paired trials {day['trial_s'] / 3600:.1f} h, capacity wait "
                  f"{day['admit_s'] / busy if busy else 0:.0%}, timeouts {day['timeouts']}")
+    count, builds = day['worker_counts'], day['builds']
+    if count.get('turns'):
+        lines.append(f"FLOW worker waits today: {count['wait_n']} of {count['turns']} turns "
+                     f"({'-' if day['wait_share'] is None else format(day['wait_share'], '.0%')} of worker cost), "
+                     f"{count['moved']} commands moved to the background, {count['big']} of {count['workers']} workers over "
+                     f"{BIG_CONTEXT // 1000}K context, {count['compact']} compactions")
+    if builds.get('builds'):
+        load = ', '.join(f'{name} {value:.1f}' for name, value in day['load'].items())
+        lines.append(f"FLOW builds today: {builds['builds']} compilations queued {builds['build_wait_s'] / 60:.0f} min and ran "
+                     f"{builds['build_s'] / 60:.0f} min, {builds['one_job']} with one job"
+                     + (f'; mean load per core, {load}' if load else ''))
     lines.append('FLOW trial: ' + trial_text(report['trial']))
     flags = report['flags']
     lines.append(f"FLOW flags: {len(flags)}" + (': ' + '; '.join(item['text'] for item in flags[:4]) if flags else ''))

@@ -161,6 +161,7 @@ pub mod weather_fx;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod weather_particles;
 pub mod weather_transition;
+pub mod zone_arrival;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod zone_clouds;
 #[cfg(not(target_arch = "wasm32"))]

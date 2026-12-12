@@ -1,0 +1,18 @@
+{
+ "name": "compass-range-fade-nsandoria",
+ "specs": [
+  "zone.id",
+  "player.position.x",
+  "player.position.z"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Compass d9g paired sweep zone 231, two PCs at 10,16,20,21.5,22.5 yalm. Reference: rose half 38-39 x 16-17 px at 1280x720, centre 31 px above clock, dot full to 16 yalm, dimmer at 20-21.5, gone at 22.5. Kuluu 463643dac matches (half 38.8x16.5, centre 30 px above clock, dot gone at 22.5). Artifacts build/implement-6da8-w24/s.",
+ "recorded_at": 1797051020,
+ "ref": {
+  "zone.id": 231,
+  "player.position.x": 4,
+  "player.position.z": 0.5
+ },
+ "ref_missing": []
+}

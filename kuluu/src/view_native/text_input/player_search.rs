@@ -26,7 +26,7 @@ use crate::view_native::command_feedback::{CommandFeedbackEmitted, CommandFeedba
 use crate::view_native::command_surface::{CommandFeedback, MessageResource};
 
 /// One player search request, from the area list or a command.
-#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Message, Debug, Clone, PartialEq, Eq)]
 pub struct PlayerSearchSubmit {
     pub scope: PlayerSearchScope,
     pub origin: SearchOrigin,
@@ -36,6 +36,8 @@ pub struct PlayerSearchSubmit {
     /// The zone a Current Area search asks for when it is not the player's
     /// own: a zone row of a region's zone list.
     pub zone: Option<u16>,
+    /// A player name condition of a World search: the Link menu's Search row.
+    pub name: Option<String>,
 }
 
 /// The job and level conditions of one Current Area search.
@@ -152,6 +154,7 @@ fn player_search_input_system(
                         origin: SearchOrigin::Menu,
                         filter: SearchFilter::default(),
                         zone,
+                        name: None,
                     });
                 }
                 KeyOutcome::CloseToWorld => {
@@ -334,6 +337,7 @@ fn submit_player_search(
             job: submit.filter.job,
             levels: submit.filter.levels,
             zones,
+            name: submit.name.clone(),
         };
         if !cmd_tx
             .as_ref()

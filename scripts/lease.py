@@ -8,7 +8,7 @@ cooperating agents, not misuse.
 
 Build directories, ports, and the `local-server` stack belong to one machine. Their leases live in the Git
 common directory, so every worktree on this machine sees them. Every other lease,
-such as trial accounts, the server clock, weather, re-trial families, and sessions,
+such as trial accounts, the server clock, weather, re-trial Beads, and sessions,
 names a resource that all machines share. Those leases live in one document on the
 shared Dolt server named in `.beads/metadata.json`, database `kuluu_coord`.
 A write replaces that document only if no other machine changed it since the read;

@@ -1,0 +1,5 @@
+# TCP Search exchange of the reference Link menu Search row on a Say line, 2026-12-12.
+# Reference pin 4cb22de, game 30261102_0, baseline profile; built-in Winsock trace (FFXI_NET_TRACE=2).
+# Mhaura (zone 249), Surveyfour acting, Surveyfoun speaking; the reference answered 'Only one person found in the entire world.' Encrypted frames as sent and received.
+request 4c000000495846461c02b8f725b6c98e46e8a0941b90b533aaeb81f6cb962a26cf2f52d8955c81cdcf2f52d8955c81cd7e6b7f5c4d73105995b4c567114db57800f3bfb82854662db7581a19
+response 5300000049584646ed6fbf0dda949ddb6def94154778969f349280545804a9a9855b8e3c272fd82b1f255567596411746da904d0b263668080e976f5f0c598b3c98840550641bc0833d05c74d81e17b7581a19

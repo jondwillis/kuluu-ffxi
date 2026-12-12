@@ -404,6 +404,7 @@ fn begin_whole_actor_fade(
 #[allow(clippy::type_complexity)]
 fn tick_whole_actor_fade(
     time: Res<Time>,
+    arrival: Option<Res<crate::zone_arrival::ZoneArrivalState>>,
     mut commands: Commands,
     mut fades: Query<(Entity, &mut WholeActorFade, Option<&RoutineActorColour>)>,
     children: Query<&Children>,
@@ -417,7 +418,11 @@ fn tick_whole_actor_fade(
             continue;
         };
         // The colour can change while the departure has finished, so only the ramp stops.
-        if !fade.departed() {
+        // An arriving actor waits unseen under the zone loading overlay, then ramps in once the
+        // world shows.
+        let held = fade.kind == WholeActorFadeKind::Arrival
+            && arrival.as_ref().is_some_and(|state| state.is_loading());
+        if !fade.departed() && !held {
             fade.elapsed += time.delta_secs();
         }
         if fade.kind == WholeActorFadeKind::Routine && colour.is_none() {
@@ -826,6 +831,34 @@ mod tests {
                 1.0
             );
         }
+    }
+
+    #[test]
+    fn an_arrival_waits_under_the_zone_loading_overlay_then_ramps() {
+        use crate::zone_arrival::{ZoneArrivalPhase, ZoneArrivalState};
+        let mut app = arrival_app(ActorArrivalPlugins, false);
+        app.init_resource::<ZoneArrivalState>();
+        app.world_mut()
+            .resource_mut::<ZoneArrivalState>()
+            .publish(ZoneArrivalPhase::Loading);
+        let wire = app.world_mut().spawn_empty().id();
+        let (root, mut parts) = spawn_actor(&mut app);
+        parts.sort();
+        publish(&mut app, wire, root);
+        for _ in 0..40 {
+            next_frame(&mut app);
+        }
+        assert!(app.world().get::<WholeActorFade>(wire).is_some());
+        for &(_, slot) in &parts {
+            assert_eq!(gain(&mut app, slot), composite_gain(8));
+        }
+        app.world_mut()
+            .resource_mut::<ZoneArrivalState>()
+            .publish(ZoneArrivalPhase::Streaming);
+        for _ in 0..20 {
+            next_frame(&mut app);
+        }
+        assert!(app.world().get::<WholeActorFade>(wire).is_none());
     }
 
     fn publish_seat_change(app: &mut App, wire_entity: Entity, actor_root: Entity) {

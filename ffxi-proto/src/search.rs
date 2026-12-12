@@ -115,6 +115,8 @@ pub const PLAYER_SEARCH_MAX_CONDITIONS: usize =
 pub const PLAYER_SEARCH_QUERY_END_OFFSET: usize = 0x08;
 pub const PLAYER_SEARCH_FLAGS_OFFSET: usize = 0x0A;
 pub const PLAYER_SEARCH_FLAGS: u8 = 0x80;
+/// The request type byte of the name search the Link menu sends.
+pub const PLAYER_SEARCH_NAME_TYPE: u8 = 0x00;
 pub const PLAYER_SEARCH_CONDITION_LEN_OFFSET: usize = 0x10;
 /// The type byte of every observed player-search answer, for both request types.
 pub const PLAYER_SEARCH_RESPONSE_TYPE: u8 = 0x80;
@@ -852,6 +854,11 @@ pub enum PlayerSearchRequest {
     /// Players in every known area as the Search area list's All Areas row
     /// asks: the query header with no end tag.
     WorldMenu,
+    /// The players called `name` in every known area, as the Link menu's
+    /// Search row asks. The query is its own request type with one name
+    /// condition and no end tag (`testdata/search/player_search_link_name.hex`).
+    /// Only the one captured name length range of an FFXI name is encoded.
+    Name(String),
     /// Players in a list of zones with no other condition: Current Region.
     /// The reference listed every zone of the player's region, in the reverse
     /// of the order the region's zone list draws them.
@@ -897,6 +904,15 @@ impl PlayerSearchRequest {
             }
             Self::World => (TCP_SEARCH_ALL, ConditionBits::new().finish()),
             Self::WorldMenu => (TCP_SEARCH_ALL, ConditionBits::new().into_header()),
+            Self::Name(name) => {
+                let mut bits = ConditionBits::empty();
+                bits.push(1, 7);
+                bits.push(name.len() as u32, 5);
+                for byte in name.bytes() {
+                    bits.push(u32::from(byte), 7);
+                }
+                (PLAYER_SEARCH_NAME_TYPE, bits.into_header())
+            }
             Self::Zones(zones) => {
                 let mut bits = ConditionBits::new();
                 for zone in zones {
@@ -937,6 +953,13 @@ impl ConditionBits {
         };
         bits.push(0, 7);
         bits
+    }
+
+    fn empty() -> Self {
+        Self {
+            bytes: Vec::new(),
+            used: 0,
+        }
     }
 
     fn push(&mut self, value: u32, width: usize) {
@@ -1763,6 +1786,26 @@ mod tests {
 
     /// Each filtered search of La Theine Plateau (zone 102) encodes to the
     /// captured query bytes and each answer decodes to its count.
+    const LINK_NAME_CAPTURE: &str = include_str!("../testdata/search/player_search_link_name.hex");
+
+    /// The Link menu's Search row asks for one name; the reference's query
+    /// is a type 0 request whose condition is a flag, a 5-bit length and the
+    /// name in 7-bit characters.
+    #[test]
+    fn name_search_replays_the_reference_capture() {
+        let (sent, ours, page) = replay_player_search(
+            LINK_NAME_CAPTURE,
+            PlayerSearchRequest::Name("Surveyfoun".into()),
+        );
+        // The replay already compares the decrypted query with the capture.
+        assert_eq!(ours.len(), sent.len());
+        let (request_type, conditions) = PlayerSearchRequest::Name("Surveyfoun".into()).wire();
+        assert_eq!(request_type, PLAYER_SEARCH_NAME_TYPE);
+        assert_eq!(conditions.len(), 11);
+        assert_eq!(page.total, 1);
+        assert_eq!(page.players[0].name, "Surveyfoun");
+    }
+
     #[test]
     fn filtered_searches_replay_the_reference_captures() {
         let cases = [

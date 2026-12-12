@@ -5446,6 +5446,7 @@ async fn keepalive_loop(
                         job,
                         levels,
                         zones,
+                        name,
                     }) => {
                         let _ = event_tx.send(AgentEvent::PlayerSearchRequested { revision, scope });
                         spawn_player_search(
@@ -5456,6 +5457,7 @@ async fn keepalive_loop(
                             ffxi_proto::search::PlayerSearchFilter { job, levels },
                             current_zone_id,
                             zones,
+                            name,
                         );
                     }
                     Some(AgentCommand::RequestCurrencies { page }) => {
@@ -10275,6 +10277,7 @@ fn spawn_player_search(
     filter: ffxi_proto::search::PlayerSearchFilter,
     zone: u16,
     zones: Vec<u16>,
+    name: Option<String>,
 ) {
     use ffxi_proto::search::PlayerSearchRequest;
     use kuluu_snapshot::PlayerSearchScope;
@@ -10282,7 +10285,10 @@ fn spawn_player_search(
         PlayerSearchScope::CurrentArea => {
             PlayerSearchRequest::area_filtered(zones.first().copied().unwrap_or(zone), filter)
         }
-        PlayerSearchScope::World => Some(PlayerSearchRequest::World),
+        PlayerSearchScope::World => Some(match name {
+            Some(name) => PlayerSearchRequest::Name(name),
+            None => PlayerSearchRequest::World,
+        }),
         PlayerSearchScope::AllAreas => Some(PlayerSearchRequest::WorldMenu),
         PlayerSearchScope::Region => {
             Some(PlayerSearchRequest::Zones(zones)).filter(PlayerSearchRequest::fits_frame)

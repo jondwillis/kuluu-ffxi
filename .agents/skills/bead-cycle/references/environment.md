@@ -93,6 +93,7 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
 - Reserve a paired slot for a worker before you dispatch it. See [Host reservations](#host-reservations).
 - `scripts/cargo.py` queues compilations in per-host slots: two by default, `KULUU_BUILD_SLOTS` elsewhere. A `build slots:` line means it waits.
   It lowers job counts while clients run. Avoid concurrent builds during CPU or timing measurements.
+  `python3 scripts/build_slots.py` prints the slot wait and compile time per actor. `flow_report.py --summary` prints the totals for the day.
 - A client that needs focus waits on the `focus:<host>` lease; plan non-focus work for the wait.
 - Reuse a target with its `build:<path>` lease. Never rebuild a target while a client runs from it; launch with `scripts/run-client.py --executable`.
 - Allocate an auxiliary target when concurrent runs need isolation.
@@ -126,6 +127,17 @@ A reservation holds client slots for one worker actor, so its later launches do 
 
 - GM commands: send each once, at least 2 s apart. Bursts are dropped or applied twice.
 - Waiting: `scripts/wait_for.py --timeout SECONDS --pid PID CONDITION`. It fails when the producer dies.
+  Wait with one blocking call, not with a loop of short polls. Each poll is a turn that reads the whole context again.
+  A worker's prompt cache lasts 5 minutes. A turn after a longer silence pays the full input price for its context.
+  - Claude Code worker: the harness sends a foreground command to the background after 180 s.
+    Give each command a `timeout` of 170000 ms or less. A longer request only adds turns that look for the background task.
+    For a longer wait, repeat `wait_for.py --timeout 170`. Do not end the turn to wait; a worker that stops returns to the coordinator.
+  - Claude Code main thread: start the wait with `run_in_background` and end the turn. The harness reports the exit, and the wait costs no tokens.
+  - Codex and pi: use the same single blocking wait, inside the command time limit of the harness.
+- Size a worker brief to end below about 150K tokens of context: one Bead or one scenario group.
+  Each turn reads the whole context again, so a long worker pays more for each step. Hand a longer task back with a `Next check:`.
+  Claude Code: each host sets `autoCompactWindow` to 200000 for every model with `/autocompact`. `flow_report.py` flags a worker above 200K.
+  Codex and pi: keep the same brief size, and set the compaction limit where the harness has one.
 - Keep non-client workers running up to twice the host's Cargo build slots: 4 on the MacBook, 2 on the mini.
   One session then fills its host. A second session on the host adds a coordinator, not compute.
   The user can set another limit. `flow_report.py --summary` prints the mean workers at once.

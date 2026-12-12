@@ -74,6 +74,17 @@ class ArtifactStore(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'marker does not match'):
             store.offload('case', 'first')
 
+    def test_a_host_without_a_recorded_id_is_told_to_run_init_and_init_keeps_the_marker(self):
+        self.make()
+        marker = Path(self.tiers[0]['root']) / store.MARKER
+        before = marker.read_text()
+        (store.index_dir() / 'config.json').unlink()
+        with self.assertRaisesRegex(RuntimeError, 'no recorded id for the first tier'):
+            store.offload('case', 'first')
+        store.init_tier('first')
+        self.assertEqual(marker.read_text(), before)
+        store.offload('case', 'first')
+
     def test_corrupt_copy_keeps_the_source(self):
         directory = self.make()
         real = store.rsync

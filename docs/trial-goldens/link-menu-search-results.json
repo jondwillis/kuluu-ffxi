@@ -1,0 +1,14 @@
+{
+ "name": "link-menu-search-results",
+ "specs": [
+  "menu_stack.depth"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference Link Search closes the Link menu and the log and opens scresult for the speaker only; the line reads 'Search result: Only one person found in the entire world.' with one row. Only the depth is compared: Kuluu names and sizes the results level differently (title Search, 17 rows). 2026-12-12 implement-6da8-w7, pin 4cb22de baseline, Mhaura.",
+ "recorded_at": 1797043197,
+ "ref": {
+  "menu_stack.depth": 1
+ },
+ "ref_missing": []
+}
