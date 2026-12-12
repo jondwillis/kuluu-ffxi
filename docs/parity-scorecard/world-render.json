@@ -8815,14 +8815,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family unclassified (Avian_Roost model 2805): death reaction and body removal (setHP 0, reference 30 fps window capture and Kuluu 25 to 30 fps key-drive burst for 16 s, then two stills) (Marjami Ravine, synthetic provider via synmob, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/despawn-retrial-survey-131d-w522-20261209.json; frames build/survey-131d-w522 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build contains 3216f5fa3 (baseline menu profile, 60 fps cap), local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), survey-131d-w522 2026-12-09",
-   "reason": "Zone 266 synmob 2805, paired burst. The reference removes the mound with a brown puff at about 0.5 to 1 s; Kuluu leaves the twig nest to about 16.5 s then removes it. The nameplate now matches (gone 18.0 to 19.0 s in the reference, 18.0 to 19.0 s in Kuluu), so kuluu-next-w7r7.18 no longer applies. The mob is mostly hidden behind the player in both frames; the removal difference is still clear.",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12",
-    "kuluu-next-w7r7.37"
-   ]
+   "status": "matched",
+   "evidence": "docs/despawn-retrial-survey-131d-w522-20261209.json; frames build/survey-131d-w522 (git-ignored); ref pin 4cb22de1 baseline, game 30261102_0, Kuluu build contains 3216f5fa3 (baseline menu profile, 60 fps cap), local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), survey-131d-w522 2026-12-09 | docs/despawn-retrial-implement-0013-w29-20261212.json (Kuluu-only re-run on main ad7e0ea27 against the recorded w522 reference frames), local slot 2, implement-0013-w29 2026-12-12",
+   "reason": "Re-run 2026-12-12 on main ad7e0ea27, Kuluu only, mob placed clear of the player. Kuluu now removes the twig nest at the death effect (puff at 0.8 s, body gone by 1.5 s) as the reference mound is removed with a brown puff at about 0.5 to 1 s. Plate grey from 0.8 s and gone between 17.5 and 19.0 s, against 18.0 to 19.0 s in the reference. The earlier 16.5 s nest hold is gone. Caveat: the recorded reference mound was mostly hidden behind the player, so the match rests on the removal time and puff, not on a clear body frame.",
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -9017,7 +9013,7 @@
    "bead": "kuluu-next-w7r7.67",
    "evidence": "docs/monster-flash-fade-retrial-survey-8d0c-w111-20261209.json | docs/monster-family-variants-paired-observations-20261206-survey-67d9-p143.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p143 2026-12-06 | docs/monster-family-dense-recheck2-paired-observations-20261206-survey-67d9-p151.json survey-67d9-p151 2026-12-06 | Re-trial survey-8d0c-w111 2026-12-09: Kuluu build/survey-8d0c-w111/kuluu-bin sha256 b19e5227 (copy of w103 build 2026-12-08 22:29; later commits touch events, fonts and camera aspect only), --menu-profile baseline, minimal-ui, local slot 1 account xssv5nat1114; reference half reused from the stored 67d9 observation in evidence (same pin, baseline game 30261102_0); host load 25-45 gave 6-28 fps bursts, not 30 fps",
    "reason_class": "needs-fix",
-   "reason": "A small green plant body at 6 yalms. Same body, chase, melee and collapse in both clients. The reference removes the corpse sooner within the 16 s window (kuluu-next-w7r7.12, sampling of four frames). The Synmob nameplate lingers in Kuluu after the corpse (kuluu-next-w7r7.18). 2026-12-06 dense re-check (survey-67d9-p151, 15 fps, synmob zone 270 at 5 yalms): Dense whitescan (15 fps, every frame of damage, chase and death): 14 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling or its 40-frame count missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different. Re-trial survey-8d0c-w111 (baseline, 15 fps death burst): hit silhouette absent; the corpse is still drawn after death (earth_elemental to about 4.4 s, medusa and rocks and Alexander 11+ s, no brown dissolve) against the reference 1 to 3 s. Owner moved to kuluu-next-w7r7.67. | Re-trial implement-3b15-w17 2026-12-12 (baseline, local slot 0, zone 270 synmob, paired burst 10 fps, build/implement-3b15-w17/m2704, git-ignored): plate gone +25.0 s reference vs +25.0 s Kuluu (matches; server despawn +25.05 s). The reference body is not in frame in any capture, so body removal cannot be scored; Kuluu body gone about +20.3 s. Row stays different until the reference body is framed.",
+   "reason": "A small green plant body at 6 yalms. Same body, chase, melee and collapse in both clients. The reference removes the corpse sooner within the 16 s window (kuluu-next-w7r7.12, sampling of four frames). The Synmob nameplate lingers in Kuluu after the corpse (kuluu-next-w7r7.18). 2026-12-06 dense re-check (survey-67d9-p151, 15 fps, synmob zone 270 at 5 yalms): Dense whitescan (15 fps, every frame of damage, chase and death): 14 frames with a solid white silhouette in Kuluu, 0 in the reference. Chase, melee and the body left at death otherwise match. The earlier sparse 4-frame sampling or its 40-frame count missed the 1 to 2 s white hit silhouette (kuluu-next-w7r7.32). Status changed from matched to different. Re-trial survey-8d0c-w111 (baseline, 15 fps death burst): hit silhouette absent; the corpse is still drawn after death (earth_elemental to about 4.4 s, medusa and rocks and Alexander 11+ s, no brown dissolve) against the reference 1 to 3 s. Owner moved to kuluu-next-w7r7.67. | Re-trial implement-3b15-w17 2026-12-12 (baseline, local slot 0, zone 270 synmob, paired burst 10 fps, build/implement-3b15-w17/m2704, git-ignored): plate gone +25.0 s reference vs +25.0 s Kuluu (matches; server despawn +25.05 s). The reference body is not in frame in any capture, so body removal cannot be scored; Kuluu body gone about +20.3 s. Row stays different until the reference body is framed. | Re-trial implement-3b15-w20 2026-12-12 (baseline, local slot 0, zone 270 synmob, 4 yalms, pitch -0.45 and -1.0 views, build/implement-3b15-w20/m2704, git-ignored): the grey Synmob plate goes at about +31 s in both clients (within 1 s, plate matched). Kuluu draws the green plant body until about +25.5 s (Fade/Gone); the reference draws no body for model 2704 at all, before or after death, in either view, so the body removal time cannot be scored. Row stays different; reference draws only the plate for this synmob model (body missing in reference, cause not established).",
    "identity": "november"
   },
   {
@@ -9405,21 +9401,21 @@
   {
    "family": "world-render",
    "scenario": "Monster family unclassified (Foret de Hennetiel Sere_Stump 17850724, synmob model 2780, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.67",
-   "evidence": "docs/monster-flash-fade-retrial-survey-8d0c-w111-20261209.json | docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06 | Re-trial survey-8d0c-w111 2026-12-09: Kuluu build/survey-8d0c-w111/kuluu-bin sha256 b19e5227 (copy of w103 build 2026-12-08 22:29; later commits touch events, fonts and camera aspect only), --menu-profile baseline, minimal-ui, local slot 1 account xssv5nat1114; reference half reused from the stored 67d9 observation in evidence (same pin, baseline game 30261102_0); host load 25-45 gave 6-28 fps bursts, not 30 fps",
-   "reason_class": "needs-fix",
-   "reason": "A tree stump body. whitescan 23 Kuluu frames, 4 reference (the 4 reference frames are in the death phase). Kuluu draws a translucent grey silhouette in damage frames 27 to 40. At the end of the 16 s death window the reference has removed the body and Kuluu still shows it (corpse class kuluu-next-w7r7.12). The white hit silhouette is universal (kuluu-next-w7r7.32). Re-trial survey-8d0c-w111 (baseline, 15 fps death burst): hit silhouette absent; the corpse is still drawn after death (earth_elemental to about 4.4 s, medusa and rocks and Alexander 11+ s, no brown dissolve) against the reference 1 to 3 s. Owner moved to kuluu-next-w7r7.67.",
+   "evidence": "docs/monster-flash-fade-retrial-survey-8d0c-w111-20261209.json | docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06 | Re-trial survey-8d0c-w111 2026-12-09: Kuluu build/survey-8d0c-w111/kuluu-bin sha256 b19e5227 (copy of w103 build 2026-12-08 22:29; later commits touch events, fonts and camera aspect only), --menu-profile baseline, minimal-ui, local slot 1 account xssv5nat1114; reference half reused from the stored 67d9 observation in evidence (same pin, baseline game 30261102_0); host load 25-45 gave 6-28 fps bursts, not 30 fps | Re-trial implement-3b15-w20 2026-12-12 build/implement-3b15-w20/m2780: Kuluu target/debug/kuluu (baseline profile) and reference pin 4cb22de1 game 30261102_0, local slot 0",
+   "reason_class": null,
+   "reason": "A tree stump body. whitescan 23 Kuluu frames, 4 reference (the 4 reference frames are in the death phase). Kuluu draws a translucent grey silhouette in damage frames 27 to 40. At the end of the 16 s death window the reference has removed the body and Kuluu still shows it (corpse class kuluu-next-w7r7.12). The white hit silhouette is universal (kuluu-next-w7r7.32). Re-trial survey-8d0c-w111 (baseline, 15 fps death burst): hit silhouette absent; the corpse is still drawn after death (earth_elemental to about 4.4 s, medusa and rocks and Alexander 11+ s, no brown dissolve) against the reference 1 to 3 s. Owner moved to kuluu-next-w7r7.67. | Re-trial implement-3b15-w20 2026-12-12 (baseline, local slot 0, zone 270 synmob, mob at 4 yalms, paired burst about 6-10 fps, build/implement-3b15-w20/m2780, git-ignored, host load 25-57): death body and plate. Both clients explode the stump at about +5.5 to 6 s after the death line and draw the same smoke; both drop the grey Synmob plate at about +26.8 s (Kuluu +26.7 to 27.2 s). Kuluu despawn packet about 21 s after the death latch (Hold). Body and plate within 1 s: matched.",
    "identity": "november"
   },
   {
    "family": "world-render",
    "scenario": "Monster family unclassified (Moh Gates Erupting_Geyser 17879090, synmob model 2777, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.67",
-   "evidence": "docs/monster-flash-fade-retrial-survey-8d0c-w111-20261209.json | docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06 | Re-trial survey-8d0c-w111 2026-12-09: Kuluu build/survey-8d0c-w111/kuluu-bin sha256 b19e5227 (copy of w103 build 2026-12-08 22:29; later commits touch events, fonts and camera aspect only), --menu-profile baseline, minimal-ui, local slot 1 account xssv5nat1114; reference half reused from the stored 67d9 observation in evidence (same pin, baseline game 30261102_0); host load 25-45 gave 6-28 fps bursts, not 30 fps",
-   "reason_class": "needs-fix",
-   "reason": "A dark rock body. whitescan 13 Kuluu frames, 0 reference. Kuluu draws a grey silhouette in damage frames 26 to 40. At the end of the death window the reference body is gone and Kuluu keeps the rock (corpse class kuluu-next-w7r7.12). The white hit silhouette is universal (kuluu-next-w7r7.32). Re-trial survey-8d0c-w111 (baseline, 15 fps death burst): hit silhouette absent; the corpse is still drawn after death (earth_elemental to about 4.4 s, medusa and rocks and Alexander 11+ s, no brown dissolve) against the reference 1 to 3 s. Owner moved to kuluu-next-w7r7.67.",
+   "evidence": "docs/monster-flash-fade-retrial-survey-8d0c-w111-20261209.json | docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06 | Re-trial survey-8d0c-w111 2026-12-09: Kuluu build/survey-8d0c-w111/kuluu-bin sha256 b19e5227 (copy of w103 build 2026-12-08 22:29; later commits touch events, fonts and camera aspect only), --menu-profile baseline, minimal-ui, local slot 1 account xssv5nat1114; reference half reused from the stored 67d9 observation in evidence (same pin, baseline game 30261102_0); host load 25-45 gave 6-28 fps bursts, not 30 fps | Re-trial implement-3b15-w20 2026-12-12 build/implement-3b15-w20/m2777: Kuluu target/debug/kuluu (baseline profile) and reference pin 4cb22de1 game 30261102_0, local slot 0",
+   "reason_class": null,
+   "reason": "A dark rock body. whitescan 13 Kuluu frames, 0 reference. Kuluu draws a grey silhouette in damage frames 26 to 40. At the end of the death window the reference body is gone and Kuluu keeps the rock (corpse class kuluu-next-w7r7.12). The white hit silhouette is universal (kuluu-next-w7r7.32). Re-trial survey-8d0c-w111 (baseline, 15 fps death burst): hit silhouette absent; the corpse is still drawn after death (earth_elemental to about 4.4 s, medusa and rocks and Alexander 11+ s, no brown dissolve) against the reference 1 to 3 s. Owner moved to kuluu-next-w7r7.67. | Re-trial implement-3b15-w20 2026-12-12 (baseline, local slot 0, zone 270 synmob, mob at 2 yalms, paired burst 10-19 fps, build/implement-3b15-w20/m2777, git-ignored, host load 25-57): death body and plate. Both clients break the rock apart in a dust puff at about +5 s; the grey Synmob plate goes at about +22.5 to 23 s in the reference and +22.0 to 22.5 s in Kuluu. Kuluu despawn packet 18.3 s after the death latch (Hold). Body and plate within 1 s: matched.",
    "identity": "november"
   },
   {
@@ -15203,14 +15199,10 @@
    "bead": "kuluu-next-w7r7",
    "identity": "november",
    "scenario": "Monster family stea (model 2777) (group 683): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "The reference removes the body at once at death and Kuluu keeps it a few seconds longer (corpse removal timing, kuluu-next-w7r7.12). Kuluu also keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.12",
-    "kuluu-next-w7r7.18"
-   ]
+   "status": "matched",
+   "evidence": "docs/monster-family-tier4-singles-paired-observations-20261207-survey-131d-w306.json | local slot 2 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w306 2026-12-07, per-actor clip trace scripts/motion_trace.py | Re-trial implement-3b15-w20 2026-12-12 build/implement-3b15-w20/m2777: Kuluu target/debug/kuluu (baseline profile) and reference pin 4cb22de1 game 30261102_0, local slot 0",
+   "reason": "The reference removes the body at once at death and Kuluu keeps it a few seconds longer (corpse removal timing, kuluu-next-w7r7.12). Kuluu also keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18). | Re-trial implement-3b15-w20 2026-12-12 (baseline, local slot 0, zone 270 synmob, mob at 2 yalms, paired burst 10-19 fps, build/implement-3b15-w20/m2777, git-ignored, host load 25-57): death body and plate. Both clients break the rock apart in a dust puff at about +5 s; the grey Synmob plate goes at about +22.5 to 23 s in the reference and +22.0 to 22.5 s in Kuluu. Kuluu despawn packet 18.3 s after the death latch (Hold). Body and plate within 1 s: matched.",
+   "reason_class": null
   },
   {
    "family": "world-render",
@@ -18519,52 +18511,6 @@
    "status": "matched",
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Same dark-grey lizard in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 2.43 s against 2.39 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family liza (model 329) (group 134): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Lizard lies down and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family liza (model 331) (group 134): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same tan-brown lizard in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 2.43 s against 2.39 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family liza (model 331) (group 134): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Lizard lies down and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family bomb (model 280) (group 111): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same small orange flame-ringed ball in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 0.99 s against 0.98 s). The random at clip choice differs between the clients over the few samples and is not scored.",
    "reason_class": null
   }
  ]

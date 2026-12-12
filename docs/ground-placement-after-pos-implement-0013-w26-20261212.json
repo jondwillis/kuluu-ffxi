@@ -1,0 +1,104 @@
+{
+  "beads": ["kuluu-next-w7r7.4"],
+  "actor": "implement-0013-w26",
+  "date": "2026-12-12",
+  "kind": "static reference research (no client launched)",
+  "identity": {
+    "reference": "build/reference-november generated C and FFXiMain.dll, game build 30261102_0 (2026-11-02)",
+    "note": "reference/xi-on-anything generated C is the September build; its addresses do not match. All addresses below are from the November build.",
+    "trial_server": "build/lsb-server scripts/commands/pos.lua and src/map/lua/lua_base_entity.cpp setPos"
+  },
+  "axes": "Native MZB axes. y is vertical and down-positive, so start y + len with len > 0 runs downward. Wire !pos X Z Y maps to native (X, Z, Y).",
+  "question": "Which reference query places the local player on the ground after a server position set, and why does the w17 Walk of Echoes sweep fall from seeds 17-31 and hold from 32-53 at (-200, 227)?",
+  "finding_trial_pos_is_zone_arrival": {
+    "rule": "The trial !pos command always passes a zone id. LSB setPos with a zone argument always performs a zone change, even to the current zone. It never sends 0x5B in that case.",
+    "consequence": "Every trial '!pos X Y Z 182' and '!pos ... 172' is a zone arrival. The 0x5B RESET snap does not apply to these trials.",
+    "also": "A second !pos while the player status is Disappear returns early on the server. A fast repeat is silently dropped."
+  },
+  "inputs": {
+    "placed_position": "Server position (x, y, z) from zone-in or 0x5B. The client copies it to the entity and the actor unchanged.",
+    "ground_check_flag": "Actor flag 'needs ground check'. Construction sets it. Every position apply (zone-in or 0x5B) sets it again.",
+    "grounded_flag": "Actor flag set when the last sweep touched a floor. Construction clears it.",
+    "contact_cells": "Contact grid of 4-yalm cells. Reach is 1 cell, or 2 when a zone map byte is set. The candidate set is the objects registered in the cells around (x, z).",
+    "zone_depth": "Per-frame probe depth. Default 40. Zones 42 and 185-188 use per-zone tables."
+  },
+  "queries": {
+    "common_rules": [
+      "Every placement query is a vertical segment cast through the contact cells. No query uses a wider index.",
+      "Object filter: the object's vertical bounds must overlap the segment's y range, with no margin. Objects owned by the excluded id are skipped.",
+      "Triangle test: segment against each triangle in object-local space. Edge-on faces (normal dot direction == 0) are skipped. Both facings count.",
+      "The hit nearest the segment start is kept. A miss returns the input y unchanged."
+    ],
+    "local_snap_window": {
+      "segment_1": "From 0.51 above the input y downward by len - 0.51 (len is the caller's reach).",
+      "segment_2_on_miss": "From 0.51 below the input y upward to 14.49 above the input y.",
+      "callers": {
+        "entity_update_local_player": "len 50: floor from 0.51 above to 49.49 below, else surface up to 14.49 above. One-shot, consumes the ground check flag.",
+        "0x5B_mode_5_RESET": "len 30: floor from 0.51 above to 29.49 below, else up to 14.49 above. The hit y replaces the packet y before apply.",
+        "zone_init_camera": "len 30 on the stored zone-in point. Result feeds camera init, not the player."
+      }
+    },
+    "nonlocal_snap_window": "From y - c (zone map parameter) down to y + 50, else up 15. Used for other entities, not the local player.",
+    "per_frame_probe": "From 0.5 above the new position down to zone_depth (40 by default) below. Local player only, every moving frame."
+  },
+  "rule": {
+    "on_position_apply": [
+      "0x5B mode 0 (NORMAL) and zone-in copy the position as sent and set the ground check flag. No snap happens in the packet handler.",
+      "0x5B mode 5 (RESET) snaps within the len-30 window first, then applies as mode 0."
+    ],
+    "entity_update_snap": "When an entity has the ground check flag and its update runs, the local player gets the len-50 snap window. A hit writes the entity y and the actor y.",
+    "actor_frame": [
+      "Movement is target position minus current position.",
+      "If grounded, movement magnitude <= 1e-7, and the ground check flag is clear, the actor skips collision. It stays at its current height.",
+      "Local player otherwise: clear the ground check flag, sweep the move, add gravity (0.0408 per tick, capped at 1.0, first fall capped at 0.4), sweep again, set grounded on a hit.",
+      "Then probe from 0.5 above the new position to zone_depth below. A miss restores the frame-start position and zeroes fall speed (hold).",
+      "A periodic re-probe every 120 stationary frames refreshes floor info only. It does not move the actor."
+    ],
+    "order_race": "The ground check flag is shared. Whichever runs first after the apply consumes it: the entity-update one-shot snap (49.49 reach) or the actor frame (per-frame 40 probe, hold on miss). The static trace did not prove the order for zone arrival. Entity updates run under a per-frame budget counter, so the order can vary by frame."
+  },
+  "outputs": {
+    "snap": "Player y set to the nearest floor within the window that caught it.",
+    "fall": "Player descends under gravity while each frame's 40-yalm probe hits.",
+    "hold": "Player stays at the placed height with zero fall speed when the frame probe misses. Once grounded-flag gating and stationary input apply, later frames skip collision."
+  },
+  "walk_of_echoes_fit": {
+    "seam": "w23: at x exactly -200 the only candidate face (east tile, cell 201) misses by 3e-5. Every query above shares the contact cells and the same triangle test, so all of them miss on the seam.",
+    "floor": "Catch plane at native y 56.",
+    "seeds_17_to_31": "25-39 above the floor. Inside the 40 per-frame probe. Falls to 56 require a probe hit, so x must be off the seam on those frames (for example after a sub-yalm drift, or a different rounding of the placed x).",
+    "seeds_12_to_16": "40-44 above the floor. Beyond the per-frame probe. Hold matches.",
+    "seeds_32_to_53": "3-24 above the floor. Inside both windows, yet the reference holds. Fits the seam miss on the exact x, followed by stationary skip once grounded or held.",
+    "history_dependence": "w17 repeat sweep held at 18 and 30, and fresh arrivals at seed 30 gave one fall and one hold. Fits the order race plus the seam: which query runs and at what x decides the result.",
+    "status": "Consistent, not proven. The fall band 17-31 versus hold 32-53 split is not explained by window lengths alone."
+  },
+  "zeruhn_64_7": {
+    "observation": "zer-w69: at (-100, -25) with floor 5.5 the reference snaps down across a 64.7 gap and holds from 65.",
+    "decoded_windows": "40 per-frame, 49.49 local one-shot, 50 non-local, 29.49 mode 5. None reaches 64.7.",
+    "status": "Unexplained. Candidates: a one-shot snap after a partial fall, zone-arrival ordering with a different start y, or an undecoded query (callers of the 1016c7a0 and 101829c0 paths, or 100ae3f0)."
+  },
+  "guest_addresses": {
+    "map_object_global": "0x106330dc",
+    "local_snap_wrapper": "0x10182860 (len, start offset 0.51 at 0x103378d0, upward reach 15 at 0x103378d4)",
+    "plain_segment_wrapper": "0x101827e0 -> 0x1016a980",
+    "nonlocal_snap_wrapper": "0x101828d0 (map +0x170, depth 0x103783e4 = 50)",
+    "frame_probe_wrapper": "0x10182aa0 -> 0x1016a860 (flag 0 via 0x1016b110, flag 1 via 0x1016bf60; depth 0x103783e8 = 40, 0x103783ec = 0.4)",
+    "other_wrappers": "0x101829c0 -> 0x1016b8a0, 0x10182940 -> 0x1016c7a0, 0x10182b80 -> 0x1016a710 (camera), 0x10182af0 (index check)",
+    "triangle_inside_test": "0x1016d960",
+    "contact_grid": "origin grid+0x40/+0x44, dims +0x48/+0x4c, scale 0.25, reach byte map+0x3413a",
+    "object_filter": "vertical bounds obj+0xb4/+0xb8, owner obj+0xbc",
+    "zone_depth_setter": "0x1018c970 (tables 0x10378b0c, 0x103788d8)",
+    "packet_0x5B": "registered 0x10094545, handler 0x1009ee40 -> 0x1009ee60, mode jump table 0x1009f29c; mode 0 at 0x1009eec9, mode 5 at 0x1009f0c3",
+    "apply": "0x1009ecc0 -> 0x10092c20 (actor +0x34, +0x5fc, +0x5c4, +0xd4 via 0x100a57c0, +0xc4) -> 0x1008f2a0 -> actor vfunc 0x180 (0x100a5620) sets +0x5ec = 1",
+    "actor": "vtable 0x1032eb40, ctor 0x100a4c20; +0x5e0 grounded, +0x5ec ground check, +0x5f0 re-probe phase (rand % 120); vfunc 0x304 (0x100a4640) is-local-player",
+    "actor_frame": "0x100a4ed0, sweep 0x10182fe0, gravity 0x1032ef44 = 0.040833, first-fall cap 0x1032ef40 = 0.4, idle epsilon 0x1032ef48 = 1e-7",
+    "entity_update": "0x1008f740, snap path at 0x10090871, local index 0x1048712a via 0x101cdac0; callers 0x10094190 (at 0x10095040) and 0x10095900 (at 0x10095a64, 0x10095af6, 0x10095bb7, 0x10095d3c), budget counter 0x10488ffc vs 0x1035bf38",
+    "zone_init": "0x10094190, camera snap at 0x100948dd on zone-in point [0x104e0f48]+0x3c410"
+  },
+  "confidence": {
+    "trial_pos_is_zone_arrival": "high (server source read directly)",
+    "query_windows_and_filters": "high (constants and call arguments read from the November build)",
+    "shared_contact_cells_and_seam_effect": "high",
+    "w17_band_explanation": "low to medium; consistent but the 17-31 versus 32-53 split is not derived",
+    "zeruhn_64_7": "unexplained"
+  },
+  "next_check": "Paired reference trial in zone 182: '!pos -199.9 <seed> 227 182' versus '!pos -200 <seed> 227 182' for seeds 20, 40 and 50. Read back actor +0x5e0, +0x5ec, entity y and actor y on the first 5 frames after arrival. Expect: off-seam x snaps at 40 and 50 through the 49.49 one-shot; on-seam x holds."
+}

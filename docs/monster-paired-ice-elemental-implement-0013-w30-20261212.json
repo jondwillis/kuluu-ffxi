@@ -1,0 +1,12 @@
+{
+  "actor": "implement-0013-w30",
+  "recorded": "2026-12-12",
+  "bead": "kuluu-next-w7r7.9",
+  "label": "synthetic provider (local slot 3; not LSB-produced behaviour). Reference pin 4cb22de1 and a Kuluu debug build that holds b6a88568a (build/implement-0013-w4/kuluu-bin), baseline profile, same server.",
+  "fixture_recipe": "python3 scripts/synthetic_provider.py local N synmob --zone 105 --model 9 (works in a zone that has spawn rows). The local slot 3 seed has accounts only up to sv8/zdd2: lease sv5ref1114/sv5nat1114 (characters Surveyfivr/Surveyfivn), credentials from survey5-{ref,nat}-login.json. Run the launchers from the main checkout, because a worktree has an empty reference submodule. Add --skip-agreement to run-reference.py or the launch times out in the lobby. Then !addtime 1980, !zone 105, !pos -720 -17 113 105 twice, and !synmob from one client. Both clients list a Synmob with look [9] and the mob attacks at once (about 4 yalms east; misses, then hits for 1, in both). No setPos and no updateEnmity are needed.",
+  "frames": "build/implement-0013-w30/f/c1..c4_{ref,kuluu}.png and sheet.png (git-ignored). Clock 13:43 to 13:54, daylight.",
+  "reference": "Translucent pale blue and white shards, short, clustered at the player's left shoulder, bright white core, soft edges.",
+  "kuluu": "Faceted shards, deeper saturated blue, more opaque, longer spikes radiating outward, white core. No opaque white starburst.",
+  "verdict": "different, needs-fix (hue, opacity, shard length). The mob fights in both clients. Idle at 10 yalms was not captured: synmob is aggressive and adds enmity at spawn. The anim path differs only in spelling (ref idl, Kuluu 1). Row not moved; no golden recorded.",
+  "next_check": "Compare the lit D3m element light and blend of ele0/bit0/bit1 with the reference body (pale, near-white translucency); try a lower material alpha or the reference light colour. Re-pair with this recipe."
+}

@@ -1,0 +1,30 @@
+{
+ "beads": ["kuluu-next-w7r7.38", "kuluu-next-w7r7.12", "kuluu-next-w7r7.37"],
+ "actor": "implement-0013-w29",
+ "recorded": "2026-12-12",
+ "label": "synthetic provider (local slot 2; not LSB-produced behaviour)",
+ "identity": "Kuluu built from main ad7e0ea27 (cargo.py build --features relay), baseline menu profile, fps cap 60, character Shadenative; no reference launched",
+ "scenario_B_synmob_2805_zone_266": {
+  "staging": "!zone 266, setPos(194,-20.2,-246,0), !synmob, hold with NO_MOVE/NO_DESPAWN 1/setStatus(0)/setUnkillable(true), mob placed at (200,-20.2,-242) so the player does not hide it (the first run at x+5 hid it behind the player and only gave plate timing).",
+  "kill": "setUnkillable(false) NO_DESPAWN 0 setHP(0) in one line; key-drive capture 10 fps (10.0 achieved, max gap 0.17 s), 28 s, offsets from the send stamp.",
+  "kuluu_timings_s": {
+   "nest_upright_to": 0.5,
+   "smoke_and_twig_burst": "0.8 to 1.5",
+   "body_gone_by": 2.5,
+   "plate_grey_from": 0.8,
+   "plate_gone_between": [17.5, 19.0]
+  },
+  "reference_recorded_w522_s": {
+   "mound_removed": "about 0.5 to 1.0 with a brown puff",
+   "nameplate_gone_between": [18.03, 19.04]
+  },
+  "verdict": "matched on removal time, puff and plate removal. The w522 Kuluu result (nest kept to about 16.5 s) no longer reproduces on main. Caveat: the recorded reference mound was mostly hidden by the player.",
+  "golden_check": "pair_drive golden despawn-avian-roost2805-corpse-w522 (Kuluu only): match true, 2 paths",
+  "row_moved": "Avian_Roost death reaction and body removal -> matched (needs w7r7.12 and w7r7.37 removed)"
+ },
+ "scenario_A_akbaba": {
+  "status": "not re-run",
+  "reason": "w-pair-4 (2026-12-12) showed both clients receive a spawn then a despawn-bit (mask 0x30) update for 17195021 about 3.7 s after the spawn with no kill, so the bird cannot be held in La Theine. A chained stage-and-burst cannot change that. The model 444 substitute (zone 270) was already paired in w-pair-4: death +0.63 s, corpse gone about 18 s, plate gone about 20.5 s on both sides (golden docs/trial-goldens/despawn-synmob444-corpse-w-pair-4.json). Akbaba La Theine row stays unmatched.",
+  "next_check": "Find what makes the server send the despawn bit for the held bird, or hold it with another fixture, then capture with the bird in the reference view."
+ }
+}

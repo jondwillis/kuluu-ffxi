@@ -10061,6 +10061,53 @@ mod pose_resolution_tests {
         assert!(!fired.contains(b"ini2"), "{fired:?}");
     }
 
+    /// A standard look of model 1012 draws model 29: the face word its `init` writes. The pinned reference reads
+    /// look word 29 on that actor and traces `btl0`, `ma10` and `cor0`, all clips of the model 29 DAT
+    /// (docs/monster-paired-implement-0013-w20-20261212.json). Engaged, that model plays its own `btl0`.
+    #[test]
+    fn standard_model_1012_draws_the_model_its_init_face_word_names() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        assert_eq!(
+            crate::look_resolver::standard_init_model(&root, 1012, &[]),
+            Some(29)
+        );
+        let file_id = crate::look_resolver::npc_dat_id(29);
+        let loaded = load_npc(&root, file_id).expect("model 29 loads with its own skeleton");
+        for clip in [b"btl0", b"ma10", b"cor0"] {
+            assert!(
+                loaded
+                    .animations
+                    .iter()
+                    .chain(loaded.all_battle_clips().iter())
+                    .any(|a| a.id == DatId::from_name(clip)),
+                "model 29 lacks {}",
+                String::from_utf8_lossy(clip)
+            );
+        }
+        let Some(run) = model_wire_run(file_id, &[(1, 0, 300)]) else {
+            return;
+        };
+        assert!(
+            run.clips.contains(&DatId::from_name(b"btl0")),
+            "{:?}",
+            run.clips
+        );
+    }
+
+    /// A model with its own skeleton keeps its wire model word.
+    #[test]
+    fn standard_model_with_a_skeleton_keeps_its_model_word() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        assert_eq!(
+            crate::look_resolver::standard_init_model(&root, 29, &[]),
+            None
+        );
+    }
+
     /// Om'yovra's real spawn: first seen unengaged with spawn sub 5, then engaged with sub 6.
     /// The live change plays ini2: the descent `dwn?`, then the down idle and battle mode 1.
     /// The wire keeps sub 6 while engaged, so the descent must not stay pinned over the body.
