@@ -1,0 +1,382 @@
+use super::*;
+use crate::actor_arrival::{
+    BaselineActorFadePlugin, WholeActorFade, WholeActorFadeKind, CORPSE_FADE_SECS,
+};
+use crate::ffxi_actor_render::{FfxiActorMeshChild, FfxiRenderRoot};
+use crate::skinned_ffxi_material::{
+    FfxiInstance, FfxiInstanceSlot, FfxiSkinRegistry, FfxiSkinnedMaterial, FfxiSkinnedMaterialCache,
+};
+use bevy::mesh::MeshTag;
+use ffxi_dat::scheduler::SchedulerStage;
+use kuluu_snapshot::EntityKind;
+use std::time::Duration;
+
+const FRAME: Duration = Duration::from_micros(16_667);
+const GONE: [u8; 4] = [128, 128, 128, 0];
+const OPAQUE: [u8; 4] = [128, 128, 128, 128];
+const INVISIBLE_GAIN: f32 = f32::MIN_POSITIVE;
+
+fn colour_stage(frame: u32, kind: StageKind, to: [u8; 4], frames: u16) -> TimedStage {
+    TimedStage {
+        frame,
+        stage: SchedulerStage {
+            hand_off_to: None,
+            kind,
+            raw_type: 0x29,
+            stage_words: 4,
+            delay_frames: 0,
+            duration_frames: frames,
+            id: [0; 4],
+            max_loops: 0,
+            transition_in: 0,
+            transition_out: 0,
+            model_transform: None,
+            follow_points: None,
+            screen_color: None,
+            actor_fade: Some(to),
+            idle_transition_time: None,
+            flinch_duration: None,
+            defend_pose: None,
+            model_visibility: None,
+            actor_rotation: None,
+            turn_toward_step_degrees: None,
+            animation_mode: None,
+            hand: None,
+            spell_effect: None,
+            sound_range: None,
+            control_flow: None,
+            random_group: None,
+            local_dir: ffxi_dat::scheduler::NO_LOCAL_DIR,
+        },
+    }
+}
+
+fn caster(frame: u32, to: [u8; 4], frames: u16) -> TimedStage {
+    colour_stage(frame, StageKind::ActorFadeOnCaster, to, frames)
+}
+
+fn call(frame: u32, name: [u8; 4]) -> TimedStage {
+    let mut call = colour_stage(frame, StageKind::SubRoutine, GONE, 0);
+    call.stage.raw_type = 0x57;
+    call.stage.actor_fade = None;
+    call.stage.id = name;
+    call
+}
+
+fn routine(name: [u8; 4], stages: Vec<TimedStage>) -> Scheduler {
+    Scheduler { name, stages }
+}
+
+struct Rig {
+    app: App,
+    wire: Entity,
+    root: Entity,
+    slot: u32,
+}
+
+impl Rig {
+    fn new(kind: EntityKind) -> Self {
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Assets<FfxiSkinnedMaterial>>()
+            .init_resource::<FfxiSkinnedMaterialCache>()
+            .init_resource::<FfxiSkinRegistry>()
+            .init_resource::<Time>()
+            .add_plugins(BaselineActorFadePlugin)
+            .add_systems(
+                Update,
+                (
+                    tick_active_schedulers,
+                    routine_colour::dispatch_routine_colour_stages,
+                    routine_colour::tick_routine_colour,
+                    routine_colour::clear_revived_routine_colour,
+                )
+                    .chain()
+                    .in_set(RoutineColourSystems),
+            );
+        let world = app.world_mut();
+        let opaque = world.resource_scope(|world, mut cache: Mut<FfxiSkinnedMaterialCache>| {
+            cache.get_or_create(
+                None,
+                &mut world.resource_mut::<Assets<FfxiSkinnedMaterial>>(),
+            )
+        });
+        let wire = world
+            .spawn(WorldEntity {
+                id: 1,
+                act_index: 1,
+                kind,
+            })
+            .id();
+        let root = world.spawn((Transform::default(), ChildOf(wire))).id();
+        let slot = world
+            .resource_mut::<FfxiSkinRegistry>()
+            .alloc_instance(FfxiInstance::default());
+        world.spawn((
+            Mesh3d(Handle::default()),
+            MeshMaterial3d(opaque),
+            MeshTag::new(slot),
+            FfxiInstanceSlot(slot),
+            FfxiActorMeshChild,
+            ChildOf(root),
+        ));
+        world.entity_mut(wire).insert(FfxiRenderRoot(root));
+        Self {
+            app,
+            wire,
+            root,
+            slot,
+        }
+    }
+
+    /// Runs `routine` from `schedulers` on the wire entity.
+    fn run(&mut self, name: [u8; 4], schedulers: &[Scheduler]) {
+        let active =
+            ActiveScheduler::from_routine(&RoutineLookup::new().with_dat(schedulers), &name)
+                .expect("routine")
+                .with_target(Some(self.wire));
+        self.app
+            .world_mut()
+            .entity_mut(self.wire)
+            .insert(ActiveSchedulers::one(active));
+    }
+
+    fn frames(&mut self, count: u32) {
+        for _ in 0..count {
+            self.app
+                .world_mut()
+                .resource_mut::<Time>()
+                .advance_by(FRAME);
+            self.app.update();
+        }
+    }
+
+    fn gain(&mut self) -> f32 {
+        self.app
+            .world_mut()
+            .resource_mut::<FfxiSkinRegistry>()
+            .instance_mut(self.slot)
+            .composite_gain
+    }
+
+    fn colour(&self) -> Option<RoutineActorColour> {
+        self.app
+            .world()
+            .get::<RoutineActorColour>(self.wire)
+            .copied()
+    }
+
+    fn mark_dead(&mut self) {
+        self.app
+            .world_mut()
+            .entity_mut(self.root)
+            .insert(DeadFromAction::default());
+    }
+}
+
+#[test]
+fn a_colour_over_n_frames_reaches_alpha_zero_n_frames_after_it_starts() {
+    let task = RoutineActorColour::starting([128.0; 4], GONE, 50, false);
+    for (elapsed, alpha) in [(0.0, 1.0), (25.0, 0.5), (50.0, 0.0), (80.0, 0.0)] {
+        let at = RoutineActorColour {
+            elapsed_frames: elapsed,
+            ..task
+        };
+        assert!((at.alpha() - alpha).abs() < 1e-6, "{elapsed} frames");
+    }
+    assert!(RoutineActorColour::starting([128.0; 4], GONE, 0, false).hides_body());
+}
+
+/// Model 11 `ele_/dead`: the colour starts at frame 120 and takes 50 frames (alpha 0 at 170).
+#[test]
+fn earth_elemental_dead_fades_the_body_out_between_frames_120_and_170() {
+    let mut rig = Rig::new(EntityKind::Mob);
+    rig.run(*b"dead", &[routine(*b"dead", vec![caster(120, GONE, 50)])]);
+    rig.frames(118);
+    assert!(rig.colour().is_none());
+    assert_eq!(rig.gain(), 0.0, "opaque before the stage");
+    rig.frames(30);
+    let mid = rig.gain();
+    assert!(mid > 0.3 && mid < 0.9, "mid-fade gain {mid}");
+    rig.frames(18);
+    assert!(rig.gain() > INVISIBLE_GAIN, "still visible at frame 166");
+    rig.frames(8);
+    assert_eq!(rig.gain(), INVISIBLE_GAIN, "gone by frame 174");
+}
+
+/// Model 27 `alex/main`: the colour starts at frame 120 and takes 71 frames (alpha 0 at 191).
+#[test]
+fn alexander_effect_fades_the_body_out_between_frames_120_and_191() {
+    let mut rig = Rig::new(EntityKind::Mob);
+    rig.run(*b"main", &[routine(*b"main", vec![caster(120, GONE, 71)])]);
+    rig.frames(186);
+    assert!(rig.gain() > INVISIBLE_GAIN, "still visible at frame 186");
+    rig.frames(8);
+    assert_eq!(rig.gain(), INVISIBLE_GAIN, "gone by frame 194");
+}
+
+/// Model 2782: `dead` calls `efde` in another directory; `efde` sets alpha 0 at once at frame
+/// 68. `dead` ends at frame 2, and the body stays invisible after the routine retires.
+#[test]
+fn a_called_routine_hides_the_body_at_its_frame_and_the_task_outlives_the_routine() {
+    let mut rig = Rig::new(EntityKind::Mob);
+    let schedulers = [
+        routine(*b"dead", vec![call(0, *b"efde")]),
+        routine(*b"efde", vec![caster(68, GONE, 0)]),
+    ];
+    rig.run(*b"dead", &schedulers);
+    rig.frames(64);
+    assert_eq!(rig.gain(), 0.0, "opaque before frame 68");
+    rig.frames(8);
+    assert_eq!(rig.gain(), INVISIBLE_GAIN);
+    rig.frames(600);
+    assert!(
+        rig.app.world().get::<ActiveSchedulers>(rig.wire).is_none(),
+        "the routine has retired"
+    );
+    assert_eq!(rig.gain(), INVISIBLE_GAIN, "the task outlives its routine");
+    assert!(rig.colour().is_some());
+}
+
+#[test]
+fn a_later_stage_replaces_the_colour_from_the_value_it_had_reached() {
+    let mut rig = Rig::new(EntityKind::Mob);
+    rig.run(
+        *b"main",
+        &[routine(
+            *b"main",
+            vec![caster(0, GONE, 60), caster(30, OPAQUE, 0)],
+        )],
+    );
+    rig.frames(20);
+    let fading = rig.colour().expect("task");
+    assert_eq!(fading.to, GONE);
+    rig.frames(20);
+    let restored = rig.colour().expect("replacement");
+    assert_eq!(restored.to, OPAQUE);
+    assert!(restored.from[3] < 128.0 && restored.from[3] > 0.0);
+    assert_eq!(restored.alpha(), 1.0);
+    assert!(rig.gain() > 0.99, "opaque blended draw again");
+}
+
+#[test]
+fn the_target_stage_colours_the_target_not_the_caster() {
+    let mut rig = Rig::new(EntityKind::Mob);
+    let caster_entity = rig.app.world_mut().spawn_empty().id();
+    let active = ActiveScheduler::from_scheduler(&routine(
+        *b"main",
+        vec![colour_stage(0, StageKind::ActorFadeOnTarget, GONE, 0)],
+    ))
+    .with_target(Some(rig.wire));
+    rig.app
+        .world_mut()
+        .entity_mut(caster_entity)
+        .insert(ActiveSchedulers::one(active));
+    rig.frames(3);
+    assert!(rig.colour().is_some_and(|c| c.hides_body()));
+    assert!(rig
+        .app
+        .world()
+        .get::<RoutineActorColour>(caster_entity)
+        .is_none());
+}
+
+#[test]
+fn a_revival_clears_the_colour_a_death_routine_set() {
+    let mut rig = Rig::new(EntityKind::Mob);
+    rig.mark_dead();
+    rig.run(*b"dead", &[routine(*b"dead", vec![caster(0, GONE, 0)])]);
+    rig.frames(5);
+    assert_eq!(rig.gain(), INVISIBLE_GAIN);
+
+    rig.app
+        .world_mut()
+        .entity_mut(rig.root)
+        .remove::<DeadFromAction>();
+    rig.frames(3);
+    assert!(rig.colour().is_none());
+    assert!(rig.app.world().get::<WholeActorFade>(rig.wire).is_none());
+    assert_eq!(rig.gain(), 0.0, "the revived actor draws opaque");
+}
+
+#[test]
+fn a_colour_set_on_a_living_actor_survives_the_latch_staying_absent() {
+    let mut rig = Rig::new(EntityKind::Mob);
+    rig.run(*b"main", &[routine(*b"main", vec![caster(0, GONE, 0)])]);
+    rig.frames(30);
+    assert_eq!(rig.gain(), INVISIBLE_GAIN);
+    assert!(rig.colour().is_some());
+}
+
+#[test]
+fn removing_the_actor_removes_its_colour_and_parts() {
+    let mut rig = Rig::new(EntityKind::Mob);
+    rig.run(*b"dead", &[routine(*b"dead", vec![caster(0, GONE, 0)])]);
+    rig.frames(5);
+    rig.app.world_mut().entity_mut(rig.wire).despawn();
+    rig.frames(2);
+    assert!(rig.app.world().get_entity(rig.wire).is_err());
+    assert!(rig.app.world().get_entity(rig.root).is_err());
+}
+
+#[test]
+fn the_routine_alpha_multiplies_with_the_despawn_fade() {
+    let mut rig = Rig::new(EntityKind::Mob);
+    rig.app
+        .world_mut()
+        .entity_mut(rig.wire)
+        .insert(RoutineActorColour::starting(
+            [128.0; 4],
+            [128, 128, 128, 64],
+            0,
+            false,
+        ));
+    rig.frames(2);
+    let half = rig.gain();
+    assert!((half - 0.5).abs() < 0.01, "routine alpha alone: {half}");
+
+    rig.app
+        .world_mut()
+        .entity_mut(rig.wire)
+        .insert(WholeActorFade {
+            elapsed: CORPSE_FADE_SECS / 2.0,
+            actor_root: rig.root,
+            kind: WholeActorFadeKind::Departure,
+        });
+    rig.frames(1);
+    let both = rig.gain();
+    assert!((both - 0.25).abs() < 0.05, "both fades: {both}");
+}
+
+#[test]
+fn a_colour_does_not_start_before_the_actor_has_parts_to_draw() {
+    let mut rig = Rig::new(EntityKind::Mob);
+    let empty_root = rig.app.world_mut().spawn(ChildOf(rig.wire)).id();
+    rig.app
+        .world_mut()
+        .entity_mut(rig.wire)
+        .insert(FfxiRenderRoot(empty_root));
+    rig.app
+        .world_mut()
+        .entity_mut(rig.wire)
+        .insert(RoutineActorColour::starting([128.0; 4], GONE, 0, false));
+    rig.frames(3);
+    assert!(rig.app.world().get::<WholeActorFade>(rig.wire).is_none());
+}
+
+#[test]
+fn mount_actors_get_no_colour() {
+    let mut rig = Rig::new(EntityKind::Mob);
+    rig.app
+        .world_mut()
+        .entity_mut(rig.wire)
+        .insert(WorldEntity {
+            id: crate::scene::mount_actor_id(7),
+            act_index: 1,
+            kind: EntityKind::Mob,
+        });
+    rig.run(*b"coff", &[routine(*b"coff", vec![caster(0, GONE, 10)])]);
+    rig.frames(5);
+    assert!(rig.colour().is_none());
+}

@@ -1,0 +1,170 @@
+//! The caster and target colour stages of routines, held as one typed colour per actor.
+//!
+//! Opcodes `0x29` (caster) and `0x2A` (target) start a colour task that moves the actor's
+//! colour to the stage's RGBA over the stage's frames; 0 frames means at once. The task
+//! outlives the routine that started it. A later stage on the same actor replaces it, and the
+//! new task starts from the colour the old one had reached. Only the alpha channel is drawn:
+//! [`crate::actor_arrival::BaselineActorFadePlugin`] multiplies it with its own fades.
+//!
+//! The component sits on the wire entity, which survives a look publication that replaces
+//! the render root. A revival, the entity's removal and a zone teardown end it. Mount
+//! departures keep their own presentation and are not given a colour.
+//! Rule source: `docs/synmob-dead-routine-fade-research-20261211.md`.
+
+use std::collections::HashMap;
+
+use bevy::prelude::*;
+use ffxi_dat::scheduler::StageKind;
+use kuluu_snapshot::EntityKind;
+
+use super::{SchedulerStageEvent, ROUTINE_FPS};
+use crate::components::WorldEntity;
+use crate::entity_table::EntityTable;
+use crate::ffxi_actor_render::FfxiRenderRoot;
+use crate::scene::mount_actor_rider;
+
+/// The channel value that leaves an actor's colour unchanged.
+const NEUTRAL_CHANNEL: f32 = 128.0;
+
+/// Orders the colour systems: stage consumption, then the colour update.
+/// The actor fade composition runs after this set in the same frame.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct RoutineColourSystems;
+
+/// The colour task an actor carries, on its wire entity.
+#[derive(Component, Debug, Clone, Copy, PartialEq)]
+pub struct RoutineActorColour {
+    /// The colour when the task started, in the DAT byte scale (128 is neutral).
+    pub from: [f32; 4],
+    /// The colour the task moves to.
+    pub to: [u8; 4],
+    /// Task length in routine frames. 0 means the colour changes at once.
+    pub frames: u16,
+    /// Routine frames since the task started.
+    pub elapsed_frames: f32,
+    /// The actor was dead when the task started. A revival then ends the task.
+    pub set_while_dead: bool,
+}
+
+impl RoutineActorColour {
+    pub(crate) fn starting(from: [f32; 4], to: [u8; 4], frames: u16, set_while_dead: bool) -> Self {
+        Self {
+            from,
+            to,
+            frames,
+            elapsed_frames: 0.0,
+            set_while_dead,
+        }
+    }
+
+    /// The colour now, in the DAT byte scale.
+    pub fn current(&self) -> [f32; 4] {
+        let progress = if self.frames == 0 {
+            1.0
+        } else {
+            (self.elapsed_frames / f32::from(self.frames)).clamp(0.0, 1.0)
+        };
+        std::array::from_fn(|i| self.from[i] + (f32::from(self.to[i]) - self.from[i]) * progress)
+    }
+
+    /// The opacity the colour gives the body: 0 is invisible, 1 is the model's own.
+    pub fn alpha(&self) -> f32 {
+        (self.current()[3] / NEUTRAL_CHANNEL).clamp(0.0, 1.0)
+    }
+
+    /// Whether the body is not drawn at all.
+    pub fn hides_body(&self) -> bool {
+        self.alpha() <= 0.0
+    }
+}
+
+/// Starts or replaces the colour task of each actor a routine stage names.
+pub fn dispatch_routine_colour_stages(
+    mut events: MessageReader<SchedulerStageEvent>,
+    mut commands: Commands,
+    table: Option<Res<EntityTable>>,
+    worlds: Query<(&WorldEntity, Option<&FfxiRenderRoot>)>,
+    current: Query<&RoutineActorColour>,
+    latched: Query<(), With<super::DeadFromAction>>,
+) {
+    let mut started: HashMap<Entity, RoutineActorColour> = HashMap::new();
+    for ev in events.read() {
+        let stage = &ev.stage.stage;
+        let owner = match stage.kind {
+            StageKind::ActorFadeOnCaster => Some(ev.actor),
+            StageKind::ActorFadeOnTarget => ev.target,
+            _ => None,
+        };
+        let (Some(owner), Some(to)) = (owner, stage.actor_fade) else {
+            continue;
+        };
+        let Ok((world, root)) = worlds.get(owner) else {
+            continue;
+        };
+        if mount_actor_rider(world.id).is_some() {
+            continue;
+        }
+        let from = started
+            .get(&owner)
+            .copied()
+            .or_else(|| current.get(owner).ok().copied())
+            .map_or([NEUTRAL_CHANNEL; 4], |task| task.current());
+        let dead = is_dead(table.as_deref(), world, root, &latched);
+        started.insert(
+            owner,
+            RoutineActorColour::starting(from, to, stage.duration_frames, dead),
+        );
+    }
+    for (owner, task) in started {
+        commands.entity(owner).try_insert(task);
+    }
+}
+
+/// The actor is dead by its death latch or by the entity table.
+fn is_dead(
+    table: Option<&EntityTable>,
+    world: &WorldEntity,
+    root: Option<&FfxiRenderRoot>,
+    latched: &Query<(), With<super::DeadFromAction>>,
+) -> bool {
+    root.is_some_and(|root| latched.contains(root.0)) || table_dead(table, world)
+}
+
+fn table_dead(table: Option<&EntityTable>, world: &WorldEntity) -> bool {
+    world.kind == EntityKind::Mob
+        && table
+            .and_then(|table| table.get(world.id))
+            .is_some_and(|record| record.entity.hp_pct == Some(0))
+}
+
+/// Advances every colour task by the frame time.
+pub fn tick_routine_colour(time: Res<Time>, mut tasks: Query<&mut RoutineActorColour>) {
+    let frames = time.delta_secs() * ROUTINE_FPS;
+    for mut task in &mut tasks {
+        if task.elapsed_frames < f32::from(task.frames) {
+            task.elapsed_frames += frames;
+        }
+    }
+}
+
+/// Ends the task of an actor that was dead when it started and is alive again.
+///
+/// A replacement render root carries no death latch for a moment, while the entity table
+/// still reports the death, so both must agree before the task ends.
+pub fn clear_revived_routine_colour(
+    mut commands: Commands,
+    table: Option<Res<EntityTable>>,
+    tasks: Query<(
+        Entity,
+        &RoutineActorColour,
+        &WorldEntity,
+        Option<&FfxiRenderRoot>,
+    )>,
+    latched: Query<(), With<super::DeadFromAction>>,
+) {
+    for (wire, task, world, root) in &tasks {
+        if task.set_while_dead && !is_dead(table.as_deref(), world, root, &latched) {
+            commands.entity(wire).remove::<RoutineActorColour>();
+        }
+    }
+}
