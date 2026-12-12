@@ -128,6 +128,25 @@ fn is_shown(node: &Node, visibility: &Visibility) -> bool {
     node.display != Display::None && *visibility != Visibility::Hidden
 }
 
+/// Whether an ancestor hides the node: a menu root toggles `Display` on a
+/// wrapper while the chrome-bearing pane inside keeps its own.
+fn hidden_by_ancestor(entity: Entity, nodes: &Query<(&Node, Option<&ChildOf>)>) -> bool {
+    let mut current = entity;
+    while let Ok((_, parent)) = nodes.get(current) {
+        let Some(parent) = parent else {
+            return false;
+        };
+        current = parent.parent();
+        if nodes
+            .get(current)
+            .is_ok_and(|(node, _)| node.display == Display::None)
+        {
+            return true;
+        }
+    }
+    false
+}
+
 fn logical_rect(node: Option<&ComputedNode>, at: Option<&UiGlobalTransform>) -> Rect {
     let (Some(node), Some(at)) = (node, at) else {
         return Rect::default();
@@ -217,6 +236,7 @@ fn track_windows(
     pattern: Option<Res<WindowPattern>>,
     mut transitions: ResMut<Transitions>,
     mut surfaces: Surfaces,
+    nodes: Query<(&Node, Option<&ChildOf>)>,
 ) {
     let pattern = pattern.map(|p| *p).unwrap_or_default();
     let mut present = HashSet::new();
@@ -227,7 +247,7 @@ fn track_windows(
         }
         present.insert(entity);
         let rect = logical_rect(computed, at);
-        if is_shown(node, visibility) {
+        if is_shown(node, visibility) && !hidden_by_ancestor(entity, &nodes) {
             if let Some(tracked) = transitions.windows.get_mut(&entity) {
                 if rect.size().x > 0.0 {
                     tracked.rect = rect;
@@ -422,6 +442,35 @@ mod tests {
 
     fn set_display(app: &mut App, window: Entity, display: Display) {
         app.world_mut().get_mut::<Node>(window).unwrap().display = display;
+    }
+
+    #[test]
+    fn a_hidden_ancestor_closes_the_window_and_showing_it_reopens() {
+        let mut app = app(true);
+        let window = window(&mut app);
+        let root = app
+            .world_mut()
+            .spawn(Node {
+                display: Display::None,
+                ..default()
+            })
+            .id();
+        app.world_mut().entity_mut(root).add_child(window);
+        tick(&mut app);
+        assert!(ghosts(&mut app).is_empty());
+        set_display(&mut app, root, Display::Flex);
+        tick(&mut app);
+        assert!(scale(&app, window) < 0.01);
+        assert_eq!(ghosts(&mut app).len(), 1);
+        for _ in 0..=EFFECT_FRAMES {
+            tick(&mut app);
+        }
+        assert_eq!(scale(&app, window), 1.0);
+        set_display(&mut app, root, Display::None);
+        tick(&mut app);
+        let close = ghosts(&mut app);
+        assert_eq!(close.len(), 1);
+        assert!(!close[0].0);
     }
 
     #[test]
