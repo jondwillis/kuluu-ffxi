@@ -3682,7 +3682,7 @@ impl EventVm {
                     self.exec_pointer += TRANSPAR_SIZE;
                 }
                 OP_MAPLOAD => {
-                    let map = self.eventgetcode(1);
+                    let map = self.getworkofs(1, 0) as u16;
                     self.cues.push(EventCue::SceneMapLoad { map });
                     self.exec_pointer += MAPLOAD_SIZE;
                 }
@@ -3927,6 +3927,14 @@ impl EventVm {
                                 return StepResult::Waiting;
                             }
                             self.parked_on_move_hold = false;
+                        }
+                        // 0x75 case 0: the work operand at +2 names the
+                        // sub-area interior to open. Cases 1 and 2 wait for
+                        // it; this VM does not model the load, so they pass.
+                        (OP_LOADROOM, 0x00) => {
+                            self.cues.push(EventCue::SceneSubArea {
+                                sub_area: self.getworkofs(2, 0) as u16,
+                            });
                         }
                         _ => {}
                     }
@@ -6252,16 +6260,18 @@ mod tests {
         }
     }
 
-    /// 0x34 names the event's scene map by its script operand and 0x35 gives
-    /// the zone back (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
+    /// 0x34 names the event's scene map by the value its operand reads, here
+    /// a reference, and 0x35 gives the zone back. The Ancestry Moogle event
+    /// reads map 744 through reference 0x8010
+    /// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
     #[test]
     fn map_load_opcodes_emit_scene_map_cues() {
         let mut data = vec![OP_MAPLOAD];
-        data.extend_from_slice(&744u16.to_le_bytes());
+        data.extend_from_slice(&0x8001u16.to_le_bytes());
         data.push(OP_MAPLOAD_KEEP);
         data.extend_from_slice(&0u16.to_le_bytes());
         data.push(OP_END);
-        let mut event = vm(data, vec![]);
+        let mut event = vm(data, vec![0, 744]);
         assert_eq!(event.step(), StepResult::Done);
         assert_eq!(
             event.take_cues(),
@@ -6269,6 +6279,22 @@ mod tests {
                 EventCue::SceneMapLoad { map: 744 },
                 EventCue::SceneMapRestore
             ]
+        );
+    }
+
+    /// 0x75 case 0 opens the sub-area its operand reads and takes 4 bytes;
+    /// the case 1 poll after it takes 2 and opens nothing.
+    #[test]
+    fn load_room_opens_the_sub_area_its_operand_reads() {
+        let mut data = vec![OP_LOADROOM, 0x00];
+        data.extend_from_slice(&0x8001u16.to_le_bytes());
+        data.extend_from_slice(&[OP_LOADROOM, 0x01, OP_END]);
+        let mut event = vm(data, vec![0, 329]);
+        assert_eq!(event.step(), StepResult::Done);
+        assert_eq!(event.exec_pointer(), 6);
+        assert_eq!(
+            event.take_cues(),
+            [EventCue::SceneSubArea { sub_area: 329 }]
         );
     }
 

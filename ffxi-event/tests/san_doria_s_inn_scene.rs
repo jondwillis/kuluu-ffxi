@@ -1,13 +1,15 @@
 //! Southern San d'Oria [S] (zone 80) event 175, started with params 80 and 72.
-//! Its 0xBA opcode places the local player at the inn before a scripted walk.
-//! The placement must snap the player, so the walk stays a drawn move from the
-//! place and never moves the real position from the start pose.
+//! Its 0x34 loads the scene map 230, the present-day Southern San d'Oria model,
+//! and its 0x75 opens that map's inn interior, sub-area 329. Its 0xBA opcode places the local player at the inn
+//! before a scripted walk. The placement must snap the player, so the walk
+//! stays a drawn move from the place and never moves the real position from
+//! the start pose.
 //! Skips without a retail DAT install, and on installs without the event.
 
 use ffxi_dat::dmsg::StringDat;
 use ffxi_dat::event_dat::EventDat;
 use ffxi_event::vm::scene::{EventPosition, SceneAction};
-use ffxi_event::{DialogRunner, DialogStep, EventVm};
+use ffxi_event::{DialogRunner, DialogStep, EventCue, EventVm};
 use std::sync::Arc;
 
 const ZONE: u16 = 80;
@@ -43,9 +45,17 @@ fn load() -> Option<(Arc<EventDat>, StringDat)> {
     Some((Arc::new(dat), strings))
 }
 
+/// The scene map the event's 0x34 reads through its reference operand.
+const SCENE_MAP: u16 = 230;
+/// The inn interior the event's 0x75 reads through its reference operand.
+const INN_SUB_AREA: u16 = 329;
+
 /// Runs the event to its end the way a live host does and returns every
-/// scene action in order.
-fn scene_actions(dat: &Arc<EventDat>, strings: &StringDat) -> Option<Vec<SceneAction>> {
+/// scene action and every cue in order.
+fn run_scene(
+    dat: &Arc<EventDat>,
+    strings: &StringDat,
+) -> Option<(Vec<SceneAction>, Vec<EventCue>)> {
     let (block, _) = EventVm::driving_block(dat, PLAYER_ID, EVENT)?;
     let mut runner = DialogRunner::start_configured(
         block,
@@ -64,16 +74,19 @@ fn scene_actions(dat: &Arc<EventDat>, strings: &StringDat) -> Option<Vec<SceneAc
         }
     }
     let mut actions = Vec::new();
+    let mut cues = Vec::new();
     let mut step = runner.advance(None, strings);
     for _ in 0..MAX_STEPS {
         actions.extend(runner.take_scene_actions());
+        cues.extend(runner.take_cues());
         step = match step {
             DialogStep::Waiting => runner.tick(0.1, strings),
             DialogStep::AwaitServerAck(_) => runner.ack_server(strings),
             DialogStep::Frame(_) => runner.advance(Some(0), strings),
             _ => {
                 actions.extend(runner.take_scene_actions());
-                return Some(actions);
+                cues.extend(runner.take_cues());
+                return Some((actions, cues));
             }
         };
     }
@@ -86,7 +99,7 @@ fn the_inn_placement_snaps_the_player_before_the_walk() {
         eprintln!("skipped: no retail DAT install");
         return;
     };
-    let Some(actions) = scene_actions(&dat, &strings) else {
+    let Some((actions, _)) = run_scene(&dat, &strings) else {
         eprintln!("skipped: the install has no zone {ZONE} event {EVENT}");
         return;
     };
@@ -103,4 +116,37 @@ fn the_inn_placement_snaps_the_player_before_the_walk() {
         _ => false,
     });
     assert!(!near_start, "no player move runs from the start pose");
+}
+
+#[test]
+fn the_scene_is_the_inn_interior_of_the_present_day_town_and_the_zone_comes_back() {
+    let Some((dat, strings)) = load() else {
+        eprintln!("skipped: no retail DAT install");
+        return;
+    };
+    let Some((_, cues)) = run_scene(&dat, &strings) else {
+        eprintln!("skipped: the install has no zone {ZONE} event {EVENT}");
+        return;
+    };
+    let maps: Vec<_> = cues
+        .iter()
+        .filter(|cue| {
+            matches!(
+                cue,
+                EventCue::SceneMapLoad { .. }
+                    | EventCue::SceneSubArea { .. }
+                    | EventCue::SceneMapRestore
+            )
+        })
+        .collect();
+    assert_eq!(
+        maps,
+        [
+            &EventCue::SceneMapLoad { map: SCENE_MAP },
+            &EventCue::SceneSubArea {
+                sub_area: INN_SUB_AREA
+            },
+            &EventCue::SceneMapRestore
+        ]
+    );
 }
