@@ -1,0 +1,51 @@
+{
+  "id": "event-vm-trace-cs205-implement-0013-w2-20261212",
+  "bead": "kuluu-next-f6s0.67.51",
+  "author": "implement-0013-w2",
+  "date": "2026-12-12",
+  "outcome": "cause-only",
+  "reference": {
+    "pin": "reference/xi-on-anything 4cb22de1",
+    "game": "30261102_0",
+    "method": "Read-only Lua frame hook on the control port. Each frame it read the event-flagged actors (actor +0x120 bit 0x80), their VM exec pointer and opcode, and the main camera eye. It also stamped s2c 0x032. Addresses come from the pinned generated C, used as evidence only."
+  },
+  "fixture": "Local server slot 1, zone 102 (La Theine Plateau), GM `!cs 205` near (-180, 252).",
+  "reference_warm_frames_after_0x032": {
+    "note": "Run R2. The participants were already loaded. Frame period about 33.5 ms.",
+    "f0_0.000s": "s2c 0x032 arrives",
+    "f2_0.039s": "first participant event-flagged (slot 2157)",
+    "f3": "second participant event-flagged (slot 1776)",
+    "f4_0.108s": "all VMs start; slot 2157 at entry ep 7866 op 0x42",
+    "f5_0.147s": "VM reaches op 0x55 (wait on the scheduler fade) at ep 7909",
+    "f36_1.206s": "the 0x55 wait ends; ep 7989 op 0x1f",
+    "f38_1.273s": "camera eye cuts to the c000 position",
+    "later": "op 0x6f at 3.126 s; 0x55 at ep 8018 at 3.469 s; 0x52 at 5.384 s"
+  },
+  "reference_cold_frames_after_0x032": {
+    "note": "Run R1. The participants were absent and requested one per step.",
+    "participants_flagged_s": [0.415, 0.79, 1.166],
+    "vm_start_s": 1.166,
+    "fade_wait_s": [1.2, 2.26],
+    "c000_cut_s": 2.33
+  },
+  "kuluu_cold": {
+    "note": "Two cold Kuluu runs, timed from the 0x032 log stamp.",
+    "event_program_resolved_s": [1.32, 1.532],
+    "c000_cut_s_run2": [2.545, 2.61],
+    "vm_start_to_cut_s": [1.01, 1.08]
+  },
+  "start_latency_finding": {
+    "gap": "In the warm case the reference cuts 1.27 s after 0x032. Kuluu cut at 1.05 to 1.11 s (docs/event-camera-cs205-readback-implement-0012-w6-20261211.json).",
+    "cause_a": "Start pass. Even with all participants present, the reference starts the VM 4 frames (0.108 s) after 0x032. It flags one participant per frame first. queue_event_actor_load in kuluu-session starts the event at once when all are present.",
+    "cause_b": "Fade wait span. From VM start to the visible cut the reference takes 34 frames (1.165 s): the 0x55 wait lasts 31 frames and the cut shows 2 frames after it. Kuluu takes 1.01 to 1.08 s, 2 to 4 frames shorter. Its 0x45 fade hold comes from the DAT routine length (arm_motion_holds in kuluu-session/src/event_dialog.rs).",
+    "cold_path": "Kuluu's cold gate starts the VM 0.15 to 0.36 s later than the reference (1.32 to 1.53 s against 1.17 s). EventLoadStep::Ready is handled only on the 100 ms session tick, which adds up to 0.1 s.",
+    "not_fixed_because": "Cause A needs the all-present start to wait through the gate. Ready is begun only on the session tick, so a short start pass there quantizes to 100 ms. A clean fix begins the event on the 33 ms event tick, then adds the per-participant pass. Mog Garden data gives about 0.6 frame per present participant, but this event shows about 1 frame each, so the per-participant cost is not settled."
+  },
+  "next": [
+    "Move EventLoadStep::Ready handling to the event tick, then hold an all-present trigger for 1 frame plus about 1 frame per present participant. Unit-test the warm 3-participant case at 4 frames.",
+    "Trace Kuluu's 0x45/0x55 fade hold length for cs 205 in frames, and compare it with the reference 31-frame wait.",
+    "Paired check: warm `!cs 205` on both sides; acceptance is a Kuluu c000 cut within 0.13 s of 1.27 s."
+  ],
+  "post_event_position": "The reference player stays at (-559, 680) through and after the event. Kuluu left the player at about (-179, 252.8), the event position, after the event closed.",
+  "scratch": "build/implement-0013-w2/ (trace-r1*.json, trace-r2.json, k2-poll.json, ref_vm_trace.py, kpoll.py); not in Git."
+}
