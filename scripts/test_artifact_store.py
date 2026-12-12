@@ -16,6 +16,8 @@ class ArtifactStore(unittest.TestCase):
         root = Path(self.temp.name).resolve()
         self.artifacts = root / 'artifacts'
         self.artifacts.mkdir()
+        self.build = root / 'build'
+        self.build.mkdir()
         self.volumes = {}
         tiers = []
         for name in ('first', 'second'):
@@ -25,6 +27,7 @@ class ArtifactStore(unittest.TestCase):
             tiers.append({'name': name, 'mount': str(mount), 'root': str(mount / 'store')})
         self.tiers = tiers
         self.enterContext(patch.object(store, 'ARTIFACTS', self.artifacts))
+        self.enterContext(patch.object(store, 'BUILD', self.build))
         self.enterContext(patch.object(store, 'DEFAULT_TIERS', tiers))
         self.enterContext(patch.object(store, 'mounted', lambda mount: self.volumes[Path(mount).name]))
         self.enterContext(patch.object(store, 'tracked_names', lambda: set()))
@@ -221,6 +224,47 @@ class ArtifactStore(unittest.TestCase):
         self.assertEqual(done['archived'], 2)
         self.assertEqual(done['failed'], [])
         self.assertTrue((self.artifacts / 'one').is_symlink() and (self.artifacts / 'two').is_symlink())
+
+    def worker(self, name, age_hours=48):
+        directory = self.build / name
+        (directory / 'frames').mkdir(parents=True)
+        (directory / 'frames' / 'f.png').write_bytes(b'p' * 512)
+        old = time.time() - age_hours * 3600
+        for path in [directory, *directory.rglob('*')]:
+            os.utime(path, (old, old), follow_symlinks=False)
+        return directory
+
+    def test_idle_worker_directories_move_to_artifacts_and_stay_reachable(self):
+        self.worker('survey-131d-w22')
+        self.worker('implement-c262-w3', age_hours=1)
+        self.worker('implement-c262')
+        (self.worker('impl-cfg-w70') / 'target').mkdir()
+        self.worker('game-installs')
+        self.assertEqual(store.stage_workers(apply=False), ['survey-131d-w22'])
+        self.assertFalse((self.build / 'survey-131d-w22').is_symlink())
+        self.assertEqual(store.stage_workers(), ['survey-131d-w22'])
+        link = self.build / 'survey-131d-w22'
+        self.assertTrue(link.is_symlink())
+        self.assertEqual((link / 'frames' / 'f.png').read_bytes(), b'p' * 512)
+        self.assertTrue((self.artifacts / 'build-survey-131d-w22').is_dir())
+        self.assertIsNone(store.eligible('build-survey-131d-w22', idle_hours=6, tracked=set()))
+        for kept in ('implement-c262-w3', 'implement-c262', 'impl-cfg-w70', 'game-installs'):
+            self.assertFalse((self.build / kept).is_symlink(), kept)
+
+    def test_a_worker_named_in_a_live_lease_stays(self):
+        self.worker('implement-c5c6-w9')
+        with patch.object(store, 'lease_conflict', lambda name: 'slot:paired-1'):
+            self.assertEqual(store.stage_workers(), [])
+
+    def test_tier_until_archives_staged_worker_directories(self):
+        self.worker('survey-131d-w22')
+        with self.small_plan():
+            planned = store.tier_until(2 ** 60, apply=False, tier_name='first', idle_hours=0, jobs=1, minutes=5)
+            self.assertEqual(planned['worker_directories'], 1)
+            done = store.tier_until(2 ** 60, apply=True, tier_name='first', idle_hours=0, jobs=1, minutes=5)
+        self.assertEqual((done['staged_workers'], done['archived']), (1, 1))
+        self.assertTrue((self.artifacts / 'build-survey-131d-w22').is_symlink())
+        self.assertTrue((self.build / 'survey-131d-w22').is_symlink())
 
     def test_tier_until_stops_starting_directories_after_its_deadline(self):
         self.make('one')

@@ -118,6 +118,8 @@ The sweep takes these steps in order and stops as soon as free space reaches the
 1. Stale objects and superseded layouts.
 2. Incremental caches, then intermediates of idle Cargo profiles.
 3. Artifact directories. This runs `artifact_store.tier_until`, which archives idle directories to the tier.
+   It first moves worker directories (`build/<session>-wN` and `-rN`) idle for 24 hours to `artifacts/build-<actor>`.
+   `build/<actor>` becomes a link to the new path, so cited paths still resolve. A directory with a Cargo target stays.
 4. Retirement of whole idle Cargo profiles.
 
 Step 3 comes before step 4 because tiering keeps every byte and costs no rebuild.
@@ -215,6 +217,7 @@ python3 scripts/artifact_store.py fetch NAME       # bring a copy back to local 
 - Raise the file-descriptor limit (`ulimit -n 20000`) before a run with `--jobs 4`; rsync fails with "Too many open files" otherwise.
 - A measured write to the Kuluu share ran at about 29 MB/s, so `offload --until-free-gib` runs best in the background, largest directories first.
 - `adopt NAME` indexes a directory that `offload_artifacts.py` already linked into Sidecar.
+- `stage-workers [--dry-run]` moves idle worker directories from `build/` to `artifacts/build-<actor>`, as step 3 of the sweep does.
 
 ### Shared index and publishing
 
