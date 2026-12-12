@@ -86,6 +86,8 @@ pub struct FfxiZoneMaterialKey {
     pub generator_stage_chain: bool,
     /// The weather cloud canopies' unlit MMB table, which replaces both chains.
     pub sky_canopy: SkyCanopyChain,
+    /// The mesh carries `ZONE_BLEND_DELTA`; `uv_offset.z` scales it onto the position.
+    pub vertex_blend: bool,
 }
 
 /// Whether a material runs the cloud canopy's stage table, and how it blends.
@@ -109,6 +111,7 @@ impl FfxiZoneMaterialKey {
         depth_write: true,
         generator_stage_chain: false,
         sky_canopy: SkyCanopyChain::Off,
+        vertex_blend: false,
     };
 }
 
@@ -118,6 +121,8 @@ pub const GENERATOR_STAGE_CHAIN_DEF: &str = "FFXI_GENERATOR_STAGE_CHAIN";
 /// Shader defs `specialize` pushes for [`FfxiZoneMaterialKey::sky_canopy`].
 pub const SKY_CANOPY_CHAIN_DEF: &str = "FFXI_SKY_CANOPY_CHAIN";
 pub const SKY_CANOPY_ADD_DEF: &str = "FFXI_SKY_CANOPY_ADD";
+/// Shader def for [`FfxiZoneMaterialKey::vertex_blend`], on both vertex stages.
+pub const VERTEX_BLEND_DEF: &str = "FFXI_VERTEX_BLEND";
 
 const WGPU_FORWARD_DECAL_BIAS: i32 = 1;
 const WGPU_FORWARD_DECAL_SLOPE_SCALE: f32 = 1.0;
@@ -590,15 +595,19 @@ impl Material for FfxiZoneMaterial {
         layout: &MeshVertexBufferLayoutRef,
         key: MaterialPipelineKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
-        let vertex_layout = layout.0.get_layout(&[
+        let rk = key.bind_group_data;
+        let mut attributes = vec![
             Mesh::ATTRIBUTE_POSITION.at_shader_location(0),
             Mesh::ATTRIBUTE_NORMAL.at_shader_location(1),
             Mesh::ATTRIBUTE_UV_0.at_shader_location(2),
             Mesh::ATTRIBUTE_COLOR.at_shader_location(3),
-        ])?;
+        ];
+        if rk.vertex_blend {
+            attributes.push(crate::zone_vegetation_sway::ZONE_BLEND_DELTA.at_shader_location(4));
+            descriptor.vertex.shader_defs.push(VERTEX_BLEND_DEF.into());
+        }
+        let vertex_layout = layout.0.get_layout(&attributes)?;
         descriptor.vertex.buffers = vec![vertex_layout];
-
-        let rk = key.bind_group_data;
 
         if rk.generator_stage_chain {
             if let Ok(fragment) = descriptor.fragment_mut() {

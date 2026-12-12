@@ -1,7 +1,6 @@
 import datetime
 import json
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -57,10 +56,19 @@ class BudgetTests(unittest.TestCase):
     def test_ledger_spend_counts_today_and_the_last_week(self):
         now = datetime.datetime(2026, 12, 12, 20, tzinfo=datetime.timezone.utc)
         rows = [(now, 2.0), (now - datetime.timedelta(days=2), 5.0), (now - datetime.timedelta(days=9), 50.0)]
-        with tempfile.TemporaryDirectory() as tmp:
-            ledger = Path(tmp) / "ledger.jsonl"
-            ledger.write_text("".join(json.dumps({"time": t.isoformat(), "cost_usd": c}) + "\n" for t, c in rows))
-            self.assertEqual(triage.spent(ledger, now), (2.0, 7.0))
+        text = "".join(json.dumps({"time": t.isoformat(), "cost_usd": c}) + "\n" for t, c in rows)
+        self.assertEqual(triage.spent(text, now), (2.0, 7.0))
+
+    def test_last_head_is_the_newest_row_with_a_head(self):
+        text = '{"time":"2026-12-12T20:00:00+00:00","cost_usd":0,"head":"aaa"}\n' \
+               '{"time":"2026-12-12T21:00:00+00:00","cost_usd":0.45,"unit":"x"}\n'
+        self.assertEqual(triage.review_ledger.last_head(text), "aaa")
+
+    def test_ledger_rows_are_checked_before_a_push(self):
+        self.assertEqual(triage.review_ledger.validate('{"time": "2026-12-12T21:00:00+00:00", "cost_usd": 1}'),
+                         '{"time":"2026-12-12T21:00:00+00:00","cost_usd":1}')
+        with self.assertRaises(KeyError):
+            triage.review_ledger.validate('{"cost_usd": 1}')
 
 
 if __name__ == "__main__":

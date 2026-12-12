@@ -35,6 +35,7 @@ struct FfxiMaterialFlags {
 @group(constants::MATERIAL_BIND_GROUP) @binding(1) var base_tex: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(2) var base_samp: sampler;
 @group(constants::MATERIAL_BIND_GROUP) @binding(3) var<uniform> material_flags: FfxiMaterialFlags;
+@group(constants::MATERIAL_BIND_GROUP) @binding(5) var<uniform> uv_offset: vec4<f32>;
 
 struct Vertex {
     @builtin(instance_index) instance_index: u32,
@@ -42,6 +43,8 @@ struct Vertex {
     @location(1) normal: vec3<f32>,
     @location(2) uv: vec2<f32>,
     @location(3) color: vec4<f32>,
+    @if(FFXI_VERTEX_BLEND)
+    @location(4) blend_delta: vec3<f32>,
 };
 
 struct PrepassVertexOutput {
@@ -61,7 +64,10 @@ struct PrepassVertexOutput {
 fn vertex(v: Vertex) -> PrepassVertexOutput {
     var out: PrepassVertexOutput;
     let world_from_local = mesh_functions::get_world_from_local(v.instance_index);
-    let world_position = world_from_local * vec4<f32>(v.position, 1.0);
+    var local_position = v.position;
+    @if(FFXI_VERTEX_BLEND)
+    local_position = v.position + v.blend_delta * uv_offset.z;
+    let world_position = world_from_local * vec4<f32>(local_position, 1.0);
     out.clip_position = position_world_to_clip(world_position.xyz);
     @if(UNCLIPPED_DEPTH_ORTHO_EMULATION)
     out.unclipped_depth = out.clip_position.z;
@@ -77,7 +83,7 @@ fn vertex(v: Vertex) -> PrepassVertexOutput {
     @if(MOTION_VECTOR_PREPASS)
     let prev_world_from_local = mesh_functions::get_previous_world_from_local(v.instance_index);
     @if(MOTION_VECTOR_PREPASS)
-    out.previous_world_position = prev_world_from_local * vec4<f32>(v.position, 1.0);
+    out.previous_world_position = prev_world_from_local * vec4<f32>(local_position, 1.0);
     return out;
 }
 

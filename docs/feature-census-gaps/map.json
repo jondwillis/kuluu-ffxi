@@ -347,6 +347,23 @@
     "client_contract": "Categories 0 Home Point, 1 Telepoint, 2 Survival Guide, 3 Waypoint, 4 Beginner, 5 ZoneChange, 6 Atmos, 7 Up, 8 Down, 9 Atmos(S), 10 Eschan Portal, 11 Ethereal Ingress. Bitsets at block +0x00 Home Point, +0x10 Survival Guide, +0x20 Waypoint, +0x30 Telepoint, +0x34 Atmos(S), +0x38 Eschan Portal; other categories count as registered. The visual difference of the registered state is not observed."
    },
    "evidence": "docs/census/packet-handlers.json (c2s 0x114 row); docs/census/packet-handlers.md"
+  },
+  {
+   "family": "map",
+   "scenario": "Interaction pair: Full Map open when K.O., engagement or a playable event begins (map stays open or closes)",
+   "basis": "Desk trace of the reference window-interrupt broadcast (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de): on each interrupt the client walks its window registration table and closes or opens each window by its flags. The window table marks map0, mapframe, mapv2, mapv3, scanlist, mapscan and maplist as persistent: they close only at zone change and lobby return. Paired evidence contradicts this for event start: artifacts/yxn4.35-c7a1 (2026-11-23) shows the map closes at !cs 324. map0 has no custom broadcast handler, so another path closes it at event start. K.O. and engage with the map open are not observed.",
+   "reachability": "Local LSB: /map then engage a Forest Hare; /map then !hp 0 for K.O.; /map then !cs <id>.",
+   "owner_bead": "kuluu-next-f6s0.72.33",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open 2026-12-12 (implement-c262-w20 desk filing for kuluu-next-f6s0.72)",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb",
+    "kuluu_state": "different by code: death.rs close_windows_on_ko closes every window except chat at K.O.; dialog.rs keeps the map only when it is the event view",
+    "client_contract": "The table rule keeps the map at K.O. and engage. Observation decides; the event-start closure path is untraced."
+   },
+   "evidence": "docs/census/interaction-pairs.json (interrupts, window_classes, pairs); docs/census/interaction-pairs.md, Reference-derived matrix (2026-12-12)"
   }
  ]
 }

@@ -3,11 +3,10 @@
   {
    "family": "world-render",
    "scenario": "Valkurm Dunes: vegetation deforms during a stationary view",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.60",
-   "evidence": "reference/xi-on-anything/build/milestone-evidence/fly329/vegetation/mov2/temporal-difference.json",
-   "reason_class": "needs-fix",
-   "reason": "Two identified hillside meshes changed visibly in the reference. The same regions stayed still in Kuluu during the paired stationary shot.",
+   "evidence": "2026-12-12 paired in-world trial, zone 103 at !pos -742 -13.6 214, Kuluu main 81ace20ec (commit ac91dfe24), baseline profile: 45 timed captures per side over 172 s, frond-patch autocorrelation period 9.7 s in both clients (30/s phase rate, 300 units); frond change per 1.2 s step 12-26% reference vs 14-25% Kuluu. Worker build/implement-c262-w19/cap, cap2.",
+   "reason": "Kuluu now sways vertex-blend vegetation from mode/kfrm curves (zone_vegetation_sway); sway period and extent agree within 0.9.",
    "identity": "november"
   },
   {

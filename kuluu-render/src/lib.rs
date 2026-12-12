@@ -182,6 +182,7 @@ pub mod zone_point_lights;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod zone_sfx;
 pub mod zone_texture;
+pub mod zone_vegetation_sway;
 
 pub use camera::{
     camera_transition_system, chase_camera_system, configure_gizmo_render_layer,
@@ -347,6 +348,7 @@ impl PluginGroup for ViewerFeaturePlugins {
             .add(celestial_particles::CelestialParticlesPlugin)
             .add(weather_particles::WeatherParticlesPlugin)
             .add(zone_clouds::ZoneCloudsPlugin)
+            .add(zone_vegetation_sway::ZoneVegetationSwayPlugin)
             .add(character_shadow::CharacterShadowPlugin);
         group
     }

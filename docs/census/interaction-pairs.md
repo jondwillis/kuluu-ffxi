@@ -1,6 +1,6 @@
 # Interaction pairs (desk list)
 
-Bead: kuluu-next-f6s0.72. Status: desk list only. No pair here is trialed, and no parity row moves.
+Bead: kuluu-next-f6s0.72. Status: desk list, plus a reference-derived matrix (2026-12-12). No parity row moves in this file.
 
 Method: pairs come from the census view that features are trialed one at a time.
 Each pair joins a state A (menu, cast, event, trade) with an interrupt B (death, zone, range, input).
@@ -84,3 +84,56 @@ The lost-job prompt has no known local trigger and stays an unpaired branch of t
 | kuluu-next-f6s0.72.19 | bazaar: bazaar sale while the seller views their own bazaar and while the seller zones |
 | kuluu-next-f6s0.72.20 | transport: mounted player attacked by a mob |
 | kuluu-next-f6s0.72.20 | craft: main menu or Item list opened while the fishing rod is cast |
+
+## Reference-derived matrix (2026-12-12)
+
+Desk research by implement-c262-w20, with no client launched. Identity: FFXiMain.dll 30261102_0, recomp 4cb22de, read as evidence only.
+Machine-readable record: [interaction-pairs.json](interaction-pairs.json). The discovery audit lists each pair as `pair.ref.*`.
+
+Method: the reference keeps a window registration table of 373 entries, each with two flag words.
+On each interrupt, one broadcast routine passes a bit to every window handler.
+It then closes or opens each window by its flags. The JSON records each bit's trigger and rule, and each window's class.
+
+Interrupts:
+
+- Lock begin: event start, fishing (own status 56-62), K.O. window open, two s2c 0x037 flag bits, and statuses 6, 38-43 and 50-53.
+- Lock end: the lock predicate turns false, for example at event end.
+- Engage and disengage: own status enters or leaves 1. Engage is skipped while a lock holds.
+- Target lost: the target is gone, has status 2 or 3, or is over 50.0 distance.
+- Zone change or logout, arrival in a zone, and return to the lobby.
+
+Window classes (count):
+
+- General menus (259): close at lock begin, engage, zone change and lobby return.
+- Persistent (32): chat line, map, linkshell and list windows. They close only at zone change and lobby return.
+- HUD (7): close at zone change and reopen at arrival.
+- Battle gauge and the two engaged command menus: close at lock begin and disengage, open at engage.
+- Target window: opens at engage. It closes at lock begin unless an unidentified flag is set.
+- Target-select prompts and NPC trade (4), and the spell target prompt: close at target lost. The spell target prompt also closes at disengage.
+- Item information (3): also close at lock end.
+- Global (9), and cast and hold timers (2): close at zone change. The timers also close at lock end.
+- Lobby windows (51) and one dummy window: excluded.
+
+Result: 19 pairs. 5 observed, 7 gap, 3 shared mechanism, 1 excluded and 3 unresolved.
+
+### Filed gaps (owner kuluu-next-f6s0.72.33)
+
+| Family | Census gap |
+|---|---|
+| ui | a playable event or fishing begins while the main menu, a list or the engaged command menu is open |
+| combat | engagement begins from a typed /attack or a macro while the main menu, Item list or a shop window is open |
+| targeting | target despawns or goes beyond 50 yalms while the spell or ability target prompt or the NPC trade window is open |
+| map | Full Map open when K.O., engagement or a playable event begins |
+| items | item information window open when a playable event or fishing lock ends |
+
+### Limits
+
+- Contradiction: the table keeps the map at lock begin, but artifacts/yxn4.35-c7a1 shows the map closes at `!cs 324`. map0 has no custom handler. The closing path is untraced. The map gap decides by observation.
+- 45 window handler tables override the default broadcast handler. Their extra reactions are not traced (`pair.ref.window-handlers`, unresolved).
+- Lock statuses 6, 38-43 and 50-53 and the two s2c 0x037 flag bits have no identified player-facing state (unresolved).
+- The cast and hold timer windows are not identified (unresolved). handover as NPC trade is medium confidence. chatctrl is not identified.
+- Kuluu by code: K.O. closes every window except chat (`close_windows_on_ko`). The table keeps persistent windows, such as the map, at K.O. The map gap checks this.
+
+### Next check
+
+Run kuluu-next-f6s0.72.33 as a paired trial on a local LSB server. Start with the map gap: open the map, then K.O. (`!hp 0`), then engage, on the reference and then Kuluu.

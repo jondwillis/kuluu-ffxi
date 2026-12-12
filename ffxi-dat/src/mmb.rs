@@ -227,6 +227,9 @@ impl<'a> MmbHeader<'a> {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct MmbVertex {
     pub pos: [f32; 3],
+    /// Displacement stored at record offset 12 of a vertex-blend section (stride 48); the
+    /// client's final blend stream is `pos + delta`. Zero in plain sections.
+    pub delta: [f32; 3],
     pub normal: [f32; 3],
     pub rgba: [u8; 4],
     pub uv: [f32; 2],
@@ -407,6 +410,7 @@ impl<'a> MmbSubRecord<'a> {
             ];
             out.push(MmbVertex {
                 pos,
+                delta: [0.0; 3],
                 normal,
                 rgba,
                 uv,
@@ -702,6 +706,20 @@ pub fn parse_models(decrypted: &[u8]) -> Vec<MmbModel> {
                     ]),
                 ];
 
+                let delta = if d3 == CONFIG_VERTEX_BLEND {
+                    let f = |o: usize| {
+                        f32::from_le_bytes([
+                            decrypted[vo + o],
+                            decrypted[vo + o + 1],
+                            decrypted[vo + o + 2],
+                            decrypted[vo + o + 3],
+                        ])
+                    };
+                    [f(12), f(16), f(20)]
+                } else {
+                    [0.0; 3]
+                };
+
                 let normal_base = if d3 == CONFIG_VERTEX_BLEND {
                     vo + 24
                 } else {
@@ -746,6 +764,7 @@ pub fn parse_models(decrypted: &[u8]) -> Vec<MmbModel> {
                 ];
                 vertices.push(MmbVertex {
                     pos,
+                    delta,
                     normal,
                     rgba,
                     uv,
