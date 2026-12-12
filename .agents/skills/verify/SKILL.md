@@ -307,11 +307,13 @@ To wait for room without starting a launch, run `python3 scripts/host_capacity.p
 An actor (`BEADS_ACTOR`) that runs one client may start one client of the other kind without idle room, to finish its pair.
 A second client of the same kind gets no exemption. Shut down the old Kuluu client before you relaunch it.
 Each admission prints the rule that admitted it and appends it to `admissions.jsonl` beside the launch records.
-`scripts/cargo.py` compilations wait the same way for one core of room before they take a build slot.
-After `KULUU_CAPACITY_WAIT` they build with one job. Test binaries get `RUST_TEST_THREADS` equal to the job count.
+`scripts/cargo.py` compilations run at nice 10 (`KULUU_BUILD_NICE`; `0` restores normal priority and the one-core room rule).
+Clients preempt niced builds, so the gate counts niced CPU as free room. Niced builds wait only for another actor's quiet hold.
+Hold the host quiet for a timing capture: `python3 scripts/host_capacity.py quiet --actor A --ttl 20m`, then `quiet --actor A --end`.
+After `KULUU_CAPACITY_WAIT` a waiting build runs with one job. Test binaries get `RUST_TEST_THREADS` equal to the job count.
 Set `KULUU_CAPACITY=off` only for a measured reason, and record it in the Bead.
 Tune the idle reserve per host in its environment. Record the host and the settings with CPU or timing measurements.
-The gate does not keep the host quiet. Builds and other sessions still run, so check frame pacing in a timing trial before you trust it.
+A quiet hold stops new builds only. Running builds and other sessions continue, so check frame pacing in a timing trial before you trust it.
 
 ## Shut down owned clients
 

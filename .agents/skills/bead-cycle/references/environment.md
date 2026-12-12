@@ -92,8 +92,14 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
 - `scripts/run-client.py` and `scripts/run-reference.py` wait for room, by default up to 15 min, then exit 75.
 - Reserve a paired slot for a worker before you dispatch it. See [Host reservations](#host-reservations).
 - `scripts/cargo.py` queues compilations in per-host slots: two by default, `KULUU_BUILD_SLOTS` elsewhere. A `build slots:` line means it waits.
-  It lowers job counts while clients run. Avoid concurrent builds during CPU or timing measurements.
-  `python3 scripts/build_slots.py` prints the slot wait and compile time per actor. `flow_report.py --summary` prints the totals for the day.
+  Builds run at nice 10 and use every core. Clients preempt them, so builds do not wait for clients.
+  Before a timing, motion, audio, or frame-pacing capture, run `python3 scripts/host_capacity.py quiet --actor A --ttl 20m`.
+  New builds of other actors then wait. Run `quiet --actor A --end` after the capture; `release` also ends it.
+  `python3 scripts/build_slots.py` prints the wait and compile time per actor. `build-times.jsonl` separates `load_wait_s` from `slot_wait_s` and names the `target`.
+  `flow_report.py --summary` prints the totals for the day.
+- Build first, then reserve the trial slot. A reservation that waits on a build holds client room idle.
+  Build one executable per commit, and share it between workers with `scripts/run-client.py --executable` under its `build:` lease.
+- Keep Cargo target directories on local disk. A build with its target on the `/Volumes/Kuluu` share took 34 minutes.
 - A client that needs focus waits on the `focus:<host>` lease; plan non-focus work for the wait.
 - Reuse a target with its `build:<path>` lease. Never rebuild a target while a client runs from it; launch with `scripts/run-client.py --executable`.
 - Allocate an auxiliary target when concurrent runs need isolation.

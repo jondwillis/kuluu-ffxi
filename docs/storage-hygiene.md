@@ -18,7 +18,9 @@ The wrapper limits how many Cargo compilations run at the same time on this mach
 `build`, `check`, `test`, `clippy`, `bench`, `doc`, `rustc`, and `rustdoc` each wait for one of two slots.
 `run` takes no slot, because it would hold one for the lifetime of the program.
 A waiting command prints a `build slots:` line each minute, so output watchdogs do not end it.
-Each build gets an equal share of the processors through `CARGO_BUILD_JOBS`.
+Each build runs at nice 10 (`KULUU_BUILD_NICE`) and gets an equal share of the processors through `CARGO_BUILD_JOBS`.
+Clients preempt niced builds, so builds wait only for a quiet hold from `scripts/host_capacity.py quiet`.
+`build-times.jsonl` records each build's worktree, target, load wait, slot wait, and run time.
 An explicit `-j`, `--jobs`, or `CARGO_BUILD_JOBS` value is preserved.
 Set `KULUU_BUILD_SLOTS` to change the number of slots. The value `0` disables the limit.
 The slots are file locks in the lease directory, shared by all linked worktrees and harnesses.

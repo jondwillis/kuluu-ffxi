@@ -20,14 +20,19 @@ A reservation stays while the actor's clients exit between scenario groups.
 It ends by `release`, or by its TTL (default 90 min). `reserve` again renews it.
 The gate does not keep the host quiet for a timing measurement; other sessions still run.
 `run-client.py` and `run-reference.py` call `admit()` before they start a client.
-`build_slots.py` calls `wait_for_build()` before a compilation takes a slot.
+`build_slots.py` runs compilations at a lower priority (nice) and calls `wait_for_build()` before one takes a slot.
+Clients preempt niced work, so the gate counts the CPU that niced processes use as idle room.
+A compilation waits only while another actor holds a quiet hold for a timing measurement.
+A quiet hold is short (default 20 min, at most 60) and ends at `quiet --end` or its TTL.
 Each admission appends a line to `admissions.jsonl` in the registry directory, with the rule that admitted it.
 
   python3 scripts/host_capacity.py            # status: clients, idle cores, memory, free paired slots
   python3 scripts/host_capacity.py --json     # the same status as JSON
   python3 scripts/host_capacity.py check kuluu  # exit 0 if a Kuluu client fits now, 75 if not
   python3 scripts/host_capacity.py reserve --actor survey-x-w12 --pair --ttl 90m  # exit 75 when no slot is free now
-  python3 scripts/host_capacity.py release --actor survey-x-w12
+  python3 scripts/host_capacity.py release --actor survey-x-w12   # also ends the actor's quiet hold
+  python3 scripts/host_capacity.py quiet --actor survey-x-w12 --ttl 20m  # new builds wait during a timing capture
+  python3 scripts/host_capacity.py quiet --actor survey-x-w12 --end
   python3 scripts/host_capacity.py reservations [--json]
   python3 scripts/host_capacity.py watch --slots 1 --timeout 3600  # exit 0 once a paired slot is free, 75 at timeout
   python3 scripts/host_capacity.py watch --actor A --pair  # wait, then reserve the pair for A in the same step
@@ -86,8 +91,10 @@ REFERENCE_ARGS = re.compile(r"/Final Fantasy XI\.app/Contents/MacOS/Final Fantas
 REGISTERED_GRACE_S = 120
 ADMISSIONS = "admissions.jsonl"
 RESERVATION_SUFFIX = ".reservation"  # not *.json: registered_clients reads those as launch records
+QUIET_SUFFIX = ".quiet"
+QUIET_MAX_S = 3600
 ACTOR_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
-# A compilation waits until this many cores of room are left.
+# Without a lower build priority, a compilation waits until this many cores of room are left.
 BUILD_CPU = 1.0
 
 
@@ -259,6 +266,29 @@ def running_clients():
     return clients
 
 
+def yielding_cores():
+    """Cores that niced processes other than clients use now, from `ps`.
+
+    macOS does not count niced time in its nice tick counter, so the idle counters show it as busy.
+    Clients at normal priority preempt these processes, so the client gate counts their cores as idle room.
+    """
+    try:
+        text = subprocess.run(["ps", "-axo", "nice=,pcpu=,args="], check=True, capture_output=True, text=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return 0.0
+    total = 0.0
+    for line in text.splitlines():
+        parts = line.split(None, 2)
+        try:
+            nice, cpu = int(parts[0]), float(parts[1])
+        except (IndexError, ValueError):
+            continue
+        args = parts[2] if len(parts) > 2 else ""
+        if nice > 0 and not (KULUU_ARGS.search(args) or REFERENCE_ARGS.search(args)):
+            total += cpu / 100
+    return round(total, 2)
+
+
 def alive(pid):
     try:
         os.kill(pid, 0)
@@ -310,6 +340,27 @@ def read_reservations(directory, now, prune=False):
     return found
 
 
+def quiet_path(directory, actor):
+    return directory / f"{actor}{QUIET_SUFFIX}"
+
+
+def read_quiet(directory, now, prune=False):
+    """Read live quiet holds: actor -> expiry time."""
+    found = {}
+    for path in directory.glob(f"*{QUIET_SUFFIX}"):
+        try:
+            entry = json.loads(path.read_text())
+            actor, expires = str(entry["actor"]), float(entry["expires"])
+            if expires <= now:
+                raise ValueError("expired")
+        except (OSError, ValueError, KeyError, TypeError):
+            if prune:
+                path.unlink(missing_ok=True)
+            continue
+        found[actor] = expires
+    return found
+
+
 def unfilled(kinds, running):
     """Reserved kinds that the actor does not run yet. `running` lists the kinds of the actor's live clients."""
     return [kind for kind in kinds if kind not in running]
@@ -354,6 +405,7 @@ def measure(directory=None, prune=False):
     for actor, entry in read_reservations(directory, now, prune).items():
         reservations[actor] = {**entry, "unfilled": unfilled(entry["kinds"], actors.get(actor, []))}
     state = {**config, "clients": counts, "reservations": dict(sorted(reservations.items())), "client_cpu": round(client_cpu, 2), "load1": round(load1, 2),
+             "yielding_cores": yielding_cores(), "quiet": dict(sorted(read_quiet(directory, now, prune).items())),
              "pending_load": round(pending_load(records.values(), now), 2),
              "available_mb": memory, "actors": {actor: sorted(kinds) for actor, kinds in sorted(actors.items())},
              "idle_cores": idle, "idle_detail": idle_detail}
@@ -368,12 +420,14 @@ def pending_load(records, now):
 
 def load_room(state):
     """Cores of load left under the limit, after the load now and the pending launches. Used without counters."""
-    return state["load_limit"] * state["cpus"] - state["load1"] - state.get("pending_load", 0.0)
+    load = max(0.0, state["load1"] - state.get("yielding_cores", 0.0))
+    return state["load_limit"] * state["cpus"] - load - state.get("pending_load", 0.0)
 
 
 def idle_room(state):
-    """Idle cores left above the reserve after the pending launches."""
-    return state["idle_cores"] - state.get("pending_load", 0.0) - state.get("idle_reserve", 0.0)
+    """Idle cores, plus the cores that niced work would yield, left above the reserve after the pending launches."""
+    idle = min(state["cpus"], state["idle_cores"] + state.get("yielding_cores", 0.0))
+    return idle - state.get("pending_load", 0.0) - state.get("idle_reserve", 0.0)
 
 
 def cpu_room(state, actor=""):
@@ -440,12 +494,16 @@ def refusal(state, kind, actor=""):
     return decision(state, kind, actor)[0]
 
 
-def build_refusal(state, actor=""):
-    """Why a compilation should wait, or None when the host has a core of room under the limit or idle.
+def build_refusal(state, actor="", niced=True):
+    """Why a compilation should wait, or None when it may start.
 
-    The holder's own reservation does not count against its build.
+    A niced compilation waits only for another actor's quiet hold. Clients preempt it otherwise.
+    A compilation at normal priority also needs a core of room. The holder's own reservation does not count against it.
     """
-    if BUILD_CPU <= cpu_room(state, actor) + 1e-9:
+    holders = [holder for holder in (state.get("quiet") or {}) if holder != actor]
+    if holders:
+        return f"a timing measurement holds the host quiet: {', '.join(holders)}"
+    if niced or BUILD_CPU <= cpu_room(state, actor) + 1e-9:
         return None
     return f"less than {BUILD_CPU:g} core of room: {cpu_shortfall(state, 0.0, actor)}"
 
@@ -530,8 +588,8 @@ def admit(kind, *, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, environ
         time.sleep(poll)
 
 
-def wait_for_build(*, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, environment=os.environ):
-    """Wait until the host has a core of room for a compilation. Return (state, admitted).
+def wait_for_build(*, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, environment=os.environ, niced=True):
+    """Wait until a compilation may start (see `build_refusal`). Return (state, admitted).
 
     After the wait the build runs anyway, and `admitted` is False so the caller can shrink it.
     Returns (None, True) when KULUU_CAPACITY=off or the host cannot be measured.
@@ -546,7 +604,7 @@ def wait_for_build(*, wait=None, poll=10.0, notice=60.0, stream=sys.stderr, envi
             state = measure()
         except Exception:  # A measurement failure must never block a build.
             return None, True
-        reason = build_refusal(state, environment.get("BEADS_ACTOR", ""))
+        reason = build_refusal(state, environment.get("BEADS_ACTOR", ""), niced)
         if reason is None:
             return state, True
         waited = time.monotonic() - started
@@ -604,8 +662,28 @@ def reserve(actor, kinds, ttl_s, *, directory=None, stream=sys.stderr):
     return 0
 
 
+def quiet(actor, ttl_s, *, end=False, directory=None, stream=sys.stderr):
+    """Start, renew, or end `actor`'s quiet hold. While it lasts, other actors' new compilations wait."""
+    if not ACTOR_NAME.match(actor or ""):
+        raise ValueError("quiet needs --actor with letters, digits, dot, dash or underscore")
+    directory = directory or registry_directory()
+    with locked(directory):
+        path = quiet_path(directory, actor)
+        if end:
+            path.unlink(missing_ok=True)
+        else:
+            now = time.time()
+            temporary = directory / f"{actor}{QUIET_SUFFIX}.{os.getpid()}"
+            temporary.write_text(json.dumps({"actor": actor, "at": now, "expires": now + min(ttl_s, QUIET_MAX_S)}))
+            temporary.replace(path)
+    print(f"host capacity: {'ended the quiet hold of' if end else 'quiet hold for'} {actor}"
+          + ("" if end else f" for {min(ttl_s, QUIET_MAX_S) / 60:.0f} min; running builds continue at low priority"),
+          file=stream, flush=True)
+    return 0
+
+
 def release(actor, *, directory=None, stream=sys.stderr):
-    """Drop `actor`'s reservation. Its running clients are not touched. Returns True when one existed."""
+    """Drop `actor`'s reservation and quiet hold. Its running clients are not touched. Returns True when a reservation existed."""
     if not ACTOR_NAME.match(actor or ""):
         raise ValueError("release needs --actor with letters, digits, dot, dash or underscore")
     directory = directory or registry_directory()
@@ -613,6 +691,7 @@ def release(actor, *, directory=None, stream=sys.stderr):
         path = reservation_path(directory, actor)
         existed = path.exists()
         path.unlink(missing_ok=True)
+        quiet_path(directory, actor).unlink(missing_ok=True)
     print(f"host capacity: {'released the reservation of' if existed else 'no reservation for'} {actor}",
           file=stream, flush=True)
     return existed
@@ -635,11 +714,14 @@ def summary(state):
     else:
         windows = ", ".join(f"{name} {cores:g}" for name, cores in (state.get("idle_detail") or {}).items())
         cpu = f"{idle:g} cores idle" + (f" ({windows})" if windows else "")
+        if state.get("yielding_cores", 0.0) >= 0.05:
+            cpu += f", plus {state['yielding_cores']:g} that niced builds yield"
         cpu += f", reserve {state.get('idle_reserve', 0.0):g}"
     return (f"Host capacity: {state['clients']['kuluu']} Kuluu + {state['clients']['reference']} reference clients; "
             f"load {state['load1']}{recent} on {state['cpus']} CPUs ({cpu}); available memory {memory} "
             f"(reserve {state['reserve_mb'] / 1024:.1f} GiB). Room for {paired_slots(state)} more paired worker(s)."
-            + (f" Reserved: {reservation_text(state)}." if state.get("reservations") else ""))
+            + (f" Reserved: {reservation_text(state)}." if state.get("reservations") else "")
+            + (f" Quiet: {', '.join(state['quiet'])}; new builds wait." if state.get("quiet") else ""))
 
 
 # A worker prompt that names one of these launches clients. `queue-ok` in the description accepts a queue.
@@ -717,7 +799,7 @@ def hook():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("action", nargs="?", choices=("status", "check", "hook", "reserve", "release", "reservations", "watch"),
+    parser.add_argument("action", nargs="?", choices=("status", "check", "hook", "reserve", "release", "reservations", "watch", "quiet"),
                         default="status")
     parser.add_argument("kind", nargs="?", choices=tuple(COST), default="kuluu")
     parser.add_argument("--json", action="store_true")
@@ -725,12 +807,14 @@ def main():
     parser.add_argument("--pair", action="store_true", help="reserve: one Kuluu and one reference client")
     parser.add_argument("--kind", dest="kinds", action="append", choices=tuple(COST),
                         help="reserve: one client kind (repeatable)")
-    parser.add_argument("--ttl", default="90m", help="reserve: lifetime, such as 90m or 2h (default 90m)")
+    parser.add_argument("--ttl", help="reserve: lifetime, such as 90m or 2h (default 90m); quiet: default 20m, at most 60m")
+    parser.add_argument("--end", action="store_true", help="quiet: end the hold")
     parser.add_argument("--slots", type=int, default=1, help="watch: paired slots to wait for (default 1)")
     parser.add_argument("--timeout", type=float, default=3600.0, help="watch: seconds before exit 75 (default 3600)")
     parser.add_argument("--poll", type=float, default=30.0, help="watch: seconds between samples (default 30)")
     parser.add_argument("--stream", action="store_true", help="watch: print a line each time the slot count changes")
     args = parser.parse_args()
+    quiet_ttl, args.ttl = args.ttl or "20m", args.ttl or "90m"
     if args.action == "watch":
         claim = None
         if args.actor:
@@ -739,6 +823,13 @@ def main():
                 parser.error("watch --actor needs --pair or --kind")
             claim = lambda: reserve(args.actor, kinds, parse_ttl(args.ttl), stream=io.StringIO())
         return watch(args.slots, timeout=args.timeout, poll=args.poll, stream_changes=args.stream, claim=claim)
+    if args.action == "quiet":
+        if not args.actor:
+            parser.error("quiet needs --actor")
+        try:
+            return quiet(args.actor, parse_ttl(quiet_ttl), end=args.end)
+        except ValueError as error:
+            parser.error(str(error))
     if args.action in ("reserve", "release"):
         if not args.actor:
             parser.error(f"{args.action} needs --actor")

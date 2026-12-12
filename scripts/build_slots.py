@@ -6,11 +6,14 @@ import json
 import os
 import sys
 import time
+from pathlib import Path
 
 import build_storage as storage
 import storage_hygiene as hygiene
 
 DEFAULT_SLOTS = 2
+# Cargo and rustc inherit this priority. Clients at normal priority preempt them, so builds need not wait for idle cores.
+DEFAULT_NICE = 10
 TIMES = "build-times.jsonl"
 COMPILING = {"build", "b", "check", "c", "test", "t", "clippy", "bench", "doc", "rustc", "rustdoc"}
 
@@ -20,6 +23,24 @@ def slot_count(environment=os.environ):
     if count < 0:
         raise ValueError("KULUU_BUILD_SLOTS must be nonnegative")
     return count
+
+
+def nice_level(environment=os.environ):
+    level = int(environment.get("KULUU_BUILD_NICE", DEFAULT_NICE))
+    if not 0 <= level <= 20:
+        raise ValueError("KULUU_BUILD_NICE must be from 0 through 20")
+    return level
+
+
+def lower_priority(level):
+    """Lower this process's priority to `level` so the Cargo child inherits it. Return the level in effect."""
+    try:
+        current = os.getpriority(os.PRIO_PROCESS, 0)
+        if current < level:
+            os.setpriority(os.PRIO_PROCESS, 0, level)
+        return max(current, level)
+    except OSError:
+        return 0
 
 
 def jobs(slots, cpus=None, reserved=0.0):
@@ -32,14 +53,14 @@ def jobs(slots, cpus=None, reserved=0.0):
     return max(1, int(free // slots))
 
 
-def wait_for_load(environment):
-    """Wait for load room, then return (cores the running clients use, whether the host admitted the build).
+def wait_for_load(environment, niced=True):
+    """Wait until the build may start, then return (cores the running clients use, whether the host admitted the build).
 
     A host that cannot be measured reserves nothing and admits the build.
     """
     try:
         import host_capacity
-        state, admitted = host_capacity.wait_for_build(environment=environment)
+        state, admitted = host_capacity.wait_for_build(environment=environment, niced=niced)
     except Exception:  # A capacity failure must never block a build.
         return 0.0, True
     return (state or {}).get("client_cpu", 0.0), admitted
@@ -86,8 +107,12 @@ def session(options, environment=os.environ):
         argument in ("-j", "--jobs") or argument.startswith(("-j", "--jobs=")) for argument in options)
     child = dict(environment)
     directory = storage.build_lease_directory(storage.ROOT)
+    nice = lower_priority(nice_level(environment))
     queued = time.time()
-    reserved, admitted = wait_for_load(environment)
+    reserved, admitted = wait_for_load(environment, niced=nice > 0)
+    loaded = time.time()
+    # A niced build yields to clients, so it may use every core.
+    reserved = 0.0 if nice > 0 else reserved
     if not explicit:
         child["CARGO_BUILD_JOBS"] = str(jobs(slots, reserved=reserved) if admitted else 1)
     # Test binaries start one thread per core unless told otherwise; keep them inside the job share.
@@ -98,20 +123,33 @@ def session(options, environment=os.environ):
         try:
             yield child
         finally:
-            record_times(directory, options, child, started - queued, time.time() - started)
+            record_times(directory, options, child, started - queued, time.time() - started,
+                         load_wait=loaded - queued, nice=nice)
 
 
-def record_times(directory, options, environment, waited, ran):
-    """Append one line per compilation: how long it queued for a slot and how long it held one.
+def target_directory(options, environment):
+    """The target directory Cargo will use: `--target-dir`, then CARGO_TARGET_DIR, then the worktree's `target`."""
+    for index, argument in enumerate(options):
+        if argument == "--target-dir" and index + 1 < len(options):
+            return str(Path(options[index + 1]).absolute())
+        if argument.startswith("--target-dir="):
+            return str(Path(argument.split("=", 1)[1]).absolute())
+    return str(Path(environment.get("CARGO_TARGET_DIR") or storage.ROOT / "target").absolute())
 
-    The log separates slot wait from compile time, so a slow build can be traced to its cause.
-    `jobs` is "1" for a build that a busy host did not admit; such a build holds its slot far longer.
-    A failed write never fails the build.
+
+def record_times(directory, options, environment, waited, ran, *, load_wait=0.0, nice=0):
+    """Append one line per compilation: how long it waited and how long it held a slot.
+
+    `waited_s` is the whole wait. `load_wait_s` is its part before the host admitted the build, and `slot_wait_s`
+    the part spent queued for a slot. `jobs` is "1" for a build that a quiet hold did not admit in time.
+    `worktree` and `target` show whether a build reused a warm target. A failed write never fails the build.
     """
     entry = {
         "at": round(time.time()), "actor": environment.get("BEADS_ACTOR", ""),
-        "target": environment.get("CARGO_TARGET_DIR", "target"), "command": " ".join(options)[:120],
-        "waited_s": round(waited, 1), "ran_s": round(ran, 1), "jobs": environment.get("CARGO_BUILD_JOBS", ""),
+        "worktree": str(storage.ROOT), "target": target_directory(options, environment),
+        "command": " ".join(options)[:120],
+        "waited_s": round(waited, 1), "load_wait_s": round(load_wait, 1), "slot_wait_s": round(waited - load_wait, 1),
+        "ran_s": round(ran, 1), "jobs": environment.get("CARGO_BUILD_JOBS", ""), "nice": nice,
     }
     try:
         with open(directory / TIMES, "a", encoding="utf-8") as log:

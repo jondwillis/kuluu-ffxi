@@ -34,8 +34,8 @@ class Admission(unittest.TestCase):
         self.assertIsNotNone(capacity.refusal(state(load1=14, idle_cores=3.5, pending_load=1.0), "kuluu"))
         self.assertEqual(capacity.paired_slots(state(load1=30, idle_cores=6.0)), 2)
         self.assertIn("6 cores idle", capacity.summary(state(load1=30, idle_cores=6.0)))
-        self.assertIsNone(capacity.build_refusal(state(load1=30, idle_cores=3.5)))
-        self.assertIn("less than 1 core", capacity.build_refusal(state(load1=1, idle_cores=2.5)))
+        self.assertIsNone(capacity.build_refusal(state(load1=30, idle_cores=3.5), niced=False))
+        self.assertIn("less than 1 core", capacity.build_refusal(state(load1=1, idle_cores=2.5), niced=False))
 
     def test_without_counters_the_load_limit_decides(self):
         self.assertIn("no CPU counters", capacity.refusal(state(load1=14), "kuluu"))
@@ -88,14 +88,33 @@ class Admission(unittest.TestCase):
         self.assertIn("2 Kuluu + 1 reference clients; load 1.0 plus 0.8 from recent launches", text)
         self.assertNotIn("units", text)
 
-    def test_build_waits_for_a_core_of_room(self):
-        self.assertIsNone(capacity.build_refusal(state(load1=10)))
-        self.assertIn("less than 1 core", capacity.build_refusal(state(load1=11.5)))
-        self.assertIsNone(capacity.build_refusal(state(load1=14, idle_cores=3.5)))
+    def test_build_at_normal_priority_waits_for_a_core_of_room(self):
+        self.assertIsNone(capacity.build_refusal(state(load1=10), niced=False))
+        self.assertIn("less than 1 core", capacity.build_refusal(state(load1=11.5), niced=False))
+        self.assertIsNone(capacity.build_refusal(state(load1=14, idle_cores=3.5), niced=False))
+
+    def test_niced_build_starts_on_a_loaded_host(self):
+        self.assertIsNone(capacity.build_refusal(state(load1=40, idle_cores=0.0)))
+        with patch.object(capacity, "measure", return_value=state(load1=40)):
+            self.assertTrue(capacity.wait_for_build(wait=0, environment={}, stream=io.StringIO())[1])
+
+    def test_niced_work_counts_as_room_for_clients(self):
+        busy = state(load1=10, idle_cores=1.0)
+        self.assertIsNotNone(capacity.refusal(busy, "kuluu"))
+        self.assertIsNone(capacity.refusal(dict(busy, yielding_cores=6.0), "kuluu"))
+        self.assertEqual(capacity.paired_slots(dict(busy, yielding_cores=6.0)), 3)
+        self.assertIn("plus 6 that niced builds yield", capacity.summary(dict(busy, yielding_cores=6.0)))
+
+    def test_quiet_hold_stops_other_actors_builds_only(self):
+        quiet = dict(state(), quiet={"w1": 1e12})
+        self.assertIn("w1", capacity.build_refusal(quiet, "w2"))
+        self.assertIn("w1", capacity.build_refusal(quiet, "w2", niced=False))
+        self.assertIsNone(capacity.build_refusal(quiet, "w1"))
+        self.assertIn("Quiet: w1", capacity.summary(quiet))
 
     def test_loaded_build_runs_with_one_job_after_the_wait(self):
         with patch.object(capacity, "measure", return_value=state(load1=14)):
-            loaded, admitted = capacity.wait_for_build(wait=0, environment={}, stream=io.StringIO())
+            loaded, admitted = capacity.wait_for_build(wait=0, environment={}, stream=io.StringIO(), niced=False)
         self.assertFalse(admitted)
         self.assertEqual(loaded["load1"], 14)
         self.assertEqual(capacity.wait_for_build(environment={"KULUU_CAPACITY": "off"}), (None, True))
@@ -158,8 +177,24 @@ class Reservations(unittest.TestCase):
         self.assertEqual(capacity.paired_slots(state_now), 0)
         self.assertIsNotNone(capacity.refusal(state_now, "kuluu", "w3"))
         self.assertIsNotNone(capacity.refusal(state_now, "kuluu", ""))
-        self.assertIsNone(capacity.build_refusal(state(idle_cores=6.0)))
-        self.assertIsNotNone(capacity.build_refusal(state_now))
+        self.assertIsNone(capacity.build_refusal(state(idle_cores=6.0), niced=False))
+        self.assertIsNotNone(capacity.build_refusal(state_now, niced=False))
+        self.assertIsNone(capacity.build_refusal(state_now))
+
+    def test_quiet_hold_expires_and_ends_with_release(self):
+        capacity.quiet("w1", 600, directory=self.directory, stream=io.StringIO())
+        self.assertEqual(list(capacity.measure(self.directory)["quiet"]), ["w1"])
+        self.assertEqual(capacity.read_quiet(self.directory, time.time() + 601), {})
+        capacity.quiet("w1", 1e6, directory=self.directory, stream=io.StringIO())
+        self.assertLessEqual(capacity.read_quiet(self.directory, time.time())["w1"],
+                             time.time() + capacity.QUIET_MAX_S)
+        capacity.quiet("w1", 0, end=True, directory=self.directory, stream=io.StringIO())
+        self.assertEqual(capacity.measure(self.directory)["quiet"], {})
+        capacity.quiet("w1", 600, directory=self.directory, stream=io.StringIO())
+        capacity.release("w1", directory=self.directory, stream=io.StringIO())
+        self.assertEqual(capacity.measure(self.directory)["quiet"], {})
+        with self.assertRaises(ValueError):
+            capacity.quiet("", 600, directory=self.directory, stream=io.StringIO())
 
     def test_failed_reserve_leaves_nothing_behind(self):
         self.host["idle"] = 3.0
@@ -242,10 +277,11 @@ class Reservations(unittest.TestCase):
 
     def test_holder_build_ignores_its_own_reservation(self):
         held = state(load1=10, reservations={"w1": ["kuluu", "reference"]})
-        self.assertIsNotNone(capacity.build_refusal(held))
-        self.assertIsNone(capacity.build_refusal(held, "w1"))
+        self.assertIsNotNone(capacity.build_refusal(held, niced=False))
+        self.assertIsNone(capacity.build_refusal(held, "w1", niced=False))
         with patch.object(capacity, "measure", return_value=held):
-            _, admitted = capacity.wait_for_build(wait=0, environment={"BEADS_ACTOR": "w1"}, stream=io.StringIO())
+            _, admitted = capacity.wait_for_build(wait=0, environment={"BEADS_ACTOR": "w1"}, stream=io.StringIO(),
+                                                  niced=False)
         self.assertTrue(admitted)
 
 

@@ -19,6 +19,10 @@ class BuildSlots(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.directory = Path(self.temp.name) / "leases"
+        # A real priority change would persist for the rest of the test process.
+        patcher = patch.object(slots, "lower_priority", side_effect=lambda level: level)
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def test_holders_fill_distinct_slots_and_the_next_waits_for_a_release(self):
         stream = io.StringIO()
@@ -68,6 +72,34 @@ class BuildSlots(unittest.TestCase):
         with slots.build_slot(self.directory, 1, poll=0.01, stream=io.StringIO()):
             pass
 
+    def test_target_directory_prefers_the_option_over_the_environment(self):
+        environment = {"CARGO_TARGET_DIR": "/e"}
+        self.assertEqual(slots.target_directory(["build", "--target-dir", "/o"], environment), "/o")
+        self.assertEqual(slots.target_directory(["build", "--target-dir=/o"], environment), "/o")
+        self.assertEqual(slots.target_directory(["build"], environment), "/e")
+
+    def test_nice_level_and_priority(self):
+        self.assertEqual(slots.nice_level({}), slots.DEFAULT_NICE)
+        self.assertEqual(slots.nice_level({"KULUU_BUILD_NICE": "0"}), 0)
+        with self.assertRaises(ValueError):
+            slots.nice_level({"KULUU_BUILD_NICE": "21"})
+        patch.stopall()
+        with patch.object(slots.os, "getpriority", return_value=0), patch.object(slots.os, "setpriority") as lower:
+            self.assertEqual(slots.lower_priority(10), 10)
+            lower.assert_called_once_with(slots.os.PRIO_PROCESS, 0, 10)
+        with patch.object(slots.os, "getpriority", return_value=15), patch.object(slots.os, "setpriority") as lower:
+            self.assertEqual(slots.lower_priority(10), 15)
+            lower.assert_not_called()
+
+    def test_niced_session_uses_cores_that_clients_hold(self):
+        with patch.object(slots.storage, "build_lease_directory", return_value=self.directory), \
+                patch.object(slots.os, "cpu_count", return_value=10), \
+                patch.object(slots, "wait_for_load", return_value=(4.0, True)):
+            with slots.session(["build"], {"KULUU_BUILD_SLOTS": "2"}) as environment:
+                self.assertEqual(environment["CARGO_BUILD_JOBS"], "5")
+            with slots.session(["build"], {"KULUU_BUILD_SLOTS": "2", "KULUU_BUILD_NICE": "0"}) as environment:
+                self.assertEqual(environment["CARGO_BUILD_JOBS"], "3")
+
     def test_jobs_leave_cores_to_running_clients(self):
         self.assertEqual(slots.jobs(2, cpus=8, reserved=3.0), 2)
         self.assertEqual(slots.jobs(2, cpus=8, reserved=9.0), 1)
@@ -101,8 +133,12 @@ class BuildSlots(unittest.TestCase):
                 raise RuntimeError("cargo failed")
         entries = [json.loads(line) for line in (self.directory / slots.TIMES).read_text().splitlines()]
         self.assertEqual([(e["actor"], e["target"], e["command"]) for e in entries],
-                         [("implement-1", "t", "test -p kuluu"), ("", "target", "build")])
+                         [("implement-1", str(Path("t").absolute()), "test -p kuluu"),
+                          ("", str(slots.storage.ROOT / "target"), "build")])
         self.assertTrue(all(e["waited_s"] >= 0 and e["ran_s"] >= 0 for e in entries))
+        self.assertTrue(all(e["load_wait_s"] + e["slot_wait_s"] == e["waited_s"] or
+                            abs(e["load_wait_s"] + e["slot_wait_s"] - e["waited_s"]) <= 0.1 for e in entries))
+        self.assertEqual({(e["nice"], e["worktree"]) for e in entries}, {(10, str(slots.storage.ROOT))})
         with (self.directory / slots.TIMES).open("a") as log:
             log.write("not json\n")
         stream = io.StringIO()
