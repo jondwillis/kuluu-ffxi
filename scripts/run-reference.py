@@ -431,16 +431,21 @@ def main():
     ap.add_argument('--reference-profile', choices=('baseline', 'enhanced'), default='baseline',
                     help='Baseline disables port enhancements and replacement textures/fonts; enhanced retains port settings.')
     ap.add_argument('--accept-agreement', '--skip-agreement', action=argparse.BooleanOptionalAction,
-                    default=os.environ.get('FFXI_ACCEPT_AGREEMENT') == '1',
-                    help='Accept the known agreement once (default: FFXI_ACCEPT_AGREEMENT=1).')
+                    default=os.environ.get('FFXI_ACCEPT_AGREEMENT', '1') != '0',
+                    help='Accept the known agreement once (default: on; FFXI_ACCEPT_AGREEMENT=0 or --no-accept-agreement '
+                         'keeps the screen interactive).')
     ap.add_argument('--server-ports', default='58431,58430,58001', help='Loopback auth,data,view ports (default: the shared trial relay). The synthetic provider uses 59431,59430,59001.')
     ap.add_argument('--character', default=os.environ.get('FFXI_CHARACTER') or None, help='Select this exact character name (default: FFXI_CHARACTER); does not accept the agreement.')
     ap.add_argument('--focus', action='store_true', default=os.environ.get('FFXI_LAUNCH_FOCUS') == '1',
                     help='Let the window take keyboard focus at launch (default: FFXI_LAUNCH_FOCUS=1); it opens unfocused otherwise.')
     ap.add_argument('--window', type=size, default=(1280, 720),
                     help='Window and 3D resolution, WIDTHxHEIGHT (registry 0001-0004; default 1280x720).')
-    ap.add_argument('--reference-root', type=Path, default=Path(os.environ.get('XI_REFERENCE_ROOT') or ROOT / baseline['reference_root']),
-                    help='Reference checkout whose build/ app runs (default: XI_REFERENCE_ROOT, else reference/baseline.json). '
+    baseline_root = ROOT / baseline['reference_root']
+    if not baseline_root.is_dir():
+        baseline_root = ROOT / 'reference/xi-on-anything'
+    ap.add_argument('--reference-root', type=Path, default=Path(os.environ.get('XI_REFERENCE_ROOT') or baseline_root),
+                    help='Reference checkout whose build/ app runs (default: XI_REFERENCE_ROOT, else reference/baseline.json '
+                         'when that tree exists, else reference/xi-on-anything). '
                          'An instrumented worktree can run here while another client keeps the submodule app.')
     ap.add_argument('--pol-status', choices=('stdio',), default=None,
                     help='Pass --pol-status stdio for scripts/pol_stub.py run. Needs a host that keeps game hosts '

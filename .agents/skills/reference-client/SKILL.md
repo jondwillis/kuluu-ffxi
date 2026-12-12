@@ -182,7 +182,7 @@ The macOS app keeps stdout on its pipe when started from one, so `--pol-status s
 Keep reading that pipe, or redirect stdout to a file, so the game never blocks on a full pipe.
 Control starts on the first game frame, after authentication; it cannot operate the host sign-in form.
 
-Include `--accept-agreement` by default for local trial sessions. It sets `FFXI_ACCEPT_AGREEMENT=1`.
+`run-reference.py` accepts the agreement by default and sets `FFXI_ACCEPT_AGREEMENT=1`. An early Enter at that screen gives FFXI-3101.
 For direct executable launches, set `FFXI_ACCEPT_AGREEMENT=1` and enable control.
 It requires control and sends one Enter after the observed agreement menu remains stable for 30 frames.
 Unknown menus remain interactive. Without `--character`, it does not select a character automatically.
@@ -199,8 +199,7 @@ python3 scripts/run-reference.py --credentials /absolute/path/private-login.json
 Character selection alone never accepts the agreement.
 The environment route is `FFXI_CREDENTIALS_FILE=/absolute/path/private-login.json FFXI_CHARACTER=Example`.
 Explicit flags override these environment defaults.
-Use `FFXI_ACCEPT_AGREEMENT=1` for explicit agreement consent through the environment.
-Use `--no-accept-agreement` or `--no-skip-agreement` to override environment consent and keep the screen interactive.
+Use `FFXI_ACCEPT_AGREEMENT=0`, `--no-accept-agreement`, or `--no-skip-agreement` to keep the agreement screen interactive.
 Direct executable launches can use `FFXI_ACCEPT_AGREEMENT=1` with `FFXI_CHARACTER` and control enabled.
 The wrapper loads local adapter sources through `FFXI_ADDONS_LUA`; direct launches need those sources or a rebuilt app.
 For MCP, include `--character`, the name, and agreement flags in `game_launch.args`.
@@ -250,6 +249,7 @@ The tool reads `xi.game.target_window` instead. Confirmed live 2026-12-05 on Por
 
 The pinned control adapter accepts modifier chords through `game_keys`, such as `ctrl+a`.
 Its existing `keys` command also accepts `keys:["ctrl+a"]` with bounded hold and gap durations.
+The numpad minus that opens the main menu is `subtract` (checked 2026-12-12, kuluu-next-zqlo.17). An unknown name such as `minus` does nothing and reports no error.
 Use the owned control connection and observe the result after each input.
 
 ### Camera pitch and yaw

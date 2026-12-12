@@ -255,8 +255,8 @@ def tracked_names():
     return {line.split('/')[1] for line in result.stdout.splitlines() if line.count('/') >= 2}
 
 
-def lease_conflict(name):
-    """Refuse a directory that any live lease mentions, since lease names are free text."""
+def lease_conflict(name, owner=None):
+    """Refuse a directory that any live lease mentions, since lease names are free text. `owner`'s own leases pass."""
     import lease
     path = lease.lease_dir() / 'leases.json'
     if not path.exists():
@@ -264,6 +264,8 @@ def lease_conflict(name):
     for resource, record in json.loads(path.read_text()).items():
         expires = record.get('expires') if isinstance(record, dict) else None
         if isinstance(expires, (int, float)) and expires <= time.time():
+            continue
+        if owner and isinstance(record, dict) and record.get('owner') == owner:
             continue
         if name in resource or name in json.dumps(record):
             return resource
@@ -655,7 +657,8 @@ def publish(name, *, replace=False):
     source = ARTIFACTS / name
     if source.is_symlink() or not source.is_dir():
         fail(f'{name}: not a local directory (a link already points into a tier; run share-index)')
-    leased = lease_conflict(name)
+    # Publishing copies and keeps the local directory, so the publishing worker's own leases do not block it.
+    leased = lease_conflict(name, os.environ.get('BEADS_ACTOR'))
     if leased:
         fail(f'{name}: live lease: {leased}')
     root = shared_root()

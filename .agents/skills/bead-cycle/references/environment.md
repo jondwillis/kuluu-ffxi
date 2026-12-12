@@ -74,7 +74,7 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
   The memory, disk, and CPU guards refuse when a host is full.
   `--from <snapshot>` or `--from trial` picks the starting state. `local N snapshot save <name>` saves a prepared state for later holds.
   [The synthetic provider](../../../../docs/synthetic-provider.md#local-server) gives ports, sources, and limits.
-  Local slot accounts differ from leased accounts. Get their credentials with `local N creds`.
+  Local slot accounts differ from leased accounts. Get their credentials with `local N creds SOURCE OUT`: SOURCE is a trial credential file under the reference credential root, OUT an absolute path.
   Launch Kuluu with `FFXI_AGENT_LISTEN` set. Without it, `pair_drive` GM lines fail on the Kuluu side.
   After an unclean client exit, wait about 90 s before the next login. An earlier login fails with "select refused 201".
   After `!addtime`, a running client re-reads the clock only at zone-in. Hop zones before capturing.

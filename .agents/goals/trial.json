@@ -31,7 +31,8 @@
     {"date": "2026-12-12", "change": "run-client sets FFXI_AGENT_LISTEN and FFXI_KEY_DRIVE when unset; both launchers wait for a stale server session to time out instead of meeting FFXI-3201"},
     {"date": "2026-12-12", "change": "Idle build/<actor> worker directories move to artifacts and tier to the Kuluu store after 24 h (artifact_store.py stage-workers)"},
     {"date": "2026-12-12", "change": "Worktree reap ignores Beads lock files and the swept target marker, so merged worktrees prune again"},
-    {"date": "2026-12-12", "change": "Workers reserve client slots after their build, not at dispatch; paired workers count in the host worker limit (4 MacBook, 2 mini)"}
+    {"date": "2026-12-12", "change": "Workers reserve client slots after their build, not at dispatch; paired workers count in the host worker limit (4 MacBook, 2 mini)"},
+    {"date": "2026-12-12", "change": "Friction fixes: run-reference accepts the agreement by default; reference tools fall back to the submodule tree when build/reference-november is absent; publish passes the worker's own lease; key and creds docs"}
   ],
   "verdict": null,
   "changes_format": "Append {\"date\": \"YYYY-MM-DD\", \"change\": \"...\"} for each workflow change; flow_report.py --verdict prints the rates between changes",

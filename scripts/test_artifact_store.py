@@ -8,6 +8,8 @@ from unittest.mock import patch
 
 import artifact_store as store
 
+REAL_LEASE_CONFLICT = store.lease_conflict
+
 
 class ArtifactStore(unittest.TestCase):
     def setUp(self):
@@ -31,7 +33,7 @@ class ArtifactStore(unittest.TestCase):
         self.enterContext(patch.object(store, 'DEFAULT_TIERS', tiers))
         self.enterContext(patch.object(store, 'mounted', lambda mount: self.volumes[Path(mount).name]))
         self.enterContext(patch.object(store, 'tracked_names', lambda: set()))
-        self.enterContext(patch.object(store, 'lease_conflict', lambda name: None))
+        self.enterContext(patch.object(store, 'lease_conflict', lambda name, owner=None: None))
         self.enterContext(patch.object(store, 'open_handles', lambda path: False))
         for name in ('first', 'second'):
             store.init_tier(name)
@@ -253,7 +255,7 @@ class ArtifactStore(unittest.TestCase):
 
     def test_a_worker_named_in_a_live_lease_stays(self):
         self.worker('implement-c5c6-w9')
-        with patch.object(store, 'lease_conflict', lambda name: 'slot:paired-1'):
+        with patch.object(store, 'lease_conflict', lambda name, owner=None: 'slot:paired-1'):
             self.assertEqual(store.stage_workers(), [])
 
     def test_tier_until_archives_staged_worker_directories(self):
@@ -330,7 +332,7 @@ class SharedIndex(ArtifactStore):
         with self.assertRaisesRegex(RuntimeError, 'not publishable'):
             store.publish('network')
         self.make()
-        with patch.object(store, 'lease_conflict', lambda name: 'trial-slot'):
+        with patch.object(store, 'lease_conflict', lambda name, owner=None: 'trial-slot'):
             with self.assertRaisesRegex(RuntimeError, 'live lease'):
                 store.publish('case')
         store.publish('case')
@@ -341,6 +343,17 @@ class SharedIndex(ArtifactStore):
         with self.assertRaisesRegex(RuntimeError, 'not a local directory'):
             store.publish('gone')
         self.assertFalse((self.root / 'network.tar.zst').exists())
+
+    def test_lease_conflict_passes_the_owner_s_own_leases(self):
+        import lease
+        directory = Path(tempfile.mkdtemp())
+        later = time.time() + 600
+        (directory / 'leases.json').write_text(json.dumps({
+            'active:impl-w9': {'owner': 'impl-w9', 'note': 'artifacts/case', 'expires': later}}))
+        with patch.object(lease, 'lease_dir', lambda: directory):
+            self.assertEqual(REAL_LEASE_CONFLICT('case'), 'active:impl-w9')
+            self.assertIsNone(REAL_LEASE_CONFLICT('case', 'impl-w9'))
+            self.assertEqual(REAL_LEASE_CONFLICT('case', 'impl-w2'), 'active:impl-w9')
 
     def test_publish_refuses_a_directory_that_changes_while_packing(self):
         directory = self.make()

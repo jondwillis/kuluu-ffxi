@@ -37,6 +37,7 @@ Usage:
 import argparse
 import json
 import math
+import os
 import struct
 import sys
 import time
@@ -1563,6 +1564,14 @@ def read_event_d8(ctl, pin, indexes=None):
     return event_d8_of(ctl.lua(build_event_d8_code(pin, indexes)), pin)
 
 
+def default_reference_root(environment=os.environ):
+    """The tree run-reference.py launches by default, so readings use the running build's addresses."""
+    if environment.get("XI_REFERENCE_ROOT"):
+        return environment["XI_REFERENCE_ROOT"]
+    baseline = REPO / json.loads((REPO / "reference/baseline.json").read_text())["reference_root"]
+    return str(baseline if baseline.is_dir() else REPO / "reference/xi-on-anything")
+
+
 def read_stamp_commit(reference_root):
     stamp = Path(reference_root) / "build/Final Fantasy XI.app/Contents/Resources/runtime.json"
     return json.loads(stamp.read_text())["commit"]
@@ -1624,7 +1633,9 @@ def main(argv=None):
     ap.add_argument("--samples", type=int, default=1, help="--sun-box, --moon or --se-concurrency readings to take")
     ap.add_argument("--interval", type=float, default=0.5, help="seconds between those readings")
     ap.add_argument("--centre-tol", type=float, default=4.0, help="box centre tolerance to the sun, px")
-    ap.add_argument("--reference-root", default=str(REPO / "reference/xi-on-anything"))
+    ap.add_argument("--reference-root", default=default_reference_root(),
+                    help="checkout whose build/ app runs (default: XI_REFERENCE_ROOT, else reference/baseline.json "
+                         "when that tree exists, else reference/xi-on-anything)")
     ap.add_argument("--game-build", default="30261102_0", help="game build name of the launch")
     args = ap.parse_args(argv)
     if args.moon_table:
