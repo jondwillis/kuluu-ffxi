@@ -18024,9 +18024,10 @@
        "split_from": "craft: Fish Ranking contest: Chenon rules, entry, ranking list and award history (survey-485f-h87 2026-12-02 split)"
       }
      ],
-     "evidence": "Fish Ranking list. Event VM opcode 0xB3 handler 100bbaf0 calls 1020b8b0, a 100-row list; fragment request 100a3310 reads 0xe10 bytes (100 x 36-byte records) through packet 0x04D. Feature identity: Chenon, Selbina (bg-wiki.com/ffxi/Chenon). No scorecard row; the proposed census gap owns the trial. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t20.json. Fish Ranking list. Event VM opcode 0xB3 handler 100bbaf0 calls 1020b8b0, a 100-row list; fragment request 100a3310 reads 0xe10 bytes (100 x 36-byte records) through packet 0x04D. Feature identity: Chenon, Selbina (bg-wiki.com/ffxi/Chenon). No scorecard row; the proposed census gap owns the trial. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.) Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
      "category": "unclassified_names",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18260,9 +18261,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t20.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "travel-regions-and-activities",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18611,9 +18613,10 @@
        "owner_bead": "kuluu-next-f6s0.27"
       }
      ],
-     "evidence": "Event/instance time HUD (DLL neighbours casttime, cnttime, holdtime). No scorecard row covers this feature; the linked census gap owns it. Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t20.json. Event/instance time HUD (DLL neighbours casttime, cnttime, holdtime). No scorecard row covers this feature; the linked census gap owns it. Promoted from gap 2026-12-08 (survey-131d-w388): every linked census gap and each residual it split off is scored and its state names no unpaired branch; the linked scorecard rows (the gaps' scorecard_rows) are the paired scenarios.",
      "category": "travel-regions-and-activities",
      "binding": [
+      "witness",
       "dll-literal"
      ],
      "feature_group": "eventtim"
@@ -19624,9 +19627,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Adoulin colonization (colo*) views. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t20.json. Adoulin colonization (colo*) views. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "travel-regions-and-activities",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -20190,9 +20194,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Linkshell windows (link5 witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t20.json. Linkshell windows (link5 witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "communication-and-social",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -20275,9 +20280,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Battlefield time-limit box. Packet 0x075 handler 10098e90 calls 100878b0, which sets 0x104819b0; per-frame 100873b0 calls 1012dcc0, which opens cnttime. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t20.json. Battlefield time-limit box. Packet 0x075 handler 10098e90 calls 100878b0, which sets 0x104819b0; per-frame 100873b0 calls 1012dcc0, which opens cnttime. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "heads-up-controls-and-prompts",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -21558,9 +21564,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Hold-Yes gauge of the Yes/No class 10212520 when hold mode (arg 7) is 1: 102128c0 calls 1012de90. Callers: 10233f80 (labels 0x20d 'Deselecting the objective will clear your progress. Select and hold Yes to proceed.'), 101f4610 and 101f4650 (ROM/165/72 0x157/0x158, linkshell throw away and disband). (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t20.json. Hold-Yes gauge of the Yes/No class 10212520 when hold mode (arg 7) is 1: 102128c0 calls 1012de90. Callers: 10233f80 (labels 0x20d 'Deselecting the objective will clear your progress. Select and hold Yes to proceed.'), 101f4610 and 101f4650 (ROM/165/72 0x157/0x158, linkshell throw away and disband). (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "heads-up-controls-and-prompts",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
