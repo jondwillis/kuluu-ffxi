@@ -53,6 +53,8 @@ jobs:
         run: python3 -m unittest discover -s scripts -p test_comment_review_hook.py
       - name: Source shape ratchet tests
         run: python3 -m unittest discover -s scripts -p test_check_source_shape.py
+      - name: Review triage tests
+        run: python3 -m unittest discover -s scripts -p test_review_triage.py
       - name: Source shape ratchet
         run: python3 scripts/check-source-shape.py
 
