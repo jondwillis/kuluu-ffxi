@@ -7,7 +7,8 @@ use bevy::prelude::*;
 use ffxi_dat::command_text::{
     CommandOrdinal, CommandTextEntry, CommandTextError, OriginalCommandTextTable,
 };
-use ffxi_dat::DatRoot;
+use ffxi_dat::menu_text::{MOUNT_HELP_FILE_ID, MOUNT_NAME_FILE_ID};
+use ffxi_dat::{DatRoot, MenuTextTable};
 
 use crate::hud::item_dat_root::ItemDatRoot;
 use crate::hud::menu_navigation::MenuNavigationSet;
@@ -24,11 +25,27 @@ pub struct OriginalCommandText {
     source: Option<Arc<DatRoot>>,
     generation: u64,
     pair: Option<Result<OriginalCommandTextTable, CommandTextError>>,
+    mounts: MountText,
+}
+
+/// The mount names and help lines of the same source, indexed by mount number.
+/// Empty tables are an unsupported build or an unreadable resource.
+#[derive(Default)]
+struct MountText {
+    names: MenuTextTable,
+    help: MenuTextTable,
 }
 
 impl OriginalCommandText {
     pub fn generation(&self) -> u64 {
         self.generation
+    }
+
+    /// The name and help line of one mount, or None while either is unavailable.
+    pub fn mount_text(&self, mount_id: u8) -> Option<(&str, &str)> {
+        let name = self.mounts.names.get(u16::from(mount_id))?;
+        let help = self.mounts.help.get(u16::from(mount_id))?;
+        (!name.is_empty()).then_some((name, help))
     }
 
     pub fn table(&self) -> Result<&OriginalCommandTextTable, OriginalCommandTextUnavailable<'_>> {
@@ -86,6 +103,10 @@ fn refresh_command_text(root: Option<Res<ItemDatRoot>>, mut cache: ResMut<Origin
         return;
     }
     let pair = source.map(|root| OriginalCommandTextTable::open(root));
+    let mounts = source.map_or_else(MountText::default, |root| MountText {
+        names: MenuTextTable::open_from_root(root, MOUNT_NAME_FILE_ID),
+        help: MenuTextTable::open_from_root(root, MOUNT_HELP_FILE_ID),
+    });
     let generation = cache
         .generation
         .checked_add(1)
@@ -94,6 +115,7 @@ fn refresh_command_text(root: Option<Res<ItemDatRoot>>, mut cache: ResMut<Origin
         source: source.cloned(),
         generation,
         pair,
+        mounts,
     };
 }
 

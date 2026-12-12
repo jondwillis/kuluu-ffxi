@@ -1536,7 +1536,7 @@ fn sub_target_action_for(
         A::Weaponskill { skill_id } => Some(S::WeaponSkill(skill_id)),
         A::RangedAttack => Some(S::Ranged),
         // Both act on the player, so neither opens the sub-target cursor.
-        A::Dismount | A::ChocoboDig => None,
+        A::Dismount | A::ChocoboDig | A::Mount { .. } => None,
         A::UseItem {
             container,
             index,
@@ -2049,15 +2049,20 @@ fn dispatch_dynamic_menu_action(
                 },
             )
         }
-        A::Dismount | A::ChocoboDig => {
+        A::Dismount | A::ChocoboDig | A::Mount { .. } => {
             let Some((tid, tidx)) = self_target() else {
                 push_system_chat_line(scene_state, "[menu] mount: self not resolved yet".into());
                 return DynamicActionSubmission::NotSubmitted;
             };
-            let (label, kind) = if matches!(action, A::Dismount) {
-                ("dismount", ActionKind::Dismount)
-            } else {
-                ("chocobo dig", ActionKind::ChocoboDig)
+            let (label, kind) = match action {
+                A::Dismount => ("dismount", ActionKind::Dismount),
+                A::Mount { mount_id } => (
+                    "mount",
+                    ActionKind::Mount {
+                        mount_id: u32::from(mount_id),
+                    },
+                ),
+                _ => ("chocobo dig", ActionKind::ChocoboDig),
             };
             (
                 label,

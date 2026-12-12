@@ -130,6 +130,12 @@ pub enum DynamicMenuAction {
     /// vendor/server/src/map/packets/c2s/0x01a_action.h.
     ChocoboDig,
 
+    /// Call the mount with this number (c2s action 0x1A). Self-targeted and
+    /// sent without a sub-target step, like Dismount.
+    Mount {
+        mount_id: u8,
+    },
+
     UseItem {
         container: u8,
         index: u8,
