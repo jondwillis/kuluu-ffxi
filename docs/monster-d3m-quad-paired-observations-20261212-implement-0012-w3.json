@@ -1,0 +1,55 @@
+{
+ "date": "2026-12-12",
+ "beads": [
+  "kuluu-next-w7r7.6",
+  "kuluu-next-w7r7.21",
+  "kuluu-next-w7r7.25",
+  "kuluu-next-w7r7.33"
+ ],
+ "observer": "implement-0012-w3",
+ "scope": "Paired re-trial of four monster models that drew a flat opaque quad or disc, after actor D3m meshes stopped drawing as static parts (commit 1b517065, docs/actor-d3m-static-parts-observations-20261208.json). Behavior descriptions only.",
+ "setup": {
+  "server": "local slot 1, synthetic provider synmob (not LSB-produced behaviour); !synmob spawns one aggressive mob 4 yalms east of the Kuluu character",
+  "kuluu": "target/debug/kuluu built from main 48fbd09f3, sha256 prefix a29e75db1ba5, baseline profile, character Surveyfivn",
+  "reference": "build/reference-november (identity november), baseline profile, game 30261102_0, character Surveyfivr at the same !pos",
+  "capture": "scripts/pair_drive.py capture of both clients at the same moment; camera turned on both sides with the same key holds; frames in build/implement-0012-w3 (git-ignored)"
+ },
+ "cause": "Each quad was a D3m mesh drawn as a static actor part: pp (texture eve_monsgp) in 2352, bp (texture hajik_1 bp) in 1640 and 1680, gp (texture mrm_eff gp) in 2671. Since 1b517065 a D3m draws only through a generator that links it.",
+ "trials": [
+  {
+   "model": 2352,
+   "bead": "kuluu-next-w7r7.6",
+   "zone": "126 Qufim Island",
+   "frames": "p2352/c0_ref.png, p2352/c0_kuluu.png",
+   "result": "different",
+   "observation": "The gradient rectangle and the grey slab are gone. Kuluu still draws a white glow halo around the body; the reference draws the body alone.",
+   "census": "Kuluu particle_census shows one live instance each of the actor generators fr00, fr01, gp00, moy0, pp00 and pp01 at the mob. The reference census (scripts/reference_particle_census.py) lists the same generators with 0 instances.",
+   "remaining_cause": "Not the material path. The mob's first 0x0E arrives with hpp 0, which starts the despawn sequence; the later hpp 100 update resumes the actor and reruns its ModelLoad auto-run generators. This is the kuluu-next-w7r7.69 mechanism."
+  },
+  {
+   "model": 1640,
+   "bead": "kuluu-next-w7r7.21",
+   "zone": "79 Caedarva Mire, !pos 487 -23 -497",
+   "frames": "p1640/c0, c1, e0, e1 (ref and kuluu)",
+   "result": "within tolerance",
+   "observation": "Same blue lamia body, headdress, gold jewellery and pose in idle and melee. Kuluu draws no white half-disc. The tail ends in a thin curved silver blade. No actor generator is live in the Kuluu census."
+  },
+  {
+   "model": 2671,
+   "bead": "kuluu-next-w7r7.25",
+   "zone": "100 West Ronfaure, !pos -426 -50 375 (stand-in; the row names Caedarva Mire)",
+   "frames": "p2671/c0, c1 (ref and kuluu)",
+   "result": "within tolerance",
+   "observation": "Same armoured red and white humanoid in a crouched melee stance. Both clients draw a long pole weapon with a winged blade head. Kuluu draws no flat quad at the weapon. No actor generator is live in the Kuluu census. The corpse was not observed."
+  },
+  {
+   "model": 1680,
+   "bead": "kuluu-next-w7r7.33",
+   "zone": "270 Cirdas Caverns",
+   "frames": "p1680/c0..c2, k0..k2, d0 (ref and kuluu)",
+   "result": "quad within tolerance; death not observed",
+   "observation": "Same green plated troll in chase and melee. Kuluu draws no flat white-grey quad over the lower body. The death collapse was not re-trialed."
+  }
+ ],
+ "unit_test": "kuluu-render ffxi_actor_render::npc::tests::monster_d3m_meshes_stay_out_of_alpha_tested_skeletal_parts (real DATs): no D3m texture of 2352, 1640 or 1680 reaches a skeletal part; every 2352 and 1640 section keeps its alpha test."
+}
