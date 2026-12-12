@@ -3247,7 +3247,9 @@ impl EventVm {
                 OP_SET_ACTOR_POS => {
                     let actor = ActorLookup(self.eventgetcode2(SET_ACTOR_POS_ACTOR_OFS));
                     let position = self.position_operands(SET_ACTOR_POS_X_OFS, true);
-                    self.record_actor_placement(actor, position);
+                    if !self.snap_placed_player(actor, position) {
+                        self.record_actor_placement(actor, position);
+                    }
                     self.cues.push(EventCue::ActorPlace { actor, position });
                     self.advance(op);
                 }
@@ -10175,6 +10177,50 @@ mod tests {
             [crate::vm::scene::SceneAction::PlayerSnap(authored)]
         );
         assert_eq!(e.controlled_position(), Some(authored));
+    }
+
+    /// 0xBA naming the local player snaps the player like 0x37 does. The
+    /// place moves the shared cell, publishes one PlayerSnap, and keeps the
+    /// ActorPlace cue. A later walk then starts from the place, so the walk
+    /// stays a drawn move and never a server move from the start pose.
+    #[test]
+    fn set_actor_pos_on_the_player_snaps_the_shared_cell() {
+        let placed = crate::vm::scene::EventPosition {
+            x: 93_860,
+            y: 0,
+            z: 110_065,
+            heading: 2800,
+        };
+        let start = crate::vm::scene::EventPosition {
+            x: 149_960,
+            y: -2_000,
+            z: 116_000,
+            heading: 0,
+        };
+        let mut data = Vec::new();
+        store_params_to_work_local(&mut data);
+        data.push(OP_SET_ACTOR_POS);
+        data.extend_from_slice(&ffxi_dat::event_dat::ZONE_PLAYER_ACTOR.to_le_bytes());
+        for i in 0..4u16 {
+            data.extend_from_slice(&i.to_le_bytes());
+        }
+        data.push(OP_END);
+        let mut e = scene_player_vm(
+            data,
+            vec![placed.x, placed.z, placed.y, placed.heading],
+            start,
+        );
+        assert_eq!(e.step(), StepResult::Idle);
+        assert_eq!(
+            e.take_scene_actions(),
+            [crate::vm::scene::SceneAction::PlayerSnap(placed)]
+        );
+        assert_eq!(e.shared_player_position(), Some(placed));
+        assert_eq!(e.controlled_position(), Some(placed));
+        assert!(e.take_cues().contains(&EventCue::ActorPlace {
+            actor: ActorLookup(ffxi_dat::event_dat::ZONE_PLAYER_ACTOR),
+            position: placed,
+        }));
     }
 
     /// 0x37 on the player moves the shared local-player cell every sibling VM
