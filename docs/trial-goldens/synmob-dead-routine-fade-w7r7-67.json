@@ -1,0 +1,23 @@
+{
+ "name": "synmob-dead-routine-fade-w7r7-67",
+ "specs": [
+  "body_gone_after_death_start_s.model_11",
+  "body_gone_after_death_start_s.model_2782",
+  "body_gone_after_death_start_s.model_27"
+ ],
+ "loose": true,
+ "tol": 0.7,
+ "note": "Kuluu half only, local slot 1 synmob zone 270, 15 fps key-drive bursts, host MacBookPro, build f39a2dbce (merge ca8b9af37). ref values are the static dead-routine spec of docs/synmob-dead-routine-fade-research-20261211.md (alpha 0 at 170 f, 68 f, 191 f), not a live reference measurement; the stored reference windows (survey p134, p139, p144) read removal in 1 to 3 s. Death start is the first frame where the body moves; gone is the first frame without the body. Kuluu: model 11 start 1.05 s gone 3.0 to 3.2 s (2.0 to 2.2 s after); model 2782 start 1.3 to 1.5 s gone before 2.2 s (0.8 to 1.0 s after); model 27 start 2.3 s gone 5.5 s (3.2 s after). Frames in build/implement-6da8-w13/f (git-ignored).",
+ "recorded_at": 1797040000,
+ "ref": {
+  "body_gone_after_death_start_s.model_11": 2.83,
+  "body_gone_after_death_start_s.model_2782": 1.13,
+  "body_gone_after_death_start_s.model_27": 3.18
+ },
+ "kuluu": {
+  "body_gone_after_death_start_s.model_11": 2.1,
+  "body_gone_after_death_start_s.model_2782": 0.9,
+  "body_gone_after_death_start_s.model_27": 3.2
+ },
+ "ref_missing": []
+}

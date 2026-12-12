@@ -129,20 +129,15 @@ fn dot_offset(node: &Node) -> Vec2 {
         panic!("pixel position")
     };
     Vec2::new(
-        left + DOT_DIAMETER_PX * 0.5 - PANEL_WIDTH_PX * 0.5,
-        top + DOT_DIAMETER_PX * 0.5 - PANEL_HEIGHT_PX * 0.5,
+        left + DOT_DIAMETER_PX * 0.5 - CENTER_X_PX,
+        top + DOT_DIAMETER_PX * 0.5 - CENTER_Y_PX,
     )
 }
 
 #[test]
 fn camera_rotation_moves_cardinals_and_dots_together_without_turning_glyphs() {
     let (mut world, camera) = fixture();
-    add_actor(
-        &mut world,
-        NPC_ID,
-        EntityKind::Npc,
-        Vec3::NEG_Z * RADAR_RANGE_YALMS * 0.5,
-    );
+    add_actor(&mut world, NPC_ID, EntityKind::Npc, Vec3::NEG_Z * 10.0);
     for (facing, north_screen) in [
         (Vec3::NEG_Z, Vec2::new(0.0, -RADAR_FLATTENING)),
         (Vec3::X, Vec2::NEG_X),
@@ -153,7 +148,7 @@ fn camera_rotation_moves_cardinals_and_dots_together_without_turning_glyphs() {
         world.run_system_once(update_compass).unwrap();
         world.run_system_once(update_compass_dots).unwrap();
         let (_, node, _) = dot(&mut world, NPC_ID).unwrap();
-        assert!((dot_offset(&node) - north_screen * RADAR_RADIUS_PX * 0.5).length() < EPSILON);
+        assert!((dot_offset(&node) - north_screen * RADAR_PX_PER_YALM * 10.0).length() < EPSILON);
         let mut labels = world.query::<(&CompassLabel, &Node, Option<&UiTransform>)>();
         for (label, node, rotation) in labels.iter(&world) {
             assert_eq!(
@@ -225,6 +220,33 @@ fn vanilla_colors_and_enemy_job_gate_are_independent_of_terrain_minimap() {
     assert!(
         dot(&mut world, MOB_ID).is_none(),
         "losing eligible support job removes enemy dot"
+    );
+}
+
+#[test]
+fn dot_keeps_full_opacity_then_fades_to_half_and_cuts_at_the_range() {
+    assert_eq!(radar_opacity(3.0), Some(1.0));
+    assert_eq!(radar_opacity(RADAR_FADE_START_YALMS), Some(1.0));
+    let mid = radar_opacity(19.0).unwrap();
+    assert!(mid < 1.0 && mid > RADAR_EDGE_OPACITY);
+    assert!((radar_opacity(RADAR_RANGE_YALMS).unwrap() - RADAR_EDGE_OPACITY).abs() < EPSILON);
+    assert_eq!(radar_opacity(RADAR_RANGE_YALMS + 0.5), None);
+    assert_eq!(radar_opacity(f32::NAN), None);
+}
+
+#[test]
+fn dot_alpha_follows_distance_and_the_rim_ratio_is_flattened() {
+    let (mut world, _) = fixture();
+    add_actor(&mut world, NPC_ID, EntityKind::Npc, Vec3::X * 20.0);
+    world.run_system_once(update_compass_dots).unwrap();
+    let (_, node, color) = dot(&mut world, NPC_ID).unwrap();
+    let alpha = color.alpha();
+    assert!(alpha < 1.0 && alpha > RADAR_EDGE_OPACITY);
+    let offset = dot_offset(&node);
+    assert!((offset.x - 20.0 * RADAR_PX_PER_YALM).abs() < EPSILON);
+    assert!(
+        (RADAR_FLATTENING - 0.89 / 2.0).abs() < 0.01,
+        "short axis is 0.89 px per yalm"
     );
 }
 
