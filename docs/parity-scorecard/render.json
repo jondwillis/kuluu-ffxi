@@ -23,12 +23,11 @@
   {
    "family": "render",
    "scenario": "Own shadow stays on the floor near a wall",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-7x9q",
-   "evidence": "artifacts/parity-survey-20261111/pairs/rs-h.png",
+   "evidence": "build/implement-3b15-w11/ (series log series.log; s1-s9 Vana 6:16-12:11, i1, brightpair_s9.png, bn1/bal3 balcony control, sheet_s9.png)",
    "identity": "november",
-   "reason_class": "needs-fix",
-   "reason": "Reference draws only a small blob shadow on the floor; Kuluu adds a dark vertical streak on the wall behind the character."
+   "reason": "Paired trial 2026-12-12 (implement-3b15-w11, binary built from 574ba03a5, zone 230 guild floor 0.3-0.5 yalm from +z wall): reference and Kuluu both show a compact floor blob and no wall band at Vana 6-12h; Kuluu blob does not drift. Outdoor balcony control shows a floor shadow on both. Kuluu blob is darker and crisper than the reference blob (within tolerance, not scored as different)."
   }
  ]
 }
