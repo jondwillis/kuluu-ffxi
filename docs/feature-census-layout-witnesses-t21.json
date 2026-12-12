@@ -1,0 +1,67 @@
+{
+ "bead": "kuluu-next-f6s0.83.9",
+ "scope": "Layout names read from the windows list of reference states that survey-721d-w3 recorded from one reference client on a local lock server (slot 0): character Surveysevr (level 99), through BLU Set Spells (Type sort header), PUP Automaton attachments (Element sort header), Raise prompt after K.O., Mog House storage sort (Switch), and Mute List player options (self-muted via SQL, search forwarder). Zones Escha - Ru'Aun and Southern San d'Oria. Reference 4cb22de, FFXiMain d809ebe3, game 30261102_0, baseline profile.",
+ "limit": "A name here proves the reference had that window open at that state; it does not compare visible surfaces and does not tie the name to one feature row. State files are local artifacts and are not in Git; the sha256 values pin them. No Kuluu half was recorded. feppalle was not witnessed: on the English baseline its own open hook closes it in the same frame.",
+ "witnesses": [
+  {
+   "menu": "bluesibo",
+   "classification": "November",
+   "state_file": "build/survey-721d-w3/states/000-A-wit-bluesibo.json",
+   "state_sha256": "3b261e3541f9e035e334431f9abfc939e0932a5a75aecc5a6350ac1035681525",
+   "json_pointer": "/windows/17/name",
+   "identity": "build/survey-721d-w3/id.json",
+   "identity_sha256": "3a33ebb0d188c5c6fe9204f114f9d33a353e3041d058e112b44650138f9adfe1",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "pupsibor",
+   "classification": "November",
+   "state_file": "build/survey-721d-w3/states/001-A-wit-pupsibor.json",
+   "state_sha256": "c1d503d1ae2b45ec61e75e7edfbd92625add53200c0dc8a1bbac1731beca8177",
+   "json_pointer": "/windows/13/name",
+   "identity": "build/survey-721d-w3/id.json",
+   "identity_sha256": "3a33ebb0d188c5c6fe9204f114f9d33a353e3041d058e112b44650138f9adfe1",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "itmstora",
+   "classification": "November",
+   "state_file": "build/survey-721d-w3/states/003-A-wit-itmstora.json",
+   "state_sha256": "00f35a97c6abb92d8e2a5f4c18d34c21b0196b880388b89eaecfccad53b80992",
+   "json_pointer": "/windows/14/name",
+   "identity": "build/survey-721d-w3/id.json",
+   "identity_sha256": "3a33ebb0d188c5c6fe9204f114f9d33a353e3041d058e112b44650138f9adfe1",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "resynus",
+   "classification": "November",
+   "state_file": "build/survey-721d-w3/states/002-A-wit-resynus.json",
+   "state_sha256": "252dc5dbf8a5e1a7716cfd4ae95876d34b8e0091e185eeb522a8c9e5a6fa5f18",
+   "json_pointer": "/windows/8/name",
+   "identity": "build/survey-721d-w3/id.json",
+   "identity_sha256": "3a33ebb0d188c5c6fe9204f114f9d33a353e3041d058e112b44650138f9adfe1",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "acoption",
+   "classification": "November",
+   "state_file": "build/survey-721d-w3/states/004-A-wit-acoption.json",
+   "state_sha256": "0c527ec715e08d8e9c47b152271af67408b88dc230b330fdac2ab2d1e8a9f293",
+   "json_pointer": "/windows/9/name",
+   "identity": "build/survey-721d-w3/id.json",
+   "identity_sha256": "3a33ebb0d188c5c6fe9204f114f9d33a353e3041d058e112b44650138f9adfe1",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  }
+ ]
+}

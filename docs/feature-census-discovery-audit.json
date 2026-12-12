@@ -22,8 +22,8 @@
  "totals": {
   "candidates": 1836,
   "by_disposition": {
-   "alias": 286,
-   "excluded": 359,
+   "alias": 285,
+   "excluded": 360,
    "gap": 8,
    "observed": 928,
    "shared-mechanism": 255
@@ -13787,7 +13787,7 @@
     {
      "id": "layout.feppalle",
      "label": "feppalle",
-     "disposition": "alias",
+     "disposition": "excluded",
      "links": [
       {
        "kind": "scorecard_row",
@@ -13795,20 +13795,21 @@
        "status": "missing"
       }
      ],
-     "evidence": "Chat input, software keypad and auto-translate phrase picker (inline/fep witnessed in docs/feature-census-october-phrase-picker.json). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Japanese-client IME conversion palette. The chat-line path 101b5590 opens inline then feppalle, but the feppalle open hook 101a0a70 (vtable 0x10338300 slot 1) reads the client language [[0x10457bd8]+8]: only language 0 (Japanese) places and shows the window; any other language calls 1015fd60(window,1), which closes it in the same frame. The other openers need Japanese too (+0xf0ec == 0): 101b29c0 at 101b2ad1 (software keyboard), 101b1210 and 101927c0 (mode 0x60). Live check on the English baseline: with the chat line open the windows list holds inline only, editor state 4, language 1, and a per-frame trace of the handler window pointer [0x10663940]+8 saw no window. The linked auto-translate row is carried by inline and fep. (kuluu-next-f6s0.83.9, survey-721d-w3 and survey-721d-r1; recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "config-text-and-input",
      "binding": [
       "dll-literal",
       "caller"
      ],
      "feature_group": "keypad",
-     "caller": "opened by 101b29c0, 101b5590, 101b99b0; entry: inline window handler (vtable 0x10338b88 slot 16, 101b99b0); same call or class graph as witnessed inline via 101b7070",
+     "caller": "101b5590, 101b99b0, 101b29c0, 101b1210, 101927c0; open hook 101a0a70 shows the window only when client language [[0x10457bd8]+8] == 0 (Japanese)",
      "reaudit": {
       "worker": "survey-8d0c-w64",
       "date": "2026-12-08",
       "result": "repro",
       "note": "Tab in the chat line: reference opens the auto-translate phrase picker (fep: [Greetings], [Questions], [Answers], [Check], [Tactics], [Controller], [Keyboard] ... 44 groups) above the chat line; Kuluu Tab does nothing (chat line stays '/s ') Row/Bead: chat: Auto-translate: Tab in the chat line opens the phrase picker (missing). Doc docs/static-alias-reaudit-b2-survey-8d0c-w64-20261208.json."
-     }
+     },
+     "reason": "other-locale"
     },
     {
      "id": "layout.mes3send",
@@ -17392,9 +17393,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Synthesis windows (cmbmenu/cmbhlst witnessed Oct and Sept). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t21.json. Synthesis windows (cmbmenu/cmbhlst witnessed Oct and Sept). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "combat-and-actions",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18493,9 +18495,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Blue Magic set windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t21.json. Blue Magic set windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "pet-blue-magic-and-companions",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -18525,9 +18528,10 @@
        "owner_bead": "kuluu-next-f6s0.25"
       }
      ],
-     "evidence": "Automaton attachment windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t21.json. Automaton attachment windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "pet-blue-magic-and-companions",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -21341,9 +21345,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Search results (scresult witnessed September and November). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t21.json. Search results (scresult witnessed September and November). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "unclassified_names",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -21489,9 +21494,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Storage windows (bank/mogcont witnessed September and November). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t21.json. Storage windows (bank/mogcont witnessed September and November). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "residence-furnishing-and-planting",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -22528,8 +22534,8 @@
     }
    ],
    "counts_by_disposition": {
-    "alias": 216,
-    "excluded": 165,
+    "alias": 215,
+    "excluded": 166,
     "gap": 5,
     "observed": 107,
     "shared-mechanism": 9
