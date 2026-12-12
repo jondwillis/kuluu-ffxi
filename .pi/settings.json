@@ -5,7 +5,8 @@
     "../.agents/skills/reference-client",
     "../.agents/skills/verify",
     "../.agents/skills/client-plugins",
-    "../.agents/skills/wrap-goal"
+    "../.agents/skills/wrap-goal",
+    "../.agents/skills/flow-review"
   ],
   "enableSkillCommands": true
 }

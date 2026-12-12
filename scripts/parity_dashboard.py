@@ -4,7 +4,8 @@
 usage: parity_dashboard.py [--out artifacts/parity-dashboard/index.html] [--open]
 
 Reads docs/parity-scorecard/, docs/feature-census-gaps/, `bd list --all --json`, and `bd blocked --json`.
-The output embeds its data and needs no server.
+The "Flow and trial" section comes from scripts/flow_report.py: rows fixed, tokens, slot waits, flags, and the trial verdict.
+The output embeds its data and needs no server. scripts/goal rebuilds it while a goal session runs.
 """
 from collections import Counter
 import argparse
@@ -18,6 +19,7 @@ import webbrowser
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import census_gaps_store  # noqa: E402
 import census_wait  # noqa: E402
+import flow_report  # noqa: E402
 import parity_scorecard  # noqa: E402
 import scorecard_store  # noqa: E402
 
@@ -25,6 +27,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEMPLATE = pathlib.Path(__file__).with_name('parity_dashboard.html')
 BEAD_FIELDS = ('id', 'title', 'status', 'issue_type', 'priority', 'parent', 'assignee', 'created_at', 'closed_at',
                'labels')
+FLOW_DAYS = 14
 GAP_FIELDS = ('family', 'scenario', 'state', 'owner_bead', 'priority', 'basis', 'reachability', 'needs', 'bundle',
               'residual_of', 'blocker_note', 'reason')
 
@@ -106,6 +109,16 @@ def scorecard_history(current, current_gaps):
     return history
 
 
+def flow_data():
+    """Return the flow report for the last FLOW_DAYS days, or None when it cannot be built; the rest still renders."""
+    try:
+        since = (datetime.date.today() - datetime.timedelta(days=FLOW_DAYS)).isoformat()
+        return flow_report.collect(since)
+    except Exception as error:
+        print(f'flow section left out: {type(error).__name__}: {error}', file=sys.stderr)
+        return None
+
+
 def build(out):
     scorecard = scorecard_store.load(root=ROOT)
     try:
@@ -130,6 +143,7 @@ def build(out):
         'wait_classes': WAIT_TEXT,
         'open_gaps': len(unresolved),
         'beads': beads,
+        'flow': flow_data(),
     }
     # "</" inside the JSON would end the script element early.
     payload = json.dumps(data, separators=(',', ':')).replace('</', '<\\/')

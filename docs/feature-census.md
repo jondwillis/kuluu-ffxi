@@ -150,10 +150,12 @@ The protocol citation audit (kuluu-next-dwfc.6) reviews all 156 indexed citation
 5. Reconcile menu, command, settings, input, data and event-driven entry points in both directions.
 6. Publish outstanding gated scenarios and fixtures. Keep the goal active while required contracts or source surfaces remain unresolved.
 
-Status on 2026-12-08 (also in `coverage_units.discovery_audit.completion_steps` of the completeness review):
+Status on 2026-12-11 (`coverage_units.discovery_audit.completion_steps` of the completeness review holds the 2026-12-08 status):
 
 - Done: steps 1, 2 and 5. Every surface records its build and method. Every candidate has a disposition. The two-direction reconciliation is recorded in the audit.
-- Remaining, step 3: the open census gaps and the unpaired branches that scored gap states name.
+- Done, step 3: no census gap is open, and no scored gap state names a branch without a linked residual gap.
 - Remaining, step 4: retail-only gaps need retail captures. Historical captures need current-build replay.
-- Remaining, step 6: 73 audit candidates stay `gap`. 50 of them link only resolved gaps and need a re-read.
+- Step 6: 5 audit candidates stay `gap`. Each links a retail-only gap, so none needs a re-read.
+- Remaining: layout names with no reference witness. `python3 scripts/census_audit_gates.py --gate layouts` counts them.
 - `python3 scripts/census_audit_gates.py` measures steps 3, 4 and 6 and the layout witnesses. Bead `kuluu-next-f6s0.83` holds the follow-up tasks.
+- `python3 scripts/next_batch.py --mode survey --due` joins these gates with the scorecard and handoff checks. A survey run is needed only while it reports a trigger.

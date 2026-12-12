@@ -4,7 +4,7 @@ Load the bead-cycle skill in implement mode.
 First take the landed Beads it lists. Run the Kuluu check each one records and close it, or record what remains.
 When a row has a golden in docs/trial-goldens/, run its check with only Kuluu attached: `python3 scripts/pair_drive.py golden <name> --require-match`. Exit 6 means a state difference.
 Launch the reference only when no golden covers the row, or when the row's decision rests on appearance.
-Do not wait for survey sessions. When a Bead lacks evidence or waits on a free `survey-request`, collect the observation yourself and close the request.
+Do not wait for survey sessions. When a Bead lacks evidence or waits on a free `survey-request`, collect the observation yourself and close the request. Batches mark such requests `[observe]`.
 After a paired check, record a golden for the deciding state paths, so the next check needs only Kuluu.
 Before each batch and each verification build, run `python3 scripts/hub_push.py --sync` in the main worktree to take the other host's commits.
 Then work one batch of ready Beads back to back, on one build and one fixture, toward the 0.9:1 fidelity target.
@@ -15,7 +15,7 @@ For layout and rendering ideas, look at https://bevy.org/examples/.
 Delegate independent work and batch verification by build and fixture as bead-cycle describes. Size client-launching workers with `python3 scripts/host_capacity.py`. At 0 slots, keep `host_capacity.py watch` running in the background.
 While workers run, keep free slots and your own time filled as bead-cycle "Keep the session busy" describes.
 Report which rows await paired verification and which changed status. Keep unresolved branches linked to their owners.
-At batch boundaries, report closed Beads with commits and blockers with causes. Then take the next batch.
+At batch boundaries, report closed Beads with commits, blockers with causes, and the FLOW lines from `python3 scripts/flow_report.py`. Then take the next batch.
 Refresh the re-trial queue after closures or scorecard changes and at completion. Report changes to its size.
 @turns Also report turns used.
 Before declaring the goal done, triage every queued parity row by family using the bead-cycle re-trial pass.

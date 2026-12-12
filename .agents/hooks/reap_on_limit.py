@@ -83,13 +83,27 @@ def reap_arguments(event: dict, environ=os.environ) -> list[list[str]]:
     return [["--owner-prefix", f"{coordinator}-w", *common]] if coordinator else []
 
 
+def record_limit_stop(event: dict, reaps: list[list[str]]) -> None:
+    """Log the stop for scripts/flow_report.py, which flags usage-limit stops. A failure here must not stop the reap."""
+    try:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import flow_report
+        flow_report.append_event("limit-stops.jsonl", event=event.get("hook_event_name"),
+                                 actor=" ".join(arguments[1] for arguments in reaps))
+    except Exception:
+        pass
+
+
 def main() -> int:
     try:
         event = json.load(sys.stdin)
     except ValueError:
         return 0
     log = Path(tempfile.gettempdir()) / "kuluu-reap-hook.log"
-    for arguments in reap_arguments(event):
+    reaps = reap_arguments(event)
+    if reaps:
+        record_limit_stop(event, reaps)
+    for arguments in reaps:
         with open(log, "ab") as out:
             subprocess.Popen([sys.executable, str(ROOT / "scripts/lease.py"), "reap", *arguments],
                              stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True)
