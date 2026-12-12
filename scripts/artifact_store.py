@@ -20,6 +20,7 @@ index and verifies the archive hash and the manifest. `share-index` copies exist
 """
 import argparse
 import contextlib
+import errno
 import fcntl
 import gzip
 import hashlib
@@ -454,16 +455,25 @@ def pack(source, archive):
 
 
 def drop_dead_sockets(path):
-    """Remove the Unix sockets a dead worker's clients left. Return the live ones, which keep the directory."""
+    """Remove the Unix sockets and FIFOs a dead worker's clients left. Return the live ones, which keep the directory."""
     live = []
     for candidate in path.rglob('*'):
-        if not stat.S_ISSOCK(candidate.lstat().st_mode):
-            continue
-        with socket.socket(socket.AF_UNIX) as probe:
+        mode = candidate.lstat().st_mode
+        if stat.S_ISSOCK(mode):
+            with socket.socket(socket.AF_UNIX) as probe:
+                try:
+                    probe.connect(str(candidate))
+                    live.append(str(candidate))
+                except OSError:
+                    candidate.unlink()
+        elif stat.S_ISFIFO(mode):
+            # A non-blocking open for writing fails with ENXIO when no process reads the FIFO.
             try:
-                probe.connect(str(candidate))
+                os.close(os.open(candidate, os.O_WRONLY | os.O_NONBLOCK))
                 live.append(str(candidate))
-            except OSError:
+            except OSError as error:
+                if error.errno != errno.ENXIO:
+                    raise
                 candidate.unlink()
     return live
 
@@ -487,9 +497,17 @@ def archive(name, tier_name='kuluu', *, idle_hours=IDLE_HOURS):
     if shutil.disk_usage(tier['root']).free < total_bytes(before) * 1.05:
         fail(f'{tier_name} has too little free space for {name}')
     destination = Path(tier['root']) / (name + ARCHIVE)
+    shared = shared_entry(name, Path(tier['root'])) if tier_name == SHARED_TIER else None
+    if shared and destination.is_file():
+        # A published directory keeps its local copy. When that copy still matches the shared archive, retire it.
+        if comparable(shared_manifest(name, Path(tier['root']))) != comparable(before):
+            fail(f'{name}: the local directory differs from its published archive; publish it with --replace')
+        save_entry(shared, before)
+        retire_local(source, destination)
+        return shared
     # An archive that no shared entry lists, beside a local directory that was never retired, is left from a run
     # that failed after packing. Packing again replaces it.
-    leftover = tier_name == SHARED_TIER and destination.is_file() and not shared_entry(name, Path(tier['root']))
+    leftover = tier_name == SHARED_TIER and destination.is_file()
     if (destination.exists() or destination.is_symlink()) and not leftover:
         fail(f'destination exists: {destination}')
     partial = destination.with_name(destination.name + PARTIAL)

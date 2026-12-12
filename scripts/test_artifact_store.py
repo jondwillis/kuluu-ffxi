@@ -270,6 +270,19 @@ class ArtifactStore(unittest.TestCase):
             server.listen()
             self.assertEqual(store.drop_dead_sockets(short), [str(short / 'live.sock')])
 
+    def test_drop_dead_sockets_drops_an_unread_fifo_and_keeps_a_read_one(self):
+        directory = self.artifacts / 'build-impl-w2'
+        directory.mkdir()
+        os.mkfifo(directory / 'cmd.fifo')
+        self.assertEqual(store.drop_dead_sockets(directory), [])
+        self.assertFalse((directory / 'cmd.fifo').exists())
+        os.mkfifo(directory / 'kp.fifo')
+        reader = os.open(directory / 'kp.fifo', os.O_RDONLY | os.O_NONBLOCK)
+        try:
+            self.assertEqual(store.drop_dead_sockets(directory), [str(directory / 'kp.fifo')])
+        finally:
+            os.close(reader)
+
     def test_a_worker_named_in_a_live_lease_stays(self):
         self.worker('implement-c5c6-w9')
         with patch.object(store, 'lease_conflict', lambda name, owner=None: 'slot:paired-1'):
@@ -453,6 +466,25 @@ class SharedIndex(ArtifactStore):
         self.assertIsNone(store.shared_entry('case'))
         entry = store.archive('case', 'first')
         self.assertEqual(store.shared_entry('case')['archive_sha256'], entry['archive_sha256'])
+
+    def test_archive_retires_a_published_directory_that_still_matches(self):
+        self.make()
+        published = store.publish('case')
+        entry = store.archive('case', 'first')
+        self.assertEqual(entry['archive_sha256'], published['archive_sha256'])
+        self.assertTrue((self.artifacts / 'case').is_symlink())
+
+    def test_archive_keeps_a_published_directory_that_changed(self):
+        self.make()
+        store.publish('case')
+        late = self.artifacts / 'case' / 'late.txt'
+        late.write_text('new')
+        old = time.time() - 30 * 86400
+        for path in (late, late.parent):
+            os.utime(path, (old, old))
+        with self.assertRaisesRegex(RuntimeError, 'differs from its published archive'):
+            store.archive('case', 'first')
+        self.assertTrue((self.artifacts / 'case').is_dir())
 
     def test_shared_root_override_serves_a_host_without_a_mount(self):
         self.make()
