@@ -196,6 +196,11 @@ class WorktreesTest(unittest.TestCase):
         self.assertIn("artifacts/zdd.74-c7a1", text)
         self.assertIn(self.paths["equiv"], self.removed())
 
+    def test_swept_target_and_beads_locks_do_not_dirty_a_worktree(self):
+        status = " D target/.metadata_never_index\n!! .beads.gate.lock\n!! .beads/.local_version\n!! target/\n"
+        self.assertEqual(claim_reap.worktree_state(status), (False, []))
+        self.assertEqual(claim_reap.worktree_state(" M kuluu/src/main.rs\n")[0], True)
+
     def test_next_check_cut_at_word_boundary_with_marker(self):
         text = "Next check: " + "word " * 100
         got = claim_reap.last_next_check(text)

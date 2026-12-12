@@ -213,7 +213,9 @@ def parse_worktrees(text):
     return entries
 
 
-IGNORED_NOISE = ("__pycache__", "target/", ".DS_Store", ".pytest_cache")
+IGNORED_NOISE = ("__pycache__", "target/", ".DS_Store", ".pytest_cache", ".beads.gate.lock", ".beads/.local_version")
+# Storage hygiene deletes an idle worktree's whole target/, with this tracked marker inside it.
+TARGET_MARKER = "target/.metadata_never_index"
 
 
 def worktree_state(status):
@@ -224,7 +226,7 @@ def worktree_state(status):
             path = line[3:].strip()
             if not any(noise in path for noise in IGNORED_NOISE):
                 kept.append(path)
-        elif line.strip():
+        elif line.strip() and line != f" D {TARGET_MARKER}":
             dirty = True
     return dirty, kept
 
@@ -287,6 +289,7 @@ def worktrees_command(args, *, runner=run, root=ROOT, busy=None, out=print):
     for row in removable:
         out(f"  {'removing' if args.prune_merged else 'would remove'} {row['path']}  [{row['branch']}]")
         if args.prune_merged:
+            runner(["git", "checkout", "--", TARGET_MARKER], cwd=row["path"])
             done = runner(["git", "worktree", "remove", row["path"]], cwd=root)
             if done.returncode:
                 failed += 1
