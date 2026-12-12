@@ -1,5 +1,15 @@
 use super::*;
 
+/// When the client reads an actor model DAT. It reads one on demand when an actor needs the
+/// model, after the zone load has finished, so the model's D3m effect meshes keep their
+/// authored vertex colour bytes.
+///
+/// The reference doubles D3m vertex colours only inside the zone DAT read. Readbacks confirm
+/// this for zone, global and per-action effect meshes. No actor model mesh has been read back
+/// yet; the load-pass gate predicts that the bytes stay raw.
+const MODEL_DAT_LOAD: crate::scheduler_runtime::EffectFileLoad =
+    crate::scheduler_runtime::EffectFileLoad::OutsideZoneLoad;
+
 pub fn load_npc(root: &DatRoot, file_id: u32) -> Result<LoadedActor, String> {
     crate::perf_probe::note_model_load();
     let bytes = read_dat(root, file_id).ok_or_else(|| format!("read npc dat {file_id}"))?;
@@ -20,8 +30,9 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
     let mut textures = Vec::new();
     collect_textures(&tree, &mut textures);
 
-    let (_schedulers, action_assets, _cameras) =
+    let (_schedulers, mut action_assets, _cameras) =
         crate::scheduler_runtime::parse_action_bytes(bytes);
+    action_assets.apply_d3m_load_context(MODEL_DAT_LOAD);
 
     let (animations, battle_clips, routines, rejected_clips, rejected_routines) =
         derive_animation_sets(std::slice::from_ref(dir), &[]);
@@ -246,8 +257,10 @@ fn compose_npc(
     }
     textures.extend(appearance_textures);
     let (_, mut action_assets, _) = crate::scheduler_runtime::parse_action_bytes(base.bytes());
-    let (_, appearance_assets, _) =
+    action_assets.apply_d3m_load_context(MODEL_DAT_LOAD);
+    let (_, mut appearance_assets, _) =
         crate::scheduler_runtime::parse_action_bytes(appearance.bytes());
+    appearance_assets.apply_d3m_load_context(MODEL_DAT_LOAD);
     merge_disjoint_actions(&mut action_assets, &appearance_assets)?;
     Ok(LoadedActor {
         skeleton: Arc::new(skeletons.remove(0)),
@@ -364,6 +377,35 @@ mod tests {
                 "model {model}: {d3m_texture:?} is drawn as a static part"
             );
         }
+    }
+
+    /// Crystal Fetter (model 2139) draws its additive `aur1`/`aur2` discs and its sigils from
+    /// D3m meshes in the model DAT. The client reads that DAT after the zone load, so the meshes
+    /// keep the authored bytes (byte/255) and do not take the doubled zone-load form (byte/128).
+    #[test]
+    fn installed_model_dat_meshes_keep_raw_vertex_colors() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let file_id = crate::look_resolver::npc_dat_id(2139);
+        let bytes = read_dat(&root, file_id).expect("installed model");
+        let (_, doubled, _) = crate::scheduler_runtime::parse_action_bytes(&bytes);
+        let loaded = load_npc(&root, file_id).expect("installed model");
+        let raw = ffxi_dat::d3m::VERTEX_COLOR_DIVISOR / ffxi_dat::d3m::RAW_VERTEX_COLOR_DIVISOR;
+        let mut lit = 0;
+        for (name, mesh) in &doubled.d3ms {
+            let kept = &loaded.action_assets.d3ms[name];
+            for (d, k) in mesh.vertices.iter().zip(&kept.vertices) {
+                for (dc, kc) in d.color.iter().zip(k.color) {
+                    assert!((dc * raw - kc).abs() < 1e-6, "{name:?}: {kc} vs {dc}");
+                    lit += usize::from(kc > 0.0);
+                }
+            }
+        }
+        assert!(
+            doubled.d3ms.contains_key(b"aur1") && lit > 0,
+            "model 2139 holds lit D3m meshes"
+        );
     }
 
     #[test]
