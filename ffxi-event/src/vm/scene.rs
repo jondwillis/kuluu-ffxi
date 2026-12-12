@@ -67,6 +67,12 @@ const DEFER_SUB: u8 = 4;
 const DEFER_PRIORITY_OFS: usize = 2;
 const DEFER_ACTOR_OFS: usize = 3;
 const DEFER_TAG_OFS: usize = 7;
+/// Opcode 0x7A cases 0 and 1: actor selector @2; case 1 also has tag @6.
+/// See docs/event-request-slot-order-implement-0013-w38-20261212.json.
+const CANCEL_ALL_SUB: u8 = 0;
+const CANCEL_TAG_SUB: u8 = 1;
+const CANCEL_ACTOR_OFS: usize = 2;
+const CANCEL_TAG_OFS: usize = 6;
 /// Case 0 goal: x @2, z @4, y @6 (research/XiEvents/OpCodes/0x001F.md).
 const MOVE_GOAL_OFS: usize = 2;
 /// x @1, z @3, y @5, heading @7 (research/XiEvents/OpCodes/0x0037.md).
@@ -1310,7 +1316,11 @@ impl EventVm {
                 }
                 self.advance(op);
             }
-            OP_REQRESET => return self.deferred_request_opcode(op),
+            OP_REQRESET if self.byte_at(1) == DEFER_SUB => return self.deferred_request_opcode(op),
+            OP_REQRESET => {
+                self.cancel_request_opcode();
+                self.advance(op);
+            }
             OP_REQWAIT => {
                 let priority = self.byte_at(REQWAIT_PRIORITY_OFS);
                 let actor = self.reqset_actor(ActorLookup(self.eventgetcode2(REQSET_ACTOR_OFS)));
@@ -1565,6 +1575,28 @@ impl EventVm {
         None
     }
 
+    /// Only the target identity must be current; the invoking actor is not checked.
+    /// A miss is silent. Neither case yields, and unsigned case 1 tags 128
+    /// through 255 match no stored tag.
+    fn cancel_request_opcode(&mut self) {
+        let Some(actor) = self.reqset_actor(ActorLookup(self.eventgetcode2(CANCEL_ACTOR_OFS)))
+        else {
+            return;
+        };
+        if !self.actor_has_current_publication(actor) {
+            return;
+        }
+        let Some(scheduler) = self.scene.as_ref().and_then(|scene| scene.scheduler.get()) else {
+            return;
+        };
+        let mut scheduler = scheduler.lock().unwrap();
+        if self.byte_at(1) == CANCEL_ALL_SUB {
+            scheduler.cancel_all(actor);
+        } else {
+            scheduler.cancel_tag(actor, self.byte_at(CANCEL_TAG_OFS));
+        }
+    }
+
     pub(super) fn position_operands(&self, start: usize, heading: bool) -> EventPosition {
         EventPosition {
             x: self.getworkofs(start, 0),
@@ -1600,7 +1632,9 @@ impl EventVm {
                     | OP_LOOK_AND_TALK
                     | OP_POSITION_UPDATE
             )
-            || (self.scene.is_some() && op == OP_REQRESET && self.byte_at(1) == DEFER_SUB)
+            || (self.scene.is_some()
+                && op == OP_REQRESET
+                && matches!(self.byte_at(1), DEFER_SUB | CANCEL_ALL_SUB | CANCEL_TAG_SUB))
     }
 }
 
@@ -2107,3 +2141,6 @@ mod initial_speed_tests;
 
 #[cfg(test)]
 mod deferred_opcode_tests;
+
+#[cfg(test)]
+mod request_slot_tests;

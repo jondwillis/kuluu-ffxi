@@ -78,6 +78,19 @@ impl ActorQueue {
         }
     }
 
+    /// Clear every record, the selected cursor and the shared return stack.
+    /// Phases reset with the records; the deferred record is untouched.
+    fn reset_tasks(&mut self) {
+        {
+            let mut state = self.state.lock().unwrap();
+            state.jump_index = 0;
+            state.jump_table.fill(0);
+        }
+        self.selected = 0;
+        // Generation 0 is never issued, so taken-out bodies are not restored.
+        self.records = std::array::from_fn(|_| TaskRecord::default());
+    }
+
     pub fn active(&self) -> bool {
         self.records.iter().any(|record| record.priority != u8::MAX)
     }
@@ -285,6 +298,37 @@ impl Scheduler {
         }
     }
 
+    /// Clear the lowest-numbered record whose signed tag equals `tag`. Unused
+    /// records participate, so tag zero usually clears an already unused record.
+    /// The phase and selected cursor are kept. A cleared running task finishes
+    /// its current update but is not restored afterwards.
+    pub fn cancel_tag(&mut self, actor: u32, tag: u8) {
+        let Some(queue) = self.actors.get_mut(&actor) else {
+            return;
+        };
+        let Some(record) = queue
+            .records
+            .iter_mut()
+            .find(|record| i16::from(record.tag as i8) == i16::from(tag))
+        else {
+            return;
+        };
+        record.priority = u8::MAX;
+        record.tag = 0;
+        record.wait_remaining = -1.0;
+        record.peer = None;
+        record.body = None;
+        record.generation = 0;
+    }
+
+    /// Clear all of `actor`'s records, its cursor and return stack. Its deferred
+    /// record is kept.
+    pub fn cancel_all(&mut self, actor: u32) {
+        if let Some(queue) = self.actors.get_mut(&actor) {
+            queue.reset_tasks();
+        }
+    }
+
     pub fn publish_identity(&mut self, actor: u32, table_position: Option<u16>) {
         match table_position {
             Some(table_position) => {
@@ -336,13 +380,7 @@ impl Scheduler {
                     if !queue.dispatch.ready {
                         continue;
                     }
-                    {
-                        let mut state = queue.state.lock().unwrap();
-                        state.jump_index = 0;
-                        state.jump_table.fill(0);
-                    }
-                    queue.selected = 0;
-                    queue.records = std::array::from_fn(|_| TaskRecord::default());
+                    queue.reset_tasks();
                     if queue.deferred.priority != u8::MAX {
                         let unused = TaskRecord {
                             priority: u8::MAX,
