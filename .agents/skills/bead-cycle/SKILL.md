@@ -241,6 +241,9 @@ Each harness maps buckets to its own models. Keep model names out of Beads and h
 
 Keep standing setup, capture defaults, and cleanup in the shared skills. Use commit attribution supplied by the harness.
 
+Dispatch Bead workers as the `kuluu-worker` agent. Its definition holds the standing worker rules: start check, actor, source, waits, trials, and hand-back.
+The brief then needs only the per-dispatch facts above. Do not paste or point to a shared rules file; each copy costs every worker its tokens again.
+
 The optional `reference-researcher` agent observes the reference or researches the binary, then writes the observable specification into the Bead.
 Use it to keep long traces and dumps out of the main context. It does not implement.
 

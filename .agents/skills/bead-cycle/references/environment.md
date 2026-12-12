@@ -191,9 +191,11 @@ Bucket mapping and enforcement:
   - `.agents/hooks/worker_stop_reap.py` (SubagentStop) reaps the stopped worker's leases, server, and clients; see Pacing and limits.
   - `scripts/memory_check.py hook` denies a `bd remember` that reads as a per-run log or exceeds the memory budget.
   Session-start hooks run `hub_push.py --status` and `memory_check.py --startup`. Ordinary workers inherit loaded project instructions.
+  Dispatch Bead workers with `subagent_type` `kuluu-worker` (`.claude/agents/`). The call still sets the bucket `model` and `effort`.
 - Codex and pi have no SubagentStop event. The `scripts/goal` lease loop reaps dead workers of its session instead.
-- Codex: ask for the named agent, for example "spawn reference-researcher" (`.codex/agents/`). Give each worker the model and effort of its bucket.
+- Codex: ask for the named agent, for example "spawn kuluu-worker" or "spawn reference-researcher" (`.codex/agents/`). Give each worker the model and effort of its bucket.
   Session-start hooks run `hub_push.py --status` and `memory_check.py --startup`. Run `host_capacity.py` before dispatch, and `host_capacity.py watch` in a background shell at 0 slots.
   Check worker commands for an actor, and check a new memory against `.beads/PRIME.md` yourself.
 - pi: no built-in subagents. Work sequentially, or install a subagent extension such as `pi-subagents` and record that choice.
+  A pi worker reads the body of `.claude/agents/kuluu-worker.md` once, as its standing rules.
   Run `hub_push.py --status`, `memory_check.py`, and `host_capacity.py` (or `host_capacity.py watch` at 0 slots) yourself, and check worker commands for an actor.
