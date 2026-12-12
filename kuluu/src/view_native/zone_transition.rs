@@ -4,6 +4,7 @@ use bevy::prelude::*;
 use kuluu_render::dat_mzb::{
     LastAutoLoadedZone, LoadMzbInFlight, MzbCollisionGeometry, ZONE_SLOT_MAIN,
 };
+use kuluu_render::zone_arrival::{ZoneArrivalPhase, ZoneArrivalState};
 use kuluu_render::SceneState;
 use kuluu_snapshot::{Stage, Vec3 as WireVec3};
 
@@ -16,6 +17,12 @@ const FADE_IN_SECS: f32 = 0.4;
 const FADE_HOLD_MIN_SECS: f32 = 0.35;
 
 const MAX_HOLD_SECS: f32 = 15.0;
+
+/// Least time the Streaming phase lasts. The reference keeps its top banner up for about 6.5 s
+/// after the first world frame at login (golden login-streaming-banner-implement-6da8-w20). The
+/// streaming data is not observable from the client, so the phase also waits for the actor loads
+/// to drain. Other routes have not been measured; this is provisional.
+const STREAMING_MIN_SECS: f32 = 6.5;
 
 /// A new character's first CHAR_PC lands at the origin (the pre-cutscene
 /// "unplaced" position) and the cutscene quest corrects it a few seconds in.
@@ -124,7 +131,12 @@ struct ZoneOverlayRoot;
 #[derive(Component)]
 struct ZoneOverlayLabel;
 
-type HudRootFilter = (With<Node>, Without<ChildOf>, Without<ZoneOverlayRoot>);
+type HudRootFilter = (
+    With<Node>,
+    Without<ChildOf>,
+    Without<ZoneOverlayRoot>,
+    Without<super::zone_streaming_bar::ZoneStreamingBarRoot>,
+);
 
 pub struct ZoneTransitionOverlayPlugin;
 
@@ -134,10 +146,16 @@ impl Plugin for ZoneTransitionOverlayPlugin {
             .init_resource::<HudVisibilityStash>()
             .init_resource::<LoadingDots>()
             .init_resource::<PositionTimeoutFired>()
+            .init_resource::<ZoneArrivalState>()
             .add_systems(OnEnter(AppPhase::InGame), spawn_zone_overlay)
+            .add_systems(OnExit(AppPhase::InGame), clear_zone_arrival)
             .add_systems(
                 Update,
-                (drive_zone_overlay_fade, apply_zone_overlay_alpha)
+                (
+                    drive_zone_overlay_fade,
+                    publish_zone_arrival,
+                    apply_zone_overlay_alpha,
+                )
                     .chain()
                     .run_if(in_state(AppPhase::InGame)),
             );
@@ -191,6 +209,46 @@ fn spawn_zone_overlay(
                 Pickable::IGNORE,
             ));
         });
+}
+
+fn clear_zone_arrival(mut arrival: ResMut<ZoneArrivalState>) {
+    arrival.publish(ZoneArrivalPhase::Ready);
+}
+
+/// Publishes the arrival phase from the overlay state this plugin owns. Loading covers the
+/// black overlay, Streaming starts when the world shows and ends once the minimum has passed and
+/// no actor load is pending, and a new zone change replaces the arrival at once.
+fn publish_zone_arrival(
+    time: Res<Time>,
+    fade: Res<ZoneOverlayFade>,
+    actor_loads: Option<Res<kuluu_render::ffxi_actor_render::ActorLoadInFlight>>,
+    mut arrival: ResMut<ZoneArrivalState>,
+    mut streaming_secs: Local<f32>,
+) {
+    let loading = matches!(
+        *fade,
+        ZoneOverlayFade::FadingOut { .. } | ZoneOverlayFade::Holding { .. }
+    );
+    if loading {
+        *streaming_secs = 0.0;
+        arrival.publish(ZoneArrivalPhase::Loading);
+        return;
+    }
+    match arrival.phase {
+        ZoneArrivalPhase::Loading => {
+            *streaming_secs = 0.0;
+            arrival.publish(ZoneArrivalPhase::Streaming);
+        }
+        ZoneArrivalPhase::Streaming => {
+            *streaming_secs += time.delta_secs();
+            let loads_pending =
+                actor_loads.is_some_and(|loads| loads.diagnostic_counts() != Default::default());
+            if *streaming_secs >= STREAMING_MIN_SECS && !loads_pending {
+                arrival.publish(ZoneArrivalPhase::Ready);
+            }
+        }
+        ZoneArrivalPhase::Ready => {}
+    }
 }
 
 fn drive_zone_overlay_fade(

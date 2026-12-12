@@ -61,6 +61,7 @@ pub mod text_input;
 pub mod walker;
 pub mod widgets;
 mod world_plugins;
+pub mod zone_streaming_bar;
 pub mod zone_transition;
 
 use std::sync::Arc;
@@ -695,6 +696,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         menu_right_click::MenuRightClickCancelPlugin,
         launcher_backdrop::LauncherBackdropPlugin,
         zone_transition::ZoneTransitionOverlayPlugin,
+        zone_streaming_bar::ZoneStreamingBarPlugin,
     ))
     .insert_resource(zone_names)
     .insert_resource(ZoneLineResolver::new(|zone_id| {
