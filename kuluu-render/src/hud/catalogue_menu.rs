@@ -116,6 +116,7 @@ pub struct CatalogueArtAccess<'w, 's> {
     theme: Option<Res<'w, CatalogueArtTheme>>,
     item: Option<Res<'w, ItemDatRoot>>,
     ui: Option<Res<'w, UiElementDatRoot>>,
+    body_art: Option<Res<'w, super::HudCursorArt>>,
     runner: Option<Res<'w, ByteSpaceUiAvailable>>,
     gate: Option<Res<'w, CataloguePanelGateAvailable>>,
     pub(super) images: Option<Res<'w, Assets<Image>>>,
@@ -172,7 +173,24 @@ enum ImagePresenceKey {
     Changed(Tick),
 }
 
+/// The reference list body style a phase draws: highlighted while the list has focus.
+fn list_body_style(phase: CataloguePhase) -> CatalogueBodyStyle {
+    match phase {
+        CataloguePhase::Browse
+        | CataloguePhase::ManualSource
+        | CataloguePhase::ManualDestination => CatalogueBodyStyle::Highlighted,
+        CataloguePhase::SortOptions | CataloguePhase::SortConfirmation => {
+            CatalogueBodyStyle::Standard
+        }
+        CataloguePhase::Categories => unreachable!(),
+    }
+}
+
 impl CatalogueArtAccess<'_, '_> {
+    /// True when list and counter bodies come from owned panel chrome, so no body sprite loads.
+    fn owned_bodies(&self) -> bool {
+        self.body_art.as_deref().copied().unwrap_or_default() == super::HudCursorArt::Owned
+    }
     pub fn publication_key(&self) -> CatalogueArtPublicationKey {
         CatalogueArtPublicationKey {
             identity: self.identity(),
@@ -327,22 +345,15 @@ impl CatalogueArtAccess<'_, '_> {
             return None;
         }
         let profile = identity.appearance.body_profile;
-        let list = if model.phase != CataloguePhase::Categories {
-            let style = match model.phase {
-                CataloguePhase::Browse
-                | CataloguePhase::ManualSource
-                | CataloguePhase::ManualDestination => CatalogueBodyStyle::Highlighted,
-                CataloguePhase::SortOptions | CataloguePhase::SortConfirmation => {
-                    CatalogueBodyStyle::Standard
-                }
-                CataloguePhase::Categories => unreachable!(),
-            };
+        let owned = self.owned_bodies();
+        let list = if model.phase != CataloguePhase::Categories && !owned {
+            let style = list_body_style(model.phase);
             Some(art.body(CatalogueBody::List, Some(style), profile).ok()?)
         } else {
             None
         };
         let counter_lines = counter_lines(model);
-        let counter = if !counter_lines.is_empty() {
+        let counter = if !counter_lines.is_empty() && !owned {
             Some(
                 art.body(
                     CatalogueBody::Counter,
@@ -441,6 +452,8 @@ impl CatalogueArtAccess<'_, '_> {
                 .collect(),
             counter: qualified.counter.cloned(),
             list: qualified.list.cloned(),
+            list_style: (model.phase != CataloguePhase::Categories)
+                .then(|| list_body_style(model.phase)),
             counter_lines,
             ordinary_rows,
         })
@@ -581,6 +594,8 @@ struct ResolvedArt {
     icons: BTreeMap<super::menu_navigation::MenuRowId, PreparedCatalogueElement>,
     counter: Option<PreparedCatalogueElement>,
     list: Option<PreparedCatalogueElement>,
+    /// Focus style of the list body; used when the owned chrome draws it.
+    list_style: Option<CatalogueBodyStyle>,
     counter_lines: Vec<CounterLineArt>,
     ordinary_rows: BTreeMap<super::menu_navigation::MenuRowId, OrdinaryLineArt>,
 }
@@ -975,6 +990,17 @@ fn content_panel_node(top: f32) -> Node {
         height: style::Length::points(CATALOGUE_HEIGHT).val(),
         ..default()
     }
+}
+
+/// The owned panel body for the list and counter windows: the shared menu
+/// chrome, focused while the list has focus. The panel keeps its own layout node.
+fn owned_body_chrome(focused: bool) -> impl Bundle {
+    let (_, fill, border) = if focused {
+        chrome::menu_frame()
+    } else {
+        chrome::unfocused_menu_frame()
+    };
+    (fill, border)
 }
 
 fn counter_panel_node(self_top: f32) -> Node {
@@ -1536,196 +1562,200 @@ fn paint(
             );
         }
         if page != MenuPageId::ROOT {
-            let node = content_panel_node(geometry.top());
-            surface
-                .spawn((CataloguePanel, node))
-                .with_children(|panel| {
-                    spawn_prepared(
-                        panel,
-                        resolved.list.as_ref().expect("qualified list body"),
-                        Vec2::ZERO,
-                        0x80808080,
-                        &mut required,
-                    );
-                    if projection.rows.is_empty() {
-                        panel.spawn((
-                            Text::new(model.empty.clone()),
-                            style::text_font(13.0),
-                            style::text_outline(),
-                            TextColor(Color::WHITE),
-                            Node {
-                                margin: UiRect {
-                                    left: menu_list::FRAME_PADDING.times(2.0).val(),
-                                    right: menu_list::FRAME_PADDING.times(2.0).val(),
-                                    top: menu_list::ROW_HEIGHT.val(),
-                                    ..default()
-                                },
+            let mut node = content_panel_node(geometry.top());
+            if resolved.list.is_none() {
+                node.border = UiRect::all(style::space::PANEL_COLUMN_GAP.val());
+            }
+            let mut panel = surface.spawn((CataloguePanel, node));
+            if resolved.list.is_none() {
+                panel.insert(owned_body_chrome(
+                    resolved.list_style == Some(CatalogueBodyStyle::Highlighted),
+                ));
+            }
+            panel.with_children(|panel| {
+                if let Some(list) = &resolved.list {
+                    spawn_prepared(panel, list, Vec2::ZERO, 0x80808080, &mut required);
+                }
+                if projection.rows.is_empty() {
+                    panel.spawn((
+                        Text::new(model.empty.clone()),
+                        style::text_font(13.0),
+                        style::text_outline(),
+                        TextColor(Color::WHITE),
+                        Node {
+                            margin: UiRect {
+                                left: menu_list::FRAME_PADDING.times(2.0).val(),
+                                right: menu_list::FRAME_PADDING.times(2.0).val(),
+                                top: menu_list::ROW_HEIGHT.val(),
                                 ..default()
                             },
-                        ));
-                    } else {
-                        let start = cursor.saturating_sub(10);
-                        panel
-                            .spawn(Node {
-                                width: Val::Percent(100.0),
-                                flex_direction: FlexDirection::Column,
-                                padding: UiRect::top(menu_list::FRAME_PADDING.val()),
-                                ..default()
-                            })
-                            .with_children(|rows| {
-                                for (slot, row) in
-                                    projection.rows.iter().enumerate().skip(start).take(11)
-                                {
-                                    rows.spawn((
-                                        Button,
-                                        Row {
-                                            sort: false,
-                                            inactive: model.sort.is_some(),
-                                            slot,
-                                            selection: MenuRowSelection {
-                                                projection: key,
-                                                row: row.id,
-                                            },
+                            ..default()
+                        },
+                    ));
+                } else {
+                    let start = cursor.saturating_sub(10);
+                    panel
+                        .spawn(Node {
+                            width: Val::Percent(100.0),
+                            flex_direction: FlexDirection::Column,
+                            padding: UiRect::top(menu_list::FRAME_PADDING.val()),
+                            ..default()
+                        })
+                        .with_children(|rows| {
+                            for (slot, row) in
+                                projection.rows.iter().enumerate().skip(start).take(11)
+                            {
+                                rows.spawn((
+                                    Button,
+                                    Row {
+                                        sort: false,
+                                        inactive: model.sort.is_some(),
+                                        slot,
+                                        selection: MenuRowSelection {
+                                            projection: key,
+                                            row: row.id,
                                         },
-                                        Node {
-                                            width: Val::Percent(100.0),
-                                            height: menu_list::ROW_HEIGHT.val(),
-                                            flex_shrink: 0.0,
-                                            ..default()
-                                        },
-                                    ))
-                                    .with_children(|r| {
-                                        let offset = active_row_offset(model.phase, slot == cursor);
-                                        r.spawn((Pickable::IGNORE, row_content_plane()))
-                                            .with_children(|content| {
-                                                match resolved.ordinary_rows.get(&row.id) {
-                                                    Some(OrdinaryLineArt::Glyphs(glyphs)) => {
-                                                        let tint = ordinary_row_tint(
-                                                            slot == cursor,
-                                                            model
-                                                                .dim
-                                                                .get(slot)
-                                                                .copied()
-                                                                .unwrap_or(false),
-                                                            model.manual_picked == Some(row.id),
-                                                        );
-                                                        for glyph in glyphs {
-                                                            spawn_prepared(
-                                                                content,
-                                                                &glyph.element,
-                                                                Vec2::new(34.0, 0.0)
-                                                                    + offset
-                                                                    + glyph.origin,
-                                                                tint,
-                                                                &mut required,
-                                                            );
-                                                        }
-                                                    }
-                                                    _ => text(
-                                                        content,
-                                                        row.label.clone(),
-                                                        34.0 + offset.x,
-                                                        offset.y,
-                                                        146.0,
-                                                        spell_row_color(
-                                                            slot == cursor,
-                                                            model
-                                                                .dim
-                                                                .get(slot)
-                                                                .copied()
-                                                                .unwrap_or(false),
-                                                            model.manual_picked == Some(row.id),
-                                                        ),
-                                                    ),
-                                                }
-                                                if let Some(icon) = resolved.icons.get(&row.id) {
-                                                    spawn_prepared(
-                                                        content,
-                                                        icon,
-                                                        Vec2::new(16.0, 0.0) + offset,
-                                                        CATALOGUE_ICON_TINT,
-                                                        &mut required,
+                                    },
+                                    Node {
+                                        width: Val::Percent(100.0),
+                                        height: menu_list::ROW_HEIGHT.val(),
+                                        flex_shrink: 0.0,
+                                        ..default()
+                                    },
+                                ))
+                                .with_children(|r| {
+                                    let offset = active_row_offset(model.phase, slot == cursor);
+                                    r.spawn((Pickable::IGNORE, row_content_plane()))
+                                        .with_children(|content| {
+                                            match resolved.ordinary_rows.get(&row.id) {
+                                                Some(OrdinaryLineArt::Glyphs(glyphs)) => {
+                                                    let tint = ordinary_row_tint(
+                                                        slot == cursor,
+                                                        model
+                                                            .dim
+                                                            .get(slot)
+                                                            .copied()
+                                                            .unwrap_or(false),
+                                                        model.manual_picked == Some(row.id),
                                                     );
+                                                    for glyph in glyphs {
+                                                        spawn_prepared(
+                                                            content,
+                                                            &glyph.element,
+                                                            Vec2::new(34.0, 0.0)
+                                                                + offset
+                                                                + glyph.origin,
+                                                            tint,
+                                                            &mut required,
+                                                        );
+                                                    }
                                                 }
-                                            });
-                                        if slot == cursor
-                                            && matches!(
-                                                model.phase,
-                                                CataloguePhase::Browse
-                                                    | CataloguePhase::ManualSource
-                                                    | CataloguePhase::ManualDestination
-                                            )
-                                        {
-                                            spawn_cursor_frames(
-                                                r,
-                                                &art,
-                                                Vec2::new(-16.0, -2.0),
-                                                &mut cursor_subtrees,
-                                            );
-                                        }
-                                    });
-                                }
-                            });
-                    }
-                });
+                                                _ => text(
+                                                    content,
+                                                    row.label.clone(),
+                                                    34.0 + offset.x,
+                                                    offset.y,
+                                                    146.0,
+                                                    spell_row_color(
+                                                        slot == cursor,
+                                                        model
+                                                            .dim
+                                                            .get(slot)
+                                                            .copied()
+                                                            .unwrap_or(false),
+                                                        model.manual_picked == Some(row.id),
+                                                    ),
+                                                ),
+                                            }
+                                            if let Some(icon) = resolved.icons.get(&row.id) {
+                                                spawn_prepared(
+                                                    content,
+                                                    icon,
+                                                    Vec2::new(16.0, 0.0) + offset,
+                                                    CATALOGUE_ICON_TINT,
+                                                    &mut required,
+                                                );
+                                            }
+                                        });
+                                    if slot == cursor
+                                        && matches!(
+                                            model.phase,
+                                            CataloguePhase::Browse
+                                                | CataloguePhase::ManualSource
+                                                | CataloguePhase::ManualDestination
+                                        )
+                                    {
+                                        spawn_cursor_frames(
+                                            r,
+                                            &art,
+                                            Vec2::new(-16.0, -2.0),
+                                            &mut cursor_subtrees,
+                                        );
+                                    }
+                                });
+                            }
+                        });
+                }
+            });
             controls::spawn_controls(surface, route, key, &model);
             if let Some(self_top) = self_top {
                 let lines = &resolved.counter_lines;
                 if !lines.is_empty() {
-                    let node = counter_panel_node(self_top);
-                    surface
-                        .spawn((CataloguePanel, node))
-                        .with_children(|panel| {
-                            spawn_prepared(
-                                panel,
-                                resolved.counter.as_ref().expect("qualified counter body"),
-                                Vec2::ZERO,
-                                0x80808080,
-                                &mut required,
-                            );
-                            for line in lines {
-                                if let CounterLineArt::Glyphs(glyphs) = line {
-                                    for glyph in glyphs {
-                                        spawn_prepared(
-                                            panel,
-                                            &glyph.element,
-                                            glyph.origin,
-                                            0x80808080,
-                                            &mut required,
-                                        );
-                                    }
+                    let mut node = counter_panel_node(self_top);
+                    if resolved.counter.is_none() {
+                        node.border = UiRect::all(style::space::PANEL_COLUMN_GAP.val());
+                    }
+                    let mut panel = surface.spawn((CataloguePanel, node));
+                    if resolved.counter.is_none() {
+                        panel.insert(owned_body_chrome(false));
+                    }
+                    panel.with_children(|panel| {
+                        if let Some(counter) = &resolved.counter {
+                            spawn_prepared(panel, counter, Vec2::ZERO, 0x80808080, &mut required);
+                        }
+                        for line in lines {
+                            if let CounterLineArt::Glyphs(glyphs) = line {
+                                for glyph in glyphs {
+                                    spawn_prepared(
+                                        panel,
+                                        &glyph.element,
+                                        glyph.origin,
+                                        0x80808080,
+                                        &mut required,
+                                    );
                                 }
                             }
-                            panel
-                                .spawn(Node {
-                                    width: Val::Percent(100.0),
-                                    flex_direction: FlexDirection::Column,
-                                    row_gap: style::space::GUTTER.val(),
-                                    padding: UiRect {
-                                        left: menu_list::FRAME_PADDING.val(),
-                                        right: menu_list::FRAME_PADDING.val(),
-                                        top: menu_list::FRAME_PADDING.times(2.0).val(),
-                                        ..default()
-                                    },
+                        }
+                        panel
+                            .spawn(Node {
+                                width: Val::Percent(100.0),
+                                flex_direction: FlexDirection::Column,
+                                row_gap: style::space::GUTTER.val(),
+                                padding: UiRect {
+                                    left: menu_list::FRAME_PADDING.val(),
+                                    right: menu_list::FRAME_PADDING.val(),
+                                    top: menu_list::FRAME_PADDING.times(2.0).val(),
                                     ..default()
-                                })
-                                .with_children(|rows| {
-                                    for line in lines {
-                                        match line {
-                                            CounterLineArt::Glyphs(_) => {
-                                                rows.spawn(Node {
-                                                    height: menu_list::ROW_HEIGHT.val(),
-                                                    flex_shrink: 0.0,
-                                                    ..default()
-                                                });
-                                            }
-                                            CounterLineArt::Compatibility { label, value } => {
-                                                counter_row(rows, label, value);
-                                            }
+                                },
+                                ..default()
+                            })
+                            .with_children(|rows| {
+                                for line in lines {
+                                    match line {
+                                        CounterLineArt::Glyphs(_) => {
+                                            rows.spawn(Node {
+                                                height: menu_list::ROW_HEIGHT.val(),
+                                                flex_shrink: 0.0,
+                                                ..default()
+                                            });
+                                        }
+                                        CounterLineArt::Compatibility { label, value } => {
+                                            counter_row(rows, label, value);
                                         }
                                     }
-                                });
-                        });
+                                }
+                            });
+                    });
                 }
             }
         }
@@ -1810,6 +1840,7 @@ pub(super) mod tests {
         };
         use crate::ui_element_atlas::{PreparedUiMaterial, PreparedUiQuad};
         use ffxi_dat::ui_element::BlendFactor;
+        app.insert_resource(super::super::HudCursorArt::ClientDat);
         static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let path = std::env::temp_dir().join(format!(
             "catalogue-consumer-{}-{}",
@@ -3255,6 +3286,60 @@ pub(super) mod tests {
                 expected
             );
         }
+    }
+
+    #[test]
+    fn owned_selection_draws_list_and_counter_bodies_without_sprites_and_follows_focus() {
+        let mut app = App::new();
+        synthetic_art(&mut app);
+        let mut params = bevy::ecs::system::SystemState::<CatalogueArtAccess>::new(app.world_mut());
+        let mut page_for = |phase| {
+            let mut page = CataloguePage::new(phase);
+            page.icons = Some(BTreeMap::new());
+            page.counters = vec![CatalogueCounter::Magic {
+                cost: Some(10),
+                next: Some(5),
+            }];
+            page
+        };
+        app.insert_resource(super::super::HudCursorArt::Owned);
+        let art = params.get(app.world()).unwrap();
+        for (phase, style) in [
+            (CataloguePhase::Browse, CatalogueBodyStyle::Highlighted),
+            (
+                CataloguePhase::ManualSource,
+                CatalogueBodyStyle::Highlighted,
+            ),
+            (
+                CataloguePhase::ManualDestination,
+                CatalogueBodyStyle::Highlighted,
+            ),
+            (CataloguePhase::SortOptions, CatalogueBodyStyle::Standard),
+            (
+                CataloguePhase::SortConfirmation,
+                CatalogueBodyStyle::Standard,
+            ),
+        ] {
+            let resolved = art
+                .resolve(MenuRoute::Magic, &page_for(phase), &[])
+                .unwrap();
+            assert!(resolved.list.is_none(), "owned list loads no body sprite");
+            assert!(resolved.counter.is_none());
+            assert_eq!(resolved.list_style, Some(style));
+        }
+        let mut categories = CataloguePage::new(CataloguePhase::Categories);
+        categories.icons = Some(BTreeMap::new());
+        let resolved = art.resolve(MenuRoute::Magic, &categories, &[]).unwrap();
+        assert_eq!(resolved.list_style, None);
+        app.insert_resource(super::super::HudCursorArt::ClientDat);
+        let art = params.get(app.world()).unwrap();
+        let resolved = art
+            .resolve(MenuRoute::Magic, &page_for(CataloguePhase::Browse), &[])
+            .unwrap();
+        assert!(
+            resolved.list.is_some(),
+            "ClientDat restores the sprite body"
+        );
     }
 
     #[test]
