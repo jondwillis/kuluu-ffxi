@@ -276,3 +276,45 @@ fn ready_spark_field_reads_one_only_for_dynamic_entities() {
     assert_eq!(at(Some(0x700)).field(field), Some(1), "a pet or trust");
     assert_eq!(at(None).field(field), None);
 }
+
+// Indrik (Monoceros). Fresh spawn takes the final else, `ids0`, which stops the idle smoke and
+// the aura set that start with the model. Mode 3 takes `ids3`, which keeps the aura.
+#[test]
+fn installed_2227_init_stops_the_model_load_aura() {
+    let Some(schedulers) = installed_model_routines(2227) else {
+        return;
+    };
+    let lookup = RoutineLookup::new().with_dat(&schedulers);
+    let stages = run_init(&lookup, NO_HISTORY);
+    let stopped = ids(&stages, StageKind::StopParticle);
+    for generator in [b"aur0", b"caf0", b"dis0", b"kak0", b"smk0"] {
+        assert!(stopped.contains(generator), "{stages:?}");
+    }
+    assert!(ids(&stages, StageKind::Particle).is_empty(), "{stages:?}");
+
+    let aura_mode = run_init(
+        &lookup,
+        ModelRoutineContext {
+            displayed_mode: 3,
+            previous_mode: None,
+            act_index: None,
+        },
+    );
+    let stopped = ids(&aura_mode, StageKind::StopParticle);
+    for generator in [b"aur0", b"caf0", b"dis0"] {
+        assert!(!stopped.contains(generator), "{aura_mode:?}");
+    }
+    assert!(stopped.contains(b"kak0"), "{aura_mode:?}");
+}
+
+#[test]
+fn the_actors_previous_applied_mode_reaches_the_routine_context() {
+    let mut actor = crate::ffxi_actor_render::render_actor_stub(1);
+    let context = ModelRoutineContext::of_actor(&actor);
+    assert_eq!(context.field(MODEL_FIELD_PREVIOUS_MODE), Some(8));
+    actor.inputs.special.sub = 6;
+    actor.inputs.special.previous_mode = Some(5);
+    let context = ModelRoutineContext::of_actor(&actor);
+    assert_eq!(context.field(MODEL_FIELD_MODE), Some(2));
+    assert_eq!(context.field(MODEL_FIELD_PREVIOUS_MODE), Some(1));
+}

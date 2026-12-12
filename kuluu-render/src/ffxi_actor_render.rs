@@ -1,7 +1,7 @@
 #![cfg(not(target_arch = "wasm32"))]
 
 mod npc;
-pub use npc::{load_initialized_npc, load_npc};
+pub use npc::{load_initialized_npc, load_npc, load_npc_init_look};
 
 use std::collections::HashMap;
 use std::fs;
@@ -2911,16 +2911,18 @@ pub fn spawn_loaded_actor(
 
 // research/xim Actor.kt createFrom — auto-run generators start at model-ready.
 fn insert_auto_run_effects(commands: &mut Commands, actor_root: Entity, loaded: &LoadedActor) {
-    let assets = &loaded.action_assets;
-    if assets.particle_defs.values().any(|d| d.auto_run)
-        || assets.sound_defs.values().any(|d| d.auto_run)
-    {
+    if has_auto_run_effects(&loaded.action_assets) {
         commands
             .entity(actor_root)
             .insert(crate::particle_sim::ActorAutoRunEffects {
                 assets: Arc::clone(&loaded.action_assets),
             });
     }
+}
+
+fn has_auto_run_effects(assets: &crate::scheduler_runtime::ActionAssets) -> bool {
+    assets.particle_defs.values().any(|d| d.auto_run)
+        || assets.sound_defs.values().any(|d| d.auto_run)
 }
 
 #[derive(Component)]
@@ -6925,7 +6927,51 @@ pub struct FrameScratch {
     /// order. Cross-frame memory like `prev_hp`: each runs once when its actor appears and is
     /// dropped when its entity leaves the tracked set.
     waiting_routines: Vec<(u32, [u8; 4])>,
+    /// The actor root on which each entity's load routine `init` last ran. Cross-frame memory
+    /// like `special_mem`, pruned to the same live ids. See [`rebuilt_root_inits`].
+    init_roots: HashMap<u32, Entity>,
 }
+
+/// The `init` routines owed to actor roots that were rebuilt after their load routine ran.
+///
+/// A model re-dispatch for a tracked entity (`look_resolver::dispatch_look_driven_models`)
+/// despawns its actor root and spawns another one, even when the model id is unchanged. The new
+/// root restarts its model-load auto-run generators, as the reference does when it builds an
+/// actor from its model. The reference runs `init` with that build, and `init` can stop those
+/// generators again (an indrik's idle `ids0` stops its aura). So each rebuilt root owes one
+/// `init`.
+///
+/// `actors` lists the visible actors that carry auto-run effects, as (world id, root). An
+/// entity with no recorded root gets its first `init` from the special-pose trigger instead.
+/// `pending` is true for an entity whose `init` already waits or runs this frame. A world id
+/// listed twice is skipped until the old root is gone.
+fn rebuilt_root_inits(
+    init_roots: &HashMap<u32, Entity>,
+    actors: impl IntoIterator<Item = (u32, Entity)>,
+    pending: impl Fn(u32) -> bool,
+) -> Vec<(u32, [u8; 4])> {
+    let mut roots: HashMap<u32, Option<Entity>> = HashMap::new();
+    for (world_id, root) in actors {
+        roots
+            .entry(world_id)
+            .and_modify(|seen| *seen = None)
+            .or_insert(Some(root));
+    }
+    let mut owed: Vec<u32> = roots
+        .into_iter()
+        .filter_map(|(world_id, root)| {
+            let root = root?;
+            let last = init_roots.get(&world_id)?;
+            (*last != root && !pending(world_id)).then_some(world_id)
+        })
+        .collect();
+    owed.sort_unstable();
+    owed.into_iter()
+        .map(|world_id| (world_id, LOAD_ROUTINE))
+        .collect()
+}
+
+const LOAD_ROUTINE: [u8; 4] = *b"init";
 
 /// Moves the routines whose actor model is resident out of `waiting`, in trigger order. Newly
 /// triggered routines join the queue behind the ones already waiting. A routine whose entity is
@@ -7075,6 +7121,9 @@ pub fn tick_live_ffxi_actors(
             if let Some(routine) = step.triggered {
                 special_routines.push((e.id, routine));
             }
+            if let Some(routine) = step.follow_up {
+                special_routines.push((e.id, routine));
+            }
             // A trigger changes the pose (ffxi-actor/src/actor_state.rs SpecialPoseStep), so a
             // changed-and-interesting state is the whole log condition: plain visible entities
             // with no sub do not appear here.
@@ -7222,6 +7271,9 @@ pub fn tick_live_ffxi_actors(
         let frame_scratch = &mut *frame_scratch;
         let live_ids = &frame_scratch.live_ids;
         special_mem.retain(|id, _| live_ids.contains(id));
+        frame_scratch
+            .init_roots
+            .retain(|id, _| live_ids.contains(id));
     }
 
     // Fire the queued routines on their wire entities (scheduler_runtime.rs ActiveScheduler):
@@ -7231,7 +7283,7 @@ pub fn tick_live_ffxi_actors(
     // A routine triggered before its model loaded waits for it. The reference builds the actor
     // with its model and runs `init` then, and `init` can start the condition routine that
     // stops the model's auto-run generators.
-    let ready_routines = take_ready_routines(
+    let mut ready_routines = take_ready_routines(
         &mut frame_scratch.waiting_routines,
         special_routines,
         |world_id| tracked.by_id.contains_key(&world_id),
@@ -7241,11 +7293,30 @@ pub fn tick_live_ffxi_actors(
                 .any(|(_, a, _, _, _)| a.world_id == world_id)
         },
     );
+    let rebuilt = rebuilt_root_inits(
+        &frame_scratch.init_roots,
+        q_actors
+            .iter()
+            .filter(|(_, a, _, _, _)| {
+                special_mem
+                    .get(&a.world_id)
+                    .is_some_and(|pose| !pose.hidden)
+                    && has_auto_run_effects(a.action_assets())
+            })
+            .map(|(root, a, _, _, _)| (a.world_id, root)),
+        |world_id| {
+            let owes_init =
+                |&(id, routine): &(u32, [u8; 4])| id == world_id && routine == LOAD_ROUTINE;
+            ready_routines.iter().any(owes_init)
+                || frame_scratch.waiting_routines.iter().any(owes_init)
+        },
+    );
+    ready_routines.extend(rebuilt);
     for (world_id, routine) in ready_routines {
         let Some(&wire_e) = tracked.by_id.get(&world_id) else {
             continue;
         };
-        let Some((_, actor, _, _, _)) = q_actors
+        let Some((actor_root, actor, _, _, _)) = q_actors
             .iter()
             .find(|(_, a, _, _, _)| a.world_id == world_id)
         else {
@@ -7257,6 +7328,9 @@ pub fn tick_live_ffxi_actors(
         else {
             continue;
         };
+        if routine == LOAD_ROUTINE {
+            frame_scratch.init_roots.insert(world_id, actor_root);
+        }
         // Insert-or-push like the other dispatchers (scheduler_runtime.rs enqueue_routine): a
         // pop-up `init` alongside a still-running dig `ini1` (or vice versa) runs concurrently in
         // retail; each carries the StopRoutine that stops the other, so the overlap resolves
@@ -9660,6 +9734,151 @@ mod pose_resolution_tests {
                 .collect::<Vec<_>>()
                 .join("\n")
         );
+    }
+
+    /// Runs model `file_id` through the live pose pass and the routine scheduler with one mob
+    /// whose wire sub is `animationsub` from its first sighting. Returns the idle animation mode
+    /// the routines selected, the root joint's height, and the routines seen running.
+    #[derive(Resource, Default)]
+    struct StageSchedulers(Vec<[u8; 4]>);
+
+    fn record_stage_schedulers(
+        mut events: MessageReader<crate::scheduler_runtime::SchedulerStageEvent>,
+        mut seen: ResMut<StageSchedulers>,
+    ) {
+        for event in events.read() {
+            if !seen.0.contains(&event.scheduler) {
+                seen.0.push(event.scheduler);
+            }
+        }
+    }
+
+    fn first_sight_model_run(file_id: u32, animationsub: u8) -> Option<(u8, f32, Vec<[u8; 4]>)> {
+        let root = ffxi_dat::archive::open_test_install()?;
+        bevy::tasks::ComputeTaskPool::get_or_init(Default::default);
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let loaded = load_npc(&root, file_id).expect("installed model DAT");
+        let mut app = App::new();
+        app.set_error_handler(bevy::ecs::error::ignore);
+        app.init_resource::<Time>()
+            .init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<combat_stance::EntityMotion>()
+            .init_resource::<combat_stance::RestStance>()
+            .init_resource::<combat_stance::WalkMode>()
+            .init_resource::<combat_stance::SelfMoveIntent>()
+            .init_resource::<FfxiSkinRegistry>()
+            .init_resource::<crate::scene::Target>()
+            .init_resource::<crate::scene::TrackedEntities>()
+            .add_plugins(crate::scheduler_runtime::SchedulerRuntimePlugin)
+            .init_resource::<StageSchedulers>()
+            .add_systems(Update, (tick_live_ffxi_actors, record_stage_schedulers));
+        let skin = app
+            .world_mut()
+            .resource_mut::<FfxiSkinRegistry>()
+            .alloc_skin();
+        let wire = app
+            .world_mut()
+            .spawn((
+                crate::components::WorldEntity {
+                    id: 1,
+                    act_index: 1,
+                    kind: kuluu_snapshot::EntityKind::Mob,
+                },
+                Transform::default(),
+                GlobalTransform::default(),
+                Visibility::Inherited,
+            ))
+            .id();
+        let visual = app
+            .world_mut()
+            .spawn((
+                make_render_actor(&loaded, skin, Vec::new(), 1, 0.0, 1.0),
+                GlobalTransform::default(),
+                Visibility::Inherited,
+                ChildOf(wire),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<crate::scene::TrackedEntities>()
+            .by_id
+            .insert(1, wire);
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot
+            .entities
+            .push(kuluu_snapshot::Entity {
+                id: 1,
+                act_index: 1,
+                kind: kuluu_snapshot::EntityKind::Mob,
+                name: Some("Om'yovra".into()),
+                pos: kuluu_snapshot::Vec3 {
+                    x: 0.0,
+                    y: 0.0,
+                    z: 0.0,
+                },
+                heading: 0,
+                hp_pct: Some(100),
+                bt_target_id: 0,
+                face_target: 0,
+                position_update: None,
+                claim_id: 0,
+                speed: 0,
+                speed_base: 0,
+                look: None,
+                animation: 0,
+                animationsub,
+                mount: None,
+                status: 1,
+                char_flags: Default::default(),
+                monstrosity: false,
+                name_vis: None,
+            });
+        for _ in 0..600 {
+            app.world_mut()
+                .resource_mut::<Time>()
+                .advance_by(std::time::Duration::from_secs_f32(1.0 / FRAME_RATE));
+            app.update();
+        }
+        let fired = app.world().resource::<StageSchedulers>().0.clone();
+        let actor = app.world().get::<FfxiRenderActor>(visual).unwrap();
+        let idle = actor.anim_modes().idle;
+        let y = actor.world_pose()[0].w_axis.y;
+        println!(
+            "sub {animationsub}: idle mode {idle}, root y {y}, fired {:?}, clip {:?}",
+            fired
+                .iter()
+                .map(|n| String::from_utf8_lossy(n).into_owned())
+                .collect::<Vec<_>>(),
+            actor.last_clip
+        );
+        Some((idle, y, fired))
+    }
+
+    #[test]
+    fn om_yovra_first_seen_with_spawn_sub_six_plays_init_then_ini2_and_settles_down() {
+        let Some((idle, y, fired)) =
+            first_sight_model_run(crate::look_resolver::npc_dat_id(1148), 6)
+        else {
+            return;
+        };
+        let position = |name: &[u8; 4]| fired.iter().position(|f| f == name);
+        assert!(
+            position(b"init") < position(b"ini2") && position(b"ini2").is_some(),
+            "{fired:?}"
+        );
+        assert_eq!(idle, 1, "ini2 selects the down mode");
+        assert!((0.0..=8.0).contains(&y), "root y {y}");
+    }
+
+    #[test]
+    fn om_yovra_first_seen_with_sub_zero_stays_in_the_up_mode() {
+        let Some((idle, _, fired)) =
+            first_sight_model_run(crate::look_resolver::npc_dat_id(1148), 0)
+        else {
+            return;
+        };
+        assert_eq!(idle, 0);
+        assert!(!fired.contains(b"ini2"), "{fired:?}");
     }
 
     #[test]
@@ -12972,6 +13191,8 @@ mod pose_resolution_tests {
                             flinch_duration: None,
                             defend_pose: None,
                             model_visibility: None,
+                            look: None,
+                            death_motion_file_scope: None,
                             spell_effect: None,
                         },
                     }],
@@ -13031,6 +13252,8 @@ mod pose_resolution_tests {
                             flinch_duration: None,
                             defend_pose: None,
                             model_visibility: None,
+                            look: None,
+                            death_motion_file_scope: None,
                             spell_effect: None,
                         },
                     })

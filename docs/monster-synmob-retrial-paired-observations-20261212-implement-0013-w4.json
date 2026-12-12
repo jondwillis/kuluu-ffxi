@@ -1,0 +1,42 @@
+{
+ "title": "Paired synmob re-trials: iron_giant 2138 spawn animationsub and orc 612 versus 641 (kuluu-next-w7r7.66, kuluu-next-w7r7.30)",
+ "observer": "implement-0013-w4",
+ "date": "2026-12-12",
+ "label": "synthetic provider via synmob (pool 2385 Leech copy, not LSB-produced behaviour)",
+ "server": "local slot 2 on MacBookPro (synthetic_provider.py local 2), ports 57451,57450,57021",
+ "reference": "reference-november app, baseline game 30261102_0, control port 54341, character Surveyref, packet tap scripts/reference_packet_tap.py --ids 0x00E --payload",
+ "kuluu": "target/debug/kuluu from main fa5a3155 (features native-window,relay), sha256 prefix 5eb3185b8a9742da, --menu-profile baseline, RUST_LOG special=debug, character Surveynat. The build also held an uncommitted particle_sim.rs edit from a concurrent sub-worker; it does not touch skinned body draw.",
+ "method": "Both characters at the same !pos. !synmob from the reference side, so the mob engages Surveyref. Paired captures with scripts/pair_drive.py capture. Frames under build/implement-0013-w4/f (git-ignored).",
+ "observations": [
+  {
+   "scenario": "iron_giant model 2138, Cirdas Caverns 270, spawn wire state",
+   "reference": "0x00E for 0x0110E800: first record mask 0x0F, byte 0x20 = 2, byte 0x2A = 0; spawn record mask 0x1F, hpp 100, byte 0x1F = 1, byte 0x20 = 1, byte 0x2A = 0, byte 0x2B = 0, model 2138. Every later record has byte 0x2A = 0. Two spawns, same values.",
+   "kuluu": "special fsm log for id 17885184: first sight sub=0, routine init triggered.",
+   "result": "S = 0 on both clients. The first-sight rule then gives init only, mode 0 (ids0)."
+  },
+  {
+   "scenario": "iron_giant model 2138, Cirdas Caverns 270: battle stance and melee",
+   "reference": "Body (blue crystal with horns) is drawn only during attack swings. Between swings only the Synmob nameplate shows. Ten frames in two spawns.",
+   "kuluu": "Same: body drawn during attack swings, hidden between them. Six paired frames.",
+   "result": "matched within tolerance. Kuluu camera sits farther back; body shape and visibility pattern agree."
+  },
+  {
+   "scenario": "iron_giant model 2138, Cirdas Caverns 270: death (setHP 0)",
+   "reference": "No body from the death line on. Six frames over about 8 s.",
+   "kuluu": "A small blue collapsed body lies at the player's feet for about 3 s after the death line, then it is gone.",
+   "result": "different, needs-fix. The mode-0 death in the DAT is de00 then 1cr0, where joint 3 has scale 0 (kuluu-next-w7r7.66 spec)."
+  },
+  {
+   "scenario": "orc model 641, Alzadaal Undersea Ruins 72 (foreign zone), 115 s settle",
+   "reference": "No body at 5, 20, 45, 90 and 115 s, only the nameplate, while the mob attacks. Wire model 641 confirmed in 0x00E.",
+   "kuluu": "Orc body drawn in every frame.",
+   "result": "different. Reference draws no 641 body outside Cirdas too (p138 saw the same in Cirdas 270)."
+  },
+  {
+   "scenario": "orc model 612 (base orc), Bastok Mines 234 (foreign zone), 90 s settle",
+   "reference": "Helmeted orc body drawn beside the player in all four frames.",
+   "kuluu": "Orc body drawn in all four frames.",
+   "result": "matched for the body presence. 612 is the control: the reference draws a base orc from a foreign zone."
+  }
+ ]
+}

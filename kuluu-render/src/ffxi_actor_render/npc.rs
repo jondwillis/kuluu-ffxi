@@ -54,6 +54,47 @@ fn load_npc_source(root: &DatRoot, file_id: u32, dir: &ResourceDir) -> Result<Lo
     })
 }
 
+/// The PC look an NPC model with no skeleton of its own builds in its `init` routine
+/// (docs/scheduler-look-opcodes-20261212.json). The reference then draws the actor like a PC: race skeleton,
+/// race motions and the equipment-table parts of the look's slots. `None` when the model has a skeleton or its
+/// `init` sets no race.
+///
+/// `init` is read statically, before the actor's first draw, with its sub-routine calls inlined. A call the model
+/// DAT does not define resolves in `global`, the file-0 routines: every such model calls the file-0 `hwpc`, which
+/// permanently hides model slot 2. That slot already starts hidden on every actor
+/// ([`crate::scheduler_runtime::ActiveSchedulers::hidden_model_slots_now`]), so the look needs nothing more from it.
+fn npc_init_look(
+    dir: &ResourceDir,
+    global: &[Scheduler],
+) -> Option<ffxi_dat::scheduler::RoutineLook> {
+    if !dir.collect_skeletons().is_empty() {
+        return None;
+    }
+    let schedulers = dir.collect_schedulers();
+    let init = init_timeline(&schedulers, global)?;
+    ffxi_dat::scheduler::RoutineLook::from_stages(init.stages.iter().map(|t| &t.stage))
+}
+
+/// [`npc_init_look`] of the model DAT `file_id`. `None` also when the DAT cannot be read.
+pub fn load_npc_init_look(
+    root: &DatRoot,
+    file_id: u32,
+    global: &[Scheduler],
+) -> Option<ffxi_dat::scheduler::RoutineLook> {
+    npc_init_look(&ResourceDir::from_bytes(read_dat(root, file_id)?), global)
+}
+
+/// `init` of `model` flattened, with calls the model does not define resolved in `global`.
+fn init_timeline(
+    model: &[Scheduler],
+    global: &[Scheduler],
+) -> Option<crate::scheduler_runtime::ActiveScheduler> {
+    let lookup = crate::scheduler_runtime::RoutineLookup::new()
+        .with_dat(model)
+        .with_dat(global);
+    crate::scheduler_runtime::ActiveScheduler::from_routine(&lookup, b"init")
+}
+
 /// Unsupported initialization stays unresolved instead of guessing another resource.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum NpcInitError {
@@ -687,5 +728,101 @@ mod tests {
             "{preserved:?}"
         );
         assert!(locked.iter().all(|y| y.abs() < 1e-5), "{locked:?}");
+    }
+
+    const MODEL_1012: u16 = 1012;
+
+    /// The file-0 routines and the model 1012 DAT, or `None` without an install.
+    fn model_1012_sources() -> Option<(DatRoot, Vec<Scheduler>, ResourceDir)> {
+        let root = ffxi_dat::archive::open_test_install()?;
+        let global =
+            ResourceDir::from_bytes(read_dat(&root, 0).expect("file 0")).collect_schedulers();
+        let model = ResourceDir::from_bytes(
+            read_dat(&root, crate::look_resolver::npc_dat_id(MODEL_1012)).expect("model 1012 DAT"),
+        );
+        Some((root, global, model))
+    }
+
+    /// Model 1012's `init` calls `hwpc`, which only file 0 defines: the call resolves there and inlines its
+    /// permanent slot-2 hide; without file 0 it is dropped. The look comes from the model's own stages either way.
+    #[test]
+    fn init_look_resolves_a_missing_sub_routine_in_file_zero() {
+        let Some((_root, global, model)) = model_1012_sources() else {
+            return;
+        };
+        let routines = model.collect_schedulers();
+        let hides = |global: &[Scheduler]| -> Vec<(u16, bool)> {
+            init_timeline(&routines, global)
+                .expect("model 1012 init")
+                .stages
+                .iter()
+                .filter_map(|t| t.stage.model_visibility)
+                .map(|mv| (mv.slot, mv.hidden))
+                .collect()
+        };
+        assert_eq!(hides(&global), [(2, true)]);
+        assert!(hides(&[]).is_empty());
+
+        let look = npc_init_look(&model, &global).expect("model 1012 builds a look");
+        assert_eq!(look.race, 1);
+        assert_eq!(look.slots, [29, 1, 0x11, 0x32, 0x17, 0x11, 0x9B, 0, 0]);
+        assert_eq!(npc_init_look(&model, &[]), Some(look));
+    }
+
+    /// Model 1012 has no skeleton, so its own DAT cannot load and it used to keep the placeholder disc. Its `init`
+    /// look loads as a Hume male PC: the race-1 skeleton and motions with the parts the reference loads
+    /// (docs/scheduler-look-opcodes-20261212.json `model_1012.resolved_file_ids`).
+    #[test]
+    fn model_1012_loads_as_its_race_1_init_look() {
+        const RESOLVED_FILE_IDS: [u32; 9] = [7109, 7113, 7385, 7674, 7903, 8153, 8547, 41199, 9416];
+        let Some((root, global, _)) = model_1012_sources() else {
+            return;
+        };
+        assert!(load_npc(&root, crate::look_resolver::npc_dat_id(MODEL_1012)).is_err());
+        let look =
+            crate::look_resolver::npc_built_look(&root, MODEL_1012, &global).expect("built look");
+        let dll = ffxi_dat::main_dll::MainDll::load(root.root()).expect("main dll");
+        let subject = crate::look_resolver::equipped_subject(&dll, 0, look, false, 0, false, None)
+            .expect("equipped subject");
+        let ActorSubject::Pc {
+            race,
+            equipment,
+            body,
+            main_weapon,
+            sub_weapon,
+            sub_model,
+            ..
+        } = subject
+        else {
+            panic!("model 1012 must load through the PC path");
+        };
+        assert_eq!(race, 1);
+        assert_eq!(equipment, RESOLVED_FILE_IDS);
+        assert_eq!((body, main_weapon), (Some(7385), Some(8547)));
+
+        let loaded = load_pc_with_motion_family(
+            &root,
+            race,
+            false,
+            &equipment,
+            body,
+            main_weapon,
+            sub_weapon,
+            sub_model,
+            false,
+        )
+        .expect("race-1 look loads");
+        let hume_male = load_pc(&root, race, false, &[], None, None, None).expect("bare race 1");
+        assert_eq!(
+            loaded.skeleton.joints.len(),
+            hume_male.skeleton.joints.len()
+        );
+        let parts = prepare_actor_parts(&loaded, Vec::new(), 0.0, 1.0);
+        assert!(!parts.skel_built.is_empty(), "the look draws skinned parts");
+        assert!(loaded.animations.iter().any(|a| a.id == DatId(*b"idl0")));
+        assert!(loaded
+            .all_battle_clips()
+            .iter()
+            .any(|a| a.id == DatId(*b"btl0")));
     }
 }

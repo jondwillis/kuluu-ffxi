@@ -42,3 +42,29 @@ fn routines_keep_trigger_order_and_a_loaded_model_runs_at_once() {
     assert_eq!(ready, vec![(7, INIT), (7, INI1), (9, INIT)]);
     assert!(waiting.is_empty());
 }
+
+#[test]
+fn a_rebuilt_actor_root_owes_one_init() {
+    let first = Entity::from_raw_u32(10).unwrap();
+    let rebuilt = Entity::from_raw_u32(11).unwrap();
+    let mut init_roots = HashMap::new();
+    assert!(
+        rebuilt_root_inits(&init_roots, [(7, first)], |_| false).is_empty(),
+        "the first init comes from the special-pose trigger"
+    );
+
+    init_roots.insert(7, first);
+    assert!(rebuilt_root_inits(&init_roots, [(7, first)], |_| false).is_empty());
+    assert_eq!(
+        rebuilt_root_inits(&init_roots, [(7, rebuilt), (8, first)], |_| false),
+        vec![(7, INIT)]
+    );
+    assert!(
+        rebuilt_root_inits(&init_roots, [(7, rebuilt)], |id| id == 7).is_empty(),
+        "an init that already waits covers the rebuild"
+    );
+    assert!(
+        rebuilt_root_inits(&init_roots, [(7, first), (7, rebuilt)], |_| false).is_empty(),
+        "two roots for one entity wait until the old one is gone"
+    );
+}

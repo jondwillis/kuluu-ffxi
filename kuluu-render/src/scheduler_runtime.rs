@@ -67,8 +67,8 @@ pub use zone_ambient::ZoneAmbientRoutinePlugin;
 struct ModelRoutineContext {
     displayed_mode: u8,
 
-    /// The special mode applied before the current one. Kuluu keeps no such history yet, so
-    /// this is always `None`. That matches a freshly spawned entity in the reference.
+    /// The special mode applied before the current one, `None` before any change (reads as 8,
+    /// as for a freshly spawned entity in the reference).
     previous_mode: Option<u8>,
 
     /// The caster's target index, for the ready-spark field. `None` when the routine runs on an
@@ -116,6 +116,16 @@ impl ModelRoutineContext {
                     )
                 )
             })
+    }
+
+    /// The mode state the actor pose owner published for the routines running on it.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn of_actor(actor: &crate::ffxi_actor_render::FfxiRenderActor) -> Self {
+        Self {
+            displayed_mode: actor.inputs.special.sub,
+            previous_mode: actor.inputs.special.previous_mode,
+            act_index: None,
+        }
     }
 
     fn field(self, selector: u32) -> Option<u32> {
@@ -886,11 +896,7 @@ pub fn tick_active_schedulers(
             .get(entity)
             .ok()
             .and_then(|children| children.iter().find_map(|child| q_render.get(child).ok()))
-            .map_or_else(ModelRoutineContext::default, |actor| ModelRoutineContext {
-                displayed_mode: actor.inputs.special.sub,
-                previous_mode: None,
-                act_index: None,
-            });
+            .map_or_else(ModelRoutineContext::default, ModelRoutineContext::of_actor);
         #[cfg(target_arch = "wasm32")]
         let mut context = ModelRoutineContext::default();
         context.act_index = q_world.get(entity).ok().map(|w| w.act_index);
@@ -7690,6 +7696,8 @@ mod tests {
                 flinch_duration: None,
                 defend_pose: None,
                 model_visibility: None,
+                look: None,
+                death_motion_file_scope: None,
                 actor_rotation: None,
                 turn_toward_step_degrees: None,
                 spell_effect: None,

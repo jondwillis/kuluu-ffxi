@@ -36,6 +36,9 @@ pub enum RestKind {
 
 pub const LOAD_ROUTINE: [u8; 4] = *b"init";
 
+/// The wire sub's spawn flag (bit 2), which LSB sets on a spawned mob with a non-zero sub.
+const SPAWN_FLAG: u8 = 4;
+
 /// Retail's sub->routine table ("Sub-to-routine dispatch" in
 /// .agents/skills/retail-observe/references/2026-09-08-worm-burrow-routines.md): the raw
 /// animationsub byte indexes [init, ini1, ini2, ini3] with a
@@ -91,6 +94,15 @@ pub struct SpecialPose {
     /// resurface, where retail's fresh actor has no slot: the pose is held only for the load
     /// routine's lock length, then falls to idle even if the server keeps the sub set.
     pub slot_held: bool,
+
+    /// The mode (raw sub) applied before the current one, `None` while no earlier mode was
+    /// applied (retail's previous mode 8). A first appearance leaves it `None`; every later sub
+    /// change records the sub it replaced. Model routines read it as condition field 0x3C.
+    pub previous_mode: Option<u8>,
+
+    /// Set once the actor has been seen visible. Distinguishes a first appearance, which plays
+    /// the table[sub] follow-up for a spawn-flagged sub, from a resurface of a kept-hidden actor.
+    pub created: bool,
 }
 
 /// LSB `STATUS_TYPE::INVISIBLE` (vendor/server/data/enums/status.yaml): the server hides
@@ -106,6 +118,10 @@ pub struct SpecialPoseStep {
     /// The routine to fire this frame. A sub change while visible plays table[sub] on the model;
     /// a hidden->visible transition is an actor create in retail and runs the load routine 'init'.
     pub triggered: Option<[u8; 4]>,
+
+    /// A routine to play straight after `triggered`: table[sub] at a first appearance whose sub
+    /// carries the spawn flag (sub >= 4). A spawn-flagged zero names no routine, so it adds none.
+    pub follow_up: Option<[u8; 4]>,
 }
 
 /// Advance one entity's special-pose state from last frame to this snapshot, mirroring retail's
@@ -133,10 +149,14 @@ pub struct SpecialPoseStep {
 /// destroyed" and the resurface's 'init' runs on our kept-hidden actor.
 pub fn next_special_pose(prev: &SpecialPose, status: u8, animationsub: u8) -> SpecialPoseStep {
     let hidden = status == INVISIBLE_STATUS;
+    let mut follow_up = None;
     let (active_routine, slot_held, triggered) = if hidden {
         (prev.active_routine, prev.slot_held, None)
     } else if prev.hidden {
-        (Some(LOAD_ROUTINE), false, Some(LOAD_ROUTINE))
+        if !prev.created && animationsub >= SPAWN_FLAG {
+            follow_up = special_routine(animationsub);
+        }
+        (follow_up.or(Some(LOAD_ROUTINE)), false, Some(LOAD_ROUTINE))
     } else if animationsub != prev.sub {
         match special_routine(animationsub) {
             Some(routine) => (Some(routine), true, Some(routine)),
@@ -147,14 +167,22 @@ pub fn next_special_pose(prev: &SpecialPose, status: u8, animationsub: u8) -> Sp
     } else {
         (prev.active_routine, prev.slot_held, None)
     };
+    let changed_live = !hidden && !prev.hidden && animationsub != prev.sub;
     SpecialPoseStep {
         pose: SpecialPose {
             sub: animationsub,
             hidden,
             active_routine,
             slot_held,
+            previous_mode: if changed_live {
+                Some(prev.sub)
+            } else {
+                prev.previous_mode
+            },
+            created: prev.created || !hidden,
         },
         triggered,
+        follow_up,
     }
 }
 
@@ -1196,6 +1224,7 @@ mod tests {
             hidden: true,
             active_routine: Some(*b"ini1"),
             slot_held: true,
+            ..Default::default()
         };
         let s = step(&buried, INVISIBLE_STATUS, 2);
         assert_eq!(s.triggered, None);
@@ -1209,6 +1238,7 @@ mod tests {
             hidden: true,
             active_routine: Some(*b"ini1"),
             slot_held: true,
+            ..Default::default()
         };
         let s = step(&buried, 0, 1);
         assert!(!s.pose.hidden);
@@ -1232,6 +1262,7 @@ mod tests {
             hidden: false,
             active_routine: Some(*b"ini1"),
             slot_held: true,
+            ..Default::default()
         };
         let s = step(&digging, 0, 0);
         assert_eq!(s.pose.active_routine, Some(*b"ini1"));
@@ -1243,6 +1274,7 @@ mod tests {
             hidden: false,
             active_routine: Some(*b"init"),
             slot_held: false,
+            ..Default::default()
         };
         let held = step(&settled, 0, 1);
         assert_eq!(held.pose.active_routine, Some(*b"init"));
@@ -1291,5 +1323,59 @@ mod tests {
         assert_eq!(s.pose.active_routine, Some(*b"init"));
         assert!(!s.pose.slot_held);
         assert_eq!(s.triggered, None);
+    }
+
+    fn first_sight() -> SpecialPose {
+        SpecialPose {
+            hidden: true,
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn first_sight_with_spawn_flag_plays_init_then_the_table_routine() {
+        for (sub, name) in [(5u8, *b"ini1"), (6, *b"ini2"), (7, *b"ini3")] {
+            let s = step(&first_sight(), 1, sub);
+            assert_eq!(s.triggered, Some(*b"init"), "sub {sub}");
+            assert_eq!(s.follow_up, Some(name), "sub {sub}");
+            assert_eq!(s.pose.active_routine, Some(name));
+            assert_eq!(s.pose.previous_mode, None, "no earlier mode at first sight");
+            assert!(s.pose.created);
+        }
+        let s = step(&first_sight(), 1, 4);
+        assert_eq!(s.triggered, Some(*b"init"));
+        assert_eq!(s.follow_up, None, "a spawn-flagged zero names no routine");
+    }
+
+    #[test]
+    fn first_sight_with_plain_sub_plays_init_only() {
+        for sub in 0u8..4 {
+            let s = step(&first_sight(), 1, sub);
+            assert_eq!(s.triggered, Some(*b"init"), "sub {sub}");
+            assert_eq!(s.follow_up, None, "sub {sub}");
+            assert_eq!(s.pose.active_routine, Some(*b"init"));
+        }
+    }
+
+    #[test]
+    fn resurface_of_a_seen_actor_plays_init_only() {
+        let seen = step(&first_sight(), 1, 5).pose;
+        let hidden = step(&seen, INVISIBLE_STATUS, 5).pose;
+        let back = step(&hidden, 1, 5);
+        assert_eq!(back.triggered, Some(*b"init"));
+        assert_eq!(back.follow_up, None);
+    }
+
+    #[test]
+    fn later_change_records_the_previous_applied_mode() {
+        let seen = step(&first_sight(), 1, 6).pose;
+        let down_to_up = step(&seen, 1, 5);
+        assert_eq!(down_to_up.triggered, Some(*b"ini1"));
+        assert_eq!(down_to_up.follow_up, None);
+        assert_eq!(down_to_up.pose.previous_mode, Some(6));
+        let steady = step(&down_to_up.pose, 1, 5);
+        assert_eq!(steady.pose.previous_mode, Some(6), "no change keeps it");
+        let again = step(&steady.pose, 1, 6);
+        assert_eq!(again.pose.previous_mode, Some(5));
     }
 }
