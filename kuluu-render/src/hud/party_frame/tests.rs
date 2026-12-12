@@ -11,19 +11,12 @@ fn real_dat_row_pointer_follows_the_target() {
     };
     let mut world = World::new();
     world.insert_resource(UiElementDatRoot(Some(std::sync::Arc::new(root))));
+    world.insert_resource(HudCursorArt::ClientDat);
     world.init_resource::<UiElementAtlas>();
     world.init_resource::<Assets<Image>>();
     world.init_resource::<Time>();
     world.insert_resource(Target { id: Some(7) });
-    let spawn = |world: &mut World, id| {
-        world
-            .spawn((
-                PartyRowPointer(id),
-                ImageNode::default(),
-                Visibility::Hidden,
-            ))
-            .id()
-    };
+    let spawn = |world: &mut World, id| world.spawn((PartyRowPointer(id), Visibility::Hidden)).id();
     let (own, other) = (spawn(&mut world, 7), spawn(&mut world, 8));
     world
         .run_system_once(update_party_row_pointer_system)
@@ -35,6 +28,7 @@ fn real_dat_row_pointer_follows_the_target() {
         ImageNode::default().image,
         "the arrow cell loaded"
     );
+    assert!(world.get::<ImageNode>(other).is_none());
     world.resource_mut::<Target>().id = None;
     world
         .run_system_once(update_party_row_pointer_system)
@@ -42,9 +36,10 @@ fn real_dat_row_pointer_follows_the_target() {
     assert!(!shown(&world, own) && !shown(&world, other));
 }
 
-fn invite_icon_app() -> App {
+fn invite_icon_app(selection: HudCursorArt) -> App {
     let mut app = App::new();
-    app.init_resource::<SceneState>()
+    app.insert_resource(selection)
+        .init_resource::<SceneState>()
         .init_resource::<UiElementAtlas>()
         .init_resource::<UiElementDatRoot>()
         .init_resource::<Assets<Image>>()
@@ -61,14 +56,13 @@ fn icon_display(app: &mut App) -> Display {
 
 #[test]
 fn invite_icon_shows_only_while_an_invitation_is_pending() {
-    let mut app = invite_icon_app();
+    let mut app = invite_icon_app(HudCursorArt::Owned);
     app.world_mut().spawn((
         PartyInviteIcon,
         Node {
             display: Display::None,
             ..default()
         },
-        ImageNode::default(),
     ));
     app.update();
     assert_eq!(icon_display(&mut app), Display::None);
@@ -88,10 +82,10 @@ fn invite_icon_shows_only_while_an_invitation_is_pending() {
     assert_eq!(icon_display(&mut app), Display::None);
 }
 
-/// Without the UI DATs there is no art to draw, so nothing appears.
+/// Without the UI DATs the comparison provider has no art, so nothing appears.
 #[test]
-fn invite_icon_stays_hidden_without_art() {
-    let mut app = invite_icon_app();
+fn comparison_invite_icon_stays_hidden_without_art() {
+    let mut app = invite_icon_app(HudCursorArt::ClientDat);
     app.world_mut().spawn((
         PartyInviteIcon,
         Node {
@@ -105,6 +99,102 @@ fn invite_icon_stays_hidden_without_art() {
         .party_invite = Some("Cleanup".into());
     app.update();
     assert_eq!(icon_display(&mut app), Display::None);
+}
+
+fn child_count(app: &App, entity: Entity) -> usize {
+    app.world()
+        .get::<Children>(entity)
+        .map_or(0, |children| children.len())
+}
+
+/// The owned sign draws without an atlas, and a provider change tears down
+/// the previous provider's art.
+#[test]
+fn owned_invite_sign_needs_no_atlas_and_yields_to_the_comparison_provider() {
+    let mut app = App::new();
+    app.init_resource::<HudCursorArt>()
+        .init_resource::<SceneState>()
+        .add_systems(Update, update_party_invite_icon_system);
+    let icon = app
+        .world_mut()
+        .spawn((
+            PartyInviteIcon,
+            Node {
+                display: Display::None,
+                ..default()
+            },
+        ))
+        .id();
+    app.update();
+    assert_eq!(
+        child_count(&app, icon),
+        0,
+        "nothing draws before an invitation"
+    );
+    app.world_mut()
+        .resource_mut::<SceneState>()
+        .snapshot
+        .party_invite = Some("Cleanup".into());
+    app.update();
+    assert_eq!(icon_display(&mut app), Display::Flex);
+    assert!(child_count(&app, icon) > 0);
+    assert!(app.world().get::<ImageNode>(icon).is_none());
+
+    *app.world_mut().resource_mut::<HudCursorArt>() = HudCursorArt::ClientDat;
+    app.update();
+    assert_eq!(child_count(&app, icon), 0, "the owned sign is torn down");
+    assert_eq!(
+        icon_display(&mut app),
+        Display::None,
+        "the comparison icon has no art without the UI DATs"
+    );
+    *app.world_mut().resource_mut::<HudCursorArt>() = HudCursorArt::Owned;
+    app.update();
+    assert_eq!(icon_display(&mut app), Display::Flex);
+}
+
+/// The owned marker draws on the target's row without an atlas, follows the
+/// target, and yields to the comparison provider.
+#[test]
+fn owned_row_pointer_follows_the_target_without_an_atlas() {
+    let mut app = App::new();
+    app.init_resource::<HudCursorArt>()
+        .init_resource::<Time>()
+        .insert_resource(Target { id: Some(7) })
+        .add_systems(Update, update_party_row_pointer_system);
+    let own = app
+        .world_mut()
+        .spawn((PartyRowPointer(7), Visibility::Hidden))
+        .id();
+    let other = app
+        .world_mut()
+        .spawn((PartyRowPointer(8), Visibility::Hidden))
+        .id();
+    app.update();
+    app.update();
+    let shown = |app: &App, e| *app.world().get::<Visibility>(e).unwrap() == Visibility::Inherited;
+    assert!(shown(&app, own) && !shown(&app, other));
+    assert_eq!(child_count(&app, own), 1);
+    assert!(app.world().get::<ImageNode>(own).is_none());
+    app.update();
+    assert_eq!(
+        child_count(&app, own),
+        1,
+        "an unchanged selection keeps its marker"
+    );
+
+    app.world_mut().resource_mut::<Target>().id = Some(8);
+    app.update();
+    assert!(!shown(&app, own) && shown(&app, other));
+
+    *app.world_mut().resource_mut::<HudCursorArt>() = HudCursorArt::ClientDat;
+    app.update();
+    assert_eq!(child_count(&app, own), 0, "the owned marker is torn down");
+    assert_eq!(child_count(&app, other), 0);
+    assert!(
+        !shown(&app, other),
+        "the comparison marker has no art without the UI DATs"
+    );
 }
 
 #[test]
