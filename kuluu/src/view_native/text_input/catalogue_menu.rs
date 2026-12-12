@@ -387,7 +387,31 @@ struct AbilityState {
     suppress_actions: bool,
     /// Group lists published last frame, so a group that left the list loses its page.
     group_pages: Vec<MenuPageId>,
+    mount: MountUse,
 }
+/// The state of the last Mount request, which the server answers with a mounted
+/// status or a refusal line.
+#[derive(Default)]
+struct MountUse {
+    /// The request awaiting its answer.
+    sent: Option<MountSent>,
+    /// When the last refusal arrived. A repeat Enter shortly after is dropped.
+    refused_at: Option<std::time::Instant>,
+}
+struct MountSent {
+    at: std::time::Instant,
+    /// Chat lines the session had received when the request went out.
+    chat_seen: u64,
+}
+/// A repeat Mount request this soon after a refusal sends nothing: the
+/// reference dropped it without a packet or a new line.
+const MOUNT_REFUSAL_REPEAT_WINDOW: std::time::Duration = std::time::Duration::from_secs(8);
+/// How long a request waits for its answer before it is forgotten.
+const MOUNT_REPLY_WINDOW: std::time::Duration = std::time::Duration::from_secs(10);
+/// The 0x037 status byte of a player on a mount.
+const STATUS_MOUNTED: u8 = 5;
+/// The chat-log message type of the server's Mount refusal line.
+const MOUNT_REFUSAL_LOG_MODE: u8 = 123;
 /// Applies sort page transitions for every catalogue list. Magic and Abilities share one instance.
 fn add_sort_navigation(app: &mut App) {
     app.add_message::<CatalogueSortNavigation>();
@@ -476,7 +500,7 @@ impl Plugin for AbilityMenuPlugin {
         )
         .add_systems(
             Update,
-            (ability_sort_actions, ability_actions)
+            (ability_sort_actions, ability_actions, mount_outcome)
                 .chain()
                 .in_set(NativeProviderMenuSet::Effects)
                 .after(super::world_commands::WorldCommandsSet::Effects)
@@ -1450,6 +1474,91 @@ fn command_row_namespaces(category: AbilityCategory, raw: u16) -> Option<Command
     })
 }
 
+/// The Pet Command list of a BST with a charmed pet, in the order the reference
+/// drew it (docs/mount-petcommand-observation-implement-0013-w32-20261212.json).
+/// Commands of other jobs are unobserved and follow in ability id order.
+const PET_COMMAND_ORDER: [u16; 8] = [281, 282, 69, 70, 71, 72, 73, 225];
+/// The command kind the install records for a pet command.
+const KIND_PET_COMMAND: u8 = 2;
+/// Command ordinals 512 to 1023 are job abilities and 1024 and up are pet
+/// abilities, as in `command_row_namespaces`.
+const JOB_ORDINAL_BASE: u16 = 512;
+const PET_ORDINAL_BASE: u16 = 1024;
+
+/// The ordinals of the Pet Command rows. Without a pet the list is empty. With
+/// one it holds the job abilities the player has whose command kind is a pet
+/// command, then the pet's own abilities. Groups such as Blood Pact are not
+/// listed here.
+fn pet_command_ordinals(
+    has_pet: bool,
+    job_known: &[u16],
+    pet_known: &[u16],
+    kinds: impl Fn(u16) -> Option<(u8, Option<u8>)>,
+) -> Vec<u16> {
+    if !has_pet {
+        return Vec::new();
+    }
+    let mut commands: Vec<u16> = job_known
+        .iter()
+        .copied()
+        .filter(|&id| id < PET_ORDINAL_BASE - JOB_ORDINAL_BASE)
+        .filter(|&id| kinds(JOB_ORDINAL_BASE + id) == Some((KIND_PET_COMMAND, None)))
+        .collect();
+    commands.sort_unstable();
+    commands.dedup();
+    commands.sort_by_key(|id| {
+        PET_COMMAND_ORDER
+            .iter()
+            .position(|listed| listed == id)
+            .unwrap_or(PET_COMMAND_ORDER.len())
+    });
+    commands
+        .into_iter()
+        .map(|id| JOB_ORDINAL_BASE + id)
+        .chain(
+            pet_known
+                .iter()
+                .filter_map(|bit| bit.checked_add(PET_ORDINAL_BASE)),
+        )
+        .collect()
+}
+
+/// The namespace category and raw ability id a Pet Command ordinal stands for.
+fn pet_ordinal_origin(ordinal: u16) -> (AbilityCategory, u16) {
+    if ordinal < PET_ORDINAL_BASE {
+        (
+            AbilityCategory::Job,
+            ordinal.saturating_sub(JOB_ORDINAL_BASE),
+        )
+    } else {
+        (AbilityCategory::Pet, ordinal - PET_ORDINAL_BASE)
+    }
+}
+
+/// The Mount list rows, one per owned mount in mount number order. A mount
+/// the install has no name or help line for gets no row. The row carries the
+/// mount number as its action.
+fn mount_rows<'a>(
+    text: impl Fn(u8) -> Option<(&'a str, &'a str)>,
+    owned: &[u8],
+) -> Vec<MenuProviderRow> {
+    let mut owned = owned.to_vec();
+    owned.sort_unstable();
+    owned.dedup();
+    owned
+        .into_iter()
+        .filter_map(|mount_id| {
+            let (name, help) = text(mount_id)?;
+            Some(row(
+                u64::from(mount_id),
+                name,
+                help,
+                MenuRowAction::Domain(MenuActionId(u64::from(mount_id))),
+            ))
+        })
+        .collect()
+}
+
 struct CategoryRows {
     rows: Vec<MenuProviderRow>,
     icons: std::collections::BTreeMap<MenuRowId, ffxi_dat::catalogue_icons::CatalogueIconSelectors>,
@@ -1475,6 +1584,15 @@ fn category_rows(
     let (mut rows, mut icons, mut groups) =
         (Vec::new(), std::collections::BTreeMap::new(), Vec::new());
     for entry in &tree {
+        // A Pet Command row is a job ability or a pet ability, told apart by ordinal.
+        if let (AbilityCategory::Pet, AbilityRow::Action(ordinal)) = (category, entry) {
+            let (origin, raw) = pet_ordinal_origin(*ordinal);
+            let action = MenuRowAction::Domain(MenuActionId(u64::from(raw)));
+            let (entry_row, selectors) = ability_row(text, art, origin, raw, action)?;
+            icons.insert(entry_row.id, selectors);
+            rows.push(entry_row);
+            continue;
+        }
         let (id, action) = match entry {
             AbilityRow::Action(id) => (*id, MenuRowAction::Domain(MenuActionId(u64::from(*id)))),
             AbilityRow::Group { ability, members } => {
@@ -1589,6 +1707,32 @@ fn publish_contextual_ability_categories(
 }
 
 #[allow(clippy::too_many_arguments)]
+/// The ability numbers the player may list under `category`, before ordering.
+fn category_ids(
+    snapshot: &SceneSnapshot,
+    art: &CatalogueArtAccess,
+    category: AbilityCategory,
+) -> Vec<u16> {
+    match category {
+        AbilityCategory::Traits => snapshot.job_traits_known.clone().expect("received traits"),
+        AbilityCategory::Job => snapshot.job_abilities_known.clone(),
+        AbilityCategory::Weapon => snapshot.weaponskills_known.clone(),
+        AbilityCategory::Pet => pet_command_ordinals(
+            snapshot.self_pet_targid.is_some(),
+            &snapshot.job_abilities_known,
+            &snapshot.pet_abilities_known,
+            |ordinal| art.command_kinds(CatalogueCommandMetadataId(ordinal)),
+        ),
+        AbilityCategory::Mount => snapshot
+            .mounts_known
+            .iter()
+            .flatten()
+            .map(|&id| u16::from(id))
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
 fn publish_abilities(
     scene: Option<Res<SceneState>>,
     text: Option<Res<OriginalCommandText>>,
@@ -1674,44 +1818,34 @@ fn publish_abilities(
         if category == AbilityCategory::Ranged {
             continue;
         }
-        let ids: &[u16] = match category {
-            AbilityCategory::Traits => snapshot
-                .job_traits_known
-                .as_deref()
-                .expect("received traits"),
-            AbilityCategory::Job => &snapshot.job_abilities_known,
-            AbilityCategory::Weapon => &snapshot.weaponskills_known,
-            AbilityCategory::Pet => &snapshot.pet_abilities_known,
-            _ => &[],
-        };
+        let ids = category_ids(snapshot, &art, category);
         let retained = state.order.entry(category.page()).or_default();
         if category == AbilityCategory::Job {
-            reconcile_id_order(retained, ids);
+            reconcile_id_order(retained, &ids);
         } else {
-            reconcile_order(retained, ids);
+            reconcile_order(retained, &ids);
         }
         let ids = retained.clone();
+        let built = if category == AbilityCategory::Mount {
+            let owned: Vec<u8> = ids.iter().filter_map(|&id| u8::try_from(id).ok()).collect();
+            Some(CategoryRows {
+                rows: mount_rows(|id| text.mount_text(id), &owned),
+                icons: Default::default(),
+                groups: Vec::new(),
+            })
+        } else {
+            category_rows(text, &art, category, &ids)
+        };
         let Some(CategoryRows {
             rows,
             icons,
             groups,
-        }) = category_rows(text, &art, category, &ids)
+        }) = built
         else {
             providers.clear_page(MenuRoute::Abilities, category.page());
             models.abilities.remove(&category.page());
             continue;
         };
-        // Positive Mount text and activation remain a separately qualified adapter boundary.
-        if category == AbilityCategory::Mount
-            && snapshot
-                .mounts_known
-                .as_ref()
-                .is_some_and(|ids| !ids.is_empty())
-        {
-            providers.clear_page(MenuRoute::Abilities, category.page());
-            models.abilities.remove(&category.page());
-            continue;
-        }
         let empty = if category == AbilityCategory::Mount {
             "No mounts available."
         } else {
@@ -2698,7 +2832,7 @@ fn ability_actions(
     text: Option<Res<OriginalCommandText>>,
     catalogue_text: Option<Res<OriginalCatalogueText>>,
     providers: Res<MenuProviders>,
-    state: Res<AbilityState>,
+    mut state: ResMut<AbilityState>,
     mode: Option<ResMut<InputMode>>,
     scene: Option<ResMut<SceneState>>,
     target: Option<Res<Target>>,
@@ -2735,6 +2869,12 @@ fn ability_actions(
         let page = request.selection.projection.page;
         if page == AbilityCategory::Traits.page() {
             push_system_chat_line(&mut scene, "Job traits are always active.".into());
+            continue;
+        }
+        if page == AbilityCategory::Mount.page() {
+            if let (Some(cmd), Ok(mount_id)) = (cmd.as_deref(), u8::try_from(request.action.0)) {
+                request_mount(&mut state.mount, &mut scene, &cmd.0, mount_id);
+            }
             continue;
         }
         let Some(target) = target.as_deref() else {
@@ -2820,6 +2960,88 @@ fn ability_actions(
             *mode = next;
         }
     }
+}
+
+/// Sends the Mount request for `mount_id` to the player and starts waiting for
+/// the server's answer. A repeat shortly after a refusal sends nothing.
+fn request_mount(
+    mount: &mut MountUse,
+    scene: &mut SceneState,
+    cmd: &tokio::sync::mpsc::Sender<AgentCommand>,
+    mount_id: u8,
+) {
+    let now = std::time::Instant::now();
+    if mount
+        .refused_at
+        .is_some_and(|at| now.duration_since(at) < MOUNT_REFUSAL_REPEAT_WINDOW)
+    {
+        return;
+    }
+    let chat_seen = scene.snapshot.chat_base_seq + scene.snapshot.chat.len() as u64;
+    let entities = scene.snapshot.entities.clone();
+    let self_pos = scene.snapshot.self_pos.pos;
+    let submitted = dispatch_dynamic_menu_action(
+        kuluu_render::hud::menu::DynamicMenuAction::Mount { mount_id },
+        None,
+        self_pos,
+        &entities,
+        cmd,
+        scene,
+        None,
+    );
+    if submitted == DynamicActionSubmission::Submitted {
+        mount.sent = Some(MountSent { at: now, chat_seen });
+    }
+}
+
+/// Reads the server's answer to a Mount request. A mounted status closes the
+/// Mount list, which leaves the Abilities submenu on its Mount row. The
+/// server's refusal line is the only text shown; it starts the repeat window.
+fn mount_outcome(
+    mut state: ResMut<AbilityState>,
+    scene: Option<Res<SceneState>>,
+    mode: Option<ResMut<InputMode>>,
+) {
+    let (Some(scene), Some(mut mode)) = (scene, mode) else {
+        return;
+    };
+    let Some(sent) = state.mount.sent.as_ref() else {
+        return;
+    };
+    let snapshot = &scene.snapshot;
+    if snapshot.self_server_status == STATUS_MOUNTED || snapshot.self_mount.is_some() {
+        state.mount.sent = None;
+        if let InputMode::Menu(stack) = &mut *mode {
+            let on_mount_list = stack.current().is_some_and(|level| {
+                level.kind
+                    == MenuKind::Provided {
+                        route: MenuRoute::Abilities,
+                        page: AbilityCategory::Mount.page(),
+                    }
+            });
+            if on_mount_list {
+                stack.pop();
+            }
+        }
+    } else if mount_refused_since(snapshot, sent.chat_seen) {
+        state.mount.refused_at = Some(std::time::Instant::now());
+        state.mount.sent = None;
+    } else if sent.at.elapsed() > MOUNT_REPLY_WINDOW {
+        state.mount.sent = None;
+    }
+}
+
+/// Whether the server's refusal line arrived after `chat_seen` chat lines.
+fn mount_refused_since(snapshot: &SceneSnapshot, chat_seen: u64) -> bool {
+    let first = usize::try_from(chat_seen.saturating_sub(snapshot.chat_base_seq)).unwrap_or(0);
+    snapshot.chat.iter().skip(first).any(|line| {
+        matches!(
+            line.channel,
+            kuluu_snapshot::ChatChannel::GameMessage {
+                log_mode: Some(MOUNT_REFUSAL_LOG_MODE)
+            }
+        )
+    })
 }
 
 #[cfg(test)]
@@ -3601,6 +3823,8 @@ mod tests {
             scene.snapshot.job_traits_known = Some(vec![23]);
             scene.snapshot.weaponskills_known = vec![32];
             scene.snapshot.pet_abilities_known = vec![0, 16];
+            // The Pet Command list shows only while a pet is out.
+            scene.snapshot.self_pet_targid = Some(0x0111);
         }
         app.update();
         let art = app
@@ -6014,5 +6238,272 @@ mod tests {
             .projection(MenuRoute::Magic, MagicCategory::White.page())
             .is_some());
         assert!(rx.try_recv().is_err());
+    }
+
+    fn observed_pet_kinds(ordinal: u16) -> Option<(u8, Option<u8>)> {
+        Some(match ordinal - JOB_ORDINAL_BASE {
+            69..=73 | 225 | 281 | 282 => (KIND_PET_COMMAND, None),
+            // Ready groups ready moves; Reward and Call Beast are plain job abilities.
+            251 => (KIND_PET_COMMAND, Some(18)),
+            _ => (1, None),
+        })
+    }
+
+    #[test]
+    fn pet_command_rows_need_a_pet_and_follow_the_observed_order() {
+        let known = [16, 281, 73, 69, 85, 225, 251, 72, 282, 70, 71, 78];
+        assert!(pet_command_ordinals(false, &known, &[3], observed_pet_kinds).is_empty());
+        let names: Vec<_> = pet_command_ordinals(true, &known, &[], observed_pet_kinds)
+            .into_iter()
+            .map(|ordinal| ordinal - JOB_ORDINAL_BASE)
+            .collect();
+        // Spur, Run Wild, Fight, Heel, Leave, Sic, Stay, Snarl.
+        assert_eq!(names, [281, 282, 69, 70, 71, 72, 73, 225]);
+        assert_eq!(
+            pet_command_ordinals(true, &[70, 69], &[3], observed_pet_kinds),
+            [
+                JOB_ORDINAL_BASE + 69,
+                JOB_ORDINAL_BASE + 70,
+                PET_ORDINAL_BASE + 3
+            ]
+        );
+    }
+
+    #[test]
+    fn pet_command_rows_act_on_the_job_ability_id() {
+        assert_eq!(
+            pet_ordinal_origin(JOB_ORDINAL_BASE + 73),
+            (AbilityCategory::Job, 73)
+        );
+        assert_eq!(
+            pet_ordinal_origin(PET_ORDINAL_BASE + 3),
+            (AbilityCategory::Pet, 3)
+        );
+        assert_eq!(
+            command_row_namespaces(AbilityCategory::Job, 73)
+                .unwrap()
+                .text,
+            CommandOrdinal(JOB_ORDINAL_BASE + 73)
+        );
+    }
+
+    #[test]
+    fn mount_rows_follow_mount_number_order_with_help() {
+        let names = ["Chocobo", "Raptor", "Tiger"];
+        let help = [
+            "Calls forth your personal chocobo.",
+            "Calls forth a raptor.",
+            "Calls forth a tiger.",
+        ];
+        let text = |id: u8| {
+            let at = usize::from(id);
+            Some((*names.get(at)?, *help.get(at)?))
+        };
+        // Unsorted, repeated and uninstalled mount numbers.
+        let rows = mount_rows(text, &[2, 0, 1, 0, 60]);
+        let shown: Vec<_> = rows
+            .iter()
+            .map(|r| (r.label.as_str(), r.help.as_str()))
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                ("Chocobo", "Calls forth your personal chocobo."),
+                ("Raptor", "Calls forth a raptor."),
+                ("Tiger", "Calls forth a tiger."),
+            ]
+        );
+        assert_eq!(
+            rows.iter().map(|r| r.action).collect::<Vec<_>>(),
+            [0, 1, 2].map(|id| MenuRowAction::Domain(MenuActionId(id)))
+        );
+        assert!(rows.iter().all(|r| r.enabled));
+        assert!(mount_rows(text, &[]).is_empty());
+    }
+
+    fn mount_scene() -> SceneState {
+        let mut scene = SceneState::default();
+        scene.snapshot.self_char_id = Some(17);
+        scene.snapshot.entities = vec![super::super::sub_target_pick_tests::ent(
+            17,
+            kuluu_snapshot::EntityKind::Pc,
+            0.0,
+        )];
+        scene
+    }
+
+    #[test]
+    fn mount_enter_sends_the_self_targeted_mount_action_once_per_refusal_window() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        let mut scene = mount_scene();
+        let mut mount = MountUse::default();
+        request_mount(&mut mount, &mut scene, &tx, 9);
+        let Ok(AgentCommand::Action {
+            target_id,
+            kind: ActionKind::Mount { mount_id },
+            ..
+        }) = rx.try_recv()
+        else {
+            panic!("no mount action")
+        };
+        assert_eq!((target_id, mount_id), (17, 9));
+        assert!(mount.sent.is_some());
+        assert!(rx.try_recv().is_err());
+        // A refusal inside the window drops the repeat without a packet.
+        mount.refused_at = Some(std::time::Instant::now());
+        request_mount(&mut mount, &mut scene, &tx, 9);
+        assert!(rx.try_recv().is_err());
+        // After the window the request goes out again.
+        mount.refused_at = std::time::Instant::now()
+            .checked_sub(MOUNT_REFUSAL_REPEAT_WINDOW + std::time::Duration::from_secs(1));
+        request_mount(&mut mount, &mut scene, &tx, 0);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::Action {
+                kind: ActionKind::Mount { mount_id: 0 },
+                ..
+            })
+        ));
+    }
+
+    fn mount_outcome_app(levels: usize) -> App {
+        let mut app = App::new();
+        let mut stack = kuluu_render::input_mode::MenuStack::root();
+        stack.push(MenuKind::Provided {
+            route: MenuRoute::Abilities,
+            page: MenuPageId::ROOT,
+        });
+        // The Mount row of the submenu.
+        stack.current_mut().unwrap().cursor = 4;
+        if levels > 2 {
+            stack.push(MenuKind::Provided {
+                route: MenuRoute::Abilities,
+                page: AbilityCategory::Mount.page(),
+            });
+        }
+        app.insert_resource(InputMode::Menu(stack))
+            .insert_resource(mount_scene())
+            .init_resource::<AbilityState>()
+            .add_systems(Update, mount_outcome);
+        app.world_mut().resource_mut::<AbilityState>().mount.sent = Some(MountSent {
+            at: std::time::Instant::now(),
+            chat_seen: 0,
+        });
+        app
+    }
+
+    fn submenu_focus(app: &App) -> (Option<MenuKind>, usize) {
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("menu closed")
+        };
+        (
+            stack.current().map(|level| level.kind),
+            stack.current().unwrap().cursor,
+        )
+    }
+
+    #[test]
+    fn mounted_status_closes_the_list_with_focus_on_the_mount_row() {
+        let mut app = mount_outcome_app(3);
+        app.update();
+        assert!(matches!(
+            submenu_focus(&app).0,
+            Some(MenuKind::Provided { page, .. }) if page == AbilityCategory::Mount.page()
+        ));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_server_status = STATUS_MOUNTED;
+        app.update();
+        assert_eq!(
+            submenu_focus(&app),
+            (
+                Some(MenuKind::Provided {
+                    route: MenuRoute::Abilities,
+                    page: MenuPageId::ROOT
+                }),
+                4
+            )
+        );
+        assert!(app.world().resource::<AbilityState>().mount.sent.is_none());
+    }
+
+    #[test]
+    fn server_refusal_keeps_the_list_and_starts_the_repeat_window() {
+        let mut app = mount_outcome_app(3);
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.chat.push(kuluu_snapshot::ChatLine {
+                channel: kuluu_snapshot::ChatChannel::GameMessage {
+                    log_mode: Some(MOUNT_REFUSAL_LOG_MODE),
+                },
+                ..kuluu_render::snapshot::system_chat_line(
+                    "That action cannot be used in this area.".into(),
+                )
+            });
+        }
+        app.update();
+        let state = app.world().resource::<AbilityState>();
+        assert!(state.mount.sent.is_none());
+        assert!(state.mount.refused_at.is_some());
+        assert!(matches!(
+            submenu_focus(&app).0,
+            Some(MenuKind::Provided { page, .. }) if page == AbilityCategory::Mount.page()
+        ));
+    }
+
+    #[test]
+    fn earlier_chat_lines_are_not_a_refusal() {
+        let mut snapshot = SceneSnapshot {
+            chat_base_seq: 10,
+            ..Default::default()
+        };
+        snapshot.chat.push(kuluu_snapshot::ChatLine {
+            channel: kuluu_snapshot::ChatChannel::GameMessage {
+                log_mode: Some(MOUNT_REFUSAL_LOG_MODE),
+            },
+            ..kuluu_render::snapshot::system_chat_line("old".into())
+        });
+        assert!(mount_refused_since(&snapshot, 10));
+        assert!(!mount_refused_since(&snapshot, 11));
+    }
+
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified catalogue and UI assets"]
+    fn canonical_mount_and_pet_command_lists_use_the_install_text() {
+        let (mut app, _rx) = canonical_app();
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.mounts_known = Some(vec![1, 0]);
+            scene.snapshot.job_abilities_known = vec![73, 281, 16, 69];
+            scene.snapshot.self_pet_targid = Some(0x0111);
+        }
+        app.update();
+        let rows = |app: &App, category: AbilityCategory| {
+            app.world()
+                .resource::<MenuProviders>()
+                .projection(MenuRoute::Abilities, category.page())
+                .unwrap()
+                .rows
+                .iter()
+                .map(|r| (r.label.clone(), r.help.clone()))
+                .collect::<Vec<_>>()
+        };
+        let mounts = rows(&app, AbilityCategory::Mount);
+        assert_eq!(mounts[0].0, "Chocobo");
+        assert_eq!(mounts[0].1, "Calls forth your personal chocobo.");
+        assert_eq!(mounts[1].0, "Raptor");
+        let pet = rows(&app, AbilityCategory::Pet);
+        assert_eq!(
+            pet.iter().map(|r| r.0.as_str()).collect::<Vec<_>>(),
+            ["Spur", "Fight", "Stay"]
+        );
+        assert_eq!(pet[0].1, "Grants \"Store TP\" effect to pets.");
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pet_targid = None;
+        app.update();
+        assert!(rows(&app, AbilityCategory::Pet).is_empty());
     }
 }
