@@ -1,0 +1,37 @@
+{
+ "actor": "implement-0013-w45",
+ "recorded": "2026-12-12",
+ "bead": "kuluu-next-w7r7.5",
+ "label": "synthetic provider (local slot 2, seeded baseline; real Om'yovra 16912620 via !mobhere, NO_MOVE, unkillable, setPos 6 yalms ahead). Server behaviour is LSB script behaviour.",
+ "identity": {
+  "kuluu": "main 348b9f2cf (includes bf22a6cab), debug build with native-window,relay, baseline menu profile, minimal-ui, game install 30261102_0",
+  "reference": "pinned baseline build from reference/baseline.json, --skip-agreement",
+  "characters": "Surveythrr (reference), Surveythrn (Kuluu)",
+  "stand": "Al'Taieu zone 33, !pos 133 -0.5 718 33"
+ },
+ "wire_observation": {
+  "lsb_script": "Omyovra.lua: onMobSpawn setAnimationSub(5), hideName, untargetable; onMobEngage setAnimationSub(6), name shown; onMobDisengage after 15 s setAnimationSub(5).",
+  "reference_0x00E": "for 16912620 after !mobhere: sf 0x0f status 1 sub 6, sf 0x05 status 1 sub 6, sf 0x04 sub 6; later position-only packets carry sub 0 with sf 0x01 (sub not applied).",
+  "kuluu_0x00E": "sf 0x0f status 1 sub 7, then 105 ms later sf 0x05 status 1 sub 6, then sf 0x04 sub 6. The first packet's sub differs from the reference tap (7 against 6) for the same spawn; cause not isolated (per-client send timing, or the reference tap missed an earlier packet).",
+  "answer": "The local server does send sub 6 (status 1) when the mob engages the player after !mobhere. The w25 player-engage run did not log it. Reference entity anim after spawn: 1dl (down idle)."
+ },
+ "kuluu_special_fsm_at_spawn": "first sight S 7 runs init then ini3 (up0 clip), 105 ms later S 6 runs ini3 exit then ini2 (previous_mode 7). Layer 0 stayed btl (mode 0, body about 24 yalms up) for 60 s: default chase frame shows no body (build/implement-0013-w45/f/a_default_*). The same 7 then 6 sent 400 ms apart later, and a clean 5 then 6, came down correctly.",
+ "frames": {
+  "dir": "build/implement-0013-w45/f (git-ignored)",
+  "a_default": "S 7 then 6 at spawn: reference body down (tentacle enters top, Om'yovra plate at its base); Kuluu no body, plate at the avatar.",
+  "c_sub6a": "clean 5 then 6, default chase: both draw the tentacle entering the frame top above the avatar; white silhouette blobs appear in both (existing hit-silhouette class kuluu-next-w7r7.32).",
+  "e_sub6up": "clean 6, camera pitched up about 0.55: Kuluu and reference both fill the frame with mantle, ringed mouth and eight tentacles, same composition.",
+  "g_7then6": "7 then 6, 400 ms apart: both down, same composition as e_sub6up.",
+  "b_sub5 and f_sub5_15s": "sub 5 default frame: neither client draws a body; reference draws no nameplate, Kuluu draws 'Om'yovra' at the avatar. Sub 5 pitched up 16 s later: Kuluu shows empty sky, reference shows a purple textured surface over the sky (not identified)."
+ },
+ "comparison_to_w219": "survey-131d-w219 reference frames show the same hanging tentacle in the default chase frame and the same mantle in the pitched-up frame as this run's reference frames.",
+ "verdicts": {
+  "body_draw_in_engaged_state": "matched in composition and scale for default and pitched-up views once the wire reaches S 6 by 5 then 6 or 7 then 6 (400 ms).",
+  "first_sight_7_then_6_within_105_ms": "different: Kuluu stays in mode 0, body off-frame. The reference was not observed receiving 7 first, so the reference result for this sequence is unknown.",
+  "nameplate_anchor": "different: reference plate sits at the body base (near frame top in the default view) when engaged and is absent in sub 5; Kuluu plate sits at the entity origin near the avatar in both.",
+  "sub5_after_15s": "different or undecided: body up in both by clip choice, but the reference shows an unidentified textured surface in the pitched-up view.",
+  "approach_swing": "not compared (mob is NO_MOVE)."
+ },
+ "scorecard": "row 'Monster family yovra (Al'Taieu Omyovra 16912620, model 1148): model draw, idle and approach' stays different, needs-fix, annotated. No golden recorded because no row moved to matched.",
+ "next_check": "1) Make the reference receive the same first packet: log both clients' first 0x00E for a fresh spawn on the same tick (reference tap with --payload plus Kuluu special wire log), and run the reference through 7 then 6 within 105 ms (setAnimationSub(7) from a timer 1 s before the engage) to see whether the reference also stays up. 2) Anchor the nameplate to the model body height for tall hanging models; measure the reference plate height against joint positions. 3) Identify the textured surface in the reference sub-5 pitched-up frame (try pitch sweep at sub 5 and sub 0)."
+}
