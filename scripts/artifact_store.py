@@ -453,6 +453,21 @@ def pack(source, archive):
             fail(f'could not pack {source.name}')
 
 
+def drop_dead_sockets(path):
+    """Remove the Unix sockets a dead worker's clients left. Return the live ones, which keep the directory."""
+    live = []
+    for candidate in path.rglob('*'):
+        if not stat.S_ISSOCK(candidate.lstat().st_mode):
+            continue
+        with socket.socket(socket.AF_UNIX) as probe:
+            try:
+                probe.connect(str(candidate))
+                live.append(str(candidate))
+            except OSError:
+                candidate.unlink()
+    return live
+
+
 def archive(name, tier_name='kuluu', *, idle_hours=IDLE_HOURS):
     config = load_config()
     tier = tier_named(config, tier_name)
@@ -463,12 +478,19 @@ def archive(name, tier_name='kuluu', *, idle_hours=IDLE_HOURS):
     if reason:
         fail(f'{name}: {reason}')
     source = ARTIFACTS / name
+    if name.startswith(WORKER_PREFIX):
+        live = drop_dead_sockets(source)
+        if live:
+            fail(f'{name}: a process still listens on {live[0]}')
     started = time.time_ns()
     before = manifest_of(source)
     if shutil.disk_usage(tier['root']).free < total_bytes(before) * 1.05:
         fail(f'{tier_name} has too little free space for {name}')
     destination = Path(tier['root']) / (name + ARCHIVE)
-    if destination.exists() or destination.is_symlink():
+    # An archive that no shared entry lists, beside a local directory that was never retired, is left from a run
+    # that failed after packing. Packing again replaces it.
+    leftover = tier_name == SHARED_TIER and destination.is_file() and not shared_entry(name, Path(tier['root']))
+    if (destination.exists() or destination.is_symlink()) and not leftover:
         fail(f'destination exists: {destination}')
     partial = destination.with_name(destination.name + PARTIAL)
     partial.unlink(missing_ok=True)
@@ -481,7 +503,7 @@ def archive(name, tier_name='kuluu', *, idle_hours=IDLE_HOURS):
     except BaseException:
         partial.unlink(missing_ok=True)
         raise
-    os.rename(partial, destination)
+    os.replace(partial, destination)
     entry = {'name': name, 'bytes': total_bytes(before), 'files': len(before), 'format': 'tar.zst',
              'archive_bytes': destination.stat().st_size, 'archive_sha256': hash_file(destination),
              'archive': destination.name, 'tiers': {tier_name: str(destination)}, 'created': time.time(),
@@ -611,22 +633,42 @@ def shared_has(name):
         return False
 
 
+# An index write takes seconds. A lock file older than this belongs to a holder that died.
+SHARE_LOCK_STALE_SECONDS = 600
+
+
 @contextlib.contextmanager
-def tier_lock(root):
-    """Serialise index writes from every host that reaches the tier."""
+def tier_lock(root, *, wait_seconds=60):
+    """Serialise index writes from every host that reaches the tier.
+
+    flock does not exclude across hosts on an SMB share, and a lock it leaks there fails with EIO
+    until the share is mounted again. An exclusive create works on the server for every host.
+    """
     directory = shared_index(root)
     directory.mkdir(exist_ok=True)
-    with (directory / 'share.lock').open('a') as handle:
-        deadline = time.monotonic() + 60
-        while True:
+    path = directory / 'share.lock.owner'
+    deadline = time.monotonic() + wait_seconds
+    while True:
+        try:
+            descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+            break
+        except FileExistsError:
             try:
-                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                break
-            except BlockingIOError:
-                if time.monotonic() > deadline:
-                    fail('another host holds the shared index lock')
-                time.sleep(1)
+                age = time.time() - path.stat().st_mtime
+            except FileNotFoundError:
+                continue
+            if age > SHARE_LOCK_STALE_SECONDS:
+                path.unlink(missing_ok=True)
+                continue
+            if time.monotonic() > deadline:
+                fail(f'another host holds the shared index lock: {path.read_text(errors="replace").strip()}')
+            time.sleep(1)
+    with os.fdopen(descriptor, 'w') as handle:
+        handle.write(json.dumps({'host': socket.gethostname(), 'pid': os.getpid(), 'at': time.time()}) + '\n')
+    try:
         yield
+    finally:
+        path.unlink(missing_ok=True)
 
 
 def save_shared(root, entry, manifest):

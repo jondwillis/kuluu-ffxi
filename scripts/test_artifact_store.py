@@ -253,6 +253,23 @@ class ArtifactStore(unittest.TestCase):
         for kept in ('implement-c262-w3', 'implement-c262', 'impl-cfg-w70', 'game-installs'):
             self.assertFalse((self.build / kept).is_symlink(), kept)
 
+    def test_archive_drops_a_dead_worker_socket_and_keeps_a_live_one(self):
+        import socket
+        directory = self.artifacts / 'build-impl-w1'
+        directory.mkdir()
+        (directory / 'log').write_text('x')
+        short = Path(tempfile.mkdtemp(dir='/tmp'))
+        dead = socket.socket(socket.AF_UNIX)
+        dead.bind(str(short / 'ag.sock'))
+        dead.close()
+        (short / 'ag.sock').rename(directory / 'ag.sock')
+        self.assertEqual(store.drop_dead_sockets(directory), [])
+        self.assertFalse((directory / 'ag.sock').exists())
+        with socket.socket(socket.AF_UNIX) as server:
+            server.bind(str(short / 'live.sock'))
+            server.listen()
+            self.assertEqual(store.drop_dead_sockets(short), [str(short / 'live.sock')])
+
     def test_a_worker_named_in_a_live_lease_stays(self):
         self.worker('implement-c5c6-w9')
         with patch.object(store, 'lease_conflict', lambda name, owner=None: 'slot:paired-1'):
@@ -344,6 +361,21 @@ class SharedIndex(ArtifactStore):
             store.publish('gone')
         self.assertFalse((self.root / 'network.tar.zst').exists())
 
+    def test_tier_lock_excludes_by_exclusive_create_and_takes_over_a_stale_holder(self):
+        root = Path(tempfile.mkdtemp())
+        owner = store.shared_index(root) / 'share.lock.owner'
+        with store.tier_lock(root):
+            self.assertTrue(owner.exists())
+            with self.assertRaisesRegex(RuntimeError, 'holds the shared index lock'):
+                with store.tier_lock(root, wait_seconds=0):
+                    pass
+        self.assertFalse(owner.exists())
+        owner.write_text('{"host": "gone"}')
+        old = time.time() - store.SHARE_LOCK_STALE_SECONDS - 5
+        os.utime(owner, (old, old))
+        with store.tier_lock(root, wait_seconds=0):
+            self.assertIn(store.socket.gethostname(), owner.read_text())
+
     def test_lease_conflict_passes_the_owner_s_own_leases(self):
         import lease
         directory = Path(tempfile.mkdtemp())
@@ -409,6 +441,16 @@ class SharedIndex(ArtifactStore):
 
     def test_archive_lists_the_directory_in_the_shared_index(self):
         self.make()
+        entry = store.archive('case', 'first')
+        self.assertEqual(store.shared_entry('case')['archive_sha256'], entry['archive_sha256'])
+
+    def test_archive_replaces_an_unindexed_archive_left_by_a_failed_run(self):
+        self.make()
+        with patch.object(store, 'share_entry', side_effect=OSError(5, 'Input/output error')):
+            with self.assertRaises(OSError):
+                store.archive('case', 'first')
+        self.assertTrue((self.artifacts / 'case').is_dir())
+        self.assertIsNone(store.shared_entry('case'))
         entry = store.archive('case', 'first')
         self.assertEqual(store.shared_entry('case')['archive_sha256'], entry['archive_sha256'])
 
