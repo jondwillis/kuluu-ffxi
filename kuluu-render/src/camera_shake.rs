@@ -17,7 +17,7 @@ use bevy::prelude::*;
 use crate::camera::OperatorCamera;
 
 /// The frame delta is counted in these ticks per second.
-const TICKS_PER_SEC: f32 = 60.0;
+pub(crate) const TICKS_PER_SEC: f32 = 60.0;
 /// One frame advances at most this many ticks.
 const MAX_TICKS_PER_FRAME: f32 = 8.0;
 /// A request above this multiple of the step magnitude raises the step.
@@ -161,7 +161,14 @@ impl AppliedShake {
 /// Advances the shake once per rendered frame. It runs before the rumble sources add
 /// this frame's requests.
 pub fn camera_shake_advance_system(time: Res<Time>, mut state: ResMut<CameraShakeState>) {
-    state.advance(frame_ticks(time.delta_secs()));
+    let ticks = frame_ticks(time.delta_secs());
+    state.advance(ticks);
+    if state.is_active() {
+        debug!(
+            "shake state: ticks={ticks} displacement={:.5} step={:.5} multiplier={:.3}",
+            state.displacement, state.step, state.multiplier
+        );
+    }
 }
 
 /// Tilts the operator camera's look direction by the shake, after the camera pose is solved.
