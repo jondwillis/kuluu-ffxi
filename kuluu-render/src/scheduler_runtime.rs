@@ -43,7 +43,13 @@ mod object_close;
 pub use object_close::close_opened_objects;
 #[cfg(test)]
 mod model_condition_tests;
+#[cfg(not(target_arch = "wasm32"))]
+mod routine_colour;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod routine_colour_tests;
 mod routine_tasks;
+#[cfg(not(target_arch = "wasm32"))]
+pub use routine_colour::{RoutineActorColour, RoutineColourSystems};
 pub mod routine_tree;
 mod server_routine;
 #[cfg(not(target_arch = "wasm32"))]
@@ -6543,6 +6549,19 @@ impl Plugin for SchedulerRuntimePlugin {
             //      heading published this frame is taken by the walker's next tick, where any travel the
             //      player is doing re-aims over it. That is what makes the hand-off self-clearing — see
             //      `crate::rotation_drives::SelfAuthoredHeading`.
+            // The colour tasks follow the stage dispatch of the same frame. The actor fade
+            // composition runs after them, so a stage and its first draw share a frame.
+            app.add_systems(
+                Update,
+                (
+                    routine_colour::dispatch_routine_colour_stages,
+                    routine_colour::tick_routine_colour,
+                    routine_colour::clear_revived_routine_colour,
+                )
+                    .chain()
+                    .in_set(RoutineColourSystems)
+                    .after(tick_active_schedulers),
+            );
             app.add_systems(
                 Update,
                 (

@@ -49,10 +49,11 @@ use bevy::render::{Extract, ExtractSchedule, Render, RenderApp, RenderSystems};
 use crate::components::{IsSelf, MorphIn};
 use crate::ffxi_actor_render::{
     finish_actor_reveal, poll_load_actor_tasks, tick_morph_in, ActorLookPublished,
-    FfxiActorMeshChild, FfxiRenderActor,
+    FfxiActorMeshChild, FfxiRenderActor, FfxiRenderRoot,
 };
 use crate::graphics::enhanced::{EnhancedGraphicsOwners, EnhancedLever};
 use crate::graphics_settings::GraphicsSettings;
+use crate::scheduler_runtime::{RoutineActorColour, RoutineColourSystems};
 use crate::skinned_ffxi_material::{
     FfxiInstanceSlot, FfxiSkinRegistry, FfxiSkinnedMaterial, FfxiSkinnedMaterialCache,
 };
@@ -115,6 +116,7 @@ pub struct BaselineActorFadePlugin;
 impl Plugin for BaselineActorFadePlugin {
     fn build(&self, app: &mut App) {
         configure_arrival_set(app);
+        app.configure_sets(Update, ActorArrivalSystems.after(RoutineColourSystems));
         app.add_observer(begin_whole_actor_fade)
             .add_observer(end_whole_actor_fade)
             .add_systems(
@@ -122,7 +124,11 @@ impl Plugin for BaselineActorFadePlugin {
                 // Running fades advance before publications replace them. A fade started
                 // this frame is not ticked, so the publication frame presents the first
                 // composite alpha.
-                (tick_whole_actor_fade, start_whole_actor_fade)
+                (
+                    tick_whole_actor_fade,
+                    start_whole_actor_fade,
+                    start_routine_colour_fade,
+                )
                     .chain_ignore_deferred()
                     .in_set(ActorArrivalSystems),
             );
@@ -158,6 +164,8 @@ pub enum WholeActorFadeKind {
     /// A linear ramp out over [`CORPSE_FADE_SECS`]. The faded actor then stays invisible
     /// until its owner removes the fade or the actor.
     Departure,
+    /// No ramp of its own. It carries a [`RoutineActorColour`] to the draw and ends with it.
+    Routine,
 }
 
 /// Seconds that a departure fade takes from opaque to invisible.
@@ -174,7 +182,24 @@ impl WholeActorFade {
             WholeActorFadeKind::Departure => {
                 Some((1.0 - self.elapsed.max(0.0) / CORPSE_FADE_SECS).max(DEPARTED_GAIN))
             }
+            WholeActorFadeKind::Routine => Some(1.0),
         }
+    }
+
+    /// The gain of this fade with the actor's routine colour multiplied in.
+    fn composed_gain(&self, colour: Option<&RoutineActorColour>) -> Option<f32> {
+        let routine = colour.map(RoutineActorColour::alpha);
+        let own = self.gain();
+        if own.is_none() && routine.is_none() {
+            return None;
+        }
+        let gain = own.unwrap_or(1.0) * routine.unwrap_or(1.0);
+        Some(gain.max(DEPARTED_GAIN))
+    }
+
+    /// The actor draws nothing: a finished departure or a routine colour at alpha 0.
+    fn invisible(&self, colour: Option<&RoutineActorColour>) -> bool {
+        self.departed() || colour.is_some_and(RoutineActorColour::hides_body)
     }
 
     /// A departure fade that has reached zero opacity.
@@ -288,11 +313,32 @@ fn start_whole_actor_fade(
     }
 }
 
+/// Gives an actor with a routine colour a fade to carry it, once its parts exist.
+fn start_routine_colour_fade(
+    mut commands: Commands,
+    actors: Query<(Entity, &FfxiRenderRoot), (With<RoutineActorColour>, Without<WholeActorFade>)>,
+    children: Query<&Children>,
+    parts: Query<(), (With<FfxiActorMeshChild>, With<FfxiInstanceSlot>)>,
+) {
+    for (wire, root) in &actors {
+        let has_parts = children
+            .get(root.0)
+            .is_ok_and(|kids| kids.iter().any(|kid| parts.contains(kid)));
+        if has_parts {
+            commands.entity(wire).insert(WholeActorFade {
+                elapsed: 0.0,
+                actor_root: root.0,
+                kind: WholeActorFadeKind::Routine,
+            });
+        }
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn begin_whole_actor_fade(
     trigger: On<Insert<WholeActorFade>>,
     mut commands: Commands,
-    fades: Query<&WholeActorFade>,
+    fades: Query<(&WholeActorFade, Option<&RoutineActorColour>)>,
     children: Query<&Children>,
     parts: Query<
         (
@@ -306,11 +352,11 @@ fn begin_whole_actor_fade(
     mut material_cache: ResMut<FfxiSkinnedMaterialCache>,
     mut materials: ResMut<Assets<FfxiSkinnedMaterial>>,
 ) {
-    let Ok(fade) = fades.get(trigger.event().event_target()) else {
+    let Ok((fade, colour)) = fades.get(trigger.event().event_target()) else {
         return;
     };
-    let gain = fade.gain().unwrap_or(0.0);
-    let departed = fade.departed();
+    let gain = fade.composed_gain(colour).unwrap_or(0.0);
+    let departed = fade.invisible(colour);
     let Ok(root_children) = children.get(fade.actor_root) else {
         return;
     };
@@ -359,26 +405,34 @@ fn begin_whole_actor_fade(
 fn tick_whole_actor_fade(
     time: Res<Time>,
     mut commands: Commands,
-    mut fades: Query<(Entity, &mut WholeActorFade)>,
+    mut fades: Query<(Entity, &mut WholeActorFade, Option<&RoutineActorColour>)>,
     children: Query<&Children>,
     parts: Query<(&FfxiInstanceSlot, Option<&RenderLayers>), With<WholeActorFadePart>>,
     depth_layers: Query<Option<&RenderLayers>, With<WholeActorFadeDepth>>,
     mut registry: ResMut<FfxiSkinRegistry>,
 ) {
-    for (wire, mut fade) in &mut fades {
+    for (wire, mut fade, colour) in &mut fades {
         let Ok(root_children) = children.get(fade.actor_root) else {
             commands.entity(wire).remove::<WholeActorFade>();
             continue;
         };
-        if fade.departed() {
+        // The colour can change while the departure has finished, so only the ramp stops.
+        if !fade.departed() {
+            fade.elapsed += time.delta_secs();
+        }
+        if fade.kind == WholeActorFadeKind::Routine && colour.is_none() {
+            commands.entity(wire).remove::<WholeActorFade>();
             continue;
         }
-        fade.elapsed += time.delta_secs();
-        let Some(gain) = fade.gain() else {
+        let Some(gain) = fade.composed_gain(colour) else {
             commands.entity(wire).remove::<WholeActorFade>();
             continue;
         };
-        let departed = fade.departed();
+        // A finished arrival ramp hands the draw to the routine colour, if the actor has one.
+        if colour.is_some() && fade.kind == WholeActorFadeKind::Arrival && fade.gain().is_none() {
+            fade.kind = WholeActorFadeKind::Routine;
+        }
+        let departed = fade.invisible(colour);
         for &part in root_children {
             let Ok((slot, layers)) = parts.get(part) else {
                 continue;
