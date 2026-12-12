@@ -57,6 +57,7 @@ OPEN = ('different', 'missing')
 HORIZON_DAYS = int(os.environ.get('KULUU_FLOW_HORIZON_DAYS', '21'))
 # Flag thresholds. Each flag prints its measured value beside the threshold.
 ADMIT_SHARE = 0.15
+ADMIT_MINUTES = 10
 POLLS_PER_HOUR = 20
 QUESTION_MINUTES = 10
 SPIN_HOURS = 6
@@ -395,7 +396,7 @@ def host_flags(state, now, timing):
     today = timing.get(local_day(now)) or {}
     busy = today.get('trial_s', 0) + today.get('admit_s', 0)
     share = today.get('admit_s', 0) / busy if busy else 0
-    if share > ADMIT_SHARE or today.get('timeouts'):
+    if (share > ADMIT_SHARE and today.get('admit_s', 0) >= ADMIT_MINUTES * 60) or today.get('timeouts'):
         flags.append(flag('slot-wait', f"clients waited {today.get('admit_s', 0) / 60:.0f} min for capacity today "
                           f"({share:.0%} of trial time), {today.get('timeouts', 0)} timeouts",
                           round(share, 2), ADMIT_SHARE))
