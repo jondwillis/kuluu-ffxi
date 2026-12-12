@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import socket
 import ssl
 import stat
 import subprocess
@@ -14,6 +15,7 @@ import tempfile
 from focus_cue import TITLE_TAG, hold
 from host_capacity import admit
 from launch_focus import keep_user_focus
+from stale_session import credentials_user, prepare_login
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -105,6 +107,26 @@ def default_game():
     return ROOT / baseline['game']
 
 
+def default_sockets(env, stream=sys.stdout):
+    """Set the agent socket and key-drive port when the caller set neither, and print them.
+
+    A worker that launches without a socket must kill and relaunch the client to add one, and a
+    killed client leaves a server session behind. With both always present, no relaunch is needed.
+    """
+    actor = env.get('BEADS_ACTOR') or 'run-client'
+    if not env.get('FFXI_AGENT_LISTEN'):
+        path = ROOT / 'build' / actor / f'kuluu-{os.getpid()}.sock'
+        if len(str(path).encode()) > 103:
+            path = Path(tempfile.gettempdir()) / f'kuluu-{os.getpid()}.sock'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        env['FFXI_AGENT_LISTEN'] = str(path)
+    if not env.get('FFXI_KEY_DRIVE'):
+        with socket.socket() as probe:
+            probe.bind(('127.0.0.1', 0))
+            env['FFXI_KEY_DRIVE'] = str(probe.getsockname()[1])
+    print(f"[run-client] FFXI_AGENT_LISTEN={env['FFXI_AGENT_LISTEN']} FFXI_KEY_DRIVE={env['FFXI_KEY_DRIVE']}", file=stream, flush=True)
+
+
 def parse_ports(parser, text, count):
     ports = text.split(',')
     if len(ports) != count or not all(port.isdigit() and 0 < int(port) < 65536 for port in ports):
@@ -186,6 +208,10 @@ def main():
         print(f'[run-client] minimal-ui: Reference Minimum, {args.fps_cap} FPS, UI Scale {args.ui_scale}; isolated settings: {runtime}', flush=True)
     # Paired captures must state this: the enhanced profile adds Kuluu-only presentation, such as the target highlight pulse.
     print(f'[run-client] menu profile: {args.menu_profile}' + ('' if args.menu_profile == 'baseline' else '; use --menu-profile baseline for paired trials'), flush=True)
+    default_sockets(env)
+    if args.credentials:
+        # Wait until the server times out a stale session on the account, so the login does not meet FFXI-3201.
+        prepare_login(int(auth), credentials_user(args.credentials))
     # Queue behind other sessions' clients while this host lacks CPU or memory (exit 75 on timeout).
     admit('kuluu')
     if args.focus:

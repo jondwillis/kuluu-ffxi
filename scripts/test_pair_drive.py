@@ -525,6 +525,11 @@ class CliTest(unittest.TestCase):
     def test_usage_error(self):
         self.assertEqual(pd.main(["wait", "menu"]), pd.EXIT_USAGE)
 
+    def test_key_drive_variable_takes_every_form_kuluu_accepts(self):
+        for spec in ("47621", ":47621", "127.0.0.1:47621"):
+            self.assertEqual(pd.key_drive_port(spec), "47621")
+        self.assertIsNone(pd.key_drive_port(None))
+
 
 class StubSide:
     def __init__(self, state):

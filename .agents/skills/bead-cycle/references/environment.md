@@ -90,6 +90,8 @@ python3 scripts/lease.py reap --owner-prefix survey-f8a8-w --dry-run  # plan the
 - `python3 scripts/host_capacity.py watch [--slots N] [--timeout S] [--stream]` waits for free paired slots. It exits 0 when they free and 75 at the timeout.
   Add `--actor A --pair` to reserve the slot for A in the same step. A separate reserve can fail when idle cores fall in between.
 - `scripts/run-client.py` and `scripts/run-reference.py` wait for room, by default up to 15 min, then exit 75.
+  Before that, they wait up to 150 s (`KULUU_SESSION_WAIT`) for the server to time out a stale session on the account.
+  They exit 2 when a client on this host still runs on the account. `scripts/stale_session.py --credentials FILE` reports the state.
 - Reserve a paired slot for a worker before you dispatch it. See [Host reservations](#host-reservations).
 - `scripts/cargo.py` queues compilations in per-host slots: two by default, `KULUU_BUILD_SLOTS` elsewhere. A `build slots:` line means it waits.
   Builds run at nice 10 and use every core. Clients preempt them, so builds do not wait for clients.

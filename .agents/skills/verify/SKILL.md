@@ -330,6 +330,9 @@ Never terminate another session's client or restart shared containers for cleanu
 If the reference ignores `/shutdown`, run `python3 scripts/reference_stop.py stop --pid <PID> --port <control port>`.
 It sends `/shutdown`, waits 90 s, then sends SIGTERM to that PID only.
 After a forced exit, confirm no `accounts_sessions` row remains for the account.
+The map server keeps a killed client's session for about 65 s; its timeout then deletes the row.
+Never delete the row to log in sooner. The map server ignores the new login, and the client hangs before zone-in.
+`run-client.py` and `run-reference.py` wait for that timeout before login (`scripts/stale_session.py`).
 Then run the UPDATE from `python3 scripts/reference_stop.py reset-sql --char-id <id>` for the leased character, and record both in Beads.
 The pin unloads addons before it parses `/shutdown`; `scripts/reference-patches/addon-shutdown-lifecycle.patch` removes that.
 Leave a client running only for a concrete remaining check or an explicit user request.

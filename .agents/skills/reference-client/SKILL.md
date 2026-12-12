@@ -479,6 +479,7 @@ Remote desktop operators must not close trial windows. Builds with `scripts/refe
 `FFXI-3201` reports that the character is already logged in. An active session or stale reservation can cause it.
 Stop login attempts on this error. Preserve the other session and record the inspected dialog in Beads.
 Continue with a separate account, or wait for a coordinated normal logout and reservation expiry before retrying.
+The launchers wait up to 150 s for a stale session row before login, then exit 75. Exit 2 means a client on this host still holds the account.
 
 A macOS menu can block the SDL game loop. A stack sample identified `NSMenuTrackingSession` during a reported freeze.
 Windowed restart and internal control recovered that session; the underlying menu behavior was not fixed.

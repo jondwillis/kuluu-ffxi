@@ -1501,10 +1501,15 @@ def run_script(pair, lines, emit=print):
 
 # --- command line ------------------------------------------------------------------------------
 
+def key_drive_port(spec):
+    """The port of an FFXI_KEY_DRIVE value. Kuluu accepts `PORT`, `:PORT`, or `HOST:PORT`."""
+    return spec.rpartition(":")[2] if spec else spec
+
+
 def build_pair(args):
     ref_port = args.ref_port or os.environ.get("XI_CONTROL_PORT")
     agent = args.agent or os.environ.get("FFXI_AGENT_LISTEN")
-    key_port = args.key_drive or os.environ.get("FFXI_KEY_DRIVE")
+    key_port = args.key_drive or key_drive_port(os.environ.get("FFXI_KEY_DRIVE"))
     if agent == "auto":
         agent = None
     ref = Reference(ref_port) if ref_port else None

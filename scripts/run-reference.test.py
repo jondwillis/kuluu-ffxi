@@ -47,7 +47,7 @@ class ReferenceProfileTests(unittest.TestCase):
             ref, game, credentials = self.launcher_fixture(root)
             data = ref / 'build/milestone-evidence'
             main = REFERENCE['main']
-            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
+            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials)]), \
                     patch('os.chdir') as change_directory, patch('os.execv') as execute:
                 main()
@@ -84,7 +84,7 @@ class ReferenceProfileTests(unittest.TestCase):
             ref, _, credentials = self.launcher_fixture(root)
             with patch.dict(REFERENCE['main'].__globals__, {
                     'ROOT': root, 'capture_stderr': contextlib.nullcontext,
-                    'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
+                    'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--sound']), \
                     patch('os.chdir'), patch('os.execv') as execute:
                 REFERENCE['main']()
@@ -104,7 +104,7 @@ class ReferenceProfileTests(unittest.TestCase):
             ref, _, credentials = self.launcher_fixture(root)
             with patch.dict(REFERENCE['main'].__globals__, {
                     'ROOT': root, 'capture_stderr': contextlib.nullcontext,
-                    'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
+                    'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--silent-audio']), \
                     patch('sys.stderr', new_callable=io.StringIO) as errors, patch('os.execv') as execute:
                 with self.assertRaises(SystemExit) as rejected:
@@ -120,7 +120,7 @@ class ReferenceProfileTests(unittest.TestCase):
             ref, _, credentials = self.launcher_fixture(root)
             with patch.dict(REFERENCE['main'].__globals__, {
                     'ROOT': root, 'capture_stderr': contextlib.nullcontext,
-                    'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
+                    'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--pol-status', 'stdio']), \
                     patch('sys.stderr', new_callable=io.StringIO) as errors, patch('os.execv') as execute:
                 with self.assertRaises(SystemExit) as rejected:
@@ -138,7 +138,7 @@ class ReferenceProfileTests(unittest.TestCase):
             exe.write_bytes(b'prefix ' + REFERENCE['POL_STATUS_SERVER_MARKER'] + b' suffix')
             with patch.dict(REFERENCE['main'].__globals__, {
                     'ROOT': root, 'capture_stderr': contextlib.nullcontext,
-                    'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
+                    'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--pol-status', 'stdio']), \
                     patch('os.chdir'), patch('os.execv') as execute:
                 REFERENCE['main']()
@@ -149,7 +149,7 @@ class ReferenceProfileTests(unittest.TestCase):
     def run_launcher(self, root, credentials, *extra):
         with patch.dict(REFERENCE['main'].__globals__, {
                 'ROOT': root, 'capture_stderr': contextlib.nullcontext,
-                'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
+                'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
                 patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), *extra]), \
                 patch('os.chdir'), patch('os.execv') as execute:
             REFERENCE['main']()
@@ -163,7 +163,7 @@ class ReferenceProfileTests(unittest.TestCase):
             ref, _, credentials = self.launcher_fixture(root)
             with patch.dict(REFERENCE['main'].__globals__, {
                     'ROOT': root, 'capture_stderr': contextlib.nullcontext,
-                    'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
+                    'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--virtual-gamepad']), \
                     patch('sys.stderr', new_callable=io.StringIO) as errors, patch('os.execv') as execute:
                 with self.assertRaises(SystemExit) as rejected:
@@ -234,7 +234,7 @@ class ReferenceProfileTests(unittest.TestCase):
     def launch_with_ffxiuser_dir(self, root, credentials, folder):
         with patch.dict(REFERENCE['main'].__globals__, {
                 'ROOT': root, 'capture_stderr': contextlib.nullcontext,
-                'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
+                'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
                 patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--ffxiuser-dir', str(folder)]), \
                 patch('sys.stderr', new_callable=io.StringIO) as errors, patch('os.chdir'), patch('os.execv') as execute:
             try:
@@ -306,7 +306,7 @@ class ReferenceProfileTests(unittest.TestCase):
                 return 0
 
             with patch.dict(REFERENCE['main'].__globals__, {
-                    'ROOT': root, 'keep_user_focus': lambda: None, 'admit': lambda kind: None,
+                    'ROOT': root, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None,
                     'supervise_silent_audio': supervise}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--silent-audio']), \
                     patch('os.chdir'):
@@ -367,7 +367,7 @@ class ReferenceProfileTests(unittest.TestCase):
             root = Path(temp).resolve()
             ref, _, credentials = self.launcher_fixture(root)
             main = REFERENCE['main']
-            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None,
+            with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None,
                                               'hold': lambda note: contextlib.nullcontext()}), \
                     patch('sys.argv', ['run-reference.py', '--credentials', str(credentials), '--focus']), \
                     patch('os.chdir'), patch('subprocess.call', return_value=0) as launched, patch('os.execv') as execed:
@@ -391,7 +391,7 @@ class ReferenceProfileTests(unittest.TestCase):
                 if explicit:
                     argv += ['--reference-root', str(override)]
                 main = REFERENCE['main']
-                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None}), patch('sys.argv', argv), \
+                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), patch('sys.argv', argv), \
                         patch('os.chdir'), patch('os.execv') as execute:
                     main()
                 data = override / 'build/milestone-evidence'
@@ -414,7 +414,7 @@ class ReferenceProfileTests(unittest.TestCase):
                 (game / name).write_bytes(b'wrong build')
                 credentials.unlink()
                 main = REFERENCE['main']
-                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None}), \
+                with patch.dict(main.__globals__, {'ROOT': root, 'capture_stderr': contextlib.nullcontext, 'keep_user_focus': lambda: None, 'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
                         patch('sys.argv', ['run-reference.py', '--credentials', str(credentials)]), \
                         patch('sys.stderr', new_callable=io.StringIO) as errors, \
                         patch('os.execv') as execute:

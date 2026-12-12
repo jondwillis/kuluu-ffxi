@@ -12,6 +12,7 @@ import sys
 import tempfile
 
 from host_capacity import admit
+from stale_session import prepare_login
 from focus_cue import hold
 from launch_focus import keep_user_focus
 from reference_stderr import capture_stderr
@@ -618,6 +619,8 @@ def main():
         # A harness sandbox cannot be detected before launch without causing the abort itself.
         print('run-reference: this launch needs host WindowServer access. An abort in RegisterApplication '
               'means a restricted context; rerun with host permission.', file=sys.stderr)
+    # Wait until the server times out a stale session on the account, so the login does not meet FFXI-3201.
+    prepare_login(int(auth), credentials['user'])
     # Queue behind other sessions' clients while this host lacks CPU or memory (exit 75 on timeout).
     admit('reference')
     if args.focus:

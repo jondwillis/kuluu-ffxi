@@ -134,7 +134,7 @@ class ClientProfileTests(unittest.TestCase):
                          '--character', 'Test']
             with patch.dict(os.environ, {'HOME': str(root / 'player')}, clear=True), \
                     patch.dict(main.__globals__, {'ROOT': root, 'keep_user_focus': lambda: None,
-                                                   'admit': lambda kind: None}), \
+                                                   'admit': lambda kind: None, 'prepare_login': lambda *a: None}), \
                     patch('sys.argv', arguments), patch('os.chdir'), \
                     patch('ssl.PEM_cert_to_DER_cert', return_value=b'test DER'), \
                     patch('subprocess.run') as openssl, patch('os.execve') as execute:
@@ -149,6 +149,8 @@ class ClientProfileTests(unittest.TestCase):
             self.assertNotEqual(env['HOME'], str(root / 'player'))
             self.assertEqual(env['FFXI_WINDOW_SIZE'], '1280x720')
             self.assertIn('--unfocused', command)
+            self.assertTrue(env['FFXI_AGENT_LISTEN'].endswith('.sock'))
+            self.assertTrue(env['FFXI_KEY_DRIVE'].isdigit())
 
     def test_focus_launch_holds_the_lease_and_tags_the_title(self):
         main = LAUNCHER['main']
@@ -170,7 +172,7 @@ class ClientProfileTests(unittest.TestCase):
                     held.append('exit')
 
             with patch.dict(os.environ, {'HOME': str(root / 'player')}, clear=True), \
-                    patch.dict(main.__globals__, {'ROOT': root, 'admit': lambda kind: None,
+                    patch.dict(main.__globals__, {'ROOT': root, 'admit': lambda kind: None, 'prepare_login': lambda *a: None,
                                                    'hold': lambda note: Hold()}), \
                     patch('sys.argv', arguments), patch('os.chdir'), \
                     patch('ssl.PEM_cert_to_DER_cert', return_value=b'test DER'), \
