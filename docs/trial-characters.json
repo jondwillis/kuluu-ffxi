@@ -72,7 +72,9 @@
     {"account": "tp23ref1212", "accid": 1068, "characters": [{"name": "Trialwr", "charid": 84}], "credentials": "tp23-ref-login.json", "side": "reference", "pair": "tp23nat1212", "fixture": "template char 10"},
     {"account": "tp23nat1212", "accid": 1069, "characters": [{"name": "Trialwk", "charid": 85}], "credentials": "tp23-nat-login.json", "side": "kuluu", "pair": "tp23ref1212", "fixture": "template char 10"},
     {"account": "tp24ref1212", "accid": 1070, "characters": [{"name": "Trialxr", "charid": 86}], "credentials": "tp24-ref-login.json", "side": "reference", "pair": "tp24nat1212", "fixture": "template char 10"},
-    {"account": "tp24nat1212", "accid": 1071, "characters": [{"name": "Trialxk", "charid": 87}], "credentials": "tp24-nat-login.json", "side": "kuluu", "pair": "tp24ref1212", "fixture": "template char 10"}
+    {"account": "tp24nat1212", "accid": 1071, "characters": [{"name": "Trialxk", "charid": 87}], "credentials": "tp24-nat-login.json", "side": "kuluu", "pair": "tp24ref1212", "fixture": "template char 10"},
+    {"account": "tp25ref1212", "accid": 1072, "characters": [{"name": "Trialyr", "charid": 88}], "credentials": "tp25-ref-login.json", "side": "reference", "pair": "tp25nat1212", "fixture": "template char 10"},
+    {"account": "tp25nat1212", "accid": 1073, "characters": [{"name": "Trialyk", "charid": 89}], "credentials": "tp25-nat-login.json", "side": "kuluu", "pair": "tp25ref1212", "fixture": "template char 10"}
   ],
   "excluded": [
     {"account": "verilight", "accid": 1000, "reason": "No agent credential file; treat as owned by the user."}
