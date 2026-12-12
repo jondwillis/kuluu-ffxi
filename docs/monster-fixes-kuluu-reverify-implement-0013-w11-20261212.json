@@ -1,0 +1,46 @@
+{
+  "actor": "implement-0013-w11",
+  "recorded": "2026-12-12",
+  "label": "synthetic provider (local slot 1, seeded baseline; not LSB-produced behaviour). Kuluu only; reference halves are the stored observations on each Bead.",
+  "identity": {
+    "kuluu": "main dc8b3d92f, debug build with relay, baseline menu profile, minimal-ui graphics, 30 fps cap, game install 30261102_0",
+    "character": "Surveythrn (local slot copy)"
+  },
+  "scenarios": {
+    "kuluu-next-w7r7.53": {
+      "model": 1012,
+      "zone": 270,
+      "route": "synmob --zone 270 --model 1012",
+      "kuluu": "draws a Hume-male-skeleton body in dark ninja-style gear holding a katana (main weapon 8547 shows); no red disc. Motion trace: btl0, cor0, ing0, at10 on respawn; idl0 and ma10 not seen because the synmob engages at once.",
+      "reference_half": "frame idle1_ref.png of survey-8d0c-w30 no longer exists on disk; only the text 'tall dark monster at the player's right, clips btl0 idl0 ma10 cor0' remains",
+      "verdict": "fixed, row not moved: size and clip comparison needs a fresh reference capture",
+      "frames": "build/implement-0013-w11/f/m1012 (git-ignored)"
+    },
+    "kuluu-next-w7r7.5": {
+      "model": 1148,
+      "zone": 33,
+      "route": "!pos 133 -0.5 718 33, real Om'yovra 16912620 NO_MOVE at (139,-0.5,718), updateEnmity",
+      "kuluu": "STILL NO BODY. Engaged (entity anim 1, melee text, name shown) and camera pitched up -0.55: empty sky. Motion trace: on engage only slot 5 dwn5 plays (1.35 s) and layer 0 stays idl0/btl0 (mode 0, body about 24 yalms up). No 1dl0/1tl0 clip and no rise (up0?) clip after disengage.",
+      "reference_half": "build/survey-131d-w219 frames: tentacle tip hangs into the top of the default frame; lowest tips 0.5 to 1 yalm",
+      "verdict": "not fixed in the live S 5 to 6 change path",
+      "evidence": "build/implement-0013-w11/yovra_trace2.json, yovra_trace3.json (git-ignored)"
+    },
+    "kuluu-next-w7r7.9": {
+      "model": 9,
+      "zone": 105,
+      "route": "!spawnmob 17207475 beside the player, daylight via !addtime 1980 and a zone hop (clock 12:41)",
+      "kuluu": "pale-blue faceted crystal shards with per-face shading and a small white core; no opaque white starburst. Smaller and farther than the reference frame (6 yalms on a slope); chase and melee frames not captured (engage line gave no visible mob).",
+      "reference_half": "build/survey-131d-w161/ice/ice_chase02_ref.png",
+      "verdict": "fixed-verified for idle hue and shading; row not moved (no chase or melee frame, framing differs)"
+    },
+    "kuluu-next-w7r7.15": {
+      "model": 2227,
+      "zone": 253,
+      "route": "!spawnmob 17813923 at (354.5,0.7,-380.4), player at (354.5,0.7,-375.9)",
+      "kuluu": "one actor dispatch, no rebuild. particle_census for aur0, kak0, smk0, dis0, caf0 is empty, so the lavender shell is gone. Body still reads white with a lavender and blue-grey tint, not cream.",
+      "reference_half": "build/survey-131d-w183/monoceros_chase/sheet.jpg (cream body)",
+      "verdict": "shell fix holds, colour still differs: row stays different",
+      "next": "compare drawn body hue with texture unisiro1/2 (cream); check actor light ambient and t_factor 0x80 material tint"
+    }
+  }
+}
