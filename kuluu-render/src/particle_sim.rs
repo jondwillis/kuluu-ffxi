@@ -290,10 +290,22 @@ impl ParticleSimulator {
 
     /// [`Self::stop_generator`] for the stop stage with message id `stage`: generators that a
     /// later stage of the same update started keep running.
+    ///
+    /// An unbounded singleton element has no lifetime to play out, so the stop ends it.
+    /// No reference observation covers a stop on such an element yet; ending it keeps a
+    /// dur=0 cast aura from standing after its `stbk` stop.
     pub fn stop_generator_before(&mut self, owner: Entity, gen_id: [u8; 4], stage: usize) {
         for g in &mut self.generators {
             if g.addressed_by(owner, gen_id) && g.started_before(stage) {
                 g.stopped = true;
+                let orphaned: Vec<usize> = g
+                    .particles
+                    .iter()
+                    .filter(|p| !p.life_frames.is_finite())
+                    .flat_map(|p| p.child_gens.iter().copied())
+                    .collect();
+                g.dead_child_gens.extend(orphaned);
+                g.particles.retain(|p| p.life_frames.is_finite());
             }
         }
     }
@@ -3913,14 +3925,13 @@ fn advance_generator(g: &mut LiveGenerator, frames: f32) {
         // exceed a dur=0 stage's 1-frame window on that very tick and the singleton never fires.
         if !g.stopped && g.particles.is_empty() && g.age_frames <= frames {
             // research/xim ParticleInitializers.kt read — a maxLifeSpan of 0 is rewritten
-            // to POSITIVE_INFINITY, "used for 'singleton' particles, like the sea and such":
-            // the auto-run zone/weather billboards that stand as long as the zone does (the
-            // sun, the moon, the sea). A 1-frame life made those vanish on the tick after
-            // they spawned. A scheduled generator is NOT that population — its singleton
-            // plays out the stage window and is reaped with the effect, so it keeps the
-            // bounded life or a dur=0 cast aura would hang in the world forever.
+            // to POSITIVE_INFINITY, "used for 'singleton' particles, like the sea and such".
+            // A dur=0 Particle stage has the same unbounded life: the reference census of
+            // model 2941 idle shows the `efon` singletons tm00/tm02 live with age 0 and no
+            // remaining frames, until `efof` dampens them. A stop also ends it
+            // (see `ParticleSimulator::stop_generator_before`).
             let bounded = g.emit_window_frames.max(g.def.max_life_frames);
-            let life = if g.auto_run && bounded <= 0.0 {
+            let life = if bounded <= 0.0 {
                 f32::INFINITY
             } else {
                 bounded.max(1.0)
@@ -9381,16 +9392,46 @@ mod tests {
         );
 
         advance(&mut g, LONG_FRAME);
-        assert!(
-            g.particles.is_empty(),
-            "it lives out its window and is not re-emitted"
-        );
+        assert_eq!(g.particles.len(), 1, "it stays live and is not re-emitted");
+    }
+
+    // Reference census, model 2941 idle: the `efon` dur=0 singletons tm00/tm02 hold one
+    // element with age 0 and no remaining frames until `efof` dampens them. A StopParticle
+    // also ends such an element, because it has no lifetime to play out.
+    #[test]
+    fn scheduled_dur0_singleton_lasts_until_stopped_or_dampened() {
+        let owner = Entity::from_raw_u32(7).unwrap();
+        for dampen in [false, true] {
+            let mut sim = ParticleSimulator::default();
+            let mut g = live(def(0.0, 1.0, 1), 0.0);
+            g.origin_routine = Some(RoutineOrigin {
+                owner,
+                gen_id: *b"tm00",
+                routine: *b"efon",
+            });
+            sim.generators.push(g);
+            for _ in 0..100 {
+                advance(&mut sim.generators[0], 60.0);
+            }
+            assert_eq!(
+                sim.generators[0].particles.len(),
+                1,
+                "the singleton stays live"
+            );
+            assert!(sim.generators[0].particles[0].life_frames.is_infinite());
+
+            if dampen {
+                sim.dampen_generator(owner, *b"tm00");
+            } else {
+                sim.stop_generator(owner, *b"tm00");
+            }
+            assert!(sim.generators[0].particles.is_empty());
+        }
     }
 
     // research/xim ParticleInitializers.kt read — maxLifeSpan 0 means POSITIVE_INFINITY
     // for the auto-run zone billboards ("the sea and such"): the sun, the moon and the sea
-    // must stand for as long as the zone does. The counterpart above pins that a SCHEDULED
-    // dur=0 singleton still expires, so the two populations cannot be collapsed.
+    // must stand for as long as the zone does.
     #[test]
     fn auto_run_singleton_is_the_persistent_kind() {
         let mut g = live(def(0.0, 1.0, 1), 0.0);
