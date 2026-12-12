@@ -52,6 +52,7 @@ native-window = [
     "dep:bevy",
     "dep:bevy_framepace",
     "dep:arboard",
+    "dep:image",
     "dep:rfd",
     "dep:kuluu-render",
     "dep:kuluu-snapshot",
@@ -200,6 +201,7 @@ bevy_framepace = { version = "0.22", optional = true, default-features = false }
 # the OS clipboard. Optional + gated on `native-window` because the
 # headless/relay binary has no GUI session and no clipboard to write to.
 arboard = { version = "3", optional = true, default-features = false }
+image = { version = "0.25", optional = true, default-features = false, features = ["jpeg"] }
 # Native folder picker for the launcher Settings screen (FFXI_DAT_PATH /
 # FFXI_NAVMESH_DIR "Browse…" buttons). On Linux we deliberately select the
 # `xdg-portal` backend instead of rfd's default `gtk3` so the Steam Deck
