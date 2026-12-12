@@ -136,15 +136,16 @@ Launch it when the observation is missing, stale against the pin, or too thin to
 Closing a Bead does not change a scorecard row. A row moves to matched only after a paired comparison.
 Run `python3 scripts/parity_scorecard.py --check-beads` for counts by family after Bead closures or scorecard changes, and at completion.
 The scorecard lives in `docs/parity-scorecard/<family>.json`. Add a row to its family's shard and edit rows by `scenario` text. Scripts use `scripts/scorecard_store.py`.
-Lease `retrial:<family>` with `scripts/lease.py`. Refresh the family's scenarios before starting work.
-Use one build, fixture, and launch for compatible scenarios. Do independent work when another worker owns the family.
+Lease `retrial:<bead-id>` for the Bead that owns the queued rows, with `scripts/lease.py`. Refresh those rows before starting work.
+Do not lease a whole family. Families span hosts and thousands of rows, and row edits by `scenario` text merge through Git.
+Use one build, fixture, and launch for compatible scenarios. Take rows of another Bead when a worker holds this one.
 
 1. Reuse paired captures only if they cover the landed behavior, reference pin, game, settings, and scenario.
 2. Capture missing Kuluu scenarios on the baseline profile. Compare each with the applicable reference observation.
 3. Run a live reference trial for uncovered scenarios, timing, motion, audio, and packet order.
 4. Score the row. For a row that still differs, record what differs and reopen its Bead or create a follow-up Bead.
 
-Either mode can run this pass. Batch queued rows by family and release the family lease when done.
+Either mode can run this pass. Batch queued rows by family and release each Bead lease when done.
 
 ## Handoff contract
 
@@ -190,7 +191,7 @@ Run this check before you end a turn, start a wait, or answer a goal check-in:
 
 1. Run `python3 scripts/next_batch.py` for your mode. Its `Capacity` line gives the free paired slots, and its `Scorecard` line gives the totals.
    One run replaces separate `host_capacity.py` and `parity_scorecard.py` calls; repeated gate calls are flagged as polling.
-2. Fill each free paired-worker slot with a reachable group whose fixture and family leases are free.
+2. Fill each free paired-worker slot with a reachable group whose fixture and re-trial Bead leases are free.
 3. Keep a few non-client workers running; [Pacing and limits](references/environment.md#pacing-and-limits) gives the default. Give them work in this order:
    - In survey mode, resources that open gaps wait for: fixtures, characters, harness tools, trial drivers, and lock runsheets.
    - Recomp or binary research for a trial that is queued, Bead writing, and backlog restructuring.
