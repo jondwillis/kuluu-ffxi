@@ -69,10 +69,19 @@
    "scenario": "Compass dots for nearby mobs and players",
    "status": "different",
    "bead": "kuluu-next-d9g",
-   "evidence": "artifacts/implement-6da8-w24/compass/sweepz3.jsonl; docs/trial-goldens/compass-range-fade-nsandoria.json",
+   "evidence": "artifacts/implement-c262-w2/ (build/implement-c262-w2/m2_pair.png, m2_ref.png, m4_ref.png); docs/trial-goldens/compass-range-fade-nsandoria.json",
    "reason_class": "needs-fix",
-   "reason": "Zone 231 pair at 463643dac: the reference draws a small translucent pale-blue PC dot and green NPC dots; Kuluu draws saturated blue and green dots of the same size. Range, fade and rose size now match (separate rows). Colour intensity is needs-fix: saturated dots carry more emphasis than the translucent pale reference dots (decision implement-eccc 2026-12-12). Job-gated mob dots, vertical gate and party or target tint are not observed.",
+   "reason": "2026-12-12 implement-c262-w2, Kuluu main HEAD with 8cc206377, local slot 0, zone 231, two PCs 16 yalm apart, THF99 on both: Kuluu draws a red mob dot for a level 1 Synmob at 2 to 16 yalm; the reference at THF99/WHM and RNG99 draws no mob dot at all (job gate in compass.rs is a guess). Player and NPC dot tint now matches (separate row). Vertical gate and party/target tint are not observed.",
    "identity": "november"
+  },
+  {
+   "family": "hud",
+   "scenario": "Compass PC and NPC dot tint",
+   "status": "matched",
+   "bead": "kuluu-next-d9g",
+   "evidence": "artifacts/implement-c262-w2/p1_kuluu.png, p1_ref.png; artifacts/implement-6da8-w24/compass/cr.png",
+   "identity": "november",
+   "reason": "Zone 231 pair at 16 yalm: Kuluu PC dot peak (118,150,234) and NPC dot peak (116,200,148) against reference crop peaks (121,151,227) and (120,204,148), within 10 levels. Kuluu is the debug build with 8cc206377 on baseline menu profile."
   },
   {
    "family": "hud",
