@@ -732,6 +732,7 @@ struct Sources {
     ui: Option<Arc<DatRoot>>,
     atlas: bool,
     images: bool,
+    owned_lettering: bool,
 }
 fn same_arc(left: Option<&Arc<DatRoot>>, right: Option<&Arc<DatRoot>>) -> bool {
     match (left, right) {
@@ -748,6 +749,7 @@ impl Sources {
             && same_arc(self.ui.as_ref(), other.ui.as_ref())
             && self.atlas == other.atlas
             && self.images == other.images
+            && self.owned_lettering == other.owned_lettering
     }
     fn ready(&self) -> Result<(), CatalogueArtError> {
         match (self.item.as_ref(), self.ui.as_ref()) {
@@ -2213,6 +2215,7 @@ fn refresh(
     ui: Option<Res<UiElementDatRoot>>,
     atlas: Option<ResMut<UiElementAtlas>>,
     images: Option<ResMut<Assets<Image>>>,
+    lettering: Option<Res<crate::hud::HudLettering>>,
     mut state: ResMut<DefaultCatalogueArtState>,
     mut art: ResMut<CatalogueArt>,
 ) {
@@ -2223,6 +2226,9 @@ fn refresh(
         ui: ui.as_ref().and_then(|root| root.0.clone()),
         atlas: atlas.is_some(),
         images: images.is_some(),
+        owned_lettering: lettering
+            .as_deref()
+            .is_some_and(|lettering| *lettering == crate::hud::HudLettering::Owned),
     };
     if !same_arc(state.command_source.as_ref(), sources.item.as_ref()) {
         state.command_icons = sources.item.as_ref().map(|root| {
@@ -2294,82 +2300,85 @@ fn refresh(
             ));
         }
     }
-    for caption in MAGIC.into_iter().chain(ABILITIES).chain([
-        CatalogueCaption::Auto,
-        CatalogueCaption::Manual,
-        CatalogueCaption::Yes,
-        CatalogueCaption::No,
-        CatalogueCaption::Commands,
-    ]) {
-        entries.push((
-            CatalogueArtKey::Caption(caption),
-            preparation.caption(caption, &mut atlas, &ui, &mut images),
-        ));
-    }
-    for caption in QUICK_CAPTIONS {
-        entries.push((
-            CatalogueArtKey::QuickCaption(caption),
-            preparation.quick_caption(caption, &mut atlas, &ui, &mut images),
-        ));
-    }
-    for caption in CHAT_CAPTIONS {
-        entries.push((
-            CatalogueArtKey::ChatCaption(caption),
-            preparation.chat_caption(caption, &mut atlas, &ui, &mut images),
-        ));
-    }
     entries.push((
         CatalogueArtKey::ChatTellIndicator,
         preparation.chat_tell_indicator(&mut atlas, &ui, &mut images),
     ));
-    for status in CHAT_STATUSES {
+    if !state.sources.owned_lettering {
+        for caption in MAGIC.into_iter().chain(ABILITIES).chain([
+            CatalogueCaption::Auto,
+            CatalogueCaption::Manual,
+            CatalogueCaption::Yes,
+            CatalogueCaption::No,
+            CatalogueCaption::Commands,
+        ]) {
+            entries.push((
+                CatalogueArtKey::Caption(caption),
+                preparation.caption(caption, &mut atlas, &ui, &mut images),
+            ));
+        }
+        for caption in QUICK_CAPTIONS {
+            entries.push((
+                CatalogueArtKey::QuickCaption(caption),
+                preparation.quick_caption(caption, &mut atlas, &ui, &mut images),
+            ));
+        }
+        for caption in CHAT_CAPTIONS {
+            entries.push((
+                CatalogueArtKey::ChatCaption(caption),
+                preparation.chat_caption(caption, &mut atlas, &ui, &mut images),
+            ));
+        }
+        for status in CHAT_STATUSES {
+            entries.push((
+                CatalogueArtKey::ChatStatus(status),
+                preparation.chat_status(status, &mut atlas, &ui, &mut images),
+            ));
+        }
+        for caption in CONTEXT_MAGIC_CAPTIONS
+            .into_iter()
+            .chain(CONTEXT_ABILITY_CAPTIONS)
+        {
+            entries.push((
+                CatalogueArtKey::ContextCaption(caption),
+                preparation.context_caption(caption, &mut atlas, &ui, &mut images),
+            ));
+        }
         entries.push((
-            CatalogueArtKey::ChatStatus(status),
-            preparation.chat_status(status, &mut atlas, &ui, &mut images),
+            CatalogueArtKey::ContextAbilityOverlay,
+            preparation.context_ability_overlay(&mut atlas, &ui, &mut images),
         ));
-    }
-    for caption in CONTEXT_MAGIC_CAPTIONS
-        .into_iter()
-        .chain(CONTEXT_ABILITY_CAPTIONS)
-    {
-        entries.push((
-            CatalogueArtKey::ContextCaption(caption),
-            preparation.context_caption(caption, &mut atlas, &ui, &mut images),
-        ));
-    }
-    entries.push((
-        CatalogueArtKey::ContextAbilityOverlay,
-        preparation.context_ability_overlay(&mut atlas, &ui, &mut images),
-    ));
-    for character in COUNTER_GLYPHS.chars() {
-        let glyph = CatalogueGlyph::from_char(character).expect("supported counter character");
-        entries.push((
-            CatalogueArtKey::Glyph(glyph),
-            preparation.frame(39542, glyph.binding(), &mut atlas, &ui, &mut images),
-        ));
-    }
-    for character in STATUS_GLYPHS.chars() {
-        let glyph = CatalogueStatusGlyph::from_char(character).expect("supported status character");
-        entries.push((
-            CatalogueArtKey::StatusGlyph(glyph),
-            preparation.status_glyph(glyph, &mut atlas, &ui, &mut images),
-        ));
-    }
-    let ordinary = state
-        .sources
-        .ordinary_face
-        .ok_or(CatalogueArtError::UnknownOrdinaryFace)
-        .and_then(|_| prepare_ordinary_texture(&dats, &mut atlas, &ui, &mut images));
-    for character in ' '..='~' {
-        let glyph =
-            CatalogueOrdinaryGlyph::from_char(character).expect("printable ASCII character");
-        entries.push((
-            CatalogueArtKey::OrdinaryGlyph(CatalogueOrdinaryFace::OctoberEnglish, glyph),
-            ordinary
-                .as_ref()
-                .map(|image| prepare_ordinary_cell(glyph, image.clone()))
-                .map_err(Clone::clone),
-        ));
+        for character in COUNTER_GLYPHS.chars() {
+            let glyph = CatalogueGlyph::from_char(character).expect("supported counter character");
+            entries.push((
+                CatalogueArtKey::Glyph(glyph),
+                preparation.frame(39542, glyph.binding(), &mut atlas, &ui, &mut images),
+            ));
+        }
+        for character in STATUS_GLYPHS.chars() {
+            let glyph =
+                CatalogueStatusGlyph::from_char(character).expect("supported status character");
+            entries.push((
+                CatalogueArtKey::StatusGlyph(glyph),
+                preparation.status_glyph(glyph, &mut atlas, &ui, &mut images),
+            ));
+        }
+        let ordinary = state
+            .sources
+            .ordinary_face
+            .ok_or(CatalogueArtError::UnknownOrdinaryFace)
+            .and_then(|_| prepare_ordinary_texture(&dats, &mut atlas, &ui, &mut images));
+        for character in ' '..='~' {
+            let glyph =
+                CatalogueOrdinaryGlyph::from_char(character).expect("printable ASCII character");
+            entries.push((
+                CatalogueArtKey::OrdinaryGlyph(CatalogueOrdinaryFace::OctoberEnglish, glyph),
+                ordinary
+                    .as_ref()
+                    .map(|image| prepare_ordinary_cell(glyph, image.clone()))
+                    .map_err(Clone::clone),
+            ));
+        }
     }
     for (family, count) in [
         (CatalogueIconFamily::Magiconw, 677),
@@ -3831,6 +3840,17 @@ mod tests {
             ),
             Err(CatalogueArtError::UnknownBodyProfile)
         ));
+    }
+
+    #[test]
+    fn lettering_selection_change_republishes_the_generation() {
+        let owned = Sources::default();
+        let comparison = Sources {
+            owned_lettering: true,
+            ..Sources::default()
+        };
+        assert!(owned.same(&Sources::default()));
+        assert!(!owned.same(&comparison));
     }
 
     #[test]
