@@ -1,0 +1,22 @@
+{
+  "bead": "kuluu-next-faa5",
+  "actor": "implement-3b15-w21",
+  "date": "2026-12-12",
+  "host": "JonathaMini8044.lan (Mac mini), load about 23 during runs",
+  "identities": "reference pin 4cb22de baseline profile (reference/xi-on-anything root), game 30261102_0, Shadecheck char 7; Kuluu target/debug/kuluu built at main 7423afc87 (contains 6f5f3ce91), menu-profile baseline, fps cap 60, Shadenative char 8; shared xi-trial",
+  "inputs": "route 1: both in Northern San d'Oria (231), one pair_drive chat '!zone 100' per side; route 2: '!pos -126 -62 273 100' on both, then numpad8 held 2.8 s (Kuluu key down/up on the capture_burst connection). Reference frames by capture_windows 0.5 scale, Kuluu by capture_burst 15 fps; each side timed from its own first world frame",
+  "gm_route_run_gm2": {
+    "reference": "black 4.9 s; help bar with Downloading data between animated dots, Help and Network 100 percent; own model absent about 1.4 s then drawn; entity table 6 at about 22.6 s after first world frame; bar cleared about 22.5-23.5 s, compass back after",
+    "kuluu": "black 6.7 s; help bar with Help caption and framed titled Network (67 percent link meter); own model absent at least 0.43 s and drawn translucent by 2.14 s (client stall: no frames 0.43-2.09 s); NPCs drawn about 15-17 s; bar cleared about 17 s, about 1.5-2 s after NPC arrival; compass hidden while the bar shows",
+    "run_gm1_note": "host busier: reference bar still up at 20 s with no NPCs; Kuluu bar gone at about 15.9 s after NPC arrival at about 14 s"
+  },
+  "walked_route_run_walk1": {
+    "reference": "black 11.5 s (3.8 to 15.3); bar present to about 23.5 s; own model absent about 1.9 s; entity table 20 at 23.7 s after first world frame",
+    "kuluu": "black 13.5 s with a dark-blue world frame at 8.7 s inside the black; own model drawn translucent in the first frame and solid by 0.43 s (not withheld); bar gone by 8 s after first world frame (entities 22 only at 14.5 s, NPCs drawn at 15 s); another player model visible next to the own model",
+    "note": "the bar ends about 7 s before Kuluu NPCs arrive: the 2 s no-growth test ends Streaming while the server paces actors about 14 s after the world frame"
+  },
+  "comparison": "Matched: bar text, Help caption, framed Network box, compass hidden while the bar shows, GM route bar end tied to NPC arrival, phase order. Differ: walked route bar ends early, walked route own model not withheld, dot ornament style (kuluu-next-faa5.1), Network value (67 percent against 100), nameplate mark timing (Kuluu shows the new-adventurer mark until about 17 s, reference shows no mark then a green mark at about 3 s), black load duration (undecided).",
+  "limits": "Ferry route and login not re-run; frame gaps up to 1.7 s on Kuluu under load; same-run absolute times differ by host load. The GM golden zone-arrival-gm-zone-100-implement-3b15-w1 has no specs, so pair_drive golden cannot check it (KeyError specs); the walk golden checked match true.",
+  "reason_class": "needs-fix (walked-route bar duration and self withhold); dots in faa5.1; load duration undecided",
+  "evidence": "build/implement-3b15-w21/gm2_ref_a.png, gm2_ref_b.png, gm2_kul_a.png, gm2_kul_b.png, w1_ref_a.png, w1_kul_a.png, w1_ref_b.png, w1_kul_b.png, bar.png (local, not in Git)"
+}

@@ -19,11 +19,11 @@
   {
    "family": "zone",
    "scenario": "Zone arrival: Downloading data bar while the world streams",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-faa5",
-   "evidence": "docs/downloading-data-animation-observations-20261120.json",
+   "evidence": "docs/trial-goldens/zone-arrival-faa5-retrial-implement-3b15-w21-20261212.json; docs/downloading-data-animation-observations-20261120.json",
    "reason_class": "needs-fix",
-   "reason": "After black loading, the reference repeated its animated centered banner over the arriving world. Kuluu had no corresponding banner.",
+   "reason": "Re-trial 2026-12-12 (implement-3b15-w21, main 7423afc87): Kuluu shows a help bar with Downloading data, Help caption and framed Network box, and on the GM route it clears with NPC arrival. On the walked route it clears about 7 s before NPCs arrive (reference stays to about 23.5 s). Dot ornaments differ (faa5.1). | After black loading, the reference repeated its animated centered banner over the arriving world. Kuluu had no corresponding banner.",
    "identity": "november"
   },
   {
@@ -31,9 +31,9 @@
    "scenario": "Zone arrival: self fade-in and staged NPC arrival",
    "status": "different",
    "bead": "kuluu-next-faa5",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-faa5)",
+   "evidence": "docs/trial-goldens/zone-arrival-faa5-retrial-implement-3b15-w21-20261212.json; Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-faa5)",
    "reason_class": "needs-fix",
-   "reason": "Reference fades the own character in and shows zone NPCs about 12 s after the first world frame; Kuluu draws the character solid at once with NPCs present in the first frame. | FM-C4 2026-12-02: screen-colour interpolation and blend are not traced statically.",
+   "reason": "Re-trial 2026-12-12 (implement-3b15-w21): GM route own model absent then translucent, NPC arrival staged (matches in order, absence not resolved under a client stall). Walked route: Kuluu draws the own model at once (reference absent about 1.9 s). Nameplate new-adventurer mark shows until about 17 s in Kuluu. | Reference fades the own character in and shows zone NPCs about 12 s after the first world frame; Kuluu draws the character solid at once with NPCs present in the first frame. | FM-C4 2026-12-02: screen-colour interpolation and blend are not traced statically.",
    "identity": "november"
   },
   {
@@ -41,9 +41,9 @@
    "scenario": "Zone arrival: compass and Network state while streaming",
    "status": "different",
    "bead": "kuluu-next-faa5",
-   "evidence": "Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-faa5)",
+   "evidence": "docs/trial-goldens/zone-arrival-faa5-retrial-implement-3b15-w21-20261212.json; Survey trials ref-sh3 and nat-sh3, 2026-11-12, November build (kuluu-next-faa5)",
    "reason_class": "needs-fix",
-   "reason": "While streaming the reference hides the compass and shows the Network box below 100 percent; Kuluu shows the compass at once.",
+   "reason": "Re-trial 2026-12-12 (implement-3b15-w21): compass hidden while the bar shows on both routes, so it returns early on the walked route. Network box framed and titled but Kuluu shows 67 percent link meter against 100 percent. | While streaming the reference hides the compass and shows the Network box below 100 percent; Kuluu shows the compass at once.",
    "identity": "november"
   },
   {
@@ -59,9 +59,9 @@
    "scenario": "Loading screen: Downloading data text style and start time",
    "status": "different",
    "bead": "kuluu-next-faa5",
-   "evidence": "Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-faa5)",
+   "evidence": "docs/trial-goldens/zone-arrival-faa5-retrial-implement-3b15-w21-20261212.json; Survey trials ref-sh4 and nat-sh4, 2026-11-12, November build (kuluu-next-faa5)",
    "reason_class": "needs-fix",
-   "reason": "Reference draws 'Downloading data ...' italic between animated dots on the help bar for at least 8 s after the black screen; Kuluu shows plain static text only on the black screen.",
+   "reason": "Re-trial 2026-12-12 (implement-3b15-w21): bar chrome and text now match; dot ornament animation still differs (faa5.1); black load 6.7 s against 4.9 s (GM) and 13.5 against 11.5 s (walked), undecided. | Reference draws 'Downloading data ...' italic between animated dots on the help bar for at least 8 s after the black screen; Kuluu shows plain static text only on the black screen.",
    "identity": "november"
   },
   {
