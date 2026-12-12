@@ -100,7 +100,7 @@ details { margin-top: 8px; } summary { cursor: pointer; color: var(--text-2); }
   <h3>Flags</h3>
   <div id="flow-flags"></div>
   <h3>Per day</h3>
-  <p class="sub">A fixed row moved from different or missing to matched; rows born matched are not fixes. Weighted tokens price each token kind relative to input: <span id="flow-weights"></span>. Hosts are summed when each host file is readable.</p>
+  <p class="sub">A fixed row moved from different or missing to matched; rows born matched are not fixes. Weighted tokens are list-price cost: one weighted token costs what one Sonnet 5.5 input token costs (<span id="flow-weights"></span>), so a costlier model weighs more. Hosts are summed when each host file is readable.</p>
   <div class="scroll" style="max-height:380px"><table id="flow-days"></table></div>
   <details><summary>Tokens by model, effort, and thread on the latest day</summary>
     <p class="sub">"worker" is a subagent transcript; "main" is the session thread.</p>
@@ -365,7 +365,7 @@ function renderFlow() {
     ? ` Trial "${t.name}", ${t.start} to ${t.end}, ${stage}. ${t.final ? 'Verdict' : 'Running verdict'}: ${t.decision}` +
       (t.recorded ? `; recorded: ${t.recorded.decision || JSON.stringify(t.recorded)}.` : t.final ? '; not recorded yet, so scripts/goal refuses new sessions.' : '.')
     : ' No trial file.');
-  $('flow-weights').textContent = Object.entries(f.weights).map(([k, w]) => `${{ in: 'input', cw: 'cache write', cr: 'cache read', out: 'output' }[k]} ${w}`).join(', ');
+  $('flow-weights').textContent = `USD ${f.unit_usd} per million` + (Object.values(f.hosts).every((h) => h.current) ? '' : '; a host file still has model-blind weights');
   const tile = (label, n, detail) => `<div class="tile" style="cursor:default"><div class="l">${esc(label)}</div><div class="n">${esc(n)}</div><div class="d">${esc(detail)}</div></div>`;
   const verdict = (r) => r.pass == null ? 'no value yet' : r.pass ? 'pass' : 'FAIL';
   const tiles = (t ? t.rules : []).map((r) =>

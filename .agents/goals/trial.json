@@ -8,7 +8,7 @@
     "hosts": ["macbook", "mini"],
     "fixed_rows_per_day": 45.2,
     "regressed_rows_per_day": 2.2,
-    "tokens_per_fixed_row": 6197653
+    "tokens_per_fixed_row": 5223227
   },
   "rules": {
     "implement_per_host": 1,

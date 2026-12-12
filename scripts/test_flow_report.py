@@ -15,14 +15,14 @@ import goal_gate  # noqa: E402
 GOAL = '<command-args>Load the bead-cycle skill in implement mode. Choose work.</command-args>'
 
 
-def claude_line(message_id, stamp, usage=None, command=None, tool=None, effort='medium'):
+def claude_line(message_id, stamp, usage=None, command=None, tool=None, effort='medium', model='model-a', extra=None):
     content = [{'type': 'text', 'text': 'x'}]
     if command or tool:
         content = [{'type': 'tool_use', 'name': tool or 'Bash', 'input': {'command': command} if command else {}}]
-    message = {'id': message_id, 'model': 'model-a', 'content': content}
+    message = {'id': message_id, 'model': model, 'content': content}
     if usage:
         message['usage'] = dict(zip(('input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens',
-                                     'output_tokens'), usage))
+                                     'output_tokens'), usage), **(extra or {}))
     return json.dumps({'type': 'assistant', 'timestamp': stamp, 'effort': effort, 'message': message},
                       separators=(',', ':')).encode() + b'\n'
 
@@ -68,8 +68,37 @@ class Transcripts(unittest.TestCase):
         flow_report.parse_claude([claude_line('w1', '2026-12-08T20:00:00Z', (0, 0, 0, 10), command='git commit -m x',
                                               effort='low')], 's1', True, {}, sink)
         cell = self.state['days'][flow_report.local_day('2026-12-08T20:00:00Z')]['implement']
-        self.assertEqual(cell['sub'], 10 * flow_report.WEIGHTS['out'])
+        self.assertEqual(cell['sub'], 50)
+        self.assertEqual(cell['unpriced'], 50)
         self.assertEqual(list(cell['models']), ['model-a low worker'])
+
+    def test_cost_follows_the_model_price_the_cache_write_life_and_fast_mode(self):
+        tokens = {'in': 1000, 'cw': 1000, 'cr': 1000, 'out': 1000}
+        self.assertEqual(flow_report.weighted(tokens, 'claude-sonnet-5-5'), (1000 + 1250 + 50 + 5000, True))
+        self.assertEqual(flow_report.weighted(tokens, 'claude-opus-5-5-20261001'), (2 * 7300, True))
+        self.assertEqual(flow_report.weighted(tokens, 'us.anthropic.claude-fable-5-2'), (4000 + 5000 + 100 + 20000, True))
+        self.assertEqual(flow_report.weighted({**tokens, 'cw1h': 1000}, 'claude-sonnet-5-5'), (1000 + 2000 + 50 + 5000, True))
+        self.assertEqual(flow_report.weighted(tokens, 'claude-sonnet-5-5', fast=True), (2 * 7300, True))
+        self.assertEqual(flow_report.weighted(tokens, 'gpt-6.2-sol'), (7300, False))
+        self.assertEqual(flow_report.rates('claude-fable-5')['cr'], 0.5)
+        self.assertEqual(flow_report.dollars(1_000_000), 2.0)
+
+    def test_a_claude_message_is_priced_by_its_model_and_usage_details(self):
+        sink = self.sink()
+        extra = {'cache_creation': {'ephemeral_1h_input_tokens': 100, 'ephemeral_5m_input_tokens': 0}, 'speed': 'fast'}
+        flow_report.parse_claude([claude_line('m1', '2026-12-08T20:00:00Z', (10, 100, 1000, 5),
+                                              model='claude-opus-5-5', extra=extra)], 's1', False, {}, sink)
+        cell = self.state['days'][flow_report.local_day('2026-12-08T20:00:00Z')]['other']
+        self.assertEqual(cell['cost'], 2 * 2 * (10 + 100 * 2 + 1000 * 0.05 + 5 * 5))
+        self.assertNotIn('unpriced', cell)
+
+    def test_worker_seconds_sum_the_pauses_between_messages_up_to_the_cap(self):
+        sink, entry = self.sink(), {}
+        stamps = ('2026-12-08T20:00:00Z', '2026-12-08T20:01:00Z', '2026-12-08T20:45:00Z')
+        flow_report.parse_claude([claude_line(f'w{n}', stamp, (0, 0, 0, 1)) for n, stamp in enumerate(stamps)],
+                                 's1', True, entry, sink)
+        cell = self.state['days'][flow_report.local_day(stamps[0])]['other']
+        self.assertEqual(cell['worker_s'], 60 + flow_report.WORKER_GAP)
 
     def test_a_session_that_only_reads_a_goal_file_is_not_a_goal_session(self):
         sink, entry = self.sink(), {}

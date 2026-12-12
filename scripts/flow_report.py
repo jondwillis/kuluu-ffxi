@@ -22,13 +22,16 @@ Views: `--summary` (default) prints the FLOW lines for a batch report. `--line` 
 `--since` prints one line per day. `--baseline A..B` prints the numbers a trial file needs.
 `--notify`, with `--update`, raises one macOS notification for each flag that is new today.
 
-Weighted tokens compare cost across token kinds: the WEIGHTS table holds each kind's price relative to input.
+Weighted tokens are list-price cost. One weighted token costs what one Sonnet 5.5 input token costs.
+The PRICES table holds each model's rates, so a costlier model weighs more for the same token counts.
+A model without a list price counts at Sonnet 5.5 rates, and the views print the share of such models.
 A session's mode comes from its first prompt, which scripts/goal writes; other sessions count as `other`.
 """
 
 import argparse
 import collections
 from datetime import date, datetime, timedelta, timezone
+import functools
 import json
 import os
 from pathlib import Path
@@ -42,8 +45,26 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import scorecard_store  # noqa: E402
 
-WEIGHTS = {'in': 1.0, 'cw': 1.25, 'cr': 0.1, 'out': 5.0}
-KINDS = tuple(WEIGHTS)
+# Anthropic list prices of 2026-11-03 in USD per million tokens: (input, output, cache read).
+# The longest prefix that matches a model id wins. A 5-minute cache write costs 1.25 x input and a 1-hour write 2 x.
+# Fast mode doubles every rate. Haiku 5.5 costs more above a 100K prompt; this table holds its base rate.
+PRICES = {
+    'claude-fable-5-2': (8, 40, 0.20), 'claude-mythos-5-2': (8, 40, 0.20),
+    'claude-fable-5-1': (10, 50, 0.25), 'claude-fable-5': (10, 50, 1.0),
+    'claude-opus-5-5': (4, 20, 0.20), 'claude-opus-5': (5, 25, 0.5), 'claude-opus-4': (5, 25, 0.5),
+    'claude-sonnet-5-5': (2, 10, 0.10), 'claude-sonnet-5': (2, 10, 0.2), 'claude-sonnet-4': (3, 15, 0.3),
+    'claude-haiku-5-5': (0.1, 0.5, 0.01), 'claude-haiku-4': (1, 5, 0.1),
+}
+PRICE_PREFIXES = sorted(PRICES, key=len, reverse=True)
+UNIT_USD = 2.0  # USD per million weighted tokens: the Sonnet 5.5 input price
+UNPRICED_AS = 'claude-sonnet-5-5'
+KINDS = ('in', 'cw', 'cr', 'out')
+# The model-blind weights of schema 1. They price a host file that the current script has not rewritten yet.
+LEGACY_WEIGHTS = {'in': 1.0, 'cw': 1.25, 'cr': 0.1, 'out': 5.0}
+# Version of the stored cost model. A state file with another version is read again from the transcripts.
+SCHEMA = 2
+# The longest pause between two messages of one worker that still counts as time at work.
+WORKER_GAP = 1800
 MODES = ('implement', 'survey', 'other')
 # The goal prompt as each harness records it: a goal condition, a /goal command, or the first user text.
 # The anchors keep a session that only reads or reviews a goal file out of the goal modes.
@@ -125,8 +146,31 @@ def local_hour(stamp):
     return datetime.fromisoformat(stamp.replace('Z', '+00:00')).astimezone().strftime('%Y-%m-%dT%H')
 
 
-def weighted(tokens):
-    return sum(tokens.get(kind, 0) * WEIGHTS[kind] for kind in KINDS)
+@functools.lru_cache(maxsize=None)
+def rates(model):
+    """Return a model's price per token kind in weighted tokens, or None when the model has no list price."""
+    name = (model or '').lower()
+    name = name[max(name.find('claude-'), 0):]
+    prefix = next((prefix for prefix in PRICE_PREFIXES if name.startswith(prefix)), None)
+    if prefix is None:
+        return None
+    price_in, price_out, price_read = PRICES[prefix]
+    return {'in': price_in / UNIT_USD, 'cw': 1.25 * price_in / UNIT_USD, 'cw1h': 2 * price_in / UNIT_USD,
+            'cr': price_read / UNIT_USD, 'out': price_out / UNIT_USD}
+
+
+def weighted(tokens, model=None, fast=False):
+    """Return (cost in weighted tokens, whether the model has a list price). `cw1h` is the 1-hour part of `cw`."""
+    own = rates(model)
+    rate = own or rates(UNPRICED_AS)
+    long = min(tokens.get('cw1h', 0), tokens.get('cw', 0))
+    cost = (tokens.get('in', 0) * rate['in'] + (tokens.get('cw', 0) - long) * rate['cw'] + long * rate['cw1h']
+            + tokens.get('cr', 0) * rate['cr'] + tokens.get('out', 0) * rate['out'])
+    return cost * (2 if fast else 1), own is not None
+
+
+def dollars(cost):
+    return cost * UNIT_USD / 1e6
 
 
 # --- transcripts ---------------------------------------------------------------------------------
@@ -162,17 +206,28 @@ class Sink:
     def mode(self, session):
         return (self.sessions.get(session) or {}).get('mode') or 'other'
 
-    def tokens(self, session, stamp, tokens, model, effort, subagent):
+    def tokens(self, session, stamp, tokens, model, effort, subagent, fast=False):
         cell = self.days.setdefault(local_day(stamp), {}).setdefault(self.mode(session), {})
         for kind in KINDS:
             cell[kind] = cell.get(kind, 0) + tokens.get(kind, 0)
-        cost = weighted(tokens)
+        cost, priced = weighted(tokens, model, fast)
+        cell['cost'] = cell.get('cost', 0) + cost
+        if not priced:
+            cell['unpriced'] = cell.get('unpriced', 0) + cost
         if subagent:
             cell['sub'] = cell.get('sub', 0) + cost
         label = f"{model or 'unknown'} {effort or '-'} {'worker' if subagent else 'main'}"
         models = cell.setdefault('models', {})
         models[label] = models.get(label, 0) + cost
         self.hour(session, stamp)[0] += cost
+
+    def worker_time(self, session, stamp, entry):
+        """Add the time since this worker's previous message, up to WORKER_GAP, to its mode's worker seconds."""
+        now = datetime.fromisoformat(stamp.replace('Z', '+00:00')).timestamp()
+        before, entry['last_t'] = entry.get('last_t'), now
+        if before is not None and now > before:
+            cell = self.days.setdefault(local_day(stamp), {}).setdefault(self.mode(session), {})
+            cell['worker_s'] = round(cell.get('worker_s', 0) + min(now - before, WORKER_GAP), 1)
 
     def hour(self, session, stamp):
         """Return [weighted tokens, gate-script calls in the main thread, progress commands] for the session hour."""
@@ -226,14 +281,18 @@ def parse_claude(lines, session, subagent, entry, sink):
                 command = (block.get('input') or {}).get('command')
                 if isinstance(command, str):
                     sink.command(session, stamp, command, subagent)
-        if not subagent:
+        if subagent:
+            sink.worker_time(session, stamp, entry)
+        else:
             sink.seen(session, 'claude', stamp, question)
         usage = message.get('usage')
         if usage and message.get('id') != entry.get('last_id'):
             entry['last_id'] = message.get('id')
             tokens = {'in': usage.get('input_tokens', 0), 'cw': usage.get('cache_creation_input_tokens', 0),
-                      'cr': usage.get('cache_read_input_tokens', 0), 'out': usage.get('output_tokens', 0)}
-            sink.tokens(session, stamp, tokens, message.get('model'), line.get('effort'), subagent)
+                      'cr': usage.get('cache_read_input_tokens', 0), 'out': usage.get('output_tokens', 0),
+                      'cw1h': (usage.get('cache_creation') or {}).get('ephemeral_1h_input_tokens', 0)}
+            sink.tokens(session, stamp, tokens, message.get('model'), line.get('effort'), subagent,
+                        usage.get('speed') == 'fast')
 
 
 def parse_codex(lines, session, entry, sink):
@@ -457,6 +516,8 @@ def update(notify=False, now=None):
     now = now or time.time()
     directory = flow_dir()
     state = read_json(directory / f'{HOST}.state.json', {})
+    if state.get('schema') != SCHEMA:
+        state = {'schema': SCHEMA, 'notified': state.get('notified', {})}
     update_transcripts(state, now=now)
     oldest = (datetime.fromtimestamp(now) - timedelta(days=HORIZON_DAYS)).strftime('%Y-%m-%d')
     for session in list(state.get('hours', {})):
@@ -470,7 +531,7 @@ def update(notify=False, now=None):
         notified[item['key']] = today
     write_json(directory / f'{HOST}.state.json', state)
     write_json(directory / f'{HOST}.json', {
-        'host': HOST, 'updated': round(now), 'days': state.get('days', {}), 'session_hours': session_hours(state),
+        'host': HOST, 'schema': SCHEMA, 'updated': round(now), 'days': state.get('days', {}), 'session_hours': session_hours(state),
         'timing': timing, 'flags': flags})
     if notify and sys.platform == 'darwin':
         for item in fresh[:3]:
@@ -591,15 +652,22 @@ def collect(since, now=None):
     for day in sorted(names):
         tokens = {mode: collections.Counter() for mode in MODES}
         models, hours, timing = collections.Counter(), collections.Counter(), collections.Counter()
+        timed = collections.Counter()  # session hours of the hosts that record worker seconds
         for host in hosts.values():
             for mode, cell in (host['days'].get(day) or {}).items():
+                if host.get('schema') != SCHEMA:  # an older host file holds model-blind costs only
+                    blind = sum(cell.get(kind, 0) * LEGACY_WEIGHTS[kind] for kind in KINDS)
+                    cell = {**cell, 'cost': blind, 'unpriced': blind}
                 tokens.setdefault(mode, collections.Counter()).update(
-                    {key: cell.get(key, 0) for key in (*KINDS, 'sub')})
+                    {key: cell.get(key, 0) for key in (*KINDS, 'sub', 'cost', 'unpriced', 'worker_s')})
                 models.update(cell.get('models') or {})
             hours.update((host.get('session_hours') or {}).get(day) or {})
+            if host.get('schema') == SCHEMA:
+                timed.update((host.get('session_hours') or {}).get(day) or {})
             timing.update((host.get('timing') or {}).get(day) or {})
-        cost = {mode: weighted(cell) for mode, cell in tokens.items()}
+        cost = {mode: cell['cost'] for mode, cell in tokens.items()}
         total = sum(cost.values())
+        unpriced = sum(cell['unpriced'] for cell in tokens.values())
         fixed = (rows.get(day) or {}).get('fixed', 0)
         days.append({
             'day': day, **{key: (rows.get(day) or {}).get(key, 0)
@@ -607,15 +675,19 @@ def collect(since, now=None):
             'beads': None if beads is None else beads.get(day, {}),
             'tokens': {mode: dict(cell) for mode, cell in tokens.items()},
             'weighted': {mode: round(value) for mode, value in cost.items()}, 'weighted_total': round(total),
+            'list_usd': round(dollars(total), 2), 'unpriced_share': round(unpriced / total, 3) if total else None,
             'worker_share': round(sum(cell.get('sub', 0) for cell in tokens.values()) / total, 3) if total else None,
+            'workers_at_once': {mode: round(cell['worker_s'] / 3600 / timed[mode], 2)
+                                for mode, cell in tokens.items() if timed.get(mode)},
             'models': {label: round(value) for label, value in models.most_common()},
             'tokens_per_fixed': round(total / fixed) if fixed and total else None,
             'session_hours': dict(hours), 'trial_s': timing.get('trial_s', 0), 'admit_s': timing.get('admit_s', 0),
             'timeouts': timing.get('timeouts', 0), **(commits.get(day) or {'commits': 0, 'rust': 0})})
     flags = [item for host in hosts.values() for item in host.get('flags') or []]
     report = {'generated': round(now), 'host': HOST,
-              'hosts': {name: {'age_min': round((now - host.get('updated', 0)) / 60)} for name, host in hosts.items()},
-              'days': days, 'flags': flags, 'weights': WEIGHTS}
+              'hosts': {name: {'age_min': round((now - host.get('updated', 0)) / 60),
+                               'current': host.get('schema') == SCHEMA} for name, host in hosts.items()},
+              'days': days, 'flags': flags, 'unit_usd': UNIT_USD}
     report['trial'] = trial_status(report, now)
     return report
 
@@ -636,6 +708,7 @@ def window_stats(days, first, last):
     return {'days': len(chosen), 'fixed_rows_per_day': round(fixed / len(chosen), 1),
             'regressed_rows_per_day': round(sum(day['regressed'] for day in chosen) / len(chosen), 1),
             'tokens_per_fixed_row': round(tokens / fixed) if fixed and tokens else None,
+            'list_usd_per_fixed_row': round(dollars(tokens / fixed), 2) if fixed and tokens else None,
             'weighted_tokens_per_day': round(tokens / len(chosen))}
 
 
@@ -709,7 +782,9 @@ def summary_lines(report):
         'fixed': 0, 'regressed': 0, 'born_matched': 0, 'born_open': 0, 'beads': {}, 'weighted': {},
         'weighted_total': 0, 'worker_share': None, 'tokens_per_fixed': None, 'trial_s': 0, 'admit_s': 0, 'timeouts': 0}
     base = ((trial_file() or {}).get('baseline') or {})
-    ages = ', '.join(f"{name.split('.')[0]} data {info['age_min']} min old" for name, info in report['hosts'].items())
+    ages = ', '.join(f"{name.split('.')[0]} data {info['age_min']} min old"
+                     + ('' if info['current'] else ' and model-blind (run flow_report.py --update there)')
+                     for name, info in report['hosts'].items())
     lines = [f"FLOW {today}: {ages or 'no host data; run flow_report.py --update'}",
              f"FLOW rows today: fixed {day['fixed']} (baseline {base.get('fixed_rows_per_day', '?')}/day), "
              f"regressed {day['regressed']}, born matched {day['born_matched']}, born different or missing {day['born_open']}"]
@@ -721,9 +796,13 @@ def summary_lines(report):
             f"created {(day['beads'].get(kind) or {}).get('created', 0)}" for kind in MODES))
     total = day['weighted_total']
     shares = ', '.join(f"{mode} {day['weighted'].get(mode, 0) / total:.0%}" for mode in MODES) if total else 'none'
-    lines.append(f"FLOW tokens today: {millions(total)} weighted ({shares}; workers "
+    unpriced = day.get('unpriced_share') or 0
+    lines.append(f"FLOW tokens today: {millions(total)} weighted, ${dollars(total):,.0f} at list price ({shares}; workers "
                  f"{'-' if day['worker_share'] is None else format(day['worker_share'], '.0%')}); "
-                 f"{millions(day['tokens_per_fixed'])} per fixed row")
+                 f"{millions(day['tokens_per_fixed'])} per fixed row"
+                 + (f'; {unpriced:.0%} from models without a list price' if unpriced >= 0.005 else ''))
+    at_once = ', '.join(f'{mode} {value:.1f}' for mode, value in (day.get('workers_at_once') or {}).items())
+    lines.append(f"FLOW workers today: mean at once per session, {at_once or 'no session hours'}")
     busy = day['trial_s'] + day['admit_s']
     lines.append(f"FLOW slots today: paired trials {day['trial_s'] / 3600:.1f} h, capacity wait "
                  f"{day['admit_s'] / busy if busy else 0:.0%}, timeouts {day['timeouts']}")
