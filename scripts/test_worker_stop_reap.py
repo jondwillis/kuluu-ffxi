@@ -5,6 +5,7 @@ import importlib.util
 import sys
 import tempfile
 from pathlib import Path
+import json
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,9 +55,27 @@ class ActorMap(unittest.TestCase):
 
 
 class ReapDecision(unittest.TestCase):
-    def test_worker_is_reaped_with_zero_grace(self):
-        self.assertEqual(stop.reap_arguments("survey-a0a0-w7"),
+    def test_zero_grace_only_after_the_final_report(self):
+        self.assertEqual(stop.reap_arguments("survey-a0a0-w7", final=True),
                          ["--owner", "survey-a0a0-w7", "--grace", "0s", "--terminate-clients"])
+        self.assertEqual(stop.reap_arguments("survey-a0a0-w7"),
+                         ["--owner", "survey-a0a0-w7", "--terminate-clients"])
+
+    def transcript(self, *blocks):
+        path = Path(tempfile.mkdtemp()) / "agent.jsonl"
+        path.write_text("".join(json.dumps({"message": {"content": [block]}}) + "\n" for block in blocks))
+        return str(path)
+
+    def test_handback_is_final_until_a_later_tool_call(self):
+        handback = {"type": "tool_use", "name": "SubagentHandback", "input": {}}
+        delivered = {"type": "tool_result", "content": [{"type": "text", "text": stop.HANDBACK_DONE}]}
+        bash = {"type": "tool_use", "name": "Bash", "input": {}}
+        note = {"type": "text", "text": "another watch notice"}
+        self.assertTrue(stop.handed_back(self.transcript(bash, handback, delivered, note)))
+        self.assertFalse(stop.handed_back(self.transcript(handback, delivered, bash)))
+        self.assertFalse(stop.handed_back(self.transcript(bash, note)))
+        self.assertFalse(stop.handed_back(None))
+        self.assertFalse(stop.handed_back("/nonexistent/agent.jsonl"))
 
     def test_coordinator_and_unknown_actors_are_not_reaped(self):
         for actor in ("survey-a0a0", "session:survey-a0a0", "jon", "", None):

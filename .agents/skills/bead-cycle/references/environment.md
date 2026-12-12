@@ -173,9 +173,10 @@ A reservation holds client slots for one worker actor, so its later launches do 
 - Claude Code: `.agents/hooks/reap_on_limit.py` runs the reaper on `StopFailure` (`billing_error`, or `rate_limit` with a
   usage-limit text) and on `SubagentStop` when the worker transcript ends in a limit message.
   Whether `StopFailure` fires for a subagent turn is unconfirmed; `SubagentStop` covers it.
-  `.agents/hooks/worker_stop_reap.py` also runs on `SubagentStop`: it reaps the stopped worker's own actor with `--grace 0s --terminate-clients`.
+  `.agents/hooks/worker_stop_reap.py` also runs on `SubagentStop`, at the end of every worker turn.
+  After the worker's final report it reaps that actor with `--grace 0s --terminate-clients`. Before it, the normal grace keeps a live worker's leases.
   `worker_actor.py` records `agent_id -> actor` in `build/flow/worker-actors.json`; an agent without an entry, and a coordinator, are never reaped.
-  It logs to `build/flow/worker-reap.jsonl`. Whether `SubagentStop` fires on TaskStop is unconfirmed; read that log.
+  It logs to `build/flow/worker-reap.jsonl`. `SubagentStop` does not fire on TaskStop (checked 2026-12-12); the lease loop below covers that case.
 - All harnesses: the lease loop of `scripts/goal` runs `lease.py reap --owner-prefix "$BEADS_ACTOR-w" --terminate-clients` every 15 min at the normal grace.
   Codex and pi rely on this loop, or run the reaper by hand on resume, as above.
 

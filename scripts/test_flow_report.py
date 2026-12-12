@@ -383,6 +383,11 @@ class Probe(unittest.TestCase):
         self.assertEqual(flow_report.probe_flags(old, self.NOW), [])
         self.assertEqual(flow_report.probe_stats(old, self.NOW)['median'], 0.4)
 
+    def test_a_failed_read_flags_like_a_timeout_and_leaves_the_median(self):
+        failed = self.series((100, 0.4)) + [{'at': self.NOW - 50, 'seconds': 0.01, 'ok': False, 'load1': 1.0}]
+        self.assertEqual([item['key'] for item in flow_report.probe_flags(failed, self.NOW)], ['bd-timeout'])
+        self.assertEqual(flow_report.probe_stats(failed, self.NOW)['median'], 0.4)
+
     def test_a_probe_that_cannot_run_is_recorded_as_a_timeout_or_skipped_and_never_raises(self):
         state = {}
         with mock.patch.object(flow_report.subprocess, 'run', side_effect=flow_report.subprocess.TimeoutExpired('bd', 20)):

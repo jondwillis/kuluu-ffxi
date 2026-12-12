@@ -672,21 +672,23 @@ def record_probe(state, now):
 def probe_stats(probes, now):
     """Return the last sample, the median seconds of the last day's answered probes, and the recent timeouts."""
     day = [item for item in probes or [] if now - item['at'] < 86400]
-    seconds = sorted(item['seconds'] for item in day if item['seconds'] is not None)
+    seconds = sorted(item['seconds'] for item in day if item['seconds'] is not None and item.get('ok', True))
     median = (seconds[len(seconds) // 2] + seconds[(len(seconds) - 1) // 2]) / 2 if seconds else None
-    recent = sum(1 for item in day if item['seconds'] is None and now - item['at'] < PROBE_TIMEOUT_HOURS * 3600)
+    # A failed read, such as a refused connection, counts with the timeouts: both mean bd did not answer.
+    recent = sum(1 for item in day if (item['seconds'] is None or not item.get('ok', True))
+                 and now - item['at'] < PROBE_TIMEOUT_HOURS * 3600)
     return {'last': (probes or [None])[-1], 'median': median, 'count': len(day), 'timeouts': recent}
 
 
 def probe_flags(probes, now):
-    """Flag a day median above PROBE_MEDIAN_SECONDS, or a probe that timed out within PROBE_TIMEOUT_HOURS."""
+    """Flag a day median above PROBE_MEDIAN_SECONDS, or a probe that timed out or failed within PROBE_TIMEOUT_HOURS."""
     stats = probe_stats(probes, now)
     flags = []
     if stats['median'] is not None and stats['median'] > PROBE_MEDIAN_SECONDS:
         flags.append(flag('bd-latency', f"a bd read took a median {stats['median']:.1f} s over {stats['count']} probes "
                           'in 24 h; check the Dolt server on the Mac mini', round(stats['median'], 1), PROBE_MEDIAN_SECONDS))
     if stats['timeouts']:
-        flags.append(flag('bd-timeout', f"{stats['timeouts']} bd probes timed out after {PROBE_TIMEOUT} s in "
+        flags.append(flag('bd-timeout', f"{stats['timeouts']} bd probes failed or timed out after {PROBE_TIMEOUT} s in "
                           f'{PROBE_TIMEOUT_HOURS} h; check the Dolt server on the Mac mini', stats['timeouts'], 0))
     return flags
 
