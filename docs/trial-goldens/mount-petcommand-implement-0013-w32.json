@@ -1,0 +1,16 @@
+{
+ "name": "mount-petcommand-implement-0013-w32",
+ "specs": [
+  "zone.id",
+  "player.job"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1797079104,
+ "ref": {
+  "zone.id": 100,
+  "player.job": 9
+ },
+ "ref_missing": []
+}

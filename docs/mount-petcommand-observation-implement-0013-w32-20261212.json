@@ -1,0 +1,57 @@
+{
+  "bead": "kuluu-next-zdd.29.28",
+  "actor": "implement-0013-w32",
+  "date": "2026-12-12",
+  "identity": {
+    "reference": "pinned xi-on-anything baseline, run-reference.py --reference-profile baseline, 1280x720",
+    "kuluu": "target/debug/kuluu from the main checkout (main ab3312256), baseline menu profile",
+    "server": "local slot 2 (ephemeral LSB copy); characters Surveyfivr (reference) and Surveyfivn (Kuluu), both BST99/WHM49 via !changejob, then !addallmounts"
+  },
+  "mount": {
+    "reference_list": {
+      "frames": ["a3_ref (San d'Oria)", "w2_ref and w6_ref (West Ronfaure)"],
+      "path": "Commands > Abilities (Job Traits, Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command) > Mount",
+      "rows": ["Chocobo", "Raptor", "Tiger", "Crab", "Red Crab", "Bomb", "Sheep", "Morbol", "Crawler", "Fenrir", "Beetle", "Moogle"],
+      "row_icons": "one small crown-like icon per row, the same icon on every row",
+      "help_line": "Abilities | Calls forth your personal chocobo. (on Chocobo); on the submenu Mount row: Call forth your mount.",
+      "counters": "bottom-right Next 0:00 on the list",
+      "option_panel": "top-right Option '+ :Sort' with Manual",
+      "cursor": "arrow on the first row (Chocobo), row text pink",
+      "esc": "Esc closes the list and returns to the Abilities submenu with Mount focused"
+    },
+    "enter_on_chocobo_c2s": {
+      "tap": "reference_packet_tap.py install --direction c2s --ids 0x01A --payload",
+      "west_ronfaure": {"id": "0x01A", "size": 28, "hex": "1a0ef2001100000000041a0000000000000000000000000000000000"},
+      "san_doria": {"id": "0x01A", "size": 28, "hex": "1a0e4d011100000000041a0000000000000000000000000000000000"},
+      "decode": "Header id 0x1A, size field 0x0E; the sync word (bytes 2-3) differs. Body: target uid 17 (self), target index 0x0400, category 0x001A, param 0, rest zero. Identical in both zones, so the client does not decide the zone refusal. The body holds only the local character id and index."
+    },
+    "outcome": {
+      "san_doria": "c2s 0x01A, then s2c 0x029 (size 28, message id 0x013C); chat mode 123 'That action cannot be used in this area.'. This is server text, not a client-side refusal. s2c payload: 290ee20111000000110000000000000000000000000400043c010000. A repeat Enter within about 8 s of a refusal produced no c2s and no new line (client-side throttle).",
+      "west_ronfaure": "c2s 0x01A, then s2c 0x05F, 0x119, 0x037, 0x067, 0x063, 0x0DF, 0x037 (no 0x029). Player status becomes 5 (mounted), status icon 44m top-left, chocobo drawn. The Mount list closes and focus returns to the Abilities submenu. /dismount returns status to 0."
+    },
+    "kuluu_current": "Mount row enabled, help 'Call forth your mount.', Enter opens no list and sends nothing (frame kul/k5_kuluu.png)."
+  },
+  "pet_command": {
+    "reference": {
+      "without_pet": "Enter on Pet Command opens a list panel with the single line 'No abilities available.' and Next 0:00 (frame p2_ref). Submenu row help: Issue command to pet monster.",
+      "with_charmed_pet": {
+        "rows": ["Spur", "Run Wild", "Fight", "Heel", "Leave", "Sic", "Stay", "Snarl"],
+        "first_row_help": "Grants \"Store TP\" effect to pets.",
+        "icons": "per-row icons; Run Wild and Snarl use distinct icons",
+        "extra_ui": "pet gauge with name and HP bar at lower right plus Next 0:00; no Option/Sort panel",
+        "stay_flow": "Enter on Stay: help 'Stay | Select target of ability.' with the cursor on the player; Enter logs 'Surveyfivr uses Stay.' and the menu returns to the root list."
+      },
+      "stay_c2s": {"id": "0x01A", "size": 28, "hex": "1a0ef800110000000004090049000000000000000000000000000000", "decode": "target self (uid 17, index 0x0400), category 0x0009 (job ability), param 0x0049 (73)"},
+      "heel_c2s": "not captured (menu navigation slipped to another list)",
+      "row_source": "The list depends on a pet being present: empty without a pet, eight rows with a charmed Forest Hare. Stay goes out as a job-ability action (category 9, ability id 73). So rows are job-ability ids shown only while a pet exists, not a bitmap of learned abilities. Fight, Heel, Leave, Sic, Stay and Spur, Run Wild, Snarl appear together in one fixed order."
+    },
+    "kuluu": {
+      "with_charmed_pet": "Abilities submenu enabled. Pet Command opens a list with 'No abilities available.', Next 0:00 and an empty help line (frame kul/k3_kuluu.png). Charm succeeded in Kuluu and the target box shows the owner.",
+      "difference": "reference lists eight rows with icons and help; Kuluu lists none"
+    },
+    "scorecard": "Abilities > Pet Command row: different, needs-fix. Mount row unchanged (needs-fix), reason annotated."
+  },
+  "evidence_locations": "build/implement-0013-w32/ref and build/implement-0013-w32/kul (frames, kept out of Git); packet reads build/implement-0013-w32/*.json",
+  "golden": "docs/trial-goldens/mount-petcommand-implement-0013-w32.json (zone and job only)",
+  "not_observed": ["Heel c2s bytes", "Next counter after a mount use", "art namespace of mount icons", "SMN and PUP pet command lists"]
+}

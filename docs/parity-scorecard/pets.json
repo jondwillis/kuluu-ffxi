@@ -39,12 +39,12 @@
   {
    "family": "pets",
    "scenario": "Abilities > Pet Command list (Spur, Run Wild, Fight, Heel, Leave, Sic, Stay, Snarl), help texts, Stay/Heel via target selection",
-   "status": "missing",
+   "status": "different",
    "bead": "kuluu-next-zdd.29.28",
-   "evidence": "artifacts/parity-survey-61fc/w6/pairs/c-pk00.png",
-   "identity": "november",
+   "evidence": "docs/mount-petcommand-observation-implement-0013-w32-20261212.json",
+   "identity": "implement-0013-w32 2026-12-12",
    "reason_class": "needs-fix",
-   "reason": "Kuluu dims the root Abilities row for BST, so no Pet Command route exists."
+   "reason": "Paired trial: reference lists Spur..Snarl with icons and help when a pet exists (Stay is job-ability action category 9 id 73); Kuluu shows No abilities available. with a charmed Forest Hare."
   },
   {
    "family": "pets",
