@@ -53,6 +53,9 @@ For event opcode 0xAE sub effects, run `reference_readback.py --port P --event-a
 - Offsets are static-read-only; a live check is pending (kuluu-next-f6s0.67.18).
 - Subs 7 and 8 write and clear `field_20c` in one VM tick. No read-only hook sees it (kuluu-next-f6s0.67.24).
 
+For the drawn yaw of one Kuluu actor, launch with `KULUU_TRACE_YAW=<server id>`. Each change logs `yaw_trace: actor yaw id=.. yaw=..` at info level (radians; Kuluu yaw is minus the heading angle, so heading units are `-yaw * 4096 / 2pi`).
+The reference twin is the `rotation` and `operand` fields of `reference_readback.py --event-d8 --index N` (a heading of 4096 per turn). Checked live 2026-12-11 on zone 53 event 300 (kuluu-next-f6s0.67.49).
+
 For event opcode 0xD8, run `reference_readback.py --port P --event-d8 [--index N]`.
 - It reads `model_id`, the model `rotation` floats and `operand` (4096 per turn) per slot, and `prompt`.
 - Answer its number prompt with SDL text: `reference_text.py --port P text 1024`, then `keys enter`. `pair_drive chat N` sends `/say N` and the prompt reads 0.

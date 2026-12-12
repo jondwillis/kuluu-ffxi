@@ -3657,12 +3657,11 @@
   {
    "family": "npc",
    "identity": "november",
-   "evidence": "docs/event-re-trial-0x79-body-and-pc-hide-survey-8d0c-w126-20261209.json (paired re-trial 2026-12-09, survey-8d0c-w126, local slot 1, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu release build of main 8bc267bb0, baseline menu profile; frames); earlier: docs/event-head-look-0x79-2-survey-8d0c-w122-20261209.json",
+   "evidence": "docs/event-actor-turn-0x79-sub0-w-pair-turn-20261211.json (paired trial 2026-12-11, w-pair-turn, local slot 0, reference pin 4cb22de1 via reference/xi-on-anything, Kuluu release build of main 657b58de5 plus the 0x79 sub 0 fix, baseline menu profile; heading sequence and frames r3, p10); earlier: docs/event-re-trial-0x79-body-and-pc-hide-survey-8d0c-w126-20261209.json",
    "scenario": "Event actor body heading after the 0x79 sub 2 look: the reference turns Halshaob to face the listener within 10 s; Kuluu stays about 45 degrees short: zone 53 event 300, index 123",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-f6s0.67.49",
-   "reason_class": "needs-fix",
-   "reason": "Re-trial survey-8d0c-w126 after the .49 fix (main 36d948c41): w122 script replayed in lockstep. At r3, r10 and p10 the reference body faces the listener in near profile; the Kuluu body is frontal toward the event camera and does not change from r3 to p10 (about 10 s). Not a turn-rate difference. Head yaw to the listener matches. Fix did not close the gap; kuluu-next-f6s0.67.49 stays open. Earlier: before and during the look the body poses match; flag words match at every read."
+   "reason": "The reference holds the event heading at the last 0x39 value across the 0x79 sub 0 talk start; Kuluu turned the body to the listener there. The turn cue is removed. Heading sequence 1984, -1267, 1984, 1384, -1267, 1984 equals on both clients, and the body is in profile at r3 and p10."
   },
   {
    "family": "npc",
