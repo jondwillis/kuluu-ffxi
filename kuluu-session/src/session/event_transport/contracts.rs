@@ -495,18 +495,30 @@ async fn timed_prompt_nested_movement_contract() {
         "child SLEEP and REQSET run during narration"
     );
     let before = host.position;
+    while host.receiver.try_recv().is_ok() {}
     let step = host.step(Drive::Tick(1.0));
     assert!(
         matches!(step.advance, Advance::Waiting),
         "timed frame remains displayed"
     );
+    let drawn: Vec<_> = std::iter::from_fn(|| host.receiver.try_recv().ok())
+        .filter_map(|event| match event {
+            AgentEvent::PositionChanged { pos } => Some(pos),
+            _ => None,
+        })
+        .collect();
     assert!(
-        host.position.pos.x > before.pos.x,
-        "nested player movement advances during narration"
+        drawn.last().is_some_and(|pos| pos.pos.x > 0.0),
+        "nested player movement advances the drawn player during narration"
     );
+    // The walk starts from an authored snap, so like the snap it moves only
+    // the drawn player: the reference kept the real player in place through
+    // such a walk (zone 102 event 205).
+    assert_eq!(host.position, before, "the real position is unchanged");
     assert!(packets(&step)
         .iter()
-        .any(|packet| packet.opcode == map::c2s::POS));
+        .all(|packet| packet.opcode != map::c2s::POS));
+    assert!(host.dialog.snap_shown(), "the walk keeps the snap drawn");
     let step = host.step(Drive::Tick(4.0));
     assert!(matches!(step.advance, Advance::Waiting));
     // The higher-priority player task preempts the root until its walk finishes.
