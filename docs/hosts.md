@@ -34,6 +34,10 @@ The mini serves these on its Tailscale address `100.83.177.9`. They are not reac
   The application firewall allows each Dolt build by its resolved Cellar path. Allow the new path after each Dolt upgrade.
   Without that rule, stealth mode drops connections and clients time out with no server log entry.
   `launchctl bootout` can fail inside `screen` or tmux. Run it from a plain login shell.
+  The plist sets `Nice` -5, so Dolt runs ahead of builds and clients. A plist edit takes effect at the next `bootstrap` or boot.
+  A reload stops Beads for every host. Run `bootout` and `bootstrap` back to back; error 5 from `bootstrap` can mean the old job is still unloading, so retry.
+  LaunchDaemon `com.kuluu.renice-orbstack` sets OrbStack Helper to nice -5 at load and every 5 minutes. OrbStack starts as a login item and has no plist.
+  Use the absolute form `renice -5 -p PID`. On macOS `renice -n -5` lowers the current value by 5 each run.
 - **Shared leases:** database `kuluu_coord` on the same server. `scripts/lease.py` keeps build directory and port leases on each host.
   It keeps every other lease, such as accounts, `server:lock`, weather, re-trial families, and sessions, in the shared store.
 - **Trial server:** Docker Compose project `xi-trial`, from `scripts/trial-server/compose.yaml`, under OrbStack.
