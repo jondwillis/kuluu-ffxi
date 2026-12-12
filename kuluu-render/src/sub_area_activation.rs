@@ -61,6 +61,10 @@ pub struct SubAreaActivation {
     /// Set when a latch is installed and cleared once the driver has applied the
     /// server's zone-in `SubMapNumber` to it.
     needs_seed: bool,
+
+    /// Whether [`Self::active`] came from a running event (opcode 0x75)
+    /// rather than the latch. Kuluu does not report an event's interior.
+    from_event: bool,
 }
 
 impl SubAreaActivation {
@@ -109,6 +113,7 @@ impl SubAreaActivation {
         self.active = None;
         self.loadable = loadable;
         self.needs_seed = true;
+        self.from_event = false;
     }
 
     /// Whether this install ships the interior DAT for `id`. A zone that
@@ -124,12 +129,17 @@ impl SubAreaActivation {
         self.active = None;
         self.loadable.clear();
         self.needs_seed = false;
+        self.from_event = false;
     }
 }
 
 /// Drives the latch from the player position, keeps
 /// [`crate::dat_mzb::ZONE_SLOT_SUB_AREA`] holding whatever it selects, and
 /// reports the change to the server.
+///
+/// A running event's interior (opcode 0x75) wins over the latch and is not
+/// reported. On an event scene map the latch does not run: the player's
+/// position belongs to the zone the scene map replaced.
 ///
 /// Retires the outgoing interior in the same run that requests the incoming
 /// one, so no `FixedUpdate` grounding tick lands between the two. The slot then
@@ -154,6 +164,7 @@ pub fn drive_sub_area_activation(
 
     let forced = overrides.read().last().copied();
     let seed = std::mem::take(&mut activation.needs_seed).then(|| server_seed(&scene_state));
+    let event = event_sub_area(&scene_state, &activation);
     let selected = {
         let Some(latch) = activation.latch.as_mut() else {
             return;
@@ -164,7 +175,11 @@ pub fn drive_sub_area_activation(
         if let Some(SetSubArea { sub_area }) = forced {
             latch.set_active(sub_area);
         }
-        latch.update(dat_native(scene_state.snapshot.self_pos.pos))
+        if scene_state.snapshot.event_scene_zone.is_some() {
+            event
+        } else {
+            event.or_else(|| latch.update(dat_native(scene_state.snapshot.self_pos.pos)))
+        }
     };
     if selected == activation.active {
         return;
@@ -188,8 +203,11 @@ pub fn drive_sub_area_activation(
     // Must precede the load: suppressing after it leaves shell and interior both
     // solid for the frames the load takes.
     retire.collision_geometry.set_suppressed(selected);
+    let was_event = std::mem::replace(&mut activation.from_event, event.is_some());
     activation.active = selected;
-    changed_tx.write(SubAreaChanged { sub_area: selected });
+    if !was_event && event.is_none() {
+        changed_tx.write(SubAreaChanged { sub_area: selected });
+    }
 
     let Some(id) = selected else {
         info!("sub-area: left the interior");
@@ -207,6 +225,15 @@ pub fn drive_sub_area_activation(
         slot: ZONE_SLOT_SUB_AREA,
         active_sub_area: Some(id),
     });
+}
+
+/// The interior a running event opened, when this install ships it.
+fn event_sub_area(scene_state: &SceneState, activation: &SubAreaActivation) -> Option<u32> {
+    scene_state
+        .snapshot
+        .event_scene_sub_area
+        .map(u32::from)
+        .filter(|&id| activation.is_loadable(id))
 }
 
 /// `PChar->loc.boundary` as the server hands it over in 0x00A LOGIN: which
@@ -266,6 +293,7 @@ fn derive_position_sub_area(
     let snapshot = &scene_state.snapshot;
     if snapshot.stage != kuluu_snapshot::Stage::InZone
         || snapshot.sub_area != Some(NO_SUB_AREA)
+        || snapshot.event_scene_zone.is_some()
         || activation.zone_file_id != crate::snapshot::effective_zone_file_id(snapshot)
         || activation.active().is_some()
     {
@@ -947,5 +975,65 @@ mod doorway_tests {
         assert!(d.set_sub_area_messages().is_empty());
         assert!(!d.app.world().resource::<SubAreaActivation>().is_armed());
         assert!(d.loads().is_empty());
+    }
+
+    fn set_event(d: &mut Doorway, scene_map: Option<u16>, sub_area: Option<u16>) {
+        let mut state = d.app.world_mut().resource_mut::<SceneState>();
+        state.snapshot.event_scene_zone = scene_map;
+        state.snapshot.event_scene_sub_area = sub_area;
+    }
+
+    /// An event's 0x75 loads its interior with no doorway crossing and no
+    /// report. Event end hands the slot back to the latch.
+    #[test]
+    fn an_event_interior_loads_without_a_crossing_or_a_report() {
+        let mut d = Doorway::new();
+        set_event(&mut d, None, Some(SUB_AREA as u16));
+        d.walk_to(OUT_IN_THE_STREET);
+        let loads = d.loads();
+        assert_eq!(loads.len(), 1);
+        assert_eq!(loads[0].active_sub_area, Some(SUB_AREA));
+        assert_eq!(loads[0].file_id, sub_area::sub_area_file_id(SUB_AREA));
+        assert!(d.changes().is_empty());
+
+        set_event(&mut d, None, None);
+        d.walk_to(OUT_IN_THE_STREET);
+        assert_eq!(d.app.world().resource::<SubAreaActivation>().active(), None);
+        assert!(d.changes().is_empty(), "the server never had it");
+    }
+
+    /// On a scene map the player's position belongs to the replaced zone, so
+    /// standing in a doorway of the scene map opens nothing.
+    #[test]
+    fn on_a_scene_map_only_the_event_selects_an_interior() {
+        let mut d = Doorway::new();
+        set_event(&mut d, Some(ZONE_ID), None);
+        d.walk_to(DOORWAY_CENTRE);
+        assert!(d.loads().is_empty());
+        assert_eq!(d.app.world().resource::<SubAreaActivation>().active(), None);
+
+        set_event(&mut d, Some(ZONE_ID), Some(SUB_AREA as u16));
+        d.walk_to(DOORWAY_CENTRE);
+        assert_eq!(
+            d.app.world().resource::<SubAreaActivation>().active(),
+            Some(SUB_AREA)
+        );
+        assert!(d.changes().is_empty());
+    }
+
+    /// An interior this install does not ship leaves the latch in charge.
+    #[test]
+    fn an_unshipped_event_interior_is_ignored() {
+        let mut d = Doorway::new();
+        set_event(&mut d, None, Some(SUB_AREA as u16 + 1));
+        d.walk_to(OUT_IN_THE_STREET);
+        assert!(d.loads().is_empty());
+        d.walk_to(DOORWAY_CENTRE);
+        assert_eq!(
+            d.changes(),
+            vec![SubAreaChanged {
+                sub_area: Some(SUB_AREA)
+            }]
+        );
     }
 }

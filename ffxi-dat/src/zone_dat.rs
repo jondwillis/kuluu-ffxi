@@ -64,9 +64,8 @@ pub fn is_moghouse_model_file(file_id: u32) -> bool {
 }
 
 /// The model DAT of `zone_id` by the zone-id file formula alone, with no
-/// zone-table membership check. Event scene maps name zones the server never
-/// lists, such as the zone-300 model the Ancestry Moogle scene draws
-/// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
+/// zone-table membership check, for an event scene map (opcode 0x34) that
+/// names a zone the server does not list.
 pub fn zone_model_dat_file_id(zone_id: u16) -> u32 {
     let id = u32::from(zone_id);
     if zone_id < ZONE_DAT_THRESHOLD {

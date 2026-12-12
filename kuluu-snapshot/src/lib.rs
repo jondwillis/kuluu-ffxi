@@ -215,7 +215,8 @@ pub use self_chat::*;
 // spawn); end_event also clears the 0x86, 0xA4 and 0xA5 bits.
 // v124: EventActorFlag::Talk carries its listener and LookAtPoint its two angles;
 // EventActorFlags.talk_listener, look_pitch and look_yaw hold them for the head look.
-pub const PROTOCOL_VERSION: u32 = 124;
+// v125: SceneSnapshot.event_scene_sub_area and CutsceneCue::SceneSubArea (0x75 case 0).
+pub const PROTOCOL_VERSION: u32 = 125;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1446,10 +1447,17 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub myroom: Option<MyRoom>,
 
-    /// `Some(zone)` while a running event shows its own scene map (opcode 0x34):
-    /// the zone whose model DAT is drawn in place of the current zone's.
+    /// `Some(map)` while a running event shows its own scene map (opcode 0x34):
+    /// the map number whose model DAT is drawn in place of the current zone's.
+    /// It is a zone id, or 744 for the roster map.
     #[serde(default)]
     pub event_scene_zone: Option<u16>,
+
+    /// `Some(id)` while a running event shows sub-area interior `id` (opcode
+    /// 0x75 case 0) in place of its shell. It belongs to the scene map when
+    /// [`Self::event_scene_zone`] is set, else to the current zone.
+    #[serde(default)]
+    pub event_scene_sub_area: Option<u16>,
 
     /// Model scales a running event gave its actors (opcode 0xB6 cases 0x0F
     /// and 0x17). Each replaces the scale the actor's look selects until the
@@ -3204,12 +3212,14 @@ pub enum CutsceneCue {
         #[serde(default)]
         day_from_epoch: Option<u32>,
     },
-    /// 0x34: the event shows its own scene map in place of the zone. The
-    /// operand is kept; the geometry is the zone-300 model for operand 744
-    /// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
+    /// 0x34: the event shows its own scene map in place of the zone. `map`
+    /// is the map number the operand reads: a zone id, or 744 for the roster
+    /// map (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
     SceneMapLoad { map: u16 },
     /// 0x35: the zone map the event replaced comes back.
     SceneMapRestore,
+    /// 0x75 case 0: the event opens sub-area interior `sub_area`.
+    SceneSubArea { sub_area: u16 },
     /// 0x97: set the scene wind pair for the rest of the event.
     WindOverride { base: i32, width: i32 },
     /// 0xAE sub 0 and 0x77: show `weather` for the event, fading over
@@ -4207,6 +4217,7 @@ mod tests {
                 sub_map: 0,
             }),
             event_scene_zone: None,
+            event_scene_sub_area: None,
             event_actor_scales: vec![EventActorScale {
                 id: 0x0100_1234,
                 percent: 93,
@@ -4488,7 +4499,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 124;
+        const VERSION: u32 = 125;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -4938,6 +4949,7 @@ mod tests {
             "self_casting",
             "myroom",
             "event_scene_zone",
+            "event_scene_sub_area",
             "event_actor_scales",
             "event_wind",
             "event_weather",
@@ -5135,7 +5147,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     #[test]
     fn escutcheon_instances_survive_postcard_and_default_empty_in_legacy_json() {

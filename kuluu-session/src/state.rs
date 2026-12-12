@@ -462,11 +462,6 @@ pub struct CharStatsRaw {
     pub exemplar_next: u32,
 }
 
-/// The zone model an event scene map (opcode 0x34) shows. The reference loads
-/// the zone-300 model for operand 744 and ignores the operand for geometry
-/// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
-const EVENT_SCENE_MAP_ZONE: u16 = 300;
-
 /// s2c 0x00A myroom cluster; present only while inside a Mog House. `model`
 /// is an interior model id, not a zone id
 /// (vendor/server/src/map/packets/s2c/0x00a_login.cpp GetMogHouseModelID).
@@ -815,10 +810,16 @@ pub struct SessionState {
     #[serde(default)]
     pub myroom: Option<MyRoomInfo>,
 
-    /// The zone whose model an event scene map (opcode 0x34) shows in place of
-    /// the current zone's. Cleared by 0x35, event end and zone change.
+    /// The map number whose model an event scene map (opcode 0x34) shows in
+    /// place of the current zone's. Cleared by 0x35, event end and zone change.
     #[serde(default)]
     pub event_scene_zone: Option<u16>,
+
+    /// The sub-area interior an event opened (opcode 0x75 case 0), shown in
+    /// place of its shell. Cleared with the scene map: by 0x34, 0x35, event
+    /// end and zone change.
+    #[serde(default)]
+    pub event_scene_sub_area: Option<u16>,
 
     /// Looks a running event gave its actors (opcode 0xB6 cases 0x0B and
     /// 0x16), by server id. The snapshot draws each in place of the
@@ -1549,14 +1550,18 @@ pub enum CutsceneCue {
         #[serde(default)]
         day_from_epoch: Option<u32>,
     },
-    /// 0x34: the event shows its own scene map in place of the zone. The
-    /// operand is kept; the geometry is the zone-300 model for operand 744
-    /// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
+    /// 0x34: the event shows its own scene map in place of the zone. `map`
+    /// is the map number the operand reads: a zone id, or 744 for the roster
+    /// map (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
     SceneMapLoad {
         map: u16,
     },
     /// 0x35: the zone map the event replaced comes back.
     SceneMapRestore,
+    /// 0x75 case 0: open the sub-area interior `sub_area`.
+    SceneSubArea {
+        sub_area: u16,
+    },
     /// 0x97: set the scene wind pair for the rest of the event.
     WindOverride {
         base: i32,
@@ -2460,6 +2465,7 @@ impl SessionState {
 
                 self.myroom = *myroom;
                 self.event_scene_zone = None;
+                self.event_scene_sub_area = None;
                 self.mog_zone_flag = *mog_zone_flag;
                 // Invalidate access conservatively; reference transition behavior remains unverified.
                 // Legacy inventory caches retain their existing lifecycle,
@@ -3663,12 +3669,17 @@ impl SessionState {
                 true
             }
             AgentEvent::CutsceneCue { cue } => match cue {
-                CutsceneCue::SceneMapLoad { .. } => {
-                    let changed = self.event_scene_zone != Some(EVENT_SCENE_MAP_ZONE);
-                    self.event_scene_zone = Some(EVENT_SCENE_MAP_ZONE);
-                    changed
+                CutsceneCue::SceneMapLoad { map } => {
+                    let sub_area = self.event_scene_sub_area.take().is_some();
+                    self.event_scene_zone.replace(*map) != Some(*map) || sub_area
                 }
-                CutsceneCue::SceneMapRestore => self.event_scene_zone.take().is_some(),
+                CutsceneCue::SceneMapRestore => {
+                    let sub_area = self.event_scene_sub_area.take().is_some();
+                    self.event_scene_zone.take().is_some() || sub_area
+                }
+                CutsceneCue::SceneSubArea { sub_area } => {
+                    self.event_scene_sub_area.replace(*sub_area) != Some(*sub_area)
+                }
                 CutsceneCue::WindOverride { base, width } => {
                     let wind = kuluu_snapshot::EventWind {
                         base: *base,
@@ -3718,12 +3729,14 @@ impl SessionState {
             AgentEvent::CutsceneEnded => {
                 let changed = self.cs_mount_armed
                     || self.event_scene_zone.is_some()
+                    || self.event_scene_sub_area.is_some()
                     || self.event_wind.is_some()
                     || self.event_weather.is_some();
                 self.cs_mount_armed = false;
                 self.event_wind = None;
                 self.event_weather = None;
                 self.event_scene_zone = None;
+                self.event_scene_sub_area = None;
                 let mut released = false;
                 for flags in self.event_actor_flags.values_mut() {
                     let before = *flags;

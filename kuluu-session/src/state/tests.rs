@@ -3682,8 +3682,8 @@ fn op_7c_clear_and_event_pass_bits_last_until_event_end() {
     assert_eq!((flags.word_128(), flags.word_12c()), (0x2_0001, 0));
 }
 
-/// 0x34 shows the zone-300 scene map and 0x35, event end and a zone change
-/// each give the zone back.
+/// 0x34 shows the map its operand reads, and 0x35, event end and a zone
+/// change each give the zone back.
 #[test]
 fn event_scene_map_tracks_load_restore_end_and_zone_change() {
     let load = AgentEvent::CutsceneCue {
@@ -3691,8 +3691,12 @@ fn event_scene_map_tracks_load_restore_end_and_zone_change() {
     };
     let mut s = SessionState::default();
     assert!(s.apply_event(&load));
-    assert_eq!(s.event_scene_zone, Some(300));
+    assert_eq!(s.event_scene_zone, Some(744));
     assert!(!s.apply_event(&load), "a repeat load changes nothing");
+    assert!(s.apply_event(&AgentEvent::CutsceneCue {
+        cue: CutsceneCue::SceneMapLoad { map: 230 },
+    }));
+    assert_eq!(s.event_scene_zone, Some(230), "another map replaces it");
     assert!(s.apply_event(&AgentEvent::CutsceneCue {
         cue: CutsceneCue::SceneMapRestore
     }));
@@ -3710,6 +3714,42 @@ fn event_scene_map_tracks_load_restore_end_and_zone_change() {
         mog_zone_flag: false,
     });
     assert_eq!(s.event_scene_zone, None);
+}
+
+/// 0x75 opens an interior that goes with the scene map: a new map, 0x35,
+/// event end and a zone change each drop it.
+#[test]
+fn event_scene_sub_area_goes_with_the_scene_map() {
+    let map = AgentEvent::CutsceneCue {
+        cue: CutsceneCue::SceneMapLoad { map: 230 },
+    };
+    let open = AgentEvent::CutsceneCue {
+        cue: CutsceneCue::SceneSubArea { sub_area: 329 },
+    };
+    let mut s = SessionState::default();
+    s.apply_event(&map);
+    assert!(s.apply_event(&open));
+    assert_eq!(s.event_scene_sub_area, Some(329));
+    assert!(!s.apply_event(&open), "a repeat open changes nothing");
+    assert!(s.apply_event(&map), "a new map drops it");
+    assert_eq!(s.event_scene_sub_area, None);
+
+    for end in [
+        AgentEvent::CutsceneCue {
+            cue: CutsceneCue::SceneMapRestore,
+        },
+        AgentEvent::CutsceneEnded,
+        AgentEvent::ZoneChanged {
+            from: Some(80),
+            to: 81,
+            myroom: None,
+            mog_zone_flag: false,
+        },
+    ] {
+        s.apply_event(&open);
+        assert!(s.apply_event(&end));
+        assert_eq!(s.event_scene_sub_area, None);
+    }
 }
 
 /// The Ancestry Moogle preview look and size name the local player, and the
