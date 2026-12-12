@@ -10644,9 +10644,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Delete Character sequence. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t16.json. Delete Character sequence. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "unclassified_names",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -11045,9 +11046,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Lobby title menu and character list windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t16.json. Lobby title menu and character list windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "unclassified_names",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -13019,9 +13021,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Engaged self gauge. Registry entry flag 0x400 is opened by sweep 101609b0 mode 0x20 when the player entity +0x170 becomes 1 (engage), driven by HUD state machine 10160530. Draw 1013a7a0 shows HP/MP bars, HP/MP/TP numbers and TP tiers at 1000/2000/3000. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t16.json. Engaged self gauge. Registry entry flag 0x400 is opened by sweep 101609b0 mode 0x20 when the player entity +0x170 becomes 1 (engage), driven by HUD state machine 10160530. Draw 1013a7a0 shows HP/MP bars, HP/MP/TP numbers and TP tiers at 1000/2000/3000. (kuluu-next-f6s0.54, recomp build/reference-november 4cb22de, FFXiMain.dll 30261102_0; read as evidence only.)",
      "category": "heads-up-controls-and-prompts",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -13662,9 +13665,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Macro palette bars. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t16.json. Macro palette bars. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "items-equipment-and-macros",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -13688,9 +13692,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Macro palette bars. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t16.json. Macro palette bars. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "items-equipment-and-macros",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -15262,9 +15267,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t16.json. Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "items-equipment-and-macros",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -15293,9 +15299,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t16.json. Macros windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "items-equipment-and-macros",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -16551,9 +16558,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t16.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "travel-regions-and-activities",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -17358,9 +17366,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Party menus (prty1-3 witnessed in docs/party-menu-observations.json). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t16.json. Party menus (prty1-3 witnessed in docs/party-menu-observations.json). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "communication-and-social",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -20851,9 +20860,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Party Alarm Type selector. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t16.json. Party Alarm Type selector. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "heads-up-controls-and-prompts",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
