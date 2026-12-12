@@ -6166,6 +6166,10 @@ pub enum AgentCommand {
         /// all of them. Other scopes send none.
         #[serde(default)]
         zones: Vec<u16>,
+        /// A player name condition. Only a World search sends it: the Link
+        /// menu's Search row.
+        #[serde(default)]
+        name: Option<String>,
     },
 }
 

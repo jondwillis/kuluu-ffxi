@@ -162,7 +162,9 @@ pub fn full_log_lines<'a>(
         .collect()
 }
 
-/// The speaker for the menu state `s`, if its cursor line has one.
+/// The speaker for the menu state `s`: the one the open menu took from its
+/// line, else the speaker of the line under the cursor. The reference keeps
+/// the menu's speaker when lines arrive and move the line cursor.
 pub fn speaker_for(
     s: &PassiveCursorState,
     state: &SceneState,
@@ -171,124 +173,36 @@ pub fn speaker_for(
     layout: ChatLayout,
     debug_chat: bool,
 ) -> Option<String> {
+    if let Some(name) = s.link_speaker.filter(|_| s.link_menu.is_some()) {
+        return Some(name.as_str().to_owned());
+    }
     let lines = full_log_lines(state, log, kind, layout, debug_chat, s.full_log_tab);
     speaker_at(&lines, s.full_log_cursor).map(str::to_owned)
 }
-
-/// Which line the menu was opened on. The line cursor counts back from the
-/// newest line, so a line that arrives moves it; the anchor puts it back.
-#[derive(Debug, Clone, PartialEq)]
-pub struct LineAnchor {
-    channel: ChatChannel,
-    sender: String,
-    text: String,
-    server_ts: u32,
-    /// Lines with the same content that are older than this one.
-    older_same: usize,
-}
-
-impl LineAnchor {
-    fn same_line(&self, line: &ChatLine) -> bool {
-        line.channel == self.channel
-            && line.sender == self.sender
-            && line.text == self.text
-            && line.server_ts == self.server_ts
-    }
-
-    /// The anchor of the line under `cursor` (counted back from the newest).
-    pub fn at(lines: &[&ChatLine], cursor: usize) -> Option<Self> {
-        let index = lines.len().checked_sub(cursor + 1)?;
-        let line = lines[index];
-        let mut anchor = Self {
-            channel: line.channel,
-            sender: line.sender.clone(),
-            text: line.text.clone(),
-            server_ts: line.server_ts,
-            older_same: 0,
-        };
-        anchor.older_same = lines[..index]
-            .iter()
-            .filter(|l| anchor.same_line(l))
-            .count();
-        Some(anchor)
-    }
-
-    /// The cursor of the anchored line, counted back from the newest.
-    pub fn cursor_in(&self, lines: &[&ChatLine]) -> Option<usize> {
-        let index = lines
-            .iter()
-            .enumerate()
-            .filter(|(_, l)| self.same_line(l))
-            .nth(self.older_same)?
-            .0;
-        Some(lines.len() - 1 - index)
-    }
-}
-
-/// The anchor of the open Link menu's line. Empty while the menu is closed.
-#[derive(Resource, Debug, Default)]
-pub struct LinkLineAnchor(Option<LineAnchor>);
 
 /// The Link menu row the cursor last stood on. The reference reopens the
 /// menu on it, also after the full log closed.
 #[derive(Resource, Debug, Default)]
 pub struct LinkRowMemory(usize);
 
-/// Holds the line cursor on the menu's line while lines arrive, and keeps
-/// the last row. While the menu is open the cursor follows the anchored
-/// line; when it is shut the passive state starts from the remembered row.
-fn keep_link_state(
-    mut mode: ResMut<InputMode>,
-    state: Res<SceneState>,
-    (log, active, graphics): (
-        Res<ChatLogSettings>,
-        Res<ActiveChatTab>,
-        Res<GraphicsSettings>,
-    ),
-    mut anchor: ResMut<LinkLineAnchor>,
-    mut memory: ResMut<LinkRowMemory>,
-    scroll: Option<ResMut<crate::hud::chat_panel::ChatScroll>>,
-) {
+/// Keeps the last row. While the menu is open the row is noted; when it is
+/// shut the passive state starts from the remembered row.
+fn keep_link_row(mut mode: ResMut<InputMode>, mut memory: ResMut<LinkRowMemory>) {
     let InputMode::PassiveCursor(s) = &*mode else {
         return;
     };
-    let Some(row) = s.link_menu.filter(|_| s.chat_expanded) else {
-        if anchor.0.is_some() {
-            anchor.0 = None;
-        }
-        if s.link_row != memory.0 {
-            if let InputMode::PassiveCursor(s) = &mut *mode {
-                s.link_row = memory.0;
+    match s.link_menu.filter(|_| s.chat_expanded) {
+        Some(row) => {
+            if memory.0 != row {
+                memory.0 = row;
             }
         }
-        return;
-    };
-    if memory.0 != row {
-        memory.0 = row;
-    }
-    let lines = full_log_lines(
-        &state,
-        &log,
-        active.0,
-        graphics.chat_layout,
-        graphics.debug_chat,
-        s.full_log_tab,
-    );
-    let Some(held) = anchor.0.as_ref() else {
-        anchor.0 = LineAnchor::at(&lines, s.full_log_cursor);
-        return;
-    };
-    // A line trimmed off the log leaves the cursor on the oldest one.
-    let cursor = held
-        .cursor_in(&lines)
-        .unwrap_or_else(|| lines.len().saturating_sub(1));
-    if cursor == s.full_log_cursor {
-        return;
-    }
-    if let InputMode::PassiveCursor(s) = &mut *mode {
-        s.full_log_cursor = cursor;
-        if let (Some(mut scroll), ChatKind::Social) = (scroll, active.0) {
-            scroll.rows = crate::hud::chat_panel::follow_full_log_cursor(cursor, scroll.rows);
+        None => {
+            if s.link_row != memory.0 {
+                if let InputMode::PassiveCursor(s) = &mut *mode {
+                    s.link_row = memory.0;
+                }
+            }
         }
     }
 }
@@ -321,9 +235,8 @@ impl Plugin for LinkMenuPlugin {
         }
         app.add_message::<LinkCancelRequest>()
             .add_message::<LinkSearchRequest>()
-            .init_resource::<LinkLineAnchor>()
             .init_resource::<LinkRowMemory>()
-            .add_systems(PreUpdate, keep_link_state)
+            .add_systems(PreUpdate, keep_link_row)
             .add_systems(self.spawn_schedule, spawn_link_panel)
             .add_systems(
                 Update,
@@ -703,63 +616,40 @@ mod tests {
                 chat_expanded: true,
                 link_menu: Some(0),
                 full_log_cursor: 2,
+                link_speaker: crate::input_mode::SpeakerName::new("Surveynat"),
                 ..PassiveCursorState::fresh_chat()
             });
-        app.init_resource::<LinkLineAnchor>()
-            .init_resource::<LinkRowMemory>()
-            .add_systems(PreUpdate, keep_link_state);
+        app.init_resource::<LinkRowMemory>()
+            .add_systems(PreUpdate, keep_link_row);
         app
     }
 
-    fn cursor(app: &App) -> usize {
+    fn speaker(app: &App) -> Option<String> {
         let InputMode::PassiveCursor(s) = app.world().resource::<InputMode>() else {
             panic!("not in the passive cursor");
         };
-        s.full_log_cursor
+        speaker_for(
+            s,
+            app.world().resource::<SceneState>(),
+            &ChatLogSettings::default(),
+            ChatKind::Social,
+            ChatLayout::Unified,
+            false,
+        )
     }
 
     #[test]
-    fn the_line_cursor_stays_on_the_menu_line_when_lines_arrive() {
+    fn the_open_menu_keeps_its_speaker_when_lines_arrive() {
         let mut app = anchor_app();
-        app.update();
-        assert_eq!(cursor(&app), 2);
         arrive(&mut app, "Other", "fourth");
         arrive(&mut app, "Other", "fifth");
         app.update();
-        assert_eq!(cursor(&app), 4);
-        let name = {
-            let InputMode::PassiveCursor(s) = app.world().resource::<InputMode>() else {
-                panic!();
-            };
-            speaker_for(
-                s,
-                app.world().resource::<SceneState>(),
-                &ChatLogSettings::default(),
-                ChatKind::Social,
-                ChatLayout::Unified,
-                false,
-            )
-        };
-        assert_eq!(name.as_deref(), Some("Surveynat"));
-    }
-
-    #[test]
-    fn a_repeated_line_keeps_its_own_place() {
-        let mut app = anchor_app();
-        app.world_mut()
-            .resource_mut::<SceneState>()
-            .snapshot
-            .chat
-            .clear();
-        arrive(&mut app, "Surveynat", "same");
-        arrive(&mut app, "Surveynat", "same");
+        assert_eq!(speaker(&app).as_deref(), Some("Surveynat"));
+        // Shut, the speaker is the one under the cursor line again.
         if let InputMode::PassiveCursor(s) = &mut *app.world_mut().resource_mut::<InputMode>() {
-            s.full_log_cursor = 1;
+            s.link_menu = None;
         }
-        app.update();
-        arrive(&mut app, "Surveynat", "same");
-        app.update();
-        assert_eq!(cursor(&app), 2);
+        assert_eq!(speaker(&app).as_deref(), Some("Other"));
     }
 
     #[test]

@@ -1984,6 +1984,7 @@ mod tests {
             full_log_cursor: 0,
             link_menu: None,
             link_row: 0,
+            link_speaker: None,
             link_action: None,
         }));
 

@@ -1,0 +1,16 @@
+{
+ "name": "link-menu-tell-stays",
+ "specs": [
+  "menu_stack.depth",
+  "menu_stack.top.title"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Reference Tell keeps fulllog and charlnk under the /tell line (levels fulllog, charlnk, inline). The draft text is not compared: it names the fixture speaker. 2026-12-12 implement-6da8-w7, pin 4cb22de baseline, Mhaura.",
+ "recorded_at": 1797042951,
+ "ref": {
+  "menu_stack.depth": 3,
+  "menu_stack.top.title": "inline"
+ },
+ "ref_missing": []
+}

@@ -814,6 +814,22 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
         });
 }
 
+/// The line each pre-spawned row shows, newest at slot 0, with the view
+/// `scroll_offset` lines back from the newest.
+fn visible_row_lines<'a>(
+    filtered: &[&'a ChatLine],
+    scroll_offset: usize,
+) -> Vec<Option<&'a ChatLine>> {
+    let newest_visible = filtered.len().checked_sub(1 + scroll_offset);
+    (0..EXPANDED_ROWS)
+        .rev()
+        .map(|i| {
+            let top = newest_visible?;
+            (i <= top).then(|| filtered[top - i])
+        })
+        .collect()
+}
+
 pub fn update_chat_panel(
     mut commands: Commands,
     time: Res<Time>,
@@ -1043,23 +1059,7 @@ pub fn update_chat_panel(
 
         // Fill the pre-spawned rows newest at the bottom; the panel height and
         // overflow clip window the drawn rows, and expand reveals the rest.
-        let row_lines: Vec<Option<&ChatLine>> = (0..EXPANDED_ROWS)
-            .rev()
-            .map(|i| {
-                let n = filtered.len();
-                let newest_visible = n.checked_sub(1 + scroll_offset);
-                match newest_visible {
-                    Some(top) => {
-                        if i <= top {
-                            Some(filtered[top - i])
-                        } else {
-                            None
-                        }
-                    }
-                    None => None,
-                }
-            })
-            .collect();
+        let row_lines = visible_row_lines(&filtered, scroll_offset);
 
         for child in panel_children.iter() {
             let Ok((row, row_children, _, mut row_visibility, mut row_node, mut row_bg)) =
