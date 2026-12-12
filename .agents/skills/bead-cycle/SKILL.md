@@ -162,6 +162,10 @@ A Bead is ready to implement when it records:
 
 Delegate independent research and edits when the result is worth a worker's cost.
 Each worker rebuilds context and reports back. Brief it once, and do not redo its findings.
+Every handoff costs tokens and adherence: the receiver rebuilds context and can miss a rule. Hand off only when the parallel time or saved context is worth it.
+Claim each Bead for its worker before dispatch: `BEADS_ACTOR=<worker actor> bd update <id> --claim`. When the claim fails, another owner has the Bead; do not dispatch it. Tell the worker the claim is done.
+Send follow-up work on a Bead family to the worker that did the earlier part. Claude Code: resume it with SendMessage; it keeps its context.
+Start a fresh worker instead when the Bead notes hold everything it needs and the old worker's context is large.
 Group work that shares a build, account, fixture, or integration boundary.
 Give workers Bead IDs, evidence locators, acceptance checks, worktree and file boundaries, actor, and known resource exclusions.
 Assign integration and closure explicitly. The worker reports commits, checks, evidence, remaining gaps, and released leases once.
@@ -170,6 +174,8 @@ Point paired workers at `scripts/pair_drive.py`. Forbid driver files in the repo
 Concurrent code edits need separate files or a private worktree.
 Wait for running subagents to report before you close a Bead.
 
+Do not dispatch a worker to wait for a build. Start the build yourself in the background and dispatch on its completion notification.
+Claude Code: run `scripts/cargo.py` with Bash `run_in_background`, and hold `host_capacity.py watch` the same way. Codex and pi: use a background shell.
 Size client-launching workers from the host, not from the backlog. Extra workers only queue behind the capacity gate:
 
 - Run `python3 scripts/host_capacity.py` before you dispatch them. Start at most the paired-worker slots it reports.
@@ -212,6 +218,11 @@ Workers apply the same rule inside their scope:
 
 - During a long sample, build, or lease wait, prepare the next scenario, write evidence, or read recomp source.
 - Wait with `scripts/wait_for.py`, which has a deadline and fails when the producer dies. Do not write until-loops or stack waiters on one condition.
+  Example: `python3 scripts/wait_for.py --timeout 230 --file-contains build/<actor>/build.log 'Finished' --fail-regex 'error\['`.
+- Keep each wait call under 4 minutes, then check again. A worker's prompt cache lasts 5 minutes.
+  A longer silent call or `sleep` makes the next turn write the whole context again. Short checks only read it, at about a twentieth of that cost.
+- Park a wait that can last over an hour, or whose end is unknown. Record the exact next check on the Bead, release your leases, and report `parked: <condition>`.
+  The coordinator watches the condition and resumes you or dispatches a fresh worker when it holds.
 - Use the harness's completion notifications. Check intermediate output only when a decision depends on it.
 
 ### Worker capability
