@@ -484,6 +484,34 @@
    "evidence": "docs/event-opcode-witness-paired-survey-131d-w269-20261207.json scenario opcode 0xB9",
    "identity": "november",
    "reason": "survey-131d-w269 2026-12-07: the reference opens the map on Windurst Waters then Walls and fills the marker list; Kuluu shows the same text and dimming but no map window."
+  },
+  {
+   "scenario": "Full Map open when the player is K.O. (!hp 0): the map closes",
+   "status": "matched",
+   "evidence": "build/implement-c262-w23/f (map-ko, map-engage-ref, map-engage2, map-cs, map-cs3); local LSB slot 1, 2026-12-12, kuluu-next-f6s0.72.33. Reference menu stack becomes dead only; Kuluu menu closed; K.O. frames agree. Resolves the table contradiction: the reference closes the map at K.O.",
+   "reason": "Both close the Full Map at K.O.; the K.O. window and Back to Home Point match.",
+   "family": "map",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.72.33"
+  },
+  {
+   "scenario": "Full Map open when the player engages a mob: the map closes and the engaged command menu opens",
+   "status": "different",
+   "evidence": "build/implement-c262-w23/f (map-ko, map-engage-ref, map-engage2, map-cs, map-cs3); local LSB slot 1, 2026-12-12, kuluu-next-f6s0.72.33. Reference: map0 replaced by playermo, status 1. Kuluu: Map stays open, status 1.",
+   "reason": "Kuluu does not close the Full Map at engage. Filed kuluu-next-rvly.40.",
+   "reason_class": "needs-fix",
+   "family": "map",
+   "identity": "november",
+   "bead": "kuluu-next-rvly.40"
+  },
+  {
+   "scenario": "Full Map open when a playable event starts (!cs 324): the map closes",
+   "status": "matched",
+   "evidence": "build/implement-c262-w23/f (map-ko, map-engage-ref, map-engage2, map-cs, map-cs3); local LSB slot 1, 2026-12-12, kuluu-next-f6s0.72.33. Both close the map and hide the HUD and chat box.",
+   "reason": "Both close the Full Map at event start.",
+   "family": "map",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.72.33"
   }
  ]
 }
