@@ -1,0 +1,26 @@
+{
+  "bead": "kuluu-next-f6s0.30.14",
+  "actor": "w-pair-3",
+  "date": "2026-12-11",
+  "host": "Mac mini (JonathaMini8044)",
+  "identities": {
+    "kuluu": "target/debug/kuluu built 2026-12-11 18:05, baseline menu profile, fps-cap 60, key-drive transport_pose",
+    "reference": "reference/xi-on-anything (--reference-root; mini app), baseline profile, control port 54310; hook install accepted its code signatures",
+    "server": "shared xi-trial, natural clock (night), chars Surveysixr (ref) and Surveysixn (kuluu)",
+    "scenario": "Mhaura (249) at !pos 0 0 -10 249, ship server id 17797182 index 62, dock-side recipe (no ride)"
+  },
+  "method": "reference: transport_pose_sampler.py hook install/follow (actor set_position/set_rotation per frame); kuluu: sample --id 17797182 --hz 10 (transport_pose). Pair by t_mono. Frame map: kuluu (x,y) = reference set_position (x,z).",
+  "results": {
+    "cycle_2_arrival": "Both clients start the arrival path 0.15 s apart (26.35 s vs 26.50 s from sampler start). Same waypoints. Reference reaches the dock at 68.08 s, Kuluu at 66.81 s (1.27 s earlier over 42 s, about 3 percent). Best time shift 0.5 s gives mean position gap 8.1 yalms, max 19.9, on a path of about 700 yalms. Yaw differs by at most about 0.2 rad (arrival, during turns).",
+    "cycle_2_departure": "Departure starts 261.16 s (reference) vs 261.21 s (Kuluu). Position gap 4 to 16 yalms until the reference actor stops updating at about 37 s (369.5,-150.4); Kuluu continues to (403.1,-201.8). Yaw matches to about 0.1 rad.",
+    "cycle_1_departure": "In the first cycle Kuluu departed about 5 s before the reference and ran about 12 percent faster early on (best shift 8.5 s). Not reproduced in cycle 2; cause unknown (the Kuluu sampler may have started on a different phase). Re-observe before scoring.",
+    "reference_server_pos": "Reference entity record stays at staging (-391.048,-205.201,0.026) all cycle; the rendered spline pose lives only in the actor words (hook)."
+  },
+  "limits": [
+    "Reference actor stops updating beyond roughly 250 yalms from the player; compare only the in-range part.",
+    "Not a boarded ride; cabin pose source still unfound.",
+    "The sampler pair subcommand expects sample-shaped rows, not hook rows; analysis used an ad hoc script (artifacts/w-pair-3-ship-pose/an2.py).",
+    "artifact_store publish refused: artifacts/.store tier marker does not match, so the captures stay local."
+  ],
+  "reason_class": "undecided (small timing drift, inside 0.9 tolerance for path and yaw)"
+}
