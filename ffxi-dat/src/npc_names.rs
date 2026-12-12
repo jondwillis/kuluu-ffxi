@@ -428,6 +428,10 @@ mod tests {
         let Some(root) = crate::archive::open_test_install() else {
             return;
         };
+        // Names observed on retail 30261102_0; the HorizonXI list names these slots differently.
+        if !crate::archive::is_retail_test_install(&root) {
+            return;
+        }
         for (zone, npc_id, name) in [
             (289, 17_961_728, "???"),
             (289, 17_961_712, "Register of Deeds"),

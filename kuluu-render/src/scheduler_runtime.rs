@@ -13227,6 +13227,10 @@ mod tests {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
         };
+        // Routine shm3 exists on retail; the HorizonXI ROM/352/59.DAT is a 48-byte stub.
+        if !ffxi_dat::archive::is_retail_test_install(&root) {
+            return;
+        }
         const ANCESTRY_ROUTES_DAT: u32 = 71168;
         if root.resolve(ANCESTRY_ROUTES_DAT).is_err() {
             return;
