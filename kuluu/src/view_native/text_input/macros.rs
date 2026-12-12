@@ -176,7 +176,7 @@ fn confirm_macro_list(
         }
         MenuKind::MacroBookOptions { .. } | MenuKind::EquipSetOptions { .. } => {
             let label = kuluu_render::hud::menu::entry_label(kind, cursor, dynamic);
-            push_system_chat_line(scene_state, format!("[menu] {label} — not implemented"));
+            kuluu_session::unimplemented::note(&label);
         }
         _ => {}
     }

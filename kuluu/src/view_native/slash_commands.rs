@@ -1183,13 +1183,14 @@ fn command_error(c: &SlashCtx) -> SlashOutcome {
     })
 }
 
-/// A retail command Kuluu answers only in part. The line names the gap until
-/// the missing form exists.
+/// A retail command Kuluu answers only in part. The reference output for the
+/// missing form is unknown, so the player sees nothing and the log names the
+/// command.
 fn unsupported(c: &SlashCtx) -> SlashOutcome {
-    extension_text(format!("/{}: {UNSUPPORTED_SUFFIX}", c.cmd))
+    SlashOutcome::Feedback(CommandFeedback::Unimplemented {
+        feature: format!("/{}", c.cmd),
+    })
 }
-
-const UNSUPPORTED_SUFFIX: &str = "not supported yet";
 
 const COMMANDS: &[(&str, &[Command])] = &[
     (
@@ -3104,7 +3105,8 @@ fn resolve_target_token(token: &str, ctx: &SlashCtx) -> Result<(u32, u16), Strin
             Some(slot) => party_slot_target(slot, ctx.party)
                 .ok_or_else(|| format!("{token}: nobody in that slot")),
             None if UNRESOLVED_TARGET_TOKENS.contains(&lower.as_str()) => {
-                Err(format!("{token}: not supported yet"))
+                kuluu_session::unimplemented::note(&format!("target token {token}"));
+                Err(format!("{token}: unresolved"))
             }
             None => Err(format!("unknown target token `{token}`")),
         },
@@ -5011,7 +5013,7 @@ pub(crate) mod tests {
             ));
             assert!(matches!(
                 parse(&SlashCommandRegistry::default()),
-                SlashOutcome::Feedback(CommandFeedback::ExtensionText(_))
+                SlashOutcome::Feedback(CommandFeedback::Unimplemented { .. })
             ));
         }
     }
@@ -6007,8 +6009,8 @@ pub(crate) mod tests {
             assert!(
                 matches!(
                     parse_with_registry(line, with),
-                    SlashOutcome::Feedback(CommandFeedback::ExtensionText(ref text))
-                        if text == "/search: not supported yet"
+                    SlashOutcome::Feedback(CommandFeedback::Unimplemented { ref feature })
+                        if feature == "/search"
                 ),
                 "{line}"
             );
@@ -8927,8 +8929,8 @@ pub(crate) mod tests {
     #[test]
     fn a_retail_command_kuluu_lacks_says_so_and_an_unknown_word_does_not() {
         match parse_slash_t("/recast Cure", &empty_entities(), origin(), None, None) {
-            SlashOutcome::Feedback(CommandFeedback::ExtensionText(s)) => {
-                assert_eq!(s, "/recast: not supported yet");
+            SlashOutcome::Feedback(CommandFeedback::Unimplemented { feature }) => {
+                assert_eq!(feature, "/recast");
             }
             other => panic!("expected a not-supported message, got {other:?}"),
         }
@@ -9073,10 +9075,7 @@ pub(crate) mod tests {
                         );
                         checked += 1;
                         if let SlashOutcome::Feedback(CommandFeedback::ExtensionText(text)) = &out {
-                            assert!(
-                                text.ends_with(UNSUPPORTED_SUFFIX),
-                                "`{line}` printed native text: {text}"
-                            );
+                            panic!("`{line}` printed native text: {text}");
                         }
                     }
                 }
