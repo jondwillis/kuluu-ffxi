@@ -1,0 +1,43 @@
+{
+ "id": "actor-glow-reading-implement-0013-w22-20261212",
+ "beads": ["kuluu-next-w7r7.74", "kuluu-next-w7r7.15"],
+ "author": "implement-0013-w22",
+ "date": "2026-12-12",
+ "identities": "Reference pin 4cb22de1, game 30261102_0, baseline profile, control port Lua reads (xi.memory, read-only) on a local server slot 2. Zone 253 Abyssea - Uleguerand; character at (-238,-520.5,-40) beside the Conflux NPCs. Monoceros = !synmob with model 2227 (synthetic provider, not LSB behaviour), 2 yalms from the player, aggressive (in melee, then a 3 s walk). Addresses are from the w21 notes on kuluu-next-w7r7.15.",
+ "per_actor": {
+  "note": "xi.game.entity(idx,'ActorPointer'); a survey of all 28 loaded actors with a server id.",
+  "monoceros_synmob_2227": {"actor_714": "0x0e95629c", "actor_85c": "0x0e95629c", "actor_710": "0x1032b9ec"},
+  "cavernous_maw_2325": {"actor_714": "0x0e9541a4", "actor_85c": "0x0e9541a4", "actor_710": "0x1032b9ec", "note": "A second model with a non-zero +0x714, so model 2325 probably also carries a 0x5E chunk. Not checked in the DAT."},
+  "all_other_26_actors": {"actor_714": "0x00000000", "actor_85c": "0x00000000", "actor_710": "0x1032b9ec", "note": "The player (PC look), 14 NPCs with PC looks, Lumber Chest 2331, Veridical Conflux 2402 and 8 unnamed actors."},
+  "finding": "+0x714 (and +0x85c) is non-zero only for actors whose model has the resource, so it discriminates. +0x710 is the same global handle for every actor.",
+  "flag_at_resource_plus_0x30": "Reading [[actor+0x714]+0x30] gives 0x0e9562d0 (Monoceros) and 0x0b12a630 (Maw). These are pointers into the allocator arena, not a flag word, so the bit-2 test in the w21 notes does not hold at this indirection. The flag needs another level or another base. Unresolved. The first 0x70 bytes at the resource are a table of pointers (0x0a953ef0, 0x0aac3d50, 0x0e9562ac ...)."
+ },
+ "globals_sampled_each_frame": {
+  "method": "A Lua 'frame' event hook reads the globals once per frame (about 30 fps). The value is that of the last draw before the hook, not one chosen actor.",
+  "monoceros_present_melee_idle": {"frames": 119, "u32_10458388": "0x80707070 in 119/119", "u8_10457ef8": "1 in 119/119", "u32_10457efc": "0x80808080 in 119/119"},
+  "monoceros_present_walking_away_3s": {
+   "frames": 147,
+   "u32_10458388": "0x80707070 in 129, zone ambient 0x004e4479 in 18 (another actor drawn last)",
+   "u8_10457ef8": "1 in 122, 0 in 25",
+   "u32_10457efc": "0x80808080 in most frames. In 17 frames during the walk the alpha byte took other values (0x7f, 0x6f, 0x5d, 0x54, 0x4b, 0x45, 0x3d, 0x39, 0x2c, 0x26, 0x23, 0x1e, 0x09, 0x68, 0x70, 0x78): a per-frame fade value, not constant."
+  },
+  "monoceros_present_first_2s_after_spawn": {"frames": 60, "note": "0x00707070 (alpha 0) in 5 frames, 0x80707070 in others; RGB is 707070 in every frame."},
+  "monoceros_despawned_maw_only": {"frames": 89, "u32_10458388": "0x004e4479 (zone ambient) in 89/89", "u8_10457ef8": "0 in 89/89", "u32_10457efc": "0x80808080", "note": "The Maw was loaded, but the last draw was not a 0x5E actor, or the Maw was out of view."},
+  "light_array_0x10458468": "Constant in all runs: light 0 type 3, diffuse (1.349, 1.059, 1.428, 1.0), direction (0.381, 0.489, 0.785); lights 1 to 4 all zero (type 0, diffuse 0). It is the same with and without the Monoceros, so the actor-light zeroing cannot be told from the zone light by this read. Light 0 stays.",
+  "material_0x10458390": "0x3f000000 x4, 0x3f800000 x4, then zero x8 (floats 0.5 and 1.0), unchanged between the runs."
+ },
+ "control_actors": "Every actor with +0x714 == 0 (26 actors). With no 0x5E actor drawn last, the ambient is the zone ambient 0x004e4479, the flag byte is 0 and the lights are the same. A mob with another model was not run as a second control: a new synmob model restarts the map and ends the client session.",
+ "limits": "The frame hook cannot attribute a draw to an actor. The ambient 0x80707070 with flag 1 appears only while the Monoceros is present, and it leaves the last-draw slot when other actors draw after it. A per-draw log is needed to read each actor alone and to read the actor-light zeroing: a patch in the style of scripts/reference-patches/fog-light-drawlog.patch that also logs [0x10458388], [0x10457ef8], [0x10457efc] and the actor pointer at the draw setup 100cb4e0. A second zone light or an actor light would make the zeroing visible.",
+ "confirms": [
+  "u32 [0x10458388] = 0x80707070 while the Monoceros is drawn; the zone ambient otherwise",
+  "byte [0x10457ef8] = 1 and the alpha of u32 [0x10457efc] fades while the Monoceros is drawn; 0 without it",
+  "[actor+0x714] is non-zero only for 0x5E models (Monoceros 2227, and Cavernous Maw 2325)"
+ ],
+ "not_confirmed": [
+  "actor-light zeroing and the [res+0x30]&2 bit",
+  "per-actor attribution of draws",
+  "a 0x5E chunk in model 2325",
+  "the offscreen glow composite itself (no pixel check; the frame shows a pale cream body)"
+ ],
+ "scratch": "build/implement-0013-w22/ (glow_read.py, survey.py, sample.py); not in Git."
+}
