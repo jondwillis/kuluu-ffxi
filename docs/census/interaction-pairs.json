@@ -1,0 +1,1097 @@
+{
+ "bead": "kuluu-next-f6s0.72",
+ "schema_note": "Reference-derived interrupt matrix (desk, 2026-12-12). interrupts: the window broadcast bits, their triggers and the table rule. window_classes: windows grouped by identical reactions from the registration table (flags and f2 per window). pairs: interrupt x class with the reaction and a disposition (observed: a paired row covers it; gap: a filed census gap owns the trial; shared-mechanism: same broadcast, no new effect; excluded: not in-game or not visible; unresolved: meaning not identified). Behaviour is described, not transcribed.",
+ "identity": {
+  "binary": "FFXiMain.dll 30261102_0",
+  "recomp": "xi-on-anything 4cb22de",
+  "method": "Static read of the window registration table (373 entries) and the broadcast routine in the pinned recomp; no client launched."
+ },
+ "counts": {
+  "window_entries": 373,
+  "classes": 14,
+  "pairs": 19,
+  "dispositions": {
+   "excluded": 1,
+   "gap": 7,
+   "observed": 5,
+   "shared-mechanism": 3,
+   "unresolved": 3
+  }
+ },
+ "interrupts": [
+  {
+   "id": "lock_begin",
+   "bit": "0x800",
+   "trigger": "Lock predicate turns true: event flag set by event-start packets (s2c 0x032, 0x034 and three other event starters), own actor flag bits from s2c 0x037 (+0x2c bits 13 and 30), or own status in {6, 38-43, 50-53, 56-62} (56-62 fishing). The K.O. windows dead and mp_dead also send it when they open.",
+   "rule": "Close when the window is not marked in-game-persistent (f2 bit 2 clear), or flags bit 22; flags bit 25 closes it unless [0x10481674] bit 0 is set."
+  },
+  {
+   "id": "lock_end",
+   "bit": "0x1000",
+   "trigger": "Lock predicate turns false (event end clears the event flag; fishing or flag state ends).",
+   "rule": "Close when flags bit 24."
+  },
+  {
+   "id": "engage",
+   "bit": "0x20",
+   "trigger": "Own status becomes 1 (engaged) while no lock holds.",
+   "rule": "Close as at lock begin without the bit-25 branch; then open when flags bit 10, limited to Monstrosity by bit 26 or to the field by bit 27."
+  },
+  {
+   "id": "disengage",
+   "bit": "0x40",
+   "trigger": "Own status leaves 1.",
+   "rule": "Close when flags bit 11, with the same Monstrosity and field limits."
+  },
+  {
+   "id": "target_lost",
+   "bit": "0x10",
+   "trigger": "Target cursor actor is gone or flagged, has status 2 or 3, or is over 50.0 distance.",
+   "rule": "Close when flags bit 9."
+  },
+  {
+   "id": "zone_or_logout",
+   "bit": "0x8",
+   "trigger": "Game mode enters zone-out or logout states (0x70, 0x80, 0xe0), or the zone-ready word clears.",
+   "rule": "Close unless flags bit 8 (only chdummy)."
+  },
+  {
+   "id": "arrival",
+   "bit": "0x4",
+   "trigger": "Game mode enters the in-zone state (0x60) after the zone-ready words are set.",
+   "rule": "Reopen when flags bit 7."
+  },
+  {
+   "id": "lobby_return",
+   "bit": "0x200",
+   "trigger": "Game mode enters the lobby state (0x40).",
+   "rule": "Close unless f2 bit 3 (lobby windows and the global windows)."
+  },
+  {
+   "id": "callback_only",
+   "bit": "0x80, 0x400, 0x2000, 0x4000",
+   "trigger": "Other mode changes (0x50, leaving 0x40, 0xd0, with the 0x70 or 0xe0 entry).",
+   "rule": "No table action. Each window handler receives every bit; 45 handler tables override the default no-op."
+  }
+ ],
+ "window_classes": [
+  {
+   "id": "general-menus",
+   "label": "General menus and lists",
+   "reactions": {
+    "lock_begin": "close",
+    "engage": "close",
+    "zone_or_logout": "close",
+    "lobby_return": "close"
+   },
+   "members": [
+    "menuwind",
+    "socialme",
+    "mogcont",
+    "pupequip",
+    "region",
+    "macro",
+    "mcr1pall",
+    "mcr2pall",
+    "mcr1edit",
+    "mcr2edit",
+    "mcr1long",
+    "mcr2long",
+    "mcr1edlo",
+    "mcr2edlo",
+    "mcrbedit",
+    "mcrledit",
+    "mcrmenu",
+    "mcrselec",
+    "mcrselop",
+    "mcres20",
+    "mcresmn",
+    "fulllog",
+    "charlnk",
+    "equip",
+    "inspect",
+    "trade",
+    "money",
+    "moneyctr",
+    "mcresed",
+    "dead",
+    "bank",
+    "delivery",
+    "gift",
+    "post1",
+    "post2",
+    "stringdl",
+    "subwindo",
+    "mgcmenu",
+    "abimenu",
+    "loot",
+    "lnowin",
+    "lootope",
+    "inventor",
+    "iuse",
+    "itmsortw",
+    "itmsort2",
+    "itmstora",
+    "itemctrl",
+    "statcom",
+    "persona",
+    "level",
+    "joblevel",
+    "profile",
+    "btlskill",
+    "mgcskill",
+    "trdskill",
+    "masterle",
+    "prty1",
+    "prty5",
+    "prty5us",
+    "prty5fr",
+    "prty5de",
+    "alarm",
+    "levelsyn",
+    "prty2",
+    "prty3",
+    "prty7",
+    "prty4",
+    "prty8",
+    "prtyjoin",
+    "myroom",
+    "rmpost",
+    "mogdoor",
+    "mogext",
+    "mogpost",
+    "roomlist",
+    "bankmenu",
+    "storage",
+    "storage2",
+    "jobchang",
+    "jobcsel",
+    "jobcselu",
+    "tskill1",
+    "tskill2",
+    "trddummy",
+    "link12",
+    "link11",
+    "link1",
+    "link2",
+    "link3",
+    "link4",
+    "link13",
+    "link7",
+    "link8",
+    "link9",
+    "link10",
+    "scresult",
+    "scoption",
+    "acoption",
+    "searchma",
+    "scsibori",
+    "searchjo",
+    "scchar",
+    "searchle",
+    "searchna",
+    "searchra",
+    "scname",
+    "comgenre",
+    "sccompar",
+    "sccomite",
+    "sccomls",
+    "scmlev",
+    "bluequip",
+    "bluepoin",
+    "bluesibo",
+    "automato",
+    "statpup",
+    "pupsibor",
+    "prvdungp",
+    "prvdunsi",
+    "shop",
+    "shopmain",
+    "shopbuy",
+    "shopsell",
+    "guildsho",
+    "bazaar",
+    "comment",
+    "friend",
+    "flistmai",
+    "flmes",
+    "olstat",
+    "oplev",
+    "commenu",
+    "msgline",
+    "msglist",
+    "mes1rcv",
+    "mes2frnd",
+    "blklist",
+    "blkmain",
+    "statcom2",
+    "meritcat",
+    "merit1",
+    "merit2",
+    "merit3",
+    "levmerit",
+    "meritinf",
+    "merityn",
+    "merit2ca",
+    "levmeri2",
+    "jbpcat",
+    "ut_menu",
+    "fp_cat",
+    "fp_cat2",
+    "fp_info",
+    "fe_main",
+    "fe_equip",
+    "fe_inven",
+    "cnqframe",
+    "conquer1",
+    "conq6sta",
+    "conq3pts",
+    "beseige1",
+    "beseige2",
+    "imperial",
+    "campresu",
+    "campsan",
+    "camparea",
+    "allied",
+    "coloresu",
+    "colorank",
+    "colopoin",
+    "auc1",
+    "auc2",
+    "aucweapo",
+    "aucammo",
+    "aucarmor",
+    "aucmagic",
+    "aucmater",
+    "aucfood",
+    "aucmeals",
+    "aucitem",
+    "auclist",
+    "auchisto",
+    "auc3",
+    "auc4",
+    "wepsort",
+    "armsort",
+    "comyn",
+    "resyn",
+    "resynus",
+    "resynde",
+    "resynfr",
+    "faqsub",
+    "faqmain",
+    "quest00",
+    "quest01",
+    "miss00",
+    "missionm",
+    "evitem01",
+    "mgcsortw",
+    "blusortw",
+    "magic",
+    "sortyn",
+    "abisortw",
+    "ability",
+    "emote",
+    "mount",
+    "guide00",
+    "guide01",
+    "configwi",
+    "conf1win",
+    "conf1win",
+    "conf2win",
+    "k1assign",
+    "k2assign",
+    "keylayou",
+    "cfilter",
+    "conftxtc",
+    "textcol1",
+    "textcol2",
+    "textcol3",
+    "confyn",
+    "conf11m",
+    "conf11l",
+    "conf11s",
+    "conf3win",
+    "conf7",
+    "fxfilter",
+    "conf4",
+    "conf5m",
+    "conf5win",
+    "conf5w1",
+    "conf5w2",
+    "conf6win",
+    "conf12wi",
+    "conf13wi",
+    "rmlo1",
+    "rmlo2",
+    "rmlo4",
+    "plnt1",
+    "plnt2",
+    "plnt3",
+    "plnt4",
+    "plnt5",
+    "plnt6",
+    "mp_dead",
+    "mp_stat",
+    "mp_mnabi",
+    "mp_mncst",
+    "mp_invnt",
+    "mp_mnnm",
+    "mp_cstm",
+    "mp_mntp2",
+    "mp_kncst",
+    "mnstorag",
+    "mcrmogc",
+    "cmbmenu",
+    "cmbhlst",
+    "cmbhwin"
+   ],
+   "count": 259,
+   "note": "Includes menuwind, equip, inventor, iuse, magic, ability, shop, shopbuy, shopsell, bazaar, trade, configwi, auction, quest, merit and Mog House menus, and the K.O. windows dead and mp_dead."
+  },
+  {
+   "id": "persistent",
+   "label": "Persistent windows (chat line, map, linkshell and list windows)",
+   "reactions": {
+    "zone_or_logout": "close",
+    "lobby_return": "close"
+   },
+   "members": [
+    "inline",
+    "fep",
+    "feppalle",
+    "rem4line",
+    "rem4li2",
+    "spoolmsg",
+    "splmsg2",
+    "query",
+    "eventtim",
+    "cnttime",
+    "titlehan",
+    "raid1",
+    "raid2",
+    "link5",
+    "lscswin",
+    "link6",
+    "arealist",
+    "bluinven",
+    "bluehelp",
+    "chocobor",
+    "racecard",
+    "ut_point",
+    "map0",
+    "mapframe",
+    "mapv3",
+    "mapv2",
+    "scanlist",
+    "mapscan",
+    "maplist",
+    "passinpu",
+    "ranking",
+    "evitem"
+   ],
+   "count": 32,
+   "note": "inline and fep are the chat input line. map0, mapframe, mapv2, mapv3, scanlist, mapscan and maplist are the map windows. Observation contradicts the table at event start for the map (see limits)."
+  },
+  {
+   "id": "global",
+   "label": "Global in-game windows (keypads, GM tell, network notices)",
+   "reactions": {
+    "zone_or_logout": "close"
+   },
+   "members": [
+    "keypad",
+    "keypadus",
+    "keypad2",
+    "keyselec",
+    "keypad3",
+    "gmtell",
+    "netwait",
+    "netbar",
+    "ok"
+   ],
+   "count": 9
+  },
+  {
+   "id": "hud",
+   "label": "HUD windows (help line, title, log, party, buffs, network status)",
+   "reactions": {
+    "zone_or_logout": "close",
+    "arrival": "reopen",
+    "lobby_return": "close"
+   },
+   "members": [
+    "helpwind",
+    "titlewin",
+    "logwindo",
+    "logwin2",
+    "partywin",
+    "netstat",
+    "buff"
+   ],
+   "count": 7
+  },
+  {
+   "id": "battle-gauge",
+   "label": "Battle gauge",
+   "reactions": {
+    "lock_begin": "close",
+    "engage": "close then open",
+    "disengage": "close",
+    "zone_or_logout": "close",
+    "lobby_return": "close"
+   },
+   "members": [
+    "gaugewin"
+   ],
+   "count": 1
+  },
+  {
+   "id": "timer-windows",
+   "label": "Cast and hold timer windows",
+   "reactions": {
+    "lock_end": "close",
+    "zone_or_logout": "close"
+   },
+   "members": [
+    "casttime",
+    "holdtime"
+   ],
+   "count": 2,
+   "note": "Registered with the global byte (0xff) and the lock-end bit. Player-facing meaning not identified."
+  },
+  {
+   "id": "target-select",
+   "label": "Target-select prompts and NPC trade",
+   "reactions": {
+    "lock_begin": "close",
+    "engage": "close",
+    "target_lost": "close",
+    "zone_or_logout": "close",
+    "lobby_return": "close"
+   },
+   "members": [
+    "handover",
+    "chatctrl",
+    "abiselec",
+    "mp_abisc"
+   ],
+   "count": 4,
+   "note": "handover is opened together with the inventory and money windows (NPC trade, medium confidence). chatctrl opener not traced."
+  },
+  {
+   "id": "target-window",
+   "label": "Target window",
+   "reactions": {
+    "lock_begin": "close unless [0x10481674] bit 0",
+    "engage": "open",
+    "zone_or_logout": "close",
+    "lobby_return": "close"
+   },
+   "members": [
+    "targetwi"
+   ],
+   "count": 1
+  },
+  {
+   "id": "command-menu-field",
+   "label": "Engaged command menu (field)",
+   "reactions": {
+    "lock_begin": "close",
+    "engage": "close then open (field only)",
+    "disengage": "close (field only)",
+    "zone_or_logout": "close",
+    "lobby_return": "close"
+   },
+   "members": [
+    "playermo"
+   ],
+   "count": 1
+  },
+  {
+   "id": "spell-target",
+   "label": "Spell target prompt",
+   "reactions": {
+    "lock_begin": "close",
+    "engage": "close",
+    "disengage": "close",
+    "target_lost": "close",
+    "zone_or_logout": "close",
+    "lobby_return": "close"
+   },
+   "members": [
+    "magselec"
+   ],
+   "count": 1
+  },
+  {
+   "id": "item-info",
+   "label": "Item information windows",
+   "reactions": {
+    "lock_begin": "close",
+    "lock_end": "close",
+    "engage": "close",
+    "zone_or_logout": "close",
+    "lobby_return": "close"
+   },
+   "members": [
+    "iteminfo",
+    "itemxinf",
+    "itemyinf"
+   ],
+   "count": 3
+  },
+  {
+   "id": "lobby",
+   "label": "Lobby and character-creation windows",
+   "reactions": {
+    "lock_begin": "close",
+    "engage": "close",
+    "zone_or_logout": "close"
+   },
+   "members": [
+    "chmkrace",
+    "chmkface",
+    "chmkhair",
+    "chmksize",
+    "chmkjobs",
+    "chmkname",
+    "chmkserv",
+    "chmktown",
+    "chmkpass",
+    "worldsel",
+    "race1",
+    "race2",
+    "race3",
+    "race4",
+    "race5",
+    "race6",
+    "race7",
+    "race8",
+    "nation1",
+    "nation2",
+    "nation3",
+    "loby1win",
+    "loby2win",
+    "ptcbgwin",
+    "dbnamese",
+    "hnbackwi",
+    "chfwin",
+    "chswin",
+    "dbdelsel",
+    "lobycwin",
+    "ptc1prog",
+    "ptc10che",
+    "ptc3bar1",
+    "ptc4bar2",
+    "lobyhelp",
+    "ptc2warn",
+    "ptc6yesn",
+    "ptc9dele",
+    "ptc8lice",
+    "ptc7vup",
+    "hnhead",
+    "hn1blank",
+    "hn1exist",
+    "hn2blank",
+    "hn2exist",
+    "hn3blank",
+    "hn3exist",
+    "hnwarnin",
+    "hncansel",
+    "hnyesno",
+    "hnnaming"
+   ],
+   "count": 51
+  },
+  {
+   "id": "dummy",
+   "label": "Internal dummy window",
+   "reactions": {},
+   "members": [
+    "chdummy"
+   ],
+   "count": 1
+  },
+  {
+   "id": "command-menu-monstrosity",
+   "label": "Engaged command menu (Monstrosity)",
+   "reactions": {
+    "lock_begin": "close",
+    "engage": "close then open (Monstrosity only)",
+    "disengage": "close (Monstrosity only)",
+    "zone_or_logout": "close",
+    "lobby_return": "close"
+   },
+   "members": [
+    "mp_pmode"
+   ],
+   "count": 1
+  }
+ ],
+ "pairs": [
+  {
+   "id": "pair.ref.lock-begin.general-menus",
+   "interrupt": "lock_begin",
+   "window_class": "general-menus",
+   "reaction": "close",
+   "disposition": "gap",
+   "confidence": "high",
+   "links": [
+    {
+     "kind": "scorecard_row",
+     "ref": "combat: Interaction pair: K.O. with the main menu open (menu closure, K.O. window, menu key ignored, Revival prompt)",
+     "status": "matched"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "combat: Interaction pair: K.O. with the Item list open (window closes, K.O. window, menu key ignored, Revival prompt)",
+     "status": "matched"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "combat: Interaction pair: K.O. with the Equipment window open (window closes, K.O. window, menu key ignored, Revival prompt)",
+     "status": "matched"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "vendor: Interaction pair: K.O. with the NPC shop window open (window closes, K.O. window and Revival prompt)",
+     "status": "different"
+    },
+    {
+     "kind": "census_gap",
+     "ref": "ui: Interaction pair: a playable event or fishing begins while the main menu, a list or the engaged command menu is open (all general menus, the battle gauge and the command menu close; the chat line and log stay)",
+     "owner_bead": "kuluu-next-f6s0.72.33",
+     "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+    }
+   ],
+   "evidence": "K.O. branch scored by the K.O. pair rows. Event branch observed in artifacts/yxn4.35-c7a1 with no row; fishing branch unobserved.",
+   "owner_bead": "kuluu-next-f6s0.72.33",
+   "label": "Event, fishing or K.O. begins with a general menu or list open: the window closes"
+  },
+  {
+   "id": "pair.ref.lock-begin.engaged-windows",
+   "interrupt": "lock_begin",
+   "window_class": "battle-gauge, command-menu-field, command-menu-monstrosity, target-window",
+   "reaction": "close (target window only without [0x10481674] bit 0)",
+   "disposition": "gap",
+   "confidence": "medium",
+   "links": [
+    {
+     "kind": "census_gap",
+     "ref": "ui: Interaction pair: a playable event or fishing begins while the main menu, a list or the engaged command menu is open (all general menus, the battle gauge and the command menu close; the chat line and log stay)",
+     "owner_bead": "kuluu-next-f6s0.72.33",
+     "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+    }
+   ],
+   "evidence": "No row opens an event or fishing lock while engaged. K.O. while engaged is scored indirectly by the K.O. rows.",
+   "owner_bead": "kuluu-next-f6s0.72.33",
+   "label": "Event or fishing begins while engaged: command menu and battle gauge close"
+  },
+  {
+   "id": "pair.ref.lock-begin.map",
+   "interrupt": "lock_begin",
+   "window_class": "persistent (map windows)",
+   "reaction": "table: stay; observed at event start: close",
+   "disposition": "gap",
+   "confidence": "medium",
+   "links": [
+    {
+     "kind": "census_gap",
+     "ref": "map: Interaction pair: Full Map open when K.O., engagement or a playable event begins (map stays open or closes)",
+     "owner_bead": "kuluu-next-f6s0.72.33",
+     "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+    }
+   ],
+   "evidence": "Table and observation disagree for event start; K.O. and engage branches unobserved.",
+   "owner_bead": "kuluu-next-f6s0.72.33",
+   "label": "Event, K.O. or engagement begins with the Full Map open"
+  },
+  {
+   "id": "pair.ref.lock-begin.chat-line",
+   "interrupt": "lock_begin",
+   "window_class": "persistent (inline, fep)",
+   "reaction": "stay",
+   "disposition": "observed",
+   "confidence": "high",
+   "links": [
+    {
+     "kind": "scorecard_row",
+     "ref": "chat: Interaction pair: chat line open before a playable event starts (line stays open, Enter closes it, event proceeds)",
+     "status": "matched"
+    }
+   ],
+   "evidence": "Paired row matches the table rule.",
+   "label": "Event begins with the chat line open: the line stays"
+  },
+  {
+   "id": "pair.ref.lock-begin.global",
+   "interrupt": "lock_begin",
+   "window_class": "global, hud, timer-windows",
+   "reaction": "stay",
+   "disposition": "shared-mechanism",
+   "confidence": "high",
+   "links": [
+    {
+     "kind": "scorecard_row",
+     "ref": "combat: Interaction pair: K.O. with the main menu open (menu closure, K.O. window, menu key ignored, Revival prompt)",
+     "status": "matched"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "combat: Interaction pair: K.O. with the Item list open (window closes, K.O. window, menu key ignored, Revival prompt)",
+     "status": "matched"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "combat: Interaction pair: K.O. with the Equipment window open (window closes, K.O. window, menu key ignored, Revival prompt)",
+     "status": "matched"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "vendor: Interaction pair: K.O. with the NPC shop window open (window closes, K.O. window and Revival prompt)",
+     "status": "different"
+    },
+    {
+     "kind": "census_gap",
+     "ref": "ui: Interaction pair: a playable event or fishing begins while the main menu, a list or the engaged command menu is open (all general menus, the battle gauge and the command menu close; the chat line and log stay)",
+     "owner_bead": "kuluu-next-f6s0.72.33",
+     "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+    }
+   ],
+   "evidence": "Same broadcast; these classes have no lock-begin reaction.",
+   "label": "Lock begins with keypads, GM tell, HUD or timer windows open: no change",
+   "same_mechanism_as": "pair.ref.lock-begin.general-menus"
+  },
+  {
+   "id": "pair.ref.lock-end.item-info",
+   "interrupt": "lock_end",
+   "window_class": "item-info",
+   "reaction": "close",
+   "disposition": "gap",
+   "confidence": "medium",
+   "links": [
+    {
+     "kind": "census_gap",
+     "ref": "items: Interaction pair: item information window open when a playable event or fishing lock ends (window closes)",
+     "owner_bead": "kuluu-next-f6s0.72.33",
+     "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+    },
+    {
+     "kind": "census_gap",
+     "ref": "items: Event item info window (event opcode 0x93) opens for the given item and closes when the value is 0"
+    }
+   ],
+   "evidence": "The scored 0x93 gap covers open and value-0 close, not the close at event end.",
+   "owner_bead": "kuluu-next-f6s0.72.33",
+   "label": "Event or fishing ends with an item information window open: the window closes"
+  },
+  {
+   "id": "pair.ref.lock-end.timer-windows",
+   "interrupt": "lock_end",
+   "window_class": "timer-windows",
+   "reaction": "close",
+   "disposition": "unresolved",
+   "confidence": "low",
+   "links": [],
+   "evidence": "casttime and holdtime close at lock end; which on-screen element they draw is not identified.",
+   "owner_bead": "kuluu-next-f6s0.72.33",
+   "label": "Lock ends with the cast or hold timer window open"
+  },
+  {
+   "id": "pair.ref.engage.general-menus",
+   "interrupt": "engage",
+   "window_class": "general-menus, target-select, spell-target",
+   "reaction": "close",
+   "disposition": "gap",
+   "confidence": "high",
+   "links": [
+    {
+     "kind": "census_gap",
+     "ref": "combat: Interaction pair: engagement begins from a typed /attack or a macro while the main menu, Item list or a shop window is open (lists close; command menu, Target window and battle gauge open)",
+     "owner_bead": "kuluu-next-f6s0.72.33",
+     "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+    }
+   ],
+   "evidence": "Rows cover engaging from the world or the command menu only.",
+   "owner_bead": "kuluu-next-f6s0.72.33",
+   "label": "Engagement begins with a general menu, list or target prompt open: the window closes"
+  },
+  {
+   "id": "pair.ref.engage.engaged-windows",
+   "interrupt": "engage",
+   "window_class": "battle-gauge, command-menu-field, command-menu-monstrosity, target-window",
+   "reaction": "open",
+   "disposition": "observed",
+   "confidence": "high",
+   "links": [
+    {
+     "kind": "scorecard_row",
+     "ref": "combat: Typed /attack <t> with a selected target opens the engaged command menu (Switch Target, Magic, Abilities, Trust, Items, Disengage, Check)",
+     "status": "matched"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "combat: /targetnpc then /attack <t> in West Ronfaure: both clients select the same on-screen mob and engage (status 1, Commands menu with Disengage, target Locked)",
+     "status": "matched"
+    }
+   ],
+   "evidence": "Paired rows show the command menu, gauge and lock at engage.",
+   "label": "Engagement begins: command menu, battle gauge and Target window open"
+  },
+  {
+   "id": "pair.ref.engage.persistent",
+   "interrupt": "engage",
+   "window_class": "persistent, global, hud",
+   "reaction": "stay",
+   "disposition": "shared-mechanism",
+   "confidence": "medium",
+   "links": [
+    {
+     "kind": "census_gap",
+     "ref": "map: Interaction pair: Full Map open when K.O., engagement or a playable event begins (map stays open or closes)",
+     "owner_bead": "kuluu-next-f6s0.72.33",
+     "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+    }
+   ],
+   "evidence": "Map branch is tracked in the map gap; the other persistent windows follow the same rule.",
+   "label": "Engagement begins with persistent windows open: no change",
+   "same_mechanism_as": "pair.ref.lock-begin.map"
+  },
+  {
+   "id": "pair.ref.disengage.engaged-windows",
+   "interrupt": "disengage",
+   "window_class": "battle-gauge, command-menu-field, command-menu-monstrosity",
+   "reaction": "close",
+   "disposition": "observed",
+   "confidence": "high",
+   "links": [
+    {
+     "kind": "scorecard_row",
+     "ref": "combat: Disengage from the engaged command menu: stance, gauge and Target box return",
+     "status": "matched"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "combat: Bare /attack while engaged disengages (stance returns to 0, command menu closes, auto-attack stops, no chat line)",
+     "status": "matched"
+    }
+   ],
+   "evidence": "Paired rows match the table rule.",
+   "label": "Disengagement: command menu and battle gauge close"
+  },
+  {
+   "id": "pair.ref.disengage.spell-target",
+   "interrupt": "disengage",
+   "window_class": "spell-target",
+   "reaction": "close",
+   "disposition": "gap",
+   "confidence": "medium",
+   "links": [
+    {
+     "kind": "census_gap",
+     "ref": "targeting: Interaction pair: target despawns or goes beyond 50 yalms while the spell or ability target prompt or the NPC trade window is open (prompt or window closes)",
+     "owner_bead": "kuluu-next-f6s0.72.33",
+     "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+    }
+   ],
+   "evidence": "No row disengages with the spell target prompt open.",
+   "owner_bead": "kuluu-next-f6s0.72.33",
+   "label": "Disengagement with the spell target prompt open: the prompt closes"
+  },
+  {
+   "id": "pair.ref.target-lost.target-select",
+   "interrupt": "target_lost",
+   "window_class": "target-select, spell-target",
+   "reaction": "close",
+   "disposition": "gap",
+   "confidence": "high",
+   "links": [
+    {
+     "kind": "scorecard_row",
+     "ref": "targeting: Interaction pair: engaged target dies with the engaged command menu open (menu closure, target lock and disengage)",
+     "status": "matched"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "targeting: Interaction pair: engaged target dies with the Magic spell list open (list stays open, target clears, engagement ends)",
+     "status": "matched"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "targeting: Interaction pair: engaged target dies with the spell target prompt open (prompt closure, spell list and target box)",
+     "status": "different"
+    },
+    {
+     "kind": "census_gap",
+     "ref": "targeting: Interaction pair: target despawns or goes beyond 50 yalms while the spell or ability target prompt or the NPC trade window is open (prompt or window closes)",
+     "owner_bead": "kuluu-next-f6s0.72.33",
+     "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+    }
+   ],
+   "evidence": "Death branch scored; the Magic list staying open matches the table (general menus do not react). Despawn, distance and NPC trade branches unobserved.",
+   "owner_bead": "kuluu-next-f6s0.72.33",
+   "label": "Target is lost with a target prompt or the NPC trade window open: the window closes"
+  },
+  {
+   "id": "pair.ref.zone.all",
+   "interrupt": "zone_or_logout",
+   "window_class": "all in-game classes",
+   "reaction": "close",
+   "disposition": "observed",
+   "confidence": "high",
+   "links": [
+    {
+     "kind": "scorecard_row",
+     "ref": "zone: Interaction pair: warp with the main menu and a submenu open (menu closure and HUD after arrival)",
+     "status": "matched"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "zone: Interaction pair: zone line crossed with the main menu open (menu freeze, trigger and arrival state)",
+     "status": "different"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "zone: Interaction pair: warp with the main menu open (menu closure and world input after arrival)",
+     "status": "different"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "zone: Interaction pair: warp with the Item list and its Use submenu open (menu stack, focus and HUD after arrival)",
+     "status": "different"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "zone: Interaction pair: return warp with the Item list open (menu closure and world input after arrival)",
+     "status": "different"
+    }
+   ],
+   "evidence": "Paired zone rows cover menus closing at the zone change.",
+   "label": "Zone change or logout: every in-game window closes"
+  },
+  {
+   "id": "pair.ref.arrival.hud",
+   "interrupt": "arrival",
+   "window_class": "hud",
+   "reaction": "reopen",
+   "disposition": "observed",
+   "confidence": "high",
+   "links": [
+    {
+     "kind": "scorecard_row",
+     "ref": "zone: Interaction pair: warp with the main menu and a submenu open (menu closure and HUD after arrival)",
+     "status": "matched"
+    }
+   ],
+   "evidence": "HUD after arrival is part of the zone pair rows.",
+   "label": "Zone arrival: HUD windows reopen; closed menus stay closed"
+  },
+  {
+   "id": "pair.ref.lobby-return.all",
+   "interrupt": "lobby_return",
+   "window_class": "all in-game classes except global",
+   "reaction": "close",
+   "disposition": "shared-mechanism",
+   "confidence": "medium",
+   "links": [
+    {
+     "kind": "scorecard_row",
+     "ref": "zone: Interaction pair: warp with the main menu and a submenu open (menu closure and HUD after arrival)",
+     "status": "matched"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "zone: Interaction pair: zone line crossed with the main menu open (menu freeze, trigger and arrival state)",
+     "status": "different"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "zone: Interaction pair: warp with the main menu open (menu closure and world input after arrival)",
+     "status": "different"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "zone: Interaction pair: warp with the Item list and its Use submenu open (menu stack, focus and HUD after arrival)",
+     "status": "different"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "zone: Interaction pair: return warp with the Item list open (menu closure and world input after arrival)",
+     "status": "different"
+    }
+   ],
+   "evidence": "Lobby return follows logout, which already closed the windows.",
+   "label": "Return to the lobby: in-game windows close",
+   "same_mechanism_as": "pair.ref.zone.all"
+  },
+  {
+   "id": "pair.ref.lobby-and-dummy",
+   "interrupt": "all",
+   "window_class": "lobby, dummy",
+   "reaction": "lobby windows ignore in-game interrupts; chdummy never closes",
+   "disposition": "excluded",
+   "confidence": "high",
+   "links": [],
+   "evidence": "Lobby windows belong to the lobby surface; chdummy has no visible content.",
+   "label": "Lobby windows and the dummy window under in-game interrupts"
+  },
+  {
+   "id": "pair.ref.window-handlers",
+   "interrupt": "callback_only",
+   "window_class": "45 windows with a custom broadcast handler",
+   "reaction": "not traced",
+   "disposition": "unresolved",
+   "confidence": "low",
+   "links": [],
+   "evidence": "Each window handler may add reactions beyond the table (for example the map closing at event start).",
+   "owner_bead": "kuluu-next-f6s0.72.33",
+   "label": "Per-window broadcast handlers beyond the table rules"
+  },
+  {
+   "id": "pair.ref.lock-begin.other-triggers",
+   "interrupt": "lock_begin",
+   "window_class": "all",
+   "reaction": "as lock_begin",
+   "disposition": "unresolved",
+   "confidence": "low",
+   "links": [],
+   "evidence": "Status 6, 38-43 and 50-53 and the two s2c 0x037 flag bits also set the lock; their player-facing states are not identified.",
+   "owner_bead": "kuluu-next-f6s0.72.33",
+   "label": "Other lock triggers (statuses 6, 38-43, 50-53; s2c 0x037 flag bits)"
+  }
+ ],
+ "filed_gaps": [
+  {
+   "family": "ui",
+   "scenario": "Interaction pair: a playable event or fishing begins while the main menu, a list or the engaged command menu is open (all general menus, the battle gauge and the command menu close; the chat line and log stay)",
+   "owner_bead": "kuluu-next-f6s0.72.33"
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: engagement begins from a typed /attack or a macro while the main menu, Item list or a shop window is open (lists close; command menu, Target window and battle gauge open)",
+   "owner_bead": "kuluu-next-f6s0.72.33"
+  },
+  {
+   "family": "targeting",
+   "scenario": "Interaction pair: target despawns or goes beyond 50 yalms while the spell or ability target prompt or the NPC trade window is open (prompt or window closes)",
+   "owner_bead": "kuluu-next-f6s0.72.33"
+  },
+  {
+   "family": "map",
+   "scenario": "Interaction pair: Full Map open when K.O., engagement or a playable event begins (map stays open or closes)",
+   "owner_bead": "kuluu-next-f6s0.72.33"
+  },
+  {
+   "family": "items",
+   "scenario": "Interaction pair: item information window open when a playable event or fishing lock ends (window closes)",
+   "owner_bead": "kuluu-next-f6s0.72.33"
+  }
+ ],
+ "limits": [
+  "Event start closes the map in the reference (artifacts/yxn4.35-c7a1, 2026-11-23), but the table keeps map windows at lock begin and map0 has no custom handler. The closing path is untraced; the map gap decides by observation.",
+  "45 window handler tables override the default broadcast handler; their extra reactions are not traced.",
+  "The meaning of [0x10481674] bit 0 (keeps the Target window at lock begin) is not identified.",
+  "handover as the NPC trade window is medium confidence; chatctrl is not identified.",
+  "dead and mp_dead are general menus but send the lock-begin bit when they open. The K.O. rows show the K.O. window stays, so the broadcast runs before the open or a handler keeps it. Not traced."
+ ]
+}

@@ -904,6 +904,23 @@
     "staging": "Local LSB slot 1, WHM20; (a) menu closed, !givexp 3000 on Kuluu, read for the 'attains level' line; (b) Items list open, reduce exp below the level threshold (GM delExp by !exec, or a natural defeat as in the matched 'falls to level' row); record menu state and lines on both clients."
    },
    "branch_review": "2026-12-09 survey-131d-n526: both paired branches carry needs-fix kuluu-next-f6s0.72.32; the lost-job prompt has no local trigger and no blocker Bead exists, so it stays named in the state and under owner f6s0.72.16."
+  },
+  {
+   "family": "combat",
+   "scenario": "Interaction pair: engagement begins from a typed /attack or a macro while the main menu, Item list or a shop window is open (lists close; command menu, Target window and battle gauge open)",
+   "basis": "Desk trace of the reference window-interrupt broadcast (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de): on each interrupt the client walks its window registration table and closes or opens each window by its flags. Engage (own status becomes 1, skipped while an event or fishing lock holds) closes every general menu and target prompt, then opens the battle gauge, the engaged command menu (field or Monstrosity variant) and the target window. Rows cover engage from the world and from the command menu only.",
+   "reachability": "Local LSB: open Items (or the main menu, or an NPC shop) and send /attack <t> through a macro or the chat line while a Forest Hare is targeted.",
+   "owner_bead": "kuluu-next-f6s0.72.33",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open 2026-12-12 (implement-c262-w20 desk filing for kuluu-next-f6s0.72)",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb",
+    "kuluu_state": "not checked: Kuluu opens the engaged command menu on /attack; closure of an already open list is not traced",
+    "client_contract": "Persistent windows (map, chat line, linkshell lists) stay open at engage."
+   },
+   "evidence": "docs/census/interaction-pairs.json (interrupts, window_classes, pairs); docs/census/interaction-pairs.md, Reference-derived matrix (2026-12-12)"
   }
  ]
 }

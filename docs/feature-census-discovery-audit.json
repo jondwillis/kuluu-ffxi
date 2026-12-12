@@ -20,17 +20,20 @@
   "Promotion and reconciliation pass (survey-131d-w388, 2026-12-08): a gap candidate becomes observed when every census gap it links, and each residual split from those gaps, is scored and the current state (text before 'Earlier:') names no unpaired branch; the gaps' scorecard_rows become its scorecard_row links. scripts/discovery_audit_totals.py recounts totals and per-surface counts and checks every copied count (--check, --write)."
  ],
  "totals": {
-  "candidates": 1836,
+  "candidates": 1855,
   "by_disposition": {
    "alias": 283,
-   "excluded": 362,
-   "gap": 9,
-   "observed": 927,
-   "shared-mechanism": 255
+   "excluded": 363,
+   "gap": 16,
+   "observed": 932,
+   "shared-mechanism": 258,
+   "unresolved": 3
   }
  },
  "new_gap_proposals": [],
- "unresolved_owner_beads": [],
+ "unresolved_owner_beads": [
+  "kuluu-next-f6s0.72.33"
+ ],
  "surfaces": {
   "outdoor-commands": {
    "source": "docs/feature-census-roots.json",
@@ -42022,8 +42025,8 @@
    "candidate_count": 112
   },
   "interaction-pairs": {
-   "source": "docs/census/interaction-pairs.md",
-   "enumeration": "8 top pairs with child Beads, 4 covered pairs and 14 later desk candidates.",
+   "source": "docs/census/interaction-pairs.md + docs/census/interaction-pairs.json",
+   "enumeration": "8 top pairs with child Beads, 4 covered pairs, 14 later desk candidates, and 19 reference-matrix pairs (interrupt x window class from the window registration table, docs/census/interaction-pairs.json).",
    "candidates": [
     {
      "id": "pair.1",
@@ -42748,14 +42751,396 @@
      "category": "later pair",
      "evidence": "Desk candidate beyond the limit of eight; not filed.",
      "reason": "platform behaviour (disconnect or lag), scope exclusion"
+    },
+    {
+     "id": "pair.ref.lock-begin.general-menus",
+     "label": "Event, fishing or K.O. begins with a general menu or list open: the window closes",
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Interaction pair: K.O. with the main menu open (menu closure, K.O. window, menu key ignored, Revival prompt)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Interaction pair: K.O. with the Item list open (window closes, K.O. window, menu key ignored, Revival prompt)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Interaction pair: K.O. with the Equipment window open (window closes, K.O. window, menu key ignored, Revival prompt)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "vendor: Interaction pair: K.O. with the NPC shop window open (window closes, K.O. window and Revival prompt)",
+       "status": "different"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "ui: Interaction pair: a playable event or fishing begins while the main menu, a list or the engaged command menu is open (all general menus, the battle gauge and the command menu close; the chat line and log stay)",
+       "owner_bead": "kuluu-next-f6s0.72.33",
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+      }
+     ],
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt lock_begin, class general-menus: close. K.O. branch scored by the K.O. pair rows. Event branch observed in artifacts/yxn4.35-c7a1 with no row; fishing branch unobserved.",
+     "category": "reference matrix",
+     "owner_bead": "kuluu-next-f6s0.72.33"
+    },
+    {
+     "id": "pair.ref.lock-begin.engaged-windows",
+     "label": "Event or fishing begins while engaged: command menu and battle gauge close",
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "ui: Interaction pair: a playable event or fishing begins while the main menu, a list or the engaged command menu is open (all general menus, the battle gauge and the command menu close; the chat line and log stay)",
+       "owner_bead": "kuluu-next-f6s0.72.33",
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+      }
+     ],
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt lock_begin, class battle-gauge, command-menu-field, command-menu-monstrosity, target-window: close (target window only without [0x10481674] bit 0). No row opens an event or fishing lock while engaged. K.O. while engaged is scored indirectly by the K.O. rows.",
+     "category": "reference matrix",
+     "owner_bead": "kuluu-next-f6s0.72.33"
+    },
+    {
+     "id": "pair.ref.lock-begin.map",
+     "label": "Event, K.O. or engagement begins with the Full Map open",
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "map: Interaction pair: Full Map open when K.O., engagement or a playable event begins (map stays open or closes)",
+       "owner_bead": "kuluu-next-f6s0.72.33",
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+      }
+     ],
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt lock_begin, class persistent (map windows): table: stay; observed at event start: close. Table and observation disagree for event start; K.O. and engage branches unobserved.",
+     "category": "reference matrix",
+     "owner_bead": "kuluu-next-f6s0.72.33"
+    },
+    {
+     "id": "pair.ref.lock-begin.chat-line",
+     "label": "Event begins with the chat line open: the line stays",
+     "disposition": "observed",
+     "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "chat: Interaction pair: chat line open before a playable event starts (line stays open, Enter closes it, event proceeds)",
+       "status": "matched"
+      }
+     ],
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt lock_begin, class persistent (inline, fep): stay. Paired row matches the table rule.",
+     "category": "reference matrix",
+     "owner_bead": "kuluu-next-f6s0.72"
+    },
+    {
+     "id": "pair.ref.lock-begin.global",
+     "label": "Lock begins with keypads, GM tell, HUD or timer windows open: no change",
+     "disposition": "shared-mechanism",
+     "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Interaction pair: K.O. with the main menu open (menu closure, K.O. window, menu key ignored, Revival prompt)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Interaction pair: K.O. with the Item list open (window closes, K.O. window, menu key ignored, Revival prompt)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Interaction pair: K.O. with the Equipment window open (window closes, K.O. window, menu key ignored, Revival prompt)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "vendor: Interaction pair: K.O. with the NPC shop window open (window closes, K.O. window and Revival prompt)",
+       "status": "different"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "ui: Interaction pair: a playable event or fishing begins while the main menu, a list or the engaged command menu is open (all general menus, the battle gauge and the command menu close; the chat line and log stay)",
+       "owner_bead": "kuluu-next-f6s0.72.33",
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+      }
+     ],
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt lock_begin, class global, hud, timer-windows: stay. Same broadcast; these classes have no lock-begin reaction. Same broadcast as pair.ref.lock-begin.general-menus.",
+     "category": "reference matrix",
+     "owner_bead": "kuluu-next-f6s0.72"
+    },
+    {
+     "id": "pair.ref.lock-end.item-info",
+     "label": "Event or fishing ends with an item information window open: the window closes",
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "items: Interaction pair: item information window open when a playable event or fishing lock ends (window closes)",
+       "owner_bead": "kuluu-next-f6s0.72.33",
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "items: Event item info window (event opcode 0x93) opens for the given item and closes when the value is 0"
+      }
+     ],
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt lock_end, class item-info: close. The scored 0x93 gap covers open and value-0 close, not the close at event end.",
+     "category": "reference matrix",
+     "owner_bead": "kuluu-next-f6s0.72.33"
+    },
+    {
+     "id": "pair.ref.lock-end.timer-windows",
+     "label": "Lock ends with the cast or hold timer window open",
+     "disposition": "unresolved",
+     "links": [],
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt lock_end, class timer-windows: close. casttime and holdtime close at lock end; which on-screen element they draw is not identified.",
+     "category": "reference matrix",
+     "owner_bead": "kuluu-next-f6s0.72.33"
+    },
+    {
+     "id": "pair.ref.engage.general-menus",
+     "label": "Engagement begins with a general menu, list or target prompt open: the window closes",
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "combat: Interaction pair: engagement begins from a typed /attack or a macro while the main menu, Item list or a shop window is open (lists close; command menu, Target window and battle gauge open)",
+       "owner_bead": "kuluu-next-f6s0.72.33",
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+      }
+     ],
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt engage, class general-menus, target-select, spell-target: close. Rows cover engaging from the world or the command menu only.",
+     "category": "reference matrix",
+     "owner_bead": "kuluu-next-f6s0.72.33"
+    },
+    {
+     "id": "pair.ref.engage.engaged-windows",
+     "label": "Engagement begins: command menu, battle gauge and Target window open",
+     "disposition": "observed",
+     "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Typed /attack <t> with a selected target opens the engaged command menu (Switch Target, Magic, Abilities, Trust, Items, Disengage, Check)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: /targetnpc then /attack <t> in West Ronfaure: both clients select the same on-screen mob and engage (status 1, Commands menu with Disengage, target Locked)",
+       "status": "matched"
+      }
+     ],
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt engage, class battle-gauge, command-menu-field, command-menu-monstrosity, target-window: open. Paired rows show the command menu, gauge and lock at engage.",
+     "category": "reference matrix",
+     "owner_bead": "kuluu-next-f6s0.72"
+    },
+    {
+     "id": "pair.ref.engage.persistent",
+     "label": "Engagement begins with persistent windows open: no change",
+     "disposition": "shared-mechanism",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "map: Interaction pair: Full Map open when K.O., engagement or a playable event begins (map stays open or closes)",
+       "owner_bead": "kuluu-next-f6s0.72.33",
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+      }
+     ],
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt engage, class persistent, global, hud: stay. Map branch is tracked in the map gap; the other persistent windows follow the same rule. Same broadcast as pair.ref.lock-begin.map.",
+     "category": "reference matrix",
+     "owner_bead": "kuluu-next-f6s0.72"
+    },
+    {
+     "id": "pair.ref.disengage.engaged-windows",
+     "label": "Disengagement: command menu and battle gauge close",
+     "disposition": "observed",
+     "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Disengage from the engaged command menu: stance, gauge and Target box return",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "combat: Bare /attack while engaged disengages (stance returns to 0, command menu closes, auto-attack stops, no chat line)",
+       "status": "matched"
+      }
+     ],
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt disengage, class battle-gauge, command-menu-field, command-menu-monstrosity: close. Paired rows match the table rule.",
+     "category": "reference matrix",
+     "owner_bead": "kuluu-next-f6s0.72"
+    },
+    {
+     "id": "pair.ref.disengage.spell-target",
+     "label": "Disengagement with the spell target prompt open: the prompt closes",
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "census_gap",
+       "ref": "targeting: Interaction pair: target despawns or goes beyond 50 yalms while the spell or ability target prompt or the NPC trade window is open (prompt or window closes)",
+       "owner_bead": "kuluu-next-f6s0.72.33",
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+      }
+     ],
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt disengage, class spell-target: close. No row disengages with the spell target prompt open.",
+     "category": "reference matrix",
+     "owner_bead": "kuluu-next-f6s0.72.33"
+    },
+    {
+     "id": "pair.ref.target-lost.target-select",
+     "label": "Target is lost with a target prompt or the NPC trade window open: the window closes",
+     "disposition": "gap",
+     "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "targeting: Interaction pair: engaged target dies with the engaged command menu open (menu closure, target lock and disengage)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "targeting: Interaction pair: engaged target dies with the Magic spell list open (list stays open, target clears, engagement ends)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "targeting: Interaction pair: engaged target dies with the spell target prompt open (prompt closure, spell list and target box)",
+       "status": "different"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "targeting: Interaction pair: target despawns or goes beyond 50 yalms while the spell or ability target prompt or the NPC trade window is open (prompt or window closes)",
+       "owner_bead": "kuluu-next-f6s0.72.33",
+       "filed": "kuluu-next-f6s0.72 filing 2026-12-12"
+      }
+     ],
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt target_lost, class target-select, spell-target: close. Death branch scored; the Magic list staying open matches the table (general menus do not react). Despawn, distance and NPC trade branches unobserved.",
+     "category": "reference matrix",
+     "owner_bead": "kuluu-next-f6s0.72.33"
+    },
+    {
+     "id": "pair.ref.zone.all",
+     "label": "Zone change or logout: every in-game window closes",
+     "disposition": "observed",
+     "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "zone: Interaction pair: warp with the main menu and a submenu open (menu closure and HUD after arrival)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "zone: Interaction pair: zone line crossed with the main menu open (menu freeze, trigger and arrival state)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "zone: Interaction pair: warp with the main menu open (menu closure and world input after arrival)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "zone: Interaction pair: warp with the Item list and its Use submenu open (menu stack, focus and HUD after arrival)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "zone: Interaction pair: return warp with the Item list open (menu closure and world input after arrival)",
+       "status": "different"
+      }
+     ],
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt zone_or_logout, class all in-game classes: close. Paired zone rows cover menus closing at the zone change.",
+     "category": "reference matrix",
+     "owner_bead": "kuluu-next-f6s0.72"
+    },
+    {
+     "id": "pair.ref.arrival.hud",
+     "label": "Zone arrival: HUD windows reopen; closed menus stay closed",
+     "disposition": "observed",
+     "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "zone: Interaction pair: warp with the main menu and a submenu open (menu closure and HUD after arrival)",
+       "status": "matched"
+      }
+     ],
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt arrival, class hud: reopen. HUD after arrival is part of the zone pair rows.",
+     "category": "reference matrix",
+     "owner_bead": "kuluu-next-f6s0.72"
+    },
+    {
+     "id": "pair.ref.lobby-return.all",
+     "label": "Return to the lobby: in-game windows close",
+     "disposition": "shared-mechanism",
+     "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "zone: Interaction pair: warp with the main menu and a submenu open (menu closure and HUD after arrival)",
+       "status": "matched"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "zone: Interaction pair: zone line crossed with the main menu open (menu freeze, trigger and arrival state)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "zone: Interaction pair: warp with the main menu open (menu closure and world input after arrival)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "zone: Interaction pair: warp with the Item list and its Use submenu open (menu stack, focus and HUD after arrival)",
+       "status": "different"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "zone: Interaction pair: return warp with the Item list open (menu closure and world input after arrival)",
+       "status": "different"
+      }
+     ],
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt lobby_return, class all in-game classes except global: close. Lobby return follows logout, which already closed the windows. Same broadcast as pair.ref.zone.all.",
+     "category": "reference matrix",
+     "owner_bead": "kuluu-next-f6s0.72"
+    },
+    {
+     "id": "pair.ref.lobby-and-dummy",
+     "label": "Lobby windows and the dummy window under in-game interrupts",
+     "disposition": "excluded",
+     "links": [],
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt all, class lobby, dummy: lobby windows ignore in-game interrupts; chdummy never closes. Lobby windows belong to the lobby surface; chdummy has no visible content.",
+     "category": "reference matrix",
+     "owner_bead": "kuluu-next-f6s0.72"
+    },
+    {
+     "id": "pair.ref.window-handlers",
+     "label": "Per-window broadcast handlers beyond the table rules",
+     "disposition": "unresolved",
+     "links": [],
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt callback_only, class 45 windows with a custom broadcast handler: not traced. Each window handler may add reactions beyond the table (for example the map closing at event start).",
+     "category": "reference matrix",
+     "owner_bead": "kuluu-next-f6s0.72.33"
+    },
+    {
+     "id": "pair.ref.lock-begin.other-triggers",
+     "label": "Other lock triggers (statuses 6, 38-43, 50-53; s2c 0x037 flag bits)",
+     "disposition": "unresolved",
+     "links": [],
+     "evidence": "Reference window-interrupt matrix (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de; desk, read as evidence only). Interrupt lock_begin, class all: as lock_begin. Status 6, 38-43 and 50-53 and the two s2c 0x037 flag bits also set the lock; their player-facing states are not identified.",
+     "category": "reference matrix",
+     "owner_bead": "kuluu-next-f6s0.72.33"
     }
    ],
    "counts_by_disposition": {
     "alias": 2,
-    "excluded": 1,
-    "observed": 23
+    "excluded": 2,
+    "gap": 7,
+    "observed": 28,
+    "shared-mechanism": 3,
+    "unresolved": 3
    },
-   "candidate_count": 26
+   "candidate_count": 45
   }
  },
  "reconciliation": {

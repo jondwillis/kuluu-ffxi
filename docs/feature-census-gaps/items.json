@@ -422,6 +422,23 @@
    "feature_id": "items.event-item-info-window-event-opcode-0x93-dd4fe6",
    "json:scorecard_rows": "[\"items: Event item info window (event opcode 0x93) opens for the given item: Temenos Furnace event 1037 result card\"]",
    "blocker_note": "survey-131d-w148: !cs fixture works (zone 102 ev 210/0/227/19, zone 103 ev 44); scoring needs Kuluu chat_log/state readback"
+  },
+  {
+   "family": "items",
+   "scenario": "Interaction pair: item information window open when a playable event or fishing lock ends (window closes)",
+   "basis": "Desk trace of the reference window-interrupt broadcast (kuluu-next-f6s0.72, implement-c262-w20, 2026-12-12; FFXiMain.dll 30261102_0, recomp 4cb22de): on each interrupt the client walks its window registration table and closes or opens each window by its flags. iteminfo, itemxinf and itemyinf close at lock begin and again at lock end, so an item card opened during an event (event opcode 0x93 or a choice) closes when the event ends. The scored gap for event opcode 0x93 covers the open and the value-0 close only.",
+   "reachability": "Local LSB: an event that shows an item card (Temenos Furnace event 1037 or a synthetic 0x93), then end the event without a value-0 close.",
+   "owner_bead": "kuluu-next-f6s0.72.33",
+   "priority": 2,
+   "confidence": "exists",
+   "state": "open 2026-12-12 (implement-c262-w20 desk filing for kuluu-next-f6s0.72)",
+   "triage": {
+    "fixture_group": "interaction-pairs",
+    "provider": "lsb",
+    "kuluu_state": "not checked",
+    "client_contract": "casttime and holdtime also close at lock end; their player-facing meaning is not identified."
+   },
+   "evidence": "docs/census/interaction-pairs.json (interrupts, window_classes, pairs); docs/census/interaction-pairs.md, Reference-derived matrix (2026-12-12)"
   }
  ]
 }
