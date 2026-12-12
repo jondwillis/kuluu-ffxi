@@ -5921,9 +5921,11 @@ mod head_look_tests {
         let rotation = Quat::from_rotation_y(0.4);
         let start_world = Vec3::new(2.0, 0.0, 5.0);
         let walked_world = start_world + rotation * Vec3::new(-1.5, 0.0, 0.0);
-        let mut event = HeadLook::default();
-        event.weight = 1.0;
-        event.chased_pose = Vec3::new(4.0, -1.0, 0.5);
+        let mut event = HeadLook {
+            weight: 1.0,
+            chased_pose: Vec3::new(4.0, -1.0, 0.5),
+            ..Default::default()
+        };
         let mut face = event.clone();
         let held_world = start_world + rotation * event.chased_pose;
         for (head, pace) in [
@@ -5949,9 +5951,11 @@ mod head_look_tests {
             Quat::from_rotation_y(std::f32::consts::FRAC_PI_2),
             Vec3::ZERO,
         );
-        let mut head = HeadLook::default();
-        head.weight = 1.0;
-        head.chased_pose = Vec3::new(4.0, 0.0, 0.0);
+        let mut head = HeadLook {
+            weight: 1.0,
+            chased_pose: Vec3::new(4.0, 0.0, 0.0),
+            ..Default::default()
+        };
         head.advance(true, None, 1.0, HeadLookPace::Event, Some(start));
         head.advance(true, None, 1.0, HeadLookPace::Event, None);
         head.advance(true, None, 1.0, HeadLookPace::Event, Some(turned));

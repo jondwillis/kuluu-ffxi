@@ -348,7 +348,7 @@ pub(crate) fn format_grouped_u32(value: u32) -> String {
     let digits = value.to_string();
     let mut grouped = String::with_capacity(digits.len() + digits.len().saturating_sub(1) / 3);
     for (index, digit) in digits.bytes().enumerate() {
-        if index > 0 && (digits.len() - index) % 3 == 0 {
+        if index > 0 && (digits.len() - index).is_multiple_of(3) {
             grouped.push(',');
         }
         grouped.push(char::from(digit));

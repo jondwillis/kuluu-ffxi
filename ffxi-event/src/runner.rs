@@ -64,6 +64,10 @@ pub struct DialogFrame {
 /// Result of advancing the dialog one step. Not `Eq`: [`PendingTag::SendXzy`]
 /// carries floats.
 #[derive(Debug, Clone, PartialEq)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "one step is returned per advance and matched by value at every call site"
+)]
 pub enum DialogStep {
     /// Show this frame and wait for the player; pass their response to the next
     /// [`DialogRunner::advance`].

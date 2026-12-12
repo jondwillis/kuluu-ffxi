@@ -770,8 +770,10 @@ mod tests {
         use kuluu_render::hud::macro_editor::FIELD_LINE1;
         use kuluu_render::input_mode::ChatBuffer;
         let bindings = Bindings::default();
-        let mut draft = MacroEditDraft::default();
-        draft.editing = Some(ChatBuffer::with_prefix(""));
+        let mut draft = MacroEditDraft {
+            editing: Some(ChatBuffer::with_prefix("")),
+            ..Default::default()
+        };
         let mut field = FIELD_LINE1;
         for n in 1..=6 {
             let text = format!("/echo L{n}");

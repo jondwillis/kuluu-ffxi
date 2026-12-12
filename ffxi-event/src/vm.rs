@@ -4448,7 +4448,7 @@ mod tests {
             target: ActorLookup(NPC_SERVER_ID),
             hide: true,
         };
-        assert_eq!(e.take_cues(), [hide_owner.clone()]);
+        assert_eq!(e.take_cues(), [hide_owner]);
         assert_eq!(
             e.step(),
             StepResult::Waiting,

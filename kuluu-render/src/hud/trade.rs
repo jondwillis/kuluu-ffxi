@@ -1031,7 +1031,13 @@ pub(crate) struct TradeCounterDat;
 
 /// One owned spin arrow of the amount counter.
 #[derive(Component)]
-pub(crate) struct TradeCounterArrow(pub(crate) &'static str);
+pub(crate) struct TradeCounterArrow(
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "only the tests read the glyph back")
+    )]
+    pub(crate) &'static str,
+);
 
 /// Owned counter chrome in the moneyctr layout: gil coin, digit well and four
 /// spin arrows, placed from the same button origins as the retail groups.

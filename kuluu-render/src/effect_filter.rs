@@ -151,10 +151,8 @@ impl EffectGate<'_, '_> {
         let (Some(table), Some(state)) = (self.table.as_deref(), self.state.as_deref()) else {
             return false;
         };
-        if filter.battle_only {
-            if !battle_status(state.snapshot.self_server_status) {
-                return false;
-            }
+        if filter.battle_only && !battle_status(state.snapshot.self_server_status) {
+            return false;
         }
         let party_of = |entity: Entity| {
             let actor = self.actors.get(entity).ok()?;

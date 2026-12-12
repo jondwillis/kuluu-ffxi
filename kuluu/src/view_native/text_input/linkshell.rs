@@ -2375,8 +2375,10 @@ mod tests {
         app.world_mut()
             .resource_mut::<NextState<AppPhase>>()
             .set(AppPhase::InGame);
-        let mut scene = SceneState::default();
-        scene.snapshot = snapshot();
+        let scene = SceneState {
+            snapshot: snapshot(),
+            ..Default::default()
+        };
         app.insert_resource(scene)
             .insert_resource(ProviderMenuInputAvailable)
             .add_plugins(LinkshellMenuPlugin);
@@ -2439,7 +2441,7 @@ mod tests {
         );
         assert!(page(LinkshellPage::Members(6)).is_none());
         // A named item whose item data has not arrived keeps the route closed.
-        let mut sack = app.world().resource::<SceneState>().snapshot.containers[0].items[0].clone();
+        let mut sack = app.world().resource::<SceneState>().snapshot.containers[0].items[0];
         sack.index = 7;
         sack.item_no = 514;
         app.world_mut()

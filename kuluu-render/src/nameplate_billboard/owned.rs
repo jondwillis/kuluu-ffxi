@@ -271,7 +271,11 @@ mod tests {
                 assert_eq!(plate.line_lift_px, -5.0 * f32::from(density));
                 let image = &plate.image;
                 let data = image.data.as_ref().unwrap();
-                assert!(data.chunks_exact(4).any(|p| p[0] == 255 && p[3] == 255));
+                assert!(data
+                    .as_chunks::<4>()
+                    .0
+                    .iter()
+                    .any(|p| p[0] == 255 && p[3] == 255));
                 for y in 0..image.height() {
                     assert_eq!(data[(y * image.width() * 4 + 3) as usize], 0);
                     assert_eq!(
@@ -289,11 +293,18 @@ mod tests {
         for alpha in [0, 64, 128, 255] {
             let plate = rasterize(&font(), &request("Name", 6, [255, 255, 255, alpha]), &icons);
             let data = plate.image.data.as_ref().unwrap();
-            assert_eq!(data.chunks_exact(4).map(|p| p[3]).max(), Some(alpha));
+            assert_eq!(
+                data.as_chunks::<4>().0.iter().map(|p| p[3]).max(),
+                Some(alpha)
+            );
             if alpha == 0 {
                 assert!(data.iter().all(|v| *v == 0));
             } else {
-                assert!(data.chunks_exact(4).any(|p| p[0] == 0 && p[3] > 0));
+                assert!(data
+                    .as_chunks::<4>()
+                    .0
+                    .iter()
+                    .any(|p| p[0] == 0 && p[3] > 0));
             }
         }
     }

@@ -1,4 +1,3 @@
-use bevy::math::Vec2;
 use kuluu_render::dat_mzb::{build_collision_geometry, load_mzb_placed, MzbCollisionGeometry};
 
 /// Carpenters' Landing (zone 2) after a cross-zone `!pos -181 1 -131.6 2`. The requested

@@ -613,8 +613,10 @@ mod tests {
     /// which is body offset 136. Gallimaufry follows at 140 and stays zero.
     #[test]
     fn mog_segment_row_decodes_the_staged_balance() {
-        let mut snap = kuluu_snapshot::SceneSnapshot::default();
-        snap.currencies_2 = vec![0; 156];
+        let mut snap = kuluu_snapshot::SceneSnapshot {
+            currencies_2: vec![0; 156],
+            ..Default::default()
+        };
         snap.currencies_2[136..140].copy_from_slice(&6789i32.to_le_bytes());
         let row = |label| {
             *CURRENCIES_2_ROWS

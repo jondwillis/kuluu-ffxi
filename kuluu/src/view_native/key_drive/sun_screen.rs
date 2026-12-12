@@ -76,7 +76,7 @@ mod tests {
 
     fn camera_looking_down_negative_z() -> (Camera, GlobalTransform) {
         let mut camera = Camera::default();
-        camera.computed.clip_from_view = Mat4::perspective_rh(1.0, 16.0 / 9.0, 0.1, 100.0);
+        camera.computed.clip_from_view = bevy::math::proj::perspective(1.0, 16.0 / 9.0, 0.1, 100.0);
         (camera, GlobalTransform::default())
     }
 

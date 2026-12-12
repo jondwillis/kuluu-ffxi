@@ -78,7 +78,7 @@ mod particle_census;
 mod recasts;
 mod resize;
 mod rumble;
-mod scene_reads;
+pub mod scene_reads;
 mod sun_screen;
 mod transport_pose;
 mod world_input;
@@ -93,7 +93,9 @@ use key_names::{char_keycode, digit_keycode, punctuation_key};
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
-use world_input::{camera_json, lock_on_json, world_input_response, CameraReading};
+use world_input::world_input_response;
+#[cfg(test)]
+use world_input::{camera_json, lock_on_json, CameraReading};
 
 use bevy::input::keyboard::{Key, KeyCode, KeyboardInput};
 use bevy::input::ButtonState;

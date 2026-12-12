@@ -664,35 +664,36 @@ mod tests {
 
     fn bound_snapshot(main: u8, sub: u8) -> SceneSnapshot {
         use kuluu_snapshot::{CurrentJobOrigin, CurrentJobPair};
-        let mut snapshot = SceneSnapshot::default();
-        snapshot.stage = Stage::InZone;
-        snapshot.self_char_id = Some(7);
-        snapshot.zone_id = Some(231);
-        snapshot.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
-            main_job: main,
-            main_level: 99,
-            sub_job: sub,
-            sub_level: 49,
-        });
-        snapshot.self_blue_magic_sources = Some(SelfBlueMagicSources {
-            self_id: 7,
-            zone_id: 231,
-            epoch: 1,
-            revision: 1,
-            jobs: Some(CurrentJobPair {
-                main,
-                sub,
-                origin: CurrentJobOrigin::Login,
+        SceneSnapshot {
+            stage: Stage::InZone,
+            self_char_id: Some(7),
+            zone_id: Some(231),
+            received_clistatus_jobs: Some(kuluu_snapshot::CliStatusJobContext {
+                main_job: main,
+                main_level: 99,
+                sub_job: sub,
+                sub_level: 49,
             }),
-            tables: [
-                BlueMagicTableSource::ReceivedBlue {
-                    selected: [3; 20],
-                    opaque_prefix: Some([1, 2]),
-                },
-                BlueMagicTableSource::Unknown,
-            ],
-        });
-        snapshot
+            self_blue_magic_sources: Some(SelfBlueMagicSources {
+                self_id: 7,
+                zone_id: 231,
+                epoch: 1,
+                revision: 1,
+                jobs: Some(CurrentJobPair {
+                    main,
+                    sub,
+                    origin: CurrentJobOrigin::Login,
+                }),
+                tables: [
+                    BlueMagicTableSource::ReceivedBlue {
+                        selected: [3; 20],
+                        opaque_prefix: Some([1, 2]),
+                    },
+                    BlueMagicTableSource::Unknown,
+                ],
+            }),
+            ..Default::default()
+        }
     }
 
     #[test]

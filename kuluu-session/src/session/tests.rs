@@ -4299,7 +4299,6 @@ fn battle2_decoder_pins_worksize_prefix_convention() {
 
 #[test]
 fn battle_message_unknown_id_returns_none() {
-    use std::collections::HashMap;
     let mut data = vec![0u8; 24];
     data[20..22].copy_from_slice(&0xFFFFu16.to_le_bytes());
     let empty = std::collections::HashMap::new();
@@ -8903,7 +8902,7 @@ fn event_load_present_participants_delay_the_next_request() {
     let absent = |index: u16| index == 0x400 || index == 9;
     let present = |index: u16| !absent(index);
     assert_eq!(
-        load.step(start + step, 0x400, |index| present(index)),
+        load.step(start + step, 0x400, present),
         EventLoadStep::Request(0x400)
     );
     let answered = |index: u16| index != 9;
@@ -9090,7 +9089,9 @@ fn pc_pet_relationship_survives_position_updates_and_clears_with_zero() {
     let captured = "100000000204019e6b87cec3eda664c2061fcd4308008000323200000000000000000000000000000000000000000040000000000000000011070000";
     let mut body: Vec<u8> = captured
         .as_bytes()
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap())
         .collect();
     let associations = |opcode, body: &[u8]| {
@@ -9155,7 +9156,9 @@ async fn pet_or_owner_removal_publishes_ownership_cleanup_in_a_full_snapshot() {
 fn pet_motion_retains_ownership_until_general_clear_or_despawn() {
     let packet = |hex: &str| {
         hex.as_bytes()
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap())
             .collect::<Vec<u8>>()
     };

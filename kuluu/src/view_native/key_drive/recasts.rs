@@ -105,9 +105,11 @@ mod tests {
 
     #[test]
     fn ability_timers_count_down_from_expiry() {
-        let mut snapshot = SceneSnapshot::default();
-        snapshot.ability_recasts = vec![(5, 130), (6, 100), (7, 90)];
-        snapshot.ability_recasts_received = true;
+        let mut snapshot = SceneSnapshot {
+            ability_recasts: vec![(5, 130), (6, 100), (7, 90)],
+            ability_recasts_received: true,
+            ..Default::default()
+        };
         let reading = response(Some(&snapshot), 100);
         assert_eq!(reading["abilities"]["status"], "ok");
         let entries = reading["abilities"]["entries"].as_array().unwrap();

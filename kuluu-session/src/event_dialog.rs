@@ -34,6 +34,10 @@ struct ActiveEvent {
 
 /// Outcome of advancing an in-progress event after a player response.
 #[derive(Clone)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "one outcome is returned per advance and matched by value at every call site"
+)]
 pub enum Advance {
     /// Show the next frame.
     Frame(DialogState),

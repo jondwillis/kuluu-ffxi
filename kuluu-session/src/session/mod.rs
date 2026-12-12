@@ -8746,6 +8746,7 @@ fn std_message_text_params(data: &[u8]) -> StdMessageParams {
 }
 
 /// The first two numeric parameters of an s2c 0x009 body.
+#[cfg(test)]
 fn std_message_params(data: &[u8]) -> [u32; 2] {
     std_message_text_params(data).numbers
 }

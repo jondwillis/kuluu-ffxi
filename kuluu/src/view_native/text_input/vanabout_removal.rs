@@ -34,12 +34,13 @@ use kuluu_render::hud::menu_navigation::{
     MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface, MenuVerticalPolicy,
 };
 use kuluu_render::hud::vanabout_detail::{
-    VanaboutDetail, VanaboutDetailPresentationAvailable, VanaboutDetailView, HOLD_QUESTION,
-    REMOVE_QUESTION, VANABOUT_DETAIL_PAGE,
+    VanaboutDetail, VanaboutDetailPresentationAvailable, VanaboutDetailView, VANABOUT_DETAIL_PAGE,
 };
-use kuluu_render::hud::vanabout_list::{
-    VanaboutListRow, VanaboutListView, VanaboutRowClass, VANABOUT_PAGE,
-};
+#[cfg(test)]
+use kuluu_render::hud::vanabout_detail::{HOLD_QUESTION, REMOVE_QUESTION};
+#[cfg(test)]
+use kuluu_render::hud::vanabout_list::VanaboutRowClass;
+use kuluu_render::hud::vanabout_list::{VanaboutListRow, VanaboutListView, VANABOUT_PAGE};
 use kuluu_render::{InputMode, MenuKind, MenuStack};
 
 use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};

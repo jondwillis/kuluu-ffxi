@@ -352,20 +352,22 @@ mod tests {
         let mut set = [0u8; 14];
         set[0] = 1;
         set[1] = 0x20;
-        let mut snapshot = kuluu_snapshot::SceneSnapshot::default();
-        snapshot.self_automaton = Some(kuluu_snapshot::SelfAutomaton {
-            sub: false,
-            opaque_prefix: [0; 2],
-            set,
-            unlocked_heads: 0b110,
-            unlocked_frames: 1,
-            unlocked_attachments: [0; 8],
-            name: "Mk.IV".into(),
-            hp: [1; 2],
-            mp: [1; 2],
-            skills: [[0; 2]; 3],
-            attributes: [0; 7],
-        });
+        let snapshot = kuluu_snapshot::SceneSnapshot {
+            self_automaton: Some(kuluu_snapshot::SelfAutomaton {
+                sub: false,
+                opaque_prefix: [0; 2],
+                set,
+                unlocked_heads: 0b110,
+                unlocked_frames: 1,
+                unlocked_attachments: [0; 8],
+                name: "Mk.IV".into(),
+                hp: [1; 2],
+                mp: [1; 2],
+                skills: [[0; 2]; 3],
+                attributes: [0; 7],
+            }),
+            ..Default::default()
+        };
         (snapshot, catalog)
     }
 
@@ -375,7 +377,7 @@ mod tests {
         let (tx, mut rx) = mpsc::channel(4);
         let bindings = Bindings::default();
         let mut screen = kuluu_render::hud::automaton_equipment::Cursor::default();
-        let mut press = |key: Key, screen: &mut kuluu_render::hud::automaton_equipment::Cursor| {
+        let press = |key: Key, screen: &mut kuluu_render::hud::automaton_equipment::Cursor| {
             automaton_key(&key, &bindings, &snapshot, &catalog, screen, &tx)
         };
         assert!(press(Key::Enter, &mut screen));

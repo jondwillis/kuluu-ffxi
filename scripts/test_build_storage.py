@@ -807,7 +807,9 @@ class SharedTargetEnrollment(unittest.TestCase):
         self.assertEqual(result['profiles'][0]['owner'], str(self.primary))
         self.assertEqual(storage.read_json(storage.receipt_path(self.state, profile), {})['path'], str(profile))
         self.assertTrue((self.state / 'latest.json').is_file())
-        self.assertFalse(result['limits_unmet'])
+        # A zero cap cannot be met where the retained profile directory itself has allocated blocks (ext4).
+        self.assertFalse(result['budget_coverage_unproven'])
+        self.assertEqual(sum(p.stat().st_blocks for p in self.target.rglob('*') if p.is_file()), 0)
 
     def test_real_shared_primary_cli_override_records_only_selected_profile(self):
         unused = self.profile(self.target)

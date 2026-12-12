@@ -31,6 +31,10 @@ pub enum ScreenshotFeedback {
 pub struct ScreenshotRequest {
     pub path: PathBuf,
     pub feedback: ScreenshotFeedback,
+    #[cfg_attr(
+        not(any(test, target_os = "macos")),
+        expect(dead_code, reason = "only the macOS capture path probes the drawable")
+    )]
     probe_drawable: bool,
     /// Set for a player album capture: the character name that prefixes the
     /// album file. The album writer, not `path`, receives the frame.

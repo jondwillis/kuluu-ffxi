@@ -568,8 +568,8 @@ mod tests {
             token_2: Some(0x22),
             ..Default::default()
         };
-        for slot in 0..12 {
-            edit.instincts[slot] = match slot % 3 {
+        for (slot, instinct) in edit.instincts.iter_mut().enumerate().take(12) {
+            *instinct = match slot % 3 {
                 0 => SlotEdit::Keep,
                 1 => SlotEdit::Clear,
                 _ => SlotEdit::Equip(0x0100 + slot as u16),
