@@ -10,11 +10,11 @@ use bevy::ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy::prelude::*;
 
 use crate::hud::{
-    auction, automaton_equipment, bazaar_view, blue_spell_editor, chat_mode_label, chat_panel, check_view, currencies, death_prompt,
-    delivery, dialog, equipment_screen, item_grid, item_screen, key_item_window, menu,
-    menu_help_bar, navigation_hud, network_status, party_frame, party_member_list, player_search,
-    self_fishing, shop, status_panel, status_ribbon, status_sidebar, target_panel, treasure_roll,
-    treasure_window, yes_no_prompt,
+    auction, automaton_equipment, bazaar_view, blue_spell_editor, chat_mode_label, chat_panel,
+    check_view, currencies, death_prompt, delivery, dialog, equipment_screen, item_grid,
+    item_screen, key_item_window, menu, menu_help_bar, navigation_hud, network_status, party_frame,
+    party_member_list, player_search, self_fishing, shop, status_panel, status_ribbon,
+    status_sidebar, target_panel, treasure_roll, treasure_window, yes_no_prompt,
 };
 
 /// The HUD's panel and window presentation plugins, each spawning on one
@@ -59,7 +59,9 @@ impl PluginGroup for HudPresentationPlugins {
             .add(item_grid::StackCountArtPlugin)
             .add(status_panel::StatusPresentationPlugin::new(s))
             .add(currencies::CurrencyPresentationPlugin::new(s))
-            .add(crate::hud::friend_list::FriendListPresentationPlugin::new(s))
+            .add(crate::hud::friend_list::FriendListPresentationPlugin::new(
+                s,
+            ))
             .add(check_view::CheckViewPresentationPlugin::new(s))
             .add(bazaar_view::BazaarViewPresentationPlugin::new(s))
             .add(self_fishing::FishingPresentationPlugin::new(s))

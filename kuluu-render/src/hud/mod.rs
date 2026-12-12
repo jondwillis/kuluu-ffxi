@@ -1,5 +1,8 @@
+mod art;
 pub mod auction;
+pub mod automaton_equipment;
 pub mod bazaar_view;
+pub mod blue_spell_editor;
 #[cfg(test)]
 mod capture_harness;
 #[cfg(feature = "enhanced-cast-bar")]
@@ -12,44 +15,35 @@ pub mod chat_input;
 pub mod chat_log_settings;
 pub mod chat_mode_label;
 pub mod chat_panel;
-pub mod speaker_panel;
-pub mod link_menu;
-pub mod log_view;
 pub mod check_view;
 pub mod chrome;
 pub mod combat_vitals;
 pub mod combat_vitals_driver;
 pub mod combat_vitals_presentation;
 pub mod command_menu;
+pub mod commands_context;
+pub mod compass;
+pub mod config_page;
+pub mod config_submenu;
 pub mod conquest_cursor;
 pub mod conquest_map;
 pub mod conquest_presenter;
-pub mod region_maps;
-pub mod commands_context;
-pub mod compass;
-pub mod widescan_tracking;
-pub mod config_page;
-pub mod config_submenu;
 pub mod death_prompt;
 pub mod delivery;
 pub mod detail_badges;
 pub mod diagnostics;
 pub mod dialog;
+pub mod digit_spinner;
+pub mod entity_hover_card;
+pub mod equipment_screen;
 pub mod event_input_bar;
 pub mod event_item_help;
 pub mod event_query;
 pub mod event_subtitle;
-pub mod digit_spinner;
-pub mod entity_hover_card;
-pub mod automaton_equipment;
-pub mod blue_spell_editor;
-pub mod equipment_screen;
+mod exchange_panes;
 mod gil_panel;
 pub mod help_desk;
 pub mod help_desk_list;
-pub mod linkshell;
-pub mod own_bazaar;
-pub mod synthesis;
 pub mod item_bag_tabs;
 pub mod item_container_access;
 pub mod item_dat_root;
@@ -62,51 +56,57 @@ pub mod item_ui;
 pub mod key_item_detail;
 pub mod key_item_window;
 pub mod layout;
+pub mod link_menu;
+pub mod linkshell;
 pub mod list_view;
-mod exchange_panes;
-mod art;
+pub mod log_view;
+pub mod own_bazaar;
+pub mod region_maps;
+pub mod speaker_panel;
+pub mod synthesis;
+pub mod widescan_tracking;
 pub use art::{ClientDatArtPlugin, HudArtPlugins, HudCursorArt, OwnedVectorArtPlugin};
 mod menu_cell_art;
 pub use menu_cell_art::MenuListCursorArt;
-mod menu_list;
+pub mod gauge;
 #[cfg(feature = "enhanced-shutdown-counter")]
 pub mod logout_countdown;
 pub mod macro_bar;
 pub mod macro_editor;
 pub mod macro_menu;
-pub mod gauge;
+mod menu_list;
 // Depends on `crate::minimap`, which is itself gated off wasm (lib.rs).
-pub mod graphics_debug;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod event_map_preview;
+pub mod graphics_debug;
+pub mod item_preparation;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod map_change;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod map_screen;
-pub mod session_exit_prompt;
-pub mod yes_no_prompt;
 pub mod menu;
 pub mod menu_help_bar;
-pub mod mog_house_menu;
-pub mod navigation_hud;
 pub mod menu_navigation;
 pub mod mesh_debug;
+pub mod mog_house_menu;
+pub mod navigation_hud;
 pub mod network_status;
 pub mod overlay;
-pub mod item_preparation;
 pub mod preparation_admission;
 pub mod preparation_clock;
 pub mod preparation_gauge;
 pub mod preparation_lifecycle;
 pub mod presentation;
 mod quick_commands;
+pub mod session_exit_prompt;
 pub mod stair_debug;
+pub mod yes_no_prompt;
 // (roster mockup deleted — real party/self HUD is party_frame.rs)
 pub mod currencies;
 pub mod friend_list;
 pub mod party_frame;
-pub mod party_menu;
 pub mod party_member_list;
+pub mod party_menu;
 pub mod party_pick_label;
 pub mod player_search;
 pub mod pool_marker;
@@ -115,12 +115,10 @@ pub mod shop;
 pub mod stack_count;
 pub mod stage_bar;
 pub mod status_panel;
-pub mod status_sidebar;
 pub mod status_ribbon;
+pub mod status_sidebar;
 pub mod status_text;
 pub mod style;
-pub mod window_effect;
-pub mod window_pattern;
 pub mod target_panel;
 pub mod trade;
 #[cfg(feature = "enhanced-treasure-list")]
@@ -128,12 +126,14 @@ pub mod treasure_pool;
 pub mod treasure_roll;
 pub mod treasure_window;
 pub mod typography;
-pub mod vana_clock;
 pub mod unity_info;
+pub mod vana_clock;
 pub mod vanabout_detail;
 pub mod vanabout_list;
 pub mod view_house;
 pub mod weather_icon;
+pub mod window_effect;
+pub mod window_pattern;
 pub mod world_commands;
 pub mod zone_flash;
 
@@ -306,7 +306,6 @@ pub fn spawn_bottom_left_stack(
                 ));
             });
             party_pick_label::spawn_party_pick_label_as_child(row);
-
         });
 }
 
@@ -426,7 +425,6 @@ impl Plugin for HudPlugin {
         app.init_resource::<status_panel::StatusPageOpen>();
         app.init_resource::<currencies::CurrencyText>();
         app.init_resource::<party_frame::PartyFrameSettings>();
-
 
         app.add_systems(
             PostUpdate,

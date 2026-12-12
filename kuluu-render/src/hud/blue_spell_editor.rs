@@ -130,7 +130,9 @@ fn draw(
     }
     node.display = Display::Flex;
     commands.entity(root).despawn_children();
-    commands.entity(root).with_children(|root| build(root, data));
+    commands
+        .entity(root)
+        .with_children(|root| build(root, data));
     *shown = Some(data.clone());
 }
 

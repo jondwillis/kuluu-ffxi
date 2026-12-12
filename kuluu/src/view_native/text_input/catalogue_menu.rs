@@ -2244,7 +2244,11 @@ fn publish_magic_sort_pages(
             let cursor = selected_cursor(mode, MenuRoute::Magic, page);
             let (title, rows) = match kind {
                 MagicSortPage::Options => {
-                    let last_option = if category == MagicCategory::Blue { 2 } else { 1 };
+                    let last_option = if category == MagicCategory::Blue {
+                        2
+                    } else {
+                        1
+                    };
                     if matches!(mode, Some(InputMode::Menu(stack)) if stack.current().is_some_and(|level| level.kind == MenuKind::Provided {route:MenuRoute::Magic,page}))
                     {
                         state.sort.option = cursor.min(last_option);
@@ -2268,7 +2272,9 @@ fn publish_magic_sort_pages(
                             3,
                             kuluu_render::hud::catalogue_menu::SET_SPELLS_LABEL,
                             "Set blue magic spells.",
-                            MenuRowAction::Domain(MenuActionId(super::blue_spells_menu::SET_SPELLS_ACTION)),
+                            MenuRowAction::Domain(MenuActionId(
+                                super::blue_spells_menu::SET_SPELLS_ACTION,
+                            )),
                         );
                         set_spells.enabled = super::blue_spells_menu::editable(snapshot);
                         options.push(set_spells);

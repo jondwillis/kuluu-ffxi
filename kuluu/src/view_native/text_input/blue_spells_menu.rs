@@ -128,12 +128,7 @@ fn editor_data(
     ))
 }
 
-fn edit_command(
-    data: &Data,
-    table: usize,
-    prefix: [u8; 2],
-    edit: Edit,
-) -> Option<AgentCommand> {
+fn edit_command(data: &Data, table: usize, prefix: [u8; 2], edit: Edit) -> Option<AgentCommand> {
     let (slot, command) = match edit {
         Edit::Assign { slot, index } => (Some(slot), index),
         Edit::Remove { slot } => (Some(slot), 0),
@@ -365,7 +360,8 @@ pub(super) fn editor_system(
         .map(|ev| ev.logical_key.clone())
         .collect();
     load_costs(&mut state.costs, dat_root.as_deref());
-    let Some((data, table, prefix)) = editor_data(&scene.snapshot, catalog, state.costs.costs.as_deref())
+    let Some((data, table, prefix)) =
+        editor_data(&scene.snapshot, catalog, state.costs.costs.as_deref())
     else {
         // The session, zone or job binding is gone: the editor closes with it.
         if let InputMode::Menu(stack) = &mut *mode {
@@ -492,7 +488,10 @@ fn detail_of(data: &Data, catalog: &OriginalSpellCatalog, id: u16) -> Detail {
         .ok()
         .and_then(|catalog| catalog.metadata(SpellId(id)).ok());
     Detail {
-        name: entry.as_ref().map(|e| e.name.to_string()).unwrap_or_default(),
+        name: entry
+            .as_ref()
+            .map(|e| e.name.to_string())
+            .unwrap_or_default(),
         level: metadata
             .as_ref()
             .and_then(|m| m.required_level_for_job(BLUE_JOB))
@@ -503,7 +502,10 @@ fn detail_of(data: &Data, catalog: &OriginalSpellCatalog, id: u16) -> Detail {
             .iter()
             .find(|choice| choice.id == id)
             .and_then(|choice| choice.cost),
-        description: entry.as_ref().map(|e| e.help.to_string()).unwrap_or_default(),
+        description: entry
+            .as_ref()
+            .map(|e| e.help.to_string())
+            .unwrap_or_default(),
     }
 }
 

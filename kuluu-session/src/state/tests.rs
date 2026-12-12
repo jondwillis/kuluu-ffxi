@@ -3705,7 +3705,10 @@ fn event_actor_looks_and_scales_hold_until_the_event_ends() {
     );
     s.char_id = Some(PLAYER);
     assert!(s.apply_event(&player_look));
-    assert!(!s.apply_event(&player_look), "a repeat look changes nothing");
+    assert!(
+        !s.apply_event(&player_look),
+        "a repeat look changes nothing"
+    );
     assert!(s.apply_event(&AgentEvent::EventActorScale {
         actor: CutsceneActor::LocalPlayer,
         percent: 93,

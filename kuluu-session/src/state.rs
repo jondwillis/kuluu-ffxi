@@ -1548,7 +1548,9 @@ pub enum CutsceneCue {
     /// 0x34: the event shows its own scene map in place of the zone. The
     /// operand is kept; the geometry is the zone-300 model for operand 744
     /// (docs/ancestry-moogle-scene-map-744-survey-131d-w221-20261206.json).
-    SceneMapLoad { map: u16 },
+    SceneMapLoad {
+        map: u16,
+    },
     /// 0x35: the zone map the event replaced comes back.
     SceneMapRestore,
     /// 0x97: set the scene wind pair for the rest of the event.
@@ -1558,7 +1560,10 @@ pub enum CutsceneCue {
     },
     /// 0xAE sub 0 and 0x77: show `weather` for the event, fading over
     /// `fade_seconds` Vana'diel seconds.
-    WeatherOverride { weather: u16, fade_seconds: u32 },
+    WeatherOverride {
+        weather: u16,
+        fade_seconds: u32,
+    },
     /// 0x78: return to the server weather at once.
     WeatherRestore,
     /// The actor flag opcodes: set or clear one event flag bit on `target`.
@@ -3680,13 +3685,12 @@ impl SessionState {
                     let Some(id) = self.event_actor_id(*target) else {
                         return false;
                     };
-                    let flags = self
-                        .event_actor_flags
-                        .entry(id)
-                        .or_insert_with(|| kuluu_snapshot::EventActorFlags {
+                    let flags = self.event_actor_flags.entry(id).or_insert_with(|| {
+                        kuluu_snapshot::EventActorFlags {
                             id,
                             ..Default::default()
-                        });
+                        }
+                    });
                     let before = *flags;
                     flags.assign(*flag, *set);
                     *flags != before
