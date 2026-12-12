@@ -1,0 +1,3365 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-w7r7.53",
+ "scope": "Scheduler stages that build a PC-style look on an NPC model whose model DAT has no skeleton or mesh: 0x8D race, 0x8E..0x96 look slots, 0xBE death-motion flag, and the common 'hwpc' routine.",
+ "identity": {
+  "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+  "reference_build": "2026-09-03",
+  "unpacked_sha256": "5c6c462ba3d316c0980687fc4264f58afcd344b3cadf2e4bef3949286c5d5dde",
+  "retail_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+  "dat_install": "kuluu installs/retail (the reference build.json game root)"
+ },
+ "provenance": {
+  "authority": "Static reading of the pinned recomp of FFXiMain.dll (generated/all, read as evidence only) plus a DAT scan of the reference's install. No live client launched. No community source used.",
+  "locators": {
+   "stage_dispatch": "jump table VA 0x1005DC1C indexed by opcode-2, in the routine stage handler around VA 0x10057FD8 (generated/all/funcs_005.c)",
+   "actor_resolve": "VA 0x10062770: the routine's owning actor",
+   "race_and_slot_handlers": "0x8D..0x96 at VA 0x1005C22B + 0x30*n call actor vtable slots +0xD8..+0xFC with the stage's +8 dword",
+   "race_setter": "VA 0x10084780 (actor vtable +0xD8)",
+   "slot_setters": "VA 0x100847C0..0x100848C0 (vtable +0xDC..+0xFC) forward slot index 0..8 to VA 0x10084910 (vtable +0x108)",
+   "slot_getter": "VA 0x10084480 returns the stored 12-bit id; with no model object it returns the id with slot<<12",
+   "flag_0xBE": "handler VA 0x1005CAEF -> VA 0x10083230 -> VA 0x10088250 (bit 18 of a model-object flag word); default set at model-object init VA 0x1008A51F",
+   "flag_reader": "Motion stage 0x05 handler VA 0x1005CB23 reads the flag through VA 0x10083220 for wildcard ids 'ded?' and 'cor?'",
+   "visibility_0x75": "handler VA 0x1005BE14; zero-duration hide calls VA 0x100D60E0, which hides the actor parts named 'wep'+digit(slot)",
+   "equipment_table": "FFXiMain.dll .data equipment table (Kuluu MainDll::equipment_model_index, hint 0xA81B0000)"
+  }
+ },
+ "opcodes": {
+  "0x8D": "Set the actor's look race to the +8 value (same race numbering as the PC look race byte, 1 HumeM .. 8 Galka). A change marks the look for rebuild.",
+  "0x8E..0x96": "Set look slot n = opcode-0x8E (0 face, 1 head, 2 body, 3 hands, 4 legs, 5 feet, 6 main, 7 sub, 8 ranged) to the +8 value as a bare 12-bit model id (no slot nibble). A change marks that slot for rebuild. 0x97 is a no-op.",
+  "0xBE": "Set (nonzero) or clear (zero) a per-actor flag that defaults to set. When clear, a Motion stage with wildcard id 'ded?' or 'cor?' skips the routine's own file scope and takes the clip from the actor's own (race) motion set. All 188 shipped uses pass 0.",
+  "hwpc": "Common routine defined only in file 0 (ROM/0/0.DAT). It is one 0x75 stage, zero delay and duration, hidden=1, slot 2: hide the actor's 'wep2' parts permanently (Kuluu ModelVisibility slot 2)."
+ },
+ "model_1012": {
+  "file_id": 2312,
+  "path": "ROM3/7/98.DAT",
+  "race": 1,
+  "slots": {
+   "face": 29,
+   "head": 1,
+   "body": 17,
+   "hands": 50,
+   "legs": 23,
+   "feet": 17,
+   "main": 155,
+   "sub": 0,
+   "ranged": 0
+  },
+  "resolved_file_ids": {
+   "face": 7109,
+   "head": 7113,
+   "body": 7385,
+   "hands": 7674,
+   "legs": 7903,
+   "feet": 8153,
+   "main": 8547,
+   "sub": 41199,
+   "ranged": 9416
+  },
+  "note": "File ids from the equipment table of both the pinned unpacked DLL and the install DLL (identical). Value 0 resolves to the slot's model 0, as an empty PC slot does. Skeleton and motions come from race 1 (Hume male), as for a PC."
+ },
+ "models_using_look_opcodes": [
+  {
+   "model": 361,
+   "file_id": 1661,
+   "race": 7,
+   "slots": [
+    2,
+    63,
+    55,
+    60,
+    88,
+    60,
+    216,
+    null,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 362,
+   "file_id": 1662,
+   "race": 7,
+   "slots": [
+    7,
+    22,
+    60,
+    60,
+    7,
+    58,
+    201,
+    null,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 363,
+   "file_id": 1663,
+   "race": 7,
+   "slots": [
+    5,
+    51,
+    54,
+    110,
+    84,
+    110,
+    180,
+    180,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 471,
+   "file_id": 1771,
+   "race": 3,
+   "slots": [
+    28,
+    87,
+    79,
+    79,
+    87,
+    87,
+    201,
+    null,
+    82
+   ],
+   "be": 0
+  },
+  {
+   "model": 472,
+   "file_id": 1772,
+   "race": 3,
+   "slots": [
+    28,
+    93,
+    91,
+    93,
+    93,
+    91,
+    216,
+    null,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 473,
+   "file_id": 1773,
+   "race": 3,
+   "slots": [
+    28,
+    67,
+    89,
+    89,
+    67,
+    89,
+    140,
+    140,
+    27
+   ],
+   "be": 0
+  },
+  {
+   "model": 474,
+   "file_id": 1774,
+   "race": 3,
+   "slots": [
+    28,
+    73,
+    77,
+    73,
+    73,
+    73,
+    288,
+    45,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 475,
+   "file_id": 1775,
+   "race": 3,
+   "slots": [
+    28,
+    71,
+    83,
+    83,
+    71,
+    71,
+    327,
+    null,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 512,
+   "file_id": 1812,
+   "race": 3,
+   "slots": [
+    28,
+    65,
+    108,
+    108,
+    7,
+    65,
+    96,
+    null,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 513,
+   "file_id": 1813,
+   "race": 3,
+   "slots": [
+    28,
+    52,
+    21,
+    67,
+    106,
+    106,
+    117,
+    117,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 514,
+   "file_id": 1814,
+   "race": 3,
+   "slots": [
+    28,
+    16,
+    69,
+    22,
+    62,
+    62,
+    112,
+    null,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 515,
+   "file_id": 1815,
+   "race": 3,
+   "slots": [
+    28,
+    5,
+    71,
+    62,
+    104,
+    100,
+    293,
+    null,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 553,
+   "file_id": 1853,
+   "race": 3,
+   "slots": [
+    28,
+    62,
+    73,
+    27,
+    27,
+    27,
+    182,
+    45,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 554,
+   "file_id": 1854,
+   "race": 3,
+   "slots": [
+    28,
+    75,
+    5,
+    5,
+    75,
+    75,
+    178,
+    null,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 555,
+   "file_id": 1855,
+   "race": 3,
+   "slots": [
+    28,
+    0,
+    46,
+    77,
+    77,
+    77,
+    321,
+    null,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 556,
+   "file_id": 1856,
+   "race": 3,
+   "slots": [
+    28,
+    53,
+    60,
+    59,
+    79,
+    79,
+    201,
+    null,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 557,
+   "file_id": 1857,
+   "race": 3,
+   "slots": [
+    28,
+    51,
+    81,
+    102,
+    81,
+    102,
+    86,
+    29,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 558,
+   "file_id": 1858,
+   "race": 3,
+   "slots": [
+    28,
+    0,
+    47,
+    20,
+    83,
+    83,
+    267,
+    null,
+    80
+   ],
+   "be": 0
+  },
+  {
+   "model": 559,
+   "file_id": 1859,
+   "race": 3,
+   "slots": [
+    28,
+    21,
+    85,
+    85,
+    21,
+    85,
+    175,
+    null,
+    32
+   ],
+   "be": 0
+  },
+  {
+   "model": 560,
+   "file_id": 1860,
+   "race": 3,
+   "slots": [
+    28,
+    106,
+    87,
+    63,
+    99,
+    106,
+    147,
+    null,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 561,
+   "file_id": 1861,
+   "race": 3,
+   "slots": [
+    28,
+    89,
+    43,
+    61,
+    89,
+    61,
+    313,
+    314,
+    30
+   ],
+   "be": 0
+  },
+  {
+   "model": 562,
+   "file_id": 1862,
+   "race": 3,
+   "slots": [
+    28,
+    91,
+    32,
+    91,
+    91,
+    60,
+    209,
+    null,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 563,
+   "file_id": 1863,
+   "race": 3,
+   "slots": [
+    28,
+    107,
+    93,
+    10,
+    3,
+    93,
+    219,
+    null,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 565,
+   "file_id": 1865,
+   "race": 3,
+   "slots": [
+    28,
+    13,
+    13,
+    13,
+    13,
+    13,
+    279,
+    27,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 566,
+   "file_id": 1866,
+   "race": 3,
+   "slots": [
+    5,
+    21,
+    7,
+    7,
+    7,
+    7,
+    161,
+    0,
+    53
+   ],
+   "be": 0
+  },
+  {
+   "model": 567,
+   "file_id": 1867,
+   "race": 4,
+   "slots": [
+    30,
+    0,
+    116,
+    116,
+    116,
+    116,
+    336,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 568,
+   "file_id": 1868,
+   "race": 1,
+   "slots": [
+    29,
+    19,
+    19,
+    19,
+    19,
+    19,
+    164,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1012,
+   "file_id": 2312,
+   "race": 1,
+   "slots": [
+    29,
+    1,
+    17,
+    50,
+    23,
+    17,
+    155,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1013,
+   "file_id": 2313,
+   "race": 1,
+   "slots": [
+    29,
+    1,
+    9,
+    50,
+    23,
+    9,
+    147,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1014,
+   "file_id": 2314,
+   "race": 1,
+   "slots": [
+    29,
+    52,
+    28,
+    50,
+    23,
+    28,
+    211,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1016,
+   "file_id": 2316,
+   "race": 1,
+   "slots": [
+    29,
+    52,
+    53,
+    50,
+    23,
+    53,
+    209,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1017,
+   "file_id": 2317,
+   "race": 1,
+   "slots": [
+    29,
+    15,
+    6,
+    50,
+    23,
+    6,
+    172,
+    0,
+    60
+   ],
+   "be": 0
+  },
+  {
+   "model": 1018,
+   "file_id": 2318,
+   "race": 1,
+   "slots": [
+    29,
+    14,
+    7,
+    50,
+    23,
+    7,
+    171,
+    0,
+    57
+   ],
+   "be": 0
+  },
+  {
+   "model": 1020,
+   "file_id": 2320,
+   "race": 3,
+   "slots": [
+    29,
+    13,
+    5,
+    50,
+    23,
+    5,
+    95,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1021,
+   "file_id": 2321,
+   "race": 3,
+   "slots": [
+    29,
+    13,
+    13,
+    50,
+    23,
+    61,
+    93,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1022,
+   "file_id": 2322,
+   "race": 3,
+   "slots": [
+    29,
+    0,
+    21,
+    50,
+    23,
+    61,
+    41,
+    41,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1023,
+   "file_id": 2323,
+   "race": 3,
+   "slots": [
+    29,
+    0,
+    43,
+    50,
+    23,
+    61,
+    158,
+    43,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1024,
+   "file_id": 2324,
+   "race": 3,
+   "slots": [
+    29,
+    0,
+    6,
+    50,
+    23,
+    6,
+    172,
+    0,
+    48
+   ],
+   "be": 0
+  },
+  {
+   "model": 1025,
+   "file_id": 2325,
+   "race": 3,
+   "slots": [
+    29,
+    0,
+    7,
+    50,
+    23,
+    7,
+    171,
+    0,
+    38
+   ],
+   "be": 0
+  },
+  {
+   "model": 1026,
+   "file_id": 2326,
+   "race": 5,
+   "slots": [
+    29,
+    0,
+    10,
+    50,
+    23,
+    10,
+    289,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1027,
+   "file_id": 2327,
+   "race": 5,
+   "slots": [
+    29,
+    0,
+    11,
+    50,
+    23,
+    11,
+    324,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1028,
+   "file_id": 2328,
+   "race": 5,
+   "slots": [
+    29,
+    0,
+    37,
+    50,
+    23,
+    61,
+    122,
+    128,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1029,
+   "file_id": 2329,
+   "race": 5,
+   "slots": [
+    29,
+    0,
+    4,
+    50,
+    23,
+    61,
+    118,
+    129,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1030,
+   "file_id": 2330,
+   "race": 5,
+   "slots": [
+    29,
+    0,
+    3,
+    50,
+    23,
+    61,
+    219,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1031,
+   "file_id": 2331,
+   "race": 5,
+   "slots": [
+    29,
+    0,
+    11,
+    50,
+    23,
+    11,
+    218,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1032,
+   "file_id": 2332,
+   "race": 7,
+   "slots": [
+    29,
+    0,
+    20,
+    50,
+    23,
+    61,
+    188,
+    41,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1033,
+   "file_id": 2333,
+   "race": 7,
+   "slots": [
+    29,
+    0,
+    19,
+    50,
+    23,
+    7,
+    186,
+    43,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1034,
+   "file_id": 2334,
+   "race": 7,
+   "slots": [
+    29,
+    22,
+    5,
+    50,
+    23,
+    61,
+    196,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1035,
+   "file_id": 2335,
+   "race": 7,
+   "slots": [
+    29,
+    22,
+    108,
+    50,
+    23,
+    61,
+    194,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1036,
+   "file_id": 2336,
+   "race": 7,
+   "slots": [
+    29,
+    0,
+    3,
+    50,
+    23,
+    61,
+    314,
+    314,
+    22
+   ],
+   "be": 0
+  },
+  {
+   "model": 1037,
+   "file_id": 2337,
+   "race": 7,
+   "slots": [
+    29,
+    0,
+    50,
+    50,
+    23,
+    61,
+    310,
+    312,
+    22
+   ],
+   "be": 0
+  },
+  {
+   "model": 1038,
+   "file_id": 2338,
+   "race": 8,
+   "slots": [
+    29,
+    0,
+    20,
+    50,
+    23,
+    61,
+    266,
+    0,
+    67
+   ],
+   "be": 0
+  },
+  {
+   "model": 1039,
+   "file_id": 2339,
+   "race": 8,
+   "slots": [
+    29,
+    0,
+    19,
+    50,
+    23,
+    61,
+    267,
+    0,
+    76
+   ],
+   "be": 0
+  },
+  {
+   "model": 1040,
+   "file_id": 2340,
+   "race": 8,
+   "slots": [
+    29,
+    0,
+    5,
+    50,
+    23,
+    22,
+    252,
+    25,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1041,
+   "file_id": 2341,
+   "race": 8,
+   "slots": [
+    29,
+    0,
+    25,
+    50,
+    23,
+    22,
+    279,
+    30,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1042,
+   "file_id": 2342,
+   "race": 8,
+   "slots": [
+    29,
+    0,
+    6,
+    50,
+    23,
+    61,
+    78,
+    36,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1043,
+   "file_id": 2343,
+   "race": 8,
+   "slots": [
+    29,
+    0,
+    7,
+    50,
+    23,
+    61,
+    91,
+    38,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1093,
+   "file_id": 2393,
+   "race": 2,
+   "slots": [
+    3,
+    17,
+    9,
+    0,
+    9,
+    9,
+    150,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1094,
+   "file_id": 2394,
+   "race": 4,
+   "slots": [
+    27,
+    0,
+    25,
+    25,
+    25,
+    25,
+    278,
+    28,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1095,
+   "file_id": 2395,
+   "race": 6,
+   "slots": [
+    6,
+    0,
+    19,
+    19,
+    19,
+    19,
+    0,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1209,
+   "file_id": 2509,
+   "race": 1,
+   "slots": [
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    78,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1210,
+   "file_id": 2510,
+   "race": 1,
+   "slots": [
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    127,
+    127,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1214,
+   "file_id": 2514,
+   "race": 1,
+   "slots": [
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    115,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1215,
+   "file_id": 2515,
+   "race": 1,
+   "slots": [
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    226,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1216,
+   "file_id": 2516,
+   "race": 1,
+   "slots": [
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    188,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1218,
+   "file_id": 2518,
+   "race": 1,
+   "slots": [
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    160,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1219,
+   "file_id": 2519,
+   "race": 1,
+   "slots": [
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    251,
+    29,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1220,
+   "file_id": 2520,
+   "race": 1,
+   "slots": [
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    195,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1224,
+   "file_id": 2524,
+   "race": 1,
+   "slots": [
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    91,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1227,
+   "file_id": 2527,
+   "race": 1,
+   "slots": [
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    176,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1228,
+   "file_id": 2528,
+   "race": 1,
+   "slots": [
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    167,
+    0,
+    43
+   ],
+   "be": 0
+  },
+  {
+   "model": 1229,
+   "file_id": 2529,
+   "race": 1,
+   "slots": [
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    146,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1232,
+   "file_id": 2532,
+   "race": 1,
+   "slots": [
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    311,
+    315,
+    30
+   ],
+   "be": 0
+  },
+  {
+   "model": 1234,
+   "file_id": 2534,
+   "race": 1,
+   "slots": [
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    210,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1235,
+   "file_id": 2535,
+   "race": 1,
+   "slots": [
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    293,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1236,
+   "file_id": 2536,
+   "race": 2,
+   "slots": [
+    30,
+    0,
+    8,
+    8,
+    8,
+    8,
+    74,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1237,
+   "file_id": 2537,
+   "race": 3,
+   "slots": [
+    30,
+    0,
+    8,
+    8,
+    8,
+    8,
+    74,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1238,
+   "file_id": 2538,
+   "race": 6,
+   "slots": [
+    30,
+    0,
+    8,
+    8,
+    8,
+    8,
+    74,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1252,
+   "file_id": 2552,
+   "race": 7,
+   "slots": [
+    30,
+    0,
+    8,
+    8,
+    8,
+    8,
+    74,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1253,
+   "file_id": 2553,
+   "race": 8,
+   "slots": [
+    30,
+    0,
+    8,
+    8,
+    8,
+    8,
+    74,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1256,
+   "file_id": 2556,
+   "race": 1,
+   "slots": [
+    29,
+    87,
+    87,
+    87,
+    87,
+    87,
+    368,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1257,
+   "file_id": 2557,
+   "race": 3,
+   "slots": [
+    29,
+    87,
+    87,
+    87,
+    87,
+    87,
+    368,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1258,
+   "file_id": 2558,
+   "race": 5,
+   "slots": [
+    29,
+    87,
+    87,
+    87,
+    87,
+    87,
+    368,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 1264,
+   "file_id": 2564,
+   "race": 8,
+   "slots": [
+    29,
+    87,
+    87,
+    87,
+    87,
+    87,
+    368,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1317,
+   "file_id": 2617,
+   "race": 7,
+   "slots": [
+    29,
+    87,
+    87,
+    87,
+    87,
+    87,
+    368,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1393,
+   "file_id": 2693,
+   "race": 1,
+   "slots": [
+    9,
+    165,
+    165,
+    171,
+    165,
+    171,
+    375,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1394,
+   "file_id": 2694,
+   "race": 3,
+   "slots": [
+    0,
+    167,
+    167,
+    167,
+    167,
+    167,
+    187,
+    0,
+    90
+   ],
+   "be": 0
+  },
+  {
+   "model": 1395,
+   "file_id": 2695,
+   "race": 3,
+   "slots": [
+    14,
+    135,
+    169,
+    0,
+    0,
+    109,
+    509,
+    509,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1396,
+   "file_id": 2696,
+   "race": 1,
+   "slots": [
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    375,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1397,
+   "file_id": 2697,
+   "race": 1,
+   "slots": [
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    161,
+    0,
+    90
+   ],
+   "be": 0
+  },
+  {
+   "model": 1398,
+   "file_id": 2698,
+   "race": 1,
+   "slots": [
+    30,
+    0,
+    0,
+    0,
+    0,
+    0,
+    509,
+    509,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1871,
+   "file_id": 52166,
+   "race": 3,
+   "slots": [
+    29,
+    159,
+    159,
+    159,
+    159,
+    159,
+    260,
+    47,
+    90
+   ],
+   "be": 0
+  },
+  {
+   "model": 1872,
+   "file_id": 52167,
+   "race": 1,
+   "slots": [
+    29,
+    160,
+    159,
+    163,
+    160,
+    159,
+    336,
+    0,
+    64
+   ],
+   "be": 0
+  },
+  {
+   "model": 1873,
+   "file_id": 52168,
+   "race": 1,
+   "slots": [
+    29,
+    81,
+    159,
+    81,
+    159,
+    81,
+    83,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1874,
+   "file_id": 52169,
+   "race": 1,
+   "slots": [
+    29,
+    163,
+    159,
+    163,
+    160,
+    160,
+    171,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1875,
+   "file_id": 52170,
+   "race": 1,
+   "slots": [
+    29,
+    0,
+    46,
+    174,
+    174,
+    174,
+    255,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1876,
+   "file_id": 52171,
+   "race": 1,
+   "slots": [
+    10,
+    0,
+    159,
+    159,
+    159,
+    159,
+    282,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1877,
+   "file_id": 52172,
+   "race": 8,
+   "slots": [
+    7,
+    165,
+    165,
+    171,
+    165,
+    171,
+    375,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1878,
+   "file_id": 52173,
+   "race": 1,
+   "slots": [
+    1,
+    0,
+    35,
+    35,
+    35,
+    35,
+    0,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1879,
+   "file_id": 52174,
+   "race": 1,
+   "slots": [
+    3,
+    0,
+    7,
+    7,
+    7,
+    7,
+    0,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1880,
+   "file_id": 52175,
+   "race": 1,
+   "slots": [
+    4,
+    0,
+    50,
+    50,
+    50,
+    50,
+    0,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1881,
+   "file_id": 52176,
+   "race": 1,
+   "slots": [
+    6,
+    165,
+    165,
+    175,
+    175,
+    175,
+    375,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1882,
+   "file_id": 52177,
+   "race": 3,
+   "slots": [
+    29,
+    167,
+    62,
+    62,
+    167,
+    167,
+    181,
+    0,
+    92
+   ],
+   "be": 0
+  },
+  {
+   "model": 1883,
+   "file_id": 52178,
+   "race": 2,
+   "slots": [
+    5,
+    171,
+    171,
+    171,
+    171,
+    171,
+    256,
+    42,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1884,
+   "file_id": 52179,
+   "race": 6,
+   "slots": [
+    6,
+    119,
+    19,
+    19,
+    19,
+    19,
+    0,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1885,
+   "file_id": 52180,
+   "race": 2,
+   "slots": [
+    2,
+    165,
+    165,
+    171,
+    165,
+    171,
+    375,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1886,
+   "file_id": 52181,
+   "race": 1,
+   "slots": [
+    11,
+    165,
+    165,
+    165,
+    165,
+    165,
+    381,
+    53,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1887,
+   "file_id": 52182,
+   "race": 1,
+   "slots": [
+    11,
+    165,
+    165,
+    165,
+    165,
+    165,
+    257,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1888,
+   "file_id": 52183,
+   "race": 1,
+   "slots": [
+    11,
+    165,
+    165,
+    165,
+    165,
+    165,
+    401,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1889,
+   "file_id": 52184,
+   "race": 3,
+   "slots": [
+    15,
+    176,
+    176,
+    176,
+    176,
+    176,
+    388,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1890,
+   "file_id": 52185,
+   "race": 1,
+   "slots": [
+    1,
+    130,
+    176,
+    141,
+    176,
+    141,
+    362,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1891,
+   "file_id": 52186,
+   "race": 4,
+   "slots": [
+    29,
+    199,
+    200,
+    200,
+    200,
+    200,
+    405,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1892,
+   "file_id": 52187,
+   "race": 4,
+   "slots": [
+    29,
+    27,
+    200,
+    200,
+    200,
+    200,
+    405,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1893,
+   "file_id": 52188,
+   "race": 4,
+   "slots": [
+    29,
+    200,
+    200,
+    200,
+    200,
+    200,
+    404,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1894,
+   "file_id": 52189,
+   "race": 4,
+   "slots": [
+    29,
+    201,
+    201,
+    201,
+    201,
+    201,
+    372,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1895,
+   "file_id": 52190,
+   "race": 2,
+   "slots": [
+    11,
+    165,
+    165,
+    171,
+    165,
+    171,
+    384,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1896,
+   "file_id": 52191,
+   "race": 3,
+   "slots": [
+    28,
+    177,
+    177,
+    177,
+    177,
+    177,
+    185,
+    379,
+    90
+   ],
+   "be": 0
+  },
+  {
+   "model": 1897,
+   "file_id": 52192,
+   "race": 3,
+   "slots": [
+    29,
+    0,
+    148,
+    151,
+    167,
+    167,
+    188,
+    0,
+    83
+   ],
+   "be": 0
+  },
+  {
+   "model": 1898,
+   "file_id": 52193,
+   "race": 1,
+   "slots": [
+    29,
+    172,
+    148,
+    96,
+    167,
+    167,
+    171,
+    0,
+    55
+   ],
+   "be": 0
+  },
+  {
+   "model": 1899,
+   "file_id": 52194,
+   "race": 7,
+   "slots": [
+    29,
+    172,
+    163,
+    96,
+    148,
+    167,
+    181,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1900,
+   "file_id": 52195,
+   "race": 1,
+   "slots": [
+    29,
+    172,
+    148,
+    114,
+    167,
+    167,
+    117,
+    117,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1901,
+   "file_id": 52196,
+   "race": 1,
+   "slots": [
+    29,
+    172,
+    143,
+    96,
+    172,
+    172,
+    257,
+    35,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1902,
+   "file_id": 52197,
+   "race": 1,
+   "slots": [
+    29,
+    171,
+    171,
+    174,
+    171,
+    171,
+    254,
+    42,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1903,
+   "file_id": 52198,
+   "race": 1,
+   "slots": [
+    29,
+    176,
+    176,
+    176,
+    176,
+    176,
+    325,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1904,
+   "file_id": 52199,
+   "race": 1,
+   "slots": [
+    29,
+    165,
+    165,
+    133,
+    165,
+    165,
+    375,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1941,
+   "file_id": 52236,
+   "race": 1,
+   "slots": [
+    12,
+    171,
+    171,
+    171,
+    171,
+    171,
+    280,
+    26,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1942,
+   "file_id": 52237,
+   "race": 1,
+   "slots": [
+    13,
+    171,
+    171,
+    171,
+    171,
+    171,
+    280,
+    26,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1943,
+   "file_id": 52238,
+   "race": 1,
+   "slots": [
+    0,
+    172,
+    172,
+    172,
+    172,
+    172,
+    204,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1944,
+   "file_id": 52239,
+   "race": 1,
+   "slots": [
+    3,
+    172,
+    172,
+    172,
+    172,
+    172,
+    204,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1945,
+   "file_id": 52240,
+   "race": 1,
+   "slots": [
+    4,
+    172,
+    172,
+    172,
+    172,
+    172,
+    204,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1946,
+   "file_id": 52241,
+   "race": 1,
+   "slots": [
+    7,
+    172,
+    172,
+    172,
+    172,
+    172,
+    204,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1947,
+   "file_id": 52242,
+   "race": 3,
+   "slots": [
+    7,
+    178,
+    178,
+    178,
+    178,
+    178,
+    377,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1948,
+   "file_id": 52243,
+   "race": 1,
+   "slots": [
+    1,
+    160,
+    174,
+    174,
+    174,
+    174,
+    366,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1949,
+   "file_id": 52244,
+   "race": 2,
+   "slots": [
+    6,
+    149,
+    174,
+    160,
+    174,
+    174,
+    379,
+    0,
+    31
+   ],
+   "be": 0
+  },
+  {
+   "model": 1950,
+   "file_id": 52245,
+   "race": 8,
+   "slots": [
+    15,
+    159,
+    174,
+    174,
+    174,
+    174,
+    510,
+    510,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1951,
+   "file_id": 52246,
+   "race": 7,
+   "slots": [
+    13,
+    174,
+    174,
+    174,
+    174,
+    174,
+    111,
+    32,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1952,
+   "file_id": 52247,
+   "race": 1,
+   "slots": [
+    11,
+    172,
+    172,
+    172,
+    172,
+    172,
+    364,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1953,
+   "file_id": 52248,
+   "race": 2,
+   "slots": [
+    3,
+    172,
+    172,
+    172,
+    172,
+    172,
+    118,
+    118,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1954,
+   "file_id": 52249,
+   "race": 3,
+   "slots": [
+    14,
+    172,
+    172,
+    171,
+    172,
+    172,
+    82,
+    35,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1955,
+   "file_id": 52250,
+   "race": 4,
+   "slots": [
+    3,
+    172,
+    172,
+    172,
+    172,
+    176,
+    206,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1956,
+   "file_id": 52251,
+   "race": 1,
+   "slots": [
+    10,
+    172,
+    172,
+    172,
+    172,
+    172,
+    260,
+    36,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1957,
+   "file_id": 52252,
+   "race": 4,
+   "slots": [
+    8,
+    172,
+    172,
+    172,
+    172,
+    172,
+    108,
+    38,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1958,
+   "file_id": 52253,
+   "race": 1,
+   "slots": [
+    5,
+    171,
+    171,
+    171,
+    171,
+    171,
+    102,
+    45,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1959,
+   "file_id": 52254,
+   "race": 1,
+   "slots": [
+    12,
+    171,
+    171,
+    174,
+    171,
+    171,
+    255,
+    42,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1960,
+   "file_id": 52255,
+   "race": 2,
+   "slots": [
+    5,
+    171,
+    171,
+    171,
+    171,
+    171,
+    256,
+    42,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1961,
+   "file_id": 52256,
+   "race": 2,
+   "slots": [
+    1,
+    171,
+    171,
+    174,
+    171,
+    171,
+    362,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1962,
+   "file_id": 52257,
+   "race": 1,
+   "slots": [
+    8,
+    165,
+    165,
+    165,
+    165,
+    165,
+    257,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1963,
+   "file_id": 52258,
+   "race": 1,
+   "slots": [
+    6,
+    165,
+    165,
+    175,
+    175,
+    175,
+    375,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1964,
+   "file_id": 52259,
+   "race": 2,
+   "slots": [
+    15,
+    165,
+    165,
+    165,
+    165,
+    165,
+    375,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1965,
+   "file_id": 52260,
+   "race": 1,
+   "slots": [
+    10,
+    137,
+    174,
+    137,
+    137,
+    159,
+    388,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1966,
+   "file_id": 52261,
+   "race": 4,
+   "slots": [
+    3,
+    136,
+    174,
+    136,
+    136,
+    136,
+    385,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1967,
+   "file_id": 52262,
+   "race": 1,
+   "slots": [
+    14,
+    4,
+    42,
+    88,
+    88,
+    88,
+    367,
+    367,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1968,
+   "file_id": 52263,
+   "race": 1,
+   "slots": [
+    2,
+    184,
+    88,
+    141,
+    141,
+    141,
+    392,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1969,
+   "file_id": 52264,
+   "race": 2,
+   "slots": [
+    10,
+    89,
+    89,
+    98,
+    89,
+    89,
+    309,
+    313,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 1970,
+   "file_id": 52265,
+   "race": 1,
+   "slots": [
+    29,
+    88,
+    88,
+    88,
+    88,
+    88,
+    314,
+    394,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 2011,
+   "file_id": 52306,
+   "race": 7,
+   "slots": [
+    7,
+    0,
+    160,
+    160,
+    160,
+    160,
+    360,
+    0,
+    null
+   ],
+   "be": null
+  },
+  {
+   "model": 2179,
+   "file_id": 52474,
+   "race": 3,
+   "slots": [
+    28,
+    0,
+    3,
+    27,
+    21,
+    15,
+    126,
+    126,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 2182,
+   "file_id": 52477,
+   "race": 2,
+   "slots": [
+    26,
+    0,
+    7,
+    148,
+    7,
+    100,
+    265,
+    0,
+    null
+   ],
+   "be": null
+  },
+  {
+   "model": 2183,
+   "file_id": 52478,
+   "race": 6,
+   "slots": [
+    6,
+    119,
+    19,
+    19,
+    19,
+    19,
+    329,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 2185,
+   "file_id": 52480,
+   "race": 3,
+   "slots": [
+    27,
+    242,
+    242,
+    242,
+    242,
+    242,
+    280,
+    49,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 2186,
+   "file_id": 52481,
+   "race": 1,
+   "slots": [
+    27,
+    242,
+    242,
+    242,
+    242,
+    242,
+    21,
+    21,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 2371,
+   "file_id": 52666,
+   "race": 7,
+   "slots": [
+    27,
+    0,
+    242,
+    242,
+    242,
+    242,
+    174,
+    0,
+    null
+   ],
+   "be": null
+  },
+  {
+   "model": 2374,
+   "file_id": 52669,
+   "race": 6,
+   "slots": [
+    6,
+    0,
+    101,
+    101,
+    101,
+    101,
+    458,
+    0,
+    null
+   ],
+   "be": null
+  },
+  {
+   "model": 2375,
+   "file_id": 52670,
+   "race": 6,
+   "slots": [
+    6,
+    0,
+    201,
+    201,
+    201,
+    201,
+    457,
+    0,
+    null
+   ],
+   "be": null
+  },
+  {
+   "model": 2676,
+   "file_id": 52971,
+   "race": 2,
+   "slots": [
+    25,
+    0,
+    242,
+    242,
+    242,
+    242,
+    221,
+    0,
+    null
+   ],
+   "be": 0
+  },
+  {
+   "model": 2681,
+   "file_id": 52976,
+   "race": 1,
+   "slots": [
+    29,
+    270,
+    249,
+    66,
+    66,
+    78,
+    492,
+    492,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 2682,
+   "file_id": 52977,
+   "race": 7,
+   "slots": [
+    29,
+    84,
+    84,
+    64,
+    270,
+    249,
+    615,
+    0,
+    114
+   ],
+   "be": 0
+  },
+  {
+   "model": 2683,
+   "file_id": 52978,
+   "race": 3,
+   "slots": [
+    29,
+    258,
+    76,
+    270,
+    76,
+    72,
+    616,
+    653,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 2684,
+   "file_id": 52979,
+   "race": 8,
+   "slots": [
+    29,
+    246,
+    338,
+    246,
+    88,
+    338,
+    638,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 2685,
+   "file_id": 52980,
+   "race": 4,
+   "slots": [
+    29,
+    80,
+    248,
+    80,
+    74,
+    248,
+    621,
+    617,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 2686,
+   "file_id": 52981,
+   "race": 5,
+   "slots": [
+    29,
+    64,
+    270,
+    64,
+    86,
+    270,
+    623,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 2687,
+   "file_id": 52982,
+   "race": 2,
+   "slots": [
+    29,
+    90,
+    90,
+    246,
+    270,
+    338,
+    619,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 2688,
+   "file_id": 52983,
+   "race": 3,
+   "slots": [
+    29,
+    261,
+    78,
+    78,
+    165,
+    279,
+    622,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 2689,
+   "file_id": 52984,
+   "race": 7,
+   "slots": [
+    29,
+    64,
+    88,
+    88,
+    252,
+    279,
+    709,
+    709,
+    89
+   ],
+   "be": 0
+  },
+  {
+   "model": 2690,
+   "file_id": 52985,
+   "race": 1,
+   "slots": [
+    29,
+    255,
+    86,
+    86,
+    84,
+    255,
+    618,
+    0,
+    119
+   ],
+   "be": 0
+  },
+  {
+   "model": 2691,
+   "file_id": 52986,
+   "race": 2,
+   "slots": [
+    29,
+    308,
+    308,
+    261,
+    70,
+    261,
+    627,
+    36,
+    113
+   ],
+   "be": 0
+  },
+  {
+   "model": 2692,
+   "file_id": 52987,
+   "race": 5,
+   "slots": [
+    29,
+    267,
+    70,
+    267,
+    92,
+    70,
+    634,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 2867,
+   "file_id": 53162,
+   "race": 7,
+   "slots": [
+    29,
+    0,
+    43,
+    24,
+    23,
+    162,
+    160,
+    0,
+    22
+   ],
+   "be": null
+  },
+  {
+   "model": 2890,
+   "file_id": 53185,
+   "race": 1,
+   "slots": [
+    29,
+    363,
+    216,
+    98,
+    355,
+    355,
+    309,
+    309,
+    30
+   ],
+   "be": 0
+  },
+  {
+   "model": 2891,
+   "file_id": 53186,
+   "race": 1,
+   "slots": [
+    29,
+    347,
+    88,
+    98,
+    355,
+    355,
+    613,
+    613,
+    30
+   ],
+   "be": 0
+  },
+  {
+   "model": 2892,
+   "file_id": 53187,
+   "race": 2,
+   "slots": [
+    29,
+    105,
+    101,
+    10,
+    356,
+    356,
+    395,
+    0,
+    116
+   ],
+   "be": 0
+  },
+  {
+   "model": 2893,
+   "file_id": 53188,
+   "race": 2,
+   "slots": [
+    29,
+    352,
+    82,
+    10,
+    356,
+    356,
+    606,
+    0,
+    116
+   ],
+   "be": 0
+  },
+  {
+   "model": 2894,
+   "file_id": 53189,
+   "race": 3,
+   "slots": [
+    29,
+    342,
+    58,
+    363,
+    363,
+    363,
+    350,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 2895,
+   "file_id": 53190,
+   "race": 3,
+   "slots": [
+    29,
+    348,
+    78,
+    363,
+    363,
+    363,
+    620,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 2896,
+   "file_id": 53191,
+   "race": 4,
+   "slots": [
+    29,
+    355,
+    39,
+    14,
+    343,
+    343,
+    161,
+    0,
+    118
+   ],
+   "be": 0
+  },
+  {
+   "model": 2897,
+   "file_id": 53192,
+   "race": 4,
+   "slots": [
+    29,
+    330,
+    84,
+    14,
+    343,
+    343,
+    606,
+    0,
+    118
+   ],
+   "be": 0
+  },
+  {
+   "model": 2898,
+   "file_id": 53193,
+   "race": 5,
+   "slots": [
+    29,
+    343,
+    143,
+    149,
+    344,
+    344,
+    288,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 2899,
+   "file_id": 53194,
+   "race": 5,
+   "slots": [
+    29,
+    346,
+    72,
+    149,
+    344,
+    344,
+    607,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 2900,
+   "file_id": 53195,
+   "race": 5,
+   "slots": [
+    29,
+    364,
+    204,
+    101,
+    364,
+    364,
+    601,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 2901,
+   "file_id": 53196,
+   "race": 5,
+   "slots": [
+    29,
+    346,
+    70,
+    101,
+    364,
+    364,
+    624,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 2902,
+   "file_id": 53197,
+   "race": 7,
+   "slots": [
+    29,
+    350,
+    343,
+    350,
+    350,
+    350,
+    321,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 2903,
+   "file_id": 53198,
+   "race": 7,
+   "slots": [
+    29,
+    350,
+    338,
+    350,
+    350,
+    350,
+    630,
+    0,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 2904,
+   "file_id": 53199,
+   "race": 8,
+   "slots": [
+    29,
+    365,
+    55,
+    354,
+    354,
+    354,
+    278,
+    48,
+    0
+   ],
+   "be": 0
+  },
+  {
+   "model": 2905,
+   "file_id": 53200,
+   "race": 8,
+   "slots": [
+    29,
+    333,
+    76,
+    354,
+    354,
+    354,
+    629,
+    647,
+    0
+   ],
+   "be": 0
+  }
+ ],
+ "uncertain": [
+  "The reference frame was not re-captured here; that the drawn body is the race-1 PC build is inferred from code, not seen.",
+  "How the rebuild consumes the race byte (skeleton and motion DAT choice) was not traced; it is assumed to be the PC race path."
+ ]
+}
