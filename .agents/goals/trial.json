@@ -5,7 +5,7 @@
   "end": "2026-12-15",
   "baseline": {
     "window": "2026-12-05..2026-12-09",
-    "hosts": ["MacBookPro.lan"],
+    "hosts": ["macbook"],
     "fixed_rows_per_day": 45.2,
     "regressed_rows_per_day": 2.2,
     "tokens_per_fixed_row": 3858314
