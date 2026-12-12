@@ -12,8 +12,16 @@ Per day it reports:
   slots    paired-trial seconds, admission wait, and admission timeouts, from build/trial-timing/
   waits    worker turns that run a wait, commands that the harness sent to the background, workers above
            200K tokens of context, and worker compactions, from the Claude Code worker transcripts
+  buckets  workers, weighted tokens, turns, wait turns, and outcomes (landed a commit, closed a Bead, neither,
+           escalated) per capability bucket, and the latency of one cheap bd read
   builds   compilations, their wait for a build slot, and their run time, from the build log of scripts/cargo.py
 It does not print matched rows divided by recorded rows; AGENTS.md forbids that score.
+A worker's bucket is the [light], [standard], [deep], or [frontier] tag that starts its Agent description, read from
+the .meta.json beside its transcript; other workers count as untagged. A worker landed when a `git commit` command
+returned no error and not "nothing to commit". It closed when `bd close` returned `Closed`. It was escalated when a
+later worker of the same session has a higher bucket and a Bead id in common (full id or short form such as f6s0.30).
+Each `--update` also times one bd read (20 s limit). The flags bd-latency (day median above 3 s) and bd-timeout
+(a timeout within 6 h) report a slow Dolt server.
 Flags also count the friction notes that sessions record with scripts/friction.py.
 
 `--update` reads the bytes that each transcript gained since the last update, then writes
@@ -66,7 +74,7 @@ KINDS = ('in', 'cw', 'cr', 'out')
 # The model-blind weights of schema 1. They price a host file that the current script has not rewritten yet.
 LEGACY_WEIGHTS = {'in': 1.0, 'cw': 1.25, 'cr': 0.1, 'out': 5.0}
 # Version of the stored cost model. A state file with another version is read again from the transcripts.
-SCHEMA = 2
+SCHEMA = 3
 # The longest pause between two messages of one worker that still counts as time at work.
 WORKER_GAP = 1800
 MODES = ('implement', 'survey', 'other')
@@ -86,6 +94,23 @@ MOVED = re.compile(rb'(?:Command|timeout and) was moved to the background')
 WORKER_COUNTS = ('workers', 'turns', 'wait_n', 'wait_cost', 'moved', 'compact', 'big')
 BUILD_COUNTS = ('builds', 'build_wait_s', 'build_s', 'one_job')
 OPEN = ('different', 'missing')
+# A worker's Agent description starts with its capability bucket. Index order is the escalation order.
+BUCKETS = ('light', 'standard', 'deep', 'frontier')
+BUCKET_TAG = re.compile(r'^\s*\[(light|standard|deep|frontier)\]', re.IGNORECASE)
+BUCKET_COUNTS = ('workers', 'turns', 'wait_n', 'cost', 'landed', 'closed', 'either', 'escalated')
+# A Bead id in a worker description: the full id, or a short form that holds a dot suffix or a digit (fk50.61, f6s0).
+BEAD_ID = re.compile(r'\b(?:kuluu-next-)?([a-z0-9]{4}(?:\.\d+)*)\b')
+COMMIT = re.compile(r'\bgit commit\b')
+CLOSE = re.compile(r'\bbd close\b')
+NO_COMMIT = re.compile(r'nothing (?:added )?to commit|no changes added to commit')
+CLOSED = re.compile(r'\bClosed\b')
+# The Beads probe: one cheap read with a time limit, kept for PROBE_KEEP seconds.
+PROBE_COMMAND = ['bd', 'list', '--status', 'in_progress', '--limit', '1', '--json']
+PROBE_TIMEOUT = 20
+PROBE_KEEP = 2 * 86400
+PROBE_MAX = 500
+PROBE_MEDIAN_SECONDS = 3
+PROBE_TIMEOUT_HOURS = 6
 # First-update horizon. Older transcripts are skipped, so the first parse stays within minutes.
 HORIZON_DAYS = int(os.environ.get('KULUU_FLOW_HORIZON_DAYS', '21'))
 # Flag thresholds. Each flag prints its measured value beside the threshold.
@@ -220,6 +245,8 @@ class Sink:
         self.days = state.setdefault('days', {})
         self.hours = state.setdefault('hours', {})
         self.sessions = state.setdefault('sessions', {})
+        self.buckets = state.setdefault('buckets', {})
+        self.agents = state.setdefault('agents', {})
 
     def mode(self, session):
         return (self.sessions.get(session) or {}).get('mode') or 'other'
@@ -248,11 +275,36 @@ class Sink:
         """Count one worker turn, and the worker itself when its prompt first passes BIG_CONTEXT."""
         if 'context' not in entry:
             self.worker(session, stamp, 'workers')
+            self.bucket(stamp, entry, 'workers')
+            self.register(session, stamp, entry)
         self.worker(session, stamp, 'turns')
+        self.bucket(stamp, entry, 'turns')
+        self.bucket(stamp, entry, 'cost', entry.get('last_cost', 0))
         before, context = entry.get('context', 0), tokens['in'] + tokens['cw'] + tokens['cr']
         entry['context'] = max(before, context)
         if before < BIG_CONTEXT <= context:
             self.worker(session, stamp, 'big')
+
+    def bucket(self, stamp, entry, key, amount=1):
+        cell = self.buckets.setdefault(local_day(stamp), {}).setdefault(entry.get('bucket') or 'untagged', {})
+        cell[key] = cell.get(key, 0) + amount
+
+    def register(self, session, stamp, entry):
+        """Remember a worker's bucket, Bead ids, and start, so a later worker on the same Bead can mark it escalated."""
+        entry.setdefault('agent', f'{session}/{len(self.agents)}')
+        self.agents[entry['agent']] = {
+            'session': session, 'bucket': entry.get('bucket') or 'untagged', 'ids': entry.get('ids') or [],
+            'at': datetime.fromisoformat(stamp.replace('Z', '+00:00')).timestamp(), 'day': local_day(stamp)}
+
+    def outcome(self, stamp, entry, kind):
+        """Count a worker's first commit or first close, and the worker's first outcome of either kind."""
+        if entry.get(kind):
+            return
+        entry[kind] = True
+        self.bucket(stamp, entry, kind)
+        if not entry.get('either'):
+            entry['either'] = True
+            self.bucket(stamp, entry, 'either')
 
     def worker_time(self, session, stamp, entry):
         """Add the time since this worker's previous message, up to WORKER_GAP, to its mode's worker seconds."""
@@ -300,6 +352,7 @@ def parse_claude(lines, session, subagent, entry, sink):
         if b'"type":"assistant"' not in raw:
             if subagent:
                 worker_event(raw, session, sink)
+                worker_outcomes(raw, sink, entry)
             continue
         try:
             line = json.loads(raw)
@@ -326,10 +379,14 @@ def parse_claude(lines, session, subagent, entry, sink):
                 command = (block.get('input') or {}).get('command')
                 if isinstance(command, str):
                     sink.command(session, stamp, command, subagent)
+                    kinds = [kind for kind, found in (('landed', COMMIT), ('closed', CLOSE)) if found.search(command)]
+                    if subagent and kinds and block.get('id'):
+                        entry.setdefault('pending', {})[block['id']] = kinds
                 waits = block.get('name') in WAIT_TOOLS or (isinstance(command, str) and WAIT.search(command))
                 if subagent and waits and entry.get('wait_id') != message.get('id'):
                     entry['wait_id'] = message.get('id')
                     sink.worker(session, stamp, 'wait_n')
+                    sink.bucket(stamp, entry, 'wait_n')
                     sink.worker(session, stamp, 'wait_cost', entry.get('last_cost', 0))
         if subagent:
             sink.worker_time(session, stamp, entry)
@@ -354,6 +411,68 @@ def worker_event(raw, session, sink):
         sink.worker(session, stamp, 'compact')
     elif moved and line.get('type') == 'user':
         sink.worker(session, stamp, 'moved')
+
+
+def result_text(block):
+    content = block.get('content')
+    if isinstance(content, list):
+        content = ' '.join(item.get('text', '') for item in content if isinstance(item, dict))
+    return content if isinstance(content, str) else ''
+
+
+def worker_outcomes(raw, sink, entry):
+    """Record a worker's landed commit or closed Bead from the result of the command that ran it.
+
+    A commit lands when its result is not an error and does not say there was nothing to commit.
+    A Bead closes when the result of `bd close` is not an error and prints `Closed`.
+    """
+    if not entry.get('pending') or b'"tool_result"' not in raw:
+        return
+    try:
+        line = json.loads(raw)
+    except ValueError:
+        return
+    content = (line.get('message') or {}).get('content')
+    stamp = line.get('timestamp')
+    for block in content if isinstance(content, list) and stamp else []:
+        kinds = entry['pending'].pop(block.get('tool_use_id'), None) if isinstance(block, dict) else None
+        if not kinds or block.get('is_error'):
+            continue
+        text = result_text(block)
+        if 'landed' in kinds and not NO_COMMIT.search(text):
+            sink.outcome(stamp, entry, 'landed')
+        if 'closed' in kinds and CLOSED.search(text):
+            sink.outcome(stamp, entry, 'closed')
+
+
+def worker_meta(path, entry):
+    """Read a worker's bucket tag and Bead ids from the .meta.json that sits beside its transcript."""
+    entry['agent'] = path.stem
+    meta = read_json(path.with_suffix('.meta.json'), None)
+    if not isinstance(meta, dict):
+        return
+    description = str(meta.get('description') or '')
+    tag = BUCKET_TAG.match(description)
+    entry['bucket'] = tag.group(1).lower() if tag else 'untagged'
+    entry['ids'] = sorted({found for found in BEAD_ID.findall(description.lower())
+                           if '.' in found or any(char.isdigit() for char in found)})
+
+
+def bucket_days(state):
+    """Return the per-day, per-bucket worker counts, with `escalated` derived from the stored workers.
+
+    A worker is escalated when a later worker of the same session has a higher bucket and a Bead id in common.
+    """
+    days = {day: {name: dict(cell) for name, cell in cells.items()} for day, cells in (state.get('buckets') or {}).items()}
+    agents = list((state.get('agents') or {}).values())
+    for worker in agents:
+        rank = BUCKETS.index(worker['bucket']) if worker['bucket'] in BUCKETS else None
+        if rank is not None and any(
+                other['session'] == worker['session'] and other['at'] > worker['at'] and other['bucket'] in BUCKETS
+                and BUCKETS.index(other['bucket']) > rank and set(other['ids']) & set(worker['ids']) for other in agents):
+            cell = days.setdefault(worker['day'], {}).setdefault(worker['bucket'], {})
+            cell['escalated'] = cell.get('escalated', 0) + 1
+    return days
 
 
 def parse_codex(lines, session, entry, sink):
@@ -448,6 +567,8 @@ def update_transcripts(state, home=None, now=None):
         if size <= entry.get('offset', 0) or entry.get('skip'):
             continue
         grown += 1
+        if subagent and harness == 'claude' and 'bucket' not in entry:
+            worker_meta(path, entry)
         lines = new_lines(path, entry)
         if harness == 'claude':
             parse_claude(lines, session, subagent, entry, sink)
@@ -525,6 +646,51 @@ def worker_flags(state, now, timing):
     return flags
 
 
+def probe_beads(now):
+    """Time one cheap read of the tracker. Return the sample, or None when bd cannot run at all."""
+    load = round(os.getloadavg()[0], 2)
+    started = time.monotonic()
+    try:
+        done = subprocess.run(PROBE_COMMAND, capture_output=True, timeout=PROBE_TIMEOUT, cwd=MAIN)
+    except subprocess.TimeoutExpired:
+        return {'at': round(now), 'seconds': None, 'ok': False, 'load1': load}
+    except OSError:
+        return None
+    return {'at': round(now), 'seconds': round(time.monotonic() - started, 2), 'ok': done.returncode == 0, 'load1': load}
+
+
+def record_probe(state, now):
+    """Add one probe to the bounded series. A failed probe never raises."""
+    try:
+        sample = probe_beads(now)
+    except Exception:  # the probe is advisory; --update goes on without it
+        sample = None
+    series = [item for item in state.get('probes', []) if now - item['at'] < PROBE_KEEP]
+    state['probes'] = (series + ([sample] if sample else []))[-PROBE_MAX:]
+
+
+def probe_stats(probes, now):
+    """Return the last sample, the median seconds of the last day's answered probes, and the recent timeouts."""
+    day = [item for item in probes or [] if now - item['at'] < 86400]
+    seconds = sorted(item['seconds'] for item in day if item['seconds'] is not None)
+    median = (seconds[len(seconds) // 2] + seconds[(len(seconds) - 1) // 2]) / 2 if seconds else None
+    recent = sum(1 for item in day if item['seconds'] is None and now - item['at'] < PROBE_TIMEOUT_HOURS * 3600)
+    return {'last': (probes or [None])[-1], 'median': median, 'count': len(day), 'timeouts': recent}
+
+
+def probe_flags(probes, now):
+    """Flag a day median above PROBE_MEDIAN_SECONDS, or a probe that timed out within PROBE_TIMEOUT_HOURS."""
+    stats = probe_stats(probes, now)
+    flags = []
+    if stats['median'] is not None and stats['median'] > PROBE_MEDIAN_SECONDS:
+        flags.append(flag('bd-latency', f"a bd read took a median {stats['median']:.1f} s over {stats['count']} probes "
+                          'in 24 h; check the Dolt server on the Mac mini', round(stats['median'], 1), PROBE_MEDIAN_SECONDS))
+    if stats['timeouts']:
+        flags.append(flag('bd-timeout', f"{stats['timeouts']} bd probes timed out after {PROBE_TIMEOUT} s in "
+                          f'{PROBE_TIMEOUT_HOURS} h; check the Dolt server on the Mac mini', stats['timeouts'], 0))
+    return flags
+
+
 def stale_flags(hosts, sessions, now):
     """Flag a host whose flow file is old while it holds a live session lease: its launcher loop does not refresh."""
     live = {host for _mode, host in sessions or []}
@@ -570,7 +736,7 @@ def session_flags(state, now):
 
 def host_flags(state, now, timing):
     """Return the inefficiencies measured on this host."""
-    flags = session_flags(state, now) + worker_flags(state, now, timing)
+    flags = session_flags(state, now) + worker_flags(state, now, timing) + probe_flags(state.get('probes'), now)
     try:
         import goal_gate
         flags += stale_flags(host_files(), goal_gate.session_leases(), now)
@@ -661,6 +827,9 @@ def update(notify=False, now=None):
     sample = state.setdefault('load', {}).setdefault(local_day(now), [0.0, 0])
     sample[0], sample[1] = round(sample[0] + os.getloadavg()[0] / (os.cpu_count() or 1), 3), sample[1] + 1
     state['load'] = {day: cell for day, cell in state['load'].items() if day >= oldest}
+    state['buckets'] = {day: cell for day, cell in state.get('buckets', {}).items() if day >= oldest}
+    state['agents'] = {name: item for name, item in state.get('agents', {}).items() if item['day'] >= oldest}
+    record_probe(state, now)
     flags = host_flags(state, now, timing)
     notified = state.setdefault('notified', {})
     today = local_day(now)
@@ -670,7 +839,7 @@ def update(notify=False, now=None):
     write_json(directory / f'{HOST}.state.json', state)
     write_json(directory / f'{HOST}.json', {
         'host': HOST, 'schema': SCHEMA, 'updated': round(now), 'days': state.get('days', {}), 'session_hours': session_hours(state),
-        'timing': timing, 'load': {day: round(total / count, 2) for day, (total, count) in state['load'].items()},
+        'timing': timing, 'buckets': bucket_days(state), 'probes': state.get('probes', []), 'load': {day: round(total / count, 2) for day, (total, count) in state['load'].items()},
         'flags': flags})
     if notify and sys.platform == 'darwin':
         for item in fresh[:3]:
@@ -809,6 +978,10 @@ def collect(since, now=None):
         unpriced = sum(cell['unpriced'] for cell in tokens.values())
         fixed = (rows.get(day) or {}).get('fixed', 0)
         workers = {key: round(sum(cell.get(key, 0) for cell in tokens.values())) for key in (*WORKER_COUNTS, 'sub')}
+        buckets = {}
+        for host in hosts.values():
+            for name, cell in ((host.get('buckets') or {}).get(day) or {}).items():
+                buckets.setdefault(name, collections.Counter()).update(cell)
         load = {name.split('.')[0]: (host.get('load') or {})[day] for name, host in hosts.items()
                 if day in (host.get('load') or {})}
         days.append({
@@ -827,12 +1000,17 @@ def collect(since, now=None):
             'timeouts': timing.get('timeouts', 0), **(commits.get(day) or {'commits': 0, 'rust': 0}),
             'worker_counts': {key: workers[key] for key in WORKER_COUNTS},
             'wait_share': round(workers['wait_cost'] / workers['sub'], 3) if workers['sub'] else None,
-            'builds': {key: timing.get(key, 0) for key in BUILD_COUNTS}, 'load': load})
+            'builds': {key: timing.get(key, 0) for key in BUILD_COUNTS}, 'load': load,
+            'buckets': {name: {**{key: round(cell.get(key, 0)) for key in BUCKET_COUNTS},
+                               'none': round(cell.get('workers', 0) - cell.get('either', 0))}
+                        for name, cell in sorted(buckets.items(), key=lambda item: bucket_order(item[0]))}})
     flags = [item for host in hosts.values() for item in host.get('flags') or []]
     report = {'generated': round(now), 'host': HOST,
               'hosts': {name: {'age_min': round((now - host.get('updated', 0)) / 60),
                                'current': host.get('schema') == SCHEMA} for name, host in hosts.items()},
-              'days': days, 'flags': flags, 'unit_usd': UNIT_USD}
+              'days': days, 'flags': flags, 'unit_usd': UNIT_USD,
+              'bd_probe': {name.split('.')[0]: probe_stats(host.get('probes'), now) for name, host in hosts.items()
+                           if host.get('probes')}}
     report['trial'] = trial_status(report, now)
     return report
 
@@ -917,6 +1095,10 @@ def gates_pass():
 
 # --- views ---------------------------------------------------------------------------------------
 
+def bucket_order(name):
+    return BUCKETS.index(name) if name in BUCKETS else len(BUCKETS)
+
+
 def millions(value):
     return '-' if not value else f'{value / 1e6:.1f}M' if value < 1e9 else f'{value / 1e9:.2f}G'
 
@@ -940,7 +1122,7 @@ def summary_lines(report):
     day = next((item for item in report['days'] if item['day'] == today), None) or {
         'fixed': 0, 'regressed': 0, 'born_matched': 0, 'born_open': 0, 'beads': {}, 'weighted': {},
         'weighted_total': 0, 'worker_share': None, 'tokens_per_fixed': None, 'trial_s': 0, 'admit_s': 0, 'timeouts': 0,
-        'worker_counts': {}, 'wait_share': None, 'builds': {}, 'load': {}}
+        'worker_counts': {}, 'wait_share': None, 'builds': {}, 'load': {}, 'buckets': {}}
     base = ((trial_file() or {}).get('baseline') or {})
     ages = ', '.join(f"{name.split('.')[0]} data {info['age_min']} min old"
                      + ('' if info['current'] else ' and model-blind (run flow_report.py --update there)')
@@ -972,6 +1154,17 @@ def summary_lines(report):
                      f"({'-' if day['wait_share'] is None else format(day['wait_share'], '.0%')} of worker cost), "
                      f"{count['moved']} commands moved to the background, {count['big']} of {count['workers']} workers over "
                      f"{BIG_CONTEXT // 1000}K context, {count['compact']} compactions")
+    if day.get('buckets'):
+        lines.append('FLOW buckets today: ' + '; '.join(
+            f"{name} {cell['workers']} workers {millions(cell['cost'])} weighted, "
+            f"{cell['landed'] / cell['workers']:.0%} landed, {cell['closed'] / cell['workers']:.0%} closed, "
+            f"{cell['none'] / cell['workers']:.0%} neither, {cell['escalated']} escalated"
+            for name, cell in day['buckets'].items() if cell['workers']))
+    if report.get('bd_probe'):
+        lines.append('FLOW bd latency: ' + '; '.join(
+            f"{name} last {'timeout' if stats['last']['seconds'] is None else format(stats['last']['seconds'], '.1f') + ' s'}, "
+            f"day median {'-' if stats['median'] is None else format(stats['median'], '.1f') + ' s'} of {stats['count']}, "
+            f"{stats['timeouts']} timeouts in {PROBE_TIMEOUT_HOURS} h" for name, stats in report['bd_probe'].items()))
     if builds.get('builds'):
         load = ', '.join(f'{name} {value:.1f}' for name, value in day['load'].items())
         lines.append(f"FLOW builds today: {builds['builds']} compilations queued {builds['build_wait_s'] / 60:.0f} min and ran "
@@ -1001,7 +1194,7 @@ def status_line(report):
 
 def day_table(report):
     lines = ['day         fixed regr born_m born_o  closed impl/survey  weighted tokens  per fixed row  workers  '
-             'trial h  wait  commits rust']
+             'trial h  wait  commits rust  l/s/d/f workers']
     for day in report['days']:
         beads = day['beads'] or {}
         closed = '/'.join(str((beads.get(kind) or {}).get('closed', 0)) for kind in ('implement', 'survey'))
@@ -1010,7 +1203,8 @@ def day_table(report):
                      f"{closed:>18}  {millions(day['weighted_total']):>15}  {millions(day['tokens_per_fixed']):>13}  "
                      f"{'-' if day['worker_share'] is None else format(day['worker_share'], '.0%'):>7}  "
                      f"{day['trial_s'] / 3600:7.1f}  {day['admit_s'] / busy if busy else 0:4.0%}  "
-                     f"{day['commits']:7} {day['rust'] / day['commits'] if day['commits'] else 0:4.0%}")
+                     f"{day['commits']:7} {day['rust'] / day['commits'] if day['commits'] else 0:4.0%}  "
+                     + '/'.join(str((day['buckets'].get(name) or {}).get('workers', 0)) for name in BUCKETS))
     total = collections.Counter()
     for day in report['days']:
         total.update({key: day[key] for key in ('fixed', 'regressed', 'born_matched', 'born_open')})
