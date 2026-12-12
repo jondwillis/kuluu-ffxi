@@ -1,0 +1,29 @@
+{
+ "name": "despawn-synmob444-corpse-w-pair-4",
+ "specs": [
+  "death_to_server_second_0x00E_s",
+  "death_to_body_gone_s",
+  "death_to_plate_gone_s",
+  "entity_kept_in_list_after_death",
+  "corpse_hold_start_s"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Synmob model 444 (Akbaba look), Cirdas Caverns 270, local slot 1 (synthetic provider, not LSB behaviour), id 17885185 held NO_MOVE/NO_DESPAWN/unkillable then killed by setUnkillable(false) NO_DESPAWN 0 setHP(0). Burst 10 fps window 30 s: artifacts/w-pair-4/kill444b (sheet_ref.png, sheet_kul.png; git-ignored). Offsets from the kill-line send. Reference: s2c 0x00E tap (reference_packet_tap): death update mask 0x0c at +0.63 s, second mask 0x0c with trailing 03 02 01 at +19.69 s; corpse lies flat visible to 16.5 s, gone by 18.0 s, nameplate to about 19.5 s, gone by 20.5 s. Kuluu: ActorRoutineStarted kesu at +15.81 s (timer hold 15.5 s after death), body gone by 17.9 s, plate gone by 20.5 s. Timing within about 1 s on every observed edge. Pose differs (reference bird on the right, Kuluu under the chat log) so body alpha curve is not compared. Reason class: matched candidate for the hold/gone/plate times; fade shape unverified (frame spacing 0.1 s, Kuluu window 10 fps).",
+ "recorded_at": 1797047062,
+ "ref": {
+  "death_to_server_second_0x00E_s": 19.060000000000002,
+  "death_to_body_gone_s": "16.5..18.0 from kill send, about 17.4 from death packet",
+  "death_to_plate_gone_s": "19.5..20.5 from kill send",
+  "entity_kept_in_list_after_death": true,
+  "corpse_hold_start_s": 0.63
+ },
+ "kuluu": {
+  "death_to_server_second_0x00E_s": 19.060000000000002,
+  "death_to_body_gone_s": "16.5..17.9 from kill send (kesu routine at 15.81)",
+  "death_to_plate_gone_s": "19.5..20.5 from kill send",
+  "entity_kept_in_list_after_death": true,
+  "corpse_hold_start_s": 0.63
+ },
+ "ref_missing": []
+}
