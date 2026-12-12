@@ -1338,6 +1338,20 @@ pub(crate) fn build_subpacket_unity_chat_setting(sync: u16, active: bool) -> Vec
     buf
 }
 
+/// c2s 0x11C: Cancel Request of the Link character menu. Body u32 target
+/// character id, then the observed tail 00 00 01 00.
+pub(crate) fn build_subpacket_link_request_cancel(sync: u16, target_id: u32) -> Vec<u8> {
+    let mut buf = vec![0u8; 12];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::LINK_REQUEST_CANCEL,
+        3,
+        sync,
+    ));
+    buf[4..8].copy_from_slice(&target_id.to_le_bytes());
+    buf[10] = 1;
+    buf
+}
+
 // c2s 0x076 GP_CLI_COMMAND_GROUP_LIST_REQ: Kind u8 @4 (validated == 0).
 // Requests the full party table; the server answers with GROUP_TBL (0x0C8) +
 // GROUP_LIST (0x0DD) for every member.

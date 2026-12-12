@@ -33,6 +33,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::search_menu::SearchMenuPlugin)
             .add(super::friend_list_menu::FriendListMenuPlugin)
             .add(super::player_search::PlayerSearchUiPlugin)
+            .add(super::link_menu_session::LinkMenuSessionPlugin)
             .add(crate::view_native::slash_commands::SearchCommandsPlugin)
             .add(super::settings_menu::SettingsMenuPlugin)
             .add(super::commands_row_memory::CommandsRowMemoryPlugin)

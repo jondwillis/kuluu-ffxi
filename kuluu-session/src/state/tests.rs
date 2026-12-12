@@ -2890,6 +2890,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::PartyMemberList => (),
         AgentCommand::RequestCurrencies { .. } => (),
         AgentCommand::SetUnityChat { .. } => (),
+        AgentCommand::LinkRequestCancel { .. } => (),
         AgentCommand::RequestConquest => (),
         AgentCommand::RemoveObjective { .. } => (),
         AgentCommand::LinkshellName { .. } => (),

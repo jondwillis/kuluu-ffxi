@@ -5969,6 +5969,12 @@ pub enum AgentCommand {
         active: bool,
     },
 
+    /// Cancel the request to join the party of `target_id` (c2s 0x11C), from
+    /// Cancel Request in the Link character menu.
+    LinkRequestCancel {
+        target_id: u32,
+    },
+
     /// Begin fishing (`/fish`). The reactor casts and then drives the mini-game protocol.
     Fish,
 
