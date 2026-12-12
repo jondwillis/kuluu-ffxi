@@ -31,12 +31,12 @@ use bevy::render::render_resource::{
 use bevy::shader::ShaderRef;
 
 use crate::components::{IsSelf, WorldEntity};
-use crate::dat_mzb::MzbCollisionGeometry;
+use crate::dat_mzb::{GroundLightingMemo, MzbCollisionGeometry};
 use crate::ffxi_actor_render::FfxiActorMeshChild;
 use crate::scene::BakedActor;
 use crate::sun_moon::{IsMoon, IsSun};
-use crate::weather::ZoneDirectionalLighting;
 use crate::weather::ZoneViewCamera;
+use crate::weather::{ZoneDirectionalLighting, ZoneWeather};
 
 #[derive(Component, Clone, Copy, Default, PartialEq, Eq)]
 pub enum RosterShadow {
@@ -555,12 +555,10 @@ fn tag_silhouette_meshes(
     }
 }
 
-/// The light the actors are lit by, as a unit vector toward it. Retail follows that
-/// light's direction even while its colour is black, so the zone's model light is used
-/// whenever the weather records supply one. Inside a building the reference's ranked
-/// light is a black record pointing straight down at every hour (read at the Leathercraft
-/// Guild upper floor, day and night), so the shadow falls straight under the feet. Zones without records fall back to the lit
-/// procedural sun, then moon.
+/// The zone-wide light the actors are lit by, as a unit vector toward it. Retail follows
+/// that light's direction even while its colour is black, so the zone's model light is
+/// used whenever the weather records supply one. An indoor zone casts straight down.
+/// Zones without records fall back to the lit procedural sun, then moon.
 fn toward_light(
     zone: Option<&ZoneDirectionalLighting>,
     lights: &Query<
@@ -586,6 +584,20 @@ fn toward_light(
     lit(true).or_else(|| lit(false)).unwrap_or(Vec3::Y)
 }
 
+/// The light one actor is lit by, as a unit vector toward it. The reference takes each
+/// actor's directional light from the area under its feet. An indoor area, such as a
+/// building in an outdoor town, gives its fixed record light at every hour. On the
+/// Leathercraft Guild upper floor that light is black and points straight down, so the
+/// shadow stays under the feet. Other areas give the zone light. A record without an
+/// indoor direction also casts straight down.
+fn actor_toward_light(area: Option<&ffxi_dat::weather::WeatherRecord>, zone_light: Vec3) -> Vec3 {
+    area.map_or(zone_light, |record| {
+        crate::sun_moon::area_toward_light(record, zone_light)
+    })
+    .try_normalize()
+    .unwrap_or(Vec3::Y)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn update_character_shadows(
     mut commands: Commands,
@@ -594,7 +606,12 @@ fn update_character_shadows(
         Option<Res<crate::graphics_settings::GraphicsSettings>>,
         Option<Res<crate::graphics::enhanced::EnhancedGraphicsOwners>>,
     ),
-    geom: Option<Res<MzbCollisionGeometry>>,
+    (geom, weather, clock, mut ground_memo): (
+        Option<Res<MzbCollisionGeometry>>,
+        Option<Res<ZoneWeather>>,
+        Option<Res<crate::vana_time::VanaClock>>,
+        Local<GroundLightingMemo>,
+    ),
     time: Res<Time>,
     mut meshes: ResMut<Assets<Mesh>>,
     zone_lighting: Option<Res<ZoneDirectionalLighting>>,
@@ -646,7 +663,11 @@ fn update_character_shadows(
     };
     let eye = eye.translation();
     let ticks = time.delta_secs() * TICKS_PER_SECOND;
-    let light = toward_light(zone_lighting.as_deref(), &lights);
+    let zone_light = toward_light(zone_lighting.as_deref(), &lights);
+    let minutes = clock.map(|clock| {
+        const MINUTES_PER_HOUR: f32 = 60.0;
+        (crate::sun_moon::vana_sky_from_clock(&clock).hour * MINUTES_PER_HOUR) as u32
+    });
 
     // World bounds of each actor's drawn meshes.
     let mut bounds: HashMap<Entity, (Vec3, Vec3)> = HashMap::new();
@@ -694,6 +715,15 @@ fn update_character_shadows(
         if feet.y > eye.y + ABOVE_EYE_CUTOFF {
             continue;
         }
+        let area = weather
+            .as_deref()
+            .zip(minutes)
+            .and_then(|(weather, minutes)| {
+                ground_memo
+                    .lighting_at(&geom, feet)
+                    .and_then(|ground| weather.sample_for_area(ground.area, minutes))
+            });
+        let light = actor_toward_light(area.as_ref(), zone_light);
         let dir = match shadow_light {
             Some(mut s) => s.advance(light, ticks),
             None => {
@@ -958,6 +988,83 @@ mod tests {
             )
             .unwrap();
         assert_eq!(dir, Vec3::Y);
+    }
+
+    #[test]
+    fn an_indoor_area_in_an_outdoor_zone_casts_its_record_light() {
+        use ffxi_dat::weather::WeatherRecord;
+        let sun = Vec3::new(-0.966, 0.259, 0.0);
+        let overhead = WeatherRecord {
+            indoors: true,
+            indoor_light_dir_entity: ffxi_dat::weather::indoor_light_direction(0x00_00_7F_00),
+            ..default()
+        };
+        // The FFXI record light points down (+Y), so the light is above the actor.
+        assert!(actor_toward_light(Some(&overhead), sun).distance(Vec3::Y) < 1e-6);
+
+        let tilted = WeatherRecord {
+            indoors: true,
+            indoor_light_dir_entity: [0.6, -0.8, 0.0],
+            ..default()
+        };
+        let dir = actor_toward_light(Some(&tilted), sun);
+        assert!(dir.distance(Vec3::new(0.6, 0.8, 0.0)) < 1e-6, "{dir}");
+
+        let no_direction = WeatherRecord {
+            indoors: true,
+            ..default()
+        };
+        assert_eq!(actor_toward_light(Some(&no_direction), sun), Vec3::Y);
+    }
+
+    #[test]
+    fn an_outdoor_area_or_no_ground_keeps_the_zone_light() {
+        let sun = Vec3::new(-0.966, 0.259, 0.0).normalize();
+        let outdoor = ffxi_dat::weather::WeatherRecord {
+            indoor_light_dir_entity: [0.0, -1.0, 0.0],
+            ..default()
+        };
+        assert_eq!(actor_toward_light(Some(&outdoor), sun), sun);
+        assert_eq!(actor_toward_light(None, sun), sun);
+    }
+
+    /// The Leathercraft Guild upper floor in Southern San d'Oria resolves to an indoor area
+    /// whose record light points straight down, although the zone itself is outdoors.
+    #[test]
+    fn the_leathercraft_guild_floor_is_an_indoor_area_lit_from_above() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
+        let file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(230), None).unwrap();
+        let (meshes, instances) = crate::dat_mzb::load_mzb_placed(&root, file, None).unwrap();
+        let geom = MzbCollisionGeometry::from_block(crate::dat_mzb::build_collision_geometry(
+            &meshes,
+            &instances,
+            Some(file),
+        ));
+        let bytes = std::fs::read(root.resolve(file).unwrap().path_under(&root)).unwrap();
+        let sets = ffxi_dat::weather::collect_zone_weather_sets(&bytes);
+        // `!pos -185.4 -8.8 18.4 230`, near the wall the shadow climbed.
+        let feet = Vec3::new(-185.4, 8.8, -18.4);
+        let ground = geom.lighting_at(feet).expect("the guild floor has ground");
+        let records = sets.area_by_type(ground.area);
+        assert!(
+            !records.is_empty(),
+            "the guild floor has its own area records"
+        );
+        let sun = Vec3::new(-0.966, 0.259, 0.0).normalize();
+        for set in records.values() {
+            for record in set.outdoor.iter().chain(&set.indoor) {
+                assert!(record.indoors, "{record:?}");
+                let dir = actor_toward_light(Some(record), sun);
+                assert!(
+                    dir.distance(Vec3::Y) < 1e-3,
+                    "{dir} at {}",
+                    record.time_minutes
+                );
+            }
+        }
     }
 
     #[test]

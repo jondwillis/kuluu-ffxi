@@ -546,6 +546,22 @@ pub(crate) fn model_light_mix(time_minutes: u32) -> f32 {
     }
 }
 
+/// The direction toward the light of the area an actor stands in. An indoor area holds a
+/// fixed light from its weather record and ignores the time of day. Every other area uses
+/// the zone's sun and moon model light. A zero indoor direction means that the record
+/// gives no direction.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn area_toward_light(
+    record: &ffxi_dat::weather::WeatherRecord,
+    model_direction: Vec3,
+) -> Vec3 {
+    if record.indoors {
+        ffxi_dir_to_bevy(record.indoor_light_dir_entity)
+    } else {
+        model_direction
+    }
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn actor_area_lighting(
     record: &ffxi_dat::weather::WeatherRecord,
@@ -555,11 +571,7 @@ pub(crate) fn actor_area_lighting(
     let ambient = Vec3::from_slice(&record.ambient_entity[..3]).extend(1.0);
     let sun = Vec3::from_slice(&record.sunlight_diffuse_entity[..3]);
     let moon = Vec3::from_slice(&record.moonlight_diffuse_entity[..3]);
-    let direction = if record.indoors {
-        ffxi_dir_to_bevy(record.indoor_light_dir_entity)
-    } else {
-        model_direction
-    };
+    let direction = area_toward_light(record, model_direction);
     let rgb = if record.indoors {
         sun
     } else {
