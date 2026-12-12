@@ -918,6 +918,24 @@ impl EventVm {
         }
     }
 
+    /// A 0xBA placement of the local player draws the player at the place
+    /// without a server move, as the 0x37 player snap does. Later walks start
+    /// from the place, and the end of the event restores the real pose.
+    /// Returns false when the target is not the local player.
+    pub(super) fn snap_placed_player(
+        &mut self,
+        target: ActorLookup,
+        position: EventPosition,
+    ) -> bool {
+        if self.scene.is_none() || self.reqset_actor(target) != Some(ZONE_PLAYER_ACTOR) {
+            return false;
+        }
+        self.set_shared_player_position(position);
+        self.scene.as_mut().unwrap().controls_position = true;
+        self.scene_actions.push(SceneAction::PlayerSnap(position));
+        true
+    }
+
     /// A placement made by another actor's script (0x36 or 0xBA) moves the
     /// target's shared work position, so its next walk starts from the place.
     pub(super) fn record_actor_placement(&mut self, target: ActorLookup, position: EventPosition) {
