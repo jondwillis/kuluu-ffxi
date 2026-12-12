@@ -761,4 +761,224 @@ mod tests {
         assert!(bias.slope_scale > 0.0);
         assert_eq!(bias.clamp, 0.0);
     }
+
+    // The `wesl` compiler flattens a block decorated with `@if` into its enclosing scope,
+    // so a `let` in that block collides with a same-named `let` beside it once the
+    // feature is on. The pipeline then fails to build only for that shader-def variant.
+    // This check applies one feature set the way `wesl` does: a false `@if` drops its
+    // item, and a true one merges its block into the parent. It then requires unique names.
+    fn wesl_tokens(src: &str) -> Vec<String> {
+        let code: String = src
+            .lines()
+            .map(|line| line.split("//").next().unwrap_or_default())
+            .collect::<Vec<_>>()
+            .join("\n");
+        let mut tokens = Vec::new();
+        let mut word = String::new();
+        for c in code.chars().chain(std::iter::once(' ')) {
+            if c.is_alphanumeric() || c == '_' {
+                word.push(c);
+                continue;
+            }
+            if !word.is_empty() {
+                tokens.push(std::mem::take(&mut word));
+            }
+            if (c == '&' || c == '|') && tokens.last().is_some_and(|t| t == &c.to_string()) {
+                tokens.last_mut().unwrap().push(c);
+            } else if !c.is_whitespace() {
+                tokens.push(c.to_string());
+            }
+        }
+        tokens
+    }
+
+    // Evaluates an `@if` condition of identifiers, `!`, `&&`, `||` and parentheses.
+    fn wesl_condition(tokens: &[String], at: &mut usize, features: &[&str]) -> bool {
+        let mut value = wesl_conjunction(tokens, at, features);
+        while tokens.get(*at).is_some_and(|t| t == "||") {
+            *at += 1;
+            value |= wesl_conjunction(tokens, at, features);
+        }
+        value
+    }
+
+    fn wesl_conjunction(tokens: &[String], at: &mut usize, features: &[&str]) -> bool {
+        let mut value = wesl_unary(tokens, at, features);
+        while tokens.get(*at).is_some_and(|t| t == "&&") {
+            *at += 1;
+            value &= wesl_unary(tokens, at, features);
+        }
+        value
+    }
+
+    fn wesl_unary(tokens: &[String], at: &mut usize, features: &[&str]) -> bool {
+        let token = tokens[*at].as_str();
+        *at += 1;
+        match token {
+            "!" => !wesl_unary(tokens, at, features),
+            "(" => {
+                let value = wesl_condition(tokens, at, features);
+                *at += 1;
+                value
+            }
+            "true" => true,
+            "false" => false,
+            name => features.contains(&name),
+        }
+    }
+
+    // Skips one item: a statement or declaration through its `;`, a struct member through
+    // its `,`, or a function or block through its closing brace.
+    fn wesl_skip_item(tokens: &[String], mut at: usize) -> usize {
+        let mut braces = 0usize;
+        let mut parens = 0usize;
+        while at < tokens.len() {
+            match tokens[at].as_str() {
+                "(" => parens += 1,
+                ")" => parens -= 1,
+                "{" => braces += 1,
+                "}" if braces == 0 => return at,
+                "}" => {
+                    braces -= 1;
+                    if braces == 0 {
+                        return at + 1;
+                    }
+                }
+                ";" | "," if braces == 0 && parens == 0 => return at + 1,
+                _ => {}
+            }
+            at += 1;
+        }
+        at
+    }
+
+    fn flattened_scope_redefinitions(src: &str, features: &[&str]) -> Vec<String> {
+        let tokens = wesl_tokens(src);
+        let mut scopes: Vec<usize> = Vec::new();
+        let mut names: Vec<Vec<&str>> = Vec::new();
+        let mut parens = 0usize;
+        let mut flatten_next = false;
+        let mut found = Vec::new();
+        let mut i = 0;
+        while i < tokens.len() {
+            let flatten = std::mem::take(&mut flatten_next);
+            match tokens[i].as_str() {
+                "@" if tokens.get(i + 1).is_some_and(|t| t == "if") => {
+                    let mut at = i + 2;
+                    if wesl_condition(&tokens, &mut at, features) {
+                        flatten_next = true;
+                        i = at;
+                    } else {
+                        i = wesl_skip_item(&tokens, at);
+                    }
+                    continue;
+                }
+                "(" => parens += 1,
+                ")" => parens = parens.saturating_sub(1),
+                "{" => match scopes.last() {
+                    Some(&parent) if flatten => scopes.push(parent),
+                    _ => {
+                        names.push(Vec::new());
+                        scopes.push(names.len() - 1);
+                    }
+                },
+                "}" => {
+                    scopes.pop();
+                }
+                "let" | "var" | "const" if parens == 0 && !scopes.is_empty() => {
+                    let mut j = i + 1;
+                    if tokens.get(j).is_some_and(|t| t == "<") {
+                        while j < tokens.len() && tokens[j] != ">" {
+                            j += 1;
+                        }
+                        j += 1;
+                    }
+                    if let Some(name) = tokens.get(j) {
+                        let scope = &mut names[*scopes.last().unwrap()];
+                        if scope.contains(&name.as_str()) {
+                            found.push(name.clone());
+                        }
+                        scope.push(name);
+                    }
+                }
+                _ => {}
+            }
+            i += 1;
+        }
+        found
+    }
+
+    #[test]
+    fn feature_gated_blocks_declare_no_name_twice() {
+        for (name, src) in [
+            ("ffxi_particle.wesl", include_str!("ffxi_particle.wesl")),
+            ("zone_ffxi.wesl", include_str!("zone_ffxi.wesl")),
+            (
+                "zone_ffxi_prepass.wesl",
+                include_str!("zone_ffxi_prepass.wesl"),
+            ),
+            ("skinned_ffxi.wesl", include_str!("skinned_ffxi.wesl")),
+            (
+                "skinned_ffxi_prepass.wesl",
+                include_str!("skinned_ffxi_prepass.wesl"),
+            ),
+            ("nameplate_final.wesl", include_str!("nameplate_final.wesl")),
+            ("lens_flare.wesl", include_str!("lens_flare.wesl")),
+        ] {
+            let tokens = wesl_tokens(src);
+            let mut defs: Vec<&str> = Vec::new();
+            for (i, token) in tokens.iter().enumerate() {
+                let gated = tokens.get(i + 1).is_some_and(|t| t == "if") && token == "@";
+                if !gated {
+                    continue;
+                }
+                let mut depth = 0;
+                for t in &tokens[i + 2..] {
+                    match t.as_str() {
+                        "(" => depth += 1,
+                        ")" => depth -= 1,
+                        "!" | "&&" | "||" | "true" | "false" => {}
+                        def if !defs.contains(&def) => defs.push(def),
+                        _ => {}
+                    }
+                    if depth == 0 {
+                        break;
+                    }
+                }
+            }
+            assert!(defs.len() <= 8, "{name} has {} shader defs", defs.len());
+            for mask in 0u32..1 << defs.len() {
+                let on: Vec<&str> = (0..defs.len())
+                    .filter(|bit| mask & (1 << bit) != 0)
+                    .map(|bit| defs[bit])
+                    .collect();
+                assert_eq!(
+                    flattened_scope_redefinitions(src, &on),
+                    Vec::<String>::new(),
+                    "{name} with shader defs {on:?} declares these names twice"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_scope_check_follows_the_feature_set() {
+        let src = "fn f() {\n    @if(A)\n    {\n        let t = 1;\n    }\n    var t = 2;\n    @if(!A) let u = 1;\n    @if(A && B) let u = 2;\n    if (x) { let v = 1; }\n    let v = 2;\n}\n";
+        assert_eq!(
+            flattened_scope_redefinitions(src, &[]),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            flattened_scope_redefinitions(src, &["A"]),
+            vec!["t".to_string()]
+        );
+        assert_eq!(
+            flattened_scope_redefinitions(src, &["B"]),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            flattened_scope_redefinitions(src, &["A", "B"]),
+            vec!["t".to_string()]
+        );
+    }
 }

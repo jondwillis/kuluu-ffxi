@@ -281,9 +281,10 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     // research/xim ParticleGeneratorParser.kt:431-434: ToD color.rgb is a setter folded
     // over the lit texel; color multiplier (.w) scales the emitted alpha.
     let texel_g = encode_srgb(texel.rgb);
-    @if(FFXI_GENERATOR_STAGE_CHAIN)
+    // The canopy table replaces the generator chain when a key carries both.
+    @if(FFXI_GENERATOR_STAGE_CHAIN && !FFXI_SKY_CANOPY_CHAIN)
     let stage0 = saturate(D3D_MODULATE_2X * saturate(lit) * texel_g);
-    @if(FFXI_GENERATOR_STAGE_CHAIN)
+    @if(FFXI_GENERATOR_STAGE_CHAIN && !FFXI_SKY_CANOPY_CHAIN)
     let rgb = decode_srgb(saturate(D3D_MODULATE_2X * stage0 * tint.rgb));
     @if(FFXI_SKY_CANOPY_CHAIN)
     let canopy = sky_canopy_stages(texel_g, texel.a, in.color);
