@@ -238,12 +238,13 @@ pub(super) fn prepare(
     // The reference keeps the real player where it stood through an authored
     // snap: the entity position and the c2s POS stay put for the whole event.
     // A snap only moves what is drawn, so the event's final position is not
-    // applied unless a walk or a server-confirmed position replaced the snap.
+    // applied unless a server-confirmed position replaced the snap. A walk
+    // after the snap stays drawn only (see `encode_scene_actions`).
     let snapped = actions
         .iter()
         .fold(dialog.snap_shown(), |snapped, action| match action {
             SceneAction::PlayerSnap(_) => true,
-            SceneAction::PlayerPosition(_) => false,
+            SceneAction::PositionUpdate { .. } => false,
             _ => snapped,
         });
     if let Advance::Ended {
@@ -470,8 +471,18 @@ fn encode_scene_actions(
                 let _ = events.send(AgentEvent::PositionChanged { pos: drawn });
                 None
             }
+            // A walk that starts from an authored snap moves only the drawn
+            // player. In zone 102 event 205 the player walks about 2 yalms
+            // after its snap; the reference player stayed at (-559, 680) and
+            // Kuluu's real position moved to the walk's end
+            // (docs/event-vm-trace-cs205-implement-0013-w2-20261212.json,
+            // `post_event_position`).
+            SceneAction::PlayerPosition(next) if dialog.snap_shown() => {
+                let drawn = session_position(next, *position);
+                let _ = events.send(AgentEvent::PositionChanged { pos: drawn });
+                None
+            }
             SceneAction::PlayerPosition(next) => {
-                dialog.set_snap_shown(false);
                 *position = session_position(next, *position);
                 let _ = events.send(AgentEvent::PositionChanged { pos: *position });
                 // vendor/server/src/map/packets/c2s/0x015_pos.cpp GP_CLI_COMMAND_POS::process
@@ -485,16 +496,21 @@ fn encode_scene_actions(
                     0,
                 )
             }
+            // The event asks the server to move the real player, so the
+            // position the server confirms replaces any drawn snap.
             SceneAction::PositionUpdate {
                 position: next,
                 end_para,
-            } => Some(build_subpacket_event_position(
-                *sequence,
-                identity,
-                zone,
-                end_para,
-                session_position(next, *position),
-            )),
+            } => {
+                dialog.set_snap_shown(false);
+                Some(build_subpacket_event_position(
+                    *sequence,
+                    identity,
+                    zone,
+                    end_para,
+                    session_position(next, *position),
+                ))
+            }
         };
         if let Some(sub_packet) = encoded {
             payload.extend(sub_packet);
