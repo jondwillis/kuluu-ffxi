@@ -1,0 +1,14 @@
+{
+ "name": "woe-182-seed-z12-w17",
+ "specs": [
+  "player.position.z=published_self_pose.pos.z"
+ ],
+ "loose": false,
+ "tol": 0.05,
+ "note": "Reference player.position.z (height) in Walk of Echoes 182 after !pos -200 12 227 182 sent twice, 8 s wait, one login. Kuluu before fix always reads 56. implement-0013-w17, kuluu-next-w7r7.4.",
+ "recorded_at": 1797072778,
+ "ref": {
+  "player.position.z": 12
+ },
+ "ref_missing": []
+}
