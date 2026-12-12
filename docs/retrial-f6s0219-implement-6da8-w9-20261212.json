@@ -1,0 +1,17 @@
+{
+ "date": "2026-12-12",
+ "worker": "implement-6da8-w9",
+ "beads": ["kuluu-next-f6s0.21.4.9", "kuluu-next-f6s0.21.4.7", "kuluu-next-f6s0.21.4.4"],
+ "label": "synthetic provider (not LSB-produced behaviour)",
+ "identity": {
+  "server": "local server slot 0, host MacBook, fixtures roe-plaudits-0x110 and roe-activelog-0x111-slots-43-62 injected by GM line in Valkurm Dunes",
+  "reference": "pin 4cb22de1, baseline profile, game 30261102_0, char Surveythrr",
+  "kuluu": "target/debug/kuluu built from main 5d57d8cff (star fix), baseline menu profile, fps cap 15, char Surveythrn",
+  "frames": "build/implement-6da8-w9/cap/detail_ref.png and detail_kuluu.png (local, not committed)"
+ },
+ "paired": {
+  "slot44_detail": "Commands page 2, Quests, Vana'Bout, Down to Here We Go Again (VB), Enter. Both draw 'Emerge victorious from <one star>Return to Delkfutt's Tower the requisite number of times.' with a single star glyph before 'Return' in the same text position. Kuluu draws it from the owned DejaVu face. Header RoE, 2/1, 30 plaudits, 1000 Spa. 5000 EXP, Not Repeatable, Remove objective? Yes/No with cursor on Yes match in rows and order. Reference uses labelled columns and a separate prompt box; Kuluu one panel with the same rows in the same order, within the 0.9 layout tolerance."
+ },
+ "golden": "Not re-recorded. The reference menu_stack readback returned null rows and depth 1 in this launch, so no value could be recorded. The existing golden vanabout-slot44-removeprompt-ref is unchanged.",
+ "cleanup": "Both clients exited by /shutdown (PIDs 95014 and 99345 gone). Local server slot 0 released, host reservation released."
+}
