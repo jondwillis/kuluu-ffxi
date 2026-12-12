@@ -218,9 +218,9 @@
    "scenario": "Scheduled ferry arrival in Selbina: docking announcement line count",
    "status": "matched",
    "bead": "kuluu-next-0qi7",
-   "evidence": "docs/trial-goldens/ferry-docking-line-count-by-route-implement-6da8-w20-20261211.json (paired, implement-6da8-w20 2026-12-11, routes scheduled and direct !zone 220); earlier: artifacts/parity-survey-61fc/w6/pairs/ar25.png and nat3/events.jsonl; artifacts/parity-survey-20261111/pairs/fy-b.png",
+   "evidence": "artifacts/parity-survey-61fc/w6/pairs/ar25.png and nat3/events.jsonl; artifacts/parity-survey-20261111/pairs/fy-b.png | docs/trial-goldens/ferry-docking-line-count-by-route-implement-6da8-w20-20261211.json (paired, scheduled route: Kuluu 1 entry, reference 1 batch)",
    "identity": "november",
-   "reason": "Paired re-trial: the scheduled Mhaura-to-Selbina crossing sends one docking announcement and both clients hold one; the direct !zone 220 route sends two and both hold two. The old 'Kuluu twice' came from comparing different entry routes. Where the line shows (help bar vs log box) is the zoning row, owned by kuluu-next-yxn4.111."
+   "reason": "Matched on the paired golden: the scheduled route prints the docking announcement once in both clients."
   },
   {
    "family": "transport",

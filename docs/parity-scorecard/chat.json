@@ -498,12 +498,11 @@
   {
    "family": "chat",
    "scenario": "Full-screen log: Enter on a player's line opens the Link character menu (Tell, Request, Cancel Request, Copy to Clipboard, Search, Target, Warn Player, Thumbs Up, Mute Player)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-0v2r.5",
-   "evidence": "docs/two-client-social-paired-observations-20261201-w8.json gap 7; frames artifacts/survey-d4e1/w8/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Southern San d'Oria, 2026-12-01 survey-d4e1-w8); docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json",
+   "evidence": "docs/two-client-social-paired-observations-20261201-w8.json gap 7; frames artifacts/survey-d4e1/w8/{ref,kul} (ref pin 4cb22de baseline, game 30261102_0; Kuluu target/debug/kuluu sha c1cb93a1, Minimum 30 FPS; chars 9 Surveyref / 10 Surveynat, Southern San d'Oria, 2026-12-01 survey-d4e1-w8); docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json | Re-trial implement-3b15-w7 2026-12-12: paired F Enter Up Enter on a partner Say line, Kuluu HEAD vs baseline reference, both open charlnk at depth 2 over fulllog, nine rows, cursor on Tell (build/implement-3b15-w7/cap/link_ref.png, link_kuluu.png); docs/trial-goldens/link-menu-*.json cover Target, row memory, Tell and Search",
    "identity": "november",
-   "reason": "The reference opens menu charlnk titled Link with the speaker name and nine rows, each with a help line (last three dimmed on a non-mentor account); Tell leaves a /tell draft, Target sets the target and stays, Request to a solo player prints the red mode-123 refusal, Search opens Search Results. Kuluu does nothing on Enter. Re-trial 2026-12-04 (survey-0a90-w12, Kuluu a35352bf, docs/retrial-r1-chat-log-emotes-paired-observations-20261204.json): Kuluu has no tab strip, Link menu, numpad + step or reference scroll keys on main (Enter showed no full-screen log in kf2; source has no such code).",
-   "reason_class": "needs-fix"
+   "reason": "Matched on the paired trial. Open observations: Copy to Clipboard, Warn, Thumbs Up and Mute are inert in Kuluu; the Search results level differs in title and row count (golden link-menu-search-results); Request to a party leader is unobserved."
   },
   {
    "family": "chat",
