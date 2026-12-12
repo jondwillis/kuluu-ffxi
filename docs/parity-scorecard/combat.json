@@ -2081,6 +2081,16 @@
    "reason_class": "needs-fix",
    "bead": "kuluu-next-ebxq",
    "reason": "Reference prints the EXP chain pair as one entry in mode 121 and parry in mode 29; Kuluu prints two entries with mode null and parry with mode null."
+  },
+  {
+   "family": "combat",
+   "scenario": "Main menu open when the player engages a mob: the menu is replaced by the engaged command menu",
+   "status": "different",
+   "evidence": "build/implement-c262-w23/f (ui-menu, ui-cs, cmb-menu); local LSB slot 0, 2026-12-12, kuluu-next-f6s0.72.33. Reference: menuwind replaced by playermo, status 1. Kuluu: Commands menu stays open, status 1.",
+   "reason": "Kuluu does not close the main menu at engage. Filed kuluu-next-ptu4.30.",
+   "reason_class": "needs-fix",
+   "identity": "november",
+   "bead": "kuluu-next-ptu4.30"
   }
  ]
 }

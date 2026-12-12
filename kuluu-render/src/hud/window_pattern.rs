@@ -109,6 +109,15 @@ impl WindowType {
         }
     }
 
+    /// Colour of the rules and frame where the type tints them. Type 8
+    /// draws teal rules and a teal frame; the other types keep the chrome's own.
+    pub(crate) fn rule_colour(self) -> Option<Color> {
+        match self {
+            Self::TealMarble => Some(Color::srgb_u8(70, 118, 138)),
+            _ => None,
+        }
+    }
+
     /// The overlay tile drawn over the fill, or `None` for a plain fill. Type
     /// 1 uses the chrome's scanline tile, so it has no entry here.
     fn overlay(self) -> Option<Overlay> {
@@ -125,9 +134,9 @@ impl WindowType {
                 light: [190, 140, 90],
                 dark: [60, 35, 20],
             },
-            Self::TealMarble => Overlay::Cloud {
-                light: [70, 150, 160],
-                dark: [0, 8, 24],
+            Self::TealMarble => Overlay::Caustic {
+                light: [60, 110, 135],
+                dark: [0, 6, 20],
             },
         })
     }
@@ -170,14 +179,17 @@ enum Overlay {
         light: [u8; 3],
         dark: [u8; 3],
     },
-    /// Soft diffuse highlights over a darker ground, no hard edges.
-    Cloud {
+    /// Bright teal veins around darker cells, like light through water.
+    Caustic {
         light: [u8; 3],
         dark: [u8; 3],
     },
 }
 
 const TILE: u32 = 64;
+/// Peak overlay alpha of the type 8 veins and cell shadow.
+const CAUSTIC_LIGHT: f32 = 0.7;
+const CAUSTIC_DARK: f32 = 0.9;
 
 /// Deterministic noise in 0..1 for a lattice point.
 fn hash(x: u32, y: u32, seed: u32) -> f32 {
@@ -250,20 +262,18 @@ impl Overlay {
                 let n = smooth_noise(x, y, 16, 5) * 0.75 + hash(x, y, 6) * 0.25;
                 tint((n - 0.5) * 2.0, light, 0.2, dark, 0.3)
             }),
-            // Wide, low-contrast clouds: a coarse and a medium lattice blend
-            // into highlights that fade without a sharp edge.
-            Self::Cloud { light, dark } => self.fill_tile(|x, y| {
-                let n = smooth_noise(x, y, 32, 7) * 0.6
-                    + smooth_noise(x, y, 16, 8) * 0.3
-                    + smooth_noise(x, y, 8, 9) * 0.1;
-                let signed = (n - 0.5) * 2.0;
-                // Highlights are sparser and brighter than the shadow.
-                let signed = if signed > 0.0 {
-                    signed.powf(1.5)
+            // Ridged noise: the zero crossings of two blended lattices become
+            // thin bright veins, and the cell interiors darken.
+            Self::Caustic { light, dark } => self.fill_tile(|x, y| {
+                let n = smooth_noise(x, y, 32, 7) * 0.8 + smooth_noise(x, y, 16, 8) * 0.2;
+                let ridge = 1.0 - ((n - 0.5) * 2.0).abs();
+                let vein = ridge.powi(14);
+                let signed = if vein > 0.05 {
+                    vein
                 } else {
-                    signed
+                    -(1.0 - ridge.powi(2))
                 };
-                tint(signed, light, 0.16, dark, 0.14)
+                tint(signed, light, CAUSTIC_LIGHT, dark, CAUSTIC_DARK)
             }),
         }
     }
@@ -337,40 +347,38 @@ mod tests {
         assert_eq!(textured, [false, true, true, true, false, true, true, true]);
     }
 
-    #[test]
-    fn type_eight_is_soft_cloud_not_hard_veins() {
+    /// Channel mean and standard deviation of the overlay composited over
+    /// the type 8 body colour.
+    fn type_eight_stats() -> ([f32; 3], [f32; 3]) {
         let image = overlay_image(WindowType::TealMarble).unwrap();
         let data = image.data.as_ref().unwrap();
-        let pixel = |x: u32, y: u32| {
-            let i = ((y % TILE) * TILE + (x % TILE)) as usize * 4;
-            [
-                data[i] as f32,
-                data[i + 1] as f32,
-                data[i + 2] as f32,
-                data[i + 3] as f32,
-            ]
-        };
-        // Neighbouring pixels differ little in alpha, and the strongest
-        // highlight stays faint.
-        let mut max_step = 0.0f32;
-        let mut max_alpha = 0.0f32;
-        let mut mean_shift = [0.0f32; 3];
-        for y in 0..TILE {
-            for x in 0..TILE {
-                let (p, q) = (pixel(x, y), pixel(x + 1, y));
-                max_step = max_step.max((p[3] - q[3]).abs());
-                max_alpha = max_alpha.max(p[3]);
-                for c in 0..3 {
-                    // Pull towards the overlay colour, over the type 8 body.
-                    mean_shift[c] += p[3] / 255.0 * (p[c] - [18.0, 34.0, 54.0][c]);
-                }
+        let body = [19.0, 35.0, 55.0];
+        let (mut sum, mut sq) = ([0.0f32; 3], [0.0f32; 3]);
+        let count = (TILE * TILE) as f32;
+        for px in data.chunks_exact(4) {
+            let a = px[3] as f32 / 255.0;
+            for c in 0..3 {
+                let v = body[c] * (1.0 - a) + px[c] as f32 * a;
+                sum[c] += v;
+                sq[c] += v * v;
             }
         }
-        assert!(max_step < 8.0, "neighbouring alpha step {max_step}");
-        assert!(max_alpha < 0.2 * 255.0, "peak alpha {max_alpha}");
-        // The recorded mean body colour (18, 34, 54) moves by under 6 levels.
-        for shift in mean_shift {
-            assert!((shift / (TILE * TILE) as f32).abs() < 6.0, "{shift}");
+        let mean = sum.map(|s| s / count);
+        let sd = [0, 1, 2].map(|c| (sq[c] / count - mean[c] * mean[c]).max(0.0).sqrt());
+        (mean, sd)
+    }
+
+    #[test]
+    fn type_eight_has_veined_contrast_around_the_recorded_body() {
+        let (mean, sd) = type_eight_stats();
+        // Reference body: mean (19, 35, 55), channel stddev 24 to 30.
+        for (c, target) in [19.0, 35.0, 55.0].into_iter().enumerate() {
+            assert!((mean[c] - target).abs() < 8.0, "mean {mean:?}");
+        }
+        // Teal veins move green and blue most, red least.
+        assert!(sd[0] >= 8.0, "stddev {sd:?}");
+        for s in &sd[1..] {
+            assert!((15.0..=34.0).contains(s), "stddev {sd:?}");
         }
     }
 

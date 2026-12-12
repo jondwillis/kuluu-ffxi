@@ -137,3 +137,21 @@ Result: 19 pairs. 5 observed, 7 gap, 3 shared mechanism, 1 excluded and 3 unreso
 ### Next check
 
 Run kuluu-next-f6s0.72.33 as a paired trial on a local LSB server. Start with the map gap: open the map, then K.O. (`!hp 0`), then engage, on the reference and then Kuluu.
+
+### Map gap paired trial (2026-12-12, implement-c262-w23)
+
+Local LSB slot 1, Valkurm Dunes, reference then Kuluu. Frames: build/implement-c262-w23/f (not in Git).
+
+- K.O. (`!hp 0`) with the Full Map open: the reference closes the map (menu stack is `dead` only). Kuluu also closes it. Matched.
+  This settles the contradiction above: the map closes at K.O. in the reference, so the table reading for persistent windows is wrong for map0.
+- Engage with the Full Map open: the reference closes the map and shows the engaged command menu (`playermo`). Kuluu keeps the map open. Different, needs-fix, kuluu-next-rvly.40.
+  Kuluu cannot open the chat line while the map is open, so a typed `/attack` is unreachable there. The engage was driven by the agent `engage` command.
+- Event start (`!cs 324`) with the map open: both close the map and hide the HUD and chat box. Matched.
+- Not yet run: ui, combat, targeting and items gaps. The local DB has no Forest Hare rows in zone 103, so `synmob --zone 103 --model 268` stood in.
+
+### ui and combat pairs (2026-12-12, implement-c262-w23, local LSB slot 0)
+
+- Main menu open at event start (`!cs 324`): both close it. Matched (menus family). `!release` ends the event lock on both clients.
+- Main menu open at engage: the reference replaces it with the engaged command menu (`playermo`). Kuluu keeps the Commands menu open. Different, needs-fix, kuluu-next-ptu4.30.
+- Not run: lists and the engaged command menu at event start, fishing start, the targeting prompts at target loss, and item information at event end.
+  The reference cannot leave the engaged menu with Escape, so targeting needs a `/attackoff` injection first. Kuluu cannot type a slash line while a menu is open.

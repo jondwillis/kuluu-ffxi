@@ -240,7 +240,8 @@ fn root_entry_help(label: &str) -> &'static str {
         "Magic" => "Cast magic.",
         // docs/mighty-strikes-menu-observations.json, capture 07.
         "Abilities" => "View job abilities, weapon skills, etc.",
-        "Items" => "Use an item.",
+        // docs/config-client-local-paired-observations-20261130.json.
+        "Items" => "View current inventory.",
         "Key Items" => "View list of key items. Key items cannot be traded or dropped.",
         "Equipment" => "Equip weapons and armor.",
         // docs/config-client-local-paired-observations-20261130.json.
