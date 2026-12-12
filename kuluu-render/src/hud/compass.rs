@@ -546,9 +546,16 @@ pub(super) fn update_compass_dots(
     let mut pending = HashMap::new();
     let jobs = crate::snapshot::self_jobs(&scene.snapshot);
     // The Map hides the Compass; closing it shows the Compass again.
+    #[cfg(not(target_arch = "wasm32"))]
     let map_hides = input_mode
         .as_deref()
         .is_some_and(crate::hud::map_screen::map_open);
+    // Wasm omits the map presenter, so it cannot hide the Compass.
+    #[cfg(target_arch = "wasm32")]
+    let map_hides = {
+        let _ = input_mode;
+        false
+    };
     latch.step(
         basis.is_some() && jobs.is_some() && !map_hides,
         scene.snapshot.zone_generation,

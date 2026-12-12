@@ -241,7 +241,6 @@ pub(super) fn build(app: &mut App) {
     use crate::view_native::{input::handle_input_system, AppPhase};
     app.init_resource::<BlueSpellsState>()
         .init_resource::<BlueSpellView>()
-        .init_resource::<OriginalSpellCatalog>()
         .init_resource::<WorldKeyClaims>()
         .add_systems(
             Update,
@@ -308,7 +307,7 @@ pub(super) fn open_editor(
 pub(super) struct EditorData<'w> {
     state: ResMut<'w, BlueSpellsState>,
     scene: Res<'w, SceneState>,
-    catalog: Res<'w, OriginalSpellCatalog>,
+    catalog: Option<Res<'w, OriginalSpellCatalog>>,
     dat_root: Option<Res<'w, ItemDatRoot>>,
     view: ResMut<'w, BlueSpellView>,
     cmd_tx: Res<'w, CommandTx>,
@@ -350,6 +349,10 @@ pub(super) fn editor_system(
         cmd_tx,
         time,
     } = &mut data;
+    // OriginalSpellCatalogPlugin owns the catalog; without it the editor has no spells to show.
+    let Some(catalog) = catalog.as_deref() else {
+        return;
+    };
     let state = &mut **state;
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
