@@ -113,6 +113,8 @@ struct Vertex {
     @location(1) normal: vec3<f32>,
     @location(2) uv: vec2<f32>,
     @location(3) color: vec4<f32>,
+    @if(FFXI_VERTEX_BLEND)
+    @location(4) blend_delta: vec3<f32>,
 };
 
 struct VertexOutput {
@@ -129,7 +131,10 @@ fn vertex(v: Vertex) -> VertexOutput {
     var out: VertexOutput;
     // Standard (unskinned) mesh placement: the MMB instance's world transform.
     let world_from_local = mesh_functions::get_world_from_local(v.instance_index);
-    let world_position = world_from_local * vec4<f32>(v.position, 1.0);
+    var local_position = v.position;
+    @if(FFXI_VERTEX_BLEND)
+    local_position = v.position + v.blend_delta * uv_offset.z;
+    let world_position = world_from_local * vec4<f32>(local_position, 1.0);
     out.world_position = world_position.xyz;
     out.clip_position = position_world_to_clip(world_position.xyz);
     out.world_normal = normalize(mesh_functions::mesh_normal_local_to_world(v.normal, v.instance_index));

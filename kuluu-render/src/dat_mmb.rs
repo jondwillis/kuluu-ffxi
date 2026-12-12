@@ -274,6 +274,8 @@ pub struct MmbSubMesh {
     pub indices: Vec<u32>,
 
     pub blending: u16,
+    /// Per-vertex blend displacement of a vertex-blend section; `None` for plain sections.
+    pub blend_deltas: Option<Vec<[f32; 3]>>,
 }
 
 #[derive(Debug, Clone)]
@@ -374,6 +376,9 @@ pub fn load_mmb(root: &DatRoot, file_id: u32, chunk_idx: usize) -> Result<Loaded
             colors,
             indices,
             blending: m.blending,
+            blend_deltas: m
+                .vertex_blend_enabled
+                .then(|| m.vertices.iter().map(|v| v.delta).collect()),
         });
     }
 
@@ -763,6 +768,12 @@ pub fn process_load_mmb_requests(
                             mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, sub.normals.clone());
                             mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, sub.uvs.clone());
                             mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, sub.colors.clone());
+                            if let Some(deltas) = &sub.blend_deltas {
+                                mesh.insert_attribute(
+                                    crate::zone_vegetation_sway::ZONE_BLEND_DELTA,
+                                    deltas.clone(),
+                                );
+                            }
                             mesh.insert_indices(Indices::U32(sub.indices.clone()));
                             meshes.add(mesh)
                         })
@@ -802,40 +813,46 @@ pub fn process_load_mmb_requests(
                         // generator, so it takes the single-MODULATE2X terrain chain.
                         generator_stage_chain: false,
                         sky_canopy: crate::ffxi_zone_material::SkyCanopyChain::Off,
+                        vertex_blend: sub.blend_deltas.is_some(),
                     };
 
-                    let mat_handle = handle_cache
-                        .material
-                        .entry((
-                            cache_key.0,
-                            cache_key.1,
-                            cache_key.2,
-                            mirrored,
-                            req.light_bindings,
-                            req.area_id,
-                        ))
-                        .or_insert_with(|| {
-                            materials.add(
-                                FfxiZoneMaterial::new(
-                                    sub_texture,
-                                    crate::skinned_ffxi_material::FfxiMaterialFlags {
-                                        flags: Vec4::new(
-                                            has_texture,
-                                            blend_flag,
-                                            crate::ffxi_zone_material::ZONE_FLAG_FOGGED,
-                                            discard_threshold,
-                                        ),
-                                    },
-                                    Vec4::ONE,
-                                    Vec4::ZERO,
-                                    alpha_mode,
-                                    render_key,
-                                )
-                                .with_light_bindings(req.light_bindings)
-                                .with_area(req.area_id),
-                            )
-                        })
-                        .clone();
+                    let new_material = || {
+                        FfxiZoneMaterial::new(
+                            sub_texture.clone(),
+                            crate::skinned_ffxi_material::FfxiMaterialFlags {
+                                flags: Vec4::new(
+                                    has_texture,
+                                    blend_flag,
+                                    crate::ffxi_zone_material::ZONE_FLAG_FOGGED,
+                                    discard_threshold,
+                                ),
+                            },
+                            Vec4::ONE,
+                            Vec4::ZERO,
+                            alpha_mode,
+                            render_key,
+                        )
+                        .with_light_bindings(req.light_bindings)
+                        .with_area(req.area_id)
+                    };
+                    // A vertex-blend section sways per placement, so each placement owns
+                    // its material and drives the blend factor through it.
+                    let mat_handle = if sub.blend_deltas.is_some() {
+                        materials.add(new_material())
+                    } else {
+                        handle_cache
+                            .material
+                            .entry((
+                                cache_key.0,
+                                cache_key.1,
+                                cache_key.2,
+                                mirrored,
+                                req.light_bindings,
+                                req.area_id,
+                            ))
+                            .or_insert_with(|| materials.add(new_material()))
+                            .clone()
+                    };
 
                     let mut child = commands.spawn((
                         MmbOverlay,
@@ -847,6 +864,17 @@ pub fn process_load_mmb_requests(
 
                     if let Some(door) = req.door {
                         child.insert(crate::zone_doors::ZoneDoorMesh(door));
+                    }
+
+                    if sub.blend_deltas.is_some() {
+                        let t = req
+                            .world_transform
+                            .map_or(req.world_pos, |m| m.w_axis.truncate());
+                        let seed = t.x.to_bits()
+                            ^ t.y.to_bits().rotate_left(11)
+                            ^ t.z.to_bits().rotate_left(22)
+                            ^ (sub_index as u32).wrapping_mul(0x9e37_79b9);
+                        child.insert(crate::zone_vegetation_sway::VegetationSway::new(seed));
                     }
 
                     if is_static_placement {
