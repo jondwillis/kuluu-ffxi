@@ -325,6 +325,23 @@ impl ParticleSimulator {
         }
     }
 
+    /// Hides or shows the auto-run generators of `owner`: those its model DAT started and
+    /// those its routines started. Hiding clears their live elements. Unlike
+    /// [`Self::suspend_auto_run`] it does not stop them, so a later stop stage still ends them
+    /// and showing them again resumes only the ones that no stage ended.
+    pub fn hide_auto_run(&mut self, owner: Entity, hidden: bool) {
+        for g in &mut self.generators {
+            let owned = g.auto_owner.is_some_and(|(o, _)| o == owner)
+                || (g.auto_run && g.origin_routine.is_some_and(|o| o.owner == owner));
+            if owned {
+                g.hidden = hidden;
+                if hidden {
+                    g.particles.clear();
+                }
+            }
+        }
+    }
+
     pub fn stop_routine(&mut self, owner: Entity, routine: [u8; 4]) {
         self.stop_where(|o| o.owner == owner && o.routine == routine);
     }
@@ -761,6 +778,10 @@ struct LiveGenerator {
     // generator, but it keeps riding its actor root instead of the attach-follow path.
     auto_owner: Option<(Entity, [u8; 4])>,
     stopped: bool,
+    // Its actor draws no body (see `AutoRunHold::Hidden`). A hidden generator holds no
+    // elements, neither ages nor emits, and still answers stop, dampen and hand-off stages.
+    // Clearing the flag lets an unstopped generator emit again.
+    hidden: bool,
     // `origin` is rewritten from the camera each frame rather than fixed at spawn.
     camera_relative: bool,
     // research/XIClient/src/XIClient/source/World/Generator/CYyGenerator.cpp CYyGenerator::Idle case 0x0A —
@@ -1058,6 +1079,7 @@ impl LiveGenerator {
             origin_routine: None,
             auto_owner: None,
             stopped: false,
+            hidden: false,
             camera_relative: false,
             emit_culled: false,
             environment_light: None,
@@ -2522,11 +2544,24 @@ impl ActorAutoStart {
 /// The most generators one actor starts when its model finishes loading.
 const ACTOR_MODEL_LOAD_CAP: usize = 128;
 
-/// Whether an actor's auto-run effects must stay off. The reference suspends a gated
-/// actor (see `kuluu_snapshot::Entity::visibility_gated`). A corpse whose despawn sequence
-/// no longer draws its body ([`crate::corpse_fade::DespawnPhase::draws_body`]) draws
-/// nothing, so its effects stop with its body. So does an actor whose routine colour has
-/// reached alpha 0 ([`crate::scheduler_runtime::RoutineActorColour::hides_body`]).
+/// Why an actor's auto-run effects must stay off.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AutoRunHold {
+    /// The reference suspends a gated actor (see `kuluu_snapshot::Entity::visibility_gated`):
+    /// its auto-run generators stop, and its resume reruns the model-load starts
+    /// (docs/actor-auto-run-generator-observations-20261129.json, rule `hidden-npc-gate`).
+    Gated,
+    /// The actor draws no body. A corpse whose despawn sequence no longer draws its body
+    /// ([`crate::corpse_fade::DespawnPhase::draws_body`]) is hidden. So is an actor whose
+    /// routine colour has reached alpha 0
+    /// ([`crate::scheduler_runtime::RoutineActorColour::hides_body`]). This is not the
+    /// reference suspension, so the generators keep their started or stopped state, and the
+    /// actor's own stop stages still end them. Kuluu only stops drawing them. That an effect
+    /// on an invisible body draws nothing is inferred, not observed.
+    Hidden,
+}
+
+/// Reads why an actor's auto-run effects must stay off, if they must.
 #[derive(bevy::ecs::system::SystemParam)]
 pub struct AutoRunSuspension<'w, 's> {
     q_parent: Query<'w, 's, &'static ChildOf>,
@@ -2537,40 +2572,82 @@ pub struct AutoRunSuspension<'w, 's> {
 }
 
 impl AutoRunSuspension<'_, '_> {
-    /// `actor_root` is the render root; its parent is the tracked wire entity.
-    pub fn suspended(&self, actor_root: Entity) -> bool {
-        let Ok(owner) = self.q_parent.get(actor_root) else {
-            return false;
-        };
-        if self
+    /// `actor_root` is the render root; its parent is the tracked wire entity. The gate wins
+    /// over a hidden body.
+    pub fn hold(&self, actor_root: Entity) -> Option<AutoRunHold> {
+        let owner = self.q_parent.get(actor_root).ok()?.parent();
+        let gated = self
+            .q_world
+            .get(owner)
+            .ok()
+            .and_then(|world| self.table.as_ref()?.get(world.id))
+            .is_some_and(|record| record.entity.visibility_gated());
+        if gated {
+            return Some(AutoRunHold::Gated);
+        }
+        let hidden = self
             .q_sequence
-            .get(owner.parent())
+            .get(owner)
             .is_ok_and(|sequence| !sequence.phase.draws_body())
-        {
-            return true;
-        }
-        if self
-            .q_colour
-            .get(owner.parent())
-            .is_ok_and(|colour| colour.hides_body())
-        {
-            return true;
-        }
-        let Ok(world) = self.q_world.get(owner.parent()) else {
-            return false;
-        };
-        self.table
-            .as_ref()
-            .and_then(|table| table.get(world.id))
-            .is_some_and(|record| record.entity.visibility_gated())
+            || self
+                .q_colour
+                .get(owner)
+                .is_ok_and(|colour| colour.hides_body());
+        hidden.then_some(AutoRunHold::Hidden)
+    }
+
+    /// Whether any hold keeps the actor's auto-run effects off.
+    pub fn suspended(&self, actor_root: Entity) -> bool {
+        self.hold(actor_root).is_some()
     }
 }
 
 /// Whether an actor's auto-run generators run, set by `spawn_actor_auto_run_particles`.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ActorAutoRunState {
+    /// Started and drawn.
     Running,
+    /// Stopped by the visibility gate, or never started because the gate was closed.
     Suspended,
+    /// Started but not drawn, because the actor draws no body.
+    Hidden,
+}
+
+/// What `spawn_actor_auto_run_particles` does to an actor's auto-run generators this frame.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum AutoRunStep {
+    /// Start every model-load and resource-build generator, as at model load.
+    Start,
+    /// Rerun only the model-load starts, as the reference does when the gate opens.
+    Resume,
+    /// Stop the generators and clear their elements.
+    Suspend,
+}
+
+/// The next state and the start or stop step for an actor in `state` under `hold`. Hiding
+/// and showing a hidden actor's generators is not a step.
+fn auto_run_step(
+    state: Option<ActorAutoRunState>,
+    hold: Option<AutoRunHold>,
+) -> (ActorAutoRunState, Option<AutoRunStep>) {
+    use ActorAutoRunState::{Hidden, Running, Suspended};
+    let next = match hold {
+        None => Running,
+        Some(AutoRunHold::Gated) => Suspended,
+        Some(AutoRunHold::Hidden) => Hidden,
+    };
+    let step = match (state, next) {
+        // A gated actor starts nothing until the gate opens.
+        (None, Suspended) => None,
+        // A hidden body does not stop the model load, so the starts run. The actor's routines
+        // can then stop them while the body is hidden.
+        (None, _) => Some(AutoRunStep::Start),
+        (Some(Suspended), Running | Hidden) => Some(AutoRunStep::Resume),
+        (Some(Running | Hidden), Suspended) => Some(AutoRunStep::Suspend),
+        // Showing or hiding the body neither starts nor stops a generator.
+        (Some(_), _) => None,
+    };
+    (next, step)
 }
 
 /// Starts an actor's auto-run generators when its effects resource arrives, and stops or
@@ -2580,7 +2657,9 @@ pub enum ActorAutoRunState {
 ///
 /// An actor gated from the start runs nothing. On resume the reference reruns only its
 /// model-load starts (docs/actor-auto-run-generator-observations-20261129.json, rule
-/// `hidden-npc-gate`).
+/// `hidden-npc-gate`). An actor that draws no body ([`AutoRunHold::Hidden`]) runs its
+/// generators unseen. When its body draws again, only the generators that no stage stopped
+/// meanwhile show again; none start anew.
 pub fn spawn_actor_auto_run_particles(
     q_actors: Query<(Entity, &ActorAutoRunEffects, Option<&ActorAutoRunState>)>,
     q_parent: Query<&ChildOf>,
@@ -2593,63 +2672,32 @@ pub fn spawn_actor_auto_run_particles(
     mut commands: Commands,
 ) {
     for (actor_root, fx, state) in &q_actors {
-        let suspended = suspension.suspended(actor_root);
+        let state = state.copied();
         // Routines run on the tracked entity that parents the actor root, so stop and dampen
         // stages name that entity.
         let owner = q_parent.get(actor_root).map_or(actor_root, ChildOf::parent);
-        let resuming = match (state, suspended) {
-            (Some(ActorAutoRunState::Running), false)
-            | (Some(ActorAutoRunState::Suspended), true) => continue,
-            (Some(ActorAutoRunState::Running), true) | (None, true) => {
+        let (next, step) = auto_run_step(state, suspension.hold(actor_root));
+        if state != Some(next) {
+            commands.entity(actor_root).insert(next);
+        }
+        let resuming = match step {
+            Some(AutoRunStep::Start) => Some(false),
+            Some(AutoRunStep::Resume) => Some(true),
+            Some(AutoRunStep::Suspend) => {
                 sim.suspend_auto_run(owner);
-                commands
-                    .entity(actor_root)
-                    .insert(ActorAutoRunState::Suspended);
-                continue;
+                None
             }
-            (Some(ActorAutoRunState::Suspended), false) => true,
-            (None, false) => false,
+            None => None,
         };
-        commands
-            .entity(actor_root)
-            .insert(ActorAutoRunState::Running);
-        // The reference walks the directory in file order. The decoded map does not keep that
-        // order, so names order the starts and choose which model-load starts pass the cap.
-        let mut starts: Vec<_> = fx
-            .assets
-            .particle_defs
-            .iter()
-            .filter_map(|(name, def)| ActorAutoStart::of(def).map(|when| (when, name, def)))
-            .collect();
-        starts.sort_unstable_by_key(|(_, name, _)| **name);
-        let mut model_load_starts = 0;
-        for (when, name, def) in starts {
-            if resuming && when == ActorAutoStart::ResourceBuild {
-                continue;
-            }
-            if when == ActorAutoStart::ModelLoad {
-                if model_load_starts == ACTOR_MODEL_LOAD_CAP {
-                    continue;
-                }
-                model_load_starts += 1;
-            }
-            let def_dir = fx
-                .assets
-                .particle_def_dirs
-                .get(name)
-                .copied()
-                .unwrap_or(NO_LOCAL_DIR);
-            spawn_actor_local_generator(
-                ActorGenerator {
-                    name: *name,
-                    def: *def,
-                    def_dir,
-                    assets: &fx.assets,
-                    global: global.as_deref().map(|g| &g.assets),
+        if let Some(resuming) = resuming {
+            start_actor_auto_run(
+                ActorAutoRunStart {
+                    fx,
                     actor_root,
                     owner,
-                    attach_frame: true,
+                    resuming,
                 },
+                global.as_deref(),
                 &mut meshes,
                 &mut mats,
                 &mut images,
@@ -2657,6 +2705,83 @@ pub fn spawn_actor_auto_run_particles(
                 &mut commands,
             );
         }
+        // A hidden actor's routines can start an auto-run generator in any frame, so each
+        // frame hides what the actor runs.
+        if next == ActorAutoRunState::Hidden {
+            sim.hide_auto_run(owner, true);
+        } else if state == Some(ActorAutoRunState::Hidden) {
+            sim.hide_auto_run(owner, false);
+        }
+    }
+}
+
+/// One actor whose model-load or resume starts run.
+struct ActorAutoRunStart<'a> {
+    fx: &'a ActorAutoRunEffects,
+    actor_root: Entity,
+    owner: Entity,
+    /// Rerun only the model-load starts.
+    resuming: bool,
+}
+
+fn start_actor_auto_run(
+    start: ActorAutoRunStart<'_>,
+    global: Option<&GlobalEffectDir>,
+    meshes: &mut Assets<Mesh>,
+    mats: &mut Assets<FfxiParticleMaterial>,
+    images: &mut Assets<Image>,
+    sim: &mut ParticleSimulator,
+    commands: &mut Commands,
+) {
+    let ActorAutoRunStart {
+        fx,
+        actor_root,
+        owner,
+        resuming,
+    } = start;
+    // The reference walks the directory in file order. The decoded map does not keep that
+    // order, so names order the starts and choose which model-load starts pass the cap.
+    let mut starts: Vec<_> = fx
+        .assets
+        .particle_defs
+        .iter()
+        .filter_map(|(name, def)| ActorAutoStart::of(def).map(|when| (when, name, def)))
+        .collect();
+    starts.sort_unstable_by_key(|(_, name, _)| **name);
+    let mut model_load_starts = 0;
+    for (when, name, def) in starts {
+        if resuming && when == ActorAutoStart::ResourceBuild {
+            continue;
+        }
+        if when == ActorAutoStart::ModelLoad {
+            if model_load_starts == ACTOR_MODEL_LOAD_CAP {
+                continue;
+            }
+            model_load_starts += 1;
+        }
+        let def_dir = fx
+            .assets
+            .particle_def_dirs
+            .get(name)
+            .copied()
+            .unwrap_or(NO_LOCAL_DIR);
+        spawn_actor_local_generator(
+            ActorGenerator {
+                name: *name,
+                def: *def,
+                def_dir,
+                assets: &fx.assets,
+                global: global.map(|g| &g.assets),
+                actor_root,
+                owner,
+                attach_frame: true,
+            },
+            meshes,
+            mats,
+            images,
+            sim,
+            commands,
+        );
     }
 }
 
@@ -3725,6 +3850,10 @@ fn apply_emission_rate(g: &mut LiveGenerator) {
 }
 
 fn advance_generator(g: &mut LiveGenerator, frames: f32) {
+    if g.hidden {
+        g.particles.clear();
+        return;
+    }
     let pre_age = g.age_frames;
     g.age_frames += frames;
 
@@ -6019,6 +6148,7 @@ mod tests {
             origin_routine: None,
             auto_owner: None,
             stopped: false,
+            hidden: false,
             camera_relative: false,
             emit_culled: false,
             environment_light: None,
@@ -12637,11 +12767,11 @@ mod tests {
             .all(|g| g.particles.is_empty()));
     }
 
-    // A corpse keeps its auto-run generators through the hold and the fade. They stop and
-    // clear when the body is gone, and a raise that ends the sequence starts them again.
+    // A corpse keeps its auto-run generators through the hold and the fade. They hide and
+    // clear when the body is gone, and a raise that ends the sequence shows the same ones.
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
-    fn a_gone_corpse_stops_its_auto_run_generators() {
+    fn a_gone_corpse_hides_its_auto_run_generators() {
         use crate::corpse_fade::{ActorDespawnSequence, DespawnPhase};
         let mut generator = synthetic_attached_def();
         generator.auto_run = true;
@@ -12661,7 +12791,7 @@ mod tests {
                 .resource::<ParticleSimulator>()
                 .generators
                 .iter()
-                .filter(|g| !g.stopped && g.auto_owner.is_some())
+                .filter(|g| !g.stopped && !g.hidden && g.auto_owner.is_some())
                 .count()
         };
         let set_phase = |app: &mut App, phase: Option<DespawnPhase>| {
@@ -12681,9 +12811,9 @@ mod tests {
         set_phase(&mut app, Some(DespawnPhase::Fade));
         assert_eq!(running(&app), 1, "the fading corpse keeps its effect");
         set_phase(&mut app, Some(DespawnPhase::Gone));
-        assert_eq!(running(&app), 0, "the effect stops with the body");
+        assert_eq!(running(&app), 0, "the effect hides with the body");
         set_phase(&mut app, Some(DespawnPhase::Disappeared));
-        assert_eq!(running(&app), 0, "a disappeared corpse starts nothing");
+        assert_eq!(running(&app), 0, "a disappeared corpse draws nothing");
         assert!(app
             .world()
             .resource::<ParticleSimulator>()
@@ -12691,7 +12821,145 @@ mod tests {
             .iter()
             .all(|g| g.particles.is_empty()));
         set_phase(&mut app, None);
-        assert_eq!(running(&app), 1, "a raise starts the effect again");
+        assert_eq!(running(&app), 1, "a raise shows the effect again");
+        assert_eq!(
+            app.world().resource::<ParticleSimulator>().generators.len(),
+            1,
+            "the raise starts no second instance"
+        );
+    }
+
+    #[test]
+    fn auto_run_step_starts_only_at_model_load_and_gate_resume() {
+        use ActorAutoRunState::{Hidden, Running, Suspended};
+        use AutoRunHold::Gated;
+        let hidden = Some(AutoRunHold::Hidden);
+        let cases = [
+            (None, None, Running, Some(AutoRunStep::Start)),
+            (None, hidden, Hidden, Some(AutoRunStep::Start)),
+            (None, Some(Gated), Suspended, None),
+            (Some(Running), None, Running, None),
+            (Some(Running), hidden, Hidden, None),
+            (Some(Hidden), None, Running, None),
+            (Some(Hidden), hidden, Hidden, None),
+            (
+                Some(Running),
+                Some(Gated),
+                Suspended,
+                Some(AutoRunStep::Suspend),
+            ),
+            (
+                Some(Hidden),
+                Some(Gated),
+                Suspended,
+                Some(AutoRunStep::Suspend),
+            ),
+            (Some(Suspended), Some(Gated), Suspended, None),
+            (Some(Suspended), None, Running, Some(AutoRunStep::Resume)),
+            (Some(Suspended), hidden, Hidden, Some(AutoRunStep::Resume)),
+        ];
+        for (state, hold, next, step) in cases {
+            assert_eq!(
+                auto_run_step(state, hold),
+                (next, step),
+                "{state:?} {hold:?}"
+            );
+        }
+    }
+
+    // A mob that arrives dead starts its model-load generators hidden. Its
+    // routines stop them while the body is hidden, as the `init` stop branch does, so the raise
+    // that follows shows nothing and starts nothing.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn a_raise_after_a_dead_arrival_keeps_the_stopped_auto_run_generators_off() {
+        use crate::corpse_fade::{ActorDespawnSequence, DespawnPhase};
+        let mut generator = synthetic_attached_def();
+        generator.auto_run = true;
+        let assets = synthetic_assets(generator, *b"glow");
+        for stop in [true, false] {
+            let mut app = particle_app();
+            app.add_systems(Update, spawn_actor_auto_run_particles);
+            let wire = app
+                .world_mut()
+                .spawn((
+                    Transform::IDENTITY,
+                    ActorDespawnSequence {
+                        elapsed: 0.0,
+                        phase: DespawnPhase::Disappeared,
+                    },
+                ))
+                .id();
+            app.world_mut().spawn((
+                Transform::IDENTITY,
+                ChildOf(wire),
+                ActorAutoRunEffects {
+                    assets: std::sync::Arc::new(assets.clone()),
+                },
+            ));
+            let generators = |app: &App| -> Vec<(bool, bool)> {
+                app.world()
+                    .resource::<ParticleSimulator>()
+                    .generators
+                    .iter()
+                    .filter(|g| g.auto_owner.is_some())
+                    .map(|g| (g.stopped, g.hidden))
+                    .collect()
+            };
+
+            app.update();
+            assert_eq!(generators(&app), vec![(false, true)], "started hidden");
+            if stop {
+                app.world_mut()
+                    .resource_mut::<ParticleSimulator>()
+                    .stop_generator(wire, *b"glow");
+            }
+            app.update();
+            app.world_mut()
+                .entity_mut(wire)
+                .remove::<ActorDespawnSequence>();
+            app.update();
+            app.update();
+            let after = generators(&app);
+            if stop {
+                assert!(
+                    after.iter().all(|(stopped, _)| *stopped),
+                    "the raise restarts nothing: {after:?}"
+                );
+            } else {
+                assert_eq!(
+                    after,
+                    vec![(false, false)],
+                    "the raise shows the same generator"
+                );
+            }
+        }
+    }
+
+    // A generator that the actor's own routine started with an auto-run definition hides with
+    // the body too, such as a swirl that `init` starts through an `efon` call.
+    #[test]
+    fn hiding_an_owner_covers_its_routine_started_auto_run_generators() {
+        let mut sim = ParticleSimulator::default();
+        let owner = Entity::from_raw_u32(7).unwrap();
+        let other = Entity::from_raw_u32(8).unwrap();
+        let mut d = def(100.0, 1.0, 1);
+        d.auto_run = true;
+        for (who, auto_run) in [(owner, true), (owner, false), (other, true)] {
+            let mut g = live(d, 5.0);
+            g.auto_run = auto_run;
+            g.origin_routine = Some(RoutineOrigin {
+                owner: who,
+                gen_id: *b"rr00",
+                routine: *b"efon",
+            });
+            sim.generators.push(g);
+        }
+        sim.hide_auto_run(owner, true);
+        let hidden: Vec<_> = sim.generators.iter().map(|g| g.hidden).collect();
+        assert_eq!(hidden, vec![true, false, false]);
+        sim.hide_auto_run(owner, false);
+        assert!(sim.generators.iter().all(|g| !g.hidden && !g.stopped));
     }
 
     #[cfg(not(target_arch = "wasm32"))]
