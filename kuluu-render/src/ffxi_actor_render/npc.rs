@@ -408,6 +408,49 @@ mod tests {
         );
     }
 
+    /// Seed Mandragora (model 2352), the lamia (model 1640) and the plated troll (model 1680) hold
+    /// D3m meshes beside their skeletal body. As static parts, those meshes drew a gradient
+    /// rectangle, a white half-disc and a flat quad. The reference draws D3m meshes only through
+    /// generators. The mandragora and lamia sections carry no specular flag, so every section keeps
+    /// its alpha test and the lamia tail blade stays cut to its texture.
+    #[test]
+    fn monster_d3m_meshes_stay_out_of_alpha_tested_skeletal_parts() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        for (model, d3m_names, all_alpha_tested) in [
+            (2352u16, &[*b"pp  ", *b"gp  ", *b"un  "][..], true),
+            (1640, &[*b"bp  ", *b"pp  ", *b"gp  "][..], true),
+            (1680, &[*b"bp  ", *b"pp  ", *b"gp  "][..], false),
+        ] {
+            let loaded =
+                load_npc(&root, crate::look_resolver::npc_dat_id(model)).expect("installed model");
+            let parts = prepare_actor_parts(&loaded, Vec::new(), 0.0, 1.0);
+            assert!(!parts.skel_built.is_empty(), "model {model} draws its body");
+            for name in d3m_names {
+                let d3m = loaded
+                    .action_assets
+                    .d3ms
+                    .get(name)
+                    .unwrap_or_else(|| panic!("model {model} holds D3m {name:?}"));
+                let d3m_texture = d3m.texture_name_str();
+                assert!(
+                    parts
+                        .skel_built
+                        .iter()
+                        .all(|part| part.texture_name != d3m_texture),
+                    "model {model}: {d3m_texture:?} is drawn as a static part"
+                );
+            }
+            if all_alpha_tested {
+                assert!(
+                    parts.skel_built.iter().all(|part| part.texture_alpha_test),
+                    "model {model}: every section keeps its alpha test"
+                );
+            }
+        }
+    }
+
     #[test]
     fn selector_reads_authored_payload_instead_of_file_adjacency() {
         assert_eq!(select_base(&initializer(1976)), Ok(1976));

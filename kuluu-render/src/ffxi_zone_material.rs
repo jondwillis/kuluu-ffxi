@@ -1310,7 +1310,9 @@ mod tests {
     // otherwise the two chains silently collapse into whichever one the shader hardcodes.
     #[test]
     fn the_shader_branches_on_the_stage_chain_def() {
-        assert!(ZONE_WGSL.contains(&format!("@if({GENERATOR_STAGE_CHAIN_DEF})")));
+        assert!(ZONE_WGSL.contains(&format!(
+            "@if({GENERATOR_STAGE_CHAIN_DEF} && !{SKY_CANOPY_CHAIN_DEF})"
+        )));
         assert_eq!(
             FfxiZoneMaterialKey::LEGACY.generator_stage_chain,
             FfxiZoneMaterialKey::default().generator_stage_chain,

@@ -248,12 +248,13 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     // stored bytes. Kuluu takes the zone-pass gain as 1 (measured about 1.1 to 1.2) and draws the
     // element's linked mesh in place as the footprint.
     // docs/waypoint-projected-glow-observations-20261201.json records the measured passes.
+    // WESL flattens an `@if` block into this scope, so its names must stay unique here.
     @if(ZONE_PROJECTED)
     {
-        let texel = textureSample(particle_texture, particle_sampler, in.uv);
+        let projected_texel = textureSample(particle_texture, particle_sampler, in.uv);
         let f = min(in.factor, vec4<f32>(1.0));
-        let rgb = min(STAGE_MODULATE_2X * f.rgb * encode_srgb(texel.rgb), vec3<f32>(1.0));
-        let a = min(STAGE_MODULATE_2X * min(STAGE_MODULATE_2X * f.a, 1.0) * texel.a, 1.0);
+        let rgb = min(STAGE_MODULATE_2X * f.rgb * encode_srgb(projected_texel.rgb), vec3<f32>(1.0));
+        let a = min(STAGE_MODULATE_2X * min(STAGE_MODULATE_2X * f.a, 1.0) * projected_texel.a, 1.0);
         let fogged = apply_element_fog(vec4<f32>(srgb_to_linear(rgb), a), in.world_position.xyz, data.params.y);
         return vec4<f32>(srgb_to_linear(encode_srgb(fogged.rgb) * a * a * a), 0.0);
     }
