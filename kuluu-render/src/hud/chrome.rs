@@ -268,6 +268,17 @@ fn rule(color: Color) -> BackgroundGradient {
     .into()
 }
 
+fn title_rule_gradient(color: Color, from: f32, to: f32) -> BackgroundGradient {
+    let clear = color.with_alpha(0.0);
+    LinearGradient::to_right(vec![
+        ColorStop::percent(clear, 0.0),
+        ColorStop::percent(color, from),
+        ColorStop::percent(color, to),
+        ColorStop::percent(clear, 100.0),
+    ])
+    .into()
+}
+
 /// A panel title on the top rule. The row draws the rule on each side of the
 /// title, so the rule stops at the title whatever the title's length. The
 /// chrome then draws no top rule of its own.
@@ -277,7 +288,10 @@ pub struct TitleRow;
 /// One side of the top rule in a [`TitleRow`]. It shows under the reference
 /// chrome only.
 #[derive(Component)]
-pub struct TitleRule;
+pub struct TitleRule {
+    from: f32,
+    to: f32,
+}
 
 /// Spawns a [`TitleRow`] in a panel that has [`PanelChrome`]. `title` spawns
 /// the title text, for example with `style::spawn_title`.
@@ -288,9 +302,8 @@ pub fn spawn_title_row(
     // Each side is clear at both ends and solid between `from` and `to`
     // percent of its length. The outer end has the longer fade.
     let side = |margin: UiRect, from: f32, to: f32| {
-        let clear = TOP_RULE.with_alpha(0.0);
         (
-            TitleRule,
+            TitleRule { from, to },
             Node {
                 flex_grow: 1.0,
                 flex_basis: Val::ZERO,
@@ -298,12 +311,7 @@ pub fn spawn_title_row(
                 margin,
                 ..default()
             },
-            BackgroundGradient::from(LinearGradient::to_right(vec![
-                ColorStop::percent(clear, 0.0),
-                ColorStop::percent(TOP_RULE, from),
-                ColorStop::percent(TOP_RULE, to),
-                ColorStop::percent(clear, 100.0),
-            ])),
+            title_rule_gradient(TOP_RULE, from, to),
         )
     };
     let gap = TITLE_RULE_GAP.val();
@@ -412,6 +420,18 @@ pub(crate) fn sync_alpha_body(
     }
 }
 
+/// A node over the panel and its 1 px border.
+fn covering_layer() -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        left: Val::Px(-1.0),
+        right: Val::Px(-1.0),
+        top: Val::Px(-1.0),
+        bottom: Val::Px(-1.0),
+        ..default()
+    }
+}
+
 /// Chrome children are inserted first, so they draw beneath panel content.
 fn layer(node: Node) -> (ChromeLayer, Node) {
     (ChromeLayer, node)
@@ -433,7 +453,7 @@ pub fn apply_panel_chrome(
     )>,
     layers: Query<(), With<ChromeLayer>>,
     title_rows: Query<&Children, With<TitleRow>>,
-    title_rules: Query<(), With<TitleRule>>,
+    title_rules: Query<&TitleRule>,
 ) {
     let help_visible = help.iter().any(|node| node.display != Display::None);
     let kind = pattern.map(|p| p.kind).unwrap_or_default();
@@ -460,15 +480,17 @@ pub fn apply_panel_chrome(
                     });
             }
             for rule in title_rows.get(*child).into_iter().flatten() {
-                if title_rules.contains(*rule) {
+                if let Ok(side) = title_rules.get(*rule) {
                     titled = true;
-                    commands
-                        .entity(*rule)
-                        .insert(if want == ChromeState::Reference {
+                    let color = kind.rule_colour().unwrap_or(TOP_RULE);
+                    commands.entity(*rule).insert((
+                        if want == ChromeState::Reference {
                             Visibility::Inherited
                         } else {
                             Visibility::Hidden
-                        });
+                        },
+                        title_rule_gradient(color, side.from, side.to),
+                    ));
                 }
             }
         }
@@ -488,14 +510,7 @@ pub fn apply_panel_chrome(
                 *border = BorderColor::all(Color::NONE);
                 let backing = commands
                     .spawn((
-                        layer(Node {
-                            position_type: PositionType::Absolute,
-                            left: Val::Px(-1.0),
-                            right: Val::Px(-1.0),
-                            top: Val::Px(-1.0),
-                            bottom: Val::Px(-1.0),
-                            ..default()
-                        }),
+                        layer(covering_layer()),
                         BackgroundGradient::from(LinearGradient::to_bottom(
                             chrome
                                 .stops(kind)
@@ -507,13 +522,8 @@ pub fn apply_panel_chrome(
                     .id();
                 let scan = commands
                     .spawn((layer(Node {
-                        position_type: PositionType::Absolute,
-                        left: Val::Px(-1.0),
-                        right: Val::Px(-1.0),
-                        top: Val::Px(-1.0),
-                        bottom: Val::Px(-1.0),
                         overflow: Overflow::clip(),
-                        ..default()
+                        ..covering_layer()
                     }),))
                     .with_children(|wrapper| {
                         let Some(tile) = scanlines.tile(kind) else {
@@ -550,10 +560,24 @@ pub fn apply_panel_chrome(
                             height: Val::Px(RULE_HEIGHT),
                             ..default()
                         }),
-                        rule(BOTTOM_RULE),
+                        rule(kind.rule_colour().unwrap_or(BOTTOM_RULE)),
                     ))
                     .id();
                 let mut added = vec![backing, scan, bottom];
+                // Types that tint the rules also frame the window in that colour.
+                if let Some(edge) = kind.rule_colour() {
+                    added.push(
+                        commands
+                            .spawn((
+                                layer(Node {
+                                    border: UiRect::all(px(1)),
+                                    ..covering_layer()
+                                }),
+                                BorderColor::all(edge),
+                            ))
+                            .id(),
+                    );
+                }
                 // A title row draws the top rule around its title.
                 if !titled {
                     let top = commands
@@ -566,7 +590,7 @@ pub fn apply_panel_chrome(
                                 height: Val::Px(RULE_HEIGHT),
                                 ..default()
                             }),
-                            rule(TOP_RULE),
+                            rule(kind.rule_colour().unwrap_or(TOP_RULE)),
                         ))
                         .id();
                     added.insert(2, top);
