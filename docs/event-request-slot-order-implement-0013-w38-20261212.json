@@ -1,0 +1,475 @@
+{
+ "schema_version": 1,
+ "bead": "kuluu-next-f6s0.18.7",
+ "parents": [
+  "kuluu-next-f6s0.18"
+ ],
+ "actor": "implement-0013-w38",
+ "date": "2026-12-12",
+ "scope": "Original event request slot allocation, equal-priority selection, duplicate admission (no replacement), cancellation and reuse. Kuluu pure ffxi-event scheduler comparison and correction. No rendered client was launched.",
+ "identity": {
+  "game_version": "30261006_0",
+  "original_path": "build/game-installs/30261006_0/FFXiMain.dll",
+  "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+  "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+  "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+  "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "local_reference_changes": "none (the harness asserts a clean pinned reference before execution)",
+  "text_check": "The reused harness independently decompresses the installed DLL and compares its text bytes with the unpacked image.",
+  "adapter_overlap": "No executed instruction span or jump-table byte overlaps a declared generated patch, hook or wrapper.",
+  "settings": "Original-instruction trial with synthetic actor records. No game client, GUI, rendering, fonts, addons, account or server."
+ },
+ "method": {
+  "harness": "Bounded original-instruction interpreter from the qualified event-scheduler research (docs/event-scheduler-request-observations.json), reused unchanged.",
+  "harness_verifier_sha256": "658057f0b36a7f10c7f26ec4e74399398e3a807083af00601536cda936c1d198",
+  "interpreter_binary_sha256": "2477b47fa3ae65b9574eb18a15edb364e96948eaa1875ad3f1c80d780efc9c12",
+  "interpreter_note": "The pinned venv Python binary hash differs from the November record; the harness identity asserts still passed.",
+  "trial_script": "build/implement-0013-w38/slot_trial.py in the implement-0013-w38 worktree (ignored scratch)",
+  "trial_script_sha256": "7d3009784c703f18ab6aa2eb3e877026859c78e4bc4b1450a075bbef742878c7",
+  "trial_report_sha256": "16f945d8b386269ed3068e38f282b82ff07e4bd097e827b7795e3e3c456ca1dd",
+  "executed_spans_sha256": {
+   "tag_cancel": "aeb7179661e2781bfafc9acbe8dee0aff49e16cabc11f80df003e3cc63624af5",
+   "cancel_resolve": "60349b6cf2de0d809a8e3c29a784a4fe3c008b08a4167036232c12c449fd04aa",
+   "opcode_7a_handler": "bb768042044bcdcbf78ec525996490b1622ddcb17098168ab260a2841faafcd2",
+   "request_insert": "51807153336b976fb0323507ae9af5b59cb39ca0641bf8f2e5db79b469d65a77",
+   "scheduler": "1590f87cd420ec8f1f10fdd7f50d84a09f7d3e405331baf056b6468c6ad3c769",
+   "task_stop": "85163ad3e056fb22644031065961d441b9e1c59430cd2056bc74dca223c8504d",
+   "reset_tasks": "feffd0ec26791827fc936539ef02371df0045ec8a3de9c6a46fef479b684d2d2"
+  },
+  "executed_data_sha256": {
+   "opcode_7a_jump": "3faca551dd47583e7d3df15a8dd2b599dac7cca9bab263c8f75a1884bbd2b3d4"
+  },
+  "span_note": "opcode_7a_handler has the same span hash as opcode_7a in docs/event-scheduler-request-observations.json. tag_cancel and cancel_resolve are newly executed.",
+  "static_reading": "The generated C was searched for every writer of the record priority word and every caller of the insertion, stop and tag-cancel helpers. Used as evidence only; nothing was copied.",
+  "stub": "The interpreter body called by the scheduler scan is stubbed. Only the scan, cursor and record writes are observed."
+ },
+ "record_writers": [
+  "Insertion: the only request-admission path. Opcodes 0x27, 0x28 and 0x29 reach it through one resolver.",
+  "Task stop and return at depth zero: retire the selected record of the running actor and yield.",
+  "Tag cancel: opcode 0x7A case 1 against a resolved target actor.",
+  "Cancel all: opcode 0x7A case 0 against a resolved target actor; the same reset runs for every actor at the completion reset.",
+  "Directory initialization seeds record zero, and the completion reset restores the deferred record into record zero. Both were qualified earlier."
+ ],
+ "specification": {
+  "table": "Each actor owns sixteen physical records and a selected cursor. Priority 255 marks a record unused. Unused records keep their tag byte.",
+  "allocation": [
+   "Scan all sixteen records in increasing order. Unused records, including priority 255 records that still carry a tag, are free.",
+   "Compare each active record's signed tag byte with the requested tag. Any match rejects the request as a duplicate.",
+   "Otherwise use the highest-numbered free record. Return full only when no record is free and no duplicate matched.",
+   "Insertion writes priority, tag, entry and invoking identity. It does not write the request phase or the wait clock."
+  ],
+  "tie_break": [
+   "Selection takes the lowest priority value. Among equal minima the highest-numbered slot wins: the last occupied slot, not first or last insertion.",
+   "In a freshly filled table this equals first-insertion order, because records fill downward from slot 15.",
+   "After reuse it does not: a newer request in a recycled higher slot runs before older equal-priority requests in lower slots.",
+   "With every record unused the cursor still moves to slot 15, and nothing runs."
+  ],
+  "replacement": [
+   "No path replaces an active request. A duplicate tag is rejected and the stored priority, entry and slot stay unchanged.",
+   "A duplicate outranks a full table: the duplicate result is returned even when no slot is free.",
+   "Unsigned tags 128 through 255 never match a stored signed tag, so identical high tags occupy separate slots."
+  ],
+  "cancellation": [
+   "Stop (and return at depth zero) clears the selected record: priority 255, tag 0, entry 0, wait clock -1, identity 0. It keeps the phase and sets the update yield.",
+   "Opcode 0x7A case 1 resolves the actor selector at operand 2 and reads the tag at operand 6. It clears the lowest-numbered record whose signed tag matches.",
+   "Tag cancel inspects unused records too. Tag 0 therefore usually clears an already unused low record and leaves an active tag-0 request intact.",
+   "Tag cancel clears only the first match, keeps the phase and the target's selected cursor, and does not set the target's yield.",
+   "Opcode 0x7A case 0 clears every record of the target, including phases. It also clears the target's selected cursor, return depth and return stack. The deferred record is kept.",
+   "Both cases require only the target to resolve with an active marker. A miss is silent. Case 0 advances 6 bytes and case 1 advances 7; neither yields.",
+   "Unsigned case 1 tags 128 through 255 match nothing.",
+   "A task that cancels its own record continues until its next yield in that update. Its record stays unused afterwards."
+  ],
+  "reuse": [
+   "A cleared record is free for the next insertion. Insertion again prefers the highest free slot, so a slot freed by stop or cancel above other free slots is reused first.",
+   "Stop and tag cancel leave the phase byte for the next request in that slot. Cancel all clears it."
+  ]
+ },
+ "trial_results": {
+  "fresh_fill": {
+   "insert_results": [
+    1,
+    1,
+    1
+   ],
+   "active": {
+    "13": 3,
+    "14": 2,
+    "15": 1
+   },
+   "order": [
+    [
+     15,
+     1
+    ],
+    [
+     14,
+     2
+    ],
+    [
+     13,
+     3
+    ],
+    [
+     "idle",
+     15
+    ]
+   ]
+  },
+  "reuse_top": {
+   "active": {
+    "14": 2,
+    "15": 3
+   },
+   "order": [
+    [
+     15,
+     3
+    ],
+    [
+     14,
+     2
+    ],
+    [
+     "idle",
+     15
+    ]
+   ]
+  },
+  "cancel_middle_reuse": {
+   "insert4": 1,
+   "active": {
+    "13": 3,
+    "14": 4,
+    "15": 1
+   },
+   "order": [
+    [
+     15,
+     1
+    ],
+    [
+     14,
+     4
+    ],
+    [
+     13,
+     3
+    ],
+    [
+     "idle",
+     15
+    ]
+   ]
+  },
+  "priority_minimum": {
+   "order": [
+    [
+     14,
+     2
+    ],
+    [
+     15,
+     1
+    ],
+    [
+     13,
+     3
+    ],
+    [
+     "idle",
+     15
+    ]
+   ]
+  },
+  "duplicate": {
+   "first": 1,
+   "second": 0,
+   "slot15": {
+    "pri": 16,
+    "tag": 1,
+    "phase": 0,
+    "pc": 16,
+    "ident": 16777217
+   },
+   "full": 2,
+   "duplicate_when_full": 0,
+   "tag5_priority": [
+    16
+   ]
+  },
+  "tag128": {
+   "inserts": [
+    1,
+    1
+   ],
+   "active_after_cancel": {
+    "14": 128,
+    "15": 128
+   }
+  },
+  "cancel_tag0": {
+   "slot15": {
+    "pri": 16,
+    "tag": 0,
+    "phase": 0,
+    "pc": 16,
+    "ident": 16777217
+   },
+   "slot0": {
+    "pri": 255,
+    "tag": 0,
+    "phase": 0,
+    "pc": 0,
+    "ident": 0
+   }
+  },
+  "cancel_fields": {
+   "inactive_tag9_slot14": {
+    "pri": 255,
+    "tag": 0,
+    "phase": 17,
+    "pc": 0,
+    "ident": 0
+   },
+   "active_tag7_slot15": {
+    "pri": 255,
+    "tag": 0,
+    "phase": 17,
+    "pc": 0,
+    "ident": 0
+   },
+   "selected_after": 15,
+   "yield": 0
+  },
+  "cancel_first_match_only": {
+   "slot3": {
+    "pri": 255,
+    "tag": 0,
+    "phase": 0,
+    "pc": 0,
+    "ident": 0
+   },
+   "slot15": {
+    "pri": 16,
+    "tag": 6,
+    "phase": 0,
+    "pc": 16,
+    "ident": 16777217
+   }
+  },
+  "stop_fields": {
+   "slot15": {
+    "pri": 255,
+    "tag": 0,
+    "phase": 2,
+    "pc": 0,
+    "ident": 0
+   },
+   "yield": 1
+  },
+  "cancel_all": {
+   "records_unused": true,
+   "selected": 0,
+   "return_depth": 0,
+   "deferred_priority": 16,
+   "next_insert": 1,
+   "next_active": {
+    "15": 3
+   }
+  },
+  "op7a": {
+   "sub0_tag2_activeTrue_matchTrue": {
+    "pc": 6,
+    "yield": 0,
+    "target_active": {},
+    "target_selected": 0
+   },
+   "sub0_tag2_activeTrue_matchFalse": {
+    "pc": 6,
+    "yield": 0,
+    "target_active": {
+     "13": 3,
+     "14": 2,
+     "15": 1
+    },
+    "target_selected": 15
+   },
+   "sub0_tag2_activeFalse_matchTrue": {
+    "pc": 6,
+    "yield": 0,
+    "target_active": {
+     "13": 3,
+     "14": 2,
+     "15": 1
+    },
+    "target_selected": 15
+   },
+   "sub0_tag2_activeFalse_matchFalse": {
+    "pc": 6,
+    "yield": 0,
+    "target_active": {
+     "13": 3,
+     "14": 2,
+     "15": 1
+    },
+    "target_selected": 15
+   },
+   "sub0_tag200_activeTrue_matchTrue": {
+    "pc": 6,
+    "yield": 0,
+    "target_active": {},
+    "target_selected": 0
+   },
+   "sub0_tag200_activeTrue_matchFalse": {
+    "pc": 6,
+    "yield": 0,
+    "target_active": {
+     "13": 3,
+     "14": 2,
+     "15": 1
+    },
+    "target_selected": 15
+   },
+   "sub0_tag200_activeFalse_matchTrue": {
+    "pc": 6,
+    "yield": 0,
+    "target_active": {
+     "13": 3,
+     "14": 2,
+     "15": 1
+    },
+    "target_selected": 15
+   },
+   "sub0_tag200_activeFalse_matchFalse": {
+    "pc": 6,
+    "yield": 0,
+    "target_active": {
+     "13": 3,
+     "14": 2,
+     "15": 1
+    },
+    "target_selected": 15
+   },
+   "sub1_tag2_activeTrue_matchTrue": {
+    "pc": 7,
+    "yield": 0,
+    "target_active": {
+     "13": 3,
+     "15": 1
+    },
+    "target_selected": 15
+   },
+   "sub1_tag2_activeTrue_matchFalse": {
+    "pc": 7,
+    "yield": 0,
+    "target_active": {
+     "13": 3,
+     "14": 2,
+     "15": 1
+    },
+    "target_selected": 15
+   },
+   "sub1_tag2_activeFalse_matchTrue": {
+    "pc": 7,
+    "yield": 0,
+    "target_active": {
+     "13": 3,
+     "14": 2,
+     "15": 1
+    },
+    "target_selected": 15
+   },
+   "sub1_tag2_activeFalse_matchFalse": {
+    "pc": 7,
+    "yield": 0,
+    "target_active": {
+     "13": 3,
+     "14": 2,
+     "15": 1
+    },
+    "target_selected": 15
+   },
+   "sub1_tag200_activeTrue_matchTrue": {
+    "pc": 7,
+    "yield": 0,
+    "target_active": {
+     "13": 3,
+     "14": 2,
+     "15": 1
+    },
+    "target_selected": 15
+   },
+   "sub1_tag200_activeTrue_matchFalse": {
+    "pc": 7,
+    "yield": 0,
+    "target_active": {
+     "13": 3,
+     "14": 2,
+     "15": 1
+    },
+    "target_selected": 15
+   },
+   "sub1_tag200_activeFalse_matchTrue": {
+    "pc": 7,
+    "yield": 0,
+    "target_active": {
+     "13": 3,
+     "14": 2,
+     "15": 1
+    },
+    "target_selected": 15
+   },
+   "sub1_tag200_activeFalse_matchFalse": {
+    "pc": 7,
+    "yield": 0,
+    "target_active": {
+     "13": 3,
+     "14": 2,
+     "15": 1
+    },
+    "target_selected": 15
+   }
+  },
+  "op7a_self": {
+   "pc": 7,
+   "yield": 0,
+   "slot15": {
+    "pri": 255,
+    "tag": 0,
+    "phase": 0,
+    "pc": 0,
+    "ident": 0
+   },
+   "slot14": {
+    "pri": 16,
+    "tag": 2,
+    "phase": 0,
+    "pc": 16,
+    "ident": 16777217
+   }
+  }
+ },
+ "kuluu_comparison": {
+  "before": {
+   "allocation": "matched: highest free slot, priority 255 free.",
+   "tie_break": "matched: ActorQueue::minimum_slot selects the highest equal minimum. The Bead's min_by_key description is stale since commit d0ed0b4.",
+   "replacement": "matched: duplicate admission is checked before capacity and never updates the stored record.",
+   "stop": "matched: retirement keeps the phase.",
+   "cancellation": "different (needs-fix): opcode 0x7A cases 0 and 1 only advanced their widths and cancelled nothing."
+  },
+  "change": [
+   "Scheduler::cancel_tag clears the lowest signed-tag match, including unused records, and keeps phase and cursor.",
+   "Scheduler::cancel_all reuses the completion-reset record clear for one actor and keeps the deferred record.",
+   "A cleared record takes generation 0, so a task body taken out for execution finishes its update and is not restored.",
+   "Opcode 0x7A cases 0 and 1 resolve the target through the existing request resolver and need only a current publication. They advance 6 and 7 without yielding."
+  ],
+  "tests": "ffxi-event/src/vm/scene/request_slot_tests.rs: fresh-fill order, recycled top slot, cancelled middle slot reuse, priority minimum, duplicate versus full, tag-zero and inactive cancel, signed high tags, phase and cursor retention, cancel all, opcode widths and admission misses, self-cancel.",
+  "unqualified": [
+   "Self-target case 0 in the original zeroes the running PC and then adds 6. Kuluu continues from the next instruction instead. Reason class: undecided.",
+   "Cancel all also rewrites four per-record words to constants. Kuluu has no corresponding record field; their meaning is not established.",
+   "A cancelled task's open dialog frame and response routing were not exercised.",
+   "Paired live reference and Kuluu scenarios remain required for fidelity closure."
+  ]
+ }
+}
