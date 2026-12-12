@@ -296,8 +296,14 @@ impl Scheduler {
         }
     }
 
-    pub fn identity_is_current(&self, actor: u32) -> bool {
-        self.publications.contains_key(&actor)
+    /// True when `actor` has a current publication. A literal identity also needs
+    /// its low 10-bit index to equal its published table position.
+    pub fn publication_matches(&self, actor: u32) -> bool {
+        self.publications.get(&actor).is_some_and(|table_position| {
+            ActorLookup(actor)
+                .target_index()
+                .is_none_or(|index| *table_position == index)
+        })
     }
 
     pub fn next_actor(&self, after: Option<(u16, u32)>) -> Option<(u16, u32)> {

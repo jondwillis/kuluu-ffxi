@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.4.4",
+  "parents": [
+    "kuluu-next-f6s0.18.4",
+    "kuluu-next-f6s0.18.11"
+  ],
+  "scope": "Opcode 0x7A case 4 deferred request binding in the pure event controller. Other 0x7A cases keep their widths and stay unqualified.",
+  "base_commit": "ad7e0ea2788b40bf6ab0d685a2b70c2aefd068d2",
+  "specifications": [
+    "docs/event-lifecycle-mapping-observations.json",
+    "docs/event-dispatch-control-observations.json",
+    "docs/event-completion-policy-verification.json"
+  ],
+  "research_boundary": "Implementation follows deferred_opcode_7a_case_four. This session read recomp disassembly only to confirm retry, advance and bounds behavior. No recomp text entered Kuluu.",
+  "recomp_supplement": {
+    "opcode_7a_case_four": "0x100b3bf8: a helper result of 2 sets the update-yield byte and leaves the program counter. Any other result adds 8 and does not yield.",
+    "deferred_create": "0x100b37d0: an occupied record (priority word not 0xff) returns 2. The entry is read from the tag-indexed table without a bounds check. The peer identity is stored.",
+    "deferred_resolve": "0x100b3cc0: both identities must resolve, and both entities must have the active marker bit set.",
+    "artifacts": "artifacts/event-lifecycle-mapping-20261108/ (ignored): opcode_7a.asm.txt, deferred_create.asm.txt, deferred_resolve.asm.txt."
+  },
+  "intentional_deviation": {
+    "case": "Tag outside the destination entry table.",
+    "original": "Reads past the table and stores whatever value is there.",
+    "kuluu": "Treats the tag as a miss: advance 8, no record.",
+    "reason_class": "intentional",
+    "intent": "reference-defect"
+  },
+  "identities": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game": "30261006_0",
+    "test_install": "build/game-installs/30261102_0",
+    "runtime_settings": "Offline pure-controller and DAT checks. No reference or Kuluu rendered client was launched."
+  },
+  "architecture": {
+    "owner": "The one canonical Scheduler owns the deferred record. The opcode reuses EventVm::defer_task_request; no parallel scheduler exists.",
+    "selector": "reqset_actor resolves the destination. An unresolved member selector is a miss. Event-entity and low invoking-context selectors resolve to the running actor.",
+    "peer": "The peer is the running context identity, scene.actor. Descendant tasks submit through their Weak scheduler link.",
+    "publication": "Scheduler::publication_matches requires a published identity. A literal identity also needs its low 10-bit index to equal its published table position.",
+    "retry": "An occupied record sets update_yielded and returns Waiting without advancing. The instruction retries on the next update.",
+    "construction": "EventVm::task_vm builds requested and deferred task VMs from one place."
+  },
+  "verification": {
+    "event_library_passed": 411,
+    "event_integration": "All ffxi-event integration tests pass with FFXI_DAT_PATH=build/game-installs/30261102_0.",
+    "new_checks": [
+      "stored_request_advances_eight_and_continues_to_execend",
+      "occupied_record_yields_without_advancing_until_it_is_free",
+      "admission_misses_advance_eight_without_a_record",
+      "invoking_context_selectors_defer_to_the_running_actor",
+      "requested_task_defers_through_the_shared_scheduler",
+      "other_subcases_keep_their_widths_without_deferring"
+    ],
+    "session_library": "1150 kuluu-session lib tests pass. install_conformance::mog_garden_gil_line_keeps_its_wire_index fails on dialog text substitution, unrelated to this change.",
+    "clippy": "No new diagnostics. Existing findings remain at ffxi-event/src/runner.rs:67 and ffxi-event/src/vm.rs:4449.",
+    "source_shape": "check-source-shape.py passed."
+  },
+  "dat_lead_scan": {
+    "method": "Scratch reuse of scripts/event_dat_flag_scan.py walk with a 0x7A case 4 detector over the November install. Lead finding only.",
+    "sites": 23,
+    "events": 23,
+    "pattern": "Most sites are event pairs at entry offsets 46 and 1568 with priority 128, selector actor+1 and tag 2.",
+    "zones": [
+      50,
+      230,
+      232,
+      234,
+      235,
+      239,
+      241,
+      244,
+      245,
+      256,
+      257
+    ],
+    "examples": [
+      "zone 230 actor 17719641 events 4001/4010, selector 17719642, tag 2, priority 128",
+      "zone 245 actor 17780961 event 10126, pc 1, selector 17780963, tag 8"
+    ]
+  },
+  "source_sha256": {
+    "ffxi-event/src/vm/scene.rs": "9bbbc072bf2633b373289eeaa3a5209ce3bf91ce35922a6a6c6d672bbbb3f15b",
+    "ffxi-event/src/vm/scene/scheduler.rs": "e165e298eb553a691ab176b89893f76c5ada1d6eade4dd33266c7566fcbfd373",
+    "ffxi-event/src/vm/scene/deferred_opcode_tests.rs": "2f24fd34cc8cb0a919260df1f88f8c2d85c3d8f543fcb8ccd334417063ffad22"
+  },
+  "remaining_acceptance": [
+    "Paired live trial of one 0x7A case 4 event, such as zone 230 event 4001, showing the deferred task runs after EXECEND reset.",
+    "kuluu-next-f6s0.18.11.7: live actor admission and peer identity from the session layer remain open.",
+    "Other 0x7A cases stay width-only and unqualified."
+  ]
+}
