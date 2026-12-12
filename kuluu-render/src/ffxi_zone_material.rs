@@ -770,8 +770,8 @@ fn update_zone_material_lighting(
     global.1.clear();
     // Each terrain block fogs through its own area's landscape range, and a block without an
     // area through the zone's.
-    let fog_scale = settings.map_or(1.0, |s| s.draw_distance_scale)
-        * clipping.map_or(1.0, |c| c.world);
+    let fog_scale =
+        settings.map_or(1.0, |s| s.draw_distance_scale) * clipping.map_or(1.0, |c| c.world);
     global.0.fog_range = weather
         .as_deref()
         .and_then(|w| w.current)

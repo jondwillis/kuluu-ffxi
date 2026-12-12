@@ -64,7 +64,9 @@ impl Plugin for KeyItemWindowPlugin {
         }
         app.init_resource::<DynamicMenu>();
         // The general pane keeps the Commands column behind this window.
-        app.world_mut().resource_mut::<DynamicMenu>().key_item_window = true;
+        app.world_mut()
+            .resource_mut::<DynamicMenu>()
+            .key_item_window = true;
         app.init_resource::<KeyItemViewport>()
             .add_message::<MenuRowActivated>()
             .add_systems(self.spawn_schedule, spawn_key_item_window)
@@ -162,7 +164,10 @@ fn list_labels(
         MenuKind::KeyItemCategories => menu::key_item_category_rows(texts),
         MenuKind::KeyItems { section } => menu::key_item_rows(snap, texts, section),
         MenuKind::KeyItemExamine { .. } => {
-            return DROP_CONFIRM_ENTRIES.iter().map(|label| label.to_string()).collect();
+            return DROP_CONFIRM_ENTRIES
+                .iter()
+                .map(|label| label.to_string())
+                .collect();
         }
         MenuKind::KeyItemDetail { id } => {
             return super::key_item_detail::key_item_detail_lines(id, texts)
@@ -259,10 +264,30 @@ fn spawn_key_item_window(mut commands: Commands) {
         });
 }
 
-type WindowNode = (With<KeyItemWindow>, Without<KeyItemWindowList>, Without<KeyItemScrollTrack>, Without<KeyItemScrollThumb>);
-type ListNode = (With<KeyItemWindowList>, Without<KeyItemWindow>, Without<KeyItemScrollTrack>, Without<KeyItemScrollThumb>);
-type TrackNode = (With<KeyItemScrollTrack>, Without<KeyItemWindow>, Without<KeyItemWindowList>, Without<KeyItemScrollThumb>);
-type ThumbNode = (With<KeyItemScrollThumb>, Without<KeyItemWindow>, Without<KeyItemWindowList>, Without<KeyItemScrollTrack>);
+type WindowNode = (
+    With<KeyItemWindow>,
+    Without<KeyItemWindowList>,
+    Without<KeyItemScrollTrack>,
+    Without<KeyItemScrollThumb>,
+);
+type ListNode = (
+    With<KeyItemWindowList>,
+    Without<KeyItemWindow>,
+    Without<KeyItemScrollTrack>,
+    Without<KeyItemScrollThumb>,
+);
+type TrackNode = (
+    With<KeyItemScrollTrack>,
+    Without<KeyItemWindow>,
+    Without<KeyItemWindowList>,
+    Without<KeyItemScrollThumb>,
+);
+type ThumbNode = (
+    With<KeyItemScrollThumb>,
+    Without<KeyItemWindow>,
+    Without<KeyItemWindowList>,
+    Without<KeyItemScrollTrack>,
+);
 
 fn update_key_item_window(
     mode: Res<InputMode>,
@@ -373,7 +398,10 @@ fn update_key_item_window(
                     _ => MenuListRow::new(format!("{BULLET}{label}")),
                 })
                 .collect(),
-            cursor: level.cursor.checked_sub(viewport.start).filter(|&slot| slot < rows),
+            cursor: level
+                .cursor
+                .checked_sub(viewport.start)
+                .filter(|&slot| slot < rows),
             focused,
             ..default()
         }
@@ -405,10 +433,9 @@ fn style_key_item_rows(
     };
     let (height, margin) = match kind {
         Some(MenuKind::KeyItemDetail { .. }) => (menu_list::ROW_HEIGHT, style::Length::points(0.0)),
-        Some(MenuKind::KeyItemExamine { .. }) => (
-            KEY_ITEM_ROW_HEIGHT,
-            LIST_INDENT.plus(-QUESTION_INDENT),
-        ),
+        Some(MenuKind::KeyItemExamine { .. }) => {
+            (KEY_ITEM_ROW_HEIGHT, LIST_INDENT.plus(-QUESTION_INDENT))
+        }
         _ => (KEY_ITEM_ROW_HEIGHT, style::Length::points(0.0)),
     };
     for (_, mut node) in &mut rows {
@@ -420,7 +447,11 @@ fn style_key_item_rows(
         }
     }
     for (orb, mut node) in &mut orbs {
-        let want = if list.rows.get(orb.0).is_some_and(|row| row.label_inset.is_some()) {
+        let want = if list
+            .rows
+            .get(orb.0)
+            .is_some_and(|row| row.label_inset.is_some())
+        {
             Display::Flex
         } else {
             Display::None
@@ -469,8 +500,7 @@ fn key_item_window_hover(
         if !hovered.0 {
             continue;
         }
-        let Some(index) =
-            pointed_index(stack, &viewport, row.0, &scene.snapshot, texts.as_deref())
+        let Some(index) = pointed_index(stack, &viewport, row.0, &scene.snapshot, texts.as_deref())
         else {
             continue;
         };

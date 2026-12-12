@@ -143,7 +143,13 @@ mod tests {
         let bastok_markets = table.find(0, 11).unwrap();
         assert_eq!((bastok_markets.zone, bastok_markets.sub_map), (235, 0));
         assert_eq!(bastok_markets.position, [-344.0, -155.0]);
-        assert_eq!(table.find(0, 17).map(|m| (m.zone, m.sub_map)), Some((238, 1)));
-        assert_eq!(table.markers.iter().filter(|m| m.category == 0).count(), 121);
+        assert_eq!(
+            table.find(0, 17).map(|m| (m.zone, m.sub_map)),
+            Some((238, 1))
+        );
+        assert_eq!(
+            table.markers.iter().filter(|m| m.category == 0).count(),
+            121
+        );
     }
 }

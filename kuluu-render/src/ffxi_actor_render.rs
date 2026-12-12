@@ -618,16 +618,17 @@ impl ActorPrepKey {
         mounted != other_mounted
             && standing.starts_with(seated)
             && scale_percent == other_scale_percent
-            && (race, graph_size, npc_motion, body, sub_model, mipmaps, anisotropy)
-                == (
-                    other_race,
-                    other_graph_size,
-                    other_npc_motion,
-                    other_body,
-                    other_sub_model,
-                    other_mipmaps,
-                    other_anisotropy,
-                )
+            && (
+                race, graph_size, npc_motion, body, sub_model, mipmaps, anisotropy,
+            ) == (
+                other_race,
+                other_graph_size,
+                other_npc_motion,
+                other_body,
+                other_sub_model,
+                other_mipmaps,
+                other_anisotropy,
+            )
     }
 }
 
@@ -2972,11 +2973,7 @@ fn build_actor_children(
 
     let mut instance_slots = Vec::new();
 
-    for (built, mesh_handle) in parts
-        .skel_built
-        .iter()
-        .zip(mesh_handles)
-    {
+    for (built, mesh_handle) in parts.skel_built.iter().zip(mesh_handles) {
         let untextured = is_blank_texture(&built.texture_name);
         let tex_handle = if untextured {
             None
@@ -5494,7 +5491,10 @@ mod cutscene_transpar_tests {
     }
 
     fn opacity(app: &App, wire: Entity) -> f32 {
-        app.world().get::<CutsceneOpacity>(wire).expect("event opacity").0
+        app.world()
+            .get::<CutsceneOpacity>(wire)
+            .expect("event opacity")
+            .0
     }
 
     /// A first fade starts opaque, interpolates to the end value, keeps that
@@ -5863,7 +5863,10 @@ mod head_look_tests {
         event.chased_pose = Vec3::new(4.0, -1.0, 0.5);
         let mut face = event.clone();
         let held_world = start_world + rotation * event.chased_pose;
-        for (head, pace) in [(&mut event, HeadLookPace::Event), (&mut face, HeadLookPace::Face)] {
+        for (head, pace) in [
+            (&mut event, HeadLookPace::Event),
+            (&mut face, HeadLookPace::Face),
+        ] {
             head.advance(true, None, 1.0, pace, Some((rotation, start_world)));
             head.advance(true, None, 1.0, pace, Some((rotation, walked_world)));
         }
@@ -5879,7 +5882,10 @@ mod head_look_tests {
     #[test]
     fn an_event_look_keeps_its_anchor_through_a_frame_without_input() {
         let start = (Quat::IDENTITY, Vec3::ZERO);
-        let turned = (Quat::from_rotation_y(std::f32::consts::FRAC_PI_2), Vec3::ZERO);
+        let turned = (
+            Quat::from_rotation_y(std::f32::consts::FRAC_PI_2),
+            Vec3::ZERO,
+        );
         let mut head = HeadLook::default();
         head.weight = 1.0;
         head.chased_pose = Vec3::new(4.0, 0.0, 0.0);
@@ -5887,7 +5893,11 @@ mod head_look_tests {
         head.advance(true, None, 1.0, HeadLookPace::Event, None);
         head.advance(true, None, 1.0, HeadLookPace::Event, Some(turned));
         let expected = look_point_actor_local(turned.0, turned.1, Vec3::new(4.0, 0.0, 0.0));
-        assert!((head.chased_pose - expected).length() < 1e-4, "{}", head.chased_pose);
+        assert!(
+            (head.chased_pose - expected).length() < 1e-4,
+            "{}",
+            head.chased_pose
+        );
     }
 }
 
@@ -6270,8 +6280,12 @@ pub fn poll_load_actor_tasks(
                 .is_ok_and(|before| key.differs_only_in_seat(&before.0))
         });
         match key.clone() {
-            Some(key) => commands.entity(wire_entity).try_insert(PublishedLookKey(key)),
-            None => commands.entity(wire_entity).try_remove::<PublishedLookKey>(),
+            Some(key) => commands
+                .entity(wire_entity)
+                .try_insert(PublishedLookKey(key)),
+            None => commands
+                .entity(wire_entity)
+                .try_remove::<PublishedLookKey>(),
         };
         published.write(ActorLookPublished {
             wire_entity,
@@ -6408,7 +6422,11 @@ pub fn apply_self_body_fade(
             && world
                 .and_then(|world| crate::scene::mount_actor_rider(world.id))
                 .is_some_and(|rider| Some(rider) == self_id);
-        let camera = if is_self || rides_self { fade.opacity } else { 1.0 };
+        let camera = if is_self || rides_self {
+            fade.opacity
+        } else {
+            1.0
+        };
         let opacity = camera
             * near.map_or(1.0, |near| near.0)
             * event.map_or(1.0, |event| event.blend_alpha());
@@ -6439,8 +6457,11 @@ pub fn apply_self_body_fade(
             let texture = current.base_color_texture.clone();
             // An arrival composite keeps the part blended; its end restores the phase.
             if current.fading != (fading || composited) {
-                material.0 =
-                    material_cache.get_for_phase(texture.clone(), fading || composited, &mut materials);
+                material.0 = material_cache.get_for_phase(
+                    texture.clone(),
+                    fading || composited,
+                    &mut materials,
+                );
             }
             let partial = fading && opacity > 0.0;
             if partial && !self_composite && !composited {
@@ -6640,9 +6661,7 @@ mod self_body_fade_tests {
         let (far_slot, _) = actor(world, false, 1.0);
         let (event_slot, event_wire) = actor(world, false, 1.0);
         world.entity_mut(event_wire).insert(CutsceneOpacity(0.375));
-        world
-            .resource_mut::<crate::camera::SelfBodyFade>()
-            .opacity = 0.5;
+        world.resource_mut::<crate::camera::SelfBodyFade>().opacity = 0.5;
         app.update();
         let registry = app.world().resource::<FfxiSkinRegistry>();
         assert_eq!(registry.instance_opacity(self_slot), 0.25);
@@ -8144,8 +8163,8 @@ pub fn update_ffxi_render_actor_lighting(
     const MINUTES_PER_HOUR: f32 = 60.0;
     let minutes = (crate::sun_moon::vana_sky_from_clock(&clock).hour * MINUTES_PER_HOUR) as u32;
     // Actors fog through the entity range of the area they stand in, not the terrain range.
-    let fog_scale = graphics.map_or(1.0, |g| g.draw_distance_scale)
-        * clipping.map_or(1.0, |c| c.actors);
+    let fog_scale =
+        graphics.map_or(1.0, |g| g.draw_distance_scale) * clipping.map_or(1.0, |c| c.actors);
     let entity_fog = |record: &ffxi_dat::weather::WeatherRecord| {
         crate::weather::fog_range(record, crate::weather::FogClass::Entity, fog_scale).uniform()
     };
@@ -9744,19 +9763,23 @@ mod pose_resolution_tests {
         let loaded = load_npc(&root, file_id).unwrap();
         assert_eq!(loaded.skeleton.id.as_str(), "kan-");
         let locator = crate::scene::NameplateLocator::from_skeleton(&loaded.skeleton, 1.0);
-        assert_eq!(locator.anchor_joint, Some(41), "the joint rule missed the sign");
+        assert_eq!(
+            locator.anchor_joint,
+            Some(41),
+            "the joint rule missed the sign"
+        );
         // The live path: the wire entity's locator follows the posed render actor.
         let mut app = App::new();
         app.add_systems(Update, track_joint_nameplate_offsets);
         let mut actor = make_render_actor(&loaded, 0, Vec::new(), 1, 0.0, 1.0);
         advance_actor_pose_standalone(&mut actor, 0.0, None);
         let root = app.world_mut().spawn(actor).id();
-        let wire = app
-            .world_mut()
-            .spawn((locator, FfxiRenderRoot(root)))
-            .id();
+        let wire = app.world_mut().spawn((locator, FfxiRenderRoot(root))).id();
         app.update();
-        let locator = *app.world().get::<crate::scene::NameplateLocator>(wire).unwrap();
+        let locator = *app
+            .world()
+            .get::<crate::scene::NameplateLocator>(wire)
+            .unwrap();
         // The Galka head top is about 2.1 up and stands about 1.4 off the board axis; the
         // label rides 0.5 above it. The above-head reference (2.6, on the axis) and joint 28
         // (1.07 up) are both wrong.
@@ -11480,9 +11503,7 @@ mod pose_resolution_tests {
                 continue;
             }
             for (slot, animation) in actor.coordinator.animations.iter().enumerate().take(3) {
-                let animator = animation
-                    .as_ref()
-                    .expect("the side step runs every slot");
+                let animator = animation.as_ref().expect("the side step runs every slot");
                 assert!(
                     animator.current_animation.as_ref().is_some_and(|c| c
                         .animation
@@ -16537,14 +16558,11 @@ mod actor_bounds_tests {
         );
         state.apply(&mut world);
 
-        let mut q = world.query_filtered::<
-            (
-                Option<&Aabb>,
-                Option<&ActorMeshJointBounds>,
-                Has<bevy::camera::visibility::NoCpuCulling>,
-            ),
-            With<FfxiActorMeshChild>,
-        >();
+        let mut q = world.query_filtered::<(
+            Option<&Aabb>,
+            Option<&ActorMeshJointBounds>,
+            Has<bevy::camera::visibility::NoCpuCulling>,
+        ), With<FfxiActorMeshChild>>();
         let children: Vec<_> = q.iter(&world).collect();
         assert!(!children.is_empty(), "spawn must produce submesh children");
         for (aabb, bounds, no_cpu_culling) in children {

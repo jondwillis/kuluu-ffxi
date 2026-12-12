@@ -205,7 +205,9 @@ pub(super) fn capture(app: &mut App, target: &Handle<Image>, path: &str) {
             let background = &pixels[..RGBA_PIXEL_BYTES];
             assert!(
                 pixels
-                    .as_chunks::<RGBA_PIXEL_BYTES>().0.iter()
+                    .as_chunks::<RGBA_PIXEL_BYTES>()
+                    .0
+                    .iter()
                     .any(|pixel| pixel != background),
                 "production HUD capture contains only the background"
             );

@@ -951,7 +951,9 @@ mod tests {
     #[test]
     fn a_text_input_request_resumes_with_the_reply() {
         let strings = empty_strings();
-        let data = vec![0x71, 0x12, 0x00, 0x80, 0x01, 0x80, 0x71, 0x11, 0x01, 0x10, 0x21];
+        let data = vec![
+            0x71, 0x12, 0x00, 0x80, 0x01, 0x80, 0x71, 0x11, 0x01, 0x10, 0x21,
+        ];
         let request = crate::EventTextInput {
             kind: 1,
             max_len: 3,
@@ -1316,7 +1318,14 @@ mod tests {
         let (text, runs) = split_color_runs(&clean_display_marked(option, &params));
         let start = "Galka (male).  ".len();
         assert_eq!(text, "Galka (male).  \u{81}\u{9a}Selected");
-        assert_eq!(runs, [ColorRun { start, end: text.len(), code: 5 }]);
+        assert_eq!(
+            runs,
+            [ColorRun {
+                start,
+                end: text.len(),
+                code: 5
+            }]
+        );
         assert_eq!(clean_display(option, &params), text);
         assert_eq!(split_color_runs("plain"), ("plain".to_string(), Vec::new()));
     }
@@ -1613,7 +1622,11 @@ mod tests {
                 (21, "Beyond Infinity.".to_string())
             ]
         );
-        assert_eq!(shown_rows(options, 0).len(), 33, "a zero mask hides nothing");
+        assert_eq!(
+            shown_rows(options, 0).len(),
+            33,
+            "a zero mask hides nothing"
+        );
     }
 
     /// The Erudite Moogle reward list 16768 in zone 230 has 12 rows; rows 2-4
@@ -1687,7 +1700,9 @@ mod tests {
                                 ended += 1;
                                 break;
                             }
-                            DialogStep::TextInput(input) => panic!("unexpected text input {input:?}"),
+                            DialogStep::TextInput(input) => {
+                                panic!("unexpected text input {input:?}")
+                            }
                             DialogStep::Stopped(op) => {
                                 *stopped.entry(op).or_default() += 1;
                                 break;
@@ -2019,7 +2034,7 @@ mod tests {
             cues.extend(runner.take_cues());
             for action in runner.take_scene_actions() {
                 if let crate::vm::scene::SceneAction::PlayerPosition(p)
-                    | crate::vm::scene::SceneAction::PlayerSnap(p) = action
+                | crate::vm::scene::SceneAction::PlayerSnap(p) = action
                 {
                     last_player = track(p);
                 }
@@ -2042,8 +2057,8 @@ mod tests {
                     cues.extend(runner.take_cues());
                     for action in runner.take_scene_actions() {
                         if let crate::vm::scene::SceneAction::PlayerPosition(p)
-                    | crate::vm::scene::SceneAction::PlayerSnap(p) = action
-                {
+                        | crate::vm::scene::SceneAction::PlayerSnap(p) = action
+                        {
                             last_player = track(p);
                         }
                     }

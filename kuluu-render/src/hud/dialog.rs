@@ -193,10 +193,7 @@ pub fn subtitle_frame(dialog: &DialogState, hud_hidden: bool) -> bool {
 /// text-entry, server custom-menu and undecoded frames were not observed, so
 /// they are not claimed here.
 pub fn chat_and_query_frame(dialog: &DialogState) -> bool {
-    dialog.prompt.is_some()
-        && !dialog.text_entry
-        && dialog.grid.is_none()
-        && !dialog.custom_menu
+    dialog.prompt.is_some() && !dialog.text_entry && dialog.grid.is_none() && !dialog.custom_menu
 }
 
 const PANEL_WIDTH_PX: f32 = 420.0;

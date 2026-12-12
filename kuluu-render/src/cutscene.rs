@@ -617,9 +617,8 @@ pub fn apply_cutscene_camera_offset(
 ) {
     let total = events.pushed_total;
     let first_global = total.saturating_sub(events.recent.len() as u64);
-    let latest = ((*cursor).max(first_global)..total)
-        .rev()
-        .find_map(|g| match events.recent[(g - first_global) as usize] {
+    let latest = ((*cursor).max(first_global)..total).rev().find_map(|g| {
+        match events.recent[(g - first_global) as usize] {
             ViewerEvent::Cutscene {
                 cue:
                     CutsceneCue::CameraOffset {
@@ -629,7 +628,8 @@ pub fn apply_cutscene_camera_offset(
                     },
             } => Some((x_milli, y_milli, z_milli)),
             _ => None,
-        });
+        }
+    });
     *cursor = total;
     let (Some((x, y, z)), Some(mut chase)) = (latest, chase) else {
         return;

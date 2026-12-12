@@ -190,7 +190,13 @@ pub fn parse_spell_table(dat_bytes: &[u8]) -> Result<BTreeMap<u16, SpellStatic>,
     }
 
     let mut table = BTreeMap::new();
-    for (position, raw) in section.data.as_chunks::<SPELL_BLOCK_SIZE>().0.iter().enumerate() {
+    for (position, raw) in section
+        .data
+        .as_chunks::<SPELL_BLOCK_SIZE>()
+        .0
+        .iter()
+        .enumerate()
+    {
         let mut block = raw.to_vec();
         decode_block(&mut block);
         let spell_id = read_u16_le(&block, OFF_SPELL_ID).unwrap_or(0);

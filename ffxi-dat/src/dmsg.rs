@@ -1404,7 +1404,8 @@ mod tests {
         let item = StringDat::parse(&synth(&[&[CC_ITEM, 1]])).expect("parse");
         assert_eq!(item.text(0).unwrap(), format!("{{{MARKER_ITEM}:1}}"));
 
-        let line_string = StringDat::parse(&synth(&[&[CC_AUTO, AUTO_LINE_STRING, b',']])).expect("parse");
+        let line_string =
+            StringDat::parse(&synth(&[&[CC_AUTO, AUTO_LINE_STRING, b',']])).expect("parse");
         assert_eq!(
             line_string.text(0).unwrap(),
             format!("{},", plain_marker(MARKER_LINE_STRING))

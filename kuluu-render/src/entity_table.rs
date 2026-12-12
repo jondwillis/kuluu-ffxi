@@ -515,13 +515,19 @@ mod tests {
         assert!(!t.get(moogle.id).unwrap().is_invisible());
 
         t.clear_cutscene_shown();
-        assert!(t.get(moogle.id).unwrap().is_invisible(), "the event end hides it");
+        assert!(
+            t.get(moogle.id).unwrap().is_invisible(),
+            "the event end hides it"
+        );
 
         t.upsert(&Entity {
             status: status_type::NORMAL,
             ..moogle.clone()
         });
-        assert!(!t.get(moogle.id).unwrap().is_invisible(), "a normal status draws it");
+        assert!(
+            !t.get(moogle.id).unwrap().is_invisible(),
+            "a normal status draws it"
+        );
 
         let mob = Entity {
             kind: kuluu_snapshot::EntityKind::Mob,
@@ -529,7 +535,10 @@ mod tests {
             ..ent(2, 0.0)
         };
         t.upsert(&mob);
-        assert!(!t.get(2).unwrap().is_invisible(), "a mob's DISAPPEAR is not this rule");
+        assert!(
+            !t.get(2).unwrap().is_invisible(),
+            "a mob's DISAPPEAR is not this rule"
+        );
     }
 
     #[test]
@@ -593,12 +602,18 @@ mod tests {
         assert_eq!(t.changed_ids(), vec![2], "consumers must see the change");
 
         t.upsert(&ent(3, 0.0));
-        assert!(t.get(3).unwrap().is_invisible(), "a new spawn joins the hide");
+        assert!(
+            t.get(3).unwrap().is_invisible(),
+            "a new spawn joins the hide"
+        );
         t.apply_snapshot(&SceneSnapshot {
             entities: vec![ent(1, 0.0), ent(2, 0.0), ent(3, 0.0)],
             ..Default::default()
         });
-        assert!(t.get(2).unwrap().is_invisible(), "a full snapshot keeps the hide");
+        assert!(
+            t.get(2).unwrap().is_invisible(),
+            "a full snapshot keeps the hide"
+        );
         assert!(!t.get(1).unwrap().is_invisible());
 
         t.set_cutscene_shown(2, true);

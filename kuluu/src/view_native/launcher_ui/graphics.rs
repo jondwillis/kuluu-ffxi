@@ -14,8 +14,7 @@ use kuluu_render::{GraphicsField, GraphicsLevers, GraphicsSettings};
 
 use super::common::{
     hint, panel_node_capped, row, screen_root, spawn_breadcrumb, title, Crumb, DefaultFocusTarget,
-    SCROLLBAR_THUMB_COLOR, SCROLLBAR_TRACK_COLOR,
-    ScrollRegion,
+    ScrollRegion, SCROLLBAR_THUMB_COLOR, SCROLLBAR_TRACK_COLOR,
 };
 use super::{LauncherState, ServerInfo};
 

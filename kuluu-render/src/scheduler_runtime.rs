@@ -50,11 +50,11 @@ mod server_routine;
 pub use server_routine::dispatch_server_actor_routines;
 pub use server_routine::ServerActorRoutinePlugin;
 mod zone_ambient;
+use control_flow::{Branches, Guard};
+pub use routine_tree::RoutineTree;
 #[cfg(not(target_arch = "wasm32"))]
 pub use zone_ambient::ZoneAmbientRoutineHost;
 pub use zone_ambient::ZoneAmbientRoutinePlugin;
-use control_flow::{Branches, Guard};
-pub use routine_tree::RoutineTree;
 
 /// Model state already published by the actor pose owner, rather than a pending wire request.
 #[derive(Clone, Copy, Debug, Default)]
@@ -1623,10 +1623,9 @@ pub fn parse_action_tree_reporting(
                     // Stage 0x73 resolves its routine name nearest-first through the directory
                     // path the scheduler was read from, so an entity's own tree must hold every
                     // scheduler with that path, not only the flat by-name list.
-                    assets.routine_tree.push(
-                        ancestry.iter().map(|a| a.name).collect(),
-                        s.clone(),
-                    );
+                    assets
+                        .routine_tree
+                        .push(ancestry.iter().map(|a| a.name).collect(), s.clone());
                     schedulers.push(s);
                 }
             }
@@ -12177,7 +12176,10 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     fn assert_faces(app: &mut App, npc: Entity, point: Vec3) {
         // The server walker writes the self Transform before the cues every frame.
-        let me = app.world().resource::<crate::scene::TrackedEntities>().by_id[&0x0100_0010];
+        let me = app
+            .world()
+            .resource::<crate::scene::TrackedEntities>()
+            .by_id[&0x0100_0010];
         app.world_mut()
             .get_mut::<Transform>(me)
             .unwrap()
@@ -12237,7 +12239,10 @@ mod tests {
         let placed = Vec3::new(2.0, 1.0, -3.0);
         let snapped = event_placed_translation(Some(&floor), window, free, placed);
         assert_eq!(snapped, Vec3::new(2.0, 0.25, -3.0));
-        assert_eq!(event_placed_translation(Some(&floor), window, held, placed), placed);
+        assert_eq!(
+            event_placed_translation(Some(&floor), window, held, placed),
+            placed
+        );
         assert_eq!(event_placed_translation(None, window, free, placed), placed);
         let out_of_reach = Vec3::new(2.0, 100.0, -3.0);
         assert_eq!(

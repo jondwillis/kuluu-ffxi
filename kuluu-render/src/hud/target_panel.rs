@@ -345,10 +345,7 @@ pub fn update_target_marker_system(
     mut atlas: ResMut<crate::ui_element_atlas::UiElementAtlas>,
     dat_root: Res<crate::ui_element_atlas::UiElementDatRoot>,
     mut images: ResMut<Assets<Image>>,
-    mut icons: Query<
-        (Entity, Option<&TargetMarkerGlyph>, &mut Visibility),
-        With<TargetMarkerIcon>,
-    >,
+    mut icons: Query<(Entity, Option<&TargetMarkerGlyph>, &mut Visibility), With<TargetMarkerIcon>>,
 ) {
     let wanted = target.id.and_then(|id| {
         state

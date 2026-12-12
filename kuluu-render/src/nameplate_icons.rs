@@ -393,5 +393,4 @@ mod tests {
             crate::nameplate_billboard::NAME_LINE_HEIGHT_UNITS
         );
     }
-
 }

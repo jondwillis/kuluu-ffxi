@@ -114,7 +114,9 @@ pub fn status_entry_dimmed(entry: &StatusEntry, snap: &kuluu_snapshot::SceneSnap
 /// s2c 0x061 unlocked master levels and the main job is level 99 (the
 /// reference enables the row on exactly these two conditions).
 pub fn master_levels_open(snap: &kuluu_snapshot::SceneSnapshot) -> bool {
-    snap.stats.as_ref().is_some_and(|stats| stats.master_levels_unlocked())
+    snap.stats
+        .as_ref()
+        .is_some_and(|stats| stats.master_levels_unlocked())
         && crate::snapshot::self_jobs(snap).is_some_and(|jobs| jobs.main_level >= 99)
 }
 
@@ -314,7 +316,10 @@ pub fn spawn_status_page_panel(mut commands: Commands) {
 
 /// Jobs with a level, in job-id order. The reference lists the six starter
 /// jobs at level 1; how locked jobs appear is unobserved.
-pub fn job_level_entries(snap: &kuluu_snapshot::SceneSnapshot, overlay: &ActiveOverlay) -> Vec<JobLevelRow> {
+pub fn job_level_entries(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    overlay: &ActiveOverlay,
+) -> Vec<JobLevelRow> {
     let levels: Vec<(u8, u8)> = snap
         .job_levels
         .iter()
@@ -337,9 +342,22 @@ const SKILL_CAPPED: u16 = 0x8000;
 /// xi.craftRank (vendor/server/scripts/enum/craft_rank.lua). Only Amateur is
 /// observed on screen (zdd9 frame 13).
 const CRAFT_RANKS: [&str; 16] = [
-    "Amateur", "Recruit", "Initiate", "Novice", "Apprentice", "Journeyman", "Craftsman",
-    "Artisan", "Adept", "Veteran", "Expert", "Authority", "Luminary", "Master",
-    "Grandmaster", "Legend",
+    "Amateur",
+    "Recruit",
+    "Initiate",
+    "Novice",
+    "Apprentice",
+    "Journeyman",
+    "Craftsman",
+    "Artisan",
+    "Adept",
+    "Veteran",
+    "Expert",
+    "Authority",
+    "Luminary",
+    "Master",
+    "Grandmaster",
+    "Legend",
 ];
 
 /// (name, level) for each combat skill the job can use. The reference lists
@@ -419,17 +437,20 @@ pub fn status_page_grid(
                         .get(usize::from(stats.nation))
                         .copied()
                         .unwrap_or("—");
-                    [("Nation:", nation.to_string()), ("Rank:", stats.rank.to_string())]
-                        .into_iter()
-                        .map(|(label, value)| {
-                            [
-                                (label.to_string(), false),
-                                (value, false),
-                                Default::default(),
-                                Default::default(),
-                            ]
-                        })
-                        .collect()
+                    [
+                        ("Nation:", nation.to_string()),
+                        ("Rank:", stats.rank.to_string()),
+                    ]
+                    .into_iter()
+                    .map(|(label, value)| {
+                        [
+                            (label.to_string(), false),
+                            (value, false),
+                            Default::default(),
+                            Default::default(),
+                        ]
+                    })
+                    .collect()
                 })
                 .unwrap_or_default(),
         }),
@@ -489,10 +510,23 @@ pub fn update_status_page_panel(
     open: Res<StatusPageOpen>,
     state: Res<SceneState>,
     overlay: Res<ActiveOverlay>,
-    mut panel_q: Query<&mut Node, (With<StatusPagePanel>, Without<StatusPageRow>, Without<StatusPageCell>)>,
+    mut panel_q: Query<
+        &mut Node,
+        (
+            With<StatusPagePanel>,
+            Without<StatusPageRow>,
+            Without<StatusPageCell>,
+        ),
+    >,
     mut title_q: Query<&mut Text, (With<StatusPageTitle>, Without<StatusPageCell>)>,
-    mut row_q: Query<(&StatusPageRow, &mut Node), (Without<StatusPagePanel>, Without<StatusPageCell>)>,
-    mut cell_q: Query<(&StatusPageCell, &mut Node, &mut Text, &mut TextColor), (Without<StatusPagePanel>, Without<StatusPageRow>)>,
+    mut row_q: Query<
+        (&StatusPageRow, &mut Node),
+        (Without<StatusPagePanel>, Without<StatusPageCell>),
+    >,
+    mut cell_q: Query<
+        (&StatusPageCell, &mut Node, &mut Text, &mut TextColor),
+        (Without<StatusPagePanel>, Without<StatusPageRow>),
+    >,
     status_text: Option<Res<super::status_text::StatusText>>,
 ) {
     let Ok(mut panel) = panel_q.single_mut() else {
@@ -553,7 +587,11 @@ pub fn update_status_page_panel(
         if **text != want_text {
             **text = want_text;
         }
-        let want_color = if highlight { theme::CURSOR } else { theme::TEXT };
+        let want_color = if highlight {
+            theme::CURSOR
+        } else {
+            theme::TEXT
+        };
         if color.0 != want_color {
             color.0 = want_color;
         }
@@ -574,7 +612,12 @@ mod tests {
         let got: Vec<_> = rows.iter().map(|r| (r.name, r.level)).collect();
         assert_eq!(
             got,
-            [("Warrior", 2), ("Monk", 1), ("White Mage", 1), ("Red Mage", 1)]
+            [
+                ("Warrior", 2),
+                ("Monk", 1),
+                ("White Mage", 1),
+                ("Red Mage", 1)
+            ]
         );
         snap.job_levels.clear();
         assert!(job_level_entries(&snap, &ActiveOverlay::default()).is_empty());
@@ -601,13 +644,25 @@ mod tests {
             skill_base: warrior_skills(),
             ..Default::default()
         };
-        let grid =
-            status_page_grid(StatusPageOpen::CombatSkills, &snap, &ActiveOverlay::default(), &Default::default()).unwrap();
+        let grid = status_page_grid(
+            StatusPageOpen::CombatSkills,
+            &snap,
+            &ActiveOverlay::default(),
+            &Default::default(),
+        )
+        .unwrap();
         assert_eq!(grid.title, "Combat Skills");
         let rows: Vec<[&str; 4]> = grid
             .rows
             .iter()
-            .map(|r| [r[0].0.as_str(), r[1].0.as_str(), r[2].0.as_str(), r[3].0.as_str()])
+            .map(|r| {
+                [
+                    r[0].0.as_str(),
+                    r[1].0.as_str(),
+                    r[2].0.as_str(),
+                    r[3].0.as_str(),
+                ]
+            })
             .collect();
         assert_eq!(
             rows,
@@ -644,19 +699,30 @@ mod tests {
             skill_base: skill_base.clone(),
             ..Default::default()
         };
-        let grid =
-            status_page_grid(StatusPageOpen::CraftSkills, &snap0, &ActiveOverlay::default(), &Default::default()).unwrap();
+        let grid = status_page_grid(
+            StatusPageOpen::CraftSkills,
+            &snap0,
+            &ActiveOverlay::default(),
+            &Default::default(),
+        )
+        .unwrap();
         assert_eq!(grid.title, "Craft Skills");
         assert_eq!(grid.rows.len(), 10);
         assert_eq!(grid.rows[0][0].0, "Fishing");
         assert_eq!(grid.rows[9][0].0, "Synergy");
-        assert!(grid.rows.iter().all(|r| r[2].0 == "Amateur" && r[3].0 == "(0)"));
+        assert!(grid
+            .rows
+            .iter()
+            .all(|r| r[2].0 == "Amateur" && r[3].0 == "(0)"));
         skill_base[49] = 0x8000 | (20 << 5) | 2;
         let snap = kuluu_snapshot::SceneSnapshot {
             skill_base,
             ..Default::default()
         };
-        assert_eq!(craft_skill_entries(&snap)[1], ("Woodworking", "Initiate", 20));
+        assert_eq!(
+            craft_skill_entries(&snap)[1],
+            ("Woodworking", "Initiate", 20)
+        );
     }
 
     /// No CLISTATUS2 yet: the skill panels list nothing rather than zeros.

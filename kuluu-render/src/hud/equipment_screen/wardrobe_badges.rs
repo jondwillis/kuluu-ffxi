@@ -224,8 +224,8 @@ fn update_badges(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bevy::ui_widgets::Button;
     use crate::input_mode::{InputMode, MenuKind, MenuStack};
+    use bevy::ui_widgets::Button;
 
     fn open_mode() -> InputMode {
         let mut stack = MenuStack::root();
@@ -450,8 +450,20 @@ mod tests {
                 .data
                 .as_ref()
                 .unwrap();
-            assert_eq!(pixels.as_chunks::<4>().0.iter().map(|p| p[3]).min(), Some(0));
-            assert!(pixels.as_chunks::<4>().0.iter().map(|p| p[3]).max().unwrap() > 240);
+            assert_eq!(
+                pixels.as_chunks::<4>().0.iter().map(|p| p[3]).min(),
+                Some(0)
+            );
+            assert!(
+                pixels
+                    .as_chunks::<4>()
+                    .0
+                    .iter()
+                    .map(|p| p[3])
+                    .max()
+                    .unwrap()
+                    > 240
+            );
         }
     }
 }

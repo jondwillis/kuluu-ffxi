@@ -387,16 +387,12 @@ fn coloured_run(
     choice: usize,
     label: &str,
 ) -> Option<(std::ops::Range<usize>, Color)> {
-    dialog
-        .choice_colors
-        .get(choice)?
-        .iter()
-        .find_map(|run| {
-            let range = run.start as usize..run.end as usize;
-            let color = dialog_text_color(run.code)?;
-            label.get(range.clone())?;
-            Some((range, color))
-        })
+    dialog.choice_colors.get(choice)?.iter().find_map(|run| {
+        let range = run.start as usize..run.end as usize;
+        let color = dialog_text_color(run.code)?;
+        label.get(range.clone())?;
+        Some((range, color))
+    })
 }
 
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]

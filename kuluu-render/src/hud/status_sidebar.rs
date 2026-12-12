@@ -169,23 +169,25 @@ pub fn status_sidebar_model(
         lines[VITAL_LABELS.len() + index] = (label, value);
     }
     let (exp, next) = stats.map_or((0, 0), |stats| (stats.exp, stats.exp_next));
-    let master = stats.filter(|stats| stats.master_levels_unlocked()).map(|stats| {
-        [
-            (
-                super::status_text::MASTER_LEVEL_LABEL,
-                stats.master_level.to_string(),
-            ),
-            (
-                super::status_text::EXEMPLAR_POINTS_LABEL,
-                super::format_grouped_u32(stats.exemplar_points),
-            ),
-            (
-                super::status_text::NEXT_MASTER_LEVEL_LABEL,
-                super::format_grouped_u32(stats.exemplar_next),
-            ),
-        ]
-        .map(|(label, value)| (text.master_label(label).to_string(), value))
-    });
+    let master = stats
+        .filter(|stats| stats.master_levels_unlocked())
+        .map(|stats| {
+            [
+                (
+                    super::status_text::MASTER_LEVEL_LABEL,
+                    stats.master_level.to_string(),
+                ),
+                (
+                    super::status_text::EXEMPLAR_POINTS_LABEL,
+                    super::format_grouped_u32(stats.exemplar_points),
+                ),
+                (
+                    super::status_text::NEXT_MASTER_LEVEL_LABEL,
+                    super::format_grouped_u32(stats.exemplar_next),
+                ),
+            ]
+            .map(|(label, value)| (text.master_label(label).to_string(), value))
+        });
     let master_fill = stats.map_or(0.0, |stats| {
         if stats.exemplar_next == 0 {
             0.0
@@ -345,10 +347,12 @@ fn spawn_status_sidebar(mut commands: Commands) {
                     ..default()
                 });
                 for index in 0..VALUE_LINES {
-                    panel.spawn(line(JustifyContent::SpaceBetween)).with_children(|row| {
-                        text(row, StatusSidebarText::Label(index), "");
-                        text(row, StatusSidebarText::Value(index), "");
-                    });
+                    panel
+                        .spawn(line(JustifyContent::SpaceBetween))
+                        .with_children(|row| {
+                            text(row, StatusSidebarText::Label(index), "");
+                            text(row, StatusSidebarText::Value(index), "");
+                        });
                 }
             });
             sidebar.spawn(frame()).with_children(|panel| {
@@ -371,13 +375,17 @@ fn spawn_status_sidebar(mut commands: Commands) {
                             style::text_outline(),
                         ));
                         text(block, StatusSidebarText::ExpLabel, "EXP");
-                        block.spawn(line(JustifyContent::FlexEnd)).with_children(|row| {
-                            text(row, StatusSidebarText::Exp, "");
-                        });
+                        block
+                            .spawn(line(JustifyContent::FlexEnd))
+                            .with_children(|row| {
+                                text(row, StatusSidebarText::Exp, "");
+                            });
                         text(block, StatusSidebarText::NextLabel, "NEXT Level");
-                        block.spawn(line(JustifyContent::FlexEnd)).with_children(|row| {
-                            text(row, StatusSidebarText::Next, "");
-                        });
+                        block
+                            .spawn(line(JustifyContent::FlexEnd))
+                            .with_children(|row| {
+                                text(row, StatusSidebarText::Next, "");
+                            });
                     });
                 panel
                     .spawn((
@@ -391,10 +399,12 @@ fn spawn_status_sidebar(mut commands: Commands) {
                     ))
                     .with_children(|block| {
                         // The reference puts the M.Level value on its label's line.
-                        block.spawn(line(JustifyContent::SpaceBetween)).with_children(|row| {
-                            text(row, StatusSidebarText::MasterLabel(0), "");
-                            text(row, StatusSidebarText::MasterValue(0), "");
-                        });
+                        block
+                            .spawn(line(JustifyContent::SpaceBetween))
+                            .with_children(|row| {
+                                text(row, StatusSidebarText::MasterLabel(0), "");
+                                text(row, StatusSidebarText::MasterValue(0), "");
+                            });
                         for index in 1..3 {
                             text(block, StatusSidebarText::MasterLabel(index), "");
                             block
@@ -435,11 +445,21 @@ fn update_status_sidebar(
     mut fill: Query<&mut Node, (With<ExpFill>, Without<StatusSidebar>)>,
     mut master: Query<
         &mut Node,
-        (With<MasterBlock>, Without<StatusSidebar>, Without<ExpFill>, Without<LevelBlock>),
+        (
+            With<MasterBlock>,
+            Without<StatusSidebar>,
+            Without<ExpFill>,
+            Without<LevelBlock>,
+        ),
     >,
     mut level_block: Query<
         &mut Node,
-        (With<LevelBlock>, Without<StatusSidebar>, Without<ExpFill>, Without<MasterBlock>),
+        (
+            With<LevelBlock>,
+            Without<StatusSidebar>,
+            Without<ExpFill>,
+            Without<MasterBlock>,
+        ),
     >,
     status_text: Option<Res<super::status_text::StatusText>>,
 ) {
@@ -482,7 +502,8 @@ fn update_status_sidebar(
     for (role, mut text, mut color) in &mut texts {
         // While highlighted, the reference turns the M.Level line blue and
         // dims the Exemplar Points and Next M.Level lines.
-        if let StatusSidebarText::MasterLabel(index) | StatusSidebarText::MasterValue(index) = *role {
+        if let StatusSidebarText::MasterLabel(index) | StatusSidebarText::MasterValue(index) = *role
+        {
             let want = match (model.master_highlight, index) {
                 (true, 0) => MASTER_HIGHLIGHT,
                 (true, _) => theme::MUTED,
@@ -585,7 +606,9 @@ mod tests {
     #[test]
     fn unlocked_master_levels_replace_the_level_lines() {
         let mut snap = snapshot();
-        assert!(status_sidebar_model(&snap, &Default::default()).master.is_none());
+        assert!(status_sidebar_model(&snap, &Default::default())
+            .master
+            .is_none());
         let stats = snap.stats.as_mut().unwrap();
         stats.mastery_flags = 1;
         stats.master_level = 10;

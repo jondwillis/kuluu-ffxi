@@ -1546,7 +1546,10 @@ pub enum ResolvedCue {
     Scene(CutsceneCue),
     /// 0xB6 case 0 rides [`AgentEvent::EventActorModel`]: the model is entity
     /// state the snapshot carries, not staging the renderer plays.
-    ActorModel { actor: CutsceneActor, model: u16 },
+    ActorModel {
+        actor: CutsceneActor,
+        model: u16,
+    },
     /// 0xB6 cases 0x0B/0x16 and 0x0F/0x17 ride [`AgentEvent::EventActorLook`]
     /// and [`AgentEvent::EventActorScale`]: the session holds them as entity
     /// state for the snapshot.
@@ -1554,14 +1557,24 @@ pub enum ResolvedCue {
         actor: CutsceneActor,
         look: ffxi_proto::decode::LookData,
     },
-    ActorScale { actor: CutsceneActor, percent: u16 },
+    ActorScale {
+        actor: CutsceneActor,
+        percent: u16,
+    },
     /// 0x5D rides the existing [`AgentEvent::MusicVolumeChanged`] instead of
     /// the cue stream.
-    MusicVolume { volume: u8, fade_frames: u16 },
+    MusicVolume {
+        volume: u8,
+        fade_frames: u16,
+    },
     /// 0x5C rides the existing [`AgentEvent::MusicChanged`] (the song) and
     /// [`AgentEvent::MusicVolumeChanged`] (its start volume) on the named BGM
     /// slot instead of the cue stream (research/XiEvents/OpCodes/0x005C.md).
-    MusicSong { slot: u8, track: u16, volume: u8 },
+    MusicSong {
+        slot: u8,
+        track: u16,
+        volume: u8,
+    },
 
     SoundVolume {
         mask: u8,
@@ -3980,7 +3993,10 @@ pub(crate) mod tests {
     fn zone_gil_code_prints_the_latest_basic_message_parameter() {
         let mut session = super::DialogSession::new(None, "Tester".into());
         let zone_line = |session: &super::DialogSession| {
-            super::substitute_nums(session.apply_basic_message_gil("GIL:{Gil:0}".into()), &[1500])
+            super::substitute_nums(
+                session.apply_basic_message_gil("GIL:{Gil:0}".into()),
+                &[1500],
+            )
         };
         // Before any basic message the reference prints 0, not the zone parameter.
         assert_eq!(zone_line(&session), "GIL:0 gil");
@@ -7095,7 +7111,9 @@ pub(crate) mod tests {
         scope.start(1, &tx);
         scope.push(
             ResolvedCue::ActorModel {
-                actor: CutsceneActor::Entity { server_id: 17789080 },
+                actor: CutsceneActor::Entity {
+                    server_id: 17789080,
+                },
                 model: 82,
             },
             &tx,

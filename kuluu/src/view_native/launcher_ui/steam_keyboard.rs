@@ -27,7 +27,10 @@ pub(super) struct SteamKeyboardRequests {
 
 impl SteamKeyboardRequests {
     fn due(&mut self, now: Instant) -> bool {
-        if self.last.is_some_and(|at| now.duration_since(at) < REQUEST_COOLDOWN) {
+        if self
+            .last
+            .is_some_and(|at| now.duration_since(at) < REQUEST_COOLDOWN)
+        {
             return false;
         }
         self.last = Some(now);
@@ -74,7 +77,10 @@ mod tests {
     #[test]
     fn a_process_outside_steam_never_asks() {
         assert!(!started_by_steam(env(&[])));
-        assert!(!started_by_steam(env(&[("SteamDeck", "0"), ("SteamGameId", "")])));
+        assert!(!started_by_steam(env(&[
+            ("SteamDeck", "0"),
+            ("SteamGameId", "")
+        ])));
     }
 
     #[test]

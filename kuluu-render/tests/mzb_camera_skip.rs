@@ -76,7 +76,9 @@ fn camera_triangles_really_drops_a_skipped_surface() {
 
     let all: Vec<[Vec3; 3]> = geom
         .indices
-        .as_chunks::<3>().0.iter()
+        .as_chunks::<3>()
+        .0
+        .iter()
         .map(|t| {
             [
                 geom.positions[t[0] as usize],

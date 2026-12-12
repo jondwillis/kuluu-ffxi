@@ -8,14 +8,19 @@ use ffxi_dat::{ChunkKind, DatRoot};
 use sha2::{Digest, Sha256};
 
 fn name(n: &[u8; 4]) -> String {
-    String::from_utf8_lossy(n).trim_end_matches('\0').trim_end().to_string()
+    String::from_utf8_lossy(n)
+        .trim_end_matches('\0')
+        .trim_end()
+        .to_string()
 }
 
 /// Opcode lists of the effect section (sec 2) and the trailer section (sec 3). Offsets sit at
 /// +0x14 and +0x18 of the body and count from the chunk header, 0x10 bytes before the body.
 fn section_ops(body: &[u8]) -> (Vec<u8>, Vec<u8>) {
     let rd = |o: usize| -> usize {
-        body.get(o..o + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]) as usize).unwrap_or(0)
+        body.get(o..o + 4)
+            .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]) as usize)
+            .unwrap_or(0)
     };
     let (s2, s3) = (rd(0x14).saturating_sub(0x10), rd(0x18).saturating_sub(0x10));
     let list = |from: usize, to: usize| {
@@ -31,7 +36,10 @@ fn section_ops(body: &[u8]) -> (Vec<u8>, Vec<u8>) {
         }
         v
     };
-    (list(s2, if s3 > s2 { s3 } else { body.len() }), if s3 > 0 { list(s3, body.len()) } else { vec![] })
+    (
+        list(s2, if s3 > s2 { s3 } else { body.len() }),
+        if s3 > 0 { list(s3, body.len()) } else { vec![] },
+    )
 }
 
 fn walk(node: &ChunkNode<'_>, path: &str) {
@@ -45,15 +53,20 @@ fn walk(node: &ChunkNode<'_>, path: &str) {
         if ChunkKind::from_u8(c.kind) != Some(ChunkKind::Scheduler) {
             continue;
         }
-        let Ok(s) = Scheduler::parse(c.name, c.data) else { continue };
+        let Ok(s) = Scheduler::parse(c.name, c.data) else {
+            continue;
+        };
         let interesting = s.stages.iter().any(|t| {
-            t.stage.raw_type == 0x2D || t.stage.delay_frames >= 0x8000 || t.stage.duration_frames >= 0x8000
+            t.stage.raw_type == 0x2D
+                || t.stage.delay_frames >= 0x8000
+                || t.stage.duration_frames >= 0x8000
         });
         if !interesting && std::env::var_os("DUMP_ALL").is_none() {
             continue;
         }
         let (main_ops, final_ops) = section_ops(c.data);
-        let auto = (final_ops.contains(&1) || main_ops.contains(&0x52)) && !main_ops.contains(&0xA2);
+        let auto =
+            (final_ops.contains(&1) || main_ops.contains(&0x52)) && !main_ops.contains(&0xA2);
         println!(
             "ROUTINE\t{here}\tbody_len={}\tstages={}\tmain_ops={:?}\tfinal_ops={:?}\tauto_start={auto}",
             c.data.len(),
@@ -79,7 +92,10 @@ fn walk(node: &ChunkNode<'_>, path: &str) {
 
 fn main() {
     let mut args = std::env::args().skip(1);
-    let zone: u16 = args.next().and_then(|a| a.parse().ok()).expect("usage: zone-scheduler-stages ZONE_ID [INSTALL_ROOT]");
+    let zone: u16 = args
+        .next()
+        .and_then(|a| a.parse().ok())
+        .expect("usage: zone-scheduler-stages ZONE_ID [INSTALL_ROOT]");
     let root_path = match args.next() {
         Some(p) => p.into(),
         None => ffxi_dat::install::resolve().expect("no FFXI install").path,
@@ -89,8 +105,14 @@ fn main() {
     let loc = root.resolve(file_id).expect("zone DAT not in install");
     let path = loc.path_under(&root);
     let bytes = std::fs::read(&path).expect("read zone DAT");
-    let sha: String = Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect();
-    println!("#FILE\t{file_id}\t{}\t{sha}", path.strip_prefix(&root_path).unwrap_or(&path).display());
+    let sha: String = Sha256::digest(&bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    println!(
+        "#FILE\t{file_id}\t{}\t{sha}",
+        path.strip_prefix(&root_path).unwrap_or(&path).display()
+    );
     walk(&walk_tree(&bytes), "");
     event_starts(&root, &root_path, zone);
 }
@@ -98,12 +120,22 @@ fn main() {
 /// Prints each event-DAT position where a MAPSCHEDULOR (0x2D) op names any four-byte key:
 /// the key sits 9 bytes after the opcode byte. Reports block index and actor number.
 fn event_starts(root: &DatRoot, root_path: &std::path::Path, zone: u16) {
-    let id = if zone < 256 { 5820 + zone as u32 } else { 84735 + zone as u32 };
+    let id = if zone < 256 {
+        5820 + zone as u32
+    } else {
+        84735 + zone as u32
+    };
     let Ok(loc) = root.resolve(id) else { return };
     let path = loc.path_under(root);
     let Ok(b) = std::fs::read(&path) else { return };
-    let sha: String = Sha256::digest(&b).iter().map(|x| format!("{x:02x}")).collect();
-    println!("#EVENTFILE\t{id}\t{}\t{sha}", path.strip_prefix(root_path).unwrap_or(&path).display());
+    let sha: String = Sha256::digest(&b)
+        .iter()
+        .map(|x| format!("{x:02x}"))
+        .collect();
+    println!(
+        "#EVENTFILE\t{id}\t{}\t{sha}",
+        path.strip_prefix(root_path).unwrap_or(&path).display()
+    );
     let u32_at = |o: usize| u32::from_le_bytes([b[o], b[o + 1], b[o + 2], b[o + 3]]) as usize;
     let count = u32_at(0);
     let mut pos = 4 + 4 * count;

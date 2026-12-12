@@ -320,7 +320,11 @@ mod tests {
             .unwrap();
         assert_eq!(tab.display, Display::Flex);
         assert_eq!(tab.position_type, PositionType::Absolute);
-        assert_eq!(tab.bottom, Val::Percent(100.0), "the tab sits above the input line");
+        assert_eq!(
+            tab.bottom,
+            Val::Percent(100.0),
+            "the tab sits above the input line"
+        );
         let fill = world
             .query_filtered::<&BackgroundColor, With<ChatInputTab>>()
             .single(world)

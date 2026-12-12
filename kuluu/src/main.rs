@@ -772,7 +772,12 @@ fn log_writer() -> tracing_subscriber::fmt::writer::BoxMakeWriter {
     let beside_exe = || {
         let no_terminal = !std::io::IsTerminal::is_terminal(&std::io::stderr());
         (cfg!(target_os = "linux") && no_terminal)
-            .then(|| std::env::current_exe().ok()?.parent().map(|d| d.join("kuluu.log")))
+            .then(|| {
+                std::env::current_exe()
+                    .ok()?
+                    .parent()
+                    .map(|d| d.join("kuluu.log"))
+            })
             .flatten()
     };
     match explicit.or_else(beside_exe).map(std::fs::File::create) {

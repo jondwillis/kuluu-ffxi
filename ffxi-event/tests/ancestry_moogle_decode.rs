@@ -11,7 +11,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use ffxi_dat::event_dat::{EventBlock, EventDat};
-use ffxi_event::opcode_meta::{OPCODE_META, sub_size};
+use ffxi_event::opcode_meta::{sub_size, OPCODE_META};
 
 /// (zone, [Ancestry Moogle, music worker, Previous_Race actor]).
 const ANCESTRY_ACTORS: [(u16, [u32; 3]); 3] = [
@@ -20,7 +20,8 @@ const ANCESTRY_ACTORS: [(u16, [u32; 3]); 3] = [
     (239, [17756513, 17756514, 17756515]),
 ];
 /// The service and not-eligible event ids per zone, in the same order.
-const ANCESTRY_EVENTS: [(u16, [u16; 2]); 3] = [(232, [832, 833]), (236, [479, 480]), (239, [579, 580])];
+const ANCESTRY_EVENTS: [(u16, [u16; 2]); 3] =
+    [(232, [832, 833]), (236, [479, 480]), (239, [579, 580])];
 
 const OP_END: u8 = 0x00;
 const OP_GOTO: u8 = 0x01;
@@ -63,7 +64,9 @@ struct Walk {
 
 /// Width and successors of the instruction at `pc`.
 fn decode(data: &[u8], pc: usize) -> Result<(usize, Vec<usize>), String> {
-    let op = *data.get(pc).ok_or_else(|| format!("{pc:#06x} is past the event data"))?;
+    let op = *data
+        .get(pc)
+        .ok_or_else(|| format!("{pc:#06x} is past the event data"))?;
     let sub = data.get(pc + 1).copied().unwrap_or(0);
     let meta = OPCODE_META
         .get(usize::from(op))
@@ -71,7 +74,9 @@ fn decode(data: &[u8], pc: usize) -> Result<(usize, Vec<usize>), String> {
     let width = match sub_size(op, sub) {
         Some(width) => usize::from(width),
         None if SUB_DISPATCHED.contains(&op) => {
-            return Err(format!("{pc:#06x}: opcode {op:#04x} sub {sub:#04x} has no width"));
+            return Err(format!(
+                "{pc:#06x}: opcode {op:#04x} sub {sub:#04x} has no width"
+            ));
         }
         None => usize::from(meta.size),
     };
@@ -86,7 +91,9 @@ fn decode(data: &[u8], pc: usize) -> Result<(usize, Vec<usize>), String> {
         OP_ENTITY_VALID => vec![next, u16_at(data, pc + 3)?],
         OP_STRINGOPS if sub == INDEXED_CALL => vec![next],
         _ if meta.jumps && !matches!(op, 0x5F | 0x9D | 0xD4) => {
-            return Err(format!("{pc:#06x}: jump opcode {op:#04x} is not modelled by this walk"));
+            return Err(format!(
+                "{pc:#06x}: jump opcode {op:#04x} is not modelled by this walk"
+            ));
         }
         _ => vec![next],
     };
@@ -104,7 +111,9 @@ fn indexed_call_targets(data: &[u8], pc: usize) -> Result<Vec<usize>, String> {
     while at + 2 <= end {
         let target = u16_at(data, at)?;
         if target <= table || target >= data.len() {
-            return Err(format!("{pc:#06x}: table entry at {at:#06x} names {target:#06x}"));
+            return Err(format!(
+                "{pc:#06x}: table entry at {at:#06x} names {target:#06x}"
+            ));
         }
         end = end.min(target);
         targets.push(target);
@@ -120,7 +129,11 @@ fn walk(block: &EventBlock) -> Result<Walk, String> {
     let data = &block.event_data;
     let mut widths = BTreeMap::new();
     let mut indexed_calls = Vec::new();
-    let mut pending: Vec<usize> = block.event_offsets.iter().map(|&o| usize::from(o)).collect();
+    let mut pending: Vec<usize> = block
+        .event_offsets
+        .iter()
+        .map(|&o| usize::from(o))
+        .collect();
     while let Some(pc) = pending.pop() {
         if widths.contains_key(&pc) {
             continue;
@@ -140,7 +153,10 @@ fn walk(block: &EventBlock) -> Result<Walk, String> {
         }
         covered_to = pc + width;
     }
-    Ok(Walk { widths, indexed_calls })
+    Ok(Walk {
+        widths,
+        indexed_calls,
+    })
 }
 
 #[test]
@@ -151,7 +167,9 @@ fn ancestry_moogle_scripts_decode_to_their_ends() {
             return;
         };
         let events = ANCESTRY_EVENTS.iter().find(|(z, _)| *z == zone).unwrap().1;
-        let moogle = dat.block_for_actor(actors[0]).expect("the Ancestry Moogle block");
+        let moogle = dat
+            .block_for_actor(actors[0])
+            .expect("the Ancestry Moogle block");
         for event in events {
             assert!(
                 moogle.event_entry_exact(event).is_some(),
@@ -163,8 +181,13 @@ fn ancestry_moogle_scripts_decode_to_their_ends() {
                 .block_for_actor(actor)
                 .unwrap_or_else(|| panic!("zone {zone}: actor {actor} has a block"));
             let walk = walk(block).unwrap_or_else(|e| panic!("zone {zone} actor {actor}: {e}"));
-            let reached: BTreeSet<u8> = walk.widths.keys().map(|&pc| block.event_data[pc]).collect();
-            assert!(reached.contains(&OP_END) || reached.contains(&OP_EXECEND) || reached.contains(&OP_RETURN));
+            let reached: BTreeSet<u8> =
+                walk.widths.keys().map(|&pc| block.event_data[pc]).collect();
+            assert!(
+                reached.contains(&OP_END)
+                    || reached.contains(&OP_EXECEND)
+                    || reached.contains(&OP_RETURN)
+            );
             if actor == actors[0] {
                 // The preview look, the scale and the camera offset are on the walked path.
                 let at = |op: u8, sub: u8| {
@@ -175,7 +198,11 @@ fn ancestry_moogle_scripts_decode_to_their_ends() {
                 assert!(at(0xB6, 0x16), "zone {zone}: 0xB6 0x16 reached");
                 assert!(at(0xB6, 0x17), "zone {zone}: 0xB6 0x17 reached");
                 assert!(at(0x46, 0x03), "zone {zone}: 0x46 case 3 reached");
-                assert_eq!(walk.indexed_calls.len(), 2, "zone {zone}: two idle-animation calls");
+                assert_eq!(
+                    walk.indexed_calls.len(),
+                    2,
+                    "zone {zone}: two idle-animation calls"
+                );
             }
         }
     }

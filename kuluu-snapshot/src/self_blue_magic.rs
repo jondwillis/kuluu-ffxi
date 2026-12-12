@@ -157,11 +157,9 @@ mod tests {
         json.as_object_mut()
             .unwrap()
             .remove("self_blue_magic_sources");
-        assert!(
-            serde_json::from_value::<crate::SceneSnapshot>(json)
-                .unwrap()
-                .self_blue_magic_sources
-                .is_none()
-        );
+        assert!(serde_json::from_value::<crate::SceneSnapshot>(json)
+            .unwrap()
+            .self_blue_magic_sources
+            .is_none());
     }
 }

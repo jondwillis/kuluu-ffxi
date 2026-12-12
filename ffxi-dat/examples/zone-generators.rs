@@ -19,21 +19,29 @@ fn f32_le(b: &[u8], o: usize) -> f32 {
 }
 
 fn name(n: &[u8; 4]) -> String {
-    String::from_utf8_lossy(n).trim_end_matches('\0').trim_end().to_string()
+    String::from_utf8_lossy(n)
+        .trim_end_matches('\0')
+        .trim_end()
+        .to_string()
 }
 
 fn setup(body: &[u8]) -> Option<([u8; 4], u8, [f32; 3], u32)> {
     if body.len() < 0x80 {
         return None;
     }
-    let u32_at = |o: usize| u32::from_le_bytes([body[o], body[o + 1], body[o + 2], body[o + 3]]) as usize;
+    let u32_at =
+        |o: usize| u32::from_le_bytes([body[o], body[o + 1], body[o + 2], body[o + 3]]) as usize;
     let start = u32_at(0x74);
     let tick = u32_at(0x78);
     if start < 16 || start - 16 >= body.len() {
         return None;
     }
     let mut cur = start - 16;
-    let end = if tick >= 16 && tick - 16 <= body.len() { tick - 16 } else { body.len() };
+    let end = if tick >= 16 && tick - 16 <= body.len() {
+        tick - 16
+    } else {
+        body.len()
+    };
     while cur + 4 <= end {
         let ty = body[cur];
         let adv = (body[cur + 1] & 0x1F) as usize * 4;
@@ -43,7 +51,11 @@ fn setup(body: &[u8]) -> Option<([u8; 4], u8, [f32; 3], u32)> {
         if ty == OPCODE_STANDARD_SETUP && adv >= 32 && cur + 36 <= body.len() {
             let p = cur + 4;
             let id = [body[p + 8], body[p + 9], body[p + 10], body[p + 11]];
-            let pos = [f32_le(body, p + 16), f32_le(body, p + 20), f32_le(body, p + 24)];
+            let pos = [
+                f32_le(body, p + 16),
+                f32_le(body, p + 20),
+                f32_le(body, p + 24),
+            ];
             let flags = u32::from_le_bytes([body[p + 4], body[p + 5], body[p + 6], body[p + 7]]);
             return Some((id, body[p + 29], pos, flags));
         }
@@ -94,8 +106,14 @@ fn main() {
     let loc = root.resolve(file_id).expect("zone DAT not in install");
     let path = loc.path_under(&root);
     let bytes = std::fs::read(&path).expect("read zone DAT");
-    let sha: String = Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect();
-    println!("#FILE\t{file_id}\t{}\t{sha}", path.strip_prefix(&root_path).unwrap_or(&path).display());
+    let sha: String = Sha256::digest(&bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    println!(
+        "#FILE\t{file_id}\t{}\t{sha}",
+        path.strip_prefix(&root_path).unwrap_or(&path).display()
+    );
     let tree = walk_tree(&bytes);
     let mut out = Vec::new();
     walk(&tree, "", &mut out);

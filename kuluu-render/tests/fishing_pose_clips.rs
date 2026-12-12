@@ -119,7 +119,9 @@ fn every_race_maps_fsh7_to_fsh9_to_fhb_fhc_fhd_and_they_stop_each_other() {
                 motion.stage.max_loops
             );
             assert!(
-                clips.iter().any(|c| c.starts_with(clip.trim_end_matches('?'))),
+                clips
+                    .iter()
+                    .any(|c| c.starts_with(clip.trim_end_matches('?'))),
                 "race {race}: no clip {clip} in {clips:?}"
             );
             let stops: Vec<String> = r
@@ -129,7 +131,10 @@ fn every_race_maps_fsh7_to_fsh9_to_fhb_fhc_fhd_and_they_stop_each_other() {
                 .map(|t| String::from_utf8_lossy(&t.stage.id).to_string())
                 .collect();
             for (other, _) in want.iter().filter(|(o, _)| *o != routine) {
-                assert!(stops.iter().any(|s| s == other), "`{routine}` stops {other}");
+                assert!(
+                    stops.iter().any(|s| s == other),
+                    "`{routine}` stops {other}"
+                );
             }
         }
     }

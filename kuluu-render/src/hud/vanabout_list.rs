@@ -60,7 +60,12 @@ const GAUGE_HEIGHT: Length = Length::points(7.0);
 const GAUGE_RIGHT: Length = Length::points(14.0);
 
 const fn rgb8(r: u8, g: u8, b: u8) -> Color {
-    Color::Srgba(Srgba::new(r as f32 / 255.0, g as f32 / 255.0, b as f32 / 255.0, 1.0))
+    Color::Srgba(Srgba::new(
+        r as f32 / 255.0,
+        g as f32 / 255.0,
+        b as f32 / 255.0,
+        1.0,
+    ))
 }
 
 /// Row colours, sampled from reference frames (approximate brightest pixels).
@@ -554,7 +559,12 @@ mod tests {
     };
     use crate::MenuStack;
 
-    fn view_row(slot: u8, name: Option<&str>, count: u32, required: Option<u32>) -> VanaboutListRow {
+    fn view_row(
+        slot: u8,
+        name: Option<&str>,
+        count: u32,
+        required: Option<u32>,
+    ) -> VanaboutListRow {
         VanaboutListRow {
             slot,
             id: u16::from(slot),
@@ -635,7 +645,12 @@ mod tests {
         assert_eq!(view_row(43, Some("A"), 1, Some(4)).gauge_fraction(), 0.25);
         assert_eq!(view_row(44, Some("B"), 2, Some(1)).gauge_fraction(), 1.0);
         assert_eq!(view_row(45, None, 2, None).gauge_fraction(), 0.0);
-        assert_eq!(view_row(44, Some("B"), 2, Some(1)).progress_text().as_deref(), Some("2/1"));
+        assert_eq!(
+            view_row(44, Some("B"), 2, Some(1))
+                .progress_text()
+                .as_deref(),
+            Some("2/1")
+        );
     }
 
     #[test]
@@ -704,7 +719,11 @@ mod tests {
     fn eight_rows_show_and_the_list_scrolls_on_the_ninth() {
         assert_eq!(VISIBLE_ROWS, 8);
         assert_eq!(first_visible_row(0, 0, 14), 0);
-        assert_eq!(first_visible_row(0, 7, 14), 0, "the cursor reaches row 8 first");
+        assert_eq!(
+            first_visible_row(0, 7, 14),
+            0,
+            "the cursor reaches row 8 first"
+        );
         assert_eq!(first_visible_row(0, 8, 14), 1);
         assert_eq!(first_visible_row(0, 13, 14), 6);
         assert_eq!(first_visible_row(0, 3, 5), 0);
@@ -737,12 +756,18 @@ mod tests {
             assert_eq!(class.look().gauge_fill, rgb8(255, 175, 215));
         }
         assert_ne!(GAUGE_TRACK, GAUGE_FILL);
-        assert_eq!(view_row(43, Some("A"), 6, Some(1000)).gauge_fraction(), 0.006);
+        assert_eq!(
+            view_row(43, Some("A"), 6, Some(1000)).gauge_fraction(),
+            0.006
+        );
     }
 
     #[test]
     fn the_surface_is_removed_when_the_page_closes() {
-        let mut app = app(vec![view_row(62, Some("Lizard Skins (VBD)"), 0, Some(1))], 0);
+        let mut app = app(
+            vec![view_row(62, Some("Lizard Skins (VBD)"), 0, Some(1))],
+            0,
+        );
         app.update();
         *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
         app.update();

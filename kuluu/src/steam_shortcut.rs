@@ -728,12 +728,16 @@ pub mod cli {
     /// would end the session instead of just closing a window.
     fn in_game_mode() -> bool {
         std::env::var_os("GAMESCOPE_WAYLAND_DISPLAY").is_some()
-            || std::env::var("XDG_CURRENT_DESKTOP").is_ok_and(|d| d.eq_ignore_ascii_case("gamescope"))
+            || std::env::var("XDG_CURRENT_DESKTOP")
+                .is_ok_and(|d| d.eq_ignore_ascii_case("gamescope"))
     }
 
     fn ask(question: &str, default_yes: bool) -> bool {
         use std::io::{BufRead, Write};
-        print!("{question} {} ", if default_yes { "[Y/n]" } else { "[y/N]" });
+        print!(
+            "{question} {} ",
+            if default_yes { "[Y/n]" } else { "[y/N]" }
+        );
         let _ = std::io::stdout().flush();
         let mut line = String::new();
         if std::io::stdin().lock().read_line(&mut line).is_err() {
@@ -758,7 +762,9 @@ pub mod cli {
         };
         match requested {
             Ok(status) if status.success() => {}
-            Ok(status) => bail!("asking Steam to quit failed ({status}); quit it by hand and rerun"),
+            Ok(status) => {
+                bail!("asking Steam to quit failed ({status}); quit it by hand and rerun")
+            }
             Err(err) => bail!("could not ask Steam to quit ({err}); quit it by hand and rerun"),
         }
         for _ in 0..60 {
@@ -773,7 +779,10 @@ pub mod cli {
     fn restart_steam() {
         use std::process::{Command, Stdio};
         let started = if cfg!(target_os = "macos") {
-            Command::new("open").args(["-a", "Steam"]).status().map(|_| ())
+            Command::new("open")
+                .args(["-a", "Steam"])
+                .status()
+                .map(|_| ())
         } else {
             Command::new("steam")
                 .arg("-silent")
@@ -931,7 +940,12 @@ pub mod cli {
         Ok(())
     }
 
-    fn remove(force: bool, yes: bool, steam_dir: Option<&Path>, account: Option<u32>) -> Result<()> {
+    fn remove(
+        force: bool,
+        yes: bool,
+        steam_dir: Option<&Path>,
+        account: Option<u32>,
+    ) -> Result<()> {
         let paths = SteamPaths::resolve(steam_dir, account)?;
         let quit_it = ensure_steam_closed(force, yes)?;
         let file = paths.shortcuts_file();
@@ -963,8 +977,14 @@ mod tests {
 
     #[test]
     fn a_closed_or_forced_steam_needs_no_prompt() {
-        assert_eq!(steam_gate(false, false, false, false, false), SteamGate::Proceed);
-        assert_eq!(steam_gate(true, true, false, false, false), SteamGate::Proceed);
+        assert_eq!(
+            steam_gate(false, false, false, false, false),
+            SteamGate::Proceed
+        );
+        assert_eq!(
+            steam_gate(true, true, false, false, false),
+            SteamGate::Proceed
+        );
     }
 
     #[test]

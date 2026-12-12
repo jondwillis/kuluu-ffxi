@@ -49,7 +49,9 @@ fn stable_capture(app: &mut App, target: Handle<Image>) -> Vec<u8> {
         if let Some(pixels) = pixels {
             let background = &pixels[..3];
             let drawn = pixels
-                .as_chunks::<4>().0.iter()
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .filter(|pixel| &pixel[..3] != background)
                 .count();
             if drawn < 100 {

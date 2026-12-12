@@ -42,8 +42,7 @@ use bevy::winit::WinitPlugin;
 use kuluu_snapshot::{ChatChannel, ChatLine, PartyMember, SceneSnapshot};
 
 use crate::hud::{
-    chat_input, chat_panel, layout, menu, menu_help_bar, network_status, party_frame,
-    target_panel,
+    chat_input, chat_panel, layout, menu, menu_help_bar, network_status, party_frame, target_panel,
 };
 use crate::input_mode::{ChatBuffer, InputMode, MenuStack};
 use crate::scene::Target;

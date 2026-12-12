@@ -78,10 +78,7 @@ mod tests {
             (SessionExit::LogOut, "Log out?"),
             (SessionExit::ShutDown, "Shut down?"),
         ] {
-            assert_eq!(
-                prompt_for(&confirm_mode(exit)),
-                Some((text.to_owned(), 1))
-            );
+            assert_eq!(prompt_for(&confirm_mode(exit)), Some((text.to_owned(), 1)));
         }
     }
 

@@ -15,7 +15,11 @@ const MASK_THRESHOLD_U8: u8 = 128;
 /// punchthrough cutouts whose "transparent" texels are authored as black RGB;
 /// such submeshes must alpha-test (Mask) or that black renders opaque.
 pub fn has_cutout_alpha(t: &DecodedTexture) -> bool {
-    t.rgba.as_chunks::<4>().0.iter().any(|p| p[3] < CUTOUT_ALPHA_RAW)
+    t.rgba
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .any(|p| p[3] < CUTOUT_ALPHA_RAW)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -255,7 +259,9 @@ fn alpha_coverage(rgba: &[u8]) -> f32 {
         return 0.0;
     }
     let passing = rgba
-        .as_chunks::<4>().0.iter()
+        .as_chunks::<4>()
+        .0
+        .iter()
         .filter(|p| p[3] >= MASK_THRESHOLD_U8)
         .count();
     passing as f32 / n as f32
@@ -275,7 +281,9 @@ fn rescale_alpha_to_coverage(rgba: &mut [u8], target: f32) {
     for _ in 0..10 {
         scale = 0.5 * (lo + hi);
         let cov = rgba
-            .as_chunks::<4>().0.iter()
+            .as_chunks::<4>()
+            .0
+            .iter()
             .filter(|p| (p[3] as f32 * scale).min(255.0) >= thresh)
             .count() as f32
             / n as f32;
@@ -309,7 +317,9 @@ mod tests {
         img.data
             .as_ref()
             .unwrap()
-            .as_chunks::<4>().0.iter()
+            .as_chunks::<4>()
+            .0
+            .iter()
             .map(|p| p[3])
             .collect()
     }
