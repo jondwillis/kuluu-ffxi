@@ -96,7 +96,7 @@ impl RumbleSource {
 
     /// The camera shake request, or `None` for a source with no camera factor.
     fn shake_request(&self, strength: f32) -> Option<f32> {
-        (self.camera_factor != 0.0).then(|| strength * self.camera_factor)
+        (self.camera_factor != 0.0).then_some(strength * self.camera_factor)
     }
 
     fn stop(

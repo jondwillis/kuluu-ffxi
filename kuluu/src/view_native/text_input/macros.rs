@@ -121,7 +121,6 @@ fn macro_list_confirm_system(
     bindings: Res<Bindings>,
     dynamic: Res<kuluu_render::hud::menu::DynamicMenu>,
     mut mode: ResMut<InputMode>,
-    mut scene_state: ResMut<SceneState>,
     mut claims: ResMut<WorldKeyClaims>,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
@@ -140,7 +139,7 @@ fn macro_list_confirm_system(
     for key in confirms {
         if stack.current().is_some_and(|l| owns_macro_list(l.kind)) {
             claims.claim(&key);
-            confirm_macro_list(stack, &dynamic, &mut scene_state);
+            confirm_macro_list(stack, &dynamic);
         }
     }
     for slot in clicked {
@@ -148,15 +147,11 @@ fn macro_list_confirm_system(
             continue;
         };
         level.cursor = slot;
-        confirm_macro_list(stack, &dynamic, &mut scene_state);
+        confirm_macro_list(stack, &dynamic);
     }
 }
 
-fn confirm_macro_list(
-    stack: &mut MenuStack,
-    dynamic: &kuluu_render::hud::menu::DynamicMenu,
-    scene_state: &mut SceneState,
-) {
+fn confirm_macro_list(stack: &mut MenuStack, dynamic: &kuluu_render::hud::menu::DynamicMenu) {
     use kuluu_render::hud::macro_menu::list_index;
     let Some((kind, cursor)) = stack.current().map(|l| (l.kind, l.cursor)) else {
         return;
@@ -176,7 +171,7 @@ fn confirm_macro_list(
         }
         MenuKind::MacroBookOptions { .. } | MenuKind::EquipSetOptions { .. } => {
             let label = kuluu_render::hud::menu::entry_label(kind, cursor, dynamic);
-            kuluu_session::unimplemented::note(&label);
+            kuluu_session::unimplemented::note(label);
         }
         _ => {}
     }

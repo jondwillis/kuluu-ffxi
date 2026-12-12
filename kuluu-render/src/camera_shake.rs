@@ -227,8 +227,10 @@ mod tests {
 
     #[test]
     fn idle_request_sets_displacement_multiplier_and_step() {
-        let mut s = CameraShakeState::default();
-        s.multiplier = 0.4;
+        let mut s = CameraShakeState {
+            multiplier: 0.4,
+            ..Default::default()
+        };
         s.request(0.001);
         assert_eq!(s.displacement(), 0.001);
         assert_eq!(s.multiplier, 1.0);
@@ -317,9 +319,11 @@ mod tests {
             let (a, b) = (&pair[0], &pair[1]);
             let raw = (f(b, 0) - f(a, 0)) * TICKS_PER_SEC;
             let fit = (1..=4).find_map(|ticks| {
-                let mut s = CameraShakeState::default();
-                s.displacement = f(a, 1);
-                s.step = f(a, 2);
+                let mut s = CameraShakeState {
+                    displacement: f(a, 1),
+                    step: f(a, 2),
+                    ..Default::default()
+                };
                 s.advance(ticks as f32);
                 let near = (ticks as f32 - raw).abs() < 1.4;
                 (near && (s.displacement() - f(b, 1)).abs() < 8e-5).then_some(s)
