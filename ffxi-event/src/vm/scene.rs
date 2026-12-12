@@ -139,12 +139,12 @@ impl Scene {
         let Some(goal) = self.motion else { return 0.0 };
         let dx = (goal.x - from.x) as f32;
         let dz = (goal.z - from.z) as f32;
-        let dy = if self.motion_spatial {
-            (goal.y - from.y) as f32
+        let planar = dx.hypot(dz);
+        let distance = if self.motion_spatial && planar <= 0.0 {
+            (goal.y - from.y).abs() as f32
         } else {
-            0.0
+            planar
         };
-        let distance = dx.hypot(dz).hypot(dy);
         let travel_per_sec = speed as f32 * EVENT_SPEED_SCALE * EVENT_COORD_UNITS;
         if travel_per_sec <= 0.0 {
             return 0.0;
@@ -851,22 +851,26 @@ impl EventVm {
                 0.0
             };
             let planar = dx.hypot(dz);
-            let distance = planar.hypot(dy);
             let travel = speed as f32 * EVENT_SPEED_SCALE * dt * EVENT_COORD_UNITS;
             if player || planar > 0.0 {
                 current.heading =
                     ((-dz).atan2(dx) / std::f32::consts::TAU * EVENT_HEADING_UNITS) as i32;
             }
-            if distance <= travel {
+            // Planar travel runs at full speed. Opcode 0x5A moves height by
+            // the same planar fraction, so it lands with the planar step; a
+            // walk with no planar distance left moves height alone at speed.
+            if planar <= travel && (planar > 0.0 || !spatial || dy.abs() <= travel) {
                 current.x = goal.x;
                 current.z = goal.z;
                 scene.motion = None;
-            } else if distance > 0.0 {
-                current.x += (dx / distance * travel) as i32;
-                current.z += (dz / distance * travel) as i32;
+            } else if planar > 0.0 {
+                current.x += (dx / planar * travel) as i32;
+                current.z += (dz / planar * travel) as i32;
                 if spatial {
-                    current.y += (dy / distance * travel) as i32;
+                    current.y += (dy * travel / planar) as i32;
                 }
+            } else {
+                current.y += (dy.signum() * travel) as i32;
             }
             if !spatial || scene.motion.is_none() {
                 current.y = goal.y;
