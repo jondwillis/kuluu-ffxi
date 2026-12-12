@@ -157,20 +157,24 @@ pub fn spawn_tab_strip(p: &mut ChildSpawnerCommands) {
 /// log, so both hide while it is open.
 fn hide_compass_and_clock(
     view: Res<LogViewMode>,
+    arrival: Option<Res<crate::zone_arrival::ZoneArrivalState>>,
     mut panels: Query<
-        &mut Visibility,
+        (&mut Visibility, Has<crate::hud::compass::CompassPanel>),
         Or<(
             With<crate::hud::compass::CompassPanel>,
             With<crate::hud::vana_clock::VanaClockPanel>,
         )>,
     >,
 ) {
-    let want = if *view == LogViewMode::FullScreen {
-        Visibility::Hidden
-    } else {
-        Visibility::Inherited
-    };
-    for mut visibility in &mut panels {
+    // The compass also stays hidden under the zone streaming banner; the clock line stays.
+    let streaming = arrival.is_some_and(|state| state.is_streaming());
+    let full = *view == LogViewMode::FullScreen;
+    for (mut visibility, is_compass) in &mut panels {
+        let want = if full || (streaming && is_compass) {
+            Visibility::Hidden
+        } else {
+            Visibility::Inherited
+        };
         visibility.set_if_neq(want);
     }
 }
