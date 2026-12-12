@@ -152,6 +152,13 @@ class Flags(unittest.TestCase):
         keys = {item['key'] for item in flow_report.session_flags(state, now)}
         self.assertEqual(keys, {'polling:abcdefgh', 'question:abcdefgh'})
 
+    def test_only_a_gate_script_that_a_command_runs_counts_as_a_poll(self):
+        for text, polls in (('python3 scripts/next_batch.py --mode implement', True),
+                            ('cd /repo && python3 /repo/scripts/host_capacity.py status', True),
+                            ('python3 scripts/test_next_batch.py', False),
+                            ('grep -n candidates scripts/next_batch.py', False)):
+            self.assertEqual(bool(flow_report.POLL.search(text)), polls, text)
+
     def test_a_session_spins_only_with_tokens_in_every_hour_and_no_progress(self):
         now = 1797030000.0
         hours = [flow_report.datetime.fromtimestamp(now - 3600 * back).strftime('%Y-%m-%dT%H')

@@ -71,7 +71,8 @@ MODES = ('implement', 'survey', 'other')
 GOAL_PROMPT = re.compile(rb'(?:"condition":"|<command-args>|Goal set: |"text":"(?:/goal )?)'
                          rb'Load the bead-cycle skill in (survey|implement) mode')
 GOAL_PROMPT_LINES = 60
-POLL = re.compile(r'(host_capacity|parity_scorecard|next_batch)\.py')
+# A gate script counts as a poll only when a command runs it. A search, an edit, or its test file does not count.
+POLL = re.compile(r'python3?\s+(?:\S*/)?(host_capacity|parity_scorecard|next_batch)\.py')
 PROGRESS = re.compile(r'\bbd close\b|\bgit commit\b')
 OPEN = ('different', 'missing')
 # First-update horizon. Older transcripts are skipped, so the first parse stays within minutes.
