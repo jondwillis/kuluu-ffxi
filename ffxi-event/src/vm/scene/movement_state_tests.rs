@@ -328,12 +328,10 @@ fn ordinary_move_snaps_height_while_planar_travel_is_incomplete() {
 }
 
 #[test]
-fn code_move2_advances_all_three_axes_together() {
+fn code_move2_steps_planar_at_full_speed_and_height_by_planar_fraction() {
     let (mut vm, position) = player_move_after_one_tick(OP_CODE_MOVE2);
-    let step = 1000.0_f32;
-    let distance = 10000.0_f32.hypot(3000.0);
-    assert_eq!(position.x, (10000.0 / distance * step) as i32);
-    assert_eq!(position.y, (3000.0 / distance * step) as i32);
+    assert_eq!(position.x, 1000);
+    assert_eq!(position.y, 300);
     assert!(position.y > 0 && position.y < 3000);
     assert!(vm.scene.as_ref().unwrap().motion.is_some());
     for _ in 0..20 {
@@ -346,10 +344,10 @@ fn code_move2_advances_all_three_axes_together() {
 }
 
 #[test]
-fn code_move2_hold_lasts_for_the_vertical_share_of_the_travel() {
+fn code_move2_hold_ignores_height_change_for_planar_duration() {
     let (planar, _) = player_move_after_one_tick(OP_MOVE);
     let (spatial, _) = player_move_after_one_tick(OP_CODE_MOVE2);
-    assert!(spatial.scene_move_units() > planar.scene_move_units());
+    assert_eq!(spatial.scene_move_units(), planar.scene_move_units());
 }
 
 #[test]
@@ -466,15 +464,25 @@ fn npc_code_move2_projects_height_with_the_planar_step() {
     assert_eq!(vm.step(), StepResult::Waiting);
     vm.tick(0.1);
     assert_eq!(vm.step(), StepResult::Waiting);
-    let distance = 10000.0_f32.hypot(3000.0);
     assert_eq!(
         transforms(&vm.take_cues()),
-        [(
-            ActorLookup(ACTOR),
-            (10000.0 / distance * 1000.0) as i32,
-            (3000.0 / distance * 1000.0) as i32,
-        )]
+        [(ActorLookup(ACTOR), 1000, 300)]
     );
+}
+
+#[test]
+fn code_move2_finishes_a_height_only_remainder_at_speed() {
+    let (mut vm, _) = player_move_after_one_tick(OP_CODE_MOVE2);
+    let scene = vm.scene.as_mut().unwrap();
+    scene.motion = Some(EventPosition {
+        x: 1000,
+        y: 3000,
+        z: 0,
+        heading: 0,
+    });
+    vm.tick(0.1);
+    let y = vm.controlled_position().unwrap().y;
+    assert_eq!(y, 300 + 1000);
 }
 
 #[test]
