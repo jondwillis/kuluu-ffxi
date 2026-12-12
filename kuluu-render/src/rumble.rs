@@ -9,14 +9,12 @@
 
 use std::time::Duration;
 
-use bevy::platform::time::Instant;
-
 use bevy::ecs::message::MessageWriter;
 use bevy::input::gamepad::{Gamepad, GamepadRumbleIntensity, GamepadRumbleRequest};
 use bevy::prelude::*;
 
 use crate::camera::OperatorCamera;
-use crate::camera_shake::CameraShakeState;
+use crate::camera_shake::{frame_ticks, CameraShakeState, TICKS_PER_SEC};
 use crate::effect_filter::EffectFilter;
 use crate::graphics_settings::GraphicsSettings;
 use crate::scheduler_runtime::ROUTINE_FPS;
@@ -56,7 +54,8 @@ pub struct RumbleSource {
     pub camera_factor: f32,
     /// The generator's stored base value, a multiplier on the envelope sample.
     pub generator_scale: f32,
-    started_at: Instant,
+    /// Seconds of source life elapsed, counted in whole 60 Hz ticks per rendered frame.
+    age_secs: f32,
     duration_secs: f32,
     was_active: bool,
 }
@@ -75,7 +74,7 @@ impl RumbleSource {
             far,
             camera_factor,
             generator_scale: 1.0,
-            started_at: Instant::now(),
+            age_secs: 0.0,
             duration_secs: (life_frames / ROUTINE_FPS).max(1.0 / ROUTINE_FPS),
             was_active: false,
         }
@@ -118,6 +117,7 @@ impl RumbleSource {
 /// a silent no-op (headless and keyboard-only sessions never touch the message queue).
 pub fn update_rumble_system(
     settings: Res<GraphicsSettings>,
+    time: Res<Time>,
     filter: Option<Res<EffectFilter>>,
     cutscene: Option<Res<crate::cutscene::CutsceneMode>>,
     mut shake: Option<ResMut<CameraShakeState>>,
@@ -134,7 +134,8 @@ pub fn update_rumble_system(
     let shaking_suppressed = filter.is_some_and(|f| f.is_screen_shaking_suppressed())
         && !cutscene.is_some_and(|c| c.active);
     for (entity, xf, mut src) in q_rumble.iter_mut() {
-        let progress = src.started_at.elapsed().as_secs_f32() / src.duration_secs;
+        src.age_secs += frame_ticks(time.delta_secs()) / TICKS_PER_SEC;
+        let progress = src.age_secs / src.duration_secs;
         if progress >= 1.0 {
             src.stop(&q_pads, &mut requests);
             commands.entity(entity).despawn();
@@ -151,6 +152,9 @@ pub fn update_rumble_system(
             shake.as_mut(),
             src.shake_request(src.strength(sample, falloff)),
         ) {
+            debug!(
+                "shake request: sample={sample:.4} falloff={falloff:.3} dist={dist:.2} progress={progress:.3} request={request:.5}"
+            );
             shake.request(request);
         }
         let intensity = (sample * src.generator_scale * falloff).clamp(0.0, 1.0);
@@ -234,6 +238,37 @@ mod tests {
         assert!((src.shake_request(255.0).unwrap() - 0.255).abs() < 1e-6);
         let none = RumbleSource::new(KeyFrameTrack { points: vec![] }, 2.0, 10.0, 0.0, 60.0);
         assert_eq!(none.shake_request(255.0), None);
+    }
+
+    #[test]
+    fn source_life_counts_whole_ticks_per_frame_not_wall_time() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<GraphicsSettings>()
+            .init_resource::<CameraShakeState>()
+            .add_message::<GamepadRumbleRequest>()
+            .add_systems(Update, update_rumble_system);
+        app.world_mut()
+            .spawn((OperatorCamera, Transform::default()));
+        let source = app
+            .world_mut()
+            .spawn((
+                Transform::default(),
+                RumbleSource::new(KeyFrameTrack { points: vec![] }, 2.0, 10.0, 0.001, 600.0),
+            ))
+            .id();
+        for _ in 0..3 {
+            std::thread::sleep(std::time::Duration::from_millis(40));
+            app.update();
+        }
+        // Each frame is at least one 60 Hz tick and at most its delta in whole ticks.
+        let age = app.world().get::<RumbleSource>(source).unwrap().age_secs;
+        assert!(age >= 3.0 / TICKS_PER_SEC - 1e-6, "age {age}");
+        assert!(age <= 0.04 * 4.0 + 1e-6, "age {age}");
+        assert!(
+            (age * TICKS_PER_SEC).fract().abs() < 1e-3,
+            "whole ticks: {age}"
+        );
     }
 
     #[test]
