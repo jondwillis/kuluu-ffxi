@@ -9439,11 +9439,10 @@
   {
    "family": "world-render",
    "scenario": "Monster family cloud_of_darkness (Darkness 17977401, reisenjima_sanctorium, synmob model 2941, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.73",
-   "evidence": "docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06 | 2026-12-12 implement-3b15-w16, local slot 1 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main incl b05abe594 --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; frames build/implement-3b15-w16/f/m2941_idle*_{ref,kuluu}.png (git-ignored)",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-12 re-trial idle: reference draws a huge black sphere around the player; Kuluu draws a teal crescent and a cyan vertical beam and no sphere. Still differs. Grey dome gone. Effect-only model class, kuluu-next-w7r7.73. Re-trial pass implement-c5c6-w8 2026-12-12: reused the implement-3b15-w16 idle pair (no code change since); owner moved to the open follow-up.",
+   "evidence": "docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06 | 2026-12-12 implement-3b15-w16, local slot 1 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main incl b05abe594 --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; frames build/implement-3b15-w16/f/m2941_idle*_{ref,kuluu}.png (git-ignored) | 2026-12-12 implement-c262-w10, local slot 0 (synmob, not LSB behaviour), mini host, Kuluu worktree build (scheduled dur=0 singleton keeps unbounded life) --menu-profile baseline 15 fps, ref build/reference-november baseline 30261102_0 --accept-agreement; frames build/implement-c262-w10/frames/{ref-idle,idle-fix,death1,death3}_{ref,kuluu}.png (git-ignored)",
+   "reason": "2026-12-12 paired idle: both draw the large black sphere (efon tm00/tm02 live in both censuses), no teal beam. Death: both run efof, tm04 fade, tm00 dampened about 1 s later, sphere gone. Death onset after a lethal spell is about 4 s earlier in Kuluu; tracked as general timing in kuluu-next-w7r7.79.",
    "identity": "november"
   },
   {
