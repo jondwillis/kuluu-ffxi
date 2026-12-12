@@ -70,8 +70,8 @@
    "status": "different",
    "bead": "kuluu-next-d9g",
    "evidence": "artifacts/implement-6da8-w24/compass/sweepz3.jsonl; docs/trial-goldens/compass-range-fade-nsandoria.json",
-   "reason_class": "undecided",
-   "reason": "Zone 231 pair at 463643dac: the reference draws a small translucent pale-blue PC dot and green NPC dots; Kuluu draws saturated blue and green dots of the same size. Range, fade and rose size now match (separate rows). Colour intensity is undecided between needs-fix and remaster-presentation. Job-gated mob dots, vertical gate and party or target tint are not observed.",
+   "reason_class": "needs-fix",
+   "reason": "Zone 231 pair at 463643dac: the reference draws a small translucent pale-blue PC dot and green NPC dots; Kuluu draws saturated blue and green dots of the same size. Range, fade and rose size now match (separate rows). Colour intensity is needs-fix: saturated dots carry more emphasis than the translucent pale reference dots (decision implement-eccc 2026-12-12). Job-gated mob dots, vertical gate and party or target tint are not observed.",
    "identity": "november"
   },
   {
