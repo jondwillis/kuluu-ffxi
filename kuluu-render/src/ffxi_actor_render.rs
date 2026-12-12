@@ -3645,6 +3645,20 @@ fn routine_motion_lookup(
     }
 }
 
+/// Whether `routine` names no Motion stage after its first one, so its lead motion is the pose
+/// it ends in. A routine this model does not ship counts as ending on its lead motion.
+fn routine_ends_on_lead_motion(routines: &HashMap<DatId, Scheduler>, routine: DatId) -> bool {
+    routines.get(&routine).is_none_or(|sched| {
+        let mut motions = sched
+            .stages
+            .iter()
+            .filter(|t| t.stage.kind == StageKind::Motion)
+            .map(|t| t.stage.id);
+        let lead = motions.next();
+        motions.all(|id| Some(id) == lead)
+    })
+}
+
 /// Whether `clip` is named by a Motion stage of one of the fishing routines `fsh0` to `fsh9`.
 fn is_fishing_routine_motion(routines: &HashMap<DatId, Scheduler>, clip: DatId) -> bool {
     (b'0'..=b'9').any(|digit| {
@@ -4289,11 +4303,20 @@ fn advance_actor_pose(
     // routine's own AnimationLock (the resurface's 'init' on retail's slot-less fresh actor).
     // Once both lapse the pose falls to idle even if the server keeps the sub set: the wire
     // carries no stop-animation signal, so nothing here waits for one.
-    let special_held = inputs.special.slot_held || animation_locked;
+    //
+    // The wire slot holds only a routine whose lead motion is also its last one. In a routine
+    // with a later Motion stage, that later stage is the settled pose: Om'yovra's
+    // `ini2` follows `dwn?` with the down idle `1dl?` and sets idle and battle mode 1. Its pose
+    // falls to locomotion when the lock lapses, which resolves the same down family. The
+    // reference's hand-over frame between the two motions is not yet observed.
+    let special_held = |routine: DatId| {
+        animation_locked
+            || (inputs.special.slot_held && routine_ends_on_lead_motion(routines, routine))
+    };
     let special_clip_id = inputs
         .special
         .active_routine
-        .filter(|_| special_held)
+        .filter(|&routine_name| special_held(DatId::from_name(&routine_name)))
         .and_then(|routine_name| {
             let routine = DatId::from_name(&routine_name);
             match routine_motion_lookup(routines, rejected_routines, routine, false) {
@@ -9774,9 +9797,6 @@ mod pose_resolution_tests {
         );
     }
 
-    /// Runs model `file_id` through the live pose pass and the routine scheduler with one mob
-    /// whose wire sub is `animationsub` from its first sighting. Returns the idle animation mode
-    /// the routines selected, the root joint's height, and the routines seen running.
     #[derive(Resource, Default)]
     struct StageSchedulers(Vec<[u8; 4]>);
 
@@ -9791,8 +9811,24 @@ mod pose_resolution_tests {
         }
     }
 
+    /// The state one model run ends in: the idle animation mode, the root joint's height, the
+    /// body joint's height off the root, the routines seen running and the clips the pose pass
+    /// selected, in order, and the routine colour task the wire entity ends with.
+    struct ModelRun {
+        idle: u8,
+        root_y: f32,
+        body_height: f32,
+        fired: Vec<[u8; 4]>,
+        clips: Vec<DatId>,
+        colour: Option<crate::scheduler_runtime::RoutineActorColour>,
+    }
+
+    /// Runs model `file_id` through the live pose pass and the routine scheduler with one mob
+    /// whose wire sub is `animationsub` from its first sighting. Returns the idle animation mode
+    /// the routines selected, the root joint's height, and the routines seen running.
     fn first_sight_model_run(file_id: u32, animationsub: u8) -> Option<(u8, f32, Vec<[u8; 4]>)> {
-        first_sight_model_colour_run(file_id, animationsub).map(|(a, b, c, _)| (a, b, c))
+        let run = model_wire_run(file_id, &[(0, animationsub, 600)])?;
+        Some((run.idle, run.root_y, run.fired))
     }
 
     /// As [`first_sight_model_run`], plus the routine colour task the wire entity ends with.
@@ -9805,6 +9841,14 @@ mod pose_resolution_tests {
         Vec<[u8; 4]>,
         Option<crate::scheduler_runtime::RoutineActorColour>,
     )> {
+        let run = model_wire_run(file_id, &[(0, animationsub, 600)])?;
+        Some((run.idle, run.root_y, run.fired, run.colour))
+    }
+
+    /// Runs model `file_id` through the live pose pass and the routine scheduler with one mob.
+    /// Each step sets the wire animation and sub, then ticks that many frames.
+    fn model_wire_run(file_id: u32, steps: &[(u8, u8, u32)]) -> Option<ModelRun> {
+        let &(animation, animationsub, _) = steps.first()?;
         let root = ffxi_dat::archive::open_test_install()?;
         bevy::tasks::ComputeTaskPool::get_or_init(Default::default);
         bevy::tasks::AsyncComputeTaskPool::get_or_init(Default::default);
@@ -9876,7 +9920,7 @@ mod pose_resolution_tests {
                 speed: 0,
                 speed_base: 0,
                 look: None,
-                animation: 0,
+                animation,
                 animationsub,
                 mount: None,
                 status: 1,
@@ -9884,29 +9928,57 @@ mod pose_resolution_tests {
                 monstrosity: false,
                 name_vis: None,
             });
-        for _ in 0..600 {
-            app.world_mut()
-                .resource_mut::<Time>()
-                .advance_by(std::time::Duration::from_secs_f32(1.0 / FRAME_RATE));
-            app.update();
+        let mut clips = Vec::new();
+        for &(animation, animationsub, frames) in steps {
+            {
+                let mut state = app
+                    .world_mut()
+                    .resource_mut::<crate::snapshot::SceneState>();
+                let entity = &mut state.snapshot.entities[0];
+                entity.animation = animation;
+                entity.animationsub = animationsub;
+            }
+            for _ in 0..frames {
+                app.world_mut()
+                    .resource_mut::<Time>()
+                    .advance_by(std::time::Duration::from_secs_f32(1.0 / FRAME_RATE));
+                app.update();
+                let clip = app
+                    .world()
+                    .get::<FfxiRenderActor>(visual)
+                    .unwrap()
+                    .last_clip;
+                if let Some(clip) = clip.filter(|c| clips.last() != Some(c)) {
+                    clips.push(clip);
+                }
+            }
         }
         let fired = app.world().resource::<StageSchedulers>().0.clone();
         let actor = app.world().get::<FfxiRenderActor>(visual).unwrap();
-        let idle = actor.anim_modes().idle;
-        let y = actor.world_pose()[0].w_axis.y;
+        let pose = actor.world_pose();
+        let run = ModelRun {
+            idle: actor.anim_modes().idle,
+            root_y: pose[0].w_axis.y,
+            body_height: (pose[1].w_axis.y - pose[0].w_axis.y).abs(),
+            fired,
+            clips,
+            colour: app
+                .world()
+                .get::<crate::scheduler_runtime::RoutineActorColour>(wire)
+                .copied(),
+        };
         println!(
-            "sub {animationsub}: idle mode {idle}, root y {y}, fired {:?}, clip {:?}",
-            fired
+            "steps {steps:?}: idle mode {}, root y {}, body height {}, fired {:?}, clips {:?}",
+            run.idle,
+            run.root_y,
+            run.body_height,
+            run.fired
                 .iter()
                 .map(|n| String::from_utf8_lossy(n).into_owned())
                 .collect::<Vec<_>>(),
-            actor.last_clip
+            run.clips
         );
-        let colour = app
-            .world()
-            .get::<crate::scheduler_runtime::RoutineActorColour>(wire)
-            .copied();
-        Some((idle, y, fired, colour))
+        Some(run)
     }
 
     #[test]
@@ -9965,6 +10037,68 @@ mod pose_resolution_tests {
         };
         assert_eq!(idle, 0);
         assert!(!fired.contains(b"ini2"), "{fired:?}");
+    }
+
+    /// Om'yovra's real spawn: first seen unengaged with spawn sub 5, then engaged with sub 6.
+    /// The live change plays ini2: the descent `dwn?`, then the down idle and battle mode 1.
+    /// The wire keeps sub 6 while engaged, so the descent must not stay pinned over the body.
+    #[test]
+    fn om_yovra_engaged_live_with_sub_six_comes_down() {
+        let Some(run) = model_wire_run(
+            crate::look_resolver::npc_dat_id(1148),
+            &[(0, 5, 150), (1, 6, 150)],
+        ) else {
+            return;
+        };
+        assert!(run.fired.contains(b"ini2"), "{:?}", run.fired);
+        assert_eq!(run.idle, 1, "ini2 selects the down mode");
+        assert!(
+            run.clips.contains(&DatId::from_name(b"dwn5")),
+            "{:?}",
+            run.clips
+        );
+        assert_eq!(run.clips.last(), Some(&DatId::from_name(b"1tl0")));
+        assert!(run.body_height < 8.0, "body height {}", run.body_height);
+    }
+
+    /// The disengage that follows: sub 6 back to 5 plays ini1, which sets the up mode at its
+    /// first frame and names no motion, so no rise clip plays.
+    #[test]
+    fn om_yovra_disengaged_live_with_sub_five_goes_back_up() {
+        let Some(run) = model_wire_run(
+            crate::look_resolver::npc_dat_id(1148),
+            &[(0, 5, 150), (1, 6, 150), (0, 5, 150)],
+        ) else {
+            return;
+        };
+        assert_eq!(run.idle, 0, "ini1 selects the up mode");
+        assert!(
+            !run.clips.contains(&DatId::from_name(b"up05")),
+            "{:?}",
+            run.clips
+        );
+        assert_eq!(run.clips.last(), Some(&DatId::from_name(b"idl0")));
+        assert!(run.body_height > 20.0, "body height {}", run.body_height);
+    }
+
+    /// A live change to sub 7 plays ini3: the rise `up0?`, then the up idle and mode 0.
+    #[test]
+    fn om_yovra_live_sub_seven_rises_back_up() {
+        let Some(run) = model_wire_run(
+            crate::look_resolver::npc_dat_id(1148),
+            &[(0, 6, 150), (0, 7, 200)],
+        ) else {
+            return;
+        };
+        assert!(run.fired.contains(b"ini3"), "{:?}", run.fired);
+        assert_eq!(run.idle, 0, "ini3 selects the up mode");
+        assert!(
+            run.clips.contains(&DatId::from_name(b"up05")),
+            "{:?}",
+            run.clips
+        );
+        assert_eq!(run.clips.last(), Some(&DatId::from_name(b"idl0")));
+        assert!(run.body_height > 20.0, "body height {}", run.body_height);
     }
 
     #[test]
