@@ -11683,9 +11683,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Trade window and gil entry. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t13.json. Trade window and gil entry. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "shop-auction-and-exchange",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -11714,9 +11715,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Trade window and gil entry. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t13.json. Trade window and gil entry. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "shop-auction-and-exchange",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -12239,9 +12241,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Treasure pool and lot windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t13.json. Treasure pool and lot windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "shop-auction-and-exchange",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -12265,9 +12268,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Treasure pool and lot windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t13.json. Treasure pool and lot windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "shop-auction-and-exchange",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -13077,9 +13081,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Friend List windows (friend witnessed in November command sweeps). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t13.json. Friend List windows (friend witnessed in November command sweeps). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "communication-and-social",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -13529,9 +13534,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Search criteria windows (searchma/searchjo/scchar/scname witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t13.json. Search criteria windows (searchma/searchjo/scchar/scname witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "search-and-player-lists",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -13584,9 +13590,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Search criteria windows (searchma/searchjo/scchar/scname witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t13.json. Search criteria windows (searchma/searchjo/scchar/scname witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "search-and-player-lists",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -13736,9 +13743,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Party menus (prty1-3 witnessed in docs/party-menu-observations.json). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t13.json. Party menus (prty1-3 witnessed in docs/party-menu-observations.json). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "communication-and-social",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -13846,9 +13854,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Friend List messages windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t13.json. Friend List messages windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "communication-and-social",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -14130,9 +14139,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Friend List messages windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t13.json. Friend List messages windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "communication-and-social",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -15783,9 +15793,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Font Colors pages. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t14.json. Font Colors pages. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "config-text-and-input",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -17375,9 +17386,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Keyboard layout and key assignment windows (k1assign/k2assign witnessed in docs/key-assignment-observations-20261124.json). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t14.json. Keyboard layout and key assignment windows (k1assign/k2assign witnessed in docs/key-assignment-observations-20261124.json). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "config-text-and-input",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -17961,9 +17973,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Search criteria windows (searchma/searchjo/scchar/scname witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t13.json. Search criteria windows (searchma/searchjo/scchar/scname witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "search-and-player-lists",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -17992,9 +18005,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Search criteria windows (searchma/searchjo/scchar/scname witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t13.json. Search criteria windows (searchma/searchjo/scchar/scname witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "search-and-player-lists",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -19876,9 +19890,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Search criteria windows (searchma/searchjo/scchar/scname witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t13.json. Search criteria windows (searchma/searchjo/scchar/scname witnessed September). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "search-and-player-lists",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -20358,9 +20373,10 @@
        "status": "different"
       }
      ],
-     "evidence": "Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t14.json. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "config-text-and-input",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -20542,9 +20558,10 @@
        "status": "matched"
       }
      ],
-     "evidence": "Treasure pool and lot windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t13.json. Treasure pool and lot windows. Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "unclassified_names",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
@@ -21173,9 +21190,10 @@
        "status": "missing"
       }
      ],
-     "evidence": "Chat input, software keypad and auto-translate phrase picker (inline/fep witnessed in docs/feature-census-october-phrase-picker.json). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
+     "evidence": "Witnessed: feature-census-layout-witnesses-t14.json. Chat input, software keypad and auto-translate phrase picker (inline/fep witnessed in docs/feature-census-october-phrase-picker.json). Bound by name family and FFXiMain.dll literal neighbourhood, not by a recorded layout id; the linked rows observed this feature.",
      "category": "config-text-and-input",
      "binding": [
+      "witness",
       "dll-literal",
       "caller"
      ],
