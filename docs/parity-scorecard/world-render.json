@@ -3248,7 +3248,8 @@
    "scenario": "Pashhow Marshlands persistent light column near (283,24.2,-50): idle frames",
    "status": "different",
    "reason_class": "needs-fix",
-   "reason": "Kuluu draws an opaque black rectangle at the base of the swirling light column in every frame; the reference draws the column with soft transparent edges and no rectangle."
+   "reason": "Kuluu draws an opaque black rectangle at the base of the swirling light column in every frame; the reference draws the column with soft transparent edges and no rectangle.",
+   "note": "implement-0012-w1 2026-12-11 Kuluu-only re-trial on main 48fbd09f3 (local slot 2, Vana 12:37-20:09, camera rotated onto the column base; frames build/implement-0012-w1/z109, git-ignored): no black rectangle in any frame; column has soft edges and swirl rings like reference idle_ref.png. Still different: the Kuluu white base flare sits about 170 px of 720 higher and is larger/brighter than in the reference. Needs a paired night re-trial."
   },
   {
    "family": "world-render",
