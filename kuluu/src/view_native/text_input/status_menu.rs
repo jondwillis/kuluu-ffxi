@@ -168,10 +168,7 @@ fn confirm_status_row(
             });
         }
         StatusEntryKind::MagicSkill | StatusEntryKind::Unity => {
-            push_system_chat_line(
-                scene_state,
-                format!("[menu] {} — not yet decoded", entry.label),
-            );
+            kuluu_session::unimplemented::note(entry.label);
         }
     }
 }

@@ -2377,7 +2377,7 @@ mod tests {
             .set(AppPhase::InGame);
         let scene = SceneState {
             snapshot: snapshot(),
-            ..Default::default()
+            ..SceneState::default()
         };
         app.insert_resource(scene)
             .insert_resource(ProviderMenuInputAvailable)

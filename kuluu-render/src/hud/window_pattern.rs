@@ -125,7 +125,10 @@ impl WindowType {
                 light: [190, 140, 90],
                 dark: [60, 35, 20],
             },
-            Self::TealMarble => Overlay::Veins,
+            Self::TealMarble => Overlay::Cloud {
+                light: [70, 150, 160],
+                dark: [0, 8, 24],
+            },
         })
     }
 }
@@ -163,8 +166,15 @@ enum Overlay {
     Stripes,
     Brushed,
     Grain,
-    Marble { light: [u8; 3], dark: [u8; 3] },
-    Veins,
+    Marble {
+        light: [u8; 3],
+        dark: [u8; 3],
+    },
+    /// Soft diffuse highlights over a darker ground, no hard edges.
+    Cloud {
+        light: [u8; 3],
+        dark: [u8; 3],
+    },
 }
 
 const TILE: u32 = 64;
@@ -240,26 +250,20 @@ impl Overlay {
                 let n = smooth_noise(x, y, 16, 5) * 0.75 + hash(x, y, 6) * 0.25;
                 tint((n - 0.5) * 2.0, light, 0.2, dark, 0.3)
             }),
-            // Bright thin veins where the noise crosses its midline.
-            Self::Veins => self.fill_tile(|x, y| {
-                let n = smooth_noise(x, y, 16, 7) * 0.8 + smooth_noise(x, y, 8, 8) * 0.2;
-                let vein = (1.0 - (n * 2.0 - 1.0).abs()).powi(6);
-                let rgb = if vein > 0.15 {
-                    [110u8, 200, 220]
+            // Wide, low-contrast clouds: a coarse and a medium lattice blend
+            // into highlights that fade without a sharp edge.
+            Self::Cloud { light, dark } => self.fill_tile(|x, y| {
+                let n = smooth_noise(x, y, 32, 7) * 0.6
+                    + smooth_noise(x, y, 16, 8) * 0.3
+                    + smooth_noise(x, y, 8, 9) * 0.1;
+                let signed = (n - 0.5) * 2.0;
+                // Highlights are sparser and brighter than the shadow.
+                let signed = if signed > 0.0 {
+                    signed.powf(1.5)
                 } else {
-                    [0, 10, 20]
+                    signed
                 };
-                let alpha = if vein > 0.15 {
-                    vein * 0.17
-                } else {
-                    (0.15 - vein) * 1.6
-                };
-                [
-                    rgb[0],
-                    rgb[1],
-                    rgb[2],
-                    (alpha.clamp(0.0, 1.0) * 255.0) as u8,
-                ]
+                tint(signed, light, 0.16, dark, 0.14)
             }),
         }
     }
@@ -331,6 +335,43 @@ mod tests {
             .map(|&k| overlay_image(k).is_some())
             .collect();
         assert_eq!(textured, [false, true, true, true, false, true, true, true]);
+    }
+
+    #[test]
+    fn type_eight_is_soft_cloud_not_hard_veins() {
+        let image = overlay_image(WindowType::TealMarble).unwrap();
+        let data = image.data.as_ref().unwrap();
+        let pixel = |x: u32, y: u32| {
+            let i = ((y % TILE) * TILE + (x % TILE)) as usize * 4;
+            [
+                data[i] as f32,
+                data[i + 1] as f32,
+                data[i + 2] as f32,
+                data[i + 3] as f32,
+            ]
+        };
+        // Neighbouring pixels differ little in alpha, and the strongest
+        // highlight stays faint.
+        let mut max_step = 0.0f32;
+        let mut max_alpha = 0.0f32;
+        let mut mean_shift = [0.0f32; 3];
+        for y in 0..TILE {
+            for x in 0..TILE {
+                let (p, q) = (pixel(x, y), pixel(x + 1, y));
+                max_step = max_step.max((p[3] - q[3]).abs());
+                max_alpha = max_alpha.max(p[3]);
+                for c in 0..3 {
+                    // Pull towards the overlay colour, over the type 8 body.
+                    mean_shift[c] += p[3] / 255.0 * (p[c] - [18.0, 34.0, 54.0][c]);
+                }
+            }
+        }
+        assert!(max_step < 8.0, "neighbouring alpha step {max_step}");
+        assert!(max_alpha < 0.2 * 255.0, "peak alpha {max_alpha}");
+        // The recorded mean body colour (18, 34, 54) moves by under 6 levels.
+        for shift in mean_shift {
+            assert!((shift / (TILE * TILE) as f32).abs() < 6.0, "{shift}");
+        }
     }
 
     #[test]

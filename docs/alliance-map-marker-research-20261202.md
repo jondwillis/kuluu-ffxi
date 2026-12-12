@@ -282,3 +282,54 @@ The Compass draws only actors that are loaded in the actor table. An ally outsid
 - The byte order of the tint. The sprite colour of element 5.
 - The zone list that `0x100ad7c0` rejects. The meaning of the four zone bytes and of word `+0x210`.
 - Whether Kuluu's `snapshot.party` holds alliance rows in a live alliance.
+
+## Compass monster dots: job gate and latch (2026-12-12)
+
+Actor `implement-c262-w9`, Bead `kuluu-next-rvly.38`. Static research, then a live check on the baseline reference.
+Reference pin `4cb22de`, app `build/reference-november`, game `30261102_0`, `FFXiMain.unpacked.dll` sha256 prefix `9ffe724cc88e61a1`.
+Read the November listing in `build/reference-november/generated/all/`. The submodule's own `generated/` is the 2026-09-03 build; its addresses differ.
+Live: local server slot 0 on `MacBookPro.lan`, Surveyref (charid 9), Northern San d'Oria (231), Synmob (model 2824, level 1) 2 yalms away.
+Launch: `scripts/run-reference.py --reference-profile baseline --accept-agreement`. Compass fields were read with `xi.memory` (read only).
+
+### M1. The gate
+
+- The Compass object keeps a monster flag at `+0x2f`, a range at `+0x34`, a fade start at `+0x38`, and a scale at `+0x30`.
+- The draw loop gives a dot to an actor of the monster kind only when the flag is set.
+  The monster kind is a non-PC actor (server id top byte non-zero) with actor bit `0x2000` at `+0x120`, and no pet bit.
+- The job-gate routine `0x10220570` (it calls the setter `0x10220480`) sets the flag when either is true:
+  - The main job is THF (6), BST (9), RNG (11), NIN (13), SMN (15) or BLU (16).
+  - The support job is in that set and the support job level is not zero.
+- The same routine picks range 36.0 and scale 1.0 when the main or the support job is NIN. The support level is not checked for this.
+  Otherwise it picks range 28.8 and scale 0.8. The fade start is half the range.
+- The job bytes are the main job, main level, support job and support level from s2c 0x061 (offsets 0x0C to 0x0F), stored at `0x104867f0..f3`. The "zone bytes" named earlier in this doc are these job bytes.
+
+### M2. When the gate is evaluated
+
+- The Compass has a show state at `+0xd`: 0 hidden, 1 show requested, 2 fading in, 3 shown, 4 fading out.
+- The setter runs only on the step from state 1 to state 2. That step waits for bit 0 of `0x104869d4`, which s2c 0x119 sets.
+- So the flag is latched when the Compass appears. A job change while the Compass shows does not change the flag.
+- The Compass appears again after a zone-in and after the Map window closes (the Map hides it). Other hide triggers were not listed.
+
+### M3. Live results
+
+| Step | Jobs | Flag | Mob dot |
+| --- | --- | --- | --- |
+| Fresh login | THF99/WHM49 | 1, range 28.8, scale 0.8 | drawn (`s1_thf_fresh.png`) |
+| `!changejob WHM 99` in place | WHM99/WHM49 | 1 (stale) | drawn (`s2_whm_inplace_stale.png`) |
+| Re-zone (`!pos 4 0.5 26 231`) | WHM99/WHM49 | 0 | none (`s3_whm_zoned.png`) |
+| `!changejob THF 99` in place | THF99/WHM49 | 0 (stale) | none (`s4_thf_inplace_stale.png`) |
+| `/map`, then Escape | THF99/WHM49 | 0 while the Map shows, then 1 | drawn (`s6_thf_after_map.png`) |
+| Map close | WHM99/WAR49 | 0 | none (`s7_whm_war.png`) |
+| Map close | WHM99/THF49 | 1 | drawn (`s8_whm_thf.png`) |
+| Map close | WHM99/NIN49 | 1, range 36, scale 1.0 | not captured |
+| Map close, each main job with WAR49 | 22 jobs | 1 only for THF, BST, RNG, NIN, SMN, BLU; NIN range 36 | not captured |
+
+- Frames are in `artifacts/implement-c262-w9/` (published). Reads are in `job_sweep_compass_reads.txt` there.
+- The alive mob dot is warm red: a pale yellow core near (255, 230, 170) with a red rim near (255, 150, 145), about 4 px across at 1280x720.
+- The earlier "no mob dot" trial on `kuluu-next-d9g` changed the job in place after zone-in, so the latched flag stayed 0.
+
+### M4. Not observed live
+
+- Support level 0 with a qualifying support job (expect no flag). The dead tint (`0x206060` when actor state `+0x170` is 2 or 3); a window covered the Compass.
+- Which windows other than the Map hide the Compass.
+- The rvly.27 range measurement (about 22 yalms) disagrees with the live range field (28.8). The fade may make far dots too faint to detect. Not resolved here.

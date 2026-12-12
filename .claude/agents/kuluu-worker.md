@@ -42,6 +42,7 @@ Trials:
 - Keep GM lines at 129 bytes or less, and send them 2 s apart.
 - Do not launch the reference when the Bead's recorded observation covers the scenario. Compare fresh Kuluu frames with the recorded reference.
 - Put scratch files in `build/<actor>/`. Keep game assets, frames, and dumps out of Git.
+  The storage sweep archives `build/<actor>/` to the Kuluu tier after 24 idle hours; `artifact_store.py fetch build-<actor>` restores it.
 - Edit scorecard rows with `scripts/scorecard_store.py`.
   Move a row to matched only when fresh Kuluu frames match the recorded reference within the 0.9 tolerance.
 

@@ -562,7 +562,7 @@ fn bid_rows_show_counts_for_their_own_sale_form() {
             cursor: 0,
             overlay: None,
         },
-        ..Default::default()
+        ..AuctionScreenState::default()
     };
     let model = frame_model(&state, &snap, &AuctionSellInventory::default(), None);
     assert_eq!(

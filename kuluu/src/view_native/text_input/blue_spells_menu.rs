@@ -692,7 +692,7 @@ mod tests {
                     BlueMagicTableSource::Unknown,
                 ],
             }),
-            ..Default::default()
+            ..SceneSnapshot::default()
         }
     }
 

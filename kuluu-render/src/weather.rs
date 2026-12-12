@@ -814,13 +814,13 @@ pub fn apply_zone_weather(
     // like the client, fog swallows terrain but not the sky. The volumetric
     // layer can't take this role (the density cap in weather.rs) — it only
     // adds the lit ground haze on top.
-    #[cfg(not(target_arch = "wasm32"))]
-    let clipping_scale = clipping.map_or(1.0, |c| c.world);
-    #[cfg(target_arch = "wasm32")]
-    let clipping_scale = 1.0;
     if !panels.fog_off {
         if let Ok((cam_entity, dist_slot, vol_slot)) = cam_q.single_mut() {
-            let want = zone_distance_fog(&area_rec, settings.draw_distance_scale * clipping_scale);
+            #[cfg(not(target_arch = "wasm32"))]
+            let clip_scale = clipping.map_or(1.0, |c| c.world);
+            #[cfg(target_arch = "wasm32")]
+            let clip_scale = 1.0;
+            let want = zone_distance_fog(&area_rec, settings.draw_distance_scale * clip_scale);
             match dist_slot {
                 Some(mut existing) => *existing = want,
                 None => {

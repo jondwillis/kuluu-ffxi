@@ -36,10 +36,6 @@ use kuluu_render::hud::menu_navigation::{
 use kuluu_render::hud::vanabout_detail::{
     VanaboutDetail, VanaboutDetailPresentationAvailable, VanaboutDetailView, VANABOUT_DETAIL_PAGE,
 };
-#[cfg(test)]
-use kuluu_render::hud::vanabout_detail::{HOLD_QUESTION, REMOVE_QUESTION};
-#[cfg(test)]
-use kuluu_render::hud::vanabout_list::VanaboutRowClass;
 use kuluu_render::hud::vanabout_list::{VanaboutListRow, VanaboutListView, VANABOUT_PAGE};
 use kuluu_render::{InputMode, MenuKind, MenuStack};
 
@@ -443,6 +439,8 @@ mod tests {
     use kuluu_render::hud::menu_navigation::{
         MenuNavigationPlugin, MenuRowSelection, ProviderMenuInputAvailable,
     };
+    use kuluu_render::hud::vanabout_detail::{HOLD_QUESTION, REMOVE_QUESTION};
+    use kuluu_render::hud::vanabout_list::VanaboutRowClass;
     use kuluu_render::MenuStack;
     use kuluu_render::SceneState;
     use kuluu_snapshot::{RoeActiveLog, RoeLogSlot, Stage as ZoneStage};

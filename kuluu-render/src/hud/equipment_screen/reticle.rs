@@ -3,15 +3,23 @@ use bevy::prelude::*;
 
 use super::{EquipCellArt, EquipCellFrame};
 use crate::equip_slot::EquipmentIndex;
+use crate::hud::HudCursorArt;
 use crate::input_mode::{InputMode, MenuKind};
 use crate::ui_element_atlas::{
     UiAdditiveMaterial, UiElementAtlas, UiElementDatRoot, UiElementQuad, UiLayeredAdditiveMaterial,
 };
 
+mod owned;
+
 const GROUP: &str = "anc     anc_equi";
 
+/// The comparison reticle's layered material, kept in step with the cell backdrop.
 #[derive(Component)]
 struct Reticle(Handle<UiLayeredAdditiveMaterial>);
+
+/// The overlay root that follows the focused cell, with the provider that drew it.
+#[derive(Component)]
+struct ReticleRoot(HudCursorArt);
 
 #[derive(Component)]
 struct ArrowFrame(usize);
@@ -19,7 +27,12 @@ struct ArrowFrame(usize);
 pub(super) fn install(app: &mut App) {
     app.add_systems(
         Update,
-        (load_reticle, update_reticle)
+        (
+            retire_reticle,
+            draw_owned_reticle,
+            load_reticle,
+            update_reticle,
+        )
             .chain()
             .after(super::update_equipment_screen)
             .after(super::load_grid_cell_art),
@@ -59,14 +72,15 @@ fn quad_node(quad: &UiElementQuad) -> Node {
 #[allow(clippy::too_many_arguments)]
 fn load_reticle(
     mut commands: Commands,
+    selection: Option<Res<HudCursorArt>>,
     atlas: Option<ResMut<UiElementAtlas>>,
     root: Option<Res<UiElementDatRoot>>,
     mut images: ResMut<Assets<Image>>,
     layers: Option<ResMut<Assets<UiLayeredAdditiveMaterial>>>,
-    reticles: Query<(), With<Reticle>>,
+    reticles: Query<(), With<ReticleRoot>>,
     cells: Query<Entity, With<EquipCellFrame>>,
 ) {
-    if !reticles.is_empty() {
+    if !reticles.is_empty() || selection.is_none_or(|s| *s != HudCursorArt::ClientDat) {
         return;
     }
     let (Some(mut atlas), Some(root), Some(mut layers), Some(parent)) =
@@ -109,6 +123,7 @@ fn load_reticle(
     commands
         .spawn((
             Reticle(material.clone()),
+            ReticleRoot(HudCursorArt::ClientDat),
             Pickable::IGNORE,
             GlobalZIndex(crate::hud::item_ui::WINDOW_Z + 1),
             Visibility::Hidden,
@@ -152,7 +167,7 @@ fn update_reticle(
     mode: Res<InputMode>,
     time: Res<Time>,
     cells: Query<(Entity, &EquipCellFrame)>,
-    mut reticles: Query<(Entity, &ChildOf, &mut Visibility), With<Reticle>>,
+    mut reticles: Query<(Entity, &ChildOf, &mut Visibility), With<ReticleRoot>>,
     mut arrows: Query<(&ArrowFrame, &mut Node)>,
 ) {
     let selected = focused_slot(&mode)
@@ -183,6 +198,47 @@ fn update_reticle(
             node.display = display;
         }
     }
+}
+
+/// Removes a reticle drawn by a provider that is no longer selected.
+fn retire_reticle(
+    mut commands: Commands,
+    selection: Option<Res<HudCursorArt>>,
+    reticles: Query<(Entity, &ReticleRoot)>,
+) {
+    let selection = selection.as_deref().copied().unwrap_or_default();
+    for (entity, root) in &reticles {
+        if root.0 != selection {
+            commands.entity(entity).despawn();
+        }
+    }
+}
+
+/// Draws the owned reticle: a glowing frame with corner brackets and the
+/// shared animated pointer at the arrow's place. It needs no installed art.
+fn draw_owned_reticle(
+    mut commands: Commands,
+    selection: Option<Res<HudCursorArt>>,
+    reticles: Query<&ReticleRoot>,
+    cells: Query<Entity, With<EquipCellFrame>>,
+) {
+    let Some(parent) = cells.iter().next() else {
+        return;
+    };
+    let owned = selection.as_deref().copied().unwrap_or_default() == HudCursorArt::Owned;
+    if !owned || reticles.iter().any(|root| root.0 == HudCursorArt::Owned) {
+        return;
+    }
+    commands
+        .spawn((
+            ReticleRoot(HudCursorArt::Owned),
+            Pickable::IGNORE,
+            GlobalZIndex(crate::hud::item_ui::WINDOW_Z + 1),
+            Visibility::Hidden,
+            owned::root_node(),
+            ChildOf(parent),
+        ))
+        .with_children(owned::spawn);
 }
 
 fn sync_backdrop(
@@ -274,6 +330,7 @@ mod tests {
             .init_resource::<Assets<UiLayeredAdditiveMaterial>>()
             .init_resource::<UiElementAtlas>()
             .init_resource::<UiElementDatRoot>()
+            .insert_resource(HudCursorArt::ClientDat)
             .insert_resource(InputMode::Menu(stack));
         install(&mut app);
         let first = app
@@ -391,5 +448,65 @@ mod tests {
                 .count(),
             0
         );
+    }
+
+    #[test]
+    fn owned_reticle_tracks_focus_without_install_art_and_yields_on_swap() {
+        let mut app = App::new();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Equipment);
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<HudCursorArt>()
+            .insert_resource(InputMode::Menu(stack));
+        install(&mut app);
+        let first = app
+            .world_mut()
+            .spawn(EquipCellFrame(EquipmentIndex::Main))
+            .id();
+        let second = app
+            .world_mut()
+            .spawn(EquipCellFrame(EquipmentIndex::Hands))
+            .id();
+        app.update();
+        app.update();
+        let roots = |app: &mut App| {
+            let world = app.world_mut();
+            world
+                .query::<(Entity, &ReticleRoot, &ChildOf, &Visibility)>()
+                .iter(world)
+                .map(|(entity, root, parent, visibility)| {
+                    (entity, root.0, parent.parent(), *visibility)
+                })
+                .collect::<Vec<_>>()
+        };
+        let owned = roots(&mut app);
+        assert_eq!(owned.len(), 1);
+        let (reticle, provider, parent, visibility) = owned[0];
+        assert_eq!(provider, HudCursorArt::Owned);
+        assert_eq!(parent, first);
+        assert_eq!(visibility, Visibility::Inherited);
+        assert!(app.world().get::<Reticle>(reticle).is_none());
+        assert!(app.world().get::<Children>(reticle).unwrap().len() > 1);
+
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.current_mut().unwrap().cursor = EquipmentIndex::Hands as usize;
+        }
+        app.update();
+        assert_eq!(roots(&mut app)[0].2, second);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        assert_eq!(roots(&mut app)[0].3, Visibility::Hidden);
+
+        *app.world_mut().resource_mut::<HudCursorArt>() = HudCursorArt::ClientDat;
+        app.update();
+        app.update();
+        assert!(
+            roots(&mut app).is_empty(),
+            "the owned reticle is torn down and the comparison one waits for the UI DAT"
+        );
+        *app.world_mut().resource_mut::<HudCursorArt>() = HudCursorArt::Owned;
+        app.update();
+        assert_eq!(roots(&mut app).len(), 1);
     }
 }

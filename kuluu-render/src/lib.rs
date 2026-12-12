@@ -32,6 +32,7 @@ pub mod combat_popup;
 pub mod combat_stance;
 pub mod command_text;
 pub mod components;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod corpse_fade;
 pub mod cursor;
 pub mod cutscene;
@@ -49,6 +50,7 @@ pub mod dat_root;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod dat_vos2;
 pub mod debug_chat;
+pub mod despawn_sequence;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod distortion_pass;
 pub mod effect_filter;

@@ -78,7 +78,7 @@ mod particle_census;
 mod recasts;
 mod resize;
 mod rumble;
-pub mod scene_reads;
+mod scene_reads;
 mod sun_screen;
 mod transport_pose;
 mod world_input;

@@ -6,7 +6,10 @@ The entry lists the tiers that hold a verified copy. artifacts/<name> becomes a 
 to the first available tier, so existing paths keep working. `relink` fails over
 between tiers when a volume comes or goes.
 
-Commands: status, plan, init, offload, archive, replicate, adopt, relink, fetch, publish, share-index.
+Commands: status, plan, init, offload, archive, replicate, adopt, relink, fetch, publish, share-index, stage-workers.
+
+`stage-workers` moves idle worker directories from build/<actor> to artifacts/build-<actor> and links the
+old path there, so the tiering below also covers worker evidence.
 
 `archive` packs a directory into one name.tar.zst on a tier. One large sequential write
 beats many small SMB writes, and the link points at the archive file. `fetch` unpacks it.
@@ -23,6 +26,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import socket
 import stat
@@ -38,6 +42,7 @@ from concurrent.futures import ThreadPoolExecutor
 import build_storage
 
 ARTIFACTS = build_storage.PRIMARY / 'artifacts'
+BUILD = build_storage.PRIMARY / 'build'
 INDEX_NAME = '.index'
 MARKER = '.kuluu-tier-id'
 PARTIAL = '.partial'
@@ -50,6 +55,10 @@ SHARED_TIER = 'kuluu'
 PUBLISH_REFUSED = {'network'}  # holds login credentials
 IDLE_HOURS = 48
 MIN_BYTES = 64 << 20
+# Worker actors are `<session>-wN` or `<session>-rN`. Each name belongs to one worker, so nothing writes there again.
+WORKER_DIR = re.compile(r'^[a-z][a-z0-9-]*-[wr][0-9]+$')
+WORKER_PREFIX = 'build-'
+WORKER_IDLE_HOURS = 24
 
 
 def fail(message):
@@ -764,6 +773,40 @@ def relink():
     return report
 
 
+def worker_blocked(path, idle_hours):
+    """Return None when build/<actor> can move to artifacts, otherwise the reason it cannot."""
+    if path.is_symlink() or not path.is_dir() or not WORKER_DIR.match(path.name):
+        return 'not a worker directory'
+    if any(child.name.startswith('target') for child in path.iterdir()):
+        return 'holds a Cargo target, which storage hygiene owns'
+    if (ARTIFACTS / (WORKER_PREFIX + path.name)).exists():
+        return 'artifacts already has this name'
+    if newest_change(path, idle_hours):
+        return f'active within {idle_hours} h'
+    leased = lease_conflict(path.name)
+    return f'live lease: {leased}' if leased else None
+
+
+def stage_workers(*, apply=True, idle_hours=WORKER_IDLE_HOURS):
+    """Move idle build/<actor> worker directories to artifacts/build-<actor> and link the old path there.
+
+    The move is a rename on one filesystem, so it is fast and frees nothing itself. The tiering that follows
+    archives the moved directories like any other artifact, and build/<actor> keeps resolving through both links.
+    """
+    staged = []
+    if not BUILD.is_dir():
+        return staged
+    for path in sorted(BUILD.iterdir()):
+        if worker_blocked(path, idle_hours):
+            continue
+        staged.append(path.name)
+        if apply:
+            destination = ARTIFACTS / (WORKER_PREFIX + path.name)
+            os.rename(path, destination)
+            os.symlink(Path('..') / ARTIFACTS.name / destination.name, path)
+    return staged
+
+
 def plan(min_bytes=MIN_BYTES, idle_hours=IDLE_HOURS):
     tracked = tracked_names()
     rows = []
@@ -832,6 +875,7 @@ def tier_until(free_target_bytes, *, apply, tier_name, idle_hours, jobs, minutes
     if reason:
         return {'tier': tier_name, 'unavailable': reason, 'planned_bytes': 0}
     if not apply:
+        workers = stage_workers(apply=False)
         needed = max(0, free_target_bytes - shutil.disk_usage(ARTIFACTS).free)
         room, planned, names = shutil.disk_usage(tier['root']).free, 0, []
         for row in plan(idle_hours=idle_hours):
@@ -840,15 +884,17 @@ def tier_until(free_target_bytes, *, apply, tier_name, idle_hours, jobs, minutes
             if not row['blocked'] and row['bytes'] * 1.05 <= room:
                 planned, room = planned + row['bytes'], room - row['bytes']
                 names.append(row['name'])
-        return {'tier': tier_name, 'planned_bytes': planned, 'directories': names}
+        return {'tier': tier_name, 'planned_bytes': planned, 'directories': names, 'worker_directories': len(workers)}
     try:
         with store_lock():
+            workers = stage_workers()
             outcomes = offload_until(free_target_bytes / 2 ** 30, tier_name, idle_hours, jobs, move=archive,
                                      deadline=time.monotonic() + minutes * 60, progress=False)
     except RuntimeError as error:
         return {'tier': tier_name, 'unavailable': str(error), 'planned_bytes': 0}
     done = [o for o in outcomes if 'offloaded' in o]
-    return {'tier': tier_name, 'archived': len(done), 'archived_bytes': sum(o['offloaded'] for o in done),
+    return {'tier': tier_name, 'staged_workers': len(workers), 'archived': len(done),
+            'archived_bytes': sum(o['offloaded'] for o in done),
             'failed': [{'name': o['name'], 'reason': o['failed']} for o in outcomes if 'failed' in o],
             'blocked': sum(1 for o in outcomes if 'skipped' in o)}
 
@@ -885,6 +931,9 @@ def main(argv=None):
             command.add_argument('--jobs', type=int, default=1, help='directories to copy at the same time')
             command.add_argument('--exclude', action='append', default=[], help='directory to leave in place, such as one a live session writes')
     sub.add_parser('share-index')
+    stager = sub.add_parser('stage-workers')
+    stager.add_argument('--idle-hours', type=float, default=WORKER_IDLE_HOURS)
+    stager.add_argument('--dry-run', action='store_true')
     publisher = sub.add_parser('publish')
     publisher.add_argument('names', nargs='+')
     publisher.add_argument('--replace', action='store_true', help='overwrite a name that is already published')
@@ -915,6 +964,8 @@ def main(argv=None):
                     result = [replicate(n, args.tier) for n in args.names]
                 elif args.command == 'share-index':
                     result = share_index()
+                elif args.command == 'stage-workers':
+                    result = stage_workers(apply=not args.dry_run, idle_hours=args.idle_hours)
                 elif args.command == 'publish':
                     result = [publish(n, replace=args.replace) for n in args.names]
                 elif args.command == 'adopt':

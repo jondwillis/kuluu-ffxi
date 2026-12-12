@@ -79,8 +79,6 @@ pub fn search_entry_dimmed(label: &str) -> bool {
     matches!(label, "Friend" | "Linkshell" | "Linkshell 2" | "Ballista")
 }
 
-const ITEMS_ENTRIES_STUB: &[&str] = &["(Items — Stage 3: pending inventory submenu)"];
-
 pub const DROP_CONFIRM_YES: &str = "Yes";
 
 pub const DROP_CONFIRM_NO: &str = "No";
@@ -778,9 +776,9 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::Debug => DEBUG_ENTRIES,
         MenuKind::Graphics => &[],
 
-        MenuKind::Magic => &["(Magic — data pending)"],
-        MenuKind::Abilities => &["(Abilities — data pending)"],
-        MenuKind::Items => ITEMS_ENTRIES_STUB,
+        MenuKind::Magic => &[],
+        MenuKind::Abilities => &[],
+        MenuKind::Items => &[],
         MenuKind::KeyItemCategories | MenuKind::KeyItems { .. } => &[],
         MenuKind::UsableItems => &[],
         MenuKind::TreasurePool => &[],

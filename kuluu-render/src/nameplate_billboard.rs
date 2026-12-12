@@ -479,7 +479,7 @@ impl Plugin for NameplateBillboardPlugin {
                 .in_set(crate::ActorPresentationSet::Attachments)
                 .after(crate::nameplate::update_nameplates_system)
                 .after(crate::scene::sync_entities_system)
-                .after(crate::corpse_fade::DespawnSequenceSystems)
+                .after(crate::despawn_sequence::DespawnSequenceSystems)
                 .run_if(resource_exists::<crate::scene::EntityMesh>),
         );
     }
@@ -513,7 +513,7 @@ impl Plugin for NameplateBillboardPlugin {
 /// [`crate::event_other_pcs::EventOtherPcHide`] withholds every other player
 /// character's name while the local player's event mode says so. A dead
 /// mob keeps its plate through the corpse hold and fade; the plate goes when its
-/// despawn sequence ([`crate::corpse_fade::ActorDespawnSequence`]) stops drawing
+/// despawn sequence ([`crate::despawn_sequence::ActorDespawnSequence`]) stops drawing
 /// it or the despawn removes the actor.
 ///
 /// View-depth gate: behind the camera forward plane (or inside
@@ -577,7 +577,7 @@ pub fn update_nameplate_billboards_system(
             Option<&NameplateLocator>,
             Option<&crate::components::ActorVisualPosition>,
             Has<crate::components::MountedRider>,
-            Option<&crate::corpse_fade::ActorDespawnSequence>,
+            Option<&crate::despawn_sequence::ActorDespawnSequence>,
         ),
         Without<NameplateBillboard>,
     >,

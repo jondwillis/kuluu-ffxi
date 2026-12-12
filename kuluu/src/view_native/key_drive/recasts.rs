@@ -108,7 +108,7 @@ mod tests {
         let mut snapshot = SceneSnapshot {
             ability_recasts: vec![(5, 130), (6, 100), (7, 90)],
             ability_recasts_received: true,
-            ..Default::default()
+            ..SceneSnapshot::default()
         };
         let reading = response(Some(&snapshot), 100);
         assert_eq!(reading["abilities"]["status"], "ok");

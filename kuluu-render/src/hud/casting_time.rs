@@ -33,6 +33,7 @@ impl PluginGroup for CastingTimePlugins {
             .add(super::preparation_admission::PreparationAdmissionPlugin)
             .add(super::preparation_lifecycle::PreparationLifecyclePlugin)
             .add(super::item_preparation::LocalItemPreparationPlugin);
+        // The motion clock that feeds the gauge exists only off the browser.
         #[cfg(not(target_arch = "wasm32"))]
         let group = group.add(super::preparation_clock::PreparationClockPlugin);
         group

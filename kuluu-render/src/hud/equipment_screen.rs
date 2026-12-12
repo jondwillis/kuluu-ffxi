@@ -1,4 +1,5 @@
 mod captions;
+mod cell_plates;
 mod memory;
 mod ordering;
 mod reticle;
@@ -23,6 +24,7 @@ use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, text_font, theme, transparent_placeholder};
 use crate::hud::status_panel;
+use crate::hud::HudCursorArt;
 use crate::input_mode::{InputMode, MenuKind};
 use crate::snapshot::SceneState;
 
@@ -196,7 +198,14 @@ impl Plugin for EquipmentUiPlugin {
                         .after(super::menu::refresh_dynamic_menu_rows),
                     update_equipment_screen.after(EquipmentListSet),
                     load_resistance_icons,
-                    (load_grid_cell_art, update_grid_cell_art).chain(),
+                    (
+                        cell_plates::retire,
+                        cell_plates::draw_owned,
+                        load_grid_cell_art,
+                        update_grid_cell_art,
+                        cell_plates::tint_owned,
+                    )
+                        .chain(),
                 ),
             );
     }
@@ -628,13 +637,14 @@ fn load_resistance_icons(
 
 fn load_grid_cell_art(
     mut commands: Commands,
+    selection: Option<Res<HudCursorArt>>,
     atlas: Option<ResMut<crate::ui_element_atlas::UiElementAtlas>>,
     dat_root: Option<Res<crate::ui_element_atlas::UiElementDatRoot>>,
     mut images: ResMut<Assets<Image>>,
     materials: Option<ResMut<Assets<crate::ui_element_atlas::UiAdditiveMaterial>>>,
     cells: Query<(Entity, &EquipCellArtRequest), Without<EquipCellArtReady>>,
 ) {
-    if cells.is_empty() {
+    if cells.is_empty() || cell_plates::selection(selection) != HudCursorArt::ClientDat {
         return;
     }
     let (Some(mut atlas), Some(dat_root), Some(mut materials)) = (atlas, dat_root, materials)
@@ -1558,6 +1568,7 @@ mod tests {
             .insert_resource(crate::ui_element_atlas::UiElementDatRoot(Some(
                 std::sync::Arc::new(root),
             )))
+            .insert_resource(HudCursorArt::ClientDat)
             .init_resource::<ItemDatRoot>()
             .init_resource::<ItemIconCache>()
             .init_resource::<super::super::menu::DynamicMenu>()

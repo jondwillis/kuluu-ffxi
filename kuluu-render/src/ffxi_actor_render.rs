@@ -5924,7 +5924,7 @@ mod head_look_tests {
         let mut event = HeadLook {
             weight: 1.0,
             chased_pose: Vec3::new(4.0, -1.0, 0.5),
-            ..Default::default()
+            ..HeadLook::default()
         };
         let mut face = event.clone();
         let held_world = start_world + rotation * event.chased_pose;
@@ -5954,7 +5954,7 @@ mod head_look_tests {
         let mut head = HeadLook {
             weight: 1.0,
             chased_pose: Vec3::new(4.0, 0.0, 0.0),
-            ..Default::default()
+            ..HeadLook::default()
         };
         head.advance(true, None, 1.0, HeadLookPace::Event, Some(start));
         head.advance(true, None, 1.0, HeadLookPace::Event, None);

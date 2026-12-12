@@ -50,31 +50,20 @@
 //! `corpse` debug target.
 
 use bevy::prelude::*;
-#[cfg(not(target_arch = "wasm32"))]
 use kuluu_snapshot::{status_type, EntityKind};
 
-#[cfg(not(target_arch = "wasm32"))]
 use crate::actor_arrival::{ActorArrivalSystems, WholeActorFade, WholeActorFadeKind};
-#[cfg(not(target_arch = "wasm32"))]
 use crate::components::WorldEntity;
-#[cfg(not(target_arch = "wasm32"))]
+pub use crate::despawn_sequence::{
+    ActorDespawnSequence, DespawnPhase, DespawnSequenceSystems, CORPSE_FADE_SECS, CORPSE_HOLD_SECS,
+};
 use crate::entity_table::EntityTable;
-#[cfg(not(target_arch = "wasm32"))]
 use crate::ffxi_actor_render::FfxiRenderRoot;
-#[cfg(not(target_arch = "wasm32"))]
 use crate::scheduler_runtime::DeadFromAction;
 
-/// Seconds that a corpse lies opaque, from the death latch to the start of its fade.
-pub const CORPSE_HOLD_SECS: f32 = 15.5;
-
-/// Seconds that a departure fade takes from opaque to invisible.
-pub const CORPSE_FADE_SECS: f32 = 1.0;
-
 /// Baseline corpse hold and fade for mobs.
-#[cfg(not(target_arch = "wasm32"))]
 pub struct BaselineCorpseFadePlugin;
 
-#[cfg(not(target_arch = "wasm32"))]
 impl Plugin for BaselineCorpseFadePlugin {
     fn build(&self, app: &mut App) {
         app.configure_sets(Update, DespawnSequenceSystems.after(ActorArrivalSystems))
@@ -82,59 +71,7 @@ impl Plugin for BaselineCorpseFadePlugin {
     }
 }
 
-/// The system that advances [`ActorDespawnSequence`]. Readers of the phase order after it
-/// to see the phase of the current frame.
-#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
-pub struct DespawnSequenceSystems;
-
-/// The despawn sequence of a dead mob, on its wire entity.
-#[derive(Component, Debug, Clone, Copy, PartialEq)]
-pub struct ActorDespawnSequence {
-    /// Seconds since the death latch.
-    pub elapsed: f32,
-    pub phase: DespawnPhase,
-}
-
-/// What a dead mob presents at one point of its despawn sequence.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum DespawnPhase {
-    /// The corpse lies opaque.
-    Hold,
-    /// The corpse fades out by whole-actor alpha.
-    Fade,
-    /// The corpse is invisible and waits for the server to end the entity. Its nameplate
-    /// still draws.
-    Gone,
-    /// The server set the dead mob's status to `DISAPPEAR`. Neither the body, its nameplate
-    /// nor its attached effects draw, but the entity stays until a despawn or zone change.
-    Disappeared,
-}
-
-impl DespawnPhase {
-    /// The phase `elapsed` seconds after the death latch.
-    pub fn at(elapsed: f32) -> Self {
-        if elapsed < CORPSE_HOLD_SECS {
-            Self::Hold
-        } else if elapsed < CORPSE_HOLD_SECS + CORPSE_FADE_SECS {
-            Self::Fade
-        } else {
-            Self::Gone
-        }
-    }
-
-    /// Whether the body or its model-attached effects still draw.
-    pub fn draws_body(self) -> bool {
-        matches!(self, Self::Hold | Self::Fade)
-    }
-
-    /// Whether the overhead nameplate still draws.
-    pub fn draws_nameplate(self) -> bool {
-        self != Self::Disappeared
-    }
-}
-
 /// The death facts of the wire entity with `id` in the entity table.
-#[cfg(not(target_arch = "wasm32"))]
 #[derive(Debug, Clone, Copy, Default)]
 struct WireDeath {
     /// HP is 0.
@@ -144,7 +81,6 @@ struct WireDeath {
     status: u8,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn wire_death(table: Option<&EntityTable>, id: u32) -> WireDeath {
     table
         .and_then(|table| table.get(id))
@@ -161,7 +97,6 @@ fn wire_death(table: Option<&EntityTable>, id: u32) -> WireDeath {
 }
 
 /// A wire entity with its render root, despawn sequence and whole-actor fade.
-#[cfg(not(target_arch = "wasm32"))]
 type WireActor = (
     Entity,
     &'static WorldEntity,
@@ -170,7 +105,6 @@ type WireActor = (
     Option<&'static WholeActorFade>,
 );
 
-#[cfg(not(target_arch = "wasm32"))]
 fn tick_despawn_sequence(
     time: Res<Time>,
     table: Option<Res<EntityTable>>,
@@ -262,7 +196,7 @@ fn tick_despawn_sequence(
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::actor_arrival::BaselineActorFadePlugin;

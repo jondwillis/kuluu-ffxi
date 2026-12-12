@@ -67,7 +67,7 @@ fn party_menu_input_system(
             continue;
         };
         level.cursor = slot;
-        confirm_party_row(stack, &dynamic, &mut scene_state);
+        confirm_party_row(stack, &dynamic);
     }
 }
 
@@ -110,7 +110,7 @@ fn party_menu_key(
     if stack.current().is_some_and(|l| owns_party_menu(l.kind))
         && bindings.matches_logical(Action::NavConfirm, key)
     {
-        confirm_party_row(stack, dynamic, scene_state);
+        confirm_party_row(stack, dynamic);
         return true;
     }
     false
@@ -119,7 +119,7 @@ fn party_menu_key(
 /// A dim row does nothing, as the reference's Alliance row did. A row
 /// without an implemented result sends nothing; its stub line stays out of
 /// the chat log.
-fn confirm_party_row(stack: &mut MenuStack, dynamic: &DynamicMenu, scene_state: &mut SceneState) {
+fn confirm_party_row(stack: &mut MenuStack, dynamic: &DynamicMenu) {
     let Some((kind, cursor)) = stack.current().map(|l| (l.kind, l.cursor)) else {
         return;
     };
@@ -132,7 +132,7 @@ fn confirm_party_row(stack: &mut MenuStack, dynamic: &DynamicMenu, scene_state: 
                     stack.party_request = Some(row.intent);
                 }
                 _ => {
-                    push_system_chat_line(scene_state, format!("[menu] {label} — not implemented"))
+                    kuluu_session::unimplemented::note(label);
                 }
             }
         }

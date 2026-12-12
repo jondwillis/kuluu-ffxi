@@ -730,7 +730,7 @@ fn run_context_command(
                     None
                 }
                 None => {
-                    push_system_chat_line(scene, "[menu] Trade is not available".into());
+                    kuluu_session::unimplemented::note("Trade");
                     Some(InputMode::World)
                 }
             }

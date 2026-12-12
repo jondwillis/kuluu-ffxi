@@ -176,7 +176,7 @@ fn widescan_tracking_ends_when_the_tracked_actor_despawns_nearby_only() {
     };
     let mut s = SessionState {
         char_id: Some(1),
-        ..Default::default()
+        ..SessionState::default()
     };
     place(&mut s, 1, 0.0);
     place(&mut s, 60, 150.0);

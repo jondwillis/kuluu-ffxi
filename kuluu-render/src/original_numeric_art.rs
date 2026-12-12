@@ -20,8 +20,12 @@ pub struct OriginalNumericArtPlugin;
 
 impl Plugin for OriginalNumericArtPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<OriginalNumericArt>()
-            .add_systems(Update, prepare_art.in_set(OriginalNumericArtSet));
+        app.init_resource::<OriginalNumericArt>().add_systems(
+            Update,
+            prepare_art
+                .run_if(crate::hud::client_dat_lettering)
+                .in_set(OriginalNumericArtSet),
+        );
     }
 }
 
@@ -308,6 +312,30 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn baseline_lettering_reads_no_glyph_bitmap_while_comparison_does() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let root = Arc::new(root);
+        let ready = |lettering: crate::hud::HudLettering| {
+            let mut app = App::new();
+            app.add_plugins(OriginalNumericArtPlugin)
+                .insert_resource(lettering)
+                .init_resource::<UiElementAtlas>()
+                .init_resource::<Assets<Image>>()
+                .insert_resource(UiElementDatRoot(Some(root.clone())));
+            app.update();
+            let images = app.world().resource::<Assets<Image>>().len();
+            (
+                app.world().resource::<OriginalNumericArt>().is_ready(),
+                images,
+            )
+        };
+        assert_eq!(ready(crate::hud::HudLettering::Owned), (false, 0));
+        assert!(ready(crate::hud::HudLettering::ClientDat).0);
     }
 
     #[test]

@@ -219,10 +219,9 @@ fn confirm_settings_row(
                 // opened nothing in the reference (docs/config-page-observations.md).
                 "Gamepad" => {}
                 // Original categories without a page stay inert.
-                _ => push_system_chat_line(
-                    writers.scene_state,
-                    format!("[menu] {label} — not implemented"),
-                ),
+                _ => {
+                    kuluu_session::unimplemented::note(&label);
+                }
             }
             None
         }

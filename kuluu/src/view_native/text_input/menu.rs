@@ -49,18 +49,10 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
             MenuDispatch::OpenSubmenu(MenuKind::EquipSets { page: 0 })
         }
 
-        (MenuKind::Magic, _) => {
-            MenuDispatch::NotImplemented("Magic — pending Stage 2 (learned-spell decoder)".into())
-        }
-        (MenuKind::Abilities, _) => MenuDispatch::NotImplemented(
-            "Abilities — pending Stage 2 (s2c 0x119 abil_recast)".into(),
-        ),
-        (MenuKind::Items, _) => {
-            MenuDispatch::NotImplemented("Items — pending Stage 3 (inventory submenu)".into())
-        }
-        (MenuKind::Equipment, _) => MenuDispatch::NotImplemented(
-            "Equipment — pending Stage 1 (s2c 0x050 equip_list)".into(),
-        ),
+        (MenuKind::Magic, _) => MenuDispatch::NotImplemented("Magic".into()),
+        (MenuKind::Abilities, _) => MenuDispatch::NotImplemented("Abilities".into()),
+        (MenuKind::Items, _) => MenuDispatch::NotImplemented("Items".into()),
+        (MenuKind::Equipment, _) => MenuDispatch::NotImplemented("Equipment".into()),
 
         (_, other) => MenuDispatch::NotImplemented(other.to_string()),
     }
@@ -291,7 +283,7 @@ pub(super) fn confirm_menu_at_cursor(
             None
         }
         MenuDispatch::NotImplemented(label) => {
-            push_system_chat_line(scene_state, format!("[menu] {label} — not implemented"));
+            kuluu_session::unimplemented::note(&label);
             None
         }
     }

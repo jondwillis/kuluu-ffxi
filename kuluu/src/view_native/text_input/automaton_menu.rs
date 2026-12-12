@@ -366,7 +366,7 @@ mod tests {
                 skills: [[0; 2]; 3],
                 attributes: [0; 7],
             }),
-            ..Default::default()
+            ..kuluu_snapshot::SceneSnapshot::default()
         };
         (snapshot, catalog)
     }
