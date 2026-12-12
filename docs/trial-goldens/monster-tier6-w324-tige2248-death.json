@@ -1,0 +1,27 @@
+{
+ "name": "monster-tier6-w324-tige2248-death",
+ "specs": [
+  "entities[id=17885188].anim_set",
+  "entities[id=17885188].name"
+ ],
+ "loose": true,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796683056,
+ "ref": {
+  "entities[id=17885188].anim_set": [
+   "idl",
+   "si1",
+   "wlk",
+   "run",
+   "ci1",
+   "idl",
+   "idl",
+   "idl",
+   "wlk",
+   "run"
+  ],
+  "entities[id=17885188].name": "Synmob"
+ },
+ "ref_missing": []
+}

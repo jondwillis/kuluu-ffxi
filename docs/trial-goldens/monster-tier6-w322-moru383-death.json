@@ -1,0 +1,27 @@
+{
+ "name": "monster-tier6-w322-moru383-death",
+ "specs": [
+  "entities[id=17885185].anim_set",
+  "entities[id=17885185].name"
+ ],
+ "loose": true,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796676915,
+ "ref": {
+  "entities[id=17885185].anim_set": [
+   "idl",
+   "si1",
+   "wlk",
+   "run",
+   "ci1",
+   "idl",
+   "idl",
+   "idl",
+   "wlk",
+   "run"
+  ],
+  "entities[id=17885185].name": "Synmob"
+ },
+ "ref_missing": []
+}
