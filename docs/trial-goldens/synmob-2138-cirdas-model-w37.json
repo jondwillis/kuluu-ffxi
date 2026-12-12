@@ -1,0 +1,14 @@
+{
+ "name": "synmob-2138-cirdas-model-w37",
+ "specs": [
+  "entities[name=Synmob].model.look[0]"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Cirdas 270 synmob model 2138 at spawn, implement-0013-w37",
+ "recorded_at": 1797080826,
+ "ref": {
+  "entities[name=Synmob].model.look[0]": 2138
+ },
+ "ref_missing": []
+}

@@ -1,0 +1,43 @@
+{
+ "actor": "implement-0013-w37",
+ "recorded": "2026-12-12",
+ "label": "synthetic provider (local slot 1, seeded baseline; not LSB-produced behaviour). Paired re-trial: reference pin 4cb22de1 (build/reference-november, game 30261102_0) and Kuluu debug build with native-window,relay from the main checkout after hub_push --sync (main d32cdaf69 or later; cargo reported sources changed during the build), binary sha256 prefix f8e522b2, baseline menu profile.",
+ "method": "One build, one fixture. Both characters at setPos(-180,30,-314,203) in Cirdas Caverns 270. One synmob per model from the reference player (pool 990270 reseeded with --no-restart, both clients hopped 230 then 270 between models). Idle: mob NO_MOVE, unkillable, 3.5 yalms north of the pair. Chase: setPos 9 yalms north, NO_MOVE off. Melee: mob attacks. Death: setUnkillable(false), setHP(0), 8 paired captures over about 16 s. Both clients captured with pair_drive capture; the camera is the default chase rig, outside every body. Frames: build/implement-0013-w37/f and the sheets s_<model>_<phase>.png (git-ignored).",
+ "scenarios": {
+  "kuluu-next-w7r7.66": {
+   "models": [2138, 2395],
+   "idle_3_5_yalms": "Both clients show only the Synmob nameplate. The model is in mode 0 (animationsub 0), where idl0 and btl0 keep joint 3 at scale 0, so the body is authored hidden between swings.",
+   "chase_and_melee": "Both clients draw the armoured body with horns and a lit crest (2138 blue crystal, 2395 orange-brown) during approach and attack swings, and hide it between swings. In 2395 melee Kuluu shows the weapon arc and hit effects at the player; the reference shows the body beside the player on swing frames. Camera distance differs slightly; body shape, colour and visibility pattern agree.",
+   "death": "2138: no body from the death line in either client (8 frames each). 2395: same. Kuluu no longer keeps the corpse (the cor0 fallback fixed by e4a958413).",
+   "verdict": "matched within tolerance for both models: idle, chase, melee and death."
+  },
+  "kuluu-next-w7r7.33": {
+   "models": [1680],
+   "chase_and_melee": "Both clients draw the same green plated troll. Kuluu draws no flat white-grey quad over the lower body in chase or melee (11 paired frames).",
+   "death": "Both clients keep the standing troll for about two captures after setHP(0), then both remove the body; no collapse in either client. This differs from the earlier recorded reference (body held 16 to 33 s). The fresh paired view shows the same sequence on both sides, so it is within tolerance.",
+   "verdict": "matched within tolerance."
+  },
+  "kuluu-next-w7r7.53": {
+   "models": [1012],
+   "look": "The reference actor reads look [29] at spawn (the init face word). Kuluu draws model 29 through look_resolver standard_init_model; its entity table lists 1012. Both draw a huge dark ribbed beast with a glowing core and horn-like claws, much taller than the player, at 3.5 yalms and in chase (2 idle and 6 chase paired frames). Body size and shape agree.",
+   "motion": "Fresh traces: build/implement-0013-w37/m1012_kuluu.json and m1012_ref.json. Reference: btl0, then ma10 for 3 s, then cor0 at death. Kuluu: btl0 with short idl0 interludes, then cor0 for 0.1 s, ma10 for 3 s, then cor0. Same death sequence and clip names. Neither fresh trace shows ded0, ma00 or ma20; they stay unobserved in this run.",
+   "death": "Both: a purple column effect at the death line, then no body (8 frames each).",
+   "verdict": "model draw and clips matched within tolerance. The 18 yalm pursuit row was not run and stays different."
+  }
+ },
+ "goldens": [
+  "docs/trial-goldens/synmob-2138-cirdas-model-w37.json",
+  "docs/trial-goldens/synmob-2395-cirdas-model-w37.json",
+  "docs/trial-goldens/synmob-1680-cirdas-model-w37.json",
+  "docs/trial-goldens/synmob-1012-cirdas-model-w37.json"
+ ],
+ "golden_limit": "Goldens pin the wire model id of the synmob entity (entities[name=Synmob].model.look[0]) in a Kuluu-only check. The two sides spell animation differently (reference 'idl', Kuluu a number), so pose and visibility are not pinned.",
+ "rows_moved_to_matched": [
+  "world-render: plated_troll synmob model 1680",
+  "world-render: iron_giant synmob model 2138",
+  "world-render: iron_giant synmob model 2395",
+  "world-render.2: trol model 1680 (group 416) model, idle, melee and motion clips (w329 row)",
+  "world-render.2: trol model 1680 (group 416) death reaction (w329 row and 8d0c-w10 row)",
+  "world-render.2: ork model 1012 model draw and clips"
+ ]
+}
