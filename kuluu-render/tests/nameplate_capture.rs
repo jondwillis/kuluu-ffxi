@@ -323,7 +323,9 @@ fn stable_nameplate_final_pass() {
         }
         if let Some(pixels) = output_pixels.lock().unwrap().take() {
             let white = pixels
-                .as_chunks::<4>().0.iter()
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .filter(|p| p[0] > 240 && p[1] > 240 && p[2] > 240)
                 .count();
             let dbg = NAMEPLATE_PASS_DEBUG.lock().unwrap().cur;
@@ -371,7 +373,9 @@ fn stable_nameplate_final_pass() {
         let mut missing = Vec::new();
         for (frame, pixels) in captures.iter() {
             let white = pixels
-                .as_chunks::<4>().0.iter()
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .filter(|p| p[0] > 240 && p[1] > 240 && p[2] > 240)
                 .count();
             receipts.push_str(&format!("{frame},{white}\n"));

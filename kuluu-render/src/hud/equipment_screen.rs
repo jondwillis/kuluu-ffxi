@@ -491,9 +491,9 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                                         spawn_stack_count(
                                                             icon,
                                                             (
-                                                                EquipText(
-                                                                    EquipRole::StorageCount(i),
-                                                                ),
+                                                                EquipText(EquipRole::StorageCount(
+                                                                    i,
+                                                                )),
                                                                 super::item_grid::CompactStackCount,
                                                             ),
                                                             super::list_view::compact_count_node(),
@@ -1247,13 +1247,21 @@ fn role_value(
         }
         EquipRole::CellCount(slot) => {
             let count = equipped_count(snap, slot);
-            (count.clone().unwrap_or_default(), theme::TEXT, count.is_some())
+            (
+                count.clone().unwrap_or_default(),
+                theme::TEXT,
+                count.is_some(),
+            )
         }
         EquipRole::StorageCount(i) => {
             let count = storage_rows
                 .get(storage_start + i)
                 .and_then(|row| row.count.clone());
-            (count.clone().unwrap_or_default(), theme::TEXT, count.is_some())
+            (
+                count.clone().unwrap_or_default(),
+                theme::TEXT,
+                count.is_some(),
+            )
         }
         EquipRole::DetailName => (detail_name.to_string(), theme::TITLE, true),
         EquipRole::DetailRow(i) => match detail_rows.get(i) {
@@ -1585,7 +1593,9 @@ mod tests {
                 .data
                 .as_ref()
                 .unwrap()
-                .as_chunks::<4>().0.iter()
+                .as_chunks::<4>()
+                .0
+                .iter()
                 .all(|pixel| pixel[3] == 194));
             if art.slot == Some(EquipmentIndex::Main) {
                 assert!(material.color.green < material.color.red);

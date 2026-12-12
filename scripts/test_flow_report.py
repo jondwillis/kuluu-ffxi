@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Verify how flow_report.py counts rows and tokens, raises flags, and judges a trial, and how goal_gate.py refuses."""
+
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import flow_report  # noqa: E402
+import goal_gate  # noqa: E402
+
+GOAL = '<command-args>Load the bead-cycle skill in implement mode. Choose work.</command-args>'
+
+
+def claude_line(message_id, stamp, usage=None, command=None, tool=None, effort='medium', model='model-a', extra=None):
+    content = [{'type': 'text', 'text': 'x'}]
+    if command or tool:
+        content = [{'type': 'tool_use', 'name': tool or 'Bash', 'input': {'command': command} if command else {}}]
+    message = {'id': message_id, 'model': model, 'content': content}
+    if usage:
+        message['usage'] = dict(zip(('input_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens',
+                                     'output_tokens'), usage), **(extra or {}))
+    return json.dumps({'type': 'assistant', 'timestamp': stamp, 'effort': effort, 'message': message},
+                      separators=(',', ':')).encode() + b'\n'
+
+
+def user_line(text):
+    return json.dumps({'type': 'user', 'message': {'role': 'user', 'content': text}}, separators=(',', ':')).encode() + b'\n'
+
+
+class Rows(unittest.TestCase):
+    def test_transitions_separate_fixed_rows_from_rows_born_matched(self):
+        before = {'a': 'different', 'b': 'missing', 'c': 'matched', 'd': 'matched', 'gone': 'matched'}
+        after = {'a': 'matched', 'b': 'missing', 'c': 'different', 'd': 'matched', 'e': 'matched', 'f': 'missing',
+                 'g': 'unverified'}
+        counts = flow_report.transitions(before, after)
+        self.assertEqual((counts['fixed'], counts['regressed']), (1, 1))
+        self.assertEqual((counts['born_matched'], counts['born_open'], counts['born_other']), (1, 1, 1))
+        self.assertEqual((counts['removed'], counts['rows']), (1, 7))
+
+
+class Transcripts(unittest.TestCase):
+    def sink(self):
+        self.state = {}
+        return flow_report.Sink(self.state)
+
+    def test_a_claude_message_counts_once_and_takes_the_session_mode(self):
+        sink, entry = self.sink(), {}
+        lines = [user_line(GOAL),
+                 claude_line('m1', '2026-12-08T20:00:00Z', (10, 100, 1000, 5)),
+                 claude_line('m1', '2026-12-08T20:00:01Z', (10, 100, 1000, 5), command='python3 scripts/next_batch.py'),
+                 claude_line('m2', '2026-12-08T20:00:05Z', (1, 0, 2000, 2), command='bd close k-1')]
+        flow_report.parse_claude(lines, 's1', False, entry, sink)
+        day = flow_report.local_day('2026-12-08T20:00:00Z')
+        cell = self.state['days'][day]['implement']
+        self.assertEqual([cell[kind] for kind in flow_report.KINDS], [11, 100, 3000, 7])
+        self.assertEqual(list(cell['models']), ['model-a medium main'])
+        hour = self.state['hours']['s1'][flow_report.local_hour('2026-12-08T20:00:00Z')]
+        self.assertEqual(hour[1:], [1, 1])
+        self.assertEqual(self.state['sessions']['s1']['mode'], 'implement')
+
+    def test_a_worker_transcript_adds_to_its_parent_mode_and_to_the_worker_share(self):
+        sink = self.sink()
+        flow_report.parse_claude([user_line(GOAL)], 's1', False, {}, sink)
+        flow_report.parse_claude([claude_line('w1', '2026-12-08T20:00:00Z', (0, 0, 0, 10), command='git commit -m x',
+                                              effort='low')], 's1', True, {}, sink)
+        cell = self.state['days'][flow_report.local_day('2026-12-08T20:00:00Z')]['implement']
+        self.assertEqual(cell['sub'], 50)
+        self.assertEqual(cell['unpriced'], 50)
+        self.assertEqual(list(cell['models']), ['model-a low worker'])
+
+    def test_cost_follows_the_model_price_the_cache_write_life_and_fast_mode(self):
+        tokens = {'in': 1000, 'cw': 1000, 'cr': 1000, 'out': 1000}
+        self.assertEqual(flow_report.weighted(tokens, 'claude-sonnet-5-5'), (1000 + 1250 + 50 + 5000, True))
+        self.assertEqual(flow_report.weighted(tokens, 'claude-opus-5-5-20261001'), (2 * 7300, True))
+        self.assertEqual(flow_report.weighted(tokens, 'us.anthropic.claude-fable-5-2'), (4000 + 5000 + 100 + 20000, True))
+        self.assertEqual(flow_report.weighted({**tokens, 'cw1h': 1000}, 'claude-sonnet-5-5'), (1000 + 2000 + 50 + 5000, True))
+        self.assertEqual(flow_report.weighted(tokens, 'claude-sonnet-5-5', fast=True), (2 * 7300, True))
+        self.assertEqual(flow_report.weighted(tokens, 'gpt-6.2-sol'), (7300, False))
+        self.assertEqual(flow_report.rates('claude-fable-5')['cr'], 0.5)
+        self.assertEqual(flow_report.dollars(1_000_000), 2.0)
+
+    def test_a_claude_message_is_priced_by_its_model_and_usage_details(self):
+        sink = self.sink()
+        extra = {'cache_creation': {'ephemeral_1h_input_tokens': 100, 'ephemeral_5m_input_tokens': 0}, 'speed': 'fast'}
+        flow_report.parse_claude([claude_line('m1', '2026-12-08T20:00:00Z', (10, 100, 1000, 5),
+                                              model='claude-opus-5-5', extra=extra)], 's1', False, {}, sink)
+        cell = self.state['days'][flow_report.local_day('2026-12-08T20:00:00Z')]['other']
+        self.assertEqual(cell['cost'], 2 * 2 * (10 + 100 * 2 + 1000 * 0.05 + 5 * 5))
+        self.assertNotIn('unpriced', cell)
+
+    def test_worker_seconds_sum_the_pauses_between_messages_up_to_the_cap(self):
+        sink, entry = self.sink(), {}
+        stamps = ('2026-12-08T20:00:00Z', '2026-12-08T20:01:00Z', '2026-12-08T20:45:00Z')
+        flow_report.parse_claude([claude_line(f'w{n}', stamp, (0, 0, 0, 1)) for n, stamp in enumerate(stamps)],
+                                 's1', True, entry, sink)
+        cell = self.state['days'][flow_report.local_day(stamps[0])]['other']
+        self.assertEqual(cell['worker_s'], 60 + flow_report.WORKER_GAP)
+
+    def test_a_session_that_only_reads_a_goal_file_is_not_a_goal_session(self):
+        sink, entry = self.sink(), {}
+        quoted = user_line('Result of calling the Read tool: 1\tLoad the bead-cycle skill in survey mode.')
+        flow_report.parse_claude([quoted] * flow_report.GOAL_PROMPT_LINES, 's2', False, entry, sink)
+        self.assertEqual(self.state['sessions']['s2']['mode'], 'other')
+
+    def test_an_unanswered_question_stays_on_the_session_until_the_next_message(self):
+        sink, entry = self.sink(), {}
+        flow_report.parse_claude([claude_line('m1', '2026-12-08T20:00:00Z', tool='AskUserQuestion')], 's1', False, entry, sink)
+        self.assertEqual(self.state['sessions']['s1']['question'], '2026-12-08T20:00:00Z')
+        flow_report.parse_claude([claude_line('m2', '2026-12-08T20:30:00Z')], 's1', False, entry, sink)
+        self.assertIsNone(self.state['sessions']['s1']['question'])
+
+    def test_codex_token_events_add_the_difference_of_running_totals(self):
+        sink, entry = self.sink(), {}
+        def event(stamp, total_in, cached, out):
+            usage = {'input_tokens': total_in, 'cached_input_tokens': cached, 'output_tokens': out}
+            return json.dumps({'timestamp': stamp, 'type': 'event_msg',
+                               'payload': {'type': 'token_count', 'info': {'total_token_usage': usage}}}).encode() + b'\n'
+        meta = json.dumps({'type': 'session_meta', 'payload': {'cwd': str(flow_report.MAIN)}}).encode() + b'\n'
+        lines = [meta, event('2026-12-08T20:00:00Z', 100, 40, 10), event('2026-12-08T20:01:00Z', 250, 140, 30)]
+        flow_report.parse_codex(lines, 'c1', entry, sink)
+        cell = self.state['days'][flow_report.local_day('2026-12-08T20:00:00Z')]['other']
+        self.assertEqual([cell[kind] for kind in flow_report.KINDS], [110, 0, 140, 30])
+
+    def test_a_codex_session_in_another_directory_is_skipped(self):
+        sink, entry = self.sink(), {}
+        meta = json.dumps({'type': 'session_meta', 'payload': {'cwd': '/somewhere/else'}}).encode() + b'\n'
+        flow_report.parse_codex([meta, b'{"payload":{"type":"token_count"}}\n'], 'c2', entry, sink)
+        self.assertTrue(entry['skip'])
+        self.assertEqual(self.state['days'], {})
+
+    def test_only_complete_new_lines_are_read(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 't.jsonl'
+            path.write_bytes(b'one\ntwo\npart')
+            entry = {}
+            self.assertEqual(list(flow_report.new_lines(path, entry)), [b'one\n', b'two\n'])
+            path.write_bytes(b'one\ntwo\npartial\n')
+            self.assertEqual(list(flow_report.new_lines(path, entry)), [b'partial\n'])
+
+
+class Flags(unittest.TestCase):
+    def test_polling_and_a_long_wait_for_an_answer_are_flagged(self):
+        now = 1797030000.0
+        hour = flow_report.datetime.fromtimestamp(now - 3600).strftime('%Y-%m-%dT%H')
+        asked = flow_report.datetime.fromtimestamp(now - 1800, flow_report.timezone.utc).isoformat()
+        state = {'sessions': {'abcdefgh1': {'mode': 'survey', 'question': asked}},
+                 'hours': {'abcdefgh1': {hour: [1000, flow_report.POLLS_PER_HOUR + 1, 0]}}}
+        keys = {item['key'] for item in flow_report.session_flags(state, now)}
+        self.assertEqual(keys, {'polling:abcdefgh', 'question:abcdefgh'})
+
+    def test_only_a_gate_script_that_a_command_runs_counts_as_a_poll(self):
+        for text, polls in (('python3 scripts/next_batch.py --mode implement', True),
+                            ('cd /repo && python3 /repo/scripts/host_capacity.py status', True),
+                            ('python3 scripts/test_next_batch.py', False),
+                            ('grep -n candidates scripts/next_batch.py', False)):
+            self.assertEqual(bool(flow_report.POLL.search(text)), polls, text)
+
+    def test_a_session_spins_only_with_tokens_in_every_hour_and_no_progress(self):
+        now = 1797030000.0
+        hours = [flow_report.datetime.fromtimestamp(now - 3600 * back).strftime('%Y-%m-%dT%H')
+                 for back in range(1, flow_report.SPIN_HOURS + 1)]
+        cells = {hour: [flow_report.SPIN_COST, 0, 0] for hour in hours}
+        state = {'sessions': {'s': {'mode': 'implement'}}, 'hours': {'s': cells}}
+        self.assertEqual([item['key'] for item in flow_report.session_flags(state, now)], ['spinning:s'])
+        cells[hours[2]][2] = 1
+        self.assertEqual(flow_report.session_flags(state, now), [])
+
+
+class Trial(unittest.TestCase):
+    TRIAL = {'name': 't', 'start': '2026-12-12', 'end': '2026-12-15',
+             'baseline': {'fixed_rows_per_day': 45.2, 'regressed_rows_per_day': 2.2, 'tokens_per_fixed_row': 4_000_000},
+             'rules': {'implement_per_host': 2, 'survey_total': 1, 'survey_requires_due': True}, 'verdict': None}
+
+    def status(self, days, today):
+        now = flow_report.datetime.fromisoformat(today + 'T12:00:00').timestamp()
+        with mock.patch.object(flow_report, 'trial_file', return_value=self.TRIAL):
+            return flow_report.trial_status({'days': days}, now)
+
+    def day(self, name, fixed, regressed=0, tokens=100_000_000):
+        return {'day': name, 'fixed': fixed, 'regressed': regressed, 'weighted_total': tokens}
+
+    def test_the_running_verdict_uses_only_complete_trial_days(self):
+        days = [self.day('2026-12-11', 500), self.day('2026-12-12', 50), self.day('2026-12-13', 60), self.day('2026-12-14', 1)]
+        status = self.status(days, '2026-12-14')
+        self.assertEqual((status['day'], status['length'], status['final']), (3, 3, False))
+        self.assertEqual(status['stats']['fixed_rows_per_day'], 55.0)
+        self.assertEqual(status['decision'], 'keep')
+
+    def test_one_failed_rule_reverts_and_the_verdict_is_final_at_the_end_date(self):
+        days = [self.day('2026-12-12', 50, 9), self.day('2026-12-13', 60), self.day('2026-12-14', 70)]
+        status = self.status(days, '2026-12-15')
+        self.assertTrue(status['final'])
+        self.assertEqual(status['decision'], 'revert')
+        self.assertEqual([rule['pass'] for rule in status['rules']], [True, False, True])
+
+    def test_a_rule_without_a_value_leaves_the_verdict_undecided(self):
+        status = self.status([self.day('2026-12-12', 50, 0, 0)], '2026-12-15')
+        self.assertTrue(status['decision'].startswith('undecided'))
+
+
+class Gate(unittest.TestCase):
+    TRIAL = Trial.TRIAL
+
+    def reasons(self, mode, today='2026-12-13', sessions=(), due=True, trial=None):
+        return goal_gate.refusals(mode, trial or self.TRIAL, today, list(sessions), 'host-a', due=lambda: (due, 'block'))
+
+    def test_a_survey_session_starts_only_while_a_trigger_holds(self):
+        self.assertEqual(self.reasons('survey', due=True), [])
+        self.assertIn('No gate needs a survey run', self.reasons('survey', due=False)[0])
+
+    def test_caps_count_live_sessions_per_host_and_in_total(self):
+        two = [('implement', 'host-a'), ('implement', 'host-a'), ('implement', 'host-b')]
+        self.assertIn('cap is 2 per host', self.reasons('implement', sessions=two)[0])
+        self.assertEqual(self.reasons('implement', sessions=two[1:]), [])
+        self.assertIn('cap is 1 in total', self.reasons('survey', sessions=[('survey', 'host-b')])[0])
+
+    def test_after_the_end_date_nothing_starts_until_a_verdict_is_recorded(self):
+        self.assertIn('no recorded verdict', self.reasons('implement', today='2026-12-15')[0])
+        decided = {**self.TRIAL, 'verdict': {'decision': 'revert', 'rules': {'implement_per_host': 1, 'survey_per_host': 1}}}
+        self.assertEqual(self.reasons('implement', today='2026-12-16', trial=decided), [])
+        self.assertEqual(self.reasons('survey', today='2026-12-16', trial=decided, due=False), [])
+        self.assertIn('cap is 1 per host',
+                      self.reasons('implement', today='2026-12-16', trial=decided, sessions=[('implement', 'host-a')])[0])
+
+    def test_without_a_trial_file_every_start_is_allowed(self):
+        self.assertEqual(goal_gate.refusals('survey', None, '2026-12-13', [], 'host-a'), [])
+
+
+if __name__ == '__main__':
+    unittest.main()

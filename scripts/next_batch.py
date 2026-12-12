@@ -2,12 +2,16 @@
 """Print the work a session should take next, from one snapshot of Beads and the scorecard.
 
 usage: next_batch.py [--mode implement|survey] [--parent ID] [--batches N] [--limit N]
+       next_batch.py --mode survey --due
 
 Implement mode lists two things:
   landed   open Beads that a recent commit cites. Finish their Kuluu check before new work.
   batches  ready Beads grouped by parent, so one session works one group on one build and fixture.
-           Epics and `survey-request` Beads are left out.
-Survey mode lists the ready `survey-request` Beads in the same groups.
+           Epics are left out. A `survey-request` Bead is evidence work; its title carries `[observe]`.
+Survey mode lists only the ready `survey-request` Beads in the same groups.
+Survey mode first prints the `Survey due` block: one count per gate that only a survey run can clear.
+A survey run is needed only while a count is above 0. `--due` prints that block alone and exits 10 when a run is due.
+scripts/goal reads that exit status before it starts a survey session.
 Both modes list ready `lock-bundle` Beads. A bundle needs an isolated server, for server time,
 zone interaction, or a world with no other players. One hold serves a bundle and its ready scenario children.
 Run each bundle on its own ephemeral local server (`synthetic_provider.py local any lock acquire`),
@@ -24,6 +28,7 @@ Implement mode also ranks the open implementation Beads that block the most cens
 Waiting and held gaps are counted, not listed; dispatch paired workers only from the reachable groups.
 
 Bead groups are ordered by best priority, then by unsettled scorecard rows, then by size.
+A group where another live session holds a Bead comes after every free group, so sessions spread out without a `--parent`.
 Gap groups are ordered by best priority, then by nearness to closure, then by provider reachability, then by size.
 Nearness to closure: a residual gap (one branch split from a scored gap) comes first.
 The list is advisory. Claim each Bead with `bd update <id> --claim`; another session may win it.
@@ -39,8 +44,10 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import census_audit_gates  # noqa: E402
 import census_gaps_store  # noqa: E402
 import census_wait  # noqa: E402
+import handoff_audit  # noqa: E402
 import parity_scorecard as scorecard  # noqa: E402
 import scorecard_store  # noqa: E402
 
@@ -48,6 +55,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SURVEY_LABEL = 'survey-request'
 BUNDLE_LABEL = 'lock-bundle'
 LOCK_RESOURCE = 'server:lock'
+REFERENCE_PATH = 'reference/xi-on-anything'
+SURVEY_DUE_EXIT = 10
 # Provider reachability from census triage, easiest first. Unknown values sort next and `no-provider` last.
 PROVIDER_ORDER = ('reachable', 'client-local', 'reachable-with-staging', 'synthetic-provider')
 
@@ -74,6 +83,15 @@ def within(bead, scope):
 
 def is_bundle(bead):
     return BUNDLE_LABEL in (bead.get('labels') or [])
+
+
+def is_request(bead):
+    return SURVEY_LABEL in (bead.get('labels') or [])
+
+
+def shown_title(bead):
+    """Mark a survey request, so an implement session reads it as evidence to collect and not as a fix."""
+    return ('[observe] ' if is_request(bead) else '') + bead['title']
 
 
 def lock_state():
@@ -192,8 +210,7 @@ def candidates(ready, mode, actor, scope=''):
     for bead in ready:
         if is_bundle(bead) or bead['id'] in owner:
             continue
-        requested = SURVEY_LABEL in (bead.get('labels') or [])
-        if bead.get('issue_type') == 'epic' or requested != (mode == 'survey'):
+        if bead.get('issue_type') == 'epic' or (mode == 'survey' and not is_request(bead)):
             continue
         if bead.get('assignee') and bead.get('assignee') != actor:
             continue
@@ -202,15 +219,30 @@ def candidates(ready, mode, actor, scope=''):
     return kept
 
 
-def batches(beads, unsettled):
-    """Group Beads by parent and order the groups; Beads without a parent form one last group."""
+def busy_parents(records, actor='', live=None):
+    """Return each parent with a child that another session holds, with the holders.
+
+    A claim of this actor or of its workers (`<actor>-...`) does not count, and neither does a stale claim.
+    """
+    busy = collections.defaultdict(set)
+    for record in records.values():
+        holder = record.get('assignee') or ''
+        if actor and holder.startswith(actor + '-'):
+            continue
+        if census_wait.claim_state(record, actor, live) == 'held' and parent_of(record):
+            busy[parent_of(record)].add(holder)
+    return dict(busy)
+
+
+def batches(beads, unsettled, busy=()):
+    """Group Beads by parent and order the groups: free groups, then groups in `busy`, each set ending with the Beads that have no parent."""
     groups = collections.defaultdict(list)
     for bead in beads:
         groups[parent_of(bead)].append(bead)
 
     def group_key(item):
         parent, members = item
-        return (not parent, min(b.get('priority', 4) for b in members),
+        return (parent in busy, not parent, min(b.get('priority', 4) for b in members),
                 -sum(unsettled[b['id']] for b in members), -len(members), parent)
 
     def bead_key(bead):
@@ -318,6 +350,74 @@ def implementation_blockers(gaps, records, scope=''):
     return census_wait.blocker_ranking(mine, records, 'implementation', census_wait.load_bundles(ROOT))
 
 
+def pinned_reference():
+    """Return the reference commit that HEAD pins, or '' when it cannot be read."""
+    result = subprocess.run(['git', 'ls-tree', 'HEAD', REFERENCE_PATH], capture_output=True, text=True, cwd=ROOT)
+    fields = result.stdout.split()
+    return fields[2] if len(fields) > 2 else ''
+
+
+def survey_triggers(rows, gaps, records, audit, pin, actor='', live=None):
+    """List (count, label, command) for each gate that only a survey run can clear.
+
+    Re-trials, landed Kuluu checks, and survey requests are absent: implement mode owns them.
+    A gap that waits for a Kuluu change is absent for the same reason.
+    """
+    states = {name: record.get('status') for name, record in records.items()}
+    reachable, blocked, _ = split_gaps(gaps, '', records, actor, live)
+    tools = [gap for gap in blocked
+             if census_wait.bead_class(records.get(waiting(gap, states)) or {}) == 'survey resource']
+    totals = dict(scorecard.summarize({'rows': rows}))['TOTAL']
+    recorded = (audit.get('identity') or {}).get('reference_commit') or ''
+    census = 'python3 scripts/parity_scorecard.py --check-census --summary'
+    return [
+        (len(reachable), 'reachable open census gaps', 'python3 scripts/next_batch.py --mode survey'),
+        (len(tools), 'open census gaps that wait for a survey tool or fixture', 'python3 scripts/next_batch.py --mode survey'),
+        (totals['unverified'], 'unverified scorecard rows', census),
+        (totals['undecided'], 'rows with an undecided reason class', census),
+        (handoff_audit.audit(rows, records)['rows_fail'], 'needs-fix rows that fail the handoff contract',
+         'python3 scripts/handoff_audit.py'),
+        (len(census_audit_gates.unwitnessed_names(audit)), 'layout names with no reference witness',
+         'python3 scripts/census_audit_gates.py --gate layouts'),
+        (len(census_audit_gates.gate6(census_audit_gates.Register(gaps), audit)[census_audit_gates.REREAD]),
+         'audit candidates to read again', 'python3 scripts/census_audit_gates.py --gate 6'),
+        (int(bool(pin and recorded and pin != recorded)), 'reference pin newer than the discovery audit',
+         'docs/feature-census.md, discovery audit'),
+    ]
+
+
+def print_survey_due(triggers):
+    """Print the trigger block and return True when a survey run is due."""
+    due = [item for item in triggers if item[0]]
+    if due:
+        print(f'Survey due: yes, {len(due)} of {len(triggers)} triggers. Work only the triggers above 0.')
+    else:
+        print('Survey due: no. No gate needs a survey run; a survey goal is done. '
+              'Implement mode owns re-trials, landed Kuluu checks, and survey requests.')
+    for count, label, command in triggers:
+        print(f'  {count:5}  {label:56} {command}')
+    return bool(due)
+
+
+def capacity_line():
+    """Describe free paired slots in one line, so a session does not run host_capacity.py to choose a batch."""
+    try:
+        import host_capacity
+        slots = host_capacity.paired_slots(host_capacity.measure())
+    except Exception as error:  # the capacity gate must never hide the work list
+        return f'Capacity: not read ({type(error).__name__}); run python3 scripts/host_capacity.py'
+    return f'Capacity: {slots} free paired slots on this host (detail: python3 scripts/host_capacity.py)'
+
+
+def scorecard_line(rows, states):
+    """Give the scorecard totals that sessions copy into reports, in the SUMMARY wording of parity_scorecard.py."""
+    totals = dict(scorecard.summarize({'rows': rows}))['TOTAL']
+    queue, _ = scorecard.retrial_queue(rows, states)
+    return (f"Scorecard: {len(rows)} rows; matched {totals['matched']}, intentional {totals['intentional']}, "
+            f"different {totals['different']}, missing {totals['missing']}, unverified {totals['unverified']}; "
+            f"undecided reason class {totals['undecided']}; re-trial queue {len(queue)}")
+
+
 def unsettled_rows(rows):
     return collections.Counter(
         row['bead'] for row in rows
@@ -332,8 +432,16 @@ def main(argv=None):
     parser.add_argument('--limit', type=int, default=8, help='Beads to print per group (default 8).')
     parser.add_argument('--all-bundles', action='store_true',
                         help='Also list lock bundles that no open, unblocked census gap names.')
+    parser.add_argument('--due', action='store_true',
+                        help=f'Print only the Survey due block; exit {SURVEY_DUE_EXIT} when a survey run is due.')
     args = parser.parse_args(argv)
     actor = os.environ.get('BEADS_ACTOR', '')
+    if args.due:
+        rows = scorecard_store.load_rows(root=ROOT)
+        triggers = survey_triggers(rows, census_gaps_store.load_gaps(root=ROOT), scorecard.bead_records(),
+                                   json.loads(census_audit_gates.AUDIT.read_text()), pinned_reference(),
+                                   actor, census_wait.live_lease_owners())
+        return SURVEY_DUE_EXIT if print_survey_due(triggers) else 0
     revision = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, cwd=ROOT)
     stamp = datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
     print(f"next_batch {args.mode} at {stamp}, HEAD {revision.stdout.strip() or '?'}: "
@@ -341,9 +449,15 @@ def main(argv=None):
 
     rows = scorecard_store.load_rows(root=ROOT)
     unsettled = unsettled_rows(rows)
+    records = scorecard.bead_records()
+    print(scorecard_line(rows, {name: record.get('status') for name, record in records.items()}))
+    print(capacity_line())
+    if args.mode == 'survey':
+        print_survey_due(survey_triggers(rows, census_gaps_store.load_gaps(root=ROOT), records,
+                                         json.loads(census_audit_gates.AUDIT.read_text()), pinned_reference(),
+                                         actor, census_wait.live_lease_owners()))
 
     if args.mode == 'implement':
-        records = scorecard.bead_records()
         landed = [item for item in scorecard.landed_queue(scorecard.cited_beads(), records, rows)
                   if within(item, args.parent)]
         free = [item for item in landed if item['assignee'] in ('', actor)]
@@ -379,13 +493,17 @@ def main(argv=None):
 
     ready = ready_beads()
     kept = candidates(ready, args.mode, actor, args.parent)
-    grouped = batches(kept, unsettled)
-    print(f'Ready for {args.mode}: {len(kept)} Beads in {len(grouped)} groups')
+    busy = busy_parents(records, actor, census_wait.live_lease_owners())
+    grouped = batches(kept, unsettled, busy)
+    shared = sum(1 for parent, _ in grouped if parent in busy)
+    print(f'Ready for {args.mode}: {len(kept)} Beads in {len(grouped)} groups; '
+          f'{shared} groups have a Bead that another session holds and come last')
     for parent, members in grouped[:args.batches]:
         total = sum(unsettled[b['id']] for b in members)
-        print(f"Batch {parent or '(no parent)'}: {len(members)} ready, {total} unsettled rows")
+        note = f"; another session works here ({', '.join(sorted(busy[parent]))})" if parent in busy else ''
+        print(f"Batch {parent or '(no parent)'}: {len(members)} ready, {total} unsettled rows{note}")
         for bead in members[:args.limit]:
-            print(f"  P{bead.get('priority', '?')} {bead['id']:24} rows {unsettled[bead['id']]:2}  {bead['title'][:70]}")
+            print(f"  P{bead.get('priority', '?')} {bead['id']:24} rows {unsettled[bead['id']]:2}  {shown_title(bead)[:70]}")
         if len(members) > args.limit:
             print(f'  ... {len(members) - args.limit} more: bd ready --parent {parent}')
 
@@ -394,7 +512,6 @@ def main(argv=None):
     finished = {name for name, entry in registry.items() if entry.get('acceptance_met')}
     bundles = lock_bundles(ready, actor, args.parent, finished)
     gaps = census_gaps_store.load_gaps(root=ROOT)
-    records = scorecard.bead_records()
     live = census_wait.live_lease_owners()
     open_for = bundle_gap_counts(gaps, records, registry, actor, live)
     idle = [b for b, _ in bundles if not open_for[b['id']]]

@@ -601,7 +601,10 @@ mod cli_status2_tests {
         assert_eq!(cs.skill_base[9], 0x8000);
         assert_eq!(cs.skill_base[48], (12 << 5) | 1);
         assert_eq!(cs.skill_base[63], 0xFFFF);
-        assert!(CliStatus2::decode(&buf[..251]).is_err(), "truncation rejected");
+        assert!(
+            CliStatus2::decode(&buf[..251]).is_err(),
+            "truncation rejected"
+        );
     }
 }
 
@@ -792,7 +795,11 @@ mod char_status_tests {
                 .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
                 .collect()
         };
-        for (flags_byte, anonymous, away) in [("20", true, false), ("80", false, true), ("00", false, false)] {
+        for (flags_byte, anonymous, away) in [
+            ("20", true, false),
+            ("80", false, true),
+            ("00", false, false),
+        ] {
             let cs = CharStatus::decode(&body(flags_byte)).unwrap();
             assert_eq!((cs.anonymous, cs.away), (anonymous, away), "{flags_byte}");
             assert_eq!(cs.unique_no, 7);

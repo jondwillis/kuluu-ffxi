@@ -360,7 +360,8 @@ mod tests {
             let mut values = ConfigFieldValues::default();
             for (i, &state) in states.iter().enumerate() {
                 values.set(row.key, state);
-                let PageOutcome::Edit(edit) = cursor.press(&CHAT_FILTERS, &values, PageKey::Confirm)
+                let PageOutcome::Edit(edit) =
+                    cursor.press(&CHAT_FILTERS, &values, PageKey::Confirm)
                 else {
                     panic!("Confirm did not edit {}", row.label);
                 };
@@ -368,7 +369,12 @@ mod tests {
                 assert_eq!(edit.value, states[(i + 1) % states.len()], "{}", row.label);
             }
             for state in STATE_OFF..=STATE_HOLD {
-                assert_eq!(row.key.admit(state).is_some(), states.contains(&state), "{}", row.label);
+                assert_eq!(
+                    row.key.admit(state).is_some(),
+                    states.contains(&state),
+                    "{}",
+                    row.label
+                );
             }
         }
     }

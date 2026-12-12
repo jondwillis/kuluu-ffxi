@@ -259,7 +259,11 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(text.job_name(18), Some("Puppetmaster"));
-        assert_eq!(text.job_name(3), Some("White Mage"), "empty entry falls back");
+        assert_eq!(
+            text.job_name(3),
+            Some("White Mage"),
+            "empty entry falls back"
+        );
         assert_eq!(text.job_name(23), None);
     }
 

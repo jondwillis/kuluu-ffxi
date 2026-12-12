@@ -2399,7 +2399,11 @@ mod tests {
         assert_eq!(rnp2.texture_name, "trrp");
         assert!(lamp.assets.images_by_name.contains_key("trrp"));
         let (path, textured, vertices) = glass_mesh.expect("the glass glow has a mesh");
-        assert_eq!(path, D3mDrawPath::Mmb, "the glass draws through the MMB table");
+        assert_eq!(
+            path,
+            D3mDrawPath::Mmb,
+            "the glass draws through the MMB table"
+        );
         assert!(textured, "the glass binds trrp");
         assert_eq!(vertices, rnp2.positions.len());
 
@@ -2419,7 +2423,10 @@ mod tests {
             let (path, ..) = mesh.unwrap();
             assert_eq!(def.blend, ParticleBlend::Additive);
             let material = FfxiParticleMaterial::for_def(def, Some(Handle::default()), 0, path);
-            assert!(material.byte_space_eligible(), "{path:?} adds on stored bytes");
+            assert!(
+                material.byte_space_eligible(),
+                "{path:?} adds on stored bytes"
+            );
         }
     }
 }

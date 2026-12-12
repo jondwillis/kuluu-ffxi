@@ -292,7 +292,9 @@ pub fn field_draw_record(
         displacement_px: Vec2::ZERO,
         footprint_px: Vec2::ZERO,
         capture_texels: Vec2::ZERO,
-        age_secs: now.saturating_duration_since(field.started_at).as_secs_f32(),
+        age_secs: now
+            .saturating_duration_since(field.started_at)
+            .as_secs_f32(),
         center_px: Vec2::ZERO,
     };
     if let Some(fan) = fan {

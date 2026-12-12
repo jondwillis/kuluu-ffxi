@@ -428,7 +428,10 @@ mod tests {
             ],
         );
         let table = parse_key_item_text(&bytes).unwrap();
-        assert_eq!(table.sections(), ["Temporary Key Items", "Permanent Key Items"]);
+        assert_eq!(
+            table.sections(),
+            ["Temporary Key Items", "Permanent Key Items"]
+        );
         let section = |id| table.get(id).unwrap().section;
         assert_eq!(section(1), Some(0));
         assert_eq!(section(8), Some(1));
@@ -459,7 +462,10 @@ mod tests {
             return;
         };
         let table = KeyItemTextTable::open_from_root(&root);
-        assert!(!table.is_empty(), "a usable install must yield key-item text");
+        assert!(
+            !table.is_empty(),
+            "a usable install must yield key-item text"
+        );
         let Some(row) = table.get(1738) else {
             eprintln!("SKIP: install has no key item 1738");
             return;
@@ -470,7 +476,10 @@ mod tests {
             Some("Strike a pose befitting a mighty")
         );
         let sections = table.sections();
-        assert_eq!(sections.first().map(String::as_str), Some("Temporary Key Items"));
+        assert_eq!(
+            sections.first().map(String::as_str),
+            Some("Temporary Key Items")
+        );
         let permanent = sections.iter().position(|s| s == "Permanent Key Items");
         assert_eq!(row.section.map(usize::from), permanent);
     }

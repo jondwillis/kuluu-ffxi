@@ -847,8 +847,7 @@ pub fn apply_invis_flag_system(
 ) {
     for (_bevy_entity, ent, orb_mat) in &mut q_roots {
         let invis = table.get(ent.id).is_some_and(|r| r.invis_flag());
-        let event_hide =
-            crate::event_other_pcs::event_withholds(event_pcs.as_deref(), &table, ent);
+        let event_hide = crate::event_other_pcs::event_withholds(event_pcs.as_deref(), &table, ent);
         let hide = invis || event_hide;
 
         #[cfg(not(target_arch = "wasm32"))]
@@ -1849,7 +1848,11 @@ mod tests {
         app.update();
         assert_eq!(vis(&app, other_actor), Visibility::Hidden);
         assert_eq!(orb(&app), invis_handle.id());
-        assert_eq!(vis(&app, other_root), Visibility::default(), "still pickable");
+        assert_eq!(
+            vis(&app, other_root),
+            Visibility::default(),
+            "still pickable"
+        );
         assert_eq!(vis(&app, self_actor), Visibility::default());
         assert_eq!(vis(&app, npc_actor), Visibility::default());
 

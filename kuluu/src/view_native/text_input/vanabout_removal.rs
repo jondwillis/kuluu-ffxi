@@ -109,8 +109,9 @@ impl Removal {
     }
 
     fn hold_fraction(&self) -> f32 {
-        self.held
-            .map_or(0.0, |held| (held.as_secs_f32() / HOLD_TO_REMOVE.as_secs_f32()).min(1.0))
+        self.held.map_or(0.0, |held| {
+            (held.as_secs_f32() / HOLD_TO_REMOVE.as_secs_f32()).min(1.0)
+        })
     }
 }
 
@@ -231,12 +232,13 @@ struct HoldInput<'w> {
 
 impl HoldInput<'_> {
     fn held(&self) -> bool {
-        self.keys.as_deref().is_some_and(|keys| {
-            keys.pressed(KeyCode::Enter) || keys.pressed(KeyCode::NumpadEnter)
-        }) || self
-            .mouse
+        self.keys
             .as_deref()
-            .is_some_and(|mouse| mouse.pressed(MouseButton::Left))
+            .is_some_and(|keys| keys.pressed(KeyCode::Enter) || keys.pressed(KeyCode::NumpadEnter))
+            || self
+                .mouse
+                .as_deref()
+                .is_some_and(|mouse| mouse.pressed(MouseButton::Left))
     }
 }
 
@@ -318,7 +320,9 @@ fn validate(
         && providers.root_ready(MenuRoute::Quests);
     if let (true, InputMode::Menu(stack)) = (present, &mut *mode) {
         let at_list = stack.levels.len() == removal.list_depth
-            && stack.current().is_some_and(|level| level.kind == LIST_LEVEL);
+            && stack
+                .current()
+                .is_some_and(|level| level.kind == LIST_LEVEL);
         let prompt = stack.levels.iter().any(|level| level.kind == DETAIL_LEVEL);
         if removal.stage == Stage::Detail && at_list {
             if let Some(level) = stack.current_mut() {
@@ -473,7 +477,11 @@ mod tests {
             .insert_resource(InputMode::World)
             .insert_resource(ButtonInput::<KeyCode>::default())
             .insert_resource(TimeUpdateStrategy::ManualDuration(FRAME))
-            .add_plugins((MenuNavigationPlugin, QuestsMenuPlugin, VanaboutRemovalPlugin));
+            .add_plugins((
+                MenuNavigationPlugin,
+                QuestsMenuPlugin,
+                VanaboutRemovalPlugin,
+            ));
         {
             let mut scene = app.world_mut().resource_mut::<SceneState>();
             scene.snapshot.stage = ZoneStage::InZone;
@@ -588,7 +596,12 @@ mod tests {
         enter_list_row(&mut app, 44);
         app.update();
         assert_eq!(top(&app), (DETAIL_LEVEL, YES_CURSOR));
-        let view = app.world().resource::<VanaboutDetailView>().0.clone().unwrap();
+        let view = app
+            .world()
+            .resource::<VanaboutDetailView>()
+            .0
+            .clone()
+            .unwrap();
         assert_eq!(view.title, "Here We Go Again (VB)");
         assert_eq!((view.count, view.required), (2, 1));
         assert_eq!(view.rewards, "1000 Spa. 5000 EXP");
@@ -612,7 +625,12 @@ mod tests {
         app.update();
         assert_eq!(top(&app).0, LIST_LEVEL);
         assert_eq!(self::depth(&app), depth);
-        let view = app.world().resource::<VanaboutDetailView>().0.clone().unwrap();
+        let view = app
+            .world()
+            .resource::<VanaboutDetailView>()
+            .0
+            .clone()
+            .unwrap();
         assert_eq!(view.title, "Domain Invasion (VBD)");
         assert!(!view.prompt);
         assert!(requests(&mut app).is_empty());
@@ -637,12 +655,22 @@ mod tests {
         answer(&mut app, NO);
         assert_eq!(top(&app).0, LIST_LEVEL);
         assert_eq!(depth(&app), list_depth);
-        let view = app.world().resource::<VanaboutDetailView>().0.clone().unwrap();
+        let view = app
+            .world()
+            .resource::<VanaboutDetailView>()
+            .0
+            .clone()
+            .unwrap();
         assert!(!view.prompt);
         assert!(requests(&mut app).is_empty());
         enter_list_row(&mut app, 44);
         assert_eq!(top(&app), (DETAIL_LEVEL, YES_CURSOR));
-        let view = app.world().resource::<VanaboutDetailView>().0.clone().unwrap();
+        let view = app
+            .world()
+            .resource::<VanaboutDetailView>()
+            .0
+            .clone()
+            .unwrap();
         assert_eq!(view.question(), REMOVE_QUESTION);
         assert!(view.prompt);
     }
@@ -663,7 +691,11 @@ mod tests {
     fn the_list_rows_follow_the_removable_flag() {
         let app = app();
         let list = app.world().resource::<VanaboutListView>();
-        let removable: Vec<_> = list.rows.iter().map(|row| (row.slot, row.removable)).collect();
+        let removable: Vec<_> = list
+            .rows
+            .iter()
+            .map(|row| (row.slot, row.removable))
+            .collect();
         assert_eq!(removable, [(44, true), (53, false), (62, false)]);
     }
 
@@ -673,7 +705,12 @@ mod tests {
         enter_list_row(&mut app, 44);
         answer(&mut app, YES);
         assert_eq!(top(&app), (DETAIL_LEVEL, NO_CURSOR));
-        let view = app.world().resource::<VanaboutDetailView>().0.clone().unwrap();
+        let view = app
+            .world()
+            .resource::<VanaboutDetailView>()
+            .0
+            .clone()
+            .unwrap();
         assert_eq!(view.question(), HOLD_QUESTION);
         assert_eq!(view.hold, 0.0);
     }
@@ -685,7 +722,12 @@ mod tests {
         let list_depth = depth(&app) - 1;
         answer(&mut app, NO);
         assert_eq!((top(&app).0, depth(&app)), (LIST_LEVEL, list_depth));
-        let view = app.world().resource::<VanaboutDetailView>().0.clone().unwrap();
+        let view = app
+            .world()
+            .resource::<VanaboutDetailView>()
+            .0
+            .clone()
+            .unwrap();
         assert!(!view.prompt);
         assert!(requests(&mut app).is_empty());
         enter_list_row(&mut app, 44);
@@ -700,10 +742,21 @@ mod tests {
         hold_enter(&mut app, 0);
         answer(&mut app, YES);
         app.update();
-        let gauge = app.world().resource::<VanaboutDetailView>().0.clone().unwrap().hold;
+        let gauge = app
+            .world()
+            .resource::<VanaboutDetailView>()
+            .0
+            .clone()
+            .unwrap()
+            .hold;
         assert!(gauge > 0.0 && gauge < 1.0, "the gauge fills while held");
         release_enter(&mut app);
-        let view = app.world().resource::<VanaboutDetailView>().0.clone().unwrap();
+        let view = app
+            .world()
+            .resource::<VanaboutDetailView>()
+            .0
+            .clone()
+            .unwrap();
         assert_eq!(view.hold, 0.0);
         assert!(requests(&mut app).is_empty());
         assert_eq!(top(&app), (DETAIL_LEVEL, NO_CURSOR));
@@ -774,7 +827,10 @@ mod tests {
         assert!(app.world().resource::<VanaboutDetailView>().0.is_none());
     }
 
-    fn send_app(count: u32, required: Option<u32>) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+    fn send_app(
+        count: u32,
+        required: Option<u32>,
+    ) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
         let (tx, rx) = tokio::sync::mpsc::channel(4);
         let mut app = App::new();
         app.add_message::<RemoveObjectiveRequested>()

@@ -5,8 +5,8 @@ use bevy::render::gpu_readback::{Readback, ReadbackComplete};
 use bevy::render::pipelined_rendering::PipelinedRenderingPlugin;
 use bevy::render::settings::{RenderCreation, WgpuSettings};
 use bevy::render::view::{DebandDither, Tonemapping};
-use bevy::ui::UiTargetCamera;
 use bevy::ui::widget::NodeImageMode;
+use bevy::ui::UiTargetCamera;
 use bevy::window::ExitCondition;
 use bevy::winit::WinitPlugin;
 use std::sync::{Arc, Mutex};
@@ -1129,13 +1129,12 @@ fn exercise_lifecycle(app: &mut App, target: &Handle<Image>, camera: Entity, ini
     let missing_pixels = capture(app, target.clone(), false, Some([100, 50, 60]));
     assert_flat_ordinary(&missing_pixels);
     let flat_hdr = hdr.then(|| read_hdr_bytes(app, camera));
-    assert!(
-        app.sub_app(RenderApp)
-            .world()
-            .resource::<RenderAssets<GpuImage>>()
-            .get(missing_image.id())
-            .is_none()
-    );
+    assert!(app
+        .sub_app(RenderApp)
+        .world()
+        .resource::<RenderAssets<GpuImage>>()
+        .get(missing_image.id())
+        .is_none());
     restore_markers(app, &markers);
     assert_eq!(
         capture(app, target.clone(), true, Some([100, 50, 60])),
@@ -1158,11 +1157,10 @@ fn exercise_lifecycle(app: &mut App, target: &Handle<Image>, camera: Entity, ini
         let gpu = render.resource::<ByteSpaceGpu>();
         let cache = render.resource::<PipelineCache>();
         assert!(!gpu.pipelines.is_empty());
-        assert!(
-            gpu.pipelines
-                .values()
-                .all(|id| cache.get_render_pipeline(*id).is_none())
-        );
+        assert!(gpu
+            .pipelines
+            .values()
+            .all(|id| cache.get_render_pipeline(*id).is_none()));
     }
     {
         let mut gpu = app
@@ -1267,14 +1265,13 @@ fn exercise_lifecycle(app: &mut App, target: &Handle<Image>, camera: Entity, ini
             .len(),
         1
     );
-    assert!(
-        app.sub_app(RenderApp)
-            .world()
-            .resource::<ByteSpaceGpu>()
-            .scratch
-            .values()
-            .all(|scratch| scratch.size == size)
-    );
+    assert!(app
+        .sub_app(RenderApp)
+        .world()
+        .resource::<ByteSpaceGpu>()
+        .scratch
+        .values()
+        .all(|scratch| scratch.size == size));
 
     app.world_mut().get_mut::<Camera>(camera).unwrap().viewport = Some(Viewport {
         physical_position: UVec2::new(7, 5),
@@ -1363,20 +1360,18 @@ fn exercise_lifecycle(app: &mut App, target: &Handle<Image>, camera: Entity, ini
             .0,
         retained_usage
     );
-    assert!(
-        app.sub_app(RenderApp)
-            .world()
-            .resource::<ByteSpaceGpu>()
-            .scratch
-            .is_empty()
-    );
-    assert!(
-        app.sub_app(RenderApp)
-            .world()
-            .resource::<ExtractedQuads>()
-            .0
-            .is_empty()
-    );
+    assert!(app
+        .sub_app(RenderApp)
+        .world()
+        .resource::<ByteSpaceGpu>()
+        .scratch
+        .is_empty());
+    assert!(app
+        .sub_app(RenderApp)
+        .world()
+        .resource::<ExtractedQuads>()
+        .0
+        .is_empty());
 
     app.world_mut()
         .get_mut::<CameraMainTextureUsages>(camera)
@@ -1398,13 +1393,12 @@ fn exercise_lifecycle(app: &mut App, target: &Handle<Image>, camera: Entity, ini
             .0,
         retained_usage | TextureUsages::COPY_DST
     );
-    assert!(
-        app.sub_app(RenderApp)
-            .world()
-            .resource::<ByteSpaceGpu>()
-            .scratch
-            .is_empty()
-    );
+    assert!(app
+        .sub_app(RenderApp)
+        .world()
+        .resource::<ByteSpaceGpu>()
+        .scratch
+        .is_empty());
 }
 
 fn restore_markers(app: &mut App, markers: &[(Entity, ByteSpaceUiQuad)]) {
@@ -1589,11 +1583,10 @@ fn assert_observed_geometry(app: &App, drawn: &[(String, Entity, [f32; 4])], ord
     );
     let center = Affine2::from(app.world().get::<UiGlobalTransform>(ordinary).unwrap()).translation;
     assert_eq!(center.x, 55.5);
-    assert!(
-        app.world()
-            .get::<bevy::ui::LayoutConfig>(ordinary)
-            .is_none()
-    );
+    assert!(app
+        .world()
+        .get::<bevy::ui::LayoutConfig>(ordinary)
+        .is_none());
 }
 
 fn assert_hdr_outside(
@@ -1734,13 +1727,12 @@ fn exercise_pending_cursor_pipeline(app: &mut App, target: Handle<Image>, cursor
     );
     assert_complete_panel(&pending, false);
     assert_neighbour_panel_probe(&pending, true);
-    assert!(
-        app.sub_app(RenderApp)
-            .world()
-            .resource::<PipelineCache>()
-            .get_render_pipeline(pipeline)
-            .is_none()
-    );
+    assert!(app
+        .sub_app(RenderApp)
+        .world()
+        .resource::<PipelineCache>()
+        .get_render_pipeline(pipeline)
+        .is_none());
     app.sub_app_mut(RenderApp)
         .world_mut()
         .remove_resource::<PendingCursorPipeline>();
@@ -2048,17 +2040,14 @@ fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
         let world = app.sub_app(RenderApp).world();
         assert!(world.resource::<WithheldCursorGpuImages>().held.is_empty());
         for handle in [&cursor_image, &inactive_image] {
-            assert!(
-                app.world()
-                    .resource::<Assets<Image>>()
-                    .contains(handle.id())
-            );
-            assert!(
-                world
-                    .resource::<RenderAssets<GpuImage>>()
-                    .get(handle.id())
-                    .is_some()
-            );
+            assert!(app
+                .world()
+                .resource::<Assets<Image>>()
+                .contains(handle.id()));
+            assert!(world
+                .resource::<RenderAssets<GpuImage>>()
+                .get(handle.id())
+                .is_some());
         }
         *app.world_mut().get_mut::<Visibility>(frames[0]).unwrap() = Visibility::Hidden;
         *app.world_mut().get_mut::<Visibility>(frames[1]).unwrap() = Visibility::Inherited;
@@ -2142,12 +2131,10 @@ fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
                 );
             }
             let world = app.sub_app(RenderApp).world();
-            assert!(
-                world
-                    .resource::<RenderAssets<GpuImage>>()
-                    .get(inactive_image.id())
-                    .is_none()
-            );
+            assert!(world
+                .resource::<RenderAssets<GpuImage>>()
+                .get(inactive_image.id())
+                .is_none());
             assert_eq!(
                 world
                     .resource::<WithheldCursorGpuImages>()
@@ -2531,13 +2518,12 @@ fn exercise_complete_panel_gate(kind: PanelGateKind) {
             &no_quads[((9 * SIZE.x + 10) * 4) as usize..][..3],
             &no_quads[..3]
         );
-        assert!(
-            !app.world()
-                .get::<CameraMainTextureUsages>(camera2)
-                .unwrap()
-                .0
-                .contains(TextureUsages::COPY_DST)
-        );
+        assert!(!app
+            .world()
+            .get::<CameraMainTextureUsages>(camera2)
+            .unwrap()
+            .0
+            .contains(TextureUsages::COPY_DST));
         for space in [CompositingSpace::Srgb, CompositingSpace::Oklab] {
             app.world_mut()
                 .entity_mut(camera2)

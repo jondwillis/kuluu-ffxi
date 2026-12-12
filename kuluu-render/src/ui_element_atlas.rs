@@ -73,7 +73,8 @@ pub struct UiElementAtlas {
     regions: HashMap<(String, [u16; 4], u32), Option<Handle<Image>>>,
     prepared: HashMap<(String, usize), Option<Vec<PreparedUiQuad>>>,
     prepared_textures: HashMap<String, Option<Handle<Image>>>,
-    prepared_context_elements: HashMap<(PreparedUiContext, String, usize), Option<Vec<PreparedUiQuad>>>,
+    prepared_context_elements:
+        HashMap<(PreparedUiContext, String, usize), Option<Vec<PreparedUiQuad>>>,
     prepared_context_textures: HashMap<(PreparedUiContext, String), Option<Handle<Image>>>,
     prepared_supplemental_dats: HashMap<u32, Option<Arc<Vec<u8>>>>,
     prepared_bindings_elements:
@@ -1011,7 +1012,12 @@ mod tests {
             .unwrap();
         assert_eq!(decoded.format_tag, TexFormat::Dxt3);
         let original = crop_sprite(&decoded, 0, 1, 32, 20, 0).unwrap();
-        assert!(original.rgba.as_chunks::<4>().0.iter().any(|pixel| pixel[3] > 0));
+        assert!(original
+            .rgba
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .any(|pixel| pixel[3] > 0));
         for alphas in [[1.0, 0.25], [0.25, 1.0]] {
             let mut atlas = UiElementAtlas::default();
             let mut images = Assets::<Image>::default();

@@ -12,7 +12,8 @@ use ffxi_proto::login::{VerLock, LSB_CLIENT_VER, LSB_DEFAULT_VER_LOCK};
 use kuluu_session::auth_client;
 
 use super::common::{
-    hint, panel_node_capped, row, screen_root, spawn_scroll_area, spawn_breadcrumb, title, Crumb, DefaultFocusTarget,
+    hint, panel_node_capped, row, screen_root, spawn_breadcrumb, spawn_scroll_area, title, Crumb,
+    DefaultFocusTarget,
 };
 use crate::view_native::widgets::text_field::text_field;
 use crate::view_native::widgets::{TextFieldDisplay, TextFieldProps};

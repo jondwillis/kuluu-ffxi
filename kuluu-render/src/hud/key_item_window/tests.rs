@@ -46,7 +46,9 @@ fn app(with_window: bool) -> App {
     app.add_systems(Startup, menu::spawn_main_menu)
         .add_systems(Update, menu::update_main_menu.before(MenuListSet));
     if with_window {
-        app.world_mut().resource_mut::<DynamicMenu>().key_item_window = true;
+        app.world_mut()
+            .resource_mut::<DynamicMenu>()
+            .key_item_window = true;
         app.init_resource::<KeyItemViewport>()
             .add_systems(Startup, spawn_key_item_window)
             .add_systems(
@@ -119,7 +121,10 @@ fn categories_open_beside_the_commands_column() {
             .map(|s| format!("{BULLET}{s}"))
             .collect::<Vec<_>>()
     );
-    assert_eq!(cursor(&rows), Some((format!("{BULLET}Temporary Key Items"), true)));
+    assert_eq!(
+        cursor(&rows),
+        Some((format!("{BULLET}Temporary Key Items"), true))
+    );
     // Commands stays drawn, with Key Items in the cursor colour and no pointer.
     let commands = shown::<MainMenuPane>(&mut app);
     assert_eq!(cursor(&commands), Some(("Key Items".into(), false)));
@@ -133,7 +138,10 @@ fn the_window_scrolls_one_row_past_its_page_and_resets_on_wrap() {
     assert_eq!(rows[0].label, format!("{BULLET}Permanent Key Items"));
     assert_eq!(cursor(&rows), Some((format!("{BULLET}Claim Slips"), true)));
     // Down on the last row wraps the cursor; the page returns to the top.
-    open(&mut app, &[(MenuKind::KeyItemCategories, SECTIONS.len() - 1)]);
+    open(
+        &mut app,
+        &[(MenuKind::KeyItemCategories, SECTIONS.len() - 1)],
+    );
     assert_eq!(
         shown::<KeyItemWindowList>(&mut app)[0].label,
         format!("{BULLET}Abyssea")
@@ -145,7 +153,10 @@ fn the_window_scrolls_one_row_past_its_page_and_resets_on_wrap() {
     app.update();
     let rows = shown::<KeyItemWindowList>(&mut app);
     assert_eq!(rows[0].label, format!("{BULLET}Temporary Key Items"));
-    assert_eq!(cursor(&rows), Some((format!("{BULLET}Temporary Key Items"), true)));
+    assert_eq!(
+        cursor(&rows),
+        Some((format!("{BULLET}Temporary Key Items"), true))
+    );
 }
 
 #[test]

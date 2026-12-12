@@ -23,8 +23,8 @@ use bevy::prelude::*;
 use kuluu_snapshot::{Entity as WireEntity, EntityLook, SceneSnapshot};
 
 use crate::components::{InGameEntity, WorldEntity};
-use crate::fishing_nudge::{Draws, FightPlan, FIGHT_ROUTINE, FIGHT_ROUTINES};
 use crate::ffxi_actor_render::{ActorSubject, FfxiRenderActor, LoadActorRequest};
+use crate::fishing_nudge::{Draws, FightPlan, FIGHT_ROUTINE, FIGHT_ROUTINES};
 use crate::scene::TrackedEntities;
 use crate::scheduler_runtime::{
     enqueue_routine, ActionTarget, ActiveScheduler, ActiveSchedulers, RoutineLookup, ROUTINE_FPS,
@@ -486,10 +486,9 @@ type ModelPair<'a> = [Option<(Entity, &'a FfxiRenderActor)>; 2];
 fn queue_routine(name: &[u8; 4], models: ModelPair, commands: &mut Commands) -> f32 {
     let mut end_frames: f32 = 0.0;
     for (owner, actor) in models.into_iter().flatten() {
-        let Some(routine) = ActiveScheduler::from_routine(
-            &RoutineLookup::new().with_actor(actor.routines()),
-            name,
-        ) else {
+        let Some(routine) =
+            ActiveScheduler::from_routine(&RoutineLookup::new().with_actor(actor.routines()), name)
+        else {
             continue;
         };
         end_frames = end_frames.max(routine.end_frame() as f32);
@@ -603,7 +602,11 @@ mod tests {
         angler.fight = Some(plan.clone());
         anglers.observe(&HashMap::new());
         anglers.observe(&HashMap::from([(5, (1u8, None))]));
-        assert_eq!(anglers.by_angler[&5].fight, Some(plan), "no reroll, clock kept");
+        assert_eq!(
+            anglers.by_angler[&5].fight,
+            Some(plan),
+            "no reroll, clock kept"
+        );
     }
 
     fn snapshot_with(entity: WireEntity, self_id: Option<u32>) -> SceneSnapshot {

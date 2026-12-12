@@ -2,8 +2,8 @@
 
 use crate::archive::DatRoot;
 use crate::menu_text::MenuTextTable;
-use crate::qualified_text::{qualified_table, read_resource, ResourceSpec};
 pub use crate::qualified_text::QualifiedTextError as CommandTextError;
+use crate::qualified_text::{qualified_table, read_resource, ResourceSpec};
 
 pub const COMMAND_NAMES_FILE_ID: u32 = 55701;
 pub const COMMAND_HELP_FILE_ID: u32 = 55733;
@@ -88,7 +88,7 @@ impl OriginalCommandTextTable {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::key_item_text::{MAGIC, HEADER_SIZE_OFFSET, ENTRY_SIZE_OFFSET, ENTRY_COUNT_OFFSET};
+    use crate::key_item_text::{ENTRY_COUNT_OFFSET, ENTRY_SIZE_OFFSET, HEADER_SIZE_OFFSET, MAGIC};
 
     fn fixed_table(texts: &[&str], stride: usize) -> Vec<u8> {
         let mut bytes = vec![0; 0x40];

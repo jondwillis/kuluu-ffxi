@@ -71,6 +71,7 @@ Load the skill or doc for the work at hand. Each one is the single home of its r
 ## Development
 
 - Use `python3 scripts/cargo.py` for local Cargo build, check, test, and Clippy commands. Preserve its arguments and feature selection.
+- Commits format staged Rust through the pre-commit hook. Use `python3 scripts/rust_format.py --fix`, not `cargo fmt`.
 - Run `python3 scripts/check-source-shape.py` to compare structural debt counts with `scripts/source-shape-baseline.json`.
 - Counts may only fall. Run it with `--update` and commit the baseline with the change that lowers a count.
 - Use Beads for current work. Consult historical tasks only when relevant.

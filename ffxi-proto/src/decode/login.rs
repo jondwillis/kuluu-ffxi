@@ -673,7 +673,10 @@ mod server_login_tests {
     #[test]
     fn config_filter_words_require_both_words_and_keep_unknown_bits() {
         let words = [0, 1, 2, 3, 0x11, 0, 0, 0x80, 0, 0, 0x19, 0x40];
-        assert_eq!(player_chat_filter_words(&words), Some([0x8000_0011, 0x4019_0000]));
+        assert_eq!(
+            player_chat_filter_words(&words),
+            Some([0x8000_0011, 0x4019_0000])
+        );
         assert_eq!(player_chat_filter_words(&words[..11]), None);
     }
 

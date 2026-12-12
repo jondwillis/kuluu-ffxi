@@ -1,0 +1,38 @@
+{
+ "name": "monster-tier5-elv138-idle-w315",
+ "specs": [
+  "entities[name=Synmob].model.look",
+  "entities[name=Synmob].anim",
+  "entities[name=Synmob].anim_set"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "survey-131d-w315 elv138 idle state, synthetic provider",
+ "recorded_at": 1796659039,
+ "ref": {
+  "entities[name=Synmob].model.look": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "entities[name=Synmob].anim": "idl",
+  "entities[name=Synmob].anim_set": [
+   "idl",
+   "si1",
+   "wlk",
+   "run",
+   "ci1",
+   "idl",
+   "idl",
+   "idl",
+   "wlk",
+   "run"
+  ]
+ },
+ "ref_missing": []
+}

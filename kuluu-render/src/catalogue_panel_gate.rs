@@ -16,7 +16,7 @@ use bevy::ui::{ComputedUiTargetCamera, UiSystems, VisualBox};
 use bevy::ui_render::{DrawUi, ExtractedUiNodes, TransparentUi, UiCameraMap, UiCameraView};
 
 use crate::byte_space_ui::{
-    ByteSpaceUiAvailable, ByteSpaceUiPreparationSet, ByteSpaceUiQuad, required_quads_ready,
+    required_quads_ready, ByteSpaceUiAvailable, ByteSpaceUiPreparationSet, ByteSpaceUiQuad,
 };
 
 /// Attach to the panel root. Keep the root's visibility under this plugin's ownership.

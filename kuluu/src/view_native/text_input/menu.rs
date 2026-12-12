@@ -1,6 +1,6 @@
 use super::map_screen::handle_map_key;
-use kuluu_render::input_mode::SessionExit;
 use super::*;
+use kuluu_render::input_mode::SessionExit;
 
 #[derive(Debug, Clone, PartialEq)]
 enum MenuDispatch {
@@ -26,9 +26,7 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
             MenuDispatch::OpenSubmenu(MenuKind::EmoteList)
         }
         (MenuKind::Root, ROOT_LOG_OUT) => MenuDispatch::ConfirmSessionExit(SessionExit::LogOut),
-        (MenuKind::Root, ROOT_SHUT_DOWN) => {
-            MenuDispatch::ConfirmSessionExit(SessionExit::ShutDown)
-        }
+        (MenuKind::Root, ROOT_SHUT_DOWN) => MenuDispatch::ConfirmSessionExit(SessionExit::ShutDown),
 
         // The Map screen is a bespoke pane (no generic right-pane preview via
         // root_child_kind), so it needs its own drill arm ahead of the catch-all.

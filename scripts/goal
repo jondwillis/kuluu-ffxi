@@ -7,17 +7,22 @@
 # Lines starting with "@nobatch " apply only when no batch is named.
 # .agents/goals/unattended.md is appended to the system prompt so it applies from the
 # first request. Edit those files to iterate on the prompts.
+#
+# scripts/goal_gate.py decides whether the session may start: it applies the trial cutoff, the
+# session caps, and the survey trigger from .agents/goals/trial.json. While the session runs, the
+# lease loop also refreshes build/flow/ and the parity dashboard, at no cost to the session.
 set -euo pipefail
 
 usage() {
   cat <<'EOF'
-usage: scripts/goal <survey|implement> [-H claude|codex|pi] [-t TURNS] [-b BEAD] [-a ACTOR] [-x TEXT] [-n] [-- HARNESS_ARGS...]
+usage: scripts/goal <survey|implement> [-H claude|codex|pi] [-t TURNS] [-b BEAD] [-a ACTOR] [-x TEXT] [-f REASON] [-n] [-- HARNESS_ARGS...]
 
   -H  harness (default: $KULUU_GOAL_HARNESS or claude)
   -t  turn budget substituted for {turns} (default: 0 = unlimited, no budget)
   -b  Bead or epic id that scopes the run to one batch (default: the session picks with scripts/next_batch.py)
   -a  BEADS_ACTOR for Beads and leases (default: <mode>-<random>)
   -x  extra instructions appended to the goal text (counts toward the 4000-character limit)
+  -f  start although scripts/goal_gate.py refuses; the reason is logged and shown as a flow flag
   -n  print the command instead of running it
   Arguments after -- go to the harness, e.g. -- --model opus
 EOF
@@ -27,10 +32,11 @@ root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 mode=${1:-}
 case "$mode" in survey|implement) shift ;; -h|--help) usage; exit 0 ;; *) usage >&2; exit 2 ;; esac
 
-harness=${KULUU_GOAL_HARNESS:-claude} turns=0 batch="" actor="" extra="" dry=0
-while getopts "H:t:b:a:x:nh" opt; do
+harness=${KULUU_GOAL_HARNESS:-claude} turns=0 batch="" actor="" extra="" force="" dry=0
+while getopts "H:t:b:a:x:f:nh" opt; do
   case "$opt" in
     H) harness=$OPTARG ;; t) turns=$OPTARG ;; b) batch=$OPTARG ;; a) actor=$OPTARG ;; x) extra=$OPTARG ;; n) dry=1 ;;
+    f) force=$OPTARG ;;
     h) usage; exit 0 ;; *) usage >&2; exit 2 ;;
   esac
 done
@@ -66,7 +72,8 @@ export BEADS_ACTOR=${actor:-$mode-$(od -An -N2 -tx1 /dev/urandom | tr -d ' \n')}
 
 case "$harness" in
   claude)
-    cmd=(claude --append-system-prompt "$(cat "$style_file")" "$@" "/goal $goal") ;;
+    # Nobody answers an unattended session, so a question would hold it idle. The tool list ends at the next option.
+    cmd=(claude --disallowedTools AskUserQuestion --append-system-prompt "$(cat "$style_file")" "$@" "/goal $goal") ;;
   codex)
     # developer_instructions is parsed as TOML; a JSON string is a valid TOML basic string.
     instructions=$(python3 -c 'import json,sys; print(json.dumps(open(sys.argv[1]).read()))' "$style_file")
@@ -80,7 +87,10 @@ case "$harness" in
 esac
 
 cd "$root"
+gate=(python3 scripts/goal_gate.py "$mode" --actor "$BEADS_ACTOR" --harness "$harness")
+[[ -n $force ]] && gate+=(--force "$force")
 if (( dry )); then
+  "${gate[@]}" --dry || exit $?
   printf 'BEADS_ACTOR=%q' "$BEADS_ACTOR"; printf ' %q' "${cmd[@]}"; echo
   exit 0
 fi
@@ -88,6 +98,9 @@ fi
 # Start from the other machine's latest commits. A conflict or an unpublished local change stops
 # only the sync; the session reports it at start and resolves it before it builds.
 python3 scripts/hub_push.py --sync >&2 || echo "hub sync did not complete; continuing on the local main" >&2
+
+# The gate reads the synced scorecard and the live session leases, so it runs after the sync and before this session's lease.
+"${gate[@]}" || exit $?
 
 # Remove a local server stack whose holder is gone. Without such a stack this does nothing.
 python3 scripts/synthetic_provider.py local lock reap >&2 || true
@@ -98,7 +111,16 @@ python3 scripts/synthetic_provider.py local lock reap >&2 || true
 # live session as fresh.
 hold_session() { KULUU_LEASE_PID=$$ python3 scripts/lease.py acquire "session:$BEADS_ACTOR" --ttl 1h --note "$harness $mode goal" >/dev/null; }
 hold_session
-( while sleep 900 && kill -0 $$ 2>/dev/null; do hold_session 2>/dev/null || true; done ) &
+# One refresh per 10 minutes serves every session on this host; the stamp file makes the other loops skip theirs.
+# It runs at low priority, because client trials need the cores.
+refresh_flow() {
+  local stamp="$root/build/flow/.refresh"
+  [[ -n $(find "$stamp" -mmin -10 2>/dev/null) ]] && return 0
+  mkdir -p "${stamp%/*}" && touch "$stamp"
+  nice -n 10 python3 scripts/flow_report.py --update --notify --quiet >/dev/null 2>&1 || true
+  nice -n 10 python3 scripts/parity_dashboard.py >/dev/null 2>&1 || true
+}
+( refresh_flow; while sleep 900 && kill -0 $$ 2>/dev/null; do hold_session 2>/dev/null || true; refresh_flow; done ) &
 renewer=$!
 trap 'kill $renewer 2>/dev/null; python3 scripts/lease.py release "session:$BEADS_ACTOR" >/dev/null 2>&1 || true' EXIT
 echo "BEADS_ACTOR=$BEADS_ACTOR harness=$harness mode=$mode" >&2

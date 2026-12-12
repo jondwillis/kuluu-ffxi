@@ -311,14 +311,14 @@ impl Plugin for CommandFeedbackPlugin {
             super::map_ownership_notice::MapOwnershipNoticePlugin,
             super::conquest_area_notice::ConquestAreaNoticePlugin,
         ))
-            .add_message::<CommandFeedbackEmitted>()
-            .init_resource::<FeedbackTables>()
-            .add_systems(
-                Update,
-                present_command_feedback
-                    .in_set(CommandFeedbackSet)
-                    .run_if(resource_exists::<SceneState>),
-            );
+        .add_message::<CommandFeedbackEmitted>()
+        .init_resource::<FeedbackTables>()
+        .add_systems(
+            Update,
+            present_command_feedback
+                .in_set(CommandFeedbackSet)
+                .run_if(resource_exists::<SceneState>),
+        );
     }
 }
 

@@ -75,7 +75,11 @@ mod tests {
             (&[";", "semicolon"][..], KeyCode::Semicolon, ";"),
             (&["\\", "backslash"][..], KeyCode::Backslash, "\\"),
             (&["'", "quote", "apostrophe"][..], KeyCode::Quote, "'"),
-            (&["`", "backquote", "backtick", "grave"][..], KeyCode::Backquote, "`"),
+            (
+                &["`", "backquote", "backtick", "grave"][..],
+                KeyCode::Backquote,
+                "`",
+            ),
             (&["=", "equal"][..], KeyCode::Equal, "="),
         ];
         for (names, physical, text) in cases {

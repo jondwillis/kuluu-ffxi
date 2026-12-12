@@ -3986,7 +3986,8 @@ mod tests {
             for child in &node.children {
                 stack.push(child);
                 let c = &child.chunk;
-                if crate::kind::ChunkKind::from_u8(c.kind) != Some(crate::kind::ChunkKind::Generator)
+                if crate::kind::ChunkKind::from_u8(c.kind)
+                    != Some(crate::kind::ChunkKind::Generator)
                 {
                     continue;
                 }
@@ -3997,7 +3998,10 @@ mod tests {
                 }
             }
         }
-        assert!(found >= 3, "expected ekn1..ekn3 wave generators, found {found}");
+        assert!(
+            found >= 3,
+            "expected ekn1..ekn3 wave generators, found {found}"
+        );
     }
 
     // Real-DAT guard for both of the above: West Ronfaure's fine-weather celestial set is the
@@ -6516,7 +6520,10 @@ mod tests {
             .unwrap();
 
         assert_eq!(sound.attach_type, AttachType::SourceActor);
-        assert_eq!((sound.attach_mode, sound.attach_eid), (attach_mode::SOURCE, 1));
+        assert_eq!(
+            (sound.attach_mode, sound.attach_eid),
+            (attach_mode::SOURCE, 1)
+        );
         assert_eq!(
             (
                 sound.attach_type,

@@ -4,8 +4,8 @@
 //! parses or emits wire bytes — that boundary lives in `ffxi-proto`.
 
 pub mod ability_names;
-pub mod augments;
 pub mod action_anim;
+pub mod augments;
 pub mod cast_time;
 pub mod emote_anim;
 pub mod emote_names;

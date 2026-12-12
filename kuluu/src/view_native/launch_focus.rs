@@ -17,10 +17,8 @@ pub(super) fn suppress_launch_activation() {
     // SAFETY: `ignore` has the replaced method's signature (receiver, selector, one BOOL,
     // no return value), so every caller's arguments match.
     unsafe {
-        let imp = std::mem::transmute::<
-            unsafe extern "C-unwind" fn(&AnyObject, Sel, Bool),
-            Imp,
-        >(ignore);
+        let imp =
+            std::mem::transmute::<unsafe extern "C-unwind" fn(&AnyObject, Sel, Bool), Imp>(ignore);
         method.set_implementation(imp);
     }
 }

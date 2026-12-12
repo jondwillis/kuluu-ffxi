@@ -889,7 +889,15 @@ pub fn resolve_camera(
                 );
                 eye_holdoff = height.holdoff;
                 if let Some(terrain) = terrain {
-                    meet_terrain(e, eye, pivot, eye_holdoff, freeze > 0.0, &mut trail, &terrain)
+                    meet_terrain(
+                        e,
+                        eye,
+                        pivot,
+                        eye_holdoff,
+                        freeze > 0.0,
+                        &mut trail,
+                        &terrain,
+                    )
                 } else {
                     let mut ground = Vec2::new(eye.x - pivot.x, eye.z - pivot.z);
                     if eye.y - pivot.y < -EYE_FLOOR_BELOW_PIVOT && chase.pitch < 0.0 {
@@ -915,9 +923,15 @@ pub fn resolve_camera(
                 );
                 eye_holdoff = height.holdoff;
                 match terrain {
-                    Some(terrain) => {
-                        meet_terrain(e, eye, pivot, eye_holdoff, freeze > 0.0, &mut trail, &terrain)
-                    }
+                    Some(terrain) => meet_terrain(
+                        e,
+                        eye,
+                        pivot,
+                        eye_holdoff,
+                        freeze > 0.0,
+                        &mut trail,
+                        &terrain,
+                    ),
                     None => eye,
                 }
             }

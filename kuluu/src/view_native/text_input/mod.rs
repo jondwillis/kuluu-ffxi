@@ -48,12 +48,10 @@ pub use party_menu_input::PartyMenuInputPlugin;
 mod friend_list_menu;
 mod search_menu;
 pub use search_menu::SearchMenuPlugin;
-mod player_search;
 mod link_menu_session;
+mod player_search;
 pub use link_menu_session::LinkMenuSessionPlugin;
-pub use player_search::{
-    PlayerSearchSubmit, PlayerSearchUiPlugin, SearchFilter, SearchOrigin,
-};
+pub use player_search::{PlayerSearchSubmit, PlayerSearchUiPlugin, SearchFilter, SearchOrigin};
 
 mod settings_menu;
 pub use settings_menu::SettingsMenuPlugin;
@@ -112,9 +110,9 @@ mod trade;
 pub use trade::TradeUiPlugin;
 
 pub(super) mod chat_availability;
+mod commands_row_memory;
 mod target_action;
 pub mod world_commands;
-mod commands_row_memory;
 use target_action::handle_world_key;
 
 /// The one key map for every amount the game asks for — auction price, shop and
@@ -1206,10 +1204,7 @@ fn apply_chat_action(
                             == ffxi_proto::decode::animation::ATTACK,
                         mounted: scene_state.snapshot.self_mount.is_some(),
                         in_event: scene_state.snapshot.dialog.is_some(),
-                        focus_target: slash_writers
-                            .focus_target
-                            .as_deref()
-                            .and_then(|f| f.id()),
+                        focus_target: slash_writers.focus_target.as_deref().and_then(|f| f.id()),
                         nearest_non_player: nearest_non_player(scene_state, slash_writers),
                     },
                 );
@@ -2751,9 +2746,7 @@ fn handle_link_menu_key(
                 )?;
                 state.link_menu = None;
                 return Some(InputMode::Chat(
-                    kuluu_render::input_mode::ChatBuffer::with_prefix(&format!(
-                        "/tell {speaker} "
-                    )),
+                    kuluu_render::input_mode::ChatBuffer::with_prefix(&format!("/tell {speaker} ")),
                 ));
             }
             ROW_REQUEST => state.link_action = Some(LinkAction::Request),

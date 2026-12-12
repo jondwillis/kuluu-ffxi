@@ -688,10 +688,7 @@ fn a_closed_door_box_settles_the_eye_just_outside_its_face() {
         frame(&mut eye, SETTLED_LOOK_Y, 2.0);
     }
     let settled = from_ffxi(SETTLED_EYE[0], SETTLED_EYE[1], SETTLED_EYE[2]);
-    assert!(
-        eye.distance(settled) < 2e-4,
-        "rest {eye} against {settled}"
-    );
+    assert!(eye.distance(settled) < 2e-4, "rest {eye} against {settled}");
 }
 
 /// One surface across the side test's span finds the same point from both ends, so the eye stays.

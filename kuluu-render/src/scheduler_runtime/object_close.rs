@@ -199,7 +199,10 @@ mod tests {
     fn the_close_waits_for_the_event_to_end() {
         let (mut app, chest) = chest_app(&[OPEN, CLOSE], true);
         app.update();
-        push(&mut app, kuluu_snapshot::ViewerEvent::EntityRemoved { id: 1 });
+        push(
+            &mut app,
+            kuluu_snapshot::ViewerEvent::EntityRemoved { id: 1 },
+        );
         assert!(running(&app, chest).is_empty());
     }
 

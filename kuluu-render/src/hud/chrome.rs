@@ -449,11 +449,13 @@ pub fn apply_panel_chrome(
             for rule in title_rows.get(*child).into_iter().flatten() {
                 if title_rules.contains(*rule) {
                     titled = true;
-                    commands.entity(*rule).insert(if want == ChromeState::Reference {
-                        Visibility::Inherited
-                    } else {
-                        Visibility::Hidden
-                    });
+                    commands
+                        .entity(*rule)
+                        .insert(if want == ChromeState::Reference {
+                            Visibility::Inherited
+                        } else {
+                            Visibility::Hidden
+                        });
                 }
             }
         }

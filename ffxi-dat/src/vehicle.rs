@@ -103,7 +103,9 @@ impl PointList {
         }
         let points = body
             .get(HEADER_LEN..HEADER_LEN + count * POINT_LEN)?
-            .as_chunks::<POINT_LEN>().0.iter()
+            .as_chunks::<POINT_LEN>()
+            .0
+            .iter()
             .map(|p| {
                 std::array::from_fn(|axis| {
                     f32::from_le_bytes(p[axis * 4..axis * 4 + 4].try_into().unwrap())
@@ -235,7 +237,8 @@ impl VoyageRoute {
         let mut facing = Vec::new();
         for row in body
             .get(HEADER_LEN..HEADER_LEN + count * ROW_LEN)?
-            .as_chunks::<ROW_LEN>().0
+            .as_chunks::<ROW_LEN>()
+            .0
         {
             let vector = |offset| {
                 std::array::from_fn(|axis| {

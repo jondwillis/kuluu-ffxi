@@ -433,7 +433,9 @@ fn other_name_withheld(
     if event_name_hidden {
         return true;
     }
-    record.event_shown().map_or_else(server_rule, |shown| !shown)
+    record
+        .event_shown()
+        .map_or_else(server_rule, |shown| !shown)
 }
 
 /// The `/names` switch: whether any overhead name is drawn. The reference
@@ -2504,15 +2506,31 @@ mod tests {
         let check = |app: &mut App, expected: Visibility, why: &str| {
             advance_one_frame(app);
             advance_one_frame(app);
-            assert_eq!(app.world().get::<Visibility>(plate), Some(&expected), "{why}");
+            assert_eq!(
+                app.world().get::<Visibility>(plate),
+                Some(&expected),
+                "{why}"
+            );
         };
-        check(&mut app, Visibility::Hidden, "no event: the server name-hide flag");
+        check(
+            &mut app,
+            Visibility::Hidden,
+            "no event: the server name-hide flag",
+        );
         app.insert_resource(crate::cutscene::EventNameplates { event_loaded: true });
-        check(&mut app, Visibility::Hidden, "a bystander keeps the server rule");
+        check(
+            &mut app,
+            Visibility::Hidden,
+            "a bystander keeps the server rule",
+        );
         app.world_mut()
             .resource_mut::<crate::entity_table::EntityTable>()
             .set_cutscene_shown(1, true);
-        check(&mut app, Visibility::Visible, "an actor the event shows is named");
+        check(
+            &mut app,
+            Visibility::Visible,
+            "an actor the event shows is named",
+        );
         app.world_mut()
             .resource_mut::<SceneState>()
             .snapshot
@@ -2530,7 +2548,11 @@ mod tests {
         app.world_mut()
             .resource_mut::<crate::entity_table::EntityTable>()
             .set_cutscene_shown(1, false);
-        check(&mut app, Visibility::Hidden, "an actor the event hides has no name");
+        check(
+            &mut app,
+            Visibility::Hidden,
+            "an actor the event hides has no name",
+        );
         record.name_vis = Some(0);
         app.world_mut()
             .resource_mut::<crate::entity_table::EntityTable>()
@@ -2538,7 +2560,11 @@ mod tests {
         app.world_mut()
             .resource_mut::<crate::entity_table::EntityTable>()
             .clear_cutscene_shown();
-        check(&mut app, Visibility::Visible, "a bystander NPC keeps its name");
+        check(
+            &mut app,
+            Visibility::Visible,
+            "a bystander NPC keeps its name",
+        );
     }
 
     /// The local player's event withholds another player's name, not the
@@ -2556,7 +2582,11 @@ mod tests {
         let check = |app: &mut App, expected: Visibility, why: &str| {
             advance_one_frame(app);
             advance_one_frame(app);
-            assert_eq!(app.world().get::<Visibility>(plate), Some(&expected), "{why}");
+            assert_eq!(
+                app.world().get::<Visibility>(plate),
+                Some(&expected),
+                "{why}"
+            );
         };
         let set_self = |app: &mut App, id: u32| {
             app.world_mut()
@@ -2581,7 +2611,11 @@ mod tests {
             .snapshot
             .self_char_id = Some(1);
         set_self(&mut app, 1);
-        check(&mut app, Visibility::Visible, "the local player keeps its name");
+        check(
+            &mut app,
+            Visibility::Visible,
+            "the local player keeps its name",
+        );
         app.world_mut()
             .resource_mut::<SceneState>()
             .snapshot

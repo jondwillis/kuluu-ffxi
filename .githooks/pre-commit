@@ -1,0 +1,5 @@
+#!/bin/sh
+# Format the staged Rust files with rustfmt, so every commit holds formatted Rust without a manual step.
+# The main worktree's copy of rust_format.py runs, so every worktree applies the same layout.
+main=$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd) || exit 1
+exec python3 "$main/scripts/rust_format.py" --pre-commit

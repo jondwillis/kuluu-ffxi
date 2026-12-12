@@ -401,11 +401,17 @@ mod tests {
         let next = motion
             .advance(&HoleBeyond(1.0), feet, Vec3::X * (5.0 / 30.0), 1.0 / 30.0)
             .0;
-        assert_eq!(next, held, "each rejected frame leaves the actor where it stood");
+        assert_eq!(
+            next, held,
+            "each rejected frame leaves the actor where it stood"
+        );
         let start = Vec3::new(5.0, 12.0, 0.0);
         let mut motion = ReferenceMotion::default();
         let (frozen, _, _) = motion.advance(&HoleBeyond(1.0), start, Vec3::NEG_Z, 1.0 / 30.0);
-        assert_eq!(frozen, start, "an actor placed over a hole neither falls nor walks");
+        assert_eq!(
+            frozen, start,
+            "an actor placed over a hole neither falls nor walks"
+        );
     }
     #[test]
     fn reset_discards_pending_input_and_fall() {

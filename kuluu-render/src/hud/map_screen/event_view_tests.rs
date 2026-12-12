@@ -21,8 +21,7 @@ fn the_ordinary_map_restores_its_image_and_backdrop_after_an_event() {
     world.run_system_once(spawn_map_screen).unwrap();
 
     world.resource_mut::<MapScreenState>().enter_event_view();
-    for (image_alpha, backdrop_alpha) in [(0.408, 0.909), (MAP_IMAGE_ALPHA, MAP_BACKDROP_ALPHA)]
-    {
+    for (image_alpha, backdrop_alpha) in [(0.408, 0.909), (MAP_IMAGE_ALPHA, MAP_BACKDROP_ALPHA)] {
         world.run_system_once(update_map_screen_image).unwrap();
         let image = world
             .query_filtered::<&ImageNode, With<MapScreenImage>>()

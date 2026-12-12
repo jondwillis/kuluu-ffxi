@@ -145,13 +145,11 @@ fn load_transport_models(
                     voyage_backdrop: false,
                 });
             }
-            commands
-                .entity(entity)
-                .insert((
-                    asset,
-                    TransportPlayback::default(),
-                    RenderedTransportPose::default(),
-                ));
+            commands.entity(entity).insert((
+                asset,
+                TransportPlayback::default(),
+                RenderedTransportPose::default(),
+            ));
         }
         commands.entity(entity).remove::<LoadingTransport>();
     }

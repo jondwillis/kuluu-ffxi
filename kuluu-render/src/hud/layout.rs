@@ -280,13 +280,12 @@ fn place_surfaces(
     regions: Query<(Entity, &HudRegion), With<HudLayoutNode>>,
 ) {
     for (surface, place, stacking_root, parent) in &surfaces {
-        let Some((region, _)) = regions.iter().find(|(_, region)| **region == place.region)
-        else {
+        let Some((region, _)) = regions.iter().find(|(_, region)| **region == place.region) else {
             continue;
         };
-        if parent.is_some_and(|parent| {
-            parent.parent() == region || !regions.contains(parent.parent())
-        }) {
+        if parent
+            .is_some_and(|parent| parent.parent() == region || !regions.contains(parent.parent()))
+        {
             continue;
         }
         let mut surface = commands.entity(surface);
@@ -373,10 +372,19 @@ mod tests {
     fn surfaces_of_a_region_follow_their_order() {
         let mut app = app();
         let place = HudPlace::at(HudRegion::RightColumn);
-        let last = app.world_mut().spawn((Node::default(), place.order(2))).id();
+        let last = app
+            .world_mut()
+            .spawn((Node::default(), place.order(2)))
+            .id();
         let first = app.world_mut().spawn((Node::default(), place)).id();
-        let middle_a = app.world_mut().spawn((Node::default(), place.order(1))).id();
-        let middle_b = app.world_mut().spawn((Node::default(), place.order(1))).id();
+        let middle_a = app
+            .world_mut()
+            .spawn((Node::default(), place.order(1)))
+            .id();
+        let middle_b = app
+            .world_mut()
+            .spawn((Node::default(), place.order(1)))
+            .id();
         app.update();
         app.update();
 
@@ -528,7 +536,9 @@ mod tests {
                     Some(&place.region),
                     "each surface is a child of its region"
                 );
-                *counts.entry(format!("{:?}", place.region)).or_insert(0usize) += 1;
+                *counts
+                    .entry(format!("{:?}", place.region))
+                    .or_insert(0usize) += 1;
             }
             let roots = world
                 .query_filtered::<(), (With<HudPlace>, Without<ChildOf>)>()
@@ -537,9 +547,8 @@ mod tests {
             assert_eq!(roots, 0, "no surface stays outside the grid");
             counts
         };
-        let total = |counts: &std::collections::BTreeMap<String, usize>| -> usize {
-            counts.values().sum()
-        };
+        let total =
+            |counts: &std::collections::BTreeMap<String, usize>| -> usize { counts.values().sum() };
 
         let all = placed(None);
         for (index, (name, _)) in features.iter().enumerate() {
@@ -572,8 +581,8 @@ mod tests {
     fn laid_out_app(ui_scale: f32) -> App {
         use bevy::app::{HierarchyPropagatePlugin, PropagateSet, TaskPoolPlugin};
         use bevy::camera::{ComputedCameraValues, RenderTargetInfo, Viewport};
-        use bevy::ui::update::propagate_ui_target_cameras;
         use bevy::ui::ui_surface::UiSurface;
+        use bevy::ui::update::propagate_ui_target_cameras;
         use bevy::ui::{
             sync_font_size_to_em_size, ui_layout_system, ComputedUiRenderTargetInfo,
             ComputedUiTargetCamera,
@@ -581,8 +590,12 @@ mod tests {
 
         let mut app = app();
         app.add_plugins(TaskPoolPlugin::default())
-            .add_plugins(HierarchyPropagatePlugin::<ComputedUiTargetCamera>::new(PostUpdate))
-            .add_plugins(HierarchyPropagatePlugin::<ComputedUiRenderTargetInfo>::new(PostUpdate))
+            .add_plugins(HierarchyPropagatePlugin::<ComputedUiTargetCamera>::new(
+                PostUpdate,
+            ))
+            .add_plugins(HierarchyPropagatePlugin::<ComputedUiRenderTargetInfo>::new(
+                PostUpdate,
+            ))
             .insert_resource(UiScale(ui_scale))
             .insert_resource(bevy::text::RemSize(crate::hud::style::ROOT_SIZE))
             .init_resource::<UiSurface>()
@@ -671,9 +684,15 @@ mod tests {
         let margin = space::MARGIN.pt();
         let top_bar = rect(&app, top_bar);
         assert_eq!(top_bar.min, Vec2::splat(margin));
-        assert_eq!(top_bar.max, Vec2::new(1280.0 - margin, margin + space::TOP_ROW.pt()));
+        assert_eq!(
+            top_bar.max,
+            Vec2::new(1280.0 - margin, margin + space::TOP_ROW.pt())
+        );
         let right = rect(&app, right);
-        assert_eq!(right.max, Vec2::new(1280.0 - margin, 720.0 - space::BOTTOM.pt()));
+        assert_eq!(
+            right.max,
+            Vec2::new(1280.0 - margin, 720.0 - space::BOTTOM.pt())
+        );
         assert_eq!(right.width(), space::PANEL_WIDTH.pt());
         let lower_left = rect(&app, lower_left);
         assert_eq!(lower_left.min.x, margin);
@@ -717,14 +736,21 @@ mod tests {
         let (party, target, menu) = (rect(&app, party), rect(&app, target), rect(&app, menu));
         let right = 1280.0 - space::PANEL_COLUMN_RIGHT.pt();
         assert_eq!(party.max, Vec2::new(right, 720.0 - space::BOTTOM.pt()));
-        assert_eq!(party.width(), space::PANEL_WIDTH.pt(), "panels take the column width");
+        assert_eq!(
+            party.width(),
+            space::PANEL_WIDTH.pt(),
+            "panels take the column width"
+        );
         assert_eq!(target.max.y, party.min.y - space::PANEL_COLUMN_GAP.pt());
         assert_eq!(menu.max.x, right, "a wide menu grows to the left");
         assert_eq!(menu.min.y, space::BELOW_TOP_ROW.pt());
 
         // A hidden panel leaves no gap.
         let hidden = panel(&mut app, place.order(1), 0.0, 50.0);
-        app.world_mut().get_mut::<Node>(hidden).expect("node").display = Display::None;
+        app.world_mut()
+            .get_mut::<Node>(hidden)
+            .expect("node")
+            .display = Display::None;
         settle(&mut app);
         assert_eq!(
             rect(&app, target_panel).max.y,
@@ -747,7 +773,10 @@ mod tests {
                 },
             ))
             .id();
-        app.world_mut().get_mut::<Node>(network).expect("node").height = Val::Auto;
+        app.world_mut()
+            .get_mut::<Node>(network)
+            .expect("node")
+            .height = Val::Auto;
         settle(&mut app);
 
         let (help_rect, network_rect) = (rect(&app, help), rect(&app, network));
@@ -766,7 +795,12 @@ mod tests {
     fn a_window_above_the_chat_stands_on_the_log_and_covers_the_tools() {
         let mut app = laid_out_app(1.0);
         let lower_left = HudPlace::at(HudRegion::LowerLeft);
-        let chat = panel(&mut app, lower_left.order(HudRegion::CHAT_ORDER), 600.0, 100.0);
+        let chat = panel(
+            &mut app,
+            lower_left.order(HudRegion::CHAT_ORDER),
+            600.0,
+            100.0,
+        );
         let tools = panel(
             &mut app,
             lower_left.order(HudRegion::OVER_CHAT_ORDER),

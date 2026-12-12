@@ -15,8 +15,8 @@ use crate::secret_store::SecretStore;
 use super::brand::{spawn_brand_mark, BrandMark};
 use super::client_era_check::{ClientEraStatus, EraVerdict};
 use super::common::{
-    chip_group, hint, pick_directional, row, screen_root, spawn_breadcrumb, spawn_panel, spawn_scroll_area,
-    spawn_settings_close_titlebar, Crumb, DefaultFocusTarget,
+    chip_group, hint, pick_directional, row, screen_root, spawn_breadcrumb, spawn_panel,
+    spawn_scroll_area, spawn_settings_close_titlebar, Crumb, DefaultFocusTarget,
 };
 use super::server_edit::ver_lock_label;
 use super::server_version_check::{ServerVersionStatus, VersionViolation};
@@ -570,7 +570,8 @@ fn spawn_saved_accounts_row(
                         },
                     );
             });
-        });
+        },
+    );
 }
 
 fn spawn_version_banner(panel: &mut ChildSpawnerCommands, version: &ServerVersionStatus) {

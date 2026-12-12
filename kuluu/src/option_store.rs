@@ -201,9 +201,9 @@ mod tests {
         OptionCommand, OptionCommandIssued, OptionCommandsPlugin, OptionRequest, Switch,
     };
     use bevy::prelude::*;
+    use kuluu_render::hud::party_frame::PartyFrameSettings;
     use kuluu_render::nameplate_billboard::OverheadNames;
     use kuluu_render::snapshot::ChatTimestamp;
-    use kuluu_render::hud::party_frame::PartyFrameSettings;
     use kuluu_render::SceneState;
     use kuluu_snapshot::SceneSnapshot;
     use std::time::{SystemTime, UNIX_EPOCH};
@@ -250,8 +250,16 @@ mod tests {
 
     /// Sets one option of each kind away from its first state.
     fn change_options(app: &mut App) {
-        send(app, OptionCommand::Switch(Switch::AutoTarget), "/autotarget off");
-        send(app, OptionCommand::Switch(Switch::IgnorePets), "/ignorepet on");
+        send(
+            app,
+            OptionCommand::Switch(Switch::AutoTarget),
+            "/autotarget off",
+        );
+        send(
+            app,
+            OptionCommand::Switch(Switch::IgnorePets),
+            "/ignorepet on",
+        );
         send(app, OptionCommand::Timestamp, "/timestamp");
         send(app, OptionCommand::SubtargetStep, "/groundtargetst 25");
     }
@@ -290,18 +298,18 @@ mod tests {
     #[test]
     fn a_relaunch_restores_the_party_tp_numeral_either_way() {
         let path = tmp_path();
-        let shown = |app: &App| {
-            app.world()
-                .resource::<PartyFrameSettings>()
-                .show_tp
-        };
+        let shown = |app: &App| app.world().resource::<PartyFrameSettings>().show_tp;
         let mut first = app(path.clone(), 7);
         first.update();
         send(&mut first, OptionCommand::PartyInfo, "/partyinfo showtp on");
         let mut second = app(path.clone(), 7);
         second.update();
         assert!(shown(&second));
-        send(&mut second, OptionCommand::PartyInfo, "/partyinfo showtp off");
+        send(
+            &mut second,
+            OptionCommand::PartyInfo,
+            "/partyinfo showtp off",
+        );
         let mut third = app(path.clone(), 7);
         third.update();
         assert!(!shown(&third));
@@ -329,23 +337,40 @@ mod tests {
         let path = tmp_path();
         let mut first = app(path.clone(), 7);
         first.update();
-        send(&mut first, OptionCommand::Switch(Switch::Names), "/names off");
-        send(&mut first, OptionCommand::Switch(Switch::BlockHelp), "/blockhelp on");
+        send(
+            &mut first,
+            OptionCommand::Switch(Switch::Names),
+            "/names off",
+        );
+        send(
+            &mut first,
+            OptionCommand::Switch(Switch::BlockHelp),
+            "/blockhelp on",
+        );
         assert!(!first.world().resource::<OverheadNames>().shown);
 
         let mut second = app(path.clone(), 7);
         second.update();
         assert!(second.world().resource::<OverheadNames>().shown);
-        assert!(!second.world().resource::<ClientOptions>().get(Switch::BlockHelp));
+        assert!(!second
+            .world()
+            .resource::<ClientOptions>()
+            .get(Switch::BlockHelp));
         std::fs::remove_file(&path).ok();
     }
 
     /// Logs the session out to the roster, then back in as `char_id`.
     fn relog(app: &mut App, char_id: u32) {
-        app.world_mut().resource_mut::<SceneState>().snapshot.self_char_id = None;
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = None;
         app.world_mut().resource_mut::<SceneState>().chat_timestamp = ChatTimestamp::Off;
         app.update();
-        app.world_mut().resource_mut::<SceneState>().snapshot.self_char_id = Some(char_id);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(char_id);
         app.update();
     }
 
@@ -421,7 +446,10 @@ mod tests {
             Some(25),
             "a switch keeps the other character's options"
         );
-        assert!(store.load_for(9).unwrap().is_none(), "a switch saves nothing");
+        assert!(
+            store.load_for(9).unwrap().is_none(),
+            "a switch saves nothing"
+        );
         std::fs::remove_file(&path).ok();
     }
 
@@ -451,7 +479,10 @@ mod tests {
         .unwrap();
         let mut app = app(path.clone(), 7);
         app.update();
-        assert_eq!(app.world().resource::<ClientOptions>().subtarget_step(), 100);
+        assert_eq!(
+            app.world().resource::<ClientOptions>().subtarget_step(),
+            100
+        );
         std::fs::remove_file(&path).ok();
     }
 

@@ -890,8 +890,16 @@ pub fn update_chat_panel(
 
     let mut all = refill.then(|| rendered_chat(&state));
 
-    for (panel, mut border, mut node, mut decay, mut visibility, rel_cursor, panel_children, speaker) in
-        &mut panel_q
+    for (
+        panel,
+        mut border,
+        mut node,
+        mut decay,
+        mut visibility,
+        rel_cursor,
+        panel_children,
+        speaker,
+    ) in &mut panel_q
     {
         let scroll_offset = match panel.kind {
             ChatKind::Social => scroll.rows,
@@ -929,7 +937,11 @@ pub fn update_chat_panel(
         let compact_height_limit =
             height_limit.clamp(0.0, panel_max_height_px(view.settings.max_lines));
         // Pinned speaker rows take their height from the log rows.
-        let speaker_px = if chat_expanded { 0.0 } else { speaker.reserved_px };
+        let speaker_px = if chat_expanded {
+            0.0
+        } else {
+            speaker.reserved_px
+        };
         let compact_limit = compact_height_limit - PANEL_CHROME_PX - speaker_px;
         let mut cap = row_px
             .iter()
@@ -2169,7 +2181,9 @@ mod tests {
             Rect::from_corners(Vec2::new(16.0, 300.0), Vec2::new(900.0, 703.0)),
             720.0,
         );
-        assert!(region.min.y >= style::space::MARGIN.pt() + style::space::TOP_ROW.pt() - 4.0 - 0.01);
+        assert!(
+            region.min.y >= style::space::MARGIN.pt() + style::space::TOP_ROW.pt() - 4.0 - 0.01
+        );
         let room = region.height() - super::super::log_view::FULL_LOG_STRIP_PX - CHAT_WINDOW_GAP_PX;
         assert!(room >= PANEL_EXPANDED_HEIGHT_PX, "room {room}");
     }

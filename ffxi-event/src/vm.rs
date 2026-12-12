@@ -10,8 +10,8 @@ use ffxi_dat::event_dat::EventBlock;
 
 use crate::cue::{
     dat_id_helper, event_motion_dat_id, scheduler_twin_base, tpc_motion_packages, ActorLookup,
-    EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE, MAGIC_DAT_ID_BASE,
-    MAGIC_ROUTINE_TAG, MUSIC_VOLUME_MAX, NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE,
+    EventActorFlag, EventCue, ExtSchedulerMotion, FourCc, LOCAL_PLAYER_SCHEDULER_DAT_ID_BASE,
+    MAGIC_DAT_ID_BASE, MAGIC_ROUTINE_TAG, MUSIC_VOLUME_MAX, NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE,
     SCHEDULER_DURATION_FROM_DAT, STATUS_EVENT_CHOCOBO, STATUS_EVENT_DOOR_CLOSE,
     STATUS_EVENT_DOOR_OPEN, STATUS_EVENT_IDLE, STATUS_EVENT_MOTION_BASE, STATUS_EVENT_MOUNT,
 };
@@ -3521,9 +3521,7 @@ impl EventVm {
                     self.cues.push(EventCue::WeatherRestore);
                     self.advance(op);
                 }
-                OP_EVENT_WEATHER_FAMILY
-                    if self.byte_at(1) == EVENT_WEATHER_SUB =>
-                {
+                OP_EVENT_WEATHER_FAMILY if self.byte_at(1) == EVENT_WEATHER_SUB => {
                     self.cues.push(EventCue::WeatherOverride {
                         weather: self.getworkofs(EVENT_WEATHER_NUMBER_OFS, 0) as u16,
                         fade_seconds: self.getworkofs(EVENT_WEATHER_FADE_OFS, 0).max(0) as u32,
@@ -8078,7 +8076,15 @@ mod tests {
         master.extend_from_slice(&[0x01, 0x10]);
         master.extend_from_slice(&[OP_WINDOW, EVENT_STRING_WRITE, 0x37, 0x00, 0x00, 0x10]);
         master.push(OP_END);
-        let mut npc = vec![OP_STRINGOPS, STRING_TABLE_REGISTER, 7, 0, 0x00, 0x80, OP_END];
+        let mut npc = vec![
+            OP_STRINGOPS,
+            STRING_TABLE_REGISTER,
+            7,
+            0,
+            0x00,
+            0x80,
+            OP_END,
+        ];
         npc.extend_from_slice(&word_table());
         let mut e = scene_vm_refs(master, npc, vec![0]);
         e.work_zone.lock().unwrap()[1] = 1;

@@ -484,7 +484,10 @@ mod tests {
     fn an_open_event_suppresses_the_warning_and_the_deadline() {
         let mut app = app(0);
         step(&mut app, 240);
-        push(&mut app, kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 73 });
+        push(
+            &mut app,
+            kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 73 },
+        );
         step(&mut app, 1);
         step(&mut app, 3600);
         assert!(lines(&mut app).is_empty());
@@ -496,7 +499,10 @@ mod tests {
     fn the_full_period_restarts_when_the_event_ends() {
         let mut app = app(0);
         step(&mut app, 240);
-        push(&mut app, kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 73 });
+        push(
+            &mut app,
+            kuluu_snapshot::ViewerEvent::CutsceneStarted { event_id: 73 },
+        );
         step(&mut app, 8);
         push(&mut app, kuluu_snapshot::ViewerEvent::CutsceneEnded);
         step(&mut app, 1);

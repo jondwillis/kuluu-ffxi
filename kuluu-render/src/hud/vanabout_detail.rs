@@ -17,8 +17,8 @@
 use bevy::prelude::*;
 
 use super::menu_navigation::{MenuPageId, MenuRoute};
-use super::vanabout_list::VANABOUT_PAGE;
 use super::style::{self, space, text_size, theme, Length};
+use super::vanabout_list::VANABOUT_PAGE;
 use super::{chrome, item_screen::CoversCompassClock};
 use crate::{InputMode, MenuKind};
 
@@ -279,7 +279,9 @@ mod tests {
             .map(|text| text.0.clone())
             .collect();
         assert!(texts.iter().any(|text| text.starts_with("Number Required")));
-        assert!(texts.iter().all(|text| text != "Yes" && text != "No" && text != REMOVE_QUESTION));
+        assert!(texts
+            .iter()
+            .all(|text| text != "Yes" && text != "No" && text != REMOVE_QUESTION));
     }
 
     #[test]

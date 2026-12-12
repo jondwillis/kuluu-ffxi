@@ -212,11 +212,21 @@ fn the_system_pins_a_held_line_and_suspends_the_idle_shrink() {
 fn the_full_log_closes_the_panel() {
     let (mut app, panel) = app_with_panel();
     pin_a_held_say(&mut app);
-    assert!(app.world().get::<SpeakerPanel>(panel).unwrap().log.is_live());
+    assert!(app
+        .world()
+        .get::<SpeakerPanel>(panel)
+        .unwrap()
+        .log
+        .is_live());
 
     let mut full = PassiveCursorState::fresh_chat();
     full.chat_expanded = true;
     app.insert_resource(InputMode::PassiveCursor(full));
     app.update();
-    assert!(!app.world().get::<SpeakerPanel>(panel).unwrap().log.is_live());
+    assert!(!app
+        .world()
+        .get::<SpeakerPanel>(panel)
+        .unwrap()
+        .log
+        .is_live());
 }

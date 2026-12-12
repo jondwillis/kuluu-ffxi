@@ -102,7 +102,9 @@ fn reset(mut providers: ResMut<MenuProviders>, mut view: ResMut<VanaboutListView
 /// The Vana'Bout objectives of the log: each non-empty slot 43 to 62 with
 /// its slot number. A slot is empty when its record id is zero; its count
 /// does not matter.
-fn vanabout_slots(log: &RoeActiveLog) -> impl Iterator<Item = (usize, kuluu_snapshot::RoeLogSlot)> + '_ {
+fn vanabout_slots(
+    log: &RoeActiveLog,
+) -> impl Iterator<Item = (usize, kuluu_snapshot::RoeLogSlot)> + '_ {
     log.slots
         .iter()
         .copied()
@@ -178,7 +180,12 @@ fn root_page(vanabout: bool) -> MenuPageContent {
             row(CURRENT_QUESTS, "Current", true, MenuRowAction::ReadOnly),
             row(COMPLETED_QUESTS, "Completed", true, MenuRowAction::ReadOnly),
             row(CURRENT_OBJECTIVES, "Current", true, MenuRowAction::ReadOnly),
-            row(OBJECTIVE_LIST, "Objective List", true, MenuRowAction::ReadOnly),
+            row(
+                OBJECTIVE_LIST,
+                "Objective List",
+                true,
+                MenuRowAction::ReadOnly,
+            ),
             row(
                 VANABOUT,
                 "Vana'Bout",
@@ -252,7 +259,10 @@ fn publish(
     view.set_if_neq(VanaboutListView { rows });
     let pages = [
         (MenuPageId::ROOT, root_page(vanabout_available(log))),
-        (VANABOUT_PAGE, vanabout_page(&view.rows, presenter.is_some())),
+        (
+            VANABOUT_PAGE,
+            vanabout_page(&view.rows, presenter.is_some()),
+        ),
     ];
     for (page, content) in pages {
         providers
@@ -349,14 +359,21 @@ mod tests {
 
     fn vanabout_enabled(app: &App) -> bool {
         let root = projection(app, MenuPageId::ROOT);
-        root.rows.iter().find(|row| row.id == VANABOUT).unwrap().enabled
+        root.rows
+            .iter()
+            .find(|row| row.id == VANABOUT)
+            .unwrap()
+            .enabled
     }
 
     #[test]
     fn the_row_is_dim_without_an_active_log() {
         assert!(!vanabout_available(None));
         let mut app = app();
-        assert!(app.world().resource::<MenuProviders>().root_ready(MenuRoute::Quests));
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .root_ready(MenuRoute::Quests));
         assert!(!vanabout_enabled(&app));
         set_log(&mut app, Some(log(&[(62, 3106, 0)])));
         assert!(vanabout_enabled(&app));
@@ -424,7 +441,13 @@ mod tests {
         let labels: Vec<_> = root.rows.iter().map(|row| row.label.as_str()).collect();
         assert_eq!(
             labels,
-            ["Current", "Completed", "Current", "Objective List", "Vana'Bout"]
+            [
+                "Current",
+                "Completed",
+                "Current",
+                "Objective List",
+                "Vana'Bout"
+            ]
         );
         assert_eq!(root.rows[4].action, MenuRowAction::OpenPage(VANABOUT_PAGE));
     }
@@ -438,7 +461,9 @@ mod tests {
         );
         let slots: Vec<_> = rows.iter().map(|row| (row.slot, row.id)).collect();
         assert_eq!(slots, [(43, 2987), (45, 2990), (53, 3064), (62, 3106)]);
-        assert!(rows.iter().all(|row| row.name.is_none() && row.required.is_none()));
+        assert!(rows
+            .iter()
+            .all(|row| row.name.is_none() && row.required.is_none()));
         assert!(
             rows.iter().all(|row| !row.removable),
             "a row without a record cannot be removed"
@@ -461,13 +486,21 @@ mod tests {
 
     #[test]
     fn slots_43_to_52_are_removable_and_53_to_62_are_fixed() {
-        let table = objectives(&[(2987, "A", 3), (2988, "B", 1), (3064, "C", 80), (3106, "D", 1)]);
+        let table = objectives(&[
+            (2987, "A", 3),
+            (2988, "B", 1),
+            (3064, "C", 80),
+            (3106, "D", 1),
+        ]);
         let rows = vanabout_rows(
             &log(&[(43, 2987, 1), (52, 2988, 1), (53, 3064, 1), (62, 3106, 0)]),
             &table,
         );
         let removable: Vec<_> = rows.iter().map(|row| (row.slot, row.removable)).collect();
-        assert_eq!(removable, [(43, true), (52, true), (53, false), (62, false)]);
+        assert_eq!(
+            removable,
+            [(43, true), (52, true), (53, false), (62, false)]
+        );
         assert_eq!(rows[0].name.as_deref(), Some("A"));
         assert_eq!(rows[0].progress_text().as_deref(), Some("1/3"));
     }
@@ -476,7 +509,13 @@ mod tests {
     fn colour_classes_follow_the_reference_order() {
         let table = objectives(&[(2987, "A", 3), (2988, "B", 1), (2990, "C", 1)]);
         let rows = vanabout_rows(
-            &log(&[(43, 2987, 1), (44, 2988, 2), (45, 2990, 0), (63, 2988, 0), (42, 2990, 0)]),
+            &log(&[
+                (43, 2987, 1),
+                (44, 2988, 2),
+                (45, 2990, 0),
+                (63, 2988, 0),
+                (42, 2990, 0),
+            ]),
             &table,
         );
         let classes: Vec<_> = rows.iter().map(|row| row.class).collect();
@@ -555,7 +594,10 @@ mod tests {
         let mut app = app();
         app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::Zoning;
         app.update();
-        assert!(!app.world().resource::<MenuProviders>().root_ready(MenuRoute::Quests));
+        assert!(!app
+            .world()
+            .resource::<MenuProviders>()
+            .root_ready(MenuRoute::Quests));
     }
 
     /// The installed table names and sizes the rows of fixture

@@ -1,0 +1,919 @@
+#!/usr/bin/env python3
+"""Report what the sessions produce and what it costs, per day, and judge the topology trial.
+
+usage: flow_report.py [--update] [--notify] [--summary | --line | --flags | --verdict | --json]
+                      [--since YYYY-MM-DD] [--baseline YYYY-MM-DD..YYYY-MM-DD]
+
+Per day it reports:
+  rows     scorecard rows fixed (different or missing to matched), regressed, and born, from Git history
+  beads    Beads created and closed by actor kind (survey, implement, other), from the Beads event log
+  tokens   input, cache write, cache read, and output tokens by session mode, model, and effort,
+           from the Claude Code, Codex, and pi transcripts on each host
+  slots    paired-trial seconds, admission wait, and admission timeouts, from build/trial-timing/
+It does not print matched rows divided by recorded rows; AGENTS.md forbids that score.
+
+`--update` reads the bytes that each transcript gained since the last update, then writes
+build/flow/<host>.json in the main checkout. scripts/goal runs it from its lease loop.
+Every other view reads those host files and Git, so it is fast and safe to run often.
+A host also reads the other host's files from KULUU_FLOW_PEERS (default: the Mac mini's checkout on /Volumes/Kuluu).
+
+Views: `--summary` (default) prints the FLOW lines for a batch report. `--line` prints one status line.
+`--flags` lists measured inefficiencies. `--verdict` applies the rule in .agents/goals/trial.json.
+`--since` prints one line per day. `--baseline A..B` prints the numbers a trial file needs.
+`--notify`, with `--update`, raises one macOS notification for each flag that is new today.
+
+Weighted tokens are list-price cost. One weighted token costs what one Sonnet 5.5 input token costs.
+The PRICES table holds each model's rates, so a costlier model weighs more for the same token counts.
+A model without a list price counts at Sonnet 5.5 rates, and the views print the share of such models.
+A session's mode comes from its first prompt, which scripts/goal writes; other sessions count as `other`.
+"""
+
+import argparse
+import collections
+from datetime import date, datetime, timedelta, timezone
+import functools
+import json
+import os
+from pathlib import Path
+import re
+import socket
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+import scorecard_store  # noqa: E402
+
+# Anthropic list prices of 2026-11-03 in USD per million tokens: (input, output, cache read).
+# The longest prefix that matches a model id wins. A 5-minute cache write costs 1.25 x input and a 1-hour write 2 x.
+# Fast mode doubles every rate. Haiku 5.5 costs more above a 100K prompt; this table holds its base rate.
+PRICES = {
+    'claude-fable-5-2': (8, 40, 0.20), 'claude-mythos-5-2': (8, 40, 0.20),
+    'claude-fable-5-1': (10, 50, 0.25), 'claude-fable-5': (10, 50, 1.0),
+    'claude-opus-5-5': (4, 20, 0.20), 'claude-opus-5': (5, 25, 0.5), 'claude-opus-4': (5, 25, 0.5),
+    'claude-sonnet-5-5': (2, 10, 0.10), 'claude-sonnet-5': (2, 10, 0.2), 'claude-sonnet-4': (3, 15, 0.3),
+    'claude-haiku-5-5': (0.1, 0.5, 0.01), 'claude-haiku-4': (1, 5, 0.1),
+}
+PRICE_PREFIXES = sorted(PRICES, key=len, reverse=True)
+UNIT_USD = 2.0  # USD per million weighted tokens: the Sonnet 5.5 input price
+UNPRICED_AS = 'claude-sonnet-5-5'
+KINDS = ('in', 'cw', 'cr', 'out')
+# The model-blind weights of schema 1. They price a host file that the current script has not rewritten yet.
+LEGACY_WEIGHTS = {'in': 1.0, 'cw': 1.25, 'cr': 0.1, 'out': 5.0}
+# Version of the stored cost model. A state file with another version is read again from the transcripts.
+SCHEMA = 2
+# The longest pause between two messages of one worker that still counts as time at work.
+WORKER_GAP = 1800
+MODES = ('implement', 'survey', 'other')
+# The goal prompt as each harness records it: a goal condition, a /goal command, or the first user text.
+# The anchors keep a session that only reads or reviews a goal file out of the goal modes.
+GOAL_PROMPT = re.compile(rb'(?:"condition":"|<command-args>|Goal set: |"text":"(?:/goal )?)'
+                         rb'Load the bead-cycle skill in (survey|implement) mode')
+GOAL_PROMPT_LINES = 60
+# A gate script counts as a poll only when a command runs it. A search, an edit, or its test file does not count.
+POLL = re.compile(r'python3?\s+(?:\S*/)?(host_capacity|parity_scorecard|next_batch)\.py')
+PROGRESS = re.compile(r'\bbd close\b|\bgit commit\b')
+OPEN = ('different', 'missing')
+# First-update horizon. Older transcripts are skipped, so the first parse stays within minutes.
+HORIZON_DAYS = int(os.environ.get('KULUU_FLOW_HORIZON_DAYS', '21'))
+# Flag thresholds. Each flag prints its measured value beside the threshold.
+ADMIT_SHARE = 0.15
+ADMIT_MINUTES = 10
+POLLS_PER_HOUR = 20
+QUESTION_MINUTES = 10
+SPIN_HOURS = 6
+SPIN_COST = 20_000_000
+RESERVATION_MINUTES = 15
+MERGED_WORKTREES = 20
+
+
+def main_checkout():
+    """Return the main worktree. Data in build/ and the Beads database live there, not in a linked worktree."""
+    result = subprocess.run(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+                            capture_output=True, text=True, cwd=ROOT)
+    common = Path(result.stdout.strip() or ROOT / '.git')
+    return common.parent if common.name == '.git' else ROOT
+
+
+MAIN = main_checkout()
+HOST = socket.gethostname()
+
+
+def flow_dir():
+    return Path(os.environ.get('KULUU_FLOW_DIR') or MAIN / 'build' / 'flow')
+
+
+def peer_dirs():
+    names = os.environ.get('KULUU_FLOW_PEERS', '/Volumes/Kuluu/src/kuluu/build/flow').split(os.pathsep)
+    own = flow_dir().resolve()
+    return [Path(name) for name in names if name and Path(name).resolve() != own]
+
+
+def read_json(path, default):
+    try:
+        return json.loads(Path(path).read_text())
+    except (OSError, ValueError):
+        return default
+
+
+def write_json(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    scratch = path.with_suffix(path.suffix + f'.{os.getpid()}.tmp')
+    scratch.write_text(json.dumps(data, separators=(',', ':')))
+    scratch.replace(path)
+
+
+def append_event(name, **fields):
+    """Append one record to a flow log; scripts/goal and the limit hook write through this. It never raises."""
+    try:
+        directory = flow_dir()
+        directory.mkdir(parents=True, exist_ok=True)
+        with open(directory / name, 'a', encoding='utf-8') as log:
+            log.write(json.dumps({'at': round(time.time(), 1), 'host': HOST, **fields}) + '\n')
+    except OSError:
+        pass
+
+
+def local_day(stamp):
+    """Return the local date of an ISO time or a Unix time. Scorecard days are local commit dates."""
+    if isinstance(stamp, (int, float)):
+        return datetime.fromtimestamp(stamp).strftime('%Y-%m-%d')
+    return datetime.fromisoformat(stamp.replace('Z', '+00:00')).astimezone().strftime('%Y-%m-%d')
+
+
+def local_hour(stamp):
+    return datetime.fromisoformat(stamp.replace('Z', '+00:00')).astimezone().strftime('%Y-%m-%dT%H')
+
+
+@functools.lru_cache(maxsize=None)
+def rates(model):
+    """Return a model's price per token kind in weighted tokens, or None when the model has no list price."""
+    name = (model or '').lower()
+    name = name[max(name.find('claude-'), 0):]
+    prefix = next((prefix for prefix in PRICE_PREFIXES if name.startswith(prefix)), None)
+    if prefix is None:
+        return None
+    price_in, price_out, price_read = PRICES[prefix]
+    return {'in': price_in / UNIT_USD, 'cw': 1.25 * price_in / UNIT_USD, 'cw1h': 2 * price_in / UNIT_USD,
+            'cr': price_read / UNIT_USD, 'out': price_out / UNIT_USD}
+
+
+def weighted(tokens, model=None, fast=False):
+    """Return (cost in weighted tokens, whether the model has a list price). `cw1h` is the 1-hour part of `cw`."""
+    own = rates(model)
+    rate = own or rates(UNPRICED_AS)
+    long = min(tokens.get('cw1h', 0), tokens.get('cw', 0))
+    cost = (tokens.get('in', 0) * rate['in'] + (tokens.get('cw', 0) - long) * rate['cw'] + long * rate['cw1h']
+            + tokens.get('cr', 0) * rate['cr'] + tokens.get('out', 0) * rate['out'])
+    return cost * (2 if fast else 1), own is not None
+
+
+def dollars(cost):
+    return cost * UNIT_USD / 1e6
+
+
+# --- transcripts ---------------------------------------------------------------------------------
+
+def transcript_files(home=None):
+    """Yield (harness, session id, is_subagent, path) for this checkout's transcripts, main sessions first."""
+    home = Path(home or Path.home())
+    slug = re.sub(r'[^A-Za-z0-9]', '-', str(MAIN))
+    projects = home / '.claude' / 'projects'
+    folders = [projects / slug, *sorted(projects.glob(slug + '--claude-worktrees-*'))]
+    workers = []
+    for folder in folders:
+        for path in sorted(folder.glob('*.jsonl')):
+            yield 'claude', path.stem, False, path
+        workers += [(path.parent.parent.name, path) for path in sorted(folder.glob('*/subagents/*.jsonl'))]
+    for session, path in workers:
+        yield 'claude', session, True, path
+    for path in sorted((home / '.codex' / 'sessions').glob('*/*/*/rollout-*.jsonl')):
+        yield 'codex', path.stem, False, path
+    pi_slug = '--' + str(MAIN).strip('/').replace('/', '-') + '--'
+    for path in sorted((home / '.pi' / 'agent' / 'sessions' / pi_slug).glob('*.jsonl')):
+        yield 'pi', path.stem, False, path
+
+
+class Sink:
+    """Collect token and activity counts from transcript lines into the host state."""
+
+    def __init__(self, state):
+        self.days = state.setdefault('days', {})
+        self.hours = state.setdefault('hours', {})
+        self.sessions = state.setdefault('sessions', {})
+
+    def mode(self, session):
+        return (self.sessions.get(session) or {}).get('mode') or 'other'
+
+    def tokens(self, session, stamp, tokens, model, effort, subagent, fast=False):
+        cell = self.days.setdefault(local_day(stamp), {}).setdefault(self.mode(session), {})
+        for kind in KINDS:
+            cell[kind] = cell.get(kind, 0) + tokens.get(kind, 0)
+        cost, priced = weighted(tokens, model, fast)
+        cell['cost'] = cell.get('cost', 0) + cost
+        if not priced:
+            cell['unpriced'] = cell.get('unpriced', 0) + cost
+        if subagent:
+            cell['sub'] = cell.get('sub', 0) + cost
+        label = f"{model or 'unknown'} {effort or '-'} {'worker' if subagent else 'main'}"
+        models = cell.setdefault('models', {})
+        models[label] = models.get(label, 0) + cost
+        self.hour(session, stamp)[0] += cost
+
+    def worker_time(self, session, stamp, entry):
+        """Add the time since this worker's previous message, up to WORKER_GAP, to its mode's worker seconds."""
+        now = datetime.fromisoformat(stamp.replace('Z', '+00:00')).timestamp()
+        before, entry['last_t'] = entry.get('last_t'), now
+        if before is not None and now > before:
+            cell = self.days.setdefault(local_day(stamp), {}).setdefault(self.mode(session), {})
+            cell['worker_s'] = round(cell.get('worker_s', 0) + min(now - before, WORKER_GAP), 1)
+
+    def hour(self, session, stamp):
+        """Return [weighted tokens, gate-script calls in the main thread, progress commands] for the session hour."""
+        return self.hours.setdefault(session, {}).setdefault(local_hour(stamp), [0, 0, 0])
+
+    def command(self, session, stamp, text, subagent):
+        cell = self.hour(session, stamp)
+        if not subagent and POLL.search(text):
+            cell[1] += 1
+        if PROGRESS.search(text):
+            cell[2] += 1
+
+    def seen(self, session, harness, stamp, question=False):
+        record = self.sessions.setdefault(session, {'harness': harness})
+        record['last'] = stamp
+        record['question'] = stamp if question else None
+
+
+def detect_mode(raw, record, entry):
+    """Set the session mode from the goal prompt, which a goal session records in its first lines."""
+    if 'mode' in record:
+        return
+    entry['head'] = entry.get('head', 0) + 1
+    found = GOAL_PROMPT.search(raw)
+    if found:
+        record['mode'] = found.group(1).decode()
+    elif entry['head'] >= GOAL_PROMPT_LINES:
+        record['mode'] = 'other'
+
+
+def parse_claude(lines, session, subagent, entry, sink):
+    """Count one Claude Code transcript. A message spans several lines that repeat its usage; count it once."""
+    record = sink.sessions.setdefault(session, {'harness': 'claude'})
+    for raw in lines:
+        if not subagent:
+            detect_mode(raw, record, entry)
+        if b'"type":"assistant"' not in raw:
+            continue
+        try:
+            line = json.loads(raw)
+        except ValueError:
+            continue
+        message = line.get('message') or {}
+        stamp = line.get('timestamp')
+        if line.get('type') != 'assistant' or not stamp:
+            continue
+        question = False
+        for block in message.get('content') or []:
+            if isinstance(block, dict) and block.get('type') == 'tool_use':
+                question = question or block.get('name') == 'AskUserQuestion'
+                command = (block.get('input') or {}).get('command')
+                if isinstance(command, str):
+                    sink.command(session, stamp, command, subagent)
+        if subagent:
+            sink.worker_time(session, stamp, entry)
+        else:
+            sink.seen(session, 'claude', stamp, question)
+        usage = message.get('usage')
+        if usage and message.get('id') != entry.get('last_id'):
+            entry['last_id'] = message.get('id')
+            tokens = {'in': usage.get('input_tokens', 0), 'cw': usage.get('cache_creation_input_tokens', 0),
+                      'cr': usage.get('cache_read_input_tokens', 0), 'out': usage.get('output_tokens', 0),
+                      'cw1h': (usage.get('cache_creation') or {}).get('ephemeral_1h_input_tokens', 0)}
+            sink.tokens(session, stamp, tokens, message.get('model'), line.get('effort'), subagent,
+                        usage.get('speed') == 'fast')
+
+
+def parse_codex(lines, session, entry, sink):
+    """Count one Codex rollout. Its token events carry running totals, so each event adds the difference."""
+    record = sink.sessions.setdefault(session, {'harness': 'codex'})
+    for raw in lines:
+        if entry.get('skip'):
+            return
+        if b'"session_meta"' in raw:
+            try:
+                cwd = (json.loads(raw).get('payload') or {}).get('cwd') or ''
+            except ValueError:
+                cwd = ''
+            entry['skip'] = not (cwd == str(MAIN) or cwd.startswith(str(MAIN) + '/'))
+            continue
+        detect_mode(raw, record, entry)
+        wanted = b'"token_count"' in raw or b'"turn_context"' in raw or b'"function_call"' in raw
+        if not wanted or b'"function_call_output"' in raw:
+            continue
+        try:
+            line = json.loads(raw)
+        except ValueError:
+            continue
+        payload, stamp = line.get('payload') or {}, line.get('timestamp')
+        if line.get('type') == 'turn_context':
+            entry['model'], entry['effort'] = payload.get('model'), payload.get('effort')
+        elif payload.get('type') == 'function_call' and stamp:
+            sink.command(session, stamp, str(payload.get('arguments') or ''), False)
+            sink.seen(session, 'codex', stamp)
+        elif payload.get('type') == 'token_count' and stamp:
+            total = (payload.get('info') or {}).get('total_token_usage') or {}
+            before = entry.get('total') or {}
+            step = {key: total.get(key, 0) - before.get(key, 0) for key in ('input_tokens', 'cached_input_tokens',
+                                                                         'output_tokens')}
+            if any(value < 0 for value in step.values()):  # the running total restarted
+                step = {key: total.get(key, 0) for key in step}
+            entry['total'] = {key: total.get(key, 0) for key in step}
+            tokens = {'in': step['input_tokens'] - step['cached_input_tokens'], 'cw': 0,
+                      'cr': step['cached_input_tokens'], 'out': step['output_tokens']}
+            if any(tokens.values()):
+                sink.tokens(session, stamp, tokens, entry.get('model'), entry.get('effort'), False)
+                sink.seen(session, 'codex', stamp)
+
+
+def parse_pi(lines, session, entry, sink):
+    record = sink.sessions.setdefault(session, {'harness': 'pi'})
+    for raw in lines:
+        detect_mode(raw, record, entry)
+        if b'"usage"' not in raw:
+            continue
+        try:
+            line = json.loads(raw)
+        except ValueError:
+            continue
+        message, stamp = line.get('message') or {}, line.get('timestamp')
+        usage = message.get('usage')
+        if not usage or not stamp:
+            continue
+        tokens = {'in': usage.get('input', 0), 'cw': usage.get('cacheWrite', 0),
+                  'cr': usage.get('cacheRead', 0), 'out': usage.get('output', 0)}
+        sink.tokens(session, stamp, tokens, message.get('model'), None, False)
+        sink.seen(session, 'pi', stamp)
+
+
+def new_lines(path, entry):
+    """Yield the complete lines a file gained since the stored offset, and advance the offset."""
+    with open(path, 'rb') as handle:
+        handle.seek(entry.get('offset', 0))
+        for raw in handle:
+            if not raw.endswith(b'\n'):
+                break
+            entry['offset'] = entry.get('offset', 0) + len(raw)
+            yield raw
+
+
+def update_transcripts(state, home=None, now=None):
+    """Read new transcript bytes into the state. Return the number of files that grew."""
+    sink = Sink(state)
+    files = state.setdefault('files', {})
+    cutoff = (now or time.time()) - HORIZON_DAYS * 86400
+    grown = 0
+    for harness, session, subagent, path in transcript_files(home):
+        try:
+            size, changed = path.stat().st_size, path.stat().st_mtime
+        except OSError:
+            continue
+        entry = files.get(str(path))
+        if entry is None:
+            if changed < cutoff:
+                continue
+            entry = files[str(path)] = {}
+        if size <= entry.get('offset', 0) or entry.get('skip'):
+            continue
+        grown += 1
+        lines = new_lines(path, entry)
+        if harness == 'claude':
+            parse_claude(lines, session, subagent, entry, sink)
+        elif harness == 'codex':
+            parse_codex(lines, session, entry, sink)
+        else:
+            parse_pi(lines, session, entry, sink)
+    return grown
+
+
+# --- host measurements ---------------------------------------------------------------------------
+
+def timing_days(directory=None):
+    """Sum paired-trial seconds and admission waits per local day from the trial timing log."""
+    days = collections.defaultdict(lambda: {'trial_s': 0.0, 'admit_s': 0.0, 'timeouts': 0})
+    for path in sorted(Path(directory or MAIN / 'build' / 'trial-timing').glob('*.jsonl')):
+        for raw in path.read_text(encoding='utf-8', errors='replace').splitlines():
+            try:
+                row = json.loads(raw)
+                cell = days[local_day(float(row['at']))]
+                seconds, phase = float(row.get('seconds') or 0), row.get('phase')
+            except (ValueError, KeyError, TypeError):
+                continue
+            if phase == 'script':
+                cell['trial_s'] += seconds
+            elif phase in ('admit', 'admit-timeout'):
+                cell['admit_s'] += seconds
+                cell['timeouts'] += phase == 'admit-timeout'
+    return {day: {key: round(value, 1) for key, value in cell.items()} for day, cell in days.items()}
+
+
+def flag(key, text, value, threshold):
+    return {'key': key, 'text': text, 'value': value, 'threshold': threshold, 'host': HOST}
+
+
+def session_flags(state, now):
+    """Flag sessions that poll, spin, or wait on a question, from the per-hour session counts."""
+    flags = []
+    hours = [(datetime.fromtimestamp(now) - timedelta(hours=back)).strftime('%Y-%m-%dT%H')
+             for back in range(1, SPIN_HOURS + 1)]
+    for session, record in state.get('sessions', {}).items():
+        cells = state.get('hours', {}).get(session, {})
+        name = f"{record.get('mode', 'other')} session {session[:8]}"
+        polls = max((cells.get(hour, [0, 0, 0])[1] for hour in hours[:3]), default=0)
+        if polls > POLLS_PER_HOUR:
+            flags.append(flag(f'polling:{session[:8]}', f'{name} ran {polls} gate-script calls in one hour',
+                              polls, POLLS_PER_HOUR))
+        window = [cells[hour] for hour in hours if hour in cells]
+        spent = sum(cell[0] for cell in window)
+        if len(window) == SPIN_HOURS and spent > SPIN_COST and not any(cell[2] for cell in window):
+            flags.append(flag(f'spinning:{session[:8]}',
+                              f'{name} used {spent / 1e6:.0f}M weighted tokens in {SPIN_HOURS} h '
+                              'with no Bead closed and no commit', round(spent), SPIN_COST))
+        asked = record.get('question')
+        if asked:
+            waited = (now - datetime.fromisoformat(asked.replace('Z', '+00:00')).timestamp()) / 60
+            if QUESTION_MINUTES < waited < 24 * 60:
+                flags.append(flag(f'question:{session[:8]}', f'{name} has waited {waited:.0f} min for an answer',
+                                  round(waited), QUESTION_MINUTES))
+    return flags
+
+
+def host_flags(state, now, timing):
+    """Return the inefficiencies measured on this host."""
+    flags = session_flags(state, now)
+    today = timing.get(local_day(now)) or {}
+    busy = today.get('trial_s', 0) + today.get('admit_s', 0)
+    share = today.get('admit_s', 0) / busy if busy else 0
+    if (share > ADMIT_SHARE and today.get('admit_s', 0) >= ADMIT_MINUTES * 60) or today.get('timeouts'):
+        flags.append(flag('slot-wait', f"clients waited {today.get('admit_s', 0) / 60:.0f} min for capacity today "
+                          f"({share:.0%} of trial time), {today.get('timeouts', 0)} timeouts",
+                          round(share, 2), ADMIT_SHARE))
+    try:
+        import host_capacity
+        capacity = host_capacity.measure()
+        for actor, entry in (capacity.get('reservations') or {}).items():
+            idle = (now - entry.get('at', now)) / 60
+            if idle > RESERVATION_MINUTES and not (capacity.get('actors') or {}).get(actor):
+                flags.append(flag(f'reservation:{actor}', f'{actor} has held a slot reservation for {idle:.0f} min '
+                                  'with no client', round(idle), RESERVATION_MINUTES))
+    except Exception:  # capacity is advisory here; the other flags still stand
+        pass
+    for name, label in (('limit-stops.jsonl', 'usage-limit stop'), ('launcher.jsonl', 'launcher override')):
+        events = [json.loads(raw) for raw in read_lines(flow_dir() / name)]
+        recent = [event for event in events if now - event.get('at', 0) < 86400 and event.get('host') == HOST
+                  and (name != 'launcher.jsonl' or event.get('event') == 'override')]
+        if recent:
+            detail = '; '.join(sorted({str(event.get('reason') or event.get('actor') or '') for event in recent}))[:120]
+            flags.append(flag(name.split('.')[0], f'{len(recent)} {label}s in 24 h: {detail}', len(recent), 0))
+    goldens = git(['status', '--porcelain', 'docs/trial-goldens'], MAIN).splitlines()
+    if goldens:
+        flags.append(flag('goldens', f'{len(goldens)} trial goldens are not committed; other hosts cannot use them',
+                          len(goldens), 0))
+    merged = set(git(['branch', '--merged', 'HEAD', '--format=%(refname)'], MAIN).split())
+    trees = [line.split(' ', 1)[1] for line in git(['worktree', 'list', '--porcelain'], MAIN).splitlines()
+             if line.startswith('branch ')]
+    stale = sum(1 for branch in trees[1:] if branch in merged)
+    if stale > MERGED_WORKTREES:
+        flags.append(flag('worktrees', f'{stale} worktrees hold only merged work; '
+                          'run python3 scripts/claim_reap.py worktrees', stale, MERGED_WORKTREES))
+    return flags
+
+
+def read_lines(path):
+    try:
+        return [raw for raw in Path(path).read_text().splitlines() if raw.strip()]
+    except OSError:
+        return []
+
+
+def git(arguments, cwd=None):
+    return subprocess.run(['git', *arguments], capture_output=True, text=True, cwd=cwd or MAIN).stdout
+
+
+def session_hours(state):
+    """Count the hours in which each mode's sessions were active, per day."""
+    days = collections.defaultdict(collections.Counter)
+    for session, cells in state.get('hours', {}).items():
+        mode = (state.get('sessions', {}).get(session) or {}).get('mode') or 'other'
+        for hour in cells:
+            days[hour[:10]][mode] += 1
+    return {day: dict(counts) for day, counts in days.items()}
+
+
+def update(notify=False, now=None):
+    """Refresh this host's flow file from its transcripts, timing log, and working state."""
+    now = now or time.time()
+    directory = flow_dir()
+    state = read_json(directory / f'{HOST}.state.json', {})
+    if state.get('schema') != SCHEMA:
+        state = {'schema': SCHEMA, 'notified': state.get('notified', {})}
+    update_transcripts(state, now=now)
+    oldest = (datetime.fromtimestamp(now) - timedelta(days=HORIZON_DAYS)).strftime('%Y-%m-%d')
+    for session in list(state.get('hours', {})):
+        state['hours'][session] = {hour: cell for hour, cell in state['hours'][session].items() if hour >= oldest}
+    timing = timing_days()
+    flags = host_flags(state, now, timing)
+    notified = state.setdefault('notified', {})
+    today = local_day(now)
+    fresh = [item for item in flags if notified.get(item['key']) != today]
+    for item in fresh:
+        notified[item['key']] = today
+    write_json(directory / f'{HOST}.state.json', state)
+    write_json(directory / f'{HOST}.json', {
+        'host': HOST, 'schema': SCHEMA, 'updated': round(now), 'days': state.get('days', {}), 'session_hours': session_hours(state),
+        'timing': timing, 'flags': flags})
+    if notify and sys.platform == 'darwin':
+        for item in fresh[:3]:
+            text = item['text'].replace('\\', ' ').replace('"', "'")
+            subprocess.run(['osascript', '-e', f'display notification "{text}" with title "Kuluu flow flag"'],
+                           capture_output=True, timeout=10)
+    return flags
+
+
+# --- repository and tracker measurements ---------------------------------------------------------
+
+def scorecard_days(since):
+    """Return per-day row transitions, from the scorecard at each day's last first-parent commit.
+
+    Each day's counts are cached by commit pair, because loading a revision reads every shard from Git.
+    """
+    log = git(['log', '--first-parent', '--reverse', '--format=%cs %H', '--',
+               scorecard_store.SHARD_DIR, scorecard_store.LEGACY_FILE]).splitlines()
+    last = {}
+    for line in log:
+        day, commit = line.split()
+        last[day] = commit
+    cache_path = flow_dir() / 'scorecard-days.json'
+    cache = read_json(cache_path, {})
+    days, previous, rows_before, dirty = {}, None, None, False
+    for day in sorted(last):
+        commit = last[day]
+        if day >= since and previous:
+            key = f'{previous}..{commit}'
+            if key not in cache:
+                if rows_before is None or rows_before[0] != previous:
+                    rows_before = (previous, row_states(previous))
+                rows_now = (commit, row_states(commit))
+                cache[key] = transitions(rows_before[1], rows_now[1])
+                rows_before, dirty = rows_now, True
+            days[day] = cache[key]
+        previous = commit
+    if dirty:
+        write_json(cache_path, cache)
+    return days
+
+
+def row_states(revision):
+    return {f"{row.get('family')}\t{row.get('scenario')}": row.get('status')
+            for row in scorecard_store.load_at(revision, MAIN)['rows']}
+
+
+def transitions(before, after):
+    """Count the row movements between two scorecard snapshots."""
+    counts = collections.Counter(rows=len(after))
+    for key, status in after.items():
+        old = before.get(key)
+        if old is None:
+            counts['born_matched' if status == 'matched' else 'born_open' if status in OPEN else 'born_other'] += 1
+        elif old in OPEN and status == 'matched':
+            counts['fixed'] += 1
+        elif old == 'matched' and status in OPEN:
+            counts['regressed'] += 1
+    counts['removed'] = sum(1 for key in before if key not in after)
+    return dict(counts)
+
+
+def bead_days(since):
+    """Return Beads created and closed per local day and actor kind, or None when the tracker is unreachable."""
+    query = ("select date_format(created_at,'%Y-%m-%dT%H:00:00Z') h, substring_index(actor,'-',1) k, event_type e, "
+             f"count(*) n from events where event_type in ('created','closed') and created_at >= '{since}' - interval 1 day "
+             'group by h, k, e')
+    environment = {**os.environ, 'BEADS_DIR': os.environ.get('BEADS_DIR') or str(MAIN / '.beads')}
+    try:
+        result = subprocess.run(['bd', 'sql', '--json', query], capture_output=True, text=True, timeout=60,
+                                env=environment)
+        records = json.loads(result.stdout) if result.returncode == 0 else None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        records = None
+    if records is None:
+        return None
+    days = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
+    for record in records:
+        kind = record['k'] if record['k'] in ('survey', 'implement') else 'other'
+        days[local_day(record['h'])][kind][record['e']] += int(record['n'])
+    return {day: {kind: dict(counts) for kind, counts in kinds.items()} for day, kinds in days.items() if day >= since}
+
+
+def commit_days(since):
+    """Return first-parent commits per day and how many touch Rust source."""
+    days = collections.defaultdict(lambda: {'commits': 0, 'rust': 0})
+    day, rust = None, False
+    log = git(['log', '--first-parent', f'--since={since} 00:00', '--format=%x01%cs', '--name-only'])
+    for line in [*log.splitlines(), '\x01']:
+        if line.startswith('\x01'):
+            if day:
+                days[day]['commits'] += 1
+                days[day]['rust'] += rust
+            day, rust = line[1:], False
+        elif line.endswith('.rs'):
+            rust = True
+    return dict(days)
+
+
+def host_files():
+    """Return every readable host flow file: this host's and each peer's."""
+    found = {}
+    for directory in [flow_dir(), *peer_dirs()]:
+        for path in sorted(Path(directory).glob('*.json')) if Path(directory).is_dir() else []:
+            data = read_json(path, None)
+            if isinstance(data, dict) and data.get('host') and 'days' in data:
+                found.setdefault(data['host'], data)
+    return found
+
+
+def collect(since, now=None):
+    """Join the host files with the repository and tracker counts into one report."""
+    now = now or time.time()
+    hosts = host_files()
+    rows, beads, commits = scorecard_days(since), bead_days(since), commit_days(since)
+    names = set(rows) | set(commits) | {day for host in hosts.values() for day in host['days'] if day >= since}
+    days = []
+    for day in sorted(names):
+        tokens = {mode: collections.Counter() for mode in MODES}
+        models, hours, timing = collections.Counter(), collections.Counter(), collections.Counter()
+        timed = collections.Counter()  # session hours of the hosts that record worker seconds
+        for host in hosts.values():
+            for mode, cell in (host['days'].get(day) or {}).items():
+                if host.get('schema') != SCHEMA:  # an older host file holds model-blind costs only
+                    blind = sum(cell.get(kind, 0) * LEGACY_WEIGHTS[kind] for kind in KINDS)
+                    cell = {**cell, 'cost': blind, 'unpriced': blind}
+                tokens.setdefault(mode, collections.Counter()).update(
+                    {key: cell.get(key, 0) for key in (*KINDS, 'sub', 'cost', 'unpriced', 'worker_s')})
+                models.update(cell.get('models') or {})
+            hours.update((host.get('session_hours') or {}).get(day) or {})
+            if host.get('schema') == SCHEMA:
+                timed.update((host.get('session_hours') or {}).get(day) or {})
+            timing.update((host.get('timing') or {}).get(day) or {})
+        cost = {mode: cell['cost'] for mode, cell in tokens.items()}
+        total = sum(cost.values())
+        unpriced = sum(cell['unpriced'] for cell in tokens.values())
+        fixed = (rows.get(day) or {}).get('fixed', 0)
+        days.append({
+            'day': day, **{key: (rows.get(day) or {}).get(key, 0)
+                           for key in ('fixed', 'regressed', 'born_matched', 'born_open', 'rows')},
+            'beads': None if beads is None else beads.get(day, {}),
+            'tokens': {mode: dict(cell) for mode, cell in tokens.items()},
+            'weighted': {mode: round(value) for mode, value in cost.items()}, 'weighted_total': round(total),
+            'list_usd': round(dollars(total), 2), 'unpriced_share': round(unpriced / total, 3) if total else None,
+            'worker_share': round(sum(cell.get('sub', 0) for cell in tokens.values()) / total, 3) if total else None,
+            'workers_at_once': {mode: round(cell['worker_s'] / 3600 / timed[mode], 2)
+                                for mode, cell in tokens.items() if timed.get(mode)},
+            'models': {label: round(value) for label, value in models.most_common()},
+            'tokens_per_fixed': round(total / fixed) if fixed and total else None,
+            'session_hours': dict(hours), 'trial_s': timing.get('trial_s', 0), 'admit_s': timing.get('admit_s', 0),
+            'timeouts': timing.get('timeouts', 0), **(commits.get(day) or {'commits': 0, 'rust': 0})})
+    flags = [item for host in hosts.values() for item in host.get('flags') or []]
+    report = {'generated': round(now), 'host': HOST,
+              'hosts': {name: {'age_min': round((now - host.get('updated', 0)) / 60),
+                               'current': host.get('schema') == SCHEMA} for name, host in hosts.items()},
+              'days': days, 'flags': flags, 'unit_usd': UNIT_USD}
+    report['trial'] = trial_status(report, now)
+    return report
+
+
+# --- trial ---------------------------------------------------------------------------------------
+
+def trial_file():
+    return read_json(os.environ.get('KULUU_TRIAL_FILE') or ROOT / '.agents' / 'goals' / 'trial.json', None)
+
+
+def window_stats(days, first, last):
+    """Return the per-day means over the days from `first` up to, not including, `last`."""
+    chosen = [day for day in days if first <= day['day'] < last]
+    if not chosen:
+        return None
+    fixed = sum(day['fixed'] for day in chosen)
+    tokens = sum(day['weighted_total'] for day in chosen)
+    return {'days': len(chosen), 'fixed_rows_per_day': round(fixed / len(chosen), 1),
+            'regressed_rows_per_day': round(sum(day['regressed'] for day in chosen) / len(chosen), 1),
+            'tokens_per_fixed_row': round(tokens / fixed) if fixed and tokens else None,
+            'list_usd_per_fixed_row': round(dollars(tokens / fixed), 2) if fixed and tokens else None,
+            'weighted_tokens_per_day': round(tokens / len(chosen))}
+
+
+def trial_status(report, now=None):
+    """Apply the trial's keep rule to its complete days. The decision is final only after the end date."""
+    trial = trial_file()
+    if not trial:
+        return None
+    today = local_day(now or time.time())
+    end = trial['end']
+    stats = window_stats(report['days'], trial['start'], min(end, today))
+    base = trial.get('baseline') or {}
+    rules = []
+    if stats:
+        for key, better, label in (('fixed_rows_per_day', 'high', 'fixed rows per day'),
+                                   ('regressed_rows_per_day', 'low', 'regressed rows per day'),
+                                   ('tokens_per_fixed_row', 'low', 'weighted tokens per fixed row')):
+            limit, value = base.get(key), stats.get(key)
+            passed = None if limit is None or value is None else (value >= limit if better == 'high' else value <= limit)
+            rules.append({'rule': label, 'value': value, 'baseline': limit,
+                          'needs': 'at least' if better == 'high' else 'at most', 'pass': passed})
+    ended = today >= end
+    started = today >= trial['start']
+    if not started:
+        decision = 'not started'
+    elif not rules or any(rule['pass'] is None for rule in rules):
+        decision = 'no data' if not ended else 'undecided: a rule has no value'
+    else:
+        decision = 'keep' if all(rule['pass'] for rule in rules) else 'revert'
+    elapsed = (date.fromisoformat(min(today, end)) - date.fromisoformat(trial['start'])).days
+    return {'name': trial.get('name'), 'start': trial['start'], 'end': end, 'ended': ended, 'started': started,
+            'day': max(0, min(elapsed + (not ended), (date.fromisoformat(end) - date.fromisoformat(trial['start'])).days)),
+            'length': (date.fromisoformat(end) - date.fromisoformat(trial['start'])).days,
+            'stats': stats, 'rules': rules, 'decision': decision, 'final': ended, 'recorded': trial.get('verdict'),
+            'baseline_window': base.get('window')}
+
+
+def gates_pass():
+    """Run the census and handoff gates; the verdict needs both to pass at the cutoff."""
+    results = []
+    environment = {**os.environ, 'BEADS_DIR': os.environ.get('BEADS_DIR') or str(MAIN / '.beads')}
+    for command in (['scripts/parity_scorecard.py', '--check-census', '--summary'], ['scripts/handoff_audit.py']):
+        result = subprocess.run([sys.executable, *command], capture_output=True, text=True, cwd=ROOT, env=environment)
+        results.append((' '.join(command), result.returncode == 0))
+    return results
+
+
+# --- views ---------------------------------------------------------------------------------------
+
+def millions(value):
+    return '-' if not value else f'{value / 1e6:.1f}M' if value < 1e9 else f'{value / 1e9:.2f}G'
+
+
+def trial_text(trial):
+    if not trial:
+        return 'no trial file'
+    if not trial['started']:
+        return f"{trial['name']} starts {trial['start']}"
+    rules = '; '.join(f"{rule['rule']} {rule['value']} ({rule['needs']} {rule['baseline']}: "
+                      f"{'pass' if rule['pass'] else 'no value' if rule['pass'] is None else 'FAIL'})"
+                      for rule in trial['rules'])
+    stage = 'ended' if trial['ended'] else f"day {trial['day']} of {trial['length']}"
+    word = 'verdict' if trial['final'] else 'running verdict'
+    return f"{trial['name']}, {stage}, ends {trial['end']}; {word} {trial['decision']}" + (f': {rules}' if rules else '')
+
+
+def summary_lines(report):
+    """Return the FLOW lines that a session copies into its batch report."""
+    today = local_day(report['generated'])
+    day = next((item for item in report['days'] if item['day'] == today), None) or {
+        'fixed': 0, 'regressed': 0, 'born_matched': 0, 'born_open': 0, 'beads': {}, 'weighted': {},
+        'weighted_total': 0, 'worker_share': None, 'tokens_per_fixed': None, 'trial_s': 0, 'admit_s': 0, 'timeouts': 0}
+    base = ((trial_file() or {}).get('baseline') or {})
+    ages = ', '.join(f"{name.split('.')[0]} data {info['age_min']} min old"
+                     + ('' if info['current'] else ' and model-blind (run flow_report.py --update there)')
+                     for name, info in report['hosts'].items())
+    lines = [f"FLOW {today}: {ages or 'no host data; run flow_report.py --update'}",
+             f"FLOW rows today: fixed {day['fixed']} (baseline {base.get('fixed_rows_per_day', '?')}/day), "
+             f"regressed {day['regressed']}, born matched {day['born_matched']}, born different or missing {day['born_open']}"]
+    if day['beads'] is None:
+        lines.append('FLOW beads today: tracker not reachable')
+    else:
+        lines.append('FLOW beads today: ' + '; '.join(
+            f"{kind} closed {(day['beads'].get(kind) or {}).get('closed', 0)}, "
+            f"created {(day['beads'].get(kind) or {}).get('created', 0)}" for kind in MODES))
+    total = day['weighted_total']
+    shares = ', '.join(f"{mode} {day['weighted'].get(mode, 0) / total:.0%}" for mode in MODES) if total else 'none'
+    unpriced = day.get('unpriced_share') or 0
+    lines.append(f"FLOW tokens today: {millions(total)} weighted, ${dollars(total):,.0f} at list price ({shares}; workers "
+                 f"{'-' if day['worker_share'] is None else format(day['worker_share'], '.0%')}); "
+                 f"{millions(day['tokens_per_fixed'])} per fixed row"
+                 + (f'; {unpriced:.0%} from models without a list price' if unpriced >= 0.005 else ''))
+    at_once = ', '.join(f'{mode} {value:.1f}' for mode, value in (day.get('workers_at_once') or {}).items())
+    lines.append(f"FLOW workers today: mean at once per session, {at_once or 'no session hours'}")
+    busy = day['trial_s'] + day['admit_s']
+    lines.append(f"FLOW slots today: paired trials {day['trial_s'] / 3600:.1f} h, capacity wait "
+                 f"{day['admit_s'] / busy if busy else 0:.0%}, timeouts {day['timeouts']}")
+    lines.append('FLOW trial: ' + trial_text(report['trial']))
+    flags = report['flags']
+    lines.append(f"FLOW flags: {len(flags)}" + (': ' + '; '.join(item['text'] for item in flags[:4]) if flags else ''))
+    return lines
+
+
+def status_line(report):
+    trial = report['trial']
+    parts = []
+    if trial and trial['started']:
+        stats = trial['stats'] or {}
+        parts.append(f"trial {'ended' if trial['ended'] else 'd%d/%d' % (trial['day'], trial['length'])} {trial['decision']}")
+        parts.append(f"fixed {stats.get('fixed_rows_per_day', '-')}/d")
+        parts.append(f"{millions(stats.get('tokens_per_fixed_row'))} tok/row")
+    else:
+        recent = report['days'][-1] if report['days'] else {}
+        parts.append(f"fixed {recent.get('fixed', 0)} today")
+        parts.append(f"{millions(recent.get('weighted_total'))} tok")
+    parts.append(f"flags {len(report['flags'])}")
+    return 'flow ' + ' · '.join(parts)
+
+
+def day_table(report):
+    lines = ['day         fixed regr born_m born_o  closed impl/survey  weighted tokens  per fixed row  workers  '
+             'trial h  wait  commits rust']
+    for day in report['days']:
+        beads = day['beads'] or {}
+        closed = '/'.join(str((beads.get(kind) or {}).get('closed', 0)) for kind in ('implement', 'survey'))
+        busy = day['trial_s'] + day['admit_s']
+        lines.append(f"{day['day']}  {day['fixed']:5} {day['regressed']:4} {day['born_matched']:6} {day['born_open']:6}  "
+                     f"{closed:>18}  {millions(day['weighted_total']):>15}  {millions(day['tokens_per_fixed']):>13}  "
+                     f"{'-' if day['worker_share'] is None else format(day['worker_share'], '.0%'):>7}  "
+                     f"{day['trial_s'] / 3600:7.1f}  {day['admit_s'] / busy if busy else 0:4.0%}  "
+                     f"{day['commits']:7} {day['rust'] / day['commits'] if day['commits'] else 0:4.0%}")
+    total = collections.Counter()
+    for day in report['days']:
+        total.update({key: day[key] for key in ('fixed', 'regressed', 'born_matched', 'born_open')})
+    lines.append(f"total       fixed {total['fixed']}, regressed {total['regressed']}, "
+                 f"born matched {total['born_matched']}, born different or missing {total['born_open']}")
+    return lines
+
+
+def verdict_lines(report, check_gates=True):
+    trial = report['trial']
+    if not trial:
+        return ['No trial file: .agents/goals/trial.json'], 2
+    lines = ['TRIAL ' + trial_text(trial)]
+    for rule in trial['rules']:
+        lines.append(f"  {'pass' if rule['pass'] else 'no value' if rule['pass'] is None else 'FAIL':8} {rule['rule']}: "
+                     f"{rule['value']} ({rule['needs']} {rule['baseline']})")
+    decision = trial['decision']
+    if trial['final'] and check_gates:
+        for command, passed in gates_pass():
+            lines.append(f"  {'pass' if passed else 'FAIL':8} gate: python3 {command}")
+            if not passed and decision == 'keep':
+                decision = 'revert'
+    if trial['recorded']:
+        lines.append(f"Recorded verdict: {json.dumps(trial['recorded'])}")
+    elif trial['final']:
+        lines.append(f'VERDICT {decision}. Record it in .agents/goals/trial.json as "verdict", then commit. '
+                     'scripts/goal refuses new sessions until then.')
+    else:
+        lines.append(f"Running verdict {decision}; it is final on {trial['end']}.")
+    return lines, 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
+    parser.add_argument('--update', action='store_true', help='read new transcript bytes and rewrite this host file')
+    parser.add_argument('--notify', action='store_true', help='with --update: notify once per new flag')
+    parser.add_argument('--since', help='first day to report (default: 7 days ago, or the trial baseline start)')
+    parser.add_argument('--baseline', help='A..B: print the baseline numbers for a trial file')
+    view = parser.add_mutually_exclusive_group()
+    for name in ('summary', 'line', 'flags', 'verdict', 'json', 'quiet'):
+        view.add_argument(f'--{name}', action='store_true')
+    args = parser.parse_args(argv)
+    if args.update:
+        update(notify=args.notify)
+        if args.quiet:
+            return 0
+    trial = trial_file() or {}
+    floor = ((trial.get('baseline') or {}).get('window') or '').split('..')[0]
+    default = min(filter(None, [floor, (date.today() - timedelta(days=7)).isoformat()]))
+    since = (args.baseline or '').split('..')[0] or args.since or default
+    report = collect(since)
+    if args.baseline:
+        first, _, last = args.baseline.partition('..')
+        stats = window_stats(report['days'], first, (date.fromisoformat(last) + timedelta(days=1)).isoformat())
+        print(json.dumps({'window': args.baseline, 'hosts': sorted(report['hosts']), **(stats or {})}, indent=1))
+    elif args.json:
+        print(json.dumps(report, separators=(',', ':')))
+    elif args.line:
+        print(status_line(report))
+    elif args.flags:
+        print(f"FLAGS {len(report['flags'])}")
+        for item in report['flags']:
+            print(f"  {item['host'].split('.')[0]:12} {item['text']} (threshold {item['threshold']})")
+    elif args.verdict:
+        lines, status = verdict_lines(report)
+        print('\n'.join(lines))
+        return status
+    elif args.since:
+        print('\n'.join(day_table(report)))
+    else:
+        print('\n'.join(summary_lines(report)))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

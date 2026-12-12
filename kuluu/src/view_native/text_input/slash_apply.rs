@@ -1331,7 +1331,6 @@ mod reqlogout_ack_tests {
         assert_eq!(req(ReqLogoutKind::LogoutOff), None);
         assert_eq!(req(ReqLogoutKind::ShutdownOff), None);
     }
-
 }
 
 #[cfg(test)]

@@ -3,8 +3,8 @@
 use bevy::prelude::*;
 
 use super::{
-    MARKER_LIT_MIX, MARKER_PAGE_ICONS, MARKER_SLOT_ROWS, MARKER_SLOTS, MapPlaceCursor,
-    MapPlacedLabel, MapPlacedMarker,
+    MapPlaceCursor, MapPlacedLabel, MapPlacedMarker, MARKER_LIT_MIX, MARKER_PAGE_ICONS,
+    MARKER_SLOTS, MARKER_SLOT_ROWS,
 };
 
 /// Marker placement cursor: a pink bead with a dark rim, drawn the size of the

@@ -147,7 +147,10 @@ mod tests {
             .query_filtered::<&Visibility, With<HudLayoutNode>>()
             .iter(world)
             .any(|visibility| *visibility == Visibility::Hidden);
-        assert!(!layout_hidden, "a hidden region would hide the exempt surface");
+        assert!(
+            !layout_hidden,
+            "a hidden region would hide the exempt surface"
+        );
 
         app.world_mut().resource_mut::<HudHidden>().manual = false;
         app.update();

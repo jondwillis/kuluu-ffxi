@@ -1,0 +1,27 @@
+{
+ "name": "monster-tier6-w317-bomb290-death",
+ "specs": [
+  "entities[id=17885195].anim_set",
+  "entities[id=17885195].name"
+ ],
+ "loose": true,
+ "tol": 0.0,
+ "note": "",
+ "recorded_at": 1796664159,
+ "ref": {
+  "entities[id=17885195].anim_set": [
+   "idl",
+   "si1",
+   "wlk",
+   "run",
+   "ci1",
+   "idl",
+   "idl",
+   "idl",
+   "wlk",
+   "run"
+  ],
+  "entities[id=17885195].name": "Synmob"
+ },
+ "ref_missing": []
+}

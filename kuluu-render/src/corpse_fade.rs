@@ -53,9 +53,9 @@ use kuluu_snapshot::{status_type, EntityKind};
 pub use crate::actor_arrival::CORPSE_FADE_SECS;
 use crate::actor_arrival::{ActorArrivalSystems, WholeActorFade, WholeActorFadeKind};
 use crate::components::WorldEntity;
+use crate::entity_table::EntityTable;
 use crate::ffxi_actor_render::FfxiRenderRoot;
 use crate::scheduler_runtime::DeadFromAction;
-use crate::entity_table::EntityTable;
 
 /// Seconds that a corpse lies opaque, from the death latch to the start of its fade.
 pub const CORPSE_HOLD_SECS: f32 = 15.5;

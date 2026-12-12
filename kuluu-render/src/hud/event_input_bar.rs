@@ -218,9 +218,15 @@ mod tests {
     fn the_open_flag_follows_the_bar_for_the_chat_log() {
         let mut app = app();
         show(&mut app, Some(entry_frame()), Some("4"));
-        assert_eq!(*app.world().resource::<EventInputBarOpen>(), EventInputBarOpen(true));
+        assert_eq!(
+            *app.world().resource::<EventInputBarOpen>(),
+            EventInputBarOpen(true)
+        );
         show(&mut app, None, None);
-        assert_eq!(*app.world().resource::<EventInputBarOpen>(), EventInputBarOpen(false));
+        assert_eq!(
+            *app.world().resource::<EventInputBarOpen>(),
+            EventInputBarOpen(false)
+        );
     }
 
     #[test]

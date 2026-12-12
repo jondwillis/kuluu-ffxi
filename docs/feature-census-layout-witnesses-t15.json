@@ -1,0 +1,101 @@
+{
+ "bead": "kuluu-next-f6s0.83.9",
+ "scope": "Layout names that November reference records already name but the audit had not bound. levelsyn and titlehan come from the windows list of reference states that survey-131d-w568 recorded on a local lock server (pinned by sha256). The rest come from committed paired-observation and re-audit docs that name the reference window. Reference 4cb22de, FFXiMain d809ebe3, game 30261102_0, baseline profile. Bound by survey-131d-w571.",
+ "limit": "A name here proves the reference had that window open at that step; it does not compare visible surfaces and does not tie the name to one feature row. State files are local artifacts and are not in Git; the sha256 values pin them.",
+ "witnesses": [
+  {
+   "menu": "levelsyn",
+   "classification": "November",
+   "state_file": "build/survey-131d-w568/states/036-A-pty-7.json",
+   "state_sha256": "a48ae58845a871a8bb395acb1b8e5a35eb910c17504ef701d02a02b3641e7fd5",
+   "json_pointer": "/windows/7/name",
+   "identity": "build/survey-131d-w568/identity.json",
+   "identity_sha256": "5cbd2dac3d4fc03e7251ed90a02bc25f38f0d2d7b4d8821c7c6cda78f5d6769a",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "titlehan",
+   "classification": "November",
+   "state_file": "build/survey-131d-w568/states/127-A-fl-0.json",
+   "state_sha256": "541c6201844fc68c36ff4cbcdf9db68b748b8f1cfcabfda6beebe15148ee0006",
+   "json_pointer": "/windows/10/name",
+   "identity": "build/survey-131d-w568/identity.json",
+   "identity_sha256": "5cbd2dac3d4fc03e7251ed90a02bc25f38f0d2d7b4d8821c7c6cda78f5d6769a",
+   "reference_commit": "4cb22de1a9997df324e0b25e77bd2eda1dac0ef2",
+   "executable_sha256": "34e15b0104e885b7a808c309722ab278ffaebbda85f20050075d99fd5ff09f36",
+   "original_dll_sha256": "d809ebe333019395ad43ab7ec1d94d9f58fe1f62c2ae730334f730fa8e7d48fb"
+  },
+  {
+   "menu": "link3",
+   "classification": "November",
+   "evidence": "docs/linkshell-windows-survey-8d0c-w73-20261208.json",
+   "json_pointer": "/results/link3/window",
+   "identity_pointer": "/identity"
+  },
+  {
+   "menu": "link4",
+   "classification": "November",
+   "evidence": "docs/linkshell-windows-survey-8d0c-w73-20261208.json",
+   "json_pointer": "/results/link4/window",
+   "identity_pointer": "/identity"
+  },
+  {
+   "menu": "link9",
+   "classification": "November",
+   "evidence": "docs/linkshell-windows-survey-8d0c-w73-20261208.json",
+   "json_pointer": "/results/link9/window",
+   "identity_pointer": "/identity"
+  },
+  {
+   "menu": "link10",
+   "classification": "November",
+   "evidence": "docs/static-alias-reaudit-b1c-survey-8d0c-w68-20261208.json",
+   "json_pointer": "/results/link3/note",
+   "identity_pointer": "/setup"
+  },
+  {
+   "menu": "mp_mnabi",
+   "classification": "November",
+   "evidence": "docs/monstrosity-paired-observations-20261202.json",
+   "json_pointer": "/steps/5/reference",
+   "identity_pointer": "/identities"
+  },
+  {
+   "menu": "mp_abisc",
+   "classification": "November",
+   "evidence": "docs/monstrosity-paired-observations-20261202.json",
+   "json_pointer": "/steps/5/reference",
+   "identity_pointer": "/identities"
+  },
+  {
+   "menu": "mp_dead",
+   "classification": "November",
+   "evidence": "docs/monstrosity-paired-observations-20261202.json",
+   "json_pointer": "/answers/2",
+   "identity_pointer": "/identities"
+  },
+  {
+   "menu": "mogext",
+   "classification": "November",
+   "evidence": "docs/mog-house-storage-paired-observations-20261201.json",
+   "json_pointer": "/cases/4/reference",
+   "identity_pointer": "/identities/reference"
+  },
+  {
+   "menu": "prvdunsi",
+   "classification": "November",
+   "evidence": "docs/maze-monger-paired-observations-20261202.json",
+   "json_pointer": "/reference_steps/1/observed",
+   "identity_pointer": "/identity"
+  },
+  {
+   "menu": "blkmain",
+   "classification": "November",
+   "evidence": "docs/two-client-social-paired-observations-20261128.json",
+   "json_pointer": "/cases/blacklist/reference",
+   "identity_pointer": "/identities/reference"
+  }
+ ]
+}

@@ -4,8 +4,8 @@
 
 mod plates;
 pub(crate) use plates::{
-    compact_count_node, compact_row_bar, compact_row_node, compact_slot_plate, row_value, set_slot_icon,
-    spawn_compact_item_row,
+    compact_count_node, compact_row_bar, compact_row_node, compact_slot_plate, row_value,
+    set_slot_icon, spawn_compact_item_row,
 };
 
 use bevy::prelude::*;

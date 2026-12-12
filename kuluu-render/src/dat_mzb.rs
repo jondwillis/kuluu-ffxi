@@ -5565,12 +5565,28 @@ mod terrain_contact_metadata_tests {
         let geometry = probe_floor(true);
         let probe = |x: f32, y: f32| geometry.terrain_ground_probe(Vec3::new(x, y, 0.0), 0.5, 40.0);
         assert_eq!(probe(0.0, 0.2), Some(0.0));
-        assert_eq!(probe(0.0, -0.4), Some(0.0), "a face 0.4 over the feet still counts");
-        assert_eq!(probe(0.0, -0.6), None, "a face more than 0.5 over the feet does not");
+        assert_eq!(
+            probe(0.0, -0.4),
+            Some(0.0),
+            "a face 0.4 over the feet still counts"
+        );
+        assert_eq!(
+            probe(0.0, -0.6),
+            None,
+            "a face more than 0.5 over the feet does not"
+        );
         assert_eq!(probe(0.0, 39.0), Some(0.0));
-        assert_eq!(probe(0.0, 41.0), None, "a face beyond the depth does not count");
+        assert_eq!(
+            probe(0.0, 41.0),
+            None,
+            "a face beyond the depth does not count"
+        );
         assert_eq!(probe(4.0, 0.2), None, "no face under this column");
-        assert_eq!(probe(-500.0, 0.2), None, "an out-of-grid point has no ground");
+        assert_eq!(
+            probe(-500.0, 0.2),
+            None,
+            "an out-of-grid point has no ground"
+        );
     }
 
     #[test]

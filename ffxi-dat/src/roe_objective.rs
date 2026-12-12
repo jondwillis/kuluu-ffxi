@@ -207,8 +207,14 @@ mod tests {
             (3106, "Lizard Skins (VBD)", 1),
         ] {
             let objective = table.get(id).unwrap_or_else(|| panic!("objective {id}"));
-            assert_eq!((objective.name.as_str(), objective.required), (name, required));
+            assert_eq!(
+                (objective.name.as_str(), objective.required),
+                (name, required)
+            );
         }
-        assert_eq!(table.get(1).map(|o| o.name.as_str()), Some("First Step Forward"));
+        assert_eq!(
+            table.get(1).map(|o| o.name.as_str()),
+            Some("First Step Forward")
+        );
     }
 }

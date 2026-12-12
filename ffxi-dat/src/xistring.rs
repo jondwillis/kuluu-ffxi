@@ -274,7 +274,8 @@ pub(crate) fn test_table(strings: &[&str]) -> Vec<u8> {
     b[..8].copy_from_slice(MAGIC);
     b[ENTRY_COUNT_OFFSET..ENTRY_COUNT_OFFSET + 4]
         .copy_from_slice(&(strings.len() as u32).to_le_bytes());
-    b[INDEX_SIZE_OFFSET..INDEX_SIZE_OFFSET + 4].copy_from_slice(&(index.len() as u32).to_le_bytes());
+    b[INDEX_SIZE_OFFSET..INDEX_SIZE_OFFSET + 4]
+        .copy_from_slice(&(index.len() as u32).to_le_bytes());
     b.extend_from_slice(&index);
     b.extend_from_slice(&data);
     b
