@@ -610,6 +610,10 @@ const GROUND_SEED_START_OFFSET: f32 = MAP_QUERY_START_OFFSET;
 /// One column only; other floor heights are unscanned. The Gustaberg scan bounds
 /// [`GROUND_SEED_UP_REACH`], not this reach: those seeds lie under their floor.
 const GROUND_SEED_FAR_DOWN_REACH: f32 = 64.85;
+/// Downward reach of the reference's one-shot local snap through the contact cells
+/// (50 minus the 0.51 start offset). Zeruhn's 64.7 snap is not explained by it, so the
+/// column fallback keeps [`GROUND_SEED_FAR_DOWN_REACH`].
+const GROUND_CONTACT_DOWN_REACH: f32 = 49.49;
 /// Fall window used while a surface above the seed competes: a recorded seed
 /// with a floor 3.9 above and one 12.5 below was caught by the one above, and a
 /// seabed 6 below still wins over a dock 4 above. Reuses the map-number reach.
@@ -977,6 +981,9 @@ impl MzbCollisionGeometry {
     /// catch it. A nearer surface above the seed still wins, within `GROUND_SEED_UP_REACH`.
     pub fn ground_seed_resolution(&self, x: f32, y: f32, z: f32) -> SeedResolution {
         let seed_y = -z;
+        if let Some(resolution) = self.contact_seed_resolution(x, y, seed_y) {
+            return resolution;
+        }
         let mut above: Option<f32> = None;
         let mut fall: Option<f32> = None;
         let mut far_fall: Option<f32> = None;
@@ -1007,6 +1014,72 @@ impl MzbCollisionGeometry {
             None if any => SeedResolution::Floorless,
             None => SeedResolution::Unresolved,
         }
+    }
+
+    /// Seed placement through the contact cells, as the reference casts it after a
+    /// zone arrival (docs/ground-placement-after-pos-implement-0013-w26-20261212.json).
+    ///
+    /// Segment 1 runs from `GROUND_SEED_START_OFFSET` above the seed down to
+    /// `GROUND_CONTACT_DOWN_REACH` below it and keeps the highest crossing. On a miss,
+    /// segment 2 runs from `GROUND_SEED_START_OFFSET` below the seed up to
+    /// `GROUND_SEED_UP_REACH` above it and keeps the lowest. Both use only the contact
+    /// cells and up-facing faces, so a seed on a seam that the contact faces miss
+    /// holds in place. Segment filters keep objects whose vertical bounds overlap the
+    /// segment, without margin.
+    ///
+    /// `None` when contact metadata is missing or the seed lies outside the grid.
+    fn contact_seed_resolution(&self, x: f32, y: f32, seed_y: f32) -> Option<SeedResolution> {
+        let point = Vec2::new(x, -y);
+        let (down_top, down_bottom) = (
+            seed_y + GROUND_SEED_START_OFFSET,
+            seed_y - GROUND_CONTACT_DOWN_REACH,
+        );
+        let (up_top, up_bottom) = (
+            seed_y + GROUND_SEED_UP_REACH,
+            seed_y - GROUND_SEED_START_OFFSET,
+        );
+        let (mut down, mut up): (Option<f32>, Option<f32>) = (None, None);
+        let loaded = self.visit_contact_cells(Vec3::new(x, seed_y, -y), |contact| {
+            // A down-facing underside is no support: the column hold of the recorded
+            // Northern San d'Oria placement past an upper floor edge lands under an
+            // overhang's underside on the ground floor.
+            if !contact.normal.is_finite() || contact.normal.y <= 0.0 {
+                return;
+            }
+            let Some(height) = vertical_crossing(&contact.vertices, point) else {
+                return;
+            };
+            let [low, high] = contact.vertical_bounds;
+            if high >= down_bottom
+                && low <= down_top
+                && height <= down_top
+                && height > down_bottom
+                && down.is_none_or(|best| height > best)
+            {
+                down = Some(height);
+            }
+            if high >= up_bottom
+                && low <= up_top
+                && height >= up_bottom
+                && height <= up_top
+                && up.is_none_or(|best| height < best)
+            {
+                up = Some(height);
+            }
+        })?;
+        if !loaded {
+            return None;
+        }
+        if let Some(height) = down.or(up) {
+            return Some(SeedResolution::Floor(-height));
+        }
+        let mut any = false;
+        self.for_each_hit_in_column(point, |_, _, height, _| any |= height.is_finite());
+        Some(if any {
+            SeedResolution::Floorless
+        } else {
+            SeedResolution::Unresolved
+        })
     }
 
     /// Highest up-facing floor in `xz`'s column at or below `ceiling_y + slack`.
