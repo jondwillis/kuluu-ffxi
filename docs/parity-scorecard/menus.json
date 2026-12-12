@@ -39,6 +39,15 @@
    "identity": "november",
    "reason": "Status: reference 'View status.', Kuluu 'Check current status.'; Items: reference 'View current inventory.' (frame overwritten), Kuluu 'Use an item.'. Incidental finding, not a register gap.",
    "reason_class": "needs-fix"
+  },
+  {
+   "family": "menus",
+   "scenario": "Main menu (Commands) open when a playable event starts (!cs 324): the menu closes",
+   "status": "matched",
+   "evidence": "build/implement-c262-w23/f (ui-menu, ui-cs, cmb-menu); local LSB slot 0, 2026-12-12, kuluu-next-f6s0.72.33. Both menu stacks empty after the event starts.",
+   "reason": "Both close the main menu at event start.",
+   "identity": "november",
+   "bead": "kuluu-next-f6s0.72.33"
   }
  ]
 }
