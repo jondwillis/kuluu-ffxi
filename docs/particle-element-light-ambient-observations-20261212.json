@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-12",
+  "bead": "kuluu-next-w7r7.9",
+  "observer": "implement-0013-w33",
+  "scope": "The ambient and directional lights a particle element draws under when its render state enables fixed-function lighting (setup flags bit 0x10000, Kuluu ParticleGeneratorDef::lit). Behavior descriptions only; no recomp output is reproduced.",
+  "reference": {
+    "pin": "4cb22de1",
+    "game": "30261102_0",
+    "static_sources": [
+      "reference/xi-on-anything/generated/all/funcs_004.c (instruction comments of the element render-state setup at VA 0x100467e0)",
+      "reference/xi-on-anything/generated/all/funcs_027.c (instruction comments of the area light builders at VA 0x10188b70, 0x10188ca0, 0x10188e00 and the record decode at 0x101881xx)",
+      "reference/xi-on-anything/generated/FFXiMain.unpacked.dll (float constants 0x10329e94 = 1/255, 0x10329a34 = 0.8, 0x1032961c = 1.0)"
+    ],
+    "live_verified": "no; static only. The paired frames in docs/monster-paired-ice-elemental-implement-0013-w30-20261212.json are the visible check."
+  },
+  "contracts": {
+    "light_source": "The element render-state setup reads the owner actor's area handle (actor +0xC4; none for a zone element) and asks the area light manager for that area's lights. Both light sets use the landscape diffuse multiplier (record offset 0x44), so an element takes the landscape lighting set, not the entity set.",
+    "directional_lights": "Two-light mode: light 0 is the landscape sun diffuse (record bytes 0x2C..0x2E / 255 times the landscape multiplier), light 1 the landscape moon diffuse (0x30..0x32), light ambient terms zero. Directions are carried into the element's frame before SetLight. A one-light mode, selected by a zone-renderer flag, uses one blended landscape light instead; the flag source was not resolved.",
+    "ambient": "D3DRS_AMBIENT is set from the area's landscape ambient: record bytes 0x34..0x36 each times 1/255. When all three channels are below 0.8 and the tint switch is on, each channel is multiplied by the same tint vector as the directional lights (Kuluu ffxi_dat::weather::DIFFUSE_TINT). Each channel is clamped at 1.0 and packed as a D3DCOLOR.",
+    "material": "SetMaterial with a fixed element material; ambient and diffuse material sources are the vertex colour (D3DMCS_COLOR1), so a doubled 0x80 D3m vertex colour gives material 1.0."
+  },
+  "kuluu_mapping": {
+    "terrain_scale": "ffxi_dat::weather::ambient_to_color stores the landscape ambient as tint x byte / 510, at most 0.5, for the terrain shader.",
+    "element_scale": "The element ambient is that value times 2, clamped at 1.0: tint x byte / 255. Kuluu applies the tint per keyframe on raw bytes below 0xCC with COLOR_BIAS (1.4, 1.36, 1.45); the reference tests the interpolated value against 0.8 with DIFFUSE_TINT (1.3917, 1.3606, 1.4529). The difference is under 1 percent."
+  },
+  "example": {
+    "scene": "Batallia Downs (zone 105), 13:45, suny records",
+    "terrain_ambient": [0.443, 0.423, 0.444],
+    "element_ambient": [0.886, 0.846, 0.888],
+    "effect": "Before the fix a face of the Ice Elemental ele_ crystal turned from the sun shaded to 0.43 of its material and drew a deeper saturated blue. At full scale every face stays at or above 0.85, so 2 x D x texel saturates toward the pale near-white crystal the reference draws."
+  }
+}

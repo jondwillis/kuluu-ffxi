@@ -84,8 +84,8 @@ impl Default for CelestialClock {
 }
 
 /// The fixed-function lighting a lit element draws under (CMoElem.cpp CMoElem::PrepDX). The
-/// element inherits the device lights the zone terrain set: the landscape ambient plus the
-/// sun and moon diffuse lights. The default leaves the vertex colour unchanged, for zones
+/// element takes the landscape set of its area: the landscape ambient as D3DRS_AMBIENT plus
+/// the sun and moon diffuse lights. The default leaves the vertex colour unchanged, for zones
 /// without weather records.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ElementLight {
@@ -117,7 +117,7 @@ impl ElementLight {
             }
         };
         Self {
-            ambient: zone.ambient_landscape,
+            ambient: element_ambient(zone.ambient_landscape),
             lights: [
                 light(zone.sun_dir, zone.sun_color, zone.sun_k),
                 light(zone.moon_dir, zone.moon_color, zone.moon_k),
@@ -149,6 +149,16 @@ impl ElementLight {
             .try_into()
             .expect("five vectors of three")
     }
+}
+
+// The terrain path keeps the landscape ambient at half scale (tint x byte / 510, at most 0.5).
+// The element's D3DRS_AMBIENT is the same tinted byte at full scale (byte / 255, clamped at
+// 1.0), so the element ambient is twice the terrain value
+// (docs/particle-element-light-ambient-observations-20261212.json).
+const ELEMENT_AMBIENT_SCALE: f32 = 2.0;
+
+fn element_ambient(ambient_landscape: Vec3) -> Vec3 {
+    (ambient_landscape * ELEMENT_AMBIENT_SCALE).min(Vec3::ONE)
 }
 
 impl ParticleSimulator {
@@ -5991,9 +6001,25 @@ mod tests {
         assert!(light.lights[0].1.distance(Vec3::new(1.2, 0.75, 0.3)) < 1e-6);
 
         let lit = light.shade(Vec4::new(0.5, 0.5, 0.5, 0.25), Vec3::Y);
-        assert!(lit.distance(Vec4::new(0.65, 0.425, 0.2, 0.25)) < 1e-6);
+        assert!(lit.distance(Vec4::new(0.7, 0.475, 0.25, 0.25)) < 1e-6);
         let full = light.shade(Vec4::ONE, Vec3::Y);
         assert_eq!(full.x, 1.0);
+    }
+
+    // The terrain value is the half-scale landscape ambient. An element gets it at full scale
+    // as D3DRS_AMBIENT, so a face turned from every light keeps twice the terrain ambient,
+    // clamped at 1.0.
+    #[test]
+    fn element_ambient_is_the_full_scale_landscape_ambient() {
+        let zone = crate::weather::ZoneDirectionalLighting {
+            valid: true,
+            ambient_landscape: Vec3::new(0.2, 0.45, 0.5),
+            ..Default::default()
+        };
+        let light = ElementLight::from_zone(&zone);
+        assert!(light.ambient.abs_diff_eq(Vec3::new(0.4, 0.9, 1.0), 1e-6));
+        let unlit_face = light.shade(Vec4::ONE, Vec3::NEG_Y);
+        assert!(unlit_face.abs_diff_eq(Vec4::new(0.4, 0.9, 1.0, 1.0), 1e-6));
     }
 
     fn def(life: f32, fpe: f32, ppe: u32) -> ParticleGeneratorDef {
@@ -10126,6 +10152,56 @@ mod tests {
             .iter()
             .fold((f32::MAX, f32::MIN), |(lo, hi), &v| (lo.min(v), hi.max(v)));
         assert!(hi - lo > 0.1, "faces shade alike: {lo}..{hi}");
+    }
+
+    // At 13:45 in sunny weather, Batallia Downs (zone 105) has a terrain-scale landscape
+    // ambient near 0.43. At full scale the element ambient is above 0.8, so every Ice
+    // Elemental face stays near white even with no sun, as in the reference frames. Skips
+    // without a retail install.
+    #[test]
+    fn real_dat_batallia_daylight_lights_every_ice_elemental_face_near_white() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let zone_file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(105), None)
+            .expect("zone 105 has a DAT");
+        let zone_path = root
+            .resolve(zone_file)
+            .expect("zone 105 resolves")
+            .path_under(&root);
+        let sets = ffxi_dat::weather::collect_zone_weather_sets(
+            &std::fs::read(zone_path).expect("installed zone 105"),
+        );
+        let rec = ffxi_dat::weather::sample_weather(&sets.by_type[b"suny"].outdoor, 13 * 60 + 45)
+            .expect("suny records");
+        let light = ElementLight::from_zone(&crate::weather::ZoneDirectionalLighting {
+            valid: true,
+            ambient_landscape: Vec3::from_slice(&rec.ambient_landscape[..3]),
+            ..Default::default()
+        });
+        assert!(light.ambient.min_element() > 0.8, "{:?}", light.ambient);
+
+        let model_path = root
+            .resolve(crate::look_resolver::npc_dat_id(9))
+            .expect("model 9 resolves")
+            .path_under(&root);
+        let bytes = std::fs::read(model_path).expect("installed model 9");
+        let mesh = ffxi_dat::walk(&bytes)
+            .filter_map(Result::ok)
+            .find(|c| {
+                &c.name == b"ele_"
+                    && ffxi_dat::ChunkKind::from_u8(c.kind) == Some(ffxi_dat::ChunkKind::D3m)
+            })
+            .and_then(|c| ffxi_dat::d3m::D3m::parse(c.name, c.data).ok())
+            .expect("model 9 holds the ele_ D3m");
+        let template = sprite_template(&mesh).expect("ele_ has vertices");
+        let darkest = template
+            .colors
+            .iter()
+            .zip(&template.normals)
+            .map(|(c, n)| light.shade(*c, *n).truncate().min_element())
+            .fold(f32::MAX, f32::min);
+        assert!(darkest > 0.8, "darkest face {darkest}");
     }
 
     // The same rebuild, reading D (template colour) and F (per-particle factor) as separate
