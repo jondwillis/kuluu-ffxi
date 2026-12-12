@@ -944,12 +944,12 @@ pub struct EventVm {
     /// was parked on.
     force_cancelled: bool,
     /// Diagnostics: execution ran off the end of the bytecode without an
-    /// END/EXECEND opcode. Retail treats this the same as END (the missing-
-    /// byte read yields 0 == OP_END), so it only signals a decode or
-    /// entry-point bug — see [`Self::ran_past_end`].
+    /// END/EXECEND opcode. Kuluu ends the event here as a safety policy; it
+    /// usually signals a decode or entry-point bug — see [`Self::ran_past_end`].
     ran_past_end: bool,
     /// Diagnostics: count of [`Self::eventgetcode`] operand reads that fell
-    /// (fully or partly) past the end of the bytecode; each read yields 0.
+    /// (fully or partly) past the end of the bytecode; each read yields 0 under
+    /// Kuluu's bounded-read policy.
     /// `Cell` because reads happen through `&self` accessors.
     oob_reads: std::cell::Cell<u32>,
     /// Wait liveness and legacy host delays; canonical scene records own WAIT/SLEEP time.
@@ -1432,7 +1432,8 @@ impl EventVm {
     }
 
     /// The opcode byte the VM is parked on, for the host's stall diagnostics;
-    /// 0 when the pointer ran past the end of the bytecode.
+    /// 0 (a Kuluu placeholder, not an original value) when the pointer ran past
+    /// the end of the bytecode.
     pub fn current_opcode(&self) -> u8 {
         self.event_data.get(self.exec_pointer).copied().unwrap_or(0)
     }
@@ -1571,15 +1572,16 @@ impl EventVm {
     }
 
     /// True if the program counter ran off the end of the bytecode without an
-    /// END/EXECEND opcode. Retail treats this identically to END, so the event
-    /// still finishes with [`StepResult::Done`]; the flag distinguishes the
-    /// two for diagnostics.
+    /// END/EXECEND opcode. As a Kuluu safety policy the event still finishes
+    /// with [`StepResult::Done`]; the flag distinguishes this from a normal END.
+    /// The original's behavior past the end of its allocation is not recorded
+    /// and is not assumed to be zero or otherwise defined.
     pub fn ran_past_end(&self) -> bool {
         self.ran_past_end
     }
 
     /// Number of `eventgetcode` operand reads that fell (fully or partly) past
-    /// the end of the bytecode; each such read yielded 0.
+    /// the end of the bytecode; each such read yielded 0 by Kuluu policy.
     pub fn oob_reads(&self) -> u32 {
         self.oob_reads.get()
     }
@@ -2404,10 +2406,11 @@ impl EventVm {
         let mut budget = OPCODE_BUDGET_PER_STEP;
         loop {
             let Some(&op) = self.event_data.get(self.exec_pointer) else {
-                // Retail reads 0 (== OP_END) here, so ending is faithful; flag
-                // it because a well-formed event always terminates via
-                // END/EXECEND and this usually means a bad entry point or a
-                // decode bug (kuluu-zkuf).
+                // Kuluu safety policy: end instead of reading outside the
+                // script. The original's unchecked fetch has no recorded
+                // out-of-bounds behavior. Flag it because a well-formed event
+                // terminates via END/EXECEND, so this usually means a bad
+                // entry point or a decode bug.
                 self.finished = true;
                 self.ran_past_end = true;
                 tracing::debug!(
@@ -4070,8 +4073,8 @@ impl EventVm {
     }
 
     /// `XiEvent::eventgetcode2`: little-endian u32 at `ExecPointer + index`
-    /// (research/XiEvents/Event VM Functions.md). Out-of-bounds bytes read 0 and
-    /// are counted like [`Self::eventgetcode`]'s.
+    /// (research/XiEvents/Event VM Functions.md). Out-of-bounds bytes read 0 by
+    /// Kuluu policy and are counted like [`Self::eventgetcode`]'s.
     fn eventgetcode2(&self, index: usize) -> u32 {
         let at = self.exec_pointer + index;
         if at + 3 >= self.event_data.len() {
@@ -4099,9 +4102,10 @@ impl EventVm {
     }
 
     /// `XiEvent::eventgetcode`: little-endian u16 at `ExecPointer + index`.
-    /// Reads past the end of the bytecode yield 0 (retail reads unchecked
-    /// memory; 0 is our deterministic stand-in) — they are counted in
-    /// [`Self::oob_reads`] and the first one is logged (kuluu-zkuf).
+    /// Reads past the end of the bytecode yield 0. This is a Kuluu safety
+    /// policy: the original reads without a length check and its out-of-bounds
+    /// values are not recorded, so 0 is only a deterministic, checked stand-in.
+    /// Such reads are counted in [`Self::oob_reads`] and the first is logged.
     fn eventgetcode(&self, index: usize) -> u16 {
         let at = self.exec_pointer + index;
         if at + 1 >= self.event_data.len() {
@@ -4886,6 +4890,21 @@ mod tests {
         assert_eq!(e.oob_reads(), 1);
         assert_eq!(e.exec_pointer(), 2);
         assert!(e.ran_past_end());
+    }
+
+    /// Valid scripts that end exactly on a boundary are not flagged: a full
+    /// operand ending on the final byte, and END as the final byte.
+    #[test]
+    fn valid_script_boundaries_are_not_out_of_bounds() {
+        let mut e = vm(vec![OP_GOTO, 3, 0, OP_END], vec![]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.oob_reads(), 0);
+        assert!(!e.ran_past_end());
+        let e = vm(vec![OP_END, 0x34, 0x12], vec![]);
+        assert_eq!(e.eventgetcode(1), 0x1234);
+        assert_eq!(e.oob_reads(), 0);
+        assert_eq!(e.eventgetcode(2), 0x12, "truncated read: bounded policy");
+        assert_eq!(e.oob_reads(), 1);
     }
 
     #[test]
