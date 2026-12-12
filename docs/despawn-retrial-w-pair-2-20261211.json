@@ -1,0 +1,21 @@
+{
+ "beads": [
+  "kuluu-next-w7r7.38",
+  "kuluu-next-w7r7.12"
+ ],
+ "actor": "w-pair-2",
+ "recorded": "2026-12-11",
+ "label": "synthetic provider (local slot 1; not LSB-produced behaviour)",
+ "identity": "main c48b3867e kuluu build native-window,relay (build/w-pair-2/kuluu-bin), baseline menu profile; reference pin per reference/baseline.json game 30261102_0; accounts local copies of leased sv8ref1128/sv8nat1128 (Lobbyrone, Lobbykone)",
+ "akbaba_17195021_la_theine_102": {
+  "staging": "w177 order. Chained stage (setPos mob, wait 7 s, entity check) then burst_capture --lead 1 --window 27 at 10 fps, kill line sent about 9 s after setPos. Burst achieved ref 11.9 fps, Kuluu window 11.8 fps, key-drive 16.9 fps, all fresh.",
+  "findings": [
+   "First attempt void: the combined hold line was 139 bytes and the GM server rejects over 129. Split hold lines (NO_MOVE, setUnkillable, setStatus in one; clearPath, setAnimationSub in another) are accepted.",
+   "Reference entity list holds Akbaba at (-830.9,477.8) at the kill, but the reference frame (default camera, player facing north) shows no bird.",
+   "Kuluu: look_resolver dispatched the bird (model 444) at 03:02:02Z after !spawnmob, then its entity list no longer held it within about 25 s while the reference still listed it. A later setPos re-issue did not bring it back in Kuluu. The kill capture therefore has no Kuluu body at 0 s.",
+   "Kuluu key-drive frame at the kill shows no bird near the player; a distant NPC is drawn in both clients."
+  ],
+  "verdict": "unverified. Death reaction and despawn not paired for Akbaba. No row moved.",
+  "next_check": "Find why the Kuluu entity list drops a held Akbaba (server 0x00D despawn flag vs client removal) with a packet tap on both clients before the kill, then rerun; or use the model 444 synmob substitute in zone 270 per the runsheet."
+ }
+}

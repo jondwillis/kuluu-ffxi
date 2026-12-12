@@ -1,0 +1,60 @@
+{
+ "name": "npc-move2-jugner-ev31-w-pair-2",
+ "specs": [
+  "682.move2.start_xz",
+  "682.move2.planar_moving_ticks",
+  "682.move2.planar_duration_s",
+  "682.move2.total_rows",
+  "681.legs.rows",
+  "683.legs.rows",
+  "685.leg1.rows",
+  "685.leg2.rows"
+ ],
+ "loose": false,
+ "tol": 0.0,
+ "note": "Jugner Forest 104 startEvent(31), fresh clients, main c48b3867e, pin per reference/baseline.json. Reference: frame hook on actor words +52/+56/+60 (idx 681..685, build/w-pair-2/ref31_run1.json). Kuluu: relay ActorTransform cues (build/w-pair-2/tap31k.jsonl). Hand-recorded, not written by pair_drive golden. Walk start after placement MATCHES. Row count 164 vs 157 is explained: reference has 150 planar-moving ticks over 5.22 s (Kuluu 5.21 s) then 13 height-settle rows (ground follow, child .2.1.4). Per-tick planar step: reference 0.043 (full speed), Kuluu 0.0411 (3D-normalised). Reason class needs-fix for height following only.",
+ "recorded_at": 1797044223,
+ "ref": {
+  "682.move2.start_xz": [
+   -151.406,
+   471.645
+  ],
+  "682.move2.planar_moving_ticks": 150,
+  "682.move2.planar_duration_s": 5.22,
+  "682.move2.total_rows": 164,
+  "681.legs.rows": [
+   186,
+   96,
+   65
+  ],
+  "683.legs.rows": [
+   47,
+   72,
+   83
+  ],
+  "685.leg1.rows": "382 (cut by script placement at z 450.918)",
+  "685.leg2.rows": 439
+ },
+ "kuluu": {
+  "682.move2.start_xz": [
+   -151.406,
+   471.645
+  ],
+  "682.move2.planar_moving_ticks": 157,
+  "682.move2.planar_duration_s": 5.21,
+  "682.move2.total_rows": 157,
+  "681.legs.rows": [
+   188,
+   97,
+   66
+  ],
+  "683.legs.rows": [
+   47,
+   73,
+   83
+  ],
+  "685.leg1.rows": "415 (cut by script placement at z 449.968)",
+  "685.leg2.rows": 442
+ },
+ "ref_missing": []
+}
