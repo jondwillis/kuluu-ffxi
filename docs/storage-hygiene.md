@@ -229,8 +229,10 @@ python3 scripts/artifact_store.py share-index                # copy existing loc
 - `fetch NAME` with no local `artifacts/NAME` unpacks from the shared index. It checks the archive SHA-256 and then the manifest, and restores modes. It refuses an existing local name.
 - `archive --tier kuluu` also lists its result in the shared index. `share-index` covers entries made before this existed.
 - Writes hold the local store lock and `.store/.index/share.lock`, so two hosts cannot interleave index writes.
-- The Mac mini's `.store` is not a mount there. Set `KULUU_ARTIFACT_SHARED_ROOT` to that directory on the mini. The override still needs the tier marker.
-- A new host runs `init kuluu` once, which records the tier marker id. `--artifacts DIR` points any command at another artifacts root.
+- Each host runs `init kuluu` once. It records the id from the existing tier marker and does not change the marker.
+  Until then, every command on that host refuses the tier. The Mac mini's `/Volumes/Kuluu` is a mounted volume, so the mini needs it too.
+- On a host where `.store` is a plain directory, set `KULUU_ARTIFACT_SHARED_ROOT` to it. The override still needs the tier marker.
+- `--artifacts DIR` points any command at another artifacts root.
 - `runsheet_check.py` reports a missing `artifacts/<name>/...` path as `shared` when the shared index holds it. Otherwise it reports it as local-only on no host.
 - A worker publishes every artifact directory that a runsheet or Bead cites, at the end of its run.
 
