@@ -34,14 +34,14 @@
    "semantic": {
     "shared-mechanism": 12,
     "excluded": 25,
-    "observed": 110,
-    "gap": 5,
-    "alias": 2
+    "observed": 109,
+    "gap": 4,
+    "alias": 4
    },
    "confidence": {
-    "high": 51,
-    "medium": 95,
-    "low": 8
+    "high": 53,
+    "medium": 98,
+    "low": 3
    },
    "kuluu_sends": 81,
    "text_join_kuluu_sends": 65
@@ -62,7 +62,8 @@
   "volunteer-command": "slash-commands: /volunteer <text> with and without a target: request (c2s 0x01E) and the reply or refusal line",
   "roe-objective-claim": "quests-roe: Records of Eminence: claim a completable objective through its confirmation prompt (c2s 0x10E)",
   "map-server-markers": "map: Full Map: server location markers requested on map open (c2s 0x112) draw as two points or up to ten numbered labels",
-  "unsent-medium-confidence-exclusions": "world-render: Unsent s2c 0x054, 0x064 and 0x10F (synthetic provider) change nothing visible in the reference"
+  "unsent-medium-confidence-exclusions": "world-render: Unsent s2c 0x054, 0x064 and 0x10F (synthetic provider) change nothing visible in the reference",
+  "map-teleport-point-markers": "map: Full Map: teleport-point markers (Home Point, Survival Guide, Waypoint and others) with registered state from the map-open request (c2s 0x114, s2c 0x063 type 6)"
  },
  "s2c": [
   {
@@ -10005,15 +10006,20 @@
    "reference_send_sites": 1,
    "text_join_kuluu_sends": false,
    "kuluu_sends": false,
-   "sender_context": "Help Desk support window input handler (f_1021a240)",
+   "sender_context": "Help Desk support request window (menu 'faqmain'), Confirm on a leaf answer (f_1021a240)",
    "kuluu_handles": false,
    "kuluu_handler": null,
-   "feature": "Help Desk: acknowledge a GM message",
-   "observable_effect": "The Help Desk support window acknowledges a received GM message on close.",
-   "reference_evidence": "sender f_10115280 (calls f_101133a0 to clear Help Desk state) <- f_1021a240, input method (slot 4) of the Help Desk support window vtable .rdata 0x1033bd60; uses 'SELLANG', 'GENERIC'.",
+   "feature": "Help Desk: a leaf answer on the first row acknowledges the stored GM notice and closes the Help Desk",
+   "observable_effect": "With the Help Desk data loaded, Confirm on row 0 of a question node that has no child nodes plays the confirm sound, clears the client's stored GM notice text (the buffer that s2c 0x0B6 fills), sends c2s 0x0D5 and closes the Help Desk. The same input on a node with children descends instead. No reply is read by the client.",
+   "reference_evidence": "Desk trace 2026-12-12 (implement-c262-w18), game 30261102_0, xi-on-anything generated C at the current pin; no client launched. Sender f_10115280 has one caller, f_1021a240, the input method (vtable 0x1033bd58, slot 8) of the Help Desk window, whose open routine f_10217a40 also sends c2s 0x0D4. Gate: help data object at 0x104e170c present and loaded, window flag +0x344 clear, key Confirm, cursor index 0, child count 0. Clear of the 0x434-byte GM notice buffer at 0x104e1710 by f_101133a0; close by f_102197d0. Layout (interoperability contract): 12 bytes (size field 3 words); +4 u32 = 0; +8 not written by the sender. LSB (vendor/server 73e0151926) answers by acknowledging the oldest GM call response; LSB names nominate only.",
    "disposition": "observed",
-   "confidence": "low",
+   "confidence": "medium",
    "links": [
+    {
+     "kind": "scorecard_row",
+     "ref": "help-desk: Help Desk: support request 2-4 question and answer trees",
+     "status": "different"
+    },
     {
      "kind": "scorecard_row",
      "ref": "help-desk: Help Desk: support request list",
@@ -10027,7 +10033,7 @@
    ],
    "alias_of": null,
    "exclusion_reason": null,
-   "notes": "Exact trigger condition inside f_1021a240 not traced; GM message source not exercised by any row.",
+   "notes": "Kuluu difference: needs-fix. Kuluu sends no 0x0D5 and its requests 2-4 are inert; kuluu-next-zdd.107 owns both linked rows. Unresolved: which question node and leaf text reach this branch (the 2026-12-01 paired walk stopped above the per-question answer trees). Next check: on LSB with xi.packets, walk a support request to a leaf answer on row 0 and confirm the 0x0D5 send and the Help Desk close.",
    "text_join_disposition": "unmapped",
    "text_join_links": []
   },
@@ -10885,15 +10891,25 @@
    "reference_send_sites": 1,
    "text_join_kuluu_sends": false,
    "kuluu_sends": false,
-   "sender_context": "growth-stage pot menu confirm (f_10206ad0, f_10206a50)",
+   "sender_context": "Gardening pot menus 'plnt2' to 'plnt6': Yes on 'Gather current plant yields?' (flag 0) or 'Throw this away?' (flag 1)",
    "kuluu_handles": false,
    "kuluu_handler": null,
-   "feature": "Gardening: pot action on a grown plant (harvest or uproot)",
-   "observable_effect": "A confirm in the growth-stage pot menus sends a pot action.",
-   "reference_evidence": "sender f_100f0e70 <- f_10206930/f_10206990 <- confirm callbacks f_10206ad0 (plnt2-4) and f_10206a50 (plnt4).",
-   "disposition": "observed",
-   "confidence": "low",
+   "feature": "Gardening: Harvest (flag 0) or Empty Pot (flag 1) on a planted pot",
+   "observable_effect": "Harvest row (plnt4 row 1, plnt5) opens menu-text entry 0x33 'Gather current plant yields?'; Yes sends 0x0FE with flag 0. The Empty Pot row (plnt2 row 2, plnt3 row 3, plnt4 row 3, plnt6) opens entry 0x34 'Throw this away?'; Yes sends 0x0FE with flag 1. No sends nothing. The pot menus then close or refresh.",
+   "reference_evidence": "Desk trace 2026-12-12 (implement-c262-w18), game 30261102_0, xi-on-anything generated C at the current pin; no client launched. Sender f_100f0e70 from f_10206990 (prompt callback f_10206a50, flag 0) and f_10206930 (prompt callback f_10206ad0, flag 1). Prompts from menu text table 0xc (ROM/165/77.DAT). Layout (interoperability contract): 12 bytes; +4 u16 pot record word, +6 u8 pot record byte, +7 u8 pot object value, +8 u8 action flag (0 harvest, 1 empty). The +4..+7 header is the same as the Examine request c2s 0x0FD.",
+   "disposition": "alias",
+   "confidence": "high",
    "links": [
+    {
+     "kind": "scorecard_row",
+     "ref": "mog-house: Gardening: Harvest prompt and 'Gather current plant yields?' confirm",
+     "status": "missing"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "mog-house: Gardening: Empty Pot confirm and return to Plant Seeds",
+     "status": "missing"
+    },
     {
      "kind": "census_gap",
      "ref": "mog-house: Gardening: feed a crystal, growth stage examine, harvest and dry/abandon",
@@ -10902,7 +10918,7 @@
    ],
    "alias_of": null,
    "exclusion_reason": null,
-   "notes": "Which confirm maps to harvest versus uproot not read. Linked to the gap only.",
+   "notes": "Disposition follows the linked gap, which is alias 2026-11-30. Kuluu difference: needs-fix (rows missing, owner kuluu-next-f6s0.24.4.1). Kuluu sends no 0x0FE.",
    "text_join_disposition": "census-mapped",
    "text_join_links": [
     "mog-house: Gardening: feed a crystal, growth stage examine, harvest and dry/abandon"
@@ -10914,15 +10930,20 @@
    "reference_send_sites": 1,
    "text_join_kuluu_sends": false,
    "kuluu_sends": false,
-   "sender_context": "growth-stage pot menu confirm (f_10206a90)",
+   "sender_context": "Gardening pot menus 'plnt2' to 'plnt4': Yes on 'Dry out this plant?'",
    "kuluu_handles": false,
    "kuluu_handler": null,
-   "feature": "Gardening: pot action on a grown plant (dry or abandon)",
-   "observable_effect": "A confirm in the growth-stage pot menus sends a second pot action.",
-   "reference_evidence": "sender f_100f0ed0 <- f_102069f0 <- confirm callback f_10206a90 (plnt2-4).",
-   "disposition": "observed",
-   "confidence": "low",
+   "feature": "Gardening: Dry Flowers on a planted pot",
+   "observable_effect": "The Dry Flowers row (plnt2 row 1, plnt3 row 2, plnt4 row 2) opens menu-text entry 0x31 'Dry out this plant?'; Yes sends 0x0FF. No sends nothing.",
+   "reference_evidence": "Desk trace 2026-12-12 (implement-c262-w18), game 30261102_0, xi-on-anything generated C at the current pin; no client launched. Sender f_100f0ed0 from f_102069f0 (prompt callback f_10206a90). Layout (interoperability contract): 8 bytes; +4 u16 pot record word, +6 u8 pot record byte, +7 u8 pot object value (the c2s 0x0FD header), no action flag.",
+   "disposition": "alias",
+   "confidence": "high",
    "links": [
+    {
+     "kind": "scorecard_row",
+     "ref": "mog-house: Gardening: Dry Flowers confirm, dried line and reduced pot menu",
+     "status": "missing"
+    },
     {
      "kind": "census_gap",
      "ref": "mog-house: Gardening: feed a crystal, growth stage examine, harvest and dry/abandon",
@@ -10931,7 +10952,7 @@
    ],
    "alias_of": null,
    "exclusion_reason": null,
-   "notes": "Exact action not read. Linked to the gap only.",
+   "notes": "Disposition follows the linked gap, which is alias 2026-11-30. Kuluu difference: needs-fix (row missing, owner kuluu-next-f6s0.24.4.1). Kuluu sends no 0x0FF.",
    "text_join_disposition": "handler-cited-only",
    "text_join_links": []
   },
@@ -11328,9 +11349,19 @@
    "feature": "Records of Eminence: claim a completed objective",
    "observable_effect": "A type-2 confirm prompt (messages 0x73/0x75 from string table 0xc) sends a claim for the objective.",
    "reference_evidence": "shared sender f_10098fe0(kind, id): kind 1 sends 0x10C, kind 0 sends 0x10D, kind 2 sends 0x10E (jmp to the shared call). Caller f_10232ac0 (type-2 prompt).",
-   "disposition": "gap",
+   "disposition": "observed",
    "confidence": "low",
    "links": [
+    {
+     "kind": "scorecard_row",
+     "ref": "quests-roe: Vana'Bout remove objective: full Yes hold sends c2s 0x10D and the list rebuilds without the slot (synthetic provider, not LSB-produced behaviour)",
+     "status": "matched"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "quests-roe: Records of Eminence: claim a completable objective through its confirmation prompt (c2s 0x10E)",
+     "status": "different"
+    },
     {
      "kind": "census_gap",
      "ref": "quests-roe: Vana’Bout: full-hold removal and list rebuild (V1.2, V1.3, V1.4)",
@@ -11340,7 +11371,7 @@
      "kind": "census_gap",
      "ref": "quests-roe: Records of Eminence: claim a completable objective through its confirmation prompt (c2s 0x10E)",
      "owner_bead": "kuluu-next-f6s0.21",
-     "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+     "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
     }
    ],
    "filed_gap": "quests-roe: Records of Eminence: claim a completable objective through its confirmation prompt (c2s 0x10E)",
@@ -11453,14 +11484,24 @@
    "feature": "Map: server-provided location markers",
    "observable_effect": "Full Map asks for server marker data; replies store two points or ten numbered entries drawn as '#NN' labels.",
    "reference_evidence": "senders f_10098080 (kind 0), f_100980c0 (kind 1), f_10098100 (kind 2) <- f_101fa680 <- map frame f_101f9a20 via f_101faaf0/f_101fa660 (vtable). Reply callbacks f_101fa6f0 (2 packed points) and f_101fa7c0 (10 entries, 2-bit type), drawn by f_101f86c0/f_101fab40.",
-   "disposition": "gap",
+   "disposition": "observed",
    "confidence": "low",
    "links": [
+    {
+     "kind": "scorecard_row",
+     "ref": "map: Full Map with an injected s2c 0x072 (type 1 or type 0) outside zone 286 draws no server location markers",
+     "status": "matched"
+    },
+    {
+     "kind": "scorecard_row",
+     "ref": "map: Zone-in sends one c2s 0x112 battlefield request (kind 0, 8 bytes) in West Ronfaure, Horlais Peak, Waughroon Shrine and Bastok Mines",
+     "status": "different"
+    },
     {
      "kind": "census_gap",
      "ref": "map: Full Map: server location markers requested on map open (c2s 0x112) draw as two points or up to ten numbered labels",
      "owner_bead": "kuluu-next-rvly",
-     "proposed": "kuluu-next-f6s0.66 filing 2026-12-04"
+     "filed": "kuluu-next-f6s0.66 filing 2026-12-04"
     }
    ],
    "filed_gap": "map: Full Map: server location markers requested on map open (c2s 0x112) draw as two points or up to ten numbered labels",
@@ -11513,31 +11554,28 @@
    "reference_send_sites": 1,
    "text_join_kuluu_sends": false,
    "kuluu_sends": false,
-   "sender_context": "Full Map open (f_101f93d0)",
+   "sender_context": "Full Map open (f_101f93d0 via f_10099680)",
    "kuluu_handles": false,
    "kuluu_handler": null,
-   "feature": "Map: marker data request on map open",
-   "observable_effect": "Opening the full Map requests marker data once per dirty flag.",
-   "reference_evidence": "sender f_100fd5b0 <- f_10099680 (clears bit 0x08 of 0x10485824) <- f_101f93d0 <- map frame.",
-   "disposition": "observed",
-   "confidence": "low",
+   "feature": "Full Map: teleport-point markers and their registered state",
+   "observable_effect": "Each Full Map open clears the marker buffers and sends c2s 0x114 (per-id rate limit applies). The s2c 0x063 type 6 reply stores 64 bytes of registration bitsets. The map lists the marker records of the shown zone and sub-map (Home Point, Telepoint, Survival Guide, Waypoint, Beginner, ZoneChange, Atmos, Up, Down, Atmos(S), Eschan Portal, Ethereal Ingress) and draws each with a registered or unregistered parameter.",
+   "reference_evidence": "Desk trace 2026-12-12 (implement-c262-w18), game 30261102_0, xi-on-anything generated C at the current pin; no client launched. Sender f_100fd5b0 from f_10099680 (clears bit 0x08 of 0x10485824 after the send) from f_101f93d0 (four callers in the map frame). Buffers allocated by f_101f92e0 except in its mode 2. Reply: s2c 0x063 handler jump index 4 (f_10099270) copies 64 bytes from packet +8 and sets bit 0x08. Records 0xF600+group (20 x 32 x 20 bytes) from file 55504, matched on zone +4 and sub-map +6; category +2, registration bit index +7; names from table 0x10382190. Bitsets: Home Point +0x00, Survival Guide +0x10, Waypoint +0x20, Telepoint +0x30, Atmos(S) +0x34, Eschan Portal +0x38; other categories count as registered. Layout (interoperability contract): 4 bytes, header only. LSB (vendor/server 73e0151926) replies with s2c 0x063 HOMEPOINTS.",
+   "disposition": "gap",
+   "confidence": "medium",
    "links": [
     {
-     "kind": "scorecard_row",
-     "ref": "map: Full Map: own-party member marker before the Markers list is entered",
-     "status": "different"
-    },
-    {
      "kind": "census_gap",
-     "ref": "map: Map: same-party member position on full Map and minimap",
-     "owner_bead": "kuluu-next-rvly.26"
+     "ref": "map: Full Map: teleport-point markers (Home Point, Survival Guide, Waypoint and others) with registered state from the map-open request (c2s 0x114, s2c 0x063 type 6)",
+     "owner_bead": "kuluu-next-rvly.39",
+     "filed": "kuluu-next-f6s0.66 filing 2026-12-12"
     }
    ],
    "alias_of": null,
    "exclusion_reason": null,
-   "notes": "Reply contents not traced; link to party markers is by context only.",
+   "notes": "The earlier link to party-member markers was by context only and is wrong: the reply is the teleport-point registration bitset. Kuluu difference: needs-fix (no 0x114 send, no 0x063 type 6 decode, markers drawn only in the event map preview). Unresolved: the visual effect of the registered state and the f_101f92e0 mode 2 caller. Next check is on kuluu-next-rvly.39.",
    "text_join_disposition": "unmapped",
-   "text_join_links": []
+   "text_join_links": [],
+   "filed_gap": "map: Full Map: teleport-point markers (Home Point, Survival Guide, Waypoint and others) with registered state from the map-open request (c2s 0x114, s2c 0x063 type 6)"
   },
   {
    "id": "0x115",
@@ -11606,24 +11644,29 @@
    "reference_send_sites": 1,
    "text_join_kuluu_sends": false,
    "kuluu_sends": false,
-   "sender_context": "ROE window refresh (f_102326a0)",
+   "sender_context": "Records of Eminence / Quests window activation (f_102326a0, vtable 0x1033c648 slot 1)",
    "kuluu_handles": false,
    "kuluu_handler": null,
-   "feature": "Records of Eminence window data refresh",
-   "observable_effect": "The ROE window refresh sends kinds 0/1/2 for each dirty data set.",
-   "reference_evidence": "sender f_100fd650(kind) <- f_100871a0 (dirty bits at 0x104807ec set by f_10099070/f_100990e0/f_10099150) <- f_102326a0, a method of the ROE window (vtable .rdata 0x1033c648, constructor f_1022f3d0).",
+   "feature": "Quests window: request a Unity and Plaudits refresh after a new s2c 0x110",
+   "observable_effect": "When s2c 0x110 has arrived since the last send, the next activation of the Quests (Records of Eminence) window sends 0x117 kind 0 once. Kinds 1 and 2 (flagged by s2c 0x111 and the last page of s2c 0x112) are never sent: the only caller passes 0. The client shows nothing on send.",
+   "reference_evidence": "Desk trace 2026-12-12 (implement-c262-w18), game 30261102_0, xi-on-anything generated C at the current pin; no client launched. Sender f_100fd650(kind) from f_100871a0, which sends only if the kind's bit in 0x104807ec is set and then clears it (bit 1 from the s2c 0x110 handler f_10099070, bit 2 from 0x111 f_100990e0, bit 4 from 0x112 f_10099150). Sole caller f_102326a0 passes kind 0 after the base method f_10221ef0. Slot 1 as 'activate' is inferred. Layout (interoperability contract): 8 bytes; +4 u32 kind. LSB (vendor/server 73e0151926) requires kind 0 and replies with s2c 0x110 and the Unity s2c 0x063 set.",
    "disposition": "observed",
-   "confidence": "low",
+   "confidence": "medium",
    "links": [
     {
      "kind": "scorecard_row",
-     "ref": "quests-roe: Records of Eminence > Current list with count",
+     "ref": "quests-roe: Quests window opens with a Plaudits header from s2c 0x110 (synthetic): Plaudits 789, Sparks 1234, Deeds 56",
      "status": "missing"
+    },
+    {
+     "kind": "census_gap",
+     "ref": "quests-roe: Unity: ranking, Unity search and member chat status",
+     "owner_bead": "kuluu-next-f6s0.21"
     }
    ],
    "alias_of": null,
    "exclusion_reason": null,
-   "notes": "Which data each kind fetches is not traced.",
+   "notes": "Kuluu difference: needs-fix, together with the absent s2c 0x110 decode that arms it (owner kuluu-next-f6s0.21). The old Current-list link was by context only. Next check: on LSB with xi.packets, log in, open Quests twice and confirm one c2s 0x117 kind 0 per s2c 0x110 received.",
    "text_join_disposition": "unmapped",
    "text_join_links": []
   },

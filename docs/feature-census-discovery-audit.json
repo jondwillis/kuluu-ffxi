@@ -24,8 +24,8 @@
   "by_disposition": {
    "alias": 283,
    "excluded": 362,
-   "gap": 8,
-   "observed": 928,
+   "gap": 9,
+   "observed": 927,
    "shared-mechanism": 255
   }
  },
@@ -34402,9 +34402,14 @@
     },
     {
      "id": "packet.c2s.0x0d5",
-     "label": "c2s 0x0D5 ACK_GMMSG: Help Desk: acknowledge a GM message",
+     "label": "c2s 0x0D5 ACK_GMMSG: Help Desk: a leaf answer on the first row acknowledges the stored GM notice and closes the Help Desk",
      "disposition": "observed",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "help-desk: Help Desk: support request 2-4 question and answer trees",
+       "status": "different"
+      },
       {
        "kind": "scorecard_row",
        "ref": "help-desk: Help Desk: support request list",
@@ -34416,9 +34421,9 @@
        "owner_bead": "kuluu-next-f6s0.32.3"
       }
      ],
-     "evidence": "The Help Desk support window acknowledges a received GM message on close. Reference: sender f_10115280 (calls f_101133a0 to clear Help Desk state) <- f_1021a240, input method (slot 4) of the Help Desk support window vtable .rdata 0x1033bd60; uses 'SELLANG', 'GENERIC'.",
+     "evidence": "With the Help Desk data loaded, Confirm on row 0 of a question node that has no child nodes plays the confirm sound, clears the client's stored GM notice text (the buffer that s2c 0x0B6 fills), sends c2s 0x0D5 and closes the Help Desk. The same input on a node with children descends instead. No reply is read by the client. Kuluu difference: needs-fix. Kuluu sends no 0x0D5 and its requests 2-4 are inert; kuluu-next-zdd.107 owns both linked rows. Unresolved: which question node and leaf text reach this branch (the 2026-12-01 paired walk stopped above the per-question answer trees). Next check: on LSB with xi.packets, walk a support request to a leaf answer on row 0 and confirm the 0x0D5 send and the Help Desk close. Reference: docs/census/packet-handlers.json row 0x0D5 (desk trace 2026-12-12, implement-c262-w18).",
      "category": "c2s",
-     "confidence": "low"
+     "confidence": "medium"
     },
     {
      "id": "packet.c2s.0x0d8",
@@ -34952,33 +34957,48 @@
     },
     {
      "id": "packet.c2s.0x0fe",
-     "label": "c2s 0x0FE MYROOM_PLANT_CROP: Gardening: pot action on a grown plant (harvest or uproot)",
+     "label": "c2s 0x0FE MYROOM_PLANT_CROP: Gardening: Harvest (flag 0) or Empty Pot (flag 1) on a planted pot",
      "disposition": "alias",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "mog-house: Gardening: Harvest prompt and 'Gather current plant yields?' confirm",
+       "status": "missing"
+      },
+      {
+       "kind": "scorecard_row",
+       "ref": "mog-house: Gardening: Empty Pot confirm and return to Plant Seeds",
+       "status": "missing"
+      },
       {
        "kind": "census_gap",
        "ref": "mog-house: Gardening: feed a crystal, growth stage examine, harvest and dry/abandon",
        "owner_bead": "kuluu-next-f6s0.24.4.1"
       }
      ],
-     "evidence": "A confirm in the growth-stage pot menus sends a pot action. Reference: sender f_100f0e70 <- f_10206930/f_10206990 <- confirm callbacks f_10206ad0 (plnt2-4) and f_10206a50 (plnt4). Alias: linked census gap 'mog-house: Gardening: feed a crystal, growth stage examine, harvest and dry/abandon' is an alias (alias 2026-11-30, docs/feature-census-gaps/mog-house.json); disposition changed from gap to alias (survey-131d-w390).",
+     "evidence": "Harvest row (plnt4 row 1, plnt5) opens menu-text entry 0x33 'Gather current plant yields?'; Yes sends 0x0FE with flag 0. The Empty Pot row (plnt2 row 2, plnt3 row 3, plnt4 row 3, plnt6) opens entry 0x34 'Throw this away?'; Yes sends 0x0FE with flag 1. No sends nothing. The pot menus then close or refresh. Disposition follows the linked gap, which is alias 2026-11-30. Kuluu difference: needs-fix (rows missing, owner kuluu-next-f6s0.24.4.1). Kuluu sends no 0x0FE. Reference: docs/census/packet-handlers.json row 0x0FE (desk trace 2026-12-12, implement-c262-w18).",
      "category": "c2s",
-     "confidence": "low"
+     "confidence": "high"
     },
     {
      "id": "packet.c2s.0x0ff",
-     "label": "c2s 0x0FF MYROOM_PLANT_STOP: Gardening: pot action on a grown plant (dry or abandon)",
+     "label": "c2s 0x0FF MYROOM_PLANT_STOP: Gardening: Dry Flowers on a planted pot",
      "disposition": "alias",
      "links": [
+      {
+       "kind": "scorecard_row",
+       "ref": "mog-house: Gardening: Dry Flowers confirm, dried line and reduced pot menu",
+       "status": "missing"
+      },
       {
        "kind": "census_gap",
        "ref": "mog-house: Gardening: feed a crystal, growth stage examine, harvest and dry/abandon",
        "owner_bead": "kuluu-next-f6s0.24.4.1"
       }
      ],
-     "evidence": "A confirm in the growth-stage pot menus sends a second pot action. Reference: sender f_100f0ed0 <- f_102069f0 <- confirm callback f_10206a90 (plnt2-4). Alias: linked census gap 'mog-house: Gardening: feed a crystal, growth stage examine, harvest and dry/abandon' is an alias (alias 2026-11-30, docs/feature-census-gaps/mog-house.json); disposition changed from gap to alias (survey-131d-w390).",
+     "evidence": "The Dry Flowers row (plnt2 row 1, plnt3 row 2, plnt4 row 2) opens menu-text entry 0x31 'Dry out this plant?'; Yes sends 0x0FF. No sends nothing. Disposition follows the linked gap, which is alias 2026-11-30. Kuluu difference: needs-fix (row missing, owner kuluu-next-f6s0.24.4.1). Kuluu sends no 0x0FF. Reference: docs/census/packet-handlers.json row 0x0FF (desk trace 2026-12-12, implement-c262-w18).",
      "category": "c2s",
-     "confidence": "low"
+     "confidence": "high"
     },
     {
      "id": "packet.c2s.0x100",
@@ -35349,23 +35369,19 @@
     },
     {
      "id": "packet.c2s.0x114",
-     "label": "c2s 0x114 MAP_MARKERS: Map: marker data request on map open",
-     "disposition": "observed",
+     "label": "c2s 0x114 MAP_MARKERS: Full Map: teleport-point markers and their registered state",
+     "disposition": "gap",
      "links": [
       {
-       "kind": "scorecard_row",
-       "ref": "map: Full Map: own-party member marker before the Markers list is entered",
-       "status": "different"
-      },
-      {
        "kind": "census_gap",
-       "ref": "map: Map: same-party member position on full Map and minimap",
-       "owner_bead": "kuluu-next-rvly.26"
+       "ref": "map: Full Map: teleport-point markers (Home Point, Survival Guide, Waypoint and others) with registered state from the map-open request (c2s 0x114, s2c 0x063 type 6)",
+       "owner_bead": "kuluu-next-rvly.39",
+       "filed": "kuluu-next-f6s0.66 filing 2026-12-12"
       }
      ],
-     "evidence": "Opening the full Map requests marker data once per dirty flag. Reference: sender f_100fd5b0 <- f_10099680 (clears bit 0x08 of 0x10485824) <- f_101f93d0 <- map frame.",
+     "evidence": "Each Full Map open clears the marker buffers and sends c2s 0x114 (per-id rate limit applies). The s2c 0x063 type 6 reply stores 64 bytes of registration bitsets. The map lists the marker records of the shown zone and sub-map (Home Point, Telepoint, Survival Guide, Waypoint, Beginner, ZoneChange, Atmos, Up, Down, Atmos(S), Eschan Portal, Ethereal Ingress) and draws each with a registered or unregistered parameter. The earlier link to party-member markers was by context only and is wrong: the reply is the teleport-point registration bitset. Kuluu difference: needs-fix (no 0x114 send, no 0x063 type 6 decode, markers drawn only in the event map preview). Unresolved: the visual effect of the registered state and the f_101f92e0 mode 2 caller. Next check is on kuluu-next-rvly.39. Reference: docs/census/packet-handlers.json row 0x114 (desk trace 2026-12-12, implement-c262-w18).",
      "category": "c2s",
-     "confidence": "low"
+     "confidence": "medium"
     },
     {
      "id": "packet.c2s.0x115",
@@ -35404,18 +35420,23 @@
     },
     {
      "id": "packet.c2s.0x117",
-     "label": "c2s 0x117 UNITY_QUEST: Records of Eminence window data refresh",
+     "label": "c2s 0x117 UNITY_QUEST: Quests window: request a Unity and Plaudits refresh after a new s2c 0x110",
      "disposition": "observed",
      "links": [
       {
        "kind": "scorecard_row",
-       "ref": "quests-roe: Records of Eminence > Current list with count",
+       "ref": "quests-roe: Quests window opens with a Plaudits header from s2c 0x110 (synthetic): Plaudits 789, Sparks 1234, Deeds 56",
        "status": "missing"
+      },
+      {
+       "kind": "census_gap",
+       "ref": "quests-roe: Unity: ranking, Unity search and member chat status",
+       "owner_bead": "kuluu-next-f6s0.21"
       }
      ],
-     "evidence": "The ROE window refresh sends kinds 0/1/2 for each dirty data set. Reference: sender f_100fd650(kind) <- f_100871a0 (dirty bits at 0x104807ec set by f_10099070/f_100990e0/f_10099150) <- f_102326a0, a method of the ROE window (vtable .rdata 0x1033c648, constructor f_1022f3d0).",
+     "evidence": "When s2c 0x110 has arrived since the last send, the next activation of the Quests (Records of Eminence) window sends 0x117 kind 0 once. Kinds 1 and 2 (flagged by s2c 0x111 and the last page of s2c 0x112) are never sent: the only caller passes 0. The client shows nothing on send. Kuluu difference: needs-fix, together with the absent s2c 0x110 decode that arms it (owner kuluu-next-f6s0.21). The old Current-list link was by context only. Next check: on LSB with xi.packets, log in, open Quests twice and confirm one c2s 0x117 kind 0 per s2c 0x110 received. Reference: docs/census/packet-handlers.json row 0x117 (desk trace 2026-12-12, implement-c262-w18).",
      "category": "c2s",
-     "confidence": "low"
+     "confidence": "medium"
     },
     {
      "id": "packet.c2s.0x118",
@@ -35521,8 +35542,8 @@
    "counts_by_disposition": {
     "alias": 11,
     "excluded": 47,
-    "gap": 1,
-    "observed": 239,
+    "gap": 2,
+    "observed": 238,
     "shared-mechanism": 27
    },
    "candidate_count": 325

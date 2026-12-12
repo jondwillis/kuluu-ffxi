@@ -330,6 +330,23 @@
    "parent": "Event map marker edits (event opcodes 0xA8 open map and reset a marker, 0xB9 edit or rename a marker) change the map as in the reference",
    "reason": "Excluded 2026-12-07 by user decision (survey-131d session): no shipped event uses this branch. The w245 opcode scan and the survey-131d-w280 extension found no event script in game 30261102_0 that reaches it, and no event parameter or synthetic-provider route selects it; only a patched event DAT outside Git could run it. Kuluu may still implement the handler; this gap no longer blocks --check-census.",
    "evidence": "Split from the parent gap; scan evidence in the parent blocker_note (survey-131d-w280)."
+  },
+  {
+   "family": "map",
+   "scenario": "Full Map: teleport-point markers (Home Point, Survival Guide, Waypoint and others) with registered state from the map-open request (c2s 0x114, s2c 0x063 type 6)",
+   "basis": "Desk trace (kuluu-next-f6s0.66, implement-c262-w18, 2026-12-12): each Full Map open sends c2s 0x114; the s2c 0x063 type 6 reply holds 64 bytes of registration bitsets; the map lists marker records 0xF600+group from file 55504 for the shown zone and sub-map, by category, and marks each as registered or not. No scorecard row or gap names these markers. Packets: c2s 0x114, s2c 0x063 type 6.",
+   "reachability": "LSB answers c2s 0x114 with GP_SERV_COMMAND_MISCDATA::HOMEPOINTS (s2c 0x063). Open the Full Map in a zone with one registered and one unregistered Home Point or Survival Guide on a leased character; xi.packets shows the request and reply.",
+   "owner_bead": "kuluu-next-rvly.39",
+   "priority": 3,
+   "confidence": "exists",
+   "state": "open 2026-12-12 (implement-c262-w18 desk filing for kuluu-next-f6s0.66)",
+   "triage": {
+    "fixture_group": "packet-handlers",
+    "provider": "lsb",
+    "kuluu_state": "missing: Kuluu sends no 0x114, does not decode s2c 0x063 type 6, and reads 0xF6xx marker records only for the event map preview (ffxi-dat/src/map_marker.rs)",
+    "client_contract": "Categories 0 Home Point, 1 Telepoint, 2 Survival Guide, 3 Waypoint, 4 Beginner, 5 ZoneChange, 6 Atmos, 7 Up, 8 Down, 9 Atmos(S), 10 Eschan Portal, 11 Ethereal Ingress. Bitsets at block +0x00 Home Point, +0x10 Survival Guide, +0x20 Waypoint, +0x30 Telepoint, +0x34 Atmos(S), +0x38 Eschan Portal; other categories count as registered. The visual difference of the registered state is not observed."
+   },
+   "evidence": "docs/census/packet-handlers.json (c2s 0x114 row); docs/census/packet-handlers.md"
   }
  ]
 }

@@ -21,7 +21,7 @@ Limits. Exclusions for dead senders rule out direct calls and pointer tables onl
 | Direction | Text join (old) | Semantic join (new) | Confidence |
 |---|---|---|---|
 | S2C (168) | census-mapped 68, kuluu-handled-no-census-link 51, handler-cited-only 27, unmapped 22 | observed 105, shared-mechanism 15, alias 6, gap 20, excluded 22 | high 85, medium 83 |
-| C2S (154) | census-mapped 65, kuluu-handled-no-census-link 35, unmapped 27, handler-cited-only 26, lsb-only-reference-never-sends 1 | observed 110, shared-mechanism 12, alias 2, gap 5, excluded 25 | high 51, medium 95, low 8 |
+| C2S (154) | census-mapped 65, kuluu-handled-no-census-link 35, unmapped 27, handler-cited-only 26, lsb-only-reference-never-sends 1 | observed 109, shared-mechanism 12, alias 4, gap 4, excluded 25 | high 53, medium 98, low 3 |
 
 Kuluu coverage. Kuluu handles 97 S2C ids; the text join counted 93 through `map::s2c::` constants and missed 0x044, 0x0BF, 0x0E0, 0x10E. Kuluu sends 81 C2S ids; the text join counted 65 and missed 16: 0x016, 0x037, 0x05E, 0x06E, 0x06F, 0x070, 0x071, 0x074, 0x077, 0x0B6, 0x0DD, 0x0E8, 0x0EA, 0x0EB, 0x0F1, 0x102. The missed ids are built in `codec.rs` with codec constants or literal ids (for example `SIT` 0x0EA, `BUFFCANCEL` 0x0F1, `CAMP` 0x0E8, the tell builder 0x0B6 and the group builders 0x06E to 0x077).
 
@@ -45,6 +45,7 @@ Each gap groups the ids of one feature. Gaps are open until a paired trial score
 | slash-commands: /volunteer <text> with and without a target: request (c2s 0x01E) and the reply or refusal line | C2S 0x01E | kuluu-next-1yjl |
 | quests-roe: Records of Eminence: claim a completable objective through its confirmation prompt (c2s 0x10E) | C2S 0x10E | kuluu-next-f6s0.21 |
 | map: Full Map: server location markers requested on map open (c2s 0x112) draw as two points or up to ten numbered labels | C2S 0x112 | kuluu-next-rvly |
+| map: Full Map: teleport-point markers (Home Point, Survival Guide, Waypoint and others) with registered state from the map-open request (c2s 0x114, s2c 0x063 type 6) | C2S 0x114 | kuluu-next-rvly.39 |
 | world-render: Unsent s2c 0x054, 0x064 and 0x10F (synthetic provider) change nothing visible in the reference | S2C 0x054, S2C 0x064, S2C 0x10F | kuluu-next-f6s0.66 (scored 2026-12-08 by kuluu-next-f6s0.66.7: 0x054 and 0x10F no visible change; 0x064 ends the reference process) |
 
 Other `gap` ids link an existing gap: S2C 0x039 (position-track MAPSCHEDULOR gap), 0x059 (Gold World Pass issuance), 0x069, 0x073 and 0x074 (Chocobo Circuit and National Chocobo Races), 0x0B6 (GM message window); C2S 0x09B (chocobo race card).
@@ -52,7 +53,7 @@ Other `gap` ids link an existing gap: S2C 0x039 (position-track MAPSCHEDULOR gap
 ## Aliases and exclusions
 
 - S2C aliases: 0x02D = 0x029; 0x033 = 0x032; 0x03B = 0x036; 0x04F = 0x050; 0x081 = 0x115; 0x0E2 = 0x0DD.
-- C2S aliases: 0x052 = 0x051; 0x066 = 0x110.
+- C2S aliases: 0x052 = 0x051; 0x066 = 0x110. 0x0FE and 0x0FF follow their Gardening gap, which is an alias (2026-11-30).
 - S2C excluded, operator or GM tool: 0x006, 0x013, 0x0B7.
 - S2C excluded, empty or unregistered handler: 0x011, 0x024, 0x02B, 0x02C, 0x096, 0x097, 0x098, 0x099, 0x09A, 0x09B, 0x09C, 0x09D, 0x09E, 0x0FA.
 - S2C excluded, no player-visible effect (no reader, or a report only): 0x054, 0x0AB, 0x0B5.
@@ -73,7 +74,20 @@ Other `gap` ids link an existing gap: S2C 0x039 (position-track MAPSCHEDULOR gap
 
 1. Run each filed gap as a paired trial. Ids LSB cannot send (S2C 0x014, 0x016, 0x040) need a synthetic-provider recipe; record the layout from the handler first.
 2. Done 2026-12-08 (kuluu-next-f6s0.66.7): injected S2C 0x054, 0x064 and 0x10F in a paired trial; the exclusions stand. Confirm the C2S dead-sender exclusions with a call trace.
-3. Trace the low-confidence C2S ids (0x0D5, 0x0FE, 0x0FF, 0x10E, 0x112, 0x114, 0x117) to the exact action and reply.
+3. Done 2026-12-12 for C2S 0x0D5, 0x0FE, 0x0FF, 0x114 and 0x117 (desk trace; see below). Still low: 0x01C (missing-entry branch not exercised), 0x10E and 0x112 (promoted by paired gaps 2026-12-08; sender action not re-read).
+4. Live checks that the desk traces leave: 0x0D5 send and Help Desk close on a row-0 leaf answer (kuluu-next-zdd.107); 0x114 registered-marker visuals (kuluu-next-rvly.39); one 0x117 kind 0 per s2c 0x110 on Quests open (kuluu-next-f6s0.21).
+
+## Desk traces of five C2S ids (2026-12-12)
+
+Desk trace by implement-c262-w18 for kuluu-next-f6s0.66. Game 30261102_0, xi-on-anything generated C at the current pin, no client launched. Layouts are interoperability contracts with this provenance. Offsets count from the packet start; the 4-byte header holds the id and size.
+
+- C2S 0x0D5 (12 bytes; +4 u32 = 0; +8 not written). The Help Desk support window (menu `faqmain`) sends it when its data is loaded and the player confirms row 0 of a question node that has no children. The client then clears its stored GM notice (the text that S2C 0x0B6 stores) and closes the Help Desk. A node with children descends instead. Which leaf text reaches this branch is not resolved.
+- C2S 0x0FE (12 bytes; +4 u16 and +6 u8 from the pot record, +7 u8 pot value, +8 u8 flag). Yes on "Gather current plant yields?" sends flag 0 (Harvest). Yes on "Throw this away?" sends flag 1 (Empty Pot). The +4..+7 fields equal the Examine request C2S 0x0FD.
+- C2S 0x0FF (8 bytes; the same +4..+7 fields). Yes on "Dry out this plant?" sends it (Dry Flowers).
+- C2S 0x114 (4 bytes, header only). Each Full Map open sends it when the marker buffers exist. The S2C 0x063 type 6 reply stores 64 bytes of registration bitsets: Home Point +0x00, Survival Guide +0x10, Waypoint +0x20, Telepoint +0x30, Atmos(S) +0x34, Eschan Portal +0x38. The map draws marker records 0xF600+group from file 55504 for the shown zone and sub-map, each with a registered or unregistered parameter. Other categories (Beginner, ZoneChange, Atmos, Up, Down, Ethereal Ingress) count as registered. Kuluu has no such markers on the Full Map: gap owned by kuluu-next-rvly.39.
+- C2S 0x117 (8 bytes; +4 u32 kind). After an S2C 0x110 arrives, the next Quests window activation sends kind 0 once. Kinds 1 and 2 are armed by S2C 0x111 and 0x112 but no caller sends them in this build.
+
+Reason classes for the Kuluu differences: all five are `needs-fix`. Kuluu sends none of these ids. The owners are kuluu-next-zdd.107 (0x0D5), kuluu-next-f6s0.24.4.1 (0x0FE, 0x0FF), kuluu-next-rvly.39 (0x114) and kuluu-next-f6s0.21 (0x117, with the S2C 0x110 decode that arms it).
 
 ## S2C table
 
@@ -355,7 +369,7 @@ Sites = constant-id send call sites in the reference. K = Kuluu sends the id.
 | 0x0D2 | MAP_GROUP | 1 | Map: party member position request |  | observed | m |
 | 0x0D3 | FAQ_GMCALL | 4 | Help Desk: GM call / support request |  | observed | m |
 | 0x0D4 | FAQ_GMPARAM | 1 | Help Desk: support parameter request |  | observed | m |
-| 0x0D5 | ACK_GMMSG | 1 | Help Desk: acknowledge a GM message |  | observed | l |
+| 0x0D5 | ACK_GMMSG | 1 | Help Desk: a leaf answer on the first row acknowledges the stored GM notice and closes the Help Desk |  | observed | m |
 | 0x0D8 | DUNGEON_PARAM | 1 | Maze Monger: voucher and rune selection |  | observed | m |
 | 0x0DB | CONFIG_LANGUAGE | 1 | Config: chat filter state | y | observed | h |
 | 0x0DC | CONFIG | 1 | Option commands: on/off toggles (/anon, /blockaid and similar) | y | observed | m |
@@ -381,8 +395,8 @@ Sites = constant-id send call sites in the reference. K = Kuluu sends the id.
 | 0x0FB | MYROOM_BANKIN | 1 | Mog House: put furniture away |  | observed | m |
 | 0x0FC | MYROOM_PLANT_ADD | 1 | Gardening: plant seeds or feed a crystal |  | observed | m |
 | 0x0FD | MYROOM_PLANT_CHECK | 1 | Gardening: Examine a pot |  | observed | m |
-| 0x0FE | MYROOM_PLANT_CROP | 1 | Gardening: pot action on a grown plant (harvest or uproot) |  | observed | l |
-| 0x0FF | MYROOM_PLANT_STOP | 1 | Gardening: pot action on a grown plant (dry or abandon) |  | observed | l |
+| 0x0FE | MYROOM_PLANT_CROP | 1 | Gardening: Harvest (flag 0) or Empty Pot (flag 1) on a planted pot |  | alias | h |
+| 0x0FF | MYROOM_PLANT_STOP | 1 | Gardening: Dry Flowers on a planted pot |  | alias | h |
 | 0x100 | MYROOM_JOB | 2 | Mog House: Change Jobs | y | observed | h |
 | 0x101 | - | 1 | none (unreachable sender) |  | excluded | m |
 | 0x102 | EXTENDED_JOB | 1 | Job set editors: Blue Magic, automaton, Monstrosity | y | observed | m |
@@ -394,16 +408,16 @@ Sites = constant-id send call sites in the reference. K = Kuluu sends the id.
 | 0x10B | BAZAAR_CLOSE | 1 | Bazaar: close price setting (open for business) | y | observed | m |
 | 0x10C | ROE_START | 1 | Records of Eminence: undertake an objective |  | observed | m |
 | 0x10D | ROE_REMOVE | 1 | Records of Eminence: remove an objective |  | observed | m |
-| 0x10E | ROE_CLAIM | 0 | Records of Eminence: claim a completed objective |  | gap | l |
+| 0x10E | ROE_CLAIM | 0 | Records of Eminence: claim a completed objective |  | observed | l |
 | 0x10F | CURRENCIES_1 | 1 | Status > Currencies page request | y | observed | h |
 | 0x110 | FISHING_2 | 1 | Fishing: cast, fight and result actions | y | observed | m |
 | 0x111 | - | 1 | none (unreachable sender) |  | excluded | m |
-| 0x112 | BATTLEFIELD_REQ | 3 | Map: server-provided location markers |  | gap | l |
+| 0x112 | BATTLEFIELD_REQ | 3 | Map: server-provided location markers |  | observed | l |
 | 0x113 | SITCHAIR | 1 | /sitchair |  | observed | m |
-| 0x114 | MAP_MARKERS | 1 | Map: marker data request on map open |  | observed | l |
+| 0x114 | MAP_MARKERS | 1 | Full Map: teleport-point markers and their registered state |  | gap | m |
 | 0x115 | CURRENCIES_2 | 1 | Status > Currencies 2 page request | y | observed | h |
 | 0x116 | UNITY_MENU | 1 | Status > Unity > Ranking Info request |  | observed | m |
-| 0x117 | UNITY_QUEST | 1 | Records of Eminence window data refresh |  | observed | l |
+| 0x117 | UNITY_QUEST | 1 | Quests window: request a Unity and Plaudits refresh after a new s2c 0x110 |  | observed | m |
 | 0x118 | UNITY_TOGGLE | 1 | Unity chat Active/Inactive | y | observed | m |
 | 0x119 | EMOTE_LIST | 1 | Emote List request | y | observed | m |
 | 0x11A | - | 1 | none (unreachable sender) |  | excluded | m |
