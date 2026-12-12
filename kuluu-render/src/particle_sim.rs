@@ -725,6 +725,7 @@ enum ChildPayload {
     },
     Rumble {
         envelope: ffxi_dat::particle_gen::KeyFrameTrack,
+        scale: ffxi_dat::particle_gen::RumbleScale,
         near: f32,
         far: f32,
         camera_factor: f32,
@@ -1888,7 +1889,7 @@ fn follow_blend(rate: f32, frames: f32) -> f32 {
 #[derive(Resource, Default)]
 pub struct TestAlphaOverride(pub std::collections::HashSet<[u8; 4]>);
 
-// The non-drawable generator kinds share their envelope resolution (`authored_envelope`), sound
+// The non-drawable generator kinds share their track resolution (`authored_track`), sound
 // weight and arm_* dispatch between the routine scheduler and child bindings: a 0x02 stage and a
 // sec2 0x44/0x53/0x6A binding that name the same def must behave identically.
 fn rescale_track(
@@ -2028,6 +2029,8 @@ fn play_generator_sound(
 
 fn arm_rumble_effect(
     envelope: ffxi_dat::particle_gen::KeyFrameTrack,
+    scale: ffxi_dat::particle_gen::RumbleScale,
+    caster: Option<Entity>,
     near: f32,
     far: f32,
     camera_factor: f32,
@@ -2045,7 +2048,8 @@ fn arm_rumble_effect(
     commands.spawn((
         InGameEntity,
         Transform::from_translation(origin),
-        crate::rumble::RumbleSource::new(envelope, near, far, camera_factor, life_frames),
+        crate::rumble::RumbleSource::new(envelope, near, far, camera_factor, life_frames)
+            .with_scale_rule(scale, caster),
     ));
 }
 
@@ -2302,7 +2306,7 @@ pub fn spawn_particle_generators(
         if let (Some(track_id), Some([near, far, camera_factor])) =
             (def.rumble_track, def.rumble_falloff)
         {
-            let Ok(Some(envelope)) = authored_envelope(
+            let Ok(Some(envelope)) = authored_track(
                 assets,
                 global.as_ref().map(|g| &g.assets),
                 Some(track_id),
@@ -2323,6 +2327,9 @@ pub fn spawn_particle_generators(
             let origin = frame.point(Vec3::from_array(def.base_position));
             arm_rumble_effect(
                 envelope.clone(),
+                def.rumble_scale
+                    .unwrap_or(ffxi_dat::particle_gen::RumbleScale::FULL),
+                Some(ev.actor),
                 near,
                 far,
                 camera_factor,
@@ -3601,6 +3608,7 @@ fn instantiate_child_generators(
             }
             ChildPayload::Rumble {
                 envelope,
+                scale,
                 near,
                 far,
                 camera_factor,
@@ -3619,6 +3627,8 @@ fn instantiate_child_generators(
                 }
                 arm_rumble_effect(
                     envelope.clone(),
+                    *scale,
+                    factory_origin.map(|o| o.owner),
                     *near,
                     *far,
                     *camera_factor,
@@ -3787,7 +3797,7 @@ fn resolve_child_bindings(
         if let (Some(track_id), Some([near, far, camera_factor])) =
             (child_def.rumble_track, child_def.rumble_falloff)
         {
-            let Ok(Some(envelope)) = authored_envelope(tier, global, Some(track_id), id, child_dir)
+            let Ok(Some(envelope)) = authored_track(tier, global, Some(track_id), id, child_dir)
             else {
                 continue;
             };
@@ -3796,6 +3806,9 @@ fn resolve_child_bindings(
                 on_expiry,
                 payload: ChildPayload::Rumble {
                     envelope,
+                    scale: child_def
+                        .rumble_scale
+                        .unwrap_or(ffxi_dat::particle_gen::RumbleScale::FULL),
                     near,
                     far,
                     camera_factor,
@@ -5799,11 +5812,22 @@ fn authored_envelope(
     generator: [u8; 4],
     dir: [u8; 4],
 ) -> Result<Option<KeyFrameTrack>, UnresolvedTrack> {
+    authored_track(assets, global, track, generator, dir).map(|t| t.as_ref().map(rescale_track))
+}
+
+// The named track as authored, without the PS2 rescale. The sec3 0x5F element samples it raw.
+fn authored_track(
+    assets: &ActionAssets,
+    global: Option<&ActionAssets>,
+    track: Option<[u8; 4]>,
+    generator: [u8; 4],
+    dir: [u8; 4],
+) -> Result<Option<KeyFrameTrack>, UnresolvedTrack> {
     let Some(id) = track else {
         return Ok(None);
     };
     match keyframe(assets, global, dir, Some(id)) {
-        Some(t) => Ok(Some(rescale_track(&t))),
+        Some(t) => Ok(Some(t)),
         None => {
             error!(
                 "generator '{}' [{}] names envelope track '{}' but no tier holds it — effect dropped",
@@ -6173,6 +6197,7 @@ mod tests {
             zone_projected: false,
             specular_rot_y_track: None,
             rumble_track: None,
+            rumble_scale: None,
             rumble_falloff: None,
             draw_distance_near: None,
             draw_distance_far: None,
@@ -14850,7 +14875,7 @@ mod tests {
             "an unresolved envelope drops the child"
         );
         assert!(matches!(
-            authored_envelope(&assets, None, None, RUMBLE, NO_LOCAL_DIR),
+            authored_track(&assets, None, None, RUMBLE, NO_LOCAL_DIR),
             Ok(None)
         ));
 
@@ -14871,7 +14896,8 @@ mod tests {
         };
         assert_eq!(
             envelope.points,
-            rescale_track(assets.keyframes.get(&TRACK).unwrap()).points
+            assets.keyframes.get(&TRACK).unwrap().points,
+            "the rumble track stays raw"
         );
     }
 

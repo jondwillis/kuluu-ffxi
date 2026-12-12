@@ -1069,12 +1069,14 @@ pub struct ParticleGeneratorDef {
     // model the specular element's rotation (the 0x55 record is kept for reconstruction
     // inputs only).
     pub specular_rot_y_track: Option<[u8; 4]>,
-    // sec2 0x82 CameraShakeSetup: [expectZero32, keyframe track id, unk0 u32, unk1 f32,
-    // unk2 u32] — the keyframe DAT id the section-3 0x5F updater samples at the particle's
-    // progress (research/xim ParticleInitializers.kt CameraShakeSetup). xim labels this pair
-    // "camera shake"; retail applies it as gamepad vibration, and kuluu-render/src/rumble.rs
-    // update_rumble_system drives bevy's rumble pipeline from the track.
+    // sec2 0x82 CameraShakeSetup: [track slot, keyframe track id, sampler mode u32, other
+    // scale f32, relation flags u32] — the keyframe DAT id the section-3 0x5F updater samples
+    // at the particle's progress (research/xim ParticleInitializers.kt CameraShakeSetup). The
+    // 0x5F element feeds both gamepad vibration and camera shake from it
+    // (kuluu-render/src/rumble.rs update_rumble_system).
     pub rumble_track: Option<[u8; 4]>,
+    // The last two sec2 0x82 words: the rule that picks the sampled track's base value.
+    pub rumble_scale: Option<RumbleScale>,
     // sec3 0x5F CameraShakeUpdater: near, far, and — only in the 4-word form — shakeFactor
     // (research/xim ParticleUpdaters.kt CameraShakeUpdater — the opCodeSize == 4 branch).
     // Rumble intensity falloff by camera-to-particle distance: full inside `near`, zero
@@ -1558,6 +1560,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) zone_projected: bool,
     pub(crate) specular_rot_y_track: Option<[u8; 4]>,
     pub(crate) rumble_track: Option<[u8; 4]>,
+    pub(crate) rumble_scale: Option<RumbleScale>,
     pub(crate) rumble_falloff: Option<[f32; 3]>,
     pub(crate) draw_distance_near: Option<f32>,
     pub(crate) draw_distance_far: Option<f32>,
@@ -1759,6 +1762,7 @@ impl ParticleGeneratorDef {
             zone_projected: s.zone_projected,
             specular_rot_y_track: s.specular_rot_y_track,
             rumble_track: s.rumble_track,
+            rumble_scale: s.rumble_scale,
             rumble_falloff: s.rumble_falloff,
             draw_distance_near: s.draw_distance_near,
             draw_distance_far: s.draw_distance_far,
@@ -1932,6 +1936,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut specular_rot_z_track = None;
     let mut specular_color_a_track = None;
     let mut rumble_track = None;
+    let mut rumble_scale = None;
     let mut haze_offset = None;
     let mut environment_lit = false;
     let mut parent_rotate = false;
@@ -2201,6 +2206,12 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             // particle's progress; the block's other words are consumed, not kept.
             SEC2_OPCODE_CAMERA_SHAKE_SETUP if payload + 8 <= body.len() => {
                 rumble_track = track_id(body, payload + 4);
+                if payload + 20 <= body.len() {
+                    rumble_scale = Some(RumbleScale {
+                        other_scale: f32_le(body, payload + 12),
+                        flags: u32_le(body, payload + 16),
+                    });
+                }
             }
             // research/xim ParticleInitializers.kt HazeOffsetInitializer: xim applies
             // only the second float, as particle.hazeOffset.x.
@@ -3050,6 +3061,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             zone_projected: zone_projected_flag && kind_byte == LinkedDataKind::STATIC_MESH,
             specular_rot_y_track,
             rumble_track,
+            rumble_scale,
             rumble_falloff,
             draw_distance_near,
             draw_distance_far,
@@ -3379,14 +3391,55 @@ impl LensFlareGeneratorDef {
     }
 }
 
+/// The base value of the keyframe track a sec2 0x82 block binds. The sec3 0x5F element
+/// multiplies each track sample by it, so it scales both vibration and camera shake.
+///
+/// The value depends on whether the effect involves the local player. It is fixed when the
+/// generator spawns. Comet (flags 0, other scale 0) cast by the player samples at full
+/// value. Quake (flags 2, other scale 0.1) on a monster samples at a tenth.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RumbleScale {
+    /// The base value on the branch that does not give 1.0. Zero there means 0.5 when bit 0
+    /// is clear and 1.0 when it is set.
+    pub other_scale: f32,
+    /// Bit 0 swaps the two branches. Bit 1 ignores the caster; bit 2 ignores the target.
+    pub flags: u32,
+}
+
+impl RumbleScale {
+    /// The base value of a block whose last two words are absent: full strength.
+    pub const FULL: Self = Self {
+        other_scale: 0.0,
+        flags: 0,
+    };
+
+    /// The base value for an effect whose caster or target is (or is not) the local player.
+    pub fn base_value(self, caster_is_local: bool, target_is_local: bool) -> f32 {
+        let involved =
+            (self.flags & 2 == 0 && caster_is_local) || (self.flags & 4 == 0 && target_is_local);
+        let other = |unset: f32| {
+            if self.other_scale == 0.0 {
+                unset
+            } else {
+                self.other_scale
+            }
+        };
+        match (self.flags & 1 != 0, involved) {
+            (true, true) => other(1.0),
+            (true, false) | (false, true) => 1.0,
+            (false, false) => other(0.5),
+        }
+    }
+}
+
 /// PS2 colour convention for particle colour/alpha bytes: they are authored at half scale,
 /// 0x80 is full, not 0xFF. Raw bytes decode as `min(1, b / 128)`; keyframe chunks store the
 /// byte/255 float form of the same values (0.502 == full), so a stored value rescales as
-/// `min(1, v * 255 / 128)`. This is for consumers OUTSIDE the fixed-function stage chain —
-/// the rumble intensity envelope (k144's 0x80 byte must read as full) and the distortion
-/// strength track. Rendered particle colour/alpha goes through ffxi_particle.wgsl's stages,
-/// which do this doubling themselves, so those stay raw byte/255 end to end. Scale tracks are
-/// genuine floats and must NOT go through this.
+/// `min(1, v * 255 / 128)`. This is for consumers OUTSIDE the fixed-function stage chain,
+/// such as the distortion strength track. The rumble track stays raw (see `RumbleScale`).
+/// Rendered particle colour/alpha goes through ffxi_particle.wgsl's stages, which do this
+/// doubling themselves, so those stay raw byte/255 end to end. Scale tracks are genuine floats
+/// and must NOT go through this.
 pub fn ps2_float_rescale(v: f32) -> f32 {
     (v * 255.0 / 128.0).min(1.0)
 }
@@ -4707,10 +4760,60 @@ mod tests {
         let body = build(&sec2, 1, 1);
         let def = ParticleGeneratorDef::parse(&body).unwrap().unwrap();
         assert_eq!(def.rumble_track, Some(*b"shak"));
+        assert_eq!(def.rumble_scale, Some(RumbleScale::FULL));
         let plain = ParticleGeneratorDef::parse(&build(&setup, 1, 1))
             .unwrap()
             .unwrap();
         assert_eq!(plain.rumble_track, None);
+        assert_eq!(plain.rumble_scale, None);
+    }
+
+    // pkue g008 (Quake) ends its 0x82 block with other scale 0.1 and flags 2.
+    #[test]
+    fn rumble_setup_reads_the_scale_words() {
+        let mut sec2 = setup_with_link(LinkedDataKind::STATIC_MESH);
+        let mut payload = [0u8; 20];
+        payload[4..8].copy_from_slice(b"k008");
+        payload[12..16].copy_from_slice(&0.1f32.to_le_bytes());
+        payload[16..20].copy_from_slice(&2u32.to_le_bytes());
+        sec2.extend(op(0x82, 6, &payload));
+        sec2.extend(op(OPCODE_END, 0, &[]));
+        let def = ParticleGeneratorDef::parse(&build(&sec2, 1, 1))
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            def.rumble_scale,
+            Some(RumbleScale {
+                other_scale: 0.1,
+                flags: 2
+            })
+        );
+    }
+
+    #[test]
+    fn rumble_scale_is_full_when_the_effect_involves_the_local_player() {
+        let comet = RumbleScale::FULL;
+        assert_eq!(comet.base_value(true, false), 1.0);
+        assert_eq!(comet.base_value(false, true), 1.0);
+        assert_eq!(comet.base_value(false, false), 0.5);
+        let quake = RumbleScale {
+            other_scale: 0.1,
+            flags: 2,
+        };
+        // Bit 1 ignores the caster, so a player's Quake on a monster is at a tenth.
+        assert_eq!(quake.base_value(true, false), 0.1);
+        assert_eq!(quake.base_value(false, true), 1.0);
+        let swapped = RumbleScale {
+            other_scale: 0.25,
+            flags: 1,
+        };
+        assert_eq!(swapped.base_value(true, false), 0.25);
+        assert_eq!(swapped.base_value(false, false), 1.0);
+        let no_target = RumbleScale {
+            other_scale: 0.0,
+            flags: 4,
+        };
+        assert_eq!(no_target.base_value(false, true), 0.5);
     }
 
     // sec3 0x5F CameraShakeUpdater: near, far, and shakeFactor only in the 4-word form
