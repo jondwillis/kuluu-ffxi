@@ -17,7 +17,6 @@ use bevy::asset::RenderAssetUsages;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
-use crate::hud::menu_help_bar::MenuHelpBar;
 use crate::hud::party_frame::PartyFrameSettings;
 use crate::hud::style::{space, theme, Length};
 use crate::hud::window_pattern::{overlay_image, ChromeShape, WindowPattern, WindowType};
@@ -54,11 +53,16 @@ const TITLE_RULE_GAP: Length = Length::points(5.0);
 /// Rule thickness in UI pixels.
 const RULE_HEIGHT: f32 = 2.0;
 
+/// A surface in the help bar's place on the top row: the menu help bar, or the zone streaming
+/// banner. While one is displayed, panels that follow the help bar take their frame and title.
+#[derive(Component, Default)]
+pub struct HelpRowSurface;
+
 /// Chrome for one HUD panel root.
 #[derive(Component, Clone, Copy, Debug)]
 pub struct PanelChrome {
-    /// Draw no chrome while the menu help bar is hidden, as the reference
-    /// network readout does.
+    /// Draw no chrome and no title while no [`HelpRowSurface`] is displayed,
+    /// as the reference network readout does.
     pub follows_help_bar: bool,
     /// Tile shift above the top rule, in UI pixels (see `SCANLINE_SHIFT`).
     pub scanline_shift: f32,
@@ -419,7 +423,7 @@ pub fn apply_panel_chrome(
     settings: Res<PartyFrameSettings>,
     pattern: Option<Res<WindowPattern>>,
     scanlines: Res<ScanlineTexture>,
-    help: Query<&Node, With<MenuHelpBar>>,
+    help: Query<&Node, With<HelpRowSurface>>,
     mut panels: Query<(
         Entity,
         &mut PanelChrome,
@@ -444,8 +448,17 @@ pub fn apply_panel_chrome(
             if layers.contains(*child) {
                 commands.entity(*child).despawn();
             }
-            // The title stays under every chrome. Its rule is reference
-            // chrome.
+            // The title stays under every chrome but the bare one. Its rule
+            // is reference chrome.
+            if title_rows.contains(*child) {
+                commands
+                    .entity(*child)
+                    .insert(if want == ChromeState::Bare {
+                        Visibility::Hidden
+                    } else {
+                        Visibility::Inherited
+                    });
+            }
             for rule in title_rows.get(*child).into_iter().flatten() {
                 if title_rules.contains(*rule) {
                     titled = true;
@@ -732,7 +745,7 @@ mod tests {
         let help = app
             .world_mut()
             .spawn((
-                MenuHelpBar,
+                HelpRowSurface,
                 PanelChrome::PLAIN,
                 BackgroundColor(theme::FRAME_BG),
                 BorderColor::all(theme::FRAME_EDGE),
@@ -753,6 +766,43 @@ mod tests {
         app.update();
         app.update();
         assert_eq!(layer_count(&mut app, net), 4, "framed while a menu is open");
+    }
+
+    #[test]
+    fn a_following_panel_shows_its_title_only_while_framed() {
+        let mut app = app(PartyFrameSettings::default());
+        let help = app
+            .world_mut()
+            .spawn((
+                HelpRowSurface,
+                Node {
+                    display: Display::None,
+                    ..default()
+                },
+            ))
+            .id();
+        let net = spawn_panel(&mut app, PanelChrome::FOLLOWS_HELP_BAR);
+        app.world_mut()
+            .commands()
+            .entity(net)
+            .with_children(|panel| spawn_title_row(panel, |_| {}));
+        let title = |app: &mut App| {
+            let world = app.world_mut();
+            *world
+                .query_filtered::<&Visibility, With<TitleRow>>()
+                .single(world)
+                .unwrap()
+        };
+        app.update();
+        assert_eq!(
+            title(&mut app),
+            Visibility::Hidden,
+            "idle readout has no title"
+        );
+        app.world_mut().get_mut::<Node>(help).unwrap().display = Display::Flex;
+        app.update();
+        app.update();
+        assert_eq!(title(&mut app), Visibility::Inherited);
     }
 
     #[test]

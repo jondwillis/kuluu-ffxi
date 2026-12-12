@@ -19,10 +19,21 @@ const FADE_HOLD_MIN_SECS: f32 = 0.35;
 const MAX_HOLD_SECS: f32 = 15.0;
 
 /// Least time the Streaming phase lasts. The reference keeps its top banner up for about 6.5 s
-/// after the first world frame at login (golden login-streaming-banner-implement-6da8-w20). The
-/// streaming data is not observable from the client, so the phase also waits for the actor loads
-/// to drain. Other routes have not been measured; this is provisional.
+/// after the first world frame at login and on a GM zone change into a sparse zone, where the
+/// zone's actors arrive early (`docs/trial-goldens/login-streaming-banner-implement-6da8-w20-20261211.json`,
+/// `docs/trial-goldens/zone-arrival-gm-zone-100-implement-3b15-w1-20261212.json`).
 const STREAMING_MIN_SECS: f32 = 6.5;
+
+/// Quiet time after the last growth of the zone's actor population before Streaming may end.
+/// On the walked line into Southern San d'Oria the reference banner stayed up about 33 s. Its
+/// entity table held only the own character until about 30 s after the first world frame, and
+/// the banner cleared 1.5 to 3 s after the actors arrived
+/// (`docs/trial-goldens/zone-arrival-walk-100-to-230-implement-3b15-w15-20261212.json`).
+/// Provisional: what ends the reference's stream is not observable from Kuluu.
+const ENTITY_SETTLE_SECS: f32 = 2.0;
+
+/// Backstop for an arrival where no other actor ever arrives. No route has measured this case.
+const STREAMING_MAX_SECS: f32 = 45.0;
 
 /// A new character's first CHAR_PC lands at the origin (the pre-cutscene
 /// "unplaced" position) and the cutscene quest corrects it a few seconds in.
@@ -118,6 +129,41 @@ struct HudVisibilityStash(std::collections::HashMap<Entity, Visibility>);
 struct LoadingDots {
     elapsed: f32,
     last_frame: usize,
+}
+
+/// Growth of the zone's actor population during Streaming. The server sends a zone's actors
+/// some time after the world shows. Kuluu received them about 1 s after it on a GM change into
+/// West Ronfaure and about 26 s after it on the walked line into Southern San d'Oria.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+struct ActorStream {
+    /// Largest count of other actors seen in this arrival.
+    peak: usize,
+    /// Seconds since `peak` last grew.
+    quiet_secs: f32,
+}
+
+impl ActorStream {
+    /// Records `others`, the current count of actors other than the own character.
+    fn observe(&mut self, others: usize, dt: f32) {
+        if others > self.peak {
+            self.peak = others;
+            self.quiet_secs = 0.0;
+        } else {
+            self.quiet_secs += dt;
+        }
+    }
+
+    /// At least one other actor arrived and none followed within [`ENTITY_SETTLE_SECS`].
+    fn settled(&self) -> bool {
+        self.peak > 0 && self.quiet_secs >= ENTITY_SETTLE_SECS
+    }
+}
+
+/// Whether Streaming ends after `streamed` seconds: past the minimum, the actor stream settled
+/// and no actor model still loading, or past the backstop.
+fn streaming_done(streamed: f32, stream: &ActorStream, loads_pending: bool) -> bool {
+    streamed >= STREAMING_MAX_SECS
+        || (streamed >= STREAMING_MIN_SECS && stream.settled() && !loads_pending)
 }
 
 /// One-shot guard so the position-wait timeout disconnects only once per zone
@@ -216,34 +262,42 @@ fn clear_zone_arrival(mut arrival: ResMut<ZoneArrivalState>) {
 }
 
 /// Publishes the arrival phase from the overlay state this plugin owns. Loading covers the
-/// black overlay, Streaming starts when the world shows and ends once the minimum has passed and
-/// no actor load is pending, and a new zone change replaces the arrival at once.
+/// black overlay. Streaming starts when the world shows and ends by [`streaming_done`]. A new
+/// zone change replaces the arrival at once.
 fn publish_zone_arrival(
     time: Res<Time>,
     fade: Res<ZoneOverlayFade>,
     actor_loads: Option<Res<kuluu_render::ffxi_actor_render::ActorLoadInFlight>>,
+    entities: Option<Res<kuluu_render::entity_table::EntityTable>>,
     mut arrival: ResMut<ZoneArrivalState>,
-    mut streaming_secs: Local<f32>,
+    mut stream: Local<ActorStream>,
 ) {
     let loading = matches!(
         *fade,
         ZoneOverlayFade::FadingOut { .. } | ZoneOverlayFade::Holding { .. }
     );
     if loading {
-        *streaming_secs = 0.0;
+        *stream = ActorStream::default();
         arrival.publish(ZoneArrivalPhase::Loading);
         return;
     }
     match arrival.phase {
         ZoneArrivalPhase::Loading => {
-            *streaming_secs = 0.0;
+            *stream = ActorStream::default();
             arrival.publish(ZoneArrivalPhase::Streaming);
         }
         ZoneArrivalPhase::Streaming => {
-            *streaming_secs += time.delta_secs();
+            arrival.advance_streaming(time.delta());
+            let others = entities.map_or(0, |table| {
+                table
+                    .iter()
+                    .filter(|record| !table.is_self(record.entity.id))
+                    .count()
+            });
+            stream.observe(others, time.delta_secs());
             let loads_pending =
                 actor_loads.is_some_and(|loads| loads.diagnostic_counts() != Default::default());
-            if *streaming_secs >= STREAMING_MIN_SECS && !loads_pending {
+            if streaming_done(arrival.streamed.as_secs_f32(), &stream, loads_pending) {
                 arrival.publish(ZoneArrivalPhase::Ready);
             }
         }
@@ -419,6 +473,44 @@ mod tests {
             y: 0.0,
             z: -0.001
         }));
+    }
+
+    #[test]
+    fn streaming_waits_for_the_actor_stream_to_settle() {
+        let mut stream = ActorStream::default();
+        // Only the own character so far: the minimum alone does not end Streaming.
+        for _ in 0..100 {
+            stream.observe(0, 0.1);
+        }
+        assert!(!streaming_done(10.0, &stream, false));
+        // The zone's actors arrive in two bursts.
+        stream.observe(9, 0.1);
+        assert!(!stream.settled());
+        stream.observe(9, ENTITY_SETTLE_SECS - 0.2);
+        stream.observe(22, 0.1);
+        assert!(!streaming_done(30.0, &stream, false));
+        // Departures do not restart the quiet time.
+        stream.observe(18, ENTITY_SETTLE_SECS);
+        assert!(stream.settled());
+        assert!(streaming_done(30.0, &stream, false));
+        assert!(!streaming_done(30.0, &stream, true), "models still loading");
+    }
+
+    #[test]
+    fn streaming_keeps_the_minimum_when_actors_arrive_early() {
+        let mut stream = ActorStream::default();
+        stream.observe(4, 0.0);
+        stream.observe(4, ENTITY_SETTLE_SECS);
+        assert!(stream.settled());
+        assert!(!streaming_done(STREAMING_MIN_SECS - 0.1, &stream, false));
+        assert!(streaming_done(STREAMING_MIN_SECS, &stream, false));
+    }
+
+    #[test]
+    fn streaming_ends_at_the_backstop_without_actors() {
+        let stream = ActorStream::default();
+        assert!(!streaming_done(STREAMING_MAX_SECS - 0.1, &stream, false));
+        assert!(streaming_done(STREAMING_MAX_SECS, &stream, true));
     }
 
     #[test]

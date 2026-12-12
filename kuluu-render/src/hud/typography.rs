@@ -75,6 +75,7 @@ type ItalicLabels = Or<(
     With<party_frame::PartyTitle>,
     With<super::target_panel::TargetTitle>,
     With<network_status::NetPercentLabel>,
+    With<network_status::NetworkTitle>,
     With<network_status::NetRatePrefix>,
     With<network_status::NetSendLabel>,
     With<network_status::NetRecvLabel>,

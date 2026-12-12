@@ -63,6 +63,7 @@ Panel chrome:
 - The chat panel shows a channel tab ("Say") on its top rule. Its height follows its line count.
 - The chat log hides after idle time. Space toggles its visibility. Space does not open input.
 - With a menu open, Network gets a titled frame beside the Help bar. Without one, it is unframed text.
+- While zone data streams in, the Help bar shows "Downloading data" and Network is framed and titled.
 
 ## Reference text and fill measurements
 
