@@ -36,16 +36,26 @@ pub struct CompassTrackPointer;
 
 // .agents/skills/retail-observe/references/2026-09-09-compass-radar.md, visible output.
 const PANEL_WIDTH_PX: f32 = 128.0;
-const PANEL_HEIGHT_PX: f32 = 80.0;
-const RADAR_RADIUS_PX: f32 = 48.0;
-const RADAR_FLATTENING: f32 = 0.5;
-const CARDINAL_RADIUS_PX: f32 = 56.0;
-const CARDINAL_SIZE_PX: f32 = 16.0;
+/// The panel holds the rose and its labels. The rose centre sits low in it so
+/// the clock row under the panel stays close to the rose, as in the reference.
+const PANEL_HEIGHT_PX: f32 = 48.0;
+const CENTER_X_PX: f32 = 71.0;
+const CENTER_Y_PX: f32 = 32.0;
+const RADAR_RADIUS_PX: f32 = 39.0;
+/// Short-axis over long-axis ratio of the rose and of the dot offsets.
+const RADAR_FLATTENING: f32 = 0.44;
+const CARDINAL_RADIUS_PX: f32 = 45.5;
+const CARDINAL_SIZE_PX: f32 = 13.0;
 const DOT_DIAMETER_PX: f32 = 4.0;
-/// Provisional distance calibration; the supplied screenshot does not
-/// establish range.
-/// .agents/skills/retail-observe/references/2026-09-09-compass-radar.md
-const RADAR_RANGE_YALMS: f32 = 20.0;
+/// Dot offset on the long axis per yalm; the reference dot reaches 44 px at the cutoff.
+const RADAR_PX_PER_YALM: f32 = 2.0;
+/// Measured cutoff between 22 and 22.5 yalm in
+/// artifacts/implement-6da8-w5/compass; a dot at the cutoff is still drawn.
+const RADAR_RANGE_YALMS: f32 = 22.0;
+/// Dots keep full opacity up to this distance, then dim linearly.
+const RADAR_FADE_START_YALMS: f32 = 16.0;
+/// Opacity of a dot at the cutoff, measured as about half at 21.5 yalm.
+const RADAR_EDGE_OPACITY: f32 = 0.5;
 const ROSE_FALLBACK_COLOR: Color = Color::srgba(0.65, 0.70, 0.80, 0.25);
 const NORTH_FALLBACK_COLOR: Color = Color::srgb(0.95, 0.30, 0.30);
 const ROSE_SPIKE_COLOR: Color = Color::Srgba(Srgba {
@@ -77,8 +87,8 @@ const TRACK_POINTER_GAP_PX: f32 = 4.0;
 fn centered_node(offset: Vec2, size: Vec2) -> Node {
     Node {
         position_type: PositionType::Absolute,
-        left: Val::Px(PANEL_WIDTH_PX * 0.5 + offset.x - size.x * 0.5),
-        top: Val::Px(PANEL_HEIGHT_PX * 0.5 + offset.y - size.y * 0.5),
+        left: Val::Px(CENTER_X_PX + offset.x - size.x * 0.5),
+        top: Val::Px(CENTER_Y_PX + offset.y - size.y * 0.5),
         width: Val::Px(size.x),
         height: Val::Px(size.y),
         ..default()
@@ -351,6 +361,16 @@ fn camera_facing(camera: &GlobalTransform) -> Option<Vec2> {
     Vec2::new(forward.x, forward.z).try_normalize()
 }
 
+/// Dot opacity at a horizontal distance, or `None` beyond the cutoff.
+fn radar_opacity(distance: f32) -> Option<f32> {
+    if !(distance <= RADAR_RANGE_YALMS) {
+        return None;
+    }
+    let past = ((distance - RADAR_FADE_START_YALMS) / (RADAR_RANGE_YALMS - RADAR_FADE_START_YALMS))
+        .clamp(0.0, 1.0);
+    Some(1.0 - (1.0 - RADAR_EDGE_OPACITY) * past)
+}
+
 fn radar_offset(facing: Vec2, delta: Vec2) -> Vec2 {
     let right = Vec2::new(-facing.y, facing.x);
     Vec2::new(delta.dot(right), -delta.dot(facing) * RADAR_FLATTENING)
@@ -443,11 +463,13 @@ pub(super) fn update_compass_dots(
                 continue;
             }
             let delta = (transform.translation - self_transform.translation).xz();
-            if !delta.is_finite() || delta.length_squared() > RADAR_RANGE_YALMS * RADAR_RANGE_YALMS
-            {
+            if !delta.is_finite() {
                 continue;
             }
-            let offset = radar_offset(facing, delta) * (RADAR_RADIUS_PX / RADAR_RANGE_YALMS);
+            let Some(opacity) = radar_opacity(delta.length()) else {
+                continue;
+            };
+            let offset = radar_offset(facing, delta) * RADAR_PX_PER_YALM;
             let Some(color) = radar_color(
                 entity.kind,
                 entity.id,
@@ -456,7 +478,7 @@ pub(super) fn update_compass_dots(
             ) else {
                 continue;
             };
-            pending.insert(entity.id, (offset, color));
+            pending.insert(entity.id, (offset, color.with_alpha(opacity)));
         }
     }
     for (entity, dot, mut node, mut color) in &mut dots {
