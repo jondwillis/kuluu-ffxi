@@ -14,6 +14,7 @@ Per day it reports:
            200K tokens of context, and worker compactions, from the Claude Code worker transcripts
   builds   compilations, their wait for a build slot, and their run time, from the build log of scripts/cargo.py
 It does not print matched rows divided by recorded rows; AGENTS.md forbids that score.
+Flags also count the friction notes that sessions record with scripts/friction.py.
 
 `--update` reads the bytes that each transcript gained since the last update, then writes
 build/flow/<host>.json in the main checkout. scripts/goal runs it from its lease loop.
@@ -603,6 +604,15 @@ def host_flags(state, now, timing):
     if goldens:
         flags.append(flag('goldens', f'{len(goldens)} trial goldens are not committed; other hosts cannot use them',
                           len(goldens), 0))
+    try:
+        import friction
+        kinds = friction.recent_count(now)
+        if kinds:
+            detail = ', '.join(f'{kind} {count}' for kind, count in kinds.most_common())
+            flags.append(flag('friction', f'{sum(kinds.values())} friction notes in 24 h ({detail}); '
+                              'review them with python3 scripts/friction.py list', sum(kinds.values()), 0))
+    except Exception:  # the friction log is advisory here; the other flags still stand
+        pass
     merged = set(git(['branch', '--merged', 'HEAD', '--format=%(refname)'], MAIN).split())
     trees = [line.split(' ', 1)[1] for line in git(['worktree', 'list', '--porcelain'], MAIN).splitlines()
              if line.startswith('branch ')]

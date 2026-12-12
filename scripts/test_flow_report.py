@@ -294,5 +294,20 @@ class Gate(unittest.TestCase):
         self.assertEqual(goal_gate.refusals('survey', None, '2026-12-13', [], 'host-a'), [])
 
 
+
+class FrictionTest(unittest.TestCase):
+    def test_notes_are_listed_since_the_review_and_raise_a_flag(self):
+        import friction
+        with tempfile.TemporaryDirectory() as scratch, mock.patch.dict(
+                'os.environ', {'KULUU_FLOW_DIR': scratch, 'KULUU_FLOW_PEERS': '', 'BEADS_ACTOR': 'implement-x-w1'}):
+            friction.main(['add', 'cargo test waited 40 min for a build slot', '--kind', 'build', '--cost', '40 min'])
+            self.assertEqual(friction.recent_count(), {'build': 1})
+            note = friction.notes()[0]
+            self.assertEqual((note['actor'], note['cost'], note['kind']), ('implement-x-w1', '40 min', 'build'))
+            self.assertIn('[40 min]', '\n'.join(friction.show(friction.notes())))
+            friction.main(['reviewed'])
+            self.assertEqual(friction.notes(friction.last_review()), [])
+            self.assertEqual(len(friction.notes()), 1)
+
 if __name__ == '__main__':
     unittest.main()
