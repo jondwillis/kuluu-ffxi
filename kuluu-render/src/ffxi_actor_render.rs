@@ -2911,16 +2911,18 @@ pub fn spawn_loaded_actor(
 
 // research/xim Actor.kt createFrom — auto-run generators start at model-ready.
 fn insert_auto_run_effects(commands: &mut Commands, actor_root: Entity, loaded: &LoadedActor) {
-    let assets = &loaded.action_assets;
-    if assets.particle_defs.values().any(|d| d.auto_run)
-        || assets.sound_defs.values().any(|d| d.auto_run)
-    {
+    if has_auto_run_effects(&loaded.action_assets) {
         commands
             .entity(actor_root)
             .insert(crate::particle_sim::ActorAutoRunEffects {
                 assets: Arc::clone(&loaded.action_assets),
             });
     }
+}
+
+fn has_auto_run_effects(assets: &crate::scheduler_runtime::ActionAssets) -> bool {
+    assets.particle_defs.values().any(|d| d.auto_run)
+        || assets.sound_defs.values().any(|d| d.auto_run)
 }
 
 #[derive(Component)]
@@ -6925,7 +6927,51 @@ pub struct FrameScratch {
     /// order. Cross-frame memory like `prev_hp`: each runs once when its actor appears and is
     /// dropped when its entity leaves the tracked set.
     waiting_routines: Vec<(u32, [u8; 4])>,
+    /// The actor root on which each entity's load routine `init` last ran. Cross-frame memory
+    /// like `special_mem`, pruned to the same live ids. See [`rebuilt_root_inits`].
+    init_roots: HashMap<u32, Entity>,
 }
+
+/// The `init` routines owed to actor roots that were rebuilt after their load routine ran.
+///
+/// A model re-dispatch for a tracked entity (`look_resolver::dispatch_look_driven_models`)
+/// despawns its actor root and spawns another one, even when the model id is unchanged. The new
+/// root restarts its model-load auto-run generators, as the reference does when it builds an
+/// actor from its model. The reference runs `init` with that build, and `init` can stop those
+/// generators again (an indrik's idle `ids0` stops its aura). So each rebuilt root owes one
+/// `init`.
+///
+/// `actors` lists the visible actors that carry auto-run effects, as (world id, root). An
+/// entity with no recorded root gets its first `init` from the special-pose trigger instead.
+/// `pending` is true for an entity whose `init` already waits or runs this frame. A world id
+/// listed twice is skipped until the old root is gone.
+fn rebuilt_root_inits(
+    init_roots: &HashMap<u32, Entity>,
+    actors: impl IntoIterator<Item = (u32, Entity)>,
+    pending: impl Fn(u32) -> bool,
+) -> Vec<(u32, [u8; 4])> {
+    let mut roots: HashMap<u32, Option<Entity>> = HashMap::new();
+    for (world_id, root) in actors {
+        roots
+            .entry(world_id)
+            .and_modify(|seen| *seen = None)
+            .or_insert(Some(root));
+    }
+    let mut owed: Vec<u32> = roots
+        .into_iter()
+        .filter_map(|(world_id, root)| {
+            let root = root?;
+            let last = init_roots.get(&world_id)?;
+            (*last != root && !pending(world_id)).then_some(world_id)
+        })
+        .collect();
+    owed.sort_unstable();
+    owed.into_iter()
+        .map(|world_id| (world_id, LOAD_ROUTINE))
+        .collect()
+}
+
+const LOAD_ROUTINE: [u8; 4] = *b"init";
 
 /// Moves the routines whose actor model is resident out of `waiting`, in trigger order. Newly
 /// triggered routines join the queue behind the ones already waiting. A routine whose entity is
@@ -7222,6 +7268,9 @@ pub fn tick_live_ffxi_actors(
         let frame_scratch = &mut *frame_scratch;
         let live_ids = &frame_scratch.live_ids;
         special_mem.retain(|id, _| live_ids.contains(id));
+        frame_scratch
+            .init_roots
+            .retain(|id, _| live_ids.contains(id));
     }
 
     // Fire the queued routines on their wire entities (scheduler_runtime.rs ActiveScheduler):
@@ -7231,7 +7280,7 @@ pub fn tick_live_ffxi_actors(
     // A routine triggered before its model loaded waits for it. The reference builds the actor
     // with its model and runs `init` then, and `init` can start the condition routine that
     // stops the model's auto-run generators.
-    let ready_routines = take_ready_routines(
+    let mut ready_routines = take_ready_routines(
         &mut frame_scratch.waiting_routines,
         special_routines,
         |world_id| tracked.by_id.contains_key(&world_id),
@@ -7241,11 +7290,30 @@ pub fn tick_live_ffxi_actors(
                 .any(|(_, a, _, _, _)| a.world_id == world_id)
         },
     );
+    let rebuilt = rebuilt_root_inits(
+        &frame_scratch.init_roots,
+        q_actors
+            .iter()
+            .filter(|(_, a, _, _, _)| {
+                special_mem
+                    .get(&a.world_id)
+                    .is_some_and(|pose| !pose.hidden)
+                    && has_auto_run_effects(a.action_assets())
+            })
+            .map(|(root, a, _, _, _)| (a.world_id, root)),
+        |world_id| {
+            let owes_init =
+                |&(id, routine): &(u32, [u8; 4])| id == world_id && routine == LOAD_ROUTINE;
+            ready_routines.iter().any(owes_init)
+                || frame_scratch.waiting_routines.iter().any(owes_init)
+        },
+    );
+    ready_routines.extend(rebuilt);
     for (world_id, routine) in ready_routines {
         let Some(&wire_e) = tracked.by_id.get(&world_id) else {
             continue;
         };
-        let Some((_, actor, _, _, _)) = q_actors
+        let Some((actor_root, actor, _, _, _)) = q_actors
             .iter()
             .find(|(_, a, _, _, _)| a.world_id == world_id)
         else {
@@ -7257,6 +7325,9 @@ pub fn tick_live_ffxi_actors(
         else {
             continue;
         };
+        if routine == LOAD_ROUTINE {
+            frame_scratch.init_roots.insert(world_id, actor_root);
+        }
         // Insert-or-push like the other dispatchers (scheduler_runtime.rs enqueue_routine): a
         // pop-up `init` alongside a still-running dig `ini1` (or vice versa) runs concurrently in
         // retail; each carries the StopRoutine that stops the other, so the overlap resolves
