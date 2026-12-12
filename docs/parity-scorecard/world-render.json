@@ -9411,9 +9411,9 @@
    "scenario": "Monster family unclassified (Outer Ra'Kaznar Amaranth_Barrier 17899796, synmob model 2825, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
    "status": "different",
    "bead": "kuluu-next-w7r7.71",
-   "evidence": "docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06 | 2026-12-12 implement-3b15-w16, local slot 1 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main incl b05abe594 --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; frames build/implement-3b15-w16/f/m2825_idle*_{ref,kuluu}.png (git-ignored)",
+   "evidence": "docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06 | 2026-12-12 implement-3b15-w16, local slot 1 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main incl b05abe594 --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; frames build/implement-3b15-w16/f/m2825_idle*_{ref,kuluu}.png (git-ignored) | 2026-12-12 implement-c5c6-w19, local slot 0 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main incl cad445be0 --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; frames build/implement-c5c6-w19/f/m2825_{idle,death}*_{ref,kuluu}.png (git-ignored)",
    "reason_class": "needs-fix",
-   "reason": "2026-12-12 re-trial idle: reference draws an orange ember orb with cracks (about 80 px); Kuluu draws no orb, only a thin red streak. Still differs. Approach, damage and death not re-run. Effect-only model class, kuluu-next-w7r7.71. Re-trial pass implement-c5c6-w8 2026-12-12: reused the implement-3b15-w16 idle pair (no code change since); owner moved to the open follow-up.",
+   "reason": "2026-12-12 re-trial after cad445be0 (w19): idle now matches in position, size and colour: both draw an orange glossy orb with a yellow flame core (reference adds a small chevron above it); Kuluu also draws a large thin red triangle wireframe around the orb that the reference lacks. Death differs: after setHP(0) the reference shows an orange burst with lightning crackle for about 2 to 3 s where the orb stood; Kuluu draws nothing, the orb just vanishes. Next check: find the 2825 death effect (efof/ef routine) the reference runs and why Kuluu omits it, and the red wireframe generator. Effect-only model class, kuluu-next-w7r7.71.",
    "identity": "november"
   },
   {
@@ -9428,11 +9428,10 @@
   {
    "family": "world-render",
    "scenario": "Monster family unclassified (Maquette Abdhaljs Legion B Varanus 17952776, synmob model 2175, zone 270 stand-in): idle, approach, melee, damage and death (synthetic provider synmob Leech copy, not LSB-produced behaviour)",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.72",
-   "evidence": "docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06 | 2026-12-12 implement-3b15-w16, local slot 1 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main incl b05abe594 --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; frames build/implement-3b15-w16/f/m2175_idle*_{ref,kuluu}.png (git-ignored)",
-   "reason_class": "needs-fix",
-   "reason": "2026-12-12 re-trial idle: sigil scale now close (Kuluu about 0.9 of reference width) and colour near, but the reference draws four tall red columns with bright yellow orbs at the corners that Kuluu draws dim or absent, and Kuluu adds a pink centre ellipse. Still differs. Effect-only model class, kuluu-next-w7r7.72. Re-trial pass implement-c5c6-w8 2026-12-12: reused the implement-3b15-w16 idle pair (no code change since); owner moved to the open follow-up.",
+   "evidence": "docs/monster-family-leftovers-paired-observations-20261206-survey-67d9-p153.json | local slot 0 JonathaMini8044 (synthetic provider synmob, not LSB-produced behaviour), ref --reference-root reference/xi-on-anything baseline game 30261102_0, Kuluu target/debug/kuluu saved profile, survey-67d9-p153 2026-12-06 | 2026-12-12 implement-3b15-w16, local slot 1 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main incl b05abe594 --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; frames build/implement-3b15-w16/f/m2175_idle*_{ref,kuluu}.png (git-ignored) | 2026-12-12 implement-c5c6-w19, local slot 0 (synmob, not LSB behaviour), mini host, Kuluu target/debug/kuluu main incl cad445be0 --menu-profile baseline 15 fps, ref reference/xi-on-anything baseline 30261102_0; frames build/implement-c5c6-w19/f/m2175_{idle,death}*_{ref,kuluu}.png (git-ignored)",
+   "reason": "2026-12-12 re-trial after cad445be0 (w19): idle both draw four red columns with yellow corner orbs on the diagonals around the purple sigil; no pink centre ellipse; scale and colour inside tolerance (Kuluu sigil slightly brighter). The mob was engaged and meleeing in both runs. Death after setHP(0): both show the body and sigil vanish at once, label greys, nothing left afterwards. Approach and damage not separately framed. Effect-only model class, kuluu-next-w7r7.72.",
    "identity": "november"
   },
   {
@@ -18418,16 +18417,6 @@
    "needs": [
     "kuluu-next-w7r7.18"
    ]
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family coel (model 349) (group 142): model, idle, melee and motion clips (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "matched",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Same gold spiny fish in both; at00, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 1.81 s against 1.79 s). Kuluu logs a 0.01 to 0.02 s idl0 start just before ded0; the reference does not, and the clip lengths agree. The random at clip choice differs between the clients over the few samples and is not scored.",
-   "reason_class": null
   }
  ]
 }
