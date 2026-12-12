@@ -348,11 +348,12 @@
   {
    "family": "combat",
    "scenario": "Target panel frame and Locked label while engaged",
-   "status": "matched",
-   "bead": "kuluu-next-8gw8",
-   "evidence": "artifacts/zqlo7/k3-f1.png + artifacts/parity-survey-61fc/w8/pairs/hud3.png",
-   "reason": "Re-trial 2026-11-16 after kuluu-next-8gw8: orange-red pointed frame and red Locked tag between two arrows under the HP gauge in both; no Engaged row. Kuluu 865748ec/2782b83d, game 30261102_0, Minimum graphics, 1280x720, Shadenative COR99/WHM49 in West Ronfaure, 2026-11-16 (artifacts/zqlo7); stored reference, pin 4cb22de, game 30261102_0, baseline.",
-   "identity": "november"
+   "status": "different",
+   "bead": "kuluu-next-zqlo.3.11",
+   "evidence": "build/implement-c5c6-w16/f/r_tp_lock_ref.png + k_tp_lock_1x_kuluu.png + k_tp_lock_2x_kuluu.png (JonathaMini8044 2026-12-12, main f2d0cc172, ref pin 4cb22de1, game 30261102_0, baseline Owned art)",
+   "reason": "Paired re-trial implement-c5c6-w16 2026-12-12 on the Owned baseline: reference draws an orange-red pointed frame round the Target panel and red Locked text between dark-red arrow heads; Kuluu draws a rounded red-bordered tag with tiny arrows, no panel frame, slightly overlapping the Solo caption. The 2026-11-16 match was on DAT art.",
+   "identity": "november",
+   "reason_class": "needs-fix"
   },
   {
    "family": "combat",
