@@ -243,7 +243,8 @@ fn root_entry_help(label: &str) -> &'static str {
         "Items" => "Use an item.",
         "Key Items" => "View list of key items. Key items cannot be traded or dropped.",
         "Equipment" => "Equip weapons and armor.",
-        "Status" => "Check current status.",
+        // docs/config-client-local-paired-observations-20261130.json.
+        "Status" => "View status.",
         "Party" => "Organize party settings.",
         // 17f frame 03.
         "Trade" => "Trade items or money with current target.",
