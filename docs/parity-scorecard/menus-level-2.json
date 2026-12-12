@@ -497,7 +497,7 @@
    "evidence": "docs/retrial-menus-level-2-survey-8d0c-w71-20261208.json",
    "identity": "november",
    "reason_class": "needs-fix",
-   "reason": "Re-trial 2026-12-08 (survey-8d0c-w71, after !addallmounts): still differs. Kuluu now enables the Mount row, but Enter opens no list and no refusal. Reference opens Chocobo to Moogle with Option Sort Manual; in San d'Oria it refuses with 'That action cannot be used in this area.', in West Ronfaure it mounts a chocobo."
+   "reason": "Re-trial 2026-12-08 (survey-8d0c-w71, after !addallmounts): still differs. Kuluu now enables the Mount row, but Enter opens no list and no refusal. Reference opens Chocobo to Moogle with Option Sort Manual; in San d'Oria it refuses with 'That action cannot be used in this area.', in West Ronfaure it mounts a chocobo. 2026-12-12 w32: reference Enter on Chocobo sends c2s 0x01A (category 0x1A); San d'Oria refusal is server text via s2c 0x029; see docs/mount-petcommand-observation-implement-0013-w32-20261212.json."
   },
   {
    "family": "menus-level-2",
