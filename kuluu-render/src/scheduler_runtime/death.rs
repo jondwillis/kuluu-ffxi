@@ -4,7 +4,18 @@ use super::{
 };
 use crate::components::WorldEntity;
 use bevy::prelude::*;
+use ffxi_dat::scheduler::StageKind;
 use std::collections::{HashMap, HashSet};
+
+/// Longest a spell kill waits for the caster's damage callback before the death starts anyway.
+const SPELL_DEATH_HOLD_SECS: f32 = 10.0;
+
+/// A spell's lethal result is published with its finish packet, but the reference starts the
+/// death routine when the spell effect lands at the caster's damage callback stage.
+struct SpellDeathHold {
+    caster: Entity,
+    expires: f32,
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Phase {
@@ -57,6 +68,7 @@ pub(super) struct DeathTransitions {
     lives: HashMap<Entity, Life>,
     last_seen: u64,
     pending_inserts: HashMap<Entity, Vec<ActiveScheduler>>,
+    spell_holds: HashMap<u32, SpellDeathHold>,
 }
 
 /// Snapshot and action notifications share one admission decision for each observed life.
@@ -70,8 +82,16 @@ pub(super) fn dispatch_death_transitions(
     mut cache: ResMut<super::ActionDatCache>,
     global: Option<Res<GlobalEffectDir>>,
     mut transitions: Local<DeathTransitions>,
+    mut stages: MessageReader<super::SchedulerStageEvent>,
+    time: Res<Time>,
     mut commands: Commands,
 ) {
+    let now = time.elapsed_secs();
+    let landed: HashSet<Entity> = stages
+        .read()
+        .filter(|ev| ev.stage.stage.kind == StageKind::DamageCallback)
+        .map(|ev| ev.actor)
+        .collect();
     let count = (events.pushed_total.saturating_sub(transitions.last_seen))
         .min(events.recent.len() as u64) as usize;
     transitions.last_seen = events.pushed_total;
@@ -96,6 +116,30 @@ pub(super) fn dispatch_death_transitions(
             _ => None,
         })
         .collect();
+    for (_, event) in events.recent_with_index().rev().take(count) {
+        if let kuluu_snapshot::ViewerEvent::ActionStarted {
+            actor_id,
+            action_kind,
+            target_id: Some(target),
+            ..
+        } = event
+        {
+            if *action_kind == ffxi_proto::melee::CATEGORY_MAGIC_FINISH {
+                if let Some((caster, _)) = q_world.iter().find(|(_, w)| w.id == *actor_id) {
+                    transitions.spell_holds.insert(
+                        *target,
+                        SpellDeathHold {
+                            caster,
+                            expires: now + SPELL_DEATH_HOLD_SECS,
+                        },
+                    );
+                }
+            }
+        }
+    }
+    transitions.spell_holds.retain(|_, hold| {
+        !landed.contains(&hold.caster) && hold.expires > now && q_world.get(hold.caster).is_ok()
+    });
     let mut health: HashMap<_, _> = state
         .snapshot
         .entities
@@ -119,6 +163,9 @@ pub(super) fn dispatch_death_transitions(
         let dead = health.get(&world.id).copied().flatten();
         if dead == Some(true) || defeated.contains(&world.id) {
             cache.cancel_pending_item_actor(world.id);
+        }
+        if transitions.spell_holds.contains_key(&world.id) {
+            continue;
         }
         let life = transitions.lives.entry(entity).or_default();
         if life.observe(dead, defeated.contains(&world.id)) {
@@ -191,6 +238,8 @@ mod tests {
         app.init_resource::<crate::snapshot::SceneState>()
             .init_resource::<crate::snapshot::EventLog>()
             .init_resource::<ActionDatCache>()
+            .init_resource::<Time>()
+            .add_message::<super::super::SchedulerStageEvent>()
             .add_systems(Update, dispatch_death_transitions);
         let actors: Vec<_> = (1..=2)
             .map(|id| {
