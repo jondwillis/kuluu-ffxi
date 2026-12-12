@@ -8,10 +8,12 @@ on:
   # before building any artifacts.
   workflow_call:
 
-# Newer pushes to the same ref cancel in-flight runs.
+# A pull request cancels its own in-flight run. A pushed branch lets the running run finish:
+# kuluu-main takes several pushes in one run's length, so cancelling left no run to finish.
+# GitHub keeps only the newest waiting run, so a finished run is followed by the head commit.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -51,6 +53,8 @@ jobs:
         run: python3 -m unittest discover -s scripts -p test_comment_review_hook.py
       - name: Source shape ratchet tests
         run: python3 -m unittest discover -s scripts -p test_check_source_shape.py
+      - name: Review triage tests
+        run: python3 -m unittest discover -s scripts -p test_review_triage.py
       - name: Source shape ratchet
         run: python3 scripts/check-source-shape.py
 
@@ -111,9 +115,9 @@ jobs:
         with:
           components: clippy
           cache-key: ci
-          # Restore the warm dep cache on every run, but only SAVE from main, so
+          # Restore the warm dep cache on every run, but only SAVE from the hub branches, so
           # PR/Cargo.lock churn can't evict the rarely refreshed release-* caches.
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/kuluu-main' }}
 
       - name: Verify blocking-call policy
         run: python3 scripts/check-blocking-policy.py
@@ -133,7 +137,7 @@ jobs:
       - uses: ./.github/actions/setup-build
         with:
           cache-key: ci
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/kuluu-main' }}
 
       - name: Mandatory regression contracts
         run: python3 scripts/check-contracts.py
@@ -158,7 +162,7 @@ jobs:
         with:
           components: clippy
           cache-key: ci-enhanced
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/kuluu-main' }}
 
       # Every enhanced-* feature except the DLSS-dependent neural uplift.
       - name: Enhanced feature family
@@ -182,6 +186,6 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
           cache-key: ci-wasm
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/kuluu-main' }}
       - name: Check browser viewer
         run: python3 scripts/cargo.py check -p kuluu-viewer-wasm --locked --target wasm32-unknown-unknown

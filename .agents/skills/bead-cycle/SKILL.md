@@ -125,6 +125,7 @@ Implement mode owns re-trials, landed Kuluu checks, and `survey-request` Beads.
 3. Restructure code the change touches when it improves clarity, performance, or fidelity. Preserve other sessions' work.
 4. Verify with [verify](../verify/SKILL.md): targeted tests, and Kuluu rendered output against the Bead's recorded reference observation.
 5. Review your own comments against `docs/comment-policy.md`. Commit locally with only your files.
+   End the commit message with a `Bead: <id>` trailer for each Bead the commit serves.
    Then run `python3 scripts/hub_push.py` from the `main` worktree, so other hosts receive the commit.
 6. Close the Bead with the evidence scope. Leave its scorecard rows as they are; the [re-trial pass](#re-trial-pass) scores them.
 

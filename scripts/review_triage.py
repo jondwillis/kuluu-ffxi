@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Split new hub commits into review units and choose a review depth for each one.
+
+The triage costs no model tokens. It reads git only.
+
+  python3 scripts/review_triage.py --base SHA [--head REF] [--ledger PATH] [--day-cap USD] [--week-cap USD]
+
+A unit is the commits of one worker merge, or the commits that name one Bead, or one other commit.
+The depth of a unit is `none`, `quick` or `deep`, by the rules in REVIEW.md.
+With a ledger, units that do not fit the remaining budget are `deferred`; deep units go first.
+The output is one JSON object on standard output.
+"""
+import argparse
+import datetime
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+# Estimated model cost of one review in US dollars. Replace them with measured values from the ledger.
+COST = {"none": 0.0, "quick": 0.45, "deep": 3.50}
+# A unit with more changed Rust lines than this gets a deep review.
+DEEP_RUST_LINES = 800
+# A Rust change smaller than this, outside the high-risk paths, gets no model review.
+TRIVIAL_RUST_LINES = 3
+
+HIGH_RISK = re.compile(
+    r"^(ffxi-proto/|ffxi-event/|lsb-scrape/|kuluu-session/src/(session/|state\.rs|map_client\.rs|wire_translate\.rs|event_dialog\.rs)"
+    r"|scripts/(hub_push|cargo|cargo_provenance|build_storage)\.py$|\.githooks/|\.github/|reference/)"
+    r"|(^|/)build\.rs$"
+)
+# Paths that hold data, records or prose. A unit that changes only these gets no model review.
+DATA_ONLY = re.compile(r"\.(json|jsonl|csv|tsv|md|txt|png|svg|toml\.lock)$|^(artifacts|docs|\.beads)/|(^|/)Cargo\.lock$")
+TEST_PATH = re.compile(r"(^|/)tests?(/|\.rs$)|_tests?\.rs$|(^|/)test_[^/]*\.py$")
+BEAD = re.compile(r"^Bead:\s*(\S+)\s*$", re.M)
+BEAD_IN_TEXT = re.compile(r"\b(kuluu-next-[a-z0-9]+(?:\.[0-9]+)*)\b")
+WORKER_MERGE = re.compile(r"^Merge branch '(worktree-agent-[0-9a-f]+)'")
+UNSAFE = re.compile(r"^\+.*\bunsafe\b")
+
+
+def git(*args):
+    return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
+
+
+def commits(base, head):
+    """Non-merge commits in base..head, oldest first."""
+    return git("rev-list", "--reverse", "--no-merges", f"{base}..{head}").split()
+
+
+def worker_owner(base, head):
+    """Map each commit to the worker merge that brought it in."""
+    owner = {}
+    for line in git("log", "--merges", "--format=%H %P%x09%s", f"{base}..{head}").splitlines():
+        heads, subject = line.split("\t", 1)
+        merge, *parents = heads.split()
+        found = WORKER_MERGE.match(subject)
+        if not found or len(parents) < 2:
+            continue
+        for sha in git("rev-list", "--no-merges", f"{parents[0]}..{parents[1]}").split():
+            owner.setdefault(sha, found.group(1))
+    return owner
+
+
+def bead_of(message):
+    trailer = BEAD.findall(message)
+    if trailer:
+        return trailer[0]
+    found = BEAD_IN_TEXT.search(message)
+    return found.group(1) if found else None
+
+
+def numstat(sha):
+    files = []
+    for line in git("show", "--format=", "--numstat", sha).splitlines():
+        added, deleted, path = line.split("\t", 2)
+        lines = 0 if added == "-" else int(added) + int(deleted)
+        files.append((path, lines))
+    return files
+
+
+def classify(files, unsafe_added):
+    """Depth and reasons for a unit, from its (path, changed lines) list."""
+    code = [(p, n) for p, n in files if not DATA_ONLY.search(p)]
+    rust = sum(n for p, n in code if p.endswith(".rs"))
+    risky = sorted({p for p, _ in code if HIGH_RISK.search(p) and not TEST_PATH.search(p)})
+    reasons = []
+    if risky:
+        reasons.append("high-risk paths: " + ", ".join(risky[:5]))
+    if unsafe_added:
+        reasons.append("adds unsafe")
+    if rust > DEEP_RUST_LINES:
+        reasons.append(f"{rust} Rust lines")
+    if reasons:
+        return "deep", reasons, rust
+    if not code:
+        return "none", ["data, records or prose only"], rust
+    if all(TEST_PATH.search(p) for p, _ in code):
+        return "quick" if rust > TRIVIAL_RUST_LINES * 10 else "none", ["tests only"], rust
+    if rust < TRIVIAL_RUST_LINES and not any(p.endswith(".py") for p, _ in code):
+        return "none", [f"{rust} Rust lines"], rust
+    return "quick", [f"{rust} Rust lines"], rust
+
+
+def units(base, head):
+    owner = worker_owner(base, head)
+    grouped = {}
+    for sha in commits(base, head):
+        message = git("show", "-s", "--format=%B", sha)
+        key = owner.get(sha) or bead_of(message) or sha
+        unit = grouped.setdefault(key, {"key": key, "commits": [], "files": {}, "unsafe": False})
+        unit["commits"].append(sha)
+        for path, lines in numstat(sha):
+            unit["files"][path] = unit["files"].get(path, 0) + lines
+        unit["unsafe"] = unit["unsafe"] or any(UNSAFE.match(l) for l in git("show", "--format=", sha).splitlines())
+    result = []
+    for unit in grouped.values():
+        depth, reasons, rust = classify(list(unit["files"].items()), unit["unsafe"])
+        result.append({"key": unit["key"], "commits": unit["commits"], "depth": depth,
+                       "reasons": reasons, "rust_lines": rust, "files": len(unit["files"])})
+    return result
+
+
+def spent(ledger, now):
+    """Estimated spend today and in the last seven days, from the ledger."""
+    day = week = 0.0
+    if not ledger or not ledger.exists():
+        return day, week
+    for line in ledger.read_text().splitlines():
+        if not line.strip():
+            continue
+        entry = json.loads(line)
+        when = datetime.datetime.fromisoformat(entry["time"])
+        cost = float(entry.get("cost_usd", 0))
+        if now - when < datetime.timedelta(days=7):
+            week += cost
+        if when.date() == now.date():
+            day += cost
+    return day, week
+
+
+def budget(found, day_left, week_left):
+    room = min(day_left, week_left)
+    order = sorted(found, key=lambda u: (u["depth"] != "deep", -u["rust_lines"]))
+    for unit in order:
+        cost = COST[unit["depth"]]
+        if cost and cost > room:
+            unit["deferred_from"] = unit["depth"]
+            unit["depth"] = "deferred"
+            continue
+        room -= cost
+    return room
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--base", required=True, help="the last reviewed commit")
+    parser.add_argument("--head", default="origin/kuluu-main")
+    parser.add_argument("--ledger", type=Path)
+    parser.add_argument("--day-cap", type=float, default=75.0)
+    parser.add_argument("--week-cap", type=float, default=500.0)
+    args = parser.parse_args()
+    now = datetime.datetime.now(datetime.timezone.utc)
+    found = units(args.base, args.head)
+    day, week = spent(args.ledger, now)
+    left = budget(found, args.day_cap - day, args.week_cap - week)
+    head = git("rev-parse", args.head).strip()
+    json.dump({"base": args.base, "head": head, "spent_today_usd": round(day, 2),
+               "spent_week_usd": round(week, 2), "budget_left_after_usd": round(left, 2),
+               "units": found}, sys.stdout, indent=1)
+    print()
+
+
+if __name__ == "__main__":
+    main()

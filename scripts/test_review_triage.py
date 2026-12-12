@@ -1,0 +1,67 @@
+import datetime
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import review_triage as triage
+
+
+class ClassifyTests(unittest.TestCase):
+    def test_protocol_change_gets_a_deep_review(self):
+        depth, reasons, _ = triage.classify([("ffxi-proto/src/login.rs", 10)], False)
+        self.assertEqual(depth, "deep")
+        self.assertIn("ffxi-proto/src/login.rs", reasons[0])
+
+    def test_tests_on_a_high_risk_path_are_not_deep(self):
+        depth, _, _ = triage.classify([("kuluu-session/src/session/tests.rs", 200)], False)
+        self.assertEqual(depth, "quick")
+
+    def test_large_rust_change_gets_a_deep_review(self):
+        depth, _, _ = triage.classify([("kuluu-render/src/hud/mod.rs", triage.DEEP_RUST_LINES + 1)], False)
+        self.assertEqual(depth, "deep")
+
+    def test_added_unsafe_gets_a_deep_review(self):
+        depth, _, _ = triage.classify([("kuluu/src/main.rs", 4)], True)
+        self.assertEqual(depth, "deep")
+
+    def test_records_only_get_no_review(self):
+        files = [(".agents/skills/retail-observe/references/x.md", 90), ("Cargo.lock", 40)]
+        self.assertEqual(triage.classify(files, False)[0], "none")
+
+    def test_ordinary_rust_change_gets_a_quick_review(self):
+        self.assertEqual(triage.classify([("kuluu-render/src/hud/trade.rs", 60)], False)[0], "quick")
+
+    def test_bead_trailer_wins_over_a_bead_in_the_text(self):
+        self.assertEqual(triage.bead_of("Fix kuluu-next-aaaa\n\nBead: kuluu-next-bbbb.2\n"), "kuluu-next-bbbb.2")
+        self.assertEqual(triage.bead_of("Fix kuluu-next-aaaa.1 drift"), "kuluu-next-aaaa.1")
+
+
+class BudgetTests(unittest.TestCase):
+    def units(self):
+        return [{"depth": "quick", "rust_lines": 10}, {"depth": "deep", "rust_lines": 5},
+                {"depth": "quick", "rust_lines": 90}, {"depth": "none", "rust_lines": 0}]
+
+    def test_deep_units_take_the_budget_first(self):
+        found = self.units()
+        triage.budget(found, triage.COST["deep"] + triage.COST["quick"], 500)
+        self.assertEqual([u["depth"] for u in found], ["deferred", "deep", "quick", "none"])
+
+    def test_week_cap_limits_a_day_with_room(self):
+        found = self.units()
+        triage.budget(found, 75, 0)
+        self.assertEqual([u["depth"] for u in found], ["deferred", "deferred", "deferred", "none"])
+
+    def test_ledger_spend_counts_today_and_the_last_week(self):
+        now = datetime.datetime(2026, 12, 12, 20, tzinfo=datetime.timezone.utc)
+        rows = [(now, 2.0), (now - datetime.timedelta(days=2), 5.0), (now - datetime.timedelta(days=9), 50.0)]
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Path(tmp) / "ledger.jsonl"
+            ledger.write_text("".join(json.dumps({"time": t.isoformat(), "cost_usd": c}) + "\n" for t, c in rows))
+            self.assertEqual(triage.spent(ledger, now), (2.0, 7.0))
+
+
+if __name__ == "__main__":
+    unittest.main()
