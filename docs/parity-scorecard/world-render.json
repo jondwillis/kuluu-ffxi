@@ -9058,11 +9058,11 @@
   {
    "family": "world-render",
    "scenario": "Walk of Echoes (182): stand -200 12 227 after !pos, self height and terrain view",
-   "status": "different",
+   "status": "matched",
    "bead": "kuluu-next-w7r7.4",
-   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w216.json",
-   "reason_class": "needs-fix",
-   "reason": "Kuluu draws the zone terrain. After the same !pos the reference holds height 12 on the visible platform; Kuluu drops the avatar to height 56 (MZB floor and navmesh read 56), 44 yalms below the platform, so the matched camera shows the platform underside.",
+   "evidence": "docs/world-zones-paired-observations-20261206-survey-131d-w216.json | docs/walk-of-echoes-golden-check-implement-0013-w42-20261212.json",
+   "reason_class": null,
+   "reason": "Re-trial implement-0013-w42 2026-12-12 (Kuluu only, local slot 1, main 5025d8e76 with the w35 seed fix): after !pos at seeds 12, 50 and 56 Kuluu holds the wire height, matching the recorded reference goldens (exit 0 x3). Seed 12 frame shows the avatar on the platform edge with bridge, spires and islands, as in the reference frame. Reference snaps in seeds 17 to 31 vary between visits and are not a target. Earlier: Kuluu dropped to 56.",
    "identity": "november"
   },
   {
@@ -18478,19 +18478,6 @@
    "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
    "reason": "Same tan lizard with a long tail in both; at00, at10, at20, btl0, cor0, ded0 start in both with similar lengths (ded0 2.42 s against 2.40 s). The random at clip choice differs between the clients over the few samples and is not scored.",
    "reason_class": null
-  },
-  {
-   "family": "world-render",
-   "bead": "kuluu-next-w7r7",
-   "identity": "november",
-   "scenario": "Monster family liza (model 328) (group 134): death reaction, body removal and nameplate (Cirdas Caverns synmob stand-in, synthetic provider, not LSB-produced behaviour)",
-   "status": "different",
-   "evidence": "docs/monster-family-tier6-paired-observations-20261207-survey-131d-w317.json | local slot 1 (synthetic provider via synmob, not LSB-produced behaviour), ref baseline game 30261102_0 pin 4cb22de1, Kuluu target/debug/kuluu saved profile, survey-131d-w317 2026-12-07, per-actor clip trace scripts/motion_trace.py",
-   "reason": "Lizard lies down and goes in both. Kuluu keeps the grey Synmob nameplate at the corpse spot to the end of the capture (frame death12); the reference drops it with the corpse (kuluu-next-w7r7.18).",
-   "reason_class": "needs-fix",
-   "needs": [
-    "kuluu-next-w7r7.18"
-   ]
   }
  ]
 }

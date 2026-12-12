@@ -1,0 +1,16 @@
+{
+ "actor": "implement-0013-w42",
+ "date": "2026-12-12",
+ "beads": ["kuluu-next-w7r7.4"],
+ "identity": "Kuluu target/debug/kuluu built with --features relay from main 5025d8e76 (includes w35 fix 2be715a10), baseline menu profile, local server slot 1, character Surveythrn. Reference not launched.",
+ "method": "Fresh arrival each seed (!zone 234, then !zone 182, spawn -420 -49 14), then '!pos -200 SEED 227 182' twice 3 s apart, 12 s wait, then pair_drive golden --require-match.",
+ "results": {
+  "woe-182-seed-z50-w17": {"exit": 0, "kuluu_z": 50, "reference_z": 50},
+  "woe-182-seed-z12-w17": {"exit": 0, "kuluu_z": 12, "reference_z": 12},
+  "woe-182-seed-z56-w17": {"exit": 0, "kuluu_z": 56, "reference_z": 56}
+ },
+ "golden_side": "All three goldens hold the reference values recorded by w17 (12, 50, 56), not the old Kuluu value. Before the fix Kuluu read 56 at every seed (w17, w25).",
+ "frame": "build/implement-0013-w42/f/seed12_kuluu.png (git-ignored): after seed 12 the avatar stands at the platform edge with bridge, spires and islands in view, as in the reference frame build/survey-131d-w216/c/default_ref.png.",
+ "not_covered": "Seeds 17 to 31: the reference result there varies between visits (w17, w25), so it is not a fixed target.",
+ "scorecard": "world-render row 'Walk of Echoes (182): stand -200 12 227 after !pos' moved to matched."
+}
