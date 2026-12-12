@@ -2,6 +2,7 @@
 
 mod categories;
 mod controls;
+pub use controls::SET_SPELLS_LABEL;
 
 use super::catalogue_layout::{
     CatalogueChatAnchor, CatalogueLayoutPlugin, CataloguePanel, CATALOGUE_HEIGHT, CATALOGUE_WIDTH,
@@ -674,6 +675,8 @@ pub enum CatalogueOptions {
     #[default]
     None,
     AutoManual,
+    /// Blue Magic: Auto, Manual and the Set Spells editor.
+    AutoManualSetSpells,
     Manual,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

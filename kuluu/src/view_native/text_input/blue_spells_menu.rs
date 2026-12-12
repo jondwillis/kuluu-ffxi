@@ -1,0 +1,734 @@
+use super::catalogue_menu::{active_action, magic_sort_page, MagicSortPage};
+use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
+use super::*;
+
+use ffxi_dat::blue_magic_set_costs::{BlueMagicRelativeIndex, BlueMagicSetCosts};
+use ffxi_dat::spell_catalog::SpellId;
+use kuluu_render::hud::blue_spell_editor::{
+    self as editor, BlueSpellView, ChoiceLine, Cursor, Data, Detail, Edit, Focus, Row, ViewData,
+};
+use kuluu_render::hud::catalogue_menu::MagicCategory;
+use kuluu_render::hud::item_dat_root::ItemDatRoot;
+use kuluu_render::hud::menu_navigation::{MenuProviders, MenuRoute};
+use kuluu_render::spell_catalog::OriginalSpellCatalog;
+use kuluu_snapshot::{BlueMagicTableSource, SceneSnapshot, SelfBlueMagicSources, Stage};
+use std::sync::Arc;
+
+/// Action id of the Set Spells row on the Blue Magic Options page.
+pub(super) const SET_SPELLS_ACTION: u64 = 2;
+/// Seconds before an unanswered request is sent again. The reference re-sent the identical
+/// request every 35 to 65 frames; the exact cadence was not measured further.
+const RESEND_SECS: f32 = 1.0;
+const MAX_SENDS: u8 = 10;
+/// Original job code of Blue Mage.
+const BLUE_JOB: u8 = ffxi_proto::self_blue_magic::BLUE_MAGE_JOB;
+
+/// Owns the Blue Magic Set Spells editor keys, its pending request and its published view.
+///
+/// `MagicMenuPlugin` registers these systems so one plugin owns the Blue Magic Options page
+/// and the editor opened from it. The editor never edits locally: every edit is a request
+/// whose effect shows only once the received selection changes.
+#[derive(Resource, Default)]
+pub(super) struct BlueSpellsState {
+    cursor: Cursor,
+    pending: Option<Pending>,
+    costs: CostSource,
+}
+
+#[derive(Default)]
+struct CostSource {
+    root: Option<Arc<ffxi_dat::DatRoot>>,
+    costs: Option<Arc<BlueMagicSetCosts>>,
+}
+
+/// A request awaiting the server's reply, which the received selection reveals.
+struct Pending {
+    before: [u8; editor::SLOT_MAX],
+    command: AgentCommand,
+    edit: Edit,
+    sent_at: f32,
+    sends: u8,
+}
+
+/// The job the editor binds: main Blue Mage selects the Main table, otherwise sub Blue Mage
+/// the Sub table. The level is the matching CLISTATUS level.
+fn binding(snapshot: &SceneSnapshot) -> Option<(usize, u8)> {
+    let jobs = snapshot.received_clistatus_jobs?;
+    if jobs.main_job == BLUE_JOB {
+        Some((0, jobs.main_level))
+    } else if jobs.sub_job == BLUE_JOB {
+        Some((1, jobs.sub_level))
+    } else {
+        None
+    }
+}
+
+/// The received selection of the bound table, when it is a Blue Magic record of the current
+/// session and zone.
+fn received(snapshot: &SceneSnapshot, table: usize) -> Option<([u8; 20], [u8; 2])> {
+    let source: &SelfBlueMagicSources = snapshot.self_blue_magic_sources.as_ref()?;
+    let current = snapshot.stage == Stage::InZone
+        && snapshot.self_char_id == Some(source.self_id)
+        && snapshot.zone_id == Some(source.zone_id);
+    if !current {
+        return None;
+    }
+    match source.tables.get(table)? {
+        BlueMagicTableSource::ReceivedBlue {
+            selected,
+            opaque_prefix,
+        } => Some((*selected, opaque_prefix.unwrap_or([0; 2]))),
+        _ => None,
+    }
+}
+
+/// Whether the Options row can open the editor now.
+pub(super) fn editable(snapshot: &SceneSnapshot) -> bool {
+    binding(snapshot).is_some_and(|(table, _)| received(snapshot, table).is_some())
+}
+
+fn editor_data(
+    snapshot: &SceneSnapshot,
+    catalog: &OriginalSpellCatalog,
+    costs: Option<&BlueMagicSetCosts>,
+) -> Option<(Data, usize, [u8; 2])> {
+    let (table, level) = binding(snapshot)?;
+    let (selected, prefix) = received(snapshot, table)?;
+    let (slots, max_points) = editor::capacity(level);
+    let mut learned: Vec<_> = snapshot
+        .spells_known
+        .iter()
+        .copied()
+        .filter(|&id| {
+            catalog
+                .entry(SpellId(id))
+                .is_ok_and(|entry| entry.category as u8 == MagicCategory::Blue.discriminator())
+        })
+        .filter_map(|id| {
+            let index = editor::relative_index(id)?;
+            Some(editor::Choice {
+                id,
+                cost: costs
+                    .and_then(|costs| costs.lookup(BlueMagicRelativeIndex(index)))
+                    .map(|record| record.point_cost),
+            })
+        })
+        .collect();
+    learned.sort_by_key(|choice| choice.id);
+    learned.dedup_by_key(|choice| choice.id);
+    Some((
+        Data {
+            slots,
+            max_points,
+            selected,
+            learned,
+        },
+        table,
+        prefix,
+    ))
+}
+
+fn edit_command(
+    data: &Data,
+    table: usize,
+    prefix: [u8; 2],
+    edit: Edit,
+) -> Option<AgentCommand> {
+    let (slot, command) = match edit {
+        Edit::Assign { slot, index } => (Some(slot), index),
+        Edit::Remove { slot } => (Some(slot), 0),
+        Edit::RemoveAll => (None, 0),
+    };
+    Some(AgentCommand::EditBlueMagicSet {
+        table: u8::try_from(table).ok()?,
+        opaque_prefix: prefix,
+        selected: data.selected,
+        slot,
+        command,
+    })
+}
+
+/// What one key did on the editor.
+#[derive(Debug, Default, PartialEq, Eq)]
+struct KeyResult {
+    used: bool,
+    edit: Option<Edit>,
+}
+
+/// One key on the editor. An unused cancel leaves the editor to the shared menu, which pops
+/// it; the received selection is never reverted because no edit is staged locally.
+fn editor_key(
+    key: &Key,
+    bindings: &Bindings,
+    cursor: &mut Cursor,
+    data: &Data,
+    pending: bool,
+) -> KeyResult {
+    let rows = data.rows();
+    let pressed = |action| bindings.matches_logical(action, key);
+    let used = KeyResult {
+        used: true,
+        edit: None,
+    };
+    if pressed(Action::NavCancel) {
+        if cursor.prompt.is_some() {
+            cursor.prompt = None;
+            return used;
+        }
+        if cursor.focus == Focus::Choices {
+            cursor.close_choices();
+            return used;
+        }
+        return KeyResult::default();
+    }
+    let (dx, dy) = if pressed(Action::NavUp) {
+        (0, -1)
+    } else if pressed(Action::NavDown) {
+        (0, 1)
+    } else if pressed(Action::NavLeft) {
+        (-1, 0)
+    } else if pressed(Action::NavRight) {
+        (1, 0)
+    } else {
+        (0, 0)
+    };
+    if dx != 0 || dy != 0 {
+        match (cursor.focus, cursor.prompt) {
+            (Focus::Slots, _) if dy != 0 => cursor.move_slot(dy, data.slots),
+            (Focus::Slots, _) => cursor.page_slot(dx > 0, data.slots),
+            (Focus::Choices, Some(_)) if dx != 0 => cursor.prompt = Some(dx < 0),
+            (Focus::Choices, Some(_)) => {}
+            (Focus::Choices, None) if dy != 0 => cursor.move_row(dy, rows.len()),
+            (Focus::Choices, None) => cursor.page_rows(dx > 0, rows.len()),
+        }
+        return used;
+    }
+    if !pressed(Action::NavConfirm) {
+        return KeyResult::default();
+    }
+    if pending {
+        return used;
+    }
+    match cursor.focus {
+        Focus::Slots => {
+            if data.slots > 0 {
+                cursor.open_choices(data);
+            }
+        }
+        Focus::Choices => match (cursor.prompt, rows.get(cursor.row).copied()) {
+            (Some(true), _) => {
+                cursor.prompt = None;
+                return KeyResult {
+                    used: true,
+                    edit: data.remove_all(),
+                };
+            }
+            (Some(false), _) => cursor.prompt = None,
+            (None, Some(Row::RemoveAll)) => {
+                if data.remove_all().is_some() {
+                    cursor.prompt = Some(false);
+                }
+            }
+            (None, Some(Row::Spell(id))) => {
+                return KeyResult {
+                    used: true,
+                    edit: data.confirm(cursor.slot, id),
+                };
+            }
+            (None, _) => {}
+        },
+    }
+    used
+}
+
+/// Registers the editor with `MagicMenuPlugin`, which owns the Options page it opens from.
+pub(super) fn build(app: &mut App) {
+    use crate::view_native::{input::handle_input_system, AppPhase};
+    app.init_resource::<BlueSpellsState>()
+        .init_resource::<BlueSpellView>()
+        .init_resource::<OriginalSpellCatalog>()
+        .init_resource::<WorldKeyClaims>()
+        .add_systems(
+            Update,
+            (
+                open_editor
+                    .in_set(NativeProviderMenuSet::Effects)
+                    .after(super::world_commands::WorldCommandsSet::Effects),
+                editor_system
+                    .run_if(editor_open)
+                    .after(handle_input_system)
+                    .before(super::text_input_system)
+                    .before(super::mouse_nav_dispatch_system),
+                reset_when_closed.run_if(not(editor_open)),
+            )
+                .run_if(in_state(AppPhase::InGame)),
+        )
+        .add_systems(OnExit(AppPhase::InGame), reset_when_closed);
+}
+
+fn editor_open(mode: Option<Res<InputMode>>) -> bool {
+    mode.is_some_and(|mode| editor_is_open(&mode))
+}
+
+/// Drops the cursor's open state, any pending request and the published view.
+fn reset_when_closed(mut state: ResMut<BlueSpellsState>, mut view: ResMut<BlueSpellView>) {
+    if state.pending.is_some() || state.cursor != state.cursor.closed() {
+        state.cursor = state.cursor.closed();
+        state.pending = None;
+    }
+    if view.0.is_some() {
+        view.0 = None;
+    }
+}
+
+/// Opens the editor from the Set Spells row of the Blue Magic Options page.
+pub(super) fn open_editor(
+    mut actions: MessageReader<ProviderMenuAction>,
+    providers: Res<MenuProviders>,
+    scene: Option<Res<SceneState>>,
+    mut mode: ResMut<InputMode>,
+) {
+    let actions: Vec<_> = actions.read().copied().collect();
+    let Some(scene) = scene else {
+        return;
+    };
+    for request in actions {
+        let selection = request.selection;
+        if selection.projection.route != MenuRoute::Magic
+            || request.action.0 != SET_SPELLS_ACTION
+            || magic_sort_page(selection.projection.page)
+                != Some((MagicCategory::Blue, MagicSortPage::Options))
+            || !active_action(&providers, &mode, selection, request.action)
+            || !editable(&scene.snapshot)
+        {
+            continue;
+        }
+        if let InputMode::Menu(stack) = &mut *mode {
+            stack.push(MenuKind::BlueSpells);
+        }
+    }
+}
+
+#[derive(bevy::ecs::system::SystemParam)]
+pub(super) struct EditorData<'w> {
+    state: ResMut<'w, BlueSpellsState>,
+    scene: Res<'w, SceneState>,
+    catalog: Res<'w, OriginalSpellCatalog>,
+    dat_root: Option<Res<'w, ItemDatRoot>>,
+    view: ResMut<'w, BlueSpellView>,
+    cmd_tx: Res<'w, CommandTx>,
+    time: Res<'w, Time>,
+}
+
+fn editor_is_open(mode: &InputMode) -> bool {
+    matches!(mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| l.kind == MenuKind::BlueSpells))
+}
+
+fn load_costs(source: &mut CostSource, dat_root: Option<&ItemDatRoot>) {
+    let root = dat_root.and_then(|root| root.0.as_ref());
+    let same = match (&source.root, root) {
+        (Some(have), Some(want)) => Arc::ptr_eq(have, want),
+        (None, None) => true,
+        _ => false,
+    };
+    if same {
+        return;
+    }
+    source.root = root.cloned();
+    source.costs = root.and_then(|root| BlueMagicSetCosts::open(root).ok().map(Arc::new));
+}
+
+/// Reads the editor keys, answers pending requests and publishes the view.
+pub(super) fn editor_system(
+    mut events: KeyEventStreams,
+    bindings: Res<Bindings>,
+    mut data: EditorData,
+    mut mode: ResMut<InputMode>,
+    mut claims: ResMut<WorldKeyClaims>,
+) {
+    let EditorData {
+        state,
+        scene,
+        catalog,
+        dat_root,
+        view,
+        cmd_tx,
+        time,
+    } = &mut data;
+    let state = &mut **state;
+    let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
+    let keys: Vec<Key> = events
+        .keyboard
+        .read()
+        .chain(pad_synth.iter())
+        .filter(|ev| ev.state == ButtonState::Pressed)
+        .map(|ev| ev.logical_key.clone())
+        .collect();
+    load_costs(&mut state.costs, dat_root.as_deref());
+    let Some((data, table, prefix)) = editor_data(&scene.snapshot, catalog, state.costs.costs.as_deref())
+    else {
+        // The session, zone or job binding is gone: the editor closes with it.
+        if let InputMode::Menu(stack) = &mut *mode {
+            stack.pop();
+        }
+        state.cursor = state.cursor.closed();
+        state.pending = None;
+        view.0 = None;
+        return;
+    };
+    let now = time.elapsed_secs();
+    if let Some(pending) = &mut state.pending {
+        if pending.before != data.selected {
+            if pending.edit != Edit::RemoveAll {
+                state.cursor.close_choices();
+            }
+            state.pending = None;
+        } else if now - pending.sent_at >= RESEND_SECS {
+            if pending.sends >= MAX_SENDS {
+                state.pending = None;
+            } else {
+                let _ = cmd_tx.0.try_send(pending.command.clone());
+                pending.sent_at = now;
+                pending.sends += 1;
+            }
+        }
+    }
+    state.cursor.clamp(data.slots, data.rows().len());
+    for key in keys {
+        let result = editor_key(
+            &key,
+            &bindings,
+            &mut state.cursor,
+            &data,
+            state.pending.is_some(),
+        );
+        if let Some(edit) = result.edit {
+            if let Some(command) = edit_command(&data, table, prefix, edit) {
+                let _ = cmd_tx.0.try_send(command.clone());
+                state.pending = Some(Pending {
+                    before: data.selected,
+                    command,
+                    edit,
+                    sent_at: now,
+                    sends: 1,
+                });
+            }
+        }
+        if result.used {
+            claims.claim(&key);
+        }
+    }
+    let published = view_of(&data, &state.cursor, catalog);
+    if view.0.as_ref() != Some(&published) {
+        view.0 = Some(published);
+    }
+}
+
+fn view_of(data: &Data, cursor: &Cursor, catalog: &OriginalSpellCatalog) -> ViewData {
+    let name = |id: u16| {
+        catalog
+            .entry(SpellId(id))
+            .map(|entry| entry.name.to_string())
+            .unwrap_or_default()
+    };
+    let slots = data.selected[..data.slots.min(editor::SLOT_MAX)]
+        .iter()
+        .map(|&index| (index != 0).then(|| name(editor::SPELL_ID_BASE + u16::from(index))))
+        .collect();
+    let rows = data.rows();
+    let choices = rows
+        .iter()
+        .map(|row| match *row {
+            Row::Type => ChoiceLine {
+                label: "Type >".into(),
+                set: false,
+                enabled: true,
+            },
+            Row::RemoveAll => ChoiceLine {
+                label: "(Remove All)".into(),
+                set: false,
+                enabled: true,
+            },
+            Row::Spell(id) => ChoiceLine {
+                label: name(id),
+                set: data.slot_of(id).is_some(),
+                enabled: data.selectable(cursor.slot, id),
+            },
+        })
+        .collect();
+    let focused = match cursor.focus {
+        Focus::Choices => rows.get(cursor.row).copied(),
+        Focus::Slots => data
+            .selected
+            .get(cursor.slot)
+            .filter(|&&index| index != 0)
+            .map(|&index| Row::Spell(editor::SPELL_ID_BASE + u16::from(index))),
+    };
+    let detail = match focused {
+        Some(Row::Spell(id)) => Some(detail_of(data, catalog, id)),
+        _ => None,
+    };
+    ViewData {
+        cursor: cursor.clone(),
+        slots,
+        used: data.used(),
+        max: data.max_points,
+        choices,
+        detail,
+        help: editor::help(
+            cursor.focus == Focus::Choices,
+            (cursor.focus == Focus::Choices)
+                .then(|| rows.get(cursor.row).copied())
+                .flatten(),
+        )
+        .into(),
+    }
+}
+
+fn detail_of(data: &Data, catalog: &OriginalSpellCatalog, id: u16) -> Detail {
+    let entry = catalog.entry(SpellId(id)).ok();
+    let metadata = catalog
+        .catalog()
+        .ok()
+        .and_then(|catalog| catalog.metadata(SpellId(id)).ok());
+    Detail {
+        name: entry.as_ref().map(|e| e.name.to_string()).unwrap_or_default(),
+        level: metadata
+            .as_ref()
+            .and_then(|m| m.required_level_for_job(BLUE_JOB))
+            .filter(|&level| level != u16::MAX),
+        mp: entry.as_ref().map(|e| e.base_mp_cost),
+        points: data
+            .learned
+            .iter()
+            .find(|choice| choice.id == id)
+            .and_then(|choice| choice.cost),
+        description: entry.as_ref().map(|e| e.help.to_string()).unwrap_or_default(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kuluu_render::hud::blue_spell_editor::Choice;
+
+    fn data(set: &[(usize, u8)]) -> Data {
+        let mut selected = [0; 20];
+        for &(slot, index) in set {
+            selected[slot] = index;
+        }
+        Data {
+            slots: 20,
+            max_points: 55,
+            selected,
+            learned: (1..=12)
+                .map(|index| Choice {
+                    id: 512 + index,
+                    cost: Some(if index == 1 { 3 } else { 1 }),
+                })
+                .collect(),
+        }
+    }
+
+    fn press(cursor: &mut Cursor, data: &Data, key: Key, pending: bool) -> KeyResult {
+        editor_key(&key, &Bindings::default(), cursor, data, pending)
+    }
+
+    #[test]
+    fn enter_on_a_spell_asks_for_one_assignment_and_confirm_does_not_move_focus() {
+        let data = data(&[]);
+        let mut cursor = Cursor::default();
+        assert!(press(&mut cursor, &data, Key::Enter, false).used);
+        assert_eq!(cursor.focus, Focus::Choices);
+        // Type header first, then Remove All, then Venom Shell's row.
+        press(&mut cursor, &data, Key::ArrowDown, false);
+        press(&mut cursor, &data, Key::ArrowDown, false);
+        let result = press(&mut cursor, &data, Key::Enter, false);
+        assert_eq!(result.edit, Some(Edit::Assign { slot: 0, index: 1 }));
+        // The display waits for the server reply.
+        assert_eq!(cursor.focus, Focus::Choices);
+    }
+
+    #[test]
+    fn selecting_the_set_spell_again_removes_it() {
+        let data = data(&[(0, 1)]);
+        let mut cursor = Cursor::default();
+        press(&mut cursor, &data, Key::Enter, false);
+        assert_eq!(cursor.row, 2);
+        let result = press(&mut cursor, &data, Key::Enter, false);
+        assert_eq!(result.edit, Some(Edit::Remove { slot: 0 }));
+    }
+
+    #[test]
+    fn a_pending_request_blocks_further_confirms_but_not_navigation() {
+        let data = data(&[]);
+        let mut cursor = Cursor::default();
+        press(&mut cursor, &data, Key::Enter, false);
+        press(&mut cursor, &data, Key::ArrowDown, true);
+        press(&mut cursor, &data, Key::ArrowDown, true);
+        assert_eq!(cursor.row, 2);
+        assert_eq!(press(&mut cursor, &data, Key::Enter, true).edit, None);
+    }
+
+    #[test]
+    fn remove_all_confirmation_defaults_to_no_and_yes_asks_for_one_request() {
+        let data = data(&[(0, 5), (4, 2)]);
+        let mut cursor = Cursor::default();
+        press(&mut cursor, &data, Key::Enter, false);
+        cursor.row = 1;
+        press(&mut cursor, &data, Key::Enter, false);
+        assert_eq!(cursor.prompt, Some(false));
+        // Enter on No closes the prompt without a request.
+        assert_eq!(press(&mut cursor, &data, Key::Enter, false).edit, None);
+        assert_eq!(cursor.prompt, None);
+        press(&mut cursor, &data, Key::Enter, false);
+        // Escape closes the prompt, keeps the list open and sends nothing.
+        let escape = press(&mut cursor, &data, Key::Escape, false);
+        assert!(escape.used && escape.edit.is_none());
+        assert_eq!((cursor.prompt, cursor.focus), (None, Focus::Choices));
+        press(&mut cursor, &data, Key::Enter, false);
+        press(&mut cursor, &data, Key::ArrowLeft, false);
+        assert_eq!(cursor.prompt, Some(true));
+        let yes = press(&mut cursor, &data, Key::Enter, false);
+        assert_eq!(yes.edit, Some(Edit::RemoveAll));
+        assert_eq!(cursor.focus, Focus::Choices);
+    }
+
+    #[test]
+    fn remove_all_with_nothing_set_opens_no_prompt() {
+        let data = data(&[]);
+        let mut cursor = Cursor::default();
+        press(&mut cursor, &data, Key::Enter, false);
+        cursor.row = 1;
+        press(&mut cursor, &data, Key::Enter, false);
+        assert_eq!(cursor.prompt, None);
+    }
+
+    #[test]
+    fn escape_steps_back_from_choices_to_slots_then_leaves_to_the_shared_menu() {
+        let data = data(&[(0, 1)]);
+        let mut cursor = Cursor::default();
+        press(&mut cursor, &data, Key::Enter, false);
+        assert!(press(&mut cursor, &data, Key::Escape, false).used);
+        assert_eq!(cursor.focus, Focus::Slots);
+        assert!(!press(&mut cursor, &data, Key::Escape, false).used);
+    }
+
+    #[test]
+    fn slot_keys_clamp_down_and_page_left_right() {
+        let data = data(&[]);
+        let mut cursor = Cursor::default();
+        for _ in 0..25 {
+            press(&mut cursor, &data, Key::ArrowDown, false);
+        }
+        assert_eq!(cursor.slot, 19);
+        press(&mut cursor, &data, Key::ArrowLeft, false);
+        assert_eq!(cursor.slot, 9);
+        press(&mut cursor, &data, Key::ArrowRight, false);
+        press(&mut cursor, &data, Key::ArrowRight, false);
+        assert_eq!(cursor.slot, 19);
+    }
+
+    #[test]
+    fn edit_commands_carry_the_received_record() {
+        let data = data(&[(1, 5)]);
+        assert_eq!(
+            edit_command(&data, 1, [0xa5, 0x5a], Edit::Assign { slot: 3, index: 2 }),
+            Some(AgentCommand::EditBlueMagicSet {
+                table: 1,
+                opaque_prefix: [0xa5, 0x5a],
+                selected: data.selected,
+                slot: Some(3),
+                command: 2,
+            })
+        );
+        assert!(matches!(
+            edit_command(&data, 0, [0; 2], Edit::RemoveAll),
+            Some(AgentCommand::EditBlueMagicSet {
+                slot: None,
+                command: 0,
+                ..
+            })
+        ));
+        assert!(matches!(
+            edit_command(&data, 0, [0; 2], Edit::Remove { slot: 1 }),
+            Some(AgentCommand::EditBlueMagicSet {
+                slot: Some(1),
+                command: 0,
+                ..
+            })
+        ));
+    }
+
+    fn bound_snapshot(main: u8, sub: u8) -> SceneSnapshot {
+        use kuluu_snapshot::{CurrentJobOrigin, CurrentJobPair};
+        let mut snapshot = SceneSnapshot::default();
+        snapshot.stage = Stage::InZone;
+        snapshot.self_char_id = Some(7);
+        snapshot.zone_id = Some(231);
+        snapshot.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+            main_job: main,
+            main_level: 99,
+            sub_job: sub,
+            sub_level: 49,
+        });
+        snapshot.self_blue_magic_sources = Some(SelfBlueMagicSources {
+            self_id: 7,
+            zone_id: 231,
+            epoch: 1,
+            revision: 1,
+            jobs: Some(CurrentJobPair {
+                main,
+                sub,
+                origin: CurrentJobOrigin::Login,
+            }),
+            tables: [
+                BlueMagicTableSource::ReceivedBlue {
+                    selected: [3; 20],
+                    opaque_prefix: Some([1, 2]),
+                },
+                BlueMagicTableSource::Unknown,
+            ],
+        });
+        snapshot
+    }
+
+    #[test]
+    fn the_set_spells_row_needs_a_received_record_of_this_session_and_zone() {
+        let mut snapshot = bound_snapshot(16, 3);
+        assert!(editable(&snapshot));
+        assert_eq!(received(&snapshot, 0), Some(([3; 20], [1, 2])));
+        snapshot.zone_id = Some(230);
+        assert!(!editable(&snapshot));
+        snapshot.zone_id = Some(231);
+        snapshot.self_blue_magic_sources = None;
+        assert!(!editable(&snapshot));
+        // Sub Blue Mage binds the Sub table, whose record is unknown here.
+        let sub = bound_snapshot(3, 16);
+        assert_eq!(binding(&sub), Some((1, 49)));
+        assert!(!editable(&sub));
+        assert!(!editable(&bound_snapshot(3, 4)));
+    }
+
+    #[test]
+    fn binding_prefers_main_blue_then_sub_blue() {
+        let mut snapshot = SceneSnapshot::default();
+        assert_eq!(binding(&snapshot), None);
+        let mut jobs = kuluu_snapshot::CliStatusJobContext {
+            main_job: 3,
+            main_level: 49,
+            sub_job: 16,
+            sub_level: 24,
+        };
+        snapshot.received_clistatus_jobs = Some(jobs);
+        assert_eq!(binding(&snapshot), Some((1, 24)));
+        jobs.main_job = 16;
+        jobs.main_level = 99;
+        snapshot.received_clistatus_jobs = Some(jobs);
+        assert_eq!(binding(&snapshot), Some((0, 99)));
+        jobs.main_job = 1;
+        jobs.sub_job = 1;
+        snapshot.received_clistatus_jobs = Some(jobs);
+        assert_eq!(binding(&snapshot), None);
+    }
+}

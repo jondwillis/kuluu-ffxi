@@ -1099,14 +1099,26 @@ pub fn build_subpacket_automaton_edit(
     sync: u16,
     edit: &ffxi_proto::automaton::SetEditRequest,
 ) -> Vec<u8> {
-    let mut buf = vec![0u8; 4 + edit.body().len()];
+    build_subpacket_set_edit(sync, edit.body())
+}
+
+/// c2s 0x102 for the Blue Magic set.
+pub fn build_subpacket_slot_edit(
+    sync: u16,
+    edit: &ffxi_proto::self_blue_magic::SlotEditRequest,
+) -> Vec<u8> {
+    build_subpacket_set_edit(sync, edit.body())
+}
+
+fn build_subpacket_set_edit(sync: u16, body: &[u8; 160]) -> Vec<u8> {
+    let mut buf = vec![0u8; 4 + body.len()];
     let size_words = (buf.len() / 4) as u16;
     buf[0..4].copy_from_slice(&build_subpacket_header(
-        ffxi_proto::automaton::SetEditRequest::OPCODE,
+        ffxi_proto::self_blue_magic::SLOT_EDIT_OPCODE,
         size_words,
         sync,
     ));
-    buf[4..].copy_from_slice(edit.body());
+    buf[4..].copy_from_slice(body);
     buf
 }
 
@@ -1742,6 +1754,33 @@ pub(crate) fn build_subpacket_pos(
 
 #[cfg(test)]
 mod tests {
+
+    /// The observed reference packet for Venom Shell (relative index 1) set into slot 3:
+    /// 164 bytes, id and size word 02 53, command at offset 4, job 16 at offset 8 and
+    /// the index at offset 12 plus the slot.
+    #[test]
+    fn blue_magic_slot_edit_matches_the_observed_reference_layout() {
+        let record = ffxi_proto::self_blue_magic::ExtendedJob {
+            job: 16,
+            table: 0,
+            opaque_prefix: [0; 2],
+            selected: [0; 20],
+        };
+        let packet = super::build_subpacket_slot_edit(0x1234, &record.slot_edit(2, 1).unwrap());
+        assert_eq!(packet.len(), 164);
+        assert_eq!(&packet[0..4], &[0x02, 0x53, 0x34, 0x12]);
+        assert_eq!(packet[4], 1);
+        assert_eq!(packet[8], 16);
+        assert_eq!(packet[12 + 2], 1);
+        assert_eq!(packet.iter().filter(|&&b| b != 0).count(), 7);
+
+        let mut set = record;
+        set.selected[0] = 5;
+        let remove_all = super::build_subpacket_slot_edit(1, &set.remove_all().unwrap());
+        assert_eq!(remove_all[4], 0);
+        assert_eq!(remove_all[8], 16);
+        assert_eq!(remove_all[12], 5);
+    }
 
     /// One pool item with the first empty main-bag slot at 7, the fixture
     /// docs/feature-census-treasure.json names for the lot request.

@@ -5578,6 +5578,17 @@ pub enum AgentCommand {
         opaque_prefix: [u8; 2],
     },
 
+    /// Edit the Blue Magic set. `selected`, `table` and `opaque_prefix` come from the
+    /// received selection record being edited; `slot` and `command` follow
+    /// `ExtendedJob::slot_edit`. A `slot` of `None` removes every set spell.
+    EditBlueMagicSet {
+        table: u8,
+        opaque_prefix: [u8; 2],
+        selected: [u8; 20],
+        slot: Option<u8>,
+        command: u8,
+    },
+
     /// Focus-less GUI driving (kuluu-0pof): hold a simulated movement input
     /// (`forward`/`strafe` in {-1,0,1}) for `duration_ms`, fed through the same
     /// `input.rs` path as WASD. Intercepted by the socket decoder, never

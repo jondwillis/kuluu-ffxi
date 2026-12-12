@@ -1,6 +1,9 @@
 use super::super::menu_navigation::{MenuProviderRow, MenuRowId};
 use super::*;
 
+/// Third Blue Magic option row, the Set Spells editor.
+pub const SET_SPELLS_LABEL: &str = "Set Spells";
+
 pub(super) fn spawn_controls(
     surface: &mut ChildSpawnerCommands,
     route: MenuRoute,
@@ -26,6 +29,12 @@ pub(super) fn spawn_controls(
                             .into_iter()
                             .map(MenuListRow::new)
                             .collect(),
+                        CatalogueOptions::AutoManualSetSpells => {
+                            ["Auto", "Manual", SET_SPELLS_LABEL]
+                                .into_iter()
+                                .map(MenuListRow::new)
+                                .collect()
+                        }
                         CatalogueOptions::Manual => vec![MenuListRow::new("Manual")],
                         CatalogueOptions::None => unreachable!(),
                     },
@@ -206,6 +215,22 @@ mod tests {
             assert!(hits.iter().all(|row| row.selection.projection == key));
             assert!(hits.iter().filter(|row| !row.sort).all(|row| row.inactive));
         }
+    }
+
+    #[test]
+    fn blue_browse_options_add_the_set_spells_row() {
+        let mut model = CataloguePage::new(CataloguePhase::Browse);
+        model.options = CatalogueOptions::AutoManualSetSpells;
+        let (mut world, _) = spawn(MenuRoute::Magic, &model);
+        let list = world.query::<&MenuList>().single(&world).unwrap();
+        assert_eq!(
+            list.rows,
+            vec![
+                MenuListRow::new("Auto"),
+                MenuListRow::new("Manual"),
+                MenuListRow::new("Set Spells")
+            ]
+        );
     }
 
     #[test]

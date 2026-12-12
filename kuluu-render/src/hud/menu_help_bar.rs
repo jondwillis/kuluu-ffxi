@@ -808,6 +808,11 @@ pub fn update_menu_help_bar(
                                     crate::hud::automaton_equipment::choice_help(l.cursor)
                                         .to_string()
                                 }
+                                MenuKind::BlueSpells => sources
+                                    .blue_spells
+                                    .as_ref()
+                                    .map(|view| crate::hud::blue_spell_editor::help_text(view))
+                                    .unwrap_or_default(),
                                 MenuKind::Automaton => sources
                                     .automaton
                                     .as_ref()
@@ -1060,7 +1065,7 @@ pub fn update_menu_help_bar(
         node.display = Display::Flex;
     }
 
-    let no_page_action = matches!(presented, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Map | MenuKind::Provided { .. } | MenuKind::UsableItems | MenuKind::Equipment | MenuKind::EquipmentChoice | MenuKind::Automaton | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
+    let no_page_action = matches!(presented, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Map | MenuKind::Provided { .. } | MenuKind::UsableItems | MenuKind::Equipment | MenuKind::EquipmentChoice | MenuKind::Automaton | MenuKind::BlueSpells | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
     for (mut node, page, counter) in &mut views.controls {
         let shown = if page {
             is_menu && !no_page_action
@@ -1155,6 +1160,7 @@ pub struct HelpSources<'w> {
     event_map: Option<Res<'w, crate::hud::event_map_preview::EventMapPreview>>,
     key_items: Option<Res<'w, crate::hud::key_item_detail::KeyItemDescriptions>>,
     automaton: Option<Res<'w, crate::hud::automaton_equipment::AutomatonHelp>>,
+    blue_spells: Option<Res<'w, crate::hud::blue_spell_editor::BlueSpellView>>,
 }
 
 impl HelpSources<'_> {
