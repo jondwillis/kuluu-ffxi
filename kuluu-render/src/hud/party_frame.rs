@@ -30,7 +30,6 @@ use crate::hud::{HudCursorArt, HudPanels};
 use crate::nameplate_color::{ncol, NameColorTable};
 use crate::scene::Target;
 use crate::snapshot::SceneState;
-use crate::ui_element_atlas::{UiElementAtlas, UiElementDatRoot};
 
 /// Pending-invitation icon: `menu    keytops3` element 69, one 12x12 quad
 /// cropping the `menu    ustats` invitation cell. The reference party window
@@ -805,7 +804,7 @@ struct PartyArtProvider(HudCursorArt);
 /// `anc_l` cycle. While the Party menu's member picker is open, the marker
 /// shows the picker's row instead. The owned marker needs no installed art.
 /// The comparison marker stays hidden without the UI DATs.
-pub fn update_party_row_pointer_system(
+fn update_party_row_pointer_system(
     mut commands: Commands,
     sources: owned_art::PartyArtSources,
     settings: Option<Res<PartyFrameSettings>>,
@@ -895,7 +894,7 @@ pub fn update_party_row_pointer_system(
 /// it when /join or /decline is sent, when a roster includes self, and on zone
 /// change or disconnect. The owned sign needs no installed art. Without the
 /// UI DATs the comparison icon stays hidden.
-pub fn update_party_invite_icon_system(
+fn update_party_invite_icon_system(
     mut commands: Commands,
     state: Res<SceneState>,
     sources: owned_art::PartyArtSources,

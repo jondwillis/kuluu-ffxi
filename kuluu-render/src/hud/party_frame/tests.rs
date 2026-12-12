@@ -1,5 +1,6 @@
 use super::*;
 use crate::hud::gauge::{GaugeFill, GaugeTrack};
+use crate::ui_element_atlas::{UiElementAtlas, UiElementDatRoot};
 
 /// Gated on a retail install (self-skips): the marker shows on the main
 /// target's row only and hides with no target.
